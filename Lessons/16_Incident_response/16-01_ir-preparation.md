@@ -134,7 +134,7 @@ How the checker works, line by line:
 
 ### Check your understanding
 
-1. Why is it often a mistake for the incident commander to also do the hands-on technical work?
+1. An incident commander wants to dig into the logs themselves. Explain why doing both jobs is often a mistake.
 2. The roster gives "isolate a workstation" to the technical lead but "shut down the research portal" to the executive sponsor. Why might those two decisions sit at different levels?
 
 ## Events and incidents
@@ -218,7 +218,7 @@ The rules sorted the obvious cases: the printer scan is only an event, and the w
 ### Check your understanding
 
 3. Give an example from this lesson of an incident that involves no attacker, and explain why it's still an incident.
-4. Why should severity criteria be agreed before an incident rather than during one?
+4. A manager wants to decide severity criteria when an incident happens, case by case. Explain why they should be agreed beforehand.
 5. The model rated E2 as SEV3. What criterion would you add so that confirmed account takeovers start at SEV2 at least?
 
 ## The incident response lifecycle (NIST SP 800-61)
@@ -287,7 +287,7 @@ VERIS doesn't replace the severity model or the plan. It's the record kept at th
 ### Check your understanding
 
 6. According to NIST, why was the Revision 2 lifecycle replaced?
-7. In Revision 3, which CSF 2.0 functions make up incident response itself, and which make up preparation?
+7. Explain to a colleague how Revision 3 splits the CSF 2.0 functions between incident response itself and preparation.
 8. Record E4, the researcher who copied a restricted dataset to a personal cloud drive, in VERIS's four A's. Which attribute fits if nobody is known to have opened the copy?
 
 ## Common mistakes

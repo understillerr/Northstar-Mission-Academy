@@ -9,7 +9,7 @@ concepts:
   - STIX and TAXII
   - The Pyramid of Pain
 minutes: 160
-status: published
+status: reviewed
 verified: 2026-11-06
 ---
 
@@ -140,8 +140,8 @@ The lifetimes are a judgment call, not a standard. Choose them by asking how lon
 
 ### Check your understanding
 
-1. I2 is retired from blocking. Why keep it at all?
-2. I4 is only four days old. Why isn't it blocked?
+1. A colleague wants to delete I2 now that it's retired from blocking. Explain why it's kept.
+2. A colleague asks why I4 isn't blocked when it's only four days old. Explain the reason.
 
 ## OSINT and sharing
 
@@ -425,7 +425,7 @@ Three names appeared on 203.0.113.77 within four days, one of them I3's lookalik
 
 ### Check your understanding
 
-3. The RDAP lookup for 203.0.113.77 returned 404. What can you conclude about the attacker from that?
+3. A colleague reads the 404 from the RDAP lookup for 203.0.113.77 as a clue about the attacker. Explain what you can and can't conclude.
 4. Northstar pays a managed SOC vendor to watch its alerts. Why does the check stop the AMBER report from going to them, and what should jlee do?
 5. Passive DNS shows a domain from a report resolving to an address since January, together with thousands of other names. What does that suggest, and what does an empty passive DNS answer for a name prove?
 
@@ -596,8 +596,8 @@ One honest note about pinning. An earlier download from the same URL, on Novembe
 
 ### Check your understanding
 
-6. Why include the TLP marking definition object in the bundle, not just its ID?
-7. MITRE's collections show `can_write` false. What does an RSX member need from RSX's own TAXII server instead?
+6. Explain to a colleague why the bundle carries the whole TLP marking definition object, not just its ID.
+7. An RSX member sees `can_write` false on MITRE's collections. Explain what they need from RSX's own TAXII server instead.
 
 ## The Pyramid of Pain
 
@@ -660,8 +660,8 @@ The report has nothing at the Tools level. That's a gap in the report, not evide
 
 ### Check your understanding
 
-8. Which single item in RSX-2026-114 would cost the attacker most to change if Northstar detected it reliably, and why?
-9. A hash match is almost never a false positive. Why is it still near the bottom of the pyramid?
+8. Explain to a manager which item in RSX-2026-114 would cost the attacker most to change if Northstar detected it reliably, and why.
+9. A colleague says hash matches belong at the top of the pyramid because they're almost never false positives. Explain why they sit near the bottom.
 
 ## Common mistakes
 

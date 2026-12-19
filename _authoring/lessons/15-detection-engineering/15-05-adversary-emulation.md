@@ -8,7 +8,7 @@ concepts:
   - Atomic Red Team in an isolated lab
   - Mapping detection coverage to ATT&CK
 minutes: 125
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -198,8 +198,8 @@ Put an ability next to an atomic test and you'll see the same idea: a technique 
 ### Check your understanding
 
 1. How does purple teaming differ from a red team assessment like CISA's, in what each side is trying to achieve?
-2. Name three things to check in an atomic test's definition before running it.
-3. Why is running a test with the logging or EDR turned off pointless for detection engineering?
+2. A colleague is about to run an atomic test straight from the library. Explain three things they should check in its definition first.
+3. A colleague turned off logging and EDR so the emulation would run cleanly. Explain why that makes the test pointless for detection engineering.
 
 ## Mapping detection coverage to ATT&CK
 
@@ -511,7 +511,7 @@ A workable rhythm, adapted from PTEF's suggested cadence: re-run every proven te
 ### Check your understanding
 
 4. Northstar's map shows Scheduled Task/Job as covered. Give two reasons that doesn't mean a scheduled-task persistence would be caught.
-5. Why can nine detections cover more than nine cells of the tactic table?
+5. A manager doubts that nine detections can cover more than nine cells of the tactic table. Explain how they can.
 6. The SOC lead wants to reach 50% coverage in every tactic this year. What's wrong with that goal, and what would you propose instead?
 
 ## Common mistakes

@@ -146,8 +146,8 @@ Three lessons hide in the table. Where the first sentence doesn't say something 
 
 ### Check your understanding
 
-1. A group leaks a city council's emails to protest a new law, and its members post about it on social media. Which actor type and motivation fit best?
-2. Why might a highly sophisticated state group use a free, widely available tool instead of its own custom malware?
+1. A group leaks a city council's emails to protest a new law and its members boast about it online. Explain to a colleague which actor type and motivation fit, and what points to them.
+2. A colleague assumes a free, widely available tool rules out a sophisticated state group. Explain why such a group might use one anyway.
 3. Name CompTIA's three attributes of actors and give, for an unskilled attacker, the value of each.
 
 ## Threat vectors and sources

@@ -1,6 +1,6 @@
 # Lesson 13.2: Trust zones and management paths
 
-Module 13: Security architecture and resilience · about 110 minutes · status: published · facts checked 2026-11-05
+Module 13: Security architecture and resilience · about 110 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -274,7 +274,7 @@ Two limits of this lab policy matter for a real design. First, the portal rule n
 
 ### Check your understanding
 
-1. Why should the rule "jump host to servers on port 22" exist, but no rule allowing servers to reach the jump host?
+1. A colleague wants to add a rule letting servers reach the jump host "for symmetry." Explain why only the jump-host-to-servers rule on port 22 should exist.
 2. A colleague proposes letting the staff zone reach the management zone "only on port 22, and the jump host needs MFA anyway." What does the design lose?
 3. What is the difference between a dedicated management zone and true out-of-band management, and when does the difference matter?
 

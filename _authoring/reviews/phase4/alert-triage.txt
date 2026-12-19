@@ -21,9 +21,11 @@ SOURCES:
 - https://learn.microsoft.com/en-us/defender-endpoint/respond-machine-alerts?accept=text/markdown
 - https://www.rfc-editor.org/rfc/rfc3227.txt
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 4 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 12 to 19 (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 PHASE-C2 SIGN-OFF 2026-12-18: Owner's yes for Module 14 (decision card in the Phase C2 thread); changed after release 7 (was published), status reviewed until a release ships it.
 PHASE-C2 SIGN-OFF 2 2026-12-18: Owner's yes for Modules 14 and 16 (decision card), covering FIX 2 (Splunk wait step).
-OWNER: yes 2026-12-18
+OWNER: yes 2026-12-19

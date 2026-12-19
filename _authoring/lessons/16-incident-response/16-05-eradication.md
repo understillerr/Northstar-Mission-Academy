@@ -11,7 +11,7 @@ concepts:
   - Trusted restoration
   - Recovery acceptance
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -122,7 +122,7 @@ The tool is a simplification, and two gaps matter. It has no way to record a cre
 
 ### Check your understanding
 
-1. tgray's password was reset at 14:00. Explain how the attacker could still be signed in as tgray at 16:00.
+1. A manager says tgray's account is safe because the password was reset at 14:00. Explain how the attacker could still be signed in as tgray at 16:00.
 2. Why should `svc-report-old` be included in the rotation even though nobody has used it since February 2025, and what's a better fix than rotating it?
 
 ## Eradication and root cause
@@ -333,7 +333,7 @@ The decision depends entirely on the incident's start time. 08:43 on November 4 
 ### Check your understanding
 
 7. Why would restoring the November 5 backup be a mistake, even though it's the newest and loses the least data?
-8. portal01 is restored from the November 4 backup. Why do its stored credentials need rotating again?
+8. A colleague restored portal01 from the November 4 backup and considers it clean. Explain why its stored credentials still need rotating.
 
 ## Recovery acceptance
 

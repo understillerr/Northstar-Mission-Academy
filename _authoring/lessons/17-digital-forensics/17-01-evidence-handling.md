@@ -10,7 +10,7 @@ concepts:
   - Hashes and copies
   - Scope and privacy
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -332,8 +332,8 @@ Here's what the commands did. `awk -F,` splits each line of `acquired.csv` at th
 
 ### Check your understanding
 
-5. After jlee's note, the working copy fails verification. Is that a problem for the investigation? What would make it one?
-6. An analyst wants to record only MD5 hashes "because the tool shows them first". What do you tell them, and why?
+5. A colleague panics because the working copy failed verification after jlee's note. Explain whether that hurts the investigation and what would make it a real problem.
+6. An analyst wants to record only MD5 hashes because the tool shows them first. Explain to them what to record and why.
 
 ## Scope and privacy
 
@@ -464,7 +464,7 @@ Narrow collection has a cost: if the scope is wrong, you miss evidence. Suppose 
 ### Check your understanding
 
 7. The search collected one message out of six. What would you say to someone who argues the investigation should have copied the whole mailbox to be safe?
-8. A full disk image of ws21 inevitably contains mpatel's personal files. How should the team handle them?
+8. Explain to a new examiner how the team should handle mpatel's personal files inside the full disk image of ws21.
 
 ## Common mistakes
 

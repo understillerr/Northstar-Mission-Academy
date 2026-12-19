@@ -146,7 +146,7 @@ It's a teaching model, and four of its shortcuts matter:
 ### Check your understanding
 
 1. Rewrite "tgray should have reported the email sooner" as a blameless finding that points at something the organization can change.
-2. Why is "Remind staff to be more careful with links" a weak corrective action, even with an owner and date added?
+2. A colleague's corrective action reads "Remind staff to be more careful with links," with an owner and a date. Explain why it's still weak.
 3. Name two things a post-incident review should record besides the root cause.
 
 ## Running a tabletop exercise
@@ -272,7 +272,7 @@ Two findings have good actions. The third, nobody knowing how old the last clean
 
 4. What's the difference between a tabletop exercise and a real incident, in terms of what players actually do?
 5. Write one more inject for the ransomware scenario that would test out-of-band communication (Lesson 16.4), with one question for the players.
-6. During inject 2, nobody in the room knows who can authorize taking the file servers offline. What should the facilitator do, and why?
+6. You're coaching a new tabletop facilitator. Explain how they should handle the moment in inject 2 when the room can't name who may approve taking the file servers offline, and why.
 
 ## Common mistakes
 

@@ -85,7 +85,7 @@ The baseline digest is taken after the filesystem is created, because creation i
 
 ### Check your understanding
 
-1. ws21 is running and will be reimaged. Why capture its memory before shutting it down, and what limitation must jdoe record?
+1. ws21 is running and will be reimaged. Explain to jdoe why memory comes before shutdown and what limitation they must record.
 2. files02 is already off. Should jdoe boot it just to make its disk easier to copy? What should jlee record about the missing memory evidence?
 
 ## Volatile evidence and memory
@@ -130,7 +130,7 @@ Choosing among them is a preparation decision (Lesson 16.1), not an incident-nig
 ### Check your understanding
 
 3. Where do memory and disk fall in the typical order of volatility, and what are two kinds of evidence memory may hold that disk doesn't?
-4. Why must jdoe document a live capture's timing and the changes it caused, even when the capture succeeds?
+4. A colleague thinks a successful live capture needs no notes on timing or changes. Explain why jdoe must document both.
 
 ## Disk images and write protection
 

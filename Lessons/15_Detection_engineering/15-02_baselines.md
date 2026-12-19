@@ -1,6 +1,6 @@
 # Lesson 15.2: Baselines, anomalies and measurement
 
-Module 15: Detection engineering · about 95 minutes · status: published · facts checked 2026-11-05
+Module 15: Detection engineering · about 95 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -100,7 +100,7 @@ Notice also what isn't flagged: jdoe's backup connector reading 1,840 items. It'
 
 ### Check your understanding
 
-1. What's the difference between a behavioral baseline and the security baseline from Lesson 7.7?
+1. A classmate thinks a behavioral baseline is the same thing as the security baseline from Lesson 7.7. Explain the difference.
 2. Why would a rule that flags every first-seen user and application pair be noisy in practice, and what two refinements does the worked example suggest?
 3. Why did the first-seen rule not flag jdoe's 1,840 items, and what kind of rule would have?
 

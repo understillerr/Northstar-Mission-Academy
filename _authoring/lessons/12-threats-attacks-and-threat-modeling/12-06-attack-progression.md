@@ -9,7 +9,7 @@ concepts:
   - Lateral movement and exfiltration
   - DoS and DDoS
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -136,8 +136,8 @@ sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 
 ### Check your understanding
 
-1. `ss -tln` on a server shows `0.0.0.0:6379` for a cache that only the local web app uses. What's the risk, and what's the fix?
-2. Why do internet-facing services deserve faster patching than internal ones?
+1. A server's `ss -tln` shows `0.0.0.0:6379` for a cache only the local web app uses. Explain to its administrator the risk and the fix.
+2. A manager asks why internet-facing services get patched before internal ones. Explain the reasoning.
 
 ## Privilege escalation and persistence
 
@@ -238,7 +238,7 @@ On a real system, a finding like this means the machine was rooted at some point
 ### Check your understanding
 
 3. A web application runs as the user `www-data`. An attacker exploits it and then edits `/usr/local/bin/backup.sh`, which root's cron job runs nightly and which `www-data` can write. Which stage is this, and what's the misconfiguration?
-4. Why does the setuid audit compare against a baseline instead of simply listing setuid files?
+4. A colleague's setuid audit just lists every setuid file. Explain why comparing against a baseline works better.
 
 ## Lateral movement and exfiltration
 
@@ -332,9 +332,9 @@ Two teaching shortcuts matter. The filter treats every `10.` address as internal
 
 ### Check your understanding
 
-5. Why is "a workstation connecting to many other workstations on port 445" a better lateral-movement signal than "any connection on port 445"?
+5. A colleague wants to alert on every connection to port 445. Explain why "one workstation connecting to many workstations on 445" is the better lateral-movement signal.
 6. Which two features of the `fs01` to `198.51.100.200` row make it look like exfiltration rather than normal traffic?
-7. Name one network control that would have stopped the exfiltration even if detection failed.
+7. Explain to a manager one network control that would have stopped the exfiltration even if every detection had failed.
 
 ## DoS and DDoS
 
@@ -502,7 +502,7 @@ Reading the script: `csv.DictReader` gives each row as a dictionary keyed by the
 ### Check your understanding
 
 8. An attacker sends 60-byte DNS queries with Northstar's address as the spoofed source to thousands of open resolvers, each of which replies with about 3,000 bytes. What kind of attack is this, what is the amplification factor, and why can't Northstar's own firewall solve it?
-9. In the rate-limit lab, the server stayed up. Why is that not the same as the service staying available?
+9. A colleague says the rate-limit lab proved the service stayed available because the server never went down. Explain why those aren't the same thing.
 10. A flow summary shows thousands of UDP packets of about 470 bytes, all from source port 123, to scattered high ports on the portal. What is the fingerprint telling you, what would you ask your provider to filter, and why don't SYN cookies help?
 
 ## Common mistakes

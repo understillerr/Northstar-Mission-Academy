@@ -7,7 +7,7 @@ concepts:
   - Guessing, spraying and credential stuffing
   - MFA fatigue and recovery abuse
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -274,7 +274,7 @@ The real range uses the same `SUFFIX:COUNT` format as the lesson's files, with n
 ### Check your understanding
 
 1. A log shows 400 failed logins in one hour, each for a different username, all from one IP address, about two per account across the day. Which attack is this, and why won't a five-failure lockout stop it?
-2. Why does credential stuffing succeed far more often per attempt than password spraying?
+2. Explain to a colleague why each credential stuffing attempt is far more likely to work than each password spraying attempt.
 3. In the breached-password check, what exactly does the outside service learn, and why can't it tell which password was checked?
 
 ## MFA fatigue and recovery abuse
@@ -373,7 +373,7 @@ Response: disable the account's sessions and new method, confirm with mchen (or 
 
 4. jlee gets a push prompt with number matching while asleep at home. Why can't they approve it by accident, even half awake?
 5. An attacker has a user's password, and the user's account is protected by text-message codes. Name two ways in this lesson the attacker could get past the second factor without touching the user's phone.
-6. Why is "several refused prompts, then an approval" a stronger alert than "an approval from a new IP address" on its own?
+6. A colleague wants to alert on any MFA approval from a new IP address. Explain why "several refused prompts, then an approval" is the stronger signal.
 
 ## Common mistakes
 

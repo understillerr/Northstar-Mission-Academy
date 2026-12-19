@@ -8,7 +8,7 @@ concepts:
   - From hunt to detection
   - Detection and mitigation mapping
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-06
 ---
 
@@ -404,9 +404,9 @@ This rule is narrower than the Sigma rule, on purpose. It needs a hidden window 
 
 ### Check your understanding
 
-1. Why does the exception require both the host list and the exact command line?
-2. Version 2 had zero failed samples and 52 alerts in the backtest. Is it ready to page someone? What's missing?
-3. Which gap from Lesson 19.3 can the YARA rule cover that the Sigma rule can't?
+1. A colleague wants the exception to match the host list alone. Explain why it needs both the host list and the exact command line.
+2. Version 2 had zero failed samples and 52 alerts in the backtest, and a colleague wants it paging people. Explain whether it's ready and what's missing.
+3. A colleague asks why the hunt produced a YARA rule as well as a Sigma rule. Explain the Lesson 19.3 coverage gap that only the YARA rule can reach.
 
 ## Detection and mitigation mapping
 
@@ -512,8 +512,8 @@ That record is Northstar's detection coverage for T1053.005, in the sense of Les
 
 ### Check your understanding
 
-4. A colleague marks M1047 "done" because 4698 auditing is enabled everywhere except db01. What's wrong?
-5. Why list the analytic's log sources beside Northstar's detections instead of only counting detections?
+4. Your teammate's mitigation tracker shows M1047 complete, with a note that only db01 lacks 4698 auditing. Explain why you'd reopen it.
+5. A manager only wants a count of detections per analytic. Explain why the analytic's log sources should be listed beside them.
 
 ## Common mistakes
 

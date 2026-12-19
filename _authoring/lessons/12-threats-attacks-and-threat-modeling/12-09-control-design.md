@@ -7,7 +7,7 @@ concepts:
   - Secure defaults and fail-safe behavior
   - Effectiveness and residual risk
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -168,7 +168,7 @@ That last line is the real design work. Fail-safe is the right choice for an exp
 
 ### Check your understanding
 
-1. A new camera system ships with remote access on and the password `admin`, and the manual says to change it during setup. Which principle does that break, and why isn't the manual enough?
+1. A camera system ships with remote access on and the password `admin`, and its manual says to change it during setup. Explain to the buyer which principle that breaks and why the manual isn't enough.
 2. A token-validation function returns "valid" if it can't download the identity provider's signing keys. What's wrong, and how could an attacker take advantage of it?
 3. The fail-safe export check denied dana during the outage. Name two things Northstar can do so that choosing fail-safe doesn't cost too much availability.
 
@@ -365,7 +365,7 @@ Now the uncomfortable part. If the budget is only 5, a quick check of every comb
 
 4. Northstar's EDR is installed on every machine, but its alerts go to a mailbox nobody reads. Which kind of ineffectiveness is that, and what would a control test reveal?
 5. A risk has likelihood 4 and impact 5. Two independent controls address it, one 50 percent effective and one 80 percent. What are the inherent and residual scores in this lesson's model?
-6. Why did the detection rule's measured effectiveness matter more than the fact that it "caught everything" in Lesson 12.5?
+6. A colleague is proud the detection rule from Lesson 12.5 "caught everything." Explain why its measured effectiveness matters more.
 
 ## Common mistakes
 

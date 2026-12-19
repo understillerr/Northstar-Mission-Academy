@@ -17,6 +17,8 @@ SOURCES:
 - https://www.itl.nist.gov/div898/handbook/eda/section3/eda35h.htm (WebFetch)
 - Course runs: wsl-out\out-15-02-baselines.txt
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding question 1 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 12 to 19 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

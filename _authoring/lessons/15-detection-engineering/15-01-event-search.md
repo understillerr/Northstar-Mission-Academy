@@ -8,7 +8,7 @@ concepts:
   - Windows and thresholds
   - "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free"
 minutes: 245
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -186,9 +186,9 @@ One limit of this query matters. "Known" here means any address the user signed 
 
 ### Check your understanding
 
-1. In the grouping by source address, which column distinguishes the spray from the two brute-force attempts, and why?
+1. Explain to a colleague which column in the grouping by source address separates the spray from the two brute-force attempts, and why it does.
 2. What is the correlation key in the MFA query, and what would break the join if Lesson 14.2's normalization hadn't been done?
-3. Why does the correlation query exclude addresses the user had already signed in from successfully?
+3. A colleague asks why the correlation query drops addresses the user had already signed in from successfully. Explain it to them.
 
 ## Windows and thresholds
 
@@ -272,7 +272,7 @@ Notice what grouping by source does to the spray, too: eight failures from one a
 ### Check your understanding
 
 4. A tumbling-window rule uses 5-minute windows starting on the hour. Describe the timing of an attack with 9 failures that this rule would miss at a threshold of 5.
-5. Why can't you say whether "5 failures" is a good threshold without knowing the window and the grouping?
+5. A colleague asks whether "5 failures" is a good threshold. Explain why you can't answer without the window and the grouping.
 6. An attacker tries one password against each of 300 accounts, one attempt every 2 minutes, from one address. Which grouping and window catch it, and which miss it?
 
 ## Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free
@@ -524,7 +524,7 @@ What the table can't give you is the data model. A Falcon sensor's events have t
 ### Check your understanding
 
 7. In the KQL and SPL tumbling-window queries, which operator or command creates the windows, and which applies the threshold?
-8. Why does filtering for failures before summarizing matter more in a SIEM than in this lesson's SQLite database?
+8. Explain to a colleague why filtering for failures before summarizing matters more in a real SIEM than in this lesson's SQLite database.
 
 ## Common mistakes
 

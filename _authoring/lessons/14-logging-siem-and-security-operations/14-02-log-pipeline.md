@@ -8,7 +8,7 @@ concepts:
   - Time, delay and duplication
   - Health monitoring
 minutes: 115
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -250,9 +250,9 @@ The script is a teaching model, and it cuts corners a real parser can't:
 
 ### Check your understanding
 
-1. A syslog message starts with `<86>`. Which facility number and severity does that encode? (Facility 10 is `authpriv`.)
+1. Explain to a classmate how to decode the syslog priority `<86>` into a facility number and severity, given that facility 10 is `authpriv`.
 2. Why is RFC 3164's timestamp format a problem for investigations, and what did the normalizer do about it?
-3. Why should a normalizer count and report lines it can't parse, rather than skip them?
+3. A colleague's normalizer quietly skips lines it can't parse. Explain why it should count and report them instead.
 
 ## Time, delay and duplication
 
@@ -343,9 +343,9 @@ The table above is in arrival order, which is ingestion order. To rebuild what a
 
 ### Check your understanding
 
-4. A source's events consistently arrive with a delay of minus 30 seconds. What's wrong, and what's the fix?
+4. A source's events always arrive with a delay of minus 30 seconds. Explain to a colleague what that means and how to fix it.
 5. A rule alerts on "5 or more failed sign-ins for one user in 10 minutes." Explain how at-least-once delivery without deduplication could cause a false alert, and how late events could cause a missed one.
-6. Why does the duplicate check leave the ingestion time out of the hash?
+6. Explain to a colleague why the duplicate check hashes events without their ingestion time.
 
 ## Health monitoring
 
@@ -437,7 +437,7 @@ Three of five sources have problems, and none would have raised an alert on its 
 
 ### Check your understanding
 
-7. Why can't "alert if no events in 10 minutes" be the same threshold for every source?
+7. A colleague wants one rule, "alert if no events in 10 minutes," for every source. Explain why that threshold can't fit them all.
 8. proxy01 passed the last-seen check but failed the volume check. Give a realistic cause and say what an attacker could do with the same situation.
 9. A parse-error spike appears the morning after a portal upgrade. What does it mean for detections that use normalized fields, and what should the SOC do?
 

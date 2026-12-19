@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Containment tradeoffs
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -257,7 +257,7 @@ What that means for the incident team:
 
 ### Check your understanding
 
-1. In the piecemeal run, the first action was correct and the attacker still kept access. Explain why, using the word foothold.
+1. A colleague is puzzled that the first action in the piecemeal run was right and the attacker still kept access. Explain why, using the idea of a foothold.
 2. Block the attacker's IP address and reset both passwords: why is this not enough to contain Northstar's incident, even if done at once?
 3. Give one situation where you'd contain immediately, piecemeal, accepting the tip-off, and say why.
 

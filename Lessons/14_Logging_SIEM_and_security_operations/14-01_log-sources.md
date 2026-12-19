@@ -1,6 +1,6 @@
 # Lesson 14.1: What to log and why
 
-Module 14: Logging, SIEM and security operations · about 195 minutes · status: published · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 195 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -545,7 +545,7 @@ The last step is naming what you found in a shared vocabulary, MITRE ATT&CK tech
 ### Check your understanding
 
 1. The PowerShell Operational log on the PC above held 3 days of history. Give two different ways to make sure a malicious script run on a Monday can still be investigated the next week.
-2. Why does the coverage matrix start from questions rather than from the list of devices Northstar owns?
+2. A colleague wants to build the coverage matrix by listing every device Northstar owns. Explain why it starts from questions instead.
 3. Northstar's firewall and proxy both answer "what did each host connect to?" Why is that redundancy useful, and why doesn't it remove the need for DNS query logs?
 
 ## Retention, integrity and privacy
@@ -676,7 +676,7 @@ Notice the trade-off in the IP column: truncating to /24 protects staff privacy 
 ### Check your understanding
 
 4. Northstar's portal export log is 0.1 GB for 180 days. Why is it reasonable to keep it in hot storage for a full year, even though Sysmon is kept for less?
-5. Why must the pseudonymization key be held by someone other than the analysts who search the logs?
+5. Explain to a manager why the analysts who search the logs must not also hold the pseudonymization key.
 6. A lawsuit is filed over a departed researcher's data exports. The export logs are due to expire next week under the normal schedule. What should happen, and what must the log store be able to do?
 
 ## Common mistakes

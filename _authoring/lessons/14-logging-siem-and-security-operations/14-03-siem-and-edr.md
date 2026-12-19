@@ -8,7 +8,7 @@ concepts:
   - Running a SIEM in the lab
   - Identity threat detection
 minutes: 355
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -127,8 +127,8 @@ The merged timeline, sorted by time, tells the whole story in eight lines: phish
 ### Check your understanding
 
 1. Which sensor in the example could have been switched off by the attacker most easily once they had administrator rights on ws07, and which one would still have recorded the upload?
-2. A vendor says their XDR "replaces your SIEM." What question would you ask about Northstar's firewall, portal export log and backup server?
-3. Why did only the network sensor see step 5, the beacon?
+2. A vendor tells your manager their XDR replaces the SIEM. Explain what you'd ask about Northstar's firewall, portal export log and backup server, and why.
+3. Explain to a colleague why the network sensor was the only tool that saw step 5, the beacon.
 
 ## Running a SIEM in the lab
 
@@ -387,7 +387,7 @@ The noisy line now stops at level 0 and raises nothing, and a full root disk sti
 
 4. In the teaching rule engine, why wasn't the successful sign-in at 09:14:40 alerted, and what kind of rule would catch it?
 5. What do the Wazuh indexer, server and dashboard each do?
-6. Your laptop has 8 GB of RAM in total. What's the realistic way to practice with a SIEM this week?
+6. A classmate with an 8 GB laptop wants to install a full SIEM stack this week. Explain the realistic way for them to practise.
 
 ## Identity threat detection
 

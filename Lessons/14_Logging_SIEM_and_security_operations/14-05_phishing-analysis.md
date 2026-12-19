@@ -1,6 +1,6 @@
 # Lesson 14.5: Analyzing a phishing report
 
-Module 14: Logging, SIEM and security operations · about 125 minutes · status: published · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 125 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -537,9 +537,9 @@ Read it honestly. For the `.docm`, olevba recognized an Office Open XML file and
 
 ### Check your understanding
 
-1. Why should the analyst get the original `.eml` rather than ask Dana to forward the message?
+1. A colleague asks Dana to forward the suspicious message. Explain why the analyst needs the original `.eml` instead.
 2. A link's text is `https://portal.lab.test/mfa`. Which host does each of these really go to: `https://portal.lab.test.account-verify.example/mfa`, `https://account-verify.example/portal.lab.test/mfa`, and `https://portal.lab.test/mfa?next=https://account-verify.example`?
-3. pwalsh's Kestrel invoice passes SPF, DKIM and DMARC. Does that mean it's safe?
+3. pwalsh says the Kestrel invoice must be safe because it passes SPF, DKIM and DMARC. Explain what those results do and don't tell them.
 
 ## Common mistakes
 

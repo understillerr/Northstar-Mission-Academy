@@ -372,7 +372,7 @@ Careful wording keeps this defensible. "The PortalSync task was created at 11:38
 
 4. The task file says it was registered in June 2024. What makes event 4698's time more trustworthy, and what would you have if 4698 auditing had been off?
 5. Which line in the timeline is evidence of execution for `PortalSync`, and why isn't the task file itself enough?
-6. A colleague writes "updater.exe was connected to the attacker's server on November 4". What's wrong with that sentence, and how would you rewrite it?
+6. A colleague's report says "updater.exe was connected to the attacker's server on November 4." Explain what's wrong with the sentence and give them a better one.
 
 ## Common mistakes
 

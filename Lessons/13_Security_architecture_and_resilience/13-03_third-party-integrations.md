@@ -1,6 +1,6 @@
 # Lesson 13.3: Third-party integrations
 
-Module 13: Security architecture and resilience · about 110 minutes · status: published · facts checked 2026-11-05
+Module 13: Security architecture and resilience · about 110 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -207,7 +207,7 @@ Where this teaching model differs from a real endpoint: a real verifier reads th
 
 ### Check your understanding
 
-1. Why is an OAuth app with a directory-write scope inside your tenant usually riskier than an inbound webhook from the same vendor?
+1. A manager thinks the vendor's inbound webhook is the riskier integration. Explain why its OAuth app with directory-write scope usually is.
 2. A partner's webhook signs only the body, not a timestamp. What attack does that leave open, and what's the minimum the receiver can do about it on its own?
 3. The Drift tokens worked from anywhere on the internet. Name two controls from this lesson that would have limited what a stolen integration token could do.
 
@@ -486,8 +486,8 @@ The file now names `kek-2027.key`, the data's ciphertext is byte-for-byte the sa
 
 ### Check your understanding
 
-4. The portal's administrators can log in to the central log store "for troubleshooting." What does that undo, and what should the design say instead?
-5. Why must the hash chain's anchor be stored somewhere the log writer can't change?
+4. The portal's administrators want to keep their login to the central log store "for troubleshooting." Explain what that undoes and what the design should say instead.
+5. Explain to a colleague why the hash chain's anchor has to live somewhere the log writer can't change.
 6. In envelope encryption, an attacker copies the entire storage bucket, including every wrapped DEK. What else do they need to read the data, and why is that the point of the design?
 
 ## Common mistakes

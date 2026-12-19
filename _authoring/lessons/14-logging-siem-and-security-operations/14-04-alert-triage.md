@@ -172,7 +172,7 @@ If any check fails, it isn't benign yet: keep investigating or escalate. If the 
 
 ### Check your understanding
 
-1. Why did the domain controller alert rank above the workstation alert even though the workstation alert turned out to be the real attack? Is that a flaw in the model?
+1. A colleague says the triage model failed because the domain controller alert ranked above the workstation alert that was the real attack. Explain why the ranking happened and whether it's a flaw.
 2. A rule alerts every night when the backup service account reads every file on fs01. The backup is approved and expected. Which disposition is that, and what's the right long-term fix?
 3. What was strong about Okta's triage on January 20, 2022, and what lifecycle step was weak?
 
@@ -303,7 +303,7 @@ And one closed item needs a follow-up: A-306's temporary admin rights end at 12:
 
 ### Check your understanding
 
-4. What's the difference between escalating an alert and forwarding it?
+4. A new analyst thinks escalating an alert just means forwarding it to tier 2. Explain the difference.
 5. Two P1 alerts arrive at once and there's one analyst. What should the playbook or process say, so the second doesn't simply breach?
 6. Why is a handoff line like "A-301: escalated" not good enough, and what should it contain instead?
 

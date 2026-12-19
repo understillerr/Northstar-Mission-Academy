@@ -23,6 +23,8 @@ SOURCES:
 - FM 2-22.3 date (6 September 2006) and Appendix B title: the manual's own contents page, through WebFetch of https://www.marines.mil/Portals/1/Publications/FM%202-22.3%20%20Human%20Intelligence%20Collector%20Operations_1.pdf and a WebSearch result showing the fas.org copy's first page
 FOR OWNER:
 none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 4, 5 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 12 to 19 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

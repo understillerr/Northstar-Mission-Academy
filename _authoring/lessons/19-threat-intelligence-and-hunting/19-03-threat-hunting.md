@@ -226,7 +226,7 @@ The process query tells a different story. It finds PortalSync's 52 runs and Inv
 ### Check your understanding
 
 1. Why run the hunt against portal01's known PortalSync task, when you already know about it?
-2. The first query found ws09's task, but the second found no runs. List two explanations.
+2. The first query found ws09's task but the second found no runs, and a colleague says the task never ran. Explain two other explanations.
 
 ## Telemetry and visibility gaps
 
@@ -286,8 +286,8 @@ When telemetry is missing, you can still look directly at the host. osquery expo
 
 ### Check your understanding
 
-3. db01 shows Sysmon on all 8 days. Why is it still only partly observable for this hypothesis?
-4. Why does ws09's Security log, still arriving after November 5, matter as much as its missing Sysmon?
+3. A colleague calls db01 fully observable because Sysmon reported on all 8 days. Explain why it's still only partly observable for this hypothesis.
+4. Explain to a colleague why ws09's Security log, still arriving after November 5, matters as much as its missing Sysmon.
 
 ## Negative results and alternatives
 
@@ -409,7 +409,7 @@ The hunt also produced work beyond the lead: restore Sysmon on ws09, enable task
 ### Check your understanding
 
 5. Write the one-sentence negative result for ws14, including what makes it trustworthy.
-6. The lab laptops are "FOUND, EXPLAINED". What would you check before closing them?
+6. A colleague wants to close the lab laptops as "FOUND, EXPLAINED." Explain what you'd check before agreeing.
 
 ## Common mistakes
 

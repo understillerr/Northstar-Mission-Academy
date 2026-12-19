@@ -1,6 +1,6 @@
 # Lesson 12.1: Social engineering and phishing
 
-Module 12: Threats, attacks and threat modeling · about 95 minutes · status: published · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 95 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -354,7 +354,7 @@ Put the pieces together and the defenses fall into four groups:
 ### Check your understanding
 
 1. An email to every Northstar employee says "Your mailbox is full, log in here to keep receiving mail" and links to a copied login page. A second email, sent only to the finance manager, mentions her name, the auditors' visit on Thursday and asks her to send the vendor list. Name the type of each, and the main lever each uses.
-2. Why does a lookalike domain fail against a passkey, but succeed against a password plus a code from an authenticator app?
+2. A colleague thinks an authenticator app code makes them as safe from lookalike domains as a passkey. Explain why the passkey holds and the code doesn't.
 3. A supplier's real email account is taken over, and from it the attacker asks Northstar to pay a real invoice into a new account. Spam filtering passes the message. Which single control stops the loss, and why does it work when filtering didn't?
 
 ## Common mistakes

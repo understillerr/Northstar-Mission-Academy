@@ -1,6 +1,6 @@
 # Lesson 19.1: Intelligence that drives decisions
 
-Module 19: Threat intelligence and hunting · about 85 minutes · status: published · facts checked 2026-11-06
+Module 19: Threat intelligence and hunting · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -140,7 +140,7 @@ A few pieces of the script are new. `set(i['topics']) & set(r['topics'])` keeps 
 ### Check your understanding
 
 1. PIR-1 has an answer date of November 18, not November 20. Why does the deadline sit before the decision date?
-2. What's the difference between PIR-3's GAP line and "nothing in this report"?
+2. A colleague treats PIR-3's GAP line as the same as "nothing in this report." Explain the difference.
 
 ## Lifecycle and levels
 
@@ -250,7 +250,7 @@ The feedback is where the cycle earns its keep. PIR-2 was answered, and its next
 ### Check your understanding
 
 3. R2 lists addresses that replayed stolen credentials. Why route it to SOC tools and not to pwalsh, even though it bears on pwalsh's requirement?
-4. PIR-1's feedback sends work back to collection. Which lifecycle step produced that request, and what would happen without it?
+4. Explain to a colleague which lifecycle step produced PIR-1's request back to collection, and what would happen without that step.
 
 ## Reliability and confidence
 
@@ -450,7 +450,7 @@ How `judge.py` works: `re.search(r'(\d+)-(\d+)%', ...)` pulls the two numbers ou
 
 ### Check your understanding
 
-5. R5 cites three sources. Why does the script count one origin?
+5. A colleague sees three sources cited on R5 and asks why the script counts only one origin. Explain it.
 6. J2 is "very unlikely" with "low confidence". Explain to pwalsh, in one sentence each, what the two parts mean.
 
 ## Common mistakes

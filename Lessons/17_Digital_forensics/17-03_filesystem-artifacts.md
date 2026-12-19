@@ -1,6 +1,6 @@
 # Lesson 17.3: Filesystem artifacts and timelines
 
-Module 17: Digital forensics · about 115 minutes · status: published · facts checked 2026-12-13
+Module 17: Digital forensics · about 115 minutes · status: reviewed · facts checked 2026-12-13
 
 ## Why this matters
 
@@ -348,7 +348,7 @@ It agrees with the teaching tool to the second (`mactime` drops the fractions) a
 ### Check your understanding
 
 1. A file's crtime is later than its mtime. Give one innocent explanation and one suspicious one, and say what other evidence would help you choose.
-2. Why is the identical extra field (`5095e200`) on `readme.txt`'s and `cleanup.sh`'s mtimes stronger evidence than the matching date alone?
+2. Explain to a colleague why the identical extra field `5095e200` on the mtimes of `readme.txt` and `cleanup.sh` is stronger evidence than the matching date alone.
 3. The `exports` folder's mtime is 11:53:02.611, but no file in it has that time. What does that tell you, and why can't the timeline say which file it was?
 
 ## Deleted-file recovery limits

@@ -197,7 +197,7 @@ The checker only checks the shape of each line. The pattern `@\w+` means an @ si
 ### Check your understanding
 
 1. In the situation report, "Both passwords were captured by the lookalike page" is listed under "What we think", not "What we know". Why does that placement matter for the reader?
-2. Why should Northstar's response team avoid discussing containment in the company's usual chat service?
+2. A responder starts discussing containment in the company's usual chat service. Explain why the team should avoid that.
 3. Name two things the hurried handoff note is missing that a good one would include.
 
 ## Stakeholder communication
@@ -324,8 +324,8 @@ Nothing is flagged, and the statement still says something real: there's an inci
 ### Check your understanding
 
 4. Give one example from Northstar's incident of information that staff need and one that they don't, and explain each with need-to-know.
-5. Why is "No research data was taken" worse than unsupported in the first draft?
-6. The second draft passes the checker. Name one thing a person should still check before it's published.
+5. A colleague thinks "No research data was taken" in the first draft is merely unsupported. Explain why it's worse than that.
+6. The second draft passes the checker and a colleague wants to publish it now. Explain one thing a person should still check first.
 
 ## Common mistakes
 

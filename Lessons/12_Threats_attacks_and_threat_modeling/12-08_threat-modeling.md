@@ -1,6 +1,6 @@
 # Lesson 12.8: Threat modeling
 
-Module 12: Threats, attacks and threat modeling · about 115 minutes · status: published · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 115 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -205,7 +205,7 @@ To open it from WSL2, run `explorer.exe .` in the lesson folder (note the final 
 
 ### Check your understanding
 
-1. Why do flows that cross a trust boundary deserve the most attention?
+1. A colleague asks why the threat model spends most of its time on flows that cross trust boundaries. Explain why those deserve the most attention.
 2. In the portal model, which crossing flow skips a zone, and why is that a design problem?
 3. Name the four kinds of element in a threat-modeling data-flow diagram, and give one Northstar example of each.
 
@@ -424,7 +424,7 @@ This is the attack-tree version of the lesson from Active Directory attack paths
 
 ### Check your understanding
 
-7. In an attack tree, why is an AND node's cost the sum of its children, while an OR node's cost is the minimum?
+7. Explain to a classmate why an attack tree adds the costs of an AND node's children but takes only the cheapest child of an OR node.
 8. After blocking D2 alone, the root's cost stayed at 2. Explain why, and what that means for a team that "fixed the vendor problem."
 9. Which leaf would you block next, after A and D2, to make the cheapest remaining route cost more than 4? Explain.
 

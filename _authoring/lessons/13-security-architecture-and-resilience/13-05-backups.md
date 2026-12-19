@@ -9,7 +9,7 @@ concepts:
   - Snapshots and backups
   - Dependency order and continuity
 minutes: 175
-status: published
+status: reviewed
 verified: 2026-12-13
 ---
 
@@ -162,8 +162,8 @@ The decrypted archive matches the checksum taken when the backup was made, so yo
 ### Check your understanding
 
 1. Northstar keeps nightly backups on a NAS in the server room, joined to the domain, and copies them weekly to a second NAS in the same room. Which parts of the 3-2-1 rule does that meet and miss, and what would an attacker with domain admin do?
-2. What's the trade-off between an offline backup and an immutable backup?
-3. Why should the backup system's administrators and credentials be separate from the domain's?
+2. A manager asks whether to buy offline or immutable backups. Explain the trade-off between them.
+3. A colleague wants the backup system to use the domain's admin accounts for convenience. Explain why its administrators and credentials should be separate.
 
 ## RTO and RPO
 

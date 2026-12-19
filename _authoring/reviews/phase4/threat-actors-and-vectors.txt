@@ -25,6 +25,8 @@ S6-6 2026-11-28: written and reviewed in the S6-6 chat; kept in reviews\phase5-s
 S6-6 2026-11-28 after Owner's yes (final source pass, wording only, no block, output or answer changed except check answer 8 and one quiz explanation): removed four phrases no source opened here supports (RCS described as richer phone messaging, hacktivist methods, hardware keyloggers, 'often/usually' for logic bombs); Volt Typhoon and Scattered Spider contrast and the state-sponsored and unskilled-attacker lines now follow ATT&CK and the Cyber Centre; browser extensions now follow T1176.001 (inherit the browser's permissions); fileless detection now follows Microsoft's page (AMSI, behavior monitoring, memory scanning), with check answer 8 and the quiz explanation to match. Owner told in the chat report. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 PHASE-F FIXES 2026-12-19: new diagram 12-10-actor-types.svg in Threat actors, motivations and attributes, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 8 and 12 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 12 to 19 (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-12-19

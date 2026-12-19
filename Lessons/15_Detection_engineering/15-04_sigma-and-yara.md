@@ -278,7 +278,7 @@ Now only the macro matches. The training document lacks `Sub AutoOpen` and `vbHi
 ### Check your understanding
 
 4. Why did `awareness-training.md` match the first draft, and which change in the second draft stopped it?
-5. Why is `$mz at 0` on its own a weak test for "this file is a Windows program"?
+5. A colleague's YARA rule treats `$mz at 0` alone as proof a file is a Windows program. Explain why that test is weak.
 
 ## Testing a Sigma rule against positive and negative samples
 

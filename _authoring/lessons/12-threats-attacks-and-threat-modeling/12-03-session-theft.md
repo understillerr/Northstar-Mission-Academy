@@ -7,7 +7,7 @@ concepts:
   - Session and token theft
   - Adversary-in-the-middle and local-network abuse
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -248,8 +248,8 @@ Two cautions keep this honest. An address change alone can be innocent (a laptop
 
 ### Check your understanding
 
-1. Northstar's portal requires a passkey at login. Why doesn't that protect dana once an infostealer has copied her session cookie?
-2. In the capture, which part of the HTTPS connection could the cafe observer still read, and what did it reveal?
+1. A manager says dana is safe because the portal requires a passkey at login. Explain why that stops mattering once an infostealer has copied her session cookie.
+2. A colleague believes the cafe observer saw nothing of dana's HTTPS connection. Explain which part was still readable in the capture and what it revealed.
 3. Give two controls that would have made the replayed session in the second worked example far less useful, even if theft still happened.
 
 ## Adversary-in-the-middle and local-network abuse
@@ -327,9 +327,9 @@ On a home network that's a small risk. On a shared or office network, any device
 
 ### Check your understanding
 
-4. Why doesn't TLS stop AitM phishing, when it does stop a cafe eavesdropper?
+4. Explain to a colleague why TLS stops a cafe eavesdropper but does nothing against AitM phishing.
 5. A Windows laptop mistypes a file-server name, DNS has no answer, and an unknown device on the same network replies to the LLMNR query. Name the attack, and two settings that prevent or blunt it.
-6. Which single control in the AitM phishing table breaks the chain earliest without relying on a person noticing anything? Explain.
+6. Explain to a manager which one control in the AitM phishing table breaks the chain earliest without depending on a person noticing anything, and why.
 
 ## Common mistakes
 

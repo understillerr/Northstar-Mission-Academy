@@ -1,6 +1,6 @@
 # Lesson 12.7: Attack frameworks: kill chain and ATT&CK
 
-Module 12: Threats, attacks and threat modeling · about 105 minutes · status: published · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 105 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -73,7 +73,7 @@ In the table, EDR is endpoint detection and response: software on each computer 
 
 ### Check your understanding
 
-1. Why does the kill chain say the defender only has to break one link?
+1. Explain to a manager what the kill chain means by saying the defender only has to break one link.
 2. A phishing email is blocked by the mail filter. Which phase was the chain broken at, and why is that cheaper than detecting the attacker at actions on objectives?
 3. Give one kind of attack the kill chain describes poorly, and explain why.
 
@@ -293,7 +293,7 @@ Three pieces of `campaign.jq` are new. `--arg id C0057` sets the jq variable `$i
 
 4. Classify each as tactic, technique, sub-technique or procedure: (a) Lateral Movement; (b) `T1021.006` Windows Remote Management; (c) "connected from 10.20.30.17 to 10.20.40.31 with WinRM using jlee's account at 02:41"; (d) Remote Services.
 5. Why are detections built on techniques more durable than detections built on attacker IP addresses?
-6. The mapped timeline has no Discovery or Privilege Escalation events. What should the analyst conclude?
+6. A colleague reads the mapped timeline's empty Discovery and Privilege Escalation rows as "those never happened." Explain what the analyst should conclude instead.
 
 ## Injection, authorization and supply-chain attacks
 
@@ -349,7 +349,7 @@ Now reason through a Northstar case. The portal's export page checks that a user
 
 ### Check your understanding
 
-7. Why might an authorization bypass never appear in authentication logs or EDR alerts?
+7. A manager expects any authorization bypass to show up in authentication logs or EDR alerts. Explain why it might not.
 8. A legitimate, signed software update installs a backdoor on 400 Northstar machines. Which ATT&CK technique and sub-technique fit, and why does detection usually come from what the software does afterward?
 
 ## Common mistakes

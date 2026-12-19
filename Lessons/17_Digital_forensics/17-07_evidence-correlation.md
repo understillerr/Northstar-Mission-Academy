@@ -1,6 +1,6 @@
 # Lesson 17.7: Correlating evidence
 
-Module 17: Digital forensics · about 70 minutes · status: published · facts checked 2026-11-08
+Module 17: Digital forensics · about 70 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 
@@ -328,9 +328,9 @@ Our teaching merger starts after extraction, with small normalized JSON records.
 
 ### Check your understanding
 
-1. Why is converting a `-07:00` timestamp different from subtracting a measured two-minute clock error? What must stay in the record?
-2. Why doesn't a byte-identical timeline prove that the files02 archive was transferred?
-3. Two rows share a timestamp and an external address. What else do you need to establish before treating them as the same activity?
+1. Explain to a colleague why converting a `-07:00` timestamp is a different kind of change from subtracting a measured two-minute clock error, and what must stay in the record.
+2. A colleague says the byte-identical timeline proves the files02 archive was transferred. Explain why it doesn't.
+3. Two rows share a timestamp and an external address, and a colleague merges them as one activity. Explain what else they need to establish first.
 
 ## Common mistakes
 
