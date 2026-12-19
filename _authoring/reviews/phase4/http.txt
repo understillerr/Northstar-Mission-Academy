@@ -22,7 +22,9 @@ SOURCES:
 FOR OWNER: none
 PHASE-B FIXES 2026-12-18: Before you start links Lesson 3.9 for portal.py and the step scripts.
 PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was published), status reviewed until a release ships it.
+PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 3, 5, 6 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 HOW: as dns.txt.
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-12-18
+OWNER: yes 2026-12-19

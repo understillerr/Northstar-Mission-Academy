@@ -1,6 +1,6 @@
 # Lesson 2.3: Processes, threads and memory
 
-Module 2: How computers work · about 70 minutes · status: published · facts checked 2026-10-29
+Module 2: How computers work · about 70 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -135,9 +135,9 @@ Back to the 2:10 a.m. alert. The analyst's view is a process tree, exactly like 
 
 ### Check your understanding
 
-1. You run the same program twice. How many programs and how many processes are involved?
-2. Two threads in one process and two separate processes each run the same buggy code. In which case can one copy's bug corrupt the other copy's data, and why?
-3. In `ps` output, what does the PPID column tell an incident responder?
+1. A classmate mixes up "program" and "process." Use running the same program twice to explain the difference to them.
+2. Explain to a classmate why a bug can corrupt another copy's data when the copies are threads in one process, but not when they are separate processes.
+3. A new responder skips the PPID column in `ps` output. Explain what it gives them during an investigation.
 
 ## Virtual memory
 
@@ -220,9 +220,9 @@ Look at the first column of each line: the start and end address of the stack, i
 
 ### Check your understanding
 
-4. Two processes both use the virtual address `7fff4371a000`. Do they see the same data? Explain.
-5. A process shows a VmSize of 2 GB and a VmRSS of 50 MB. What does that tell you?
-6. Why does ASLR make some attacks harder?
+4. A classmate is surprised that two processes use the same virtual address `7fff4371a000`. Explain why they don't see each other's data.
+5. A colleague sees VmSize 2 GB and VmRSS 50 MB and worries the process is eating 2 GB of RAM. Explain what the two numbers really mean.
+6. Explain to a classmate what ASLR changes on each run and why that gets in an attacker's way.
 
 ## Stack, heap and allocation
 
@@ -289,9 +289,9 @@ This one file shows all three ideas from this lesson together: a private address
 
 ### Check your understanding
 
-7. A function's local variables are stored where, and what happens to that memory when the function returns?
-8. A program frees a block of heap memory and then keeps writing to it. Why is that dangerous?
-9. In a memory map, a region is marked `rwxp`. Why would an analyst look at it more closely?
+7. Explain to a classmate where a function's local variables live and why they're gone once the function returns.
+8. A developer says writing to heap memory after freeing it is harmless if the program doesn't crash. Explain why it's still dangerous.
+9. A colleague asks why you stopped on an `rwxp` region in a memory map. Explain what makes it worth a closer look.
 
 ## Common mistakes
 

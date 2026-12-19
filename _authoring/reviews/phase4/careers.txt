@@ -25,6 +25,8 @@ FOR OWNER:
 M1-DATE-FREE 2026-12-17: this lesson changed after its sign-off (FIXES above, no new fact: the three-year line and the CS0-004 code are already sourced below); Owner's yes for Module 1 (2026-12-17); status reviewed until a release ships it.
 PHASE-F FIXES 2026-12-19: new diagram 01-02-families-connect.svg in Security job families, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 8 and 12 (decision card in the Phase F thread); status reviewed until a release ships it.
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 4, 5 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 OWNER: yes 2026-12-19

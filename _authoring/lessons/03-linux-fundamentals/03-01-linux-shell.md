@@ -8,7 +8,7 @@ concepts:
   - Reading and searching files
   - Pipes, quoting and exit status
 minutes: 135
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -183,9 +183,9 @@ Notice the habit: `pwd` before you act, so you always know where a command will 
 
 ### Check your understanding
 
-1. You're in `/var/log`. What absolute path does the relative path `../tmp` point to?
-2. During an investigation, which two top-level directories would you check first for changed settings and for evidence of activity?
-3. Why is `/tmp` interesting to a defender?
+1. A classmate in `/var/log` thinks `../tmp` means `/tmp`. Explain where it really points and why.
+2. Explain to a new responder which two top-level directories they should check first on a Linux machine, and what each one tells them.
+3. A colleague asks why you always look in `/tmp` during an investigation. Explain it to them.
 
 ## Reading and searching files
 
@@ -292,9 +292,9 @@ Two habits from this example. Check the size before reading a file. And when `gr
 
 ### Check your understanding
 
-4. You want the 20 newest entries in a log. Which command do you use?
+4. A classmate uses `head` to find the latest log entries and wonders why they look old. Explain which command they want and why.
 5. You want to count logins from the address `10.20.0.1`, so you run `grep -c "10.20.0.1" portal.log`. It prints `3`, but no line in the log has that address. What did `grep` count, and what habit would have caught it?
-6. `grep "failed" portal.log` prints nothing, but the file contains failed logins. Why, and what option fixes it?
+6. A colleague's `grep "failed" portal.log` finds nothing, though they know there were failed logins. Explain what went wrong and how to fix it.
 
 ## Pipes, quoting and exit status
 
@@ -489,9 +489,9 @@ The count is the same, but the status on the last line is now the failure from `
 
 ### Check your understanding
 
-7. In the ranking pipeline, why does `sort` come before `uniq -c`?
-8. A script runs `grep "Failed" /var/log/portal.log` and reports "no failed logins" whenever the exit status isn't 0. What's wrong with that, and what should it check?
-9. A file is named `Q3 report.txt`. Write a command that prints its first two lines.
+7. A classmate dropped `sort` from the ranking pipeline and now sees the same address counted several times. Explain why `sort` has to come before `uniq -c`.
+8. A colleague's script reports "no failed logins" whenever `grep` exits with anything but 0. Explain the case where it lies and what it should check.
+9. A classmate's `head -n 2 Q3 report.txt` fails with two errors. Explain why and how to fix the command.
 
 ## Common mistakes
 

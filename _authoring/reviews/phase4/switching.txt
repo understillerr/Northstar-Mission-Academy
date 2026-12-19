@@ -22,7 +22,9 @@ SOURCES:
 - DISA Layer 2 Switch SRG V3R4, 2026-02-12: V-206665 static trunks, V-206671 native VLAN not default, V-206672 no ports in the native VLAN, plus BPDU Guard, Root Guard, DHCP snooping, DAI and access-port rules: stigviewer.com (WebFetch)
 - 802.1Q tag 4 bytes, 12-bit VLAN ID: wiki.wireshark.org VLAN (link 200) and the decoded tag 001e in the WSL2 capture
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 5 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 HOW: see packet-capture.txt
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-12-12
+OWNER: yes 2026-12-19

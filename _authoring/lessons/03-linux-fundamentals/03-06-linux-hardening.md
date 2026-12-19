@@ -9,7 +9,7 @@ concepts:
   - Updates and rollback
   - Kernel modules and rootkits
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -148,8 +148,8 @@ On a Red Hat family system, the equivalent first check is `getenforce`, which sh
 ### Check your understanding
 
 1. A file's owner can change its permissions at will. Is that discretionary or mandatory access control, and why does it matter when a program is compromised?
-2. A colleague puts the web server's AppArmor profile into complain mode to fix an error, then forgets about it. What protection has the server lost?
-3. Why is "the AppArmor module is loaded" not enough evidence that the web server is confined?
+2. A colleague switched the web server's AppArmor profile to complain mode to fix an error and never switched it back. Explain what protection the server has lost.
+3. A colleague says the web server is confined because the AppArmor module is loaded. Explain what else you'd need to see.
 
 ## Linux capabilities
 
@@ -241,7 +241,7 @@ The defender's lesson: when you review a server, list file capabilities with `ge
 
 ### Check your understanding
 
-4. Why is giving `ping` the `cap_net_raw` capability safer than making it run as root?
+4. Explain to a colleague why giving `ping` the `cap_net_raw` capability is safer than letting it run as root.
 5. A web server's program file shows `cap_net_bind_service=ep` in `getcap`. What do the `e` and the `p` mean, and what does this let the server do without being root?
 6. A review finds a custom backup script's program file holding `cap_sys_admin`. Why should that be treated as a serious finding?
 
@@ -359,8 +359,8 @@ If you get a listing, the log of each run is in that folder and you can read it 
 
 ### Check your understanding
 
-7. On a default Ubuntu system, why might a kernel security fix be installed but not yet protecting the machine?
-8. Your team holds a package because its update breaks the portal. What two things should be recorded with that hold, and why?
+7. A colleague confirms a kernel security fix is installed on an Ubuntu server and closes the ticket. Explain why the server may still be exposed.
+8. A teammate held a package because its update breaks the portal, with no other notes. Explain what should be recorded with the hold and why.
 
 ## Kernel modules and rootkits
 
@@ -592,7 +592,7 @@ Both scanners ran inside the system they were checking. A kernel rootkit that ho
 ### Check your understanding
 
 9. On the portal server, `ps`, `ls` and `ss` all show nothing unusual, but the network monitor sees traffic to an unknown address. Why doesn't the agreement of those three tools clear the server?
-10. `lsmod` and the `initstate` folders in `/sys/module` list the same 17 modules. What does that show, and what doesn't it?
+10. A colleague says the server has no rootkit because `lsmod` and `/sys/module` list the same 17 modules. Explain what that comparison shows and what it can't.
 11. rkhunter warns about a hidden file in `/etc`. What do you do before deciding anything, and why is running `rkhunter --propupd` straight away the wrong first move?
 
 ## Common mistakes

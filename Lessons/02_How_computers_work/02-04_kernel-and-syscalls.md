@@ -1,6 +1,6 @@
 # Lesson 2.4: The kernel boundary
 
-Module 2: How computers work · about 70 minutes · status: published · facts checked 2026-10-29
+Module 2: How computers work · about 70 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -133,9 +133,9 @@ The first three numbers are time measurements. Read the fourth and fifth: the nu
 
 ### Check your understanding
 
-1. Why can't a user-mode program read another program's memory directly, even if it runs as an administrator?
+1. A classmate thinks running a program as administrator lets it read any process's memory directly. Explain what actually stops it.
 2. In the `/etc/shadow` trace, which part of the system made the decision to refuse, and how can you tell from the output?
-3. Why are kernel updates treated as security updates?
+3. A manager asks why kernel updates get the same urgency as security patches. Explain it to them.
 
 ## PATH, environment and dependencies
 
@@ -281,9 +281,9 @@ Then clean up the demo with `rm -r /tmp/demo`. `rm -r` deletes a folder and ever
 
 ### Check your understanding
 
-4. Two folders in your PATH both contain a program called `backup`. Which one runs, and how would you check?
-5. Why does the Linux dynamic linker ignore `LD_LIBRARY_PATH` for set-user-ID programs?
-6. A lab account's PATH prints as `.:/usr/local/bin:/usr/bin:/bin`. What is the risk, and what would you change?
+4. A colleague runs `backup` and gets an old version, though a newer one is installed in another PATH folder. Explain why, and how they can see which one runs.
+5. Explain to a classmate what could go wrong if the dynamic linker honored `LD_LIBRARY_PATH` for set-user-ID programs.
+6. A lab account's PATH starts with `.`, as in `.:/usr/local/bin:/usr/bin:/bin`. Explain to its owner how that could be abused and what to change.
 
 ## Common mistakes
 

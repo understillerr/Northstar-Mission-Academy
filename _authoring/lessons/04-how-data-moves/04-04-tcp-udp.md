@@ -7,7 +7,7 @@ concepts:
   - TCP state and delivery
   - UDP, ports and sockets
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -258,8 +258,8 @@ Hold on to port 5432. Something *was* listening on it: `portal-services.sh` star
 
 ### Check your understanding
 
-1. In the handshake above, the `ack` number in the portal's SYN-ACK is one more than the workstation's starting sequence number. Why one more?
-2. A server shows hundreds of connections in CLOSE-WAIT that never go away. Which side has stopped doing its job, and what is it failing to do?
+1. Explain to a classmate why the portal's SYN-ACK acknowledges the workstation's starting sequence number plus one.
+2. A colleague blames clients for hundreds of CLOSE-WAIT connections that never clear on a server. Explain which side is really at fault and what it isn't doing.
 3. You send a SYN to a host and get a RST back. What two things have you learned about the host and the port?
 
 ## UDP, ports and sockets
@@ -442,7 +442,7 @@ The fix the IT lead wrote up: stop and remove the program on port 9000, confirm 
 
 4. Two browser tabs on the same workstation are connected to the same web server on port 443 at the same time. Which part of the 5-tuple is different between the two connections?
 5. A service shows `127.0.0.1:6379` in `ss -tlnp`. Another shows `0.0.0.0:6379` on a different host. Which one can a machine elsewhere on the network connect to, and why?
-6. Why does `ss -ulnp` show `UNCONN` instead of `LISTEN`?
+6. A classmate expects `ss -ulnp` to show UDP sockets in LISTEN and sees UNCONN instead. Explain why.
 
 ## Common mistakes
 

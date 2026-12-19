@@ -1,6 +1,6 @@
 # Lesson 3.3: Software and package trust
 
-Module 3: Linux fundamentals · about 80 minutes · status: published · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 80 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -149,7 +149,7 @@ Your answer to the IT lead: `/usr/bin/ssh` is part of `openssh-client`, version 
 
 1. A colleague hands you a file named `tool.deb` and says dpkg can install it directly. Which jobs will dpkg do, and which job that APT normally does will be missing?
 2. You find a program in `/usr/bin` that `dpkg -S` says no package owns. What does that tell you, and what doesn't it tell you?
-3. `apt-cache policy` shows Installed and Candidate are different versions. What does that mean, and which command would close the gap?
+3. A colleague sees different Installed and Candidate versions in `apt-cache policy` and isn't sure what to do. Explain what it means and how to close the gap.
 
 ## Repository trust
 
@@ -450,7 +450,7 @@ No lines means no program file in the package differs from what dpkg installed. 
 
 ### Check your understanding
 
-4. APT shows `http://` repository addresses. Why doesn't that let an attacker on the network swap in a malicious package?
+4. A colleague is alarmed that APT fetches packages over `http://`. Explain why an attacker on the network still can't slip in a malicious package.
 5. A software vendor's build server is compromised, and the vendor publishes a malicious update to its repository, signed with its real key. Which of APT's checks fail on your machine? Name one other failure the signed chain can't catch.
 6. What does the Signed-By option add, compared with a key that every repository can use?
 

@@ -1,6 +1,6 @@
 # Lesson 3.5: Linux logging and auditing
 
-Module 3: Linux fundamentals · about 95 minutes · status: published · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 95 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -338,7 +338,7 @@ Two defenses don't depend on the server's own disk. Copy logs to another machine
 
 1. A colleague copies `awk '{print $1, $2, $3, $9, $11, $7}'` from the worked example and runs it on the `Accepted` lines of a current Ubuntu server's authentication log. The account names don't appear. Which file is that, what about it explains the result, and which fields hold the account, address and method there?
 2. A log line reads `Oct 28 02:33:52 ...`. What two pieces of information are missing for an evidence note, and how would you find them?
-3. In the worked example, why is "jlee logged in at 02:33" a statement about an account and not about a person?
+3. A manager reads "jlee logged in at 02:33" and wants to ask jlee why they were working at night. Explain what the log line does and doesn't prove.
 
 ## Auditing with auditd
 
@@ -470,9 +470,9 @@ Logs are evidence, and evidence has limits:
 
 ### Check your understanding
 
-4. Why might you choose `-p wa` instead of `-p rwa` when watching `/etc/shadow`?
+4. A colleague wants to watch `/etc/shadow` with `-p rwa`. Explain why `-p wa` is usually the better choice.
 5. What does a search key let you do later, and which tool uses it?
-6. An analyst checks the audit log and finds no record of anyone changing `/etc/passwd` last week. What should they check before writing "nobody changed it"?
+6. An analyst found no audit record of changes to `/etc/passwd` last week and is about to write "nobody changed it." Explain what they must check first.
 
 ## Common mistakes
 

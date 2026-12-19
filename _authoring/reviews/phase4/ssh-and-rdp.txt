@@ -26,7 +26,9 @@ SOURCES:
 - AA23-061A BlackSuit: RDP compromise second most common vector, about 13.3 percent, updated August 27, 2024, MFA, disable unused ports, segment networks: cisa.gov (WebFetch)
 - openssh-server is its own package, 1:9.6p1-3ubuntu13.20 in noble-updates: noble Packages.gz
 FOR OWNER: none (the guest-only outputs were reproduced; the guest install and systemctl lines were read, not run)
+PHASE-G FIXES 2026-12-19: Check your understanding question 3 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 HOW: as dns.txt, plus the extracted sshd (wslextra5.sh, wslextra5b.sh in phase4-m5-backup).
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

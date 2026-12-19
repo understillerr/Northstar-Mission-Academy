@@ -131,8 +131,8 @@ The same method works on any posting: verbs first, family second, requirements a
 
 ### Check your understanding
 
-1. A posting titled "Cyber Analyst" lists these duties: maintain the risk register, map controls to NIST and ISO frameworks, and prepare evidence for annual audits. Which job family is it?
-2. Why is it more reliable to choose a career direction by duties than by job title?
+1. A friend applying for a "Cyber Analyst" job says it must be SOC work. The duties are the risk register, mapping controls to NIST and ISO, and audit evidence. Explain to them which job family this really is and how you can tell.
+2. A classmate is picking jobs to apply for by the most exciting titles. Explain to them why reading the duties is the better guide.
 3. A SOC analyst escalates a confirmed compromise. Which job family usually takes the case next, and what is one piece of evidence that family produces?
 
 ## Entry routes and certifications
@@ -213,8 +213,8 @@ Notice what the plan does: it starts from her real strengths, follows the certif
 
 ### Check your understanding
 
-4. A beginner with no IT experience asks whether to take CySA+ first because it is "more advanced and will impress employers." Using CompTIA's own recommendations, what would you tell them?
-5. According to the BLS, what do many information security analysts do before their first security role, and what does that suggest about entry routes?
+4. A beginner with no IT experience plans to start with CySA+ to impress employers. Explain to them, using CompTIA's own recommended experience, where they should start instead.
+5. A friend worries that taking a help desk or sysadmin job first is a detour from security. Explain what the BLS says about how analysts get in and what that means for them.
 6. Name two things a certification does not prove to an employer, and one kind of evidence that does.
 
 ## Common mistakes

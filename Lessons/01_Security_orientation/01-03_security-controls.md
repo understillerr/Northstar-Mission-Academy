@@ -80,9 +80,9 @@ Now look at what's missing. Every preventive control is about logins and doors. 
 
 ### Check your understanding
 
-1. A security camera records the lobby, and staff review the footage after a reported theft. Give its category and type.
-2. A legacy lab instrument can't be patched, so Northstar puts it on an isolated network segment that only one workstation can reach. What type of control is the network isolation, and why?
-3. Why is it useful to classify controls by both category and type, instead of just listing them?
+1. Staff review lobby camera footage after a reported theft. Explain to a colleague how you'd classify the camera by category and type for this use, and why the use matters.
+2. Explain to a colleague why isolating an unpatchable lab instrument on its own segment counts as a compensating control rather than a preventive one alone.
+3. A manager has a plain list of 40 controls and asks why you want to sort them by category and by type. Explain what each view would show them.
 
 ## Defense in depth and separation of duties
 
@@ -125,7 +125,7 @@ The lesson: Twitter had layers, but they all failed the same way (a fooled emplo
 ### Check your understanding
 
 4. Northstar's portal is protected by a firewall, a password plus a phone-app code, and nightly backups. An attacker phishes a scientist's password and code, logs in, and quietly copies data for a week. Which layers did the attacker get past, which layer never came into play, and what type of control is missing?
-5. One administrator at Northstar can create user accounts and can also delete the audit logs that record account creation. What principle is broken, and what is the risk?
+5. Explain to a new administrator why the same person shouldn't both create user accounts and be able to delete the logs that record account creation.
 6. Northstar's finance clerk can add a new supplier to the payment system and can also approve payments to suppliers. Describe how this could be misused. Then propose one fix that is set up in advance and one that applies at the moment of the action.
 
 ## Least privilege and least functionality
@@ -170,8 +170,8 @@ After these changes the server does the same job for its users. What changed is 
 ### Check your understanding
 
 7. A web application runs as the system's administrator account "so permission errors don't happen." Which principle does this break, and what happens if an attacker exploits the application?
-8. A new laptop ships with a remote-desktop service, a game store and a file-sharing service turned on. The user needs none of them. Which principle applies, and what should be done?
-9. Why might applying least privilege mean giving an administrator *two* accounts instead of one?
+8. A user says the extra services on their new laptop do no harm if they never use them. Explain the principle that disagrees and what you'd do with the remote-desktop, game store and file-sharing services.
+9. An administrator complains that having a separate admin account is a hassle. Explain to them what the second account protects against.
 
 ## Common mistakes
 

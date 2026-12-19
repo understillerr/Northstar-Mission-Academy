@@ -1,6 +1,6 @@
 # Lesson 3.2: Users, groups and permissions
 
-Module 3: Linux fundamentals · about 130 minutes · status: published · facts checked 2026-12-17
+Module 3: Linux fundamentals · about 130 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -172,7 +172,7 @@ The others set is now `---`. Only the owner can write and only the owner and gro
 ### Check your understanding
 
 1. A file shows `-rw-r-----` with owner `maria` and group `lab`. Can `ahmed`, who is in `lab`, change it? Can `chen`, who isn't in `lab`, read it?
-2. A user has write permission on a file but not on the directory it's in. Can they change the file's contents? Can they delete it?
+2. A user has write permission on a file but not on its directory. Explain to them which of changing the file and deleting it they can do, and why the answers differ.
 3. What mode does a new file get if a program requests `666` and the umask is `077`?
 
 ## Special permissions
@@ -301,7 +301,7 @@ The `s` is gone, `shared` is no longer world-writable, and the last `find` print
 
 4. In `-rwsr-xr-x`, what does the `s` mean, and whose privileges does the program run with?
 5. Why does `/tmp` need the sticky bit when it's writable by everyone?
-6. Why was removing the setuid bit an effective temporary mitigation for the pkexec flaw?
+6. Explain to a colleague why removing the setuid bit from pkexec was enough to stop the flaw from giving users root, before a patch existed.
 
 ## Changing permissions safely
 
@@ -430,8 +430,8 @@ The kernel refuses, because your account isn't a member of the `root` group. Giv
 
 ### Check your understanding
 
-7. Why can't an ordinary user use `chown` to give one of their files to another user?
-8. Name two ways sudo is safer than logging in as root.
+7. A user wants to hand a file to a colleague with `chown` and gets "Operation not permitted." Explain why Linux refuses.
+8. A colleague logs in as root for all admin work because sudo feels slower. Explain what they give up by not using sudo.
 9. A teammate runs `chmod -R 644 project` to tidy up a folder, and now nobody can get into it. Why, and what single command would have set the files and the folders correctly?
 
 ## Common mistakes
@@ -697,7 +697,7 @@ ls /srv/projects/genome
 5. **To stop users deleting each other's files.** Everyone can write to `/tmp`, so without the sticky bit anyone could delete or rename anyone's files there. The sticky bit limits that to each file's owner, plus the directory's owner and root.
 6. **It removed the path to root.** The flaw mattered because pkexec ran as root. Without the setuid bit, pkexec runs with the ordinary user's own privileges, so the flaw no longer gave them root.
 7. **Only a privileged process may change a file's owner.** Otherwise users could hand files to others, for example to dodge disk quotas or make someone else look responsible for a file.
-8. **Any two of these:** it grants root for one command instead of a whole session; the policy can allow only specific commands; it records who ran what.
+8. **The limits and the record sudo adds.** Sudo grants root for one command instead of a whole session, its policy can allow only specific commands, and it records who ran what. A root login gives none of those.
 9. **The folder lost its execute bit.** `644` has no `x`, and on a directory `x` is the permission to enter it and reach what's inside. `chmod -R u=rwX,go=rX project` would have worked: capital `X` gives execute only to directories and to files that were already executable.
 
 **Try it answers.**

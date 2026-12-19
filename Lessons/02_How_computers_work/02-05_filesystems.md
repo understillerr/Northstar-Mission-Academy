@@ -1,6 +1,6 @@
 # Lesson 2.5: Files and filesystems
 
-Module 2: How computers work · about 65 minutes · status: published · facts checked 2026-10-29
+Module 2: How computers work · about 65 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -169,8 +169,8 @@ The data survived: the inode still has one name, `hardlink.txt`, and its link co
 ### Check your understanding
 
 1. A suspicious file has a modification time of March 2023 and a change time of last night. Give two explanations that fit, one malicious and one harmless. Why can't the user simply set the change time too?
-2. Two names in a folder show the same inode number in `ls -li`. What does that tell you, and what happens to the data if you delete one of them?
-3. Why is "check for alternate data streams" part of examining a suspicious file on Windows?
+2. A colleague sees two names with the same inode number in `ls -li` and deletes one to free space. Explain what those names are and why the space may not come back.
+3. A new examiner opened a suspicious Windows file and saw nothing odd. Explain why they should still check for alternate data streams.
 
 ## Partitions, filesystems and mounts
 
@@ -262,8 +262,8 @@ C:\ on /mnt/c type 9p (rw,noatime,aname=drvfs;path=C:\;uid=1000;gid=1000;symlink
 ### Check your understanding
 
 4. `lsblk` shows a brand-new, blank partition, `sdb1`, with no mount point, and nobody can save files to it. Which two things must happen before it can hold files, and what does each one do?
-5. An attacker can write files to a directory mounted with `noexec`. What does the mount option stop, and what doesn't it stop?
-6. Why might evidence on a `tmpfs` filesystem need to be collected before a machine is rebooted?
+5. A colleague says mounting `/tmp` with `noexec` stops an attacker who can write there. Explain what the option blocks and what the attacker can still do.
+6. Explain to a responder why files on a `tmpfs` filesystem have to be collected before anyone reboots the machine.
 
 ## Common mistakes
 

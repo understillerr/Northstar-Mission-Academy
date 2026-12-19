@@ -24,7 +24,9 @@ SOURCES:
 - 127.0.0.53 stub: systemd-resolved.service(8) noble; WSL dnsTunneling default true and nameserver 10.255.255.254: learn.microsoft.com wsl-config (WebFetch); WSL run printed nameserver 10.255.255.254
 - /etc/netns/NAME files: ip-netns(8) noble iproute2 6.1.0; only mapped IDs usable: user_namespaces(7), setuid(2) EINVAL (manpages 6.7)
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 3, 5, 6 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 HOW: blocks run by reviews\phase4-m5-backup\runblocks5.py (runblocks4.py unchanged) through wslrun5.sh in Owner's WSL2 Ubuntu 24.04 as learner, in a throwaway HOME under /tmp/m5rev, outputs compared after masking per-run values (maskcmp.py in the VM scratch; the numbers the lesson teaches checked by hand); and on the device VM. Man pages from Ubuntu 24.04 (noble) packages extracted with dpkg-deb -x on the VM (nothing installed). RFC text files downloaded on the author's PC (getrfc5.ps1, phase4-m5-backup\rfc). Links: 127 URLs requested from the author's PC (linkcheck5.ps1, m5-linkstatus.txt).
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

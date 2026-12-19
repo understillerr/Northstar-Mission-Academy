@@ -129,9 +129,9 @@ Five sentences: what happened, impact, status, unknowns with a time frame, and a
 
 ### Check your understanding
 
-1. A note says "Checked the firewall, nothing suspicious." Name three evidence-note fields it's missing.
+1. A teammate's note reads "Checked the firewall, nothing suspicious." Explain to them what a reader can't tell from it and which fields they should add.
 2. A staff member in Phoenix (UTC-07:00) says a strange pop-up appeared at 18:50 on October 23. The portal log shows a login to their account at 01:47 UTC on October 24. Which happened first, and by how many minutes?
-3. An executive summary includes the sentence "Correlation of auth.log events with the 203.0.113.45 IOC yielded one true positive." What's wrong with it, and how would you rewrite it?
+3. A colleague's executive summary says "Correlation of auth.log events with the 203.0.113.45 IOC yielded one true positive." Explain why an executive would struggle with it and give them a rewrite.
 
 ## Diagrams and handoffs
 
@@ -215,8 +215,8 @@ Notice how the handoff repeats nothing the evidence notes already say. It links 
 
 ### Check your understanding
 
-4. A diagram has five unlabeled boxes connected by plain lines. Name two things you'd add first, and why.
-5. What makes a trust boundary worth marking on a security diagram?
+4. A colleague shows you a diagram of five unlabeled boxes joined by plain lines. Explain what you'd ask them to add first and how each addition helps a reader.
+5. A teammate asks why you keep drawing dashed lines for trust boundaries on every diagram. Explain what those lines tell a reader.
 6. A handoff says "Still looking at the logs, more tomorrow." Rewrite it so the next person could continue without contacting you. You can invent reasonable details.
 
 ## Common mistakes

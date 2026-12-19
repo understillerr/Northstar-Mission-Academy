@@ -143,7 +143,7 @@ Now test it. While signed in, you see that the laptop has a saved connection to 
 
 ### Check your understanding
 
-4. Why is permission from a colleague who uses a system potentially insufficient?
+4. A colleague who uses the portal every day says you can test it. Explain to them why their OK may not be enough.
 5. A letter authorizes a read-only review of the computer named `lab.example` on Saturday. (Names ending in `.example` are set aside for examples and belong to no real organization.) Is changing an account on a different computer, `mail.example`, on Sunday covered? Name every limit that is broken.
 6. An office manager at a small company sends you this message: "Sure, go ahead and test our site this week." Using the five questions from the worked example, list what is missing.
 

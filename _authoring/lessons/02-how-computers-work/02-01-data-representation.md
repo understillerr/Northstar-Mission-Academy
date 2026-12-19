@@ -7,7 +7,7 @@ concepts:
   - Binary and hexadecimal
   - Encodings and endianness
 minutes: 70
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -155,8 +155,8 @@ The same check works for other formats, because many of them define their own si
 ### Check your understanding
 
 1. Convert the decimal number 37 to binary and to hex. Show your steps.
-2. Why does every byte take exactly two hex digits?
-3. A file called `photo.jpg` begins with the bytes `7f 45 4c 46`. What is it really, and why does that matter?
+2. Explain to a classmate why a byte is always written as exactly two hex digits, never one or three.
+3. A colleague opened `photo.jpg` in a hex viewer and saw it start `7f 45 4c 46`. Explain to them what the file really is and why the mismatch is a warning sign.
 
 ## Encodings and endianness
 
@@ -311,8 +311,8 @@ python3 -c "import urllib.parse; print(urllib.parse.unquote('%2e%2e%2f%2e%2e%2fe
 ### Check your understanding
 
 4. How many bytes does UTF-8 use for the letter "A", and why is plain English text identical in ASCII and UTF-8?
-5. A colleague says a configuration file is safe because the database password in it is Base64-encoded. What's wrong with that?
-6. The four bytes `2c 01 00 00` hold a little-endian 4-byte number. What is its value in hex and in decimal?
+5. A developer stored a database password Base64-encoded and calls the file safe. Explain to them why it isn't.
+6. Explain to a classmate, step by step, how to read the little-endian bytes `2c 01 00 00` as a hex value and a decimal number.
 
 ## Common mistakes
 

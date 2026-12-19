@@ -1,6 +1,6 @@
 # Lesson 5.2: DHCP, ICMP and NTP
 
-Module 5: Core network services · about 95 minutes · status: published · facts checked 2026-10-30
+Module 5: Core network services · about 95 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -271,8 +271,8 @@ This is the evidence that answers "whose laptop?": a MAC address, an IP address 
 
 ### Check your understanding
 
-1. Why does a DHCP client send its Discover from 0.0.0.0 to 255.255.255.255?
-2. A client got a 3,600-second lease. When will it first try to renew, assuming the RFC 2131 defaults?
+1. Explain to a classmate why a DHCP Discover goes from 0.0.0.0 to 255.255.255.255.
+2. A client gets a 3,600-second lease. Explain to a classmate when it first tries to renew under the RFC 2131 defaults, and why then.
 3. A rogue DHCP server hands out the correct addresses but sets option 6 to an attacker's machine. What can the attacker now do, and what switch feature prevents the rogue server's replies from reaching clients?
 
 ## ICMP and ICMPv6
@@ -491,7 +491,7 @@ Each probe uses the next destination port up from 33435, so traceroute can match
 
 4. A ping to a server reports "Destination Host Unreachable" from your default gateway's address. Did your echo request reach the server? What does the source of the error tell you?
 5. A colleague proposes dropping all ICMPv6 at Northstar's firewall "to be safe." Name two things that would break.
-6. During a hunt, you find a workstation sending thousands of 1,000-byte echo requests per hour to one internet address. Why is that suspicious, and which ATT&CK technique describes it?
+6. A workstation sends thousands of 1,000-byte echo requests an hour to one internet address. Explain to a colleague why that's suspicious and which ATT&CK technique fits.
 
 ## NTP and time evidence
 
@@ -681,7 +681,7 @@ On a real system running chrony, `chronyc tracking` shows the current offset and
 ### Check your understanding
 
 7. A client sends at t1 = 100.000, the server receives at t2 = 160.010, the server replies at t3 = 160.012 and the client receives at t4 = 100.022 (all in seconds). What is the clock offset, and which clock is ahead?
-8. Why would an attacker who can shift a domain-joined workstation's clock by ten minutes cause login failures?
+8. Explain to a colleague how an attacker who shifts a domain-joined workstation's clock by ten minutes can make its logins fail.
 9. What does NTS protect, and what kind of attack does RFC 8915 say it can't stop?
 
 ## Common mistakes

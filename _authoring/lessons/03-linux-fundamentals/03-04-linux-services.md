@@ -8,7 +8,7 @@ concepts:
   - Processes, signals and resources
   - Services, timers and the journal
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -225,8 +225,8 @@ Pausing has a real use in security work. If a process looks malicious, `SIGSTOP`
 ### Check your understanding
 
 1. You send `SIGTERM` to a process and it ignores it. Why might that be, and what do you send next?
-2. A service log says a worker process exited with status 137. What happened to it?
-3. Why might an investigator send `SIGSTOP` to a suspicious process instead of `SIGKILL`?
+2. A colleague sees "exited with status 137" in a service log and asks what it means. Explain how to read it and what might have caused it.
+3. A teammate wants to `SIGKILL` a suspicious process straight away. Explain why sending `SIGSTOP` first might be better.
 
 ## Services, timers and the journal
 

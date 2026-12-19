@@ -7,7 +7,7 @@ concepts:
   - SNMP monitoring
   - Default ports and identification
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -125,8 +125,8 @@ Separate the pieces the way you learned in [What security protects](lesson:cia-a
 
 ### Check your understanding
 
-1. A manager sends a request to an agent asking for OID 1.3.6.1.2.1.1.5.0. Using RFC 3418's `sysName ::= { system 5 }`, what is it asking for?
-2. Why does capturing one SNMPv2c packet on a network give an attacker more than it would for an SNMPv3 packet with authentication and privacy?
+1. Explain to a classmate how to decode OID 1.3.6.1.2.1.1.5.0 using RFC 3418's `sysName ::= { system 5 }`, and what the manager is asking for.
+2. A colleague says SNMPv2c and SNMPv3 are equally safe on an internal network. Explain what one captured packet of each gives an attacker.
 3. Northstar's printers support only SNMPv1. Name two things you could do, short of replacing them, to reduce the risk.
 
 ## Default ports and identification
@@ -386,8 +386,8 @@ Fingerprinting tools such as Nmap run probes like these automatically across man
 
 ### Check your understanding
 
-4. A scan report says "port 443 open: HTTPS." What evidence would you collect before writing that into Northstar's inventory?
-5. Why does `nc` return a banner from port 2222 but nothing at all from port 8443?
+4. A colleague wants to copy a scan's "port 443 open: HTTPS" straight into Northstar's inventory. Explain what evidence they should collect first.
+5. A classmate gets a banner from `nc` on port 2222 and silence on port 8443, and thinks 8443 is broken. Explain what's really going on.
 6. The `Server` header says `nginx`, but `ss -tlnp` on the host shows the process is `python3`. Which do you trust more, and why?
 
 ## Common mistakes

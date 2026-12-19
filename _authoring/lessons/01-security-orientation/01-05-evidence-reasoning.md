@@ -89,7 +89,7 @@ Notice what changed. "Are we being hacked?" has no starting point. The scoped qu
 
 1. A user reports "email is broken." Write three scoping questions you would ask first.
 2. Why is it useful when a problem happens on your device but not the user's, or the reverse?
-3. You can't reproduce a problem that a user reported once yesterday. What should you write down?
+3. A user reported a problem once yesterday and you can't make it happen today. Explain to a colleague what your note should still say, and why that note is useful.
 
 ## Hypotheses and controlled tests
 
@@ -141,7 +141,7 @@ The analyst writes five competing hypotheses, each with what it predicts. Two of
 ### Check your understanding
 
 4. Why is "the network is bad" not a useful hypothesis? Rewrite it as one that could be tested.
-5. A colleague restarts the firewall, clears the browser cache and updates the portal software at the same time, and the problem goes away. What can and can't you conclude?
+5. A colleague changed three things at once and the problem went away. Explain to them what they can and can't now claim about the cause, and why that matters if it comes back.
 6. When might running a test be the wrong first step, even if the test would be informative?
 
 ## Evidence, uncertainty and reproducibility
@@ -228,8 +228,8 @@ Every statement is either an observation with a time, or an inference labeled as
 ### Check your understanding
 
 7. Label each as an observation or an inference: (a) "The login came from an IP address in another country." (b) "The account was compromised." (c) "The user's password was changed at 14:02."
-8. Why should a note record the hypotheses you rejected?
-9. What's wrong with the sentence "It is likely, with high confidence, that the account was compromised"?
+8. A colleague thinks a finding note only needs the explanation that turned out to be right. Explain why the rejected hypotheses belong in it too.
+9. A draft report says "It is likely, with high confidence, that the account was compromised." Explain to its author what's confusing about the sentence and how to fix it.
 
 ## Common mistakes
 

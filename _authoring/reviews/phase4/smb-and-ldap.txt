@@ -22,7 +22,9 @@ SOURCES:
 - 445 microsoft-ds, 137 to 139 netbios-ns/dgm/ssn, 389 ldap, 636 "ldap protocol over TLS/SSL": IANA ports CSV
 - Scopes baseObject, singleLevel, wholeSubtree; port 389: RFC 4511; "not suitable for authentication in environments without confidentiality protection", unauthenticated bind, servers SHOULD by default fail it, StartTLS first, three mechanisms of the simple bind method: RFC 4513; the five escaped characters 0x2a, 0x28, 0x29, 0x5c, 0x00: RFC 4515 line 215
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding question 4 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 HOW: as dns.txt.
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

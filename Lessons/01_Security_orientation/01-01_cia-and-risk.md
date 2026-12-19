@@ -1,6 +1,6 @@
 # Lesson 1.1: What security protects
 
-Module 1: Security orientation · about 90 minutes · status: published · facts checked 2026-10-29
+Module 1: Security orientation · about 90 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -100,9 +100,9 @@ Real incidents often hit more than one property. Ransomware gangs today commonly
 
 ### Check your understanding
 
-1. A hospital's records system is up and accurate, but a cleaner photographs a patient chart left on a desk. Which property failed?
-2. An attacker can't read a company's payroll file but deletes it, and the last backup is a month old. Which properties are affected?
-3. Why can an integrity failure be more dangerous than an outage, even though the outage is more visible?
+1. A cleaner photographs a patient chart left on a desk, but the records system stays up and accurate. Explain to a new colleague which property failed and why the other two didn't.
+2. An attacker who can't read a payroll file deletes it, and the last backup is a month old. Walk a colleague through each of the three properties and say whether it was affected.
+3. A manager says outages are always the worst failures because everyone notices them. Explain to them how a quiet integrity failure can do more harm.
 
 ## Threats, vulnerabilities and exploits
 
@@ -148,7 +148,7 @@ Now look at what the investigation found went wrong. GAO listed four factors: Eq
 
 4. A company's server room is in a basement in a flood zone, and the region gets a heavy storm. Identify the threat and the vulnerability. Is there an exploit?
 5. In the Equifax breach, what fix would have closed the original vulnerability, and how long was it available before the attackers got in?
-6. Is "the attackers" a threat, a vulnerability or an exploit?
+6. In the breach story, a teammate calls the attackers "the vulnerability." Explain how you'd sort the attackers, the unpatched portal and the attack code into threat, vulnerability and exploit.
 
 ## Risk and uncertainty
 
@@ -209,7 +209,7 @@ A confident-looking number that hides uncertainty is worse than an honest range.
 
 ### Check your understanding
 
-7. A vulnerability exists on a laptop that is powered off and locked in a safe. Why is the risk low even though the vulnerability is real?
+7. Explain to a colleague how a real, unpatched vulnerability on a laptop can still be low risk while the laptop is powered off and locked in a safe.
 8. Two risks both score 12. One is likelihood 4 and impact 3, a day of disrupted office work. The other is likelihood 3 and impact 4, where the harm is hundreds of staff not being paid on time. Why might you still treat them differently?
 9. Your manager asks for the likelihood of a risk and you honestly think it's somewhere between 2 and 4. What should you tell them?
 

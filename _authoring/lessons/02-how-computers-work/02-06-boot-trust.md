@@ -8,7 +8,7 @@ concepts:
   - Firmware and the chain of trust
   - TPM, measured boot and recovery
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -141,8 +141,8 @@ Both agree: this PC boots through UEFI firmware with Secure Boot turned on.
 ### Check your understanding
 
 1. Put the four stages from power-on to a running operating system in order. Then say which stage your antivirus starts in, and what that means for malware sitting in stage 2.
-2. A boot loader appears in both the db and the dbx. Will the firmware run it? Why?
-3. Secure Boot is on. Does that mean every boot loader the firmware runs is free of security bugs? Explain.
+2. Explain to a classmate what the firmware does with a boot loader that is listed in both the db and the dbx.
+3. A manager says Secure Boot being on means the boot loaders are safe. Explain what Secure Boot does and doesn't check.
 
 ## Firmware and the chain of trust
 
@@ -200,8 +200,8 @@ That is the result from the same Windows 11 desktop on November 12, 2026: the 20
 
 ### Check your understanding
 
-4. In your own words, why is a compromised boot loader more dangerous than a compromised application?
-5. A team patched every PC against CVE-2022-21894. According to the NSA, why weren't they fully protected?
+4. Explain to a colleague why a compromised boot loader is worse than a compromised application.
+5. A team patched every PC for CVE-2022-21894 and closed the ticket. Explain, using the NSA's advice, why they weren't fully protected yet.
 6. Match each to protect, detect or recover: (a) monitoring the EFI system partition for new files; (b) accepting only signed firmware updates; (c) restoring firmware from a known good copy.
 
 ## TPM, measured boot and recovery

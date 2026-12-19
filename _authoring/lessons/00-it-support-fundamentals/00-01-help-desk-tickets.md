@@ -182,7 +182,7 @@ kosei can pick this up without calling Sam. The notes show what was ruled out (t
 
 4. Name the five questions a useful issue description answers.
 5. What are the three things each progress note should say?
-6. A caller asks for an urgent password reset and gives a mobile number to call back. What does Northstar's rule say, and why?
+6. A new technician thinks calling back the mobile number an urgent caller gives is the helpful thing to do. Explain to them why Northstar's rule says otherwise.
 
 ## Common mistakes
 

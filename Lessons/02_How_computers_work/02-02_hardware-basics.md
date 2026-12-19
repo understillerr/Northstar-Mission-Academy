@@ -248,8 +248,8 @@ The CPU moves data between RAM and its cache in fixed-size blocks called cache l
 ### Check your understanding
 
 4. Put these in order from fastest to slowest: RAM, L2 cache, SSD, registers, L1 cache.
-5. Why did the cold boot research matter for disk encryption, even though disk encryption protects data on storage?
-6. On a machine with swap, why might a password that was only ever in RAM end up on disk?
+5. A colleague says disk encryption makes a stolen laptop's data safe, full stop. Explain what the cold boot research showed about that.
+6. A developer is sure a password their program keeps only in RAM can never reach the disk. Explain how swap could prove them wrong.
 
 ## Common mistakes
 

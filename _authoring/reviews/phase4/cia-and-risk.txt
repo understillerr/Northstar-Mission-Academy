@@ -37,8 +37,10 @@ SOURCES:
 FOR OWNER:
 - DONE November 20, 2026: risk grid picture under "Ranked: C (20), A (16), B (4)" accepted (Owner's "yes for Module 1" in the P4B chat, November 20, 2026 20:48 Phoenix, given after Assistant listed the picture looks and Mission 1's 14 Check your work items; no item reported failing)
 S6-5 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above); Owner's "Yes for Module 1" for the changed text in the S6-5 chat; CHECK 1 to 4 still hold (one sentence, no quiz change, link resolves, no em dash); status reviewed until a release ships it. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 3, 6, 7 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
-OWNER: yes 2026-12-10
+OWNER: yes 2026-12-19

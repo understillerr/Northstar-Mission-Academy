@@ -7,7 +7,7 @@ concepts:
   - SSH and RDP
   - SSH and authentication
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -160,7 +160,7 @@ Northstar's IT lead asks you to review how staff reach the servers. You find two
 
 1. What two things can anyone learn from an SSH server's version banner, and why is the banner readable when the rest of the session isn't?
 2. A colleague says "our RDP is safe because the password is strong." Name two other risks of exposing port 3389 to the internet.
-3. Why does Network Level Authentication only partially protect against BlueKeep?
+3. A colleague says enabling NLA solved BlueKeep. Explain why it only partly protects them and what the real fix is.
 
 ## SSH and authentication
 

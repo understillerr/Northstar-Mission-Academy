@@ -36,6 +36,8 @@ SOURCES:
 FOR OWNER (administrator PowerShell and System Information on your PC, read-only; expected = the lesson's recorded results):
 - DONE November 20, 2026 19:39 Phoenix (Owner, Administrator PowerShell, screenshot in chat): Confirm-SecureBootUEFI True; the 'Windows UEFI CA 2023' db line True; Get-Tpm TpmPresent True, TpmReady True, TpmEnabled True, TpmActivated True, TpmOwned True, RestartPending True, ManufacturerIdTxt INTC, ManufacturerVersion 403.1.0.0, LockedOut False: all match the lesson's recorded output (it also shows RestartPending True)
 - DONE November 20, 2026 19:45 Phoenix (Assistant, msinfo32 /report on the author's PC through Desktop Commander, normal window; msinfo32 needs no elevation): BIOS Mode UEFI, Secure Boot State On, as the lesson says
+PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 3, 4, 5 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

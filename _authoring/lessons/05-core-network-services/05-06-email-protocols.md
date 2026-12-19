@@ -469,7 +469,7 @@ Anything below the line your own server added was written by machines you don't 
 
 1. In the lab conversation, what was the envelope sender, what was the header From, and which one would the recipient's mail program display?
 2. A server replies `550` to a `RCPT TO` for an outside domain. What has it just told you, and is that good or bad from a security point of view?
-3. Why is the top Received header more trustworthy than the bottom one?
+3. A colleague trusts the bottom Received header because it's closest to the sender. Explain why the top one is the more trustworthy.
 
 ## Reading mail: IMAP and POP3
 
@@ -531,7 +531,7 @@ To check a real server rather than a settings file, you'd connect to its implici
 
 ### Check your understanding
 
-4. Why does RFC 9051 tell servers to refuse `LOGIN` on an unprotected connection?
+4. Explain to a colleague why RFC 9051 tells IMAP servers to refuse `LOGIN` on an unprotected connection.
 5. A colleague says "POP3 and IMAP do the same job." Name one practical difference that matters to an investigator.
 6. A mail server answers on port 993. What does that tell you, and what doesn't it tell you?
 

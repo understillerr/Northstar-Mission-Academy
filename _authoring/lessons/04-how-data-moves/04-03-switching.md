@@ -8,7 +8,7 @@ concepts:
   - Switching and VLANs
   - Loops and spanning tree
 minutes: 115
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -249,7 +249,7 @@ The prevention lives on the switch. **Dynamic ARP Inspection (DAI)**, as Cisco d
 ### Check your understanding
 
 1. A frame arrives with source MAC `0a:1b:2c:3d:4e:5f`. Is this address burned in by a manufacturer or locally administered? How can you tell?
-2. Why does an ARP request go to `ff:ff:ff:ff:ff:ff`, while the reply goes to a single MAC address?
+2. Explain to a classmate why an ARP request is broadcast to `ff:ff:ff:ff:ff:ff` but the reply goes straight to one MAC address.
 3. Your workstation's neighbor table showed the gateway at one MAC address this morning and a different one this afternoon. Nobody changed any hardware. What should you suspect, and why does ARP make this possible?
 
 ## Switching and VLANs
@@ -438,7 +438,7 @@ The U.S. Defense Information Systems Agency's Layer 2 Switch Security Requiremen
 ### Check your understanding
 
 4. A switch receives a frame whose destination MAC isn't in its forwarding table. What does it do, and what does it learn from that same frame?
-5. During the lesson's ping, why did the DNS server see the ARP request but not the ping?
+5. A classmate is puzzled that the DNS server saw the lesson's ARP request but not the ping that followed. Explain what the switch did differently with each.
 6. What is the difference between an access port and a trunk port, and which one should the jack behind Northstar's coffee machine be?
 
 ## Loops and spanning tree

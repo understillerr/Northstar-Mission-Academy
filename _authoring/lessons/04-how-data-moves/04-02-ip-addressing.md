@@ -235,8 +235,8 @@ eth0@if2         UP             10.20.30.70/24 2001:db8:30::70/64 fe80::ff:fe00:
 
 ### Check your understanding
 
-1. Write 192.168.1.20 in binary, one octet at a time.
-2. Shorten `2001:0db8:0000:0000:0000:0000:0000:0001` using the RFC 5952 rules.
+1. Explain to a classmate how to turn 192.168.1.20 into binary, showing how you work out each octet.
+2. Explain to a classmate how the RFC 5952 rules shorten `2001:0db8:0000:0000:0000:0000:0000:0001`, one rule at a time.
 3. A web server's log shows a login from 169.254.40.2. What does that address range tell you, and why is it odd in a web server's log?
 
 ## CIDR and subnet arithmetic
@@ -427,8 +427,8 @@ The same arithmetic protects you when scoping. A firewall rule allowing 10.20.40
 ### Check your understanding
 
 4. How many usable host addresses does a /27 have, and what is the broadcast address of 10.20.30.64/27?
-5. Are 10.20.30.70/26 and 10.20.30.130/26 on the same subnet? Show how you decided.
-6. Why does a single IPv4 /24 have only 254 usable host addresses, not 256?
+5. A colleague assumes 10.20.30.70/26 and 10.20.30.130/26 share a subnet because the first three octets match. Explain how to check, and what you find.
+6. A classmate counts 256 usable addresses in a /24. Explain which two they can't give to hosts and why.
 
 ## Common mistakes
 

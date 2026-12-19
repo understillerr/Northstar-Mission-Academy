@@ -282,7 +282,7 @@ Inside data centers and cloud platforms, routing is increasingly centralized. Ev
 
 1. A host's table contains `default via 10.20.30.1`, `10.20.40.0/24 via 10.20.30.5` and `10.20.40.128/25 via 10.20.30.9`. Which next hop does it use for 10.20.40.200, and why?
 2. Pings from a workstation to a server fail, but a capture on the server's network shows the requests arriving. What is the most likely cause, and which command on the server confirms it?
-3. Why can asymmetric routing cause a stateful firewall to drop legitimate traffic?
+3. A colleague can't see why a stateful firewall drops replies after a routing change sent outbound traffic through another device. Explain it to them.
 
 ## NAT and PAT
 
@@ -650,7 +650,7 @@ The modern fix is packetization layer path MTU discovery (PLPMTUD: RFC 4821 for 
 
 ### Check your understanding
 
-7. Why does a 1,472-byte ping payload produce a 1,500-byte packet?
+7. A classmate sends a 1,472-byte ping payload and is surprised the packet is 1,500 bytes. Explain where the other 28 bytes come from.
 8. Users can load a web page's login form but large uploads hang, and pings work. Which problem fits these symptoms, and what kind of rule usually causes it?
 9. A link is rated at 1 Gbit/s, but a file copy across it runs at 40 Mbit/s. Which of bandwidth, latency and throughput is 40 Mbit/s?
 

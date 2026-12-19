@@ -7,7 +7,7 @@ concepts:
   - Why networks use layers
   - Encapsulation and decapsulation
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -129,7 +129,7 @@ Notice the method: test from the bottom up, and let each result rule layers in o
 
 1. Why does splitting network software into layers mean a new kind of cable doesn't require a new web browser?
 2. A colleague calls a problem with a switch "a layer 2 issue." Which OSI layer is that, and which TCP/IP layer contains it?
-3. A firewall allows connections to the portal on its web port. Can that rule stop a phishing page served over an allowed connection? Explain using layers.
+3. A manager believes the firewall rule allowing the portal's web port will block phishing pages. Explain, using layers, why it won't and what would.
 
 ## Encapsulation and decapsulation
 
@@ -350,7 +350,7 @@ The first five lines are the four layers you just read by hand, outermost first,
 ### Check your understanding
 
 4. On the receiving host, in what order are the Ethernet, IP and TCP headers removed, and why that order?
-5. A packet passes through two routers on its way to a server. Which addresses in it change on the way, and which stay the same?
+5. Explain to a classmate which addresses in a packet change as it crosses two routers and which stay the same, and why.
 6. In the worked example, the frame was 140 bytes and the HTTP request was 74 bytes. Where did the other 66 bytes go?
 
 ## Common mistakes

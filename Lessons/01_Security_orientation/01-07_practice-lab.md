@@ -1,6 +1,6 @@
 # Lesson 1.7: Building a safe practice lab
 
-Module 1: Security orientation · about 90 minutes · status: published · facts checked 2026-10-29
+Module 1: Security orientation · about 90 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -137,7 +137,7 @@ The `available` column shows about 14 GB of memory, and the root disk shows 937 
 ### Check your understanding
 
 1. In one sentence each, what is the difference between the host, a guest and the hypervisor?
-2. Why does this course run vulnerable systems and attack tools in VMs rather than containers?
+2. A classmate wants to run the course's vulnerable targets in containers because they start faster. Explain why the course uses VMs instead.
 3. A learner's laptop has 8 GB of memory. They try to run three guests with 4 GB each, and everything freezes. What happened, and what should they change?
 
 ## Guest networks and isolation
@@ -210,9 +210,9 @@ ping -c 3 1.1.1.1
 
 ### Check your understanding
 
-4. Why is bridged mode a poor choice for a deliberately vulnerable guest?
-5. You want two guests to see each other and also want to open the target's web page in your host's browser. Which mode fits, and why not internal?
-6. A guest is in NAT mode. Can a device elsewhere on your home network start a connection to it? What would have to change for that to happen?
+4. A classmate set their vulnerable target VM to bridged mode so it gets an address like their other devices. Explain to them what that exposes.
+5. A classmate picked internal mode so two guests can talk, but now can't open the target's web page from the host. Explain which mode they need and why.
+6. A classmate worries that devices on their home network can reach a guest in NAT mode. Explain whether they can, and what would have to change.
 
 ## Setting up the lab safely
 
@@ -351,7 +351,7 @@ The names matter. Six months from now, `snapshot 4` tells you nothing; `02-isola
 ### Check your understanding
 
 7. Why should you change only the virtualization setting when you're in firmware setup?
-8. A learner says, "I don't need backups, I have snapshots." What's wrong with that?
+8. A classmate says they don't need backups because they take snapshots. Explain to them what snapshots can't save them from.
 9. Your laptop can't run VMs. Name three ways you can still do this course's labs, and which browser option needs no account.
 
 ## Common mistakes

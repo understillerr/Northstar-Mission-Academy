@@ -33,6 +33,8 @@ FOR OWNER:
 - Try it Part 2 on your own PC: ping -n 2 <your gateway>; Resolve-DnsName learn.microsoft.com; Test-NetConnection learn.microsoft.com -Port 443; expect replies, address lines and TcpTestSucceeded True (not run in the lab: no internet there)
 PHASE-F FIXES 2026-12-19: new diagram 00-06-order-of-checks.svg in From symptom to layer: ipconfig, ping and the order of checks, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 8 and 12 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
+PHASE-G FIXES 2026-12-19: Check your understanding question 3 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-12-19

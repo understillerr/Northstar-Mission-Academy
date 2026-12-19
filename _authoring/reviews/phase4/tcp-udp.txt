@@ -19,7 +19,9 @@ SOURCES:
 - WSL NAT mode: Windows reaches WSL on localhost, LAN needs portproxy; mirrored mode lets the LAN in through the Hyper-V firewall: learn.microsoft.com WSL networking (WebFetch)
 - Port 5432 PostgreSQL: IANA service registry (link 200) and ss/nc naming it tcp/postgresql in the WSL2 run
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 6 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 HOW: see packet-capture.txt
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

@@ -26,7 +26,9 @@ SOURCES:
 - systemd-timesyncd "implements SNTP only": freedesktop.org (WebFetch); chrony default since Ubuntu 25.10, timesyncd before: ubuntu.com server docs (WebFetch)
 - tcpdump -Z, -tttt, -c, -v: tcpdump(8) noble; network namespaces have their own ports: network_namespaces(7)
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 6, 8 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 HOW: as dns.txt (runblocks5.py through wslrun5.sh in WSL2, masked comparison, VM run, noble man pages, RFC files from the author's PC).
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

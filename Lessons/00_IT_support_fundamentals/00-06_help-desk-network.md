@@ -132,7 +132,7 @@ The fix was to rejoin NorthstarStaff (the guest network at Northstar is separate
 
 1. ipconfig /all shows IPv4 address 169.254.88.12. What happened, and what is the next question?
 2. Ping to the default gateway works and ping to an outside address fails. Where is the problem?
-3. Why isn't a failed ping proof that a server is down?
+3. A colleague pings a server, gets no reply and wants to escalate it as down. Explain what else could cause the silence and what you'd test instead.
 
 ## Names, shares and ports: nslookup, net use and Test-NetConnection
 

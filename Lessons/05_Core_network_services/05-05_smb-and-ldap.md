@@ -1,6 +1,6 @@
 # Lesson 5.5: File sharing and directory protocols
 
-Module 5: Core network services · about 75 minutes · status: published · facts checked 2026-10-30
+Module 5: Core network services · about 75 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -249,7 +249,7 @@ The command assumes your directory runs on the guest itself, with the base `dc=l
 
 ### Check your understanding
 
-4. Write the DN for a group entry named `admins` (using `cn`) in an organizational unit `Groups` under `dc=lab,dc=test`.
+4. Explain to a classmate how you'd build the DN for a group `admins` (using `cn`) in OU `Groups` under `dc=lab,dc=test`, and why the parts go in that order.
 5. A colleague says, "Our app uses a simple bind, but it's on the internal network, so it's fine." What's wrong with that reasoning, and what's the fix?
 6. Write a filter that matches entries whose `objectClass` is `person` and whose `uid` is `akim`, and say what scope you'd use to search all of `ou=People`.
 
