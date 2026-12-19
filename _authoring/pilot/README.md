@@ -13,7 +13,7 @@ Send each tester these three files and a ZIP of the latest release folder:
 | File | What it is |
 |---|---|
 | `Tester_Guide.txt` | One-page guide: what to do, how to time, when you're stuck, what to send back, privacy. |
-| `Time_Log.xlsx` | One row per lesson, Mission and module test in Modules 0 to 3 (35 rows), with stated minutes filled in. Testers enter minutes in four columns (reading, Try it, checks, setup); the total, the actual-to-stated ratio and a per-module Summary sheet calculate themselves. Opens in Excel, LibreOffice Calc and Google Sheets. |
+| `Time_Log.xlsx` | One row per lesson, Mission and module test in Modules 0 to 3 (36 rows), with stated minutes filled in. Testers enter minutes in four columns (reading, Try it, checks, setup); the total, the actual-to-stated ratio and a per-module Summary sheet calculate themselves. Opens in Excel, LibreOffice Calc and Google Sheets. |
 | `Feedback_Form.txt` | A short "before you start" part, the same ten questions after each module (stuck points, skipped, copied without understanding, unexplained words, setup, fairness, app, keep going), and a final part. |
 
 Give each tester a code (T1, T2, T3) and ask them to use it instead of a name.
