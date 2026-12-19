@@ -31,6 +31,25 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 30   # the last 30 commits, for the commit identity check below
+
+      # The owner's rule: no assistant attribution on this repository. Every commit must be
+      # by the owner's noreply address and carry no Co-Authored-By or similar trailer, or the
+      # run fails. (History was rewritten on 2026-12-12; this keeps it that way.)
+      - name: Commit identity and trailers
+        shell: bash
+        run: |
+          ok_email='289188309+understillerr@users.noreply.github.com'
+          bad=0
+          while IFS=$'\t' read -r sha ae ce; do
+            [ "$ae" = "$ok_email" ] || { echo "::error::$sha author email is not the noreply address"; bad=1; }
+            [ "$ce" = "$ok_email" ] || [ "$ce" = "noreply@github.com" ] || { echo "::error::$sha committer email is not the noreply address"; bad=1; }
+            if git log -1 --format=%B "$sha" | grep -qiE 'co-authored-by|cl[a]ude-session|generated with cl[a]ude|cl[a]ude\.(ai|com)|anthr[o]pic\.com'; then
+              echo "::error::$sha message carries an assistant attribution line"; bad=1
+            fi
+          done < <(git log --format='%H%x09%ae%x09%ce')
+          echo "checked $(git rev-list --count HEAD) commits"
+          exit $bad
 
       - name: Tool versions
         run: python3 --version && node --version
