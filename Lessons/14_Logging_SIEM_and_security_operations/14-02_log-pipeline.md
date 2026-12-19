@@ -1,6 +1,6 @@
 # Lesson 14.2: The collection pipeline
 
-Module 14: Logging, SIEM and security operations · about 115 minutes · status: published · facts checked 2026-11-05
+Module 14: Logging, SIEM and security operations · about 135 minutes · status: published · facts checked 2026-12-19
 
 ## Why this matters
 
@@ -32,7 +32,7 @@ sudo apt install jq
 - Normalize events from different formats into one common schema, and handle formats with missing time zones.
 - Tell event time from ingestion time, measure delivery delay, and recognize clock skew and late events.
 - Explain why duplicates happen and remove them with a content hash.
-- Monitor source health: silent sources, low volume and parse failures.
+- Monitor source health (silent sources, low volume and parse failures), and choose what a cloud SIEM collects and which tier each table lives in.
 
 ## Collection and normalization
 
@@ -429,6 +429,104 @@ Three of five sources have problems, and none would have raised an alert on its 
 8. proxy01 passed the last-seen check but failed the volume check. Give a realistic cause and say what an attacker could do with the same situation.
 9. A parse-error spike appears the morning after a portal upgrade. What does it mean for detections that use normalized fields, and what should the SOC do?
 
+## Collection rules and data tiers in a cloud SIEM
+
+### The problem
+
+Everything so far assumed every event reaches one store and stays there. A cloud SIEM charges by what you send and by how fast you want to search it, so two decisions sit around the pipeline: which events leave the host at all, and which tier each table lives in once it arrives. Getting the first wrong drops the evidence before anyone knew it mattered; getting the second wrong either pays analytics prices for firewall noise or puts the data you need in a place too slow to alert on. Microsoft Sentinel names the tools: data collection rules on the Azure Monitor Agent, summary rules, and KQL jobs in the Sentinel data lake.
+
+### Choosing what leaves the host
+
+Sentinel's **Windows Security Events via AMA** connector collects the Security log with the Azure Monitor Agent and writes it to the `SecurityEvent` table. Microsoft's event set page offers four choices. *All events* is the whole Security and AppLocker logs. *Common* keeps a full user audit trail, sign-in and sign-out (4624, 4634) with group changes and Kerberos operations, at a lower volume. *Minimal* keeps only events that may show a breach, such as 4624 and 4625, and leaves out 4634; most of its volume is sign-ins and process creation (4688). *Custom* is your own list, written into a **data collection rule** (DCR): the Azure Monitor object that says which agent collects what, and sends it where.
+
+A custom DCR filters with XPath, in the form `LogName!XPathQuery`, for example `Security!*[System[(EventID=4648)]]`. Microsoft's page says to test a query first on a Windows machine with `Get-WinEvent -FilterXPath`, that a DCR takes up to 20 expressions where `Get-WinEvent` takes 23, and that Windows event XPath supports only part of XPath 1.0: `position`, `Band` and `timediff` work, `starts-with` and `contains` don't. Collection also needs the log files on a local disk, not a network share.
+
+### Choosing where it lives
+
+Not every table needs fast search. A **summary rule** runs a query on a schedule, in bins, over any tier, including the cheap ones, and writes the results to a custom `_CL` table on the Analytics plan, where rules and workbooks can use them quickly. Microsoft's example matches noisy network logs kept on a low-cost plan against threat intelligence. Creating one needs Microsoft Sentinel Contributor.
+
+A **KQL job** is a one-time or scheduled KQL query over the data lake, with a time range of up to 12 years and a one-hour run limit. Its results are promoted to a new analytics-tier table ending in `_KQL_CL`, or appended to an existing one. Schedules run by the minute, hour, day, week or month; a tenant can have 100 enabled jobs and run 5 at once, and a sixth is rejected, not queued. Microsoft lists the uses: long one-time queries during an incident, aggregation of low-fidelity logs, retrospective threat intelligence matching and anomaly scans.
+
+### Worked example: three choices on made-up data
+
+`tiers.py` makes a day of Security events, a day of firewall connections and 90 days of connections in a model lake, then applies a DCR filter, a summary rule and a one-time lake job. Run it in this lesson's folder.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m14lab/log-pipeline
+# Write tiers.py: a teaching model of a collection rule's XPath filter, a summary rule and a one-time lake job (made-up events)
+cat > tiers.py <<'PY'
+#!/usr/bin/env python3
+"""Three cloud SIEM pipeline decisions, on made-up data. Not Azure Monitor or Sentinel:
+  1. a data collection rule's XPath filters, in the small form used here: Log!*[System[(EventID=N or EventID=M)]]
+  2. a summary rule: hourly totals from a cheap tier, written to an analytics-tier table
+  3. a one-time KQL-job-style search of 90 days of lake data for an indicator, results promoted to a new table"""
+import collections, random, re, sys
+
+random.seed(7)
+EVENTS = [{"log": "Security", "EventID": e} for e, n in ((4624, 900), (4634, 860), (4625, 40), (4688, 1200),
+                                                          (4672, 300), (5156, 4000), (4720, 1)) for _ in range(n)]
+DCR = ["Security!*[System[(EventID=4624 or EventID=4625 or EventID=4688 or EventID=4720)]]"]
+
+def xpath_keep(event, xpath):
+    log, query = xpath.split("!", 1)
+    if re.search(r"starts-with|contains", query):
+        raise SystemExit(f"rejected: {query} (starts-with and contains are not supported in Windows event XPath)")
+    ids = {int(i) for i in re.findall(r"EventID=(\d+)", query)}
+    return event["log"] == log and event["EventID"] in ids
+
+if len(sys.argv) > 1:
+    DCR = sys.argv[1:]                                     # test other XPath filters instead
+kept = [e for e in EVENTS if any(xpath_keep(e, x) for x in DCR)]
+print(f"1. collection rule: {len(kept)} of {len(EVENTS)} events sent ({100 * len(kept) // len(EVENTS)}%):",
+      ", ".join(f"{k} x{v}" for k, v in sorted(collections.Counter(e['EventID'] for e in kept).items())))
+
+# A firewall's connection log for one day, kept in the cheap tier: one row per connection, office hours only
+SRC = ["10.20.30.%d" % i for i in range(10, 60)]
+FW = [(h, random.choice(SRC), "203.0.113.%d" % random.randint(1, 40)) for h in range(7, 19) for _ in range(4000)]
+FW += [(h, "10.20.30.52", "198.51.100.23") for h in range(2, 5) for _ in range(30)]      # one host calling out at night
+summary = collections.Counter((h, src) for h, src, _dst in FW)
+print(f"2. summary rule: {len(FW)} connection rows summarized into {len(summary)} rows of NetSummary_CL (hour, source, count)")
+print("   night rows (00:00 to 05:59) in NetSummary_CL:",
+      ", ".join(f"{h:02d}:00 {src} x{n}" for (h, src), n in sorted(summary.items()) if h < 6))
+# 90 days in the lake; a new indicator arrives today, and the question is whether it was ever seen
+LAKE = [(day, random.choice(SRC), "203.0.113.%d" % random.randint(1, 40)) for day in range(90) for _ in range(300)]
+LAKE += [(61, "10.20.30.52", "198.51.100.23"), (62, "10.20.30.52", "198.51.100.23")]
+hits = [(d, s, t) for d, s, t in LAKE if t == "198.51.100.23"]
+print(f"3. lake job over {len(LAKE)} rows in 90 days: {len(hits)} match(es) promoted to TIMatches_KQL_CL:",
+      ", ".join(f"day -{90 - d} {s}" for d, s, _ in hits))
+PY
+# Run the three decisions
+python3 tiers.py
+# Try a filter with a function Windows event XPath doesn't support
+python3 tiers.py "Security!*[EventData[starts-with(Data,'C:\Temp')]]" 2>&1 || true
+```
+
+Expected result:
+
+```text
+1. collection rule: 2141 of 7301 events sent (29%): 4624 x900, 4625 x40, 4688 x1200, 4720 x1
+2. summary rule: 48090 connection rows summarized into 603 rows of NetSummary_CL (hour, source, count)
+   night rows (00:00 to 05:59) in NetSummary_CL: 02:00 10.20.30.52 x30, 03:00 10.20.30.52 x30, 04:00 10.20.30.52 x30
+3. lake job over 27002 rows in 90 days: 2 match(es) promoted to TIMatches_KQL_CL: day -29 10.20.30.52, day -28 10.20.30.52
+rejected: *[EventData[starts-with(Data,'C:\Temp')]] (starts-with and contains are not supported in Windows event XPath)
+```
+
+**1. Collection.** The custom DCR keeps 29% of the events: every sign-in, failure, process creation and the one new account (4720). Sign-outs (4634), special privileges (4672) and the 4,000 firewall-platform events (5156) never leave the host. That is fine until an investigation needs to know when someone signed out; the cost saving and the missing answer were chosen at the same moment, so write the choice down.
+
+**2. Summary.** 48,090 connection rows became 603 hourly rows. The question "who talks at night?" now runs against the small table, and the answer is one host, `10.20.30.52`, 30 connections an hour from 02:00 to 04:00. The raw rows stay in the cheap tier for the investigation that follows.
+
+**3. Lake job.** An indicator, `198.51.100.23`, arrives today. A one-time job over 90 days finds the same host talking to it 29 and 28 days ago, which no rule could have caught then. The two rows are promoted to `TIMatches_KQL_CL`, where an analytics rule or a workbook can use them.
+
+The last command is the trap from Microsoft's list: `starts-with` is refused, so a filter on a path prefix has to be written another way or done after collection.
+
+### Check your understanding
+
+10. The Minimal event set leaves out 4634. Name one investigation question that choice makes impossible to answer from the SIEM, and where you could still look.
+11. Why did the night-time question run against `NetSummary_CL` and not the raw firewall table, and what would be lost if the raw rows were deleted after summarizing?
+
 ## Common mistakes
 
 **Shipping logs over plain UDP across networks.** UDP syslog is unencrypted and unacknowledged, so messages can be read, forged or lost without trace. Use TLS (TCP 6514) or an agent with an acknowledged, encrypted channel.
@@ -682,6 +780,7 @@ If it differs: there's no single right wording. Check that your note puts the so
 - Event time is when something happened; ingestion time is when it arrived. Negative delay means a fast clock; large delay means a late or stuck source.
 - At-least-once delivery prevents loss but causes duplicates; deduplicate on a source event ID or a hash of identifying fields.
 - Health monitoring checks last-seen, volume, parse failures and delay for every source, because pipeline failures are silent.
+- A cloud SIEM adds two choices: what leaves the host (Sentinel's AMA connector event sets, or a data collection rule with XPath filters) and which tier data lives in, with summary rules and KQL jobs bringing results from cheap tiers into fast tables.
 
 ### Key terms
 
@@ -692,6 +791,7 @@ If it differs: there's no single right wording. Check that your note puts the so
 - **Ingestion time:** When an event arrived at the central collector.
 - **At-least-once delivery:** A delivery guarantee in which each message is resent until acknowledged, so none is lost but some may arrive more than once.
 - **Silent source:** A log source that has stopped delivering events for longer than its normal maximum gap while it is expected to be running.
+- **Data collection rule:** The Azure Monitor object that says what an agent collects and where it sends it; for Windows events it filters with XPath queries such as Security!*[System[(EventID=4624)]].
 
 ## Check your answers
 
@@ -704,6 +804,9 @@ If it differs: there's no single right wording. Check that your note puts the so
 7. **Because sources have very different normal rates.** A domain controller writes constantly, so 10 minutes of silence is alarming; the portal's export log can be quiet for an hour overnight, so the same threshold would alert all night. Thresholds must fit each source's normal behavior.
 8. A realistic cause: **the busier of two proxy nodes (or collectors) stopped forwarding, or a changed forwarder filter now drops most events**, so only part of the traffic is logged. An attacker whose traffic happens to go through the silent node, or who disabled its forwarder, would browse and exfiltrate with no proxy record, while the dashboard still shows proxy01 as active.
 9. **Detections on normalized fields can't see the portal's events at all**, including export monitoring for B5, so they silently miss activity. The SOC should open a ticket to update the parser, search the raw events for the gap period, and treat the period as reduced visibility until the parser is fixed.
+
+10. **When did a session end?** Without 4634 the SIEM can show a sign-in but not a sign-out, so how long someone stayed on a host is unknown. The host's own Security log may still have it, if it hasn't rolled over, and so may EDR telemetry.
+11. **Because the summary is small and on the fast tier.** 603 rows answer an hourly question as well as 48,090 do. The summary has no destinations and no single connections, though: delete the raw rows and you can't say which address the host called at 02:00 or check a new indicator against them later, as the lake job did.
 
 **Try it answers.**
 
@@ -728,6 +831,10 @@ Sources and facts checked as of November 5, 2026.
 - Elastic, [Event fields](https://www.elastic.co/docs/reference/ecs/ecs-event) (ECS reference): `event.created` as when the event was first read by an agent or pipeline, `event.ingested` as the "Timestamp when an event arrived in the central data store," `@timestamp` as when the event originally occurred, and `event.original` as the "Raw text message of entire event."
 - Python Software Foundation, [datetime - Basic date and time types](https://docs.python.org/3.12/library/datetime.html) (Python 3.12): aware and naive objects; `astimezone()` presumes a naive time is in the system time zone; `fromisoformat()` accepts a final `Z` since Python 3.11.
 - systemd, [systemd.journal-fields(7)](https://man7.org/linux/man-pages/man7/systemd.journal-fields.7.html): `PRIORITY` and `SYSLOG_FACILITY` as decimal strings, `SYSLOG_IDENTIFIER` as the tag, and `__REALTIME_TIMESTAMP` as the time the journal received the entry.
+- Microsoft Learn, [Windows security event sets that can be sent to Microsoft Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/windows-security-event-id-reference) (updated August 7, 2026; read December 19, 2026): All events, Common, Minimal and Custom, and the `SecurityEvent` table.
+- Microsoft Learn, [Collect data from virtual machines: Windows events](https://learn.microsoft.com/en-us/azure/azure-monitor/vm/data-collection-windows-events) (updated March 3, 2026; read December 19, 2026): the `LogName!XPathQuery` form, testing with `Get-WinEvent -FilterXPath`, 20 expressions in a DCR and 23 in Get-WinEvent, the unsupported functions and the local disk requirement.
+- Microsoft Learn, [Aggregate Microsoft Sentinel data with summary rules](https://learn.microsoft.com/en-us/azure/sentinel/summary-rules) (updated November 10, 2026; read December 19, 2026): what summary rules do, the `_CL` tables on the Analytics plan, the threat intelligence example and Microsoft Sentinel Contributor.
+- Microsoft Learn, [Create KQL jobs in the Microsoft Sentinel data lake](https://learn.microsoft.com/en-us/azure/sentinel/datalake/kql-jobs) (updated July 1, 2026; read December 19, 2026): one-time and scheduled jobs, `_KQL_CL` tables, the 12-year range, the one-hour limit, the schedule options, 100 jobs and 5 at once, and the uses.
 
 ---
 

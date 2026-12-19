@@ -39,9 +39,14 @@
     {
      "number": "1.1.a",
      "title": "Configure email notifications in Microsoft Defender XDR, including incidents, actions, and threat analytics",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "soar",
+       "section": "Platform automation: attack disruption and notification rules"
+      }
+     ],
+     "note": "Defender XDR's incident, action and Threat analytics email notification rules are taught and checked against a model incident. Creating the rules in a real tenant is not practised (no tenant)."
     },
     {
      "number": "1.1.b",
@@ -66,23 +71,38 @@
     {
      "number": "1.1.c",
      "title": "Configure Microsoft Defender for Endpoint advanced features",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "how-an-edr-sees-windows",
+       "section": "Configuring the EDR: device groups, automation and rules"
+      }
+     ],
+     "note": "Defender for Endpoint's advanced features (scoped correlation, EDR in block mode, auto-resolve, indicators, tamper protection, live response, device discovery) are taught. Turning them on in a real tenant is not practised (no tenant)."
     },
     {
      "number": "1.1.d",
      "title": "Configure rules settings in Microsoft Defender for Endpoint",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "how-an-edr-sees-windows",
+       "section": "Configuring the EDR: device groups, automation and rules"
+      }
+     ],
+     "note": "Alert suppression rules and indicators are taught. Creating them in a real tenant is not practised (no tenant)."
     },
     {
      "number": "1.1.e",
      "title": "Configure custom data collection in Microsoft Defender for Endpoint",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "how-an-edr-sees-windows",
+       "section": "Configuring the EDR: device groups, automation and rules"
+      }
+     ],
+     "note": "Custom data collection (the DeviceCustom tables, dynamic tags, the Sentinel workspace and the 75,000-event limit) is taught. Creating a rule in a real tenant is not practised (no tenant)."
     },
     {
      "number": "1.1.f",
@@ -119,16 +139,26 @@
     {
      "number": "1.1.h",
      "title": "Configure automatic attack disruption in Microsoft Defender XDR",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "soar",
+       "section": "Platform automation: attack disruption and notification rules"
+      }
+     ],
+     "note": "Attack disruption's actions, prerequisites and per-device-group exclusion are taught on a model incident. Configuring it in a real tenant is not practised (no tenant)."
     },
     {
      "number": "1.1.i",
      "title": "Configure and manage device groups, permissions, and automation levels in Microsoft Defender for Endpoint",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "how-an-edr-sees-windows",
+       "section": "Configuring the EDR: device groups, automation and rules"
+      }
+     ],
+     "note": "Device groups, ranks, access and the five automation levels are worked in a model of Microsoft's rules. Configuring them in a real tenant is not practised (no tenant)."
     },
     {
      "number": "1.1.j",
@@ -163,9 +193,14 @@
     {
      "number": "1.2.a",
      "title": "Specify Microsoft Sentinel roles",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "detection-as-code",
+       "section": "Running the SIEM workspace: roles, workbooks and optimization"
+      }
+     ],
+     "note": "Sentinel's built-in roles, Logic App Contributor and the recommended assignments are checked against a model team. Assigning them in Azure is not practised (no tenant)."
     },
     {
      "number": "1.2.b",
@@ -182,16 +217,26 @@
     {
      "number": "1.2.c",
      "title": "Create and configure Microsoft Sentinel workbooks",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "detection-as-code",
+       "section": "Running the SIEM workspace: roles, workbooks and optimization"
+      }
+     ],
+     "note": "What a workbook is, saves and needs is taught, with a model tile. Building one in Sentinel is not practised (no tenant)."
     },
     {
      "number": "1.2.d",
      "title": "Optimize the Microsoft Sentinel platform, including SOC optimization recommendations",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "detection-as-code",
+       "section": "Running the SIEM workspace: roles, workbooks and optimization"
+      }
+     ],
+     "note": "SOC optimization's data value and coverage recommendations are taught and worked as checks on model data. The Sentinel feature itself is not practised (no tenant)."
     }
    ]
   },
@@ -218,9 +263,14 @@
     {
      "number": "1.3.b",
      "title": "Configure collection of Windows Security events by using Windows Security Events via AMA, including data collection rules",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "log-pipeline",
+       "section": "Collection rules and data tiers in a cloud SIEM"
+      }
+     ],
+     "note": "The AMA connector's event sets and DCR XPath filters are taught and a filter is applied to model events. Creating the DCR in Azure is not practised (no tenant)."
     },
     {
      "number": "1.3.c",
@@ -429,9 +479,14 @@
     {
      "number": "2.1.d",
      "title": "Investigate and remediate security risks identified by Microsoft Defender for Cloud Apps",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "cloud-ir",
+       "section": "SaaS apps in the response: Defender for Cloud Apps"
+      }
+     ],
+     "note": "Cloud Discovery, the activity log and governance actions are worked on a model user. The product is not practised (no tenant)."
     },
     {
      "number": "2.1.e",
@@ -593,9 +648,14 @@
     {
      "number": "2.2.d",
      "title": "Investigate and remediate incidents identified by automatic attack disruption",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "soar",
+       "section": "Platform automation: attack disruption and notification rules"
+      }
+     ],
+     "note": "Investigating and releasing attack disruption's actions is taught on a model incident. The Defender portal steps are not practised (no tenant)."
     }
    ]
   },
@@ -618,9 +678,14 @@
     {
      "number": "2.3.b",
      "title": "Investigate threats by using Content search in Microsoft Purview eDiscovery",
-     "coverage": "none",
-     "sections": [],
-     "note": "Purview eDiscovery content search is not taught."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "mailbox-risks",
+       "section": "Finding every copy with a content search"
+      }
+     ],
+     "note": "Content search and KeyQL rules are worked with a model that searches the lab's mailboxes. Purview eDiscovery itself is not practised (no tenant)."
     },
     {
      "number": "2.3.c",
@@ -719,9 +784,14 @@
     {
      "number": "3.1.f",
      "title": "Analyze relationships between entities by using Sentinel Graph",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "threat-hunting",
+       "section": "Hunting relationships as a graph"
+      }
+     ],
+     "note": "Entity relationships, blast radius and attack paths are worked on a model graph. Sentinel graph and the hunting graph are not practised (no tenant)."
     }
    ]
   },
@@ -748,16 +818,26 @@
     {
      "number": "3.2.b",
      "title": "Create and manage KQL jobs in Data lake",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "log-pipeline",
+       "section": "Collection rules and data tiers in a cloud SIEM"
+      }
+     ],
+     "note": "KQL jobs are taught and a one-time lake search is worked on model data. Creating jobs in the Sentinel data lake is not practised (no tenant)."
     },
     {
      "number": "3.2.c",
      "title": "Create and manage Summary rule tables for querying",
-     "coverage": "none",
-     "sections": [],
-     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "log-pipeline",
+       "section": "Collection rules and data tiers in a cloud SIEM"
+      }
+     ],
+     "note": "Summary rules are taught and an hourly summary is worked on model firewall data. Creating them in Sentinel is not practised (no tenant)."
     },
     {
      "number": "3.2.d",

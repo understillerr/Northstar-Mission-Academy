@@ -856,9 +856,9 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         bad('cysa', lambda d: d.__setitem__('sourceSha256', 'abc'), 'sourceSha256')
         bad('sc200', lambda d: d['domains'][0].__setitem__('weight', '45-40'), 'ranges like')
         bad('sc200', lambda d: d['domains'][0].__setitem__('weight', 45), 'ranges like')
-        none_item = next(it for o in maps['sc200']['objectives'] for it in o['items'] if it['coverage'] == 'none')
-        bad('sc200', lambda d: [it.__setitem__('note', 'x') for o in d['objectives'] for it in o['items']
-                                if it['number'] == none_item['number']], 'needs a note')
+        # Since December 19, 2026 the SC-200 map has no "none" item, so the check makes one before shortening its note
+        bad('sc200', lambda d: d['objectives'][0]['items'][0].update(coverage='none', sections=[], note='x'), 'needs a note')
+        bad('sc200', lambda d: d['objectives'][0]['items'][0].__setitem__('note', 'x'), 'needs a note')
         top = tempfile.mkdtemp(prefix='northstar-g-bad-', dir=os.path.expanduser('~'))
         old = dict(build.EXAM_MAPS)
         try:
