@@ -25,10 +25,10 @@ WHAT YOU WORK THROUGH
 Start here (Module 0): IT support fundamentals, Lessons 0.1 to 0.6 and Mission 0
 Module 1: Security orientation, Lessons 1.1 to 1.7 and Mission 1
 Module 2: How computers work, Lessons 2.1 to 2.6 and Mission 2
-Module 3: Linux fundamentals, Lessons 3.1 to 3.8 and Mission 3
+Module 3: Linux fundamentals, Lessons 3.1 to 3.9 and Mission 3
 
-That is 27 lessons and 4 Missions. The lessons' own estimates add up to about
-38 hours, not counting the Missions. Expect it to take you longer. Work at your
+That is 28 lessons and 4 Missions. The lessons' own estimates add up to about
+39 hours, not counting the Missions. Expect it to take you longer. Work at your
 own pace, in order, and stop whenever you want. If you only get partway, send
 what you have: a finished Module 0 and 1 is still worth a lot.
 
