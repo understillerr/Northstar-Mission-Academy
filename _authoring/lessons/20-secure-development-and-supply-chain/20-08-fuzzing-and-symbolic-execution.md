@@ -10,7 +10,7 @@ concepts:
   - Symbolic execution with angr
   - The Heartbleed case
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-12-08
 ---
 
@@ -71,6 +71,8 @@ Fuzzing means feeding a program a stream of generated inputs and watching for fa
 In-process means libFuzzer doesn't start your program for each input; it calls one function of yours in a loop, many thousands of times a second. That function is the **fuzz target**: in the documentation's words, a function that accepts an array of bytes and does something interesting with them using the API under test. Its rules follow from the loop: it must not call `exit()`, must tolerate any input (empty, huge, malformed), and must be as deterministic and fast as it can be. A fuzzer only notices what makes a program fail loudly, so the target is built with AddressSanitizer too: an over-read that would quietly return stale bytes becomes a report and a stop.
 
 Four options matter here. `-seed=1` fixes the random choices, so a run can be repeated (the default, 0, picks a new seed every time). `-runs=` stops after that many inputs. The first folder named gets every new input the fuzzer keeps; the later ones are only read, which is why the blocks give it an empty `work` folder first and the two seeds second. On a crash, libFuzzer stops and writes the input to a file named `crash-` and its SHA-1.
+
+![The coverage-guided fuzzing loop: take an input from the corpus, mutate it, run the fuzz target built with counters and AddressSanitizer, and keep the input only if it reached new code. A loud failure stops libFuzzer and saves a crash file named by its SHA-1, and crash triage replays and groups crashes so each bug is fixed once.](assets/20-08-coverage-loop.svg)
 
 ### Worked example: fuzz the parser
 

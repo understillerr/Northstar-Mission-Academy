@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="500" viewBox="0 0 860 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The typical collection order from RFC 3227, from the most volatile at the top: registers and cache; routing table, ARP cache, process table, kernel statistics and memory; temporary filesystems; disk; remote logs and monitoring data, before rotation or retention expiry; physical configuration and network topology; archival media. It is a typical order to adjust for real retention and access, with any deviation documented. A memory image is written to external or network storage, never to the suspect system's own disk, and is hashed once complete, because two captures of a live machine are never identical.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="500" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Order of volatility: collect what disappears first</text>
+<g>
+<rect x="70" y="62" width="420" height="44" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="84" y="89" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">1  Registers and cache</text>
+</g>
+<text x="510" y="89" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">processor state changes almost immediately</text>
+<g>
+<rect x="70" y="114" width="420" height="44" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="84" y="141" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">2  Routing table, ARP cache, process table, memory</text>
+</g>
+<text x="510" y="141" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">running-system state changes continuously</text>
+<g>
+<rect x="70" y="166" width="420" height="44" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="84" y="193" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">3  Temporary filesystems</text>
+</g>
+<text x="510" y="193" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">may vanish at shutdown or cleanup</text>
+<g>
+<rect x="70" y="218" width="420" height="44" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="84" y="245" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">4  Disk</text>
+</g>
+<text x="510" y="245" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">survives power loss, can still be overwritten</text>
+<g>
+<rect x="70" y="270" width="420" height="44" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="84" y="297" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">5  Remote logs and monitoring data</text>
+</g>
+<text x="510" y="297" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">preserve before rotation or retention expiry</text>
+<g>
+<rect x="70" y="322" width="420" height="44" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="84" y="349" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">6  Physical configuration, network topology</text>
+</g>
+<text x="510" y="349" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">what you need to interpret the rest</text>
+<g>
+<rect x="70" y="374" width="420" height="44" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="84" y="401" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">7  Archival media</text>
+</g>
+<text x="510" y="401" font-size="12" text-anchor="start" font-weight="normal" fill="#667085">retained historical material</text>
+<line x1="40" y1="70" x2="40" y2="420" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="70" y="440" width="760" height="44" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="450" y="466" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Memory image: write it to external or network storage, never the suspect disk; hash it once complete.</text>
+</g>
+</svg>

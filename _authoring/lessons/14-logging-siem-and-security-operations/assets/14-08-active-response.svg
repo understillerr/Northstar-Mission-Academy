@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How a Wazuh active response runs. A rule fires on the server. The server's ossec.conf has a command block naming a script in the agent's active-response/bin folder, and an active-response block saying which command, where (local, server, defined-agent or all) and when (rule IDs, a rule group or a minimum level). The server sends the command name and the whole alert to the agent, whose wazuh-execd starts the script as root (SYSTEM on Windows) with one line of JSON on standard input. A stateful response runs with command add and, when the timeout ends, again with command delete; without a timeout it runs once and stays done. Each script writes to active-responses.log, which the agent collects, so the server raises alerts 651 (blocked), 652 (unblocked) or 657. Addresses on the white_list are never acted on: fill it in before turning any response on.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Active response: the server decides, the endpoint acts</text>
+<g>
+<rect x="30" y="70" width="230" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145" y="102" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Wazuh server</text>
+<text x="145" y="121" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a rule fires</text>
+<text x="145" y="139" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ossec.conf: command +</text>
+<text x="145" y="157" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">active-response blocks</text>
+</g>
+<g>
+<rect x="330" y="70" width="220" height="110" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="440" y="102" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Which, where, when</text>
+<text x="440" y="121" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">location: local, server,</text>
+<text x="440" y="139" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">defined-agent or all</text>
+<text x="440" y="157" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">trigger: rule IDs, group, level</text>
+</g>
+<g>
+<rect x="620" y="70" width="210" height="110" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="725" y="102" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Agent: wazuh-execd</text>
+<text x="725" y="121" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">runs the script as root</text>
+<text x="725" y="139" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(SYSTEM on Windows)</text>
+<text x="725" y="157" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">JSON alert on stdin</text>
+</g>
+<line x1="260" y1="125" x2="330" y2="125" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="550" y1="125" x2="620" y2="125" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="585" y="62" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">command + alert</text>
+<g>
+<rect x="330" y="230" width="220" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="440" y="261" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">"command":"add"</text>
+<text x="440" y="280" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">e.g. firewall-drop adds</text>
+<text x="440" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a DROP for the source</text>
+</g>
+<g>
+<rect x="610" y="230" width="220" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="720" y="261" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">"command":"delete"</text>
+<text x="720" y="280" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">when the timeout ends</text>
+<text x="720" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(stateful responses only)</text>
+</g>
+<path d="M725,180 L725,205 L440,205 L440,230" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="550" y1="275" x2="610" y2="275" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="580" y="267" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">timeout</text>
+<g>
+<rect x="330" y="360" width="500" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="580" y="390" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">active-responses.log on the endpoint</text>
+<text x="580" y="409" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">collected like any log: alerts 651 blocked, 652 unblocked, 657</text>
+</g>
+<path d="M440,320 L440,360" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M720,320 L720,360" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="230" width="230" height="110" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="145" y="262" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Guardrail: white_list</text>
+<text x="145" y="281" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">addresses no response</text>
+<text x="145" y="299" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ever acts on: gateways,</text>
+<text x="145" y="317" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">scanners, the server</text>
+</g>
+</svg>

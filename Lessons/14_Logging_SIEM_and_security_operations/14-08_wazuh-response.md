@@ -1,6 +1,6 @@
 # Lesson 14.8: Wazuh in depth: response and integrations
 
-Module 14: Logging, SIEM and security operations · about 200 minutes · status: published · facts checked 2026-12-03
+Module 14: Logging, SIEM and security operations · about 200 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -51,6 +51,8 @@ Every script writes what it did to the agent's `active-responses.log`, which the
 Wazuh ships a small set of scripts. On Linux, `firewall-drop` adds a DROP rule for the alert's source address to the host's iptables `INPUT` and `FORWARD` chains; `host-deny` writes to `/etc/hosts.deny`; `route-null` sends the address to a null route; `disable-account` locks a user. On Windows, `netsh.exe` and `route-null.exe` block one address. Nothing in the set isolates a whole host; the second worked example writes that script.
 
 One guardrail is built in. The `<global>` section's `<white_list>` entries are addresses no response will ever act on. This is Lesson 14.6's protected-targets list, and it's the first thing to fill in before you turn any response on: your own gateways, scanners, monitoring servers and the Wazuh server itself.
+
+![Wazuh active response: a rule fires on the server, its command and active-response blocks say which script, where and when, and the server sends the command and alert to the agent, whose wazuh-execd runs the script as root. A stateful response runs add, then delete after the timeout; every run is logged and raises an alert. White-listed addresses are never acted on.](assets/14-08-active-response.svg)
 
 ### Worked example: blocking the address behind a guessing run
 

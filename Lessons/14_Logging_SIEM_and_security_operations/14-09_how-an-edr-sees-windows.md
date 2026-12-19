@@ -1,6 +1,6 @@
 # Lesson 14.9: How an EDR sees Windows
 
-Module 14: Logging, SIEM and security operations · about 90 minutes · status: published · facts checked 2026-12-05
+Module 14: Logging, SIEM and security operations · about 90 minutes · status: reviewed · facts checked 2026-12-05
 
 ## Why this matters
 
@@ -37,6 +37,8 @@ pwalsh's question starts with a simpler one: where does an EDR sit? The marketin
 Most EDR products have the same parts. A kernel driver registers for the notifications described in the next two concepts and passes what it collects up to a service. The service, running as a privileged process, adds context (which user, which parent process, what the file's hash and signature are), applies the product's rules and sends the result to a central console or cloud. Some products also load a DLL into each process they watch, so that they can see calls inside it. Each record they produce is telemetry. A detection is a rule over telemetry, and an alert is a detection that fired.
 
 The difference matters when you judge a detection. A rule that names one tool's file name or one string is brittle: it stops matching when the attacker renames the file. A rule built on what a technique has to do, such as opening a handle to LSASS with the right to read its memory, is robust, because the attacker can't do the technique without doing that. Robust rules need telemetry from places the attacker can't easily avoid.
+
+![Where an EDR's sensors sit on Windows: in user mode an optional DLL hooks ntdll.dll inside the program's own memory, where it can be undone or skipped; in the kernel the driver collects from kernel callbacks, minifilters ordered by altitude and WFP callouts, and passes it to a privileged service that adds context, applies rules and reports to the console.](assets/14-09-edr-sensors.svg)
 
 ### Hooks in the process
 

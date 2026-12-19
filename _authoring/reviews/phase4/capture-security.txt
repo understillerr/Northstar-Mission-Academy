@@ -21,5 +21,7 @@ SOURCES:
 FOR OWNER:
 none
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram 17-08-arp-poisoning.svg in Scans, spoofing and stolen sessions in a capture, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 14, 16, 17, 18 and 20 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-02
+OWNER: yes 2026-12-19

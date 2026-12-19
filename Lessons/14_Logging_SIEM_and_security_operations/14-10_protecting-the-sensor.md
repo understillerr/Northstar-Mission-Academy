@@ -1,6 +1,6 @@
 # Lesson 14.10: Protecting the sensor
 
-Module 14: Logging, SIEM and security operations · about 95 minutes · status: published · facts checked 2026-12-05
+Module 14: Logging, SIEM and security operations · about 95 minutes · status: reviewed · facts checked 2026-12-05
 
 ## Why this matters
 
@@ -44,6 +44,8 @@ Much of what you already use is ETW underneath. The event log service runs sessi
 `Microsoft-Windows-Threat-Intelligence` is a provider in the kernel aimed at security products. Its manifest on the lab VM lists keywords for allocating, protecting, mapping, reading and writing memory, each in a local and a remote form; queueing an APC to another process; setting another thread's context; suspending and resuming threads and processes; and driver and device events. Those are the operations process injection is built from, reported by the kernel as they happen. Elastic Security Labs, a security vendor's research team, calls it "the most notable addition" to kernel visibility and watches remote allocations, writes, APC queueing and protection changes through it.
 
 Not everyone may read it. The worked example asks as an administrator.
+
+![The three ETW roles: a controller starts a trace session and enables providers in it, providers such as the Threat-Intelligence provider write events into the session, and consumers such as the event log service or an EDR read it. Boot-time sessions are set in the AutoLogger registry key, where a change takes effect silently at the next restart.](assets/14-10-etw-roles.svg)
 
 ### Worked example: sessions and the provider
 

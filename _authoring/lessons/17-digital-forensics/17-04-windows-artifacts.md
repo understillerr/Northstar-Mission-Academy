@@ -213,6 +213,8 @@ Persistence on Windows leaves three kinds of trace, and they fail in different w
 
 Each source covers a gap in the others. Configuration says what the task does but not when it really arrived. Events say when, if they exist. A snapshot ties a running connection to a process, but only at the moment it was taken.
 
+![Three kinds of persistence trace side by side: configuration (task XML, TaskCache, the Services key) says what runs, as whom and when, but its author and date fields are the creator's own text; events (4688, 7045, 4698) say when and by whom, only if auditing was on; snapshots (netstat, tasklist) show one moment only.](assets/17-04-three-traces.svg)
+
 ### Worked example: PortalSync and PortalUpdater
 
 The files below are made up for this lesson: portal01's task file for `PortalSync`, the relevant lines from an export of its Security and System logs for 11:30 to 12:15 UTC on November 3 (one line per event, in a simple CSV rather than the real EVTX format), and jdoe's `netstat -ano` and `tasklist /svc` output from November 4. The teaching tool reads the task file, tests its registration date against event 4698, and builds one UTC timeline with the connection snapshot resolved to a service:

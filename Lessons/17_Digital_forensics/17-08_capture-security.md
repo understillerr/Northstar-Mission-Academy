@@ -1,6 +1,6 @@
 # Lesson 17.8: Security in captures
 
-Module 17: Digital forensics · about 120 minutes · status: published · facts checked 2026-12-02
+Module 17: Digital forensics · about 120 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -376,6 +376,8 @@ The first request went from the workstation's MAC straight to the router's. The 
 Session hijacking, as Lesson 12.3 described, is taking over a session someone else authenticated by presenting their session token. The last row above is the hijack: rchen's cookie, from 10.20.30.66, sent by `curl`, seconds after her own browser used it from 10.20.30.70. The portal's log in the first output shows it accepted all three. Nothing about the cookie was wrong; the server simply couldn't tell who sent it.
 
 Three things gave it away, and each lives in a different record. The source address changed for one session: an application or proxy log can show that. The client software changed too, Firefox to curl: the same logs, if they keep the User-Agent. And the cookie crossed the LAN in plain HTTP, which is why `atk` could read it at all: only a full capture shows that. Lesson 12.3 covers the controls (TLS everywhere, Secure and HttpOnly cookies, binding sessions to devices), and Elective C's session replay pair runs the same attack against an identity provider.
+
+![The lab capture's ARP poisoning: the workstation first sends straight to the router's MAC, then atk's unrequested ARP replies claim the router's address, so the next request goes to atk's MAC and leaves atk for the router with the same IP ID and a TTL one lower. Frame 75 replays rchen's session cookie from atk with curl.](assets/17-08-arp-poisoning.svg)
 
 ### Check your understanding
 

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="500" viewBox="0 0 860 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The lab's adversary-in-the-middle as the capture shows it. The workstation 10.20.30.70 (MAC 02:00:00:00:30:70) first sends its request for the account page straight to the router's MAC, :30:01 (frame 18). Then atk, 10.20.30.66 (MAC :30:66), sends unrequested ARP replies once a second claiming 10.20.30.1, and tshark flags "Duplicate IP address configured". The next request leaves the workstation addressed to atk's MAC (frame 54, IP ID 0x6f91, TTL 64), and the same packet leaves atk for the router (frame 55, same IP ID, TTL 63): atk is routing the traffic. Frame 75 is the hijack: rchen's session cookie sent from 10.20.30.66 by curl seconds after her own Firefox used it. The portal accepted it, and the cookie crossed the LAN in plain HTTP. Clearing the workstation's cache let the real router answer again.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="500" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">ARP poisoning in the capture: the same packet, twice</text>
+<g>
+<rect x="30" y="80" width="200" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130" y="107" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Workstation</text>
+<text x="130" y="126" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">10.20.30.70</text>
+<text x="130" y="144" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">MAC :30:70</text>
+<text x="130" y="162" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rchen, Firefox</text>
+</g>
+<g>
+<rect x="330" y="280" width="200" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="316" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">atk</text>
+<text x="430" y="335" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">10.20.30.66</text>
+<text x="430" y="353" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">MAC :30:66</text>
+</g>
+<g>
+<rect x="630" y="80" width="200" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="730" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Router</text>
+<text x="730" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">10.20.30.1</text>
+<text x="730" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">MAC :30:01</text>
+</g>
+<line x1="230" y1="110" x2="630" y2="110" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="102" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">frame 18: to the router's MAC directly</text>
+<path d="M430,280 L430,215 L200,215 L200,180" fill="none" stroke="#344054" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="442" y="236" font-size="11" text-anchor="start" font-weight="normal" fill="#b42318">ARP replies, once a second,</text>
+<text x="442" y="251" font-size="11" text-anchor="start" font-weight="normal" fill="#b42318">unrequested:</text>
+<text x="442" y="266" font-size="11" text-anchor="start" font-weight="normal" fill="#b42318">"10.20.30.1 is at :30:66"</text>
+<line x1="150" y1="180" x2="330" y2="320" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="180" y="270" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">frame 54: to atk's MAC</text>
+<text x="180" y="286" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">IP ID 0x6f91, TTL 64</text>
+<line x1="530" y1="320" x2="710" y2="180" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="690" y="270" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">frame 55: same IP ID</text>
+<text x="690" y="286" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">TTL 63: atk routed it</text>
+<g>
+<rect x="30" y="410" width="800" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="440" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Frame 75: the stolen session</text>
+<text x="430" y="459" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rchen's cookie sent from 10.20.30.66 by curl, seconds after her Firefox used it; the portal accepted it (plain HTTP)</text>
+</g>
+<path d="M480,380 L480,410" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

@@ -8,7 +8,7 @@ concepts:
   - Volatile evidence and memory
   - Disk images and write protection
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -123,6 +123,8 @@ It's a typical order, not a promise that one tool collects every item. Adjust it
 A **memory image** is a saved capture of a system's RAM for later examination. It can hold what never reaches disk: running processes, network connections, command lines, and encryption keys or decrypted data. But capture takes time and the capture tool itself runs on the system, so the image is neither complete nor a frozen instant. Examiners call this inconsistency smear: memory changes while the tool is still reading it. Two captures of the same live machine will never be identical, so don't try to prove a capture's integrity that way; hash the file once it's complete and verify copies against that.
 
 For ws21, jlee asks whether a suspicious process appears in the captured state, then compares the finding with the disk and other incident records. A missing artifact doesn't prove the process never ran. For files02, jlee must not turn the absence of a memory file into a claim that the server had no suspicious processes. jdoe's notes should give the capture interval, tool and version, destination and errors, plus any visible changes the collection caused. Write the capture to external or network storage, never to the suspect system's own disk, where it would overwrite free space the disk image should preserve.
+
+![RFC 3227's typical order of volatility from top to bottom: registers and cache; routing table, ARP cache, process table and memory; temporary filesystems; disk; remote logs and monitoring data; physical configuration and topology; archival media. A memory image goes to external storage, never the suspect disk, and is hashed once complete.](assets/17-02-order-of-volatility.svg)
 
 ### Worked example: choosing a memory capture tool by purpose
 

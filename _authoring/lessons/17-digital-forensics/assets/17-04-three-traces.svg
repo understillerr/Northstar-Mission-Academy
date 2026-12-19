@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="450" viewBox="0 0 860 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Persistence on Windows leaves three kinds of trace that fail in different ways. Configuration (a scheduled task's XML under C:\Windows\System32\Tasks and its TaskCache entry in the SOFTWARE hive, a service under the SYSTEM hive's Services key) says what will run, as whom and when, but fields such as the author, description and registration date are text the creator supplied. Events (4688 process created, 7045 service installed, 4698 scheduled task created) say when and by whom, but only where that auditing was on, and logs roll over. Snapshots taken during live acquisition (netstat -ano, tasklist /svc) tie a connection to a process and a service, but only at the moment the command ran. Each source covers a gap in the others.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="450" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Three kinds of persistence trace, and the gap each one leaves</text>
+<g>
+<rect x="30" y="70" width="250" height="230" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="155" y="144" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Configuration</text>
+<text x="155" y="163" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">task XML in System32\Tasks,</text>
+<text x="155" y="181" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">TaskCache in SOFTWARE;</text>
+<text x="155" y="199" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">services in SYSTEM\Services</text>
+<text x="155" y="217" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">says: what runs, as whom,</text>
+<text x="155" y="235" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">when</text>
+</g>
+<g>
+<rect x="305" y="70" width="250" height="230" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="153" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Events</text>
+<text x="430" y="172" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">4688 process created</text>
+<text x="430" y="190" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">7045 service installed</text>
+<text x="430" y="208" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">4698 scheduled task created</text>
+<text x="430" y="226" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">says: when, and by whom</text>
+</g>
+<g>
+<rect x="580" y="70" width="250" height="230" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="705" y="144" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Snapshots</text>
+<text x="705" y="163" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">netstat -ano: connection</text>
+<text x="705" y="181" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and its process ID</text>
+<text x="705" y="199" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">tasklist /svc: services</text>
+<text x="705" y="217" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">in each process</text>
+<text x="705" y="235" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">says: what ran at that moment</text>
+</g>
+<g>
+<rect x="30" y="320" width="250" height="80" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="155" y="355" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">gap: author, description and</text>
+<text x="155" y="373" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">date are the creator's own text</text>
+</g>
+<g>
+<rect x="305" y="320" width="250" height="80" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="355" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">gap: only if that auditing</text>
+<text x="430" y="373" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">was on; logs roll over</text>
+</g>
+<g>
+<rect x="580" y="320" width="250" height="80" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="705" y="355" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">gap: one moment only;</text>
+<text x="705" y="373" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing on disk keeps it</text>
+</g>
+<text x="430" y="432" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Each source covers a gap in the others, so an examiner checks all three.</text>
+</svg>

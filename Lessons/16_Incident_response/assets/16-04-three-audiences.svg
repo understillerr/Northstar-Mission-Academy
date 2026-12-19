@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Who hears what during Northstar's incident. The response team coordinates out of band, over a phone bridge, a separate messaging service or accounts not tied to normal sign-in, because the attacker may read the compromised accounts' email and chat. Its situation report separates what is observed from what is inferred, says what isn't known, gives every action an owner and a time, states the decisions needed and promises the next update. Need-to-know limits which details each person is told: staff hear that a phishing page is circulating, what to do if they entered their password and not to discuss the incident in chat, but not who was phished. If the incident becomes public, a holding statement acknowledges it, says what is being done and when more will be shared, without speculating about cause, scope or impact.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One incident, three audiences, separate channels</text>
+<g>
+<rect x="30" y="70" width="360" height="230" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="210" y="135" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Response team: situation report</text>
+<text x="210" y="154" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">observed, kept apart from inferred</text>
+<text x="210" y="172" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(with a confidence level)</text>
+<text x="210" y="190" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">what isn't known yet</text>
+<text x="210" y="208" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">every action: an owner and a time</text>
+<text x="210" y="226" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">decisions needed</text>
+<text x="210" y="244" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">when the next update comes</text>
+</g>
+<g>
+<rect x="30" y="320" width="360" height="120" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="210" y="357" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Out-of-band channel</text>
+<text x="210" y="376" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">phone bridge, separate messaging, or</text>
+<text x="210" y="394" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">accounts not tied to normal sign-in:</text>
+<text x="210" y="412" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the attacker may read email and chat</text>
+</g>
+<g>
+<rect x="470" y="70" width="360" height="150" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="650" y="113" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Staff: need-to-know</text>
+<text x="650" y="132" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a phishing page is circulating</text>
+<text x="650" y="150" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">what to do if you entered your password</text>
+<text x="650" y="168" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">don't discuss the incident in chat</text>
+<text x="650" y="186" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">not who was phished</text>
+</g>
+<g>
+<rect x="470" y="260" width="360" height="180" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="650" y="300" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Public: holding statement</text>
+<text x="650" y="319" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">acknowledges the incident</text>
+<text x="650" y="337" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">says what is being done</text>
+<text x="650" y="355" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and when more will be shared</text>
+<text x="650" y="373" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">no guesses at cause, scope or impact;</text>
+<text x="650" y="391" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a worst-case number is said to be</text>
+<text x="650" y="409" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a maximum still being narrowed</text>
+</g>
+<line x1="390" y1="145" x2="470" y2="145" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="390" y1="250" x2="470" y2="350" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="135" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">less detail</text>
+</svg>

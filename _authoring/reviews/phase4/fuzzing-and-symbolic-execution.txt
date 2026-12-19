@@ -20,5 +20,7 @@ FOR OWNER:
 - Real findings you may like: (1) libFuzzer found the over-read in a 5-byte input declaring 153 bytes; (2) AFL++ on WSL2 refuses to start because core_pattern is a pipe, and the lesson uses the per-run variable instead of changing the system; (3) the same Heartbleed-shaped record leaked nothing from Python, and the service's log matched the fuzzer's 65 silent cases one for one; (4) angr recovered the door code that strings could not see, and removing the branch leaves the code itself one solver call away.
 - Placement: as the prompt said, 20.8 sits after 20.7 in the topic "Supply chain and delivery", not in "Secure software" with 20.2 and 20.3 (that would renumber 20.4 to 20.7).
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram 20-08-coverage-loop.svg in Coverage-guided fuzzing with libFuzzer, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 14, 16, 17, 18 and 20 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-08
+OWNER: yes 2026-12-19

@@ -1,6 +1,6 @@
 # Lesson 16.6: Learning from incidents
 
-Module 16: Incident response · about 70 minutes · status: published · facts checked 2026-11-05
+Module 16: Incident response · about 70 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -64,6 +64,8 @@ A **corrective action** is a specific change, with an owner and a due date, that
 - **Change a system, process or tool**, rather than asking people to try harder.
 - **Have one owner and a due date**, and are tracked to completion like any other work.
 - **Map to a finding.** Every root cause and contributing factor gets at least one action, or a recorded decision to accept the risk.
+
+![A real incident's post-incident review and a tabletop exercise's after-action report both produce blameless findings. Each finding gets a corrective action that changes a system, process or tool, with one owner and a due date, tracked to completion, or a recorded decision to accept the risk.](assets/16-06-review-to-action.svg)
 
 ### Worked example: checking Northstar's corrective actions
 

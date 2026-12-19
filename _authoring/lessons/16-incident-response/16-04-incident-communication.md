@@ -8,7 +8,7 @@ concepts:
   - Communication and handoffs
   - Stakeholder communication
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -258,6 +258,8 @@ Compare it with the leadership version. The staff report leaves out the accounts
 When an incident becomes public, or is likely to, the organization usually needs to say something before it knows much. A **holding statement** is a short, prepared public statement that acknowledges an incident, says what's being done and when more will be shared, without speculating about cause, scope or impact. Many organizations draft templates in advance, as part of the plan, so the words can be approved quickly.
 
 The biggest risk in a holding statement is saying something that turns out to be false. Okta's first statement on March 22 described the January activity as "an unsuccessful attempt to compromise the account of a customer support engineer", said "The Okta service has not been breached", and said there were no corrective actions customers needed to take. That evening it said about 2.5% of customers might have been affected, and the next day up to 366. Each update may have been accurate when written, but customers watched the picture grow by the hour. Then, in April, the count of customers actually accessed came down to two. A worst-case number published early is the one people remember, so when you give one, say plainly that it's a maximum the team is still narrowing. Reassuring words like "no data was taken" or "only two accounts" are exactly the claims an early investigation can't support. Every correction costs more trust than the original reassurance gained.
+
+![One incident told three ways: the response team's situation report over an out-of-band channel (observed apart from inferred, unknowns, owners and times, decisions, next update), staff told only what they need to act on, and the public given a holding statement that acknowledges the incident without guessing at cause, scope or impact.](assets/16-04-three-audiences.svg)
 
 ### Worked example: checking a draft statement
 

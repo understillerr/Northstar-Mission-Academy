@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="450" viewBox="0 0 860 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Packets, connection summaries and host evidence are different records. A saved capture holds observed packets with a capture timestamp and the retained bytes, possibly cut short by the capture length; reading it can't recover traffic that was missed. A Zeek conn.log row summarizes one connection: originator and responder (who sent the first packet Zeek saw, not internal or external), ports, duration, directional byte and packet counts, conn_state (S0 an attempt with no reply, SF normal setup and teardown) and missed_bytes. Neither names a transferred file. Host evidence such as netstat ties a connection to a process ID, and the service records tie PortalUpdater to updater.exe, PID 4412; a packet header carries no Windows PID or service name. Unknown values stay unknown; they don't become zero.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="450" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Three records of the same traffic, and what each can settle</text>
+<g>
+<rect x="30" y="70" width="250" height="220" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="155" y="130" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Saved capture (PCAP)</text>
+<text x="155" y="149" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">each packet: capture time</text>
+<text x="155" y="167" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and the retained bytes</text>
+<text x="155" y="185" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">may hold only part of a</text>
+<text x="155" y="203" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">packet</text>
+<text x="155" y="221" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">can't recover traffic that</text>
+<text x="155" y="239" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">was missed</text>
+</g>
+<g>
+<rect x="305" y="70" width="250" height="220" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="130" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Zeek conn.log</text>
+<text x="430" y="149" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">one row per connection:</text>
+<text x="430" y="167" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">originator and responder,</text>
+<text x="430" y="185" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ports, duration, bytes and</text>
+<text x="430" y="203" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">packets each way, conn_state</text>
+<text x="430" y="221" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">S0 = attempt, no reply</text>
+<text x="430" y="239" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">SF = normal setup, teardown</text>
+</g>
+<g>
+<rect x="580" y="70" width="250" height="220" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="705" y="139" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Host evidence</text>
+<text x="705" y="158" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">netstat: connection to</text>
+<text x="705" y="176" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">process ID at one moment</text>
+<text x="705" y="194" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">service records:</text>
+<text x="705" y="212" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">PortalUpdater = updater.exe,</text>
+<text x="705" y="230" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">PID 4412</text>
+</g>
+<g>
+<rect x="30" y="320" width="525" height="80" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="292.5" y="355" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Neither names a transferred file</text>
+<text x="292.5" y="374" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">originator is who Zeek saw first, not "internal"; unknown stays unknown</text>
+</g>
+<g>
+<rect x="580" y="320" width="250" height="80" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="705" y="355" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">A packet header has</text>
+<text x="705" y="374" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">no Windows PID or service name</text>
+</g>
+</svg>

@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="450" viewBox="0 0 860 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How libFuzzer works. The corpus starts from seed inputs. The fuzzer mutates an input it already has and calls the fuzz target, one function that takes an array of bytes, in a loop thousands of times a second; the target is built with branch counters and AddressSanitizer, must not call exit() and must tolerate any input. If the input reached code no earlier input reached, it is kept in the first corpus folder; otherwise it is dropped. When the program fails loudly, libFuzzer stops and writes the input to a file named crash- and its SHA-1. Crash triage then replays every saved crash in a build that explains it, groups them by what actually went wrong, and fixes each group once, because ten saved crashes can be one bug reached ten ways.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="450" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Coverage-guided fuzzing: keep what reaches new code</text>
+<g>
+<rect x="30" y="70" width="200" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="130" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Corpus</text>
+<text x="130" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">seeds, plus every</text>
+<text x="130" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">input kept so far</text>
+</g>
+<g>
+<rect x="330" y="70" width="200" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Mutate</text>
+<text x="430" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">change an input</text>
+<text x="430" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the fuzzer already has</text>
+</g>
+<g>
+<rect x="630" y="70" width="200" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="730" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Fuzz target</text>
+<text x="730" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">bytes in; built with</text>
+<text x="730" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">counters + ASan; no exit()</text>
+</g>
+<line x1="230" y1="120" x2="330" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="530" y1="120" x2="630" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="330" y="230" width="270" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="465" y="261" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">New coverage?</text>
+<text x="465" y="280" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">reached code no earlier</text>
+<text x="465" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">input reached</text>
+</g>
+<path d="M680,170 L680,200 L465,200 L465,230" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M330,275 L130,275 L130,170" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="230" y="267" font-size="11" text-anchor="middle" font-weight="normal" fill="#067647">yes: keep it</text>
+<text x="465" y="340" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">no: drop it</text>
+<g>
+<rect x="450" y="360" width="380" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="640" y="390" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Crash: crash-&lt;SHA-1&gt;</text>
+<text x="640" y="409" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">libFuzzer stops and saves the input</text>
+</g>
+<g>
+<rect x="30" y="360" width="380" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="220" y="390" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Crash triage</text>
+<text x="220" y="409" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">replay, group by real cause, fix each group once</text>
+</g>
+<path d="M790,170 L790,360" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="780" y="290" font-size="11" text-anchor="end" font-weight="normal" fill="#b42318">fails loudly:</text>
+<text x="780" y="305" font-size="11" text-anchor="end" font-weight="normal" fill="#b42318">ASan report</text>
+<line x1="450" y1="395" x2="410" y2="395" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

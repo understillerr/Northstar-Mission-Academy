@@ -8,7 +8,7 @@ concepts:
   - Watching hosts: files, configuration and vulnerabilities
   - Network, web and Windows sources
 minutes: 200
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 
@@ -85,6 +85,8 @@ wazuh-apid is running...
 ```
 
 `wazuh-remoted` receives agent traffic on port 1514, `wazuh-authd` enrolls agents on 1515, `wazuh-analysisd` runs decoders and rules, `wazuh-db` keeps each agent's file, configuration and inventory databases, `wazuh-modulesd` runs modules such as vulnerability detection, and `wazuh-apid` is the API on 55000 that the dashboard calls. The ones marked "not running" (clustering, email, integrations) aren't configured in a one-machine lab.
+
+![A log line passes through Wazuh's three phases: pre-decoding reads the header, decoders (a parent by program name, children by prematch and regex) pull out named fields, and the rule tree is walked from the top, where a child rule is tried only if its parent matched. The deepest matching rule decides the alert, and only level 3 or above is written.](assets/14-07-line-to-alert.svg)
 
 ### Worked example: a decoder and rules for the portal
 

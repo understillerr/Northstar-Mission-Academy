@@ -21,8 +21,10 @@ SOURCES:
 - raw.githubusercontent.com/chromium/chromium/main/ui/base/page_transition_types.h and chromium.googlesource.com history_database.cc (curl in the cloud workspace)
 FOR OWNER:
 none
+PHASE-F FIXES 2026-12-19: new diagram 17-04-three-traces.svg in Processes, services and network artifacts, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 14, 16, 17, 18 and 20 (decision card in the Phase F thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 PHASE-C2 SIGN-OFF 2026-12-18: Owner's yes for Module 17 (decision card in the Phase C2 thread); changed after release 7 (was published), status reviewed until a release ships it.
 PHASE-C3 SIGN-OFF 2026-12-18: Owner's yes for Module 17 (decision card in the Phase C3 thread, Try it Part 7 Hayabusa and Chainsaw); status stays reviewed until a release ships it.
-OWNER: yes 2026-12-18
+OWNER: yes 2026-12-19

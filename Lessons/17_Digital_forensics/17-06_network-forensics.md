@@ -1,6 +1,6 @@
 # Lesson 17.6: Network forensics
 
-Module 17: Digital forensics · about 65 minutes · status: published · facts checked 2026-11-08
+Module 17: Digital forensics · about 65 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 
@@ -91,6 +91,8 @@ Read these documented Zeek fields together:
 | `missed_bytes` | Detected missing content bytes; zero doesn't prove complete sensor coverage. |
 
 `S0` means an attempt was seen with no reply. `SF` means normal setup and teardown. Neither one names a transferred file. Unknown or unset values stay unknown; they don't become zero.
+
+![Three records of the same traffic: a saved capture with each packet's time and retained bytes, a Zeek conn.log row summarizing one connection (originator, responder, bytes each way, conn_state such as S0 or SF), and host evidence tying a connection to a process ID. Neither network record names a transferred file, and a packet header has no Windows PID.](assets/17-06-three-records.svg)
 
 ### Worked example: read a saved capture between known endpoints
 

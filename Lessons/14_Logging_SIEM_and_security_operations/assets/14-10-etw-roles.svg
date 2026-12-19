@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="520" viewBox="0 0 860 520" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The three roles of Event Tracing for Windows from Microsoft's overview. A controller starts and stops a trace session and enables providers in it; a manifest-based provider can be enabled in up to eight sessions. Providers generate events only while enabled; examples are the event log channels and the kernel's Microsoft-Windows-Threat-Intelligence provider, which reports memory allocation, protection, reads and writes, APC queueing and thread context changes across processes, and which not everyone may read. Consumers read events from one or more sessions, in real time or from a log file, such as the event log service behind Get-WinEvent or a security product. Boot-time sessions are defined under the AutoLogger registry key, where Start 1 starts a session at the next restart and a provider's Enabled 0 disables it, so a change there takes effect silently at the next boot and is worth watching.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="520" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">ETW: providers write, sessions carry, consumers read</text>
+<g>
+<rect x="30" y="70" width="250" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="155" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Controller</text>
+<text x="155" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">starts and stops a session,</text>
+<text x="155" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">enables providers in it</text>
+</g>
+<g>
+<rect x="30" y="210" width="250" height="150" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="155" y="244" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Providers</text>
+<text x="155" y="263" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write events only while</text>
+<text x="155" y="281" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">enabled; one provider in up</text>
+<text x="155" y="299" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">to 8 sessions</text>
+<text x="155" y="317" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">e.g. Threat-Intelligence:</text>
+<text x="155" y="335" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">remote memory writes, APCs</text>
+</g>
+<g>
+<rect x="330" y="210" width="200" height="150" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="262" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Trace session</text>
+<text x="430" y="281" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">e.g. the EventLog-...</text>
+<text x="430" y="299" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">sessions that feed</text>
+<text x="430" y="317" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the event logs</text>
+</g>
+<g>
+<rect x="580" y="210" width="250" height="150" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="705" y="253" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Consumers</text>
+<text x="705" y="272" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read one or more sessions,</text>
+<text x="705" y="290" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">live or from a log file:</text>
+<text x="705" y="308" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the event log service</text>
+<text x="705" y="326" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(Get-WinEvent), an EDR</text>
+</g>
+<line x1="280" y1="285" x2="330" y2="285" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="530" y1="285" x2="580" y2="285" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M155,170 L155,210" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M280,120 L430,120 L430,210" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="440" y="150" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">starts it</text>
+<g>
+<rect x="30" y="390" width="800" height="80" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="416" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">AutoLogger registry key: boot-time sessions</text>
+<text x="430" y="435" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Start 1 = start at the next restart; provider Enabled 0 = off</text>
+<text x="430" y="453" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a change takes effect silently at the next boot: watch it</text>
+</g>
+<text x="430" y="498" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Not everyone may read the Threat-Intelligence provider: the worked example asks as an administrator.</text>
+</svg>

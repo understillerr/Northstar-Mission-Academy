@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="500" viewBox="0 0 860 500" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The parts of an EDR and where its telemetry comes from. In user mode, a program calls documented DLL functions that end in ntdll.dll, where an optional EDR DLL may hook the Nt functions with a jump and a trampoline; that hook lives in memory the program owns, so the program can read, overwrite or skip it. In the kernel, the EDR's driver registers kernel callbacks (process creation and exit, thread creation, handles to processes and threads, image loads, registry operations), minifilters through the Filter Manager, ordered by altitude, for file and named pipe operations, and Windows Filtering Platform callouts for network traffic. The driver passes what it collects to a privileged service, which adds context, applies rules and sends the result to the console. A detection is a rule over telemetry; an alert is a detection that fired.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="500" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Where an EDR's sensors sit on Windows</text>
+<text x="20" y="70" font-size="11" text-anchor="start" font-weight="bold" fill="#667085">USER MODE</text>
+<g>
+<rect x="30" y="80" width="250" height="110" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="155" y="121" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">A program</text>
+<text x="155" y="140" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">kernel32.dll and friends,</text>
+<text x="155" y="158" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">then ntdll.dll Nt... calls</text>
+</g>
+<g>
+<rect x="310" y="80" width="250" height="110" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="435" y="112" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Optional EDR DLL</text>
+<text x="435" y="131" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">hooks: a jump + trampoline</text>
+<text x="435" y="149" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">in the program's memory:</text>
+<text x="435" y="167" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">it can be undone or skipped</text>
+</g>
+<g>
+<rect x="590" y="80" width="240" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="710" y="112" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">EDR service</text>
+<text x="710" y="131" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">adds user, parent, hash;</text>
+<text x="710" y="149" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">applies rules; sends to</text>
+<text x="710" y="167" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the console</text>
+</g>
+<path d="M30,215 L830,215" fill="none" stroke="#98a2b3" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="20" y="238" font-size="11" text-anchor="start" font-weight="bold" fill="#667085">KERNEL</text>
+<g>
+<rect x="30" y="250" width="250" height="160" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="155" y="289" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Kernel callbacks</text>
+<text x="155" y="308" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">process create and exit</text>
+<text x="155" y="326" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">thread create</text>
+<text x="155" y="344" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">handles to processes</text>
+<text x="155" y="362" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">image loads</text>
+<text x="155" y="380" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">registry operations</text>
+</g>
+<g>
+<rect x="310" y="250" width="250" height="160" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="435" y="298" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Minifilters</text>
+<text x="435" y="317" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">through the Filter Manager,</text>
+<text x="435" y="335" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ordered by altitude</text>
+<text x="435" y="353" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">files, and named pipes</text>
+<text x="435" y="371" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(\Device\NamedPipe)</text>
+</g>
+<g>
+<rect x="590" y="250" width="240" height="160" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="710" y="307" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">WFP callouts</text>
+<text x="710" y="326" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">network traffic at a</text>
+<text x="710" y="344" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">chosen layer: inspect,</text>
+<text x="710" y="362" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">log or modify</text>
+</g>
+<g>
+<rect x="30" y="440" width="800" height="44" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="465.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">The EDR driver collects from all three and passes it up to the service. Detection = a rule over telemetry; alert = a detection that fired.</text>
+</g>
+<line x1="155" y1="410" x2="155" y2="440" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="435" y1="410" x2="435" y2="440" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="710" y1="410" x2="710" y2="440" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M820,440 L820,425 L845,425 L845,135 L830,135" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="280" y1="135" x2="310" y2="135" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>
