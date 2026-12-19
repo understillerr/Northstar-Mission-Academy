@@ -1,6 +1,6 @@
 # Lesson 1.6: Writing up your work
 
-Module 1: Security orientation · about 75 minutes · status: published · facts checked 2026-10-29
+Module 1: Security orientation · about 75 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -159,6 +159,8 @@ A handoff note has four parts:
 4. **Watch for**: anything that would change the plan, and who to call.
 
 NIST SP 800-61 Revision 3 recommends tracking each incident's status with a summary, indicators of compromise (the traces that point to an attack, such as the address the logins came from), the status and time frame of each assigned action, and next steps. A handoff note is that tracking, written for a person.
+
+![An evidence note with its header and seven fields feeds three documents: an executive summary for a decision-maker, a handoff note for the next analyst that links to the notes instead of repeating them, and a data-flow diagram that answers one question and says what it is based on.](assets/01-06-three-readers.svg)
 
 ### Worked example: diagram and handoff for the portal case
 

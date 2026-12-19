@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The five security job families and the evidence each produces: SOC analyst (triage notes, escalations), security engineer (configurations, scripts, change records), incident responder (timelines, containment decisions, incident reports), penetration tester (findings with proof, remediation advice) and GRC analyst (risk assessments, policies, audit findings). The families feed each other: a penetration tester's finding becomes an engineer's fix, a SOC analyst's escalation becomes an incident responder's case, and the responder's report becomes a GRC analyst's risk entry and an engineer's new control.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">How the five job families feed each other</text>
+<g>
+<rect x="30" y="80" width="210" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="135" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">SOC analyst</text>
+<text x="135" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">triage notes, escalations</text>
+<text x="135" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Modules 14 and 15</text>
+</g>
+<g>
+<rect x="325" y="80" width="210" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Incident responder</text>
+<text x="430" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">timelines, incident reports</text>
+<text x="430" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Modules 16 and 17</text>
+</g>
+<g>
+<rect x="620" y="80" width="210" height="100" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="725" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#5925dc">GRC analyst</text>
+<text x="725" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">risk assessments, audits</text>
+<text x="725" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Module 27</text>
+</g>
+<g>
+<rect x="30" y="300" width="210" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="135" y="336" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Penetration tester</text>
+<text x="135" y="355" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">findings with proof, advice</text>
+<text x="135" y="373" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Modules 21 and 22</text>
+</g>
+<g>
+<rect x="325" y="300" width="210" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="336" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Security engineer</text>
+<text x="430" y="355" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">configurations, scripts,</text>
+<text x="430" y="373" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">change records</text>
+</g>
+<line x1="240" y1="130" x2="325" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="282" y="122" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">escalation</text>
+<text x="282" y="152" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">a case</text>
+<line x1="535" y1="130" x2="620" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="577" y="122" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">report</text>
+<text x="577" y="152" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">risk entry</text>
+<line x1="430" y1="180" x2="430" y2="300" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="440" y="235" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">report becomes a</text>
+<text x="440" y="251" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">new control</text>
+<line x1="240" y1="350" x2="325" y2="350" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="282" y="342" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">finding</text>
+<text x="282" y="372" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">a fix</text>
+<text x="430" y="440" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Knowing the families means knowing who you'll work with, not just what you'll do.</text>
+</svg>

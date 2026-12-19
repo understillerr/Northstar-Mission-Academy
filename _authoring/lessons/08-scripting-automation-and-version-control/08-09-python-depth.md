@@ -8,7 +8,7 @@ concepts:
   - Packages, virtual environments and pytest
   - Building a file integrity checker
 minutes: 170
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -601,6 +601,8 @@ The tool has three jobs, so each gets a **subcommand**, a named action with its 
 Logging gets one call to `logging.basicConfig`, in `main`, before anything logs. Each module makes its own logger with `logging.getLogger(__name__)`, the convention the Logging HOWTO recommends, because the logger's name then says which module wrote each message. The format string puts the level and that name in front of every message, `--verbose` lowers the level to DEBUG, and all of it goes to standard error, so the report on standard output stays clean for a script to read.
 
 The exit codes follow the contract from [Writing reliable tools](lesson:reliable-tools), and the `epilog` prints it in the help: 0 means the folder matches the baseline, 1 means changes were found, 2 means the tool couldn't do its job. `argparse` already exits with 2 for bad arguments, and every `FimError` reaches `main`, which logs it and returns 2.
+
+![The file integrity checker: init hashes every file in the watched folder with SHA-256 and saves baseline.json; check later hashes the folder again and compares, exiting 0 when it matches, 1 when files were added, removed or changed, and 2 when it couldn't do its job. Unreadable files are never called clean, and the baseline must live where the watched machine can't write to it.](assets/08-09-integrity-checker.svg)
 
 ### Worked example: catching the overnight change
 

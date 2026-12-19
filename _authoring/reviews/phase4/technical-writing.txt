@@ -21,6 +21,8 @@ SOURCES:
 - "K" prints the local UTC offset such as -07:00: https://learn.microsoft.com/en-us/dotnet/standard/base-types/custom-date-and-time-format-strings
 FOR OWNER:
 - DONE November 17, 2026 01:20 Phoenix (the author's PC through Desktop Commander): Microsoft Windows 11 Pro 10.0.26300; Get-Date 2026-11-17 01:19 -07:00; UTC 2026-11-17 08:19 (7 hours later); WSL timedatectl: Local Tue 2026-11-17 01:19:52 MST, Universal 08:19:52 UTC, Time zone America/Phoenix (MST, -0700), synchronized yes. All match the lesson.
+PHASE-F FIXES 2026-12-19: new diagram 01-06-three-readers.svg in Diagrams and handoffs, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 8 and 12 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="480" viewBox="0 0 860 480" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How the lesson's file integrity checker works. init, run while the folder is in a known good state, walks the folder (skipping symbolic links), takes a SHA-256 digest of each file's bytes and saves them as the baseline in baseline.json. check, run later on a schedule, hashes the folder again and compares: files added, removed or changed become findings; files it can't read go on a separate list, are counted in the summary and stop the run from being called clean. Exit codes: 0 the folder matches the baseline, 1 changes were found, 2 the tool couldn't do its job. update shows the changes and saves the current state as the new baseline once someone confirms. Anyone who can write to baseline.json can make the next check clean, so keep the baseline where an attacker on the watched machine can't change it.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="480" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The integrity checker: save a baseline, compare later, act on the exit code</text>
+<g>
+<rect x="30" y="70" width="220" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="140" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Watched folder</text>
+<text x="140" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">known good state</text>
+<text x="140" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(links skipped)</text>
+</g>
+<g>
+<rect x="320" y="70" width="220" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">init</text>
+<text x="430" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">SHA-256 of each</text>
+<text x="430" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">file's bytes</text>
+</g>
+<g>
+<rect x="610" y="70" width="220" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="720" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">baseline.json</text>
+<text x="720" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">path and digest</text>
+<text x="720" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">for every file</text>
+</g>
+<line x1="250" y1="120" x2="320" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="540" y1="120" x2="610" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="575" y="112" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">save</text>
+<g>
+<rect x="320" y="230" width="220" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="266" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">check (on a schedule)</text>
+<text x="430" y="285" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">hash the folder again,</text>
+<text x="430" y="303" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">compare with baseline</text>
+</g>
+<path d="M140,170 L140,280 L320,280" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="150" y="270" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">later</text>
+<path d="M720,170 L720,280 L540,280" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="630" y="270" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">load</text>
+<g>
+<rect x="30" y="380" width="250" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="155" y="410" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">exit 0</text>
+<text x="155" y="429" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">matches the baseline</text>
+</g>
+<g>
+<rect x="305" y="380" width="250" height="70" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="410" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">exit 1</text>
+<text x="430" y="429" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">added, removed or changed</text>
+</g>
+<g>
+<rect x="580" y="380" width="250" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="705" y="410" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">exit 2</text>
+<text x="705" y="429" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">couldn't do its job</text>
+</g>
+<path d="M380,330 L155,380" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M430,330 L430,380" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M480,330 L705,380" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="600" y="350" font-size="11" text-anchor="start" font-weight="normal" fill="#b42318">unreadable files: listed apart, never "clean"</text>
+<text x="30" y="220" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">update: show changes, save</text>
+<text x="30" y="236" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">a new baseline once confirmed</text>
+<text x="830" y="200" font-size="11" text-anchor="end" font-weight="normal" fill="#b42318">Keep it where the watched</text>
+<text x="830" y="216" font-size="11" text-anchor="end" font-weight="normal" fill="#b42318">machine can't write to it</text>
+</svg>

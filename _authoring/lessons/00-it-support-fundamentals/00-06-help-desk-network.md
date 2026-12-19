@@ -8,7 +8,7 @@ concepts:
   - "From symptom to layer: ipconfig, ping and the order of checks"
   - "Names, shares and ports: nslookup, net use and Test-NetConnection"
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-11-28
 ---
 
@@ -61,6 +61,8 @@ Lesson 4.6 calls it layered troubleshooting: prove each layer before trusting th
 | 6. The application | Does the share, site or app work? | net use, the browser, the app |
 
 Stop at the first step that fails. That step is where the problem is, and everything above it will fail too, which is why "Teams is offline" and "the drive is gone" can be the same fault.
+
+![The order of network checks as a stack, checked from the bottom up after scoping: link, address, reach by address, reach by name, the service's port, the application, each with its Windows command. Stop at the first step that fails, because everything above it fails too.](assets/00-06-order-of-checks.svg)
 
 ### Reading ipconfig /all
 

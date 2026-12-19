@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="450" viewBox="0 0 860 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The reasoning steps of the lesson in order. Scope: who, what, where and when, written down. Reproduce: make it happen again and record the account, device, network, page and time. Competing hypotheses: every plausible explanation, each with the question "if this were true, what else would I expect to see?". Controlled test: change one thing and keep everything else the same, prefer a test that could prove you wrong, and collect evidence first when an attack is one of the hypotheses. Evidence: label observations (what you saw or measured) apart from inferences (what you concluded). Finding: a likelihood word and a confidence level, each in its own sentence, in a reproducible record that includes the rejected hypotheses and why. If evidence shows the problem is wider, change the scope deliberately and write down that you did.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="450" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">From a complaint to a finding someone else can check</text>
+<g>
+<rect x="22" y="100" width="116" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="80" y="141" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Scope</text>
+<text x="80" y="160" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">who, what,</text>
+<text x="80" y="178" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">where, when</text>
+</g>
+<g>
+<rect x="162" y="100" width="116" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="220" y="141" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Reproduce</text>
+<text x="220" y="160" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">see it yourself;</text>
+<text x="220" y="178" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">record each detail</text>
+</g>
+<g>
+<rect x="302" y="100" width="116" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="360" y="141" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Hypotheses</text>
+<text x="360" y="160" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">all plausible ones:</text>
+<text x="360" y="178" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">what else follows?</text>
+</g>
+<g>
+<rect x="442" y="100" width="116" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="500" y="132" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Controlled test</text>
+<text x="500" y="151" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">change one thing;</text>
+<text x="500" y="169" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">could it prove</text>
+<text x="500" y="187" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">you wrong?</text>
+</g>
+<g>
+<rect x="582" y="100" width="116" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="640" y="132" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Evidence</text>
+<text x="640" y="151" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">observations</text>
+<text x="640" y="169" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">apart from</text>
+<text x="640" y="187" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">inferences</text>
+</g>
+<g>
+<rect x="722" y="100" width="116" height="110" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="780" y="132" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Finding</text>
+<text x="780" y="151" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">likelihood and</text>
+<text x="780" y="169" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">confidence,</text>
+<text x="780" y="187" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a sentence each</text>
+</g>
+<line x1="138" y1="155" x2="162" y2="155" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="278" y1="155" x2="302" y2="155" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="418" y1="155" x2="442" y2="155" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="558" y1="155" x2="582" y2="155" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="698" y1="155" x2="722" y2="155" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M640,100 L640,76 L80,76 L80,100" fill="none" stroke="#344054" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<text x="360" y="68" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">evidence shows it is wider: change the scope on purpose and write down that you did</text>
+<g>
+<rect x="302" y="310" width="256" height="80" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="336" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Attack is a hypothesis?</text>
+<text x="430" y="355" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">collect the evidence first,</text>
+<text x="430" y="373" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">then test</text>
+</g>
+<path d="M500,210 L500,310" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="582" y="310" width="256" height="110" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="710" y="333" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">The reproducible record</text>
+<text x="710" y="352" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the scope and when it changed,</text>
+<text x="710" y="370" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">every test with steps and result,</text>
+<text x="710" y="388" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">where each piece of evidence</text>
+<text x="710" y="406" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">came from, rejected hypotheses</text>
+</g>
+<path d="M780,210 L780,310" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="22" y="310" width="256" height="80" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="150" y="336" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Won't reproduce?</text>
+<text x="150" y="355" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">note what you tried, and</text>
+<text x="150" y="373" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ask when it happens next</text>
+</g>
+<path d="M220,210 L220,310" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

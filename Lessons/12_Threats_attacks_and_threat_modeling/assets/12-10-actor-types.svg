@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The threat actor types from the Canadian Centre for Cyber Security and CompTIA, each with its primary motivation. Relying on widely available tools: unskilled attackers (thrill-seekers, satisfaction), hacktivists (an ideological cause) and terrorist groups (ideological violence). Organized crime is primarily financially motivated and varies widely in sophistication. State-sponsored actors work for a government: espionage, pre-positioning on critical systems, influence, and sometimes money. The advanced persistent threat label is usually reserved for nation-states or very proficient organized crime. Across all of them: insiders, malicious or unintentional, may be tied to any type, and competitors seek intellectual property and business plans, sometimes through an insider. Sophisticated actors sometimes use readily available tools anyway, which makes attribution slow and uncertain.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Threat actor types, by motivation and sophistication</text>
+<text x="430" y="62" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">sophistication rises to the right</text>
+<line x1="60" y1="70" x2="800" y2="70" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="90" width="250" height="200" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="155" y="140" font-size="13" text-anchor="middle" font-weight="bold" fill="#344054">Widely available tools</text>
+<text x="155" y="159" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">unskilled attackers:</text>
+<text x="155" y="177" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">thrill, satisfaction</text>
+<text x="155" y="195" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">hacktivists:</text>
+<text x="155" y="213" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">an ideological cause</text>
+<text x="155" y="231" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">terrorist groups:</text>
+<text x="155" y="249" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ideological violence</text>
+</g>
+<g>
+<rect x="305" y="90" width="250" height="200" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="158" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Organized crime</text>
+<text x="430" y="177" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">primarily financial</text>
+<text x="430" y="195" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ransomware crews,</text>
+<text x="430" y="213" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">loader sellers</text>
+<text x="430" y="231" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">sophistication varies widely</text>
+</g>
+<g>
+<rect x="580" y="90" width="250" height="200" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="705" y="149" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">State-sponsored</text>
+<text x="705" y="168" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">for a government: espionage,</text>
+<text x="705" y="186" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">pre-positioning, influence,</text>
+<text x="705" y="204" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">some also for money</text>
+<text x="705" y="222" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">APT label: nation-states or</text>
+<text x="705" y="240" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">very proficient crime groups</text>
+</g>
+<g>
+<rect x="30" y="315" width="525" height="80" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="292.5" y="341" font-size="13" text-anchor="middle" font-weight="bold" fill="#5925dc">Insiders: malicious or unintentional</text>
+<text x="292.5" y="360" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">already past most controls; can be tied to any type</text>
+<text x="292.5" y="378" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(an employee recruited by a criminal group)</text>
+</g>
+<g>
+<rect x="580" y="315" width="250" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="705" y="341" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Competitors</text>
+<text x="705" y="360" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">intellectual property, business</text>
+<text x="705" y="378" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">plans, sometimes via an insider</text>
+</g>
+<text x="430" y="430" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Sophisticated actors sometimes use readily available tools anyway, so attribution is slow and uncertain.</text>
+</svg>

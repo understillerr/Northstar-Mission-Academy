@@ -7,7 +7,7 @@ concepts:
   - Help desk work: categories, severity and escalation levels
   - Writing a support ticket another technician can act on
 minutes: 60
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -92,6 +92,8 @@ An **escalation level** is the next group a ticket goes to when the current one 
 | Security | Security team (jlee) | Every ticket in the Security category, straight away, whatever level is working it |
 
 The Security row works differently from the others. A level 1 technician doesn't try to fix a possible security problem first and escalate if it doesn't work. They write down what the user says, tell the user what to do right now (for example, unplug the network cable or stop using the device), and hand the ticket to the security team at once. Trying to "clean up" a suspicious machine yourself can destroy the evidence the security team needs. Module 16 covers why.
+
+![Northstar's escalation path: level 1, the help desk, passes tickets with notes to level 2, the desktop and systems team, which passes them to level 3, engineers and vendors. A ticket in the Security category goes from any level straight to the security team, without cleaning the machine first.](assets/00-01-escalation-levels.svg)
 
 ### Worked example: avega's Monday queue
 

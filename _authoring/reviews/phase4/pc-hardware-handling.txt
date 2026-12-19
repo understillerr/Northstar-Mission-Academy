@@ -24,6 +24,8 @@ SOURCES:
 - S6-4 page text: HP motherboards (ATX 12 x 9.6 in, microATX 9.6 x 9.6 in, Mini-ITX 6.7 x 6.7 in, laptop boards custom with the processor usually soldered and memory and storage possibly soldered), HP power supplies (AC to DC; 12V, 5V, 3.3V; external adapters, many laptops USB-C), Sandisk (SATA up to 600MB/s; NVMe up to 16,000 MB/s for x4 PCIe Gen 5.0; B+M key; check the motherboard manual); Dell 000137973 by WebFetch (last modified 27 Jul 2026): "If LED doesn't light, disconnect immediately and inspect connections", no adapters with damaged cables, swollen battery: stop, disconnect AC, don't press or puncture, 23 kg (50 pounds)
 FOR OWNER:
 - see troubleshooting-method.txt (read Lessons 0.2 and 0.3 and Mission 0 tasks 7 and 8 in the app)
+PHASE-F FIXES 2026-12-19: new diagram 00-03-before-you-open.svg in Safe handling: static, power, batteries and lifting, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 8 and 12 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
-OWNER: yes 2026-11-28
+OWNER: yes 2026-12-19

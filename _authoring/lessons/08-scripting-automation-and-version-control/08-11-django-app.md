@@ -8,7 +8,7 @@ concepts:
   - Views, templates and accounts
   - Per-user data, tested
 minutes: 160
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -456,6 +456,8 @@ The **ownership check** is the server-side rule that a request may only read or 
 Two details matter. First, the answer for someone else's note is 404, the same as for a note that doesn't exist, so the app doesn't confirm to a curious user that note 1 is real. Second, ownership comes only from the session: the view never reads an owner, a user ID or a username from the request. A request that adds `owner=dana` to the form is ignored, because `note_new` never looks at that field. The opposite mistake, copying every submitted field into the model, is known as mass assignment, and it lets a client set fields it should never touch.
 
 When the owner filter is missing, any signed-in user who changes the number in the URL reads another user's record: the insecure direct object reference you'll test for in [Broken access control](lesson:broken-access-control). This app builds the check correctly so that you know what right looks like before you go looking for wrong.
+
+![One request for /notes/1/ through the Django app: the URLconf captures pk, login_required redirects anonymous visitors to the login page, and the view looks the note up with the owner taken from the session in the same query. The owner gets 200 with an escaped template; someone else's note and a missing note both get 404.](assets/08-11-request-path.svg)
 
 ### Testing access with the test client
 

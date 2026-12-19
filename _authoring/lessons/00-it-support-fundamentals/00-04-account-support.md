@@ -8,7 +8,7 @@ concepts:
   - "Lockouts and password resets: check the person, then the account"
   - "Access requests: approval, least privilege and end dates"
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-11-28
 ---
 
@@ -101,6 +101,8 @@ Northstar's rule (made up): a temporary password is given only to the verified p
 ### Where do the wrong passwords come from?
 
 A lockout that keeps coming back usually has a machine behind it, not a person: a phone with the old password saved in its mail app (Mission 0's ticket 1), a mapped drive or a scheduled task that signs in with stale credentials, or someone guessing. On a domain controller, Windows can record event 4740, "A user account was locked out". Microsoft's page for 4740 says it is generated every time a user account is locked out, and that its Caller Computer Name field is the name of the computer from which the logon attempt was received and after which the account was locked out. That field turns "it keeps happening" into "it's coming from this device".
+
+![A sign-in call at the help desk: first verify the person by calling back the directory number (a request that dodges the rules goes to Security as S1), then read the account. LockedOut, Enabled False, PasswordExpired, a past expiration date or none of these each has its own fix. A forgotten or exposed password gets a temporary password set to change at next sign-in.](assets/00-04-cant-sign-in.svg)
 
 ### Worked example: sortiz is locked out
 

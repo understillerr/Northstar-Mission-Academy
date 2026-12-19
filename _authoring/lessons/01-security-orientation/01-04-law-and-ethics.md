@@ -7,7 +7,7 @@ concepts:
   - Computer crime law
   - Authorization in writing
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -138,6 +138,8 @@ Read any permission by asking five questions. If one has no answer, you do not h
 5. What if something goes wrong, and where do results go? Stop and contact the IT Manager. Findings go to the IT Manager alone.
 
 Now test it. While signed in, you see that the laptop has a saved connection to a Northstar file server and that it opens without asking for a password. The server is reachable, and it belongs to the same organization. It is still out of scope: question 2 names one laptop, and the "Not allowed" line names other Northstar systems. You note that the saved connection exists, do not open it, and tell the IT Manager. That note is a useful finding. Opening the server would have been unauthorized access.
+
+![The five questions to ask of any permission: who is giving it and can they, what exactly, how, when, and what happens if something goes wrong and where results go. No answer to one means no authorization yet. Something reachable from an approved asset is still out of scope: note it, don't open it, tell the owner.](assets/01-04-five-questions.svg)
 
 ### Check your understanding
 

@@ -120,6 +120,8 @@ The families feed each other. A penetration tester's finding becomes an engineer
 
 Artificial intelligence (AI) assistants are now part of the work in every family. Analysts and engineers use them to summarize alerts, draft search queries and detection rules, and explain unfamiliar logs or code, and NIST's draft Cyber AI Profile (December 2025) names AI-enabled cyber defense as one of its three focus areas. The assistant doesn't take over the responsibility: you check everything it drafts against the data, a source or a test before it goes into a ticket, and you give it evidence or customer data only where your organization has decided that's allowed. Elective A, at the end of the course, has a lesson on using AI in security operations.
 
+![The five job families and how their work flows: a SOC analyst's escalation becomes an incident responder's case, the responder's report becomes a GRC analyst's risk entry and a security engineer's new control, and a penetration tester's finding becomes an engineer's fix.](assets/01-02-families-connect.svg)
+
 ### Worked example: reading a job posting by its duties
 
 Northstar Research posts this opening. Read it the way a hiring manager wrote it: for the tasks.

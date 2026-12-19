@@ -1,6 +1,6 @@
 # Lesson 1.5: Reasoning from evidence
 
-Module 1: Security orientation · about 75 minutes · status: published · facts checked 2026-10-29
+Module 1: Security orientation · about 75 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -185,6 +185,8 @@ NIST SP 800-86 recommends keeping a detailed log of every collection step and th
 The last item is the one people skip. Writing down why an attack was ruled out is what lets the next analyst skip that work, or reopen it if new evidence appears.
 
 The same idea applies to research. When you read a blog post, vendor report or forum answer that claims something, ask what evidence it shows and whether you could repeat it. A claim with steps you can rerun is worth more than a confident claim without them.
+
+![The steps from a complaint to a finding: scope, reproduce, competing hypotheses, a controlled test, evidence with observations apart from inferences, and a finding with likelihood and confidence in separate sentences. Wider evidence loops back to a deliberate change of scope; an attack hypothesis means collecting evidence first; everything goes in a reproducible record.](assets/01-05-complaint-to-finding.svg)
 
 ### Worked example: the finding note
 

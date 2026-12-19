@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Dell's steps before opening a device, in order: 1 save, close and shut down fully (sleep and restart don't count; wait for the lights and fans to stop); 2 unplug the power cable or the laptop adapter; 3 remove the battery if it is removable; 4 disconnect everything else (network cable, USB devices, monitors, dock, cards and discs); 5 hold the power button for 15 to 20 seconds to drain the power left in the system; 6 ground yourself on unpainted metal. Wear an ESD strap and touch grounded metal again every few minutes. Afterwards the list runs in reverse; count the screws back in, because a loose screw inside can cause a short circuit.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="400" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Before you open a PC: Dell's six steps, in order</text>
+<g>
+<rect x="22" y="80" width="116" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="80" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">1 Shut down</text>
+<text x="80" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">fully: lights off,</text>
+<text x="80" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">fans stopped</text>
+</g>
+<g>
+<rect x="162" y="80" width="116" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="220" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">2 Unplug</text>
+<text x="220" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">power cable</text>
+<text x="220" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">or adapter</text>
+</g>
+<g>
+<rect x="302" y="80" width="116" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="360" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">3 Battery</text>
+<text x="360" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">remove it if</text>
+<text x="360" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">removable</text>
+</g>
+<g>
+<rect x="442" y="80" width="116" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="500" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">4 Disconnect</text>
+<text x="500" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">network, USB,</text>
+<text x="500" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">monitors, dock</text>
+</g>
+<g>
+<rect x="582" y="80" width="116" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="640" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">5 Drain</text>
+<text x="640" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">hold power</text>
+<text x="640" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">15 to 20 s</text>
+</g>
+<g>
+<rect x="722" y="80" width="116" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="780" y="116" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">6 Ground</text>
+<text x="780" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">touch unpainted</text>
+<text x="780" y="153" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">metal</text>
+</g>
+<line x1="138" y1="130" x2="162" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="278" y1="130" x2="302" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="418" y1="130" x2="442" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="558" y1="130" x2="582" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="698" y1="130" x2="722" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="110" y="230" width="300" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="260" y="257" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">While you work</text>
+<text x="260" y="276" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">ESD strap for the whole job; touch</text>
+<text x="260" y="294" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">grounded metal every few minutes;</text>
+<text x="260" y="312" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">hold parts by their edges</text>
+</g>
+<g>
+<rect x="450" y="230" width="300" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="600" y="257" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Afterwards</text>
+<text x="600" y="276" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the same list in reverse;</text>
+<text x="600" y="294" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">count the screws back in: a loose</text>
+<text x="600" y="312" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">screw can cause a short circuit</text>
+</g>
+<path d="M780,180 L780,280 L750,280" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="368" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Sleep and restart don't count as shut down. A swollen battery is never pressed, punctured or pried.</text>
+</svg>

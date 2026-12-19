@@ -8,7 +8,7 @@ concepts:
   - The six steps of the troubleshooting method
   - Using the method at the help desk: limits, changes and escalation
 minutes: 60
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -139,6 +139,8 @@ Choose a new theory when you still have untested theories that level 1 can test,
 Many help desks write the time limit down. A **time box** is a fixed amount of working time for a task, after which you stop and change course whatever the state. Northstar's rule (made up for this course): level 1 works an S2 or S3 ticket for up to 30 minutes of hands-on time, then escalates with notes; S1 tickets go to their level at once, as Lesson 0.1 says. A time box is not a failure line. It stops one stubborn ticket from eating the queue, and it brings in someone with more tools while the trail is fresh.
 
 An escalation is only as good as its notes. The six steps are a ready-made escalation note: what you identified, the theories you tested and how each came out, what you didn't get to and why. Level 2 should be able to start at the next untested theory, not at step 1.
+
+![The six troubleshooting steps in a row: identify, theory, test, plan and act, verify, document. A confirmed test goes on to step 4. A test that fails leads either back to a new theory, when level 1 still has theories it can test and time left, or to escalation with notes when it lacks the skills, access or tools, or the 30-minute time box has run out.](assets/00-02-six-steps.svg)
 
 ### One change at a time, and changes that need permission
 

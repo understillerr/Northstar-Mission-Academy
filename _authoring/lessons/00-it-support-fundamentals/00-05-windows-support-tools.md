@@ -8,7 +8,7 @@ concepts:
   - "Seeing what a PC is doing: Task Manager, Event Viewer and system information"
   - "Repair and policy tools: DISM, sfc, chkdsk and gpupdate"
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-11-28
 ---
 
@@ -202,6 +202,8 @@ Windows Resource Protection did not find any integrity violations.
 ```
 
 The scan took under three minutes on the lab VM. Microsoft's support article lists the other results of `sfc /scannow`: "Windows Resource Protection found corrupt files and successfully repaired them."; "found corrupt files but was unable to fix some of them" (look at the details in the CBS.log file); and "could not perform the requested operation" (try it in safe mode). Each of those goes in the progress notes word for word. Microsoft's article also warns not to close the window until verification is 100 percent complete.
+
+![In an Administrator window: DISM CheckHealth reports the image's state, DISM RestoreHealth repairs the component store from Windows Update and provides the files, then sfc scannow replaces corrupt files from a cached copy. Its four possible results each go in the notes word for word, and a PC showing signs of an attack isn't repaired at all.](assets/00-05-dism-then-sfc.svg)
 
 ### chkdsk: the disk's file system
 

@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The six steps of CompTIA's troubleshooting method in order: 1 identify the problem, 2 establish a theory of probable cause (question the obvious, search the knowledge base), 3 test the theory, 4 plan and act, 5 verify full system functionality and add a preventive measure if it fits, 6 document findings, actions, outcomes and lessons learned. When the test confirms the theory, go on to step 4. When it doesn't, either establish a new theory, if level 1 still has untested theories it can test and time left, or escalate with notes, when the remaining theories need skills, access or tools level 1 doesn't have, or the time box has run out (Northstar: 30 minutes of hands-on time for S2 and S3 tickets).</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="430" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The six steps, and the fork when a test fails</text>
+<g>
+<rect x="22" y="70" width="116" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="80" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">1 Identify</text>
+<text x="80" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the five</text>
+<text x="80" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">questions</text>
+</g>
+<g>
+<rect x="162" y="70" width="116" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="220" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">2 Theory</text>
+<text x="220" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">obvious first,</text>
+<text x="220" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">search the KB</text>
+</g>
+<g>
+<rect x="302" y="70" width="116" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="360" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">3 Test</text>
+<text x="360" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">one theory,</text>
+<text x="360" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing else</text>
+</g>
+<g>
+<rect x="442" y="70" width="116" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="500" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">4 Plan, act</text>
+<text x="500" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">allowed? undo?</text>
+<text x="500" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">change once</text>
+</g>
+<g>
+<rect x="582" y="70" width="116" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="640" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">5 Verify</text>
+<text x="640" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">everything the</text>
+<text x="640" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">user needs</text>
+</g>
+<g>
+<rect x="722" y="70" width="116" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="780" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">6 Document</text>
+<text x="780" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">notes, fix,</text>
+<text x="780" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">lessons learned</text>
+</g>
+<line x1="138" y1="115" x2="162" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="278" y1="115" x2="302" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="418" y1="115" x2="442" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="558" y1="115" x2="582" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="698" y1="115" x2="722" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="62" font-size="11" text-anchor="middle" font-weight="normal" fill="#067647">confirmed</text>
+<path d="M360,160 L360,200" fill="none" stroke="#344054" stroke-width="2"/>
+<text x="368" y="185" font-size="11" text-anchor="start" font-weight="normal" fill="#b42318">not confirmed</text>
+<path d="M235,200 L625,200" fill="none" stroke="#344054" stroke-width="2"/>
+<path d="M235,200 L235,240" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M625,200 L625,240" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="70" y="240" width="330" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="235" y="276" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">New theory</text>
+<text x="235" y="295" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">untested theories level 1 can test,</text>
+<text x="235" y="313" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and time left</text>
+</g>
+<g>
+<rect x="460" y="240" width="330" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="625" y="267" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Escalate with notes</text>
+<text x="625" y="286" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the rest needs skills, access or tools</text>
+<text x="625" y="304" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">level 1 lacks, or the time box ran out</text>
+<text x="625" y="322" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(Northstar: 30 min for S2 and S3)</text>
+</g>
+<path d="M90,240 L90,180 L200,180 L200,160" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="100" y="174" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">back to step 2</text>
+<text x="430" y="375" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">The six steps are a ready-made escalation note: what you identified, each theory and its result,</text>
+<text x="430" y="395" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and what you didn't get to. Level 2 starts at the next untested theory, not at step 1.</text>
+</svg>

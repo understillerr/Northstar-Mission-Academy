@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The repair order from Microsoft's support article, in an Administrator window. DISM /CheckHealth reports whether the Windows image is healthy, repairable or non-repairable, without repairing it. DISM /Online /Cleanup-image /Restorehealth repairs the component store, by default from Windows Update, and provides the files sfc needs. sfc /scannow then scans all protected system files and replaces corrupted ones with a cached copy. Its four results: no integrity violations; found corrupt files and repaired them; found corrupt files but could not fix some (read CBS.log); could not perform the requested operation (try safe mode). Each result goes in the progress notes word for word. A PC showing signs of an attack isn't repaired at all: it goes to the security team.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Repairing Windows' own files: DISM first, then sfc</text>
+<g>
+<rect x="30" y="70" width="170" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="115" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Administrator</text>
+<text x="115" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">window</text>
+<text x="115" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(Run as administrator)</text>
+</g>
+<g>
+<rect x="240" y="70" width="180" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="330" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">DISM /CheckHealth</text>
+<text x="330" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">healthy, repairable or</text>
+<text x="330" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">non-repairable; no repair</text>
+</g>
+<g>
+<rect x="460" y="70" width="180" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="550" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">DISM /RestoreHealth</text>
+<text x="550" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">repairs the component</text>
+<text x="550" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">store from Windows Update</text>
+</g>
+<g>
+<rect x="680" y="70" width="150" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="755" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">sfc /scannow</text>
+<text x="755" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">replaces corrupt files</text>
+<text x="755" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">with a cached copy</text>
+</g>
+<line x1="200" y1="115" x2="240" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="420" y1="115" x2="460" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="640" y1="115" x2="680" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="660" y="60" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">provides files</text>
+<text x="430" y="200" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">What sfc /scannow can say (copy it into the progress notes word for word)</text>
+<g>
+<rect x="30" y="215" width="390" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="225" y="240" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">No integrity violations</text>
+<text x="225" y="259" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing to repair</text>
+</g>
+<g>
+<rect x="440" y="215" width="390" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="635" y="240" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Found corrupt files and repaired them</text>
+<text x="635" y="259" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">write it in the progress notes</text>
+</g>
+<g>
+<rect x="30" y="287" width="390" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="225" y="312" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Found corrupt files, unable to fix some</text>
+<text x="225" y="331" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read the details in CBS.log</text>
+</g>
+<g>
+<rect x="440" y="287" width="390" height="60" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="635" y="312" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Could not perform the requested operation</text>
+<text x="635" y="331" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">try it in safe mode</text>
+</g>
+<g>
+<rect x="30" y="370" width="800" height="60" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="395" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Signs of an attack? Don't repair at all</text>
+<text x="430" y="414" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">repairs can overwrite the evidence: the ticket goes to the security team</text>
+</g>
+</svg>

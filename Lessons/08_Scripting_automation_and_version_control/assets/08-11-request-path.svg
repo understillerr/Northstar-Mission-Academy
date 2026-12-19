@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The path of one request through the lesson's Django app. The project URLconf hands paths starting notes/ to the app's table, where the pattern &lt;int:pk&gt;/ captures the number as pk (a path like /notes/abc/ matches nothing). The login_required decorator redirects an anonymous request to /accounts/login/?next= and lets a signed-in one through. The view runs get_object_or_404(Note, pk=pk, owner=request.user), so the ORM's query includes the owner, taken only from the session. If the signed-in user owns the note, render() fills the template, which HTML-escapes every value, and the answer is 200. Someone else's note and a note that doesn't exist both get 404, so the app doesn't confirm the note is real.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">What happens to GET /notes/1/ in the field notes app</text>
+<g>
+<rect x="30" y="70" width="150" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="105" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Browser</text>
+<text x="105" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">GET /notes/1/</text>
+<text x="105" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">session cookie</text>
+</g>
+<g>
+<rect x="215" y="70" width="180" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="305" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">URLconf</text>
+<text x="305" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">notes/ then &lt;int:pk&gt;/</text>
+<text x="305" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">pk = 1</text>
+</g>
+<g>
+<rect x="430" y="70" width="180" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="520" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">@login_required</text>
+<text x="520" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">is anyone</text>
+<text x="520" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">signed in?</text>
+</g>
+<g>
+<rect x="645" y="70" width="185" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="737.5" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Anonymous</text>
+<text x="737.5" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">302 to /accounts/</text>
+<text x="737.5" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">login/?next=...</text>
+</g>
+<line x1="180" y1="115" x2="215" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="395" y1="115" x2="430" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="610" y1="115" x2="645" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="627" y="107" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">no</text>
+<line x1="520" y1="160" x2="520" y2="205" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="535" y="187" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">yes</text>
+<g>
+<rect x="280" y="205" width="480" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="520" y="236" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">View: the ownership check is in the query</text>
+<text x="520" y="255" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">get_object_or_404(Note, pk=pk, owner=request.user)</text>
+<text x="520" y="273" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">owner comes only from the session, never the request</text>
+</g>
+<g>
+<rect x="330" y="335" width="380" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="520" y="361.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">ORM: one query that filters on both pk and owner</text>
+</g>
+<line x1="520" y1="295" x2="520" y2="335" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="395" width="380" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="220" y="420" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">200: the note is yours</text>
+<text x="220" y="439" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">render() fills the template; values HTML-escaped</text>
+</g>
+<g>
+<rect x="450" y="395" width="380" height="60" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="640" y="420" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">404: someone else's, or no such note</text>
+<text x="640" y="439" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the same answer, so nothing is confirmed</text>
+</g>
+<path d="M400,381 L220,395" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M640,381 L640,395" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="30" y="300" font-size="11" text-anchor="start" font-weight="normal" fill="#b42318">Missing owner filter = any</text>
+<text x="30" y="316" font-size="11" text-anchor="start" font-weight="normal" fill="#b42318">signed-in user reads any note</text>
+</svg>

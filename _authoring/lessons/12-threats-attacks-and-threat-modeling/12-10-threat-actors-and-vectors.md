@@ -8,7 +8,7 @@ concepts:
   - Threat vectors and sources
   - Spyware, keyloggers, logic bombs and fileless malware
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-11-28
 ---
 
@@ -77,6 +77,8 @@ CompTIA names three **attributes of actors**: internal or external, resources or
 - **Internal or external:** does the actor already have legitimate access? An internal actor starts past most of your controls.
 - **Resources and funding:** money, people and time. A state service can fund custom tools and keep a team on one target for years; an unskilled attacker has a laptop and a free afternoon.
 - **Sophistication and capability:** skill at building or adapting tools and staying hidden. The Cyber Centre warns that sophisticated actors sometimes use readily available tools anyway, because they still work and because they make the activity harder to attribute. **Attribution**, deciding who carried out an attack, is slow and uncertain for that reason; public attributions usually come from governments or vendors with far more data than one victim.
+
+![Threat actor types arranged by sophistication: unskilled attackers, hacktivists and terrorist groups rely on widely available tools; organized crime is financially driven and varies widely; state-sponsored actors pursue espionage, pre-positioning and influence, and the APT label is usually theirs. Insiders can be tied to any type, and competitors seek intellectual property.](assets/12-10-actor-types.svg)
 
 ### Worked example: classifying groups from ATT&CK
 

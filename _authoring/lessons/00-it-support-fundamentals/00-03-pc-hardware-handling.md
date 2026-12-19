@@ -8,7 +8,7 @@ concepts:
   - The parts inside a PC and the symptoms that point to them
   - Safe handling: static, power, batteries and lifting
 minutes: 60
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -147,6 +147,8 @@ CompTIA's personal safety list starts with "disconnect power before repairing PC
 Afterwards, Dell's list runs in reverse, with one warning worth remembering: loose screws left inside a device can cause short circuits. Count them back in.
 
 The same guidance covers the cables around the work. Pull a cable by its plug or pull-tab, never the cable; use grounded three-prong outlets and never remove a ground pin. CompTIA's objective 4.4 calls this **equipment grounding**.
+
+![Dell's six steps before opening a PC, in order: shut down fully, unplug the power, remove a removable battery, disconnect everything else, hold the power button 15 to 20 seconds, ground yourself on unpainted metal. Wear an ESD strap while working; afterwards run the list in reverse and count the screws back in.](assets/00-03-before-you-open.svg)
 
 ### Batteries, heat and the rest of the safety list
 

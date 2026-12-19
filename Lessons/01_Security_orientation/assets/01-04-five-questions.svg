@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Read any permission by asking five questions; if one has no answer, you do not have authorization yet. 1 Who is giving permission, and can they? For example the IT Manager of the organization that owns the laptop, not a coworker who merely uses it. 2 What exactly? One laptop, by asset tag, not "the lab". 3 How? Viewing and screenshots only, read-only. 4 When? One four-hour window; at 13:01 the permission has ended. 5 What if something goes wrong, and where do results go? Stop and contact the IT Manager; findings go to the IT Manager alone. Something reachable from an approved asset, such as a file server that opens without a password, is still out of scope: note that it exists, don't open it, and tell the owner.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Five questions before you touch anything</text>
+<g>
+<rect x="30" y="60" width="540" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="44" y="90.5" font-size="13" text-anchor="start" font-weight="bold" fill="#175cd3">1 Who, and can they?</text>
+<text x="255" y="90" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">the owner's IT Manager, not a coworker who uses it</text>
+</g>
+<g>
+<rect x="30" y="122" width="540" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="44" y="152.5" font-size="13" text-anchor="start" font-weight="bold" fill="#175cd3">2 What exactly?</text>
+<text x="255" y="152" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">one laptop by asset tag, not "the lab"</text>
+</g>
+<g>
+<rect x="30" y="184" width="540" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="44" y="214.5" font-size="13" text-anchor="start" font-weight="bold" fill="#175cd3">3 How?</text>
+<text x="255" y="214" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">view settings, screenshots: read-only</text>
+</g>
+<g>
+<rect x="30" y="246" width="540" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="44" y="276.5" font-size="13" text-anchor="start" font-weight="bold" fill="#175cd3">4 When?</text>
+<text x="255" y="276" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">one window; at 13:01 the permission has ended</text>
+</g>
+<g>
+<rect x="30" y="308" width="540" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="44" y="338.5" font-size="13" text-anchor="start" font-weight="bold" fill="#175cd3">5 If it goes wrong? Results?</text>
+<text x="255" y="338" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">stop and call the IT Manager; findings to them only</text>
+</g>
+<g>
+<rect x="610" y="60" width="220" height="112" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="720" y="93" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">No answer to one?</text>
+<text x="720" y="112" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">you do not have</text>
+<text x="720" y="130" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">authorization yet:</text>
+<text x="720" y="148" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">do not test</text>
+</g>
+<g>
+<rect x="610" y="192" width="220" height="166" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="720" y="243" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Reachable isn't in scope</text>
+<text x="720" y="262" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a server opens with no</text>
+<text x="720" y="280" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">password: note that it</text>
+<text x="720" y="298" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">exists, don't open it,</text>
+<text x="720" y="316" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">tell the owner</text>
+</g>
+<path d="M570,85 L590,85" fill="none" stroke="#98a2b3" stroke-width="2"/>
+<path d="M570,147 L590,147" fill="none" stroke="#98a2b3" stroke-width="2"/>
+<path d="M570,209 L590,209" fill="none" stroke="#98a2b3" stroke-width="2"/>
+<path d="M570,271 L590,271" fill="none" stroke="#98a2b3" stroke-width="2"/>
+<path d="M570,333 L590,333" fill="none" stroke="#98a2b3" stroke-width="2"/>
+<path d="M590,85 L590,333" fill="none" stroke="#98a2b3" stroke-width="2"/>
+<path d="M590,116 L610,116" fill="none" stroke="#98a2b3" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="400" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Five answers: go ahead, inside exactly what was written.</text>
+<text x="430" y="422" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Anything unexpected: stop and ask for written clarification before going on.</text>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The evidence note is the basic unit: a header line (note number, author, time) and seven fields: what I saw, when (with a time zone), where, how I found it (exact steps), what it means (with confidence), what I don't know, and next step. Other documents point to the notes instead of repeating them. An executive summary for a decision-maker runs: what happened, impact in business terms, status, confidence and unknowns, and the ask. A handoff note for the next analyst has four parts: status in one line, what's done (linking the evidence notes), what's in progress and next with owners, and what to watch for. A data-flow diagram answers one question, labels every box and arrow, marks trust boundaries and says what it is based on.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One set of evidence notes, written for three readers</text>
+<g>
+<rect x="300" y="60" width="260" height="210" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="97" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Evidence note EN-01</text>
+<text x="430" y="116" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">header: number, author, time</text>
+<text x="430" y="134" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">What I saw</text>
+<text x="430" y="152" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">When (time zone)</text>
+<text x="430" y="170" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Where</text>
+<text x="430" y="188" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">How I found it</text>
+<text x="430" y="206" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">What it means</text>
+<text x="430" y="224" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">What I don't know</text>
+<text x="430" y="242" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Next step</text>
+</g>
+<g>
+<rect x="30" y="310" width="250" height="130" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
+<text x="155" y="343" font-size="13" text-anchor="middle" font-weight="bold" fill="#5925dc">Executive summary</text>
+<text x="155" y="362" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">what happened, impact,</text>
+<text x="155" y="380" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">status, confidence and</text>
+<text x="155" y="398" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">unknowns, the ask</text>
+<text x="155" y="416" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">reader: a decision-maker</text>
+</g>
+<g>
+<rect x="305" y="310" width="250" height="130" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="343" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Handoff note</text>
+<text x="430" y="362" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">status in one line, done</text>
+<text x="430" y="380" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(see EN-01 to EN-04), next</text>
+<text x="430" y="398" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">with owners, watch for</text>
+<text x="430" y="416" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">reader: the next analyst</text>
+</g>
+<g>
+<rect x="580" y="310" width="250" height="130" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="705" y="343" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Data-flow diagram</text>
+<text x="705" y="362" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">answers one question; boxes</text>
+<text x="705" y="380" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and arrows labeled; trust</text>
+<text x="705" y="398" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">boundaries; dated, and says</text>
+<text x="705" y="416" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">what it is based on</text>
+</g>
+<line x1="330" y1="270" x2="155" y2="310" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="205" y="280" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">meaning, not details</text>
+<line x1="430" y1="270" x2="430" y2="310" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="440" y="293" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">links, doesn't repeat</text>
+<line x1="530" y1="270" x2="705" y2="310" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="660" y="280" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">one question</text>
+</svg>
