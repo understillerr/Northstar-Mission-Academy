@@ -1,6 +1,6 @@
 # Lesson 15.6: Detection as code
 
-Module 15: Detection engineering · about 105 minutes · status: published · facts checked 2026-12-18
+Module 15: Detection engineering · about 125 minutes · status: published · facts checked 2026-12-19
 
 ## Why this matters
 
@@ -24,6 +24,7 @@ Work in WSL2 Ubuntu 24.04 or a Linux VM, as an ordinary user: nothing in the wor
 - Write and read a test runner that checks, converts and grades every rule, and use its exit status to stop a bad commit with a git hook.
 - Explain why a local hook isn't enough, and run the same tests in continuous integration on every push.
 - Work a false positive as a reviewed change: reproduce it as a test first, make the narrowest fix, review the diff for deleted tests, merge and build the SIEM's searches from the rules.
+- Match Microsoft Sentinel's roles to analyst and engineer jobs, explain what a workbook saves, and run SOC-optimization-style checks for unused data and uncovered techniques.
 
 ## A detection repository with tests
 
@@ -526,6 +527,114 @@ NOT (ParentImage="*\\OUTLOOK.EXE" CommandLine="powershell.exe -File \"C:\\Progra
 8. A teammate suggests the filter `CommandLine|contains: 'sync.ps1'` instead. What could get past the rule with that filter that can't get past Northstar's?
 9. Why is `build/` listed in `.gitignore`, and where do the SIEM's searches come from?
 
+## Running the SIEM workspace: roles, workbooks and optimization
+
+### The problem
+
+A detection repository decides what the rules say. The SIEM workspace they run in has its own upkeep, and it drifts the same way code does: analysts collect permissions they don't need, dashboards are copied and never checked, and data keeps arriving and being paid for after the rules that used it were retired. Microsoft Sentinel names the three jobs: roles, workbooks and SOC optimization. The course has no Sentinel workspace, so this section reviews a model of one with the same rules.
+
+### Roles
+
+Sentinel's built-in Azure roles, from Microsoft's roles page: **Microsoft Sentinel Reader** views data, incidents, workbooks and recommendations; **Responder** adds managing incidents; **Contributor** adds installing solutions and creating and editing analytics rules, workbooks and other resources; **Playbook Operator** lists and runs playbooks; and **Automation Contributor** lets Sentinel itself add playbooks to automation rules, never a person. Playbooks are Azure Logic Apps, a separate resource, so creating or editing one needs **Logic App Contributor**. A Reader or Responder can edit workbooks only with the Workbook Contributor role as well.
+
+Microsoft recommends assigning the roles on the resource group that holds the workspace, so playbooks and other resources are covered too, and gives a starting point by job: analysts get Responder plus Playbook Operator, engineers get Contributor plus Logic App Contributor. For the Sentinel data lake, some jobs, such as writing tables with KQL jobs and managing data lake jobs, take Microsoft Entra roles (Security Operator, Security Administrator) rather than Azure ones.
+
+### Workbooks
+
+A **workbook** in Sentinel is an Azure Monitor workbook: a page of text, queries, parameters, tables and charts over the workspace's logs. Templates come with solutions from the Content hub; saving one creates an Azure resource in the workspace's resource group that holds only the workbook's JSON, never the data. A new one starts from Threat management, Workbooks, Add workbook, then Edit to add text, queries and parameters, with Logs as the data source. Viewing needs at least Workbook Reader, editing Workbook Contributor, on that resource group. Because a workbook is only queries, a workbook is as right as its queries: review them the way you review a rule.
+
+### SOC optimization
+
+**SOC optimization** is Sentinel's list of recommendations, recalculated every 24 hours, in the Defender portal. Microsoft's page names two families. *Data value* recommendations find ingested data that isn't earning its cost and suggest using it or a better data plan. *Coverage* recommendations find gaps: threat-based ones for kinds of attack, AI MITRE ATT&CK tagging ones, and risk-based ones for kinds of business risk. Each starts Active and can be marked In progress, Completed or Dismissed. Both families are questions you can ask of any SIEM without the feature: which data does no rule read, and which techniques of a likely attack does no rule cover?
+
+### Worked example: review the workspace
+
+`workspace.py` runs the three reviews on made-up data: three people's role assignments against what their jobs need, one workbook tile, and the two optimization questions.
+
+**Linux**
+
+```bash
+# Make a folder for this section and move into it
+mkdir -p ~/m15lab/workspace && cd ~/m15lab/workspace
+# Write workspace.py: a teaching model of three SIEM workspace reviews, shaped like Microsoft Sentinel's roles and SOC optimization (made-up data)
+cat > workspace.py <<'PY'
+#!/usr/bin/env python3
+"""Three reviews of one SIEM workspace, on made-up data: role assignments against least privilege, a workbook
+definition rendered as text, and SOC-optimization-style checks (data no rule uses, techniques no rule covers).
+A teaching model of Microsoft Sentinel's documented roles and recommendation types, not the product."""
+import json
+
+CAN = {"Microsoft Sentinel Reader": {"view"},
+       "Microsoft Sentinel Responder": {"view", "manage incidents"},
+       "Microsoft Sentinel Contributor": {"view", "manage incidents", "edit rules and workbooks", "manage content hub"},
+       "Microsoft Sentinel Playbook Operator": {"run playbooks"},
+       "Logic App Contributor": {"run playbooks", "edit playbooks"}}
+PEOPLE = {"jlee (analyst)": (["Microsoft Sentinel Contributor"], {"view", "manage incidents", "run playbooks"}),
+          "dana (analyst)": (["Microsoft Sentinel Responder", "Microsoft Sentinel Playbook Operator"],
+                             {"view", "manage incidents", "run playbooks"}),
+          "jdoe (engineer)": (["Microsoft Sentinel Contributor"],
+                              {"view", "manage incidents", "edit rules and workbooks", "manage content hub", "edit playbooks"})}
+print("Roles:")
+for who, (roles, needs) in PEOPLE.items():
+    has = set().union(*(CAN[r] for r in roles))
+    extra, missing = sorted(has - needs), sorted(needs - has)
+    print(f"  {who:16s} {', '.join(roles)}" + (f"; more than needed: {', '.join(extra)}" if extra else "")
+          + (f"; missing: {', '.join(missing)}" if missing else "") + ("" if extra or missing else "; fits"))
+
+# A workbook is saved as JSON: queries and how to draw them, never the data
+workbook = {"items": [{"title": "Alerts per day", "query": "SecurityAlert | summarize count() by bin(TimeGenerated, 1d)",
+                       "visualization": "barchart"}]}
+json.dump(workbook, open("workbook.json", "w"), indent=1)
+result = [("2027-01-04", 3), ("2027-01-05", 11), ("2027-01-06", 4)]      # what the query returned, made up
+print("Workbook tile:", workbook["items"][0]["title"])
+for day, n in result:
+    print(f"  {day} {'#' * n} {n}")
+
+# SOC optimization style: data value (tables billed but unused) and coverage (techniques for one threat)
+TABLES = {"SigninLogs": 22, "OfficeActivity": 9, "CommonSecurityLog": 41, "SecurityEvent": 35}   # GB a month
+RULES = {"Replayed session": ("SigninLogs", ["T1550.004"]), "Hiding inbox rule": ("OfficeActivity", ["T1564.008"]),
+         "Encoded PowerShell from Office": ("SecurityEvent", ["T1059.001"])}
+THREAT = ["T1566.002", "T1550.004", "T1564.008", "T1114.003", "T1528"]      # the techniques of a mailbox takeover
+used = {t for t, _ in RULES.values()}
+print("Data value:")
+for t, gb in TABLES.items():
+    if t not in used:
+        print(f"  {t}: {gb} GB a month, used by no rule: add detections or move it to a cheaper tier")
+covered = {x for _, techs in RULES.values() for x in techs}
+print(f"Coverage for a mailbox takeover: {len([t for t in THREAT if t in covered])} of {len(THREAT)} techniques;"
+      f" missing {', '.join(t for t in THREAT if t not in covered)}")
+PY
+# Run the three reviews
+python3 workspace.py
+```
+
+Expected result:
+
+```text
+Roles:
+  jlee (analyst)   Microsoft Sentinel Contributor; more than needed: edit rules and workbooks, manage content hub; missing: run playbooks
+  dana (analyst)   Microsoft Sentinel Responder, Microsoft Sentinel Playbook Operator; fits
+  jdoe (engineer)  Microsoft Sentinel Contributor; missing: edit playbooks
+Workbook tile: Alerts per day
+  2027-01-04 ### 3
+  2027-01-05 ########### 11
+  2027-01-06 #### 4
+Data value:
+  CommonSecurityLog: 41 GB a month, used by no rule: add detections or move it to a cheaper tier
+Coverage for a mailbox takeover: 2 of 5 techniques; missing T1566.002, T1114.003, T1528
+```
+
+**Roles.** jlee has Contributor, which can change every rule and workbook, yet still can't run the phishing playbook. Responder plus Playbook Operator, which dana has, is the analyst's fit. jdoe, the engineer, has the right Sentinel role but can't edit playbooks without Logic App Contributor.
+
+**Workbook.** `workbook.json` holds the query and the chart type and nothing else, which is why a workbook can be reviewed and versioned like a rule. The 11 on January 5 is the day a phishing campaign arrived, which a chart shows at a glance and a list of alerts doesn't.
+
+**Optimization.** `CommonSecurityLog`, the firewall and proxy data, is the biggest table at 41 GB a month and no rule reads it: write the detections it was bought for, or move it somewhere cheaper. The mailbox takeover is two-fifths covered. The three missing techniques are the next three rules for this repository, each with samples and a test as in the first section.
+
+### Check your understanding
+
+10. jlee asks for Global Administrator "to stop permission errors". What does the review suggest instead, and why is Contributor not the answer either?
+11. A manager wants to drop the table no rule uses, to save money. What two questions should be answered before that, and what does the coverage result add?
+
 ## Common mistakes
 
 **Fixing the rule before writing the test.** Without a failing test first, you can't tell whether your change fixed the report or something else. Paste the event into the samples, watch it fail, then fix.
@@ -858,6 +967,7 @@ schtasks-create
 - One test runner checks every rule with `sigma check --fail-on-issues`, converts it with a real backend and grades it on its samples, ending with an exit status other tools can act on.
 - A pre-commit hook runs the tests before each commit, but it lives in one clone and `--no-verify` skips it. Continuous integration runs the same tests on a server for every push.
 - Work a false positive in order: reproduce it as a failing test, make the narrowest filter, keep every old test, review the diff for deleted samples, merge, then build the SIEM's searches from `main`.
+- A SIEM workspace needs upkeep too: least-privilege roles (in Sentinel, Responder plus Playbook Operator for analysts, Contributor plus Logic App Contributor for engineers), workbooks that are only reviewed queries, and regular checks for data no rule uses and techniques no rule covers.
 
 ### Key terms
 
@@ -866,6 +976,7 @@ schtasks-create
 - **Filter selection:** In Sigma, a selection used with `not` in the condition to take known harmless events out of a rule's matches.
 - **Workflow:** In GitHub Actions, a YAML file in a repository's `.github/workflows` folder that runs one or more jobs when an event such as a push happens.
 - **Continuous integration (CI):** Running a project's build and tests automatically on a shared server for every push or pull request.
+- **SOC optimization:** Microsoft Sentinel's recommendations, recalculated every 24 hours, on data value (ingested data not earning its cost) and coverage (threats and techniques the rules don't cover).
 
 ## Check your answers
 
@@ -878,6 +989,9 @@ schtasks-create
 7. **A test that already passes proves nothing about the fix.** If the new sample doesn't fail first, it isn't the event that caused the alert (a typo in the copy, a different field), and a "fix" could change nothing or the wrong thing and still go green.
 8. **Anything whose command line contains `sync.ps1` anywhere.** An attacker's encoded command started from Word, Excel or Outlook only has to mention that name, for example in a file path of their own, to be filtered out. Northstar's filter needs the Outlook parent and a command line that starts with the exact script in `C:\Program Files`, where ordinary users can't write.
 9. **Because it's output, rebuilt from `rules/` on every build.** Committing it would invite edits that the next build overwrites, or searches that drift from the reviewed rules. The SIEM's searches come from converting the rules in `main` with sigma-cli.
+
+10. **The role that fits the job, not a bigger one.** jlee needs to view data, manage incidents and run playbooks: Microsoft Sentinel Responder plus Playbook Operator, assigned on the workspace's resource group. Contributor gives rights to change every rule and workbook and still doesn't run playbooks; Global Administrator is for emergencies only.
+11. **Is any rule, hunt or investigation going to need it, and is it required to be kept?** Unused today may mean the rules were never written. The coverage result adds the other side: a mailbox takeover is only two-fifths covered, so the decision is about which data the missing rules would read, not only about cost.
 
 **Try it answers.**
 
@@ -899,6 +1013,9 @@ Sources read and every command run on December 18, 2026.
 - sigma-cli 4.0.1 `sigma check --help` (`--fail-on-issues`; parsing errors fail by default, validation issues pass by default) and `sigma convert --help` (`-o`), with pySigma 2.1.0; pySigma's `sigma/data/mitre_attack.py` and `mitre_d3fend.py` (the ATT&CK and D3FEND downloads and the `~/.cache/pysigma` cache), read in the installed package.
 - SigmaHQ, [Sigma rule repository](https://github.com/SigmaHQ/sigma): community rules name their exclusions `filter_...`, as in [Suspicious Execution of Powershell with Base64](https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_encode.yml), read in Lesson 15.4.
 - Red Canary, [Atomic Red Team T1053.005](https://github.com/redcanaryco/atomic-red-team/blob/7107ec4e200d5a337487dbaee5a379586206586d/atomics/T1053.005/T1053.005.yaml), test 2, "Scheduled task Local", pinned as in Lesson 15.5: the `SCHTASKS /Create` command used as Try it 1's positive sample.
+- Microsoft Learn, [Roles and permissions in Microsoft Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/roles) (updated May 10, 2026; read December 19, 2026): the built-in roles, Logic App Contributor, Workbook Contributor, assigning at the resource group, the recommended assignments by job and the data lake roles.
+- Microsoft Learn, [Visualize and monitor your data by using workbooks in Microsoft Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/monitor-your-data) (updated July 1, 2026; read December 19, 2026): Azure Monitor workbooks, templates from the Content hub, saved JSON with no data, creating and editing, and Workbook Reader and Contributor.
+- Microsoft Learn, [Optimize your security operations](https://learn.microsoft.com/en-us/azure/sentinel/soc-optimization/soc-optimization-access) (updated July 1, 2026; read December 19, 2026): data value and coverage recommendations, threat-based, AI MITRE ATT&CK and risk-based, the statuses and the 24-hour recalculation.
 
 ---
 
