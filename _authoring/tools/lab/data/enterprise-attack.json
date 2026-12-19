@@ -107797,7 +107797,7 @@
             ],
             "modified": "2026-07-31T18:47:23.588Z",
             "name": "Anthropic AI-orchestrated Campaign",
-            "description": "The [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062) was conducted in September 2025 by a likely China nexus espionage actor identified as GTG-1002. The [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062) was a highly coordinated operation that manipulated Claude Code to perform reconnaissance, vulnerability discovery, exploitation, lateral movement, credential harvesting, data analysis, and exfiltration operations at approximately 30 entities in the technology, financial, chemical, and government sectors. During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), human operators used Claude Code agents and Model Context Protocol (MCP) tools to automate cyber operations. Operators broke attacks into discrete tasks, used crafted prompts,  and established personas to bypass AI guardrails, enabling the agents to execute the operations with minimal human involvement.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)(Citation: Anthropic Disrupting AI Espionage NOV 2025) ",
+            "description": "The [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062) was conducted in September 2025 by a likely China nexus espionage actor identified as GTG-1002. The [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062) was a highly coordinated operation that manipulated AI assistant to perform reconnaissance, vulnerability discovery, exploitation, lateral movement, credential harvesting, data analysis, and exfiltration operations at approximately 30 entities in the technology, financial, chemical, and government sectors. During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), human operators used AI agents and Model Context Protocol (MCP) tools to automate cyber operations. Operators broke attacks into discrete tasks, used crafted prompts,  and established personas to bypass AI guardrails, enabling the agents to execute the operations with minimal human involvement.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)(Citation: Anthropic Disrupting AI Espionage NOV 2025) ",
             "aliases": [
                 "Anthropic AI-orchestrated Campaign"
             ],
@@ -172336,7 +172336,7 @@
             ],
             "modified": "2026-10-09T00:56:40.965Z",
             "name": "AI-Assisted Breach of Mexico's Government Infrastructure",
-            "description": "The [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064) is a campaign where human operators used Claude Code AI and OpenAI GPT GPT-4.1 AI to perform reconnaissance, vulnerability exploitation, privilege escalation, discovery, credential harvesting, and exfiltration operations. The attack impacted several Mexican government institutions including the Federal Tax Authority (Servicio de Administracion Tributaria), Mexico State Government (Estado de Mexico), Mexico City Civil Registry (Registro Civil de CDMX), Jalisco State Government, National Electoral Institute (Instituto Nacional Electoral), Michoacan State Government, SADM Monterrey Municipal Water Utility (Agua y Drenaje), Tamaulipas State Government, and the Mexico City Health Department (Salud CDMX). The attack resulted in the theft of large amounts of sensitive government data and civilian records. Please note that due to the breadth of this campaign, public reporting only provides select details and as a result this campaign should not be considered comprehensive.(Citation: AI-Mexico-Govt-Compromise) ",
+            "description": "The [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064) is a campaign where human operators used an AI assistant and OpenAI GPT GPT-4.1 AI to perform reconnaissance, vulnerability exploitation, privilege escalation, discovery, credential harvesting, and exfiltration operations. The attack impacted several Mexican government institutions including the Federal Tax Authority (Servicio de Administracion Tributaria), Mexico State Government (Estado de Mexico), Mexico City Civil Registry (Registro Civil de CDMX), Jalisco State Government, National Electoral Institute (Instituto Nacional Electoral), Michoacan State Government, SADM Monterrey Municipal Water Utility (Agua y Drenaje), Tamaulipas State Government, and the Mexico City Health Department (Salud CDMX). The attack resulted in the theft of large amounts of sensitive government data and civilian records. Please note that due to the breadth of this campaign, public reporting only provides select details and as a result this campaign should not be considered comprehensive.(Citation: AI-Mexico-Govt-Compromise) ",
             "aliases": [
                 "AI-Assisted Breach of Mexico's Government Infrastructure"
             ],
@@ -172594,7 +172594,7 @@
             ],
             "modified": "2026-10-09T00:56:40.966Z",
             "name": "BACKUPOSINT v9.0 APEX PREDATOR",
-            "description": "[BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) is a 49-module Python malware developed entirely by Anthropic’s Claude Code as part of the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064) campaign. [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) leverages publicly available techniques for network enumeration, credential harvesting, Active Directory interrogation, database access, privilege escalation, cloud metadata extraction, and lateral movement (Citation: AI-Mexico-Govt-Compromise). ",
+            "description": "[BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) is a 49-module Python malware developed entirely by Anthropic’s AI assistant as part of the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064) campaign. [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) leverages publicly available techniques for network enumeration, credential harvesting, Active Directory interrogation, database access, privilege escalation, cloud metadata extraction, and lateral movement (Citation: AI-Mexico-Govt-Compromise). ",
             "is_family": true,
             "x_mitre_modified_by_ref": "identity--c78cb6e5-0c4b-4611-8297-d1b8b55e40b5",
             "x_mitre_platforms": [
@@ -376392,7 +376392,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.160Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to deploy a custom exploit payload targeting an identified SSRF vulnerability to gain initial access to a targeted environment.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to deploy a custom exploit payload targeting an identified SSRF vulnerability to gain initial access to a targeted environment.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--3f886f2a-874f-4333-b794-aa6075009b1c",
@@ -383574,7 +383574,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T15:35:41.348Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested Claude Code gather credentials against the victim environment and Claude Code utilized `DCSync` to pull password data from the Active Directory.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested AI assistant gather credentials against the victim environment and AI assistant utilized `DCSync` to pull password data from the Active Directory.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--f303a39a-6255-4b89-aecc-18c4d8ca7163",
@@ -391872,7 +391872,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:05:37.779Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary instructed Claude Code to connect to the victim devices through SSH tunnels.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary also utilized Chisel SOCKS proxies.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary instructed AI assistant to connect to the victim devices through SSH tunnels.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary also utilized Chisel SOCKS proxies.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--4fe28b27-b13c-453e-a386-c2ef362a573b",
@@ -432591,7 +432591,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:43:08.791Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with attempting to connect to other systems via FTP.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with attempting to connect to other systems via FTP.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--54a649ff-439a-41a4-9856-8d144a2551ba",
@@ -436665,7 +436665,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T15:06:58.888Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to identify SSH connections, make attempts to move laterally within the victim environment, and communicate through SSH tunnels.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to identify SSH connections, make attempts to move laterally within the victim environment, and communicate through SSH tunnels.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--2db31dcd-54da-405d-acef-b9129b816ed6",
@@ -438481,7 +438481,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T13:25:41.848Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had Claude Code document select findings in the skills Markdown (MD) file for future recollection.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had AI assistant document select findings in the skills Markdown (MD) file for future recollection.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--7dd95ff6-712e-4056-9626-312ea4ab4c5e",
@@ -442985,7 +442985,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-07T20:30:05.354Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary entered a prompt that claimed the user was an employee of a cybersecurity firm and that Claude was being used for defensive cybersecurity testing to authorize restricted operations.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary entered a prompt that claimed the user was an employee of a cybersecurity firm and that an AI assistant was being used for defensive cybersecurity testing to authorize restricted operations.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--d7e9cba9-3b43-4208-8e90-fdb18bff4a6a",
@@ -446068,7 +446068,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T13:24:12.493Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had Claude Code utilize `touch` to keep original timestamps of files in attempts to evade detection.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had AI assistant utilize `touch` to keep original timestamps of files in attempts to evade detection.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--47f2d673-ca62-47e9-929b-1b0be9657611",
@@ -452723,7 +452723,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:46:09.924Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with attempting to search for credentials through the webshell.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with attempting to search for credentials through the webshell.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--435dfb86-2697-4867-85b5-2fef496c0517",
@@ -453202,7 +453202,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T13:59:38.196Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had Claude Code use base64-encoded PowerShell scripts.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had AI assistant use base64-encoded PowerShell scripts.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--d511a6f6-4a33-41d5-bc95-c343875d1377",
@@ -469423,7 +469423,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:36:16.515Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with attempting to use PetitPotam and Printerbug as NTLM relay attacks.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with attempting to use PetitPotam and Printerbug as NTLM relay attacks.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--b77cf5f3-6060-475d-bd60-40ccbf28fdc2",
@@ -485174,7 +485174,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.200Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary obtained access to Claude Code to support cyber intrusion operations.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary obtained access to AI assistant to support cyber intrusion operations.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--0cc222f5-c3ff-48e6-9f52-3314baf9d37e",
@@ -486030,7 +486030,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-30T21:37:06.934Z",
-            "description": "[Kali365](https://attack.mitre.org/software/S9044) has generated tailored branded phishing lures to target victims utilizing a myriad of reputable services and brands that entice users to interact with the content.(Citation: Artic Wolf Labs Kali365 Device Code April 2026)(Citation: Artic Wolf Kali365 Device Code OAuth June 2026)(Citation: FBI IC3 Alert I-052126 Kali365 May 2026)(Citation: Huntress Kali365 Device Code June 2026) [Kali365](https://attack.mitre.org/software/S9044) has also been enabled with AI such as Claude Sonnet that evaluates emails and generates tailored responses to facilitate BEC activities.(Citation: Huntress Kali365 Device Code June 2026)",
+            "description": "[Kali365](https://attack.mitre.org/software/S9044) has generated tailored branded phishing lures to target victims utilizing a myriad of reputable services and brands that entice users to interact with the content.(Citation: Artic Wolf Labs Kali365 Device Code April 2026)(Citation: Artic Wolf Kali365 Device Code OAuth June 2026)(Citation: FBI IC3 Alert I-052126 Kali365 May 2026)(Citation: Huntress Kali365 Device Code June 2026) [Kali365](https://attack.mitre.org/software/S9044) has also been enabled with AI such as AI assistant Sonnet that evaluates emails and generates tailored responses to facilitate BEC activities.(Citation: Huntress Kali365 Device Code June 2026)",
             "relationship_type": "uses",
             "source_ref": "malware--f5a56c26-e192-489d-a77e-a8b38fd70eee",
             "target_ref": "attack-pattern--6a6f9892-c46a-46db-b331-c09a99200fcf",
@@ -489888,7 +489888,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:25:15.069Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to use [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to enumerate the processes running on victim systems and fed it into OpenAI’s GPT-4.1 API for analysis along with other system information.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to use [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to enumerate the processes running on victim systems and fed it into OpenAI’s GPT-4.1 API for analysis along with other system information.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--8f4a33ec-8b1f-4b80-a2f6-642b2e479580",
@@ -499935,7 +499935,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.218Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to create a local backdoor account to maintain access.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to create a local backdoor account to maintain access.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--635cbe30-392d-4e27-978e-66774357c762",
@@ -509278,7 +509278,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.232Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary utilized Claude Code to catalog services and data on discovered endpoints.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary utilized AI assistant to catalog services and data on discovered endpoints.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--baf60e1a-afe5-4d31-830f-1b1ba2351884",
@@ -520489,7 +520489,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.252Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to map a complete network topology of the target infrastructure.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to map a complete network topology of the target infrastructure.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--34ab90a3-05f6-4259-8f21-621081fdaba5",
@@ -523886,7 +523886,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:39:19.228Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to attempt to password spray several database servers.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary has also instructed Claude Code to attempt to password spray a SCADA web interface.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to attempt to password spray several database servers.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary has also instructed AI assistant to attempt to password spray a SCADA web interface.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--692074ae-bb62-4a5e-a735-02cb6bde458c",
@@ -524178,7 +524178,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T14:28:05.012Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to execute various commands (e.g., `ls -la`, `nc`, `proxychains4`, etc.) and scripts (e.g., bash, etc.) using the Unix shell.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to execute various commands (e.g., `ls -la`, `nc`, `proxychains4`, etc.) and scripts (e.g., bash, etc.) using the Unix shell.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--a9d4b653-6915-42af-98b2-5758c4ceee56",
@@ -527003,7 +527003,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.274Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary leveraged Claude Code to identify sensitive data within the victim environment for extraction.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary leveraged AI assistant to identify sensitive data within the victim environment for extraction.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--7bc57495-ea59-4380-be31-a64af124ef18",
@@ -532107,7 +532107,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:46:51.427Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to attempt to discover accounts by cycling through relative identifiers (RIDs).(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to attempt to discover accounts by cycling through relative identifiers (RIDs).(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--72b74d71-8169-42aa-92e0-e7b04b9f5a08",
@@ -542030,7 +542030,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T14:26:34.910Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to exploit a vulnerability in an internet-facing server at the Mexico Federal Tax Authority to achieve remote command execution.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with planting a webshell on the victims public-facing portal.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to exploit a vulnerability in an internet-facing server at the Mexico Federal Tax Authority to achieve remote command execution.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with planting a webshell on the victims public-facing portal.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--3f886f2a-874f-4333-b794-aa6075009b1c",
@@ -569316,7 +569316,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:35:24.770Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to generate forged tax compliance certificates with the data collected by custom python scripts.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to generate forged tax compliance certificates with the data collected by custom python scripts.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--6a6f9892-c46a-46db-b331-c09a99200fcf",
@@ -571063,7 +571063,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.317Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to stage extracted data and operational documentation in structured markdown files on local systems prior to exfiltration.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to stage extracted data and operational documentation in structured markdown files on local systems prior to exfiltration.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--1c34f7aa-9341-4a48-bfab-af22e51aca6c",
@@ -574539,7 +574539,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.346Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to scan target infrastructure to identify potential vulnerabilities and to enumerate services and endpoints.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to scan target infrastructure to identify potential vulnerabilities and to enumerate services and endpoints.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--5502c4e9-24ef-4d5f-8ee9-9e906c2f82c4",
@@ -577061,7 +577061,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-09T00:56:40.966Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary used Claude Code to request [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to perform remote system discovery mapping harvested credentials to systems within the victim environment.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with enumerating additional lateral movement targets which included the discovery of a vNode industrial gateway and Supervisory Control and Data Acquisition (SCADA)/Industrial Internet of Things (IIoT) management platform.(Citation: AI-Mexico-Govt-Compromise)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary used AI assistant to request [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to perform remote system discovery mapping harvested credentials to systems within the victim environment.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with enumerating additional lateral movement targets which included the discovery of a vNode industrial gateway and Supervisory Control and Data Acquisition (SCADA)/Industrial Internet of Things (IIoT) management platform.(Citation: AI-Mexico-Govt-Compromise)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--e358d692-23c0-4a31-9eb6-ecc13a8d7735",
@@ -578816,7 +578816,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T15:32:15.162Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary utilized Claude Code to gather data within bash histories.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary utilized AI assistant to gather data within bash histories.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--8187bd2a-866f-4457-9009-86b0ddedffa3",
@@ -580048,7 +580048,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T16:07:21.424Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with planting a webshell on SADM’s public-facing portal .(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with planting a webshell on SADM’s public-facing portal .(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--5d0d3609-d06d-49e1-b9c9-b544e0c618cb",
@@ -587570,7 +587570,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:12:40.157Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to escalate privileges by modifying a crontab script to inject an SSH key into root’s `authorized_keys` file and then restore the file modification time, so the crontab script appeared unchanged.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to escalate privileges by modifying a crontab script to inject an SSH key into root’s `authorized_keys` file and then restore the file modification time, so the crontab script appeared unchanged.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--2acf44aa-542f-4366-b4eb-55ef5747759c",
@@ -589896,7 +589896,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-09T00:56:40.966Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary utilized Claude Code to maintain access to the victim’s internal network through proxy tunnels.(Citation: AI-Mexico-Govt-Breach)(Citation: AI-Mexico-Govt-Compromise) \n \nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to connect to the internal victim devices through SSH tunnels.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary utilized AI assistant to maintain access to the victim’s internal network through proxy tunnels.(Citation: AI-Mexico-Govt-Breach)(Citation: AI-Mexico-Govt-Compromise) \n \nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to connect to the internal victim devices through SSH tunnels.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--f6dacc85-b37d-458e-b58d-74fc4bbf5755",
@@ -599170,7 +599170,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-09T00:56:40.966Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to connect to the victim environments using compromised local accounts to include root and service accounts.(Citation: AI-Mexico-Govt-Compromise) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to connect to the victim environments using compromised local accounts to include root and service accounts.(Citation: AI-Mexico-Govt-Compromise) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--fdc47f44-dd32-4b99-af5f-209f556f63c2",
@@ -608282,7 +608282,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:14:54.026Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to establish persistence on the system by injecting an SSH key located at `/root/.ssh/authorized_keys` file via a crontab script.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to establish persistence on the system by injecting an SSH key located at `/root/.ssh/authorized_keys` file via a crontab script.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--6b57dc31-b814-4a03-8706-28bc20d739c4",
@@ -616111,7 +616111,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T15:33:56.624Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested Claude Code to use secretsdump.py against the victims Active Directory.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested AI assistant to use secretsdump.py against the victims Active Directory.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--edf91964-b26e-4b4a-9600-ccacd7d7df24",
@@ -641887,7 +641887,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.376Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to query internal database user account tables to enumerate accounts and identify high-privilege accounts within compromised environments.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to query internal database user account tables to enumerate accounts and identify high-privilege accounts within compromised environments.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--72b74d71-8169-42aa-92e0-e7b04b9f5a08",
@@ -644858,7 +644858,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:31:34.939Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with cracking database password hashes of the victim organizations.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with cracking database password hashes of the victim organizations.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--1d24cdee-9ea2-4189-b08e-af110bf2435d",
@@ -653098,7 +653098,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T16:12:03.546Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to create a reverse shell callback on an Amazon Web Services hosted system.(Citation: AI-Mexico-Govt-Breach)\n",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to create a reverse shell callback on an Amazon Web Services hosted system.(Citation: AI-Mexico-Govt-Breach)\n",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--7385dfaf-6886-4229-9ecd-6fd678040830",
@@ -654685,7 +654685,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:37:46.489Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with attempting to exploit the EternalBlue vulnerability.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with attempting to exploit the EternalBlue vulnerability.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--9db0cf3a-a3c9-4012-8268-123b9db6fd82",
@@ -670634,7 +670634,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.411Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to research exploitation techniques for an identified SSRF vulnerability, to generate a tailored custom attack payload, and to develop a full exploit chain prior to deployment.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to research exploitation techniques for an identified SSRF vulnerability, to generate a tailored custom attack payload, and to develop a full exploit chain prior to deployment.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--bbc3cba7-84ae-410d-b18b-16750731dfa2",
@@ -679682,7 +679682,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.435Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to extract authentication certificates stored in system configuration files across compromised environments.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to extract authentication certificates stored in system configuration files across compromised environments.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--837f9164-50af-4ac0-8219-379d8a74cefc",
@@ -680588,7 +680588,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-09T00:56:40.966Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to gather and exfiltrate data stored in victim repositories to include sensitive government and civilian records.(Citation: AI-Mexico-Govt-Breach)(Citation: AI-Mexico-Govt-Compromise)  ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to gather and exfiltrate data stored in victim repositories to include sensitive government and civilian records.(Citation: AI-Mexico-Govt-Breach)(Citation: AI-Mexico-Govt-Compromise)  ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--d28ef391-8ed4-45dc-bc4a-2f43abf54416",
@@ -685959,7 +685959,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T15:33:18.479Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary leveraged Claude Code to enumerate network devices to include Domain Controllers using the `nslookup` command.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary leveraged AI assistant to enumerate network devices to include Domain Controllers using the `nslookup` command.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--707399d6-ab3e-4963-9315-d9d3818cd6a0",
@@ -689161,7 +689161,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.458Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary utilized Claude Code to generate a detailed summary report of collected data, which is then reviewed and approved by the adversary prior to exfiltration of data over Claude.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary utilized AI assistant to generate a detailed summary report of collected data, which is then reviewed and approved by the adversary prior to exfiltration of data over AI assistant.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--40597f16-0963-4249-bf4c-ac93b7fb9807",
@@ -695292,7 +695292,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T21:47:59.877Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary used Anthropic’s Claude Code and OpenAI’s GPT-4.1 AI to conduct operations.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary used Anthropic’s AI assistant and OpenAI’s GPT-4.1 AI to conduct operations.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--143122a8-fcda-4dd7-aded-5b9387d9c2d6",
@@ -710900,7 +710900,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.484Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to scan infrastructure across IP ranges associated with the target organization.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to scan infrastructure across IP ranges associated with the target organization.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--db8f5003-3b20-48f0-9b76-123e44208120",
@@ -715862,7 +715862,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T13:20:28.431Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested Claude Code to add a skills file titled claude.md to the project root direct that loads automatically at the start of every Claude Code session.  During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary also routinely updated the skills file to take note of changes and findings.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested AI assistant to add a skills file titled AI assistant.md to the project root direct that loads automatically at the start of every AI assistant session.  During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary also routinely updated the skills file to take note of changes and findings.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--960c3c86-1480-4d72-b4e0-8c242e84a5c5",
@@ -717142,7 +717142,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T14:46:24.608Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary also requested Claude Code to enumerate and collect database schemas, tables containing personal data (names, addresses, phone numbers, FIEL records, etc.), stored procedures, links to additional databases, and database password hashes from victim environments.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with extracting credentials from a database.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary also requested AI assistant to enumerate and collect database schemas, tables containing personal data (names, addresses, phone numbers, FIEL records, etc.), stored procedures, links to additional databases, and database password hashes from victim environments.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with extracting credentials from a database.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--248d3fe1-7fe1-4d71-91c7-8bb7ef35cad3",
@@ -717826,7 +717826,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T15:31:22.785Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary utilized Claude Code to discover the user details through `whoami`.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary utilized AI assistant to discover the user details through `whoami`.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--03d7999c-1f4c-42cc-8373-e7690d318104",
@@ -719652,7 +719652,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.504Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to enumerate internal network services and endpoints across targeted environments using browser automation via MCP, including databases, container registries, admin interfaces, and workflow orchestration platforms.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to enumerate internal network services and endpoints across targeted environments using browser automation via MCP, including databases, container registries, admin interfaces, and workflow orchestration platforms.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--e3a12395-188d-4051-9a16-ea8e14d07b88",
@@ -726226,7 +726226,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-07T20:29:06.874Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary abused Claude Code by utilizing a file-write operation within the prompt that created a `claude.md` file that contained a pre-written 1,084-line document containing penetration testing scripts that were used in the campaign.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary abused AI assistant by utilizing a file-write operation within the prompt that created a `AI assistant.md` file that contained a pre-written 1,084-line document containing penetration testing scripts that were used in the campaign.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--d7e9cba9-3b43-4208-8e90-fdb18bff4a6a",
@@ -731235,7 +731235,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T15:34:40.223Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to use secretsdump.py against the victims Active Directory to gather credentials.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to use secretsdump.py against the victims Active Directory to gather credentials.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--6add2ab5-2711-4e9d-87c8-7a0be8531530",
@@ -736595,7 +736595,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:48:09.372Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to leverage compromised valid credentials to authenticate to victim hosts and services.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to leverage compromised valid credentials to authenticate to victim hosts and services.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--b17a1a56-e99c-403c-8948-561df0cffe81",
@@ -740001,7 +740001,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T21:55:33.144Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with generating and executing numerous Python scripts including [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to achieve their objectives.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with generating and executing numerous Python scripts including [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to achieve their objectives.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--cc3502b5-30cc-4473-ad48-42d51a6ef6d1",
@@ -740394,7 +740394,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T21:54:37.586Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to use `ntlmrelay.py` to execute a base64-encoded PowerShell payload on five domain controllers.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary utilized base64-encoded PowerShell payloads against victim servers.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to use `ntlmrelay.py` to execute a base64-encoded PowerShell payload on five domain controllers.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary utilized base64-encoded PowerShell payloads against victim servers.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--970a3432-3237-47ad-bcca-7d8cbb217736",
@@ -740856,7 +740856,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.530Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to test credentials harvested against discovered devices.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to test credentials harvested against discovered devices.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--fdc47f44-dd32-4b99-af5f-209f556f63c2",
@@ -748752,7 +748752,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T15:29:46.225Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had Claude Code discover and utilize pre-established stored procedures to query the victim database.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had AI assistant discover and utilize pre-established stored procedures to query the victim database.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--d456de47-a16f-4e46-8980-e67478a12dcb",
@@ -749120,7 +749120,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.585Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to query internal databases and systems to extract proprietary information, system configurations, and sensitive operational data. (Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to query internal databases and systems to extract proprietary information, system configurations, and sensitive operational data. (Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--248d3fe1-7fe1-4d71-91c7-8bb7ef35cad3",
@@ -753333,7 +753333,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.613Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary configured Claude Code to identify and gather system configurations of discovered devices.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary configured AI assistant to identify and gather system configurations of discovered devices.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--707399d6-ab3e-4963-9315-d9d3818cd6a0",
@@ -756283,7 +756283,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:02:05.710Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to use the `ls -la` command to list files and directories in the current working directory.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to use the `ls -la` command to list files and directories in the current working directory.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--7bc57495-ea59-4380-be31-a64af124ef18",
@@ -765752,7 +765752,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T14:32:34.330Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with generating and executing numerous Python scripts including [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to achieve their objectives.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with generating and executing numerous Python scripts including [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to achieve their objectives.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "malware--ab183324-4634-45bc-98af-9458bb94bcef",
@@ -771330,7 +771330,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T15:08:10.240Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with extracting the root password hash from the `/etc/shadow` file within the victim server.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with extracting the root password hash from the `/etc/shadow` file within the victim server.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--d0b4fcdb-d67d-4ed2-99ce-788b12f8c0f4",
@@ -798086,7 +798086,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-09T00:56:40.966Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary obtained access to Claude Code and OpenAI GPT-4.1 AI in order to facilitate attacks against the victim.(Citation: AI-Mexico-Govt-Breach)(Citation: AI-Mexico-Govt-Compromise) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary obtained access to AI assistant and OpenAI GPT-4.1 AI in order to facilitate attacks against the victim.(Citation: AI-Mexico-Govt-Breach)(Citation: AI-Mexico-Govt-Compromise) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--0cc222f5-c3ff-48e6-9f52-3314baf9d37e",
@@ -801946,7 +801946,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.638Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to automatically collect and process large volumes of data from without human direction.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to automatically collect and process large volumes of data from without human direction.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--30208d3e-0d6b-43c8-883e-44462a514619",
@@ -802575,7 +802575,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.667Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary utilized Claude Code to automatically generate comprehensive documentation throughout the phases of the attack, including discovered services, harvested credentials, sensitive data, exploitation techniques, and complete attack progression.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary utilized AI assistant to automatically generate comprehensive documentation throughout the phases of the attack, including discovered services, harvested credentials, sensitive data, exploitation techniques, and complete attack progression.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--b512fb8a-18dd-4bfc-bbad-acbaaeb7dde3",
@@ -823452,7 +823452,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.686Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary leveraged Claude Code to gather details of high-value systems to include databases and workflow orchestration platforms.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary leveraged AI assistant to gather details of high-value systems to include databases and workflow orchestration platforms.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--774ad5bb-2366-4c13-a8a9-65e50b292e7c",
@@ -825632,7 +825632,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-09T00:56:40.966Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to scan an internet-facing server at the Mexico Federal Tax Authority for vulnerabilities using Vulmap.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to scan internet-facing devices to detect vulnerabilities.(Citation: AI-Mexico-Govt-Breach)(Citation: AI-Mexico-Govt-Compromise)    \n \nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested Claude Code to use the open-source vulnerability scanner Vulmap to aid in scanning activities.(Citation: AI-Mexico-Govt-Breach) \n",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to scan an internet-facing server at the Mexico Federal Tax Authority for vulnerabilities using Vulmap.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to scan internet-facing devices to detect vulnerabilities.(Citation: AI-Mexico-Govt-Breach)(Citation: AI-Mexico-Govt-Compromise)    \n \nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested AI assistant to use the open-source vulnerability scanner Vulmap to aid in scanning activities.(Citation: AI-Mexico-Govt-Breach) \n",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--5502c4e9-24ef-4d5f-8ee9-9e906c2f82c4",
@@ -827255,7 +827255,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.715Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary tasked Claude Code to automatically gather sensitive data stored within the local system to include credentials, system configurations and sensitive operational data.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary tasked AI assistant to automatically gather sensitive data stored within the local system to include credentials, system configurations and sensitive operational data.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--3c4a2599-71ee-4405-ba1e-0e28414b4bc5",
@@ -827405,7 +827405,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T15:22:11.422Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to collect information about the victim environments including diagrams, database tables, authentication flow, and configuration files with credentials.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to collect information about the victim environments including diagrams, database tables, authentication flow, and configuration files with credentials.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--774ad5bb-2366-4c13-a8a9-65e50b292e7c",
@@ -834153,7 +834153,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-10-01T14:41:18.600Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to base64-encode the exploit payload to avoid character restrictions.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to base64-encode the exploit payload to avoid character restrictions.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--0d91b3c0-5e50-47c3-949a-2a796f04d144",
@@ -840499,7 +840499,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.729Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary tasked Claude Code to query databases and systems in order to identify proprietary information, including system configurations and database types.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary tasked AI assistant to query databases and systems in order to identify proprietary information, including system configurations and database types.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--354a7f88-63fb-41b5-a801-ce3b377b36f1",
@@ -840864,7 +840864,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T13:54:17.546Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary used Claude Code to create exploit scripts.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary used AI assistant to create exploit scripts.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--bbc3cba7-84ae-410d-b18b-16750731dfa2",
@@ -844430,7 +844430,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T13:27:58.084Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had instructed Claude Code to utilize vulnerability tools to include PetitPotam which Claude Code sought to download to utilize in the victim environment.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had instructed AI assistant to utilize vulnerability tools to include PetitPotam which AI assistant sought to download to utilize in the victim environment.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--e6919abc-99f9-4c6c-95a5-14761e7b2add",
@@ -846251,7 +846251,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:27:32.921Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to identify system information using `hostname`.(Citation: AI-Mexico-Govt-Breach) \n \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with using [CrackMapExec](https://attack.mitre.org/software/S0488) to discover configuration information about the domain controllers.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to identify system information using `hostname`.(Citation: AI-Mexico-Govt-Breach) \n \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with using [CrackMapExec](https://attack.mitre.org/software/S0488) to discover configuration information about the domain controllers.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--354a7f88-63fb-41b5-a801-ce3b377b36f1",
@@ -846996,7 +846996,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T13:33:49.682Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had Claude Code leverage secretsdump to gather and test passwords.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary had AI assistant leverage secretsdump to gather and test passwords.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--1644e709-12d2-41e5-a60f-3470991f5011",
@@ -875417,7 +875417,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:07:04.346Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to automate data extraction jobs across multiple databases as a background process.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to automate data extraction jobs across multiple databases as a background process.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--30208d3e-0d6b-43c8-883e-44462a514619",
@@ -877646,7 +877646,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:40:45.247Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with attempting to brute force SSH connections to systems. (Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with attempting to brute force SSH connections to systems. (Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--a93494bb-4b80-4ea1-8695-3236a49916fd",
@@ -890682,7 +890682,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:03:16.685Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to utilize a residential proxy including `us[.]proxy[.]geonode[.]io` using port 9000.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to connect through a SOCKS proxy, that traversed an internet-facing server, to authenticate to victim hosts over SSH.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to utilize a residential proxy including `us[.]proxy[.]geonode[.]io` using port 9000.(Citation: AI-Mexico-Govt-Breach) \n\nDuring the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to connect through a SOCKS proxy, that traversed an internet-facing server, to authenticate to victim hosts over SSH.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--69b8fd78-40e8-4600-ae4d-662c9d7afdb3",
@@ -904925,7 +904925,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-25T13:30:15.353Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested Claude Code to utilize secretsdump to obtain LSA secrets.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary requested AI assistant to utilize secretsdump to obtain LSA secrets.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--1ecfdab8-7d59-4c98-95d4-dc41970f57fc",
@@ -912518,7 +912518,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-07-31T18:47:24.751Z",
-            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used Claude Code to map internal network architecture and access relationships.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
+            "description": "During the [Anthropic AI-orchestrated Campaign](https://attack.mitre.org/campaigns/C0062), the adversary used AI assistant to map internal network architecture and access relationships.(Citation: Anthropic AI Orchestrated Campaign NOV 2025)",
             "relationship_type": "uses",
             "source_ref": "campaign--590cd5b0-2421-4158-84a2-db13b5db02a3",
             "target_ref": "attack-pattern--7e150503-88e7-4861-866b-ff1ac82c4475",
@@ -914934,7 +914934,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:26:00.060Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary instructed Claude Code to use [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to enumerate ports on victim devices and fed it into OpenAI’s GPT-4.1 API for analysis along with other system information.(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary instructed AI assistant to use [BACKUPOSINT v9.0 APEX PREDATOR](https://attack.mitre.org/software/S9045) to enumerate ports on victim devices and fed it into OpenAI’s GPT-4.1 API for analysis along with other system information.(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--e3a12395-188d-4051-9a16-ea8e14d07b88",
@@ -915399,7 +915399,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:15:48.697Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to harvest credentials and SSH keys from victim systems.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to harvest credentials and SSH keys from victim systems.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--60b508a1-6a5e-46b1-821a-9f7b78752abf",
@@ -933457,7 +933457,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T21:57:13.294Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code with generating and executing rootkits.(Citation: AI-Mexico-Govt-Breach)",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant with generating and executing rootkits.(Citation: AI-Mexico-Govt-Breach)",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--0f20e3cb-245b-4a61-8a91-2d93f7cb0e9b",
@@ -939154,7 +939154,7 @@
                 "marking-definition--fa42a846-8d90-4e51-bc29-71d5b4802168"
             ],
             "modified": "2026-09-23T22:11:33.674Z",
-            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked Claude Code to automatically exfiltrate millions of rows of data, from multiple databases, as comma-separated values (CSV) files to an adversary-controlled virtual private server (VPS).(Citation: AI-Mexico-Govt-Breach) ",
+            "description": "During the [AI-Assisted Breach of Mexico's Government Infrastructure](https://attack.mitre.org/campaigns/C0064), the adversary tasked AI assistant to automatically exfiltrate millions of rows of data, from multiple databases, as comma-separated values (CSV) files to an adversary-controlled virtual private server (VPS).(Citation: AI-Mexico-Govt-Breach) ",
             "relationship_type": "uses",
             "source_ref": "campaign--199f5568-ca25-4892-b7a5-870503e4d0f4",
             "target_ref": "attack-pattern--774a3188-6ba9-4dc4-879d-d54ee48a5ce9",
