@@ -1,6 +1,6 @@
 # Lesson A.3: Poisoning, extraction and privacy
 
-Elective A: AI security · about 85 minutes · status: published · facts checked 2026-11-07
+Elective A: AI security · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -399,9 +399,9 @@ The same discipline applies to installers. When Lesson A.5 installs the scanner 
 
 ### Check your understanding
 
-1. The router scored 30/30 on clean held-out tickets with the planted rows in training. Why does that number say nothing about a backdoor?
-2. helpdesk-export showed 14 percent disagreement. Why is that not evidence against jdoe's export?
-3. The broken pickle failed to parse. Why is "parse error" not a safe result for a scanner, given how pickles load?
+1. A colleague says the router is clean because it scored 30/30 on the held-out tickets. Explain why that number says nothing about a backdoor.
+2. A colleague treats helpdesk-export's 14 percent disagreement as a mark against jdoe's export. Explain why it isn't.
+3. A colleague's scanner reports "parse error" for the broken pickle and moves on. Explain why that isn't a safe result, given how pickles load.
 
 ## Extraction, inversion and privacy
 
@@ -597,9 +597,9 @@ The picture collects this lesson's worked examples by where the attack enters: t
 
 ### Check your understanding
 
-4. Rounding to one decimal brought the attack to exactly 150 here. Why should you not conclude that rounding stops membership inference?
-5. The extraction copy reached 28 of 30 agreement from labels alone. What does that say about returning only labels as a defense?
-6. dana says the identifiers make the router more accurate. What would you ask her to show before they go back into training?
+4. Rounding to one decimal brought the attack to exactly 150 here, and a colleague calls rounding a defense. Explain why you shouldn't conclude that.
+5. A developer thinks returning only labels protects the model. Explain what the extraction copy reaching 28 of 30 agreement says about that.
+6. dana wants the identifiers back in training because they make the router more accurate. Explain what you'd ask her to show first.
 
 ## Common mistakes
 

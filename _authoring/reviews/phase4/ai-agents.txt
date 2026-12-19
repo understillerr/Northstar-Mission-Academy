@@ -23,8 +23,10 @@ SOURCES:
 FOR OWNER:
 - (optional) the "Run it against a real model" section (nd_model.py, two runs of five requests): needs Ollama and qwen3:4b (install script with sudo, 2.5 GB download); prints counts only, no fixed output; this machine has no Ollama, so the block stopped at its own "ollama not found: install it first" check before any request. Your word that you skip it closes it.
 TOOLS-SITES 2026-12-17: this lesson changed after its sign-off (optional online Try it part, FIXES above); Owner's yes for Modules 16, 27 and A (2026-12-17); status reviewed until a release ships it.
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 3, 6, 7, 8 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, 28, A, B and C (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 PHASE-E SIGN-OFF 2026-12-18: Owner's yes for Module A (decision card in the Phase E thread); changed after release 7 (was published), status reviewed until a release ships it.
-OWNER: yes 2026-12-18
+OWNER: yes 2026-12-19

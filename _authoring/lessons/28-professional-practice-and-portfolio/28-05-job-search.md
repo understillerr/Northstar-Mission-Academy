@@ -7,7 +7,7 @@ concepts:
   - Resumes, home labs and GitHub as evidence
   - "Technical interviews: explaining your reasoning out loud"
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -323,8 +323,8 @@ The picture puts the two worked examples' results side by side: each resume bull
 
 ### Check your understanding
 
-1. Line 8 describes real work but failed the check. What was wrong with it, and why does an interviewer care?
-2. The posting check marked "Read Linux authentication logs" as covered. What would you still verify by hand before you claimed it?
+1. Line 8 of the CV describes real work but failed the check. Explain to its author what was wrong and why an interviewer cares.
+2. The posting check marked "Read Linux authentication logs" as covered. Explain to a job seeker what they should still verify by hand before claiming it.
 
 ## Technical interviews: explaining your reasoning out loud
 
@@ -510,8 +510,8 @@ Some steps around an interview are not scored on a rubric, but they still test y
 
 ### Check your understanding
 
-3. "Tell me about a time you found a mistake in your own work" and "What would you do if your script disabled the wrong account?" Which is behavioral and which is situational?
-4. Transcript A got 2 of 2 for stating an assumption. Why should a human rater disagree?
+3. Explain to a job seeker how to tell a behavioral question from a situational one, using "Tell me about a time you found a mistake in your own work" and "What would you do if your script disabled the wrong account?"
+4. Transcript A scored 2 of 2 for stating an assumption. Explain to a fellow rater why a person should disagree with that score.
 5. In transcript B, which line shows the candidate treating the conclusion as a hypothesis, and what words show it?
 
 ## Common mistakes

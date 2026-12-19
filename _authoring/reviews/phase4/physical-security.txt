@@ -22,6 +22,8 @@ FOR OWNER:
 none
 PHASE-F FIXES 2026-12-19: new diagram b-04-carrier-diversity.svg in Telecommunications dependencies, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, B and C (decision card in the Phase F thread); status reviewed until a release ships it (was published).
+PHASE-G FIXES 2026-12-19: Check your understanding questions 3, 4, 6 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, 28, A, B and C (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 OWNER: yes 2026-12-19

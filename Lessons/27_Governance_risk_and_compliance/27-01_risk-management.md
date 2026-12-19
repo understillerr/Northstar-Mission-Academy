@@ -1,6 +1,6 @@
 # Lesson 27.1: Risk registers and treatment
 
-Module 27: Governance, risk and compliance · about 90 minutes · status: published · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -356,7 +356,7 @@ The picture sets the four options from the worked example side by side: what eac
 
 ### Check your understanding
 
-3. The three-point ALE for accepting R-01 tops out at $1,800,000, but the simulated P90 is $915,000. Why are they different, and which would you show the board?
+3. A colleague is confused that the three-point ALE for accepting R-01 tops out at $1,800,000 while the simulated P90 is $915,000. Explain why they differ and which the board should see.
 4. Insurance lowers the likely yearly loss. Why does it still leave Northstar holding most of the loss in this model?
 
 ## Exceptions and business impact
@@ -754,8 +754,8 @@ The printed view replaces the run time, the account that ran it and the .xlsx fi
 
 ### Check your understanding
 
-5. PE-2026-09 was valid when approved. Why is svc-backup2 now a finding rather than an exception, and what are the two ways to fix it?
-6. R-04's residual impact was 3 in the register and 4 in the BIA. What did the register's author confuse, and which number should the board see?
+5. PE-2026-09 was valid when approved, yet svc-backup2 is now a finding. Explain to the account's owner why, and the two ways to fix it.
+6. R-04's residual impact is 3 in the register and 4 in the BIA. Explain to the register's author what they confused and which number the board should see.
 
 ## Common mistakes
 

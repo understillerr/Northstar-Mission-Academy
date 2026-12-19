@@ -7,7 +7,7 @@ concepts:
   - CUI, DFARS and CMMC
   - STIGs, POA&Ms and SSPs
 minutes: 240
-status: published
+status: reviewed
 verified: 2026-11-15
 ---
 
@@ -91,9 +91,9 @@ What Northstar can say honestly, if it has gaps: which requirements are met, whi
 
 ### Check your understanding
 
-1. A colleague says, "CMMC was suspended in July, so the 800-171 work can wait." Which layer was suspended, and which layers still bind the company?
-2. Why does the 72-hour reporting requirement create work long before any incident happens?
-3. A solicitation says "NIST SP 800-171" with no revision. What do you check before you start an assessment?
+1. A colleague says the 800-171 work can wait because CMMC was suspended in July. Explain which layer was suspended and which still bind the company.
+2. A manager thinks the 72-hour reporting rule only matters once an incident happens. Explain the work it creates long before that.
+3. A solicitation names "NIST SP 800-171" with no revision. Explain to a colleague what to check before starting an assessment.
 
 ## STIGs, POA&Ms and SSPs
 
@@ -264,9 +264,9 @@ Notice what makes these usable. Each names hosts, a mechanism, a person, dates, 
 
 ### Check your understanding
 
-4. The scan reported 9 failures and 201 not-applicable rules. Why is "9 findings" the wrong one-line summary?
+4. A colleague summarizes the scan as "9 findings" when it reported 9 failures and 201 not-applicable rules. Explain why that summary misleads.
 5. Of the two CAT I findings in the worked example, which would you fix on this system and which would you document as handled elsewhere? Say why.
-6. What is missing from this SSP statement: "3.5.7: Password complexity is enforced on all systems"?
+6. Explain to the SSP's author what's missing from the statement "3.5.7: Password complexity is enforced on all systems."
 
 ## Common mistakes
 

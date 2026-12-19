@@ -543,8 +543,8 @@ The picture sums up the grounding checks from the worked examples above: what ea
 
 ### Check your understanding
 
-1. The AI-drafted Sigma rule passed all three positives in its first run. Why was that not good news?
-2. `kqlfields.py` reports zero names missing for `hunt-v2.kql`. What can you write in the ticket about that query, and what can't you?
+1. A colleague was pleased that the AI-drafted Sigma rule passed all three positives on its first run. Explain why that wasn't good news.
+2. `kqlfields.py` reports zero names missing for `hunt-v2.kql`. Explain to a colleague what they can write in the ticket about the query and what they can't.
 3. `CVE-2024-93371` has a valid CVE ID format. Why isn't that evidence that it exists, and what would count as evidence?
 
 ## Dual-use safeguards and verified access
@@ -710,9 +710,9 @@ Read the two lines of each request separately. Q2 and Q3 are everyday defensive 
 
 ### Check your understanding
 
-4. avega's malware question was refused. Why is rewording it until it gets through the wrong fix, and what are better ones?
-5. Northstar's red team holds Red Team Access. jlee wants it to test partner-portal.example tomorrow. What else is needed, and from whom?
-6. Why can enrolling in a verified access program change how you handle data in prompts?
+4. avega's malware question was refused and she plans to reword it until it gets through. Explain why that's the wrong fix and what better options she has.
+5. jlee wants Northstar's red team, which holds Red Team Access, to test partner-portal.example tomorrow. Explain what else is needed and from whom.
+6. Explain to a colleague how enrolling in a verified access program can change the way they handle data in prompts.
 
 ## Common mistakes
 

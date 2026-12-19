@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Vendors and contracts
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -674,7 +674,7 @@ Larkspur's renewal draft has no audit clause, says nothing about subprocessor ch
 
 1. Kestrel's data is only Internal. Why is it Tier 1, and what single change would move it down?
 2. Larkspur answered "yes" to seven of eight questions and scored 44%. Explain why, and why survey.example's 94% means less than Quillfield's 88%.
-3. Quillfield's SOC 2 report has an unmodified opinion. Give three reasons it still does not show that lims-samples would be protected there.
+3. A manager reads Quillfield's unmodified SOC 2 opinion as proof lims-samples would be safe there. Explain three reasons it doesn't show that.
 
 ## Common mistakes
 

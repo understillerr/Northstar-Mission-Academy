@@ -268,7 +268,7 @@ Domain Admins is closed. `DC01` still offers 363 writable attributes to the help
 
 ### Check your understanding
 
-1. Why did `allowedAttributesEffective` show no writable attribute on `t0-admin` while plant A was in place?
+1. A colleague is puzzled that `allowedAttributesEffective` showed no writable attribute on `t0-admin` while plant A was in place. Explain why.
 2. The first sweep reported everything clean after fixes A and B. What setting in `aclsweep.ps1` made it miss plant C?
 3. Why does a write to `member` on Domain Admins count as a path to Tier 0, when HelpDesk isn't in Domain Admins?
 

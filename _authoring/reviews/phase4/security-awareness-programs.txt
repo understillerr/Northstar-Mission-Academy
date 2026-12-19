@@ -21,6 +21,8 @@ S6-6 2026-11-28: written and reviewed in the S6-6 chat; kept in reviews\phase5-s
 S6-6 2026-11-28 after Owner's yes (final source pass, wording only): social mining now uses SP 800-53 AT-2(3)'s description; the help desk test line cites SP 800-115's example and ATT&CK's Scattered Spider help-desk impersonation instead of calling it 'the exact technique'. Owner told in the chat report. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 PHASE-F FIXES 2026-12-19: new diagram 27-08-tests-to-reports.svg in Behavioral testing and effectiveness reporting, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, B and C (decision card in the Phase F thread); status reviewed until a release ships it (was published).
+PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 6 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, 28, A, B and C (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 OWNER: yes 2026-12-19

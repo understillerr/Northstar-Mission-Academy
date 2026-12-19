@@ -1,6 +1,6 @@
 # Lesson B.1: OT and industrial control systems
 
-Elective B: Specialist environments · about 90 minutes · status: published · facts checked 2026-11-08
+Elective B: Specialist environments · about 90 minutes · status: reviewed · facts checked 2026-11-08
 
 ## Why this matters
 
@@ -430,8 +430,8 @@ Three rows match a conduit. Two do not: office-ws read and then wrote register 0
 
 ### Check your understanding
 
-1. The office reaches the PLC through C4 and C5. Why does `map.py` report only function code 3 for that path?
-2. A colleague proposes a weekly active vulnerability scan of the Cold Store network, "same as the office." What would you say, and what would you do instead?
+1. A colleague expected `map.py` to show many function codes on the office's path to the PLC through C4 and C5. Explain why it reports only function code 3.
+2. A colleague wants the Cold Store's control network scanned every week the way office machines are. Explain the risk to them and the approach you'd take instead.
 3. The PLC accepted office-ws's write. Name two places where that write should have been stopped, and say which one this lesson's lab built so far.
 
 ## Legacy and vendor constraints
@@ -638,7 +638,7 @@ A simulator is not a plant. The Python PLC has no scan cycle, no physics, no saf
 
 ### Check your understanding
 
-4. Why is "install the EDR agent on hmi-1 anyway" not an acceptable answer to LC-01, even if it would improve detection?
+4. A colleague wants to install the EDR agent on hmi-1 anyway, since detection would improve. Explain why that isn't an acceptable answer to LC-01.
 5. relay-1 blocked the office write. Why does the relay worked example run monitor.py on port 15020 as well as on the relay's port?
 6. LC-02 says the PLC may change firmware only in a quarterly window. What does that do to your response time for a serious PLC vulnerability, and what fills the gap?
 

@@ -305,9 +305,9 @@ The picture sets the worked example's two runs side by side: the same calls chec
 
 ### Check your understanding
 
-1. In the first run, contractor7 would have gained it-admin through mpatel's question. Which program is the confused deputy, and whose authority did it lend?
-2. `send_mail` was blocked in both runs. Which check blocked it, and why does that check not depend on who asked?
-3. Q-05's planted `grant_role` passed the scope check. Why, and why is removing jdoe's admin role not the fix?
+1. Explain to a colleague how contractor7 almost got it-admin by way of mpatel's question in the first run: which program acted as the confused deputy, and whose authority it borrowed.
+2. Explain to a colleague which check blocked `send_mail` in both runs and why that check doesn't depend on who asked.
+3. Q-05's planted `grant_role` passed the scope check, and a colleague wants to remove jdoe's admin role. Explain why it passed and why that isn't the fix.
 
 ## Structured validation
 
@@ -456,7 +456,7 @@ Three limits. Valid does not mean allowed: C-1 would pass the schema even if mpa
 
 4. Suppose the approval code looked for an `approved` field before asking a person. What would C-5 have done, and which schema keyword stopped it?
 5. C-1 is valid. Name a case where a valid call must still be blocked, and say which control blocks it.
-6. Why is rejecting C-7 better than trimming it and parsing whatever is there?
+6. A developer wants to trim C-7 and parse whatever remains. Explain why rejecting it is better.
 
 ## Human review and usability
 
@@ -668,8 +668,8 @@ The limits are real. Tiers are only as good as the labels behind them: an unlabe
 
 ### Check your understanding
 
-7. Why does the review screen show a diff and the source document's author instead of the text of the request?
-8. Suppose LAB-527 had been labeled internal by mistake. Where would it land, and which control would still help?
+7. A reviewer would rather read the agent's request in its own words. Explain why the approval screen shows them the diff and who wrote the source document.
+8. Imagine LAB-527 had been labeled internal by mistake. Explain to a colleague where it would land and which control would still help.
 
 ## Tool servers and the Model Context Protocol
 

@@ -1,6 +1,6 @@
 # Lesson 28.1: Tickets, collaboration and runbooks
 
-Module 28: Professional practice and portfolio · about 90 minutes · status: published · facts checked 2026-11-07
+Module 28: Professional practice and portfolio · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -239,7 +239,7 @@ T-107 comes first because it is due the next day. Each entry carries what avega 
 
 1. T-102 is marked closed and jdoe is sure he did the review. Under Northstar's definition of done, why is it still not done, and what would make it done?
 2. Northstar's P3 target is 15 days. What makes it a service level agreement and not just a service level objective?
-3. Why does the handoff hold T-103 instead of transferring it to avega, who is already one of its owners?
+3. A colleague asks why the handoff holds T-103 instead of passing it to avega, who already co-owns it. Explain the reasoning.
 
 ## On-call and runbooks
 
@@ -612,7 +612,7 @@ avega shadows the first two weeks and is primary from March 15, with pwalsh as s
 ### Check your understanding
 
 4. The `--max-days 9` run had `--apply` set. Why did nothing change, and what should the operator do next?
-5. Why does RB-02 write the rollback file before it changes the inventory rather than after?
+5. Explain to a colleague why RB-02 writes the rollback file before changing the inventory, not after.
 6. In the week of March 22, why is jdoe tier 3 rather than pwalsh, and what would go wrong if the path just said "tier 3: pwalsh"?
 
 ## Common mistakes

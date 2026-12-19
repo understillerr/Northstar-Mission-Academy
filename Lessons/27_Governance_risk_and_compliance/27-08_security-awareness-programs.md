@@ -177,7 +177,7 @@ Two things the script can't decide. Whether 30 days is the right onboarding wind
 ### Check your understanding
 
 1. A payments clerk joins on Monday. Which two types of training does she need, and which delivery mechanism suits each?
-2. Why does an auditor reviewing AML compliance training ask for the roster before the training records?
+2. A colleague is puzzled that the auditor asked for the roster before the AML training records. Explain why the roster comes first.
 3. Give one example each of situational awareness and operational security that an awareness program could teach.
 
 ## Behavioral testing and effectiveness reporting
@@ -321,7 +321,7 @@ The risk list goes to the learning team, who offer each person targeted help. FA
 
 4. Is checking that the mail gateway quarantines a known malicious attachment functional or behavioral testing? What about calling the help desk pretending to be a user who's locked out?
 5. Why does the managerial report hide a department of four people, and what does the manager get instead?
-6. Why does the risk score subtract points for reporting, even when the person also clicked?
+6. A manager thinks someone who clicked a phish should get no credit for reporting it. Explain why the risk score still subtracts points for the report.
 
 ## Common mistakes
 

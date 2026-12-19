@@ -568,7 +568,7 @@ That is Google's Pixel path; other manufacturers' menus differ. Each listed app 
 
 1. The iPad profile never mentioned allowUIAppInstallation, yet the linter failed it. Why, and what does that teach about reviewing any configuration file?
 2. ColdView is signed and notarized. Why does that say nothing about the Polar sync job, and which of Gatekeeper, SIP and TCC would have stopped the job's script from being replaced?
-3. Kaspersky found Operation Triangulation through Wi-Fi monitoring and backups, not on the phones. What does that suggest a defender should set up before an incident?
+3. Kaspersky found Operation Triangulation through Wi-Fi monitoring and backups, not on the phones. Explain to a manager what that suggests defenders should set up before an incident.
 
 ## Sector-specific operations
 
@@ -731,7 +731,7 @@ Two notices: the QA lead within 24 hours for the custody register, and the study
 
 ### Check your understanding
 
-4. Why does R2 get its patch deadline from research but its audit trail from cold-chain?
+4. A colleague asks why R2 takes its patch deadline from research but its audit trail from cold-chain. Explain the reasoning.
 5. The ipad-app line says CONFLICT. Give two ways to resolve it that do not involve skipping the patch.
 
 ## Android app packages

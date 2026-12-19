@@ -383,7 +383,7 @@ Three events, in order: 4886 (a request received), 4898 (the CA loaded the `NSLa
 
 ### Check your understanding
 
-1. The first sweep marked `SubCA` with `supply=True auth=True`. Why isn't it a finding?
+1. The first sweep marked `SubCA` with `supply=True auth=True`, and a colleague wants to report it. Explain why it isn't a finding.
 2. Which four lines of `hd-ana`'s output told her the template was open to ESC1?
 3. Why did the run's certificate have no SID extension, and why does that matter for KB5014754?
 
@@ -599,7 +599,7 @@ Together they tell the story with times. The domain controller's lines show the 
 ### Check your understanding
 
 4. Why did the sweep come back clean while `hd-ana` still held a certificate from `NSLabUser`?
-5. Why revoke every certificate from the template, including the one whose name matched its requester?
+5. A colleague wants to spare the one certificate whose name matched its requester. Explain why every certificate from the template should be revoked.
 6. Why did `hd-ana`'s certificate still pass the first check after it was revoked?
 
 ## Common mistakes

@@ -7,7 +7,7 @@ concepts:
   - Training and inference
   - LLMs and uncertainty
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -377,9 +377,9 @@ Why a reviewer cares: NIST AI 100-1 notes that explainable systems can be debugg
 
 ### Check your understanding
 
-1. Why must the 30 held-out tickets be kept out of training?
-2. The router sent "suspicious invoice link" to phishing with p=0.952. What does 0.952 tell you, and what does it not?
-3. Five other seeds scored 83.3% to 93.3%. What would you tell pwalsh about the router's accuracy?
+1. A colleague wants to add the 30 held-out tickets to training to improve the router. Explain why they must stay out.
+2. pwalsh reads the router's p=0.952 for "suspicious invoice link" as a 95% guarantee it's phishing. Explain what the number does and doesn't tell them.
+3. pwalsh wants one accuracy figure for the router, and five other seeds scored 83.3% to 93.3%. Explain what you'd tell them.
 
 ## LLMs and uncertainty
 
@@ -639,8 +639,8 @@ There is no output block here, because a model's answers change between runs and
 
 ### Check your understanding
 
-4. Why did the bigram model answer 90 days at temperature 0 when TP-4 says 30?
-5. Would setting NorthDesk's temperature to 0 make its policy answers safe to send?
+4. A colleague is puzzled that the bigram model said 90 days at temperature 0 when TP-4 says 30. Explain why.
+5. A manager suggests setting NorthDesk's temperature to 0 so its policy answers are safe to send. Explain whether that works.
 6. `check.py` printed MISMATCH. Name two kinds of wrong answer it would not catch.
 
 ## Common mistakes

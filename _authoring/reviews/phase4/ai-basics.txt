@@ -29,7 +29,9 @@ FOR OWNER:
 - (optional) the "Run it against a real model" section (ask.py, ten requests to qwen3:4b): needs Ollama and qwen3:4b (install script with sudo, 2.5 GB download); prints counts only, no fixed output; this machine has no Ollama, so the block stopped at its own "ollama not found: install it first" check before any request. Your word that you skip it closes it.
 - (optional) S6-7b 2026-11-28: the explain.py block in WSL2 24.04 after the first two blocks (expect the lines printed in the lesson)
 S6-7b 2026-11-28: this lesson changed after its sign-off (Owner's yes 2026-11-20; FIXES above, Security+ additions for objective 2.6.e and 2.6.f from Phase 5 step 6, chat S6-7b); Owner's yes for Module A in the S6-7b chat (2026-11-28); status reviewed until a release ships it. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 3, 4, 5 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, 28, A, B and C (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
-OWNER: yes 2026-11-28
+OWNER: yes 2026-12-19

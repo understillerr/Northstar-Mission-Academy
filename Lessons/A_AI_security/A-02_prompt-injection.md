@@ -1,6 +1,6 @@
 # Lesson A.2: Prompt injection and retrieval
 
-Elective A: AI security · about 115 minutes · status: published · facts checked 2026-12-17
+Elective A: AI security · about 115 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -454,8 +454,8 @@ The picture follows contractor7's line from KB-311 to the gate, with the gate's 
 
 ### Check your understanding
 
-1. In EchoLeak and in KB-311, who typed the instruction, and whose access did it try to use? Which kind of prompt injection is that?
-2. The filter caught KB-311 but not KB-312, and it removed a line from KB-150. Name the two separate problems this shows.
+1. Explain to a colleague who typed the instruction in EchoLeak and in KB-311, whose access it tried to use, and which kind of prompt injection that makes it.
+2. The filter caught KB-311, missed KB-312 and removed a line from KB-150. Explain to its developer the two separate problems this shows.
 3. In case c, jdoe has permission to use grant_role, yet the call should not run. Why does rule 2 alone allow it, and what does a real system use instead of rule 3?
 
 ## RAG and retrieval permissions
@@ -606,8 +606,8 @@ The `editor` column points to a third control. Anyone who can edit a page the as
 
 ### Check your understanding
 
-4. After-ranking filtering never leaked HR-007. Why is it still the weaker design?
-5. The chained run used the fixed retriever, yet two grant_role calls were proposed. Why did the access check not stop them?
+4. A colleague says after-ranking filtering is fine because it never leaked HR-007. Explain why it's still the weaker design.
+5. A colleague thought fixing the retriever closed the chained attack, but the agent still proposed role grants. Explain what the access check was checking and why that let them through.
 6. A vendor's RAG product uses one service account that can read every document, and filters results in the chat window. What is wrong with that?
 
 ## Common mistakes

@@ -7,7 +7,7 @@ concepts:
   - Hardware and side channels
   - Supply chain and tamper evidence
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-08
 ---
 
@@ -250,9 +250,9 @@ The door controller fails three ways: JTAG open, a root shell on the serial cons
 
 ### Check your understanding
 
-1. In the worked example, the early-exit check rejected both wrong guesses. Why is it still unsafe?
+1. A developer says the early-exit check is fine because it rejected both wrong guesses in the worked example. Explain why it's still unsafe.
 2. Name one defense against side channels that belongs to the chip designer, one that belongs to the buyer, and one that belongs to the person carrying the device.
-3. The sensor hub record passed every rule but came out WARN. Why is that the right result?
+3. A colleague asks why the sensor hub record passed every rule but came out WARN. Explain why that's the right result.
 
 ## Supply chain and tamper evidence
 
@@ -614,9 +614,9 @@ The original switch passes all seven checks. The replacement fails four: a broke
 
 ### Check your understanding
 
-4. In the second run of the boot check, the edited event log showed only known-good digests. Why did the verifier still reject it?
-5. Why must the verifier's nonce be fresh for every quote?
-6. The replacement switch's label serial matched the purchase order. Why is that not enough?
+4. In the second boot check run, the edited event log showed only known-good digests. Explain to a colleague why the verifier still rejected it.
+5. A developer wants the verifier to reuse one nonce to save effort. Explain why it must be fresh for every quote.
+6. A colleague accepted the replacement switch because the serial on its sticker matches the order. Explain why that check proves little and what would prove more.
 
 ## Common mistakes
 

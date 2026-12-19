@@ -1,6 +1,6 @@
 # Lesson 28.4: Assessing your own competence
 
-Module 28: Professional practice and portfolio · about 85 minutes · status: published · facts checked 2026-11-07
+Module 28: Professional practice and portfolio · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -121,8 +121,8 @@ Explain and document are covered by one item each, and perform by two, E-02 and 
 
 ### Check your understanding
 
-1. E-06 says Sam is comfortable writing SIEM queries and is marked `no`. Why is it listed at all, and why is it not counted?
-2. Sam explains triage clearly and fluently. Which question does that answer, and which does it leave open?
+1. Sam asks why E-06, "comfortable writing SIEM queries," is listed but marked `no` and not counted. Explain both to them.
+2. Sam explains triage clearly and fluently in a mock interview. Explain to them which question that answers and which it leaves open.
 
 ## Evidence-based rubrics
 
@@ -320,8 +320,8 @@ The script found nothing observable to check in any dimension, so all it could d
 
 ### Check your understanding
 
-3. Sam's document score is 1 although the closure note E-05 exists. What single piece of evidence would make it 2?
-4. Kai and Sam both self-rate 3. Using only the evidence-based output, what would you tell each of them to do next?
+3. Sam points to closure note E-05 and asks why their documentation still scores only 1. Explain what one additional piece of evidence would raise it.
+4. Kai and Sam both rated themselves 3. Explain to each, from the evidence-based output only, what they should do next.
 5. Why does the vague rubric produce identical profiles even though the two learners' facts are completely different?
 
 ## Independent review
@@ -441,7 +441,7 @@ The self-score lines are the uncomfortable part. Sam rated log triage and Linux 
 
 ### Check your understanding
 
-6. Exact agreement is 68.8 % and within-one is 87.5 %. Does that show the rubric is reliable? What would you need before trusting it more?
+6. A colleague calls the rubric reliable because exact agreement is 68.8 % and within-one is 87.5 %. Explain whether that's enough and what you'd want before trusting it more.
 7. Why should the two reviewers score before they talk, instead of discussing Sam's work together and agreeing on one score?
 
 ## Learning priorities
@@ -574,7 +574,7 @@ Three items are already at target, including log-triage explain. Debug in log tr
 
 ### Check your understanding
 
-8. Why does `priority.py` use the reviewers' mean instead of Sam's self-score as the current level?
+8. Sam asks why `priority.py` uses the reviewers' mean, not their own self-score, as the current level. Explain it.
 9. Sam's mentor says the hour estimate for log-triage debug is too low: it will take 12 hours, not 4. Without running anything, does it stay first? Show the arithmetic.
 
 ## Common mistakes

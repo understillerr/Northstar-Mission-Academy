@@ -28,6 +28,8 @@ FOR OWNER:
 - CLOSED (optional, Owner chose skip November 21, 2026 00:35 Phoenix in the P7E chat): the macOS Terminal and Android Settings boxes are documentation only on your own devices, with no output to compare
 PHASE-F FIXES 2026-12-19: new diagram b-03-sandbox-weakened.svg in Mobile and macOS contexts, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, B and C (decision card in the Phase F thread); status reviewed until a release ships it (was published).
+PHASE-G FIXES 2026-12-19: Check your understanding questions 3, 4 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, 28, A, B and C (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).

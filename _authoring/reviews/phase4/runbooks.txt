@@ -19,6 +19,8 @@ SOURCES:
 - lesson runs: both lesson runs in Owner's WSL2 (Ubuntu 24.04.5, kernel 6.18.58.1, Python 3.12.3, git 2.43.0) as learner, one throwaway HOME per run, 28.1 to 28.5 in order (runblocks28.py, wslrun28.sh, wslrun28b.sh)
 FOR OWNER:
 none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 3, 5 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, 28, A, B and C (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

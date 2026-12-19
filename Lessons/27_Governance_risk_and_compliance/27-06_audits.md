@@ -1,6 +1,6 @@
 # Lesson 27.6: Audits and metrics
 
-Module 27: Governance, risk and compliance · about 85 minutes · status: published · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -695,7 +695,7 @@ jlee's EV-276-01 passes. EV-276-02 does not say who exported the multi-factor au
 
 1. The completeness check found three enabled IAM pairs outside the review. Why check completeness before sampling, and why is bg-admin treated differently from svc-backup2?
 2. The sample found four late approvals and no self-approvals, yet jdoe said the tool accepts self-approval. What can jlee conclude about self-approval from this sample, and what would settle it?
-3. EV-276-04's file now shows zero missing patches and a different hash. Why does the record fail even if the new numbers are correct?
+3. EV-276-04's file now shows zero missing patches with a different hash, and a colleague says the numbers are right. Explain why the record still fails.
 
 ## Metrics and reporting
 
@@ -923,7 +923,7 @@ The committee page above has the same flaw. `metrics.py` computes both revocatio
 
 4. The metric definitions mark phishing report rate as leading and patch SLA attainment as lagging. Explain the difference using these two metrics.
 5. In January, median days to revoke meets its target while revocation within one day misses its target. How can both be true, and which should pwalsh lead with?
-6. The dashboard shows 100.0 percent and the HR-based measure shows 66.0 percent. Name the two things the dashboard measures differently.
+6. A manager trusts the perfect dashboard figure over the much lower HR-based one. Explain the two ways the dashboard counts differently.
 
 ## Common mistakes
 

@@ -7,7 +7,7 @@ concepts:
   - Policies, standards and procedures
   - Control design and operation
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -320,8 +320,8 @@ The tree looks complete until you read the findings. POL-AC, the policy behind e
 
 ### Check your understanding
 
-1. GDL-01 has no SOP and the script did not flag it, but STD-IAM-02 was flagged for the same thing. Why the difference?
-2. SOP-12 has an owner and jdoe follows it every month. What two problems did the check find, and why do they matter to an auditor?
+1. A colleague asks why the script flagged STD-IAM-02 for having no SOP but not GDL-01. Explain the difference.
+2. SOP-12 has an owner and jdoe follows it monthly, yet the check flagged it. Explain the two problems and why an auditor cares.
 
 ## Control design and operation
 
@@ -1007,9 +1007,9 @@ Training completion was 95.0% both times: by that number, nothing changed. Behav
 
 ### Check your understanding
 
-3. SOP-07 was followed perfectly in Q1. Why does the design review still say the control cannot meet its objective?
+3. A manager says the clean Q1 operating record for SOP-07 should end the discussion. Explain the difference between a control operating as written and a control designed to reach its goal, using SOP-07.
 4. The scan flagged `no_invalid_shell_accounts_unlocked` as fail. Why is it filed as RESCAN rather than FINDING, and what in the evidence record lets a reviewer catch it?
-5. Completion stayed at 95.0% while the report rate tripled. Which number should Northstar put in front of the audit committee, and why?
+5. Training completion stayed at 95.0% while the phishing report rate tripled. Explain to a manager which number to show the audit committee, and why.
 
 ## Common mistakes
 

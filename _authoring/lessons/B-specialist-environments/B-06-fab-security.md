@@ -7,7 +7,7 @@ concepts:
   - Securing a fab
   - Detecting Modbus writes
 minutes: 300
-status: published
+status: reviewed
 verified: 2026-11-15
 ---
 
@@ -139,7 +139,7 @@ Take only what TSMC's filing states and read it against this section.
 
 1. A fab's security team wants to install its endpoint agent on every tool's equipment computer this quarter. Give two reasons it can't simply do that, and one thing it can do instead.
 2. Which of E187 and E188 does each of these fall under: (a) a tool is delivered running an operating system whose maker ended support last year; (b) a field engineer replaces a failed disk in a tool with one from his own stock?
-3. A report says an attacker "used T0855". What two pieces of information would make that citation usable a year from now?
+3. A report says the attacker "used T0855." Explain to its author the two pieces of information that would keep that citation usable a year from now.
 
 ## Detecting Modbus writes
 
@@ -395,7 +395,7 @@ The triage note for this morning, in ATT&CK for ICS terms: a field-service lapto
 
 4. A colleague deploys `fab.rules` to a new sensor, replays last week's capture, sees no alerts and reports that there were no unauthorized writes. Name two other explanations and the test that would tell them apart.
 5. Rule 1000612 fired on the vendor laptop. Why keep rule 1000614 as well, when every write it could catch from that laptop is already caught?
-6. The laptop's single command changed loops 1 and 2. Which loop's change did the value rules see, and why?
+6. The laptop's single command changed loops 1 and 2. Explain to a colleague which loop's change the value rules saw, and why.
 
 ## Common mistakes
 

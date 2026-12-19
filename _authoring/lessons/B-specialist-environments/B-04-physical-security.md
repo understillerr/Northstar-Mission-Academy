@@ -354,7 +354,7 @@ The alarm is the real finding. It was raised at 02:26, on time, and reached the 
 
 1. In the May 6 log, jlee's badge-out at 11:30 was flagged NO-BADGE-IN. Which earlier finding most likely explains it, and why is a badge-out record useful evidence?
 2. The vestibule removed every finding at D2, but D3 still had two. What does that tell you about where a vestibule helps, and what would you use at D3?
-3. On May 9 the UPS never ran out, yet the alarm reached on-call 8 minutes after it was raised. Why, and what single change would fix most of it?
+3. On May 9 the UPS never ran out, yet the alarm reached on-call 8 minutes after it was raised. Explain to a facilities manager why, and the one change that would fix most of it.
 
 ## Telecommunications dependencies
 
@@ -552,9 +552,9 @@ Two more limits. The graph is only as true as what you wrote into it: take nodes
 
 ### Check your understanding
 
-4. v1 had fiber and a cellular backup. Why was carrier-a still a single point of failure, and which line of the output told you?
+4. A manager thought v1's fiber plus cellular backup removed every single point of failure. Explain why carrier-a still was one and which output line shows it.
 5. v2 shows the SMS channel and the dialer channel sharing carrier-b, but zero SPOFs. Explain why, and when that shared carrier would matter.
-6. The AT&T outage was caused by a change, not by a cut cable. Which control failed on the carrier's side, and which control protects the customer's side?
+6. A manager assumed carrier outages come from cut cables, but the AT&T one followed a network change. Explain which control broke at the carrier and which one a customer can rely on.
 
 ## Common mistakes
 

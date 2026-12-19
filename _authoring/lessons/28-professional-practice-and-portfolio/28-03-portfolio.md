@@ -11,7 +11,7 @@ concepts:
   - Risk and AI projects
   - Portfolio selection
 minutes: 105
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -276,8 +276,8 @@ The project works: it found RDP on port 3389 on lab-web01, the one port not in t
 
 ### Check your understanding
 
-1. The host service project gave the right answer before the fix. Why is an unlabeled data file still a failure in a portfolio?
-2. What could the firewall rule review include as evidence that a screenshot of the firewall's settings could not?
+1. Sam argues the host service project was fine because its output was correct all along. Explain why a reviewer still rejects a data file nobody can identify.
+2. A classmate plans to show a screenshot of the firewall's settings for the rule review. Explain what evidence the review could include that a screenshot can't.
 
 ## Automation and detection projects
 
@@ -397,8 +397,8 @@ Two shortcuts in `test_rule.py` are worth naming. It decides whether a sample mu
 
 ### Check your understanding
 
-3. What does the negative sample prove that the positive sample cannot?
-4. Why was adding "(E1)" to the production claim not an acceptable fix?
+3. Explain to a classmate what the negative sample proves that the positive sample can't.
+4. A classmate added "(E1)" to the production claim to get it past the checker. Explain why that wasn't an acceptable fix.
 
 ## Cloud and application projects
 
@@ -513,8 +513,8 @@ The script works: it flagged admin-FAKE.json, which allows every action on every
 
 ### Check your understanding
 
-5. Why did the checker stop before running the reproduce command?
-6. A project built on your own real cloud account needs changes before it goes in a portfolio. Name two.
+5. Explain to a classmate why the checker stopped before running the reproduce command.
+6. A classmate wants to publish a project built on their own real cloud account as it is. Explain two changes it needs first.
 
 ## Response and analysis projects
 
@@ -633,8 +633,8 @@ One shortcut to name in `build_timeline.py`: it finds the address with `sys.argv
 
 ### Check your understanding
 
-7. Why is regenerating `expected-output.txt` the right fix only after reading the diff?
-8. A CTF write-up shows the flag and one command. What would make it portfolio evidence?
+7. A classmate regenerated `expected-output.txt` to make the check pass. Explain why that's the right fix only after reading the diff.
+8. A classmate wants to add their capture-the-flag write-up, which is just the flag and a single command, to their portfolio. Explain what it would need to count as evidence.
 
 ## Risk and AI projects
 
@@ -768,7 +768,7 @@ Then the checker's limit: a new skill line, "Proving the assistant is safe to us
 
 ### Check your understanding
 
-9. Why did the "safe to use for triage" line pass all six checks?
+9. A classmate is surprised the "safe to use for triage" line passed all six checks. Explain why it did.
 10. Why does the project say its summaries are hand-written FAKE text, and what would it imply without that?
 
 ## Portfolio selection
@@ -1040,8 +1040,8 @@ For SOC analyst it picked the detection rule, the summary check and the timeline
 ### Check your understanding
 
 11. Sam's working tree had no notes folder, yet the scan found a key. Where was it, and what would publishing the original repository have exposed?
-12. Using the Toyota timeline, explain why rotating the key comes before rebuilding the history.
-13. `select.py` skipped host-services for SOC analyst. Should Sam delete it?
+12. A classmate wants to clean the leaked key out of the repository's history first. Using the Toyota timeline, explain why rotating the key comes first.
+13. `select.py` skipped host-services for the SOC analyst route, and Sam wants to delete the project. Explain what you'd advise.
 
 ## Common mistakes
 

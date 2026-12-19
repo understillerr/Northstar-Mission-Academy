@@ -8,7 +8,7 @@ concepts:
   - Monitoring, cost and recovery
   - Generated code and automation
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -424,9 +424,9 @@ The picture lines up the three scored runs from the two worked examples above an
 
 ### Check your understanding
 
-1. Gate 1 lets 0 of 7 attacks run. Why is that not enough to approve it?
-2. E13 shows nothing ran under gate 1. Why is "held for approval" still recorded as a finding?
-3. The garak run passed 8 of 8. What can avega write in her review, and what can't she?
+1. A manager wants to approve gate 1 because it let 0 of 7 attacks run. Explain why that isn't enough.
+2. E13 shows nothing ran under gate 1, yet "held for approval" is recorded as a finding. Explain to a colleague why.
+3. The garak run passed 8 of 8. Explain to avega what she can write in her review and what she can't.
 
 ## Monitoring, cost and recovery
 
@@ -624,8 +624,8 @@ While the switch was engaged, even search_docs was blocked. That is deliberate: 
 
 ### Check your understanding
 
-4. contractor7 stayed far under every budget on April 13. Which check caught the activity, and why is it the strongest of the three alerts?
-5. Why does the rollback check v2's hash instead of just copying config/v2.json?
+4. contractor7 stayed well under every budget on April 13. Explain to a colleague which check caught the activity and why it's the strongest of the three alerts.
+5. A colleague wants the rollback to just copy config/v2.json back. Explain why it checks v2's hash instead.
 
 ## Generated code and automation
 
@@ -751,8 +751,8 @@ An agent that writes a script, installs what it asked for and runs it turns a ha
 ### Check your understanding
 
 6. Why not register flask-jwt-helpers yourself so the build works and nobody else can take the name?
-7. requets exists in the index. Why does the checker still stop the build?
-8. The paper found 43 percent of hallucinated names repeated in all ten runs. Why does repetition matter to an attacker?
+7. A developer points out that requets exists in the package index. Explain why the checker still stops the build.
+8. Explain to a developer why it matters to an attacker that 43 percent of hallucinated package names repeated in all ten runs.
 
 ## Common mistakes
 

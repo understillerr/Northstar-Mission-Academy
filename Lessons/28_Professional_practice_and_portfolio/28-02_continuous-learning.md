@@ -1,6 +1,6 @@
 # Lesson 28.2: Staying current and knowing your limits
 
-Module 28: Professional practice and portfolio · about 85 minutes · status: published · facts checked 2026-11-07
+Module 28: Professional practice and portfolio · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -146,9 +146,9 @@ The picture lays out scope.py's five rules in the order they are checked, with t
 
 ### Check your understanding
 
-1. R-04 asks avega only to copy a file, something she can do. Why does the table escalate it?
-2. R-02 and R-06 both name skills avega has evidence for. Why is one REVIEW and the other HANDLE?
-3. Next month avega earns evidence for firewall review (EV-L-09, FAKE). What does R-03 become, and why not HANDLE?
+1. avega is surprised that R-04 is escalated when it only asks her to copy a file. Explain to her why the table escalates it.
+2. R-02 and R-06 both name skills avega has evidence for, yet one is REVIEW and the other HANDLE. Explain to her why.
+3. avega will earn firewall review evidence next month (EV-L-09, FAKE). Explain to her what R-03 becomes and why it still isn't HANDLE.
 
 ## Maintaining currency
 
@@ -405,8 +405,8 @@ jlee has 22.00 credits, 6.1 behind a straight-line pace and 1.6 behind on Group 
 
 ### Check your understanding
 
-4. ADV-FAKE-004 is KEV-listed with a CVSS score of 9.1, yet the script lists it last. When would that order be dangerously wrong?
-5. ADV-FAKE-005 ranks fourth. What should avega do before acting on it, and why?
+4. avega trusts the script's ranking completely, including where it put the KEV-listed advisory with the 9.1 score. Explain the situation in which that ranking would put her in danger.
+5. Explain to avega what she should do before acting on ADV-FAKE-005, ranked fourth, and why.
 6. The log says jlee is BEHIND by 6.1. Are they breaking an ISC2 rule, and what should they do with the number?
 
 ## Role depth and specialization
@@ -529,8 +529,8 @@ Two limits. The percentages measure overlap with a short list the course wrote, 
 
 ### Check your understanding
 
-7. avega chose Defensive Cybersecurity. Why is Windows event logs first in her plan, ahead of detection tuning?
-8. avega is at 50.0% for PD-WRL-001. Why can't she say she is "50% qualified" for that role?
+7. avega asks why her Defensive Cybersecurity plan puts Windows event logs ahead of detection tuning. Explain it to her.
+8. avega wants to tell a recruiter she's "50% qualified" for PD-WRL-001 because she's at 50.0%. Explain why she shouldn't.
 
 ## Common mistakes
 

@@ -1,6 +1,6 @@
 # Lesson 27.5: Privacy and regulations
 
-Module 27: Governance, risk and compliance · about 85 minutes · status: published · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -438,7 +438,7 @@ The picture lines up the tabletop's five clocks from the worked example, each wi
 
 ### Check your understanding
 
-1. jdoe says HIPAA cannot matter because Northstar is not a hospital. What does 45 CFR 160.103 make the question turn on, and who answers it?
+1. jdoe says HIPAA can't apply because Northstar isn't a hospital. Explain to them what 45 CFR 160.103 makes the question turn on and who should answer it.
 2. In the tabletop, the GDPR deadline falls on a Saturday while the SEC deadline skips a holiday. Why do the two count differently, and why do the clocks start at different moments?
 3. Why does the evidence record list rmorales's decision as pending, and what would she need from it to rely on the dates?
 

@@ -91,6 +91,30 @@ class EachLesson(unittest.TestCase):
             self.assertEqual(L.numbered_items(first_block), asked, 'Check your answers must answer every check question, in order')
             self.assertIn('Try it answers', answers, 'Check your answers must include the Try it answers')
 
+    NEAR_COPY = 0.8   # Phase G (December 19, 2026)
+
+    def test_check_questions_are_not_quiz_copies(self):
+        """Phase G: an open "Check your understanding" question must not copy its section check. Its difflib ratio
+        (lower case) against every quiz prompt of the same concept stays under NEAR_COPY; the app shows the two one
+        after the other, so a near-copy asks the learner the same thing twice."""
+        import difflib
+        for rel, fm, body, _r in self.each():
+            qpath = os.path.join(L.LESSONS_DIR, rel[:-3] + '.quiz.json')
+            if not os.path.exists(qpath):
+                continue
+            with open(qpath, encoding='utf-8') as f:
+                quiz = json.load(f)
+            sec = dict(L.sections(body, 2))
+            close = []
+            for name, items in quiz.get('sections', {}).items():
+                cyu = dict(L.sections(sec.get(name, ''), 3)).get('Check your understanding', '')
+                for m in re.finditer(r'^(\d+)\.\s+(.*)$', cyu, re.M):
+                    for it in items:
+                        r = difflib.SequenceMatcher(None, m.group(2).lower(), it['prompt'].lower()).ratio()
+                        if r >= self.NEAR_COPY:
+                            close.append('question %s is %.2f like the quiz prompt %r' % (m.group(1), r, it['prompt'][:60]))
+            self.assertEqual(close, [], 'rewrite these as explain-it prompts')
+
     def test_outcomes_and_mistakes_counts(self):
         for rel, fm, body, _r in self.each():
             sec = dict(L.sections(body, 2))

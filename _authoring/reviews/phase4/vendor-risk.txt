@@ -19,6 +19,8 @@ SOURCES:
 - SA-9, SR-6, SR-8 and GV.SC items: oscalcheck27.py against OSCAL v1.6.0
 FOR OWNER:
 none
+PHASE-G FIXES 2026-12-19: Check your understanding question 3 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, 28, A, B and C (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

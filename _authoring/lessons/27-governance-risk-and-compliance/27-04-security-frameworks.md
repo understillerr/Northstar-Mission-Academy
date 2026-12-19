@@ -8,7 +8,7 @@ concepts:
   - CIS and ISO
   - Assurance and sector requirements
 minutes: 135
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -484,7 +484,7 @@ How `place.py` fills the blanks: it splits the `parameters` column on `|` into a
 
 ### Check your understanding
 
-1. AC-2(3) is in the MODERATE baseline. Why is "we implement AC-2(3)" still not a testable statement until Northstar fills in its parameters?
+1. A colleague writes "we implement AC-2(3)" because it's in the MODERATE baseline. Explain why that isn't testable until Northstar fills in the parameters.
 2. SI-2(7) is in no baseline. Does that mean Northstar should ignore it? Explain using what a baseline is.
 
 ## CIS and ISO
@@ -639,7 +639,7 @@ The picture draws the worked example's crosswalk: each Northstar control, the fr
 ### Check your understanding
 
 3. ISO shows 5 of 5 mapped. Why would telling the committee "we fully cover ISO" be wrong, using the relationship types in the output?
-4. Why do frameworks rarely map one-to-one? Use NS-02 as your example.
+4. A manager expects each control in one framework to match exactly one in another. Explain, using NS-02, why mappings rarely work that way.
 
 ## Assurance and sector requirements
 
@@ -880,8 +880,8 @@ Look hard at the exception in the record, too. NIST defines a compensating contr
 
 ### Check your understanding
 
-5. The hosting provider's certificate is valid until 2028. Why does it not answer Northstar's question?
-6. A colleague says the LIMS vendor's questionnaire is as good as the SOC 2 report because it is more recent. What is the difference?
+5. A colleague says the hosting provider's certificate, valid until 2028, settles Northstar's question. Explain why it doesn't.
+6. A colleague prefers the LIMS vendor's questionnaire to its SOC 2 report because the questionnaire is newer. Explain the difference between the two.
 
 ## Common mistakes
 
