@@ -1,0 +1,772 @@
+{
+ "exam": "SC-200",
+ "examName": "Microsoft Security Operations Analyst",
+ "title": "SC-200 skills measured and this course",
+ "headingLabel": "Microsoft skill",
+ "sourceLabel": "Microsoft SC-200 study guide",
+ "document": "Microsoft Learn, Study guide for Exam SC-200: Microsoft Security Operations Analyst, skills measured as of October 21, 2026 (page updated September 21, 2026)",
+ "source": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200",
+ "read": "2026-12-19",
+ "notices": [
+  "This map is not Microsoft material. Northstar Mission Academy is not affiliated with or endorsed by Microsoft, and passing the course is not a Microsoft certification.",
+  "It maps the SC-200 skills measured as of October 21, 2026. Microsoft updates the list from time to time; check the study guide for a newer date before you rely on this map.",
+  "The course uses only free tools and has no Microsoft Defender or Microsoft Sentinel tenant, so most SC-200 product tasks are taught as concepts with free tools or offline data, not practised in the products. Expect to need Microsoft Learn's own training and labs as well.",
+  "Domain and skill wording is Microsoft's, read from the study guide named above. Microsoft does not number the skills: the numbers here (1.1, 1.1.a and so on) are this course's, in Microsoft's order."
+ ],
+ "coverageRule": "full: a section read on the date above teaches the skill and practises it with free tools. partial: the idea behind the skill is taught with free tools or offline data, but the Microsoft product task is not practised (the note says what is missing). none: no lesson section teaches it. Found by searching every lesson section for the skill, then reading the matching passages.",
+ "domains": [
+  {
+   "number": "1.0",
+   "title": "Manage a security operations environment",
+   "weight": "40-45"
+  },
+  {
+   "number": "2.0",
+   "title": "Respond to security incidents",
+   "weight": "35-40"
+  },
+  {
+   "number": "3.0",
+   "title": "Perform threat hunting",
+   "weight": "20-25"
+  }
+ ],
+ "objectives": [
+  {
+   "number": "1.1",
+   "title": "Configure automation for Microsoft Defender XDR and Microsoft Sentinel",
+   "items": [
+    {
+     "number": "1.1.a",
+     "title": "Configure email notifications in Microsoft Defender XDR, including incidents, actions, and threat analytics",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "1.1.b",
+     "title": "Configure alert notifications in Microsoft Defender XDR, including tuning, suppression, and correlation",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "wazuh-response",
+       "section": "Integrations: sending alerts to other tools"
+      },
+      {
+       "lesson": "precision-and-recall",
+       "section": "Precision and recall"
+      },
+      {
+       "lesson": "event-search",
+       "section": "Queries and correlation"
+      }
+     ],
+     "note": "Alert routing, tuning and correlation are taught with Wazuh and KQL on free tools; the Defender XDR settings are not."
+    },
+    {
+     "number": "1.1.c",
+     "title": "Configure Microsoft Defender for Endpoint advanced features",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "1.1.d",
+     "title": "Configure rules settings in Microsoft Defender for Endpoint",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "1.1.e",
+     "title": "Configure custom data collection in Microsoft Defender for Endpoint",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "1.1.f",
+     "title": "Configure security policies for Microsoft Defender for Endpoint, including attack surface reduction (ASR) rules",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "endpoint-protection",
+       "section": "Microsoft Defender Antivirus"
+      },
+      {
+       "lesson": "endpoint-protection",
+       "section": "Application control"
+      }
+     ],
+     "note": "Microsoft Defender Antivirus and application control are taught on Windows; Defender for Endpoint policies and ASR rules are not."
+    },
+    {
+     "number": "1.1.g",
+     "title": "Manage automated investigation and response capabilities in Microsoft Defender XDR",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "soar",
+       "section": "SOAR playbooks and when automation is safe"
+      },
+      {
+       "lesson": "wazuh-response",
+       "section": "Active response: commands the server sends"
+      }
+     ],
+     "note": "Automated response and when automation is safe are taught with a SOAR playbook and Wazuh active response; Defender XDR AIR is not."
+    },
+    {
+     "number": "1.1.h",
+     "title": "Configure automatic attack disruption in Microsoft Defender XDR",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "1.1.i",
+     "title": "Configure and manage device groups, permissions, and automation levels in Microsoft Defender for Endpoint",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "1.1.j",
+     "title": "Create and configure automation rules in Microsoft Sentinel",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "soar",
+       "section": "SOAR playbooks and when automation is safe"
+      }
+     ],
+     "note": "Automation rules as a concept are taught with a SOAR playbook; Sentinel automation rules are not."
+    },
+    {
+     "number": "1.1.k",
+     "title": "Create and configure Microsoft Sentinel playbooks",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "soar",
+       "section": "SOAR playbooks and when automation is safe"
+      }
+     ],
+     "note": "Playbooks are taught with a free SOAR tool; Sentinel playbooks (Logic Apps) are not."
+    }
+   ]
+  },
+  {
+   "number": "1.2",
+   "title": "Configure the Microsoft Sentinel SIEM and platform",
+   "items": [
+    {
+     "number": "1.2.a",
+     "title": "Specify Microsoft Sentinel roles",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "1.2.b",
+     "title": "Manage data retention for XDR and Microsoft Sentinel tables, including Analytics, Data lake, and XDR tiers",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "log-sources",
+       "section": "Retention, integrity and privacy"
+      }
+     ],
+     "note": "Log retention and its trade-offs are taught; Sentinel and XDR table tiers are not."
+    },
+    {
+     "number": "1.2.c",
+     "title": "Create and configure Microsoft Sentinel workbooks",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "1.2.d",
+     "title": "Optimize the Microsoft Sentinel platform, including SOC optimization recommendations",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    }
+   ]
+  },
+  {
+   "number": "1.3",
+   "title": "Ingest data into the Microsoft Sentinel SIEM and platform",
+   "items": [
+    {
+     "number": "1.3.a",
+     "title": "Select data connectors based on data source requirements, including Windows logs and security events",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "log-sources",
+       "section": "Event-source coverage"
+      },
+      {
+       "lesson": "windows-logging",
+       "section": "Key security event IDs"
+      }
+     ],
+     "note": "Choosing log sources and the Windows Security events worth collecting are taught; Sentinel data connectors are not."
+    },
+    {
+     "number": "1.3.b",
+     "title": "Configure collection of Windows Security events by using Windows Security Events via AMA, including data collection rules",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "1.3.c",
+     "title": "Plan and configure collection of Windows Security events by using Windows Event Forwarding (WEF)",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "log-pipeline",
+       "section": "Collection and normalization"
+      }
+     ],
+     "note": "Windows Event Forwarding is named as a forwarder beside the Wazuh agent; configuring it is not taught."
+    },
+    {
+     "number": "1.3.d",
+     "title": "Plan and configure Syslog via AMA and Common Event Format (CEF) via AMA connectors",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "log-pipeline",
+       "section": "Collection and normalization"
+      },
+      {
+       "lesson": "linux-logging",
+       "section": "Linux logs and the journal"
+      }
+     ],
+     "note": "Syslog collection and forwarding are taught; CEF and the AMA connectors are not."
+    },
+    {
+     "number": "1.3.e",
+     "title": "Configure collection of Azure activity logs by using Azure Policy and resource diagnostic settings",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "cloud-logging",
+       "section": "Logging and configuration history"
+      },
+      {
+       "lesson": "cloud-logging",
+       "section": "Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator"
+      }
+     ],
+     "note": "The Azure Activity Log and diagnostic settings are taught (with an optional Azure for Students lab); configuring collection with Azure Policy is not."
+    },
+    {
+     "number": "1.3.f",
+     "title": "Ingest threat indicators into Microsoft Sentinel",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "iocs-and-osint",
+       "section": "STIX and TAXII"
+      },
+      {
+       "lesson": "iocs-and-osint",
+       "section": "OSINT and sharing"
+      }
+     ],
+     "note": "Sharing indicators over STIX and TAXII and in MISP are taught; ingesting them into Sentinel is not."
+    },
+    {
+     "number": "1.3.g",
+     "title": "Create custom log tables in the workspace to store ingested data",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "event-search",
+       "section": "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free"
+      }
+     ],
+     "note": "Creating and loading tables on a free Azure Data Explorer cluster is taught; a Sentinel workspace custom table is not."
+    }
+   ]
+  },
+  {
+   "number": "1.4",
+   "title": "Configure detections",
+   "items": [
+    {
+     "number": "1.4.a",
+     "title": "Create custom detection rules by using Advanced Hunting in Microsoft Defender XDR",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "sigma-and-yara",
+       "section": "Sigma and YARA"
+      },
+      {
+       "lesson": "detection-as-code",
+       "section": "A detection repository with tests"
+      },
+      {
+       "lesson": "ai-in-security-operations",
+       "section": "AI assistants in the SOC"
+      }
+     ],
+     "note": "Detection rules are written and tested in Sigma, and a Defender advanced hunting KQL query is checked in A.6; creating the rule in Defender XDR is not."
+    },
+    {
+     "number": "1.4.b",
+     "title": "Manage custom detection rules in Microsoft Defender XDR",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "detection-as-code",
+       "section": "Reviewing and shipping a rule change"
+      }
+     ],
+     "note": "Reviewing, versioning and retiring rules is taught as detection as code; managing them in Defender XDR is not."
+    },
+    {
+     "number": "1.4.c",
+     "title": "Configure and manage analytics rules in Microsoft Sentinel SIEM, including scheduled, near-real time (NRT), threat intelligence, and machine learning",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "event-search",
+       "section": "Windows and thresholds"
+      },
+      {
+       "lesson": "event-search",
+       "section": "Queries and correlation"
+      }
+     ],
+     "note": "Scheduled query logic with windows and thresholds is taught in KQL; Sentinel analytics rule types are not."
+    },
+    {
+     "number": "1.4.d",
+     "title": "Analyze attack vector coverage by using the MITRE ATT&CK matrix",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "adversary-emulation",
+       "section": "Mapping detection coverage to ATT&CK"
+      },
+      {
+       "lesson": "hunt-to-detection",
+       "section": "Detection and mitigation mapping"
+      }
+     ],
+     "note": "Taught with ATT&CK Navigator layers, which is how Sentinel shows the same coverage."
+    },
+    {
+     "number": "1.4.e",
+     "title": "Configure anomalies in Microsoft Sentinel",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "baselines",
+       "section": "Baselines and anomalies"
+      }
+     ],
+     "note": "Baselines and anomaly detection are taught; Sentinel anomaly rules are not."
+    }
+   ]
+  },
+  {
+   "number": "2.1",
+   "title": "Respond to alerts and incidents in Microsoft Defender XDR",
+   "items": [
+    {
+     "number": "2.1.a",
+     "title": "Investigate and remediate threats by using Microsoft Defender for Office 365, including automatic attack disruption",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "phishing-analysis",
+       "section": "Reading email headers, URLs and attachments safely"
+      },
+      {
+       "lesson": "mailbox-risks",
+       "section": "Phishing reporting and response"
+      }
+     ],
+     "note": "Phishing analysis and response to reported mail are taught; Defender for Office 365 is not."
+    },
+    {
+     "number": "2.1.b",
+     "title": "Investigate and remediate threats or compromised entities identified by Microsoft Purview",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "database-and-dlp",
+       "section": "DLP and movement"
+      }
+     ],
+     "note": "DLP alerts and data movement are taught; Purview alerts are not."
+    },
+    {
+     "number": "2.1.c",
+     "title": "Investigate and remediate alerts and incidents identified by Microsoft Defender for Cloud workload protections",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "cloud-ir",
+       "section": "Cloud response and recovery"
+      },
+      {
+       "lesson": "cloud-logging",
+       "section": "CSPM and posture"
+      }
+     ],
+     "note": "Cloud incident response and posture findings are taught; Defender for Cloud is not."
+    },
+    {
+     "number": "2.1.d",
+     "title": "Investigate and remediate security risks identified by Microsoft Defender for Cloud Apps",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "2.1.e",
+     "title": "Investigate and remediate compromised identities that are identified by Microsoft Entra ID",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "entra-id",
+       "section": "Reading Entra sign-in and audit logs"
+      },
+      {
+       "lesson": "microsoft-365-mailbox-takeover-from-the-logs",
+       "section": "Following a mailbox takeover through the sign-in, audit and mailbox logs"
+      },
+      {
+       "lesson": "microsoft-365-mailbox-takeover-from-the-logs",
+       "section": "Detecting the takeover and closing every door it opened"
+      }
+     ],
+     "note": "Taught on Entra sign-in and audit records with Microsoft field names (fake data, offline)."
+    },
+    {
+     "number": "2.1.f",
+     "title": "Investigate and remediate security alerts from Microsoft Defender for Identity",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "siem-and-edr",
+       "section": "Identity threat detection"
+      },
+      {
+       "lesson": "kerberoasting-end-to-end",
+       "section": "Detecting Kerberoasting and removing what it targets"
+      }
+     ],
+     "note": "What an identity sensor such as Defender for Identity reads and the AD attacks it alerts on are taught; its console and alerts are not."
+    },
+    {
+     "number": "2.1.g",
+     "title": "Investigate and remediate alerts and incidents identified by Microsoft Sentinel",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "alert-triage",
+       "section": "Triage and lifecycle"
+      },
+      {
+       "lesson": "incident-scoping",
+       "section": "Scope and timeline"
+      }
+     ],
+     "note": "Alert triage and incident scoping are taught with free tools; Sentinel incidents are not."
+    },
+    {
+     "number": "2.1.h",
+     "title": "Investigate incidents by using agentic AI, including embedded Microsoft Security Copilot",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "ai-in-security-operations",
+       "section": "AI assistants in the SOC"
+      },
+      {
+       "lesson": "ai-agents",
+       "section": "Tool authority and agency"
+      }
+     ],
+     "note": "Checking AI-drafted triage and agents with tools are taught; Security Copilot is not."
+    },
+    {
+     "number": "2.1.i",
+     "title": "Investigate complex attacks, such as multi-stage, multi-domain, and lateral movement",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "lateral-movement-with-remote-services",
+       "section": "Detecting admin logons from the wrong host and narrowing where they work"
+      },
+      {
+       "lesson": "evidence-correlation",
+       "section": "Correlation and reproducibility"
+      },
+      {
+       "lesson": "incident-scoping",
+       "section": "Scope and timeline"
+      }
+     ]
+    },
+    {
+     "number": "2.1.j",
+     "title": "Manage security incidents by using case management",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "alert-triage",
+       "section": "SOC tiers, queues, playbooks and shift handoff"
+      },
+      {
+       "lesson": "runbooks",
+       "section": "Tickets and collaboration"
+      }
+     ],
+     "note": "Queues, ownership and tickets are taught; Defender case management is not."
+    }
+   ]
+  },
+  {
+   "number": "2.2",
+   "title": "Respond to alerts and incidents in Microsoft Defender for Endpoint",
+   "items": [
+    {
+     "number": "2.2.a",
+     "title": "Investigate device timelines",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "evidence-correlation",
+       "section": "Correlation and reproducibility"
+      },
+      {
+       "lesson": "filesystem-artifacts",
+       "section": "Filesystem metadata and timestamps"
+      }
+     ],
+     "note": "Building a host timeline is taught from artifacts and logs; the Defender device timeline is not."
+    },
+    {
+     "number": "2.2.b",
+     "title": "Perform actions on the device, including live response and collecting investigation packages",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "wazuh-response",
+       "section": "Asking endpoints questions: commands and osquery"
+      },
+      {
+       "lesson": "acquisition",
+       "section": "Live and offline acquisition"
+      }
+     ],
+     "note": "Asking endpoints questions (Wazuh commands and osquery) and live acquisition are taught; Defender live response and investigation packages are not."
+    },
+    {
+     "number": "2.2.c",
+     "title": "Perform evidence and entity investigation",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "windows-artifacts",
+       "section": "Processes, services and network artifacts"
+      },
+      {
+       "lesson": "iocs-and-osint",
+       "section": "IOCs, age and shared infrastructure"
+      }
+     ],
+     "note": "Investigating files, processes, IPs and accounts is taught; the Defender entity pages are not."
+    },
+    {
+     "number": "2.2.d",
+     "title": "Investigate and remediate incidents identified by automatic attack disruption",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    }
+   ]
+  },
+  {
+   "number": "2.3",
+   "title": "Investigate Microsoft 365 activities to identify threats",
+   "items": [
+    {
+     "number": "2.3.a",
+     "title": "Investigate threats by using Microsoft Purview Audit",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "microsoft-365-mailbox-takeover-from-the-logs",
+       "section": "Following a mailbox takeover through the sign-in, audit and mailbox logs"
+      }
+     ],
+     "note": "Microsoft 365 audit records (the data Purview Audit searches) are read offline in C.17; the Purview Audit search itself is not used."
+    },
+    {
+     "number": "2.3.b",
+     "title": "Investigate threats by using Content search in Microsoft Purview eDiscovery",
+     "coverage": "none",
+     "sections": [],
+     "note": "Purview eDiscovery content search is not taught."
+    },
+    {
+     "number": "2.3.c",
+     "title": "Investigate threats by using Microsoft Graph activity logs",
+     "coverage": "none",
+     "sections": [],
+     "note": "Microsoft Graph activity logs are not taught."
+    }
+   ]
+  },
+  {
+   "number": "3.1",
+   "title": "Detect threats by using Microsoft Defender XDR",
+   "items": [
+    {
+     "number": "3.1.a",
+     "title": "Identify the appropriate table to use in a KQL query",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "event-search",
+       "section": "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free"
+      },
+      {
+       "lesson": "ai-in-security-operations",
+       "section": "AI assistants in the SOC"
+      }
+     ],
+     "note": "Choosing tables and checking field names against a schema are taught (A.6 checks a Defender advanced hunting query); the Defender XDR schema is not practised."
+    },
+    {
+     "number": "3.1.b",
+     "title": "Identify threats by using Kusto Query Language (KQL)",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "event-search",
+       "section": "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free"
+      },
+      {
+       "lesson": "threat-hunting",
+       "section": "Hypothesis-driven hunting"
+      }
+     ],
+     "note": "KQL is written on a free Azure Data Explorer cluster in 15.1 and on the free Kusto emulator in Modules 14 and 16 to 19."
+    },
+    {
+     "number": "3.1.c",
+     "title": "Create Advanced Hunting queries",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "event-search",
+       "section": "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free"
+      },
+      {
+       "lesson": "ai-in-security-operations",
+       "section": "AI assistants in the SOC"
+      }
+     ],
+     "note": "Hunting queries are written in KQL on Azure Data Explorer; Defender advanced hunting itself is not used."
+    },
+    {
+     "number": "3.1.d",
+     "title": "Interpret threat analytics in Microsoft Defender XDR",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "threat-intelligence",
+       "section": "Lifecycle and levels"
+      },
+      {
+       "lesson": "threat-intelligence",
+       "section": "Reliability and confidence"
+      }
+     ],
+     "note": "Reading and judging threat intelligence reports is taught; Defender threat analytics is not."
+    },
+    {
+     "number": "3.1.e",
+     "title": "Create hunting graphs, including blast radius",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "ad-attacks",
+       "section": "Attack paths with BloodHound and how to break them"
+      }
+     ],
+     "note": "Attack-path graphs and blast radius are taught with BloodHound; Defender hunting graphs are not."
+    },
+    {
+     "number": "3.1.f",
+     "title": "Analyze relationships between entities by using Sentinel Graph",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    }
+   ]
+  },
+  {
+   "number": "3.2",
+   "title": "Detect threats by using the Microsoft Sentinel platform",
+   "items": [
+    {
+     "number": "3.2.a",
+     "title": "Create and monitor hunting queries",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "threat-hunting",
+       "section": "Hypothesis-driven hunting"
+      },
+      {
+       "lesson": "hunt-to-detection",
+       "section": "From hunt to detection"
+      }
+     ],
+     "note": "Hypothesis-driven hunting queries are taught in KQL and SPL on free tools; Sentinel hunting is not."
+    },
+    {
+     "number": "3.2.b",
+     "title": "Create and manage KQL jobs in Data lake",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "3.2.c",
+     "title": "Create and manage Summary rule tables for querying",
+     "coverage": "none",
+     "sections": [],
+     "note": "The course has no Microsoft Defender or Sentinel tenant (only free tools), so this product task is not practised."
+    },
+    {
+     "number": "3.2.d",
+     "title": "Hunt for threats by using Notebooks, including connection to the Sentinel MCP Server",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "ai-agents",
+       "section": "Tool servers and the Model Context Protocol"
+      }
+     ],
+     "note": "Model Context Protocol tool servers are taught in A.4; Sentinel notebooks and the Sentinel MCP Server are not."
+    }
+   ]
+  }
+ ]
+}

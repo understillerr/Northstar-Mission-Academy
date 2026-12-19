@@ -286,7 +286,7 @@ class Release(unittest.TestCase):
         # module page + every Mission + the one lesson + every doc
         self.assertEqual(cv3['checkpoints'], [], 'a one-lesson release ships no checkpoint')
         # December 11, 2026: + portfolio/export and one writeup/<n> route per Mission (lab write-ups)
-        self.assertEqual(c['routes'], 14 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
+        self.assertEqual(c['routes'], 14 + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + 1 + n_docs)
         check_tracks_released(self, dest, cv3)
         probe = ("const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
                  "const ctx={console:console};vm.createContext(ctx);"
@@ -338,6 +338,7 @@ TRACK_PROBE = (
     "vm.runInContext('this.__A=ACADEMY;this.__C=COURSE_V3;',ctx);const App=ctx.NorthstarApp;"
     "const idx=App.buildIndex(ctx.__C,ctx.__A);const c={idx:idx,A:ctx.__A,progress:App.emptyProgress(),ui:{},pc:null,now:0};"
     "const out={secplus:App.renderRoute(c,'#secplus').html};"
+    "for(const k of Object.keys(ctx.__C.exammaps||{})){out['exam/'+k]=App.renderRoute(c,'#exam/'+k).html;}"
     "for(const t of ctx.__C.tracks){out[t.id]=App.renderRoute(c,'#tracks/'+t.id).html;}"
     "console.log(JSON.stringify(out));")
 
@@ -361,6 +362,9 @@ def check_tracks_released(tc, dest, cv3):
         tc.assertEqual(t['minutes'], sum(ls[s]['minutes'] for s in t['lessons']), 'track %s minutes' % t['id'])
     tc.assertEqual([s for s in unreleased if 'href="#lesson/%s"' % s in html['secplus']], [], 'the map links an unreleased lesson')
     tc.assertIn('not yet released', html['secplus'])
+    tc.assertEqual(sorted(cv3['exammaps']), ['cysa', 'sc200'])   # Phase G: the same rule for the CySA+ and SC-200 maps
+    for k in cv3['exammaps']:
+        tc.assertEqual([s for s in unreleased if 'href="#lesson/%s"' % s in html['exam/' + k]], [], 'map %s links an unreleased lesson' % k)
 
 
 def pictures_of(docs, keys):
@@ -384,7 +388,8 @@ def make_fixture(top):
     shutil.copytree(L.LESSONS_DIR, os.path.join(root, '_authoring', 'lessons'),
                     ignore=shutil.ignore_patterns('__pycache__'))
     os.makedirs(os.path.join(root, '_authoring', 'build'))
-    for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'secplus_sy0-801.json'):   # P5 adds the last two
+    for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'secplus_sy0-801.json',   # P5 adds tracks and secplus
+              'exam_cysa_cs0-004.json', 'exam_sc-200.json'):   # Phase G
         shutil.copyfile(os.path.join(L.AUTHORING, 'build', n), os.path.join(root, '_authoring', 'build', n))
     shutil.copytree(os.path.join(L.AUTHORING, 'build', 'checkpoints'), os.path.join(root, '_authoring', 'build', 'checkpoints'))   # P5-3
     for sub, names in FIXTURE_TOOLS.items():
@@ -621,7 +626,7 @@ class ReleaseFixture(unittest.TestCase):
         n_docs = len([k for k in docs if re.match(r'(Lessons|Capstones|03_Challenges|Lab_Toolkit|Reference_Library)/', k)])
         self.assertEqual(cv3['checkpoints'], [], 'P5-3: checkpoint 1 needs Modules 0 to 7, so a first-module release ships none')
         # December 11, 2026: + portfolio/export and one writeup/<n> route per Mission (lab write-ups)
-        self.assertEqual(c['routes'], 14 + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
+        self.assertEqual(c['routes'], 14 + len(cv3['exammaps']) + len(cv3['tracks']) + len(cv3['checkpoints']) + len(mods) + 2 * len([m for m in mods if m['mission']['doc']]) + len(slugs1) + n_docs)
         check_tracks_released(self, dest, cv3)
         # (c) the same script without "release": pure functions, boot, progress, safe save and S4 quiz/module-test
         # tests run on the release (they need lessons 1 and 2 released, which Module 1 gives)

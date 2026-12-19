@@ -1,0 +1,1829 @@
+{
+ "exam": "CS0-004",
+ "examName": "CompTIA CySA+ V4",
+ "title": "CySA+ CS0-004 objectives and this course",
+ "headingLabel": "CompTIA heading",
+ "sourceLabel": "CompTIA CySA+ V4 page",
+ "document": "CompTIA CySA+ CS0-004 V4 Certification Exam Objectives, Exam Objectives Document Version 2.0 (copyright 2025 CompTIA)",
+ "source": "https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/",
+ "download": "https://lecbyo.files.cmp.optimizely.com/download/68b1eae88e5011f08868a275d699e612",
+ "sourceSha256": "2f47ec1e957857f5ee90e313b152b56e97de2dc85fd8ddf854ee97b01b9b6b9c",
+ "read": "2026-12-19",
+ "notices": [
+  "This map is not CompTIA material. Northstar Mission Academy is not affiliated with or endorsed by CompTIA, and passing the course is not a CySA+ certification.",
+  "It maps CS0-004 (CySA+ V4, launched June 23, 2026). CS0-003 (CySA+ V3) is a different exam with different objectives; CompTIA's page says its English version retires December 22, 2026. Do not use this map to study for it.",
+  "Objective numbers and wording are CompTIA's, read from the objectives document named above. The letters after each objective (1.1.a and so on) are this course's, in CompTIA's order, one per top-level heading CompTIA lists under the objective. CompTIA's examples under each heading are not copied here; read them in the document itself."
+ ],
+ "coverageRule": "full: a section read on the date above teaches the heading and every example CompTIA lists under it. partial: the heading is taught but some listed examples are not (the note names them). none: no lesson section teaches it. Found by searching every lesson section for the heading and its examples, then reading the matching passages.",
+ "domains": [
+  {
+   "number": "1.0",
+   "title": "Security Operations",
+   "weight": 34
+  },
+  {
+   "number": "2.0",
+   "title": "Vulnerability Management",
+   "weight": 26
+  },
+  {
+   "number": "3.0",
+   "title": "Incident Response and Management",
+   "weight": 24
+  },
+  {
+   "number": "4.0",
+   "title": "Reporting and Communication",
+   "weight": 16
+  }
+ ],
+ "objectives": [
+  {
+   "number": "1.1",
+   "title": "Explain concepts related to system and network architecture in security operations.",
+   "items": [
+    {
+     "number": "1.1.a",
+     "title": "Logging concepts",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "log-pipeline",
+       "section": "Collection and normalization"
+      },
+      {
+       "lesson": "log-pipeline",
+       "section": "Time, delay and duplication"
+      },
+      {
+       "lesson": "log-sources",
+       "section": "Retention, integrity and privacy"
+      },
+      {
+       "lesson": "dhcp-icmp-ntp",
+       "section": "NTP and time evidence"
+      },
+      {
+       "lesson": "linux-logging",
+       "section": "Auditing with auditd"
+      },
+      {
+       "lesson": "windows-logging",
+       "section": "Event logs and auditing"
+      },
+      {
+       "lesson": "protecting-the-sensor",
+       "section": "What tampering looks like and how to alert on it"
+      }
+     ],
+     "note": "Ingestion, configuration, integrity, time synchronization and retention are each taught."
+    },
+    {
+     "number": "1.1.b",
+     "title": "Operating system concepts",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "linux-hardening",
+       "section": "Mandatory access control with SELinux and AppArmor"
+      },
+      {
+       "lesson": "windows-baselines",
+       "section": "Patching and security baselines"
+      },
+      {
+       "lesson": "filesystems",
+       "section": "Files, links and metadata"
+      },
+      {
+       "lesson": "linux-permissions",
+       "section": "Users, groups and ordinary permissions"
+      },
+      {
+       "lesson": "processes-and-memory",
+       "section": "Processes, threads and scheduling"
+      },
+      {
+       "lesson": "windows-services",
+       "section": "Processes and parent-child relationships"
+      }
+     ],
+     "note": "Hardening, the file structure and critical files (shadow, SAM) and system processes are taught for Linux and Windows."
+    },
+    {
+     "number": "1.1.c",
+     "title": "Infrastructure/system architecture concepts",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "iac-and-serverless",
+       "section": "Serverless and events"
+      },
+      {
+       "lesson": "practice-lab",
+       "section": "Hypervisors, virtual machines and containers"
+      },
+      {
+       "lesson": "container-isolation",
+       "section": "Namespaces and control groups"
+      },
+      {
+       "lesson": "apis",
+       "section": "APIs and clients"
+      },
+      {
+       "lesson": "api-design",
+       "section": "API inventory and versions"
+      }
+     ]
+    },
+    {
+     "number": "1.1.d",
+     "title": "Device management concepts",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "endpoint-management",
+       "section": "MDM and device compliance"
+      },
+      {
+       "lesson": "endpoint-management",
+       "section": "Remote work and personal devices"
+      },
+      {
+       "lesson": "mobile-and-macos",
+       "section": "Mobile and macOS contexts"
+      }
+     ]
+    },
+    {
+     "number": "1.1.e",
+     "title": "Network architecture concepts",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "zero-trust",
+       "section": "Zero trust and explicit decisions"
+      },
+      {
+       "lesson": "trust-zones",
+       "section": "Identity, endpoint and remote-access architecture"
+      },
+      {
+       "lesson": "entra-id",
+       "section": "Hybrid synchronization"
+      }
+     ],
+     "note": "Zero trust, ZTNA-style remote access and hybrid identity are taught; secure access service edge (SASE) and hybrid cloud networking as a design are not."
+    },
+    {
+     "number": "1.1.f",
+     "title": "Identity and access management (IAM)",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "privileged-access",
+       "section": "PAM, JIT and conditional access"
+      },
+      {
+       "lesson": "sso",
+       "section": "SAML, OAuth and OIDC"
+      },
+      {
+       "lesson": "authentication",
+       "section": "Passwords, MFA and passkeys"
+      },
+      {
+       "lesson": "authorization",
+       "section": "RBAC and ABAC"
+      },
+      {
+       "lesson": "key-management",
+       "section": "Secret managers and vaults"
+      }
+     ]
+    },
+    {
+     "number": "1.1.g",
+     "title": "Encryption techniques",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "encryption",
+       "section": "Symmetric and asymmetric systems"
+      },
+      {
+       "lesson": "encryption",
+       "section": "Authenticated encryption and nonces"
+      },
+      {
+       "lesson": "data-encryption",
+       "section": "At rest, in transit and agility"
+      },
+      {
+       "lesson": "tls",
+       "section": "TLS handshakes and forward secrecy"
+      }
+     ]
+    },
+    {
+     "number": "1.1.h",
+     "title": "Data protection concepts",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "data-lifecycle",
+       "section": "Discovery, ownership and classification"
+      },
+      {
+       "lesson": "data-lifecycle",
+       "section": "Minimization and retention"
+      },
+      {
+       "lesson": "database-and-dlp",
+       "section": "DLP and movement"
+      }
+     ]
+    },
+    {
+     "number": "1.1.i",
+     "title": "Critical infrastructure concepts",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "ot-ics",
+       "section": "OT and ICS"
+      },
+      {
+       "lesson": "ot-ics",
+       "section": "Legacy and vendor constraints"
+      },
+      {
+       "lesson": "fab-security",
+       "section": "Securing a fab"
+      }
+     ],
+     "note": "OT and ICS are taught; SCADA is only named, not taught as its own architecture."
+    }
+   ]
+  },
+  {
+   "number": "1.2",
+   "title": "Given a scenario, analyze indicators of potential malicious activity.",
+   "items": [
+    {
+     "number": "1.2.a",
+     "title": "Network-related indicators",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "capture-security",
+       "section": "Scans, spoofing and stolen sessions in a capture"
+      },
+      {
+       "lesson": "capture-security",
+       "section": "Zeek logs, beacons, flows and replay"
+      },
+      {
+       "lesson": "wireless-security",
+       "section": "Wireless networks and radio context"
+      },
+      {
+       "lesson": "recon",
+       "section": "Reconnaissance and enumeration"
+      }
+     ],
+     "note": "Enumeration, beaconing and scans in a capture, and rogue access points are taught; rogue wired devices and activity on unexpected ports as a named indicator are not."
+    },
+    {
+     "number": "1.2.b",
+     "title": "Host-related indicators",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "windows-services",
+       "section": "Processes and parent-child relationships"
+      },
+      {
+       "lesson": "credential-dumping-from-lsass",
+       "section": "Dumping LSASS memory as an attacker and what refuses it"
+      },
+      {
+       "lesson": "wazuh-depth",
+       "section": "Watching hosts: files, configuration and vulnerabilities"
+      },
+      {
+       "lesson": "endpoint-protection",
+       "section": "Application control"
+      },
+      {
+       "lesson": "data-staging-and-exfiltration",
+       "section": "Detecting exfiltration and blocking it with egress rules"
+      }
+     ],
+     "note": "Rogue processes, LOLBins such as rundll32 and comsvcs.dll, file system changes, unauthorized software and exfiltration are taught; resource consumption as an indicator is not."
+    },
+    {
+     "number": "1.2.c",
+     "title": "Unauthorized configuration",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "iac-and-serverless",
+       "section": "IaC, state and drift"
+      },
+      {
+       "lesson": "change-control",
+       "section": "Control validation over time"
+      },
+      {
+       "lesson": "wazuh-depth",
+       "section": "Watching hosts: files, configuration and vulnerabilities"
+      }
+     ]
+    },
+    {
+     "number": "1.2.d",
+     "title": "Application-related indicators",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "web-hardening",
+       "section": "Errors, headers and logs"
+      },
+      {
+       "lesson": "baselines",
+       "section": "Baselines and anomalies"
+      }
+     ],
+     "note": "Anomalous requests in web logs and baselines are taught; service disruption as an indicator of attack is only touched on."
+    },
+    {
+     "number": "1.2.e",
+     "title": "Cloud-related indicators",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "cloud-logging",
+       "section": "Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator"
+      },
+      {
+       "lesson": "cloud-ir",
+       "section": "Cloud response and recovery"
+      },
+      {
+       "lesson": "cloud-ir",
+       "section": "Cloud and identity evidence"
+      }
+     ]
+    },
+    {
+     "number": "1.2.f",
+     "title": "Social engineering attacks",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "phishing",
+       "section": "Phishing and social engineering"
+      }
+     ],
+     "note": "Typosquatting and lookalike domains are taught; URL shorteners are not."
+    },
+    {
+     "number": "1.2.g",
+     "title": "Identity-based indicators",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "microsoft-365-mailbox-takeover-from-the-logs",
+       "section": "Following a mailbox takeover through the sign-in, audit and mailbox logs"
+      },
+      {
+       "lesson": "entra-id",
+       "section": "Reading Entra sign-in and audit logs"
+      },
+      {
+       "lesson": "session-replay-past-mfa",
+       "section": "Detecting a session used from two addresses and ending it"
+      }
+     ],
+     "note": "Account takeover and unauthorized access in sign-in logs are taught; impossible travel is defined in passing (10.7), not practised."
+    },
+    {
+     "number": "1.2.h",
+     "title": "Email-related attacks",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "phishing",
+       "section": "Phishing and social engineering"
+      },
+      {
+       "lesson": "mailbox-risks",
+       "section": "Forwarding and mailbox delegation"
+      },
+      {
+       "lesson": "microsoft-365-mailbox-takeover-from-the-logs",
+       "section": "Following a mailbox takeover through the sign-in, audit and mailbox logs"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": "1.3",
+   "title": "Given a scenario, use tools to determine malicious activity.",
+   "items": [
+    {
+     "number": "1.3.a",
+     "title": "Tools",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "phishing-analysis",
+       "section": "Reading email headers, URLs and attachments safely"
+      },
+      {
+       "lesson": "packet-capture",
+       "section": "Capturing packets with tcpdump and Wireshark"
+      },
+      {
+       "lesson": "ids-ips",
+       "section": "Reading a Suricata alert"
+      },
+      {
+       "lesson": "capture-security",
+       "section": "Zeek logs, beacons, flows and replay"
+      },
+      {
+       "lesson": "siem-and-edr",
+       "section": "SIEM, EDR, NDR and XDR"
+      },
+      {
+       "lesson": "iocs-and-osint",
+       "section": "OSINT and sharing"
+      },
+      {
+       "lesson": "pe-and-elf",
+       "section": "Strings, imports and sections"
+      },
+      {
+       "lesson": "sigma-and-yara",
+       "section": "Sigma and YARA"
+      },
+      {
+       "lesson": "data-formats",
+       "section": "Regex and SQL"
+      },
+      {
+       "lesson": "endpoint-management",
+       "section": "MDM and device compliance"
+      }
+     ],
+     "note": "CyberChef, Wireshark, tcpdump, Suricata, Zeek, a SIEM, EDR, MISP, WHOIS, AbuseIPDB, VirusTotal, strings, YARA and regular expressions are taught; Snort, OTX, OpenCTI, GeoIP lookups, Joe Sandbox and Cuckoo, MXToolbox and UEBA tools (OpenUBA) are not."
+    },
+    {
+     "number": "1.3.b",
+     "title": "File formats",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "data-formats",
+       "section": "Structured formats"
+      },
+      {
+       "lesson": "windows-artifacts",
+       "section": "Processes, services and network artifacts"
+      },
+      {
+       "lesson": "template-and-xml-injection",
+       "section": "XML external entities and XInclude"
+      }
+     ]
+    },
+    {
+     "number": "1.3.c",
+     "title": "Programming/scripting languages",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "reading-python-and-bash-scripts",
+       "section": "Reading a Bash script"
+      },
+      {
+       "lesson": "reading-python-and-bash-scripts",
+       "section": "Reading a Python script"
+      },
+      {
+       "lesson": "powershell",
+       "section": "Cmdlets, objects and the pipeline"
+      },
+      {
+       "lesson": "bash-scripting",
+       "section": "Variables, loops and conditionals in Bash"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": "1.4",
+   "title": "Explain threat intelligence and threat-hunting concepts.",
+   "items": [
+    {
+     "number": "1.4.a",
+     "title": "Threat actors",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat actors, motivations and attributes"
+      },
+      {
+       "lesson": "insider-threats",
+       "section": "Insiders and third-party access"
+      }
+     ]
+    },
+    {
+     "number": "1.4.b",
+     "title": "Tactics, techniques, and procedures (TTPs)",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "attack-frameworks",
+       "section": "TTPs, campaigns and ATT&CK"
+      },
+      {
+       "lesson": "adversary-emulation",
+       "section": "Mapping detection coverage to ATT&CK"
+      },
+      {
+       "lesson": "iocs-and-osint",
+       "section": "The Pyramid of Pain"
+      },
+      {
+       "lesson": "threat-actors-and-vectors",
+       "section": "Threat actors, motivations and attributes"
+      }
+     ],
+     "note": "Heat maps are taught as ATT&CK Navigator layers in 15.5."
+    },
+    {
+     "number": "1.4.c",
+     "title": "Confidence-level impacts",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "threat-intelligence",
+       "section": "Reliability and confidence"
+      },
+      {
+       "lesson": "threat-intelligence",
+       "section": "Intelligence requirements"
+      },
+      {
+       "lesson": "iocs-and-osint",
+       "section": "IOCs, age and shared infrastructure"
+      }
+     ]
+    },
+    {
+     "number": "1.4.d",
+     "title": "Collection methods and sources",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "iocs-and-osint",
+       "section": "OSINT and sharing"
+      },
+      {
+       "lesson": "iocs-and-osint",
+       "section": "STIX and TAXII"
+      },
+      {
+       "lesson": "threat-intelligence",
+       "section": "Lifecycle and levels"
+      }
+     ],
+     "note": "OSINT and sharing (MISP, STIX and TAXII) are taught; closed-source (commercial) intelligence is only mentioned."
+    },
+    {
+     "number": "1.4.e",
+     "title": "Indicator of compromise (IoC)",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "iocs-and-osint",
+       "section": "IOCs, age and shared infrastructure"
+      },
+      {
+       "lesson": "iocs-and-osint",
+       "section": "The Pyramid of Pain"
+      },
+      {
+       "lesson": "hunt-to-detection",
+       "section": "From hunt to detection"
+      }
+     ]
+    },
+    {
+     "number": "1.4.f",
+     "title": "Threat modeling",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "threat-modeling",
+       "section": "STRIDE and abuse cases"
+      },
+      {
+       "lesson": "threat-modeling",
+       "section": "Trust boundaries and data flows"
+      }
+     ]
+    },
+    {
+     "number": "1.4.g",
+     "title": "Threat mapping",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "adversary-emulation",
+       "section": "Mapping detection coverage to ATT&CK"
+      },
+      {
+       "lesson": "hunt-to-detection",
+       "section": "Detection and mitigation mapping"
+      }
+     ]
+    },
+    {
+     "number": "1.4.h",
+     "title": "Cyber deception",
+     "coverage": "none",
+     "sections": [],
+     "note": "Honeypots, honeytokens and other deception are not taught as a defensive technique."
+    }
+   ]
+  },
+  {
+   "number": "1.5",
+   "title": "Explain the importance of efficiency and process improvement in security operations.",
+   "items": [
+    {
+     "number": "1.5.a",
+     "title": "Standardize processes",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "alert-triage",
+       "section": "SOC tiers, queues, playbooks and shift handoff"
+      },
+      {
+       "lesson": "runbooks",
+       "section": "On-call and runbooks"
+      },
+      {
+       "lesson": "soar",
+       "section": "SOAR playbooks and when automation is safe"
+      }
+     ]
+    },
+    {
+     "number": "1.5.b",
+     "title": "Streamline operations",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "soar",
+       "section": "SOAR playbooks and when automation is safe"
+      },
+      {
+       "lesson": "iac-and-serverless",
+       "section": "IaC, state and drift"
+      },
+      {
+       "lesson": "precision-and-recall",
+       "section": "Precision and recall"
+      },
+      {
+       "lesson": "siem-and-edr",
+       "section": "Running a SIEM in the lab"
+      }
+     ],
+     "note": "SOAR, infrastructure as code, enrichment and rule tuning are taught; building dashboards is not (dashboards appear in the SIEM lab only)."
+    },
+    {
+     "number": "1.5.c",
+     "title": "Technology and tool integration",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "wazuh-response",
+       "section": "Integrations: sending alerts to other tools"
+      },
+      {
+       "lesson": "third-party-integrations",
+       "section": "Third-party integrations"
+      },
+      {
+       "lesson": "apis",
+       "section": "APIs and clients"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": "1.6",
+   "title": "Summarize concepts related to the use of AI in security operations.",
+   "items": [
+    {
+     "number": "1.6.a",
+     "title": "AI risks",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "ai-in-security-operations",
+       "section": "AI assistants in the SOC"
+      },
+      {
+       "lesson": "ai-basics",
+       "section": "LLMs and uncertainty"
+      },
+      {
+       "lesson": "ai-data-attacks",
+       "section": "Data poisoning and supply chains"
+      },
+      {
+       "lesson": "prompt-injection",
+       "section": "Direct and indirect prompt injection"
+      },
+      {
+       "lesson": "ai-data-attacks",
+       "section": "Extraction, inversion and privacy"
+      }
+     ]
+    },
+    {
+     "number": "1.6.b",
+     "title": "Governance",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "ai-in-security-operations",
+       "section": "Dual-use safeguards and verified access"
+      }
+     ],
+     "note": "Data rules, verification and records for AI tools are taught; legal and regulatory compliance for AI and a written AI usage policy are not."
+    },
+    {
+     "number": "1.6.c",
+     "title": "Use cases",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "ai-in-security-operations",
+       "section": "AI assistants in the SOC"
+      },
+      {
+       "lesson": "ai-agents",
+       "section": "Tool authority and agency"
+      }
+     ],
+     "note": "Triage summaries, log parsing, query drafting and agent automation are taught; comparing artifacts and event correlation by AI are not."
+    }
+   ]
+  },
+  {
+   "number": "2.1",
+   "title": "Given a scenario, implement the appropriate vulnerability scanning method.",
+   "items": [
+    {
+     "number": "2.1.a",
+     "title": "Asset inventory",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "asset-inventory",
+       "section": "Inventory and ownership"
+      },
+      {
+       "lesson": "asset-inventory",
+       "section": "Internal and external exposure"
+      }
+     ]
+    },
+    {
+     "number": "2.1.b",
+     "title": "Planning considerations",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "vulnerability-scanning",
+       "section": "Credentialed and uncredentialed scans"
+      },
+      {
+       "lesson": "vulnerability-scanning",
+       "section": "Discovery and scanner interpretation"
+      },
+      {
+       "lesson": "asset-inventory",
+       "section": "Internal and external exposure"
+      }
+     ],
+     "note": "Scope, timing and the effect of scans on systems are taught; sensitivity levels, segmentation and regulatory scan requirements as planning steps are not."
+    },
+    {
+     "number": "2.1.c",
+     "title": "Scan types",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "vulnerability-scanning",
+       "section": "Credentialed and uncredentialed scans"
+      },
+      {
+       "lesson": "vulnerability-scanning",
+       "section": "Discovery and scanner interpretation"
+      },
+      {
+       "lesson": "recon",
+       "section": "Nmap: host discovery, port and service scans"
+      },
+      {
+       "lesson": "asset-inventory",
+       "section": "Internal and external exposure"
+      },
+      {
+       "lesson": "security-frameworks",
+       "section": "CIS and ISO"
+      }
+     ],
+     "note": "Internal and external, credentialed and uncredentialed, passive and active, discovery and fingerprinting are taught, with CIS and ISO 27001 as frameworks; agent-based versus agentless scanning and PCI DSS baseline scans are not."
+    }
+   ]
+  },
+  {
+   "number": "2.2",
+   "title": "Given a scenario, analyze output from vulnerability assessment tools.",
+   "items": [
+    {
+     "number": "2.2.a",
+     "title": "Network scanning and mapping",
+     "coverage": "none",
+     "sections": [],
+     "note": "Angry IP Scanner and Masscan are not taught (Masscan is only named); Nmap covers the same job under multipurpose tools."
+    },
+    {
+     "number": "2.2.b",
+     "title": "Multipurpose tools",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "recon",
+       "section": "Nmap: host discovery, port and service scans"
+      },
+      {
+       "lesson": "metasploit-in-the-lab",
+       "section": "The console, workspaces and the database"
+      },
+      {
+       "lesson": "exploitation",
+       "section": "Metasploit in an isolated lab"
+      }
+     ],
+     "note": "Nmap and Metasploit are taught hands-on; Maltego and Recon-ng are not."
+    },
+    {
+     "number": "2.2.c",
+     "title": "Web application scanners",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "intercepting-proxy",
+       "section": "Burp Suite Community or ZAP: intercept, repeat, compare"
+      }
+     ],
+     "note": "Burp Suite Community and ZAP are taught hands-on; Nikto is not."
+    },
+    {
+     "number": "2.2.d",
+     "title": "Vulnerability scanners",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "vulnerability-scanning",
+       "section": "Hands-on: Greenbone OpenVAS Community in the lab"
+      }
+     ],
+     "note": "Greenbone OpenVAS is taught hands-on; Nessus and Nuclei are not."
+    },
+    {
+     "number": "2.2.e",
+     "title": "Cloud infrastructure assessment tools",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "iac-and-serverless",
+       "section": "IaC, state and drift"
+      }
+     ],
+     "note": "Checkov is taught hands-on in 23.6 (Trivy appears only in Mission 24); ScoutSuite and Prowler are not."
+    },
+    {
+     "number": "2.2.f",
+     "title": "Breach attack simulation (BAS) tools",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "adversary-emulation",
+       "section": "Atomic Red Team in an isolated lab"
+      }
+     ],
+     "note": "Atomic Red Team is run hands-on; Caldera is described beside it in 15.5 but not run."
+    }
+   ]
+  },
+  {
+   "number": "2.3",
+   "title": "Given a scenario, analyze data to prioritize and mitigate vulnerabilities.",
+   "items": [
+    {
+     "number": "2.3.a",
+     "title": "Criteria",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "patching",
+       "section": "Prioritization and attack paths"
+      },
+      {
+       "lesson": "cve-and-cvss",
+       "section": "Known exploitation and uncertainty"
+      },
+      {
+       "lesson": "cve-and-cvss",
+       "section": "Versions, backports and false positives"
+      },
+      {
+       "lesson": "asset-inventory",
+       "section": "Internal and external exposure"
+      }
+     ]
+    },
+    {
+     "number": "2.3.b",
+     "title": "Scoring methods",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "cve-and-cvss",
+       "section": "CVE, CWE and CVSS"
+      },
+      {
+       "lesson": "cve-and-cvss",
+       "section": "CISA KEV and EPSS"
+      }
+     ]
+    },
+    {
+     "number": "2.3.c",
+     "title": "Context awareness",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "asset-inventory",
+       "section": "Internal and external exposure"
+      },
+      {
+       "lesson": "patching",
+       "section": "Prioritization and attack paths"
+      }
+     ]
+    },
+    {
+     "number": "2.3.d",
+     "title": "Mitigation strategies",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "patching",
+       "section": "Patching and staged deployment"
+      },
+      {
+       "lesson": "patching",
+       "section": "Compensating controls"
+      },
+      {
+       "lesson": "remediation-closure",
+       "section": "Exceptions and deadlines"
+      },
+      {
+       "lesson": "secure-sdlc",
+       "section": "Secure coding and review"
+      },
+      {
+       "lesson": "attack-progression",
+       "section": "Exposed services and misconfiguration"
+      }
+     ]
+    },
+    {
+     "number": "2.3.e",
+     "title": "Validation of remediation",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "remediation-closure",
+       "section": "Retesting and closure"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": "2.4",
+   "title": "Explain concepts related to control types, risks, and vulnerability management.",
+   "items": [
+    {
+     "number": "2.4.a",
+     "title": "Control types",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "security-controls",
+       "section": "Control categories and types"
+      }
+     ]
+    },
+    {
+     "number": "2.4.b",
+     "title": "Control functions",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "security-controls",
+       "section": "Control categories and types"
+      }
+     ],
+     "note": "Preventive, detective and corrective controls are taught; \"responsive\" as a control function is not named."
+    },
+    {
+     "number": "2.4.c",
+     "title": "Risk concepts",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "control-design",
+       "section": "Effectiveness and residual risk"
+      },
+      {
+       "lesson": "risk-management",
+       "section": "Risk registers and ownership"
+      }
+     ]
+    },
+    {
+     "number": "2.4.d",
+     "title": "Risk management strategies",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "risk-management",
+       "section": "Risk treatment"
+      }
+     ]
+    },
+    {
+     "number": "2.4.e",
+     "title": "Policies, governance, and service-level objectives (SLOs)",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "policies",
+       "section": "Policies, standards and procedures"
+      },
+      {
+       "lesson": "availability",
+       "section": "Availability and fault tolerance"
+      }
+     ]
+    },
+    {
+     "number": "2.4.f",
+     "title": "Application security",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "sast-dast-sca",
+       "section": "SAST, DAST and SCA"
+      }
+     ],
+     "note": "SAST and DAST are taught; the Software Assurance Maturity Model (SAMM) is not."
+    },
+    {
+     "number": "2.4.g",
+     "title": "Third-party risk",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "vendor-risk",
+       "section": "Vendors and contracts"
+      },
+      {
+       "lesson": "sast-dast-sca",
+       "section": "SAST, DAST and SCA"
+      },
+      {
+       "lesson": "sbom",
+       "section": "SBOM and dependencies"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": "3.1",
+   "title": "Summarize concepts related to attack methodology frameworks.",
+   "items": [
+    {
+     "number": "3.1.a",
+     "title": "Cyber Kill Chain",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "attack-frameworks",
+       "section": "Attack sequences and the Cyber Kill Chain"
+      }
+     ]
+    },
+    {
+     "number": "3.1.b",
+     "title": "Diamond Model of Intrusion Analysis",
+     "coverage": "none",
+     "sections": [],
+     "note": "The Diamond Model is not taught."
+    },
+    {
+     "number": "3.1.c",
+     "title": "MITRE ATT&CK",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "attack-frameworks",
+       "section": "TTPs, campaigns and ATT&CK"
+      },
+      {
+       "lesson": "adversary-emulation",
+       "section": "Mapping detection coverage to ATT&CK"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": "3.2",
+   "title": "Summarize the incident response process.",
+   "items": [
+    {
+     "number": "3.2.a",
+     "title": "Preparation",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "ir-preparation",
+       "section": "The incident response lifecycle (NIST SP 800-61)"
+      },
+      {
+       "lesson": "ir-preparation",
+       "section": "Roles and authority"
+      }
+     ]
+    },
+    {
+     "number": "3.2.b",
+     "title": "Detection",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "ir-preparation",
+       "section": "The incident response lifecycle (NIST SP 800-61)"
+      },
+      {
+       "lesson": "ir-preparation",
+       "section": "Events and incidents"
+      }
+     ]
+    },
+    {
+     "number": "3.2.c",
+     "title": "Analysis",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "ir-preparation",
+       "section": "The incident response lifecycle (NIST SP 800-61)"
+      },
+      {
+       "lesson": "incident-scoping",
+       "section": "Scope and timeline"
+      }
+     ]
+    },
+    {
+     "number": "3.2.d",
+     "title": "Containment",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "containment",
+       "section": "Containment tradeoffs"
+      }
+     ]
+    },
+    {
+     "number": "3.2.e",
+     "title": "Eradication",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "eradication",
+       "section": "Eradication and root cause"
+      }
+     ]
+    },
+    {
+     "number": "3.2.f",
+     "title": "Recovery",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "eradication",
+       "section": "Trusted restoration"
+      },
+      {
+       "lesson": "eradication",
+       "section": "Recovery acceptance"
+      }
+     ]
+    },
+    {
+     "number": "3.2.g",
+     "title": "Post-incident",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "post-incident",
+       "section": "Post-incident review and exercises"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": "3.3",
+   "title": "Given a scenario, implement incident response techniques.",
+   "items": [
+    {
+     "number": "3.3.a",
+     "title": "Developing plans",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "ir-preparation",
+       "section": "Roles and authority"
+      },
+      {
+       "lesson": "incident-communication",
+       "section": "Stakeholder communication"
+      }
+     ],
+     "note": "Roles, authority and who is told what are taught; writing an incident response plan or a communication plan as a document is not."
+    },
+    {
+     "number": "3.3.b",
+     "title": "Creating playbooks",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "soar",
+       "section": "SOAR playbooks and when automation is safe"
+      },
+      {
+       "lesson": "alert-triage",
+       "section": "SOC tiers, queues, playbooks and shift handoff"
+      }
+     ]
+    },
+    {
+     "number": "3.3.c",
+     "title": "Defining roles",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "ir-preparation",
+       "section": "Roles and authority"
+      }
+     ]
+    },
+    {
+     "number": "3.3.d",
+     "title": "Performing training",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "post-incident",
+       "section": "Running a tabletop exercise"
+      }
+     ],
+     "note": "Tabletop exercises are taught; simulation (functional) exercises are not."
+    },
+    {
+     "number": "3.3.e",
+     "title": "Log collection",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "log-sources",
+       "section": "Event-source coverage"
+      },
+      {
+       "lesson": "log-pipeline",
+       "section": "Collection and normalization"
+      }
+     ]
+    },
+    {
+     "number": "3.3.f",
+     "title": "Log correlation",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "event-search",
+       "section": "Queries and correlation"
+      },
+      {
+       "lesson": "evidence-correlation",
+       "section": "Correlation and reproducibility"
+      }
+     ]
+    },
+    {
+     "number": "3.3.g",
+     "title": "Log augmentation and enrichment",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "soar",
+       "section": "SOAR playbooks and when automation is safe"
+      },
+      {
+       "lesson": "log-pipeline",
+       "section": "Collection and normalization"
+      }
+     ]
+    },
+    {
+     "number": "3.3.h",
+     "title": "Alerts and notifications",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "alert-triage",
+       "section": "Triage and lifecycle"
+      },
+      {
+       "lesson": "wazuh-response",
+       "section": "Integrations: sending alerts to other tools"
+      }
+     ]
+    },
+    {
+     "number": "3.3.i",
+     "title": "Triage",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "alert-triage",
+       "section": "Triage and lifecycle"
+      }
+     ]
+    },
+    {
+     "number": "3.3.j",
+     "title": "Establishment of a timeline",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "incident-scoping",
+       "section": "Scope and timeline"
+      },
+      {
+       "lesson": "evidence-correlation",
+       "section": "Correlation and reproducibility"
+      }
+     ]
+    },
+    {
+     "number": "3.3.k",
+     "title": "Determining severity and impact",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "alert-triage",
+       "section": "Triage and lifecycle"
+      },
+      {
+       "lesson": "ir-preparation",
+       "section": "Events and incidents"
+      }
+     ]
+    },
+    {
+     "number": "3.3.l",
+     "title": "Prioritization",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "alert-triage",
+       "section": "Triage and lifecycle"
+      },
+      {
+       "lesson": "alert-triage",
+       "section": "SOC tiers, queues, playbooks and shift handoff"
+      }
+     ]
+    },
+    {
+     "number": "3.3.m",
+     "title": "Evidence gathering",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "evidence-handling",
+       "section": "Provenance and custody"
+      },
+      {
+       "lesson": "evidence-handling",
+       "section": "Evidence preservation"
+      },
+      {
+       "lesson": "evidence-handling",
+       "section": "Hashes and copies"
+      },
+      {
+       "lesson": "log-sources",
+       "section": "Retention, integrity and privacy"
+      }
+     ],
+     "note": "Legal hold is taught in 14.1."
+    },
+    {
+     "number": "3.3.n",
+     "title": "Isolating affected targets",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "containment",
+       "section": "Containment tradeoffs"
+      },
+      {
+       "lesson": "wazuh-response",
+       "section": "Active response: commands the server sends"
+      }
+     ]
+    },
+    {
+     "number": "3.3.o",
+     "title": "Escalation",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "alert-triage",
+       "section": "SOC tiers, queues, playbooks and shift handoff"
+      }
+     ]
+    },
+    {
+     "number": "3.3.p",
+     "title": "Remediation and verification",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "eradication",
+       "section": "Eradication and root cause"
+      },
+      {
+       "lesson": "eradication",
+       "section": "Recovery acceptance"
+      }
+     ]
+    },
+    {
+     "number": "3.3.q",
+     "title": "Release from isolation",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "eradication",
+       "section": "Trusted restoration"
+      },
+      {
+       "lesson": "eradication",
+       "section": "Recovery acceptance"
+      }
+     ],
+     "note": "Restoring trusted systems and accepting recovery are taught; the decision to release a host from isolation is not a named step."
+    },
+    {
+     "number": "3.3.r",
+     "title": "Performing restoration",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "eradication",
+       "section": "Trusted restoration"
+      },
+      {
+       "lesson": "backups",
+       "section": "RTO and RPO"
+      },
+      {
+       "lesson": "backups",
+       "section": "Dependency order and continuity"
+      }
+     ]
+    },
+    {
+     "number": "3.3.s",
+     "title": "Root cause analysis (RCA)",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "eradication",
+       "section": "Root cause and contributing factors"
+      }
+     ]
+    },
+    {
+     "number": "3.3.t",
+     "title": "Corrective action development",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "post-incident",
+       "section": "Post-incident review and exercises"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "number": "4.1",
+   "title": "Explain the importance of vulnerability management reporting and communication.",
+   "items": [
+    {
+     "number": "4.1.a",
+     "title": "Vulnerability scan reports",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "vulnerability-scanning",
+       "section": "Hands-on: Greenbone OpenVAS Community in the lab"
+      },
+      {
+       "lesson": "vulnerability-scanning",
+       "section": "Discovery and scanner interpretation"
+      }
+     ]
+    },
+    {
+     "number": "4.1.b",
+     "title": "Compliance findings",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "audits",
+       "section": "Audit evidence and sampling"
+      },
+      {
+       "lesson": "defense-compliance",
+       "section": "STIGs, POA&Ms and SSPs"
+      }
+     ]
+    },
+    {
+     "number": "4.1.c",
+     "title": "Risk scorecards",
+     "coverage": "none",
+     "sections": [],
+     "note": "Risk scorecards are not taught."
+    },
+    {
+     "number": "4.1.d",
+     "title": "Action plans",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "remediation-closure",
+       "section": "Exceptions and deadlines"
+      },
+      {
+       "lesson": "defense-compliance",
+       "section": "STIGs, POA&Ms and SSPs"
+      }
+     ],
+     "note": "Deadlines, owners and POA&Ms are taught; escalation and dependencies inside a remediation action plan are not named."
+    },
+    {
+     "number": "4.1.e",
+     "title": "Inhibitors to remediation",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "patching",
+       "section": "Compensating controls"
+      },
+      {
+       "lesson": "remediation-closure",
+       "section": "End of life and drift"
+      },
+      {
+       "lesson": "ot-ics",
+       "section": "Legacy and vendor constraints"
+      },
+      {
+       "lesson": "vendor-risk",
+       "section": "Vendors and contracts"
+      }
+     ],
+     "note": "Legacy and end-of-life systems, vendor constraints, contracts and business impact are taught; organizational governance and degraded functionality as named inhibitors are not."
+    },
+    {
+     "number": "4.1.f",
+     "title": "Stakeholder identification and communication",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "asset-inventory",
+       "section": "Inventory and ownership"
+      },
+      {
+       "lesson": "remediation-closure",
+       "section": "Exceptions and deadlines"
+      }
+     ]
+    },
+    {
+     "number": "4.1.g",
+     "title": "Metrics and key performance indicators (KPIs)",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "audits",
+       "section": "Metrics and reporting"
+      },
+      {
+       "lesson": "remediation-closure",
+       "section": "Exceptions and deadlines"
+      }
+     ],
+     "note": "Trends, deadlines and reporting metrics are taught; a top-risks list as a KPI is not."
+    }
+   ]
+  },
+  {
+   "number": "4.2",
+   "title": "Explain the importance of security operations and incident response reporting and communication.",
+   "items": [
+    {
+     "number": "4.2.a",
+     "title": "Incident declaration and escalation",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "ir-preparation",
+       "section": "Events and incidents"
+      },
+      {
+       "lesson": "alert-triage",
+       "section": "SOC tiers, queues, playbooks and shift handoff"
+      }
+     ]
+    },
+    {
+     "number": "4.2.b",
+     "title": "Executive summary",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "technical-writing",
+       "section": "Technical and executive writing"
+      },
+      {
+       "lesson": "pentest-reporting",
+       "section": "Reporting and disclosure"
+      }
+     ]
+    },
+    {
+     "number": "4.2.c",
+     "title": "Communication plan",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "incident-communication",
+       "section": "Stakeholder communication"
+      },
+      {
+       "lesson": "incident-communication",
+       "section": "Communication and handoffs"
+      },
+      {
+       "lesson": "regulations",
+       "section": "Privacy and data responsibilities"
+      }
+     ]
+    },
+    {
+     "number": "4.2.d",
+     "title": "Operational security awareness",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "incident-communication",
+       "section": "Communication and handoffs"
+      }
+     ],
+     "note": "Out-of-band channels are taught in 16.4."
+    },
+    {
+     "number": "4.2.e",
+     "title": "Post-incident reporting",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "post-incident",
+       "section": "Post-incident review and exercises"
+      },
+      {
+       "lesson": "eradication",
+       "section": "Root cause and contributing factors"
+      }
+     ]
+    },
+    {
+     "number": "4.2.f",
+     "title": "Shift/incident handover",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "alert-triage",
+       "section": "SOC tiers, queues, playbooks and shift handoff"
+      },
+      {
+       "lesson": "incident-communication",
+       "section": "Communication and handoffs"
+      }
+     ]
+    },
+    {
+     "number": "4.2.g",
+     "title": "Internal threat intelligence report",
+     "coverage": "full",
+     "sections": [
+      {
+       "lesson": "threat-intelligence",
+       "section": "Intelligence requirements"
+      },
+      {
+       "lesson": "threat-intelligence",
+       "section": "Lifecycle and levels"
+      }
+     ]
+    },
+    {
+     "number": "4.2.h",
+     "title": "Metrics and KPIs",
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "precision-and-recall",
+       "section": "Precision and recall"
+      },
+      {
+       "lesson": "alert-triage",
+       "section": "SOC tiers, queues, playbooks and shift handoff"
+      },
+      {
+       "lesson": "security-awareness-programs",
+       "section": "Behavioral testing and effectiveness reporting"
+      }
+     ],
+     "note": "False- and true-positive rates, mean time to acknowledge and phishing click rates are taught; mean time to close, detect, respond and remediate as SOC KPIs are not."
+    }
+   ]
+  }
+ ]
+}

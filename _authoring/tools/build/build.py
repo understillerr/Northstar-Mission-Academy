@@ -28,6 +28,8 @@ Markdown in _authoring/lessons is the only source. One run:
      the Security+ SY0-801 objective map (_authoring/build/secplus_sy0-801.json), both validated by tracklib.py
      against every written lesson (unknown lesson ids, a lesson twice in a track, prerequisites out of order, a
      section heading the lesson does not have, and the rest fail the build). Track minutes are summed here.
+     Phase G (December 19, 2026): also the CySA+ CS0-004 and SC-200 maps (_authoring/build/exam_*.json), validated
+     by tracklib.check_exam_map the same way, in course-v3.js as exammaps.
      Phase 5 step 3: the cumulative checkpoints (_authoring/build/checkpoints/checkpoint-N.json), validated by
      quizlib.load_checkpoints (25 new questions each, lessons only from the modules a checkpoint covers, no prompt
      copied from a lesson quiz, a module test or another checkpoint) and written into course-v3.js as "checkpoints".
@@ -77,6 +79,7 @@ APP_FILES = ['Start_Here.html', 'Read_Me_First.txt', 'App/app.js', 'App/app.css'
 LAB_TOOLS = os.path.join(L.AUTHORING, 'build', 'lab_tools.json')
 TRACKS = os.path.join(L.AUTHORING, 'build', 'tracks.json')             # Phase 5 step 1
 SECPLUS = os.path.join(L.AUTHORING, 'build', 'secplus_sy0-801.json')   # Phase 5 step 2
+EXAM_MAPS = {k: os.path.join(L.AUTHORING, 'build', v['file']) for k, v in T.EXAM_MAPS.items()}   # Phase G: CySA+, SC-200
 CHECKPOINTS = os.path.join(L.AUTHORING, 'build', 'checkpoints')        # Phase 5 step 3 (quizlib.load_checkpoints)
 CAREERS_SLUG = 'careers'   # Lesson 1.2: the NICE work role ids a track names must appear in it
 KEY_TERMS = re.compile(r'\n### Key terms\n(.*?)(?=\n#{1,3} |\Z)', re.S)
@@ -167,6 +170,7 @@ class Build:
                     self.missions[m['number']] = f.read().replace('\r\n', '\n')
         # Phase 5: role tracks and the Security+ map, checked against every written lesson before a release drops any
         self.tracks, self.secplus = self.load_phase5()
+        self.exammaps = self.load_exam_maps()
         # S4: section checks + Try it boxes (<lesson>.quiz.json) and module tests (module-test.json); a bad file fails the build
         self.quizzes, self.tests, qp = Q.load_all(self.cur, self.lessons, self.sources)
         self.problems += qp
@@ -215,6 +219,25 @@ class Build:
             return [], {}
         built = [dict(t, **T.computed(t, fm, self.cur['modules'])) for t in tracks['tracks']]
         return built, dict(secplus, summary=T.secplus_summary(secplus))
+
+    def load_exam_maps(self):
+        """Phase G: the CySA+ CS0-004 and SC-200 maps, validated by tracklib.check_exam_map; the build adds the
+        coverage counts. Any problem keeps every map out of course-v3.js."""
+        bodies = {s: v[1] for s, v in self.sources.items()}
+        out, bad = {}, False
+        for key, path in EXAM_MAPS.items():
+            try:
+                with open(path, encoding='utf-8') as f:
+                    data = json.load(f)
+            except (OSError, ValueError) as e:
+                self.problems.append('%s: %s' % (os.path.relpath(path, ROOT), e))
+                bad = True
+                continue
+            p = T.check_exam_map(key, data, self.cur['modules'], bodies)
+            self.problems += p
+            bad = bad or bool(p)
+            out[key] = dict(data, id=key, summary=T.exam_map_summary(data))
+        return {} if bad else out
 
     def not_yet(self, slug):
         return 'not yet released' if slug in self.unreleased else 'not yet written'
@@ -446,6 +469,7 @@ class Build:
         data = {'version': 1, 'map_version': self.cur.get('version'), 'course_map': self.doc_key(L.INDEX_REL),
                 'parts': parts, 'quizzes': self.quizzes, 'glossary': self.glossary(), 'lab': self.lab_tools(),
                 'tracks': self.tracks, 'secplus': self.secplus,   # Phase 5 steps 1 and 2
+                'exammaps': self.exammaps,   # Phase G
                 'checkpoints': self.checkpoints}                   # Phase 5 step 3
         return COURSE_JS_PREFIX + json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + ';\r\n'
 

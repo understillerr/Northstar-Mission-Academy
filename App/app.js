@@ -105,6 +105,7 @@
     }
     if (kind === 'search') return { view: 'search', arg: rest };
     if (['portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'secplus'].indexOf(kind) >= 0) return { view: kind, arg: rest };
+    if (kind === 'exam' && own(idx.C.exammaps || {}, rest)) return { view: 'exam', arg: rest };   // Phase G
     if (kind === 'tracks' && (!rest || (idx.C.tracks || []).some(function (t) { return t.id === rest; }))) return { view: 'tracks', arg: rest };
     return { view: 'notfound', arg: h };
   }
@@ -1175,7 +1176,8 @@
       const keys = docsUnder(A, g[1]).filter(function (k) { return k.indexOf('/Lab_Setup/') < 0; });
       h += '<section class="card"><h2>' + esc(g[0]) + '</h2><ul class="doclist">' + keys.map(function (k) { return '<li>' + link(docRoute(k), esc(A.docs[k].title)) + '</li>'; }).join('') + '</ul></section>';
     }
-    h += '<section class="card"><h2>Routes and exams</h2><ul class="doclist"><li>' + link('tracks', 'Role tracks: SOC analyst, IT or systems administrator, GRC analyst') + '</li><li>' + link('secplus', 'Security+ SY0-801 objective map and gaps') + '</li></ul></section>';
+    h += '<section class="card"><h2>Routes and exams</h2><ul class="doclist"><li>' + link('tracks', 'Role tracks: SOC analyst, IT or systems administrator, GRC analyst') + '</li><li>' + link('secplus', 'Security+ SY0-801 objective map and gaps') + '</li>' +
+      Object.keys(ctx.idx.C.exammaps || {}).map(function (k) { const E = ctx.idx.C.exammaps[k]; return '<li>' + link('exam/' + k, esc(E.examName + ' ' + E.exam + ' objective map and gaps')) + '</li>'; }).join('') + '</ul></section>';
     return h;
   };
 
@@ -1439,7 +1441,7 @@
     if (!t) {
       return '<header class="page-head"><p class="kicker">Role tracks</p><h1>Choose a track</h1>' +
         '<p>A track is a shorter route through the same lessons, chosen for one kind of entry-level job. It keeps the lessons and Missions that job leans on and says plainly what it leaves out. It covers what it lists; it is not a qualification, and the whole course still teaches more.</p>' +
-        '<p class="actions">' + link('secplus', 'Security+ SY0-801 map', 'btn') + '</p></header>' +
+        '<p class="actions">' + examLinks(idx, null) + '</p></header>' +
         list.map(function (x) {
           const read = x.lessons.filter(function (s) { return isRead(p, s); }).length;
           return '<section class="card"><h2>' + link('tracks/' + x.id, esc(x.title)) + '</h2><p>' + esc(x.summary) + '</p>' +
@@ -1477,35 +1479,52 @@
     return h;
   };
   const COVERAGE_BADGE = { full: 'ok', partial: 'draft', none: 'muted' };
-  views.secplus = function (ctx) {
-    const idx = ctx.idx, S = idx.C.secplus || {};
-    if (!S.objectives) return '<header class="page-head"><h1>Security+ SY0-801 map</h1><p>The map is not in this copy of the course.</p></header>';
+  // Phase G: the CySA+ CS0-004 and SC-200 maps (course-v3.js exammaps, from _authoring/build/exam_*.json) use the
+  // same page as the Security+ map. A map's own title, column heading and source label come from its file.
+  function examLinks(idx, except) {
+    const E = idx.C.exammaps || {}, out = [];
+    if (except !== 'secplus' && idx.C.secplus && idx.C.secplus.objectives) out.push(link('secplus', 'Security+ SY0-801 map', 'btn'));
+    Object.keys(E).forEach(function (k) { if (k !== except) out.push(link('exam/' + k, esc(E[k].examName + ' ' + E[k].exam + ' map'), 'btn')); });
+    return out.join('');
+  }
+  function weightText(w) { return typeof w === 'number' ? w + '%' : esc(String(w).replace('-', ' to ')) + '%'; }
+  function examMapPage(idx, S, o) {
+    if (!S || !S.objectives) return '<header class="page-head"><h1>' + esc(o.name) + '</h1><p>The map is not in this copy of the course.</p></header>';
     const sum = S.summary, items = [];
-    S.objectives.forEach(function (o) { o.items.forEach(function (it) { items.push(it); }); });
+    S.objectives.forEach(function (ob) { ob.items.forEach(function (it) { items.push(it); }); });
     const row = function (it) {
       return '<tr><td>' + esc(it.number) + '</td><td>' + esc(it.title) + '</td><td>' + badge(it.coverage, COVERAGE_BADGE[it.coverage]) + '</td><td>' +
         (it.sections.length ? '<ul class="secplus-refs">' + it.sections.map(function (s) { return '<li>' + lessonRef(idx, s.lesson, s.section) + '</li>'; }).join('') + '</ul>' : '') +
         (it.note ? '<p class="small">' + esc(it.note) + '</p>' : '') + '</td></tr>';
     };
-    const head = '<thead><tr><th>Item</th><th>CompTIA heading</th><th>Coverage</th><th>Where the course teaches it</th></tr></thead>';
-    let h = '<header class="page-head"><p class="kicker">Exam map</p><h1>Security+ SY0-801 objectives and this course</h1>' +
+    const head = '<thead><tr><th>Item</th><th>' + esc(o.heading) + '</th><th>Coverage</th><th>Where the course teaches it</th></tr></thead>';
+    let h = '<header class="page-head"><p class="kicker">Exam map</p><h1>' + esc(o.title) + '</h1>' +
       S.notices.map(function (n) { return '<p>' + esc(n) + '</p>'; }).join('') +
       '<p class="small">Source: ' + esc(S.document) + ', read ' + esc(S.read) + '. ' + esc(S.coverageRule) + '</p>' +
-      '<p class="actions">' + '<a class="btn" href="' + esc(S.source) + '" target="_blank" rel="noopener noreferrer">CompTIA Security+ V8 page</a>' + link('tracks', 'Role tracks', 'btn') + '</p></header>';
+      '<p class="actions">' + '<a class="btn" href="' + esc(S.source) + '" target="_blank" rel="noopener noreferrer">' + esc(o.sourceLabel) + '</a>' + link('tracks', 'Role tracks', 'btn') + o.more + '</p></header>';
     h += '<section class="card"><h2>Summary</h2><p>' + sum.items + ' items under ' + sum.objectives + ' objectives: <b>' + sum.full + '</b> full, <b>' + sum.partial + '</b> partial, <b>' + sum.none + '</b> not covered.</p>' +
       '<table class="progress"><thead><tr><th>Domain</th><th>Exam weight</th><th>Full</th><th>Partial</th><th>None</th></tr></thead><tbody>' +
-      S.domains.map(function (d) { const c = sum.domains[d.number]; return '<tr><td>' + esc(d.number + ' ' + d.title) + '</td><td>' + d.weight + '%</td><td>' + c.full + '</td><td>' + c.partial + '</td><td>' + c.none + '</td></tr>'; }).join('') + '</tbody></table></section>';
+      S.domains.map(function (d) { const c = sum.domains[d.number]; return '<tr><td>' + esc(d.number + ' ' + d.title) + '</td><td>' + weightText(d.weight) + '</td><td>' + c.full + '</td><td>' + c.partial + '</td><td>' + c.none + '</td></tr>'; }).join('') + '</tbody></table></section>';
     const gaps = items.filter(function (it) { return it.coverage === 'none'; }).concat(items.filter(function (it) { return it.coverage === 'partial'; }));
     h += '<section class="card"><h2>Gaps</h2><p class="small">Items the course does not cover, then items it covers in part. Study these from another source until the course adds them.</p>' +
       '<table class="progress secplus">' + head + '<tbody>' + gaps.map(row).join('') + '</tbody></table></section>';
     for (const d of S.domains) {
-      h += '<section class="card"><h2>' + esc(d.number + ' ' + d.title) + ' (' + d.weight + '%)</h2>';
-      for (const o of S.objectives.filter(function (x) { return x.number.split('.')[0] + '.0' === d.number; })) {
-        h += '<h3>' + esc(o.number + ' ' + o.title) + '</h3><table class="progress secplus">' + head + '<tbody>' + o.items.map(row).join('') + '</tbody></table>';
+      h += '<section class="card"><h2>' + esc(d.number + ' ' + d.title) + ' (' + weightText(d.weight) + ')</h2>';
+      for (const ob of S.objectives.filter(function (x) { return x.number.split('.')[0] + '.0' === d.number; })) {
+        h += '<h3>' + esc(ob.number + ' ' + ob.title) + '</h3><table class="progress secplus">' + head + '<tbody>' + ob.items.map(row).join('') + '</tbody></table>';
       }
       h += '</section>';
     }
     return h;
+  }
+  views.secplus = function (ctx) {
+    return examMapPage(ctx.idx, ctx.idx.C.secplus, { name: 'Security+ SY0-801 map', title: 'Security+ SY0-801 objectives and this course',
+      heading: 'CompTIA heading', sourceLabel: 'CompTIA Security+ V8 page', more: examLinks(ctx.idx, 'secplus') });
+  };
+  views.exam = function (ctx, id) {
+    const S = (ctx.idx.C.exammaps || {})[id];
+    return examMapPage(ctx.idx, S, { name: 'Exam map', title: S.title, heading: S.headingLabel, sourceLabel: S.sourceLabel,
+      more: examLinks(ctx.idx, id) });
   };
 
   views.notfound = function (ctx, arg) {
@@ -2188,7 +2207,7 @@
     // What the learner opens is kept per page for this visit, so Back returns to the page as it was left. The page HTML
     // the views build is unchanged: the folding is added here, on the real page only. Ctrl+F still finds text in a closed
     // section where the browser supports hidden="until-found" (it opens the section).
-    const FOLD_VIEWS = { lesson: 1, mission: 1, doc: 1, glossary: 1, lab: 1, secplus: 1, library: 1, module: 1, tracks: 1, checkpoint: 1 };
+    const FOLD_VIEWS = { lesson: 1, mission: 1, doc: 1, glossary: 1, lab: 1, secplus: 1, exam: 1, library: 1, module: 1, tracks: 1, checkpoint: 1 };
     const foldOpen = {};
     const untilFound = !!(doc.documentElement && 'onbeforematch' in doc.documentElement);
     let foldSeq = 0;

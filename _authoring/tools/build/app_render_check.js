@@ -18,6 +18,7 @@ idx.lessons.forEach((l, i) => { if (i % 2 === 0) half.lessons[l.slug] = { read: 
 function mk(progress, fc) { return { idx: idx, A: A, progress: progress, ui: { fc: fc || { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc, now: Date.parse('2026-11-15T21:00:00Z') }; }
 const routes = ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'search/', 'search/phishing', 'search/zzqqxx', 'search/' + encodeURIComponent('least privilege')];
 routes.push('tracks', 'secplus'); for (const t of C.tracks || []) routes.push('tracks/' + t.id);   // Phase 5
+for (const k of Object.keys(C.exammaps || {})) routes.push('exam/' + k);   // Phase G
 for (const c of C.checkpoints || []) routes.push('checkpoint/' + c.number);                          // Phase 5 step 3
 for (const m of idx.modules) { routes.push('module/' + m.number); if (m.mission.doc) routes.push('mission/' + m.number); }
 routes.push('portfolio/export'); for (const m of idx.modules) if (m.mission.doc) routes.push('writeup/' + m.number);   // December 11, 2026: lab write-ups

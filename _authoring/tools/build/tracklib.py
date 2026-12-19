@@ -214,3 +214,107 @@ def secplus_summary(data):
             d[it['coverage']] += 1
             out['items'] += 1
     return out
+
+
+# ------------------------------------------------------------------ Phase G: CySA+ CS0-004 and SC-200 maps
+# Same item rules as the Security+ map (check_secplus is left as it is). Each spec names the file, the exam code, what
+# the notices must say and how domain weights are written: CompTIA gives whole percentages summing to 100, Microsoft
+# gives ranges such as "40-45".
+EXAM_MAPS = {
+    'cysa': {'file': 'exam_cysa_cs0-004.json', 'exam': 'CS0-004', 'weights': 'percent',
+             'notices': ('not CompTIA material', 'CS0-003'), 'document': r'Document Version [0-9.]+',
+             'keys': ('download', 'sourceSha256')},
+    'sc200': {'file': 'exam_sc-200.json', 'exam': 'SC-200', 'weights': 'range',
+              'notices': ('not Microsoft material', 'October 21, 2026', 'no Microsoft Defender or Microsoft Sentinel tenant'),
+              'document': r'skills measured as of [A-Z][a-z]+ [0-9]{1,2}, 20[0-9]{2}', 'keys': ()},
+}
+WEIGHT_RANGE = re.compile(r'([0-9]{1,2})-([0-9]{1,3})')
+
+
+def check_exam_map(key, data, modules, bodies):
+    """Problems with one Phase G exam map (key 'cysa' or 'sc200'). bodies: slug -> body of every written lesson."""
+    spec = EXAM_MAPS[key]
+    f = spec['file']
+    problems = []
+    known = {l['slug'] for m in modules for l in m['lessons']}
+    heads = {s: set(H2.findall(b.replace('\r\n', '\n'))) for s, b in bodies.items()}
+    if not isinstance(data, dict) or data.get('exam') != spec['exam']:
+        return ['%s: exam must be "%s"' % (f, spec['exam'])]
+    for k in ('examName', 'title', 'headingLabel', 'sourceLabel', 'document', 'source', 'read', 'notices',
+              'coverageRule', 'domains', 'objectives') + spec['keys']:
+        if not data.get(k):
+            problems.append('%s: missing %r' % (f, k))
+    if problems:
+        return problems
+    if not re.fullmatch(r'20[0-9]{2}-[01][0-9]-[0-3][0-9]', data['read']):
+        problems.append('%s: "read" must be a YYYY-MM-DD date' % f)
+    if not re.search(spec['document'], data['document']):
+        problems.append('%s: "document" must name the objectives document version or date' % f)
+    if not data['source'].startswith('https://'):
+        problems.append('%s: "source" must be an https link' % f)
+    if 'sourceSha256' in spec['keys'] and not re.fullmatch(r'[0-9a-f]{64}', data['sourceSha256']):
+        problems.append('%s: "sourceSha256" must be 64 hex digits' % f)
+    notices = ' '.join(data['notices'])
+    for must in spec['notices']:
+        if must not in notices:
+            problems.append('%s: notices must say %r' % (f, must))
+    doms = [d.get('number') for d in data['domains']]
+    if doms != ['%d.0' % i for i in range(1, len(doms) + 1)] or not all(d.get('title') for d in data['domains']):
+        problems.append('%s: domains must be 1.0, 2.0, ... each with a title' % f)
+    ws = [d.get('weight') for d in data['domains']]
+    if spec['weights'] == 'percent':
+        if not all(isinstance(w, int) and not isinstance(w, bool) for w in ws) or sum(ws) != 100:
+            problems.append('%s: domain weights must be whole percentages summing to 100' % f)
+    else:
+        rs = [WEIGHT_RANGE.fullmatch(w) if isinstance(w, str) else None for w in ws]
+        if not all(rs) or any(int(r.group(1)) >= int(r.group(2)) for r in rs) or \
+                not sum(int(r.group(1)) for r in rs) <= 100 <= sum(int(r.group(2)) for r in rs):
+            problems.append('%s: domain weights must be ranges like "40-45" whose lows and highs bracket 100' % f)
+    seen, per = set(), {}
+    for o in data['objectives']:
+        n = o.get('number', '')
+        if n in seen:
+            problems.append('%s: objective %s listed twice' % (f, n))
+        seen.add(n)
+        mm = re.fullmatch(r'([1-9])\.([0-9]+)', n)
+        if not mm or '%s.0' % mm.group(1) not in doms or not o.get('title'):
+            problems.append('%s: bad objective %r' % (f, n))
+            continue
+        per.setdefault(mm.group(1), []).append(int(mm.group(2)))
+        for i, it in enumerate(o.get('items') or []):
+            w = '%s %s' % (f, it.get('number'))
+            if it.get('number') != '%s.%s' % (n, chr(97 + i)):
+                problems.append('%s: expected number %s.%s' % (w, n, chr(97 + i)))
+            if it.get('number') in seen:
+                problems.append('%s: listed twice' % w)
+            seen.add(it.get('number'))
+            cov, secs = it.get('coverage'), it.get('sections') or []
+            if cov not in SECPLUS_COVERAGE:
+                problems.append('%s: coverage must be one of %s' % (w, SECPLUS_COVERAGE))
+            if (cov == 'none') != (not secs):
+                problems.append('%s: "none" has no sections and only "none" may have none' % w)
+            if cov in ('partial', 'none') and len(it.get('note') or '') < 15:
+                problems.append('%s: a %s item needs a note saying what is missing' % (w, cov))
+            if not it.get('title'):
+                problems.append('%s: no title' % w)
+            pairs = set()
+            for s in secs:
+                slug, head = s.get('lesson'), s.get('section')
+                if slug not in known:
+                    problems.append('%s: unknown lesson id %r' % (w, slug))
+                elif slug not in heads:
+                    problems.append('%s: lesson %r is not written' % (w, slug))
+                elif head not in heads[slug]:
+                    problems.append('%s: lesson %r has no section "## %s"' % (w, slug, head))
+                if (slug, head) in pairs:
+                    problems.append('%s: section %s / %s listed twice' % (w, slug, head))
+                pairs.add((slug, head))
+        if not o.get('items'):
+            problems.append('%s: objective %s has no items' % (f, n))
+    for dnum, nums in per.items():
+        if nums != list(range(1, len(nums) + 1)):
+            problems.append('%s: domain %s objectives are not 1, 2, 3, ... in order' % (f, dnum))
+    return problems
+
+
+exam_map_summary = secplus_summary   # the same counts: items per coverage word, overall and per domain

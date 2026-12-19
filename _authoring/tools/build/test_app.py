@@ -172,7 +172,7 @@ class AppTests(unittest.TestCase):
         self.assertEqual({m['number']: m['test'] for m in self.modules if 'test' in m},
                          {n: t['questions'] for n, t in b.tests.items()}, 'module tests != the module-test.json files')
         self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab',
-                                            'tracks', 'secplus', 'checkpoints'})   # P5: tracks, Security+ map, checkpoints
+                                            'tracks', 'secplus', 'checkpoints', 'exammaps'})   # P5: tracks, Security+ map, checkpoints; G: exam maps
         self.assertEqual(self.course['checkpoints'], b.checkpoints, 'course-v3.js checkpoints != the checkpoint files')
 
     def test_02_current(self):
@@ -753,6 +753,117 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             self.assertEqual((b.tracks, b.secplus), ([], {}), 'bad data must not reach course-v3.js')
         finally:
             build.TRACKS, build.SECPLUS = old
+            shutil.rmtree(top, ignore_errors=True)
+
+    # ------------------------------------------------------------ Phase G: CySA+ CS0-004 and SC-200 maps
+    # Item counts per objective: CySA+ from CompTIA's CS0-004 objectives document (Document Version 2.0, the top-level
+    # headings under each objective); SC-200 from Microsoft's study guide, skills measured as of October 21, 2026.
+    EXAM_ITEMS = {
+        'cysa': {'1.1': 9, '1.2': 8, '1.3': 3, '1.4': 8, '1.5': 3, '1.6': 3, '2.1': 3, '2.2': 6, '2.3': 5, '2.4': 7,
+                 '3.1': 3, '3.2': 7, '3.3': 20, '4.1': 7, '4.2': 8},
+        'sc200': {'1.1': 11, '1.2': 4, '1.3': 7, '1.4': 5, '2.1': 10, '2.2': 4, '2.3': 3, '3.1': 6, '3.2': 4}}
+
+    def test_19b_exam_maps(self):
+        """Phase G: each exam map has the objective and item counts of its source; every section named is a "## "
+        heading of a written lesson; the summary in course-v3.js matches a recount; the app renders each map with
+        every item, a gap row per partial or none item and the notices, and links it from the Library card, the
+        tracks page and the Security+ map."""
+        import tracklib as T
+        cur, lessons, fm, bodies = self.phase5_fm()
+        heads = {s: set(re.findall(r'^## (.+?)\s*$', b.replace('\r\n', '\n'), re.M)) for s, b in bodies.items()}
+        self.assertEqual(sorted(build.EXAM_MAPS), ['cysa', 'sc200'])
+        self.assertEqual(sorted(self.course['exammaps']), ['cysa', 'sc200'])
+        for key, want in self.EXAM_ITEMS.items():
+            with open(build.EXAM_MAPS[key], encoding='utf-8') as f:
+                src = json.load(f)
+            self.assertEqual(T.check_exam_map(key, src, cur['modules'], bodies), [])
+            self.assertEqual({o['number']: len(o['items']) for o in src['objectives']}, want, key)
+            items = [it for o in src['objectives'] for it in o['items']]
+            self.assertEqual(len({it['number'] for it in items}), len(items), key + ': an item number listed twice')
+            count = {'full': 0, 'partial': 0, 'none': 0}
+            for it in items:
+                count[it['coverage']] += 1
+                for s in it['sections']:
+                    self.assertIn(s['section'], heads[s['lesson']], '%s %s' % (key, it['number']))
+            built = self.course['exammaps'][key]['summary']
+            self.assertEqual((built['full'], built['partial'], built['none'], built['items']),
+                             (count['full'], count['partial'], count['none'], sum(want.values())), key)
+            self.assertNotIn(L.EM_DASH, json.dumps(src, ensure_ascii=False))
+        with open(build.EXAM_MAPS['cysa'], encoding='utf-8') as f:
+            self.assertIn('Document Version 2.0', json.load(f)['document'])
+        probe = (
+            "const fs=require('fs'),vm=require('vm'),path=require('path');const root=process.argv[1];"
+            "const ctx={console:console};vm.createContext(ctx);"
+            "for(const f of ['App/academy-data.js','App/course-v3.js','App/app.js'])"
+            "vm.runInContext(fs.readFileSync(path.join(root,f),'utf8'),ctx);"
+            "vm.runInContext('this.__A=ACADEMY;this.__C=COURSE_V3;',ctx);const App=ctx.NorthstarApp;"
+            "const idx=App.buildIndex(ctx.__C,ctx.__A);const c={idx:idx,A:ctx.__A,progress:App.emptyProgress(),ui:{},pc:null,now:0};"
+            "const out={};for(const r of ['exam/cysa','exam/sc200','library','tracks','secplus','exam/nope'])"
+            "{const x=App.renderRoute(c,'#'+r);out[r]={view:x.route.view,html:x.html};}console.log(JSON.stringify(out));")
+        r = subprocess.run([shutil.which('node'), '-e', probe, L.COURSE], capture_output=True, text=True, timeout=120)
+        self.assertEqual(r.returncode, 0, r.stderr[-2000:])
+        out = json.loads(r.stdout)
+        self.assertEqual(out['exam/nope']['view'], 'notfound')
+        for key in ('cysa', 'sc200'):
+            S, h = self.course['exammaps'][key], out['exam/' + key]['html']
+            self.assertEqual(out['exam/' + key]['view'], 'exam')
+            items = [it for o in S['objectives'] for it in o['items']]
+            self.assertEqual([it['number'] for it in items if '<td>%s</td>' % it['number'] not in h], [], key)
+            gaps = h.split('<h2>Gaps</h2>')[1].split('</section>')[0]
+            self.assertEqual(gaps.count('<tr><td>'), S['summary']['partial'] + S['summary']['none'], key)
+            for n in S['notices']:
+                self.assertIn(n.replace('&', '&amp;').replace("'", '&#39;'), h)
+            for page in ('library', 'tracks', 'secplus'):
+                self.assertIn('href="#exam/%s"' % key, out[page]['html'], '%s does not link %s' % (page, key))
+        self.assertIn('40 to 45%', out['exam/sc200']['html'])
+        self.assertIn('<td>34%</td>', out['exam/cysa']['html'])
+
+    def test_19c_exam_map_bad_data_fails(self):
+        """Phase G: check_exam_map rejects each kind of bad data, and build.py fails (problems, no exammaps in
+        course-v3.js) when a map is bad."""
+        import tracklib as T
+        cur, lessons, fm, bodies = self.phase5_fm()
+        maps = {}
+        for key in build.EXAM_MAPS:
+            with open(build.EXAM_MAPS[key], encoding='utf-8') as f:
+                maps[key] = json.load(f)
+
+        def bad(key, change, expect):
+            d = json.loads(json.dumps(maps[key]))
+            change(d)
+            p = T.check_exam_map(key, d, cur['modules'], bodies)
+            self.assertTrue(any(expect in x for x in p), '%s %s not caught: %s' % (key, expect, p[:3]))
+        for key in ('cysa', 'sc200'):
+            bad(key, lambda d: d['objectives'].append(json.loads(json.dumps(d['objectives'][0]))), 'listed twice')
+            bad(key, lambda d: d['objectives'][0]['items'][0]['sections'].append({'lesson': 'no-such-lesson', 'section': 'X'}), 'unknown lesson id')
+            bad(key, lambda d: d['objectives'][0]['items'][1]['sections'].append({'lesson': 'careers', 'section': 'No such section'}), 'has no section')
+            bad(key, lambda d: d['objectives'][0]['items'][0].__setitem__('coverage', 'mostly'), 'coverage must be one of')
+            bad(key, lambda d: d['objectives'][0]['items'].pop(0), 'expected number')
+            bad(key, lambda d: d['objectives'][0]['items'][1].__setitem__('sections', []), '"none" has no sections')
+            bad(key, lambda d: d.__setitem__('notices', d['notices'][1:]), 'notices must say')
+            bad(key, lambda d: d.__setitem__('exam', 'XX-000'), 'exam must be')
+            bad(key, lambda d: d.pop('sourceLabel'), "missing 'sourceLabel'")
+        bad('cysa', lambda d: d['domains'][0].__setitem__('weight', 35), 'summing to 100')
+        bad('cysa', lambda d: d.__setitem__('sourceSha256', 'abc'), 'sourceSha256')
+        bad('sc200', lambda d: d['domains'][0].__setitem__('weight', '45-40'), 'ranges like')
+        bad('sc200', lambda d: d['domains'][0].__setitem__('weight', 45), 'ranges like')
+        none_item = next(it for o in maps['sc200']['objectives'] for it in o['items'] if it['coverage'] == 'none')
+        bad('sc200', lambda d: [it.__setitem__('note', 'x') for o in d['objectives'] for it in o['items']
+                                if it['number'] == none_item['number']], 'needs a note')
+        top = tempfile.mkdtemp(prefix='northstar-g-bad-', dir=os.path.expanduser('~'))
+        old = dict(build.EXAM_MAPS)
+        try:
+            d = json.loads(json.dumps(maps['sc200']))
+            d['objectives'][2]['items'][0]['sections'].append({'lesson': 'no-such-lesson', 'section': 'X'})
+            build.EXAM_MAPS['sc200'] = os.path.join(top, 'exam_sc-200.json')
+            with open(build.EXAM_MAPS['sc200'], 'w', encoding='utf-8') as f:
+                json.dump(d, f)
+            b = build.Build()
+            self.assertTrue(any('exam_sc-200.json' in x and 'no-such-lesson' in x for x in b.problems), b.problems[:3])
+            self.assertEqual(b.exammaps, {}, 'bad data must not reach course-v3.js')
+        finally:
+            build.EXAM_MAPS.clear()
+            build.EXAM_MAPS.update(old)
             shutil.rmtree(top, ignore_errors=True)
 
     # ------------------------------------------------------------ Phase 5 step 3: cumulative checkpoints
