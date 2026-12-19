@@ -24,6 +24,11 @@ open `Start_Here.html` in a browser. `Read_Me_First.txt` explains the rest.
 - **Third-party data and packages** in `_authoring/tools/lab` keep their own terms: see
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
+## Acknowledgments
+
+ChatGPT (OpenAI) and Claude (Anthropic) were used as drafting and review aids; they are not authors or
+contributors. The project author is responsible for the final content.
+
 ## Contributing
 
 Issues and pull requests are welcome: a wrong fact, a broken lab step, a dead link, a clearer explanation.

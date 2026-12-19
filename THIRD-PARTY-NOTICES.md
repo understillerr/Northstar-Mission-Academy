@@ -9,5 +9,7 @@ Each stays under its owner's terms.
 | `_authoring/tools/lab/data/atomics/T1053.005.yaml` | Atomic Red Team, Red Canary | MIT License |
 | `_authoring/tools/lab/data/oscal-content-v1.6.0/*`, `_authoring/tools/lab/data/m27/*` | NIST OSCAL content (SP 800-53 Rev. 5, CSF 2.0) | US Government work, not subject to copyright in the US |
 
+Some vendor names in the local MITRE data copy have been generalized in descriptions. MITRE's attribution and terms remain unchanged.
+
 Product names, logos and screenshots of third-party software in the lessons (Microsoft, Cisco, Wazuh and others)
 belong to their owners and are used only to teach how the tools work.

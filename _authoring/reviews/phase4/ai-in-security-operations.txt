@@ -14,7 +14,7 @@ SOURCES:
 - learn.microsoft.com DeviceProcessEvents, KQL string operators, column_ifexists, Sysinternals Sysmon (curl)
 - raw CVE_Record_Format.json; https://cveawg.mitre.org/api/cve/CVE-2024-93371 and CVE-2024-3400
 - raw sigma-appendix-modifiers.md, sigma-cli and pySigma-backend-sqlite READMEs; pypi.org JSON for the three packages
-- https://support.claude.com/en/articles/14604842-cyber-verification-program and /17202708 (curl)
+- https://support.anthropic.com/en/articles/14604842-cyber-verification-program and /17202708 (curl)
 - openai.com/index trusted-access-for-cyber, scaling-trusted-access-for-cyber-defense, gpt-5-5-with-trusted-access-for-cyber, daybreak-securing-the-world, and help.openai.com 20001258 (built-in browser)
 - attack.mitre.org T1059/001 and resources/versions (v20.1, October 13, 2026)
 - Mission A: reviews\phase4-mA-backup\missionA (missionA-run.sh, mysolveA.py, nearA.py, manyA.sh, run-591874.txt, page-blocks.txt, near.txt, misbehave.txt, many-utf8.txt)
