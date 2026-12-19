@@ -625,9 +625,14 @@
     {
      "number": "2.3.c",
      "title": "Investigate threats by using Microsoft Graph activity logs",
-     "coverage": "none",
-     "sections": [],
-     "note": "Microsoft Graph activity logs are not taught."
+     "coverage": "partial",
+     "sections": [
+      {
+       "lesson": "microsoft-365-mailbox-takeover-from-the-logs",
+       "section": "What the consented app did, from the Microsoft Graph activity logs"
+      }
+     ],
+     "note": "Taught with made-up records shaped like MicrosoftGraphActivityLogs: one app's requests, the join to the sign-ins that issued its tokens, and the KQL. Turning the logs on and querying them in a real tenant is not practised (no tenant)."
     }
    ]
   },
