@@ -1,354 +1,389 @@
 {
-  "lesson": "threat-hunting",
-  "sections": {
-    "Hypothesis-driven hunting": [
-      {
-        "type": "choice",
-        "prompt": "Why run the hunt against portal01's known PortalSync task?",
-        "options": [
-          "It adds another finding to the hunt record for pwalsh to review",
-          "It tests the hunt: if the queries miss a known case, empty results mean nothing",
-          "PortalSync might have changed its schedule since the incident",
-          "Known tasks must be re-hunted every week under Northstar policy"
-        ],
-        "answer": 1,
-        "explanation": "PortalSync appearing in both queries shows the fields, filters and casts work."
-      },
-      {
-        "type": "choice",
-        "prompt": "The first query found ws09's task but the second found no runs. What are the two explanations?",
-        "options": [
-          "The task never ran, or nothing reported its runs",
-          "The task was deleted, or the query had a typo",
-          "The task ran as SYSTEM, or it ran from Explorer",
-          "The task was approved, or it was a test entry"
-        ],
-        "answer": 0,
-        "explanation": "The coverage check then confirmed ws09 wasn't sending process events."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why does the hunt require the Task Scheduler parent condition?",
-        "options": [
-          "Without it, the query can't read the Sysmon process events",
-          "Without it, people's own PowerShell sessions mix into every result",
-          "Scheduled tasks always run from explorer.exe on Windows",
-          "The parent condition is needed to cast the time field"
-        ],
-        "answer": 1,
-        "explanation": "Defining the evidence precisely keeps administrator work out."
-      }
+ "lesson": "threat-hunting",
+ "sections": {
+  "Hypothesis-driven hunting": [
+   {
+    "type": "choice",
+    "prompt": "Why run the hunt against portal01's known PortalSync task?",
+    "options": [
+     "It adds another finding to the hunt record for pwalsh to review",
+     "It tests the hunt: if the queries miss a known case, empty results mean nothing",
+     "PortalSync might have changed its schedule since the incident",
+     "Known tasks must be re-hunted every week under Northstar policy"
     ],
-    "Telemetry and visibility gaps": [
-      {
-        "type": "choice",
-        "prompt": "db01 shows Sysmon on all 8 days. Why is it still only partly observable?",
-        "options": [
-          "Sysmon on db01 only records network connections, not processes",
-          "db01's logs arrive a day late, so the last day is always missing",
-          "db01 runs Linux, so it can't show this Windows behavior",
-          "Task creation isn't audited, so a task that never ran leaves nothing"
-        ],
-        "answer": 3,
-        "explanation": "There's no 4698 event to find."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why does ws09's Security log, still arriving after November 5, matter?",
-        "options": [
-          "It's the only reason the lead exists",
-          "It proves the task was malicious",
-          "It replaces the missing Sysmon data",
-          "It shows the task ran every 30 minutes"
-        ],
-        "answer": 0,
-        "explanation": "Without it, ws09 would have looked like every other host with no runs."
-      },
-      {
-        "type": "choice",
-        "prompt": "portal01 showed Sysmon on all 8 days. What did hourly counts reveal?",
-        "options": [
-          "That Sysmon was reporting twice for every event",
-          "That portal01 was quiet only on November 2",
-          "An 18-hour gap the daily counts hid, while it was rebuilt",
-          "That every hour of November 4 was covered"
-        ],
-        "answer": 2,
-        "explanation": "Anything that happened then can't be seen in this data."
-      }
+    "answer": 1,
+    "explanation": "PortalSync appearing in both queries shows the fields, filters and casts work."
+   },
+   {
+    "type": "choice",
+    "prompt": "The first query found ws09's task but the second found no runs. What are the two explanations?",
+    "options": [
+     "The task never ran, or nothing reported its runs",
+     "The task was deleted, or the query had a typo",
+     "The task ran as SYSTEM, or it ran from Explorer",
+     "The task was approved, or it was a test entry"
     ],
-    "Negative results and alternatives": [
-      {
-        "type": "choice",
-        "prompt": "A negative result means something only with the coverage behind it. Which result for ws14 is trustworthy?",
-        "options": [
-          "None found from November 2 to 9, with Sysmon and task-creation auditing on all 8 days",
-          "None found on ws14, which shows the host is clean of scheduled-task persistence",
-          "None found from November 2 to 9, so ws14 can be excluded from future hunts",
-          "None found by the hunt queries, which were tested against PortalSync"
-        ],
-        "answer": 0,
-        "explanation": "The coverage clause makes it trustworthy; the dates and behavior keep it from claiming more."
-      },
-      {
-        "type": "choice",
-        "prompt": "The lab laptops are \"FOUND, EXPLAINED\". What would you check before closing them?",
-        "options": [
-          "That jdoe is still employed and owns the laptops",
-          "That the laptops have Sysmon on all 8 days",
-          "That the task runs the approved collect.ps1, unchanged",
-          "That the change record was filed before the hunt"
-        ],
-        "answer": 2,
-        "explanation": "Compare the script with the approved version, check who can write to the share, and confirm the task's action matches."
-      },
-      {
-        "type": "choice",
-        "prompt": "Remove the change record CHG-2026-311. What do the lab laptops become?",
-        "options": [
-          "LEADs with no change record",
-          "Clean negatives",
-          "FOUND, EXPLAINED",
-          "Hosts that can't test it"
-        ],
-        "answer": 0,
-        "explanation": "A legitimate task looks exactly like R3 without it."
-      }
-    ]
-  },
-  "tryit": {
-    "Part 1: See what the parent condition removes": [
-      {
-        "type": "fill",
-        "prompt": "How many rows appear without the parent condition?",
-        "accepted": [
-          "8",
-          "eight"
-        ],
-        "explanation": "Five scheduled runs plus three with explorer.exe as parent."
-      },
-      {
-        "type": "choice",
-        "prompt": "What are the three extra rows?",
-        "options": [
-          "Scheduled runs by SYSTEM that the hunt had missed",
-          "Runs of VendorUpdaterSvc on ws09 after November 5",
-          "Duplicate rows of the PortalSync task on portal01",
-          "Interactive PowerShell sessions by jdoe, started from Explorer"
-        ],
-        "answer": 3,
-        "explanation": "On db01, lab-02 and lab-03."
-      },
-      {
-        "type": "fill",
-        "prompt": "How many PowerShell starts per lab laptop come from the Task Scheduler service?",
-        "accepted": [
-          "173",
-          "173 per lab laptop"
-        ],
-        "explanation": "52 on portal01."
-      }
+    "answer": 0,
+    "explanation": "The coverage check then confirmed ws09 wasn't sending process events."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does the hunt require the Task Scheduler parent condition?",
+    "options": [
+     "Without it, the query can't read the Sysmon process events",
+     "Without it, people's own PowerShell sessions mix into every result",
+     "Scheduled tasks always run from explorer.exe on Windows",
+     "The parent condition is needed to cast the time field"
     ],
-    "Part 2: Remove the change record": [
-      {
-        "type": "choice",
-        "prompt": "What does each lab laptop become?",
-        "options": [
-          "FOUND, EXPLAINED",
-          "LEAD, no change record",
-          "Clean negative",
-          "Partial, no Sysmon"
-        ],
-        "answer": 1,
-        "explanation": "InvSync, runs: collect.ps1; Sysmon on 8 of 8 days."
-      },
-      {
-        "type": "choice",
-        "prompt": "What does that show about change records?",
-        "options": [
-          "They're part of hunting, not just paperwork",
-          "They are only needed for servers, not laptops",
-          "They make a task safe whatever it runs",
-          "They replace the need for Sysmon coverage"
-        ],
-        "answer": 0,
-        "explanation": "Without one, a legitimate task looks exactly like R3."
-      }
+    "answer": 1,
+    "explanation": "Defining the evidence precisely keeps administrator work out."
+   }
+  ],
+  "Telemetry and visibility gaps": [
+   {
+    "type": "choice",
+    "prompt": "db01 shows Sysmon on all 8 days. Why is it still only partly observable?",
+    "options": [
+     "Sysmon on db01 only records network connections, not processes",
+     "db01's logs arrive a day late, so the last day is always missing",
+     "db01 runs Linux, so it can't show this Windows behavior",
+     "Task creation isn't audited, so a task that never ran leaves nothing"
     ],
-    "Part 3: Look below the daily resolution": [
-      {
-        "type": "choice",
-        "prompt": "Which two hours does the count jump between?",
-        "options": [
-          "2026-11-04T19 to 2026-11-05T07",
-          "2026-11-04T13 to 2026-11-05T08",
-          "2026-11-04T11 to 2026-11-05T11",
-          "2026-11-04T14 to 2026-11-05T10"
-        ],
-        "answer": 1,
-        "explanation": "portal01 was being rebuilt."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why compare with a normal day like November 2 first?",
-        "options": [
-          "November 2 has no data, so it shows what a gap looks like",
-          "The daily table only covers November 2 correctly",
-          "gen.py writes extra events on November 2",
-          "Nights are quiet anyway, so you need to know what normal looks like"
-        ],
-        "answer": 3,
-        "explanation": "The visible sign is the missing afternoon of November 4 and the missing 07:00 hour of November 5."
-      },
-      {
-        "type": "choice",
-        "prompt": "What were the rebuild outage's real start and end in gen.py?",
-        "options": [
-          "14:00 November 4 to 08:10 November 5",
-          "13:00 November 4 to 08:00 November 5",
-          "19:00 November 4 to 07:00 November 5",
-          "11:00 November 4 to 11:00 November 5"
-        ],
-        "answer": 0,
-        "explanation": "About 18 hours."
-      }
+    "answer": 3,
+    "explanation": "There's no 4698 event to find."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does ws09's Security log, still arriving after November 5, matter?",
+    "options": [
+     "It's the only reason the lead exists",
+     "It proves the task was malicious",
+     "It replaces the missing Sysmon data",
+     "It shows the task ran every 30 minutes"
     ],
-    "Part 4: Hunt your own terminal for Linux scheduled jobs": [
-      {
-        "type": "choice",
-        "prompt": "Listing /var/spool/cron/crontabs is refused without root. How should the result treat that?",
-        "options": [
-          "As proof no other user has a crontab",
-          "As an error to fix with sudo first",
-          "As a visibility gap to write down",
-          "As a finding that needs escalation"
-        ],
-        "answer": 2,
-        "explanation": "The hunt says nothing about other users' crontabs."
-      },
-      {
-        "type": "choice",
-        "prompt": "If every job found is tied to a package, what is the honest result?",
-        "options": [
-          "No unexplained scheduled job in the places checked",
-          "No scheduled jobs exist anywhere on this system",
-          "This system is free of cron-based persistence",
-          "No other user has added a cron job or timer"
-        ],
-        "answer": 0,
-        "explanation": "Places you didn't check, like /etc/crontab, are gaps too."
-      },
-      {
-        "type": "choice",
-        "prompt": "What does exit status 1 from crontab -l mean here?",
-        "options": [
-          "Cron isn't installed",
-          "You need root to read it",
-          "You have no crontab",
-          "The crontab is corrupted"
-        ],
-        "answer": 2,
-        "explanation": "In the course run, crontab -l found no crontab."
-      },
-      {
-        "type": "self",
-        "prompt": "Write your Linux hunt result: what you checked, found and couldn't see.",
-        "expected": "Course run (WSL2 Ubuntu 24.04, November 13, 2026): systemctl listed 12 timers, among them apt-daily.timer, logrotate.timer and man-db.timer; no user crontab; /etc/cron.d held e2scrub_all and /etc/cron.daily held apport, apt-compat, dpkg, logrotate and man-db, each tied by dpkg -S to a package. Result: no unexplained scheduled job in the places checked. Couldn't see: /var/spool/cron/crontabs (needs root), and places not checked such as /etc/crontab and the other /etc/cron.* folders.",
-        "explanation": "Your list depends on your system."
-      }
+    "answer": 0,
+    "explanation": "Without it, ws09 would have looked like every other host with no runs."
+   },
+   {
+    "type": "choice",
+    "prompt": "portal01 showed Sysmon on all 8 days. What did hourly counts reveal?",
+    "options": [
+     "That Sysmon was reporting twice for every event",
+     "That portal01 was quiet only on November 2",
+     "An 18-hour gap the daily counts hid, while it was rebuilt",
+     "That every hour of November 4 was covered"
     ],
-    "Part 5: Write the hunt statement for pwalsh": [
-      {
-        "type": "choice",
-        "prompt": "How should the statement describe ws09?",
-        "options": [
-          "One open lead, with the evidence that would settle it",
-          "A confirmed compromise by tgray's account",
-          "A clean negative, since no runs were found",
-          "A host that can't test the hypothesis"
-        ],
-        "answer": 0,
-        "explanation": "Don't call ws09 malicious."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why can't files02 test the hypothesis?",
-        "options": [
-          "It was away",
-          "It was rebuilt",
-          "It sent no logs",
-          "It runs Linux"
-        ],
-        "answer": 3,
-        "explanation": "Scheduled-task PowerShell is a Windows behavior."
-      },
-      {
-        "type": "self",
-        "prompt": "Write your five or six sentences for pwalsh.",
-        "expected": "We hunted for R3's behavior, a scheduled task running PowerShell every 30 minutes, on Northstar's 11 hosts from November 2 to 9, 2026. We found the known PortalSync task on portal01 and jdoe's InvSync task on lab-01 to lab-04, explained by CHG-2026-311 (still to confirm it runs the approved collect.ps1). We found nothing on ws14 and ws21, with Sysmon, the Security log and task-creation auditing on all 8 days. db01 is only partly covered because task creation isn't audited there, lt-12 sent nothing after November 5, and files02 runs Linux. One lead is open: VendorUpdaterSvc on ws09, created by tgray at 03:12 UTC on November 8 with no change record and no Sysmon since November 5; the task's XML, tgray's sign-ins and Sysmon restored will settle it. Tasks created before November 2 show up only through their runs, and only where Sysmon was running.",
-        "explanation": "Never say \"nothing found\" without its coverage."
-      }
+    "answer": 2,
+    "explanation": "Anything that happened then can't be seen in this data."
+   }
+  ],
+  "Negative results and alternatives": [
+   {
+    "type": "choice",
+    "prompt": "A negative result means something only with the coverage behind it. Which result for ws14 is trustworthy?",
+    "options": [
+     "None found from November 2 to 9, with Sysmon and task-creation auditing on all 8 days",
+     "None found on ws14, which shows the host is clean of scheduled-task persistence",
+     "None found from November 2 to 9, so ws14 can be excluded from future hunts",
+     "None found by the hunt queries, which were tested against PortalSync"
     ],
-    "Part 6: Hunt three endpoints for scheduled jobs with Velociraptor": [
-      {
-        "type": "choice",
-        "prompt": "In the stack, the two e2scrub_all commands appear on all 3 endpoints and ws09's vendor-updater job on 1. Why does the stack set the e2scrub_all lines aside?",
-        "options": [
-          "Jobs that run as root are always safe",
-          "They came with an installed package and run everywhere, so they're the baseline",
-          "They run at night, outside working hours",
-          "Velociraptor marks them as known good"
-        ],
-        "answer": 1,
-        "explanation": "Stacking (least-frequency analysis): what runs everywhere is usually the build; what runs on one host is the lead."
-      },
-      {
-        "type": "choice",
-        "prompt": "Which scheduled-execution technique can this hunt say nothing about?",
-        "options": [
-          "Cron files in /etc/cron.d",
-          "Scripts in /etc/cron.daily",
-          "systemd timers",
-          "The root user's crontab"
-        ],
-        "answer": 2,
-        "explanation": "Linux.Sys.Crontab reads cron files and the cron.* script folders, not systemd timers (T1053.006)."
-      }
+    "answer": 0,
+    "explanation": "The coverage clause makes it trustworthy; the dates and behavior keep it from claiming more."
+   },
+   {
+    "type": "choice",
+    "prompt": "The lab laptops are \"FOUND, EXPLAINED\". What would you check before closing them?",
+    "options": [
+     "That jdoe is still employed and owns the laptops",
+     "That the laptops have Sysmon on all 8 days",
+     "That the task runs the approved collect.ps1, unchanged",
+     "That the change record was filed before the hunt"
     ],
-    "Part 7: Run the hunt in KQL and SPL": [
-      {
-        "type": "choice",
-        "prompt": "An SPL hunt grouped BY host shows one host, named like a container ID, with 692 InvSync runs. What happened?",
-        "options": [
-          "Splunk's host is the sender; the file's host is extracted_host",
-          "The four laptops really ran the task 692 times from one host",
-          "Splunk dropped every host except the first one it indexed",
-          "The emulator and Splunk disagree about the CSV's columns"
-        ],
-        "answer": 0,
-        "explanation": "Splunk gives every event a host field, the machine that sent it, and keeps the file's own host column as extracted_host; grouping by host merged four laptops."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why does neither KQL nor SPL need the CAST that q.py's query needed for every_min?",
-        "options": [
-          "Both engines round every value to whole numbers",
-          "KQL's column is an int; SPL compared the values as numbers",
-          "The CSV file stores every_min as a binary number",
-          "Both engines skip rows whose every_min isn't 30"
-        ],
-        "answer": 1,
-        "explanation": "The emulator stores the declared int type, and in the course's run SPL's every_min<=30 matched 6 of 8 tasks, a numeric comparison."
-      },
-      {
-        "type": "fill",
-        "prompt": "Which host had a task created but no scheduled PowerShell runs in either engine?",
-        "accepted": [
-          "ws09",
-          "host ws09"
-        ],
-        "explanation": "ws09's Sysmon stopped on November 5, so its VendorUpdaterSvc task (4698, Security log) shows no runs: a visibility gap, not a negative."
-      }
-    ]
-  }
+    "answer": 2,
+    "explanation": "Compare the script with the approved version, check who can write to the share, and confirm the task's action matches."
+   },
+   {
+    "type": "choice",
+    "prompt": "Remove the change record CHG-2026-311. What do the lab laptops become?",
+    "options": [
+     "LEADs with no change record",
+     "Clean negatives",
+     "FOUND, EXPLAINED",
+     "Hosts that can't test it"
+    ],
+    "answer": 0,
+    "explanation": "A legitimate task looks exactly like R3 without it."
+   }
+  ],
+  "Hunting relationships as a graph": [
+   {
+    "type": "choice",
+    "prompt": "In a hunting graph, what is a compromised account's blast radius?",
+    "options": [
+     "The alerts raised for it today",
+     "Everything reachable from it through its relationships",
+     "The devices it signed in to this week",
+     "The groups it was removed from"
+    ],
+    "answer": 1,
+    "explanation": "Following edges outward gives every entity an attacker holding the account could reach, and how."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which edge in the model turned a workstation into a path to the domain controller?",
+    "options": [
+     "member of Finance",
+     "has permissions to share:finance",
+     "has credentials of svc-backup",
+     "routes traffic to srv-file1"
+    ],
+    "answer": 2,
+    "explanation": "The cached service account credentials on ws21 connect mpatel's workstation to Backup Operators and DC01."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which query language does Microsoft name for querying custom graphs in Sentinel (three letters)?",
+    "accepted": [
+     "GQL",
+     "Graph Query Language"
+    ],
+    "explanation": "Custom graphs are queried and visualized with Graph Query Language (GQL) on the Graphs page."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: See what the parent condition removes": [
+   {
+    "type": "fill",
+    "prompt": "How many rows appear without the parent condition?",
+    "accepted": [
+     "8",
+     "eight"
+    ],
+    "explanation": "Five scheduled runs plus three with explorer.exe as parent."
+   },
+   {
+    "type": "choice",
+    "prompt": "What are the three extra rows?",
+    "options": [
+     "Scheduled runs by SYSTEM that the hunt had missed",
+     "Runs of VendorUpdaterSvc on ws09 after November 5",
+     "Duplicate rows of the PortalSync task on portal01",
+     "Interactive PowerShell sessions by jdoe, started from Explorer"
+    ],
+    "answer": 3,
+    "explanation": "On db01, lab-02 and lab-03."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many PowerShell starts per lab laptop come from the Task Scheduler service?",
+    "accepted": [
+     "173",
+     "173 per lab laptop"
+    ],
+    "explanation": "52 on portal01."
+   }
+  ],
+  "Part 2: Remove the change record": [
+   {
+    "type": "choice",
+    "prompt": "What does each lab laptop become?",
+    "options": [
+     "FOUND, EXPLAINED",
+     "LEAD, no change record",
+     "Clean negative",
+     "Partial, no Sysmon"
+    ],
+    "answer": 1,
+    "explanation": "InvSync, runs: collect.ps1; Sysmon on 8 of 8 days."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does that show about change records?",
+    "options": [
+     "They're part of hunting, not just paperwork",
+     "They are only needed for servers, not laptops",
+     "They make a task safe whatever it runs",
+     "They replace the need for Sysmon coverage"
+    ],
+    "answer": 0,
+    "explanation": "Without one, a legitimate task looks exactly like R3."
+   }
+  ],
+  "Part 3: Look below the daily resolution": [
+   {
+    "type": "choice",
+    "prompt": "Which two hours does the count jump between?",
+    "options": [
+     "2026-11-04T19 to 2026-11-05T07",
+     "2026-11-04T13 to 2026-11-05T08",
+     "2026-11-04T11 to 2026-11-05T11",
+     "2026-11-04T14 to 2026-11-05T10"
+    ],
+    "answer": 1,
+    "explanation": "portal01 was being rebuilt."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why compare with a normal day like November 2 first?",
+    "options": [
+     "November 2 has no data, so it shows what a gap looks like",
+     "The daily table only covers November 2 correctly",
+     "gen.py writes extra events on November 2",
+     "Nights are quiet anyway, so you need to know what normal looks like"
+    ],
+    "answer": 3,
+    "explanation": "The visible sign is the missing afternoon of November 4 and the missing 07:00 hour of November 5."
+   },
+   {
+    "type": "choice",
+    "prompt": "What were the rebuild outage's real start and end in gen.py?",
+    "options": [
+     "14:00 November 4 to 08:10 November 5",
+     "13:00 November 4 to 08:00 November 5",
+     "19:00 November 4 to 07:00 November 5",
+     "11:00 November 4 to 11:00 November 5"
+    ],
+    "answer": 0,
+    "explanation": "About 18 hours."
+   }
+  ],
+  "Part 4: Hunt your own terminal for Linux scheduled jobs": [
+   {
+    "type": "choice",
+    "prompt": "Listing /var/spool/cron/crontabs is refused without root. How should the result treat that?",
+    "options": [
+     "As proof no other user has a crontab",
+     "As an error to fix with sudo first",
+     "As a visibility gap to write down",
+     "As a finding that needs escalation"
+    ],
+    "answer": 2,
+    "explanation": "The hunt says nothing about other users' crontabs."
+   },
+   {
+    "type": "choice",
+    "prompt": "If every job found is tied to a package, what is the honest result?",
+    "options": [
+     "No unexplained scheduled job in the places checked",
+     "No scheduled jobs exist anywhere on this system",
+     "This system is free of cron-based persistence",
+     "No other user has added a cron job or timer"
+    ],
+    "answer": 0,
+    "explanation": "Places you didn't check, like /etc/crontab, are gaps too."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does exit status 1 from crontab -l mean here?",
+    "options": [
+     "Cron isn't installed",
+     "You need root to read it",
+     "You have no crontab",
+     "The crontab is corrupted"
+    ],
+    "answer": 2,
+    "explanation": "In the course run, crontab -l found no crontab."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your Linux hunt result: what you checked, found and couldn't see.",
+    "expected": "Course run (WSL2 Ubuntu 24.04, November 13, 2026): systemctl listed 12 timers, among them apt-daily.timer, logrotate.timer and man-db.timer; no user crontab; /etc/cron.d held e2scrub_all and /etc/cron.daily held apport, apt-compat, dpkg, logrotate and man-db, each tied by dpkg -S to a package. Result: no unexplained scheduled job in the places checked. Couldn't see: /var/spool/cron/crontabs (needs root), and places not checked such as /etc/crontab and the other /etc/cron.* folders.",
+    "explanation": "Your list depends on your system."
+   }
+  ],
+  "Part 5: Write the hunt statement for pwalsh": [
+   {
+    "type": "choice",
+    "prompt": "How should the statement describe ws09?",
+    "options": [
+     "One open lead, with the evidence that would settle it",
+     "A confirmed compromise by tgray's account",
+     "A clean negative, since no runs were found",
+     "A host that can't test the hypothesis"
+    ],
+    "answer": 0,
+    "explanation": "Don't call ws09 malicious."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why can't files02 test the hypothesis?",
+    "options": [
+     "It was away",
+     "It was rebuilt",
+     "It sent no logs",
+     "It runs Linux"
+    ],
+    "answer": 3,
+    "explanation": "Scheduled-task PowerShell is a Windows behavior."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your five or six sentences for pwalsh.",
+    "expected": "We hunted for R3's behavior, a scheduled task running PowerShell every 30 minutes, on Northstar's 11 hosts from November 2 to 9, 2026. We found the known PortalSync task on portal01 and jdoe's InvSync task on lab-01 to lab-04, explained by CHG-2026-311 (still to confirm it runs the approved collect.ps1). We found nothing on ws14 and ws21, with Sysmon, the Security log and task-creation auditing on all 8 days. db01 is only partly covered because task creation isn't audited there, lt-12 sent nothing after November 5, and files02 runs Linux. One lead is open: VendorUpdaterSvc on ws09, created by tgray at 03:12 UTC on November 8 with no change record and no Sysmon since November 5; the task's XML, tgray's sign-ins and Sysmon restored will settle it. Tasks created before November 2 show up only through their runs, and only where Sysmon was running.",
+    "explanation": "Never say \"nothing found\" without its coverage."
+   }
+  ],
+  "Part 6: Hunt three endpoints for scheduled jobs with Velociraptor": [
+   {
+    "type": "choice",
+    "prompt": "In the stack, the two e2scrub_all commands appear on all 3 endpoints and ws09's vendor-updater job on 1. Why does the stack set the e2scrub_all lines aside?",
+    "options": [
+     "Jobs that run as root are always safe",
+     "They came with an installed package and run everywhere, so they're the baseline",
+     "They run at night, outside working hours",
+     "Velociraptor marks them as known good"
+    ],
+    "answer": 1,
+    "explanation": "Stacking (least-frequency analysis): what runs everywhere is usually the build; what runs on one host is the lead."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which scheduled-execution technique can this hunt say nothing about?",
+    "options": [
+     "Cron files in /etc/cron.d",
+     "Scripts in /etc/cron.daily",
+     "systemd timers",
+     "The root user's crontab"
+    ],
+    "answer": 2,
+    "explanation": "Linux.Sys.Crontab reads cron files and the cron.* script folders, not systemd timers (T1053.006)."
+   }
+  ],
+  "Part 7: Run the hunt in KQL and SPL": [
+   {
+    "type": "choice",
+    "prompt": "An SPL hunt grouped BY host shows one host, named like a container ID, with 692 InvSync runs. What happened?",
+    "options": [
+     "Splunk's host is the sender; the file's host is extracted_host",
+     "The four laptops really ran the task 692 times from one host",
+     "Splunk dropped every host except the first one it indexed",
+     "The emulator and Splunk disagree about the CSV's columns"
+    ],
+    "answer": 0,
+    "explanation": "Splunk gives every event a host field, the machine that sent it, and keeps the file's own host column as extracted_host; grouping by host merged four laptops."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does neither KQL nor SPL need the CAST that q.py's query needed for every_min?",
+    "options": [
+     "Both engines round every value to whole numbers",
+     "KQL's column is an int; SPL compared the values as numbers",
+     "The CSV file stores every_min as a binary number",
+     "Both engines skip rows whose every_min isn't 30"
+    ],
+    "answer": 1,
+    "explanation": "The emulator stores the declared int type, and in the course's run SPL's every_min<=30 matched 6 of 8 tasks, a numeric comparison."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which host had a task created but no scheduled PowerShell runs in either engine?",
+    "accepted": [
+     "ws09",
+     "host ws09"
+    ],
+    "explanation": "ws09's Sysmon stopped on November 5, so its VendorUpdaterSvc task (4698, Security log) shows no runs: a visibility gap, not a negative."
+   }
+  ]
+ }
 }

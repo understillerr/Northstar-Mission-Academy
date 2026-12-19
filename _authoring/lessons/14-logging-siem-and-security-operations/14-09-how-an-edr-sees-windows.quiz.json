@@ -1,196 +1,243 @@
 {
-  "lesson": "how-an-edr-sees-windows",
-  "sections": {
-    "User-mode hooks and their limits": [
-      {
-        "type": "choice",
-        "prompt": "Where does a user-mode hook live?",
-        "options": [
-          "In the monitored process's own memory",
-          "In a kernel driver's callback list",
-          "In the DLL file on disk",
-          "In the Filter Manager"
-        ],
-        "answer": 0,
-        "explanation": "The hook patches a function in the running process, which is why code in that process can undo or skip it."
-      },
-      {
-        "type": "choice",
-        "prompt": "What does a trampoline hold?",
-        "options": [
-          "The system call numbers of a build",
-          "The function's removed first instructions",
-          "A copy of the whole DLL file",
-          "The list of hooked processes"
-        ],
-        "answer": 1,
-        "explanation": "It runs the instructions the jump replaced and jumps back, so the original function still works."
-      },
-      {
-        "type": "choice",
-        "prompt": "The memory check printed DIFFERENT for one ntdll.dll function on a machine with a hooking EDR. What is the first thing to find out?",
-        "options": [
-          "Whether Sysmon is installed",
-          "Whether the machine has a TPM",
-          "Whether your own product makes that change",
-          "Whether the DLL file on disk is missing"
-        ],
-        "answer": 2,
-        "explanation": "A hooking EDR changes those bytes on purpose; know its changes on a clean machine so a new one stands out."
-      },
-      {
-        "type": "fill",
-        "prompt": "A rule that names one tool's file name and stops matching when the file is renamed is called what? (one word)",
-        "accepted": [
-          "brittle",
-          "fragile"
-        ],
-        "explanation": "A robust rule is built on what the technique must do, which the attacker can't avoid."
-      }
+ "lesson": "how-an-edr-sees-windows",
+ "sections": {
+  "User-mode hooks and their limits": [
+   {
+    "type": "choice",
+    "prompt": "Where does a user-mode hook live?",
+    "options": [
+     "In the monitored process's own memory",
+     "In a kernel driver's callback list",
+     "In the DLL file on disk",
+     "In the Filter Manager"
     ],
-    "Kernel callbacks": [
-      {
-        "type": "choice",
-        "prompt": "Which registration lets a driver remove the memory-read right from a handle to LSASS before the caller gets it?",
-        "options": [
-          "PsSetLoadImageNotifyRoutine",
-          "CmRegisterCallbackEx",
-          "PsSetCreateThreadNotifyRoutine",
-          "ObRegisterCallbacks"
-        ],
-        "answer": 3,
-        "explanation": "The object callback's pre-operation routine may restrict the access granted, never add to it."
-      },
-      {
-        "type": "choice",
-        "prompt": "Notepad's exit left no Sysmon event 5 in the run. Why?",
-        "options": [
-          "The configuration kept only nine programs",
-          "The kernel doesn't report process exits",
-          "Notepad exits without a callback",
-          "Event 5 needs the -l option"
-        ],
-        "answer": 0,
-        "explanation": "The driver was told about the exit; the ProcessTerminate include group discarded it."
-      },
-      {
-        "type": "choice",
-        "prompt": "What can a process-creation callback do besides record the new process?",
-        "options": [
-          "Raise the process's integrity level",
-          "Stop the process from being created",
-          "Change the process's command line",
-          "Move the process to another session"
-        ],
-        "answer": 1,
-        "explanation": "Setting CreationStatus to an error code prevents the creation, as Microsoft's structure page says."
-      },
-      {
-        "type": "fill",
-        "prompt": "Which Sysmon event ID recorded the Run value being set in the run? (number)",
-        "accepted": [
-          "13",
-          "thirteen"
-        ],
-        "explanation": "Event 13 is RegistryEvent (Value Set); the deletion was event 12."
-      }
+    "answer": 0,
+    "explanation": "The hook patches a function in the running process, which is why code in that process can undo or skip it."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does a trampoline hold?",
+    "options": [
+     "The system call numbers of a build",
+     "The function's removed first instructions",
+     "A copy of the whole DLL file",
+     "The list of hooked processes"
     ],
-    "Minifilters, named pipes and network filters": [
-      {
-        "type": "choice",
-        "prompt": "Which load order group does an altitude of 328010 fall in?",
-        "options": [
-          "FSFilter Encryption",
-          "FSFilter Bottom",
-          "FSFilter Anti-Virus",
-          "FSFilter Activity Monitor"
-        ],
-        "answer": 2,
-        "explanation": "Microsoft lists 320000 to 329999 for anti-virus filters; Defender's WdFilter sits there."
-      },
-      {
-        "type": "choice",
-        "prompt": "The lab pipe existed and Sysmon's driver was attached to \\Device\\NamedPipe. Why was no event 17 written?",
-        "options": [
-          "Sysmon cannot see named pipes",
-          "The pipe lived for too short a time",
-          "Pipes are network events, not files",
-          "The PipeEvent group includes only listed names"
-        ],
-        "answer": 3,
-        "explanation": "The sensor was in place; the include rules listed 27 known names and not this one."
-      },
-      {
-        "type": "choice",
-        "prompt": "What does a WFP callout add over a plain filter?",
-        "options": [
-          "Driver code that can inspect or modify traffic",
-          "A second firewall profile for the host",
-          "A copy of every packet on the disk",
-          "Logging of DNS answers only"
-        ],
-        "answer": 0,
-        "explanation": "Microsoft names deep inspection, packet and stream modification and data logging."
-      },
-      {
-        "type": "fill",
-        "prompt": "Which command lists a Windows host's minifilters with their altitudes? (two words)",
-        "accepted": [
-          "fltmc filters",
-          "fltmc.exe filters"
-        ],
-        "explanation": "fltmc instances shows which volumes, including \\Device\\NamedPipe, each one is attached to."
-      }
-    ]
-  },
-  "tryit": {
-    "Part 1: Read a system call stub, then a hooked one": [
-      {
-        "type": "choice",
-        "prompt": "What is the hooked copy's first instruction?",
-        "options": [
-          "syscall",
-          "jmp",
-          "mov",
-          "test"
-        ],
-        "answer": 1,
-        "explanation": "E9 and a four-byte offset is a relative jump, the form the Detours overview describes."
-      },
-      {
-        "type": "choice",
-        "prompt": "What does mov eax,0x26 put in EAX?",
-        "options": [
-          "A file offset",
-          "The process ID",
-          "The system call number",
-          "The hook's address"
-        ],
-        "answer": 2,
-        "explanation": "The stub passes that number to the kernel; it is NtOpenProcess's on that build."
-      }
+    "answer": 1,
+    "explanation": "It runs the instructions the jump replaced and jumps back, so the original function still works."
+   },
+   {
+    "type": "choice",
+    "prompt": "The memory check printed DIFFERENT for one ntdll.dll function on a machine with a hooking EDR. What is the first thing to find out?",
+    "options": [
+     "Whether Sysmon is installed",
+     "Whether the machine has a TPM",
+     "Whether your own product makes that change",
+     "Whether the DLL file on disk is missing"
     ],
-    "Part 2: Sort the run's minifilters by altitude": [
-      {
-        "type": "choice",
-        "prompt": "Which filters fall in FSFilter Activity Monitor?",
-        "options": [
-          "WdFilter and SysmonDrv",
-          "bindflt and UCPD",
-          "FileInfo and Wof",
-          "UCPD and SysmonDrv"
-        ],
-        "answer": 3,
-        "explanation": "Their altitudes, 385250.5 and 385201, are inside 360000 to 389999."
-      }
+    "answer": 2,
+    "explanation": "A hooking EDR changes those bytes on purpose; know its changes on a clean machine so a new one stands out."
+   },
+   {
+    "type": "fill",
+    "prompt": "A rule that names one tool's file name and stops matching when the file is renamed is called what? (one word)",
+    "accepted": [
+     "brittle",
+     "fragile"
     ],
-    "Part 3: Answer pwalsh's first question": [
-      {
-        "type": "self",
-        "prompt": "Write the four or five sentences for pwalsh.",
-        "expected": "Says where the sensors sit (Defender's file filter and network callouts, Sysmon's process, registry and pipe sensors, no in-process hooks); separates what reached a sensor from what a rule kept (process exit, handle access, the lab pipe were seen and dropped); names one configuration change and how to test it.",
-        "explanation": "A good note keeps \"seen by a sensor\" apart from \"kept by a rule\" and promises nothing about decryption."
-      }
-    ]
-  }
+    "explanation": "A robust rule is built on what the technique must do, which the attacker can't avoid."
+   }
+  ],
+  "Kernel callbacks": [
+   {
+    "type": "choice",
+    "prompt": "Which registration lets a driver remove the memory-read right from a handle to LSASS before the caller gets it?",
+    "options": [
+     "PsSetLoadImageNotifyRoutine",
+     "CmRegisterCallbackEx",
+     "PsSetCreateThreadNotifyRoutine",
+     "ObRegisterCallbacks"
+    ],
+    "answer": 3,
+    "explanation": "The object callback's pre-operation routine may restrict the access granted, never add to it."
+   },
+   {
+    "type": "choice",
+    "prompt": "Notepad's exit left no Sysmon event 5 in the run. Why?",
+    "options": [
+     "The configuration kept only nine programs",
+     "The kernel doesn't report process exits",
+     "Notepad exits without a callback",
+     "Event 5 needs the -l option"
+    ],
+    "answer": 0,
+    "explanation": "The driver was told about the exit; the ProcessTerminate include group discarded it."
+   },
+   {
+    "type": "choice",
+    "prompt": "What can a process-creation callback do besides record the new process?",
+    "options": [
+     "Raise the process's integrity level",
+     "Stop the process from being created",
+     "Change the process's command line",
+     "Move the process to another session"
+    ],
+    "answer": 1,
+    "explanation": "Setting CreationStatus to an error code prevents the creation, as Microsoft's structure page says."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which Sysmon event ID recorded the Run value being set in the run? (number)",
+    "accepted": [
+     "13",
+     "thirteen"
+    ],
+    "explanation": "Event 13 is RegistryEvent (Value Set); the deletion was event 12."
+   }
+  ],
+  "Minifilters, named pipes and network filters": [
+   {
+    "type": "choice",
+    "prompt": "Which load order group does an altitude of 328010 fall in?",
+    "options": [
+     "FSFilter Encryption",
+     "FSFilter Bottom",
+     "FSFilter Anti-Virus",
+     "FSFilter Activity Monitor"
+    ],
+    "answer": 2,
+    "explanation": "Microsoft lists 320000 to 329999 for anti-virus filters; Defender's WdFilter sits there."
+   },
+   {
+    "type": "choice",
+    "prompt": "The lab pipe existed and Sysmon's driver was attached to \\Device\\NamedPipe. Why was no event 17 written?",
+    "options": [
+     "Sysmon cannot see named pipes",
+     "The pipe lived for too short a time",
+     "Pipes are network events, not files",
+     "The PipeEvent group includes only listed names"
+    ],
+    "answer": 3,
+    "explanation": "The sensor was in place; the include rules listed 27 known names and not this one."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does a WFP callout add over a plain filter?",
+    "options": [
+     "Driver code that can inspect or modify traffic",
+     "A second firewall profile for the host",
+     "A copy of every packet on the disk",
+     "Logging of DNS answers only"
+    ],
+    "answer": 0,
+    "explanation": "Microsoft names deep inspection, packet and stream modification and data logging."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which command lists a Windows host's minifilters with their altitudes? (two words)",
+    "accepted": [
+     "fltmc filters",
+     "fltmc.exe filters"
+    ],
+    "explanation": "fltmc instances shows which volumes, including \\Device\\NamedPipe, each one is attached to."
+   }
+  ],
+  "Configuring the EDR: device groups, automation and rules": [
+   {
+    "type": "choice",
+    "prompt": "A device matches the conditions of device groups ranked 2 and 4. Which group is it in?",
+    "options": [
+     "Both groups",
+     "The rank 2 group only",
+     "The rank 4 group only",
+     "Ungrouped devices (default)"
+    ],
+    "answer": 1,
+    "explanation": "A device that matches more than one group is added only to the highest ranked one, and rank 1 is highest."
+   },
+   {
+    "type": "choice",
+    "prompt": "Under Semi - require approval for non-temp folders, what happens to a malicious file in a user's Downloads folder?",
+    "options": [
+     "It waits in Pending for approval",
+     "It is remediated automatically",
+     "Nothing, the level skips Downloads",
+     "It is quarantined only after 7 days"
+    ],
+    "answer": 1,
+    "explanation": "Downloads is one of Microsoft's temporary folder examples, so remediation there is automatic; files elsewhere wait for approval."
+   },
+   {
+    "type": "choice",
+    "prompt": "Who can see a device group that has no Entra user groups assigned?",
+    "options": [
+     "Nobody until a group is assigned",
+     "Only Global Administrators",
+     "Every user with portal access",
+     "Only the group's creator"
+    ],
+    "answer": 2,
+    "explanation": "Microsoft's page: a device group is accessible to all users if you don't assign any Microsoft Entra groups to it."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many days does a pending remediation action wait before it times out?",
+    "accepted": [
+     "7",
+     "seven"
+    ],
+    "explanation": "Pending actions time out after seven days, which counts the same as a rejection."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Read a system call stub, then a hooked one": [
+   {
+    "type": "choice",
+    "prompt": "What is the hooked copy's first instruction?",
+    "options": [
+     "syscall",
+     "jmp",
+     "mov",
+     "test"
+    ],
+    "answer": 1,
+    "explanation": "E9 and a four-byte offset is a relative jump, the form the Detours overview describes."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does mov eax,0x26 put in EAX?",
+    "options": [
+     "A file offset",
+     "The process ID",
+     "The system call number",
+     "The hook's address"
+    ],
+    "answer": 2,
+    "explanation": "The stub passes that number to the kernel; it is NtOpenProcess's on that build."
+   }
+  ],
+  "Part 2: Sort the run's minifilters by altitude": [
+   {
+    "type": "choice",
+    "prompt": "Which filters fall in FSFilter Activity Monitor?",
+    "options": [
+     "WdFilter and SysmonDrv",
+     "bindflt and UCPD",
+     "FileInfo and Wof",
+     "UCPD and SysmonDrv"
+    ],
+    "answer": 3,
+    "explanation": "Their altitudes, 385250.5 and 385201, are inside 360000 to 389999."
+   }
+  ],
+  "Part 3: Answer pwalsh's first question": [
+   {
+    "type": "self",
+    "prompt": "Write the four or five sentences for pwalsh.",
+    "expected": "Says where the sensors sit (Defender's file filter and network callouts, Sysmon's process, registry and pipe sensors, no in-process hooks); separates what reached a sensor from what a rule kept (process exit, handle access, the lab pipe were seen and dropped); names one configuration change and how to test it.",
+    "explanation": "A good note keeps \"seen by a sensor\" apart from \"kept by a rule\" and promises nothing about decryption."
+   }
+  ]
+ }
 }

@@ -136,6 +136,62 @@
     ],
     "explanation": "Microsoft's compromised account guide gives it as step 2, after the password."
    }
+  ],
+  "What the consented app did, from the Microsoft Graph activity logs": [
+   {
+    "type": "choice",
+    "prompt": "A Graph activity log record names an app only by AppId. Where does the investigation get the app's display name?",
+    "options": [
+     "From the RequestUri of the request",
+     "From the sign-in record that issued the token",
+     "From the Scopes column of the request",
+     "From the UserAgent the client sent"
+    ],
+    "answer": 1,
+    "explanation": "The sign-in tables carry AppDisplayName; SignInActivityId in the Graph record matches UniqueTokenIdentifier in the sign-in record."
+   },
+   {
+    "type": "choice",
+    "prompt": "Sessions were revoked at 08:30. Why did a Graph request at 08:44 still get 200?",
+    "options": [
+     "Revocation only applies to interactive sign-ins",
+     "The grant removal undid the revocation",
+     "Its access token was issued at 07:59 and lasts an hour",
+     "Graph does not check tokens on GET requests"
+    ],
+    "answer": 2,
+    "explanation": "Revocation stops new tokens; an access token already issued works until it expires, an hour by default, unless the app is CAE capable."
+   },
+   {
+    "type": "choice",
+    "prompt": "What does a MicrosoftGraphActivityLogs record of POST /me/sendMail with status 202 leave out?",
+    "options": [
+     "Which app made the request",
+     "The address the request came from",
+     "The recipients and text of the message",
+     "When the token behind it was issued"
+    ],
+    "answer": 2,
+    "explanation": "The table has no column for the request body. Sent Items, a content search or the recipient's copy give the message itself."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which AADSTS error code did the app's refresh get after the revocation (digits only)?",
+    "accepted": [
+     "50173",
+     "AADSTS50173"
+    ],
+    "explanation": "AADSTS50173: the provided grant has expired due to it being revoked, a fresh auth token is needed."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which column of MicrosoftGraphActivityLogs joins to UniqueTokenIdentifier in the sign-in tables?",
+    "accepted": [
+     "SignInActivityId",
+     "the SignInActivityId column"
+    ],
+    "explanation": "Microsoft's example query joins on $left.SignInActivityId == $right.UniqueTokenIdentifier."
+   }
   ]
  },
  "tryit": {
@@ -167,6 +223,14 @@
     "prompt": "List your response steps for aokafor, in order.",
     "expected": "Password, then sessions, then MFA methods, consent grants checked even with no alert, rules (hidden included) and mailbox forwarding removed, each with the log record that confirms it.",
     "explanation": "The order keeps the attacker from signing back in while you clean up."
+   }
+  ],
+  "Part 4: Write the hunt for every app, not one": [
+   {
+    "type": "self",
+    "prompt": "Write your KQL for every app that sent mail through Graph in the last 7 days.",
+    "expected": "POST to a path ending in sendMail, joined to AADNonInteractiveUserSignInLogs on SignInActivityId and UniqueTokenIdentifier, counting distinct UserId and all requests by AppId and AppDisplayName.",
+    "explanation": "An app that sends as many users, or one with no sign-in name behind it, is the first to read."
    }
   ]
  }

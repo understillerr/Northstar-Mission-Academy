@@ -1,6 +1,6 @@
 # Lesson 23.7: Cloud incident response and cleanup
 
-Module 23: Cloud security · about 110 minutes · status: published · facts checked 2026-11-07
+Module 23: Cloud security · about 130 minutes · status: published · facts checked 2026-12-19
 
 ## Why this matters
 
@@ -19,7 +19,7 @@ The scenario runs December 10 to 11, 2026 (UTC) and is made up. 203.0.113.77 is 
 
 ## What you'll be able to do
 
-- Put cloud containment steps in a safe order and explain why a leaked key is deactivated, not deleted.
+- Put cloud containment steps in a safe order, explain why a leaked key is deactivated, not deleted, and use a CASB's discovery, activity log and governance actions for a SaaS account.
 - Contain a leaked Azure service principal secret from its sign-in and Activity Log records, and say what a managed identity changes.
 - Build an evidence summary for one access key: when, from where, in which regions, and what it changed.
 - Spot cost and quota signals of abuse, and know the limits of a threshold rule.
@@ -558,6 +558,100 @@ You do not need an AWS account for this course, and nothing here asks you to ope
 7. Why did the billing signal arrive late, and what should catch this kind of misuse sooner?
 8. A colleague asks why the teardown check keeps `snap-EXAMPLE0007` but removes `vol-EXAMPLE0007`. Explain it.
 
+## SaaS apps in the response: Defender for Cloud Apps
+
+### The problem
+
+The cloud evidence so far came from the platform: CloudTrail, sign-in logs, the Activity Log. Much of what an organization does in the cloud happens in software-as-a-service apps instead: mail, file sharing, CRM, and the free upload sites people find on their own. Each app keeps its own activity log, if anyone connected it, and none of them knows what the others saw. A **cloud access security broker** (CASB) brings them together: it discovers which apps are used, reads activity from the apps connected to it, and takes actions in them.
+
+### Discover, investigate, govern
+
+Microsoft's CASB is **Microsoft Defender for Cloud Apps**, in the Defender portal under Cloud Apps. Its pages give the three jobs.
+
+- **Discover.** Cloud Discovery reads traffic logs and matches them to the cloud app catalog: more than 31,000 apps, each scored from more than 90 risk factors in four groups, General, Security, Compliance and Legal, with each factor scored 0 to 10. Apps can be tagged Sanctioned or Unsanctioned; with the Defender for Endpoint integration turned on, unsanctioned apps get block indicators on devices.
+- **Investigate.** Microsoft's investigation page lists the questions: in the activity log, who is accessing the environment, from what addresses, and whether failed sign-ins come from expected places; in Files, what is shared publicly or with personal accounts; in Identities, which accounts are inactive or need MFA; in app connectors, which third-party apps are connected and with what access.
+- **Govern.** For users: *Suspend user* in an app, *Require user to sign in again*, which signs them out, and *Confirm user compromised*, which sets their Entra user risk to high so risk-based Conditional Access policies apply. For files: remove public sharing, remove external users, make private, quarantine and others. For OAuth apps in Google Workspace and Salesforce: *Revoke app* and notify the user. Every action is recorded in Cloud Apps, Governance log.
+
+### Worked example: one user, three views
+
+`casb.py` holds a day of made-up proxy traffic, akim's activity in two connected apps and a governance plan, and prints each view. Run it in this lesson's folder.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m23lab/ir
+# Write casb.py: a teaching model of a cloud app security broker's three views, shaped like Defender for Cloud Apps (made-up data)
+cat > casb.py <<'PY'
+#!/usr/bin/env python3
+"""Cloud Discovery, one user's activity across connected apps, and the governance actions that follow.
+A teaching model of Defender for Cloud Apps' documented views and actions, not the product. Made-up data."""
+import collections
+
+# Cloud Discovery: what the proxy saw, with a made-up catalog score and tag for each app
+CATALOG = {"Microsoft 365": (10, "Sanctioned"), "Box": (9, "Sanctioned"), "FileDrop Free": (3, "")}
+PROXY = [("FileDrop Free", "akim", 1900), ("FileDrop Free", "akim", 2100), ("Box", "akim", 40),
+         ("Microsoft 365", "akim", 120), ("Microsoft 365", "dana", 300), ("FileDrop Free", "dana", 2)]   # app, user, MB up
+print("Cloud Discovery:")
+usage = collections.defaultdict(lambda: [0, set()])
+for app, user, mb in PROXY:
+    usage[app][0] += mb
+    usage[app][1].add(user)
+for app, (mb, users) in sorted(usage.items(), key=lambda kv: -kv[1][0]):
+    score, tag = CATALOG[app]
+    print(f"  {app:14s} score {score:2d}  {mb:5d} MB up  users {', '.join(sorted(users))}  {tag or 'not reviewed'}")
+
+# Activity log: one user's last day in the connected apps
+ACTIVITY = [("09:02", "Microsoft 365", "akim", "Sign in", "192.0.2.10"),
+            ("09:40", "Box", "akim", "Download", "192.0.2.10"), ("09:41", "Box", "akim", "Download", "192.0.2.10"),
+            ("09:55", "Microsoft 365", "akim", "Share file", "q4-payroll.xlsx to akim.home@example.net"),
+            ("10:10", "Microsoft 365", "akim", "Sign in", "203.0.113.77")]
+print("Activity log, akim:")
+for t, app, _u, what, detail in ACTIVITY:
+    print(f"  {t} {app:14s} {what:11s} {detail}")
+
+# Governance: each action and what it does, as Microsoft's governance page describes them
+print("Governance plan:")
+for action, effect in [
+        ("Remove external users on q4-payroll.xlsx", "ends the share to the personal address"),
+        ("Require user to sign in again", "signs akim out of the app's sessions"),
+        ("Confirm user compromised", "sets akim's Entra user risk to high, so risk-based Conditional Access applies"),
+        ("Tag FileDrop Free as Unsanctioned", "with the Defender for Endpoint integration, block indicators on devices")]:
+    print(f"  - {action}: {effect}")
+PY
+# Run the three views
+python3 casb.py
+```
+
+Expected result:
+
+```text
+Cloud Discovery:
+  FileDrop Free  score  3   4002 MB up  users akim, dana  not reviewed
+  Microsoft 365  score 10    420 MB up  users akim, dana  Sanctioned
+  Box            score  9     40 MB up  users akim  Sanctioned
+Activity log, akim:
+  09:02 Microsoft 365  Sign in     192.0.2.10
+  09:40 Box            Download    192.0.2.10
+  09:41 Box            Download    192.0.2.10
+  09:55 Microsoft 365  Share file  q4-payroll.xlsx to akim.home@example.net
+  10:10 Microsoft 365  Sign in     203.0.113.77
+Governance plan:
+  - Remove external users on q4-payroll.xlsx: ends the share to the personal address
+  - Require user to sign in again: signs akim out of the app's sessions
+  - Confirm user compromised: sets akim's Entra user risk to high, so risk-based Conditional Access applies
+  - Tag FileDrop Free as Unsanctioned: with the Defender for Endpoint integration, block indicators on devices
+```
+
+Cloud Discovery puts an app nobody reviewed at the top: FileDrop Free, score 3, with almost 4 GB uploaded, nearly all of it by akim. The activity log fills in the day: two Box downloads, a payroll spreadsheet shared to a personal address at 09:55, and a sign-in from an address akim had not used, at 10:10. Two stories fit: an insider moving data out, or an attacker who took the account and is doing it. The response doesn't have to choose yet. Removing the external share and signing akim out stop the leak either way; *Confirm user compromised* lets the identity side, Conditional Access, take over; unsanctioning the upload site stops the next transfer from managed devices.
+
+What the CASB can't say is what was in the 4 GB that went to FileDrop Free. That needs the endpoint and proxy evidence from earlier in this lesson, preserved before anyone asks akim.
+
+### Check your understanding
+
+9. Why does the plan remove the external share and sign akim out before deciding whether this is an insider or a compromised account?
+10. FileDrop Free is tagged Unsanctioned. What does that stop, and what does it not stop?
+
 ## Common mistakes
 
 **Deleting the leaked key first.** Deactivate it, keep the ID, and delete only after the investigation. Then deny the sessions issued from it: deactivation alone does not end them. In Azure, disable the service principal rather than deleting the application.
@@ -768,6 +862,7 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 - Look for persistence such as new users and keys, and report unlogged data access as unlogged.
 - Cost anomalies and quotas are late but useful signals; quotas cap what a stolen key can launch.
 - Teardown is verified against an all-region inventory, with evidence kept on purpose.
+- SaaS apps keep their own logs; a CASB such as Defender for Cloud Apps discovers which apps are used, reads activity from connected apps and acts in them: remove a share, sign a user out, confirm a user compromised so Conditional Access applies, or unsanction an app.
 
 ### Key terms
 
@@ -777,6 +872,7 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 - **Cost anomaly:** cloud spending that departs sharply from a resource's normal pattern, used as a signal of misuse or misconfiguration.
 - **Service quota:** a provider-set maximum on resources or operations per account or region, many of them adjustable on request.
 - **Teardown:** the deliberate removal of cloud resources no longer needed, verified against an inventory so nothing is left running, billing or exposed.
+- **Cloud access security broker:** A service that discovers which cloud apps an organization uses, reads activity from the apps connected to it and takes governance actions in them; Microsoft's is Defender for Cloud Apps.
 
 ## Check your answers
 
@@ -788,6 +884,9 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 6. **The attacker may hold temporary credentials that outlive the deactivation.** Deny the sessions issued before containment (for an IAM user, a deny-all policy on `aws:TokenIssueTime`), and search for the temporary key's ID as well as the original one.
 7. **Billing data lags.** AWS documents runs about three times a day with up to 24 hours of delay; audit-log and posture checks catch it sooner.
 8. **The snapshot is tagged evidence for the case; the volume is untagged and idle.** Evidence is kept with an owner until the case closes; everything else unneeded is removed.
+
+9. **Because both stop the harm whichever story is true.** A share to a personal address leaks data whether akim or an attacker made it, and signing the account out ends an attacker's session as well as an insider's. Deciding between the two takes interviews and evidence; containment shouldn't wait for it.
+10. **It stops managed devices reaching the site, not what already left.** With the Defender for Endpoint integration, unsanctioned apps get block indicators, so the next upload from a managed device fails. The 4 GB already uploaded stays there, and an unmanaged device or another site isn't covered.
 
 **Try it answers.**
 
@@ -823,6 +922,9 @@ Sources checked as of November 19, 2026. The Azure sources (Microsoft Learn) wer
 - Microsoft Learn, [Microsoft Entra data retention](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-reports-data-retention) (updated January 6, 2026): audit and sign-in logs kept 7 days on Free and 30 days on P1 and P2.
 - Microsoft Learn, [Monitor Azure Blob Storage](https://learn.microsoft.com/en-us/azure/storage/blobs/monitor-blob-storage) (updated July 15, 2026): resource logs not collected until a diagnostic setting is created.
 - Microsoft Learn, [Manage account access keys](https://learn.microsoft.com/en-us/azure/storage/common/storage-account-keys-manage) (updated August 11, 2026): regenerating a key revokes the SAS signed with it.
+- Microsoft Learn, [Investigate cloud app risks and suspicious activity](https://learn.microsoft.com/en-us/defender-cloud-apps/investigate) (updated July 3, 2026; read December 19, 2026): the activity log, Files, Identities, app connectors and Cloud Discovery questions, and the user actions.
+- Microsoft Learn, [Governing connected apps](https://learn.microsoft.com/en-us/defender-cloud-apps/governance-actions) (updated July 3, 2026; read December 19, 2026): Suspend user, Require user to sign in again, Confirm user compromised, the file actions, Revoke app and the governance log.
+- Microsoft Learn, [Find your cloud app and calculate risk scores](https://learn.microsoft.com/en-us/defender-cloud-apps/risk-score) (updated July 3, 2026; read December 19, 2026): more than 31,000 apps, more than 90 risk factors, 0 to 10 per factor, the four categories, Sanctioned and Unsanctioned tags and block indicators through Defender for Endpoint.
 
 ---
 

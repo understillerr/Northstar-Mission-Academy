@@ -3,7 +3,7 @@
 A free, offline cybersecurity engineering course: 32 modules and 264 lessons with hands-on labs, Missions and
 capstones, in a desktop app that runs from this folder. Everything it teaches uses free software.
 
-The whole course is about 480 hours of lessons. Role tracks cut it to the 70 to 76 lessons one entry-level job leans
+The whole course is about 483 hours of lessons. Role tracks cut it to the 70 to 76 lessons one entry-level job leans
 on, and the app maps lessons to the Security+, CySA+ and SC-200 exams.
 
 ## Start learning

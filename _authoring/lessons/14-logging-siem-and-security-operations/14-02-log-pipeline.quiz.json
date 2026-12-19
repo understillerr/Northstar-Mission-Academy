@@ -1,384 +1,431 @@
 {
-  "lesson": "log-pipeline",
-  "sections": {
-    "Collection and normalization": [
-      {
-        "type": "choice",
-        "prompt": "A syslog message starts with <86>. Which facility and severity does that encode? (Facility 10 is authpriv.)",
-        "options": [
-          "Facility 8 (authpriv), severity 6 (informational)",
-          "Facility 6, severity 10 (authpriv)",
-          "Facility 10 (authpriv), severity 8 (debug)",
-          "Facility 10 (authpriv), severity 6 (informational)"
-        ],
-        "answer": 3,
-        "explanation": "86 = 10 x 8 + 6. Divide by 8 for the facility; the remainder is the severity."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why is RFC 3164's timestamp format a problem for investigations?",
-        "options": [
-          "It counts seconds since 1970, which people can't read",
-          "It has no year and no time zone, so the collector must guess both",
-          "It records time to the minute only, losing seconds",
-          "It uses the collector's clock instead of the source's"
-        ],
-        "answer": 1,
-        "explanation": "A wrong zone guess shifts events by hours and reorders the timeline."
-      },
-      {
-        "type": "choice",
-        "prompt": "What did the normalizer do about it?",
-        "options": [
-          "Assumed the lab's year and zone, and marked the event time_assumed: true",
-          "Dropped every RFC 3164 event as unparseable",
-          "Replaced the event time with the ingestion time",
-          "Asked the sending device for its time zone"
-        ],
-        "answer": 0,
-        "explanation": "The real fix is to switch the source to RFC 5424 or another format with full timestamps."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why should a normalizer count and report lines it can't parse, rather than skip them?",
-        "options": [
-          "Counting them makes the parser itself run faster",
-          "A silently skipped line is lost evidence and a hidden health problem",
-          "Unparsed lines are the only lines attackers write",
-          "The SIEM licence is billed by failed lines"
-        ],
-        "answer": 1,
-        "explanation": "Dropping them makes the logs look complete when they aren't."
-      }
+ "lesson": "log-pipeline",
+ "sections": {
+  "Collection and normalization": [
+   {
+    "type": "choice",
+    "prompt": "A syslog message starts with <86>. Which facility and severity does that encode? (Facility 10 is authpriv.)",
+    "options": [
+     "Facility 8 (authpriv), severity 6 (informational)",
+     "Facility 6, severity 10 (authpriv)",
+     "Facility 10 (authpriv), severity 8 (debug)",
+     "Facility 10 (authpriv), severity 6 (informational)"
     ],
-    "Time, delay and duplication": [
-      {
-        "type": "choice",
-        "prompt": "A source's events consistently arrive with a delay of minus 30 seconds. What's wrong, and what's the fix?",
-        "options": [
-          "Its clock is about 30 seconds slow; fix its NTP sync",
-          "The collector buffers 30 seconds; flush it",
-          "The network adds 30 seconds; nothing to fix",
-          "Its clock is about 30 seconds fast; fix its NTP sync"
-        ],
-        "answer": 3,
-        "explanation": "Its events \"arrive before they happen\". Correct its times before correlation until then."
-      },
-      {
-        "type": "choice",
-        "prompt": "A rule alerts on 5 or more failed sign-ins in 10 minutes. How can at-least-once delivery without deduplication cause a false alert?",
-        "options": [
-          "A retried batch turns 3 real failures into 6 events, crossing 5",
-          "A retried batch deletes 3 failures, dropping below 5",
-          "Duplicates change the user name, so two users are counted",
-          "Duplicates move events outside the 10-minute window"
-        ],
-        "answer": 0,
-        "explanation": "Without deduplication every retry counts again."
-      },
-      {
-        "type": "choice",
-        "prompt": "How could late events make the same rule miss an attack?",
-        "options": [
-          "Late events are dropped by the duplicate check",
-          "Late events are counted twice and the rule overflows",
-          "3 arrive on time and 3 come 20 minutes late; a window by ingestion time sees only 3",
-          "Late events reset the rule's counter to zero"
-        ],
-        "answer": 2,
-        "explanation": "The rule never sees 5 in one window."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why does the duplicate check leave the ingestion time out of the hash?",
-        "options": [
-          "A retry of the same event arrives at a different ingestion time",
-          "Ingestion time is always identical, so it adds nothing",
-          "The hash function can't read timestamps",
-          "Ingestion time is private and mustn't be hashed"
-        ],
-        "answer": 0,
-        "explanation": "Including it would make every retry look unique."
-      }
+    "answer": 3,
+    "explanation": "86 = 10 x 8 + 6. Divide by 8 for the facility; the remainder is the severity."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is RFC 3164's timestamp format a problem for investigations?",
+    "options": [
+     "It counts seconds since 1970, which people can't read",
+     "It has no year and no time zone, so the collector must guess both",
+     "It records time to the minute only, losing seconds",
+     "It uses the collector's clock instead of the source's"
     ],
-    "Health monitoring": [
-      {
-        "type": "choice",
-        "prompt": "Why can't \"alert if no events in 10 minutes\" be the same threshold for every source?",
-        "options": [
-          "Some sources record no timestamps at all",
-          "Only the vendor may set alert thresholds",
-          "Sources have very different normal rates",
-          "Every source batches its events hourly"
-        ],
-        "answer": 2,
-        "explanation": "A domain controller writes constantly; the portal's export log can be quiet for an hour overnight."
-      },
-      {
-        "type": "choice",
-        "prompt": "proxy01 passed the last-seen check but failed the volume check. Which is a realistic cause?",
-        "options": [
-          "The busier of two proxy nodes stopped forwarding, so only part is logged",
-          "proxy01's clock drifted, so its events arrived late",
-          "proxy01 rebooted and is now logging every event twice",
-          "The volume check read the wrong time zone"
-        ],
-        "answer": 0,
-        "explanation": "Or a changed forwarder filter now drops most events."
-      },
-      {
-        "type": "choice",
-        "prompt": "What could an attacker do with the same situation?",
-        "options": [
-          "Flood proxy01 until the last-seen check fails",
-          "Change proxy01's clock to hide the events",
-          "Nothing: a passing last-seen means all traffic is logged",
-          "Use the silent node, or disable its forwarder, and leave no proxy record"
-        ],
-        "answer": 3,
-        "explanation": "While the dashboard still shows proxy01 as active."
-      },
-      {
-        "type": "choice",
-        "prompt": "A parse-error spike appears the morning after a portal upgrade. What should the SOC do?",
-        "options": [
-          "Raise the parse-error threshold until the alert stops",
-          "Open a parser ticket, search the raw events, treat it as reduced visibility",
-          "Roll back the portal upgrade without asking anyone",
-          "Ignore it, since detections read raw events anyway"
-        ],
-        "answer": 1,
-        "explanation": "Detections on normalized fields can't see the portal's events at all, including B5 export monitoring."
-      }
-    ]
-  },
-  "tryit": {
-    "Part 1: Normalize a Windows event recorded in UTC": [
-      {
-        "type": "fill",
-        "prompt": "What time does the dc02 event get?",
-        "accepted": [
-          "2026-11-05T02:14:09Z",
-          "02:14:09Z"
-        ],
-        "explanation": "With offset +00:00, 02:14:09 is already UTC."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why is it seven hours from the dc01 event with the same TimeCreated?",
-        "options": [
-          "dc01 was at -07:00 and became 09:14:09Z; dc02's +00:00 isn't shifted",
-          "dc02's clock is seven hours slow and needs NTP",
-          "The normalizer adds seven hours to Windows events",
-          "dc01 recorded local time with no offset at all"
-        ],
-        "answer": 0,
-        "explanation": "Every source must record its offset, or use UTC."
-      }
+    "answer": 1,
+    "explanation": "A wrong zone guess shifts events by hours and reorders the timeline."
+   },
+   {
+    "type": "choice",
+    "prompt": "What did the normalizer do about it?",
+    "options": [
+     "Assumed the lab's year and zone, and marked the event time_assumed: true",
+     "Dropped every RFC 3164 event as unparseable",
+     "Replaced the event time with the ingestion time",
+     "Asked the sending device for its time zone"
     ],
-    "Part 2: Read only the normalizer's report": [
-      {
-        "type": "fill",
-        "prompt": "Which line fails to parse?",
-        "accepted": [
-          "5",
-          "five"
-        ],
-        "explanation": "PARSE ERROR line 5 (firewall): ValueError; parsed 4, failed 1."
-      },
-      {
-        "type": "choice",
-        "prompt": "What would you check first on the device that sent it?",
-        "options": [
-          "Its free disk space and its CPU load",
-          "Its log output format and its forwarder configuration",
-          "Its NTP servers and its time zone",
-          "Its local user accounts and passwords"
-        ],
-        "answer": 1,
-        "explanation": "A wrong template, a firmware update, or a different device type sending to this input."
-      }
+    "answer": 0,
+    "explanation": "The real fix is to switch the source to RFC 5424 or another format with full timestamps."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why should a normalizer count and report lines it can't parse, rather than skip them?",
+    "options": [
+     "Counting them makes the parser itself run faster",
+     "A silently skipped line is lost evidence and a hidden health problem",
+     "Unparsed lines are the only lines attackers write",
+     "The SIEM licence is billed by failed lines"
     ],
-    "Part 3: Recheck health after the portal fix": [
-      {
-        "type": "choice",
-        "prompt": "What does the portal01 line report now?",
-        "options": [
-          "FAIL: no events for 120 minutes",
-          "FAIL: volume far below expected",
-          "FAIL: parse errors above 5%",
-          "ok: volume and last-seen are normal"
-        ],
-        "answer": 3,
-        "explanation": "portal01  ok."
-      },
-      {
-        "type": "fill",
-        "prompt": "How many events per hour does portal01 show?",
-        "accepted": [
-          "38",
-          "38 per hour"
-        ],
-        "explanation": "Last seen 29 minutes ago, within the 120-minute limit."
-      }
+    "answer": 1,
+    "explanation": "Dropping them makes the logs look complete when they aren't."
+   }
+  ],
+  "Time, delay and duplication": [
+   {
+    "type": "choice",
+    "prompt": "A source's events consistently arrive with a delay of minus 30 seconds. What's wrong, and what's the fix?",
+    "options": [
+     "Its clock is about 30 seconds slow; fix its NTP sync",
+     "The collector buffers 30 seconds; flush it",
+     "The network adds 30 seconds; nothing to fix",
+     "Its clock is about 30 seconds fast; fix its NTP sync"
     ],
-    "Part 4: Send your own syslog message, then lose one": [
-      {
-        "type": "fill",
-        "prompt": "What priority value appears for local0 (16) and err (3)?",
-        "accepted": [
-          "131",
-          "<131>"
-        ],
-        "explanation": "16 x 8 = 128, plus 3."
-      },
-      {
-        "type": "fill",
-        "prompt": "How many copies did the stopped collector save of the second message?",
-        "accepted": [
-          "0",
-          "zero"
-        ],
-        "explanation": "It wasn't listening."
-      },
-      {
-        "type": "choice",
-        "prompt": "Did logger report an error, and where is the message?",
-        "options": [
-          "No error; UDP has no acknowledgment, so the message is simply gone",
-          "Yes, logger printed Connection refused",
-          "No error; it waits in a local queue for the collector",
-          "Yes, and the message went to /var/log/syslog instead"
-        ],
-        "answer": 0,
-        "explanation": "Which is why plain UDP across networks is a common mistake."
-      }
+    "answer": 3,
+    "explanation": "Its events \"arrive before they happen\". Correct its times before correlation until then."
+   },
+   {
+    "type": "choice",
+    "prompt": "A rule alerts on 5 or more failed sign-ins in 10 minutes. How can at-least-once delivery without deduplication cause a false alert?",
+    "options": [
+     "A retried batch turns 3 real failures into 6 events, crossing 5",
+     "A retried batch deletes 3 failures, dropping below 5",
+     "Duplicates change the user name, so two users are counted",
+     "Duplicates move events outside the 10-minute window"
     ],
-    "Part 5: Put events in order, and catch a retried batch": [
-      {
-        "type": "choice",
-        "prompt": "What must you do before building a timeline from ws07?",
-        "options": [
-          "Delete ws07's events, since its clock is wrong",
-          "Sort ws07's events by ingestion time instead",
-          "Correct its times by about 421 seconds and note the correction",
-          "Nothing: event time is always authoritative"
-        ],
-        "answer": 2,
-        "explanation": "ws07's clock is about seven minutes fast."
-      },
-      {
-        "type": "choice",
-        "prompt": "In the duplicate check, which new line is dropped?",
-        "options": [
-          "The retried laptop12 line: same source, time and message",
-          "The new dc01 line: the same second as another",
-          "Both lines, since they arrived in one batch",
-          "Neither line, since their ingestion times differ"
-        ],
-        "answer": 0,
-        "explanation": "The dc01 line names a different address, so it's a different event."
-      },
-      {
-        "type": "fill",
-        "prompt": "The script ends \"kept N of 9 events\". What is N?",
-        "accepted": [
-          "6",
-          "six"
-        ],
-        "explanation": "kept 6 of 9 events."
-      }
+    "answer": 0,
+    "explanation": "Without deduplication every retry counts again."
+   },
+   {
+    "type": "choice",
+    "prompt": "How could late events make the same rule miss an attack?",
+    "options": [
+     "Late events are dropped by the duplicate check",
+     "Late events are counted twice and the rule overflows",
+     "3 arrive on time and 3 come 20 minutes late; a window by ingestion time sees only 3",
+     "Late events reset the rule's counter to zero"
     ],
-    "Part 6: See how your own system stores a syslog message": [
-      {
-        "type": "fill",
-        "prompt": "What SYSLOG_FACILITY does the journal store for local4?",
-        "accepted": [
-          "20",
-          "twenty"
-        ],
-        "explanation": "PRIORITY is 5 (notice)."
-      },
-      {
-        "type": "choice",
-        "prompt": "Which priority value do those two numbers make?",
-        "options": [
-          "131",
-          "160",
-          "165",
-          "25"
-        ],
-        "answer": 2,
-        "explanation": "20 x 8 + 5, the same as the portal line in the first worked example."
-      },
-      {
-        "type": "choice",
-        "prompt": "If a forwarder shipped both copies, what would the central store see?",
-        "options": [
-          "Every event twice, in two formats; forward from one place per host",
-          "Nothing extra; the store drops repeats by raw-text hash",
-          "Only the journal copy, since rsyslog can't forward",
-          "One merged event holding both formats' fields"
-        ],
-        "answer": 0,
-        "explanation": "A raw-text hash wouldn't match across the two formats."
-      }
+    "answer": 2,
+    "explanation": "The rule never sees 5 in one window."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does the duplicate check leave the ingestion time out of the hash?",
+    "options": [
+     "A retry of the same event arrives at a different ingestion time",
+     "Ingestion time is always identical, so it adds nothing",
+     "The hash function can't read timestamps",
+     "Ingestion time is private and mustn't be hashed"
     ],
-    "Part 7: Decide what to do about the health report": [
-      {
-        "type": "choice",
-        "prompt": "(a) Which problem do you deal with first?",
-        "options": [
-          "portal01: 37 of 38 events failed to parse",
-          "ws07: its clock is about seven minutes fast",
-          "proxy01: its volume is below normal",
-          "dc02: a DC silent since 07:41 on a morning of suspicious sign-ins"
-        ],
-        "answer": 3,
-        "explanation": "Missing sign-in evidence, and maybe an attacker who stopped the Event Log service."
-      },
-      {
-        "type": "choice",
-        "prompt": "(b) Who needs to hear about it now?",
-        "options": [
-          "The portal vendor's support line, by ticket",
-          "The senior analyst or incident lead on shift",
-          "dc02's users, so they can check their sign-ins",
-          "Nobody until the next scheduled shift handoff"
-        ],
-        "answer": 1,
-        "explanation": "Hand them the health output, the times and the jlee events; ask dc02's owner to check the server."
-      },
-      {
-        "type": "choice",
-        "prompt": "(c) What do you collect next?",
-        "options": [
-          "dc02's local Security log from 07:41, and whether it was cleared",
-          "proxy01's records of jlee's traffic",
-          "ws07's NTP configuration file",
-          "portal01's parser source code"
-        ],
-        "answer": 0,
-        "explanation": "Meanwhile use dc01 and the firewall for jlee's activity."
-      },
-      {
-        "type": "choice",
-        "prompt": "(d) Raise portal01's parse-error limit from 5% to 100%?",
-        "options": [
-          "Yes: the alert has fired too often to be useful",
-          "No: 37 of 38 failed is a real fault, and 100% would never fire",
-          "Yes, but only until the portal parser is fixed",
-          "No: lower the limit to 1% so it fires sooner"
-        ],
-        "answer": 1,
-        "explanation": "Tune a threshold when it fires on normal behavior, not when it reports a real fault."
-      },
-      {
-        "type": "self",
-        "prompt": "Write your four-part note.",
-        "expected": "(a) dc02 first. (b) Senior analyst or incident lead now, with the health output, times and jlee events; dc02's owner checks the server, Event Log service and forwarder. (c) dc02's local Security log from 07:41 and whether it was cleared; dc01 and the firewall meanwhile; then tickets for proxy01, portal01's parser and ws07's NTP. (d) Don't raise the limit; fix the parser.",
-        "explanation": "Not scored. Check the order, the evidence and where it lives, and the threshold."
-      }
-    ]
-  }
+    "answer": 0,
+    "explanation": "Including it would make every retry look unique."
+   }
+  ],
+  "Health monitoring": [
+   {
+    "type": "choice",
+    "prompt": "Why can't \"alert if no events in 10 minutes\" be the same threshold for every source?",
+    "options": [
+     "Some sources record no timestamps at all",
+     "Only the vendor may set alert thresholds",
+     "Sources have very different normal rates",
+     "Every source batches its events hourly"
+    ],
+    "answer": 2,
+    "explanation": "A domain controller writes constantly; the portal's export log can be quiet for an hour overnight."
+   },
+   {
+    "type": "choice",
+    "prompt": "proxy01 passed the last-seen check but failed the volume check. Which is a realistic cause?",
+    "options": [
+     "The busier of two proxy nodes stopped forwarding, so only part is logged",
+     "proxy01's clock drifted, so its events arrived late",
+     "proxy01 rebooted and is now logging every event twice",
+     "The volume check read the wrong time zone"
+    ],
+    "answer": 0,
+    "explanation": "Or a changed forwarder filter now drops most events."
+   },
+   {
+    "type": "choice",
+    "prompt": "What could an attacker do with the same situation?",
+    "options": [
+     "Flood proxy01 until the last-seen check fails",
+     "Change proxy01's clock to hide the events",
+     "Nothing: a passing last-seen means all traffic is logged",
+     "Use the silent node, or disable its forwarder, and leave no proxy record"
+    ],
+    "answer": 3,
+    "explanation": "While the dashboard still shows proxy01 as active."
+   },
+   {
+    "type": "choice",
+    "prompt": "A parse-error spike appears the morning after a portal upgrade. What should the SOC do?",
+    "options": [
+     "Raise the parse-error threshold until the alert stops",
+     "Open a parser ticket, search the raw events, treat it as reduced visibility",
+     "Roll back the portal upgrade without asking anyone",
+     "Ignore it, since detections read raw events anyway"
+    ],
+    "answer": 1,
+    "explanation": "Detections on normalized fields can't see the portal's events at all, including B5 export monitoring."
+   }
+  ],
+  "Collection rules and data tiers in a cloud SIEM": [
+   {
+    "type": "choice",
+    "prompt": "Which Windows Security event set keeps sign-ins and failed sign-ins but leaves out sign-outs (4634)?",
+    "options": [
+     "All events",
+     "Common",
+     "Minimal",
+     "AppLocker"
+    ],
+    "answer": 2,
+    "explanation": "Microsoft's page: Minimal covers events that may show a breach, such as 4624 and 4625, and leaves out 4634."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which XPath function does Windows event log filtering not support?",
+    "options": [
+     "position",
+     "Band",
+     "timediff",
+     "starts-with"
+    ],
+    "answer": 3,
+    "explanation": "position, Band and timediff work; starts-with and contains aren't supported."
+   },
+   {
+    "type": "choice",
+    "prompt": "Where does a summary rule write its results?",
+    "options": [
+     "Back into the source table",
+     "A custom _CL table on the Analytics plan",
+     "An Auxiliary table in the lake",
+     "A workbook's JSON"
+    ],
+    "answer": 1,
+    "explanation": "Summary results go to custom tables with the Analytics data plan, where they are fast to query."
+   },
+   {
+    "type": "fill",
+    "prompt": "What suffix does a new analytics-tier table created by a KQL job get?",
+    "accepted": [
+     "_KQL_CL",
+     "KQL_CL"
+    ],
+    "explanation": "Microsoft's page: when a KQL job creates a new table, its name ends in _KQL_CL."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Normalize a Windows event recorded in UTC": [
+   {
+    "type": "fill",
+    "prompt": "What time does the dc02 event get?",
+    "accepted": [
+     "2026-11-05T02:14:09Z",
+     "02:14:09Z"
+    ],
+    "explanation": "With offset +00:00, 02:14:09 is already UTC."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why is it seven hours from the dc01 event with the same TimeCreated?",
+    "options": [
+     "dc01 was at -07:00 and became 09:14:09Z; dc02's +00:00 isn't shifted",
+     "dc02's clock is seven hours slow and needs NTP",
+     "The normalizer adds seven hours to Windows events",
+     "dc01 recorded local time with no offset at all"
+    ],
+    "answer": 0,
+    "explanation": "Every source must record its offset, or use UTC."
+   }
+  ],
+  "Part 2: Read only the normalizer's report": [
+   {
+    "type": "fill",
+    "prompt": "Which line fails to parse?",
+    "accepted": [
+     "5",
+     "five"
+    ],
+    "explanation": "PARSE ERROR line 5 (firewall): ValueError; parsed 4, failed 1."
+   },
+   {
+    "type": "choice",
+    "prompt": "What would you check first on the device that sent it?",
+    "options": [
+     "Its free disk space and its CPU load",
+     "Its log output format and its forwarder configuration",
+     "Its NTP servers and its time zone",
+     "Its local user accounts and passwords"
+    ],
+    "answer": 1,
+    "explanation": "A wrong template, a firmware update, or a different device type sending to this input."
+   }
+  ],
+  "Part 3: Recheck health after the portal fix": [
+   {
+    "type": "choice",
+    "prompt": "What does the portal01 line report now?",
+    "options": [
+     "FAIL: no events for 120 minutes",
+     "FAIL: volume far below expected",
+     "FAIL: parse errors above 5%",
+     "ok: volume and last-seen are normal"
+    ],
+    "answer": 3,
+    "explanation": "portal01  ok."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many events per hour does portal01 show?",
+    "accepted": [
+     "38",
+     "38 per hour"
+    ],
+    "explanation": "Last seen 29 minutes ago, within the 120-minute limit."
+   }
+  ],
+  "Part 4: Send your own syslog message, then lose one": [
+   {
+    "type": "fill",
+    "prompt": "What priority value appears for local0 (16) and err (3)?",
+    "accepted": [
+     "131",
+     "<131>"
+    ],
+    "explanation": "16 x 8 = 128, plus 3."
+   },
+   {
+    "type": "fill",
+    "prompt": "How many copies did the stopped collector save of the second message?",
+    "accepted": [
+     "0",
+     "zero"
+    ],
+    "explanation": "It wasn't listening."
+   },
+   {
+    "type": "choice",
+    "prompt": "Did logger report an error, and where is the message?",
+    "options": [
+     "No error; UDP has no acknowledgment, so the message is simply gone",
+     "Yes, logger printed Connection refused",
+     "No error; it waits in a local queue for the collector",
+     "Yes, and the message went to /var/log/syslog instead"
+    ],
+    "answer": 0,
+    "explanation": "Which is why plain UDP across networks is a common mistake."
+   }
+  ],
+  "Part 5: Put events in order, and catch a retried batch": [
+   {
+    "type": "choice",
+    "prompt": "What must you do before building a timeline from ws07?",
+    "options": [
+     "Delete ws07's events, since its clock is wrong",
+     "Sort ws07's events by ingestion time instead",
+     "Correct its times by about 421 seconds and note the correction",
+     "Nothing: event time is always authoritative"
+    ],
+    "answer": 2,
+    "explanation": "ws07's clock is about seven minutes fast."
+   },
+   {
+    "type": "choice",
+    "prompt": "In the duplicate check, which new line is dropped?",
+    "options": [
+     "The retried laptop12 line: same source, time and message",
+     "The new dc01 line: the same second as another",
+     "Both lines, since they arrived in one batch",
+     "Neither line, since their ingestion times differ"
+    ],
+    "answer": 0,
+    "explanation": "The dc01 line names a different address, so it's a different event."
+   },
+   {
+    "type": "fill",
+    "prompt": "The script ends \"kept N of 9 events\". What is N?",
+    "accepted": [
+     "6",
+     "six"
+    ],
+    "explanation": "kept 6 of 9 events."
+   }
+  ],
+  "Part 6: See how your own system stores a syslog message": [
+   {
+    "type": "fill",
+    "prompt": "What SYSLOG_FACILITY does the journal store for local4?",
+    "accepted": [
+     "20",
+     "twenty"
+    ],
+    "explanation": "PRIORITY is 5 (notice)."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which priority value do those two numbers make?",
+    "options": [
+     "131",
+     "160",
+     "165",
+     "25"
+    ],
+    "answer": 2,
+    "explanation": "20 x 8 + 5, the same as the portal line in the first worked example."
+   },
+   {
+    "type": "choice",
+    "prompt": "If a forwarder shipped both copies, what would the central store see?",
+    "options": [
+     "Every event twice, in two formats; forward from one place per host",
+     "Nothing extra; the store drops repeats by raw-text hash",
+     "Only the journal copy, since rsyslog can't forward",
+     "One merged event holding both formats' fields"
+    ],
+    "answer": 0,
+    "explanation": "A raw-text hash wouldn't match across the two formats."
+   }
+  ],
+  "Part 7: Decide what to do about the health report": [
+   {
+    "type": "choice",
+    "prompt": "(a) Which problem do you deal with first?",
+    "options": [
+     "portal01: 37 of 38 events failed to parse",
+     "ws07: its clock is about seven minutes fast",
+     "proxy01: its volume is below normal",
+     "dc02: a DC silent since 07:41 on a morning of suspicious sign-ins"
+    ],
+    "answer": 3,
+    "explanation": "Missing sign-in evidence, and maybe an attacker who stopped the Event Log service."
+   },
+   {
+    "type": "choice",
+    "prompt": "(b) Who needs to hear about it now?",
+    "options": [
+     "The portal vendor's support line, by ticket",
+     "The senior analyst or incident lead on shift",
+     "dc02's users, so they can check their sign-ins",
+     "Nobody until the next scheduled shift handoff"
+    ],
+    "answer": 1,
+    "explanation": "Hand them the health output, the times and the jlee events; ask dc02's owner to check the server."
+   },
+   {
+    "type": "choice",
+    "prompt": "(c) What do you collect next?",
+    "options": [
+     "dc02's local Security log from 07:41, and whether it was cleared",
+     "proxy01's records of jlee's traffic",
+     "ws07's NTP configuration file",
+     "portal01's parser source code"
+    ],
+    "answer": 0,
+    "explanation": "Meanwhile use dc01 and the firewall for jlee's activity."
+   },
+   {
+    "type": "choice",
+    "prompt": "(d) Raise portal01's parse-error limit from 5% to 100%?",
+    "options": [
+     "Yes: the alert has fired too often to be useful",
+     "No: 37 of 38 failed is a real fault, and 100% would never fire",
+     "Yes, but only until the portal parser is fixed",
+     "No: lower the limit to 1% so it fires sooner"
+    ],
+    "answer": 1,
+    "explanation": "Tune a threshold when it fires on normal behavior, not when it reports a real fault."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your four-part note.",
+    "expected": "(a) dc02 first. (b) Senior analyst or incident lead now, with the health output, times and jlee events; dc02's owner checks the server, Event Log service and forwarder. (c) dc02's local Security log from 07:41 and whether it was cleared; dc01 and the firewall meanwhile; then tickets for proxy01, portal01's parser and ws07's NTP. (d) Don't raise the limit; fix the parser.",
+    "explanation": "Not scored. Check the order, the evidence and where it lives, and the threshold."
+   }
+  ]
+ }
 }

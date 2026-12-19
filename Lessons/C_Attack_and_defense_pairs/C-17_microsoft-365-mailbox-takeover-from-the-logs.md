@@ -1,6 +1,6 @@
 # Lesson C.17: Microsoft 365 mailbox takeover from the logs
 
-Elective C: Attack and defense pairs · about 85 minutes · status: published · facts checked 2026-12-12
+Elective C: Attack and defense pairs · about 105 minutes · status: published · facts checked 2026-12-19
 
 ## Why this matters
 
@@ -27,6 +27,7 @@ Everything runs as your ordinary user in WSL (Python 3, standard library only), 
 - Read a takeover from four logs as one timeline, and tell the attacker's records from the user's own on the same account.
 - Write detections for a replayed session, hiding and forwarding rules, risky consent, and mail read from a new address, and check that an ordinary week raises none of them.
 - Close every door in order (password, sessions, rules, consent grants), set the two tenant controls, and show which steps of a second attack they stop and which they only make visible.
+- Follow a consented app through the Microsoft Graph activity logs, join its requests to the sign-ins that issued its tokens, and say when its access really ended.
 
 ## Following a mailbox takeover through the sign-in, audit and mailbox logs
 
@@ -541,6 +542,208 @@ The chain stopped at step 1. The model writes what such an attempt looks like to
 5. Why does the response revoke sessions after the password reset instead of relying on the reset alone?
 6. On December 9 the consent alert was gone. Why, and would it be gone in a real tenant that had set user consent to verified publishers after the first attack but not removed the grant?
 
+## What the consented app did, from the Microsoft Graph activity logs
+
+### The problem
+
+The response on the morning of December 9 ran in Microsoft's order: password at 08:29, sessions at 08:30, the Mail Sync Helper grant at 08:34. The security lead now asks two things the four logs can't answer. What did the app do with `Mail.Read` and `Mail.Send` between the consent at 10:58 on December 8 and the end of the response? And did it stop the moment the doors closed? The Entra audit log has the consent and nothing after it. The app doesn't sign in like a person and doesn't make inbox rules: it calls Microsoft Graph, the web API in front of Microsoft 365 mail, files and directory data, with the tokens the consent gave it.
+
+### One request, one record
+
+**Microsoft Graph activity logs** are, in Microsoft's words, an audit trail of all HTTP requests that the Microsoft Graph service receives and processes for a tenant: line-of-business apps, scripts and SDKs, and Microsoft's own apps such as Outlook and Teams. They are not on until an administrator turns them on. Microsoft's overview asks for a Microsoft Entra ID P1 or P2 licence and an administrator (Security Administrator is the least privileged role that can) who makes a diagnostic setting in Azure Monitor that sends them to a Log Analytics workspace, where they are the `MicrosoftGraphActivityLogs` table, to a storage account, or to an event hub for another SIEM. There is nothing to read for the time before that setting existed. The page's own estimate is about 15 GiB a month in Log Analytics for a tenant of 1,000 users, paid as Azure usage, and the diagnostic setting can't filter what is sent. Most events arrive within 30 minutes; some take up to 2 hours.
+
+The columns that matter for one app:
+
+| Column | What it holds |
+|---|---|
+| `RequestMethod`, `RequestUri`, `ResponseStatusCode` | What was asked, of which resource, and the answer |
+| `AppId`, `ServicePrincipalId` | Which app, and its service principal in this tenant. IDs only: the name comes from the sign-in log |
+| `UserId` | Whose data, for a delegated token |
+| `IPAddress`, `UserAgent` | Where the request came from, and the client it said it was |
+| `Scopes`, `Roles` | The scopes and roles in the token's claims |
+| `ClientAuthMethod` | 0 for a public client, 1 for a client secret, 2 for a certificate |
+| `SignInActivityId`, `TokenIssuedAt` | The sign-in that issued the token, and when |
+
+`SignInActivityId` is the join: Microsoft's example query matches it to `UniqueTokenIdentifier` in the sign-in tables, `AADNonInteractiveUserSignInLogs` among them, which is where an app swapping a refresh token for an access token on a user's behalf shows up. The table has no column for the request body. A `POST` to `/me/sendMail` proves that the app asked Graph to send mail as the user, and Graph's `sendMail` page says success is `202 Accepted` and that the message is saved in Sent Items unless the request says not to. The record doesn't say to whom or what.
+
+**Why the response doesn't stop it at once.** Microsoft's page on revoking user access says access tokens last 1 hour by default, and that for applications using access tokens, the user loses access when the access token expires. `revokeSignInSessions`, which `Revoke-MgUserSignInSession` calls, invalidates all the refresh tokens issued to applications for a user, sometimes after a few minutes. So revoking stops the app getting a new access token; the one it holds keeps working until it runs out. Continuous access evaluation can end it sooner, but only for apps that are CAE capable. The password reset alone would not have done even that: the refresh token page's table says an admin password reset in the Entra admin center leaves a confidential client's token alive, and an app that authenticates with a secret (`ClientAuthMethod` 1) is a confidential client. A refresh token refused after revocation fails with AADSTS50173, "The provided grant has expired due to it being revoked".
+
+### Worked example: one app's trail
+
+`graphsim.py` writes the app's side of December 8 and 9: `graph.jsonl` shaped like `MicrosoftGraphActivityLogs`, and `appsignins.jsonl`, the app's non-interactive sign-ins for jlee. The app polls jlee's inbox every 15 minutes and takes a new access token when the old one is an hour old. The response times above are written into the model; nothing here reads `tenant.json`.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/mClab/m365
+# Write graphsim.py: the Graph requests Mail Sync Helper made with jlee's consent, shaped like Microsoft's tables (made-up data)
+cat > graphsim.py <<'PY'
+#!/usr/bin/env python3
+"""A teaching model of what one consented app did through Microsoft Graph. Made-up data, shaped like Microsoft's tables.
+Writes graph.jsonl (MicrosoftGraphActivityLogs) and appsignins.jsonl (the app's non-interactive sign-ins for jlee)
+for December 8, 10:58 to December 9, 09:01. The response ran at 08:29 (password), 08:30 (sessions) and 08:34 (grant).
+"""
+import datetime as dt
+import json
+
+USER_ID = "3f2a9c41-7b1e-4d5a-9c0e-2b8d6f4a1e77"          # jlee's object ID
+APP_ID = "b7e4a2d9-1c3f-4e8a-a6d0-9f2c5e8b1a43"           # Mail Sync Helper's application ID
+SP_ID = "c41d8e2a-6f9b-4a37-b5c1-0e7d3a9f2b68"            # its service principal in Northstar's tenant
+SERVER = "203.0.113.145"                                  # the app's own server, not the attacker's laptop
+START = dt.datetime(2026, 12, 8, 10, 58, 20)
+REVOKED = dt.datetime(2026, 12, 9, 8, 30, 0)              # Revoke-MgUserSignInSession: refresh tokens no longer valid
+
+def z(t):
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+signins, graph = [], []
+token = None                                              # (UniqueTokenIdentifier, issued at) of the app's access token
+
+def refresh(t):
+    """The app swaps its refresh token for a new access token. After the revocation that fails with 50173."""
+    global token
+    uti = "tok%03d" % (len(signins) + 1)
+    ok = t < REVOKED
+    signins.append({"TimeGenerated": z(t), "UserId": USER_ID, "UserPrincipalName": "jlee@northstar.test",
+                    "AppDisplayName": "Mail Sync Helper", "AppId": APP_ID, "IPAddress": SERVER, "IsInteractive": False,
+                    "ResultType": "0" if ok else "50173", "UniqueTokenIdentifier": uti})
+    token = (uti, t) if ok else None
+
+def call(t, method, uri):
+    """One Graph request. The token is good for an hour from when it was issued, whatever happened since."""
+    live = t < token[1] + dt.timedelta(hours=1)
+    graph.append({"TimeGenerated": z(t), "RequestMethod": method, "RequestUri": "https://graph.microsoft.com/v1.0" + uri,
+                  "ResponseStatusCode": (202 if method == "POST" else 200) if live else 401, "AppId": APP_ID,
+                  "ServicePrincipalId": SP_ID, "UserId": USER_ID, "IPAddress": SERVER, "UserAgent": "MailSyncHelper/1.2",
+                  "Scopes": "Mail.Read Mail.Send", "Roles": "", "ClientAuthMethod": 1,
+                  "SignInActivityId": token[0], "TokenIssuedAt": z(token[1])})
+    return live
+
+t = START + dt.timedelta(seconds=40)
+refresh(t)
+while token:
+    if t >= token[1] + dt.timedelta(hours=1) and t < REVOKED:
+        refresh(t)                                        # the access token has expired: swap the refresh token for a new one
+    if not call(t, "GET", "/me/mailFolders/inbox/messages?$top=50"):
+        refresh(t + dt.timedelta(seconds=1))              # refused with 401: try the refresh token, which is now revoked
+    if t == START + dt.timedelta(seconds=40):
+        call(t + dt.timedelta(minutes=6), "GET", "/me/messages?$search=%22invoice%22")
+        call(t + dt.timedelta(minutes=32), "POST", "/me/sendMail")
+    t += dt.timedelta(minutes=15)
+for name, rows in (("appsignins.jsonl", signins), ("graph.jsonl", graph)):
+    with open(name, "w") as f:
+        f.write("".join(json.dumps(r) + "\n" for r in sorted(rows, key=lambda r: r["TimeGenerated"])))
+print(f"{len(signins)} app sign-ins, {len(graph)} Graph requests written")
+PY
+# Write the two logs for December 8 and 9
+python3 graphsim.py
+```
+
+Expected result:
+
+```text
+23 app sign-ins, 91 Graph requests written
+```
+
+Every request carries the app's ID, not its name, so `graphtrail.py` takes the name from the sign-in log first, then groups the app's requests and lists everything from the start of the response on, each with the sign-in that issued its token.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/mClab/m365
+# Write graphtrail.py: what one app did through Graph for one user, joined to the sign-ins that gave it its tokens
+cat > graphtrail.py <<'PY'
+#!/usr/bin/env python3
+"""graphtrail.py APP_NAME RESPONSE_START: one app's Graph requests, read from graph.jsonl and appsignins.jsonl."""
+import collections
+import json
+import sys
+from urllib.parse import urlsplit
+
+name, since = sys.argv[1], sys.argv[2]
+signins = [json.loads(line) for line in open("appsignins.jsonl")]
+graph = [json.loads(line) for line in open("graph.jsonl")]
+# The Graph log names apps only by ID: the sign-in log gives the ID behind the name
+ids = {s["AppId"] for s in signins if s["AppDisplayName"] == name}
+print(f"{name} is AppId {', '.join(sorted(ids))}")
+mine = [g for g in graph if g["AppId"] in ids]
+token = {s["UniqueTokenIdentifier"]: s for s in signins}
+print(f"{len(mine)} Graph requests, {mine[0]['TimeGenerated']} to {mine[-1]['TimeGenerated']}, "
+      f"from {', '.join(sorted({g['IPAddress'] for g in mine}))}, scopes {mine[0]['Scopes']}")
+# What it did: method and path, with the status codes each got
+calls = collections.defaultdict(collections.Counter)
+for g in mine:
+    calls[(g["RequestMethod"], urlsplit(g["RequestUri"]).path)][g["ResponseStatusCode"]] += 1
+for (method, path), codes in sorted(calls.items(), key=lambda kv: -sum(kv[1].values())):
+    print(f"  {sum(codes.values()):3d} {method:4s} {path:42s} " + ", ".join(f"{n} x {c}" for c, n in sorted(codes.items())))
+# Anything that changed or sent something
+for g in mine:
+    if g["RequestMethod"] != "GET":
+        print(f"WRITE  {g['TimeGenerated']} {g['RequestMethod']} {urlsplit(g['RequestUri']).path} {g['ResponseStatusCode']}")
+# Every request and token request from the start of the response on, with the sign-in that issued the token
+print(f"From {since} on:")
+later = [(g["TimeGenerated"], g) for g in mine if g["TimeGenerated"] >= since]
+later += [(s["TimeGenerated"], s) for s in signins if s["TimeGenerated"] >= since and s["AppId"] in ids]
+for when, r in sorted(later, key=lambda x: x[0]):
+    if "RequestUri" in r:
+        s = token.get(r["SignInActivityId"], {})
+        print(f"  {when} GRAPH {r['RequestMethod']} {r['ResponseStatusCode']}  token {r['SignInActivityId']} "
+              f"issued {r['TokenIssuedAt']} (sign-in result {s.get('ResultType', '?')})")
+    else:
+        print(f"  {when} TOKEN request from {r['IPAddress']}: result {r['ResultType']}")
+PY
+# Ask what Mail Sync Helper did, and what happened once the response started at 08:29 on December 9
+python3 graphtrail.py "Mail Sync Helper" 2026-12-09T08:29:00Z
+```
+
+Expected result:
+
+```text
+Mail Sync Helper is AppId b7e4a2d9-1c3f-4e8a-a6d0-9f2c5e8b1a43
+91 Graph requests, 2026-12-08T10:59:00Z to 2026-12-09T08:59:00Z, from 203.0.113.145, scopes Mail.Read Mail.Send
+   89 GET  /v1.0/me/mailFolders/inbox/messages        88 x 200, 1 x 401
+    1 GET  /v1.0/me/messages                          1 x 200
+    1 POST /v1.0/me/sendMail                          1 x 202
+WRITE  2026-12-08T11:31:00Z POST /v1.0/me/sendMail 202
+From 2026-12-09T08:29:00Z on:
+  2026-12-09T08:29:00Z GRAPH GET 200  token tok022 issued 2026-12-09T07:59:00Z (sign-in result 0)
+  2026-12-09T08:44:00Z GRAPH GET 200  token tok022 issued 2026-12-09T07:59:00Z (sign-in result 0)
+  2026-12-09T08:59:00Z GRAPH GET 401  token tok022 issued 2026-12-09T07:59:00Z (sign-in result 0)
+  2026-12-09T08:59:01Z TOKEN request from 203.0.113.145: result 50173
+```
+
+Read it as the lead's two answers.
+
+**What it did.** 91 requests, all from `203.0.113.145`, the app's own server: not the proxy, not the attacker's `198.51.100.23`, and not an address jlee ever used. The second request, six minutes after the first, searched her mail for "invoice". Then at 11:31, eleven minutes after "Invoice 4471" arrived, one `POST` to `/me/sendMail`, accepted with 202. That is the likeliest source of the new bank details the supplier received, but the Graph log can't prove it: the message itself should be in jlee's Sent Items unless the app asked Graph not to save it, and a mailbox content search, not this table, is how to find and keep it.
+
+**Whether it stopped.** Two reads succeeded after the response began, at 08:29 and at 08:44, the second ten minutes after the grant was removed. Both used `tok022`, issued at 07:59 before anything was revoked. At 08:59 that token was an hour old, Graph answered 401, and the app's refresh came back 50173. That is the last record. The response worked; it just took the rest of the hour, which is why the lead's question "when did it stop?" has a time in it, 08:59, rather than "at 08:34".
+
+In a tenant that sends Graph activity logs to Log Analytics, the same questions are one KQL query each. Not run here, because the course has no tenant; the IDs are the model's:
+
+```kusto
+MicrosoftGraphActivityLogs
+| where TimeGenerated between (datetime(2026-12-08 10:58) .. datetime(2026-12-09 10:00))
+| where AppId == "b7e4a2d9-1c3f-4e8a-a6d0-9f2c5e8b1a43" and UserId == "3f2a9c41-7b1e-4d5a-9c0e-2b8d6f4a1e77"
+| extend Path = tostring(parse_url(RequestUri).Path)
+| summarize Requests = count(), First = min(TimeGenerated), Last = max(TimeGenerated) by RequestMethod, Path, ResponseStatusCode
+```
+
+```kusto
+MicrosoftGraphActivityLogs
+| where TimeGenerated > datetime(2026-12-09 08:29)
+| where AppId == "b7e4a2d9-1c3f-4e8a-a6d0-9f2c5e8b1a43"
+| join kind=leftouter (AADNonInteractiveUserSignInLogs | project UniqueTokenIdentifier, TokenIP = IPAddress, ResultType)
+    on $left.SignInActivityId == $right.UniqueTokenIdentifier
+| project TimeGenerated, RequestMethod, ResponseStatusCode, TokenIssuedAt, TokenIP, ResultType
+```
+
+### Check your understanding
+
+7. The grant was removed at 08:34, yet the app read jlee's inbox at 08:44. Explain what let it, and what finally ended its access.
+8. A `POST` to `/me/sendMail` with status 202 sits in the Graph log at 11:31. What does that record establish, what is missing from it, and where would you go for the rest?
+
 ## Common mistakes
 
 **Changing the password and stopping there.** A reset doesn't end a stolen session, doesn't remove inbox rules or forwarding, and doesn't revoke an app's consent. ATT&CK's forwarding page says the rule keeps working after the credentials are reset. Revoke the sessions, then remove the rules and the grants.
@@ -555,7 +758,7 @@ The chain stopped at step 1. The model writes what such an attempt looks like to
 
 ## Try it
 
-This exercise takes about 25 minutes. Everything runs in WSL in `~/mClab/m365`, with the files the worked examples left. Part 3 is written, not run.
+This exercise takes about 35 minutes. Everything runs in WSL in `~/mClab/m365`, with the files the worked examples left. Parts 3 and 4 are written, not run.
 
 **Part 1: Prove the detection is quiet, then try the variant**
 
@@ -639,6 +842,14 @@ Do: suppose `takeover.py` fires SESSION, FORWARD OUT and MAIL READ for another u
 
 Success check: your list starts with the sign-in (password, then sessions), checks the MFA methods, looks for consent grants even though no alert fired, removes the rules (hidden ones included) and any forwarding set on the mailbox, and names a log record for each step.
 
+**Part 4: Write the hunt for every app, not one**
+
+Purpose: turn the worked example's question about one app into a query that finds the next one.
+
+Do: write a KQL query over `MicrosoftGraphActivityLogs` for the last 7 days that lists every `AppId` that made a `POST` to a `sendMail` path for any user, with the number of users and the number of requests, and join it to `AADNonInteractiveUserSignInLogs` on `SignInActivityId` and `UniqueTokenIdentifier` to get each app's name. Say which result you would read first, and why.
+
+Success check: your query filters on `RequestMethod == "POST"` and a path that ends in `sendMail`, counts distinct `UserId` and all requests by `AppId`, takes `AppDisplayName` from the join, and you read first an app that sends as many users, or one you can't name.
+
 ## Summary
 
 - A Microsoft 365 mailbox takeover crosses four logs: the Entra sign-in log (the sign-in and the replayed session), the unified audit log (inbox rules as record type 1, `MailItemsAccessed` as record type 50), the Entra audit log (consent to an app) and mail flow (the forwarded or bounced messages).
@@ -647,31 +858,37 @@ Success check: your list starts with the sign-in (password, then sessions), chec
 - `takeover.py` raised one alert per step and none on the ordinary week. A hiding rule in a folder that isn't on its list was missed until the list grew.
 - The response, in Microsoft's order: password, sessions, MFA methods, consent grants, roles, rules and forwarding. Turning external forwarding off and limiting consent to verified publishers stopped the forward and the consent in the second attack, not the sign-in, the hiding rule or the reading.
 - A passkey with no relayable fallback stopped the third attack at the sign-in, which the log recorded as 50074: the password was right and MFA wasn't done.
+- The Microsoft Graph activity logs showed what the consented app did: 91 requests from its own server, a search for "invoice" and one `sendMail`. Its last access token kept working until 08:59, an hour after it was issued, though the grant was gone at 08:34.
 
 ### Key terms
 
 - **Unified audit log:** The Microsoft 365 services' audit records, searched in Microsoft Purview or read through the Office 365 Management Activity API, with a common schema (`CreationTime`, `RecordType`, `Operation`, `UserId`, `ClientIP`).
 - **Email hiding rule:** An inbox rule an attacker makes to keep the user from seeing certain mail, by moving it to a folder nobody opens, marking it read or deleting it (ATT&CK T1564.008).
 - **Verified publisher:** An app publisher whose organization Microsoft has verified as authentic, shown by a blue badge on the consent prompt; Microsoft recommends allowing user consent only for apps from one.
+- **Microsoft Graph activity logs:** An audit trail of every HTTP request Microsoft Graph receives for a tenant (method, URI, status, app, user, address, token), turned on with a diagnostic setting and needing Entra ID P1 or P2.
 
 ## Check your answers
 
 1. **The 10:41:07 and 10:44:52 sign-ins, and their `SessionId`.** Both carry session `6f1c2d8e`, the first interactive from the proxy's address, the second non-interactive from `198.51.100.23`.
 2. **So that no later rule acts on the message.** `New-InboxRule`'s documentation says `-StopProcessingRules $true` stops processing more rules, so a rule further down, such as one that forwards a copy to the finance team, never sees the hidden mail.
-3. **Because the app has its own tokens.** The consent gave it `Mail.Read`, `Mail.Send` and `offline_access`, so it can get refresh tokens and keep reading and sending mail as jlee without her password or her session. Only removing the grant ends that.
+3. **Because the app has its own tokens.** The consent gave it `Mail.Read`, `Mail.Send` and `offline_access`, so it can get refresh tokens and keep reading and sending mail as jlee without her password or her session. A password reset doesn't touch those tokens. Revoking her sessions invalidates them, but the grant stays, so the app is one sign-in away from new ones; removing the grant closes that. The third section shows the app's last access token working for the rest of its hour either way.
 4. **Turning off external forwarding and limiting consent stopped neither the hiding rule nor the reading; the passkey stopped the next attack at step 1.** The two settings took away the forward and the consent. A passkey with no relayable fallback meant the proxy couldn't complete MFA, so there was no session to replay.
 5. **Because a reset doesn't end sessions that already exist.** The stolen session would keep working after the reset. `Revoke-MgUserSignInSession` ends the sessions and invalidates the refresh tokens, and the replay on December 9 was refused because of it.
 6. **Because the consent was refused, so no "Consent to application" record was written.** In a real tenant that only changed the setting, the first grant would still be there: Microsoft says consent settings affect only future consent, and existing grants remain until someone removes them. There would be no new alert, but the app would still be reading mail.
+
+7. **The access token it already held.** `tok022` was issued at 07:59, before anything was revoked, and an access token lasts an hour by default. Revoking the sessions at 08:30 stopped the app getting a new one, and removing the grant at 08:34 stopped any future one, but neither recalls a token already issued to an app that isn't CAE capable. At 08:59 the token expired, Graph answered 401, and the refresh failed with 50173.
+8. **That the app asked Graph to send mail as jlee, and Graph accepted it.** `202 Accepted`, from `203.0.113.145`, on a token with `Mail.Send`. The table has no request body, so recipients, subject and text are missing. The sent message should be in jlee's Sent Items unless the app asked otherwise; a content search of her mailbox, and the supplier's copy, give the rest.
 
 **Try it answers.**
 
 1. Part 1: 0 alerts on the ordinary week; after the variant, the `Set-InboxRule` hiding alert on `Newsletters` and the forwarding alert. `remove-rules` keeps `Newsletters` because the model only removes rules jlee didn't make. A real response has to read every rule's actions, and restore or remove any rule the attacker changed, even one the user made.
 2. Part 2: 2 alerts before the change (the hiding rule and the forward), 3 after. A keyword condition catches rules in any folder. Keep it quiet for the newsletters rule by requiring a move, delete or mark-read action together with one of the listed keywords.
 3. Part 3: reset the password (confirm with an Entra audit "Reset password" record), revoke sessions (a replay of the old session fails, a 50074 or nothing after it), review MFA methods (Entra audit records for methods added), look for consent grants anyway ("Consent to application" in the Entra audit log), remove the rules and mailbox forwarding (`Remove-InboxRule` and `Set-InboxRule` records in the unified audit log, and no more forwarded messages in mail flow), then watch `MailItemsAccessed` for the account from any address it didn't sign in from.
+4. Part 4: for example `MicrosoftGraphActivityLogs | where TimeGenerated > ago(7d) | where RequestMethod == "POST" and RequestUri endswith "/sendMail" | join kind=leftouter (AADNonInteractiveUserSignInLogs | project UniqueTokenIdentifier, AppDisplayName) on $left.SignInActivityId == $right.UniqueTokenIdentifier | summarize Users = dcount(UserId), Requests = count() by AppId, AppDisplayName`. Read first an app that sends as many users, or one with no name: an empty `AppDisplayName` means no sign-in record joined, which is itself worth asking about.
 
 ## Sources and further reading
 
-Sources and facts checked as of December 12, 2026, read in a browser on the author's PC. Every block above ran in WSL2 Ubuntu 24.04 as an ordinary user, in a fresh home folder, and every output is copied from that run. The records are made up; their field names and values come from the pages below.
+Sources and facts checked as of December 12, 2026, read in a browser on the author's PC; the sources for the Graph activity log section were read on December 19, 2026. Every block above ran in WSL2 Ubuntu 24.04 as an ordinary user, in a fresh home folder, and every output is copied from that run. The records are made up; their field names and values come from the pages below.
 
 - Microsoft Learn, [SigninLogs table reference](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs): `ResultType`, `IsInteractive` and what interactive and non-interactive mean, `ConditionalAccessStatus`, `AuthenticationRequirement` and `SessionId`.
 - Microsoft Learn, [Microsoft Entra audit log activity reference](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities): "Consent to application", "Add delegated permission grant", "Reset password" and the Conditional Access policy activities.
@@ -686,6 +903,12 @@ Sources and facts checked as of December 12, 2026, read in a browser on the auth
 - Microsoft Learn, [App consent grant investigation](https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-app-consent): Principal and AllPrincipals consent, and the root delegated permissions misused in consent phishing.
 - MITRE ATT&CK, [T1564.008 Email Hiding Rules](https://attack.mitre.org/techniques/T1564/008/), [T1114.003 Email Forwarding Rule](https://attack.mitre.org/techniques/T1114/003/) and [T1528 Steal Application Access Token](https://attack.mitre.org/techniques/T1528/).
 - IETF, [RFC 5737: IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737): the three address ranges the records use.
+- Microsoft Learn, [Microsoft Graph activity logs](https://learn.microsoft.com/en-us/graph/microsoft-graph-activity-logs-overview): what is logged, the P1 or P2 licence, Security Administrator, the three destinations, the `MicrosoftGraphActivityLogs` columns, the 30-minute and 2-hour delivery times, the size estimate, no filtering in diagnostic settings, and the join on `SignInActivityId`.
+- Microsoft Learn, [Revoke user access in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access): access tokens last 1 hour by default, access ends when the access token expires, and continuous access evaluation for CAE-capable apps.
+- Microsoft Learn, [user: revokeSignInSessions](https://learn.microsoft.com/en-us/graph/api/user-revokesigninsessions): invalidates all the refresh tokens issued to applications for a user, after a possible delay of a few minutes.
+- Microsoft Learn, [Refresh tokens in the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens): the revocation table, including a confidential client's token surviving an admin password reset in the Entra admin center.
+- Microsoft Learn, [Microsoft Entra authentication and authorization error codes](https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes): AADSTS50173.
+- Microsoft Learn, [user: sendMail](https://learn.microsoft.com/en-us/graph/api/user-sendmail): `202 Accepted`, `saveToSentItems` defaulting to true, and `Mail.Send`.
 
 ---
 
