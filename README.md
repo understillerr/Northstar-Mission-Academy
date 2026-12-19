@@ -3,10 +3,16 @@
 A free, offline cybersecurity engineering course: 32 modules and 264 lessons with hands-on labs, Missions and
 capstones, in a desktop app that runs from this folder. Everything it teaches uses free software.
 
+The whole course is about 480 hours of lessons. Role tracks cut it to the 70 to 76 lessons one entry-level job leans
+on, and the app maps lessons to the Security+, CySA+ and SC-200 exams.
+
 ## Start learning
 
-Clone or download this repository, then double-click `Northstar Mission Academy.exe` (Windows) or open
-`Start_Here.html` in a browser. `Read_Me_First.txt` explains the rest.
+**Read it online:** open <https://understillerr.github.io/Northstar-Mission-Academy/>. Nothing to install. Your
+progress stays in that browser (Progress & backup exports it). The hands-on labs still run on your own PC.
+
+**Run it offline:** clone or download this repository, then double-click `Northstar Mission Academy.exe` (Windows) or
+open `Start_Here.html` in a browser. `Read_Me_First.txt` explains the rest.
 
 ## License
 
