@@ -7,7 +7,7 @@ concepts:
   - Directory trusts and replication
   - AD CS and certificates
 minutes: 145
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -315,8 +315,8 @@ One domain, no trusts, no SID history anywhere, and an Enterprise Admins SID tha
 
 ### Check your understanding
 
-1. "Northstar trusts partner.example." Whose users can be granted access to whose resources?
-2. Why does SID filtering matter on a trust to another forest but not between two domains of the same forest?
+1. A colleague reads "Northstar trusts partner.example" as Northstar's users getting into the partner's systems. Explain which way access really flows.
+2. Explain to a colleague why SID filtering matters on a trust to another forest but not between two domains in one forest.
 3. Two administrators change the same user's phone number on different domain controllers at nearly the same moment, each for the first time since the account was created. Which value survives?
 
 ## AD CS and certificates
@@ -423,9 +423,9 @@ On a real enterprise CA, `certutil -v -dsTemplate` lists templates and their fla
 
 ### Check your understanding
 
-4. Both `bad.crt` and `good.crt` verify against the CA. Why isn't a valid signature enough to trust the UPN in a certificate?
+4. A colleague trusts the UPN in `bad.crt` because its signature verifies against the CA. Explain why a valid signature isn't enough.
 5. List the five template conditions that together make ESC1, and give one fix for each.
-6. Why does Microsoft's tier model place AD CS certificate authorities in Tier 0?
+6. A manager asks why the AD CS servers get the same protection as domain controllers. Explain why Microsoft places them in Tier 0.
 
 ## Common mistakes
 

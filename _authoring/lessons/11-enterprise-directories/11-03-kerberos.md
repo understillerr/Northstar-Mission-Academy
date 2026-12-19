@@ -8,7 +8,7 @@ concepts:
   - NTLM and legacy dependence
   - Kerberos and dependencies
 minutes: 120
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -243,7 +243,7 @@ With no domain there's no KDC, so no tickets. A domain member shows a `krbtgt/AD
 
 ### Check your understanding
 
-1. jlee's TGT contains their group list. Why can't jlee simply edit it to add Domain Admins?
+1. A classmate asks why jlee can't just edit their own TGT to add Domain Admins to the group list. Explain what stops it.
 2. A laptop has been off the network for weeks and its clock is now 9 minutes slow. jlee can log on to it with cached credentials (Windows keeps a verifier of their last successful domain logon so they can sign in offline) but can't open any share. Explain using what you learned.
 3. In the model, the KDC issued jlee a service ticket for SQL without checking whether they're allowed to use it. Where does the "is jlee allowed?" decision actually happen?
 
@@ -401,8 +401,8 @@ That's Microsoft's direction. Its deprecated-features list says all versions of 
 ### Check your understanding
 
 4. Two Northstar users happen to choose the same password. What do their stored NT hashes look like, and why does that matter?
-5. Why does stealing jlee's NT hash give an attacker the same NTLM access as stealing their password?
-6. How does SMB signing stop an NTLM relay to a file server?
+5. A manager thinks stealing jlee's NT hash is less serious than stealing the password. Explain why it gives the same NTLM access.
+6. Explain to a colleague how SMB signing defeats an NTLM relay to a file server.
 
 ## Kerberos and dependencies
 
@@ -486,8 +486,8 @@ w32tm /query /status
 ### Check your understanding
 
 7. An application connects to SQL Server as `MSSQLSvc/sql01.ad.lab.test:1433`, but the SPN was registered as `MSSQLSvc/sql01:1433` only. What will happen, and how would you notice?
-8. A help-desk script maps drives with `\\10.20.40.11\share`. Why is that a security problem even though it works?
-9. Why do defenders audit NTLM before they block it?
+8. A help-desk script maps drives with `\\10.20.40.11\share` and works fine. Explain to its author why it's still a security problem.
+9. A manager wants NTLM blocked across the domain tomorrow. Explain why defenders audit it first.
 
 ## Common mistakes
 

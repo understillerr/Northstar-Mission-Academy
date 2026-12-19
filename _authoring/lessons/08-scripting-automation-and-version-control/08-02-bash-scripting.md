@@ -7,7 +7,7 @@ concepts:
   - Variables, loops and conditionals in Bash
   - Turning a one-liner into a safe script
 minutes: 140
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -254,7 +254,7 @@ Each line of the ranking, such as `      9 203.0.113.45`, was split by `read` in
 ### Check your understanding
 
 1. A script contains `count = 5`. What goes wrong, and how do you fix it?
-2. A user runs `./per-file.sh "q3 report.log"`. How many times does the loop run if the script says `for f in "$@"`, and how many if it says `for f in $@`?
+2. A user runs `./per-file.sh "q3 report.log"`. Explain to a classmate how many times the loop runs with `for f in "$@"` and with `for f in $@`, and why they differ.
 3. In `by-source.sh`, why does `[[ $ip == 10.* ]]` work as a pattern match, and what would change if you wrote `[[ $ip == "10.*" ]]`?
 
 ## Turning a one-liner into a safe script

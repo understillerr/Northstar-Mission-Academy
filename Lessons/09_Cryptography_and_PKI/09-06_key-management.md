@@ -1,6 +1,6 @@
 # Lesson 9.6: Managing keys and secrets
 
-Module 9: Cryptography and PKI · about 125 minutes · status: published · facts checked 2026-10-30
+Module 9: Cryptography and PKI · about 125 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -203,8 +203,8 @@ API_TOKEN=ns-demo-token-not-a-secret
 ### Check your understanding
 
 4. Rank these for a TLS private key, safest first, and say why: an environment variable, a line in the application's source, a `-rw-------` file, an HSM.
-5. What does an HSM protect against that a strict-permission key file does not?
-6. Why delete the plaintext `secrets.env` after encrypting it, rather than keeping both?
+5. A colleague says a key file with strict permissions is as good as an HSM. Explain what an HSM protects against that the file doesn't.
+6. A colleague encrypted `secrets.env` to `secrets.env.gpg` and kept both files. Explain why the plaintext has to go.
 
 ## Secret managers and vaults
 
@@ -237,7 +237,7 @@ Walk through a leak in each case. With `db.conf`, a copied file gives an attacke
 
 ### Check your understanding
 
-7. Name two things a secret manager gives you that a strict-permission secrets file does not.
+7. A team keeps its secrets in one strict-permission file and sees no need for a secret manager. Explain two things a secret manager would give them.
 8. What is a dynamic secret, and why does it reduce the damage of a leak compared with a stored password?
 9. A vault centralizes every secret in the organization. Why is that both its main benefit and its main risk?
 

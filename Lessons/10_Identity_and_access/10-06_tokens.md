@@ -1,6 +1,6 @@
 # Lesson 10.6: Tokens and JWTs
 
-Module 10: Identity and access · about 110 minutes · status: published · facts checked 2026-10-30
+Module 10: Identity and access · about 110 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -153,9 +153,9 @@ The teaching model takes three shortcuts a real verifier doesn't:
 
 ### Check your understanding
 
-1. A service checks that a token's signature is valid but ignores the `exp` claim. What attack does that enable?
+1. A service checks a token's signature but ignores its `exp` claim. Explain to its developer what an attacker can do.
 2. What does the audience (`aud`) claim protect against, and how?
-3. Why is "the request has a bearer token" not enough to let the request through?
+3. A developer lets requests through whenever they carry a bearer token. Explain why the token's presence isn't enough.
 
 ## JWT and token claims
 
@@ -346,7 +346,7 @@ Three ideas from real deployments sit behind those mitigations.
 
 4. A JWT's claims are base64url, which anyone can decode. Why is it still safe to let the client hold the token, and what does the signature actually guarantee?
 5. Explain the "alg:none" attack and the single validation rule that defeats it.
-6. Why is a stateless JWT harder to revoke than a server-side session, and what two mitigations help?
+6. Explain to a developer why a stateless JWT is harder to revoke than a server-side session, and two ways to reduce the problem.
 
 ## Common mistakes
 

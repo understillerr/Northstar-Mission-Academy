@@ -7,7 +7,7 @@ concepts:
   - Sessions and revocation
   - Recovery, logout and sessions
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -214,9 +214,9 @@ Here is the limit this sets up for later. All of this works because the session 
 
 ### Check your understanding
 
-1. After jlee clicks "log out," their browser still has the session cookie. Why can't they reach the authenticated page with it?
-2. A site has a 15-minute idle timeout but no absolute timeout. What risk does the missing absolute timeout leave open?
-3. Why is a stateless signed token harder to revoke than a server-side session record?
+1. jlee's browser still holds the session cookie after they click "log out." Explain to a colleague why the cookie no longer gets them in.
+2. A site has a 15-minute idle timeout and no absolute timeout. Explain to its developer what risk the missing absolute timeout leaves.
+3. Explain to a developer why a stateless signed token is harder to revoke than a server-side session record.
 
 ## Recovery, logout and sessions
 
@@ -309,7 +309,7 @@ You'll build the authorization decisions these sessions carry in [Authorization 
 
 4. jlee resets their password on their laptop but the attacker is logged in on another device. Why does a plain local logout fail to help, and what should the reset do instead?
 5. An attacker plants a known session ID in jlee's browser and waits for jlee to log in. What is this attack called, and how does rotating the session ID at login defeat it?
-6. Why should an account-recovery flow revoke all existing sessions, not just set a new password?
+6. A developer's account-recovery flow sets a new password and nothing else. Explain why it should also revoke every existing session.
 
 ## Common mistakes
 

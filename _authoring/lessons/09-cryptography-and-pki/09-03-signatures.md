@@ -8,7 +8,7 @@ concepts:
   - Randomness and passwords
   - "Password cracking: why fast hashes fall to offline attacks"
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -447,9 +447,9 @@ Northstar's defensive decision is a maintained slow password-hashing implementat
 
 ### Check your understanding
 
-5. Why does an account lockout fail to slow offline checks against a copied password database?
+5. A manager says account lockout protects user passwords even if the password database is copied. Explain why it doesn't.
 6. What does the timing comparison establish, and why can't it predict how long a real password will survive?
-7. A team says, "We added salts and MFA, so plain SHA-256 is fine for passwords." Explain the remaining weakness and name the storage change needed.
+7. A team says salts and MFA make plain SHA-256 fine for storing passwords. Explain the weakness that remains and the storage change they need.
 
 ## Common mistakes
 

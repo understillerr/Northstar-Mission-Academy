@@ -20,6 +20,8 @@ SOURCES:
 - Steam: user moved the Steam folder, everything owned by the user deleted including a mounted backup drive; Valve "shipped a one-line fix": https://github.com/ValveSoftware/steam-for-linux/issues/3671; the rm -rf "$STEAMROOT/"* line and the empty variable: https://www.theregister.com/2015/01/17/scary_code_of_the_week_steam_cleans_linux_pcs
 - arithmetic evaluation runs a command hidden in an array index, octal 010: the WSL2 runs above
 FOR OWNER: none (the one sudo line installs ShellCheck, already on Owner's WSL2)
+PHASE-G FIXES 2026-12-19: Check your understanding question 2 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 6, 7, 8, 9, 10, 11 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

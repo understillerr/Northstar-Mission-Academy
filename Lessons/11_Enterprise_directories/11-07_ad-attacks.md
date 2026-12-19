@@ -1,6 +1,6 @@
 # Lesson 11.7: Attacking and defending Active Directory
 
-Module 11: Enterprise directories · about 125 minutes · status: published · facts checked 2026-10-30
+Module 11: Enterprise directories · about 125 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -185,7 +185,7 @@ The model is simpler than real logs in ways that matter:
 
 1. Why does Kerberoasting never trigger account lockout, and what single change makes it pointless for a given service account?
 2. An auditor's query returns three accounts with "Do not require Kerberos preauthentication" set. Which attack does that enable, and which event would show it happening?
-3. In the sample, `dc02$` and `jdoe-t1` both used replication rights. Why is only one of them suspicious?
+3. Explain to a new analyst why `jdoe-t1` using replication rights is suspicious when `dc02$` doing the same is normal.
 
 ## Attack paths with BloodHound and how to break them
 
@@ -316,8 +316,8 @@ BloodHound keeps the graph in a database and draws it, but the search idea is th
 ### Check your understanding
 
 4. Why does every path in the model pass through `Domain Users`, and why does that make edges from `Domain Users` especially urgent?
-5. After the first fix, a colleague says "the SQL path is closed, we're done." What does the second search show, and what's the general lesson?
-6. Neither user has a path after the second fix. Why should Northstar still remove jdoe-t0's session on `sql01`?
+5. After the first fix, a colleague says the SQL path is closed and the work is done. Explain what the second search showed and the general lesson.
+6. No user has a path after the second fix, so a colleague wants to leave jdoe-t0's session on `sql01`. Explain why Northstar should still remove it.
 
 ## Common mistakes
 

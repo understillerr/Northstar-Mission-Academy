@@ -1,6 +1,6 @@
 # Lesson 10.4: Authorization models
 
-Module 10: Identity and access · about 115 minutes · status: published · facts checked 2026-10-30
+Module 10: Identity and access · about 115 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -214,7 +214,7 @@ The last four lines of the output put a medium-level subject against a high and 
 
 ### Check your understanding
 
-1. Why does granting permissions to roles instead of directly to users make a growing system easier to manage and audit?
+1. A team grants permissions to each user directly. Explain to them why granting to roles makes a growing system easier to manage and audit.
 2. In the worked example, jdoe is denied `user:manage` at 23:00 from the internal network. RBAC said yes; what overrode it, and what kind of model is that?
 3. Give one access rule that RBAC alone cannot express but ABAC can, and name the attribute it depends on.
 

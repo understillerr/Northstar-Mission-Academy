@@ -1,6 +1,6 @@
 # Lesson 7.1: PowerShell fundamentals
 
-Module 7: Windows · about 80 minutes · status: published · facts checked 2026-10-30
+Module 7: Windows · about 80 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -282,7 +282,7 @@ Notice that `Status` became `4` and `StartType` became `2`. On screen PowerShell
 ### Check your understanding
 
 1. A colleague's script uses `Get-Service | Out-String | Select-String Running` to find running services. Why is `Where-Object Status -eq Running` the better choice?
-2. You've never used `Get-LocalUser`. How would you find out which properties its objects have?
+2. A colleague has never used `Get-LocalUser` and asks how to see what properties its objects carry. Explain how to find out.
 3. In the JSON in step 4, a report shows `"StartType": 4` for a service. What does that mean, and where would you check?
 
 ## Execution policy and why it is not a security boundary
@@ -401,8 +401,8 @@ One old escape route is now closed. Attackers used to start the PowerShell 2.0 e
 
 ### Check your understanding
 
-4. A laptop's `Get-ExecutionPolicy -List` shows `LocalMachine` as `RemoteSigned` and `Process` as `Bypass`. Which policy applies to that session, and why?
-5. In attempt 2, why did the output appear one word per line, and why doesn't that matter for security?
+4. Explain to a colleague why a session runs under Bypass when `Get-ExecutionPolicy -List` shows `LocalMachine` as `RemoteSigned` and `Process` as `Bypass`, and what happens when the window closes.
+5. A colleague worries about attempt 2 printing one word per line. Explain why it happened and why it isn't a security issue.
 6. A manager says, "We set the execution policy to AllSigned on every laptop, so malicious PowerShell can't run." What would you tell them, and what would you suggest instead?
 
 ## Common mistakes

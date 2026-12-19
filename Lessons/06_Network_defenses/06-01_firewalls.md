@@ -1,6 +1,6 @@
 # Lesson 6.1: Firewalls
 
-Module 6: Network defenses · about 160 minutes · status: published · facts checked 2026-10-30
+Module 6: Network defenses · about 160 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -243,8 +243,8 @@ Everything legitimate works, and the trick fails. The guest's packet from port 8
 
 ### Check your understanding
 
-1. Rules are checked top to bottom with first-match. A ruleset says "drop TCP from 10.20.50.0/24" and then "accept TCP to port 80." Can a guest at 10.20.50.20 load the portal? What if the two rules swap places?
-2. In Step 2, why couldn't the stateless filter tell the update server's reply apart from the guest's connection?
+1. A ruleset has "drop TCP from 10.20.50.0/24" above "accept TCP to port 80." Explain to a colleague, using first-match, whether a guest at 10.20.50.20 can load the portal, and what changes if the rules swap.
+2. Explain to a colleague why the stateless filter in Step 2 had no way to tell the update server's reply from the guest's own connection.
 3. A server only needs to answer web requests. Why add egress rules, if inbound is already locked down?
 
 ## Host firewalls in practice
@@ -555,9 +555,9 @@ The most common firewall accident is locking yourself out. You're connected to a
 
 ### Check your understanding
 
-4. The DNS rule's counter shows 0 packets after testing. What does that tell you, and what doesn't it tell you?
-5. Why did the guest's blocked SSH attempt show 3 dropped packets, not 1?
-6. The portal ruleset is applied with `nft -f` and works perfectly. What happens after the next reboot, and how do you fix it?
+4. A teammate sees 0 packets on the DNS rule's counter after testing and calls the rule fine. Explain what that zero really tells them and what to do next.
+5. A colleague expected one dropped packet for the guest's blocked SSH attempt and the counter shows 3. Explain where the extra two came from.
+6. A colleague loaded the portal ruleset with `nft -f`, tested it and went home. Explain what will happen at the next reboot and how to make the rules stick.
 
 ## Common mistakes
 

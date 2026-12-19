@@ -1,6 +1,6 @@
 # Lesson 11.6: Entra ID and hybrid identity
 
-Module 11: Enterprise directories · about 125 minutes · status: published · facts checked 2026-12-12
+Module 11: Enterprise directories · about 125 minutes · status: reviewed · facts checked 2026-12-12
 
 ## Why this matters
 
@@ -86,9 +86,9 @@ All three joins are `NO`: this device belongs to neither an AD domain nor an Ent
 
 ### Check your understanding
 
-1. A vendor's app needs to "bind to the directory with LDAP" and wants to use Entra ID. What's the problem, and what are two options?
-2. Why can't Northstar push a firewall setting to an Entra-joined laptop with Group Policy, and what does it use instead?
-3. What does a hybrid-joined device get from each side?
+1. A vendor's app needs to bind to a directory with LDAP and the vendor wants to point it at Entra ID. Explain the problem and two ways forward.
+2. A colleague tries to push a firewall setting to an Entra-joined laptop with Group Policy. Explain why it won't work and what Northstar uses instead.
+3. Explain to a colleague what a hybrid-joined device gets from on-premises AD DS and what it gets from Entra ID.
 
 ## Hybrid synchronization
 
@@ -227,7 +227,7 @@ On a real system those steps are `Disable-ADAccount` and `Set-ADAccountPassword`
 
 4. Why does Microsoft treat the Entra Connect server as Tier 0, even though it isn't a domain controller?
 5. Northstar wants cloud sign-in to keep working if its on-premises network is down. Which sign-in method does that, and what does it require the sync account to be able to read?
-6. In the leaver model, why does pwalsh keep access until 10:00 even after sign-in is blocked and sessions are revoked at 09:06?
+6. A manager is surprised pwalsh kept access until 10:00 though sign-in was blocked and sessions were revoked at 09:06. Explain why.
 
 ## Reading Entra sign-in and audit logs
 

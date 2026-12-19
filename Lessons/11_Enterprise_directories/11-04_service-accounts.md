@@ -1,6 +1,6 @@
 # Lesson 11.4: Service accounts and administrative tiers
 
-Module 11: Enterprise directories · about 135 minutes · status: published · facts checked 2026-10-30
+Module 11: Enterprise directories · about 135 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -173,7 +173,7 @@ The first lists user accounts holding SPNs and when their passwords were set; th
 ### Check your understanding
 
 1. Name two problems with running `svc-sql` as an ordinary user account, and say how a gMSA solves each.
-2. Why is unconstrained delegation on `app01` dangerous even though no attacker has touched `app01` yet?
+2. A colleague says unconstrained delegation on `app01` is fine because no attacker has touched `app01`. Explain why it's already dangerous.
 3. What's the difference between constrained delegation and RBCD in terms of who sets it and where?
 
 ## Administrative separation
@@ -279,7 +279,7 @@ On a real domain, these records come from the Security log (event 4624) collecte
 
 ### Check your understanding
 
-4. jdoe-t0 opens a file share on `fs01` (type 3) and later uses Remote Desktop to `ws-0142` (type 10). Why is only the second a tier violation?
+4. jdoe-t0 opens a share on `fs01` (type 3) and later uses Remote Desktop to `ws-0142` (type 10). Explain to a colleague why only the second breaks the tier rule.
 5. A security vendor's agent runs on every workstation under a service account that is a member of Domain Admins. Which tier rule does that break, and what's the risk?
 6. Why is a jump server that admins use to reach the domain controllers a Tier 0 asset, even if it runs no directory software?
 

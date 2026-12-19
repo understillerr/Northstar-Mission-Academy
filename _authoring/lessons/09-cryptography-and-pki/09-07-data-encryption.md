@@ -8,7 +8,7 @@ concepts:
   - BitLocker and keys
   - Linux disk encryption with LUKS
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -143,7 +143,7 @@ A defender auditing laptops looks for exactly this: every volume FullyEncrypted,
 ### Check your understanding
 
 4. On a normal boot of an unmodified Windows laptop, BitLocker unlocks with no password. If someone moves that drive into a different computer, what happens, and why?
-5. A volume shows `VolumeStatus: FullyEncrypted` but `ProtectionStatus: Off`. Is the data protected against a stolen-disk attack right now? Explain.
+5. A laptop shows `VolumeStatus: FullyEncrypted` with `ProtectionStatus: Off`. Explain to its owner whether a thief who takes the disk could read it right now.
 6. Why is where the BitLocker recovery key is stored one of the most important decisions in deploying it?
 
 ## Linux disk encryption with LUKS
@@ -277,7 +277,7 @@ xxd -s 16777216 -l 32 vault.img
 
 7. In LUKS, what is actually stored in each key slot, and why does that design let you add a passphrase without re-encrypting the disk?
 8. You added a recovery passphrase to a LUKS volume. Someone later removes key slot 0 (the original passphrase). Can the volume still be opened? Why?
-9. Why does securely destroying only the LUKS header make the whole disk unrecoverable?
+9. Explain to a colleague why destroying only the LUKS header is enough to make the whole encrypted disk unrecoverable.
 
 ## Common mistakes
 

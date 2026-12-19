@@ -18,6 +18,8 @@ SOURCES:
 - rfc6265bis: still an Internet-Draft (-22), IESG state RFC Ed Queue, last updated 2026-10-19: https://datatracker.ietf.org/doc/draft-ietf-httpbis-rfc6265bis/
 - token_urlsafe(18) is 24 characters, (24) 32, (32) 43: run in WSL2 (localsrc10.sh)
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 3, 6 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 6, 7, 8, 9, 10, 11 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

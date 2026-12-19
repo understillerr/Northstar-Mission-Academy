@@ -1,6 +1,6 @@
 # Lesson 8.6: Writing reliable tools
 
-Module 8: Scripting, automation and version control · about 185 minutes · status: published · facts checked 2026-10-30
+Module 8: Scripting, automation and version control · about 185 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -263,7 +263,7 @@ An unattended tool can't sit in a debugger. Python's `logging` module writes mes
 
 ### Check your understanding
 
-1. A colleague's new test for the counter passes the first time it runs, before any code changes. Why should that make you slightly suspicious?
+1. A colleague's new test for the counter passed the first time, before any code change. Explain why that should make them a little suspicious and what to do.
 2. In the `pdb` session, why did printing `match` tell you the problem was in the pattern and not in the counting code below it?
 3. Why does a tool that runs unattended use `logging` to standard error instead of `print` to standard output for its progress messages?
 
@@ -498,7 +498,7 @@ The second risk is a half-written file. If the tool crashes, or the disk fills, 
 ### Check your understanding
 
 4. In `race.py`, the unsafe runs lost a different number of increments each time. Why does that make race conditions especially dangerous in a security tool?
-5. The final tool uses threads but no lock. What design choice makes that safe?
+5. A reviewer worries that the final tool uses threads with no lock. Explain the design choice that makes it safe.
 6. A tool appends each morning's counts to `weekly.json`. An analyst reruns it after a network error. What goes wrong, and which property was missing?
 
 ## Dependencies, secrets and interfaces
@@ -736,8 +736,8 @@ The first version of request 2 was probably a Bash one-liner, and that was fine 
 
 ### Check your understanding
 
-10. A teammate proposes rewriting `failcount.py` in Rust "because it's more secure." What would you ask before agreeing?
-11. Which language would you pick for a script that stops a service, rotates its log file and starts the service again on Ubuntu, and why?
+10. A teammate wants to rewrite `failcount.py` in Rust because it's more secure. Explain what you'd want to know before agreeing.
+11. A classmate plans to write a Python program that stops a service, rotates its log and starts it again on Ubuntu. Explain which language you'd pick for that and why.
 
 ## Common mistakes
 

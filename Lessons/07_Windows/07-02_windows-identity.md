@@ -1,6 +1,6 @@
 # Lesson 7.2: Windows identity: users, SIDs and tokens
 
-Module 7: Windows · about 90 minutes · status: published · facts checked 2026-10-30
+Module 7: Windows · about 90 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -246,7 +246,7 @@ Then run `Get-LocalUser` again and confirm `nslab-user` is gone. Creating, addin
 
 ### Check your understanding
 
-1. Two Northstar laptops each have a local account named `dana`. Do they have the same SID? Which part of the SID differs?
+1. A colleague assumes two laptops' local `dana` accounts are the same account because the names match. Explain what their SIDs show.
 2. An account called `itadmin` has the SID `S-1-5-21-1000000001-2000000002-3000000003-500`. What account is it really, and what does that tell you?
 3. Why couldn't Dana open her old folders after she was rehired, even though the new account had the same name?
 
@@ -366,7 +366,7 @@ How Windows turns a token into a yes or no for a particular file, and how the el
 ### Check your understanding
 
 4. A program runs with a token containing `S-1-5-32-544` and the label `S-1-16-12288`. What do those two SIDs tell you?
-5. `whoami /priv` lists SeBackupPrivilege as Disabled. Can a program running with this token use it?
+5. A colleague sees SeBackupPrivilege marked Disabled in `whoami /priv` and calls it harmless. Explain why a program with that token can still use it.
 6. Why does the token in this lesson contain INTERACTIVE, and what would you expect to see instead for someone connecting over the network?
 
 ## Common mistakes

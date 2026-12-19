@@ -6,7 +6,7 @@ uses: [signatures]
 concepts:
   - Passwords, MFA and passkeys
 minutes: 115
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -295,7 +295,7 @@ The picture sums up this section: the three factor types, and how the methods yo
 
 ### Check your understanding
 
-1. A site lets you set a password and a "backup password." Is that MFA? Why or why not?
+1. A site asks for a password and a "backup password" and calls it MFA. Explain to a friend whether it really is.
 2. In the TOTP example the code changes every 30 seconds and can be used only once. Why is it still vulnerable to a real-time phishing site, when a passkey is not?
 3. Why can't a convincing fake login page at `portal.lab.test.evil.example` capture anything useful from a passkey login, even if the user is fully fooled?
 

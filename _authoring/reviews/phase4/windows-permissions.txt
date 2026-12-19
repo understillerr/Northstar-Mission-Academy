@@ -26,7 +26,9 @@ SOURCES:
 FOR OWNER:
 - DONE November 20, 2026 19:46 Phoenix (Owner, Administrator Windows PowerShell, transcript m7-admin.txt pasted in chat): Part 8 Mandatory Label\High Mandatory Level S-1-16-12288, as the lesson says
 - DONE November 22, 2026 (P7G chat, Owner's call to run every optional item, not skip): on Win11-Eval (Windows 11 Enterprise evaluation, computer name Student, NSLAB domain member) in VirtualBox mode at 2 vCPUs, snapshot p7g-before-7.2 taken powered off first and restored by Owner afterwards; Assistant typed the commands with VBoxManage keyboardputfile and read screenshots (reviews\phase4-p7g-backup\w11-*.png), Owner approved each UAC as NSLAB\Administrator and typed the nslab-user password. Setup and Steps 1 to 5 and Part 9 as the lesson, line for line apart from the computer name (Student\ for NSLAB-PC\): Reports 5 inherited ACEs; Get-Acl -536805376 on the inherit-only Authenticated Users ACE; Q3 after Step 3 and results.txt after Step 4 as printed; Step 5 deny first; Part 9 leaves Q3 with 4 entries and results.txt with 3. icacls C:\ lists the same entries with the S-1-15-3 capability SID sixth instead of first (order only, not changed). Cleanup: C:\NorthstarLab removed (Test-Path False), only the default shares. FINDING, FIXED: the Step 3 restore point box now covers Checkpoint-Computer failing with System Protection off.
+PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 3, 4, 5, 6 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 6, 7, 8, 9, 10, 11 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 HOW: as powershell.txt.
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-22
+OWNER: yes 2026-12-19

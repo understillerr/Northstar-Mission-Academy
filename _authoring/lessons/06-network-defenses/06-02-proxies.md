@@ -632,7 +632,7 @@ Know where the method runs out. A check-in once a day gives too few points to me
 
 ### Check your understanding
 
-1. Why does a forward proxy need a matching firewall rule on the router to be effective?
+1. A manager asks why installing the forward proxy isn't enough on its own. Explain why it needs a matching firewall rule on the router.
 2. A workstation sends `CONNECT updates.example:443` through the proxy and then downloads a page. List two things the proxy can record about that request and two things it can't see.
 3. Northstar's lab instruments only need to reach one vendor's update site. Would you give them an allowlist or a denylist, and why?
 
@@ -772,7 +772,7 @@ The trustworthy entry is the rightmost one, because your own load balancer wrote
 
 ### Check your understanding
 
-4. The portal's backends log only the address of each connection. Why does every request appear to come from 10.20.40.10?
+4. A developer is puzzled that the portal's backend logs show every visitor as 10.20.40.10. Explain why that happens.
 5. A backend receives `X-Forwarded-For: 10.20.30.12, 203.0.113.7, 10.20.30.70`, and Northstar runs exactly one load balancer. Which address is the real client, and what can you say about the other two?
 6. What is the difference between layer 4 and layer 7 load balancing, and which one can route `/admin` requests to a separate backend?
 

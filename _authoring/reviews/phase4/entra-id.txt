@@ -21,7 +21,9 @@ SOURCES:
 - Revocation, CAE, token lifetimes, protect-M365, dsregcmd, scheduler, design concepts, Cloud Sync guide, Entra Kerberos, rename: the lesson's Sources pages
 - MSLABS (thread "Add free offline Microsoft cloud labs", December 12, 2026, Owner's option A): https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs , https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/auditlogs , https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities , https://learn.microsoft.com/en-us/entra/identity-platform/reference-error-codes , https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-password-spray , https://learn.microsoft.com/en-us/entra/identity/conditional-access/policy-block-legacy-authentication , https://www.rfc-editor.org/rfc/rfc5737 (notes: project files northstar/mslabs/sources.md S1 to S7, S21)
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 3, 6 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 6, 7, 8, 9, 10, 11 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
-OWNER: yes 2026-12-12
+OWNER: yes 2026-12-19

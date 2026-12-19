@@ -1,6 +1,6 @@
 # Lesson 6.5: Segmentation and zero trust
 
-Module 6: Network defenses · about 95 minutes · status: published · facts checked 2026-10-30
+Module 6: Network defenses · about 95 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -275,9 +275,9 @@ Each step starts from a freshly built lab and runs the tests in the same order, 
 
 ### Check your understanding
 
-1. In a flat network, why does one compromised laptop matter more than it would in a segmented one?
-2. After the zone rule loaded, the backup server could still reach the database. Why couldn't the router stop it, and what did?
-3. The catch-all counter showed 4 packets for 2 blocked connections. Where did the extra packets come from?
+1. Explain to a manager why one compromised laptop is a bigger problem on a flat network than on a segmented one.
+2. A colleague is surprised that the backup server still reached the database after the zone rule loaded. Explain why the router couldn't block it and what finally did.
+3. A colleague sees 4 packets on the catch-all counter for only 2 blocked connections. Explain where the extra packets came from.
 
 ## Zero trust and explicit decisions
 
@@ -345,9 +345,9 @@ Every decision named its signals. That's the practical meaning of "explicit": yo
 
 ### Check your understanding
 
-4. Which sentence in NIST SP 800-207 rejects the old "trusted inside the network" model?
+4. Explain to a colleague how one sentence in NIST SP 800-207 rejects the old "trusted inside the network" model, quoting it.
 5. In the worked example in the previous section, which component acted like a policy enforcement point for the database, and how big was its implicit trust zone?
-6. A vendor says its product "makes you zero trust." What's wrong with that claim?
+6. A vendor promises its product "makes you zero trust." Explain to your manager why that claim doesn't hold up.
 
 ## Common mistakes
 

@@ -242,7 +242,7 @@ done; attempt is now 4
 
 ### Check your understanding
 
-1. A script reads the port `"51122"` from a log line and runs `port + 1`. What happens, and how do you fix it?
+1. A classmate's script reads the port `"51122"` from a log line and crashes on `port + 1`. Explain to them what went wrong and how to fix it.
 2. In `first_pass.py`, why does `source_of` return `None` instead of, say, the word after `on`?
 3. What is the difference between a `for` loop and a `while` loop? Give a log-review task suited to each.
 
@@ -429,7 +429,7 @@ These timings are from one run on the machine used to test this lesson. Yours wi
 
 4. You need to store, for each user name, the number of failed logins. Which collection do you use, and why not a list?
 5. A report prints the set of distinct source addresses, and a colleague complains the order changes between runs. What's going on, and how do you make the order stable?
-6. Two addresses tie with 4 failures each. After `sorted(..., key=lambda pair: pair[1], reverse=True)`, which comes first?
+6. A classmate wonders which of two addresses tied at 4 failures will come first after `sorted(..., key=lambda pair: pair[1], reverse=True)`. Explain how Python decides.
 
 ## Modules, classes and files
 
@@ -609,9 +609,9 @@ This parser trusts the log's format. A line with `from` as its last word would m
 
 ### Check your understanding
 
-7. A colleague saves a script as `csv.py` and another script in the same folder that does `import csv` starts printing strange output. Why?
-8. Why use `with open(...)` rather than `open(...)` on its own?
-9. What does `self` refer to inside `describe`?
+7. A colleague named a script `csv.py`, and now another script in that folder that does `import csv` behaves strangely. Explain what happened and the fix.
+8. A classmate opens files with plain `open(...)` and closes them by hand. Explain what `with open(...)` would give them.
+9. Explain to a classmate what `self` means inside `describe` when the code calls `events[0].describe()`.
 
 ## Common mistakes
 

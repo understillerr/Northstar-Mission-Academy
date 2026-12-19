@@ -1,6 +1,6 @@
 # Lesson 9.1: Encoding, hashing and encryption
 
-Module 9: Cryptography and PKI · about 90 minutes · status: published · facts checked 2026-10-30
+Module 9: Cryptography and PKI · about 90 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -142,8 +142,8 @@ You'll go deeper into symmetric and asymmetric encryption in [Symmetric and asym
 
 ### Check your understanding
 
-1. A web app stores users' passwords as Base64. A manager says, "They're not in plain text, so we're fine." What do you tell them?
-2. You hash a 4 GB disk image and a 10-byte text file with SHA-256. How long is each digest?
+1. A manager says the web app's Base64-stored passwords are fine because they aren't plain text. Explain why they're wrong and what the app should do.
+2. A classmate expects the SHA-256 digest of a 4 GB disk image to be longer than one of a 10-byte file. Explain why it isn't.
 3. Which of the three would you use to (a) put binary data into a JSON field, (b) keep a report secret from people without a key, (c) detect whether a downloaded file is exactly the published one?
 
 ## Hashes and HMAC
@@ -396,9 +396,9 @@ HMAC has one limit that sets up Lesson 9.3: everyone who can verify a tag holds 
 
 ### Check your understanding
 
-4. A vendor's site lists MD5 sums for its downloads. Why is that weak protection, even if the site itself is never hacked?
-5. An attacker controls the web server that hosts both a file and its `SHA256SUMS`. Does `sha256sum -c` protect you? What would?
-6. Your colleague verifies HMAC tags with `if tag == received:`. What's the risk, and what's the fix?
+4. A vendor publishes MD5 sums for its downloads and says that's safe because its site has never been hacked. Explain why that's still weak.
+5. A colleague downloads a file and its `SHA256SUMS` from the same server and trusts `sha256sum -c`. Explain why that fails if the attacker controls the server, and what would work.
+6. Your colleague checks HMAC tags with `if tag == received:`. Explain to them the risk and the fix.
 
 ## Common mistakes
 

@@ -1,6 +1,6 @@
 # Lesson 7.3: Windows permissions
 
-Module 7: Windows · about 100 minutes · status: published · facts checked 2026-10-30
+Module 7: Windows · about 100 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -270,8 +270,8 @@ Successfully processed 1 files; Failed processing 0 files
 ### Check your understanding
 
 1. A file's `icacls` line reads `BUILTIN\Users:(I)(RX)`. Where did this entry come from, and what can members of Users do to the file?
-2. You break inheritance on a folder with `/inheritance:d`. Does that remove any access? Explain using the Q3 output.
-3. A folder has an inherited deny for Contractors and an explicit allow for Contractors, both for Modify. Can a contractor modify files there? Why?
+2. A colleague is afraid `/inheritance:d` will lock users out of the folder. Explain, using the Q3 output, whether it removes any access.
+3. A folder has an inherited deny and an explicit allow for Contractors, both for Modify. Explain to a colleague which one wins and why.
 
 ## Share permissions and UAC
 
@@ -406,9 +406,9 @@ Then check with `Get-SmbShare` and `Test-Path C:\NorthstarLab` (it should print 
 
 ### Check your understanding
 
-4. A share grants Everyone: Full. The folder's NTFS DACL grants Researchers: Read. What can a researcher do to a file over the network? Sitting at the server?
-5. On the test machine, `ConsentPromptBehaviorAdmin` is 0. What does an administrator see when a program asks for administrator rights, and why is that a risk?
-6. Why does Microsoft not treat UAC as a security boundary, and what does that mean for how you set up daily accounts?
+4. A share grants Everyone: Full and the folder's NTFS DACL grants Researchers: Read. Explain to a colleague what a researcher can do over the network and at the server itself.
+5. A colleague set `ConsentPromptBehaviorAdmin` to 0 to stop the prompts. Explain what administrators now see when a program asks for admin rights, and the risk.
+6. A colleague treats UAC as a wall that keeps malware away from admin rights. Explain how Microsoft sees UAC and what that means for daily accounts.
 
 ## Common mistakes
 

@@ -9,7 +9,7 @@ concepts:
   - Services and scheduled tasks
   - Registry and WMI
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -129,7 +129,7 @@ The capture ran in a PowerShell that was started from another PowerShell, which 
 
 ### Check your understanding
 
-1. Why is an unfamiliar parent process worth investigating but not proof of malicious software?
+1. A new analyst wants to call a process malicious because its parent looks unfamiliar. Explain why that's a lead, not proof, and what to check.
 2. A process snapshot lists an unknown parent PID. Name two reasons why its actual parent may be hard to identify from that snapshot.
 
 ## Services and scheduled tasks
@@ -301,8 +301,8 @@ The machine has 286 scheduled tasks, most of them Windows maintenance. `Schedule
 
 ### Check your understanding
 
-3. What is the difference between a service's current state and its configured start type?
-4. Why should a responder inspect a scheduled task's action and trigger instead of relying on its name?
+3. A colleague assumes a service set to Automatic must be running right now. Explain the difference between its state and its start type.
+4. A responder skips a scheduled task because its name looks like a Windows updater. Explain why they should read its action and trigger instead.
 
 ## Registry and WMI
 
@@ -403,7 +403,7 @@ Two things this view doesn't show. The binding's three lines are blank because a
 
 ### Check your understanding
 
-5. How do `HKCU` and `HKLM` differ when examining common Run keys?
+5. Explain to a new responder what the HKCU and HKLM Run keys each cover and why you check both.
 6. Why do investigators need to connect a WMI filter, consumer and binding rather than treating one object as proof of persistent execution?
 
 ## Common mistakes

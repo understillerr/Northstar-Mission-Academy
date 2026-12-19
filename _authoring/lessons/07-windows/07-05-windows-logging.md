@@ -8,7 +8,7 @@ concepts:
   - Key security event IDs
   - PowerShell logging and Sysmon
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -176,7 +176,7 @@ The finding for the IT lead: account changes and logons are covered, process act
 ### Check your understanding
 
 1. The Security log on the test machine is `Circular` with a 20 MB maximum. What happens to evidence from three weeks ago on a busy machine, and what are two ways to keep it?
-2. Why should you run `auditpol /backup` before `auditpol /set`?
+2. A colleague wants to change the audit policy straight away with `auditpol /set`. Explain why they should run `auditpol /backup` first.
 3. An event ID 7045 means one thing in the System log. Why is "event 7045" on its own not a precise enough description?
 
 ## Key security event IDs
@@ -451,8 +451,8 @@ The account changes (4720, 4732, 4726) all carry the same Subject logon ID, `0x1
 ### Check your understanding
 
 4. A 4625 shows Logon Type 3 and Sub Status `0xC0000064`. What happened, and what pattern of these would worry you?
-5. Why did the 4720 show `Account Disabled` even though the account was enabled a second later?
-6. You search the System log for 7045 events containing `NSLabTestSvc` and find nothing. Why might the event still be there?
+5. A colleague is confused that the 4720 event says `Account Disabled` though the account was enabled a second later. Explain what happened.
+6. A colleague searched the System log for 7045 events containing `NSLabTestSvc`, found none, and concluded no service was installed. Explain why they may be wrong.
 
 ## PowerShell logging and Sysmon
 
@@ -639,8 +639,8 @@ The service and driver are gone, but the program file was left behind. Delete it
 
 ### Check your understanding
 
-7. Why is script block logging valuable to defenders, and what risk does it create?
-8. Name two fields in Sysmon Event ID 1 that help you tell a real Windows program from an imposter with the same name.
+7. A manager asks whether to turn on PowerShell script block logging. Explain what defenders gain and what new risk it brings.
+8. Explain to a colleague how two fields in Sysmon Event ID 1 help unmask an imposter program that uses a real Windows program's name.
 9. The lab's configuration said nothing about process termination. What happened, and what does that teach about testing a configuration?
 
 ## Common mistakes

@@ -9,7 +9,7 @@ concepts:
   - Human and workload identity
   - Access reviews and recovery
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -137,7 +137,7 @@ Not everyone with access is an employee. Partners, auditors and contractors get 
 ### Check your understanding
 
 1. Deprovisioning disables mchen's account but the team forgets to revoke sessions and rotate shared secrets. Name one way mchen (or an attacker) could still have access.
-2. In the joiner-mover-leaver model, which step most often causes privilege creep, and why?
+2. Explain to a manager which step of joiner-mover-leaver most often causes privilege creep, and how it happens.
 3. Why should external and guest grants expire by default, when employee accounts usually don't?
 
 ## Workload identities and secrets
@@ -304,7 +304,7 @@ Recovery here means two things. First, restoring access that a review or a leave
 
 ### Check your understanding
 
-9. Why is a periodic access review necessary even when an organization has a solid joiner-mover-leaver process?
+9. A manager says the joiner-mover-leaver process is solid, so periodic access reviews are a waste. Explain why the reviews are still needed.
 10. In the review output, why is "unused for 95 days" a useful signal for catching a leaver the lifecycle missed?
 
 ## Common mistakes

@@ -1,6 +1,6 @@
 # Lesson 8.5: Injection: when data becomes code
 
-Module 8: Scripting, automation and version control · about 145 minutes · status: published · facts checked 2026-10-30
+Module 8: Scripting, automation and version control · about 145 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -270,7 +270,7 @@ The input is wrapped in single quotes, so the shell sees one word and the `;` lo
 ### Check your understanding
 
 1. In `grep -c 203.0.113.45; echo INJECTED auth.log`, which part did the shell treat as an instruction rather than text, and what were the two resulting commands?
-2. A colleague says "I'll just strip out semicolons before calling `shell=True`." Give two reasons that is weaker than using an argument list.
+2. A colleague plans to strip semicolons from input before calling `shell=True`. Explain two reasons an argument list is the better fix.
 3. Why does `ipaddress.ip_address()` count as allowlist validation rather than denylist validation?
 
 ## Injection and parameter binding
@@ -511,7 +511,7 @@ Older Pythons named this exception `Warning`; the current documentation says `Pr
 ### Check your understanding
 
 4. In the unsafe query `... WHERE username = '' OR '1'='1'`, which characters did the input supply, and why did the query return every row?
-5. With parameter binding, the input `' OR '1'='1` returned 0 rows rather than an error. What exactly did the database search for?
+5. A classmate expected `' OR '1'='1` to cause an error with parameter binding, but it returned 0 rows. Explain what the database actually searched for.
 6. Your tool must let the user sort results by `name` or `role`. Why can't you use a `?` placeholder for the column, and what should you do instead?
 
 ## Common mistakes

@@ -21,6 +21,8 @@ SOURCES:
 - lslogins -u shows user accounts (UID 1000 and up, except nobody, per the man page; root also listed in the run); PROC = number of processes, LAST-LOGIN = date of last login: man -l lslogins.1 from util-linux (noble deb), lslogins --help and lslogins -u in WSL2 (extras10.sh)
 - Mission: random's reproducibility is guaranteed only for random() with the compatible seeder, other algorithms may change across versions (the page's version note): https://docs.python.org/3.12/library/random.html
 FOR OWNER: none
+PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 9 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 6, 7, 8, 9, 10, 11 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

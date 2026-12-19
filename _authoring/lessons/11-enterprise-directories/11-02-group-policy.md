@@ -6,7 +6,7 @@ uses: []
 concepts:
   - GPO scope and effective policy
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -302,7 +302,7 @@ You'll see in Lesson 11.7 how attack-path tools treat "can edit a GPO linked to 
 
 ### Check your understanding
 
-1. `ws-0142` gets a 5-minute screen lock even though the Default Domain Policy says 15. Explain why, using LSDOU.
+1. A colleague can't see why `ws-0142` locks after 5 minutes when the Default Domain Policy says 15. Explain it using LSDOU.
 2. The lab team asks for Block Inheritance on `OU=Lab` "just to allow USB drives." What else did `ws-lab07` lose, and what's a better way to give them USB access?
 3. A security engineer marks the baseline link Enforced but `rdp` stays enabled on `ws-lab07`. Why, and what would fix it?
 

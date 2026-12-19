@@ -7,7 +7,7 @@ concepts:
   - Symmetric and asymmetric systems
   - Authenticated encryption and nonces
 minutes: 150
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -394,7 +394,7 @@ On the partner's side, `-d` tells `openssl enc` to decrypt, and `cmp` compares t
 ### Check your understanding
 
 1. Why do identical plaintext blocks produce identical ciphertext blocks in ECB mode, and what does an attacker learn from it?
-2. Your colleague wants to encrypt a 2 GB disk image with RSA "because asymmetric is more secure". What happens, and what should they do?
+2. A colleague wants to encrypt a 2 GB disk image with RSA because asymmetric encryption sounds stronger. Explain what will happen and what to do instead.
 3. In hybrid encryption, which key does the sender use to encrypt the data, and which key protects that key?
 
 ## Authenticated encryption and nonces
@@ -593,7 +593,7 @@ How to get nonces right:
 ### Check your understanding
 
 4. An attacker changed an encrypted order from `block` to `allow` without knowing the key. Which property was missing, and which kind of cipher would have stopped it?
-5. In the GCM example, the header was sent unencrypted. Why did changing it still cause decryption to fail?
+5. A classmate is surprised that changing the unencrypted header in the GCM example broke decryption. Explain why.
 6. Two messages were encrypted with AES-GCM under the same key and the same nonce. The attacker knows neither message. Are they safe? Explain.
 
 ## Common mistakes

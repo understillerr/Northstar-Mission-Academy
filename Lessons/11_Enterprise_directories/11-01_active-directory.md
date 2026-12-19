@@ -1,6 +1,6 @@
 # Lesson 11.1: Active Directory structure
 
-Module 11: Enterprise directories · about 105 minutes · status: published · facts checked 2026-10-30
+Module 11: Enterprise directories · about 105 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -293,7 +293,7 @@ It needs a domain and the RSAT module, so no output is shown here. `-Recursive` 
 ### Check your understanding
 
 4. Northstar wants the help desk to reset passwords for staff but not for administrators. Should that be done with an OU or a group, and why?
-5. A share's ACL grants Modify to a distribution group called `Research-Team`, and members report "access denied." Explain why.
+5. A share grants Modify to the distribution group `Research-Team`, and its members get "access denied." Explain to the administrator why, and the fix.
 6. Using AGDLP, where would you add a new analyst so they can modify the research share on `fs01`, and why not directly to the share's ACL?
 
 ## Common mistakes

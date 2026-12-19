@@ -8,7 +8,7 @@ concepts:
   - Regex and SQL
   - Errors and deterministic output
 minutes: 160
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -243,9 +243,9 @@ Both tools refuse the file, name the exact column, and signal failure. A differe
 
 ### Check your understanding
 
-1. A CSV field contains the text `Lab 3, "north" door`. Write it as RFC 4180 says it should appear in the file.
+1. Explain to a classmate how RFC 4180 says to write the field `Lab 3, "north" door` in a CSV file, and why each change is needed.
 2. Why does `line.split(',')` fail on `hosts.csv`, and what does `csv.DictReader` do differently?
-3. Write a `jq` filter that prints the IP address of every host in `hosts.json` whose location is `Lab 3`.
+3. Explain to a classmate how to build a `jq` filter, piece by piece, that prints the IP address of every host in `hosts.json` located in `Lab 3`.
 
 ## Regex and SQL
 
@@ -991,7 +991,7 @@ identical
 
 ### Check your understanding
 
-7. `failed_v1.py` crashed on one bad line. Why is "skip bad lines silently" not a good fix?
+7. After `failed_v1.py` crashed on one bad line, a colleague proposes skipping bad lines silently. Explain why that's a poor fix and what to do instead.
 8. A cron job runs `failed_logins.py` and emails the output only if the exit status isn't 0. Which exit status will it see for `auth-rotated.log`, and what should the email say?
 9. Two runs of a tool on the same file produce the same addresses in different orders. Name two likely causes and the fix for each.
 

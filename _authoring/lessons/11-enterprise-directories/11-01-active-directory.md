@@ -7,7 +7,7 @@ concepts:
   - AD DS, domains and forests
   - Organizational units and groups
 minutes: 105
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -304,7 +304,7 @@ It needs a domain and the RSAT module, so no output is shown here. `-Recursive` 
 ### Check your understanding
 
 4. Northstar wants the help desk to reset passwords for staff but not for administrators. Should that be done with an OU or a group, and why?
-5. A share's ACL grants Modify to a distribution group called `Research-Team`, and members report "access denied." Explain why.
+5. A share grants Modify to the distribution group `Research-Team`, and its members get "access denied." Explain to the administrator why, and the fix.
 6. Using AGDLP, where would you add a new analyst so they can modify the research share on `fs01`, and why not directly to the share's ACL?
 
 ## Common mistakes

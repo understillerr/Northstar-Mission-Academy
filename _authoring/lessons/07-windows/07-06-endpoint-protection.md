@@ -8,7 +8,7 @@ concepts:
   - Application control
   - Windows Defender Firewall in practice
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -361,8 +361,8 @@ Put the three results together and you get an honest one-line finding for this l
 
 ### Check your understanding
 
-4. Antivirus missed a brand-new malicious program. Why might application allowlisting still have stopped it?
-5. A laptop shows `VirtualizationBasedSecurityStatus : 2` and `SecurityServicesRunning : {2}`. What's running that wasn't running on the test machine?
+4. A manager asks why you want application allowlisting when the laptops already run antivirus. Explain what allowlisting catches that signature-based antivirus can miss, such as a program nobody has seen before.
+5. Explain to a colleague what `VirtualizationBasedSecurityStatus : 2` with `SecurityServicesRunning : {2}` shows is running, compared with the test machine.
 6. Why does Microsoft recommend App Control for Business over AppLocker, and when might AppLocker still be the better fit?
 
 ## Windows Defender Firewall in practice
@@ -502,7 +502,7 @@ Remove-NetFirewallRule -DisplayName "Northstar lab test block"
 
 ### Check your understanding
 
-7. A laptop on a coffee shop's Wi-Fi shows `NetworkCategory : Private`. Why is that a problem?
+7. A traveller's laptop on a coffee shop's Wi-Fi shows `NetworkCategory : Private`. Explain to them why that's a problem and what it should be.
 8. What does `LogBlocked : False` cost you during an investigation, and what would you change?
 
 ## Common mistakes

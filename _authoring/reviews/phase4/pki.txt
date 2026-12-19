@@ -23,6 +23,8 @@ SOURCES:
 - Local CAs must be PEM with a .crt extension: https://manpages.ubuntu.com/manpages/noble/man8/update-ca-certificates.8.html
 - copy_extensions copy copies only extensions not already present; WARNINGS: "can be a security risk", the copyall CA:TRUE example, set copy and CA:FALSE: openssl-ca(1ssl) noble; -CAcreateserial picks a random serial: openssl-x509(1ssl); -untrusted, -verify_hostname, -crl_check and -crl_check_all: openssl-verification-options(1ssl)
 FOR OWNER: none (sudo update-ca-certificates is described, not run, by design)
+PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 3, 4, 5, 6, 8, 9 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
+PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 6, 7, 8, 9, 10, 11 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-19

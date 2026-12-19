@@ -1,6 +1,6 @@
 # Lesson 10.7: Privileged and conditional access
 
-Module 10: Identity and access · about 135 minutes · status: published · facts checked 2026-12-12
+Module 10: Identity and access · about 135 minutes · status: reviewed · facts checked 2026-12-12
 
 ## Why this matters
 
@@ -212,9 +212,9 @@ Together these three implement zero trust for identity: PAM controls the master 
 
 ### Check your understanding
 
-1. Why is standing privileged access a bigger risk than just-in-time access, even if both can do the same admin tasks?
+1. A manager sees no difference between standing admin access and just-in-time access because both can do the same tasks. Explain the difference in risk.
 2. In the conditional-access example, jlee authenticates correctly but is blocked from an unmanaged device. Why does a correct login not guarantee access here, and what principle is that?
-3. What does administrative separation (a separate admin account from the daily account) protect against?
+3. An administrator asks why they need a separate admin account when their daily one could just hold the rights. Explain what the separation protects against.
 
 ## Privileged Identity Management in Entra ID
 

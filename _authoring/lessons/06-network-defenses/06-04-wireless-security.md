@@ -9,7 +9,7 @@ concepts:
   - WPA2, WPA3 and common Wi-Fi attacks
   - Wi-Fi in a capture
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -86,8 +86,8 @@ The method is the one you'll use for every wireless finding: compare what's on t
 ### Check your understanding
 
 1. What's the difference between an SSID and a BSSID, and why does the same SSID from an unknown BSSID worry a defender?
-2. Why is a home router plugged into an office wall port a security problem even if it has a strong Wi-Fi password?
-3. Northstar's staff network is visible from the parking lot. What does that tell you about how its security must be designed?
+2. A colleague plugged a home router with a strong Wi-Fi password into an office wall port. Explain why it's still a problem.
+3. Explain to a colleague what it means for the staff network's design that its signal reaches the parking lot.
 
 ## Enterprise Wi-Fi and 802.1X
 
@@ -143,7 +143,7 @@ The same 802.1X design is safe or unsafe depending on one client setting. That's
 ### Check your understanding
 
 4. Name the three 802.1X roles and which Northstar device plays each.
-5. Why does PEAP with server certificate validation turned off leave staff exposed to an evil twin?
+5. A colleague turned off PEAP server certificate validation to stop connection errors. Explain how that exposes staff to an evil twin.
 6. Give two advantages of 802.1X over one shared password for the staff network.
 
 ## WPA2, WPA3 and common Wi-Fi attacks
@@ -320,8 +320,8 @@ You'll go deeper into why fast hash functions fall to guessing, and how good pas
 
 ### Check your understanding
 
-7. Why can't an account lockout protect a WPA2-Personal network against a captured handshake?
-8. KRACK was a flaw in WPA2 itself. Why didn't changing the Wi-Fi passphrase help, and what did?
+7. A manager suggests account lockout against guessing from a captured WPA2-Personal handshake. Explain why it won't help.
+8. After KRACK, a colleague changed the Wi-Fi passphrase. Explain why that didn't help and what did.
 9. Using the guess rate from the worked example, roughly how long would one core take to try every 8-digit numeric passphrase (10^8 of them)?
 
 ## Wi-Fi in a capture

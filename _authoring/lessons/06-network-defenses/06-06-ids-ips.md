@@ -134,7 +134,7 @@ Forty alerts sounds busy, but 37 were noise; the dangerous result was the false 
 
 1. Northstar wants the sensor to block password guessing, not just report it. What has to change about how the sensor gets traffic, and what new decision does that force?
 2. An attacker's traffic matches no rule, so no alert fires. Which of the four results is this, and why is it harder to find than a false positive?
-3. A colleague says, "We have a network IDS at the boundary, so we'd see any attack on the portal." Give two reasons that isn't true.
+3. A colleague says the boundary network IDS means you'd see any attack on the portal. Explain two reasons that isn't true.
 
 ## Reading a Suricata alert
 
@@ -513,7 +513,7 @@ Reading a file with `-r` needs no `sudo`, `-S local.rules` loads only the rules 
 ### Check your understanding
 
 4. In the Northstar rule, what would change if `->` were replaced with `<>`, and why does that add nothing here?
-5. An alert record shows `"action": "allowed"` and `"severity": 1`. Does that mean the attack failed? What does each field tell you?
+5. A colleague reads an alert with `"action": "allowed"` and `"severity": 1` as "a minor attack that failed." Explain what each field really says.
 6. The teaching matcher printed one alert. Name the evidence that showed a second attempt, and explain why the matcher missed it.
 
 ## Common mistakes
