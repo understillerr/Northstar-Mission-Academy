@@ -595,3 +595,18 @@ figure.home-logo { margin: 0 0 .8em; }
   .navscroll, .navscroll:not([hidden]) { display: none; }
 }
 @media (min-width: 761px) { .brand small { white-space: normal; text-wrap: balance; } }
+/* One menu row from 1200 px (December 19, 2026, Owner's screenshot of the third Release 8 build: at about 1300 px with Large
+   text "Role tracks" and "Security+ map" took a second row, and the subtitle took two lines). From 1200 to 1599 px Back and
+   Forward show as arrows (still named Back and Forward), the links sit a little closer, and the search box is narrower so
+   the subtitle keeps one line. Measured in Chromium on the Owner's PC at 1200, 1265, 1300, 1366, 1440 and 1600 px: one
+   row and a one-line subtitle at normal, Large and Larger text, except Larger below about 1300 px (1200 and 1265),
+   where the second row stays as the last resort. If the menu does wrap, Back and Forward stay level with the first row. */
+@media (min-width: 1200px) and (max-width: 1599px) {
+  .histnav .histword { display: none; }
+  .histnav button { min-width: 2.6em; }
+  .histnav { padding-right: .4em; margin-right: .2em; }
+  .mainnav .navlinks { gap: 0; }
+  .mainnav .navlinks a { padding-left: .55em; padding-right: .55em; }
+  .topbar input { width: 13em; }
+}
+@media (min-width: 1200px) { .histnav { align-self: flex-start; padding-top: .45em; padding-bottom: .45em; } }
