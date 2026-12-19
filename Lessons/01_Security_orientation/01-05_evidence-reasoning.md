@@ -1,6 +1,6 @@
 # Lesson 1.5: Reasoning from evidence
 
-Module 1: Security orientation · about 75 minutes · status: reviewed · facts checked 2026-10-29
+Module 1: Security orientation · about 75 minutes · status: published · facts checked 2026-10-29
 
 ## Why this matters
 

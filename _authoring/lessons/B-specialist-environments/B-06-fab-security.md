@@ -7,7 +7,7 @@ concepts:
   - Securing a fab
   - Detecting Modbus writes
 minutes: 300
-status: reviewed
+status: published
 verified: 2026-11-15
 ---
 

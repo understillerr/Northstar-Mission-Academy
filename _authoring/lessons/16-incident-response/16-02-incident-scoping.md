@@ -7,7 +7,7 @@ uses:
 concepts:
   - Scope and timeline
 minutes: 135
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

@@ -8,7 +8,7 @@ concepts:
   - Defense in depth and separation of duties
   - Least privilege and least functionality
 minutes: 105
-status: reviewed
+status: published
 verified: 2026-12-17
 ---
 

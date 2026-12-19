@@ -1,6 +1,6 @@
 # Lesson 25.5: Endpoint management and remote work
 
-Module 25: Data, email and endpoint security · about 85 minutes · status: reviewed · facts checked 2026-11-07
+Module 25: Data, email and endpoint security · about 85 minutes · status: published · facts checked 2026-11-07
 
 ## Why this matters
 

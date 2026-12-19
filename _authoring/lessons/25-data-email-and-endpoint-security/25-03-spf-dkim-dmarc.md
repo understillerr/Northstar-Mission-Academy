@@ -9,7 +9,7 @@ concepts:
   - SPF, DKIM and DMARC
   - SMTP auditing
 minutes: 115
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

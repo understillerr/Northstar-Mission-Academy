@@ -1,6 +1,6 @@
 # Lesson C.16: DSRM and LSA packages on a domain controller
 
-Elective C: Attack and defense pairs · about 80 minutes · status: reviewed · facts checked 2026-12-10
+Elective C: Attack and defense pairs · about 80 minutes · status: published · facts checked 2026-12-10
 
 ## Why this matters
 

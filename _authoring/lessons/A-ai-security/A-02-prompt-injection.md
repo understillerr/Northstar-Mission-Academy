@@ -8,7 +8,7 @@ concepts:
   - Direct and indirect prompt injection
   - RAG and retrieval permissions
 minutes: 115
-status: reviewed
+status: published
 verified: 2026-12-17
 ---
 

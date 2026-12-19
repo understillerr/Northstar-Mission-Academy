@@ -8,7 +8,7 @@ concepts:
   - JSONP and a filter that misses
   - postMessage and DOM-based XSS
 minutes: 140
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

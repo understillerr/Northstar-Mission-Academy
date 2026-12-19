@@ -1,6 +1,6 @@
 # Lesson 4.7: Wireshark and tshark in depth
 
-Module 4: How data moves · about 130 minutes · status: reviewed · facts checked 2026-12-02
+Module 4: How data moves · about 130 minutes · status: published · facts checked 2026-12-02
 
 ## Why this matters
 

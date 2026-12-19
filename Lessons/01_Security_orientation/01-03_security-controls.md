@@ -1,6 +1,6 @@
 # Lesson 1.3: Controls and how defenders think
 
-Module 1: Security orientation · about 105 minutes · status: reviewed · facts checked 2026-12-17
+Module 1: Security orientation · about 105 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

@@ -9,7 +9,7 @@ concepts:
   - Writing the report and its states
   - Triage, disputes and disclosure
 minutes: 120
-status: reviewed
+status: published
 verified: 2026-12-04
 ---
 

@@ -1,6 +1,6 @@
 # Lesson 10.7: Privileged and conditional access
 
-Module 10: Identity and access · about 135 minutes · status: reviewed · facts checked 2026-12-12
+Module 10: Identity and access · about 135 minutes · status: published · facts checked 2026-12-12
 
 ## Why this matters
 

@@ -22,4 +22,5 @@ RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 1
 PHASE-F FIXES 2026-12-19: new diagram 08-09-integrity-checker.svg in Building a file integrity checker, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 8 and 12 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
+RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 OWNER: yes 2026-12-19

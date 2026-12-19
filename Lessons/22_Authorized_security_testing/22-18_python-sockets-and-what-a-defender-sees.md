@@ -1,6 +1,6 @@
 # Lesson 22.18: Python sockets and what a defender sees
 
-Module 22: Authorized security testing · about 90 minutes · status: reviewed · facts checked 2026-12-08
+Module 22: Authorized security testing · about 90 minutes · status: published · facts checked 2026-12-08
 
 ## Why this matters
 

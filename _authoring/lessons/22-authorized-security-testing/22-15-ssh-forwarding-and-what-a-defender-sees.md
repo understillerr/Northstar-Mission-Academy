@@ -8,7 +8,7 @@ concepts:
   - What the bastion shows
   - The control and the proof
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-12-06
 ---
 

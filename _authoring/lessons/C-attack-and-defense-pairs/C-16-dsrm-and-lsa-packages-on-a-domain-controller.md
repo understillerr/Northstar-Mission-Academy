@@ -12,7 +12,7 @@ concepts:
   - Who can log on to a domain controller as its DSRM administrator
   - What the LSA loads on a domain controller, and keeping it signed
 minutes: 80
-status: reviewed
+status: published
 verified: 2026-12-10
 ---
 

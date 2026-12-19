@@ -1,6 +1,6 @@
 # Lesson 17.1: Handling evidence you can defend
 
-Module 17: Digital forensics · about 90 minutes · status: reviewed · facts checked 2026-11-05
+Module 17: Digital forensics · about 90 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

@@ -8,7 +8,7 @@ concepts:
   - Threat vectors and sources
   - Spyware, keyloggers, logic bombs and fileless malware
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-11-28
 ---
 

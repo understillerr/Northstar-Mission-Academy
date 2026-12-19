@@ -1,6 +1,6 @@
 # Lesson 22.16: Auditing Windows for escalation paths
 
-Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-07
+Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-07
 
 ## Why this matters
 

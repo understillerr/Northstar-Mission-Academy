@@ -1,6 +1,6 @@
 # Lesson 23.6: Serverless and infrastructure as code
 
-Module 23: Cloud security · about 110 minutes · status: reviewed · facts checked 2026-11-07
+Module 23: Cloud security · about 110 minutes · status: published · facts checked 2026-11-07
 
 ## Why this matters
 

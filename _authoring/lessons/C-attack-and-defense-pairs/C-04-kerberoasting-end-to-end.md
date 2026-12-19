@@ -11,7 +11,7 @@ concepts:
   - Requesting service tickets as an attacker and the trail on the domain controller
   - Detecting Kerberoasting and removing what it targets
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-11-27
 ---
 

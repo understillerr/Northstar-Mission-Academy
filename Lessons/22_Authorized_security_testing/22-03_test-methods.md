@@ -1,6 +1,6 @@
 # Lesson 22.3: Manual and automated testing
 
-Module 22: Authorized security testing · about 95 minutes · status: reviewed · facts checked 2026-11-06
+Module 22: Authorized security testing · about 95 minutes · status: published · facts checked 2026-11-06
 
 ## Why this matters
 

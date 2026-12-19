@@ -1,6 +1,6 @@
 # Lesson 15.6: Detection as code
 
-Module 15: Detection engineering · about 105 minutes · status: reviewed · facts checked 2026-12-18
+Module 15: Detection engineering · about 105 minutes · status: published · facts checked 2026-12-18
 
 ## Why this matters
 

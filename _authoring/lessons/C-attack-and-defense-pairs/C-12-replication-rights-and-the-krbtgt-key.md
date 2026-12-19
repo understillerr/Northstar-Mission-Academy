@@ -12,7 +12,7 @@ concepts:
   - Who may replicate the directory's secrets, and who may grant that right
   - "The krbtgt key: two resets, and what a forged ticket leaves in the logs"
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-12-07
 ---
 

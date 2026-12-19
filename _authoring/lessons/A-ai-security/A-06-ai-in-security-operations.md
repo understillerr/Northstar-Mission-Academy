@@ -14,7 +14,7 @@ concepts:
   - AI assistants in the SOC
   - Dual-use safeguards and verified access
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-11-14
 ---
 

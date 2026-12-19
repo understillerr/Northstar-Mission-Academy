@@ -1,6 +1,6 @@
 # Lesson 22.17: ARP conflicts and what a defender sees
 
-Module 22: Authorized security testing · about 75 minutes · status: reviewed · facts checked 2026-12-07
+Module 22: Authorized security testing · about 75 minutes · status: published · facts checked 2026-12-07
 
 ## Why this matters
 

@@ -8,7 +8,7 @@ concepts:
   - Algorithm confusion
   - Untrusted key headers, kid and jku
 minutes: 165
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

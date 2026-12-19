@@ -8,7 +8,7 @@ concepts:
   - Working in a session
   - Post modules, loot and credentials
 minutes: 110
-status: reviewed
+status: published
 verified: 2026-12-05
 ---
 

@@ -7,7 +7,7 @@ concepts:
   - Policies, standards and procedures
   - Control design and operation
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

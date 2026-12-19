@@ -1,6 +1,6 @@
 # Lesson 1.6: Writing up your work
 
-Module 1: Security orientation · about 75 minutes · status: reviewed · facts checked 2026-10-29
+Module 1: Security orientation · about 75 minutes · status: published · facts checked 2026-10-29
 
 ## Why this matters
 

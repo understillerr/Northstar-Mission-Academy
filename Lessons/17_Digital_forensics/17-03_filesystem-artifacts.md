@@ -1,6 +1,6 @@
 # Lesson 17.3: Filesystem artifacts and timelines
 
-Module 17: Digital forensics · about 115 minutes · status: reviewed · facts checked 2026-12-13
+Module 17: Digital forensics · about 115 minutes · status: published · facts checked 2026-12-13
 
 ## Why this matters
 

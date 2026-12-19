@@ -8,7 +8,7 @@ concepts:
   - IPv4 and IPv6 address scope
   - CIDR and subnet arithmetic
 minutes: 80
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

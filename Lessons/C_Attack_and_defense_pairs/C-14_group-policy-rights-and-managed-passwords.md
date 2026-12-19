@@ -1,6 +1,6 @@
 # Lesson C.14: Group Policy rights and managed passwords
 
-Elective C: Attack and defense pairs · about 85 minutes · status: reviewed · facts checked 2026-12-10
+Elective C: Attack and defense pairs · about 85 minutes · status: published · facts checked 2026-12-10
 
 ## Why this matters
 

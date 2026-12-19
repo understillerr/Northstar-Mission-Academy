@@ -1,6 +1,6 @@
 # Lesson 8.6: Writing reliable tools
 
-Module 8: Scripting, automation and version control · about 185 minutes · status: reviewed · facts checked 2026-10-30
+Module 8: Scripting, automation and version control · about 185 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

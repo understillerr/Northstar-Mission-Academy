@@ -8,7 +8,7 @@ concepts:
   - TTPs, campaigns and ATT&CK
   - Injection, authorization and supply-chain attacks
 minutes: 105
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

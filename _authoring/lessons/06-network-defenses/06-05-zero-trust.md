@@ -7,7 +7,7 @@ concepts:
   - Segmentation and microsegmentation
   - Zero trust and explicit decisions
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

@@ -1,6 +1,6 @@
 # Lesson 8.1: Programming fundamentals
 
-Module 8: Scripting, automation and version control · about 155 minutes · status: reviewed · facts checked 2026-12-17
+Module 8: Scripting, automation and version control · about 155 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

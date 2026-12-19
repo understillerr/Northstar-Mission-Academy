@@ -1,6 +1,6 @@
 # Lesson 3.9: Reading Python and Bash scripts
 
-Module 3: Linux fundamentals · about 90 minutes · status: reviewed · facts checked 2026-12-18
+Module 3: Linux fundamentals · about 90 minutes · status: published · facts checked 2026-12-18
 
 ## Why this matters
 

@@ -7,7 +7,7 @@ concepts:
   - Scans, spoofing and stolen sessions in a capture
   - Zeek logs, beacons, flows and replay
 minutes: 120
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

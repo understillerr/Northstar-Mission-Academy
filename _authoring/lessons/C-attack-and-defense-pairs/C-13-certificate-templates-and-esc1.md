@@ -14,7 +14,7 @@ concepts:
   - Templates that let the requester name the account, read from both seats
   - "Fixing the template, and the certificates it already issued"
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-12-08
 ---
 

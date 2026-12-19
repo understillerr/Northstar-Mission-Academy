@@ -1,6 +1,6 @@
 # Lesson 4.3: Local networks and switching
 
-Module 4: How data moves · about 115 minutes · status: reviewed · facts checked 2026-10-30
+Module 4: How data moves · about 115 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

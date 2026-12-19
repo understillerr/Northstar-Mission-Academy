@@ -8,7 +8,7 @@ concepts:
   - Rules for what the session must do
   - Finding it on the target and removing it
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-12-05
 ---
 

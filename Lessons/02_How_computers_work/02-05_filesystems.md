@@ -1,6 +1,6 @@
 # Lesson 2.5: Files and filesystems
 
-Module 2: How computers work · about 65 minutes · status: reviewed · facts checked 2026-10-29
+Module 2: How computers work · about 65 minutes · status: published · facts checked 2026-10-29
 
 ## Why this matters
 

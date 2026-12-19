@@ -8,7 +8,7 @@ concepts:
   - Statistics and expert information
   - Decrypting, cutting and combining captures
 minutes: 130
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

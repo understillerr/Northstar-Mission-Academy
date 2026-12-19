@@ -8,7 +8,7 @@ concepts:
   - A baseline, three markers and the hunt
   - Removing it and proving it
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-12-06
 ---
 

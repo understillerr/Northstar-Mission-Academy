@@ -8,7 +8,7 @@ concepts:
   - Hybrid synchronization
   - Reading Entra sign-in and audit logs
 minutes: 125
-status: reviewed
+status: published
 verified: 2026-12-12
 ---
 

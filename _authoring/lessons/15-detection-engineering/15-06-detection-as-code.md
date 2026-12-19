@@ -11,7 +11,7 @@ concepts:
   - Running the tests on every change
   - Reviewing and shipping a rule change
 minutes: 105
-status: reviewed
+status: published
 verified: 2026-12-18
 ---
 

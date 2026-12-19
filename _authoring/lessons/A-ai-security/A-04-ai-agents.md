@@ -9,7 +9,7 @@ concepts:
   - Human review and usability
   - Tool servers and the Model Context Protocol
 minutes: 160
-status: reviewed
+status: published
 verified: 2026-12-17
 ---
 

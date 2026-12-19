@@ -8,7 +8,7 @@ concepts:
   - Events and incidents
   - The incident response lifecycle (NIST SP 800-61)
 minutes: 155
-status: reviewed
+status: published
 verified: 2026-12-17
 ---
 

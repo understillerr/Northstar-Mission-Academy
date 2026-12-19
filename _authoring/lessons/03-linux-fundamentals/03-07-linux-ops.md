@@ -8,7 +8,7 @@ concepts:
   - Scheduling jobs with cron and at
   - Archives, compression and installing from git
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

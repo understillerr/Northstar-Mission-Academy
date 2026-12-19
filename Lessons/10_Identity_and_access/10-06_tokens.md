@@ -1,6 +1,6 @@
 # Lesson 10.6: Tokens and JWTs
 
-Module 10: Identity and access · about 110 minutes · status: reviewed · facts checked 2026-10-30
+Module 10: Identity and access · about 110 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

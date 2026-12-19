@@ -9,7 +9,7 @@ concepts:
   - Lateral movement and exfiltration
   - DoS and DDoS
 minutes: 130
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

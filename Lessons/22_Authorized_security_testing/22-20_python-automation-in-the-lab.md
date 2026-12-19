@@ -1,6 +1,6 @@
 # Lesson 22.20: Python automation in the lab
 
-Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-08
+Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-08
 
 ## Why this matters
 

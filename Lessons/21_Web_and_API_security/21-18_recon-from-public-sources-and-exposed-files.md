@@ -1,6 +1,6 @@
 # Lesson 21.18: Recon from public sources and exposed files
 
-Module 21: Web and API security · about 120 minutes · status: reviewed · facts checked 2026-12-03
+Module 21: Web and API security · about 120 minutes · status: published · facts checked 2026-12-03
 
 ## Why this matters
 

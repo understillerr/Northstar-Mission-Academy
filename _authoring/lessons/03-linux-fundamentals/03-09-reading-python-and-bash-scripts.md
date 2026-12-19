@@ -8,7 +8,7 @@ concepts:
   - Reading a Python script
   - Run, change one value, predict, check
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-12-18
 ---
 

@@ -7,7 +7,7 @@ concepts:
   - Symmetric and asymmetric systems
   - Authenticated encryption and nonces
 minutes: 150
-status: reviewed
+status: published
 verified: 2026-12-17
 ---
 

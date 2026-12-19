@@ -1,6 +1,6 @@
 # Lesson 8.9: Python in depth: building a tested tool
 
-Module 8: Scripting, automation and version control · about 170 minutes · status: reviewed · facts checked 2026-12-02
+Module 8: Scripting, automation and version control · about 170 minutes · status: published · facts checked 2026-12-02
 
 ## Why this matters
 

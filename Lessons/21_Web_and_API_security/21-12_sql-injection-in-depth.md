@@ -1,6 +1,6 @@
 # Lesson 21.12: SQL injection in depth
 
-Module 21: Web and API security · about 170 minutes · status: reviewed · facts checked 2026-12-17
+Module 21: Web and API security · about 170 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

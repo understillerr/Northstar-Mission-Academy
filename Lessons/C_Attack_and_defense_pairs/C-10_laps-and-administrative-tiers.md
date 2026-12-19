@@ -1,6 +1,6 @@
 # Lesson C.10: LAPS and administrative tiers
 
-Elective C: Attack and defense pairs · about 90 minutes · status: reviewed · facts checked 2026-12-07
+Elective C: Attack and defense pairs · about 90 minutes · status: published · facts checked 2026-12-07
 
 ## Why this matters
 

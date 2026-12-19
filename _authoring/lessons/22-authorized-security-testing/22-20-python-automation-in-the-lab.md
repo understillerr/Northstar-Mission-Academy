@@ -9,7 +9,7 @@ concepts:
   - Testing folders and sign-ins
   - A Volatility 3 plugin
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-12-08
 ---
 

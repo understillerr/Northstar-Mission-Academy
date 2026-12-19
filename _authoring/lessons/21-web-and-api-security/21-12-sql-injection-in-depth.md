@@ -8,7 +8,7 @@ concepts:
   - Blind injection by answers and by time
   - Second-order injection and what the defender sees
 minutes: 170
-status: reviewed
+status: published
 verified: 2026-12-17
 ---
 

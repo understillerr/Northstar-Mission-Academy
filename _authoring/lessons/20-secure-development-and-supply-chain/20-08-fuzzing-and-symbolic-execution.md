@@ -10,7 +10,7 @@ concepts:
   - Symbolic execution with angr
   - The Heartbleed case
 minutes: 110
-status: reviewed
+status: published
 verified: 2026-12-08
 ---
 

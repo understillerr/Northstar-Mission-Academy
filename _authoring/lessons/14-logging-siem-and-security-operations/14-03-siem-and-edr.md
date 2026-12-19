@@ -8,7 +8,7 @@ concepts:
   - Running a SIEM in the lab
   - Identity threat detection
 minutes: 355
-status: reviewed
+status: published
 verified: 2026-11-14
 ---
 

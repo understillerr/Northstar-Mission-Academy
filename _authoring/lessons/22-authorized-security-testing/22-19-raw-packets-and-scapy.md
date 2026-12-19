@@ -8,7 +8,7 @@ concepts:
   - UDP host discovery
   - Scapy and pcap files
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-12-08
 ---
 

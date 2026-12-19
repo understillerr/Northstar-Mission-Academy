@@ -7,7 +7,7 @@ concepts:
   - Third-party integrations
   - Logging and key architecture
 minutes: 110
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

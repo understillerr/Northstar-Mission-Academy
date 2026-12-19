@@ -7,7 +7,7 @@ concepts:
   - Computer crime law
   - Authorization in writing
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-11-14
 ---
 

@@ -1,6 +1,6 @@
 # Lesson 23.5: Cloud logging and posture
 
-Module 23: Cloud security · about 130 minutes · status: reviewed · facts checked 2026-12-14
+Module 23: Cloud security · about 130 minutes · status: published · facts checked 2026-12-14
 
 ## Why this matters
 

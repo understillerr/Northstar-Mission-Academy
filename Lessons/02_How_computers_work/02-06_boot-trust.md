@@ -1,6 +1,6 @@
 # Lesson 2.6: Boot and hardware trust
 
-Module 2: How computers work · about 75 minutes · status: reviewed · facts checked 2026-10-29
+Module 2: How computers work · about 75 minutes · status: published · facts checked 2026-10-29
 
 ## Why this matters
 

@@ -1,6 +1,6 @@
 # Lesson B.6: Fab and OT security: tools, vendors and Modbus detection
 
-Elective B: Specialist environments · about 300 minutes · status: reviewed · facts checked 2026-11-15
+Elective B: Specialist environments · about 300 minutes · status: published · facts checked 2026-11-15
 
 ## Why this matters
 

@@ -1,6 +1,6 @@
 # Lesson 3.8: Storage, kernel, network and services
 
-Module 3: Linux fundamentals · about 100 minutes · status: reviewed · facts checked 2026-12-02
+Module 3: Linux fundamentals · about 100 minutes · status: published · facts checked 2026-12-02
 
 ## Why this matters
 

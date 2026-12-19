@@ -1,6 +1,6 @@
 # Lesson 15.4: Writing rules: Sigma and YARA
 
-Module 15: Detection engineering · about 105 minutes · status: reviewed · facts checked 2026-11-05
+Module 15: Detection engineering · about 105 minutes · status: published · facts checked 2026-11-05
 
 ## Why this matters
 

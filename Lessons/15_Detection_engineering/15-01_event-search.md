@@ -1,6 +1,6 @@
 # Lesson 15.1: Searching and correlating events
 
-Module 15: Detection engineering · about 245 minutes · status: reviewed · facts checked 2026-12-17
+Module 15: Detection engineering · about 245 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

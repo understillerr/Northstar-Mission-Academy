@@ -7,7 +7,7 @@ concepts:
   - Security job families
   - Entry routes and certifications
 minutes: 80
-status: reviewed
+status: published
 verified: 2026-10-29
 ---
 

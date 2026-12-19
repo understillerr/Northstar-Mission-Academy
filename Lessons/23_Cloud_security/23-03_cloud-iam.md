@@ -1,6 +1,6 @@
 # Lesson 23.3: Cloud IAM policies
 
-Module 23: Cloud security · about 95 minutes · status: reviewed · facts checked 2026-11-07
+Module 23: Cloud security · about 95 minutes · status: published · facts checked 2026-11-07
 
 ## Why this matters
 

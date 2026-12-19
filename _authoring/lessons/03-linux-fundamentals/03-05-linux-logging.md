@@ -7,7 +7,7 @@ concepts:
   - Linux logs and the journal
   - Auditing with auditd
 minutes: 95
-status: reviewed
+status: published
 verified: 2026-10-29
 ---
 

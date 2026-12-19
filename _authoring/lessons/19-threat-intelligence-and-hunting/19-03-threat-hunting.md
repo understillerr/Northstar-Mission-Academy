@@ -9,7 +9,7 @@ concepts:
   - Telemetry and visibility gaps
   - Negative results and alternatives
 minutes: 155
-status: reviewed
+status: published
 verified: 2026-11-06
 ---
 

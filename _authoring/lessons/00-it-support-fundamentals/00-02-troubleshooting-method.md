@@ -8,7 +8,7 @@ concepts:
   - The six steps of the troubleshooting method
   - Using the method at the help desk: limits, changes and escalation
 minutes: 60
-status: reviewed
+status: published
 verified: 2026-11-27
 ---
 

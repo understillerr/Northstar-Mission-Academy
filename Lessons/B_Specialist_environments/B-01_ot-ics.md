@@ -1,6 +1,6 @@
 # Lesson B.1: OT and industrial control systems
 
-Elective B: Specialist environments · about 90 minutes · status: reviewed · facts checked 2026-11-08
+Elective B: Specialist environments · about 90 minutes · status: published · facts checked 2026-11-08
 
 ## Why this matters
 

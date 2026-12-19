@@ -8,7 +8,7 @@ concepts:
   - Views, templates and accounts
   - Per-user data, tested
 minutes: 160
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

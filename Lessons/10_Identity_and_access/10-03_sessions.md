@@ -1,6 +1,6 @@
 # Lesson 10.3: Sessions and logout
 
-Module 10: Identity and access · about 95 minutes · status: reviewed · facts checked 2026-10-30
+Module 10: Identity and access · about 95 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

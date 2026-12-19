@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Storage and databases
 minutes: 115
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

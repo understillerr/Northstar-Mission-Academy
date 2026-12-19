@@ -8,7 +8,7 @@ concepts:
   - SOCKS proxies and proxychains
   - Finding anonymity traffic and choosing a policy
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

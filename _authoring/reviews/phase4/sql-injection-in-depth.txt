@@ -27,4 +27,5 @@ PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 21 and 22 (decision card in
 PHASE-G FIXES 2026-12-19: Check your understanding question 2 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
 PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 20 to 25 (decision card in the Phase G thread); status reviewed until a release ships it.
 VERIFY LATER: none
+RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 OWNER: yes 2026-12-19

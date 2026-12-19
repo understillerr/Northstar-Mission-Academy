@@ -1,6 +1,6 @@
 # Lesson 20.7: Releasing safely
 
-Module 20: Secure development and supply chain · about 100 minutes · status: reviewed · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 100 minutes · status: published · facts checked 2026-11-06
 
 ## Why this matters
 

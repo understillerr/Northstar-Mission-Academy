@@ -1,6 +1,6 @@
 # Lesson C.9: Closing name fallback and NTLM relay
 
-Elective C: Attack and defense pairs · about 80 minutes · status: reviewed · facts checked 2026-12-07
+Elective C: Attack and defense pairs · about 80 minutes · status: published · facts checked 2026-12-07
 
 ## Why this matters
 

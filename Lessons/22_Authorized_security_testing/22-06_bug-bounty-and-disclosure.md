@@ -1,6 +1,6 @@
 # Lesson 22.6: Bug bounty and disclosure
 
-Module 22: Authorized security testing · about 120 minutes · status: reviewed · facts checked 2026-12-04
+Module 22: Authorized security testing · about 120 minutes · status: published · facts checked 2026-12-04
 
 ## Why this matters
 

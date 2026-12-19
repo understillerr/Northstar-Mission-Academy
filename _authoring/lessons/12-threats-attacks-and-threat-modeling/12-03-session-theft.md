@@ -7,7 +7,7 @@ concepts:
   - Session and token theft
   - Adversary-in-the-middle and local-network abuse
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

@@ -1,6 +1,6 @@
 # Lesson 28.1: Tickets, collaboration and runbooks
 
-Module 28: Professional practice and portfolio · about 90 minutes · status: reviewed · facts checked 2026-11-07
+Module 28: Professional practice and portfolio · about 90 minutes · status: published · facts checked 2026-11-07
 
 ## Why this matters
 

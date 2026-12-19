@@ -7,7 +7,7 @@ concepts:
   - Binary and hexadecimal
   - Encodings and endianness
 minutes: 70
-status: reviewed
+status: published
 verified: 2026-10-29
 ---
 

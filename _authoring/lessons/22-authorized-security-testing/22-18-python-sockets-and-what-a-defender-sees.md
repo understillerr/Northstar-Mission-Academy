@@ -8,7 +8,7 @@ concepts:
   - Relaying and encrypting bytes
   - A port scanner and its trail
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-12-08
 ---
 

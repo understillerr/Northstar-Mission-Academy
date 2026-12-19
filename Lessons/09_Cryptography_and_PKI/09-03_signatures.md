@@ -1,6 +1,6 @@
 # Lesson 9.3: Signatures, key exchange and randomness
 
-Module 9: Cryptography and PKI · about 110 minutes · status: reviewed · facts checked 2026-11-14
+Module 9: Cryptography and PKI · about 110 minutes · status: published · facts checked 2026-11-14
 
 ## Why this matters
 

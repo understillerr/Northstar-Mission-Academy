@@ -1,6 +1,6 @@
 # Lesson 14.10: Protecting the sensor
 
-Module 14: Logging, SIEM and security operations · about 95 minutes · status: reviewed · facts checked 2026-12-05
+Module 14: Logging, SIEM and security operations · about 95 minutes · status: published · facts checked 2026-12-05
 
 ## Why this matters
 

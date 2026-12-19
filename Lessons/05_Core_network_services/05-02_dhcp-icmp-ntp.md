@@ -1,6 +1,6 @@
 # Lesson 5.2: DHCP, ICMP and NTP
 
-Module 5: Core network services · about 95 minutes · status: reviewed · facts checked 2026-10-30
+Module 5: Core network services · about 95 minutes · status: published · facts checked 2026-10-30
 
 ## Why this matters
 

@@ -8,7 +8,7 @@ concepts:
   - Clickjacking and framing defenses
   - Getting past CSRF defenses
 minutes: 140
-status: reviewed
+status: published
 verified: 2026-12-03
 ---
 

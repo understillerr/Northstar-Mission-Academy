@@ -1,6 +1,6 @@
 # Lesson 12.10: Threat actors and vectors
 
-Module 12: Threats, attacks and threat modeling · about 95 minutes · status: reviewed · facts checked 2026-11-28
+Module 12: Threats, attacks and threat modeling · about 95 minutes · status: published · facts checked 2026-11-28
 
 ## Why this matters
 

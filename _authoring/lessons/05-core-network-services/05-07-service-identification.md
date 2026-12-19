@@ -7,7 +7,7 @@ concepts:
   - SNMP monitoring
   - Default ports and identification
 minutes: 90
-status: reviewed
+status: published
 verified: 2026-10-30
 ---
 

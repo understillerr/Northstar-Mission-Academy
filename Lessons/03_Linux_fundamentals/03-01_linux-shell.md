@@ -1,6 +1,6 @@
 # Lesson 3.1: The shell and the filesystem
 
-Module 3: Linux fundamentals · about 135 minutes · status: reviewed · facts checked 2026-12-17
+Module 3: Linux fundamentals · about 135 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

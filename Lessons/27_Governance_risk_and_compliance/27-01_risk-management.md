@@ -1,6 +1,6 @@
 # Lesson 27.1: Risk registers and treatment
 
-Module 27: Governance, risk and compliance · about 90 minutes · status: reviewed · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 90 minutes · status: published · facts checked 2026-11-07
 
 ## Why this matters
 

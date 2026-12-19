@@ -7,7 +7,7 @@ concepts:
   - Training types, topics and delivery
   - Behavioral testing and effectiveness reporting
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-11-28
 ---
 

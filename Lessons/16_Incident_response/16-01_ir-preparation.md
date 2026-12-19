@@ -1,6 +1,6 @@
 # Lesson 16.1: Preparing for incidents
 
-Module 16: Incident response · about 155 minutes · status: reviewed · facts checked 2026-12-17
+Module 16: Incident response · about 155 minutes · status: published · facts checked 2026-12-17
 
 ## Why this matters
 

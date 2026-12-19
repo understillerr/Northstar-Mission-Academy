@@ -8,7 +8,7 @@ concepts:
   - Network settings from the shell
   - Serving a page with Apache and querying MariaDB
 minutes: 100
-status: reviewed
+status: published
 verified: 2026-12-02
 ---
 

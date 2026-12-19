@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Privacy and data responsibilities
 minutes: 85
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

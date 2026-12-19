@@ -1,6 +1,6 @@
 # Lesson 14.3: SIEM, EDR, NDR and XDR
 
-Module 14: Logging, SIEM and security operations · about 355 minutes · status: reviewed · facts checked 2026-11-14
+Module 14: Logging, SIEM and security operations · about 355 minutes · status: published · facts checked 2026-11-14
 
 ## Why this matters
 

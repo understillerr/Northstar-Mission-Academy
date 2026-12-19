@@ -20,4 +20,5 @@ AUDIT-FIX SIGN-OFF 2026-12-18: Owner's yes for Modules 1, 3, 6, 15, 16, 23, 26 a
 PHASE-B FIXES 2026-12-18: new diagram 03-07-cron-job.svg (crontab -e, spool, cron environment, output, traces, T1053.003) in Personal crontabs in practice.
 PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was reviewed), status reviewed until a release ships it.
 VERIFY LATER: none
+RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 OWNER: yes 2026-12-18

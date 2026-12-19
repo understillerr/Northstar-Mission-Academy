@@ -9,7 +9,7 @@ concepts:
   - Snapshots and backups
   - Dependency order and continuity
 minutes: 175
-status: reviewed
+status: published
 verified: 2026-12-13
 ---
 

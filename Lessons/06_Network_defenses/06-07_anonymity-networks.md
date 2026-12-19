@@ -1,6 +1,6 @@
 # Lesson 6.7: Anonymity networks for defenders
 
-Module 6: Network defenses · about 100 minutes · status: reviewed · facts checked 2026-12-02
+Module 6: Network defenses · about 100 minutes · status: published · facts checked 2026-12-02
 
 ## Why this matters
 

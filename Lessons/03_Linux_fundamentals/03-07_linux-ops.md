@@ -1,6 +1,6 @@
 # Lesson 3.7: Shell environment, scheduling and archives
 
-Module 3: Linux fundamentals · about 95 minutes · status: reviewed · facts checked 2026-12-02
+Module 3: Linux fundamentals · about 95 minutes · status: published · facts checked 2026-12-02
 
 ## Why this matters
 

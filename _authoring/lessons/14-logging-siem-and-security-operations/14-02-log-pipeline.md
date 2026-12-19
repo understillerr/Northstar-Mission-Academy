@@ -8,7 +8,7 @@ concepts:
   - Time, delay and duplication
   - Health monitoring
 minutes: 115
-status: reviewed
+status: published
 verified: 2026-11-05
 ---
 

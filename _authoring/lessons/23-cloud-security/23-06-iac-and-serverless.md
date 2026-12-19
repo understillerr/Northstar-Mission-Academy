@@ -7,7 +7,7 @@ concepts:
   - Serverless and events
   - IaC, state and drift
 minutes: 110
-status: reviewed
+status: published
 verified: 2026-11-07
 ---
 

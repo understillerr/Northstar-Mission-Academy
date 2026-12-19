@@ -1,6 +1,6 @@
 # Lesson 21.11: File inclusion, command and code injection
 
-Module 21: Web and API security · about 150 minutes · status: reviewed · facts checked 2026-12-03
+Module 21: Web and API security · about 150 minutes · status: published · facts checked 2026-12-03
 
 ## Why this matters
 

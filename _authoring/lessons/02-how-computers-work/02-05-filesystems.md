@@ -7,7 +7,7 @@ concepts:
   - Files, links and metadata
   - Partitions, filesystems and mounts
 minutes: 65
-status: reviewed
+status: published
 verified: 2026-10-29
 ---
 
