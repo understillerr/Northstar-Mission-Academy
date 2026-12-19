@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The five kinds of setting the Linux audit checks and the question for each. For sudo rules (including drop-ins in /etc/sudoers.d), system cron jobs in /etc/crontab and /etc/cron.d, and service units in /etc/systemd/system, the question is whether an account other than root can change the program, rule, job or file it points at, because whoever can rewrite a script root runs decides what root does next. That covers the whole write chain: the file and every folder above it up to /, since replacing a file needs write access to its folder. For setuid and setgid files and file capabilities the question is where the file came from: one no package owns, by dpkg-query -S, was added by a person and is a FINDING until someone can say why.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Five kinds of setting, two questions</text>
+<g>
+<rect x="30" y="70" width="500" height="200" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="42" y="96" font-size="13" text-anchor="start" font-weight="bold" fill="#b54708">Can another account change it?</text>
+</g>
+<g>
+<rect x="50" y="110" width="460" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="135" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">sudo rules</text>
+<text x="210" y="135" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">/etc/sudoers.d drop-ins, NOPASSWD</text>
+</g>
+<g>
+<rect x="50" y="160" width="460" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="185" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">System cron jobs</text>
+<text x="210" y="185" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">/etc/crontab, /etc/cron.d</text>
+</g>
+<g>
+<rect x="50" y="210" width="460" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="235" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Service units</text>
+<text x="210" y="235" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">ExecStart=, root unless User=</text>
+</g>
+<g>
+<rect x="570" y="70" width="260" height="200" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="582" y="96" font-size="13" text-anchor="start" font-weight="bold" fill="#175cd3">Who put it there?</text>
+</g>
+<g>
+<rect x="590" y="110" width="220" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="602" y="135" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Setuid, setgid files</text>
+</g>
+<g>
+<rect x="590" y="160" width="220" height="40" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="602" y="185" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">File capabilities</text>
+</g>
+<text x="700" y="236" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">dpkg-query -S: no package</text>
+<text x="700" y="254" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">owns it = FINDING</text>
+<g>
+<rect x="30" y="300" width="500" height="140" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="280" y="338" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">The write chain</text>
+<text x="280" y="357" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the file and every folder above it, up to /</text>
+<text x="280" y="375" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">replacing a file needs write on its folder</text>
+<text x="280" y="393" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">stop at the first part not owned by root,</text>
+<text x="280" y="411" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">or with group/other write (022)</text>
+</g>
+<line x1="280" y1="270" x2="280" y2="300" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="570" y="300" width="260" height="140" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="700" y="347" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Why it matters</text>
+<text x="700" y="366" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">whoever can rewrite a</text>
+<text x="700" y="384" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">script root runs decides</text>
+<text x="700" y="402" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">what root does next</text>
+</g>
+</svg>

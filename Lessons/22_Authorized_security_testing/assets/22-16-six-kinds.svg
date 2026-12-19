@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The six kinds the Windows audit prints. For SVC (the program a service starts), SVCSD (the service's own security descriptor, where SERVICE_CHANGE_CONFIG lets the caller change the executable), SVCKEY (the service's registry key, where KEY_SET_VALUE sets values such as ImagePath) and UNQUOTED (a program path with a space and no quotes, where Windows tries each shorter name first), the question is whether an account outside SYSTEM, Administrators and TrustedInstaller can change the program, the service or its settings; the audit answers it with the write chain using Windows rights. For AIE (AlwaysInstallElevated) and PRIV (privileges such as SeBackupPrivilege and SeImpersonatePrivilege), the question is whether the setting is on and who holds it.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Six kinds of Windows setting, two questions</text>
+<g>
+<rect x="30" y="70" width="500" height="250" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="42" y="96" font-size="13" text-anchor="start" font-weight="bold" fill="#b54708">Can someone outside SYSTEM, Administrators</text>
+</g>
+<text x="42" y="114" font-size="13" text-anchor="start" font-weight="bold" fill="#b54708">and TrustedInstaller change it?</text>
+<g>
+<rect x="50" y="130" width="460" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="154" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">SVC</text>
+<text x="160" y="154" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">the program a service starts</text>
+</g>
+<g>
+<rect x="50" y="176" width="460" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="200" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">SVCSD</text>
+<text x="160" y="200" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">service DACL: SERVICE_CHANGE_CONFIG</text>
+</g>
+<g>
+<rect x="50" y="222" width="460" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="246" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">SVCKEY</text>
+<text x="160" y="246" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">registry key: KEY_SET_VALUE</text>
+</g>
+<g>
+<rect x="50" y="268" width="460" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="292" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">UNQUOTED</text>
+<text x="160" y="292" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">path with a space: c:\program.exe first</text>
+</g>
+<g>
+<rect x="570" y="70" width="260" height="250" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="582" y="96" font-size="13" text-anchor="start" font-weight="bold" fill="#175cd3">Is it on, and who holds it?</text>
+</g>
+<g>
+<rect x="590" y="130" width="220" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="602" y="154" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">AIE</text>
+<text x="650" y="153.5" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2939">AlwaysInstallElevated</text>
+</g>
+<g>
+<rect x="590" y="176" width="220" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="602" y="200" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">PRIV</text>
+<text x="650" y="199.5" font-size="11" text-anchor="start" font-weight="normal" fill="#1d2939">SeBackup, SeImpersonate</text>
+</g>
+<text x="700" y="250" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">machine half on = finding</text>
+<text x="700" y="268" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">privilege beyond the default</text>
+<text x="700" y="286" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">list = finding until explained</text>
+<g>
+<rect x="30" y="350" width="800" height="90" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="381.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">The write chain from Lesson 22.14, with Windows rights</text>
+<text x="430" y="399.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">file: write or append data, delete, WRITE_DAC, WRITE_OWNER, GA, GW</text>
+<text x="430" y="416.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">folders above: delete child, delete, permissions, owner; FILE_ADD_FILE only for UNQUOTED</text>
+</g>
+<line x1="280" y1="320" x2="280" y2="350" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

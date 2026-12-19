@@ -19,5 +19,7 @@ FOR OWNER:
 - The console evidence files are lines copied from the lessons' printed output, not files hashed on the day. The lesson states that as a limitation of its own evidence.
 - The Hack The Box and TryHackMe paragraphs come from summarizing fetches of their rules pages on December 6, 2026; Try it Part 4 tells the learner to follow the page if it has changed.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram 22-11-four-phases.svg in The plan on paper, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 21 and 22 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-06
+OWNER: yes 2026-12-19

@@ -18,5 +18,7 @@ FOR OWNER:
 - Real findings you may like: (1) the obvious fix (owners and modes of the files, the bit, the capability) left three FINDING lines, all naming the folder the lab account owned; (2) after the folder fix the sudo rule, cron job and unit stay, as OK: the rule was never the problem; (3) snap-confine carries ten capabilities, cap_setuid and cap_dac_read_search among them, and is OK because a package installed it.
 - The blocks ran as root in this chat (learner's sudo needs a password). Lesson 22.4 gets one sentence changed (it said the course never inventories setuid files or changes sudo policy).
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram 22-14-two-questions.svg in Where escalation paths come from, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 21 and 22 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-06
+OWNER: yes 2026-12-19

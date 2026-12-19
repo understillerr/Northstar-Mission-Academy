@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Passive reconnaissance collects information from third-party sources without sending anything to the target's systems; the target usually cannot see it. Four sources do most of the work: search engines with operators such as site:, Certificate Transparency logs that publish every certificate name, web archives such as the Wayback Machine's CDX API, and code hosting such as GitHub's REST API with its commit history and file names. Active reconnaissance sends requests to the target, such as scans, page fetches or path guesses, and the target can log it. ATT&amp;CK's detection notes for the passive kind say it mostly happens outside the target's visibility, so the defense is reducing what you publish.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Passive and active reconnaissance</text>
+<g>
+<rect x="30" y="70" width="500" height="230" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="42" y="96" font-size="13" text-anchor="start" font-weight="bold" fill="#175cd3">Passive: third-party sources</text>
+</g>
+<g>
+<rect x="50" y="110" width="460" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="134" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Search engines</text>
+<text x="250" y="134" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">site: and other operators</text>
+</g>
+<g>
+<rect x="50" y="156" width="460" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="180" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Certificate Transparency</text>
+<text x="250" y="180" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">every certificate name is public</text>
+</g>
+<g>
+<rect x="50" y="202" width="460" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="226" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Web archives</text>
+<text x="250" y="226" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">Wayback CDX API: removed pages</text>
+</g>
+<g>
+<rect x="50" y="248" width="460" height="38" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="62" y="272" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Code hosting</text>
+<text x="250" y="272" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">commits, authors, file names</text>
+</g>
+<g>
+<rect x="580" y="70" width="250" height="230" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="705" y="162" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Active: the target</text>
+<text x="705" y="181" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">scans, page fetches,</text>
+<text x="705" y="199" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">path guesses:</text>
+<text x="705" y="217" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the target can log it</text>
+</g>
+<g>
+<rect x="30" y="330" width="500" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="280" y="360" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">The target usually can't see it</text>
+<text x="280" y="379" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">defense: reduce what you publish</text>
+</g>
+<g>
+<rect x="580" y="330" width="250" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="705" y="360" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Only with authorization</text>
+<text x="705" y="379" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a written list of targets</text>
+</g>
+<line x1="280" y1="300" x2="280" y2="330" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="705" y1="300" x2="705" y2="330" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="380" viewBox="0 0 860 380" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Lesson 22.8's options table predicted four traces of the Meterpreter run: a command line arriving at the target, a web request from the target to Kali's port 8080, a program file with a random name left on disk, and a connection from the target to Kali's port 4444. The shell commands in Lesson 22.8 already confirmed the file and the connection from inside the target. This lesson looks for all four from outside: on the wire, in rules, and on the target.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="380" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Four traces the options predicted</text>
+<g>
+<rect x="30" y="70" width="185" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="122.5" y="110" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">A command line</text>
+<text x="122.5" y="129" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">arriving at the target</text>
+</g>
+<g>
+<rect x="235" y="70" width="185" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="327.5" y="110" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">A web request</text>
+<text x="327.5" y="129" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">target to Kali :8080</text>
+</g>
+<g>
+<rect x="440" y="70" width="185" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="532.5" y="110" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">A file</text>
+<text x="532.5" y="129" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">random name, left on disk</text>
+</g>
+<g>
+<rect x="645" y="70" width="185" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="737.5" y="110" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">A connection</text>
+<text x="737.5" y="129" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">target to Kali :4444</text>
+</g>
+<g>
+<rect x="440" y="200" width="390" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="635" y="230" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Already seen from inside (22.8)</text>
+<text x="635" y="249" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the file and the connection</text>
+</g>
+<path d="M532,160 L532,200" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M737,160 L737,200" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="300" width="800" height="50" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="329.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">This lesson: look for all four from outside, then remove what the run left.</text>
+</g>
+</svg>

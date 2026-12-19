@@ -8,7 +8,7 @@ concepts:
   - What the source says it will send
   - Testing the prediction against the evidence
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-12-06
 ---
 
@@ -138,6 +138,8 @@ Four names cover everything this module does to the network:
 Two more lines in each connection call carry meaning. Each of the three side connections to port 6200 ends in `rescue nil`: if the connection fails, the module carries on with an empty `nsock` instead of stopping, and the next line, `if nsock`, decides what to do. The comment above the first one says why it tries at all: "Check for backdoor first, else exploit will fail".
 
 Messages come in two kinds. The framework's file for them defines each `vprint_` method as the matching `print_` method that prints only when the `VERBOSE` setting is on, which makes its text a **verbose message**. Lesson 22.7 never turned it on. That splits the module's messages into the ones a default run prints and the ones it keeps to itself, which you will test at the end of this lesson.
+
+![Read the source, predict, then test: four names in the module (connect, put, get_once, rand_text_alphanumeric) feed a prediction table written before looking at any evidence, and a tshark and awk test for each row prints HOLDS or FAILS with the evidence.](assets/22-12-predict-then-test.svg)
 
 ### Worked example: find every call
 

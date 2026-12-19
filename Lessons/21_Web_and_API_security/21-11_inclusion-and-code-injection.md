@@ -1,6 +1,6 @@
 # Lesson 21.11: File inclusion, command and code injection
 
-Module 21: Web and API security · about 150 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 150 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -378,6 +378,8 @@ Both flaws leave the same trace in the found service's log: the full payload, in
 ### One address, many spellings
 
 An address check compares text or numbers; the connection goes wherever the operating system decides those mean. The C library's address parser, which Python uses when it connects, reads more forms than the dotted decimal people write: hexadecimal `0x7f000001`, octal `0177.0.0.1` with a leading zero, and the shortened forms you saw in Lesson 21.5. IPv6 adds more. `::1` is IPv6 loopback, and `::ffff:127.0.0.1` is an **IPv4-mapped IPv6 address**: an IPv6 address in `::ffff:0:0/96` that stands for the IPv4 address in its last 32 bits, so a dual-stack program connecting to it reaches the IPv4 address. And on Linux, a connection to `0.0.0.0`, the "unspecified" address, goes to the local host. Every spelling that a check doesn't normalize is a way past it.
+
+![Six spellings of a local address (hexadecimal, octal, shortened forms, ::1, the IPv4-mapped ::ffff:127.0.0.1 and 0.0.0.0 on Linux) all pass a check that compares text, while the connection goes where the operating system's parser says: the local host. Every spelling the check does not normalize is a way past it.](assets/21-11-many-spellings.svg)
 
 ### Worked example: six spellings, three checks
 

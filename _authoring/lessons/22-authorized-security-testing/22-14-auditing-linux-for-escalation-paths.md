@@ -8,7 +8,7 @@ concepts:
   - Five weak settings, planted and found
   - The fix and the proof
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-06
 ---
 
@@ -64,6 +64,8 @@ For the last three the question is the same: can an account other than root chan
 The answer has to cover more than the file. You can change what a path means by editing the file, or by replacing it, and replacing it needs write access to the folder that holds it. The **write chain** of a path is the file and every folder above it, up to `/`. If any part of it can be changed by another account, so can whatever root finds at that path. `audit.sh`'s `chain` function walks it from the file up to `/` and stops at the first part that isn't owned by root, or that has a group or other write bit (octal 022, the same test as 22.4's model).
 
 For setuid files and capabilities the question is different. No ordinary account can make a root-owned setuid file, so the audit asks where the file came from. A **package-owned file** is one the package database lists as installed by a package; `dpkg-query -S` names the package. A setuid file or a capability that no package owns was added by a person, and the audit marks it FINDING until someone can say why it's there.
+
+![The Linux audit's two questions: for sudo rules, system cron jobs and service units, can another account change the file or anything in its write chain up to /; for setuid files and file capabilities, did a package put it there, or is it a finding until explained.](assets/22-14-two-questions.svg)
 
 ### Worked example: a baseline of your own system
 

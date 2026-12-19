@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="440" viewBox="0 0 860 440" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>HackerOne's report states. A report starts as New, becomes Pending Program Review when the platform's triage has validated it, Triaged when it is validated and sent for fixing, and Retesting when a fix is in and the researcher checks it. Needs More Info means the program cannot reproduce it or see the impact, and it closes as Informative after 30 days without an answer. The closed states are Resolved, Informative, Duplicate, Not Applicable and Spam; on HackerOne Resolved adds 7 to your reputation, Not Applicable takes 5 and Spam 10. Bugcrowd groups its own states as Open, Accepted and Rejected: the names differ, the shape is the same.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="440" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The states a bug bounty report moves through</text>
+<g>
+<rect x="30" y="70" width="180" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="120" y="105" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">New</text>
+<text x="120" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">just submitted</text>
+</g>
+<g>
+<rect x="235" y="70" width="180" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="325" y="105" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Pending Program</text>
+<text x="325" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">Review: validated</text>
+</g>
+<line x1="210" y1="110" x2="235" y2="110" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="440" y="70" width="180" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="530" y="105" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Triaged</text>
+<text x="530" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">sent for fixing</text>
+</g>
+<line x1="415" y1="110" x2="440" y2="110" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="645" y="70" width="180" height="80" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="735" y="105" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Retesting</text>
+<text x="735" y="124" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">you check the fix</text>
+</g>
+<line x1="620" y1="110" x2="645" y2="110" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="235" y="190" width="385" height="80" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="427.5" y="216" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Needs More Info</text>
+<text x="427.5" y="235" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">can't reproduce it or see the impact;</text>
+<text x="427.5" y="253" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">no answer in 30 days: Informative</text>
+</g>
+<path d="M325,150 L325,190" fill="none" stroke="#344054" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="310" width="800" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="42" y="336" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Closed</text>
+</g>
+<g>
+<rect x="50" y="345" width="140" height="46" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="62" y="373" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Resolved</text>
+<text x="160" y="373" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">+7</text>
+</g>
+<g>
+<rect x="206" y="345" width="140" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="218" y="373" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Informative</text>
+</g>
+<g>
+<rect x="362" y="345" width="140" height="46" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="374" y="373" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Duplicate</text>
+</g>
+<g>
+<rect x="518" y="345" width="140" height="46" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="530" y="373" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Not Applicable</text>
+<text x="628" y="373" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">-5</text>
+</g>
+<g>
+<rect x="674" y="345" width="140" height="46" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="686" y="373" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">Spam</text>
+<text x="784" y="373" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">-10</text>
+</g>
+<line x1="735" y1="150" x2="735" y2="310" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="276" y1="270" x2="276" y2="345" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="815" y="334" font-size="11" text-anchor="end" font-weight="normal" fill="#667085">numbers: HackerOne reputation change</text>
+</svg>

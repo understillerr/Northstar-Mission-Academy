@@ -8,7 +8,7 @@ concepts:
   - XML external entities and XInclude
   - Deserialization formats and signatures
 minutes: 150
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 
@@ -73,6 +73,8 @@ ENV.from_string('<p class="banner">{{ text }}</p>').render(text=text)   # fixed
 ```
 
 Testers find SSTI with input that a template engine changes and plain text doesn't: `{{7*7}}` comes back as `49`. A second probe tells engines apart, because they disagree on edge cases. In Jinja, `{{7*'7'}}` repeats the string seven times, as Python does.
+
+![Server-side template injection in one line: as found, a user's banner text is joined into the template source, so {{7*7}} is evaluated and the page shows 49; as fixed, the template never changes and the text is a value it inserts. XSS runs in a visitor's browser, SSTI in the server process with the server's files and permissions.](assets/21-10-template-is-code.svg)
 
 ### Worked example: a banner that does arithmetic
 

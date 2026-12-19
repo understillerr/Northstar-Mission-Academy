@@ -1,6 +1,6 @@
 # Lesson 22.16: Auditing Windows for escalation paths
 
-Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-07
+Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-07
 
 ## Why this matters
 
@@ -50,6 +50,8 @@ The audit in this lesson prints one line per setting, in six kinds:
 For the first four kinds the question is the same as on Linux: can an account outside SYSTEM, Administrators and TrustedInstaller change the program, the service or its settings? The audit answers it with the write chain from Lesson 22.14, using Windows rights instead of mode bits. On the file it counts the rights to write or append data, delete, change permissions (WRITE_DAC) and take ownership (WRITE_OWNER), plus generic all and generic write (Lesson 7.3's `GA` and `GW`). On each folder above it, it counts delete child (FILE_DELETE_CHILD, `0x40`, the right to delete the files in it), deleting or renaming the folder itself, permissions, owner and the generic rights. It doesn't count FILE_ADD_FILE (`0x2`, create a file) on folders above the program: a new file beside a program doesn't replace it. For the UNQUOTED kind, creating a file is exactly the risk, so there it counts FILE_ADD_FILE. An owner outside the trusted accounts is a finding on its own, since an owner can change the DACL (Lesson 7.3).
 
 For the last two the question is different: is the setting on, and who holds it? AlwaysInstallElevated on the machine is a finding by itself, since any user can then set their own half. A privilege held by any account that Microsoft's default list doesn't name is a finding until someone can say why.
+
+![The Windows audit's six kinds: SVC, SVCSD, SVCKEY and UNQUOTED ask whether someone outside SYSTEM, Administrators and TrustedInstaller can change the service or its program through the write chain; AIE and PRIV ask whether the setting is on and who holds it.](assets/22-16-six-kinds.svg)
 
 ### Worked example: a baseline of your own system
 

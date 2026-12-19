@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>In a signed SAML response one element, usually the assertion, carries a ds:Signature whose Reference names that element by its ID. Verifying proves that element is unchanged and says nothing about the rest of the document. The found wiki makes three mistakes about the gap. Signature exclusion: with the signature removed the response is never checked. XML signature wrapping: an unsigned assertion naming dana is put in front of the genuine signed one, and the code reads the first NameID it finds. Comment truncation: a comment inside a signed value leaves the signature valid, and lxml's .text returns only the text in front of it. signxml's rule: trust only the data verify() returns.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A SAML signature covers one element</text>
+<g>
+<rect x="30" y="70" width="360" height="220" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="42" y="96" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">SAML response (XML)</text>
+</g>
+<g>
+<rect x="55" y="110" width="310" height="60" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="210" y="135" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Assertion, unsigned</text>
+<text x="210" y="153" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">added in front: NameID dana</text>
+</g>
+<g>
+<rect x="55" y="185" width="310" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="210" y="208" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Assertion ID="a1"</text>
+<text x="210" y="226" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">NameID ...</text>
+<text x="210" y="243" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">ds:Signature, Reference URI="#a1"</text>
+<text x="210" y="260" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">verified: this element only</text>
+</g>
+<g>
+<rect x="450" y="70" width="380" height="60" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="640" y="95" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Signature exclusion</text>
+<text x="640" y="113" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">remove it, and nothing is checked</text>
+</g>
+<g>
+<rect x="450" y="150" width="380" height="60" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="640" y="175" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Signature wrapping</text>
+<text x="640" y="193" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">the code reads the first NameID: the unsigned one</text>
+</g>
+<g>
+<rect x="450" y="230" width="380" height="60" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="640" y="255" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Comment truncation</text>
+<text x="640" y="273" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">.text stops at a comment inside a signed value</text>
+</g>
+<line x1="450" y1="180" x2="365" y2="140" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="320" width="800" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="352" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">The fix: trust only what verify() returns</text>
+<text x="430" y="371" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">refuse a response with no signature</text>
+<text x="430" y="389" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">act only on the exact assertion the validated signature protects (OWASP)</text>
+<text x="430" y="407" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">read the name only from the data verify() returns (signxml)</text>
+</g>
+</svg>

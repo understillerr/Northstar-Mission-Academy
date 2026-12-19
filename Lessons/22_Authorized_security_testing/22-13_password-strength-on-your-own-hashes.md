@@ -1,6 +1,6 @@
 # Lesson 22.13: Password strength on your own hashes
 
-Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-06
+Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-06
 
 ## Why this matters
 
@@ -56,6 +56,8 @@ A **hash format** is the layout of a stored password hash: which method made it,
 A raw MD5 hash has no prefix and no salt: 32 hexadecimal characters, the same for everyone with the same password. It isn't a `crypt` method at all. It's what a badly written application stores, and it's here to show the floor.
 
 In the lab, `mkpasswd` makes the `crypt` hashes: its manual says it hands the password to the `crypt(3)` function, with the method you name. `md5sum` makes the raw MD5.
+
+![Five password hash formats from the floor up: raw MD5 with no prefix or salt, $1$ md5crypt, $6$ sha512crypt with its low default rounds, $2b$ bcrypt with a settable cost and a 72-character limit, and $y$ yescrypt, recommended for new hashes.](assets/22-13-five-formats.svg)
 
 ### Worked example: five passwords, five formats
 

@@ -1,6 +1,6 @@
 # Lesson 22.20: Python automation in the lab
 
-Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-08
+Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-08
 
 ## Why this matters
 
@@ -434,6 +434,8 @@ Before testing a web app, a tester maps it: every page it links to, every form, 
 A **web crawler** is a program that fetches a page, collects its links and fetches those in turn, until it runs out of links or reaches a limit. In Python the three parts are separate libraries. `requests` fetches: a `requests.Session` keeps one connection and one set of headers for every request. Beautiful Soup parses: `BeautifulSoup(text, 'lxml')` builds a tree from the page with the lxml parser, and `find_all('a', href=True)` returns every link that has a target. And `urllib.parse.urljoin` turns a relative link such as `faq.html` into a whole address, so the crawler can tell whether it still points at the same host.
 
 Two rules keep a crawler inside its scope and fair to the site. It checks the host of every link and follows only the one it was given. And it reads robots.txt first. RFC 9309, the Robots Exclusion Protocol, says a crawler finds the group of rules that matches its product token, or the `*` group if none does. Python's `urllib.robotparser` reads the file and answers `can_fetch(useragent, url)`. The same RFC says plainly that these rules are not a form of access authorization, a point Lesson 21.18 made: robots.txt is a request to crawlers, not a lock.
+
+![A polite crawler: read robots.txt first, then fetch with requests, parse links with Beautiful Soup, make them whole with urljoin and follow only the same host, until no links are left or a limit is reached. robots.txt is a request to crawlers, not a lock.](assets/22-20-crawler-loop.svg)
 
 ### Worked example: crawl the app
 

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The hash formats this lesson compares. A crypt(5) hash starts with a prefix between dollar signs naming the method, then options, the salt and the hash. $1$ md5crypt is built on MD5, its cost cannot be changed and it should not be used for new hashes. $6$ sha512crypt is built on SHA-512 and its default of 5,000 rounds is called too low for modern hardware. $2b$ bcrypt is built on Blowfish, the number after the prefix is the logarithm of its rounds, and it reads at most 72 characters. $y$ yescrypt is first in the manual's list and recommended for new hashes, with a cost setting from 1 to 11. A raw MD5 hash has no prefix and no salt: 32 hex characters, the same for everyone with the same password; it is not a crypt method, it shows the floor.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="430" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Five hash formats, from the floor up</text>
+<text x="30" y="70" font-size="12" text-anchor="start" font-weight="bold" fill="#667085">$prefix$ options $ salt $ hash</text>
+<g>
+<rect x="30" y="85" width="800" height="48" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="44" y="114.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">raw MD5</text>
+<text x="220" y="114" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">no prefix, no salt: same password, same hash</text>
+<text x="670" y="114" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">the floor</text>
+</g>
+<g>
+<rect x="30" y="145" width="800" height="48" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="44" y="174.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">$1$ md5crypt</text>
+<text x="220" y="174" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">MD5; cost can't be changed</text>
+<text x="670" y="174" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">not for new hashes</text>
+</g>
+<g>
+<rect x="30" y="205" width="800" height="48" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="44" y="234.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">$6$ sha512crypt</text>
+<text x="220" y="234" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">SHA-512; default 5,000 rounds</text>
+<text x="670" y="234" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">too low for today</text>
+</g>
+<g>
+<rect x="30" y="265" width="800" height="48" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="44" y="294.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">$2b$ bcrypt</text>
+<text x="220" y="294" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">Blowfish; cost = log of rounds; 72 chars max</text>
+<text x="670" y="294" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">cost settable</text>
+</g>
+<g>
+<rect x="30" y="325" width="800" height="48" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="44" y="354.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">$y$ yescrypt</text>
+<text x="220" y="354" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">cost setting 1 to 11</text>
+<text x="670" y="354" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">recommended for new</text>
+</g>
+<text x="430" y="410" font-size="12" text-anchor="middle" font-weight="normal" fill="#667085">mkpasswd makes the crypt hashes in the lab; md5sum makes the raw MD5.</text>
+</svg>

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>In a document database a query is a document. The application expects the code to be a plain string, as in {"user": "jlee", "code": "abc"}. JSON lets the client put an object wherever a string was expected, so it sends {"code": {"$ne": ""}}; $ne is a query operator meaning not equal. If the application passes the value into the query unchanged, the query asks for jlee's account whose code is anything except the empty string, and the code check is gone. Building a query object does not prevent operator injection when an untrusted value is itself an object.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Operator injection: a value that is itself a query</text>
+<g>
+<rect x="30" y="70" width="380" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="220" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Expected: a string</text>
+<text x="220" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">{"user": "jlee", "code": "abc"}</text>
+<text x="220" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">matches only if the code is abc</text>
+</g>
+<g>
+<rect x="450" y="70" width="380" height="90" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="640" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Sent: an object with an operator</text>
+<text x="640" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">{"user": "jlee", "code": {"$ne": ""}}</text>
+<text x="640" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">$ne = not equal</text>
+</g>
+<g>
+<rect x="30" y="200" width="800" height="80" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="235" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">The application passes the value into the query unchanged</text>
+<text x="430" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">JSON can put an object wherever a string was expected</text>
+</g>
+<line x1="220" y1="160" x2="220" y2="200" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="640" y1="160" x2="640" y2="200" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="310" width="800" height="80" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="345" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">The query now asks: jlee, with any code except the empty string</text>
+<text x="430" y="363" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">"Building a query object does not prevent operator injection when an untrusted value is itself an object." (OWASP)</text>
+</g>
+<line x1="430" y1="280" x2="430" y2="310" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+</svg>

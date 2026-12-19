@@ -1,6 +1,6 @@
 # Lesson 22.18: Python sockets and what a defender sees
 
-Module 22: Authorized security testing · about 90 minutes · status: published · facts checked 2026-12-08
+Module 22: Authorized security testing · about 90 minutes · status: reviewed · facts checked 2026-12-08
 
 ## Why this matters
 
@@ -535,6 +535,8 @@ A **connect scan** tries a full TCP connection to each port with the operating s
 - Anything else within the timeout of half a second: no answer came. That is a **filtered port**: the scanner can't tell whether a firewall dropped the SYN or the host is gone.
 
 `scan.py` waits a fixed time between tries. That is its rate limit: it keeps the load on the target small, and, as you'll see, it changes which detections fire.
+
+![A connect scan reads each port's result with connect_ex: 0 means open, ECONNREFUSED means the host answered with a reset and the port is closed, and no answer within half a second means filtered. A fixed wait between tries is the scanner's rate limit.](assets/22-18-open-closed-filtered.svg)
 
 ### Worked example: scan the server and read the trail
 

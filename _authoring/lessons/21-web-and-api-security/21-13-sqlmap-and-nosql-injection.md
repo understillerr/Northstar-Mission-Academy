@@ -8,7 +8,7 @@ concepts:
   - Operator injection in a document database
   - Blind NoSQL extraction and what the firewall sees
 minutes: 150
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 
@@ -202,6 +202,8 @@ A document database stores records as documents, much like JSON objects, and a q
 The catch is that a value in a query may itself be a document. A **Query operator** is a key starting with `$` inside a query that asks for a comparison other than equality: `$ne` matches values that are not equal to the one given, `$gt` values that are greater, `$regex` values that match a pattern. `{"code": {"$ne": ""}}` asks for accounts whose code is anything except the empty string.
 
 **NoSQL injection** is injection into a query for a database that doesn't use SQL, where input changes the logic of the query instead of staying a value in it. CWE-943 is the general weakness, and SQL injection (CWE-89) is one of its children. Its most common form here is **Operator injection**: the application expects a plain value such as a string, the client sends an object holding a query operator, and the application passes it into the query unchanged. JSON makes that easy, because a JSON body can put an object wherever a string was expected. OWASP's NoSQL Security Cheat Sheet states it in one line: "Building a query object does not prevent operator injection when an untrusted value is itself an object."
+
+![Operator injection: the application expects the code as a string, the client sends an object holding the operator $ne, and because the application passes the value into the query unchanged, the query asks for jlee's account with any code except the empty string.](assets/21-13-operator-injection.svg)
 
 ### Worked example: signing in without the code
 

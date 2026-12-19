@@ -21,5 +21,7 @@ FOR OWNER:
 - Written as one lesson and split into 22.8 and 22.9 by your card in chat P6-S32c; the one-lesson text is kept as staged\run\tpl-22-08-meterpreter-in-the-lab-long.md.
 - The lab cleanup (workspace -d nslab) now runs as block b6 in Lesson 22.9 (your card, S32d); it deleted the loot files too, so this lesson's cleanup sentence now says so. Numbers re-derived from the S32d rerun: process 4628, 270 packets and 1,218,154 bytes, sshd 3993, payload files /hSVdMDOdVFSS and /avFETUQPyd, 18:51.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram 22-08-fetch-payload.svg in Meterpreter and how it arrives, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 21 and 22 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-06
+OWNER: yes 2026-12-19

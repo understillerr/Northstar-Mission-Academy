@@ -1,6 +1,6 @@
 # Lesson 22.11: Running an authorized test end to end
 
-Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-06
+Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-06
 
 ## Why this matters
 
@@ -51,6 +51,8 @@ SP 800-115, published in September 2008, describes penetration testing in four p
 | Reporting | Logs are kept during the test, and a report at the end describes the vulnerabilities, rates the risk and guides the fix. | Lesson 22.5, and this lesson |
 
 Two things in that table are easy to miss. The first phase contains no testing at all. And the last is not something done afterward: the guide says reporting occurs at the same time as the other three, in the form of a log. The defender's work in Lessons 22.9 and 22.10 is not a phase of the test, but it produced the evidence for one thing a plan promises: that the machine is left clean.
+
+![SP 800-115's four phases, planning, discovery, attack and reporting, with reporting also running as a log kept during the other three; the defender's work in Lessons 22.9 and 22.10 is evidence that the machine was left clean.](assets/22-11-four-phases.svg)
 
 ### What the plan has to say
 

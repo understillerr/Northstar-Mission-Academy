@@ -8,7 +8,7 @@ concepts:
   - Blind injection by answers and by time
   - Second-order injection and what the defender sees
 minutes: 170
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -324,6 +324,8 @@ After your report, jdoe points at two routes that return no rows and no errors. 
 **Blind SQL injection** is SQL injection where no data and no error text comes back, so the attacker learns one fact per request from a side effect: whether the answer changed, or how long it took. It's the database version of the blind command injection you met in the previous lesson.
 
 The true-or-false route is enough. Add a condition to its query, as in `soil-2026' AND (condition) --`. The dataset exists, so the route answers `true` exactly when the condition is true. Now any yes-or-no question about the database can be asked: is the admin token longer than 10 characters? Is the code of its first character greater than 79? SQLite's `substr(X, Y, 1)` picks out character Y of a string, and `unicode()` gives a character's code number. Halving the range each time, about seven questions pin down one character. Reading data this way is slow for a person and trivial for a script.
+
+![Blind SQL injection: the request adds a condition such as whether a character's code is greater than N, the route answers true exactly when the condition is true, and each answer halves the range of possible codes, so about seven questions pin down one character.](assets/21-12-one-bit.svg)
 
 ### Worked example: reading a token through true and false
 

@@ -8,7 +8,7 @@ concepts:
   - A changed MAC and a conflict
   - A static entry and the proof
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-12-07
 ---
 
@@ -169,6 +169,8 @@ A gateway's MAC changes for honest reasons: the card is replaced, or a standby r
 A host doesn't have to wait to be asked. It can send a **gratuitous ARP**: a request to the broadcast address whose sender and target are both its own address, stating its own pair to everyone on the network. Lesson 4.3 quoted RFC 826: a receiver updates its table from the sender fields of the ARP packets it gets. The Linux kernel's `ip-sysctl` documentation adds the detail that matters here: a gratuitous ARP updates an entry the table already holds, whatever the `arp_accept` setting says. `arp_accept` only decides whether such a message may create a new entry.
 
 The same documentation describes `arp_notify`: set to 1 on a card, the kernel sends gratuitous ARP requests when the card is brought up or its hardware address changes. It is off by default. The next two blocks use it to make each change announce itself.
+
+![A gratuitous ARP: a host broadcasts its own address pair unasked, and every neighbor updates an entry it already holds whatever arp_accept says; arp_accept only decides whether a new entry may be created, and arp_notify makes the kernel announce card and MAC changes.](assets/22-17-gratuitous-arp.svg)
 
 ### Worked example: the gateway gets a new card
 

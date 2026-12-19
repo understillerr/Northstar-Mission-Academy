@@ -1,6 +1,6 @@
 # Lesson 22.10: Finding and removing Linux persistence
 
-Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-06
+Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-06
 
 ## Why this matters
 
@@ -56,6 +56,8 @@ The last row is different in kind. Nothing runs from it. Each user's **authorize
 Lesson 3.7 named one more place, the shell startup files such as `~/.bashrc` (T1546.004). This lesson doesn't plant anything there, but the baseline method in the next section covers any file you add to its list.
 
 The target in the next section is from 2008 and starts things the old way. A current Ubuntu uses systemd. Start with the current one, since it is what you will meet at work.
+
+![Four places a Linux system starts things without a person: boot scripts and rc.local, systemd services, and cron and systemd timers start programs, while an authorized_keys line changes an account so its key can log in with no password. Each row gives its ATT&CK technique.](assets/22-10-persistence-places.svg)
 
 ### Worked example: the places on a current system
 

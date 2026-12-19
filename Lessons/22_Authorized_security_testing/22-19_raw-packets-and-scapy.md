@@ -1,6 +1,6 @@
 # Lesson 22.19: Raw packets and Scapy
 
-Module 22: Authorized security testing · about 90 minutes · status: published · facts checked 2026-12-08
+Module 22: Authorized security testing · about 90 minutes · status: reviewed · facts checked 2026-12-08
 
 ## Why this matters
 
@@ -243,6 +243,8 @@ Lesson 22.2 found live hosts with Nmap. A discovery tool you write yourself make
 A host that gets a UDP datagram for a port nothing listens on answers with ICMP destination unreachable, type 3, code 3, port unreachable. RFC 792 says the message carries the original datagram's IP header and at least its first 64 bits of data, which is the UDP header. So the tool sends each address a datagram to an unlikely port, here 65212, with a marker in its data, `NORTHSTAR-M22`, and reads ICMP from a raw socket. An answer of type 3 code 3 that ends with the marker came back for one of its own datagrams, and its source address is a live host. The sender needs no root: it's an ordinary UDP socket. The raw socket that reads the answers does.
 
 Before any datagram leaves, the workstation needs each target's MAC, so the first thing on the wire for every address is an ARP request, sent to every machine on the segment. The `arp(7)` manual page says how hard the kernel tries: `mcast_solicit`, the number of broadcast attempts before an entry is marked unreachable, defaults to 3, and WSL2's value is 3. An address nobody holds gets three requests and no reply, so the datagram for it has nowhere to go.
+
+![UDP host discovery: after an ARP request to the segment, the tool sends a UDP datagram with a marker to the closed port 65212, and a raw socket reads the ICMP port unreachable answers; one that ends with the marker comes from a live host, while an address nobody holds gets three ARP requests and no reply.](assets/22-19-udp-discovery.svg)
 
 ### Worked example: discover the lab and read its trail
 

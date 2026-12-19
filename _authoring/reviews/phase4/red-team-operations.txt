@@ -18,5 +18,7 @@ FOR OWNER:
 - Real findings you may like: (1) the trusted agent's script matched the PowerShell alert to the check-in step (nearest in time), which the lesson uses to show deconfliction is not scoring; (2) the antivirus updater scored as a "timer" more perfectly than the attacker; (3) 50% jitter was still caught and 90% was not, at the cost of 897 connections a day; (4) the cipher hash Sliver and Evilginx share in FoxIO's table makes part b alone useless for naming the tool.
 - Weaker than it looks: the logs and alerts are made up; no C2 traffic, real ClientHello or real pipe event was produced or captured, by design.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram 22-21-c2-shape.svg in C2 at the design level, and how defenders find it, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 21 and 22 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-08
+OWNER: yes 2026-12-19

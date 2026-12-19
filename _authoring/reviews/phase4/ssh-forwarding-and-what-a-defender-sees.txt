@@ -18,5 +18,7 @@ FOR OWNER:
 - Real findings you may like: (1) at INFO, sshd logged none of the forwards that worked, and not the refused -R either; (2) after AllowTcpForwarding no and an sshd restart, the tunnel opened before still reached the app; (3) the inside app's request through -L carried Host: 127.0.0.1:8080; (4) a no-shell login still started the account's user manager through PAM, so userdel has to wait for it.
 - This chat installed openssh-server in your WSL2 (the lesson's Before you start line) and turned Ubuntu's own ssh.socket and ssh.service off; the lab's sshd ran only inside the bastion's namespace. Lesson 22.8 gets one sentence changed (it said pivoting is taught later).
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram 22-15-three-forwards.svg in Three kinds of forward, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 21 and 22 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-06
+OWNER: yes 2026-12-19

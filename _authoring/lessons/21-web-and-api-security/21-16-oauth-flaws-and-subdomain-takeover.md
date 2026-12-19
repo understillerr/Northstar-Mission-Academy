@@ -8,7 +8,7 @@ concepts:
   - Codes in the wrong session, state and PKCE
   - Subdomain takeover and watching for it
 minutes: 140
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 
@@ -70,6 +70,8 @@ Each of jdoe's choices is harmless alone. Together they hand dana's code to anyo
 - **A code in the fragment.** The browser never sends the part after `#` to a server, so the portal's `/go` route never sees the code. But when a redirect's new address has no fragment of its own, the browser keeps the old one. RFC 9700 section 4.1.2 describes this fragment reattachment carrying tokens through an open redirector, and in the course's Firefox runs it carried the code straight to the attacker's page.
 
 Then the code has to be redeemed. The portal is a confidential client, so only its server, with its client secret, can exchange a code. The attacker doesn't need the secret. They open the portal's own callback with dana's code, and the portal exchanges it for them. The portal can't tell, because it never checks which browser started the sign-in. Feeding a stolen code into the client's callback like this is **authorization code injection**, and RFC 9700 section 4.5 names PKCE as the defense. One last check could still have stopped it here: RFC 6749 section 4.1.3 says the identity provider must refuse a token request whose `redirect_uri` differs from the one in the authorization request, and the found identity provider skips that check because "the portal has only one redirect".
+
+![Six steps from a link to a stolen sign-in: a prefix check accepts the portal's /go address, the code arrives in the fragment, /go redirects to the attacker, the browser keeps the fragment, and the attacker feeds the code to the portal's callback. Exact redirect matching, no open redirect, PKCE or the token-request redirect check each stops it.](assets/21-16-code-theft-chain.svg)
 
 ### Worked example: dana clicks a link
 

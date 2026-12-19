@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How the stageless fetch payload cmd/linux/http/x86/meterpreter_reverse_tcp arrives. The exploit makes the target run one command line. That command line uses a program already on the target, cURL by default, to download Meterpreter from a small web server the console starts on Kali's port 8080 (FETCH_SRVPORT). The file is stored with a random name in the folder the abused service is standing in (FETCH_WRITABLE_DIR ./) and is not deleted afterward (FETCH_DELETE false). It runs and connects back to Kali's port 4444 (LPORT). Meterpreter's two ends are named the reverse of what you might expect: the part on the target is the server, the part in the console is the client.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A fetch payload: what the default options predict</text>
+<g>
+<rect x="30" y="70" width="380" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="220" y="100" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Kali: the console</text>
+<text x="220" y="118" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">the Meterpreter client; a web server on :8080</text>
+</g>
+<g>
+<rect x="450" y="70" width="380" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="640" y="100" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Target</text>
+<text x="640" y="118" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">the Meterpreter server, once it runs</text>
+</g>
+<g>
+<rect x="30" y="170" width="800" height="50" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="44" y="200" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">1 Kali to target</text>
+<text x="230" y="200" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">a command line</text>
+<text x="550" y="199.5" font-size="11" text-anchor="start" font-weight="normal" fill="#475467">the exploit delivers it</text>
+</g>
+<g>
+<rect x="30" y="232" width="800" height="50" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="44" y="262" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">2 target to Kali :8080</text>
+<text x="230" y="262" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">curl fetches the program</text>
+<text x="550" y="261.5" font-size="11" text-anchor="start" font-weight="normal" fill="#475467">FETCH_COMMAND, FETCH_SRVPORT</text>
+</g>
+<g>
+<rect x="30" y="294" width="800" height="50" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="44" y="324" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">3 on the target</text>
+<text x="230" y="324" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">a file with a random name in ./</text>
+<text x="550" y="323.5" font-size="11" text-anchor="start" font-weight="normal" fill="#475467">FETCH_DELETE false: it stays</text>
+</g>
+<g>
+<rect x="30" y="356" width="800" height="50" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="44" y="386" font-size="12" text-anchor="start" font-weight="bold" fill="#1d2939">4 target to Kali :4444</text>
+<text x="230" y="386" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">it runs and connects back</text>
+<text x="550" y="385.5" font-size="11" text-anchor="start" font-weight="normal" fill="#475467">LPORT; stageless, nothing more</text>
+</g>
+<text x="430" y="452" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">Staged names have a slash (meterpreter/reverse_tcp); stageless ones an underscore (meterpreter_reverse_tcp).</text>
+</svg>

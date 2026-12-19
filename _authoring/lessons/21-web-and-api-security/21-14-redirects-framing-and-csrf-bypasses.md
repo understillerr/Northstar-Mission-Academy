@@ -8,7 +8,7 @@ concepts:
   - Clickjacking and framing defenses
   - Getting past CSRF defenses
 minutes: 140
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 
@@ -506,6 +506,8 @@ Each defense is only as strong as its least careful line of code. Read `token_ok
 - **The route also accepts `GET`.** `SameSite=Lax` lets a cookie travel on a cross-site request only when it's a top-level navigation with a safe method such as `GET`, as MDN's `Set-Cookie` reference puts it. A link that opens `/settings/email?email=...` is exactly that. The cheat sheet's words: if any state-changing operation is reachable by `GET`, `SameSite=Lax` won't stop it.
 
 `pages.py` has one page per gap. Each signs nothing and asks nothing: opening it sends the request. The `forge` scenario signs dana in, opens one such page, then prints dana's home page.
+
+![Two CSRF defenses and three gaps: the token is checked only when present and isn't tied to the session, and the SameSite=Lax cookie still travels on a cross-site GET navigation because the email route accepts GET. The fixes: reject a missing token, bind it to the session, no state change on GET.](assets/21-14-three-gaps.svg)
 
 ### Worked example: three forgeries
 

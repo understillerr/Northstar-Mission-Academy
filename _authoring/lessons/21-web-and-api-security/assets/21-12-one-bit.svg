@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How blind injection reads data through a true-or-false route. The tester adds a condition to the query, as in soil-2026' AND (condition) --. The dataset exists, so the route answers true exactly when the condition is true. Each request asks one yes-or-no question, for example whether the code of character Y of the admin token, from SQLite's unicode(substr(X, Y, 1)), is greater than a number. Each answer halves the range of possible codes, so about seven questions pin down one character; slow for a person, trivial for a script.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="400" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Blind SQL injection: one fact per request</text>
+<g>
+<rect x="30" y="70" width="360" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="210" y="97" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">The request</text>
+<text x="210" y="116" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">soil-2026' AND (condition) --</text>
+<text x="210" y="134" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">condition: is unicode(substr(token, Y, 1))</text>
+<text x="210" y="152" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">greater than N?</text>
+</g>
+<g>
+<rect x="470" y="70" width="360" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="650" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">The route</text>
+<text x="650" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the dataset exists, so it answers</text>
+<text x="650" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">true exactly when the condition is true</text>
+</g>
+<line x1="390" y1="120" x2="470" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="470" y="210" width="170" height="70" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="555" y="240" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">true</text>
+<text x="555" y="259" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">code is above N</text>
+</g>
+<g>
+<rect x="660" y="210" width="170" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="745" y="240" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">false</text>
+<text x="745" y="259" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">code is N or below</text>
+</g>
+<line x1="555" y1="170" x2="555" y2="210" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="745" y1="170" x2="745" y2="210" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="210" width="360" height="140" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="210" y="248" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Halve the range, ask again</text>
+<text x="210" y="267" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">each answer cuts the possible codes in half</text>
+<text x="210" y="285" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">about 7 questions: one character</text>
+<text x="210" y="303" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">then the next Y, and the next</text>
+<text x="210" y="321" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">slow by hand, trivial for a script</text>
+</g>
+<path d="M555,280 L555,310 L390,310" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M745,280 L745,310 L555,310" fill="none" stroke="#344054" stroke-width="2"/>
+</svg>

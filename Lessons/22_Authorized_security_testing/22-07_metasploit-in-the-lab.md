@@ -1,6 +1,6 @@
 # Lesson 22.7: Metasploit in the lab
 
-Module 22: Authorized security testing · about 150 minutes · status: published · facts checked 2026-12-05
+Module 22: Authorized security testing · about 150 minutes · status: reviewed · facts checked 2026-12-05
 
 ## Why this matters
 
@@ -56,6 +56,8 @@ Four commands fill and read the database:
 You pick a module with `use`, give it values with `set`, and start it with `run`. Most modules that talk to a target read its address from an option called `RHOSTS`. `setg` sets a value for every module in this console session, which saves repeating it for three scanners in a row.
 
 You can type every command in this lesson at the console's `msf6 >` prompt, one at a time. The lesson puts them in files instead, so that a run can be repeated exactly. The next section explains those files.
+
+![Metasploit's layout: msfconsole loads auxiliary, exploit, payload and post modules (use, set, run) and stores what it learns in a PostgreSQL database, started with msfdb, where a workspace keeps each engagement's hosts, services and findings apart.](assets/22-07-console-modules-db.svg)
 
 ### Worked example: scope first, then recon into a workspace
 

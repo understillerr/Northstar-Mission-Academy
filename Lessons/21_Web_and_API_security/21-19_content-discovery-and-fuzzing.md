@@ -1,6 +1,6 @@
 # Lesson 21.19: Content discovery and fuzzing
 
-Module 21: Web and API security · about 130 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 130 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -45,6 +45,8 @@ Northstar's lab supply shop links to three pages. jlee wants to know what else a
 ffuf's README puts it in one rule: write the keyword `FUZZ` anywhere in the URL, a header or the POST data, and ffuf replaces it with each line of the wordlist. Its default matcher keeps status codes 200 to 299, 301, 302, 307, 401, 403, 405 and 500. That works until the application answers "not found" with 200. A **soft 404** is a response that tells the user a page doesn't exist while sending a success status, so every guess looks like a hit. Filters fix it: `-fs` drops a response size, `-fw` a word count, `-fc` a status, and `-ac` calibrates automatically by first requesting a few random names and filtering whatever they get back.
 
 Two flags are about the target, not the results. `-rate` caps requests per second, and its default, 0, means no limit. `-t` sets concurrent threads, 40 by default. Against a real application both decide whether your test is a test or an outage.
+
+![ffuf replaces FUZZ with each wordlist line and keeps responses its default matcher accepts; a soft 404 makes every guess look like a hit, and filters by size, words or status, or -ac calibration, fix it. The -rate and -t flags decide the load on the target.](assets/21-19-what-is-a-hit.svg)
 
 ### Worked example: the found shop, unfiltered and calibrated
 

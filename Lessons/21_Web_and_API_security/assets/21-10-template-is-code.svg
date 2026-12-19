@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Server-side template injection comes down to one line. As found, the banner text is joined into the template source, so template syntax in it, such as {{7*7}}, is evaluated by the engine and comes back as 49; that evaluation runs in the server process, with the server's files and permissions, and can reach running code. As fixed, the template never changes and the text is a value the template inserts. XSS runs in a visitor's browser; SSTI runs on the server.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Template injection: the same text as code or as a value</text>
+<g>
+<rect x="30" y="70" width="200" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Banner text</text>
+<text x="130" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">typed by a user,</text>
+<text x="130" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">e.g. {{7*7}}</text>
+</g>
+<g>
+<rect x="300" y="70" width="530" height="90" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="565" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Found: text joined into the template source</text>
+<text x="565" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">from_string('&lt;p ...&gt;' + text + '&lt;/p&gt;').render()</text>
+<text x="565" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the engine evaluates {{7*7}} and the page shows 49</text>
+</g>
+<g>
+<rect x="300" y="190" width="530" height="90" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="565" y="221" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Fixed: the template never changes</text>
+<text x="565" y="240" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">from_string('&lt;p ...&gt;{{ text }}&lt;/p&gt;').render(text=text)</text>
+<text x="565" y="258" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the text is a value the template inserts</text>
+</g>
+<line x1="230" y1="115" x2="300" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<path d="M265,115 L265,235 L300,235" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="310" width="380" height="80" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="220" y="345" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">XSS</text>
+<text x="220" y="364" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">runs in a visitor's browser</text>
+</g>
+<g>
+<rect x="450" y="310" width="380" height="80" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="640" y="336" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">SSTI</text>
+<text x="640" y="355" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">runs in the server process, with the</text>
+<text x="640" y="373" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">server's files and permissions</text>
+</g>
+</svg>

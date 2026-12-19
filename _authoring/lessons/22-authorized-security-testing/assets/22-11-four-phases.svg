@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>SP 800-115 describes penetration testing in four phases. Planning identifies rules, finalizes and documents management approval and sets goals; no testing happens. Discovery gathers information, scans and compares the findings with known vulnerabilities. Attack verifies possible vulnerabilities by trying to exploit them. Reporting is not only done afterward: logs are kept during the test, at the same time as the other phases, and the report at the end describes the vulnerabilities, rates the risk and guides the fix.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="400" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Four phases of a test, with the log running through all of them</text>
+<g>
+<rect x="30" y="70" width="185" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="122.5" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Planning</text>
+<text x="122.5" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rules, approval, goals</text>
+<text x="122.5" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">no testing</text>
+</g>
+<g>
+<rect x="235" y="70" width="185" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="327.5" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Discovery</text>
+<text x="327.5" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">gather, scan, compare</text>
+<text x="327.5" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">with known flaws</text>
+</g>
+<line x1="215" y1="120" x2="235" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="440" y="70" width="185" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="532.5" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Attack</text>
+<text x="532.5" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">verify by trying</text>
+<text x="532.5" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">to exploit</text>
+</g>
+<line x1="420" y1="120" x2="440" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="645" y="70" width="185" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="737.5" y="106" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Report</text>
+<text x="737.5" y="125" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">describe, rate</text>
+<text x="737.5" y="143" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the risk, guide the fix</text>
+</g>
+<line x1="625" y1="120" x2="645" y2="120" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="210" width="800" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="235" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Reporting, as a log kept during the test</text>
+<text x="430" y="254" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the guide says it occurs at the same time as the other three</text>
+</g>
+<path d="M122,170 L122,210" fill="none" stroke="#344054" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M327,170 L327,210" fill="none" stroke="#344054" stroke-width="2" stroke-dasharray="6 4"/>
+<path d="M532,170 L532,210" fill="none" stroke="#344054" stroke-width="2" stroke-dasharray="6 4"/>
+<line x1="737" y1="210" x2="737" y2="170" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="300" width="800" height="70" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="430" y="330" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Not a phase, but evidence for a promise of the plan</text>
+<text x="430" y="349" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the defender's work in 22.9 and 22.10 shows the machine was left clean</text>
+</g>
+</svg>

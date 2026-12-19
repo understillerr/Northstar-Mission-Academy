@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="480" viewBox="0 0 860 480" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The three ssh forwarding options, each making a port at one end and carrying its connections through the session. A local forward, -L 127.0.0.1:8080:10.66.30.20:8080, listens on the laptop's port 8080, and the bastion opens a new connection to 10.66.30.20 port 8080; the destination is fixed when the tunnel starts. A dynamic forward, -D 127.0.0.1:1080, listens on the laptop as a SOCKS server, and each SOCKS request names its own destination, so one tunnel reaches every address the bastion can. A remote forward, -R 127.0.0.1:9900:127.0.0.1:9000, runs the other way: the bastion listens on its loopback port 9900 and each connection travels back to the laptop's port 9000. In each case the last hop is an ordinary TCP connection made by the far end, and the destination logs that machine.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="480" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Three kinds of SSH forward</text>
+<g>
+<rect x="30" y="70" width="140" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="100" y="119" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">-L local</text>
+</g>
+<g>
+<rect x="200" y="70" width="230" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="315" y="110" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Start of the tunnel</text>
+<text x="315" y="128" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">laptop listens :8080</text>
+</g>
+<g>
+<rect x="600" y="70" width="230" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="715" y="101.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Last hop</text>
+<text x="715" y="119.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">bastion connects to</text>
+<text x="715" y="136.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">10.66.30.20:8080 (fixed)</text>
+</g>
+<line x1="430" y1="115" x2="600" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="515" y="107" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">through the session</text>
+<g>
+<rect x="30" y="190" width="140" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="100" y="239" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">-D dynamic</text>
+</g>
+<g>
+<rect x="200" y="190" width="230" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="315" y="230" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Start of the tunnel</text>
+<text x="315" y="248" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">laptop listens :1080 (SOCKS)</text>
+</g>
+<g>
+<rect x="600" y="190" width="230" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="715" y="221.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Last hop</text>
+<text x="715" y="239.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">bastion connects wherever</text>
+<text x="715" y="256.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">each request names</text>
+</g>
+<line x1="430" y1="235" x2="600" y2="235" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="515" y="227" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">through the session</text>
+<g>
+<rect x="30" y="310" width="140" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="100" y="359" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">-R remote</text>
+</g>
+<g>
+<rect x="200" y="310" width="230" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="315" y="350" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Start of the tunnel</text>
+<text x="315" y="368" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">bastion listens :9900 (loopback)</text>
+</g>
+<g>
+<rect x="600" y="310" width="230" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="715" y="341.5" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Last hop</text>
+<text x="715" y="359.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">laptop connects to</text>
+<text x="715" y="376.5" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">its own :9000</text>
+</g>
+<line x1="430" y1="355" x2="600" y2="355" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="515" y="347" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">through the session</text>
+<g>
+<rect x="30" y="430" width="800" height="36" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="452" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">The last hop is an ordinary TCP connection made by the far end: the destination logs that machine.</text>
+</g>
+</svg>

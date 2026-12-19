@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How the tool finds live hosts. Before any datagram leaves, the workstation needs each target's MAC, so the first packet for every address is an ARP request to the whole segment; the kernel tries 3 times (mcast_solicit) before giving up, so an address nobody holds gets three requests and no reply. For a live host, the tool sends an ordinary UDP datagram, which needs no root, to the unlikely port 65212 with the marker NORTHSTAR-M22 in its data. Nothing listens there, so the host answers ICMP destination unreachable, type 3 code 3, port unreachable, which carries the original IP header and at least the first 64 bits of data, the UDP header. A raw socket, which does need root, reads the answers; one that ends with the marker came back for the tool's own datagram, and its source is a live host.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="430" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">UDP host discovery: ask with a closed port</text>
+<g>
+<rect x="30" y="70" width="230" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="145" y="102" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Workstation</text>
+<text x="145" y="121" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">UDP socket sends (no root)</text>
+<text x="145" y="139" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">raw socket reads ICMP</text>
+<text x="145" y="157" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(needs root)</text>
+</g>
+<g>
+<rect x="600" y="70" width="230" height="110" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="715" y="111" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Each address</text>
+<text x="715" y="130" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">nothing listens</text>
+<text x="715" y="148" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">on port 65212</text>
+</g>
+<line x1="260" y1="95" x2="600" y2="95" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="87" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">1 ARP request to the segment (up to 3 tries)</text>
+<line x1="260" y1="125" x2="600" y2="125" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="117" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">2 UDP to :65212, data NORTHSTAR-M22</text>
+<line x1="600" y1="160" x2="260" y2="160" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="152" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">3 ICMP type 3 code 3, carrying the UDP header</text>
+<g>
+<rect x="30" y="220" width="380" height="100" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="220" y="256" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Answer ends with the marker</text>
+<text x="220" y="275" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">it came back for our own datagram:</text>
+<text x="220" y="293" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">its source is a live host</text>
+</g>
+<g>
+<rect x="450" y="220" width="380" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="640" y="256" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Nobody holds the address</text>
+<text x="640" y="275" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">three ARP requests, no reply:</text>
+<text x="640" y="293" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the datagram has nowhere to go</text>
+</g>
+<g>
+<rect x="30" y="350" width="800" height="50" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="430" y="379" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">RFC 792: port unreachable carries the original IP header and at least the first 64 bits of data.</text>
+</g>
+</svg>

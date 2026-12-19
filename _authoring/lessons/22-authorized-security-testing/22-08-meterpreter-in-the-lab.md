@@ -8,7 +8,7 @@ concepts:
   - Working in a session
   - Post modules, loot and credentials
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-12-05
 ---
 
@@ -80,6 +80,8 @@ The payload's options, which Lesson 22.7's output showed and the course read aga
 | `LHOST`, `LPORT` | empty until set, `4444` | The listen address and the listen port |
 
 Read that table as a prediction. The target will make a web request to Kali's port 8080. A file with a random name will be written into whatever folder the abused service is standing in. It will not be deleted afterward, because `FETCH_DELETE` is false. Then the program will connect to Kali's port 4444. The second section of this lesson starts checking that prediction from inside the target, and Lesson 22.9 checks all of it from outside.
+
+![The fetch payload's four predicted steps: the exploit delivers a command line, the target fetches the program from Kali's port 8080 with curl, a file with a random name stays in the service's folder, and it runs and connects back to Kali's port 4444. The target end is the Meterpreter server, the console end the client.](assets/22-08-fetch-payload.svg)
 
 ### Worked example: scope first, then a session
 

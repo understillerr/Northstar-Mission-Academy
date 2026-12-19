@@ -1,6 +1,6 @@
 # Lesson 22.9: Detecting and removing Meterpreter
 
-Module 22: Authorized security testing · about 90 minutes · status: published · facts checked 2026-12-05
+Module 22: Authorized security testing · about 90 minutes · status: reviewed · facts checked 2026-12-05
 
 ## Why this matters
 
@@ -41,6 +41,8 @@ Imani Walker defends the lab network. As in Lesson 22.7, nobody told her about t
 ### What the options predicted
 
 Go back to Lesson 22.8's options table. It predicted a command line arriving at the target, a web request from the target to Kali's port 8080, a program file with a random name left on disk, and a connection from the target to Kali's port 4444. The shell commands in that lesson's second section already confirmed the file and the connection from inside. Now look for all four from outside.
+
+![The four traces Lesson 22.8's options predicted: a command line arriving, a web request to Kali's port 8080, a file with a random name left on disk and a connection to port 4444. Two were already confirmed from inside; this lesson looks for all four from outside.](assets/22-09-four-traces.svg)
 
 ### Worked example: read the capture
 

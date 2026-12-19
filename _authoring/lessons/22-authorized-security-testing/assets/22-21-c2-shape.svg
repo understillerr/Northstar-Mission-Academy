@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="450" viewBox="0 0 860 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The three parts of a red team C2 framework and what defenders can see. The agent on the compromised machine (Cobalt Strike's Beacon) checks in on a timer, 60 seconds by default, with a jitter of 0 to 99 percent; sleep 300 20 gives a wait between 240 and 300 seconds, and sleep 0 makes it interactive, a sudden change from a slow timer to a stream. It does not talk straight to the team server: a redirector on the internet passes the agent's requests on and answers anything else as an ordinary site would, so blocking one redirector costs one piece. Domains are chosen to blend in, and category-based controls may miss a domain until it is categorized. Each design aim points at a control: block young and uncategorized domains, watch for traffic to cloud and VPS space, and expect one block to cut off only part of the access.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="450" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">The shape of a C2 channel</text>
+<g>
+<rect x="30" y="70" width="220" height="120" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="140" y="107" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Agent (Beacon)</text>
+<text x="140" y="126" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">checks in on a timer:</text>
+<text x="140" y="144" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">60 s default, jitter</text>
+<text x="140" y="162" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">0 to 99 percent</text>
+</g>
+<g>
+<rect x="320" y="70" width="220" height="120" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="107" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Redirector</text>
+<text x="430" y="126" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">passes the agent's</text>
+<text x="430" y="144" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">requests on; anything</text>
+<text x="430" y="162" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">else looks ordinary</text>
+</g>
+<g>
+<rect x="610" y="70" width="220" height="120" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="720" y="107" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Team server</text>
+<text x="720" y="126" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">where the operators</text>
+<text x="720" y="144" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">work; not on the</text>
+<text x="720" y="162" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">internet's front page</text>
+</g>
+<line x1="250" y1="130" x2="320" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="285" y="60" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">HTTPS or DNS</text>
+<line x1="540" y1="130" x2="610" y2="130" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="220" width="380" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="220" y="248" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Timing</text>
+<text x="220" y="266" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">sleep 300 20: a wait of 240 to 300 s</text>
+<text x="220" y="283" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">sleep 0: interactive, checks in several</text>
+<text x="220" y="300" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">times a second; a timer becomes a stream</text>
+</g>
+<g>
+<rect x="450" y="220" width="380" height="100" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="640" y="248" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Built to survive</text>
+<text x="640" y="266" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">one redirector per tier: one block costs one piece</text>
+<text x="640" y="283" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">domains chosen to blend in; categories may</text>
+<text x="640" y="300" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">miss a domain until it is categorized</text>
+</g>
+<g>
+<rect x="30" y="350" width="800" height="80" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="430" y="376" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">The defender's controls</text>
+<text x="430" y="395" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">block young and uncategorized domains at the proxy; watch for traffic to cloud and</text>
+<text x="430" y="413" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">VPS space; expect one block to cut off only part of the access</text>
+</g>
+</svg>

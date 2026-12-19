@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="400" viewBox="0 0 860 400" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>scan.py tries a full TCP connection to each port with the operating system's own connect call, so it needs no root, and reads each result with connect_ex, which returns an error number instead of raising an exception. 0 means the handshake finished and something listens: the port is open, and the scanner closes the connection at once. ECONNREFUSED means the host answered the SYN with a reset, which RFC 9293 says a TCP sends for a connection that does not exist: the port is closed. Anything else within the half-second timeout means no answer came: the port is filtered, and the scanner cannot tell whether a firewall dropped the SYN or the host is gone. A fixed wait between tries is the scanner's rate limit.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="400" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">A connect scan: open, closed or filtered</text>
+<g>
+<rect x="30" y="70" width="250" height="110" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="155" y="102" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">scan.py</text>
+<text x="155" y="121" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">connect_ex(): a full TCP</text>
+<text x="155" y="139" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">connection, no root;</text>
+<text x="155" y="157" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">returns an error number</text>
+</g>
+<g>
+<rect x="420" y="70" width="410" height="84" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="625" y="98" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">0: open</text>
+<text x="625" y="117" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the handshake finished;</text>
+<text x="625" y="135" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">closed again at once</text>
+</g>
+<line x1="280" y1="125" x2="420" y2="112" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="420" y="170" width="410" height="84" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="625" y="198" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">ECONNREFUSED: closed</text>
+<text x="625" y="217" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the host answered the</text>
+<text x="625" y="235" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">SYN with a reset</text>
+</g>
+<line x1="280" y1="125" x2="420" y2="212" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="420" y="270" width="410" height="84" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="625" y="298" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">anything else: filtered</text>
+<text x="625" y="317" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">no answer in 0.5 s: firewall</text>
+<text x="625" y="335" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">dropped it, or host gone</text>
+</g>
+<line x1="280" y1="125" x2="420" y2="312" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="230" width="250" height="100" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="155" y="266" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">A fixed wait</text>
+<text x="155" y="285" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">between tries: the</text>
+<text x="155" y="303" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">scanner's rate limit</text>
+</g>
+</svg>

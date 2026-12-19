@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="430" viewBox="0 0 860 430" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The four persistence places this lesson works with, with their ATT&amp;CK techniques. Boot scripts and rc.local are started by the system at startup (T1037.004). systemd services are started by the system at startup or on demand (T1543.002). cron and systemd timers are run by the scheduler at set times (T1053.003, T1053.006). The authorized_keys file is different in kind: nothing runs from it, but whoever holds the private key for a line in it can log in as that user with no password for as long as the line stays; ATT&amp;CK files it under changing an account (T1098.004). A hunt has to cover both kinds. Shell startup files such as ~/.bashrc (T1546.004) are one more place the baseline method can cover.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="430" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Where a Linux system starts things without a person</text>
+<text x="30" y="70" font-size="11" text-anchor="start" font-weight="bold" fill="#667085">STARTS A PROGRAM</text>
+<g>
+<rect x="30" y="80" width="800" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="44" y="108.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Boot scripts, rc.local</text>
+<text x="290" y="108" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">the system, at startup</text>
+<text x="650" y="108" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">T1037.004</text>
+</g>
+<g>
+<rect x="30" y="136" width="800" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="44" y="164.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">systemd services</text>
+<text x="290" y="164" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">the system, at startup or on demand</text>
+<text x="650" y="164" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">T1543.002</text>
+</g>
+<g>
+<rect x="30" y="192" width="800" height="46" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="44" y="220.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">cron, systemd timers</text>
+<text x="290" y="220" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">the scheduler, at set times</text>
+<text x="650" y="220" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">T1053.003, T1053.006</text>
+</g>
+<text x="30" y="270" font-size="11" text-anchor="start" font-weight="bold" fill="#667085">CHANGES AN ACCOUNT</text>
+<g>
+<rect x="30" y="280" width="800" height="46" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="44" y="308.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">authorized_keys</text>
+<text x="290" y="308" font-size="12" text-anchor="start" font-weight="normal" fill="#1d2939">nothing runs: a key line logs in, no password</text>
+<text x="650" y="308" font-size="12" text-anchor="start" font-weight="normal" fill="#475467">T1098.004</text>
+</g>
+<g>
+<rect x="30" y="350" width="800" height="54" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="430" y="381" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">A hunt covers both kinds. One more place: shell startup files such as ~/.bashrc (T1546.004).</text>
+</g>
+</svg>

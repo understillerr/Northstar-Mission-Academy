@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="470" viewBox="0 0 860 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>Why an SSRF filter that compares text misses. The check compares the text or number it was given, but the connection goes wherever the operating system's address parser decides the text means. The C library's parser, which Python uses to connect, reads hexadecimal 0x7f000001, octal 0177.0.0.1 and shortened forms; IPv6 adds ::1, the loopback address, and ::ffff:127.0.0.1, an IPv4-mapped IPv6 address that a dual-stack program reaches as 127.0.0.1; on Linux a connection to 0.0.0.0 goes to the local host. Every spelling the check does not normalize is a way past it.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="470" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One address, many spellings</text>
+<g>
+<rect x="30" y="70" width="270" height="42" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="44" y="96.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">0x7f000001</text>
+<text x="180" y="95.5" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">hexadecimal</text>
+</g>
+<line x1="300" y1="91" x2="380" y2="236" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="125" width="270" height="42" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="44" y="151.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">0177.0.0.1</text>
+<text x="180" y="150.5" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">octal, leading zero</text>
+</g>
+<line x1="300" y1="146" x2="380" y2="236" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="180" width="270" height="42" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="44" y="206.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">shortened forms</text>
+<text x="180" y="205.5" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">as in Lesson 21.5</text>
+</g>
+<line x1="300" y1="201" x2="380" y2="236" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="235" width="270" height="42" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="44" y="261.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">::1</text>
+<text x="180" y="260.5" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">IPv6 loopback</text>
+</g>
+<line x1="300" y1="256" x2="380" y2="236" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="290" width="270" height="42" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="44" y="316.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">::ffff:127.0.0.1</text>
+<text x="180" y="315.5" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">IPv4-mapped IPv6</text>
+</g>
+<line x1="300" y1="311" x2="380" y2="236" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="345" width="270" height="42" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="44" y="371.5" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">0.0.0.0</text>
+<text x="180" y="370.5" font-size="11" text-anchor="start" font-weight="normal" fill="#667085">Linux: local host</text>
+</g>
+<line x1="300" y1="366" x2="380" y2="236" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="380" y="186" width="200" height="100" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="480" y="222" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">The check</text>
+<text x="480" y="241" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">compares the text</text>
+<text x="480" y="259" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">or number it gets</text>
+</g>
+<g>
+<rect x="630" y="186" width="200" height="100" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="730" y="213" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">The connection</text>
+<text x="730" y="232" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">goes where the OS</text>
+<text x="730" y="250" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">parser says: the</text>
+<text x="730" y="268" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">local host</text>
+</g>
+<line x1="580" y1="236" x2="630" y2="236" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="605" y="228" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">passes</text>
+<g>
+<rect x="30" y="410" width="800" height="44" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="430" y="436.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Every spelling the check does not normalize is a way past it.</text>
+</g>
+</svg>

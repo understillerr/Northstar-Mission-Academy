@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="460" viewBox="0 0 860 460" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>ffuf replaces the keyword FUZZ in the URL, a header or the POST data with each line of a wordlist and sends one request per line. Its default matcher keeps status codes 200 to 299, 301, 302, 307, 401, 403, 405 and 500. If the application answers not found with a 200, a soft 404, every guess looks like a hit. Filters fix it: -fs drops a response size, -fw a word count, -fc a status, and -ac calibrates by requesting random names first and filtering what they get back. Two flags are about the target: -rate caps requests per second (default 0, no limit) and -t sets concurrent threads (40 by default).</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="460" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Content discovery with ffuf: what counts as a hit</text>
+<g>
+<rect x="30" y="70" width="200" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="130" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Wordlist</text>
+<text x="130" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">one candidate</text>
+<text x="130" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">per line</text>
+</g>
+<g>
+<rect x="270" y="70" width="300" height="90" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="420" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Request with FUZZ replaced</text>
+<text x="420" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">in the URL, a header</text>
+<text x="420" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">or the POST data</text>
+</g>
+<g>
+<rect x="610" y="70" width="220" height="90" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="720" y="101" font-size="13" text-anchor="middle" font-weight="bold" fill="#1d2939">Default matcher</text>
+<text x="720" y="120" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">200-299, 301, 302, 307,</text>
+<text x="720" y="138" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">401, 403, 405, 500</text>
+</g>
+<line x1="230" y1="115" x2="270" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="570" y1="115" x2="610" y2="115" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="200" width="380" height="110" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="220" y="241" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">Soft 404</text>
+<text x="220" y="260" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">"not found" sent with status 200:</text>
+<text x="220" y="278" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">every guess looks like a hit</text>
+</g>
+<g>
+<rect x="450" y="200" width="380" height="110" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="640" y="232" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Filters</text>
+<text x="640" y="251" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">-fs size, -fw words, -fc status</text>
+<text x="640" y="269" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">-ac: request random names first,</text>
+<text x="640" y="287" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">filter whatever they get back</text>
+</g>
+<path d="M720,160 L720,180 L220,180 L220,200" fill="none" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="410" y1="255" x2="450" y2="255" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<text x="430" y="247" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">fix</text>
+<g>
+<rect x="30" y="340" width="800" height="90" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="430" y="371" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Two flags are about the target, not the results</text>
+<text x="430" y="390" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">-rate: requests per second; default 0 means no limit</text>
+<text x="430" y="408" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">-t: concurrent threads, 40 by default: they decide test or outage</text>
+</g>
+</svg>

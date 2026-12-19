@@ -19,5 +19,7 @@ FOR OWNER:
 - The packet header sentence was corrected in S32c from 24 bytes to the documented 32.
 - One claim rests on the block comment, not on a printed line: that workspace -d also removes the hosts, services and credential records (only the workspace list and the loot count were printed).
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
+PHASE-F FIXES 2026-12-19: new diagram 22-09-four-traces.svg in Reading the session off the wire, drawn only from the lesson's own text (no new fact).
+PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 21 and 22 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
-OWNER: yes 2026-12-05
+OWNER: yes 2026-12-19

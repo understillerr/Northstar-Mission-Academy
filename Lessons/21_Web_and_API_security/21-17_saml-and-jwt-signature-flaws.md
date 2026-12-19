@@ -1,6 +1,6 @@
 # Lesson 21.17: SAML and JWT signature flaws
 
-Module 21: Web and API security · about 165 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 165 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -61,6 +61,8 @@ A signed SAML response is an XML document in which one element, usually the asse
 - **The signature is optional.** Remove it, change the name, and the response is never checked. That's **signature exclusion**: an attack on a verifier that skips verification when the signature is missing instead of refusing the message.
 - **It reads outside what was signed.** The attacker keeps the genuine signed assertion, so verification passes, and puts a second, unsigned assertion naming dana in front of it. The code's search for "the first `NameID`" finds the unsigned one. That's **XML signature wrapping**: moving or adding elements so that the signature still verifies over one part of the document while the service acts on another. OWASP's SAML Security Cheat Sheet says wrapping attacks against SAML were described in 2012, and tells service providers to check that the exact assertion used for sign-in is the one the validated signature protects. NVD's entry for CVE-2025-25291 describes a signature wrapping attack on the Ruby SAML library, possible because two XML parsers inside it built different documents from the same input.
 - **It reads part of the signed text.** The signature is computed over a canonical form of the XML. signxml's default is Canonical XML 1.1 without comments, and in the course's run a comment added inside a signed value left the signature valid. In the same run, lxml's `.text` returned only the text in front of the comment. signxml's documentation names this comment-induced truncation as an example of trusting data that was never signed, and its rule for both cases is to trust only the data `verify()` returns.
+
+![A SAML response where the signature's Reference covers only the assertion with ID a1, and three mistakes about the rest: signature exclusion, signature wrapping that puts an unsigned assertion first, and comment truncation inside a signed value. The fix is to trust only what verify() returns.](assets/21-17-signed-part.svg)
 
 ### Worked example: four responses to the found wiki
 

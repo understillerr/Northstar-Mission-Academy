@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="420" viewBox="0 0 860 420" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>The method of this lesson. Search the pinned module source for four names that cover everything it does to the network: connect opens a TCP connection (to RHOST and RPORT unless opts names another port, and connect(false, ...) is a side connection), put sends bytes, get_once waits for a reply, and rand_text_alphanumeric makes up text of 1 to 6 letters or digits here. From them write a prediction table, one row per expected trace with the source lines it comes from, before looking at any evidence, because a prediction written afterward is only a description. Then test each row with a program, tshark and awk, which prints HOLDS or FAILS with the evidence.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="420" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Read the source, predict, then test</text>
+<g>
+<rect x="30" y="70" width="250" height="220" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="155" y="130" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Four names in the source</text>
+<text x="155" y="149" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">connect: a TCP connection</text>
+<text x="155" y="167" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">(false = a side one)</text>
+<text x="155" y="185" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">put: sends bytes</text>
+<text x="155" y="203" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">get_once: waits for a reply</text>
+<text x="155" y="221" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">rand_text_alphanumeric:</text>
+<text x="155" y="239" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">made-up text, 1 to 6 chars</text>
+</g>
+<g>
+<rect x="310" y="70" width="250" height="220" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="435" y="148" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">Prediction table</text>
+<text x="435" y="167" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">one row per expected trace</text>
+<text x="435" y="185" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">counts, sizes, patterns</text>
+<text x="435" y="203" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">the source lines it comes from</text>
+<text x="435" y="221" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">written BEFORE you look</text>
+</g>
+<g>
+<rect x="590" y="70" width="240" height="220" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="710" y="148" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">A test for each row</text>
+<text x="710" y="167" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">tshark + awk pull the</text>
+<text x="710" y="185" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">packets the row is about</text>
+<text x="710" y="203" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">and print HOLDS or FAILS</text>
+<text x="710" y="221" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">with the evidence</text>
+</g>
+<line x1="280" y1="180" x2="310" y2="180" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="560" y1="180" x2="590" y2="180" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
+<g>
+<rect x="30" y="320" width="800" height="70" rx="6" fill="#fef3f2" stroke="#b42318" stroke-width="2"/>
+<text x="430" y="350" font-size="13" text-anchor="middle" font-weight="bold" fill="#b42318">A prediction written after seeing the evidence is a description</text>
+<text x="430" y="369" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">a FAILS row names the lines whose reading was wrong</text>
+</g>
+</svg>

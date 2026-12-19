@@ -8,7 +8,7 @@ concepts:
   - C2 at the design level, and how defenders find it
   - Culmination, reporting and metrics
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-12-08
 ---
 
@@ -177,6 +177,8 @@ Read the design for what it is meant to survive:
 - **The server is not on the internet's front page.** Requests that don't look like the agent's get answered as an ordinary site would answer them.
 
 For a defender, each design aim points at a control: block young and uncategorized domains at the proxy, watch for traffic to cloud and VPS address space from machines that have no reason to go there, and expect that blocking one domain may cut off only part of the attacker's access. In CISA's published red team assessment of a US critical infrastructure organization (advisory AA24-326A), the red team's C2 used HTTPS, domain fronting, content delivery networks and cloud redirectors. When the defenders blocked one C2 domain, the red team lost its access to six SCCM servers. That one block did real damage, because those servers depended on that domain, but the operation went on through other routes.
+
+![The shape of a C2 channel: an agent that checks in on a timer with jitter talks through a redirector, which answers anything else like an ordinary site, to the team server. The defender's controls: block young and uncategorized domains, watch cloud and VPS traffic, and expect one block to cut off only part of the access.](assets/22-21-c2-shape.svg)
 
 ### Finding C2 by its timing
 

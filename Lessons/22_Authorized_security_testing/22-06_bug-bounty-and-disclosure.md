@@ -1,6 +1,6 @@
 # Lesson 22.6: Bug bounty and disclosure
 
-Module 22: Authorized security testing · about 120 minutes · status: published · facts checked 2026-12-04
+Module 22: Authorized security testing · about 120 minutes · status: reviewed · facts checked 2026-12-04
 
 ## Why this matters
 
@@ -365,6 +365,8 @@ HackerOne's guide to quality reports names the parts in order: a title that stat
 Name the weakness with its CWE. Ridgeline's flaw is CWE-639, Authorization Bypass Through User-Controlled Key, which MITRE's page lists with the alternate names Insecure Direct Object Reference and Broken Object Level Authorization. Give severity as a vector, not a word: Lesson 18.3 read CVSS 3.1 vectors, and this lesson's `cvss31.py` computes the base score from one with the equations and weights in section 7 of FIRST's specification. Say what you observed and what you inferred. Programs often rate by their own table instead: Bugcrowd's Vulnerability Rating Taxonomy gives a baseline priority from P1, critical, to P5, informational, for each type of flaw, and lists IDOR as anything from P4 to P1 depending on what it exposes.
 
 A report then moves through states. HackerOne's are New; Pending Program Review, when the platform's triage has validated it; Triaged, validated and sent for fixing; Needs More Info, when the program can't reproduce it or can't see the impact, which closes as Informative after 30 days without an answer; Retesting, when a fix is in and the researcher checks it; and the closed states Resolved, Informative, Duplicate, Not Applicable and Spam. Bugcrowd groups its own as Open (New, Triaged), Accepted (Unresolved, Resolved) and Rejected (Out of Scope, Not Reproducible, Informational, Not Applicable). The names differ; the shape is the same. On HackerOne the closing state also moves your reputation: Resolved adds 7, Not Applicable takes 5 and Spam 10.
+
+![HackerOne's report states: New, Pending Program Review, Triaged and Retesting, with Needs More Info closing as Informative after 30 days without an answer, and the closed states Resolved, Informative, Duplicate, Not Applicable and Spam, each with its reputation change.](assets/22-06-report-states.svg)
 
 ### Worked example: a draft, a lint, a triage queue
 

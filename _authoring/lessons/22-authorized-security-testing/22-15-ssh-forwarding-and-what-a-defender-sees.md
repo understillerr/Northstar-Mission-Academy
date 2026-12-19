@@ -8,7 +8,7 @@ concepts:
   - What the bastion shows
   - The control and the proof
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-06
 ---
 
@@ -67,6 +67,8 @@ The inside server runs an app on port 8080 and a console on port 9090. Only the 
 In each case the last hop is an ordinary TCP connection made by the far end. Whatever the destination logs, it logs the machine that made that last hop.
 
 The blocks also use four client options from the `ssh(1)` manual. `-N` runs no remote command, which is all a tunnel needs. `-f` puts `ssh` in the background once it has logged in. `-M` with `-S` keeps a **control socket**, a file `ssh` listens on for later commands about the same connection: `-O check` asks whether it's still up and `-O exit` closes it, with every tunnel it carries. And the settings file turns on `ExitOnForwardFailure`, which makes `ssh` give up if it can't set up a forward it asked for.
+
+![Three SSH forwards: -L makes the laptop listen and the bastion connect to a fixed destination, -D makes a SOCKS listener whose requests name their own destinations, and -R makes the bastion listen and the laptop connect to its own port. The last hop is made by the far end, which is what the destination logs.](assets/22-15-three-forwards.svg)
 
 ### Worked example: build the lab
 

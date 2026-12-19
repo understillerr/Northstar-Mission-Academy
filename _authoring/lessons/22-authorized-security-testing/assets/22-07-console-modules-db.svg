@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="450" viewBox="0 0 860 450" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+<title>How the Metasploit Framework is laid out. msfconsole loads and runs modules of four kinds: auxiliary modules gather data or do an administrative task without exploiting anything, exploit modules run code on a vulnerable target, payloads are the code that runs on the target once the exploit has worked, and post modules work through a session that already exists. You pick a module with use, give it values with set (setg for every module in the session; most read the target from RHOSTS) and start it with run. The console stores what it learns in a PostgreSQL database, which on Kali is started with sudo msfdb start, and a workspace keeps one engagement's hosts, services and findings apart from another's. db_nmap fills it; hosts, services and vulns read it.</title>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
+<rect x="0" y="0" width="860" height="450" fill="#ffffff"/>
+<text x="430" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">One console, many modules, one database</text>
+<g>
+<rect x="30" y="70" width="800" height="120" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2"/>
+<text x="42" y="96" font-size="13" text-anchor="start" font-weight="bold" fill="#1d2939">Modules</text>
+</g>
+<g>
+<rect x="50" y="105" width="180" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="140" y="135" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Auxiliary</text>
+<text x="140" y="153" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">gathers data, exploits nothing</text>
+</g>
+<g>
+<rect x="245" y="105" width="180" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="335" y="135" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Exploit</text>
+<text x="335" y="153" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">runs code on a target</text>
+</g>
+<g>
+<rect x="440" y="105" width="180" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="530" y="135" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Payload</text>
+<text x="530" y="153" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">runs once the exploit works</text>
+</g>
+<g>
+<rect x="635" y="105" width="180" height="70" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
+<text x="725" y="135" font-size="13" text-anchor="middle" font-weight="bold" fill="#175cd3">Post</text>
+<text x="725" y="153" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">works through a session</text>
+</g>
+<g>
+<rect x="30" y="230" width="360" height="110" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
+<text x="210" y="262" font-size="13" text-anchor="middle" font-weight="bold" fill="#b54708">msfconsole</text>
+<text x="210" y="281" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">use: pick a module</text>
+<text x="210" y="299" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">set / setg: give values (RHOSTS)</text>
+<text x="210" y="317" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">run: start it</text>
+</g>
+<line x1="210" y1="190" x2="210" y2="230" stroke="#344054" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<g>
+<rect x="450" y="230" width="380" height="110" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="640" y="262" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">PostgreSQL database</text>
+<text x="640" y="281" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">sudo msfdb start (not at boot on Kali)</text>
+<text x="640" y="299" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">db_nmap fills it</text>
+<text x="640" y="317" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">hosts, services, vulns read it</text>
+</g>
+<line x1="390" y1="285" x2="450" y2="285" stroke="#344054" stroke-width="2" marker-end="url(#ar)" marker-start="url(#ar)"/>
+<g>
+<rect x="450" y="370" width="380" height="60" rx="6" fill="#ecfdf3" stroke="#067647" stroke-width="2"/>
+<text x="640" y="395" font-size="13" text-anchor="middle" font-weight="bold" fill="#067647">Workspace per engagement</text>
+<text x="640" y="413" font-size="11" text-anchor="middle" font-weight="normal" fill="#1d2939">workspace -a NAME: facts never leak across</text>
+</g>
+<path d="M640,340 L640,370" fill="none" stroke="#344054" stroke-width="2"/>
+</svg>

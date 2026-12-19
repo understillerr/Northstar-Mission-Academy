@@ -1,6 +1,6 @@
 # Lesson 21.18: Recon from public sources and exposed files
 
-Module 21: Web and API security · about 120 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 120 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -42,6 +42,8 @@ Four sources do most of the work.
 - **Certificate Transparency.** RFC 6962 (June 2013) describes append-only, publicly auditable logs of TLS certificates, so that domain holders can watch for certificates they didn't expect. The same openness means every certificate a company gets for `dev.` or `vpn.` publishes that name. Intruder's search above started from exactly that. You met the logs in Lesson 9.4; reading them for your own domain is how you find names you forgot you had.
 - **Web archives.** The Internet Archive's Wayback Machine has a CDX API at `web.archive.org/cdx/search/cdx` that lists captures of a URL. `url=` is required, a trailing `/*` means every URL under that prefix, `output=json` returns rows with a header row first, `fl=` picks fields and `collapse=urlkey` keeps one row per URL. Old captures show pages, scripts and parameters a site has since removed, which may still answer.
 - **Code hosting.** GitHub's REST API answers without signing in for public resources, at a primary rate limit of 60 requests an hour per IP address, reported in the `x-ratelimit-remaining` header. A public repository shows its commit history, author names and email addresses, and every file name in its tree.
+
+![Passive reconnaissance uses third-party sources (search engines, Certificate Transparency, web archives, code hosting) that the target usually can't see, so the defense is publishing less; active reconnaissance sends requests the target can log and needs a written list of authorized targets.](assets/21-18-passive-active.svg)
 
 ### Worked example: what your own account shows an outsider
 

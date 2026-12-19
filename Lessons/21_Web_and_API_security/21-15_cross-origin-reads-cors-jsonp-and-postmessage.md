@@ -1,6 +1,6 @@
 # Lesson 21.15: Cross-origin reads: CORS, JSONP and postMessage
 
-Module 21: Web and API security · about 140 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 140 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -54,6 +54,8 @@ The found service's `cors_allowed` does two things that each sound reasonable.
 - **It allows `null`.** The origin of a sandboxed document, and of `data:` and `file:` documents, is serialized as `null`, and MDN's `Access-Control-Allow-Origin` reference warns that any origin can create a hostile document with a `null` origin, so the value should be avoided. That kind of origin, which the browser won't equate with any other, is an opaque origin, and the request carries `Origin: null`. A **null origin** is that serialized value. A page makes one by putting an `<iframe sandbox="allow-scripts">` around its own script.
 
 The inventory route has no sign-in: jdoe reasoned that only machines on the lab network can reach it. A browser on that network can, though, and a CORS header that lets a page read the answer turns "only on the network" into "anyone whose page a lab user opens".
+
+![A page a lab user opens asks the inventory route, and cors_allowed trusts too much in two ways: a prefix match on http://127.0.0.1 that allows every port on the host, and allowing the null origin that any page can make with a sandboxed iframe. Only on the network becomes anyone whose page a lab user opens.](assets/21-15-trust-too-much.svg)
 
 ### Worked example: who may read
 
