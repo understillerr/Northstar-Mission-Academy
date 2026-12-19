@@ -1,311 +1,358 @@
 {
-  "lesson": "soar",
-  "sections": {
-    "SOAR playbooks and when automation is safe": [
-      {
-        "type": "choice",
-        "prompt": "Why do most SOCs automate enrichment long before they automate response?",
-        "options": [
-          "Enrichment needs no vendor licence, but response does",
-          "Response actions can't be scripted on most platforms",
-          "Analysts dislike lookups but enjoy response work",
-          "Enrichment reads and changes nothing; a wrong response can lock people out"
-        ],
-        "answer": 3,
-        "explanation": "Enrichment also saves the most analyst time per alert."
-      },
-      {
-        "type": "choice",
-        "prompt": "Blocking a newly registered outside domain seen in 40 phishing reports: automatic or approval?",
-        "options": [
-          "Automatic, with the protected list checked: strong evidence, easy to remove",
-          "Approval, since any domain block needs a person",
-          "Never: blocking domains is the email team's job",
-          "Automatic, and add the domain to the protected list"
-        ],
-        "answer": 0,
-        "explanation": "It's an outside domain."
-      },
-      {
-        "type": "choice",
-        "prompt": "Disabling the CFO's account after one impossible-travel alert: automatic or approval?",
-        "options": [
-          "Automatic: impossible travel always means compromise",
-          "Automatic, but only during business hours",
-          "Approval: one alert is weak evidence, and a wrong disable stops a senior person",
-          "Never: executives' accounts can't be disabled"
-        ],
-        "answer": 2,
-        "explanation": "Perhaps the CFO is using a VPN."
-      },
-      {
-        "type": "choice",
-        "prompt": "Isolating a lab workstation where EDR saw ransomware encrypting files?",
-        "options": [
-          "Automatic is defensible: damage grows by the second and isolation is reversible",
-          "Approval: isolation always needs a manager's sign-off",
-          "Never, because isolating a host destroys evidence",
-          "Automatic, and tell nobody until the morning shift"
-        ],
-        "answer": 0,
-        "explanation": "Many SOCs allow exactly this one exception and still notify a person at once."
-      }
-    ]
-  },
-  "tryit": {
-    "Part 1: Test the kill switch": [
-      {
-        "type": "fill",
-        "prompt": "What exit status does the run print?",
-        "accepted": [
-          "1",
-          "exit 1"
-        ],
-        "explanation": "kill switch: STOP file present, no actions taken."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why does that exit status matter?",
-        "options": [
-          "It tells the scheduler to retry the run at once",
-          "It tells the platform to delete the STOP file",
-          "It tells a scheduler or platform the run didn't complete, so it can alert someone",
-          "It means the run succeeded with nothing to do"
-        ],
-        "answer": 2,
-        "explanation": "Rather than reporting success."
-      }
+ "lesson": "soar",
+ "sections": {
+  "SOAR playbooks and when automation is safe": [
+   {
+    "type": "choice",
+    "prompt": "Why do most SOCs automate enrichment long before they automate response?",
+    "options": [
+     "Enrichment needs no vendor licence, but response does",
+     "Response actions can't be scripted on most platforms",
+     "Analysts dislike lookups but enjoy response work",
+     "Enrichment reads and changes nothing; a wrong response can lock people out"
     ],
-    "Part 2: See what the cap was protecting against": [
-      {
-        "type": "fill",
-        "prompt": "How many automatic actions would the dry run take with a cap of 10?",
-        "accepted": [
-          "7",
-          "seven"
-        ],
-        "explanation": "Seven changes to production before anyone looks, in an --execute run."
-      },
-      {
-        "type": "choice",
-        "prompt": "Which of them came from the bad lab.test entry?",
-        "options": [
-          "Only the first, the purge of <w1@lab.test>",
-          "All seven of the planned actions",
-          "Three: the repeated blocks of mailbox.example",
-          "None; they all came from the good file"
-        ],
-        "answer": 0,
-        "explanation": "The other six would happen with the good file too."
-      },
-      {
-        "type": "choice",
-        "prompt": "Why are three of them the same block repeated?",
-        "options": [
-          "The cap counts each block three times",
-          "The intelligence file lists the domain three times",
-          "jq duplicated the playbook's lines",
-          "The runner isn't idempotent"
-        ],
-        "answer": 3,
-        "explanation": "It blocks mailbox.example once per alert."
-      }
+    "answer": 3,
+    "explanation": "Enrichment also saves the most analyst time per alert."
+   },
+   {
+    "type": "choice",
+    "prompt": "Blocking a newly registered outside domain seen in 40 phishing reports: automatic or approval?",
+    "options": [
+     "Automatic, with the protected list checked: strong evidence, easy to remove",
+     "Approval, since any domain block needs a person",
+     "Never: blocking domains is the email team's job",
+     "Automatic, and add the domain to the protected list"
     ],
-    "Part 3: Close the purge gap": [
-      {
-        "type": "fill",
-        "prompt": "What does grep -c print?",
-        "accepted": [
-          "1",
-          "one"
-        ],
-        "explanation": "One line holds the new condition."
-      },
-      {
-        "type": "choice",
-        "prompt": "Does the dry run still halt?",
-        "options": [
-          "Yes: seven actions still exceed the cap",
-          "No: six automatic actions are left, exactly the cap",
-          "Yes: any refusal halts the whole run",
-          "No: the cap no longer applies after the fix"
-        ],
-        "answer": 1,
-        "explanation": "REFUSED purge_message <w1@lab.test> (protected)."
-      },
-      {
-        "type": "self",
-        "prompt": "Write your change-record sentence.",
-        "expected": "Purges are now refused when the alert's domain is protected; tested with bad-intel.json in dry-run mode, which refused all four actions planned for alert A-320.",
-        "explanation": "Not scored. Say what changed and how you tested it."
-      }
+    "answer": 0,
+    "explanation": "It's an outside domain."
+   },
+   {
+    "type": "choice",
+    "prompt": "Disabling the CFO's account after one impossible-travel alert: automatic or approval?",
+    "options": [
+     "Automatic: impossible travel always means compromise",
+     "Automatic, but only during business hours",
+     "Approval: one alert is weak evidence, and a wrong disable stops a senior person",
+     "Never: executives' accounts can't be disabled"
     ],
-    "Part 4: Feed the runner bad input": [
-      {
-        "type": "choice",
-        "prompt": "What went wrong with A-330's approval lines?",
-        "options": [
-          "Six disable_account requests, for m, p, a, t, e and l: it walked a string",
-          "It blocked the placeholder hash on every host",
-          "It refused the alert as malformed and stopped",
-          "It disabled mpatel's account once, correctly"
-        ],
-        "answer": 0,
-        "explanation": "for u in a['clicked'] walks a string one character at a time."
-      },
-      {
-        "type": "choice",
-        "prompt": "Where did A-331 stop?",
-        "options": [
-          "It skipped A-331 and carried on with the rest",
-          "A KeyError on a['sha256'] in plan, before it prints anything; exit 1",
-          "It blocked a hash made of all zeros",
-          "It asked for approval to isolate the host"
-        ],
-        "answer": 1,
-        "explanation": "The last line of error.txt names the missing field."
-      },
-      {
-        "type": "choice",
-        "prompt": "What would an --execute run already have done before it stopped?",
-        "options": [
-          "Nothing, since --execute checks every alert first",
-          "Only written the traceback to error.txt",
-          "Isolated every host named in the file",
-          "Blocked and purged for A-330, and queued six nonsense approvals"
-        ],
-        "answer": 3,
-        "explanation": "Which is why checking input has to come before any action."
-      }
+    "answer": 2,
+    "explanation": "Perhaps the CFO is using a VPN."
+   },
+   {
+    "type": "choice",
+    "prompt": "Isolating a lab workstation where EDR saw ransomware encrypting files?",
+    "options": [
+     "Automatic is defensible: damage grows by the second and isolation is reversible",
+     "Approval: isolation always needs a manager's sign-off",
+     "Never, because isolating a host destroys evidence",
+     "Automatic, and tell nobody until the morning shift"
     ],
-    "Part 5: Check input before the runner sees it": [
-      {
-        "type": "choice",
-        "prompt": "Why is bad-alerts.jsonl line 1 refused?",
-        "options": [
-          "clicked isn't a list of strings, and the hash isn't 64 hex characters",
-          "sha256 is missing from the alert",
-          "The line isn't valid JSON at all",
-          "Its domain is on the protected list"
-        ],
-        "answer": 0,
-        "explanation": "Line 2 is refused because sha256 is missing."
-      },
-      {
-        "type": "fill",
-        "prompt": "What is the last exit status?",
-        "accepted": [
-          "1",
-          "one"
-        ],
-        "explanation": "soar.py never runs."
-      },
-      {
-        "type": "choice",
-        "prompt": "What should a SOC do with a refused alert?",
-        "options": [
-          "Delete it, since malformed alerts are noise",
-          "Fix its fields by guessing, then run it",
-          "Send it to a person or a watched error queue; it can still be a real attack",
-          "Leave it in the file for next month's review"
-        ],
-        "answer": 2,
-        "explanation": "A burst of them usually means a broken integration upstream."
-      }
+    "answer": 0,
+    "explanation": "Many SOCs allow exactly this one exception and still notify a person at once."
+   }
+  ],
+  "Platform automation: attack disruption and notification rules": [
+   {
+    "type": "choice",
+    "prompt": "How does an analyst keep a set of devices out of automatic attack disruption's containment?",
+    "options": [
+     "Turn off Defender for Identity on them",
+     "Set their device group to No automated response",
+     "Delete them from the Action center",
+     "Give them the Attack Disruption tag"
     ],
-    "Part 6: Make unknown actions fail closed": [
-      {
-        "type": "choice",
-        "prompt": "Before the change, what does the typo run show for isolate_host ws21?",
-        "options": [
-          "WOULD: it runs automatically, since approval names isolate_hosts",
-          "REFUSED: isolate_host ws21 (not in playbook)",
-          "APPROVAL: queued for a person, as before",
-          "Nothing: the run skips ws21 entirely"
-        ],
-        "answer": 0,
-        "explanation": "The approval list no longer names that action."
-      },
-      {
-        "type": "choice",
-        "prompt": "After the change?",
-        "options": [
-          "WOULD: it still runs automatically",
-          "APPROVAL: queued for a person",
-          "REFUSED: isolate_host ws21 (not in playbook)",
-          "An error: the playbook won't load"
-        ],
-        "answer": 2,
-        "explanation": "The good playbook's plan doesn't change."
-      },
-      {
-        "type": "choice",
-        "prompt": "Which rule have you just built?",
-        "options": [
-          "Fail-safe defaults",
-          "Least privilege",
-          "Defense in depth",
-          "Separation of duties"
-        ],
-        "answer": 0,
-        "explanation": "What the playbook doesn't explicitly allow, it refuses."
-      }
+    "answer": 1,
+    "explanation": "Microsoft's configuration page: set the group's automation level to No automated response, which it says should be kept to a few devices."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which action disables an account in on-premises Active Directory during attack disruption?",
+    "options": [
+     "Contain IP, on every onboarded device",
+     "Contain device, through Defender for Endpoint",
+     "Disable user, through Defender for Identity",
+     "Suspend user, in Microsoft Entra ID"
     ],
-    "Part 7: Make the analyst's call": [
-      {
-        "type": "choice",
-        "prompt": "The answer's call on the account action, and why?",
-        "options": [
-          "Deny: a 302 redirect means the login failed",
-          "Hold until mpatel says whether he typed anything",
-          "Approve the disable only; sessions end on their own",
-          "Approve, and add session revocation: a POST, then an outside sign-in on a new device"
-        ],
-        "answer": 3,
-        "explanation": "A session the attacker holds can outlive a password change."
-      },
-      {
-        "type": "choice",
-        "prompt": "The answer's call on the host action for ws21?",
-        "options": [
-          "Approve: any phished host must be isolated",
-          "Deny or hold: EDR says the attachment was saved but never opened",
-          "Approve, then re-image ws21 tonight",
-          "Deny, and delete EDR's record of the file"
-        ],
-        "answer": 1,
-        "explanation": "Delete the file and keep watching; isolate only if EDR shows it ran."
-      },
-      {
-        "type": "choice",
-        "prompt": "The answer's disposition and escalation?",
-        "options": [
-          "True positive with likely account compromise; escalate to Tier 2 as an incident",
-          "Benign true positive: mpatel only visited the page",
-          "False positive, since the attachment never ran",
-          "Duplicate of A-330: close it with a link"
-        ],
-        "answer": 0,
-        "explanation": "Someone outside may have used the account. Module 16 covers incident response."
-      },
-      {
-        "type": "choice",
-        "prompt": "Which tuning change does the answer propose?",
-        "options": [
-          "Remove host isolation from the playbook entirely",
-          "Propose isolation only when EDR reports the attachment ran",
-          "Make every account action automatic",
-          "Raise the cap to 10 actions per run"
-        ],
-        "answer": 1,
-        "explanation": "And propose session revocation with every account action; run it dry and through change control."
-      },
-      {
-        "type": "self",
-        "prompt": "What do you collect next, and from where?",
-        "expected": "What the 09:21 session did, from the identity provider's sign-in and activity logs and the mailbox (new forwarding or inbox rules); whether anyone else visited the phishing page, from the proxy logs for account-verify.example.",
-        "explanation": "Not scored. Each decision should name the evidence line it rests on."
-      }
-    ]
-  }
+    "answer": 2,
+    "explanation": "Disable user is taken through the Defender for Identity sensor on the domain controller; Suspend user acts in Entra ID."
+   },
+   {
+    "type": "choice",
+    "prompt": "An incident notification rule covers High alerts in the Servers group. A Medium alert fires on a server. Who is emailed?",
+    "options": [
+     "The rule's recipients, once",
+     "The rule's recipients, once per alert",
+     "Nobody, through that rule",
+     "Everyone with portal access"
+    ],
+    "answer": 2,
+    "explanation": "The rule only matches the severities it lists; a Medium alert needs Medium in the rule or another rule."
+   },
+   {
+    "type": "fill",
+    "prompt": "Which advanced hunting table lists attack disruption's actions across the organization?",
+    "accepted": [
+     "DisruptionAndResponseEvents",
+     "the DisruptionAndResponseEvents table"
+    ],
+    "explanation": "Microsoft's results page gives a query over DisruptionAndResponseEvents for the last 30 days."
+   }
+  ]
+ },
+ "tryit": {
+  "Part 1: Test the kill switch": [
+   {
+    "type": "fill",
+    "prompt": "What exit status does the run print?",
+    "accepted": [
+     "1",
+     "exit 1"
+    ],
+    "explanation": "kill switch: STOP file present, no actions taken."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why does that exit status matter?",
+    "options": [
+     "It tells the scheduler to retry the run at once",
+     "It tells the platform to delete the STOP file",
+     "It tells a scheduler or platform the run didn't complete, so it can alert someone",
+     "It means the run succeeded with nothing to do"
+    ],
+    "answer": 2,
+    "explanation": "Rather than reporting success."
+   }
+  ],
+  "Part 2: See what the cap was protecting against": [
+   {
+    "type": "fill",
+    "prompt": "How many automatic actions would the dry run take with a cap of 10?",
+    "accepted": [
+     "7",
+     "seven"
+    ],
+    "explanation": "Seven changes to production before anyone looks, in an --execute run."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which of them came from the bad lab.test entry?",
+    "options": [
+     "Only the first, the purge of <w1@lab.test>",
+     "All seven of the planned actions",
+     "Three: the repeated blocks of mailbox.example",
+     "None; they all came from the good file"
+    ],
+    "answer": 0,
+    "explanation": "The other six would happen with the good file too."
+   },
+   {
+    "type": "choice",
+    "prompt": "Why are three of them the same block repeated?",
+    "options": [
+     "The cap counts each block three times",
+     "The intelligence file lists the domain three times",
+     "jq duplicated the playbook's lines",
+     "The runner isn't idempotent"
+    ],
+    "answer": 3,
+    "explanation": "It blocks mailbox.example once per alert."
+   }
+  ],
+  "Part 3: Close the purge gap": [
+   {
+    "type": "fill",
+    "prompt": "What does grep -c print?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "One line holds the new condition."
+   },
+   {
+    "type": "choice",
+    "prompt": "Does the dry run still halt?",
+    "options": [
+     "Yes: seven actions still exceed the cap",
+     "No: six automatic actions are left, exactly the cap",
+     "Yes: any refusal halts the whole run",
+     "No: the cap no longer applies after the fix"
+    ],
+    "answer": 1,
+    "explanation": "REFUSED purge_message <w1@lab.test> (protected)."
+   },
+   {
+    "type": "self",
+    "prompt": "Write your change-record sentence.",
+    "expected": "Purges are now refused when the alert's domain is protected; tested with bad-intel.json in dry-run mode, which refused all four actions planned for alert A-320.",
+    "explanation": "Not scored. Say what changed and how you tested it."
+   }
+  ],
+  "Part 4: Feed the runner bad input": [
+   {
+    "type": "choice",
+    "prompt": "What went wrong with A-330's approval lines?",
+    "options": [
+     "Six disable_account requests, for m, p, a, t, e and l: it walked a string",
+     "It blocked the placeholder hash on every host",
+     "It refused the alert as malformed and stopped",
+     "It disabled mpatel's account once, correctly"
+    ],
+    "answer": 0,
+    "explanation": "for u in a['clicked'] walks a string one character at a time."
+   },
+   {
+    "type": "choice",
+    "prompt": "Where did A-331 stop?",
+    "options": [
+     "It skipped A-331 and carried on with the rest",
+     "A KeyError on a['sha256'] in plan, before it prints anything; exit 1",
+     "It blocked a hash made of all zeros",
+     "It asked for approval to isolate the host"
+    ],
+    "answer": 1,
+    "explanation": "The last line of error.txt names the missing field."
+   },
+   {
+    "type": "choice",
+    "prompt": "What would an --execute run already have done before it stopped?",
+    "options": [
+     "Nothing, since --execute checks every alert first",
+     "Only written the traceback to error.txt",
+     "Isolated every host named in the file",
+     "Blocked and purged for A-330, and queued six nonsense approvals"
+    ],
+    "answer": 3,
+    "explanation": "Which is why checking input has to come before any action."
+   }
+  ],
+  "Part 5: Check input before the runner sees it": [
+   {
+    "type": "choice",
+    "prompt": "Why is bad-alerts.jsonl line 1 refused?",
+    "options": [
+     "clicked isn't a list of strings, and the hash isn't 64 hex characters",
+     "sha256 is missing from the alert",
+     "The line isn't valid JSON at all",
+     "Its domain is on the protected list"
+    ],
+    "answer": 0,
+    "explanation": "Line 2 is refused because sha256 is missing."
+   },
+   {
+    "type": "fill",
+    "prompt": "What is the last exit status?",
+    "accepted": [
+     "1",
+     "one"
+    ],
+    "explanation": "soar.py never runs."
+   },
+   {
+    "type": "choice",
+    "prompt": "What should a SOC do with a refused alert?",
+    "options": [
+     "Delete it, since malformed alerts are noise",
+     "Fix its fields by guessing, then run it",
+     "Send it to a person or a watched error queue; it can still be a real attack",
+     "Leave it in the file for next month's review"
+    ],
+    "answer": 2,
+    "explanation": "A burst of them usually means a broken integration upstream."
+   }
+  ],
+  "Part 6: Make unknown actions fail closed": [
+   {
+    "type": "choice",
+    "prompt": "Before the change, what does the typo run show for isolate_host ws21?",
+    "options": [
+     "WOULD: it runs automatically, since approval names isolate_hosts",
+     "REFUSED: isolate_host ws21 (not in playbook)",
+     "APPROVAL: queued for a person, as before",
+     "Nothing: the run skips ws21 entirely"
+    ],
+    "answer": 0,
+    "explanation": "The approval list no longer names that action."
+   },
+   {
+    "type": "choice",
+    "prompt": "After the change?",
+    "options": [
+     "WOULD: it still runs automatically",
+     "APPROVAL: queued for a person",
+     "REFUSED: isolate_host ws21 (not in playbook)",
+     "An error: the playbook won't load"
+    ],
+    "answer": 2,
+    "explanation": "The good playbook's plan doesn't change."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which rule have you just built?",
+    "options": [
+     "Fail-safe defaults",
+     "Least privilege",
+     "Defense in depth",
+     "Separation of duties"
+    ],
+    "answer": 0,
+    "explanation": "What the playbook doesn't explicitly allow, it refuses."
+   }
+  ],
+  "Part 7: Make the analyst's call": [
+   {
+    "type": "choice",
+    "prompt": "The answer's call on the account action, and why?",
+    "options": [
+     "Deny: a 302 redirect means the login failed",
+     "Hold until mpatel says whether he typed anything",
+     "Approve the disable only; sessions end on their own",
+     "Approve, and add session revocation: a POST, then an outside sign-in on a new device"
+    ],
+    "answer": 3,
+    "explanation": "A session the attacker holds can outlive a password change."
+   },
+   {
+    "type": "choice",
+    "prompt": "The answer's call on the host action for ws21?",
+    "options": [
+     "Approve: any phished host must be isolated",
+     "Deny or hold: EDR says the attachment was saved but never opened",
+     "Approve, then re-image ws21 tonight",
+     "Deny, and delete EDR's record of the file"
+    ],
+    "answer": 1,
+    "explanation": "Delete the file and keep watching; isolate only if EDR shows it ran."
+   },
+   {
+    "type": "choice",
+    "prompt": "The answer's disposition and escalation?",
+    "options": [
+     "True positive with likely account compromise; escalate to Tier 2 as an incident",
+     "Benign true positive: mpatel only visited the page",
+     "False positive, since the attachment never ran",
+     "Duplicate of A-330: close it with a link"
+    ],
+    "answer": 0,
+    "explanation": "Someone outside may have used the account. Module 16 covers incident response."
+   },
+   {
+    "type": "choice",
+    "prompt": "Which tuning change does the answer propose?",
+    "options": [
+     "Remove host isolation from the playbook entirely",
+     "Propose isolation only when EDR reports the attachment ran",
+     "Make every account action automatic",
+     "Raise the cap to 10 actions per run"
+    ],
+    "answer": 1,
+    "explanation": "And propose session revocation with every account action; run it dry and through change control."
+   },
+   {
+    "type": "self",
+    "prompt": "What do you collect next, and from where?",
+    "expected": "What the 09:21 session did, from the identity provider's sign-in and activity logs and the mailbox (new forwarding or inbox rules); whether anyone else visited the phishing page, from the proxy logs for account-verify.example.",
+    "explanation": "Not scored. Each decision should name the evidence line it rests on."
+   }
+  ]
+ }
 }

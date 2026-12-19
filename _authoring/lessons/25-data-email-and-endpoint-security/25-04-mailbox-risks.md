@@ -8,9 +8,10 @@ concepts:
   - Forwarding and mailbox delegation
   - Sharing and delegated apps
   - Phishing reporting and response
-minutes: 90
+  - Finding every copy with a content search
+minutes: 110
 status: published
-verified: 2026-11-07
+verified: 2026-12-19
 ---
 
 # Mailbox and collaboration risks
@@ -37,6 +38,7 @@ Everything here is offline. The admin exports, sharing records, app grants, mess
 - Tell a link anyone can open from a specific-people link, and a delegated app permission from an application permission.
 - Cluster phishing reports into campaigns and scope who received, clicked and was compromised.
 - Produce a purge list and a response record that closes every path an attacker opened.
+- Write content search queries in KeyQL (participants, subject, dates, prefix wildcards) and use the results to check a purge list and find mail that nobody reported.
 
 ## Forwarding and mailbox delegation
 
@@ -789,6 +791,181 @@ The picture puts the scope's audit lines in time order and pairs each path the a
 5. r4 had a different sender and Message-ID from r1. What put it in C1, and what would clustering by sender alone have missed?
 6. A colleague asks why C1's purge list has 10 rows when the external messages reached only 6 mailboxes. Explain it.
 
+## Finding every copy with a content search
+
+### The problem
+
+`scope.py` built C1's purge list from the mail log: who a message was delivered to. A log of deliveries can't say what a mailbox holds now. It doesn't know about the copy of mpatel's internal lure that sits in his own Sent Items, and it only finds what you already have a Message-ID for. Before anything is purged, and before anyone writes to the supplier about money, the team needs to ask the mailboxes themselves: which items match, where are they, and what else is there that nobody reported?
+
+### Search in Microsoft Purview eDiscovery
+
+In Microsoft 365 that question is a **content search**: a search in Microsoft Purview eDiscovery that finds content where it is stored, email, documents and chats, across Exchange Online mailboxes, SharePoint sites, OneDrive accounts, Teams and Microsoft 365 Groups. Microsoft's eDiscovery pages say searches live in cases, and that every content search sits in one case named *Content search*; the old Content Search page of the classic experience is retired. Both the admins and the users working with eDiscovery cases need a Microsoft 365 E3 or E5 licence, and the searcher needs eDiscovery permissions in Purview.
+
+A search has data sources (mailboxes, sites, or users, which bring their mailboxes and sites with them) and a query, built in the condition builder or typed in the **Keyword Query Language (KeyQL)**, as in Microsoft's example `from:"Sara Davis" subject:reorganization`. The rules that catch people out, from Microsoft's search and condition builder pages:
+
+- Keyword searches are always case-insensitive, and the time zone for every search is UTC.
+- Only prefix wildcards work: `bank*` finds bank, banks and banking. `*bank` and `*bank*` aren't supported.
+- An empty keyword condition returns all content in the selected sources, not none.
+- Several values in one condition are joined by OR; a condition is joined to the keywords by AND. Dates take `property>date`, `property<date` or `date..date`.
+- Participants means every people field, From, To, Cc and Bcc, so `participants:` finds a domain whichever side of the message it is on.
+
+Before acting, look: **Statistics** gives estimates by location, and **Sample** pulls a representative set of items to read. Then the results go to a review set for closer work, or are exported. Purging what a search found is a separate, permissioned action, the soft or hard delete from the third section, and a hold that keeps items from being deleted is set in the case's hold policies.
+
+### Worked example: ask the mailboxes
+
+`ksearch.py` models the lab's six mailboxes from the delivery log, plus a Sent Items copy for each message a `lab.test` account sent, and runs a small subset of KeyQL over them. It reads files and changes nothing. The rules above, prefix-only wildcards and an empty query returning everything, are built in.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Use the C locale and UTC, as in the other blocks
+export LC_ALL=C TZ=UTC
+# Work in the lab folder
+cd ~/m25lab/mailbox
+# Write ksearch.py: a teaching model of a content search over the lab's mailboxes, with a small subset of KeyQL
+cat > ksearch.py <<'EOF'
+#!/usr/bin/env python3
+"""A teaching model of an eDiscovery content search over FAKE mailboxes, not Microsoft Purview.
+Builds each mailbox from maillog.jsonl (Inbox for recipients, Sent Items for lab.test senders), then runs a query
+in a small subset of KeyQL:
+  property:value  property:"a phrase"  property:prefix*  property>=DATE  property<=DATE  property:DATE..DATE
+  AND  OR  NOT  ( )      properties: participants, from, to, subject, sent, received; a bare word searches subject and body
+Usage: ksearch.py 'QUERY' [--preview]. Reads files only."""
+import json, re, sys
+BODY = {'<9104.renew@account-verify.example>': 'Your MFA expires today. Renew at the portal.',
+        '<9188.reminder@account-verify.example>': 'Last reminder: renew your MFA before 17:00.',
+        '<c41.fwd@mail.lab.test>': 'Can everyone renew using this form? IT says today.',
+        '<kls-2417@kestrel-lab.example>': 'Please find invoice KLS-2417 attached.',
+        '<wk2-plan@mail.lab.test>': 'Draft plan for week 2 attached.',
+        '<d7.bank@example.net>': 'Kestrel has moved banks. Pay all open invoices to the new account below.'}
+items = []
+for m in map(json.loads, open('maillog.jsonl')):
+    items.append(dict(m, mailbox=m['rcpt'], folder='Inbox'))
+    if m['from'].endswith('@lab.test') and not any(i['mailbox'] == m['from'] and i['msgid'] == m['msgid'] for i in items):
+        items.append(dict(m, mailbox=m['from'], folder='Sent Items'))   # one Sent Items copy per message
+def words(s):
+    return re.findall(r'[a-z0-9]+', s.lower())
+def match_text(text, v):
+    if v.startswith('*'):
+        sys.exit('query rejected: only prefix wildcards (word*) are supported, not *word or *word*')
+    w = words(text)
+    if v.endswith('*'):
+        return any(x.startswith(v[:-1].lower()) for x in w)
+    p = words(v)
+    return any(w[i:i + len(p)] == p for i in range(len(w)))
+def match_addr(addrs, v):
+    v = v.lower()
+    return any(a == v or a.split('@')[1] == v for a in addrs)
+def test(it, tok):
+    m = re.fullmatch(r'(\w+)(:|>=|<=)(.+)', tok)
+    if not m:
+        return match_text(it['subject'] + ' ' + BODY[it['msgid']], tok)
+    prop, op, v = m.group(1).lower(), m.group(2), m.group(3).strip('"')
+    if prop in ('sent', 'received'):
+        d = it['time'][:10]
+        if '..' in v:
+            lo, hi = v.split('..')
+            return lo <= d <= hi
+        return d >= v if op == '>=' else d <= v if op == '<=' else d == v
+    if prop == 'subject':
+        return match_text(it['subject'], v)
+    addrs = {'from': [it['from']], 'to': [it['rcpt']], 'participants': [it['from'], it['rcpt']]}[prop]
+    return match_addr(addrs, v)
+def parse(toks):
+    def expr(i):
+        left, i = term(i)
+        while i < len(toks) and toks[i] == 'OR':
+            right, i = term(i + 1)
+            left = (lambda a, b: lambda it: a(it) or b(it))(left, right)
+        return left, i
+    def term(i):
+        left, i = factor(i)
+        while i < len(toks) and toks[i] == 'AND':
+            right, i = factor(i + 1)
+            left = (lambda a, b: lambda it: a(it) and b(it))(left, right)
+        return left, i
+    def factor(i):
+        if toks[i] == 'NOT':
+            f, i = factor(i + 1)
+            return (lambda it: not f(it)), i
+        if toks[i] == '(':
+            f, i = expr(i + 1)
+            return f, i + 1
+        t = toks[i]
+        return (lambda it: test(it, t)), i + 1
+    f, end = expr(0)
+    if end != len(toks):
+        sys.exit('query rejected near %r: join terms with AND or OR' % toks[end])
+    return f
+q = sys.argv[1]
+toks = re.findall(r'\w+(?::|>=|<=)"[^"]*"|"[^"]*"|[()]|[^\s()]+', q)
+hits = [it for it in items if parse(toks)(it)] if toks else items      # an empty query returns everything
+print('Query: %s' % (q or '(empty)'))
+print('%d item(s) in %d mailbox(es) of %d items searched' % (len(hits), len({h['mailbox'] for h in hits}), len(items)))
+for mb in sorted({h['mailbox'] for h in hits}):
+    print('  %-20s %s' % (mb, ', '.join('%s %s' % (f, sum(1 for h in hits if h['mailbox'] == mb and h['folder'] == f))
+                                       for f in sorted({h['folder'] for h in hits if h['mailbox'] == mb}))))
+if '--preview' in sys.argv:
+    for h in hits:
+        print('  %s %-18s %-10s %s "%s"' % (h['time'][:16], h['mailbox'], h['folder'], h['msgid'], h['subject']))
+EOF
+# The lures, by the sending domain: which mailboxes hold them now
+python3 ksearch.py 'participants:account-verify.example'
+# The internal lure, by its subject words: the mail log knows the deliveries, the mailboxes also hold the sender's copy
+python3 ksearch.py 'subject:"MFA renewal" AND from:mpatel@lab.test' --preview
+# Money mail in the two days after the click, with prefix wildcards: bank, banks, invoice, invoices
+python3 ksearch.py '(subject:bank* OR subject:invoice*) AND received:2027-01-05..2027-01-06' --preview
+# The same words with a wildcard in front, which content search does not support
+python3 ksearch.py 'subject:*bank*' 2>&1 || true
+)
+```
+
+Expected result:
+
+```text
+Query: participants:account-verify.example
+6 item(s) in 6 mailbox(es) of 16 items searched
+  dana@lab.test        Inbox 1
+  jdoe@lab.test        Inbox 1
+  jlee@lab.test        Inbox 1
+  lab-bench@lab.test   Inbox 1
+  mpatel@lab.test      Inbox 1
+  pwalsh@lab.test      Inbox 1
+Query: subject:"MFA renewal" AND from:mpatel@lab.test
+5 item(s) in 5 mailbox(es) of 16 items searched
+  dana@lab.test        Inbox 1
+  jdoe@lab.test        Inbox 1
+  jlee@lab.test        Inbox 1
+  mpatel@lab.test      Sent Items 1
+  pwalsh@lab.test      Inbox 1
+  2027-01-05T09:02 dana@lab.test      Inbox      <c41.fwd@mail.lab.test> "Fwd: MFA renewal form"
+  2027-01-05T09:02 mpatel@lab.test    Sent Items <c41.fwd@mail.lab.test> "Fwd: MFA renewal form"
+  2027-01-05T09:02 jdoe@lab.test      Inbox      <c41.fwd@mail.lab.test> "Fwd: MFA renewal form"
+  2027-01-05T09:02 jlee@lab.test      Inbox      <c41.fwd@mail.lab.test> "Fwd: MFA renewal form"
+  2027-01-05T09:02 pwalsh@lab.test    Inbox      <c41.fwd@mail.lab.test> "Fwd: MFA renewal form"
+Query: (subject:bank* OR subject:invoice*) AND received:2027-01-05..2027-01-06
+3 item(s) in 2 mailbox(es) of 16 items searched
+  jdoe@lab.test        Inbox 1
+  pwalsh@lab.test      Inbox 2
+  2027-01-05T09:47 pwalsh@lab.test    Inbox      <kls-2417@kestrel-lab.example> "Invoice KLS-2417 for December calibration"
+  2027-01-06T07:58 pwalsh@lab.test    Inbox      <d7.bank@example.net> "Updated bank details for Kestrel invoices"
+  2027-01-06T07:58 jdoe@lab.test      Inbox      <d7.bank@example.net> "Updated bank details for Kestrel invoices"
+query rejected: only prefix wildcards (word*) are supported, not *word or *word*
+```
+
+The first search agrees with the scope: six copies of the two external lures, one in each mailbox, none moved or deleted yet. The second is where the mailboxes know more than the log. Four deliveries of the internal lure, and a fifth copy in mpatel's Sent Items, which `purge-C1.csv` doesn't list. Purge by the list and the lure stays in the compromised account, where the attacker can send it again.
+
+The third search wasn't about the lures at all. A KLS-2417 invoice from Kestrel reached pwalsh at 09:47 on January 5, and at 07:58 the next morning "Updated bank details for Kestrel invoices" reached pwalsh and jdoe from `example.net`, not Kestrel's own domain. It is in the search because the query asked about money, not because any log tied it to C1, and nobody reported it. That is business email compromise in the making, and a call to Kestrel on a number already on file is worth more than any purge. Searching the attacker's working day by topic, and not only by indicator, is what found it. The last query shows the limit: a leading wildcard is refused here, and in Purview it isn't supported.
+
+### Check your understanding
+
+7. The purge list has 10 rows and the content search for the internal lure found 5 items. Which item is in the search but not in the purge list, and why does it matter for containment?
+8. A teammate's search for the lures returns every item in every mailbox. What is the likeliest mistake, and how do you check before sending anything to a review set or a purge?
+
 ## Common mistakes
 
 **Resetting the password and calling it done.** Inbox rules, delegate grants and consent grants all survive a password reset. Check the audit log for each and remove them by name.
@@ -1073,6 +1250,7 @@ If it differs: if a hash differs, a source file is not the one the worked exampl
 - Delegated permissions are capped by the user's access; application permissions reach the whole tenant and need an admin.
 - An illicit consent grant survives password resets and MFA; revoke the grant and remove the app.
 - Cluster reports by sender, link host and attachment hash, pivot to recipients, visits and the visitor's account, then purge and record every action with an owner.
+- A content search asks the mailboxes, not the log: it found the internal lure's copy in mpatel's Sent Items, which the purge list missed, and the unreported bank details message. KeyQL is case-insensitive, runs in UTC and takes prefix wildcards only.
 
 ### Key terms
 
@@ -1083,6 +1261,7 @@ If it differs: if a hash differs, a source file is not the one the worked exampl
 - **OAuth consent:** the approval, by a user for their own data or by an administrator for the organization, that lets an app hold a set of permissions until someone revokes it.
 - **Illicit consent grant:** an attack in which someone tricks a user or administrator into consenting to an app the attacker controls, giving it access to mail or files without the account's password.
 - **Message purge:** removing every delivered copy of a message from all recipients' mailboxes, found by Message-ID or similar properties, rather than relying on each person to delete it.
+- **Content search:** A search in Microsoft Purview eDiscovery that finds email, documents and chats where they are stored, across mailboxes, sites and Teams, with a keyword query in KeyQL or the condition builder.
 
 ## Check your answers
 
@@ -1092,6 +1271,9 @@ If it differs: if a hash differs, a source file is not the one the worked exampl
 4. **Yes; revoke the grant.** The app holds its own consent grant, which Microsoft's playbook says a password reset or MFA does not stop. Revoke the grant and remove the app, then check the audit log for other consents from the same address.
 5. **The link host and the attachment hash.** r4 shared both with r1, so it joined C1 even though the sender address and Message-ID differed. Clustering by sender alone would have left r4 as a separate case and missed that jdoe and pwalsh also received the second wave.
 6. **The compromised account sent its own lure.** The two external messages made 6 rows; the internal "Fwd: MFA renewal form" that mpatel's account sent at 09:02 added 4 more, to dana, jdoe, jlee and pwalsh. A purge built only from the reported Message-IDs would have missed them.
+
+7. **mpatel's own Sent Items copy of the internal lure.** The purge list came from deliveries, and a sender's copy is never delivered. Left there, the lure is still in the account the attacker used, ready to send again, so the purge has to include it.
+8. **An empty keyword condition, or a query that didn't parse as meant.** Microsoft's search page says an empty keyword condition returns everything in the selected sources. Check the statistics first: a count close to the number of items searched, spread evenly over every mailbox, is the sign. Then read a sample before anything goes to a review set or a purge.
 
 **Try it answers.**
 
@@ -1127,3 +1309,6 @@ Sources checked as of November 19, 2026 (Module 25 review; first checked Novembe
 - Microsoft Learn, [Detailed activity properties in the audit log](https://learn.microsoft.com/en-us/purview/audit-log-detailed-properties) (updated February 18, 2026): `CreationTime` in UTC, the limits of `ClientIP`, and `ClientInfoString` for Exchange mailbox activity.
 - Microsoft Learn, [Manage audit log retention policies](https://learn.microsoft.com/en-us/purview/audit-log-retention-policies) (updated June 19, 2026): 180 days by default since October 17, 2023, and one year for Exchange, SharePoint, OneDrive and Microsoft Entra records of users with E5-level licenses.
 - Google Workspace Help, [Data retention and lag times](https://knowledge.workspace.google.com/admin/reports/data-retention-and-lag-times) (updated November 10, 2026): 6 months for User log events and Gmail log events. Its [User log events](https://knowledge.workspace.google.com/admin/reports/user-log-events) page (updated November 16, 2026) names no Gmail filter event.
+- Microsoft Learn, [Create a search for a case in eDiscovery](https://learn.microsoft.com/en-us/purview/edisc-search-query) (updated September 19, 2026; read December 19, 2026): data sources, the condition builder and KeyQL, statistics and samples, case-insensitive keywords, UTC, prefix-only wildcards, an empty keyword condition returning all content, review sets and export.
+- Microsoft Learn, [Use the condition builder to create search queries in eDiscovery](https://learn.microsoft.com/en-us/purview/edisc-condition-builder) (updated June 19, 2026; read December 19, 2026): the mail conditions (Participants, Recipients, Sender, Sent, Received, Subject), AND and OR between conditions and values, and the date operators.
+- Microsoft Learn, [Learn about eDiscovery features and components](https://learn.microsoft.com/en-us/purview/edisc-features-components) (updated September 19, 2026; read December 19, 2026): the single Content search case, the retired classic Content Search, and the E3 or E5 licence for admins and users.

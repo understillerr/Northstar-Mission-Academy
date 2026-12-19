@@ -11,9 +11,10 @@ concepts:
   - User-mode hooks and their limits
   - Kernel callbacks
   - Minifilters, named pipes and network filters
-minutes: 90
+  - Configuring the EDR: device groups, automation and rules
+minutes: 110
 status: published
-verified: 2026-12-05
+verified: 2026-12-19
 ---
 
 # How an EDR sees Windows
@@ -41,6 +42,7 @@ The worked examples run in an Administrator PowerShell on the Windows 11 lab VM 
 - Check whether a process's copy of `ntdll.dll` has been changed in memory, and explain why user-mode hooks are a weak sensor.
 - Name the kernel callbacks behind process, thread, handle, image-load and registry telemetry, and match them to Sysmon's event IDs.
 - List a host's minifilters and network callouts, read their altitudes and layers, and explain how named pipe activity is seen.
+- Predict which device group a device joins and what automated remediation will do on it, and name the advanced features, rules and custom collection settings an EDR console adds.
 
 ## User-mode hooks and their limits
 
@@ -316,6 +318,113 @@ WFP had 91 callouts. Defender's are named `windefend_` and sit at the stream, da
 8. A rule should alert whenever a process creates a pipe named like a known remote-control tool's. The lab pipe in the run wasn't logged. What would you change, and where?
 9. An analyst says "Defender can't see this connection, it's encrypted". Which part of the run's output suggests otherwise, and what is the limit?
 
+## Configuring the EDR: device groups, automation and rules
+
+### The problem
+
+The sensor decides what an EDR can see. The console decides what happens next: which analysts see which devices, whether the product removes a malicious file by itself or waits for a person, which alerts are hidden, and what extra telemetry is collected. Those choices sit in a few settings pages, they are made once and then forgotten, and a wrong one either leaves a domain controller to automation nobody approved or leaves malware waiting a week for an approval nobody saw. Microsoft Defender for Endpoint is the example here, because its settings are documented in detail; the course has no tenant, so the lab models the rules rather than clicking through them.
+
+### Device groups and automation levels
+
+A **device group** in Defender for Endpoint is a set of devices, chosen by conditions on device name, domain, tag and OS platform, that gets its own automated remediation level and its own list of Microsoft Entra user groups who can see its alerts and data. Microsoft's device group page gives the rules. A device must match all of a group's conditions; several values of one condition are joined by OR. When a device matches more than one group it joins only the highest ranked one, where rank 1 is highest. A device that matches none lands in Ungrouped devices (default), which can't be deleted or re-ranked but does have its own remediation level. Access can be given only to Entra groups that already hold an RBAC role, and a group with no Entra groups assigned is visible to every user with portal access.
+
+The **automation level** says what automated investigation may do on its own. Microsoft's automation levels page lists five: *Full - remediate threats automatically*, which it recommends and which is the default for tenants created on or after August 16, 2020 with no device groups; *Semi - require approval for all folders*; *Semi - require approval for core folders remediation*, where core folders include `\windows\*`; *Semi - require approval for non-temp folders remediation*, where temporary folders include `\users\*\downloads\*` and `\windows\temp\*`; and *No automated response*, which it doesn't recommend. Actions waiting for approval appear in the Action center's Pending tab and time out after seven days, which counts the same as a rejection. Taken actions are on the History tab and can be undone.
+
+### Advanced features, rules and custom collection
+
+Three more settings pages finish the picture.
+
+- **Advanced features** (Settings, Endpoints, Advanced features) are tenant-wide switches. Among them: *Restrict correlation to within scoped device groups*, so alerts from groups one team can't see aren't merged into one incident; *Enable EDR in block mode*, which blocks what EDR detects even when Microsoft Defender Antivirus is in passive mode; *Automatically resolve alerts* where no threat was found or the threat was remediated; *Allow or block file* and *Custom network indicators*, which the indicator lists depend on; *Tamper protection*; *Live response*, *Live response for servers* and *Allow unsigned script execution in live response*; and *Device discovery* for unmanaged devices.
+- **Rules** hold alert suppression and indicators. An **alert suppression rule** hides alerts known to be innocuous, such as a known tool, from the portal; Microsoft's page says it needs Security Administrator, and that editing a rule can release the alerts it already suppressed. Indicators are the allow and block lists for files, IP addresses, domains and URLs that the advanced features above turn on.
+- **Custom data collection** adds telemetry beyond the default, with filters on fields such as folder paths, process names and network connections, written to `DeviceCustomProcessEvents`, `DeviceCustomFileEvents`, `DeviceCustomNetworkEvents`, `DeviceCustomImageLoadEvents` and `DeviceCustomScriptEvents`. Microsoft's page says it needs a connected Microsoft Sentinel workspace, targets devices only by dynamic tags, and stops a rule on a device for the rest of a rolling 24 hours once it has collected 75,000 events there.
+
+### Worked example: where each device lands
+
+`edrpolicy.py` holds three ranked groups, the default group and six made-up devices, and applies Microsoft's matching and automation rules to one malicious file on each device. Run it in WSL; it reads nothing and writes nothing.
+
+**Linux**
+
+```bash
+# Make a folder for this section's model and move into it
+mkdir -p ~/m14lab/edrpolicy && cd ~/m14lab/edrpolicy
+# Write edrpolicy.py: a teaching model of an EDR's device groups and automation levels, shaped like Defender for Endpoint's settings (made-up devices)
+cat > edrpolicy.py <<'PY'
+#!/usr/bin/env python3
+"""Which device group each device lands in, who can see it, and what automated remediation does on it.
+A teaching model of Defender for Endpoint's rules, not the product: a device joins only the highest ranked group
+whose conditions it ALL matches (values of one condition are ORed); anything unmatched is Ungrouped devices (default)."""
+import fnmatch
+
+DEVICES = [  # name, domain, OS, tags
+    ("DC01", "lab.test", "Windows Server 2025", []),
+    ("SRV-FILE1", "lab.test", "Windows Server 2025", []),
+    ("SRV-APP2", "lab.test", "Windows Server 2025", ["lab-bench"]),     # tagged by mistake during a test
+    ("BENCH-PC", "lab.test", "Windows 11", ["lab-bench"]),
+    ("WS-0101", "lab.test", "Windows 11", []),
+    ("WS-0199", "corp.lab.test", "Windows 11", []),
+]
+GROUPS = [  # rank, name, conditions, automation level, Entra groups with access ([] means every user with portal access)
+    (1, "Lab bench", {"tag": ["lab-bench"]}, "Full - remediate threats automatically", []),
+    (2, "Servers", {"os": ["Windows Server 2025", "Windows Server 2022"]},
+     "Semi - require approval for all folders", ["SOC-Tier2"]),
+    (3, "Workstations", {"os": ["Windows 11"], "domain": ["lab.test"]},
+     "Semi - require approval for non-temp folders", ["SOC-Tier1", "SOC-Tier2"]),
+]
+UNGROUPED = ("-", "Ungrouped devices (default)", {}, "Semi - require approval for all folders", [])
+TEMP = [r"\users\*\appdata\local\temp\*", r"\windows\temp\*", r"\users\*\downloads\*"]   # three of Microsoft's examples
+FINDING = {d[0]: r"c:\users\pwalsh\downloads\invoice-viewer.exe" for d in DEVICES}       # one file to remediate on each
+FINDING["SRV-FILE1"] = r"c:\shares\finance\invoice-viewer.exe"
+FINDING["DC01"] = r"c:\windows\system32\invoice-viewer.exe"
+
+def matches(device, cond):
+    name, domain, os_, tags = device
+    have = {"name": [name], "domain": [domain], "os": [os_], "tag": tags}
+    return all(any(v in have[k] for v in values) for k, values in cond.items())
+
+def decide(level, path):
+    p = path.lower()[2:]                                   # drop the drive letter, as Microsoft's folder patterns do
+    temp = any(fnmatch.fnmatch(p, t) for t in TEMP)
+    if level.startswith("Full"):
+        return "remediated automatically (Action center, History)"
+    if level.endswith("all folders") or (level.endswith("non-temp folders") and not temp):
+        return "pending approval (Action center, Pending; times out after 7 days)"
+    return "remediated automatically (Action center, History)"
+
+for d in DEVICES:
+    rank, group, _c, level, access = next((g for g in GROUPS if matches(d, g[2])), UNGROUPED)
+    print(f"{d[0]:9s} -> {group} (rank {rank}); seen by {', '.join(access) or 'everyone with portal access'}")
+    print(f"          {level}: {FINDING[d[0]]} {decide(level, FINDING[d[0]])}")
+PY
+# Place each device and see what automated remediation would do with one malicious file on it
+python3 edrpolicy.py
+```
+
+Expected result:
+
+```text
+DC01      -> Servers (rank 2); seen by SOC-Tier2
+          Semi - require approval for all folders: c:\windows\system32\invoice-viewer.exe pending approval (Action center, Pending; times out after 7 days)
+SRV-FILE1 -> Servers (rank 2); seen by SOC-Tier2
+          Semi - require approval for all folders: c:\shares\finance\invoice-viewer.exe pending approval (Action center, Pending; times out after 7 days)
+SRV-APP2  -> Lab bench (rank 1); seen by everyone with portal access
+          Full - remediate threats automatically: c:\users\pwalsh\downloads\invoice-viewer.exe remediated automatically (Action center, History)
+BENCH-PC  -> Lab bench (rank 1); seen by everyone with portal access
+          Full - remediate threats automatically: c:\users\pwalsh\downloads\invoice-viewer.exe remediated automatically (Action center, History)
+WS-0101   -> Workstations (rank 3); seen by SOC-Tier1, SOC-Tier2
+          Semi - require approval for non-temp folders: c:\users\pwalsh\downloads\invoice-viewer.exe remediated automatically (Action center, History)
+WS-0199   -> Ungrouped devices (default) (rank -); seen by everyone with portal access
+          Semi - require approval for all folders: c:\users\pwalsh\downloads\invoice-viewer.exe pending approval (Action center, Pending; times out after 7 days)
+```
+
+Read it device by device. DC01 and SRV-FILE1 are servers, so they wait for SOC-Tier2's approval: the right call for a domain controller, where an automatic deletion in `\windows\system32` could break the directory. SRV-APP2 is the problem. Someone tagged it `lab-bench` during a test, the Lab bench group is rank 1, so it left the Servers group, lost its access list, and now gets full automation that every portal user can see. Nothing about the server changed except a tag. WS-0101's file is in Downloads, a temporary folder, so even its semi-automatic level removes it at once. WS-0199 is in `corp.lab.test`, which the Workstations group doesn't list, so it fell into the default group, waits for an approval that times out after seven days, and has no access list at all.
+
+Two checks follow from this: list every device's group after any change to tags or ranks, and give Ungrouped devices (default) a sensible level and an access list, because something always ends up there.
+
+### Check your understanding
+
+10. SRV-APP2 is a Windows Server 2025 machine but landed in Lab bench. Explain why, and name two consequences for the team that looks after servers.
+11. A team turns on *Restrict correlation to within scoped device groups*. What changes in how an attack that crosses a workstation and a server shows up as incidents?
+
 ## Common mistakes
 
 **Reading an EDR's silence as "nothing happened".** The run's pipe and Notepad's exit both reached a sensor and were discarded by its configuration. Before trusting a silence, find out whether the sensor was placed to see the action and whether a rule kept it.
@@ -446,6 +555,7 @@ FileInfo       40500     (another group)
 - Sysmon's driver uses the same mechanisms, and its configuration decides what is kept: in the run, a pipe and a process exit were seen and discarded.
 - Minifilters watch file and named pipe operations in an order set by their altitudes; `fltmc` lists them.
 - The Windows Filtering Platform carries the firewall and products' callouts at several layers of the network stack; `netsh wfp show state` lists them.
+- In Defender for Endpoint a device joins only the highest ranked device group whose conditions it all matches, and that group sets its automation level and who can see it. A stray tag moved a server into full automation with no access list; unmatched devices fall into the default group.
 
 ### Key terms
 
@@ -457,6 +567,7 @@ FileInfo       40500     (another group)
 - **Named pipe:** a channel one process creates under a name of the form `\\.\pipe\name` for other processes to connect to, on the same computer or across the network.
 - **Windows Filtering Platform (WFP):** the Windows platform on which firewalls and security products filter, inspect and change network traffic at several layers of the network stack.
 - **Callout:** driver code a product registers with the Windows Filtering Platform at a chosen layer to inspect, log or modify traffic beyond a simple allow or block.
+- **Device group:** In Defender for Endpoint, a set of devices chosen by name, domain, tag and OS that gets its own automation level and its own Entra user groups with access; a device joins only the highest ranked group it matches.
 
 ## Check your answers
 
@@ -469,6 +580,9 @@ FileInfo       40500     (another group)
 7. **Because the order decides who sees an operation first.** An antivirus filter has to run where it can block a file before other filters act on it, and an activity monitor where it sees what really happened. Microsoft assigns altitudes from ranges per load order group so products land in a known order and two can't claim the same place.
 8. **Add an include rule for that pipe name to the Sysmon configuration's PipeEvent group.** The driver was attached to `\Device\NamedPipe` and the pipe existed, so the sensor was in place; the configuration kept only 27 known names. Test the rule by creating a lab pipe with that name and checking for event 17.
 9. **The `windefend_` callouts at the stream, datagram and flow layers.** They show Defender attached inside the host's own network stack, where it sees each connection with the process behind it, which a sensor on the wire can't. The limit: a callout at the stream layer sees the bytes the TCP stack carries, and for a TLS connection the application has encrypted those before they arrive. The run shows where Defender is attached, not what it can read; a claim about decryption needs the product's own documentation.
+
+10. **Its tag matched the rank 1 group.** A device joins only the highest ranked group whose conditions it matches, and Lab bench (rank 1) asks only for the `lab-bench` tag. So SRV-APP2 left Servers: it now gets full automation instead of approval, and its alerts are visible to everyone with portal access instead of only SOC-Tier2.
+11. **The attack can become two incidents.** With the setting on, alerts that cross device groups are no longer correlated into a single incident, so the workstation team and the server team each see their own part. It lets each team act on what it can access, but someone has to join the two halves again.
 
 **Try it answers.**
 
@@ -486,3 +600,8 @@ Sources checked as of December 5, 2026. The worked examples' outputs come from t
 - Microsoft Sysinternals, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (v15.22): event IDs 1, 4 to 8, 10, 12 to 14, 16 to 18 and 255, and the boot-start driver.
 - Microsoft Research, [Detours: interception overview](https://github.com/microsoft/Detours/wiki/OverviewInterception): the jump over the target's first instructions and the trampoline.
 - Run on Win11-Eval: `fltmc` (its usage text lists `filters`, `instances` and `volumes`), `netsh wfp show /?` and `netsh wfp show state`, `Get-ChildItem \\.\pipe\`, and the lab Sysmon configuration; `objdump` (GNU binutils 2.42) in WSL2 for Try it.
+- Microsoft Learn, [Create and manage device groups in Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/machine-groups) (updated July 29, 2026; read December 19, 2026): conditions on name, domain, tag and OS, AND between conditions and OR between values, rank, Ungrouped devices (default), Entra groups with RBAC roles, and access for all users when none is assigned.
+- Microsoft Learn, [Automation levels in automated investigation and remediation](https://learn.microsoft.com/en-us/defender-endpoint/automation-levels) (updated July 2, 2026; read December 19, 2026): the five levels, the defaults by tenant date, core and temporary folders, Pending and History, and the seven-day timeout.
+- Microsoft Learn, [Configure advanced features in Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/advanced-features) (updated September 15, 2026; read December 19, 2026): scoped correlation, EDR in block mode, auto-resolve, allow or block file, custom network indicators, tamper protection, live response and device discovery.
+- Microsoft Learn, [Manage suppression rules](https://learn.microsoft.com/en-us/defender-endpoint/manage-suppression-rules) (updated July 29, 2026; read December 19, 2026): what suppression rules are for, Settings, Endpoints, Rules, Alert suppression, the role needed, and releasing suppressed alerts.
+- Microsoft Learn, [Custom data collection in Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/custom-data-collection) (updated November 1, 2026; read December 19, 2026): the five DeviceCustom tables, the Sentinel workspace, dynamic tags only, and the 75,000-event limit per rule per device in 24 hours.
