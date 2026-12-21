@@ -8,7 +8,7 @@ concepts:
   - SOCKS proxies and proxychains
   - Finding anonymity traffic and choosing a policy
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -703,12 +703,12 @@ If it differs: if you wrote "block" everywhere, go back to the Tor Project's poi
 
 Sources and facts checked as of December 2, 2026. The Tor network changes every hour; counts in this lesson are from one day.
 
-- Tor Project support, [How Tor works: overview](https://support.torproject.org/about-tor/how-tor-works/overview/), [What are entry guards?](https://support.torproject.org/about-tor/how-tor-works/entry-guards/) and [Tor path selection](https://support.torproject.org/about-tor/how-tor-works/path-selection/) (circuit reuse for about ten minutes), accessed December 2, 2026 through a summarizing fetch.
-- Tor Project, [Tor Path Specification: path selection constraints](https://spec.torproject.org/path-spec/path-selection-constraints.html) (Guard flag for the first hop, families, /16) and [Tor Protocol Specification: preliminaries](https://spec.torproject.org/tor-spec/preliminaries.html) and [cell packet format](https://spec.torproject.org/tor-spec/cell-packet-format.html) (514-byte cells over TLS), accessed December 2, 2026 through a summarizing fetch.
-- Tor Project, [How do onion services work?](https://community.torproject.org/onion-services/overview/), accessed December 2, 2026 through a summarizing fetch.
-- Tor Project support, [What to do if access to Tor is blocked?](https://support.torproject.org/tor-browser/circumvention/unblocking-tor/) (bridges, obfs4, WebTunnel, Snowflake, meek) and [Where to find Tor bridges?](https://support.torproject.org/tor-browser/circumvention/getting-bridges/), from search result extracts, December 2, 2026.
-- Tor Project support, [How to block or restrict Tor users from accessing your service](https://support.torproject.org/abuse/ban-tor/), accessed December 2, 2026 through a summarizing fetch.
-- Tor Metrics, [CollecTor](https://metrics.torproject.org/collector.html) (exit lists, the hourly consensus) and [Onionoo](https://metrics.torproject.org/onionoo.html) (summary and details documents, parameters), accessed December 2, 2026 through a summarizing fetch; the lists themselves from [check.torproject.org/torbulkexitlist](https://check.torproject.org/torbulkexitlist), [check.torproject.org/exit-addresses](https://check.torproject.org/exit-addresses) and onionoo.torproject.org, downloaded December 2, 2026.
-- IETF, [RFC 1928: SOCKS Protocol Version 5](https://www.rfc-editor.org/rfc/rfc1928.html) (March 1996), accessed December 2, 2026 through a summarizing fetch.
-- WireGuard, [Quick Start](https://www.wireguard.com/quickstart/) (example listen port 51820, not a default), accessed December 2, 2026 through a summarizing fetch.
+- Tor Project support, [How Tor works: overview](https://support.torproject.org/about-tor/how-tor-works/overview/), [What are entry guards?](https://support.torproject.org/about-tor/how-tor-works/entry-guards/) and [Tor path selection](https://support.torproject.org/about-tor/how-tor-works/path-selection/) (circuit reuse for about ten minutes), accessed December 21, 2026.
+- Tor Project, [Tor Path Specification: path selection constraints](https://spec.torproject.org/path-spec/path-selection-constraints.html) (Guard flag for the first hop, families, /16) and [Tor Protocol Specification: preliminaries](https://spec.torproject.org/tor-spec/preliminaries.html) and [cell packet format](https://spec.torproject.org/tor-spec/cell-packet-format.html) (514-byte cells over TLS), accessed December 21, 2026.
+- Tor Project, [How do onion services work?](https://community.torproject.org/onion-services/overview/), accessed December 21, 2026.
+- Tor Project support, [What to do if access to Tor is blocked?](https://support.torproject.org/tor-browser/circumvention/unblocking-tor/) (bridges, obfs4, WebTunnel, Snowflake, meek) and [Where to find Tor bridges?](https://support.torproject.org/tor-browser/circumvention/getting-bridges/), accessed December 21, 2026.
+- Tor Project support, [How to block or restrict Tor users from accessing your service](https://support.torproject.org/abuse/ban-tor/), accessed December 21, 2026.
+- Tor Metrics, [CollecTor](https://metrics.torproject.org/collector.html) (exit lists, the hourly consensus) and [Onionoo](https://metrics.torproject.org/onionoo.html) (summary and details documents, parameters), accessed December 21, 2026; the lists themselves from [check.torproject.org/torbulkexitlist](https://check.torproject.org/torbulkexitlist), [check.torproject.org/exit-addresses](https://check.torproject.org/exit-addresses) and onionoo.torproject.org, downloaded December 2, 2026.
+- IETF, [RFC 1928: SOCKS Protocol Version 5](https://www.rfc-editor.org/rfc/rfc1928.html) (March 1996), accessed December 21, 2026.
+- WireGuard, [Quick Start](https://www.wireguard.com/quickstart/) (example listen port 51820, not a default), accessed December 21, 2026.
 - Local manual pages and files on WSL2 Ubuntu 24.04, read on December 2, 2026: `man tor` (`SocksPort`, default 9050; `DataDirectory`; `Log`; `--quiet`) for tor 0.4.9.11; `man proxychains4`, `proxychains4 --help` (`-q`, `-f`) and `/etc/proxychains4.conf` (`strict_chain`, `proxy_dns`, `remote_dns_subnet 224`, the note on `/etc/hosts`) for proxychains4 4.17; `man curl` (`--socks5`, `--socks5-hostname`, default port 1080); `man ss`, `man tcpdump`, `man tshark` and `tshark -G fields` (the `socks` fields); `man unshare`; `/etc/services` (`socks` 1080/tcp, `isakmp` 500/udp, `ipsec-nat-t` 4500/udp, `openvpn` 1194); and Zeek 8.0.11's `base/protocols/socks/main.zeek` (the `socks.log` fields, port 1080).

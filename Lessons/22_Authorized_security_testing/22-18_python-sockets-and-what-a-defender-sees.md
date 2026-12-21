@@ -1,6 +1,6 @@
 # Lesson 22.18: Python sockets and what a defender sees
 
-Module 22: Authorized security testing · about 90 minutes · status: published · facts checked 2026-12-08
+Module 22: Authorized security testing · about 90 minutes · status: reviewed · facts checked 2026-12-08
 
 ## Why this matters
 
@@ -846,10 +846,10 @@ Expected: steps that find the script and its owner, what it is talking to, and w
 Sources and facts checked as of December 8, 2026.
 
 - WSL2 Ubuntu 24.04, read on December 8, 2026: the manual pages of `socket(7)` (`SO_REUSEADDR`), `udp(7)` (`ECONNREFUSED`), `tcp(7)`, `connect(2)`, `ss(8)` (`-H`, `-l`, `-n`, `-p`, `-t`, `-u`), `nft(8)` (sets, the `dynamic` and `timeout` flags, the set statement and its advice on size and timeout, counters), `tcpdump(8)` (`-A`, `-n`, `-r`, `-t`, `-tt`, `-U`, `-w`, `-x`, `-Z`), `openssl-req(1ssl)` (`-x509`, `-noenc`, `-nodes` deprecated since OpenSSL 3.0, `-addext`), `runuser(1)` and `ip-netns(8)`; and Python 3.12.3's own help (pydoc) for `socket.bind`, `listen`, `accept`, `connect_ex`, `shutdown`, `recvfrom`, `create_connection`, `create_server`, `ssl.create_default_context` and `SSLContext.wrap_socket`.
-- The Python documentation, [ssl: TLS/SSL wrapper for socket objects](https://docs.python.org/3/library/ssl.html) (read through a summarizing fetch): `create_default_context`, `Purpose`, `server_hostname`, `SSLCertVerificationError.verify_message` and `SSLSocket.version`.
-- [RFC 8446, TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html) (read through a summarizing fetch): the record layout, content type 21 for alerts, alert levels, `decode_error` (50), `bad_certificate` and `unknown_ca`, and that handshake messages after the ServerHello are encrypted.
-- [RFC 6066, TLS extensions](https://www.rfc-editor.org/rfc/rfc6066.html) (read through a summarizing fetch): the `server_name` extension in the ClientHello.
-- [RFC 9293, TCP](https://www.rfc-editor.org/rfc/rfc9293.html) (read through a summarizing fetch): a reset in reply to a segment for a connection that doesn't exist.
+- The Python documentation, [ssl: TLS/SSL wrapper for socket objects](https://docs.python.org/3/library/ssl.html) (read December 21, 2026): `create_default_context`, `Purpose`, `server_hostname`, `SSLCertVerificationError.verify_message` and `SSLSocket.version`.
+- [RFC 8446, TLS 1.3](https://www.rfc-editor.org/rfc/rfc8446.html) (read December 21, 2026): the record layout, content type 21 for alerts, alert levels, `decode_error` (50), `bad_certificate` and `unknown_ca`, and that handshake messages after the ServerHello are encrypted.
+- [RFC 6066, TLS extensions](https://www.rfc-editor.org/rfc/rfc6066.html) (read December 21, 2026): the `server_name` extension in the ClientHello.
+- [RFC 9293, TCP](https://www.rfc-editor.org/rfc/rfc9293.html) (read December 21, 2026): a reset in reply to a segment for a connection that doesn't exist.
 - The course's own runs, December 8, 2026: every output in this lesson, including the TLS server's alert to the scanner, the 1,024 resets, the knockers set and the two detector limits, is what the blocks showed, not a statement from the sources above.
 - Lessons 4.4, 4.6, 6.1, 8.9, 9.4, 9.5, 22.1, 22.2, 22.15 and 22.17 of this course.
 

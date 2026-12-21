@@ -4,7 +4,7 @@
 
 **Access and cost:** Self-hosted software is free; Wazuh Cloud is a separate hosted offering. Use a dedicated lab guest, not your everyday PC as the monitored endpoint.
 
-[Official download/resource route](https://wazuh.com/) · [Official instructions](https://documentation.wazuh.com/current/quickstart.html)
+[Official download/resource route](https://wazuh.com/) · [Official instructions](https://documentation.wazuh.com/4.14/quickstart.html)
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 

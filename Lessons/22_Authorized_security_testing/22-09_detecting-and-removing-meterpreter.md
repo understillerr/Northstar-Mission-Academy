@@ -734,11 +734,11 @@ Expected: a Meterpreter session opens exactly as before. Say which of the lesson
 
 ## Sources and further reading
 
-Sources and facts checked as of December 5, 2026. Every web page below was read through a summarizing fetch or a search result, as noted, and every tool fact was read from the tool on the course's machines.
+Sources and facts checked as of December 5, 2026. The web pages below were read again on December 21, 2026, and every tool fact was read from the tool on the course's machines.
 
 - Metasploit API documentation, [Rex::Post::Meterpreter::Packet](https://docs.metasploit.com/api/Rex/Post/Meterpreter/Packet.html): the packet header's fields and sizes, the per-packet key with no zero bytes, the XOR of everything after the key, and the encryption flag values.
 - Metasploit Framework 6.4.135 on Kali 2026.1, read and run on December 5, 2026: the payload's options, the payload list (the `https` fetch payloads) and `help sessions`.
-- Metasploit documentation, [How to use fetch payloads](https://docs.metasploit.com/docs/development/developing-modules/guides/how-to-use-fetch-payloads.html), and Rapid7, [Fetch Payloads: A Shorter Path from Command Injection to Metasploit Session](https://www.rapid7.com/blog/post/2023/05/25/fetch-payloads-a-shorter-path-from-command-injection-to-metasploit-session/) (May 25, 2023): what a fetch payload is and the download programs it can use. Both read as search results only.
+- Metasploit documentation, [How to use fetch payloads](https://docs.metasploit.com/docs/development/developing-modules/guides/how-to-use-fetch-payloads.html), and Rapid7, [Fetch Payloads: A Shorter Path from Command Injection to Metasploit Session](https://www.rapid7.com/blog/post/2023/05/25/fetch-payloads-a-shorter-path-from-command-injection-to-metasploit-session/) (May 25, 2023): what a fetch payload is and the download programs it can use.
 - MITRE ATT&CK: [T1105 Ingress Tool Transfer](https://attack.mitre.org/techniques/T1105/), [T1059.004 Unix Shell](https://attack.mitre.org/techniques/T1059/004/) and [T1003.008 /etc/passwd and /etc/shadow](https://attack.mitre.org/techniques/T1003/008/).
 - Suricata 7.0.3 in WSL2 Ubuntu 24.04, read on December 5, 2026: `suricata --list-keywords` for `content`, `distance`, `file.data`, `byte_test`, `byte_extract`, `dsize`, `flow`, `tcp.flags`, `http.user_agent` and `startswith`.
 - Emerging Threats Open rule set for Suricata 7.0.3, the course's copy downloaded on November 15, 2026 (53,432 rules): the one stock rule that fired.

@@ -8,7 +8,7 @@ concepts:
   - C2 at the design level, and how defenders find it
   - Culmination, reporting and metrics
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-12-08
 ---
 
@@ -66,7 +66,7 @@ Purple teaming is the subject of Lesson 15.5: attackers and defenders working on
 
 ### Who knows, and who decides
 
-Because the defenders don't know, someone else has to be able to stop the test, answer questions and tell real attacks from the exercise. The Red Team Guide calls this group the **control cell**, also known as the white cell: it referees between red team activity and defender responses. TIBER-EU calls the same group the control team (until 2025 it was the White Team) and gives its lead the power to order a temporary or complete halt at any time if a system may be damaged. Inside the control cell sits at least one **trusted agent**: a person in the organization with detailed knowledge of the operation who keeps it to themselves. A SOC manager is often one, because someone has to be able to answer the analyst who escalates.
+Because the defenders don't know, someone else has to be able to stop the test, answer questions and tell real attacks from the exercise. The Red Team Guide calls this group the **control cell**, also known as the white cell: it referees between red team activity and defender responses. TIBER-EU calls the same group the control team (until 2025 it was the White Team) and gives it the power to order a temporary or complete halt at any time if a system may be damaged. Inside the control cell sits at least one **trusted agent**: a person in the organization with detailed knowledge of the operation who keeps it to themselves. A SOC manager is often one, because someone has to be able to answer the analyst who escalates.
 
 Four documents usually exist before the first action:
 
@@ -638,7 +638,7 @@ Expected: a profile that describes an insider rather than an outside group, a fl
 
 ## Sources and further reading
 
-Sources and facts checked as of December 8, 2026. Web pages were read through a summarizing fetch of stored copies; the SigmaHQ rule, the JA4 specification and README, and RITA's default configuration were read as raw files from GitHub. Every log line, host, person and alert in the blocks is made up.
+Sources and facts checked as of December 8, 2026. The web pages were read again on December 21, 2026; the SigmaHQ rule, the JA4 specification and README, and RITA's default configuration were read as raw files from GitHub. Every log line, host, person and alert in the blocks is made up.
 
 - NIST CSRC, [Glossary: red team](https://csrc.nist.gov/glossary/term/red_team), citing CNSSI 4009-2022.
 - Joe Vest and James Tubberville, [Red Team Guide: Definitions](https://redteam.guide/docs/definitions): red teaming, penetration testing, control cell (white cell), trusted agent, deconfliction, rules of engagement, OPSEC, threat profile, threat emulation, C2; and the [Red Team Checklist](https://redteam.guide/docs/checklists/red-team-checklist/): threat infrastructure in tiers with redirectors, culmination and closeout, reporting.

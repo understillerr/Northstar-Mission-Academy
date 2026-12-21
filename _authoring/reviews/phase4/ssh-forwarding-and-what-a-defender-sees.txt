@@ -20,6 +20,8 @@ FOR OWNER:
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 PHASE-F FIXES 2026-12-19: new diagram 22-15-three-forwards.svg in Three kinds of forward, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 21 and 22 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW SOURCE PASS FIXES 2026-12-21: sources read again on December 21, 2026; facts match, retrieval notes removed.
+EDITORIAL REVIEW SOURCE PASS SIGN-OFF 2026-12-21: Owner's yes for Modules 4, 5, 6, 11, 14, 16, 17, 18, 20, 22, B, C (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-19
+OWNER: yes 2026-12-21

@@ -7,7 +7,7 @@ concepts:
   - Directory trusts and replication
   - AD CS and certificates
 minutes: 145
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -855,7 +855,7 @@ If it differs: if the last line is still rnovak's, the `sed` pattern didn't matc
 - Australian Signals Directorate and partners, [Detecting and mitigating Active Directory compromises](https://media.defense.gov/2024/Sep/25/2003553985/-1/-1/0/CTR-Detecting-and-Mitigating-AD-Compromises.PDF) (September 2024, NSA-hosted PDF): AD CS compromises, and PingCastle and Purple Knight as assessment tools.
 - Microsoft Learn, [Netdom trust](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/netdom-trust) (last updated 2025-06-09): quarantine (accept only SIDs from the directly trusted domain), enabling SID history on a forest trust, selective authentication and realm trusts.
 - Microsoft Learn, [Allowed-To-Authenticate extended right](https://learn.microsoft.com/en-us/windows/win32/adschema/r-allowed-to-authenticate): the right that controls who can authenticate to a computer under selective authentication.
-- Microsoft, [MS-PAC 4.1.2.2 SID Filtering and Claims Transformation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280) (read December 9, 2026 through a summarizing fetch): the WithinForest, QuarantinedWithinForest, CrossForest and External boundaries, and the ForestSpecific class for RIDs 500 to 999.
+- Microsoft, [MS-PAC 4.1.2.2 SID Filtering and Claims Transformation](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-pac/55fc19f2-55ba-4251-8a6a-103dd7c66280) (read December 21, 2026): the WithinForest, QuarantinedWithinForest, CrossForest and External boundaries, and the ForestSpecific class for RIDs 500 to 999.
 - Microsoft Learn, [Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups): Enterprise Admins makes forest-wide changes, can change every administrative group and exists only in the forest root domain.
 - MITRE ATT&CK, [Access Token Manipulation: SID-History Injection (T1134.005)](https://attack.mitre.org/techniques/T1134/005/) (version 2.0, modified November 4, 2026): SID-History injection carrying golden tickets and DCSync beyond a single domain; SID filtering on forest and external trusts and SID-History clean-up as mitigations.
 - Microsoft Learn, [Establishing Secure Collaboration with Other Forests](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc772620(v=ws.10)) (Windows Server 2003 to 2008 R2 guidance): don't use SID filtering to make a restricted-access domain within a forest.

@@ -8,7 +8,7 @@ concepts:
   - The activity log and the evidence
   - The report and the cleanup record
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-12-06
 ---
 
@@ -786,10 +786,10 @@ Expected: five lines taken from the page you read, each one traceable to a sente
 
 ## Sources and further reading
 
-Sources and facts checked as of December 6, 2026. The three web pages were read through a summarizing fetch of stored copies; every tool fact was read from the tool or its manual page in the course's WSL2 Ubuntu 24.04.
+Sources and facts checked as of December 6, 2026. The three web pages were read again on December 21, 2026; every tool fact was read from the tool or its manual page in the course's WSL2 Ubuntu 24.04.
 
 - NIST, [SP 800-115: Technical Guide to Information Security Testing and Assessment](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf) (September 2008): section 5.2.1 for the four phases and reporting alongside them; section 6 for what an assessment plan and rules of engagement address; section 7 for the activity log and its minimum fields; section 8 for retesting; Appendix B for the rules of engagement template and its seven headings. The lab's roles, addresses and duties are this course's own.
 - Hack The Box, [Hack The Box Platform Rules](https://help.hackthebox.com/en/articles/12325897-hack-the-box-platform-rules): permitted and prohibited targets, denial of service, the advice about which machine to connect from, and what may be published.
-- TryHackMe, [Acceptable Use Policy](https://tryhackme.com/r/legal/acceptable-use-policy), version 2.0, effective August 28, 2026: where the techniques may be used, the written-authorization wording, the rules for its lab machines and for write-ups.
+- TryHackMe, [Acceptable Use Policy](https://tryhackme.com/legal/acceptable-use-policy), version 2.0, effective August 28, 2026: where the techniques may be used, the written-authorization wording, the rules for its lab machines and for write-ups.
 - Lessons 22.7 to 22.10 of this course: the scope files, the console lines, the two captures and their hashes, and the proof outputs, all from the course's runs of December 5 and 6, 2026.
 - WSL2 Ubuntu 24.04, read on December 6, 2026: the manual pages of `sha256sum` (`-c`, `--quiet`), `comm` (`-1`, `-3`), `date` (`-d`, `-u`), `tcpdump` (`-r`, `-n`, `-tttt`), `column` (`-t`, `-s`) and `grep` (`-c`, `-o`, `-h`, `-F`, `-n`).

@@ -12,7 +12,7 @@ concepts:
   - Unique local administrator passwords with Windows LAPS
   - Keeping Tier 0 credentials off workstations, tested logon type by logon type
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-07
 ---
 
@@ -1067,8 +1067,8 @@ If it differs: if `Update-LapsADSchema` fails, your account isn't in Schema Admi
 
 Sources and facts checked as of December 7, 2026. The lab run was on December 7, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation, build 26100, domain and forest functional level 2025), NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, build 26100) and the Windows 11 VM (Windows 11 Pro, build 26300), on the host-only network with no route out. Every block above ran from powered-off snapshots and every output is copied from that run, with one exception: the block that prints the workstation's LAPS password ran as the same cmdlet into a file, never shown. The LAPS policy value names were read from `LAPS.admx` on DC01; the cmdlets' parameters from `Get-Command -Syntax` there.
 
-- Microsoft Learn, [Get started with Windows LAPS and Windows Server Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory) (read through a summarizing fetch): the setup steps and cmdlets, `BackupDirectory` 2, domain functional level 2016 or later for encryption, Domain Admins as the default `ADPasswordEncryptionPrincipal`, read permission alone not enough to decrypt, hourly processing and Group Policy change notifications, event 10018.
-- Microsoft Learn, [Windows LAPS schema extensions reference](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-technical-reference) (read through a summarizing fetch): the seven `msLAPS-*` attributes, the `ms-LAPS-Encrypted-Password-Attributes` extended right, and `msLAPS-CurrentPasswordVersion` described as added with the first Windows Server 2025 domain controller.
+- Microsoft Learn, [Get started with Windows LAPS and Windows Server Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-scenarios-windows-server-active-directory) (read December 21, 2026): the setup steps and cmdlets, `BackupDirectory` 2, domain functional level 2016 or later for encryption, Domain Admins as the default `ADPasswordEncryptionPrincipal`, read permission alone not enough to decrypt, hourly processing and Group Policy change notifications, event 10018.
+- Microsoft Learn, [Windows LAPS schema extensions reference](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-technical-reference) (read December 21, 2026): the seven `msLAPS-*` attributes, the `ms-LAPS-Encrypted-Password-Attributes` extended right, and `msLAPS-CurrentPasswordVersion` described as added with the first Windows Server 2025 domain controller.
 - Microsoft Learn, [Configure policy settings for Windows LAPS](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-policy-settings): the four policy roots and their order, no mixing between roots, `PasswordAgeDays` from 1 to 365 days.
 - Microsoft Learn, [Use Windows LAPS PowerShell cmdlets](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-management-powershell): what each LAPS cmdlet does.
 - Microsoft Learn, [Deny log on locally](https://learn.microsoft.com/en-us/windows/security/threat-protection/security-policy-settings/deny-log-on-locally): `SeDenyInteractiveLogonRight`, and the deny right superseding Allow log on locally.

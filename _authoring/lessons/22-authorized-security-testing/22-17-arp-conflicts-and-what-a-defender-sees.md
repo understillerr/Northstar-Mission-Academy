@@ -8,7 +8,7 @@ concepts:
   - A changed MAC and a conflict
   - A static entry and the proof
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-12-07
 ---
 
@@ -511,6 +511,6 @@ Expected: an answer that names the static entry's cost and the switch's trusted 
 Sources and facts checked as of December 7, 2026.
 
 - WSL2 Ubuntu 24.04, read on December 7, 2026: the manual pages of `arpwatch(8)` (`-d`, `-f`, `-i`, the empty database file before the first run, and the report messages new activity, new station, flip flop and changed ethernet address), `ip-neighbour(8)` (`replace`, `nud permanent`, `show`, and `flush` leaving permanent entries alone by default), `ip-link(8)` (veth, `address`), `bridge(8)` (`fdb show`), `ip-netns(8)`, `tcpdump(8)` (`-e`, `-i`, `-n`, `-r`, `-t`, `-U`, `-w`, `-Z`) and `ping(8)` (`-c`, `-i`, `-W`).
-- The Linux kernel documentation, [IP Sysctl](https://docs.kernel.org/networking/ip-sysctl.html) (read through a summarizing fetch): `arp_notify`, `arp_accept`, and that a gratuitous ARP updates an existing entry whatever `arp_accept` says.
+- The Linux kernel documentation, [IP Sysctl](https://docs.kernel.org/networking/ip-sysctl.html) (read December 21, 2026): `arp_notify`, `arp_accept`, and that a gratuitous ARP updates an existing entry whatever `arp_accept` says.
 - The course's own runs, December 7, 2026: that setting a card's MAC to the one it has made the kernel announce its addresses, which messages each change produced, and arpwatch's reports for each, are what this lesson's blocks showed, not statements from the manuals.
 - Lessons 4.3, 4.6, 12.3, 17.8, 22.1, 22.14 and 22.15 of this course.

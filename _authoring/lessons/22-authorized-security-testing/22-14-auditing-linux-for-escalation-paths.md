@@ -8,7 +8,7 @@ concepts:
   - Five weak settings, planted and found
   - The fix and the proof
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-06
 ---
 
@@ -517,6 +517,6 @@ Expected: one finding whose evidence is the FINDING line and the write chain, wh
 Sources and facts checked as of December 6, 2026.
 
 - WSL2 Ubuntu 24.04, read on December 6, 2026: the manual pages of `find` (`-xdev`, `-type`, `-perm`, `-printf`, `-print0`), `xargs` (`-0`), `getcap`, `setcap` (`-r`), `capabilities(7)`, `sudo`, `sudoers(5)` (`@includedir`, `NOPASSWD`, shell escapes), `visudo` (`-c`, `-f`), `cron(8)`, `crontab(1)` and `crontab(5)`, `systemd.exec(5)` (`User=`), `systemd.service(5)` (`ExecStart=`), `useradd` (`-M`, `-s`), `passwd` (`-S`, `-l`), `userdel` (`USERGROUPS_ENAB`), `namei` (`-l`), `dpkg-query` (`-S`), `stat` (`-L`, `-c`), `install` (`-d`, `-o`, `-g`, `-m`), `comm` (`-1`, `-2`, `-3`), `cmp`, `getent`, `chmod`, `uniq` (`-c`), `tr` (`-s`), `cut`, `grep` (`-E`, `-o`, `-v`), `sed` (`-E`), `dirname` and `awk`.
-- The Linux man-pages project, [capabilities(7)](https://www.man7.org/linux/man-pages/man7/capabilities.7.html) (man-pages 6.19, read through a summarizing fetch): `CAP_DAC_READ_SEARCH` and the `security.capability` extended attribute, in the same words as the page installed in WSL2.
+- The Linux man-pages project, [capabilities(7)](https://www.man7.org/linux/man-pages/man7/capabilities.7.html) (man-pages 6.20, read December 21, 2026): `CAP_DAC_READ_SEARCH` and the `security.capability` extended attribute, in the same words as the page installed in WSL2.
 - Ubuntu's `/etc/sudoers` on the course's system (its `@includedir /etc/sudoers.d` line) and `/etc/login.defs` (`USERGROUPS_ENAB yes`), read as root.
 - Lessons 3.2, 3.6 and 22.4 of this course.

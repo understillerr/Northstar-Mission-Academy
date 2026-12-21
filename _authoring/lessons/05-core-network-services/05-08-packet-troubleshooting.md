@@ -8,7 +8,7 @@ concepts:
   - Service protocols on the wire: DHCP, DNS and SMTP
   - Slow and failing connections
 minutes: 150
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -1090,7 +1090,7 @@ Expected: about the same handshake round trip and maximum response time as the b
 
 ## Sources and further reading
 
-Sources and facts checked as of December 2, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it. The RFC and Wireshark pages below were read through a summarizing fetch tool, not in full.
+Sources and facts checked as of December 2, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it. The RFC and Wireshark pages below were read again on December 21, 2026.
 
 - IETF, [RFC 791: Internet Protocol](https://www.rfc-editor.org/rfc/rfc791.html) (1981): section 3.1, the header fields, header length in 32-bit words, fragment offset in 8-octet units, TTL decremented by every module that processes a datagram, checksum over the header only and recomputed where the header changes. Accessed December 2, 2026.
 - IETF, [RFC 8200: Internet Protocol, Version 6 (IPv6) Specification](https://www.rfc-editor.org/rfc/rfc8200.html) (2017): sections 3 (header fields), 4 (extension headers and Next Header chaining) and 4.5 (Fragment header, Next Header 44, fragmentation only by source nodes); no header checksum; 1,280-byte minimum link MTU. Accessed December 2, 2026.

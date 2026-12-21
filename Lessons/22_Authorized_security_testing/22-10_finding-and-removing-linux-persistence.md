@@ -1,6 +1,6 @@
 # Lesson 22.10: Finding and removing Linux persistence
 
-Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-06
+Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-06
 
 ## Why this matters
 
@@ -815,7 +815,7 @@ Expected: the comparison shows `rc.local` twice, the two counts are `0`, and aft
 
 ## Sources and further reading
 
-Sources and facts checked as of December 6, 2026. The MITRE pages were read through a summarizing fetch; every tool fact was read from the tool or its manual page on the course's machines.
+Sources and facts checked as of December 6, 2026. The MITRE pages were read again on December 21, 2026; every tool fact was read from the tool or its manual page on the course's machines.
 
 - MITRE ATT&CK: [T1037.004 RC Scripts](https://attack.mitre.org/techniques/T1037/004/), [T1543.002 Systemd Service](https://attack.mitre.org/techniques/T1543/002/), [T1053.003 Cron](https://attack.mitre.org/techniques/T1053/003/), [T1053.006 Systemd Timers](https://attack.mitre.org/techniques/T1053/006/) and [T1098.004 SSH Authorized Keys](https://attack.mitre.org/techniques/T1098/004/): the technique names, and Persistence among the tactics of each.
 - The Metasploitable 2 target (Ubuntu 8.04), read on December 6, 2026: the manual pages `update-rc.d(8)` (what `defaults` and `remove` do, and that `remove` expects the script to be deleted already), `rcS(5)` (`TMPTIME`), `runlevel(8)`, `sshd(8)` (the `authorized_keys` file) and `crontab(1)` (`-r`); the files `/etc/default/rcS` and `/etc/rc2.d/README`.

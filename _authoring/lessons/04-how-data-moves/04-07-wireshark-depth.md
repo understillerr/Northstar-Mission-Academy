@@ -8,7 +8,7 @@ concepts:
   - Statistics and expert information
   - Decrypting, cutting and combining captures
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -1107,7 +1107,7 @@ Expected: fewer packets than dumpcap's "Packets captured" line, covering about t
 
 ## Sources and further reading
 
-Sources and facts checked as of December 2, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it. The Wireshark documentation pages below were read through a summarizing fetch tool, not in full.
+Sources and facts checked as of December 2, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it. The web pages below were read again on December 21, 2026.
 
 - Wireshark Foundation, [tshark(1) manual page](https://www.wireshark.org/docs/man-pages/tshark.html): `-z conv`, `endpoints`, `io,phs`, `io,stat`, `expert` and `follow`; `-q`; `-d`; `-o` (not saved); `-b` ring buffer and `-a` autostop; `-x`; `-V`; `-2`. Accessed December 2, 2026. The `-t`, `-n`, `-N` (with its letters and the `dmN` default) and `-C` were read from `tshark --help` and `man tshark`, tshark 4.2.2 on Ubuntu 24.04.
 - Wireshark Foundation, [editcap(1)](https://www.wireshark.org/docs/man-pages/editcap.html), [mergecap(1)](https://www.wireshark.org/docs/man-pages/mergecap.html) and [capinfos(1)](https://www.wireshark.org/docs/man-pages/capinfos.html) manual pages: selection and `-r`, `-c`, `-i`, `-A`, `-B`, `-t`, `-d` (previous four packets), pcapng default; time-order merge and `-a`; capinfos fields and `-H`. Accessed December 2, 2026.

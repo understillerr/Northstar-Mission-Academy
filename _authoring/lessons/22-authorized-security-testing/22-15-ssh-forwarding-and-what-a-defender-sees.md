@@ -8,7 +8,7 @@ concepts:
   - What the bastion shows
   - The control and the proof
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-06
 ---
 
@@ -630,6 +630,6 @@ Expected: a list that uses the sources in the second section, says which forward
 Sources and facts checked as of December 6, 2026.
 
 - WSL2 Ubuntu 24.04, read on December 6, 2026: the manual pages of `ssh(1)` (`-L`, `-D`, `-R`, `-N`, `-f`, `-M`, `-S`, `-O`, `-J`, `-W`), `ssh_config(5)` (`ExitOnForwardFailure`, `ControlMaster`, `ControlPath`, `StrictHostKeyChecking`, `UserKnownHostsFile`, `BatchMode`, `IdentitiesOnly`), `sshd_config(5)` (`AllowTcpForwarding`, `DisableForwarding`, `GatewayPorts`, `PermitOpen`, `PermitListen`, `LogLevel`, `AuthorizedKeysFile`, `HostKey`, `PidFile`, `ListenAddress`, `StrictModes`, `AllowAgentForwarding`, `AllowStreamLocalForwarding`), `sshd(8)` (`-D`, `-E`, `-e`, `-f`, `-t`, `-T`, and the authorized_keys options `restrict`, `port-forwarding`, `no-port-forwarding`, `permitopen`, `permitlisten`), `ip-netns(8)`, `ip-link(8)` (veth), `ss(8)`, `tcpdump(8)` (`-i`, `-n`, `-r`, `-w`, `-U`, `-Z`), `curl(1)` (`--socks5-hostname`, `-m`, `-s`, `-S`), `runuser(1)`, `useradd(8)` (`-M`, `-s`), `ssh-keygen(1)`, `systemctl(1)` (`disable --now`) and `python3 -m http.server --help`.
-- The Linux man-pages project, [sshd_config(5)](https://man7.org/linux/man-pages/man5/sshd_config.5.html) (OpenSSH 9.9p2, read through a summarizing fetch): `AllowTcpForwarding` with its note on shell access, `PermitOpen` and `DisableForwarding`, in the same words as the page installed in WSL2 (OpenSSH 9.6p1).
+- The Linux man-pages project, [sshd_config(5)](https://man7.org/linux/man-pages/man5/sshd_config.5.html) (OpenSSH 9.9p2, read December 21, 2026): `AllowTcpForwarding` with its note on shell access, `PermitOpen` and `DisableForwarding`, in the same words as the page installed in WSL2 (OpenSSH 9.6p1).
 - The course's own runs, December 6, 2026: which forwards sshd 9.6p1 logs at `INFO` and which it doesn't, and that a session opened before a restart keeps its settings, are what this lesson's blocks showed, not statements from the manuals.
 - Lessons 5.4, 6.3, 6.7 and 22.14 of this course.

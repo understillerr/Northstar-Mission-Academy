@@ -1,6 +1,6 @@
 # Lesson 22.13: Password strength on your own hashes
 
-Module 22: Authorized security testing · about 100 minutes · status: published · facts checked 2026-12-06
+Module 22: Authorized security testing · about 100 minutes · status: reviewed · facts checked 2026-12-06
 
 ## Why this matters
 
@@ -510,7 +510,7 @@ Sources and facts checked as of December 6, 2026.
 
 - Openwall, John the Ripper 1.9.0 documentation as installed by Ubuntu's `john` package in `/usr/share/doc/john`: `OPTIONS` (`--wordlist`, `--rules`, `--stdout`, `--show`, `--format`, and `--format=crypt` for hashes the system's `crypt` supports), `RULES` and `README.Debian`; the rule set `[List.Rules:Wordlist]` in `/etc/john/john.conf`; the list `/usr/share/john/password.lst` and its comment lines.
 - hashcat 6.2.6, `hashcat --help`: hash modes 0, 500, 1800 and 3200, attack modes 0, 3 and 6, `-j`, `-b`, `--potfile-path`, `--show` and `--stdout`. Ubuntu's package data (`apt-cache depends hashcat`) for the OpenCL runtime it needs.
-- NIST SP 800-63B-4, [Digital Identity Guidelines: Authentication and Authenticator Management](https://pages.nist.gov/800-63-4/sp800-63b.html), section 3.1.1.2: the 15-character minimum for a password that is the only factor, the blocklist with context-specific words and their derivatives, whole-password comparison, salts and the cost factor (read through a summarizing fetch).
+- NIST SP 800-63B-4, [Digital Identity Guidelines: Authentication and Authenticator Management](https://pages.nist.gov/800-63-4/sp800-63b.html), section 3.1.1.2: the 15-character minimum for a password that is the only factor, the blocklist with context-specific words and their derivatives, whole-password comparison, salts and the cost factor (read December 21, 2026).
 - Lessons 9.3 and 12.2 of this course.
 - WSL2 Ubuntu 24.04, read on December 6, 2026: the manual pages of `mkpasswd` (`-s`, `-m`, `-R`), `crypt(5)`, `pwscore`, `pwquality.conf(5)`, `pam_unix(8)` (`yescrypt`, `rounds=n`), `md5sum`, `cut` (`-d`, `-f`, `-c`), `wc` (`-l`), `sort` (`-u`), `tr`, `diff`, `date` (`%s`, `%N`), `head` (`-n`), `tee`, `grep` (`-q`, `-x`, `-F`, `-o`, `-c`, `-A`, `-v`), `sed` (`-E`), `awk` (`-v`, `-f`) and `hashcat` (`-m`, `-a`).
 

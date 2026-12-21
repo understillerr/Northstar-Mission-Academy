@@ -1,6 +1,6 @@
 # Lesson 22.12: Reading a module's source
 
-Module 22: Authorized security testing · about 95 minutes · status: published · facts checked 2026-12-06
+Module 22: Authorized security testing · about 95 minutes · status: reviewed · facts checked 2026-12-06
 
 ## Why this matters
 
@@ -587,7 +587,7 @@ Sources and facts checked as of December 6, 2026. Every source file below was re
 
 - Rapid7, Metasploit Framework release 6.4.135: [`modules/exploits/unix/ftp/vsftpd_234_backdoor.rb`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/modules/exploits/unix/ftp/vsftpd_234_backdoor.rb), SHA-256 `b1e32c513fe544b9398687b89919a6052f5cb2417768327e16c47245faad9e40`; [`LICENSE`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/LICENSE) and [`COPYING`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/COPYING); [`lib/msf/core/exploit/remote/tcp.rb`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/lib/msf/core/exploit/remote/tcp.rb) for `connect`; [`lib/msf/core/exploit/remote/auto_check.rb`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/lib/msf/core/exploit/remote/auto_check.rb) for the automatic check; [`lib/msf/core/module/ui/message/verbose.rb`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/lib/msf/core/module/ui/message/verbose.rb) for `vprint_`; [`Gemfile.lock`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/Gemfile.lock) for the library versions.
 - Rapid7, rex-core 0.1.36: [`lib/rex/io/stream.rb`](https://github.com/rapid7/rex-core/blob/v0.1.36/lib/rex/io/stream.rb) for `get_once`. Rapid7, rex-text 0.2.63: [`lib/rex/text/rand.rb`](https://github.com/rapid7/rex-text/blob/v0.2.63/lib/rex/text/rand.rb) for `rand_text_alphanumeric`.
-- Ruby 3.3 documentation (read through a summarizing fetch): [Kernel#rand](https://docs.ruby-lang.org/en/3.3/Kernel.html) for the range of `rand(6)`; [Literals](https://docs.ruby-lang.org/en/3.3/syntax/literals_rdoc.html) for `#{...}` in double quotes and none in single quotes; [Control Expressions](https://docs.ruby-lang.org/en/3.3/syntax/control_expressions_rdoc.html) for `unless`; [Comments](https://docs.ruby-lang.org/en/3.3/syntax/comments_rdoc.html) and [Methods](https://docs.ruby-lang.org/en/3.3/syntax/methods_rdoc.html).
+- Ruby 3.3 documentation (read December 21, 2026): [Kernel#rand](https://docs.ruby-lang.org/en/3.3/Kernel.html) for the range of `rand(6)`; [Literals](https://docs.ruby-lang.org/en/3.3/syntax/literals_rdoc.html) for `#{...}` in double quotes and none in single quotes; [Control Expressions](https://docs.ruby-lang.org/en/3.3/syntax/control_expressions_rdoc.html) for `unless`; [Comments](https://docs.ruby-lang.org/en/3.3/syntax/comments_rdoc.html) and [Methods](https://docs.ruby-lang.org/en/3.3/syntax/methods_rdoc.html).
 - Lessons 22.7, 22.9 and 22.11 of this course: the two captures and their hashes, the console lines, the target's `ps` and `netstat` output, and the timeline.
 - WSL2 Ubuntu 24.04, read on December 6, 2026: the manual pages of `curl` (`-f`, `-s`, `-S`, `-o`), `sha256sum`, `sed` (`-n`), `grep` (`-c`, `-e`, `-n`, `-E`, `-o`, `-A`, `-B`), `wc` (`-l`), `column` (`-t`, `-s`), `awk` (`match`, `RSTART`, `RLENGTH`, `substr`, `sub`, `index`) and `tshark` (`-r`, `-Y`, `-T fields`, `-e`, `-q`, `-z follow`).
 

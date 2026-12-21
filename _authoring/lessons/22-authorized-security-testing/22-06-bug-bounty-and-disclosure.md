@@ -9,7 +9,7 @@ concepts:
   - Writing the report and its states
   - Triage, disputes and disclosure
 minutes: 120
-status: published
+status: reviewed
 verified: 2026-12-04
 ---
 
@@ -932,16 +932,16 @@ Expected: no program date, because nothing is fixed, and a last-resort date in J
 
 ## Sources and further reading
 
-Sources and facts checked as of December 4, 2026. Every web page below was read through a summarizing fetch.
+Sources and facts checked as of December 4, 2026. The web pages below were read again on December 21, 2026.
 
 - React, [Critical Security Vulnerability in React Server Components](https://react.dev/blog/2025/12/03/critical-security-vulnerability-in-react-server-components) (December 3, 2025): the timeline from the Meta Bug Bounty report on November 29 to the fix and CVE-2025-55182 on December 3, CVSS 10.0.
-- CISA, [Vulnerability Disclosure Policy Template](https://www.cisa.gov/vulnerability-disclosure-policy-template): sections, authorization, guidelines, test methods not authorized, scope, reporting, acknowledgment within three business days. CISA, [Binding Operational Directive 20-01](https://www.cisa.gov/binding-operational-directive-20-01) (September 2, 2020): what a VDP must contain and may not do, recommended timelines, and the FAQ's 45 to 90 days.
+- CISA, [Vulnerability Disclosure Policy Template](https://www.cisa.gov/resources-tools/resources/vulnerability-disclosure-policy-template): sections, authorization, guidelines, test methods not authorized, scope, reporting, acknowledgment within three business days. CISA, [Binding Operational Directive 20-01](https://www.cisa.gov/news-events/directives/bod-20-01-develop-and-publish-vulnerability-disclosure-policy) (September 2, 2020): what a VDP must contain and may not do, recommended timelines, and the FAQ's 45 to 90 days.
 - RFC Editor, [RFC 9116: A File Format to Aid in Security Vulnerability Disclosure](https://www.rfc-editor.org/rfc/rfc9116) (April 2022) and [RFC 2606: Reserved Top Level DNS Names](https://www.rfc-editor.org/rfc/rfc2606).
-- HackerOne docs: [Report States](https://docs.hackerone.com/en/articles/8475030-report-states), [Quality Reports](https://docs.hackerone.com/hackers/quality-reports.html), [Post-Submission Guide](https://docs.hackerone.com/en/articles/15518592-post-submission-guide), [Gold Standard Safe Harbor statement](https://docs.hackerone.com/organizations/safe-harbor-statement.html) and [Safe Harbor](https://docs.hackerone.com/en/articles/8494502-safe-harbor); HackerOne, [Vulnerability Disclosure Guidelines](https://www.hackerone.com/terms/disclosure-guidelines), version 1.3, July 27, 2026.
+- HackerOne docs: [Report States](https://docs.hackerone.com/en/articles/8475030-report-states), [Quality Reports](https://docs.hackerone.com/en/articles/8475116-quality-reports), [Post-Submission Guide](https://docs.hackerone.com/en/articles/15518592-post-submission-guide), [Gold Standard Safe Harbor statement](https://docs.hackerone.com/en/articles/8494525-gold-standard-safe-harbor-statement) and [Safe Harbor](https://docs.hackerone.com/en/articles/8494502-safe-harbor-overview-faq); HackerOne, [Vulnerability Disclosure Guidelines](https://www.hackerone.com/terms/disclosure-guidelines), version 1.3, July 27, 2026.
 - Bugcrowd docs: [Understanding Substates](https://docs.bugcrowd.com/researchers/reporting-managing-submissions/understanding-substates/) and [Assigning Submission Statuses](https://docs.bugcrowd.com/customers/submission-management/submission-status); Bugcrowd, [Three common hacker mistakes to avoid](https://www.bugcrowd.com/blog/three-common-hacker-mistakes-to-avoid/); [Vulnerability Rating Taxonomy](https://bugcrowd.com/vulnerability-rating-taxonomy) (version 1.19) and its [GitHub README](https://github.com/bugcrowd/vulnerability-rating-taxonomy).
 - [disclose.io](https://disclose.io/): the open directory of programs and the policy terms.
 - U.S. Department of Justice, [Department of Justice Announces New Policy for Charging Cases under the Computer Fraud and Abuse Act](https://www.justice.gov/archives/opa/pr/department-justice-announces-new-policy-charging-cases-under-computer-fraud-and-abuse-act) (May 19, 2022).
-- CERT/CC, [The CERT Guide to Coordinated Vulnerability Disclosure](https://certcc.github.io/CERT-Guide-to-CVD/), its page for [vendors working with CERT/CC](https://certcc.github.io/CERT-Guide-to-CVD/tutorials/coord_certcc/vendor) (the 45-day target) and [An Overview of the Coordination Process](https://vuls.cert.org/confluence/x/FoB) (when to ask CERT/CC for help).
+- CERT/CC, [The CERT Guide to Coordinated Vulnerability Disclosure](https://certcc.github.io/CERT-Guide-to-CVD/), its page for [vendors working with CERT/CC](https://certcc.github.io/CERT-Guide-to-CVD/tutorials/coord_certcc/vendor) (the 45-day target) and its page on [response process problems](https://certcc.github.io/CERT-Guide-to-CVD/tutorials/response_process/) (when to bring in a coordinator).
 - MITRE, [MITRE CNA of Last Resort](https://mitre.github.io/mitre-cve-roles/CNA-LR/): who assigns a CVE ID when the supplier isn't a CNA.
-- MITRE, [CWE-639: Authorization Bypass Through User-Controlled Key](https://cwe.mitre.org/data/definitions/639.html) (CWE 5.0). FIRST, [CVSS v3.1 Specification Document](https://www.first.org/cvss/v3.1/specification-document): the base equations, weights and rating scale `cvss31.py` uses.
+- MITRE, [CWE-639: Authorization Bypass Through User-Controlled Key](https://cwe.mitre.org/data/definitions/639.html) (CWE 5.1). FIRST, [CVSS v3.1 Specification Document](https://www.first.org/cvss/v3.1/specification-document): the base equations, weights and rating scale `cvss31.py` uses.
 - WSL2 Ubuntu 24.04 runs on December 4, 2026 with Python 3.12.3 and curl 8.5.0: every answer, state, score and date shown.

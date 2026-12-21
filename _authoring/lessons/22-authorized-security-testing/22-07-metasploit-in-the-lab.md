@@ -1184,7 +1184,7 @@ Expected: a command shell session, and `id` answering `uid=1(daemon)`. Say which
 
 ## Sources and further reading
 
-Sources and facts checked as of December 5, 2026. Every web page below was read through a summarizing fetch or a search result, and every tool fact was read from the tool on the course's machines.
+Sources and facts checked as of December 5, 2026. The web pages below were read again on December 21, 2026, and every tool fact was read from the tool on the course's machines.
 
 - Chris Evans, [Alert: vsftpd download backdoored](https://scarybeastsecurity.blogspot.com/2011/07/alert-vsftpd-download-backdoored.html) (July 2011): the alert on July 3, the smiley trigger, the unobfuscated code, the bad signature, the altered file's hash and the move to a more trusted host.
 - Rapid7, [Metasploitable 2 exploitability guide](https://docs.rapid7.com/metasploit/metasploitable-2-exploitability-guide/): the services on the image, the vsftpd backdoor's shell on port 6200, and the module names for distcc and others. Rapid7's module pages for [vsftpd_234_backdoor](https://www.rapid7.com/db/modules/exploit/unix/ftp/vsftpd_234_backdoor/) and [distcc_exec](https://www.rapid7.com/db/modules/exploit/unix/misc/distcc_exec/): descriptions, dates and CVE references.

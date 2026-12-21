@@ -1501,7 +1501,7 @@
    "name": "Wazuh self-hosted",
    "where": "guest",
    "url": "https://wazuh.com/",
-   "setup": "https://documentation.wazuh.com/current/quickstart.html",
+   "setup": "https://documentation.wazuh.com/4.14/quickstart.html",
    "limits": "Self-hosted software is free; Wazuh Cloud is a separate hosted offering. Use a dedicated lab guest, not your everyday PC as the monitored endpoint.",
    "doc": "Reference_Library/Lab_Setup/13_wazuh.html",
    "first": "siem-and-edr",

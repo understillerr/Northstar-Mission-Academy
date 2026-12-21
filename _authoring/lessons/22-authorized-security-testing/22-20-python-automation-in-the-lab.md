@@ -9,7 +9,7 @@ concepts:
   - Testing folders and sign-ins
   - A Volatility 3 plugin
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-12-08
 ---
 
@@ -968,8 +968,8 @@ Expected: an answer that names the account's shell.
 Sources and facts checked as of December 8, 2026.
 
 - WSL2 Ubuntu 24.04, read on December 8, 2026: the manual pages of `sshd_config(5)` (`AllowTcpForwarding`, with its note that disabling forwarding doesn't help while users have shell access; `PermitOpen`; `LogLevel` and the privacy warning for DEBUG), `sshd(8)` (`-E`, `-f`, `-t`), `ssh-keygen(1)`, `tcpdump(8)` (`--immediate-mode`), `useradd(8)` and `runuser(1)`; the own help (pydoc) of paramiko 5.1.0 (`SSHClient`, `connect` and its key order and default reject policy, `RejectPolicy`, `AutoAddPolicy`, `Transport.open_channel`, `ChannelException`), requests 2.34.2 (`Session`, `default_user_agent`), Beautiful Soup 4.15.0 (`find_all`), Python 3.12.3 (`urllib.robotparser`, `http.server`'s `log_message` and `ThreadingHTTPServer`) and Volatility 3 2.28.2 (`PluginInterface`, `TranslationLayerRequirement`, `BooleanRequirement`, `BytesScanner`, `TreeGrid`, `vol -h`).
-- [RFC 4254, The Secure Shell (SSH) Connection Protocol](https://www.rfc-editor.org/rfc/rfc4254.html) (read through a summarizing fetch): channels multiplexed into one connection, the `direct-tcpip` channel and the receiving side's decision, and reason code 1, `SSH_OPEN_ADMINISTRATIVELY_PROHIBITED`.
-- [RFC 9309, Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) (read through a summarizing fetch): matching a group by product token and the `*` group, "not a form of access authorization", and listing paths making them discoverable.
-- [Volatility 3 documentation, Writing a simple plugin](https://volatility3.readthedocs.io/en/latest/simple-plugin.html) (read through a summarizing fetch): `PluginInterface`, `_version` and `_required_framework_version`, requirements read through `self.config`, `run` returning a `TreeGrid`, and a generator yielding indent level and values.
+- [RFC 4254, The Secure Shell (SSH) Connection Protocol](https://www.rfc-editor.org/rfc/rfc4254.html) (read December 21, 2026): channels multiplexed into one connection, the `direct-tcpip` channel and the receiving side's decision, and reason code 1, `SSH_OPEN_ADMINISTRATIVELY_PROHIBITED`.
+- [RFC 9309, Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) (read December 21, 2026): matching a group by product token and the `*` group, "not a form of access authorization", and listing paths making them discoverable.
+- [Volatility 3 documentation, Writing a simple plugin](https://volatility3.readthedocs.io/en/latest/simple-plugin.html) (read December 21, 2026): `PluginInterface`, `_version` and `_required_framework_version`, requirements read through `self.config`, `run` returning a `TreeGrid`, and a generator yielding indent level and values.
 - The course's own runs, December 8, 2026: every output in this lesson, including the empty capture without `--immediate-mode`, the two version strings, sshd's VERBOSE lines and its refusal line, the 7 crawler requests, the three folders found, the lockout after 5 failures and the plugin's grid, is what the blocks showed, not a statement from the sources above. Lesson 22.15's printed log is the course's record of what sshd wrote at `INFO`.
 - Lessons 5.3, 5.4, 8.9, 12.2, 17.5, 21.18, 21.19, 22.1, 22.15, 22.18 and 22.19 of this course.

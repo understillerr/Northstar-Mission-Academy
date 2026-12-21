@@ -1,6 +1,6 @@
 # Lesson 20.8: Fuzzing and symbolic execution
 
-Module 20: Secure development and supply chain · about 110 minutes · status: published · facts checked 2026-12-08
+Module 20: Secure development and supply chain · about 110 minutes · status: reviewed · facts checked 2026-12-08
 
 ## Why this matters
 
@@ -835,11 +835,11 @@ Expected: an answer that names the refusal and the protocol's missing limit.
 Sources and facts checked as of December 8, 2026.
 
 - WSL2 Ubuntu 24.04, read on December 8, 2026: `afl-fuzz -h` and `afl-cc -h` of AFL++ 4.09c (`-V`, `-s`, `@@`, the LLVM mode), its message about `core_pattern`, and the documents Ubuntu ships in `afl++-doc` (`env_variables.md` on `AFL_USE_ASAN`, `AFL_NO_UI` and `AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES`; `afl-fuzz_approach.md` on `crashes/` and `saved_crashes`; `fuzzing_in_depth.md` on sanitizers and coverage-based grouping of crashes); libFuzzer's `-help=1` (`seed`, `runs`); the manual pages of `strings(1)`, `xxd(1)`, `ip-netns(8)` and `runuser(1)`; the own help (pydoc) of angr 10.0.8 (`Project`, `SimulationManager.explore`, `SimFileStream`, `entry_state`) and of Python 3.12.3 (`socketserver.BaseServer.handle_error`, `random.Random`).
-- [LLVM, libFuzzer: a library for coverage-guided fuzz testing](https://llvm.org/docs/LibFuzzer.html) (read through a summarizing fetch): an in-process, coverage-guided, evolutionary fuzzing engine; the fuzz target and its rules; new inputs written to the first corpus folder; `-seed`, `-runs`; the `crash-` file; and the note that its original authors have stopped active work on it, which still gets bug fixes.
-- [RFC 6520, TLS and DTLS Heartbeat Extension](https://www.rfc-editor.org/rfc/rfc6520.html) (read through a summarizing fetch): `payload_length`, at least 16 bytes of padding, and an oversized `payload_length` discarded silently.
-- [OpenSSL Security Advisory, April 7, 2014](https://openssl-library.org/news/secadv/20140407.txt) (read through a summarizing fetch): "TLS heartbeat read overrun (CVE-2014-0160)", up to 64k of memory, affected and fixed versions, credit, and the `-DOPENSSL_NO_HEARTBEATS` workaround.
-- [OpenSSL commit 96db902, the heartbeat bounds check](https://github.com/openssl/openssl/commit/96db9023b881d7cd9f379b0c154650d6c108e9a3) (read through a summarizing fetch): the `1 + 2 + payload + 16` check and its comment citing RFC 6520 section 4.
-- [heartbleed.com](https://heartbleed.com/) (read through a summarizing fetch): affected and fixed versions, who found it, what could leak, no abnormal trace in logs, detection by comparing request and reply sizes, and what to do after patching.
+- [LLVM, libFuzzer: a library for coverage-guided fuzz testing](https://llvm.org/docs/LibFuzzer.html) (read December 21, 2026): an in-process, coverage-guided, evolutionary fuzzing engine; the fuzz target and its rules; new inputs written to the first corpus folder; `-seed`, `-runs`; the `crash-` file; and the note that its original authors have stopped active work on it, which still gets bug fixes.
+- [RFC 6520, TLS and DTLS Heartbeat Extension](https://www.rfc-editor.org/rfc/rfc6520.html) (read December 21, 2026): `payload_length`, at least 16 bytes of padding, and an oversized `payload_length` discarded silently.
+- [OpenSSL Security Advisory, April 7, 2014](https://openssl-library.org/news/secadv/20140407.txt) (read December 21, 2026): "TLS heartbeat read overrun (CVE-2014-0160)", up to 64k of memory, affected and fixed versions, credit, and the `-DOPENSSL_NO_HEARTBEATS` workaround.
+- [OpenSSL commit 96db902, the heartbeat bounds check](https://github.com/openssl/openssl/commit/96db9023b881d7cd9f379b0c154650d6c108e9a3) (read December 21, 2026): the `1 + 2 + payload + 16` check and its comment citing RFC 6520 section 4.
+- [heartbleed.com](https://heartbleed.com/) (read December 21, 2026): affected and fixed versions, who found it, what could leak, no abnormal trace in logs, detection by comparing request and reply sizes, and what to do after patching.
 - The course's own runs, December 8, 2026: every output in this lesson, including the 153-byte read, the two kinds of crash, the clean reruns, the 65 failed requests and their exceptions, the refusals by reason, the door code and the maintenance input, is what the blocks showed, not a statement from the sources above.
 - Lessons 1.4, 2.3, 4.1, 4.4, 8.9, 20.2 and 20.3 of this course. Lesson 21.19 uses a fuzzer on web paths and parameters.
 

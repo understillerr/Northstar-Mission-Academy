@@ -1,6 +1,6 @@
 # Lesson 17.8: Security in captures
 
-Module 17: Digital forensics · about 120 minutes · status: published · facts checked 2026-12-02
+Module 17: Digital forensics · about 120 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -781,12 +781,12 @@ Expected: eight check-ins, a mean gap within a second of 3 seconds and a larger 
 
 ## Sources and further reading
 
-Sources and facts checked as of December 2, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it. Web pages below were read through a summarizing fetch tool, not in full.
+Sources and facts checked as of December 2, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it. The web pages below were read again on December 21, 2026.
 
 - Nmap Project, Nmap Reference Guide: [Port Scanning Techniques](https://nmap.org/book/man-port-scanning-techniques.html): `-sS` (half-open, SYN and ACK open, reset closed, no answer filtered) and `-sN`, `-sF`, `-sX` (FIN, PSH and URG; reset closed, no answer open or filtered; systems that reset every probe). Local `man nmap` for `-Pn`, `-n`, `--max-retries` and `-g`. Accessed December 2, 2026.
 - IETF, [RFC 9293: Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.html) (2022): section 3.1 (the control bits) and 3.10.7 (a segment without RST to a closed port gets a reset; in LISTEN, other segments are dropped). Accessed December 2, 2026.
 - Michal Zalewski, [p0f v3](https://lcamtuf.coredump.cx/p0f3/) (version 3.09b, small database) and the README shipped in Ubuntu's p0f package (`/usr/share/doc/p0f/README.gz`: the signature fields, `observed+distance` TTLs, tools with random TTLs). `p0f` usage text for `-r` and `-o`. Accessed December 2, 2026.
-- Zeek Project, Zeek documentation: [conn.log](https://docs.zeek.org/en/master/logs/conn.html), [http.log](https://docs.zeek.org/en/master/logs/http.html) and [files.log](https://docs.zeek.org/en/master/logs/files.html) (uid and fuid links, files written to disk only when configured). The `conn_state` and `history` tables are quoted from `base/protocols/conn/main.zeek` in Zeek 8.0.11; the `http.log` columns from its `#fields` line. Accessed December 2, 2026.
+- Zeek Project, Zeek documentation: [conn.log](https://docs.zeek.org/en/master/reference/logs/conn.html), [http.log](https://docs.zeek.org/en/master/reference/logs/http.html) and [files.log](https://docs.zeek.org/en/master/reference/logs/files.html) (uid and fuid links, files written to disk only when configured). The `conn_state` and `history` tables are quoted from `base/protocols/conn/main.zeek` in Zeek 8.0.11; the `http.log` columns from its `#fields` line. Accessed December 2, 2026.
 - IETF, [RFC 7011: Specification of the IP Flow Information Export (IPFIX) Protocol](https://www.rfc-editor.org/rfc/rfc7011.html) (2013): Flow, Flow Record, Exporter, Collector, the version number one above NetFlow version 9, port 4739. Accessed December 2, 2026.
 - Local manual pages on WSL2 Ubuntu 24.04: `man softflowd` (reading pcap files, NetFlow versions 1, 5, 9 and 10), `nfcapd -h`, `man nfdump` (`-R`, `-A`, `-o fmt:`, `-b` bidirectional), `man ngrep` (`-I`, `-W byline`), `man tcpreplay` (`-x`).
 - AppNeta, [tcpreplay manual](https://tcpreplay.appneta.com/reference/man/tcpreplay/): replaying captures at recorded speed, a multiple of it or top speed, for testing NIDS and other devices. Accessed December 2, 2026.

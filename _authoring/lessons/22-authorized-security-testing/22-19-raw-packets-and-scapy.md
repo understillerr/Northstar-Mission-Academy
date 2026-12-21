@@ -8,7 +8,7 @@ concepts:
   - UDP host discovery
   - Scapy and pcap files
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-08
 ---
 
@@ -733,8 +733,8 @@ Expected: a conflict line for 10.66.40.1 with three MACs in order, and a line fo
 Sources and facts checked as of December 8, 2026.
 
 - WSL2 Ubuntu 24.04, read on December 8, 2026: the manual pages of `raw(7)` (the IP header always included on receiving, every packet matching the protocol passed to the socket, `CAP_NET_RAW`, `EPERM`), `arp(7)` (`mcast_solicit`, default 3), `capabilities(7)`, `ss(8)` (`-w`), `tcpdump(8)` and `pcap-filter(7)` (`tcp[tcpflags]`, `tcp-syn`, byte offsets such as `tcp[12]`), `ip-neighbour(8)` and `runuser(1)`; WSL2's own `/proc/sys/net/ipv4/neigh/default/mcast_solicit` (3); Python 3.12.3's own help (pydoc) for `struct` (`!` the same as `>`, big-endian; `B`, `H`, `s`), `ctypes.BigEndianStructure`, `from_buffer_copy` and `socket.inet_ntoa`; Scapy 2.8.0's own help for `sr1`, `sniff` (`iface`, `filter`, `count`, `timeout`, `prn`, `started_callback`), `rdpcap` and `wrpcap`, and `ls()` of `TCP`, `UDP` and `ARP` for their default values.
-- [RFC 791, Internet Protocol](https://www.rfc-editor.org/rfc/rfc791.html) (read through a summarizing fetch): the IPv4 header's fields and widths, the header length in 32-bit words with a minimum of 5, and the total length including the header.
-- [RFC 792, Internet Control Message Protocol](https://www.rfc-editor.org/rfc/rfc792.html) (read through a summarizing fetch): destination unreachable (type 3) with codes 1 and 3, the internet header and first 64 bits of data it carries, and echo (8) and echo reply (0).
-- [Scapy documentation, Usage](https://scapy.readthedocs.io/en/latest/usage.html) (read through a summarizing fetch): `/` as a composition operator, `sr1`, `sniff` with BPF filters, `rdpcap` and `wrpcap`, and root privileges to send.
+- [RFC 791, Internet Protocol](https://www.rfc-editor.org/rfc/rfc791.html) (read December 21, 2026): the IPv4 header's fields and widths, the header length in 32-bit words with a minimum of 5, and the total length including the header.
+- [RFC 792, Internet Control Message Protocol](https://www.rfc-editor.org/rfc/rfc792.html) (read December 21, 2026): destination unreachable (type 3) with codes 1 and 3, the internet header and first 64 bits of data it carries, and echo (8) and echo reply (0).
+- [Scapy documentation, Usage](https://scapy.readthedocs.io/en/latest/usage.html) (read December 21, 2026): `/` as a composition operator, `sr1`, `sniff` with BPF filters, `rdpcap` and `wrpcap`, and root privileges to send.
 - The course's own runs, December 8, 2026: every output in this lesson, including the 37 host unreachables, the 113 ARP requests, Scapy's DNS reading of port 53 and probe 1's plain reading of port 40000, the two SYNs and the conflict report, is what the blocks showed, not a statement from the sources above.
 - Lessons 2.1, 4.1, 4.3, 4.4, 4.6, 8.9, 17.8, 22.1, 22.2, 22.17 and 22.18 of this course.
