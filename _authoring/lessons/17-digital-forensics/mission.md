@@ -446,8 +446,11 @@ Seed 8 has a missing recipient in C2. The process observation precedes the corre
 
 The three shortcuts below were tried against that same case, and the checker exits nonzero on each. They illustrate different errors: overclaiming every conclusion, retaining a known sensor offset, and erasing an unresolved custody gap. On seed 8 the uncorrected time breaks only the timeline. On a seed where the corrected N1 comes first (seed 77 in a November 14, 2026 run: 30 seconds before M1 corrected, 60 seconds after it uncorrected), the same mistake also turns Q2 from supported into contradicted. That holds on every such seed: the smallest offset the generator uses, 60 seconds, is larger than the 30-second lead, so the uncorrected N1 always lands after M1.
 
+**Linux**
 ```
+# Go to the Mission folder
 cd ~/m17lab/mission
+# Write one wrong answer per shortcut and check each: all three must fail
 python3 - <<'PY'
 import json, subprocess
 from pathlib import Path

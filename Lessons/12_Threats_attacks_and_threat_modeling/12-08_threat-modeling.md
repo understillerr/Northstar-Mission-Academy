@@ -21,7 +21,9 @@ No earlier lesson is required, but this one recaps these:
 - Reading and editing JSON, and `jq`, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3) (install `jq` with `sudo apt install jq` if you skipped it; only Try it uses it).
 - Graphviz, a free graph-drawing tool, for one block. Check with `dot -V`; if that says `command not found`, install it once before the drawing step. If you can't install software, skip only the `dot -Tsvg` line later: the `.dot` text file the helper writes still holds the whole model, and the lesson shows you how to read it. The next command changes the system and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install Graphviz
 sudo apt install graphviz
 ```
 

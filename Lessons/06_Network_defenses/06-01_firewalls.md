@@ -23,7 +23,9 @@ This lesson builds directly on Module 4:
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. No Linux block needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. On the Ubuntu lab guest, this module's labs need the user namespace restriction turned off for the session first, exactly as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) shows; WSL2 doesn't need it. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
 - The `nft` command. The WSL2 Ubuntu 24.04 image doesn't include it. You installed it in [Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`, from [Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2)). It adds three packages and enables nothing at boot, and this lesson's labs load rules only inside private namespaces, never on your real system.
 
+**Linux**
 ```
+# Install nftables
 sudo apt install nftables
 ```
 
@@ -535,10 +537,15 @@ The command `ufw enable` turns on a firewall for the machine you type it on, so 
 **Linux**
 
 ```
+# Block incoming connections unless a rule allows them
 sudo ufw default deny incoming
+# Allow SSH from the staff network, so you don't lock yourself out
 sudo ufw allow from 10.20.30.0/24 to any port 22 proto tcp
+# Allow web traffic from anywhere
 sudo ufw allow 80/tcp
+# Turn the firewall on: this changes this machine's real firewall
 sudo ufw enable
+# Show the rules and the default policy
 sudo ufw status verbose
 ```
 

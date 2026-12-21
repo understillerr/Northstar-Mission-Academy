@@ -148,7 +148,7 @@ NOT IN POPULATION: svc-backup2 on portal: no documented exclusion
 in the review but not in IAM: 0
 ```
 
-The export has 480 unique lines, all from cycle 2026Q4, but IAM lists 483 enabled pairs. Three accounts were never in the review. bg-admin is the break-glass account, left out under a documented exception, EXC-2026-031. svc-backup2 and svc-labelprint have no documented reason. That is already a result, before a single item is sampled: the review cannot cover what never entered it.
+The export has 480 unique lines, all from cycle 2026Q4, but IAM lists 483 enabled pairs. Three accounts were never in the review. bg-admin is the break-glass account, left out under a documented exception, EXC-2026-031. The accounts `svc-backup2` and `svc-labelprint` have no documented reason. That is already a result, before a single item is sampled: the review cannot cover what never entered it.
 
 ### Samples and sampling risk
 

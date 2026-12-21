@@ -336,7 +336,7 @@ jdoe   Global Administrator   2 h  -> pending: waiting for approval by security-
 jdoe   Global Administrator   2 h  -> active: jdoe holds Global Administrator for 2 h, then it ends on its own, approved by security-oncall
 ```
 
-tkhan's Exchange Administrator request needs no approver, so it is active at once, for four hours. Joe's Global Administrator requests show each setting in turn: eight hours is over the role's two-hour maximum, a request without MFA is refused, and a correct request waits for security-oncall. rsingh holds no eligible assignment for the role, so there is nothing to activate. Only the last request, approved, gives Joe the role, for two hours. Like `jit.py` earlier in this lesson, nobody holds either role between requests.
+tkhan's Exchange Administrator request needs no approver, so it is active at once, for four hours. Joe's Global Administrator requests show each setting in turn: eight hours is over the role's two-hour maximum, a request without MFA is refused, and a correct request waits for security-oncall. The user `rsingh` holds no eligible assignment for the role, so there is nothing to activate. Only the last request, approved, gives Joe the role, for two hours. Like `jit.py` earlier in this lesson, nobody holds either role between requests.
 
 ### Worked example: reviewing PIM's audit trail
 
@@ -672,7 +672,9 @@ Expected: the same four fields as in the worked example, now with Key ID `jdoe-j
 
 If it differs: if the times are shifted by some hours, you left off `TZ=UTC`. If `ssh-keygen` reports it can't load `ca`, rerun the second worked-example block first. If the shell says `ssh-keygen: command not found`, the OpenSSH client is missing. The next command changes the system: run it only in WSL2 or the lab guest.
 
+**Linux**
 ```
+# Get the newest package lists, then install the OpenSSH client
 sudo apt update && sudo apt install -y openssh-client
 ```
 

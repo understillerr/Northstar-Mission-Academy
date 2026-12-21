@@ -296,7 +296,7 @@ Go through the interesting lines:
 - **`jdoe-t0` to its PAW and to dc01** is exactly the design: Tier 0 credentials on Tier 0 machines.
 - **`jdoe-t0` to fs01 with type 3** reaches a Tier 1 server, but a network logon doesn't leave reusable credentials there (fs01 isn't trusted for delegation), so it doesn't expose Tier 0. (It's still worth asking why a Tier 0 account needs that share.)
 - **`jdoe-t0` to ws-0142 with type 10** is the classic violation: someone used Remote Desktop with the domain admin account to help a user. Until that workstation is rebuilt or the credential's material is gone, anyone who compromised `ws-0142` could act as a Domain Admin.
-- **svc-backup on ws-0177 with type 5** is the agent problem Microsoft warns about: a Tier 1 backup service account running as a Windows service on a Tier 2 workstation. Every workstation it's installed on holds a Tier 1 credential. The fix is a per-tier backup account (or a gMSA restricted to Tier 1 servers).
+- **The `svc-backup` logon on `ws-0177` with type 5** is the agent problem Microsoft warns about: a Tier 1 backup service account running as a Windows service on a Tier 2 workstation. Every workstation it's installed on holds a Tier 1 credential. The fix is a per-tier backup account (or a gMSA restricted to Tier 1 servers).
 
 On a real domain, these records come from the Security log (event 4624) collected centrally, and the prevention side is configured with the "Deny log on locally" and "Deny log on through Remote Desktop Services" user rights, or authentication policies and silos (Active Directory settings, available since Windows Server 2012 R2, that contain high-privilege accounts to a chosen set of computers), so a Tier 0 account simply can't sign in to Tier 2 machines.
 

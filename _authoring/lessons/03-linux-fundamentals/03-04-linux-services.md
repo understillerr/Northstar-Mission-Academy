@@ -768,7 +768,9 @@ Compare the time of the last run with the window from Part 5. If it falls outsid
 
 If it differs: If `journalctl` prints a hint that you aren't seeing messages from other users, run `groups` and look for `adm` or `systemd-journal`. If neither is there, record that and move on. On your lab guest only, you can read the whole journal with `sudo`:
 
+**Linux**
 ```
+# Show the last 20 log lines of one service
 sudo journalctl -u NAME.service -n 20 --no-pager
 ```
 

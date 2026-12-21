@@ -42,7 +42,7 @@ A useful gate fails closed when its file is missing, malformed, or incomplete. I
 
 The first block writes the fictional permission before any later scanning. Read it before executing it.
 
-Every block in this module sits inside parentheses, which run it in a subshell: `set -eu` stops the block at the first failing command, so a refused scope check stops everything after it, and that setting, the `cd` and any cleanup end with the block instead of staying on in your terminal.
+Every block in this lesson and the next four sits inside parentheses, which run it in a subshell: `set -eu` stops the block at the first failing command, so a refused scope check stops everything after it, and that setting, the `cd` and any cleanup end with the block instead of staying on in your terminal.
 
 The allowed ports are reserved for programs written by this module; the list does not authorize testing an unrelated program that happens to occupy one of them. The final two calls compare an approved teaching port with the excluded database port. Port 22100 is on the list only as a placeholder for policy checks like the ones in this lesson: no lesson in this module starts anything on it, and nothing here connects to it.
 

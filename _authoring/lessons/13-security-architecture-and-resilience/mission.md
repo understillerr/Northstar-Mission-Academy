@@ -2,7 +2,7 @@
 
 ## Briefing
 
-Dana, Northstar's research lead, owns the portal and everything it depends on. After reading [Backups, RTO and RPO](lesson:backups)'s catalog example (12 hours of uploads lost, a restore that would have blown the 4-hour target), she wants a straight answer before she signs the next year's budget: if ransomware hit tomorrow, which services would come back, in what order, how much data would each lose, how long would each take, and what's the cheapest set of fixes that makes every critical service recoverable within its targets?
+Dana, Northstar's research lead, owns the portal's data and the risk to it. After reading [Backups, RTO and RPO](lesson:backups)'s catalog example (12 hours of uploads lost, a restore that would have blown the 4-hour target), she wants a straight answer before she signs the next year's budget: if ransomware hit tomorrow, which services would come back, in what order, how much data would each lose, how long would each take, and what's the cheapest set of fixes that makes every critical service recoverable within its targets?
 
 Your job is to answer her with numbers, not reassurance. You'll work from Northstar's service catalog: every service, what it depends on, its RTO and RPO targets, its backup copies and its last restore test. You'll work out the restore order, the RPO and RTO each service would actually achieve, which services have no protected backup at all, and then choose fixes from a priced list so that every critical service is ready, within budget.
 
@@ -26,7 +26,9 @@ This Mission uses the whole module. Reread these if anything below is unfamiliar
 
 If `jq --version` fails, install it once (it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats)). On Ubuntu 24.04, `jq --version` prints `jq-1.7` even though the package is 1.7.1; that's normal. If apt says it can't locate the package, run `sudo apt update` first. If you can't install anything, skip the `jq` commands: the RPO column of `score` gives the same ages as the command in task 3, and `state/fixes.json` reads fine in a text editor. This install is the only step that needs `sudo`. It changes the system: run it only in WSL2 or the lab guest.
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

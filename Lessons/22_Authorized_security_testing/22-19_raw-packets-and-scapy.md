@@ -22,7 +22,9 @@ Everything runs in your WSL2 Ubuntu 24.04 terminal. Python, tcpdump and iproute2
 **Linux**
 
 ```
+# Make a virtual environment for the Python lessons
 python3 -m venv ~/m22py-venv
+# Install the pinned Scapy version into it
 ~/m22py-venv/bin/pip install scapy==2.8.0
 ```
 

@@ -8,7 +8,9 @@ You'll work the way defenders with BloodHound work: the directory is an attack g
 
 The model simplifies two things on purpose. Stealing credentials left in a session needs local admin rights on that computer, so a path that goes *CanRDP* then *HasSession* assumes the attacker also finds a way to become admin on a shared PC that everyone can sign in to; BloodHound's own help for *CanRDP* says a privilege escalation may be needed. And in a real domain, Domain Admins is a protected group: every 60 minutes a process called SDProp resets the permissions on protected accounts to match a template object called AdminSDHolder, so a help desk reset right on a Domain Admins member usually only lasts if someone granted it on AdminSDHolder itself.
 
-Two traps are built in. First, breaking one path reveals the next; a single fix is never the end. Second, some edges look alarming but are business-critical: staff are in Domain Users, the help desk resets staff passwords, a shared workstation must accept Remote Desktop, the sync server must replicate, domain controllers replicate with each other, the admins keep their own admin groups and the servers they run, and the service account keeps local admin rights on the server its application runs on (the application owner won't sign off removing them yet). Those are listed as `must_keep`, and removing one fails the Mission as surely as leaving a path open. Every edge you remove must sit on a live path to Tier 0 at the moment you remove it, so removing decoys or every suspicious-looking edge doesn't pass. And every edge you remove must map to a real change you could make in Active Directory, and you'll write that change down.
+Two traps are built in. First, breaking one path reveals the next; a single fix is never the end. Second, some edges look alarming but are business-critical: staff are in Domain Users, the help desk resets staff passwords, a shared workstation must accept Remote Desktop, the sync server must replicate, domain controllers replicate with each other, the admins keep their own admin groups and the servers they run, and the service account keeps local admin rights on the server its application runs on (the application owner won't sign off removing them yet).
+
+Those are listed as `must_keep`, and removing one fails the Mission as surely as leaving a path open. Every edge you remove must sit on a live path to Tier 0 at the moment you remove it, so removing decoys or every suspicious-looking edge doesn't pass. And every edge you remove must map to a real change you could make in Active Directory, and you'll write that change down.
 
 The directory is generated from a seed you choose, so your graph differs from everyone else's. It's a model: nothing here touches a real directory, and nothing is downloaded.
 
@@ -232,7 +234,7 @@ How to read the script: `make()` calls `edge(a, t, b, must)` once per edge, and 
 
 - VirtualBox, and about 8 GB of free memory while the server (4 GB) and Win11-Eval (4 GB) run together, plus about 25 GB of free disk space for the server. The test machine had 32 GB.
 - The Windows Server 2025 evaluation ISO from Microsoft's Evaluation Center (free, 180 days, about 8 GB). The test run used `26100.32230`, downloaded November 15, 2026.
-- Win11-Eval from [Windows logging and Event Viewer](lesson:windows-logging), with a snapshot you can return to. You'll add a second network adapter to it.
+- Win11-Eval from [Windows logging and Sysmon](lesson:windows-logging), with a snapshot you can return to. You'll add a second network adapter to it.
 - WSL2 Ubuntu 24.04 for task 14, with internet for one package install.
 - [Kerberos and NTLM](lesson:kerberos) (tickets, clocks and DNS), [Service accounts and administrative tiers](lesson:service-accounts), [Attacking and defending Active Directory](lesson:ad-attacks) (the events) and [File sharing and directory protocols](lesson:smb-and-ldap) (LDAP binds).
 
@@ -545,7 +547,9 @@ Record each command and its output in your notes as you go, with the time and yo
     **Linux**
 
     ```
+    # Install the LDAP tools, the Kerberos tools and the Kerberos module for LDAP
     sudo apt install ldap-utils krb5-user libsasl2-modules-gssapi-mit
+    # Add the domain controller's name and address to this machine's hosts file
     echo '192.168.56.10 dc01.ad.lab.test dc01' | sudo tee -a /etc/hosts
     ```
 

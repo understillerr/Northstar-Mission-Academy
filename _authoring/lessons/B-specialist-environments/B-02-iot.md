@@ -60,13 +60,17 @@ So the broker is the control point. Whoever may publish to a setpoint topic can 
 
 The next block changes your system: it needs internet access and your sudo password, and it is for WSL2 Ubuntu 24.04 only.
 
+**Linux**
 ```
+# Get the newest package lists
 sudo apt-get update
+# Install the Mosquitto broker, its clients, paho-mqtt, binwalk, the SquashFS tools and OpenSSL, without the optional extras
 sudo apt-get install --no-install-recommends mosquitto mosquitto-clients python3-paho-mqtt binwalk squashfs-tools openssl
+# Stop the system broker now and keep it from starting at boot
 sudo systemctl disable --now mosquitto.service
 ```
 
-The course machine used `--no-install-recommends` and disabled `mosquitto.service`, the system broker the package starts; the labs run their own on loopback. paho-mqtt 2 from pip needs a `callback_api_version` argument in `Client()`; the labs use Ubuntu's 1.6.1. binwalk 3, a Rust rewrite, prints different output.
+The course machine used `--no-install-recommends` and disabled `mosquitto.service`, the system broker the package starts; the labs run their own on loopback. Version 2 of paho-mqtt from pip needs a `callback_api_version` argument in `Client()`; the labs use Ubuntu's 1.6.1. Version 3 of binwalk, a Rust rewrite, prints different output.
 
 ### Worked example: lock down the freezer broker
 
@@ -274,7 +278,11 @@ paho, freezer01:
 listener on 18832 after stop: 0
 ```
 
-Anonymous and wrong-password clients got the same refusal, which reveals nothing about which part was wrong. freezer01's own reading arrived. Now read freezer01's two setpoint lines. Under MQTT 3.1.1 the publish returned rc 0 and was never delivered. That is the standard as written: section 3.3.5 says a server that does not authorize a publish "has no way of informing that Client." MQTT 5 added reason codes, so the same publish with `-V mqttv5 -q 1` reported "Not authorized" (0x87). The `-q 1` matters. QoS (quality of service) is the delivery promise a publish asks for: QoS 0 is "at most once" with no reply, and QoS 1 is "at least once," which the broker answers with a PUBACK packet. The reason code rides in that PUBACK, so a QoS 0 publish gets no answer to carry it. And mosquitto_pub still exited with rc 0: only the warning text told you, so a script that checks the exit code alone misses the denial. The ops subscriber got freezer01's reading and Kofi's -80.0 setpoint, nothing at -25.0.
+Anonymous and wrong-password clients got the same refusal, which reveals nothing about which part was wrong. The `freezer01` reading arrived. Now read freezer01's two setpoint lines. Under MQTT 3.1.1 the publish returned rc 0 and was never delivered. That is the standard as written: section 3.3.5 says a server that does not authorize a publish "has no way of informing that Client." MQTT 5 added reason codes, so the same publish with `-V mqttv5 -q 1` reported "Not authorized" (0x87).
+
+The `-q 1` matters. QoS (quality of service) is the delivery promise a publish asks for: QoS 0 is "at most once" with no reply, and QoS 1 is "at least once," which the broker answers with a PUBACK packet. The reason code rides in that PUBACK, so a QoS 0 publish gets no answer to carry it.
+
+And mosquitto_pub still exited with rc 0: only the warning text told you, so a script that checks the exit code alone misses the denial. The ops subscriber got freezer01's reading and Kofi's -80.0 setpoint, nothing at -25.0.
 
 The paho lines show the same trap in code. `connect()` returned 0 both times because it only opens the connection; the broker's answer, the CONNACK (its reply to a client's connect request), came later: rc 5 without credentials, rc 0 for freezer01. Here rc is the CONNACK return code from the MQTT 3.1.1 standard, where 5 means "not authorized"; mosquitto_pub's rc 5 earlier was Mosquitto's own error number, which happens to share the value. A monitor that checks only `connect()` reports a refused sensor as healthy.
 
@@ -343,11 +351,11 @@ plain TCP to the TLS port: rc 7, Error: The connection was lost.
 listener on 18833 after stop: 0
 ```
 
-The client that trusted the FAKE CA published (rc 0). The client that trusted a different CA failed the handshake (rc 14) with an unhelpful "Protocol error." rc 14 is MOSQ_ERR_ERRNO, which `mosquitto.h` describes as "a system call returned an error": nothing in it names the certificate. The plain TCP client spoke MQTT to a port that expected a TLS handshake, and the connection dropped: rc 7 is MOSQ_ERR_CONN_LOST, printed as "The connection was lost." Never fix such failures with `--insecure` or a disabled certificate check: that keeps the encryption and drops the proof of who is on the other end.
+The client that trusted the FAKE CA published (rc 0). The client that trusted a different CA failed the handshake (rc 14) with an unhelpful "Protocol error." Return code 14 is MOSQ_ERR_ERRNO, which `mosquitto.h` describes as "a system call returned an error": nothing in it names the certificate. The plain TCP client spoke MQTT to a port that expected a TLS handshake, and the connection dropped: rc 7 is MOSQ_ERR_CONN_LOST, printed as "The connection was lost." Never fix such failures with `--insecure` or a disabled certificate check: that keeps the encryption and drops the proof of who is on the other end.
 
 The picture lines up the three broker blocks above: what each control changed, and what each client was told.
 
-![The freezer broker from the worked examples, in three steps. Step 1, the vendor's shipped file with allow_anonymous true on port 18830: an anonymous client published a FAKE setpoint of -25.0 (rc 0) and an anonymous subscriber read it. The same listener with no allow_anonymous line on port 18831 refused the client with rc 5, because Mosquitto 2.0 defaults allow_anonymous to false once a listener is configured. Step 2, a password per device and an access list on port 18832: pattern write coldstore/%u/temp lets freezer01 write only its own temperature, and ops reads coldstore/# and writes coldstore/+/setpoint. freezer01's own reading arrived; its setpoint publish returned rc 0 under MQTT 3.1.1 and was never delivered, and under MQTT 5 with QoS 1 it printed Not authorized (0x87). Step 3, TLS on port 18833: a client that trusts the FAKE CA published (rc 0); one that trusts a different CA failed with rc 14; a plain TCP client got rc 7, connection lost. The broker log, not the client, is where denied writes show](assets/b-02-broker.svg)
+![The freezer broker from the worked examples, in three steps. Step 1, the vendor's shipped file with allow_anonymous true on port 18830: an anonymous client published a FAKE setpoint of -25.0 (rc 0) and an anonymous subscriber read it. The same listener with no allow_anonymous line on port 18831 refused the client with rc 5, because Mosquitto 2.0 defaults allow_anonymous to false once a listener is configured. Step 2, a password per device and an access list on port 18832: pattern write coldstore/%u/temp lets freezer01 write only its own temperature, and ops reads coldstore/# and writes coldstore/+/setpoint. The freezer01 reading arrived; its setpoint publish returned rc 0 under MQTT 3.1.1 and was never delivered, and under MQTT 5 with QoS 1 it printed Not authorized (0x87). Step 3, TLS on port 18833: a client that trusts the FAKE CA published (rc 0); one that trusts a different CA failed with rc 14; a plain TCP client got rc 7, connection lost. The broker log, not the client, is where denied writes show](assets/b-02-broker.svg)
 
 ### Taking a firmware image apart
 
@@ -452,7 +460,7 @@ DECIMAL       HEXADECIMAL     DESCRIPTION
 ./_fw-1.0.bin.extracted/squashfs-root/www/index.html
 ```
 
-`file` saw only "data": it does not know the vendor's header. binwalk scanned for known signatures at every offset and found a gzip squashfs at offset 64 (0x40). The 1970 date is the build's fixed time: `-mkfs-time 0` in `mkfw.sh` sets the creation time to 0 in Unix time, which is midnight UTC on January 1, 1970. `binwalk -e` unpacked it. You now hold the sensor's whole file system without touching a sensor.
+`file` saw only "data": it does not know the vendor's header. The binwalk scan looked for known signatures at every offset and found a gzip squashfs at offset 64 (0x40). The 1970 date is the build's fixed time: `-mkfs-time 0` in `mkfw.sh` sets the creation time to 0 in Unix time, which is midnight UTC on January 1, 1970. `binwalk -e` unpacked it. You now hold the sensor's whole file system without touching a sensor.
 
 The fifth block runs `fwaudit.py`, which looks for what attackers grep for first: stored passwords, plain HTTP downloads, a Telnet daemon, and an updater with no signature check. It prints credential names, never values. If ROOTDIR does not exist or holds no files, for example because binwalk or squashfs-tools is missing and nothing was extracted, it stops with an error instead of printing a clean count.
 
@@ -654,7 +662,7 @@ devices: 4, distinct passwords: 4
 files in the v1.1 image holding any device password: 0
 ```
 
-v1.1 audits clean. The device installed the genuine image and rejected the rest: one flipped bit broke the signature, a valid signature from the wrong key proved nothing, and no signature meant no install. Four freezers got four distinct random passwords, none in the image. Leak one sensor and you lose one sensor, not the fleet.
+Version 1.1 audits clean. The device installed the genuine image and rejected the rest: one flipped bit broke the signature, a valid signature from the wrong key proved nothing, and no signature meant no install. Four freezers got four distinct random passwords, none in the image. Leak one sensor and you lose one sensor, not the fleet.
 
 What this did not prove: `fwaudit.py` is a grep, and a comment mentioning `fw-verify` would pass it, so a clean audit means "nothing obvious," not "safe." The check is only as strong as the vendor's private key: keep it in a hardware security module ([Managing keys and secrets](lesson:key-management)), not on a build server. A signature does not stop rollback to an older signed image with known holes; the IETF's firmware update architecture, RFC 9019, says a device shown an old but valid image "must not be tricked into installing" it, so a sound updater also checks a version number and refuses older ones. The first signed release must reach v1.0 devices through the old path or a service visit. And the device must verify in code an attacker cannot replace; [Hardware attacks and tamper evidence](lesson:hardware-attacks) covers that side.
 
@@ -669,7 +677,7 @@ The FCC's U.S. Cyber Trust Mark is a voluntary labeling program for consumer wir
 ### Check your understanding
 
 1. Mirai logged in with 62 username and password pairs. Why did that list work on hundreds of thousands of different devices, and why is the PF-T100's `mqtt_pass` still a default credential although no customer ever typed it?
-2. freezer01's setpoint publish under MQTT 3.1.1 returned rc 0. Did it work, how could you tell, and where should an operator look for such attempts?
+2. The `freezer01` setpoint publish under MQTT 3.1.1 returned rc 0. Did it work, how could you tell, and where should an operator look for such attempts?
 3. A colleague proposes that the sensor download the image, its signature and the vendor's public key from the update server, then verify before installing. What is wrong with that design?
 
 ## Common mistakes
@@ -750,7 +758,7 @@ listener on 18834 after stop: 0
 
 Expected: freezer02's own reading returns rc 0 and reaches the ops subscriber. Its publish to freezer01's topic also returns rc 0; only the MQTT 5 line adds "Not authorized," and the subscriber's list has no freezer01 line. The last line reads 0: the broker is gone.
 
-If it differs: "port 18834 is busy" means a broker from an earlier attempt is still running; see the last step of this section. "... is missing: install it first" means the tools are not installed; run the block in Tools for this lesson. A "No such file" error for `auth.conf`, or rc 5 on every publish, means the files from the second worked-example block are missing or were changed; rerun that block. rc 127 means the shell could not find mosquitto_pub at all.
+If it differs: "port 18834 is busy" means a broker from an earlier attempt is still running; see the last step of this section. "... is missing: install it first" means the tools are not installed; run the block in Tools for this lesson. A "No such file" error for `auth.conf`, or rc 5 on every publish, means the files from the second worked-example block are missing or were changed; rerun that block. Return code 127 means the shell could not find mosquitto_pub at all.
 
 **Part 2: A read-only dashboard account**
 
@@ -973,9 +981,9 @@ If a port still shows 1 after a minute, something outside this lesson holds it; 
 
 **Try it answers.**
 
-1. freezer02's own reading arrived (rc 0). Its publish to freezer01's topic returned rc 0 under MQTT 3.1.1 and printed `Warning: Publish 1 failed: Not authorized.` under MQTT 5, and the ops subscriber received only `coldstore/freezer02/temp FAKE:-80.2`. **The `%u` pattern rule stopped one valid sensor from posing as another.** Without it, one stolen device credential could fake every freezer's reading.
+1. The `freezer02` reading arrived (rc 0). Its publish to freezer01's topic returned rc 0 under MQTT 3.1.1 and printed `Warning: Publish 1 failed: Not authorized.` under MQTT 5, and the ops subscriber received only `coldstore/freezer02/temp FAKE:-80.2`. **The `%u` pattern rule stopped one valid sensor from posing as another.** Without it, one stolen device credential could fake every freezer's reading.
 2. The dashboard's setpoint publish printed `Not authorized`, and its `coldstore/#` subscription received only `coldstore/freezer01/temp FAKE:-79.9`, not Kofi's setpoint. **The broker filtered by the access list, not by the subscription.** Asking for everything got the dashboard only what its rule allows.
-3. binwalk found the squashfs at `4096` (0x1000), xz-compressed, after a 4 KiB header; `unsquashfs -o 4096` unpacked 4 files. The install step printed `REJECTED door-2.3.img: no signature`. The audit found three things: `support_password` in a CGI script, the update source over plain HTTP in `/etc/updater.conf`, and `pull-update` fetching with no signature check. **The update URL sat in a settings file, not in the script that uses it.** Audit every file, not just the ones named "update."
+3. The binwalk scan found the squashfs at `4096` (0x1000), xz-compressed, after a 4 KiB header; `unsquashfs -o 4096` unpacked 4 files. The install step printed `REJECTED door-2.3.img: no signature`. The audit found three things: `support_password` in a CGI script, the update source over plain HTTP in `/etc/updater.conf`, and `pull-update` fetching with no signature check. **The update URL sat in a settings file, not in the script that uses it.** Audit every file, not just the ones named "update."
 4. **Do not install; hold the image and go back to the vendor.** A reply that works: "door-2.3.img must not be installed. It has no signature, so our install check rejected it and we cannot tell who built it or whether it was changed. Unpacked at offset 4096, it holds a support password in /www/cgi-bin/support.cgi, and its updater fetches new images over plain HTTP, from an address in /etc/updater.conf, with no signature check. Polar Facilities (FAKE) must send an image signed with a key our controllers already trust, with the password removed and an update path that verifies before it installs. If the site wants it installed sooner, the risk owner for the cold store must accept that in writing, with an end date." Every sentence points to a line of Part 3's output.
 
 ## Sources and further reading

@@ -476,8 +476,11 @@ The reference passes all 507 hidden requests on seed 8. Its findings: the main a
 
 These shortcuts were tried against the same seed, also shown with their real output rather than as a block to run. Each passed the findings checks and failed the service check (`grep -E 'FAIL|RESULT'` keeps only the FAIL and RESULT lines, so the PASS lines aren't shown):
 
+**Linux**
 ```
+# Go to the Mission folder
 cd ~/m21lab/mission
+# Write three versions of the app, each taking one shortcut
 python3 - <<'PY'
 import re, shutil
 from pathlib import Path
@@ -495,6 +498,7 @@ for name, code in cases.items():
     shutil.copytree('submission', 'short-' + name)
     Path('short-' + name, 'app.py').write_text(code)
 PY
+# Check each version and keep only the FAIL and RESULT lines
 for n in unchanged main-only owner-only; do
   echo "--- $n"; python3 mission21.py check state short-$n | grep -E 'FAIL|RESULT'
 done

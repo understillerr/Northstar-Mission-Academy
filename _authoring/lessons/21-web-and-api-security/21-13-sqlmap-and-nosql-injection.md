@@ -25,7 +25,7 @@ Injection also didn't stop at SQL. On May 27, 2021, NVD published CVE-2021-22911
 - Recall parameter binding and input validation from [Injection: when data becomes code](lesson:injection), the catalog, its routes and `blind.py` from [SQL injection in depth](lesson:sql-injection-in-depth), and the firewall from [Errors, headers and verification](lesson:web-hardening).
 - The lab folder `~/m21lab/sqli` from that lesson, with `catalog_app.py`, `lab.sh` and `catlog.py`. If `ls ~/m21lab/sqli/catalog_app.py` reports `No such file or directory`, run that lesson's first block again.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv `~/m21-venv` from [The browser security model](lesson:browser-security). The course's run used Python 3.12.3 and curl 8.5.0 on Ubuntu 24.04 under WSL2 on December 3, 2026.
-- Two pinned Python packages in that venv. sqlmap is the SQL injection testing tool; its PyPI project names the tool's two authors. mongomock is a library that answers MongoDB queries in memory, written for testing code that uses MongoDB's Python driver, so this lesson needs no database server. The next block installs both. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](lesson:browser-security).
+- Two pinned Python packages in that venv. The sqlmap package is the SQL injection testing tool; its PyPI project names the tool's two authors. The mongomock package is a library that answers MongoDB queries in memory, written for testing code that uses MongoDB's Python driver, so this lesson needs no database server. The next block installs both. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](lesson:browser-security).
 
 **Linux**
 
@@ -66,11 +66,11 @@ Joe Doe (`jdoe`) has fixed the catalog and wants proof for the release review. R
 
 Two more options decide how hard it looks. `--level` (1 to 5, default 1) adds payloads and places to inject, such as cookies from level 2. `--risk` (1 to 3, default 1) adds heavier tests: sqlmap's documentation says risk 2 adds heavy time-based queries and risk 3 adds `OR`-based tests, which could change every row if the injected statement were an `UPDATE`. The defaults are deliberately gentle, and that has a cost you'll see.
 
-sqlmap keeps a session file per target, so later runs reuse what earlier ones found; `--flush-session` starts over. `--batch` answers its questions with the defaults. A tester runs it only inside an agreed scope, a subject [Rules of engagement and safety](lesson:rules-of-engagement) covers in full.
+The sqlmap tool keeps a session file per target, so later runs reuse what earlier ones found; `--flush-session` starts over. `--batch` answers its questions with the defaults. A tester runs it only inside an agreed scope, a subject [Rules of engagement and safety](lesson:rules-of-engagement) covers in full.
 
 ### Worked example: a scan, a dump and a clean result
 
-The block keeps the shared options in a variable: no questions, no proxy, and results under `sqlmap-out` in the lab folder. It tests the found catalog's `owner` parameter with three techniques, dumps the `users` table through whatever it found, and runs the same test against the fixed catalog. sqlmap's full output goes to a file each time, and `grep` shows the lines that matter. Last, it counts the found catalog's log lines by client program.
+The block keeps the shared options in a variable: no questions, no proxy, and results under `sqlmap-out` in the lab folder. It tests the found catalog's `owner` parameter with three techniques, dumps the `users` table through whatever it found, and runs the same test against the fixed catalog. The full sqlmap output goes to a file each time, and `grep` shows the lines that matter. Last, it counts the found catalog's log lines by client program.
 
 **Linux**
 
@@ -131,7 +131,7 @@ The last line is the catalog's view: a few dozen requests in seconds, every one 
 
 ### A clean scan isn't proof
 
-sqlmap reports what its chosen tests found. With the default level and risk it doesn't send every test it has, and for a route that leaks nothing but time it needs the tests it holds back.
+The sqlmap tool reports what its chosen tests found. With the default level and risk it doesn't send every test it has, and for a route that leaks nothing but time it needs the tests it holds back.
 
 ### Worked example: the route the default scan missed
 
@@ -185,7 +185,7 @@ So the tool's "not injectable" means "not with these tests." It's good evidence 
 
 ### Check your understanding
 
-1. sqlmap's first run confirmed three techniques. What did it do that you did by hand in the previous lesson, and what does it add?
+1. The first sqlmap run confirmed three techniques. What did it do that you did by hand in the previous lesson, and what does it add?
 2. The default scan of `/api/track` said the parameter doesn't seem injectable. Why was that wrong, and what changed in the run that found it?
 3. Name two signs of a sqlmap run in the catalog's own log, and say which one an attacker can remove easily.
 
@@ -416,9 +416,9 @@ NotImplementedError: The $where operator is not implemented in mongomock yet
 
 The script recovered the 19-character code from yes and no alone. It needed several hundred sign-in attempts, nearly all of them refused, and that is the signal in the log: hundreds of failed sign-ins for one account in a few seconds, each carrying an object where the code should be. The fixed mode refused the first question, because `{"$regex": ...}` isn't a string.
 
-mongomock answered the `$where` query with `NotImplementedError`, so nothing in this lab runs JavaScript. A real MongoDB server would have evaluated it.
+The mongomock library answered the `$where` query with `NotImplementedError`, so nothing in this lab runs JavaScript. A real MongoDB server would have evaluated it.
 
-sqlmap tested both JSON fields and found nothing, on a service you signed in to without a code a few minutes ago. It speaks SQL, and this flaw isn't SQL. A scanner's silence covers only the class of flaw it tests for.
+The sqlmap run tested both JSON fields and found nothing, on a service you signed in to without a code a few minutes ago. It speaks SQL, and this flaw isn't SQL. A scanner's silence covers only the class of flaw it tests for.
 
 ### Worked example: what the firewall sees
 
@@ -544,14 +544,14 @@ That ends the two SQL injection lessons. For the defender, the firewall turned e
 ### Check your understanding
 
 7. How did `nosql_blind.py` learn the access code when the service only answers signed in or refused?
-8. sqlmap found nothing on the sign-in service. What does that result tell you, and what doesn't it tell you?
+8. The sqlmap run found nothing on the sign-in service. What does that result tell you, and what doesn't it tell you?
 9. Through the firewall, sqlmap called the found catalog not injectable. Give one conclusion that's good news for the defender and one that's a trap for the tester.
 
 ## Common mistakes
 
 **Reading "not injectable" as "safe."** The default scan missed the time-only route, and a scan through the firewall missed everything. A clean result covers only the tests that ran and reached the code.
 
-**Running a scanner without thinking about scope and load.** sqlmap sends hundreds of requests, and higher risk levels can change data. Run it only where you have permission, and start with the gentle settings.
+**Running a scanner without thinking about scope and load.** The sqlmap tool sends hundreds of requests, and higher risk levels can change data. Run it only where you have permission, and start with the gentle settings.
 
 **Believing a database without SQL can't be injected.** A query built from objects is injectable when a value can arrive as an object. Check the type of every field before building the query.
 
@@ -710,7 +710,7 @@ If it differs: if every row says sqlmap found it, reread the two worked examples
 
 ## Summary
 
-- sqlmap automates the techniques of the previous lesson: it finds an injectable parameter, identifies the database and dumps tables. Run it only against systems you own or have written permission to test.
+- The sqlmap tool automates the techniques of the previous lesson: it finds an injectable parameter, identifies the database and dumps tables. Run it only against systems you own or have written permission to test.
 - Running the same scan against the flawed build and the fixed build is a retest you can repeat at every release.
 - A clean scan covers only the tests that ran. The defaults missed a time-only flaw that level 3 and risk 2 found, and sqlmap can't see flaws that aren't SQL.
 - A default sqlmap run is loud: dozens to hundreds of requests, its own `User-Agent`, bursts of errors. The `User-Agent` is the one sign an attacker removes with a single option.

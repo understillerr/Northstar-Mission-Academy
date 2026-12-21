@@ -111,7 +111,7 @@
       },
       {
         "type": "fill",
-        "prompt": "Which A+ objective 2.7 item sets the day an account stops working? (three words)",
+        "prompt": "What does A+ objective 2.7 call setting the day an account stops working? (three words)",
         "accepted": [
           "account expiration dates",
           "account expiration date",
@@ -165,8 +165,8 @@
     "Part 3: Work three account tickets": [
       {
         "type": "self",
-        "prompt": "What did you do first for Dan, tnguyen and the caller who wants MFA removed?",
-        "expected": "Dan: call back on the directory number, then unlock and fix the phone; tnguyen: ask manager and HR-Payroll owner to approve, with an end date; MFA caller: no change, verify by directory callback and hand to security as Security, S1.",
+        "prompt": "What did you do first for Dan, Tam Nguyen and the caller who wants MFA removed?",
+        "expected": "Dan: call back on the directory number, then unlock and fix the phone; Tam Nguyen: ask manager and HR-Payroll owner to approve, with an end date; MFA caller: no change, verify by directory callback and hand to security as Security, S1.",
         "explanation": "Each ticket starts with a check before any change."
       }
     ]

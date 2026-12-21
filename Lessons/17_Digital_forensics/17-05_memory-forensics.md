@@ -20,7 +20,9 @@ This lesson builds on these:
 
 `strings` comes in the binutils package. WSL2's Ubuntu 24.04 has it, but the course's Ubuntu Desktop and Server lab guests don't: check with `strings --version`. If it's missing, install it. This changes the system, needs sudo and the network, and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install binutils
 sudo apt install binutils
 ```
 
@@ -47,10 +49,15 @@ Windows keeps track of its own state in kernel data structures: one record per p
 
 Volatility 3 is a Python package on PyPI. Ubuntu 24.04 refuses `pip install` into the system Python with an `externally-managed-environment` error (PEP 668), so it goes into a virtual environment, and a fresh WSL2 Ubuntu may first need the `python3.12-venv` package that `python3 -m venv` depends on. This lesson was checked against version 2.28.2, the current release on PyPI on November 13, 2026. Installing is optional: the Volatility output in this lesson's last worked example was captured for you from a Windows 11 lab VM, and no exercise depends on the install. If you want it for your own Windows lab, the commands below need the network, and the first one changes the system; run them only in WSL2 or the lab guest:
 
+**Linux**
 ```
+# Install the Python venv module
 sudo apt install python3.12-venv
+# Make a virtual environment in ~/vol3
 python3 -m venv ~/vol3
+# Install the pinned Volatility version into it
 ~/vol3/bin/pip install volatility3==2.28.2
+# Print the help text, which proves Volatility runs
 ~/vol3/bin/vol -h
 ```
 
@@ -260,8 +267,11 @@ The models above are tidy. Real images aren't, so here is what Volatility 3 vers
 
 The image was taken from outside the guest. VirtualBox's own command writes the VM's memory to a file from the host, so nothing has to be installed or run inside the machine being captured, and the hash was recorded before anything else touched the file:
 
+**Windows PowerShell**
 ```
+# Write the running VM's memory to a file
 VBoxManage debugvm "Win11-Eval" dumpvmcore --filename win11-eval.elf
+# Record the file's SHA-256
 Get-FileHash win11-eval.elf -Algorithm SHA256
 ```
 
@@ -469,20 +479,23 @@ Purpose: run Volatility yourself on a real Windows memory image and say, for eac
 
 Do: you need the Windows 11 evaluation VM from earlier modules, powered on and sitting at the lock screen, and the `~/vol3` environment from the start of this lesson. First take the image from outside the guest, on Windows, in PowerShell, exactly as the worked example did, then record its hash before anything else reads it (put your VM's name in place of `Win11-Eval`, and make the `mem` folder first with `mkdir $HOME\mem`):
 
+**Windows PowerShell**
 ```
+# Write the running VM's memory to a file
 & "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" debugvm "Win11-Eval" dumpvmcore --filename "$HOME\mem\win11-eval.elf"
+# Record the file's SHA-256
 Get-FileHash "$HOME\mem\win11-eval.elf" -Algorithm SHA256
 ```
 
-Then, in WSL2, run five plugins and keep each one's output in its own file. Put your image's path in `IMG`: a file in `C:\Users\<you>\mem` is `/mnt/c/Users/<you>/mem/win11-eval.elf` from Linux. The block below is the course's run, on the image the worked example used. It takes several minutes; each line appears when a plugin finishes.
+Then, in WSL2, run five plugins and keep each one's output in its own file. Put your image's path in `IMG`: a file in `C:\Users\<you>\mem` is `/mnt/c/Users/<you>/mem/win11-eval.elf` from Linux, so change `<you>` to your Windows user name. The output below is from the course's own image, the one the worked example used. The block takes several minutes; each line appears when a plugin finishes.
 
 **Linux**
 
 ```bash
 # Make a folder for your own image's results and move into it
 mkdir -p ~/m17lab/own && cd ~/m17lab/own
-# Put your memory image's path here (this is the course's; use yours)
-IMG="/mnt/d/VirtualBox VMs/_mem/win11-eval-20261114.elf"
+# Put your memory image's path here (change <you> to your Windows user name)
+IMG="/mnt/c/Users/<you>/mem/win11-eval.elf"
 # For each of five Volatility plugins:
 for p in windows.info windows.pslist windows.cmdline windows.netstat windows.malware.malfind; do
   # Run it on the image quietly (-q, -f = the image file), saving its output and errors in its own file

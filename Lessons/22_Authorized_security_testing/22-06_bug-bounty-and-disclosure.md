@@ -43,6 +43,8 @@ Scope is a list, and nothing outside it is authorized. Bugcrowd's advice is blun
 
 ### Worked example: read the contact files and the scope
 
+From this lesson on, the blocks run in your own shell instead of inside parentheses. Paste each block whole: its `cd` stays in effect afterward, and a server it starts runs until the block's `kill` line.
+
 The block writes Ridgeline's lab program, two checkers and the helpers, then reads both of Ridgeline's security.txt files, downloads its scope file, and asks the scope checker about eight names and one finding type.
 
 **Linux**

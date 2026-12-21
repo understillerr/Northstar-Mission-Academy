@@ -334,7 +334,7 @@ To finish, write three things: one sentence from your test that is an observatio
 6. **When an attack is a possible explanation and the test would destroy evidence.** Restarting or reinstalling can erase what investigators need. Preserve the evidence first.
 7. **(a) Observation**, if read directly from a log. **(b) Inference**: a login from abroad could be a compromise, the user traveling, or a remote-access service (VPN) that makes the login appear to come from somewhere else. **(c) Observation**, if read from the account's audit log.
 8. **So others don't repeat the work, and can reopen it if new evidence appears.** It also shows readers you considered alternatives, which makes the finding more trustworthy.
-9. **It mixes a likelihood word and a confidence level in one sentence.** Readers can't tell whether "likely" or "high confidence" is the claim. Use one: "The account was likely compromised," or "We have high confidence the account was compromised," and explain the basis.
+9. **It mixes a likelihood word and a confidence level in one sentence.** Readers can't tell whether "likely" or "high confidence" is the claim. Give each its own sentence and explain the basis: "The account was likely compromised. Our confidence in that judgment is high, because..."
 
 **Try it answers.**
 

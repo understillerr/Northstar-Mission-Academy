@@ -33,7 +33,9 @@ This lesson uses ideas from earlier lessons:
 - How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). Use it on `dnsd.py`, `smtp_talk.py` and the lab script in this lesson before you run them.
 - The lab's test mail server comes from the `python3-aiosmtpd` package, and WSL2 Ubuntu 24.04 doesn't include it. If `python3 -c 'import aiosmtpd'` prints an error, install it once with the command below (this one step needs `sudo`). It adds a Python library and its documentation files, starts nothing at boot, and this lesson runs the server only inside the lab.
 
+**Linux**
 ```
+# Install aiosmtpd
 sudo apt install python3-aiosmtpd
 ```
 
@@ -447,7 +449,9 @@ reading from file smtp.pcap, link-type EN10MB (Ethernet), snapshot length 262144
 15:02:16.371562 IP 10.20.40.25.25 > 10.20.30.70.43024: Flags [P.], seq 129:138, ack 249, win 64, options [nop,nop,TS val 3671770485 ecr 2783597314], length 9: SMTP: 221 Bye
 ```
 
-tcpdump decodes the SMTP text at the end of most lines, so you can read the conversation, addresses and all, from the capture alone. Some lines show less than they carried: the client segment that shows only `To:` (121 bytes in this run) carried the rest of the headers and the body, and in some runs tcpdump prints no text after the server's first line, the greeting. `tcpdump -A` prints every byte, as you'll see in Try it. Anyone who can capture on the path can do the same, which is why mail between servers should use STARTTLS and mail from users should use 587 or 465 with TLS. Between servers STARTTLS is usually optional, so an attacker on the path who deletes the server's `STARTTLS` offer can push both sides back to plain text; MTA-STS (RFC 8461) lets a domain tell senders to refuse delivery without a trusted TLS connection. There's nothing to remove afterward: the lab ended with the command that built it, and only `smtpd.log`, `smtp.pcap` and the empty `resolv.lab` stay behind in the lesson folder.
+tcpdump decodes the SMTP text at the end of most lines, so you can read the conversation, addresses and all, from the capture alone. Some lines show less than they carried: the client segment that shows only `To:` (121 bytes in this run) carried the rest of the headers and the body, and in some runs tcpdump prints no text after the server's first line, the greeting. `tcpdump -A` prints every byte, as you'll see in Try it. Anyone who can capture on the path can do the same, which is why mail between servers should use STARTTLS and mail from users should use 587 or 465 with TLS.
+
+Between servers STARTTLS is usually optional, so an attacker on the path who deletes the server's `STARTTLS` offer can push both sides back to plain text; MTA-STS (RFC 8461) lets a domain tell senders to refuse delivery without a trusted TLS connection. There's nothing to remove afterward: the lab ended with the command that built it, and only `smtpd.log`, `smtp.pcap` and the empty `resolv.lab` stay behind in the lesson folder.
 
 ### Worked example: reading Received headers
 

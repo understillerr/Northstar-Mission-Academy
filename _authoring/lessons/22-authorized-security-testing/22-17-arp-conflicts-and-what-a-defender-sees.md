@@ -30,8 +30,11 @@ You build a small switched network in your WSL2 with network namespaces: a switc
 
 Everything runs in your WSL2 Ubuntu 24.04 terminal; nothing needs the lab VMs. arpwatch isn't installed in WSL2 Ubuntu, so install it first, if you haven't already. The install also starts Ubuntu's own arpwatch service, which this lesson never uses, so turn that off in the same sitting. Both lines need sudo and the internet:
 
+**Linux**
 ```
+# Install arpwatch
 sudo apt install arpwatch
+# Stop the arpwatch service now and keep it from starting at boot
 sudo systemctl disable --now arpwatch.service
 ```
 

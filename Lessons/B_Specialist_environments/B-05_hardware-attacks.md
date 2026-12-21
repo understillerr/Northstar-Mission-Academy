@@ -247,7 +247,7 @@ The door controller fails three ways: JTAG open, a root shell on the serial cons
 
 ### The problem
 
-On May 12, 2027 an access switch at the Cold Store failed. polar-vendor shipped a replacement the same day and Kofi Okafor's (`kokafor`) team put it in the rack. On May 14 Joe holds the receiving inspection and Pat asks two questions: is this switch what the vendor says it is, and can we prove what booted on the engineering workstation that manages it?
+On May 12, 2027 an access switch at the Cold Store failed. The vendor, Polar, shipped a replacement the same day and Kofi Okafor's (`kokafor`) team put it in the rack. On May 14 Joe holds the receiving inspection and Pat asks two questions: is this switch what the vendor says it is, and can we prove what booted on the engineering workstation that manages it?
 
 ### Counterfeits are a security problem
 
@@ -269,7 +269,9 @@ That signature is the quote. In attestation, the verifier sends a fresh random n
 
 The lab uses swtpm, a software TPM 2.0, with tpm2-tools to talk to it. To install them on your own Ubuntu 24.04 machine (gpg and Python are already there), run the command below. It changes your system, needs internet and your sudo password, and is for WSL2 only:
 
+**Linux**
 ```
+# Install the software TPM, its setup tools and the TPM 2.0 tools, without the optional extras
 sudo apt-get install --no-install-recommends swtpm swtpm-tools tpm2-tools
 ```
 
@@ -281,7 +283,7 @@ The course machine used `--no-install-recommends`, in one install for the whole 
 
 It starts a fresh swtpm on 127.0.0.1:2321, measures three FAKE components (firmware into PCR 0, boot loader and kernel into PCR 4, a simplified layout: on a real PC, PCR 0 holds many firmware measurements, PCR 4 holds the boot loader, and where the kernel is measured depends on the boot loader, for example PCR 9 when GRUB loads it), extends each digest and writes the event log. Then it creates an endorsement key and an attestation key, flushing the TPM's temporary objects after each (with no resource manager, the quote fails without the flush), quotes PCRs 0 and 4 over the verifier's nonce and checks the quote. It prints only return codes, since keys and signatures change every run.
 
-Before it starts anything, it stops with a line naming the missing package if swtpm or tpm2-tools is not installed, and with 'port N or N+1 is busy: stop the old swtpm first' if a port is already in use. swtpm runs under `timeout 120`, so even an interrupted run cannot leave it listening for more than two minutes.
+Before it starts anything, it stops with a line naming the missing package if swtpm or tpm2-tools is not installed, and with 'port N or N+1 is busy: stop the old swtpm first' if a port is already in use. The software TPM, `swtpm`, runs under `timeout 120`, so even an interrupted run cannot leave it listening for more than two minutes.
 
 The nonce is fixed and FAKE so the output repeats; a real verifier picks a fresh random one. The block writes it as hex digits: Python's `.hex()` turns the bytes of a short FAKE text into two hex digits per byte, the form `tpm2_quote -q` accepts.
 
@@ -625,7 +627,7 @@ The original switch passes all seven checks. The replacement fails four: a broke
 
 **Trusting the event log.** The log is a plain file. Trust it only after it replays to PCR values in a quote you verified with your own fresh nonce.
 
-**Treating a software TPM as a root of trust.** swtpm runs the real commands but keeps its secrets in a folder. Use it to learn and test, never to protect anything.
+**Treating a software TPM as a root of trust.** The software TPM, `swtpm`, runs the real commands but keeps its secrets in a folder. Use it to learn and test, never to protect anything.
 
 **Accepting a vendor's statement as an inspection.** "Debug ports are disabled" is a claim until someone checks a sample. Record which is which.
 
@@ -637,7 +639,7 @@ This exercise takes about 25 minutes. Parts 1 and 3 run in `~/mBlab/hw` and Part
 
 Purpose: read `audit_debug.py` verdicts on a record that says nothing about where it came from.
 
-Do: polar-vendor ships a replacement HMI panel, cs-hmi-02, with a record that documents nothing about where its details came from. Audit it, then decide whether it may be installed.
+Do: Polar ships a replacement HMI panel, cs-hmi-02, with a record that documents nothing about where its details came from. Audit it, then decide whether it may be installed.
 
 **Linux**
 
@@ -675,7 +677,7 @@ If it differs: `No such file or directory` means you are not in `~/mBlab/hw` or 
 
 Purpose: see why a signature must cover the exact file whose list you trust.
 
-Do: polar-vendor emails an "updated manifest" that adds a line for the replacement switch's image, together with the original signature file. The block copies the signed manifest to `manifest-vendor-email.txt`, appends the new line to the copy (the original stays untouched) and checks cs-sw-02 against the copy. Each run starts from a fresh copy, so running it twice is safe.
+Do: Polar emails an "updated manifest" that adds a line for the replacement switch's image, together with the original signature file. The block copies the signed manifest to `manifest-vendor-email.txt`, appends the new line to the copy (the original stays untouched) and checks cs-sw-02 against the copy. Each run starts from a fresh copy, so running it twice is safe.
 
 **Linux**
 

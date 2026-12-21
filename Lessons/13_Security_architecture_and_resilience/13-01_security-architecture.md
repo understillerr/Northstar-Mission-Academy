@@ -23,8 +23,11 @@ This lesson builds on these:
 
 This changes the system: run it only in WSL2 or the lab guest.
 
+**Linux**
 ```
+# Get the newest package lists
 sudo apt update
+# Install jq
 sudo apt install jq
 ```
 

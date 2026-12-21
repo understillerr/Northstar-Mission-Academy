@@ -22,7 +22,9 @@ This lesson uses ideas from earlier lessons:
 - Two Try it parts use free network labs outside WSL. Part 6 uses GNS3 with its GNS3 VM in VirtualBox; the PC & lab setup page "GNS3" walks through the install. Part 7 uses Cisco's free DevNet sandbox for Cisco Modeling Labs (CML), which needs a free Cisco.com account and a reservation of up to 2 days; the setup page "Cisco Modeling Labs (CML) sandbox" explains it. If you can't run one of them yet, work from its outputs in Check your answers.
 - How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Use it on the lab scripts and `server.py` in this lesson before you run them.
 
+**Linux**
 ```
+# Install nftables, tracepath and tcpdump
 sudo apt install nftables iputils-tracepath tcpdump
 ```
 

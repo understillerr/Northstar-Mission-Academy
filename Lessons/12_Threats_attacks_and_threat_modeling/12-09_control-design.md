@@ -381,7 +381,9 @@ Now the uncomfortable part. If the budget is only 5, a quick check of every comb
 
 This exercise takes about 45 minutes. Work in `~/m12lab/control-design`. The parts use files the worked examples made there: `settings.py`, `authz.py`, `testset.jsonl`, `testrule.sh`, `portal-risks.json` and `residual.py`. If you open a new terminal, run `cd ~/m12lab/control-design` first. If a file is missing, re-run the worked-example block that creates it; every block is safe to run again. Parts 3 to 5 need `jq`. If it's missing, install it (the next command changes the system; use it in WSL2 or the lab guest only), or answer those parts from the captured outputs in the lesson and under Check your answers:
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

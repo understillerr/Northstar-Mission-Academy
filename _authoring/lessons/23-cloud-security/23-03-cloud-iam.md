@@ -32,15 +32,21 @@ First, Ubuntu's `python3-venv` package, which lets Python create a venv. Skip it
 
 Warning: this command changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only.
 
+**Linux**
 ```
+# Install the Python venv module
 sudo apt install python3-venv
 ```
 
 Second, the venv itself. These lines change only your home folder, need no sudo, and need internet once for the download:
 
+**Linux**
 ```
+# Make the module's folder
 mkdir -p ~/m23lab
+# Make a virtual environment in it
 python3 -m venv ~/m23lab/venv
+# Install the pinned moto and boto3 versions into it
 ~/m23lab/venv/bin/pip install 'moto[s3,iam]==5.2.5' 'boto3==1.43.126'
 ```
 

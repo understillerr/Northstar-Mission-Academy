@@ -31,15 +31,21 @@ portal-export has a reviewed image, hardened run settings and a scoped service a
 
 Check the two Python packages with `python3 -c 'import yaml, cryptography'`. If it prints `ModuleNotFoundError`, every block that uses them stops with the same error, so install them first. This line changes the system, needs the internet and your sudo password, and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install PyYAML and Python's cryptography package
 sudo apt install python3-yaml python3-cryptography
 ```
 
 Try it Part 6 alone needs one more thing: sigma-cli with its SQLite backend in `~/sigma-venv`, from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), which also taught testing a Sigma rule against positive and negative samples. If you built `~/sigma-venv` there, you have it. If not, these lines build it with the versions Part 6 was tested with on November 14, 2026 (sigma-cli 4.0.1, pySigma 2.1.0, pySigma-backend-sqlite 2.1.1, in WSL2 Ubuntu 24.04.5 with Python 3.12.3). The first line changes the system, asks for your sudo password and is for WSL2 or the lab guest only. The other two change only your home folder. All three need internet access. Without them, read Part 6's captured output.
 
+**Linux**
 ```
+# Install the Python venv module
 sudo apt install python3-venv
+# Make a virtual environment for the Sigma tools
 python3 -m venv ~/sigma-venv
+# Install the pinned Sigma tools into it
 ~/sigma-venv/bin/pip install sigma-cli==4.0.1 pysigma==2.1.0 pysigma-backend-sqlite==2.1.1
 ```
 
@@ -288,7 +294,7 @@ Joe Doe's (`jdoe`) version violated baseline itself, through the NET_ADMIN capab
 
 The picture puts the two worked examples' results side by side: what admission lets start, and what the network policies let connect.
 
-![The cluster-level gates from the lesson's worked examples. API requests: after authentication and RBAC, Pod Security Admission checks the portal namespace's labels, enforce baseline and warn restricted. jdoe's Deployment, which adds NET_ADMIN and sets seccomp Unconfined, has its Pods rejected by baseline; the plain Deployment is admitted with a warning that it would fail restricted; the fixed one is admitted silently. Pod traffic: NetworkPolicy, enforced only by a network plugin that supports it. With dana's default-deny-ingress and api-from-portal policies in research, the portal Pods reach research-api on 8443 but not research-db on 5432, and research-api is blocked from research-db too, because default deny isolates every Pod in the namespace](assets/24-04-gates.svg)
+![The cluster-level gates from the lesson's worked examples. API requests: after authentication and RBAC, Pod Security Admission checks the portal namespace's labels, enforce baseline and warn restricted. Joe's Deployment, which adds NET_ADMIN and sets seccomp Unconfined, has its Pods rejected by baseline; the plain Deployment is admitted with a warning that it would fail restricted; the fixed one is admitted silently. Pod traffic: NetworkPolicy, enforced only by a network plugin that supports it. With Dana's default-deny-ingress and api-from-portal policies in research, the portal Pods reach research-api on 8443 but not research-db on 5432, and research-api is blocked from research-db too, because default deny isolates every Pod in the namespace](assets/24-04-gates.svg)
 
 ### Check your understanding
 
@@ -421,18 +427,25 @@ The tag was refused before any signature check: a tag can move, so there is noth
 
 ### Worked example: the same check with cosign
 
-cosign is the Sigstore project's signing tool. By default it uploads a record of each signature to Rekor, the project's public transparency log, which anyone can read and which only grows. That is right for a real release and wrong for a lab: never put practice signatures in a public log. Two choices keep this block on your machine: a local key pair, and a signing config that names no log and no timestamp service. Ubuntu 24.04 has no cosign package (Ubuntu's archive has one only from 26.04 on, at version 2.6.2), so install the release binary once, in your home folder. These six lines change only your home folder, need no sudo, and download about 146 MB from GitHub once:
+The cosign program is the Sigstore project's signing tool. By default it uploads a record of each signature to Rekor, the project's public transparency log, which anyone can read and which only grows. That is right for a real release and wrong for a lab: never put practice signatures in a public log. Two choices keep this block on your machine: a local key pair, and a signing config that names no log and no timestamp service. Ubuntu 24.04 has no cosign package (Ubuntu's archive has one only from 26.04 on, at version 2.6.2), so install the release binary once, in your home folder. These commands change only your home folder, need no sudo, and download about 146 MB from GitHub once:
 
+**Linux**
 ```
+# Make a folder for programs and one for the download
 mkdir -p ~/.local/bin ~/m24lab/cosign-dl && cd ~/m24lab/cosign-dl
+# Download cosign
 curl -fsSLO https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign-linux-amd64
+# Download the project's list of checksums
 curl -fsSLO https://github.com/sigstore/cosign/releases/download/v3.1.4/cosign_checksums.txt
+# Check the download against its line in that list
 grep ' cosign-linux-amd64$' cosign_checksums.txt | sha256sum -c -
+# Copy it to your programs folder and make it runnable
 install -m 0755 cosign-linux-amd64 ~/.local/bin/cosign
+# Print the version, which proves it runs
 ~/.local/bin/cosign version 2>&1 | grep GitVersion
 ```
 
-The fourth line must print `cosign-linux-amd64: OK` and the last one `GitVersion:    v3.1.4`. The checksum file comes from the same release page as the program, so it catches a damaged download, not a tampered release. The stronger check is the release's own signature: each binary has a Sigstore bundle beside it on the release page (`cosign-linux-amd64.sigstore.json`), and Sigstore's installation page, under "Verifying Cosign Releases", shows how to check it with `cosign verify-blob` against the identity the project signs with. This lab does not run that check, because Sigstore's steps fetch the project's signing key and trusted root from Sigstore's TUF repository over the network. When this lesson was last tested, on November 13, 2026, these lines installed v3.1.4, still the latest release that day: the program was 145,688,404 bytes with SHA-256 `424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa`. On an ARM computer, replace `cosign-linux-amd64` with `cosign-linux-arm64` in lines 2, 4 and 5. Without internet access, skip the install: the next block then prints `cosign is not installed: ...` and stops cleanly, and nothing later in the lesson needs cosign.
+The checksum command must print `cosign-linux-amd64: OK` and the last one `GitVersion:    v3.1.4`. The checksum file comes from the same release page as the program, so it catches a damaged download, not a tampered release. The stronger check is the release's own signature: each binary has a Sigstore bundle beside it on the release page (`cosign-linux-amd64.sigstore.json`), and Sigstore's installation page, under "Verifying Cosign Releases", shows how to check it with `cosign verify-blob` against the identity the project signs with. This lab does not run that check, because Sigstore's steps fetch the project's signing key and trusted root from Sigstore's TUF repository over the network. When this lesson was last tested, on November 13, 2026, these lines installed v3.1.4, still the latest release that day: the program was 145,688,404 bytes with SHA-256 `424e2c97d0b45fd7a6b608a87f090f35633f4c23ece5f092d48bba11aaf4bbfa`. On an ARM computer, replace `cosign-linux-amd64` with `cosign-linux-arm64` in the download, checksum and `install` commands. Without internet access, skip the install: the next block then prints `cosign is not installed: ...` and stops cleanly, and nothing later in the lesson needs cosign.
 
 The block signs the same FAKE manifest text whose digest `sign.py` admitted. The key passphrase is a FAKE value passed in `COSIGN_PASSWORD`; a real one never sits in a script. The keys are random, so your key and signature bytes differ from run to run while the lines below stay the same.
 
@@ -584,7 +597,7 @@ Joe's deployment and Dana's config read are normal. The anonymous `/version` req
 
 ### Runtime visibility
 
-The audit log only sees requests to the Kubernetes API. Everything a compromised container does without the API, such as starting a shell, downloading a tool or connecting to a database directly, never appears there. Runtime visibility means watching process starts, file changes and network connections inside containers on each node, usually with a security agent that observes system calls. The useful rules are about what is unusual for a workload: portal-export has no shell in its image and never starts one, so a shell process in it is an alert. Network policy decides what is allowed; runtime visibility tells you what was attempted.
+The audit log only sees requests to the Kubernetes API. Everything a compromised container does without the API, such as starting a shell, downloading a tool or connecting to a database directly, never appears there. Runtime visibility means watching process starts, file changes and network connections inside containers on each node, usually with a security agent that observes system calls. The useful rules are about what is unusual for a workload: portal-export never starts a shell, so a shell process in it is an alert. Network policy decides what is allowed; runtime visibility tells you what was attempted.
 
 ### Supported versions and version skew
 

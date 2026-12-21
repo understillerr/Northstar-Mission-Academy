@@ -22,7 +22,9 @@ This lesson builds on these:
 - A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Run the blocks in order in one terminal: the first one creates and enters `~/m14lab/log-pipeline`, and every file a later block reads comes from an earlier block. Nothing here needs `sudo`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1, util-linux logger 2.39.3) in November 2026.
 - `python3`, `logger` (part of util-linux, already installed) and `jq`. If `jq --version` fails, install it first, as in [What to log and why](14-01_log-sources.md) (Lesson 14.1):
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

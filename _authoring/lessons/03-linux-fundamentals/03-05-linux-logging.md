@@ -393,7 +393,9 @@ On the WSL2 Ubuntu 24.04 system used for this course (kernel 6.18.58.1, checked 
 
 That's also why the commands below weren't run in WSL2. Run them in your Ubuntu lab VM; they need `sudo`. The one event shown in Step 3 comes from the lab guest used for this course. Install the package there first:
 
+**Linux**
 ```
+# Install the audit daemon
 sudo apt install auditd
 ```
 
@@ -402,8 +404,11 @@ sudo apt install auditd
 **Linux**
 
 ```
+# Watch /etc/passwd for writes and attribute changes, tagged identity
 sudo auditctl -w /etc/passwd -p wa -k identity
+# Watch /etc/shadow the same way
 sudo auditctl -w /etc/shadow -p wa -k identity
+# List the rules that are loaded
 sudo auditctl -l
 ```
 
@@ -416,6 +421,7 @@ The `-p wa` means "record writes and attribute changes." Reads aren't included, 
 **Linux**
 
 ```
+# Show recent events tagged identity, with names instead of numbers (-i)
 sudo ausearch -k identity -i -ts recent
 ```
 
@@ -655,11 +661,17 @@ Purpose: write a watch rule, trigger it, and find the event by its search key.
 
 Do: these commands need `sudo` and change the running audit rules, so they are for your Ubuntu lab guest with the `auditd` package installed, not for WSL2. Take a snapshot first if you want an easy way back.
 
+**Linux**
 ```
+# Watch /etc/hosts for writes, tagged hosts
 sudo auditctl -w /etc/hosts -p w -k hosts
+# List the rules that are loaded
 sudo auditctl -l
+# Update the file's timestamps, which counts as opening it for writing
 sudo touch /etc/hosts
+# Show recent events tagged hosts
 sudo ausearch -k hosts -i -ts recent
+# Remove the practice rule
 sudo auditctl -D -k hosts
 ```
 

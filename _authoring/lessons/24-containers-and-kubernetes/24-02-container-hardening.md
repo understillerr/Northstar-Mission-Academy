@@ -29,7 +29,9 @@ The lesson for a reviewer is that a container's defaults and its runtime options
 
 The mkroot and read-only blocks need the busybox program at `/usr/bin/busybox`, which Ubuntu's busybox-static package provides (the test system already had version 1:1.36.1-6ubuntu3.1). If `ls /usr/bin/busybox` says it is missing, install the package. This changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install busybox-static
 sudo apt install busybox-static
 ```
 

@@ -21,7 +21,9 @@ This lesson is educational, not legal advice. It states what each rule says, fro
 
 Warning: the next command changes the system, needs internet and the sudo password, and is for WSL2 or the lab guest only; on the test system it was already installed.
 
+**Linux**
 ```
+# Install the time zone database
 sudo apt install tzdata
 ```
 
@@ -445,7 +447,9 @@ notes:
 conclusion phrases in outputs: 0
 ```
 
-The GDPR deadline lands on a Saturday, because hours run through weekends. The SEC count skips the weekend and Washington's Birthday, Monday, February 15, and lands on February 18. The HIPAA dates are ceilings, and with no state above 500 residents there is no media date. HIPAA and Arizona count from the trigger's UTC calendar date. HIPAA's clock starts on the first day the breach is known (164.404(a)(2)), and an evening discovery in Phoenix is already the next day in UTC, so which local date counts is a question for counsel; the script does not model it. The record file holds the real collection time; the printed view shows `<set at run time>`. Rosa's decision is pending, and the last line counts the lines of questions.txt and clocks.csv that contain any of four conclusion phrases (`grep -ciE` counts matching lines, ignoring case). 0 means none of those four phrases appears, not that no conclusion is worded another way. `|| true` keeps the line from failing, because grep exits with status 1 when nothing matches.
+The GDPR deadline lands on a Saturday, because hours run through weekends. The SEC count skips the weekend and Washington's Birthday, Monday, February 15, and lands on February 18. The HIPAA dates are ceilings, and with no state above 500 residents there is no media date. HIPAA and Arizona count from the trigger's UTC calendar date. HIPAA's clock starts on the first day the breach is known (164.404(a)(2)), and an evening discovery in Phoenix is already the next day in UTC, so which local date counts is a question for counsel; the script does not model it.
+
+The record file holds the real collection time; the printed view shows `<set at run time>`. Rosa's decision is pending, and the last line counts the lines of questions.txt and clocks.csv that contain any of four conclusion phrases (`grep -ciE` counts matching lines, ignoring case). 0 means none of those four phrases appears, not that no conclusion is worded another way. `|| true` keeps the line from failing, because grep exits with status 1 when nothing matches.
 
 The picture lines up the tabletop's five clocks from the worked example, each with the event that starts it.
 

@@ -338,7 +338,7 @@
       },
       {
         "type": "fill",
-        "prompt": "Which file does the first run (domain in lower case) export?",
+        "prompt": "Which file does the first run (domain in lowercase) export?",
         "accepted": [
           "msg-04.eml",
           "message 4"
@@ -350,7 +350,7 @@
         "prompt": "Why does the second run export nothing?",
         "options": [
           "--before excludes every message sent on November 3",
-          "The search is case-sensitive and the message has the domain in lower case",
+          "The search is case-sensitive and the message has the domain in lowercase",
           "The capital letters make the tool search only the subject",
           "The tool skips messages already exported in the first run"
         ],

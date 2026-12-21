@@ -25,7 +25,9 @@ This Mission uses only what Modules 1 to 4 taught. Reread these if anything belo
 
 You need `ip`, `ping`, `curl`, `ss`, `tcpdump`, `python3` and `unshare`. WSL2 Ubuntu 24.04 has all of them except `tcpdump`, which you installed in [Layers and encapsulation](lesson:network-layers). On the Ubuntu lab guest, the lab line also needs Ubuntu's user namespace restriction turned off for the session, with the `sysctl` line from that lesson; without it, `unshare` stops with `Operation not permitted`. `tcpdump` or `curl` may also be missing there. This install is for the lab guest only, and it's the only `sudo` this Mission ever needs:
 
+**Linux**
 ```
+# Install tcpdump and curl
 sudo apt install tcpdump curl
 ```
 

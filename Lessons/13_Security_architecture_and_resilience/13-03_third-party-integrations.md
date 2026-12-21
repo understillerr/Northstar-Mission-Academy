@@ -4,7 +4,9 @@ Module 13: Security architecture and resilience · about 110 minutes · status: 
 
 ## Why this matters
 
-In August 2025, Google's Threat Intelligence Group reported a data-theft campaign that never broke into its victims' systems directly. Between August 8 and at least August 18, 2025, an actor it tracks as UNC6395 used OAuth tokens stolen from Salesloft Drift, a sales chat product that many companies had connected to their Salesforce instances, to export large volumes of data from those instances. The attackers searched the stolen records for more secrets: AWS access keys, passwords and Snowflake tokens. Google's August 28 update widened the picture: tokens for the Drift Email integration had been used on August 9 to read mail in a very small number of Google Workspace accounts. On August 20, Salesloft and Salesforce revoked all of Drift's tokens. Investigators later found that the attacker had been in Salesloft's GitHub account from March to June 2025 and had reached Drift's AWS environment, where it got the OAuth tokens for customers' integrations: the supplier was the way in. At least one target, Okta, said the attempt against its Salesforce instance failed because of IP allowlisting and other token protections.
+In August 2025, Google's Threat Intelligence Group reported a data-theft campaign that never broke into its victims' systems directly. Between August 8 and at least August 18, 2025, an actor it tracks as UNC6395 used OAuth tokens stolen from Salesloft Drift, a sales chat product that many companies had connected to their Salesforce instances, to export large volumes of data from those instances. The attackers searched the stolen records for more secrets: AWS access keys, passwords and Snowflake tokens.
+
+Google's August 28 update widened the picture: tokens for the Drift Email integration had been used on August 9 to read mail in a very small number of Google Workspace accounts. On August 20, Salesloft and Salesforce revoked all of Drift's tokens. Investigators later found that the attacker had been in Salesloft's GitHub account from March to June 2025 and had reached Drift's AWS environment, where it got the OAuth tokens for customers' integrations: the supplier was the way in. At least one target, Okta, said the attempt against its Salesforce instance failed because of IP allowlisting and other token protections.
 
 Each victim had made a reasonable decision: connect a useful product. What they didn't all have was a design for that connection: what it could reach, what its credential was worth, where it could be used from, and how they'd notice and cut it off.
 
@@ -22,7 +24,9 @@ This lesson builds on these:
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Nothing in this lesson needs root once its tools are installed. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1, cryptography 41.0.7) in November 2026.
 - `jq`, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3), and Python's `cryptography` package for the envelope encryption example. `jq --version` and `python3 -c 'import cryptography; print(cryptography.__version__)'` tell you whether they're there. If either is missing, install it. This changes the system: run it in WSL2 or the lab guest only (it needs `sudo`). If you can't install, read along and use the captured outputs in this lesson:
 
+**Linux**
 ```
+# Install jq and Python's cryptography package
 sudo apt install jq python3-cryptography
 ```
 

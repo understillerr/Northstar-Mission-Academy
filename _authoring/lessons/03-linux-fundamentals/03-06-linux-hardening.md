@@ -630,7 +630,9 @@ Expected: in WSL2, the same two results as the worked example: no `lsm` file, th
 
 The next command needs `sudo`, so it's for the lab guest only:
 
+**Linux**
 ```
+# Show which AppArmor profiles are loaded and in which mode
 sudo aa-status
 ```
 
@@ -751,10 +753,15 @@ Then write a five-line rollback plan for updating Northstar Research's portal se
 
 The next commands need `sudo` and change package state, so they're for the lab guest only. Take a named snapshot first, as you did in [Building a safe practice lab](lesson:practice-lab):
 
+**Linux**
 ```
+# Hold nano at its current version
 sudo apt-mark hold nano
+# List the packages on hold
 apt-mark showhold
+# Release the hold
 sudo apt-mark unhold nano
+# List the packages on hold
 apt-mark showhold
 ```
 
@@ -804,7 +811,9 @@ Purpose: checks typed by hand get skipped on a busy day, and they drift from one
 
 Do: first give Ansible a virtual environment of its own in your home folder, so that installing it changes nothing outside that folder. If `python3 -m venv` prints that "the virtual environment was not created successfully because ensurepip is not available", the `python3-venv` package is missing. This command installs software, so run it only in WSL2 or the lab guest, then run the block again:
 
+**Linux**
 ```
+# Install the Python venv module
 sudo apt install python3-venv
 ```
 

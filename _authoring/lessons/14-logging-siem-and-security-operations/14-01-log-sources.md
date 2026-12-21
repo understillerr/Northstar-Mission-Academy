@@ -39,7 +39,9 @@ This lesson builds on these:
 - A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Run the blocks in order in one terminal: the first Linux block creates and enters `~/m14lab/log-sources`, and every file a later block reads comes from an earlier block. Nothing in the labs needs `sudo`; only the jq install below does. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1) in November 2026.
 - `python3`, `jq` and `unzip`. `python3` is already there. If `jq --version` fails, install jq before the labs (it's a small package, the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats)). On Ubuntu 24.04, `jq --version` prints `jq-1.7` even though the package is 1.7.1. `unzip`, which unpacks the recorded attack telemetry in the process-tree example, isn't in the course's WSL2 image; `unzip -v` prints its version if you have it. This command installs both and changes the system: run it only in WSL2 or the lab guest.
 
+**Linux**
 ```
+# Install jq and unzip
 sudo apt install jq unzip
 ```
 

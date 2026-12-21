@@ -255,7 +255,7 @@ if __name__ == '__main__':
 - **For each source**, report the number of failures, the sorted list of user names tried, the first and last timestamps it failed at (copy the log's timestamp text exactly, such as `Oct 28 11:51:27`: the log has no year or zone, so converting it would invent one), whether it's `flagged` (failures at or over the threshold, default 5), and `accepted_after_failure` (the same address later had an `Accepted` line).
 - **User names** are everything between `for ` (after an optional `invalid user `) and the last ` from ` on the line, so a name that itself contains ` from ` is kept whole.
 - **Sort** sources by failures, most first, then by address as text.
-- **Exit codes:** 0 if nothing is flagged, 1 if at least one source is flagged, 2 for bad input (a missing file, a threshold under 1).
+- **Exit codes:** 0 if nothing is flagged, 1 if at least one source is flagged, 2 for bad input (a missing file, a threshold under 1). Malformed lines don't change the exit code here: the team's contract keeps 1 for flagged sources and reports malformed lines on stderr and in `malformed_lines`.
 - **Output** JSON by default, in exactly this shape (example from one run with seed 4127; yours will differ):
 
 ```json

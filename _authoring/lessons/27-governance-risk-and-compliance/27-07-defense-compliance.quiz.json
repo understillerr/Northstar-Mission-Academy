@@ -198,8 +198,8 @@
     "Part 5: Date the status yourself": [
       {
         "type": "self",
-        "prompt": "Write three sentences, each beginning with today's date: the CMMC phase, what a contractor handling CUI must do today, and what has changed since November 15, 2026.",
-        "expected": "On November 15, 2026: the program is paused in Phase 1; a contractor handling CUI must protect it under DFARS 252.204-7012, self-assess against SP 800-171 Revision 2 where its contracts require CMMC Level 2 (Self), and enter and affirm the result in SPRS; the task force's results had not been published. Yours should carry your own date and the address of the page you read.",
+        "prompt": "Write three sentences, each beginning with today's date: the CMMC phase, what a contractor handling CUI must do today, and what has changed since November 19, 2026.",
+        "expected": "On November 19, 2026: the program is paused in Phase 1; a contractor handling CUI must protect it under DFARS 252.204-7012, self-assess against SP 800-171 Revision 2 where its contracts require CMMC Level 2 (Self), and enter and affirm the result in SPRS; the task force's results had not been published. Yours should carry your own date and the address of the page you read.",
         "explanation": "Date every status sentence."
       },
       {

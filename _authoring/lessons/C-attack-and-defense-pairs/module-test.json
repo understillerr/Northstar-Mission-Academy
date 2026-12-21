@@ -302,7 +302,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In the lesson \"Replication rights and the krbtgt key\", what did a TGT issued before both krbtgt resets get?",
+   "prompt": "In the lesson \"Replication rights and the krbtgt key\", after the second krbtgt reset, what did a TGT issued before the first reset get?",
    "options": [
     "A 4724 password reset event",
     "A 5136 change on the domain",

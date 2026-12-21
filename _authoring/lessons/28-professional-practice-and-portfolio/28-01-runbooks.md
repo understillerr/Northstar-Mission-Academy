@@ -169,7 +169,9 @@ T-107  P2  open    ok; SLA due 2027-03-16
 exit code 1
 ```
 
-T-102 says closed, but nothing proves the LIMS review happened, and "done" tells a reader nothing. By the definition of done it is not closed, and it goes back to Joe Doe (`jdoe`). T-103 has two owners, so nobody owns it. T-106 is the SOP-07 retention gap from [Policies and controls](lesson:policies): it was opened on February 20, so its 15-day SLA ran out on March 7, eight days before this check, and it will appear in the monthly report whether anyone likes it or not. The checker only proves an evidence ID exists in the register; whether the evidence actually shows the review was done is still a human judgment. It also counts words the simple way: `.split()` breaks the note at spaces, so "1" and "done" each count as a word, and six meaningless words would pass. And it counts calendar days from the `opened` date and never checks how long a closed ticket took. Real ticketing systems often count business hours and pause the clock while waiting on someone outside the team, so read your own agreement's rules.
+T-102 says closed, but nothing proves the LIMS review happened, and "done" tells a reader nothing. By the definition of done it is not closed, and it goes back to Joe Doe (`jdoe`). T-103 has two owners, so nobody owns it. T-106 is the SOP-07 retention gap from [Policies and controls](lesson:policies): it was opened on February 20, so its 15-day SLA ran out on March 7, eight days before this check, and it will appear in the monthly report whether anyone likes it or not.
+
+The checker only proves an evidence ID exists in the register; whether the evidence actually shows the review was done is still a human judgment. It also counts words the simple way: `.split()` breaks the note at spaces, so "1" and "done" each count as a word, and six meaningless words would pass. And it counts calendar days from the `opened` date and never checks how long a closed ticket took. Real ticketing systems often count business hours and pause the clock while waiting on someone outside the team, so read your own agreement's rules.
 
 ### Shift handoffs
 

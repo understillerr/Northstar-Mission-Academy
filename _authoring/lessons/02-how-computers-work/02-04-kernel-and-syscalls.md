@@ -28,7 +28,9 @@ This lesson explains both: the boundary the kernel enforces, and the search rule
 - You'll run a few commands in a Linux terminal: your everyday WSL2 Ubuntu terminal from [Building a safe practice lab](lesson:practice-lab), a Linux guest in that lab, or a free browser terminal. The outputs shown are from WSL2 Ubuntu 24.04; addresses and counts differ on other machines.
 - The worked examples use `strace`, a free tool that prints the system calls a program makes. If `strace --version` prints a version, it's installed. Otherwise install it once on Ubuntu with the command below. `sudo` runs that one command as the administrator and asks for your password, and `apt install` fetches the tool from Ubuntu's own software archive (Module 3 covers both). If you can't use `sudo` on your machine, read the real traces in this lesson and use the fallback given in Try it. As used in this lesson, strace only watches the program you start from it (it can also attach to a process that is already running, with `-p`, which this lesson never does); it opens no ports and runs no service.
 
+**Linux**
 ```
+# Install strace
 sudo apt install strace
 ```
 
@@ -311,7 +313,7 @@ Then clean up the demo with `rm -r /tmp/demo`. `rm -r` deletes a folder and ever
 
 ## Try it
 
-This exercise takes about 35 minutes. Use your WSL2 terminal or a Linux guest in your lab. No part needs administrator rights, and no part changes your real PATH. Keep a notes file open as you go: part 8 turns your notes into an evidence note.
+This exercise takes about 35 minutes. Use your WSL2 terminal or a Linux guest in your lab. No part needs administrator rights, and no part changes your real PATH. Keep a notes file open as you go: Part 8 turns your notes into an evidence note.
 
 **Part 1: List your PATH in order**
 
@@ -334,7 +336,7 @@ If it differs: an empty line in the output means PATH has an empty entry, and a 
 
 Purpose: a folder in PATH is only a problem if someone other than the administrator can put files in it. This finds those folders.
 
-Do: run this. The `while read -r folder` loop takes the list from part 1 one line at a time and runs `stat` on each folder.
+Do: run this. The `while read -r folder` loop takes the list from Part 1 one line at a time and runs `stat` on each folder.
 
 **Linux**
 
@@ -454,7 +456,7 @@ If it differs: a value in either variable isn't proof of an attack, because some
 
 Purpose: an audit nobody can read or repeat didn't happen. This turns your notes into something a teammate could act on, in the form you learned in [Writing up your work](lesson:technical-writing).
 
-Do: write five to eight lines. Give the date, time and time zone, the machine you checked, the commands you ran, what you observed in parts 1, 2 and 7, what you conclude (is this PATH safe?), and the fix for each finding: move the folder to the end, or remove it.
+Do: write five to eight lines. Give the date, time and time zone, the machine you checked, the commands you ran, what you observed in Parts 1, 2 and 7, what you conclude (is this PATH safe?), and the fix for each finding: move the folder to the end, or remove it.
 
 Expected: a note that names each risky folder with its position and permission string, and that someone else could check by running the same commands.
 

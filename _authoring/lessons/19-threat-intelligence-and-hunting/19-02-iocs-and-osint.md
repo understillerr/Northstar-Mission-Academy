@@ -30,14 +30,19 @@ Think about what that does to a list of bad IP addresses. Each address belonged 
 
 This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet.
 
+**Linux**
 ```
+# Install the Python venv module
 sudo apt install python3-venv
 ```
 
 These two commands change only your home folder (they create `~/stix2-venv`), but pip needs internet to reach PyPI. The versions are the ones this lesson was tested with.
 
+**Linux**
 ```
+# Make a virtual environment for the two libraries
 python3 -m venv ~/stix2-venv
+# Install the two pinned libraries into it
 ~/stix2-venv/bin/pip install stix2==3.0.2 stix2-patterns==2.1.2
 ```
 
@@ -153,7 +158,9 @@ Before acting on 203.0.113.77, Jordan wants to know who it belongs to. And North
 
 **Open-source intelligence (OSINT)** is intelligence produced from publicly available information, such as registration records, certificate logs, public DNS, search engines, code repositories and published reports. Public doesn't mean free of rules. Your lookups can be logged by the service you ask, querying an attacker's own server can warn them, and many sources are wrong in small ways.
 
-The **Registration Data Access Protocol (RDAP)** is the structured, JSON-based replacement for WHOIS, the older plain-text lookup protocol. You use it to look up who registered an IP address range, a domain or an autonomous system number (the number that identifies a network in BGP routing). The query format and responses are defined in RFC 9082 and RFC 9083. For generic top-level domains such as `.com`, ICANN made RDAP the definitive source of registration data on January 28, 2025, and sunset WHOIS. Records live with different registries: IP ranges with the five regional internet registries (RIRs), such as ARIN for North America and APNIC for the Asia-Pacific region, and domains with each top-level domain's registry, such as Verisign for `.com`. RFC 9224 describes bootstrapping: files IANA publishes that say which RDAP server is authoritative for which address range or top-level domain. rdap.org, a free redirect service run by Gavin Brown, uses those IANA files to send a query on to the right registry, or returns 404 when it knows of none.
+The **Registration Data Access Protocol (RDAP)** is the structured, JSON-based replacement for WHOIS, the older plain-text lookup protocol. You use it to look up who registered an IP address range, a domain or an autonomous system number (the number that identifies a network in BGP routing). The query format and responses are defined in RFC 9082 and RFC 9083. For generic top-level domains such as `.com`, ICANN made RDAP the definitive source of registration data on January 28, 2025, and sunset WHOIS.
+
+Records live with different registries: IP ranges with the five regional internet registries (RIRs), such as ARIN for North America and APNIC for the Asia-Pacific region, and domains with each top-level domain's registry, such as Verisign for `.com`. RFC 9224 describes bootstrapping: files IANA publishes that say which RDAP server is authoritative for which address range or top-level domain. rdap.org, a free redirect service run by Gavin Brown, uses those IANA files to send a query on to the right registry, or returns 404 when it knows of none.
 
 ### Rules for sharing
 

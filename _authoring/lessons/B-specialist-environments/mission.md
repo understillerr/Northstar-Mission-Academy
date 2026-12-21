@@ -1222,7 +1222,7 @@ The reference also passed every one of seeds 1 to 500, solving from a copy of ea
 
 A total of 8 to 10 is a plan Pat could take to Kofi. Below 6, rewrite the decisions and verification steps before anything else. At 6 or 7, revise the line with the lowest score first.
 
-**Optional: draw the dependencies.** graphviz renders `dependencies.json` as a graph: services as ellipses, resources as boxes, "needs" as solid arrows, "runs through" as dashed ones, single points of failure in red. Open `deps.svg` in a browser. The block prints counts only. It renders the graph twice and compares the two files with `cmp` to show that the same input gives the same bytes. It needs step 1 of Check your work first; if it prints `dot not found`, install Graphviz as [Physical security and telecom dependencies](lesson:physical-security) shows, or skip this optional part.
+**Optional: draw the dependencies.** Graphviz renders `dependencies.json` as a graph: services as ellipses, resources as boxes, "needs" as solid arrows, "runs through" as dashed ones, single points of failure in red. Open `deps.svg` in a browser. The block prints counts only. It renders the graph twice and compares the two files with `cmp` to show that the same input gives the same bytes. It needs step 1 of Check your work first; if it prints `dot not found`, install Graphviz as [Physical security and telecom dependencies](lesson:physical-security) shows, or skip this optional part.
 
 **Linux**
 

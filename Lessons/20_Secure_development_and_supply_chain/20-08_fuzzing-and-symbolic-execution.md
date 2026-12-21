@@ -21,6 +21,7 @@ Everything runs in your WSL2 Ubuntu 24.04 terminal. You need Clang and its sanit
 **Linux**
 
 ```
+# Install AFL++
 sudo apt install afl++
 ```
 
@@ -29,6 +30,7 @@ angr gets its own Python environment, pinned to the version the course ran. This
 **Linux**
 
 ```
+# Make a virtual environment and install the pinned angr version into it
 python3 -m venv ~/m20angr-venv && ~/m20angr-venv/bin/pip install angr==10.0.8
 ```
 

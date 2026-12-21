@@ -155,7 +155,7 @@
         "type": "choice",
         "prompt": "What is LC-04's new verification step?",
         "options": [
-          "Named accounts with MFA for each polar-vendor engineer",
+          "Named accounts with MFA for each Polar vendor engineer",
           "A new capture showing no office write reaches port 15020",
           "A weekly active scan of the vendor's shared support account",
           "A monthly review of the session record against change tickets"

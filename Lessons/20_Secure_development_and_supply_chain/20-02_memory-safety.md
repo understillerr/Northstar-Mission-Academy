@@ -16,7 +16,9 @@ Northstar's fictional portal work includes a tiny native helper that stores an e
 
 Install Clang and its AddressSanitizer runtime once. This changes the system, so run it only in WSL2 or the lab guest; it needs internet, and `apt` asks for your sudo password.
 
+**Linux**
 ```
+# Install Clang and Clang's sanitizer runtime
 sudo apt install clang libclang-rt-18-dev
 ```
 

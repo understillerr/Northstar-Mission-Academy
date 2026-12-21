@@ -936,7 +936,13 @@ These passed: the reference answer on both seeds, and a submission that carries 
 
 A total of 8 to 10 is a memo Pat could send. At 6 or 7, revise the lines that scored 0 first. Below 6, rewrite the first section before anything else.
 
-Limits of this Mission: every case comes from one small generator with four controls, fixed column names and clean data, so a real evidence set, with missing fields, conflicting exports and people who disagree, is harder; the facts are defined exactly in `rules.json`, while real reviews argue about scope and method first; the loss figures are FAKE estimates averaged over three years, which is a teaching simplification, not a loss model; the 800-53 "fit" is fixed per control by the course, and a real assessor could defend citing a related control; and the checker grades form and numbers, not judgment, so a memo can pass and still be unconvincing.
+Limits of this Mission:
+
+- Every case comes from one small generator with four controls, fixed column names and clean data. A real evidence set, with missing fields, conflicting exports and people who disagree, is harder.
+- The facts are defined exactly in `rules.json`, while real reviews argue about scope and method first.
+- The loss figures are FAKE estimates averaged over three years, which is a teaching simplification, not a loss model.
+- The 800-53 "fit" is fixed per control by the course, and a real assessor could defend citing a related control.
+- The checker grades form and numbers, not judgment, so a memo can pass and still be unconvincing.
 
 ## If your computer can't run a VM
 

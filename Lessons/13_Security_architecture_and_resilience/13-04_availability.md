@@ -22,7 +22,9 @@ This lesson builds on these:
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Nothing in this lesson needs root once `jq` is installed. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1) in November 2026; the MTBF block was run there with GNU Awk 5.2.1 in December 2026.
 - `jq`, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3). `jq --version` tells you whether it's there (Ubuntu 24.04's jq 1.7.1 package prints `jq-1.7`; that's expected). If it's missing, install it. The next command changes the system (it installs software with `sudo`); run it only in WSL2 or the lab guest:
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

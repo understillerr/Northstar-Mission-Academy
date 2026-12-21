@@ -23,7 +23,9 @@ Northstar's board audit committee (FAKE) has asked for a post-incident risk revi
 
 Install openpyxl if you don't have it. This command changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only; on the test system the package was already installed.
 
+**Linux**
 ```
+# Install openpyxl
 sudo apt install python3-openpyxl
 ```
 
@@ -243,7 +245,7 @@ R-01, lookalike phishing of portal users, tops the register. Pat has four option
 
 **Risk treatment** is choosing and carrying out a response to a risk so that what remains is within tolerance, or is formally accepted. IR 8286 Rev. 1 lists four responses for negative risks:
 
-- Accept: live with a risk that is within tolerance, and monitor it. A risk above tolerance can still be accepted, but only as the documented, time-limited risk acceptance from [Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1), by someone with authority.
+- Accept: live with a risk that is within tolerance, and monitor it (**risk acceptance**). A risk above tolerance can still be accepted, but only as the documented, time-limited risk acceptance from [Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1), by someone with authority.
 - **Risk mitigation** is applying controls that lower a risk's likelihood, its impact or both, until it is within tolerance.
 - **Risk transfer** is shifting part of a risk's consequences to another party, usually by contract or insurance. **Cyber insurance** is the common example: a policy that pays some costs of a covered cyber event, such as forensics, notification or legal costs, above a deductible and up to a limit. IR 8286 Rev. 1 is blunt about the limit of transfer: some financial consequences can move, but others, like the loss of customer trust, cannot.
 - **Risk avoidance** is stopping the activity that creates the risk. It is often the cleanest response on paper; IR 8286 Rev. 1 reminds you to count the cost of the lost opportunity.
@@ -481,7 +483,7 @@ PE-2027-01 R-01 portal01 admin account EXPIRING expires 2027-02-20 (in 5 days)
 VALID=1 EXPIRING=1 EXPIRED=1 INVALID=2
 ```
 
-One exception is clean: the instrument PC's isolation stands in for MFA until March 31. svc-backup2's password-rotation exception expired 15 days ago and the account still runs, so it is now an unapproved deviation, a finding for Joe and Pat. PE-2026-11 was approved by the person who asked for it and names no compensating control. PE-2026-12 never expires and points at R-03, which has no owner. PE-2027-01, the SMS codes for portal admins, ends in 5 days: someone must renew it as a new decision or the keys must arrive.
+One exception is clean: the instrument PC's isolation stands in for MFA until March 31. The password-rotation exception for `svc-backup2` expired 15 days ago and the account still runs, so it is now an unapproved deviation, a finding for Joe and Pat. PE-2026-11 was approved by the person who asked for it and names no compensating control. PE-2026-12 never expires and points at R-03, which has no owner. PE-2027-01, the SMS codes for portal admins, ends in 5 days: someone must renew it as a new decision or the keys must arrive.
 
 In `exceptions.py`, subtracting one date from another gives a `timedelta`, and its `.days` is the whole number of days between them: March 31 minus February 15 is 44. A negative number of days left means the date has passed, and the script prints it as days ago. An exception with any problem is INVALID whatever its dates say, which is why PE-2026-11 shows INVALID with 13 days left.
 

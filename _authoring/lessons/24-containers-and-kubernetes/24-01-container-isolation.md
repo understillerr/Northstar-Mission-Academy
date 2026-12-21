@@ -16,7 +16,7 @@ verified: 2026-11-07
 
 ## Why this matters
 
-On February 11, 2019, runc maintainer Aleksa Sarai announced CVE-2019-5736 on the oss-security mailing list. runc is the small program that Docker, Podman and many other tools use to actually start containers. The flaw let a malicious container overwrite the runc binary on the host and get root-level code execution on the host, with minimal user interaction. The "interaction" was someone running any command as root inside a container, even a command the attacker did not choose, in one of two situations: a new container started from an image the attacker controlled, or attaching with `docker exec` to an existing container the attacker had earlier been able to write to. Arch Linux's advisory lists runc through 1.0-rc6, as used in Docker before 18.09.2, as affected.
+On February 11, 2019, runc maintainer Aleksa Sarai announced CVE-2019-5736 on the oss-security mailing list. The runc program is the small program that Docker, Podman and many other tools use to actually start containers. The flaw let a malicious container overwrite the runc binary on the host and get root-level code execution on the host, with minimal user interaction. The "interaction" was someone running any command as root inside a container, even a command the attacker did not choose, in one of two situations: a new container started from an image the attacker controlled, or attaching with `docker exec` to an existing container the attacker had earlier been able to write to. Arch Linux's advisory lists runc through 1.0-rc6, as used in Docker before 18.09.2, as affected.
 
 Two details from that announcement are the heart of this lesson. First, the attack went from inside a container to the host, which is only possible because a container is not a separate machine: it is an ordinary process on the host's kernel with some walls around it. Second, the maintainer wrote that the default AppArmor policy did not block it, nor did Fedora's default SELinux policy for its moby-engine package, but that it was blocked through "correct use of user namespaces (where the host root is not mapped into the container's user namespace)." Root inside such a container is not root on the host, so it cannot write the root-owned runc binary. Knowing which walls exist, and which were actually turned on, is the difference between "it runs in a container" and "it is contained."
 
@@ -273,7 +273,7 @@ systemd-run exit status: 1
 unit result: oom-kill
 ```
 
-The program printed 48 MiB and then died before reaching 64. The limit counts everything in the group, including the Python interpreter itself, so the fourth step pushed it over. systemd recorded the result as `oom-kill`: the kernel's OOM killer ended the process inside its cgroup. The rest of the system never noticed.
+The program printed 48 MiB and then died before reaching 64. The limit counts everything in the group, including the Python interpreter itself, so the fourth step pushed it over. The result, as systemd recorded it, was `oom-kill`: the kernel's OOM killer ended the process inside its cgroup. The rest of the system never noticed.
 
 The picture puts the walls from the worked examples in one place: the namespaces the process got, its uid map and its cgroup's limit files.
 
@@ -500,11 +500,13 @@ The finished root filesystem has no `app/.env`: the whiteout in layer 2 removed 
 
 ### Worked example: check the layout with skopeo
 
-`build.py`, `unpack.py` and `layers.py` are teaching scripts, and they agree with each other because they were written together. skopeo is a real image tool: it inspects images and copies them between registries and local folders, with no daemon and no root, and it does not run containers. Here it only touches local folders. Install it once; it is an ordinary Ubuntu package. The test system already had skopeo 1.13.3+ds1-2ubuntu0.24.04.3. If you can't install it, the block below prints `skopeo is not installed: run the install line above, then run this block again` and stops without an error, and you read its captured output instead.
+`build.py`, `unpack.py` and `layers.py` are teaching scripts, and they agree with each other because they were written together. The skopeo tool is a real image tool: it inspects images and copies them between registries and local folders, with no daemon and no root, and it does not run containers. Here it only touches local folders. Install it once; it is an ordinary Ubuntu package. The test system already had skopeo 1.13.3+ds1-2ubuntu0.24.04.3. If you can't install it, the block below prints `skopeo is not installed: run the install line above, then run this block again` and stops without an error, and you read its captured output instead.
 
 This line changes the system, needs internet access and your sudo password, and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install skopeo
 sudo apt install skopeo
 ```
 
@@ -578,7 +580,7 @@ Digest did not match, expected sha256:9c19c4a62e40..., got sha256:11791b0f9b73..
 manifest.json files in bad-copy: 0
 ```
 
-skopeo accepted the hand-built layout and reported the manifest digest that `build.py` printed, `sha256:736cdf5103d1...`. The copy carries the same manifest byte for byte: its hash is that digest. `Getting image source signatures` is skopeo looking for signatures stored with the image; this layout has none.
+The skopeo tool accepted the hand-built layout and reported the manifest digest that `build.py` printed, `sha256:736cdf5103d1...`. The copy carries the same manifest byte for byte: its hash is that digest. `Getting image source signatures` is skopeo looking for signatures stored with the image; this layout has none.
 
 The second half is the point of content addressing. After four bytes changed inside layer 1, the file kept its old name and `skopeo inspect` still answered, because this inspect needed only the manifest and the config. `skopeo copy` reads every blob, hashes it and compares the result with the name it was asked for, so it stopped at `Digest did not match` and wrote no manifest. A digest protects you only when something recomputes it. Tools that pull or copy images do.
 
@@ -889,7 +891,7 @@ If it differs: if the two digest lines differ, the manifest file in `oci/portal-
 - A container is an ordinary process on the host kernel; namespaces limit what it can see and control groups limit what it can use.
 - A user namespace maps root inside to an unprivileged ID outside; its capabilities only work on resources the namespace governs.
 - Isolation is a set of switches; a review checks which namespaces and limits are actually on.
-- cgroup v2 enforces limits for real: a fork over `pids.max` fails with `EAGAIN` and a group over `memory.max` meets the OOM killer.
+- Control groups (cgroup v2) enforce limits for real: a fork over `pids.max` fails with `EAGAIN` and a group over `memory.max` meets the OOM killer.
 - Namespaces and cgroups are not a VM boundary: every container shares one kernel, so kernel and runtime bugs matter.
 - An image is layers plus a config plus a manifest, all addressed by sha256 digest; a whiteout hides a file but its layer still ships.
 - Tags are movable pointers; digests name one exact image and can be verified.

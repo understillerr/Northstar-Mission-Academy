@@ -137,7 +137,7 @@
      "The CA service restarting"
     ],
     "answer": 0,
-    "explanation": "An audit entry on the templates container made every write to a template a 5136."
+    "explanation": "An audit entry on the templates container made every attribute write to a template a 5136."
    }
   ]
  },

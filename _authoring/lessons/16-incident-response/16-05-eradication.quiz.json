@@ -62,7 +62,7 @@
           "Change the backup schedule"
         ],
         "answer": 0,
-        "explanation": "A web shell. svc-backup2 is a new account the attacker could sign in with."
+        "explanation": "A web shell. The account svc-backup2 is a new one the attacker could sign in with."
       },
       {
         "type": "choice",

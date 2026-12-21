@@ -87,7 +87,7 @@
       },
       {
         "type": "choice",
-        "prompt": "The command `net use` returns System error 1326. Which layer failed?",
+        "prompt": "The command `net use` returns System error 1326. What failed?",
         "options": [
           "The credentials",
           "The cable",

@@ -595,9 +595,13 @@ Do: this part changes your machine and needs an Administrator window on your own
 
 For an Administrator window on your own PC or a Windows VM only:
 
+**Windows PowerShell**
 ```
+# Remove the entries that grant access to Authenticated Users from Q3
 icacls C:\NorthstarLab\Reports\Q3 /remove:g "NT AUTHORITY\Authenticated Users"
+# Show Q3's list
 icacls C:\NorthstarLab\Reports\Q3
+# Show the file's list
 icacls C:\NorthstarLab\Reports\Q3\results.txt
 ```
 

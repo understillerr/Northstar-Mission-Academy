@@ -540,7 +540,9 @@ pip 24.0 from /home/analyst/m8lab/reliable-tools/.venv/lib/python3.12/site-packa
 
 This command installs software and changes the system: run it only in WSL2 or the lab guest.
 
+**Linux**
 ```
+# Install the Python venv module
 sudo apt install python3-venv
 ```
 

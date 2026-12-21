@@ -39,7 +39,9 @@ You'll also need:
 
 The next command changes the system: run it only in WSL2 or the lab guest.
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

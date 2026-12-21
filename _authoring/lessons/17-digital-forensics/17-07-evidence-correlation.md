@@ -536,7 +536,7 @@ PY
 python3 measure-offset.py
 # Show the saved measurement
 cat uncertainty.json
-# Write order-check.py: compares neighbouring timeline rows from different sources as time intervals and says whether their order is resolved
+# Write order-check.py: compares neighboring timeline rows from different sources as time intervals and says whether their order is resolved
 cat > order-check.py <<'PY'
 """Order check on the merged timeline: adjacent observations from different sources, compared as intervals."""
 import argparse, hashlib, json

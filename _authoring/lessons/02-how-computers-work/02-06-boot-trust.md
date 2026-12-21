@@ -91,7 +91,9 @@ The kernel creates `/sys/firmware/efi` only when the system booted through UEFI.
 
 Next, ask for the Secure Boot state. The `mokutil` tool, which manages the extra keys that shim trusts on Linux (Machine Owner Keys, or MOKs), reads it with `mokutil --sb-state`, but only where `/sys/firmware/efi` exists, so the block checks for that folder first. WSL2's Ubuntu doesn't include mokutil. On a Linux guest or PC that booted through UEFI, install it once. This is the only command in the lesson that needs administrator rights: `sudo` runs a command as the administrator, and `apt install` downloads and installs a package (Module 3 covers both). Skip it in WSL2, where it would have nothing to read anyway:
 
+**Linux**
 ```
+# Install mokutil
 sudo apt install mokutil
 ```
 

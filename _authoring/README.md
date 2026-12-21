@@ -21,6 +21,8 @@ Six logins come back all through the course. Each one is one person, with one ro
 
 Supporting: `avega` Ana Vega (she, junior analyst, from March 2027), `mchen` Mei Chen (she, contract scientist), `kokafor` Kofi Okafor (he, runs the Cold Store), `rmorales` Rosa Morales (she, legal), `mallory` Mallory (she, the attacker's account in Module 21).
 
+Module 0 help desk names, used only there: `kosei` Kosei, `lnovak` Lena Novak, `rpatel` Ravi Patel, `mkhan` Mina Khan, `dlopez` Diego Lopez, `tnguyen` Tam Nguyen, `jfarah` Jamila Farah, `bchen` Ben Chen, `dmorales` Diana Morales.
+
 How to write them:
 - First mention on a page: Jordan Lee (`jlee`). After that: Jordan.
 - When you mean the account and not the person ("signed in as", "the ... account", a table cell, a value in output), write the login in code: `jlee`.

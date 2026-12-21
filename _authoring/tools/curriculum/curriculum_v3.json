@@ -1088,7 +1088,7 @@
     },
     {
      "slug": "data-charts",
-     "title": "Charting security data with matplotlib",
+     "title": "Charting security data with Matplotlib",
      "cards": [],
      "new": [
       "Charts from log data",

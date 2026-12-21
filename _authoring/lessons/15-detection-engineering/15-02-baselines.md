@@ -293,9 +293,9 @@ Two details in the weekend row. With only 8 weekend days, the baseline is thin; 
 
 ## Try it
 
-This exercise takes about 40 minutes. Every part runs as your ordinary user in `~/m15lab/baselines`, needs only Python's standard library and no internet access, and works the same in WSL2 and the lab guest. Parts 1 to 4 and 6 need `uploads.csv` and `baseline.py`; part 5 needs `mail-baseline.csv` and `mail-today.csv`. If any of them is missing, run the worked example blocks above again, in order: the first-seen block makes the mail files, and the "whose uploads are unusual?" block makes `uploads.csv` and `baseline.py`.
+This exercise takes about 40 minutes. Every part runs as your ordinary user in `~/m15lab/baselines`, needs only Python's standard library and no internet access, and works the same in WSL2 and the lab guest. Parts 1 to 4 and 6 need `uploads.csv` and `baseline.py`; Part 5 needs `mail-baseline.csv` and `mail-today.csv`. If any of them is missing, run the worked example blocks above again, in order: the first-seen block makes the mail files, and the "whose uploads are unusual?" block makes `uploads.csv` and `baseline.py`.
 
-**Part 1: a small change on a steady machine**
+**Part 1: A small change on a steady machine**
 
 Purpose: see that "unusual" is relative to each entity's own spread.
 
@@ -314,7 +314,7 @@ Expected: one row for `lab-bench`. Look at the `z` and `robust` columns and the 
 
 If it differs: a `KeyError: 'lab-bench'` means the host name doesn't match the CSV header exactly; a `FileNotFoundError` means you're in the wrong folder or `uploads.csv` is missing.
 
-**Part 2: remove a documented one-off event**
+**Part 2: Remove a documented one-off event**
 
 Purpose: see how one past spike blinds the mean and standard deviation, and how removing it restores them.
 
@@ -335,7 +335,7 @@ Expected: `n` is 27, one fewer than before. Compare the `mean`, `stdev` and `z` 
 
 If it differs: if `n` is still 28, the pattern didn't match. Check the date with `grep -c '2026-10-21' uploads.csv`, which counts the matching lines in the original file, and type the pattern exactly as shown.
 
-**Part 3: where does the line sit?**
+**Part 3: Where does the line sit?**
 
 Purpose: find roughly where `ws07` starts being flagged on a Thursday.
 
@@ -354,7 +354,7 @@ Expected: three rows for `ws07`, one per value. Which values are flagged by each
 
 If it differs: each `HOST=VALUE` pair must have no spaces around the `=`.
 
-**Part 4: compare weekdays with weekdays**
+**Part 4: Compare weekdays with weekdays**
 
 Purpose: see how removing the weekend days changes the line you found in part 3.
 
@@ -380,7 +380,7 @@ Expected: `n` drops to 20, the number of weekdays in the file. Compare the mean,
 
 If it differs: if `n` is still 28, check the spelling of `--same-kind-of-day`. The tool silently ignores any other argument starting with `--`.
 
-**Part 5: a second day of first-seen events**
+**Part 5: A second day of first-seen events**
 
 Purpose: reuse the first-seen rule on a new day and decide which hits to triage first.
 
@@ -431,7 +431,7 @@ Expected: the first run prints the same two lines as the worked example. The sec
 
 If it differs: a `KeyError` names a column the script couldn't find: check the header line of the CSV you typed. If the first run doesn't match the worked example, compare `mail-baseline.csv` with the worked example's block.
 
-**Part 6: decide what to ship**
+**Part 6: Decide what to ship**
 
 Purpose: practice the detection engineer's decision, not just the tool. Your SOC lead wants one upload-anomaly rule for 400 workstations and asks which one you'd ship.
 

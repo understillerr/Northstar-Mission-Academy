@@ -16,7 +16,9 @@ This lesson uses ideas from earlier lessons:
 
 - A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1 (set up in [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7)), or the Ubuntu lab guest. It has `tcpdump` from Module 4 and every other tool used here except BusyBox, a single program that bundles many small Unix tools, which this lesson uses for its DHCP server, DHCP client and traceroute. WSL2 Ubuntu 24.04 doesn't include it. If `busybox` prints `command not found`, install it once with the command below; that one step needs `sudo`. No lab block needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in October and November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this.
 
+**Linux**
 ```
+# Install busybox
 sudo apt install busybox
 ```
 
@@ -154,7 +156,9 @@ wait
 SH
 ```
 
-`-Z root` stops tcpdump from switching to a `tcpdump` user that doesn't exist inside the lab. `-r 10.20.30.120` asks for that address, as a laptop does when it remembers its last lease. `&`, `$!` and `2>` work as in [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). `udhcpd -f` keeps the server in the foreground instead of detaching on its own, so `$!` really is its process ID. On the client, `-i ws0` names the interface, `-s ./show.sh` names the script to run, `-n` gives up if no lease arrives at once and `-q` quits after getting one. `wait` waits until the stopped programs have exited. Now run both scripts in a throwaway lab:
+`-Z root` stops tcpdump from switching to a `tcpdump` user that doesn't exist inside the lab. `-r 10.20.30.120` asks for that address, as a laptop does when it remembers its last lease. `&`, `$!` and `2>` work as in [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). `udhcpd -f` keeps the server in the foreground instead of detaching on its own, so `$!` really is its process ID.
+
+On the client, `-i ws0` names the interface, `-s ./show.sh` names the script to run, `-n` gives up if no lease arrives at once and `-q` quits after getting one. `wait` waits until the stopped programs have exited. Now run both scripts in a throwaway lab:
 
 **Linux**
 
@@ -514,7 +518,9 @@ One exchange gives the client four timestamps, written here in lower case so the
 - t3: when the server sent its reply (server clock)
 - t4: when the client received the reply (client clock)
 
-From these, RFC 5905 defines the **clock offset**, how far the client's clock is from the server's, as ((t2 minus t1) plus (t3 minus t4)) divided by 2, and the **round-trip delay** as (t4 minus t1) minus (t3 minus t2). A positive offset means the server is ahead, so the client should move its clock forward. To see why, imagine the network took no time at all. Then t1 and t2 are the same moment read on two different clocks, so t2 minus t1 is simply how far the server's clock reads ahead of the client's, and so is t3 minus t4. If the server's clock reads 10:12:25 when the client's reads 10:14:00, both differences are minus 95 seconds, their average is minus 95, and the minus sign tells you the server is behind. Averaging the two directions cancels the network travel time, as long as the trip takes equally long each way. A full NTP client such as chrony repeats this against several servers and adjusts the clock gradually.
+From these, RFC 5905 defines the **clock offset**, how far the client's clock is from the server's, as ((t2 minus t1) plus (t3 minus t4)) divided by 2, and the **round-trip delay** as (t4 minus t1) minus (t3 minus t2). A positive offset means the server is ahead, so the client should move its clock forward.
+
+To see why, imagine the network took no time at all. Then t1 and t2 are the same moment read on two different clocks, so t2 minus t1 is simply how far the server's clock reads ahead of the client's, and so is t3 minus t4. If the server's clock reads 10:12:25 when the client's reads 10:14:00, both differences are minus 95 seconds, their average is minus 95, and the minus sign tells you the server is behind. Averaging the two directions cancels the network travel time, as long as the trip takes equally long each way. A full NTP client such as chrony repeats this against several servers and adjusts the clock gradually.
 
 **Simple Network Time Protocol (SNTP)** is a cut-down version that does a single exchange like this without NTP's filtering and server selection. It's fine for devices that need roughly correct time. Its old specification, RFC 4330, was replaced by RFC 5905, which now describes SNTP as a subset of NTP. Ubuntu releases before 25.10, including 24.04, set the clock with systemd-timesyncd, a service that implements only SNTP; since Ubuntu 25.10, chrony, a full NTP client, is the default.
 

@@ -33,7 +33,9 @@ This lesson builds on these:
 
 To check for jq, run `jq --version`. If it says `command not found` and you can use sudo, install it. This command changes the system: run it in WSL2 or the lab guest only.
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

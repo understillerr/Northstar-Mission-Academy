@@ -32,7 +32,9 @@ This lesson builds on these:
 - For Try it Part 7, CyberChef, a free, open-source tool that GCHQ publishes on GitHub (Apache 2.0 license) and that runs in your web browser. Download and check it as the PC & lab setup page "CyberChef" shows; it's about 80 MB and needs no account. Part 7 ran with CyberChef 11.7.0 in Google Chrome on Windows 11, served from WSL2, in December 2026. Without it, do Part 7 from the outputs in Check your answers.
 - You need `python3` and `jq`. If `jq --version` fails, install it before the labs (about 64 kB); it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). This command changes the system and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 
@@ -517,9 +519,13 @@ The analyzer flags `MFA_Renewal_Form.docm contains a macro project` only because
 
 This step is optional and needs internet once. Ubuntu 24.04 refuses `pip install` into the system Python, so oletools goes into a virtual environment in the lab folder, as in [Writing reliable tools](lesson:reliable-tools). If `python3 -m venv` says ensurepip is not available, install `python3-venv` first, as that lesson shows. No sudo is needed here:
 
+**Linux**
 ```
+# Go to the lesson folder
 cd ~/m14lab/phishing
+# Make a virtual environment in .venv
 python3 -m venv .venv
+# Install the pinned oletools version into it
 .venv/bin/python -m pip install oletools==0.60.2
 ```
 

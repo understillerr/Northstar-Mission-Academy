@@ -772,7 +772,7 @@ Read it from the top: `sample/notes.txt: FAILED` and the warning line say the da
 
 ## Sources and further reading
 
-Sources and facts checked as of October 30, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
+Sources and facts checked as of October 30, 2026, except where a line gives a later date. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
 
 
 - GitHub Docs, [About READMEs](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes) (what a README usually covers; where GitHub looks for it), accessed October 30, 2026.

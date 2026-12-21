@@ -18,7 +18,15 @@ verified: 2026-11-28
 
 Most help desk tickets end up on a Windows PC, and the technician's first job is to see what that PC is doing: which version of Windows it runs, what is eating the processor, what Windows itself wrote down when things went wrong, and whether its own system files are intact. Windows ships the tools for all of this. Knowing which one answers which question is what turns "it's slow" into a ticket with evidence in it.
 
-CompTIA's A+ Core 2 exam (220-1202) gives this its largest domain: Operating Systems is 28 percent of the exam. Objective 1.4 lists the Windows tools: Task Manager (Services, Startup, Performance, Processes, Users), the Microsoft Management Console snap-ins Event Viewer (eventvwr.msc), Disk Management, Task Scheduler, Device Manager (devmgmt.msc), Certificate Manager, Local Users and Groups, Performance Monitor and Group Policy Editor, and additional tools such as System Information (msinfo32.exe), Resource Monitor (resmon.exe), System Configuration (msconfig.exe), Disk Cleanup, Disk Defragment and Registry Editor. Objective 1.5 lists command-line tools, including hostname, whoami, winver, chkdsk, sfc, gpupdate and gpresult. Objective 3.1 lists the Windows problems they are used on, among them degraded performance, applications crashing, services not starting, slow profile load and time drift.
+CompTIA's A+ Core 2 exam (220-1202) gives this its largest domain: Operating Systems is 28 percent of the exam. Three of its objectives matter here.
+
+Objective 1.4 lists the Windows tools:
+
+- Task Manager (Services, Startup, Performance, Processes, Users)
+- Microsoft Management Console snap-ins: Event Viewer (`eventvwr.msc`), Disk Management, Task Scheduler, Device Manager (`devmgmt.msc`), Certificate Manager, Local Users and Groups, Performance Monitor and Group Policy Editor
+- Additional tools such as System Information (`msinfo32.exe`), Resource Monitor (`resmon.exe`), System Configuration (`msconfig.exe`), Disk Cleanup, Disk Defragment and Registry Editor
+
+Objective 1.5 lists command-line tools, including `hostname`, `whoami`, `winver`, `chkdsk`, `sfc`, `gpupdate` and `gpresult`. Objective 3.1 lists the Windows problems they are used on, among them degraded performance, applications crashing, services not starting, slow profile load and time drift.
 
 This lesson covers the tools a level 1 technician uses most: the ones that show what is happening, and the few repair tools that are safe to run on one person's PC. Module 7 teaches the security side of the same places (processes, services, logs and permissions), and this lesson points there rather than repeating it.
 
@@ -119,7 +127,7 @@ Most of a busy log is information and harmless warnings. Filtering to levels 1 a
 
 ### Device Manager
 
-**Device Manager** (devmgmt.msc) lists every piece of hardware Windows knows about, grouped into categories such as Network adapters, Display adapters, Keyboards and Universal Serial Bus controllers,. Opened by a standard user on the lab PC, it first said: "You are logged on as a standard user. You can view device settings in Device Manager, but you must be logged on as an administrator to make changes." Microsoft's support page on updating drivers says that drivers mostly arrive through Windows Update, that Device Manager can update, reinstall (uninstall the device and restart) or roll back a driver, and that rolling back needs administrator permissions. It also says to avoid downloading drivers from any website other than the device manufacturer's. A device that stopped working right after an update is the classic case for a rollback.
+**Device Manager** (devmgmt.msc) lists every piece of hardware Windows knows about, grouped into categories such as Network adapters, Display adapters, Keyboards and Universal Serial Bus controllers. Opened by a standard user on the lab PC, it first said: "You are logged on as a standard user. You can view device settings in Device Manager, but you must be logged on as an administrator to make changes." Microsoft's support page on updating drivers says that drivers mostly arrive through Windows Update, that Device Manager can update, reinstall (uninstall the device and restart) or roll back a driver, and that rolling back needs administrator permissions. It also says to avoid downloading drivers from any website other than the device manufacturer's. A device that stopped working right after an update is the classic case for a rollback.
 
 ### Worked example: the drives that didn't come back
 
@@ -260,10 +268,10 @@ Northstar's rules (made up for this course):
 
 | Tool | Level 1 may run it on one user's PC? |
 |---|---|
-| DISM /CheckHealth, sfc /verifyonly, chkdsk /scan, gpresult /r | Yes: they only check |
-| gpupdate /force | Yes |
-| sfc /scannow, DISM /RestoreHealth | Yes, with the user's agreement and a progress note; they replace system files |
-| chkdsk /f or /r | Only after the user's files are backed up; it needs a restart |
+| `DISM /CheckHealth`, `sfc /verifyonly`, `chkdsk /scan`, `gpresult /r` | Yes: they only check |
+| `gpupdate /force` | Yes |
+| `sfc /scannow`, `DISM /RestoreHealth` | Yes, with the user's agreement and a progress note; they replace system files |
+| `chkdsk /f` or `chkdsk /r` | Only after the user's files are backed up; it needs a restart |
 | Any of these on a server | No: level 2, through change control |
 
 And whatever the tool says, a PC showing signs of an attack ([A troubleshooting method](lesson:troubleshooting-method)'s list) isn't repaired at all: repairs can overwrite the evidence. It goes to the security team.

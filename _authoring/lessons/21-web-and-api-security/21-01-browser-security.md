@@ -35,11 +35,17 @@ The first block changes only your home folder: it makes the venv `~/m21-venv`, i
 **Linux**
 
 ```
+# Go to your home folder
 cd ~
+# Make the module's virtual environment
 python3 -m venv ~/m21-venv
+# Install the three pinned Python packages into it
 ~/m21-venv/bin/pip install selenium==4.52.0 mitmproxy==12.3.1 graphql-core==3.3.2
+# Download geckodriver
 curl -fLO https://github.com/mozilla/geckodriver/releases/download/v0.37.1/geckodriver-v0.37.1-linux64.tar.gz
+# Check the download, and unpack it only if the checksum matches
 echo 'e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e  geckodriver-v0.37.1-linux64.tar.gz' | sha256sum -c && tar -xzf geckodriver-v0.37.1-linux64.tar.gz -C ~/m21-venv/bin geckodriver
+# Delete the download
 rm -f geckodriver-v0.37.1-linux64.tar.gz
 ```
 
@@ -50,6 +56,7 @@ This changes the system and needs sudo: run it in WSL2 or the lab guest only.
 **Linux**
 
 ```
+# Refresh the package lists, then install Firefox ESR
 sudo apt install python3-venv
 ```
 
@@ -60,8 +67,11 @@ This changes the system and needs sudo: run it in WSL2 or the lab guest only.
 **Linux**
 
 ```
+# Make the folder for the repository keys
 sudo install -d -m 0755 /etc/apt/keyrings
+# Save Mozilla's signing key there
 curl -fsS https://packages.mozilla.org/apt/repo-signing-key.gpg | sudo tee /etc/apt/keyrings/packages.mozilla.org.asc > /dev/null
+# Show the key's fingerprint, but only if it is the one Mozilla publishes
 gpg -n -q --import --import-options import-show /etc/apt/keyrings/packages.mozilla.org.asc | grep 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
 ```
 
@@ -72,7 +82,9 @@ This changes the system and needs sudo: run it in WSL2 or the lab guest only, an
 **Linux**
 
 ```
+# Add Mozilla's repository, trusted only with that key
 echo 'deb [signed-by=/etc/apt/keyrings/packages.mozilla.org.asc] https://packages.mozilla.org/apt mozilla main' | sudo tee /etc/apt/sources.list.d/mozilla.list
+# Refresh the package lists, then install Firefox ESR
 sudo apt update && sudo apt install firefox-esr
 ```
 

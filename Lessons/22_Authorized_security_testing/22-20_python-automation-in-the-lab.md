@@ -22,6 +22,7 @@ Everything runs in your WSL2 Ubuntu 24.04 terminal. [Raw packets and Scapy](22-1
 **Linux**
 
 ```
+# Add the five pinned packages to the same virtual environment
 ~/m22py-venv/bin/pip install paramiko==5.1.0 requests==2.34.2 beautifulsoup4==4.15.0 lxml==6.2.1 volatility3==2.28.2
 ```
 

@@ -56,7 +56,7 @@ Laptops are different. HP notes that a laptop's motherboard is a custom design f
 
 The **power supply unit (PSU)** converts alternating current from the wall outlet into the direct current a computer's parts need. HP names its three main outputs as 12 V, 5 V and 3.3 V, with the 12 V output carrying most of the load, and describes the wattage on the label as the most power the unit can supply, not what it pushes into the parts. CompTIA's objective 3.6 also lists input voltage (110 to 120 V or 220 to 240 V AC), the 20+4 pin motherboard connector, modular and redundant power supplies. Laptops, mini PCs and many all-in-ones use an external power adapter instead, and many laptops now charge over USB-C. HP adds that a PSU shuts itself down safely when it detects a fault such as an overload or a short circuit.
 
-Memory comes on small boards called modules. A **Dual In-line Memory Module (DIMM)** is what most people call a stick of RAM: a board of memory chips with a row of contacts along one edge that plugs into the motherboard. A **Small Outline DIMM (SO-DIMM)** is the compact version, about half as wide, built for laptops and small form factor desktops. Corsair notes that DDR4 and DDR5 desktop DIMMs both have 288 pins but their notch sits in a different place, so neither fits the other's slot. The notch is how you tell them apart without a label.
+Memory comes on small boards called modules. A **Dual In-line Memory Module (DIMM)** is what most people call a stick of RAM: a board of memory chips with a row of contacts along one edge that plugs into the motherboard. A **Small Outline DIMM (SO-DIMM)** is the compact version, about half as long, built for laptops and small form factor desktops. Corsair notes that DDR4 and DDR5 desktop DIMMs both have 288 pins but their notch sits in a different place, so neither fits the other's slot. The notch is how you tell them apart without a label.
 
 Storage comes in more shapes. CompTIA's objective 3.4 lists hard drives (spinning disks in 2.5-inch and 3.5-inch sizes) and solid-state drives, with the interfaces SATA, NVMe and PCIe and the form factors M.2 and mSATA. Two words cause most of the confusion:
 
@@ -89,7 +89,7 @@ The point isn't to diagnose from the help desk. It is to send the ticket with th
 
 ### Worked example: three beeps at the finance desk
 
-mkhan's ticket: "Desktop makes three beeps and the screen stays black. It worked yesterday." Ana Vega (`avega`) works it with the method from [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2).
+The ticket from Mina Khan (`mkhan`) says: "Desktop makes three beeps and the screen stays black. It worked yesterday." Ana Vega (`avega`) works it with the method from [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2).
 
 **Identify.** Ana asks the five questions. The beeps started this morning. The power light comes on and the fans spin; the monitor says "No signal". Nothing was changed, but the cleaners moved the desk last night. Ana gets the asset tag and the model from the sticker: an NS-DT-0144, a desktop of a model Northstar buys (the model and its codes are made up).
 
@@ -107,7 +107,7 @@ mkhan's ticket: "Desktop makes three beeps and the screen stays black. It worked
 
 ### The problem
 
-Level 2's technician, dmorales, is about to open mkhan's desktop. The fix will probably take two minutes. There are many ways to make it worse: a spark of static that kills the new memory module, a shock from equipment left plugged in, a part laid on a carpet, a screw dropped inside the case. CompTIA's objective 4.4 lists the safety procedures, and vendors' service guides explain them. This section puts them together.
+Level 2's technician, Diana Morales (`dmorales`), is about to open Mina's desktop. The fix will probably take two minutes. There are many ways to make it worse: a spark of static that kills the new memory module, a shock from equipment left plugged in, a part laid on a carpet, a screw dropped inside the case. CompTIA's objective 4.4 lists the safety procedures, and vendors' service guides explain them. This section puts them together.
 
 ### Electrostatic discharge
 
@@ -150,7 +150,7 @@ One more habit belongs here, though it isn't on the safety list. A drive or a la
 
 ### Worked example: reseating the memory in NS-DT-0144
 
-dmorales picks up Ana's escalation and works on the bench, not the user's desk.
+Diana picks up Ana's escalation and works on the bench, not the user's desk.
 
 1. **Prepare.** The technician confirms the desktop is fully off (it already was), unplugs it and disconnects the monitor, keyboard, mouse and network cable. They hold the power button for 20 seconds, then move the desktop onto the ESD mat on the bench. It weighs about 8 kg, a one-person lift with bent knees.
 2. **Ground.** They put on the ESD strap and clip it to the bench's grounding point (Northstar's bench is made up for this course). They touch unpainted metal on the case for 5 seconds as well.
@@ -159,11 +159,11 @@ dmorales picks up Ana's escalation and works on the bench, not the user's desk.
 5. **Close and verify.** They count the screws back in, refit the panel, reconnect the cables and power on. There are no beeps, the logo appears, and then Windows starts. The system reports the full amount of memory.
 6. **Document.** "Memory module unseated (one end raised), most likely from the desk move. Reseated on the ESD bench; POST clean, full memory detected. Returned to user." Ana's escalation note made this a ten-minute job.
 
-Two things dmorales did not do: open the case on the user's carpeted floor, and swap in a new module "to be safe". Reseating tested the theory with one change.
+Two things Diana did not do: open the case on the user's carpeted floor, and swap in a new module "to be safe". Reseating tested the theory with one change.
 
 ### Check your understanding
 
-4. Why does dmorales hold the power button for 20 seconds after unplugging?
+4. Why does Diana hold the power button for 20 seconds after unplugging?
 5. A user brings a laptop whose case has started to bulge near the touchpad. What do you tell them, and what don't you do?
 6. Name three items from CompTIA's objective 4.4 safety list besides ESD straps.
 
@@ -216,7 +216,7 @@ Purpose: identify parts from the descriptions a vendor sheet or a user gives you
 
 Do: name each.
 
-1. A memory module about half as wide as a desktop one, from a laptop.
+1. A memory module about half as long as a desktop one, from a laptop.
 2. A small drive card with two notches in its connector.
 3. A motherboard 6.7 by 6.7 inches with one expansion slot.
 4. The check a computer runs on its parts before loading the operating system.
@@ -254,7 +254,7 @@ If it differs: re-read "The motherboard and its form factor", "Power, memory and
 
 ## Check your answers
 
-1. **A DIMM is a full-size desktop memory module; a SO-DIMM is the smaller version, about half as wide,** used in laptops and small form factor desktops.
+1. **A DIMM is a full-size desktop memory module; a SO-DIMM is the smaller version, about half as long,** used in laptops and small form factor desktops.
 2. **M.2 is only a shape.** The drive may be a SATA M.2 drive, limited to about 600 MB/s, or an NVMe drive sitting in a slot that only supports SATA. Check the drive and the motherboard manual.
 3. **Because beep and light codes differ from model to model.** Dell's guidance is to look them up in that model's user manual.
 4. **To drain the power left in the system** after it is unplugged, as Dell's procedure says, before touching anything inside.

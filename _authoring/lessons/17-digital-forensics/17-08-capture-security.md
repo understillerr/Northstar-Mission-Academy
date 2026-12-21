@@ -31,7 +31,9 @@ This lesson uses ideas from earlier lessons:
 
 You need the WSL2 Ubuntu 24.04 terminal from Module 1 with Zeek installed as [Intrusion detection and prevention](lesson:ids-ips) did, or the Ubuntu lab guest (turn off its user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains). `tshark`, `tcpdump` and `capinfos` came with Module 4. Install the rest. This changes the system and needs sudo and the network; do it in WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install Nmap, p0f, ngrep, tcpreplay, softflowd and nfdump
 sudo apt install -y nmap p0f ngrep tcpreplay softflowd nfdump
 ```
 

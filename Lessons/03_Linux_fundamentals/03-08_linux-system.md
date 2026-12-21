@@ -18,13 +18,17 @@ This lesson builds on:
 
 Run the commands in your WSL2 Ubuntu terminal, as your ordinary account. Nothing in the worked examples needs `sudo` except installing four packages once:
 
+**Linux**
 ```
+# Install the USB tools, Apache, the MariaDB server and the MariaDB client
 sudo apt install usbutils apache2 mariadb-server mariadb-client
 ```
 
 Installing `apache2` and `mariadb-server` also starts both as system services. This lesson runs its own copies as your account, bound to 127.0.0.1 only, so stop and disable the system ones straight after installing:
 
+**Linux**
 ```
+# Stop both system services now and keep them from starting at boot
 sudo systemctl disable --now apache2 mariadb
 ```
 
@@ -140,10 +144,15 @@ Exit status 0 means no errors were found. The `fsck` manual defines its exit cod
 
 Mounting attaches a filesystem to a folder ([Files and filesystems](../02_How_computers_work/02-05_filesystems.md) (Lesson 2.5)) and normally needs root. On your lab guest, after a snapshot, mounting this image would look like this; the `loop` option tells `mount` to set up a **loop device**, a block device backed by a file:
 
+**Linux**
 ```
+# Create the mount point
 sudo mkdir -p /mnt/evidence
+# Mount the image read-only, with no programs, setuid or device files
 sudo mount -o loop,ro,noexec,nosuid,nodev disk.img /mnt/evidence
+# Show the mount and its options
 findmnt /mnt/evidence
+# Unmount the image
 sudo umount /mnt/evidence
 ```
 
@@ -725,12 +734,19 @@ Purpose: do the steps this lesson couldn't run in WSL2, on a machine you can rol
 
 Do: take a snapshot of your Ubuntu lab guest first. Copy `disk.img` to the guest (or make one there with the same `mkfs.ext4` command), then run:
 
+**Linux**
 ```
+# Create the mount point, then mount the image read-only with no programs, setuid or device files
 sudo mkdir -p /mnt/evidence && sudo mount -o loop,ro,noexec,nosuid,nodev disk.img /mnt/evidence
+# Show the mount and its options, then read a file from it
 findmnt /mnt/evidence; cat /mnt/evidence/note.txt
+# Unmount the image
 sudo umount /mnt/evidence
+# Load the dummy network module and show that it's loaded
 sudo modprobe dummy && lsmod | grep dummy
+# Unload the dummy module and count the lines that still name it
 sudo modprobe -r dummy && lsmod | grep -c dummy
+# Show whether this machine forwards packets
 sysctl net.ipv4.ip_forward
 ```
 

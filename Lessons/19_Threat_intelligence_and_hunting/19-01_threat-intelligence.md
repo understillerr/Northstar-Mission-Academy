@@ -35,14 +35,13 @@ After the portal incident, Northstar joined RSX, a made-up sharing community for
 
 An **Intelligence requirement** is a question that intelligence must answer, tied to the decision it supports, the person who makes that decision and the date they need the answer. Military doctrine calls the most important ones priority intelligence requirements (PIRs), and many security teams borrow the name. The 2015 paper by MWR InfoSecurity, a UK security consultancy, written with the UK government's Centre for the Protection of National Infrastructure (CPNI) and its national computer emergency response team (CERT-UK), puts it plainly: "Requirements remain the cornerstone and a good entry point into the cycle."
 
-A useful requirement has four parts:
+A useful requirement has five parts:
 
 - a question narrow enough to be answered ("Is the account-verify campaign still targeting our portal?", not "What are the threats?");
 - the decision it feeds;
 - a decider who will act on the answer;
-- a deadline, because an answer after the decision is history.
-
-It also needs collection: places you expect the answer to come from. A requirement with no planned source isn't a requirement yet. It's a hope.
+- a deadline, because an answer after the decision is history;
+- collection: places you expect the answer to come from. A requirement with no planned source isn't a requirement yet. It's a hope.
 
 ### Worked example: sort a report against requirements
 

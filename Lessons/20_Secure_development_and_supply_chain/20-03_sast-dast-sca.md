@@ -20,15 +20,21 @@ That's the point of this lesson. Static analysis, dynamic testing and dependency
 
 Install the tools once. These commands change the system: run them in WSL2 or the lab guest only. They need internet, and `apt` asks for your sudo password.
 
+**Linux**
 ```
+# Install Clang
 sudo apt install clang
+# Install the Python venv module
 sudo apt install python3-venv
 ```
 
 The next two commands change only your home folder (they make `~/semgrep-venv`), but they need internet, download about 90 MB and take about 350 MB of disk once installed. The pin installs the Semgrep version this lesson was tested with; PyPI had 1.186.0 on November 19, 2026.
 
+**Linux**
 ```
+# Make a virtual environment for Semgrep
 python3 -m venv ~/semgrep-venv
+# Install the pinned Semgrep version into it
 ~/semgrep-venv/bin/pip install semgrep==1.184.0
 ```
 

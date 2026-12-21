@@ -283,7 +283,7 @@
       },
       {
         "type": "fill",
-        "prompt": "Write the comment that fixed/main.tf puts inside a resource to suppress one check with a reason, up to the first colon.",
+        "prompt": "Write the comment that fixed/main.tf puts inside a resource to suppress one check with a reason, up to the colon before the reason.",
         "accepted": [
           "#checkov:skip=CKV_AWS_144",
           "checkov:skip=CKV_AWS_144",

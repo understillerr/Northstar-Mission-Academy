@@ -201,7 +201,7 @@ MITRE's Caldera, introduced above as the other free emulation tool, automates st
 - **Adversaries** are ordered lists of abilities: the profile Caldera emulates.
 - **Operations** run an adversary against a group of agents. A planner sets the order; the default, atomic, sends one ability at a time in the adversary's order. An operation can run by itself or in manual mode, where the operator approves each command, and it waits a random 2 to 8 seconds between abilities by default. Its results download as a JSON report, which becomes the red side's record in the tracking table.
 
-Put an ability next to an atomic test and you'll see the same idea: a technique ID, an executor, a command and a cleanup. The difference is delivery. An agent that checks in on a timer and runs whatever commands a server sends is a command-and-control (C2) agent, and Caldera is a C2 framework built for testing. That's why this course reads it instead of running it, and why Module 22's red team lesson teaches the beacon timing, network fingerprints and named pipes that give such agents away. If you use Caldera at work, run it only in an isolated lab or under a written test plan, and tell the SOC which hosts carry agents, or their check-ins will look exactly like the intrusion they imitate. A purple team that wants to know whether domain discovery from a workstation is seen would build an operation from abilities like Domain Account Discovery; in Northstar's terms, that's the discovery candidate in Try it part 5.
+Put an ability next to an atomic test and you'll see the same idea: a technique ID, an executor, a command and a cleanup. The difference is delivery. An agent that checks in on a timer and runs whatever commands a server sends is a command-and-control (C2) agent, and Caldera is a C2 framework built for testing. That's why this course reads it instead of running it, and why Module 22's red team lesson teaches the beacon timing, network fingerprints and named pipes that give such agents away. If you use Caldera at work, run it only in an isolated lab or under a written test plan, and tell the SOC which hosts carry agents, or their check-ins will look exactly like the intrusion they imitate. A purple team that wants to know whether domain discovery from a workstation is seen would build an operation from abilities like Domain Account Discovery; in Northstar's terms, that's the discovery candidate in Try it Part 5.
 
 ### Check your understanding
 
@@ -324,7 +324,7 @@ Nine detections cover ten technique-and-tactic cells, because some techniques se
 
 How the tool reads ATT&CK: the data file is a STIX bundle. STIX is the JSON format MITRE publishes ATT&CK in, and a bundle is one JSON object whose `objects` list holds everything, each object with a `type`. Techniques and sub-techniques are `attack-pattern` objects; the T-number sits in `external_references`, in the entry whose `source_name` is `mitre-attack` (that's what `ext_id` finds), and the tactics are the `phase_name` values in `kill_chain_phases`. The single `x-mitre-matrix` object lists the tactics in matrix order. `live` drops objects that ATT&CK has `revoked` (replaced by another technique) or marked `x_mitre_deprecated` (retired). `next(...)` returns the first item a generator expression produces. `covered.setdefault(key, [])` returns the list stored under `key`, creating an empty one first if there isn't one, so `.append` always works. A sub-technique's rule is filed under its parent (`'T1110.003'.split('.')` gives `['T1110', '003']`, and the tool keeps the first part), and the table counts parent techniques only. With a tactic name as the third argument, the tool lists that tactic's techniques and stops at `sys.exit()`.
 
-Two shortcuts matter. First, rolling rules up to the parent flatters you: two rules for password guessing and spraying mark all of T1110 Brute Force covered, including password cracking and credential stuffing, which they don't watch. Real coverage tracking scores each sub-technique. Second, a detection mapped to an ID that isn't live in this ATT&CK version stops the tool with a `KeyError` traceback. That isn't only a typo risk: ATT&CK retires and moves techniques. ATT&CK v19 (April 2026) split the old Defense Evasion tactic into **Stealth** (hiding, looking like normal activity) and **Defense Impairment** (breaking security tools, logging and pipelines), which is why the table has those two rows and no defense-evasion row, and some techniques got new IDs: Disable or Modify Tools moved from T1562.001 to T1685. Older reports and rule sets still use the old names and IDs. Every ATT&CK upgrade means checking each rule's mapping; Try it part 4 shows what that looks like.
+Two shortcuts matter. First, rolling rules up to the parent flatters you: two rules for password guessing and spraying mark all of T1110 Brute Force covered, including password cracking and credential stuffing, which they don't watch. Real coverage tracking scores each sub-technique. Second, a detection mapped to an ID that isn't live in this ATT&CK version stops the tool with a `KeyError` traceback. That isn't only a typo risk: ATT&CK retires and moves techniques. ATT&CK v19 (April 2026) split the old Defense Evasion tactic into **Stealth** (hiding, looking like normal activity) and **Defense Impairment** (breaking security tools, logging and pipelines), which is why the table has those two rows and no defense-evasion row, and some techniques got new IDs: Disable or Modify Tools moved from T1562.001 to T1685. Older reports and rule sets still use the old names and IDs. Every ATT&CK upgrade means checking each rule's mapping; Try it Part 4 shows what that looks like.
 
 Now look inside one tactic, listing only the techniques that have a detection, then counting those that don't. The tool ends a line with ` -` when no rule maps to that technique. `grep -v ' -$'` keeps only lines that don't end in a space and a dash (`-v` inverts the match, `$` anchors it to the end of the line), and `grep -c` prints how many lines match instead of the lines themselves:
 
@@ -500,9 +500,9 @@ T1490       3 -> 3  same
 
 Read the diff:
 
-- **T1053.005 improved** from 1 to 2: the cmdlet test (TC2) now alerts, the fix from Try it part 3.
+- **T1053.005 improved** from 1 to 2: the cmdlet test (TC2) now alerts, the fix from Try it Part 3.
 - **T1059.001 regressed** from 2 to 1: the encoded PowerShell rule alerted in September and didn't in December, although the EDR still logged the action. Something changed in between. In a real program that's a ticket for the detection engineer, with the dates to search between.
-- **T1021.001 is new:** the RDP rule from Try it part 5 alerted in its first test.
+- **T1021.001 is new:** the RDP rule, a candidate in Try it Part 5, was built after round 1 and alerted in its first test.
 - **T1087.002 stayed at 1:** `net user /domain` is logged and nothing alerts, a known gap waiting for an allowlist of the admins and scripts that run it.
 - **T1490 stayed at 3,** blocked both times.
 
@@ -621,7 +621,9 @@ Expected: test 4, "Powershell Cmdlet Scheduled Task", for Windows, with no admin
 
 If it differs: `ModuleNotFoundError: No module named 'yaml'` means PyYAML is missing. The next command changes the system; run it only in WSL2 or the lab guest:
 
+**Linux**
 ```
+# Install PyYAML
 sudo apt install python3-yaml
 ```
 
@@ -711,7 +713,7 @@ If it differs: if the first run prints a table with no error, your `enterprise-a
 
 Purpose: make the detection engineer's decision: which gaps to close with limited time, and how to explain it.
 
-The SOC lead has time for two new pieces of detection work this quarter. The purple team's notes (made up for this exercise) list four candidates:
+The SOC lead has time for two new pieces of detection work this quarter. (In the tracking example's timeline, this decision comes between rounds 1 and 2.) The purple team's notes (made up for this exercise) list four candidates:
 
 | Candidate | ATT&CK | Logs already in the SIEM? | Expected noise |
 |---|---|---|---|
@@ -766,7 +768,7 @@ If it differs: a `KeyError` means a technique ID in the plan was mistyped; compa
 
 Purpose: add a round, find what changed, and see what a layer leaves out.
 
-In round 3 Northstar re-ran only the two test cases it had fixed, TC3 and TC4, and tested the "New MFA device" rule for the first time as TC7. The block writes the round into a copy of the tracking file, tracks it and compares it with round 2:
+Round 3 came two weeks after round 2. Northstar re-ran only the two test cases it had fixed since then, TC3 and TC4 (whose rule now has the allowlist it was waiting for), and tested the "New MFA device" rule for the first time as TC7. The block writes the round into a copy of the tracking file, tracks it and compares it with round 2:
 
 **Linux**
 

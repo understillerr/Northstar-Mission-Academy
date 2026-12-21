@@ -110,7 +110,7 @@
       "type": "choice",
       "prompt": "What should a tool do with a line it can't parse?",
       "options": [
-        "Skip it, count it, report it on standard error and exit non-zero",
+        "Skip it, count it and report the count on standard error",
         "Skip it silently so the report stays clean",
         "Stop at once and print nothing at all",
         "Guess the missing fields and carry on"

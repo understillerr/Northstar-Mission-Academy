@@ -27,7 +27,9 @@ This Mission uses Lessons 14.1 to 14.8. Reread these if anything below is unfami
 
 If `jq --version` fails, install it once (it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats)). This install is the only step in tasks 1 to 8 that needs `sudo`; it changes the system, so run it only in WSL2 or the lab guest:
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

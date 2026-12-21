@@ -26,11 +26,15 @@ Northstar has the same problem on a smaller scale. Since January 4, 2027, Dana (
 
 - Recall the Data owner from [Architecture from requirements](lesson:security-architecture), Legal hold and Pseudonymization from [What to log and why](lesson:log-sources), and Unallocated space and TRIM from [Filesystem artifacts and timelines](lesson:filesystem-artifacts).
 - LUKS, its volume key and key slots come from [Encryption at rest and in transit](lesson:data-encryption); chain of custody from [Handling evidence you can defend](lesson:evidence-handling).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user (no block needs root), with Python 3 and openpyxl, python-docx and pypdf, plus exiftool, e2fsprogs (`mkfs.ext4`, `debugfs`), The Sleuth Kit (`fls`, `icat`, from [Filesystem artifacts and timelines](lesson:filesystem-artifacts)) and `cryptsetup`, installed once with the command below. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1) on November 13, 2026, with Python 3.12.3, python3-openpyxl 3.1.2, python3-docx 1.1.0, python3-pypdf 4.0.2, libimage-exiftool-perl 12.76, e2fsprogs 1.47.0, cryptsetup-bin 2.7.0 and sleuthkit 4.12.1: every captured output below was confirmed there on that date, except the mask, tokenize and swap block, added on November 28, 2026 and run on Ubuntu 22.04 with Python 3.10.12. The lesson uses Ubuntu's packaged versions; newer releases installed with pip were not tested, and other distributions were not tested. On the test system every package was already installed. Without one of them, the block that needs it stops with an error naming the missing module or command; you can still follow the lesson by reading the captured outputs.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user (no block needs root), with Python 3 and openpyxl, python-docx and pypdf, plus exiftool, e2fsprogs (`mkfs.ext4`, `debugfs`), The Sleuth Kit (`fls`, `icat`, from [Filesystem artifacts and timelines](lesson:filesystem-artifacts)) and `cryptsetup`, installed once with the command below.
+
+    Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1) on November 13, 2026, with Python 3.12.3, python3-openpyxl 3.1.2, python3-docx 1.1.0, python3-pypdf 4.0.2, libimage-exiftool-perl 12.76, e2fsprogs 1.47.0, cryptsetup-bin 2.7.0 and sleuthkit 4.12.1: every captured output below was confirmed there on that date, except the mask, tokenize and swap block, added on November 28, 2026 and run on Ubuntu 22.04 with Python 3.10.12. The lesson uses Ubuntu's packaged versions; newer releases installed with pip were not tested, and other distributions were not tested. On the test system every package was already installed. Without one of them, the block that needs it stops with an error naming the missing module or command; you can still follow the lesson by reading the captured outputs.
 
 This install changes your system, needs internet and asks for your sudo password: run it once, in WSL2 or the lab guest only, in a terminal and not as part of a block.
 
+**Linux**
 ```
+# Install openpyxl, python-docx, pypdf, ExifTool, cryptsetup and The Sleuth Kit
 sudo apt install python3-openpyxl python3-docx python3-pypdf libimage-exiftool-perl cryptsetup-bin sleuthkit
 ```
 
@@ -584,7 +588,9 @@ After `rm`, the directory no longer lists `export.csv`, but a forensic tool stil
 - **Purge**: physical or logical techniques that make recovery infeasible even with state-of-the-art laboratory methods, while the media may stay usable.
 - **Destroy**: recovery is infeasible and the media can no longer store data.
 
-The choice starts from how confidential the data was, not from the type of drive, and from whether the media will be reused or leave the organization's control. If it will not be reused, destruction is often the simplest option. Rev. 2 says Clear does not need multiple overwrite passes, and that on some media, such as SSDs with spare capacity the user cannot address, multi-pass overwriting should be avoided because it adds very little protection; when you need more assurance, use Purge or Destroy. Rev. 2 also dropped Rev. 1's tables of techniques for each kind of media. For the technique that fits a given drive, it points to IEEE 2883 (an IEEE standard for sanitizing storage), NSA specifications or your organization's own standard. GNU's `shred` manual makes the same kind of point from the other side: overwriting a file works only if the filesystem and hardware write in place, which many modern designs do not.
+The choice starts from how confidential the data was, not from the type of drive, and from whether the media will be reused or leave the organization's control. If it will not be reused, destruction is often the simplest option. Rev. 2 says Clear does not need multiple overwrite passes, and that on some media, such as SSDs with spare capacity the user cannot address, multi-pass overwriting should be avoided because it adds very little protection; when you need more assurance, use Purge or Destroy.
+
+Rev. 2 also dropped Rev. 1's tables of techniques for each kind of media. For the technique that fits a given drive, it points to IEEE 2883 (an IEEE standard for sanitizing storage), NSA specifications or your organization's own standard. GNU's `shred` manual makes the same kind of point from the other side: overwriting a file works only if the filesystem and hardware write in place, which many modern designs do not.
 
 ### Cryptographic erase
 

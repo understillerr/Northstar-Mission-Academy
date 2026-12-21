@@ -29,20 +29,25 @@ The repository it published sorted those rules into two groups. Production rules
 
 The next command changes the system: run it only in WSL2 or the lab guest. It needs internet and asks for your sudo password.
 
+**Linux**
 ```
+# Install PyYAML and YARA's Python module
 sudo apt install python3-yaml python3-yara
 ```
 
-If `~/sigma-venv` is missing, recreate it with the versions this lesson was tested with. The first line changes the system (WSL2 or the lab guest only). The other two change only your home folder, but they need internet.
+If `~/sigma-venv` is missing, recreate it with the pinned versions below. The first command changes the system (WSL2 or the lab guest only). The other two change only your home folder, but they need internet.
 
+**Linux**
 ```
+# Install the Python venv module
 sudo apt install python3-venv
+# Make a virtual environment for the Sigma tools
 python3 -m venv ~/sigma-venv
-~/sigma-venv/bin/pip install sigma-cli==4.0.0 pysigma==2.0.2 pysigma-backend-splunk==3.0.0 pysigma-pipeline-sysmon==3.0.0
-~/sigma-venv/bin/sigma plugin install sqlite
+# Install the pinned Sigma tools into it
+~/sigma-venv/bin/pip install sigma-cli==4.0.1 pysigma==2.1.0 pysigma-backend-splunk==3.3.0 pysigma-pipeline-sysmon==3.1.0 pysigma-backend-sqlite==2.1.1
 ```
 
-The SQLite backend was tested with sigma-cli 4.0.1, pySigma 2.1.0 and pySigma-backend-sqlite 2.1.1 on November 14, 2026.
+The Splunk searches below were captured with sigma-cli 4.0.0 and pySigma 2.0.2, and the SQLite results with the versions pinned above. The pinned versions print the same searches and results (rechecked December 21, 2026).
 
 If you can't install anything, you can still do most of the lesson. The rule tests and the backtest need only PyYAML. Without `python3-yara`, the YARA worked example and Try it Part 2 stop with a `ModuleNotFoundError` for `yara`: read their captured outputs instead. Without `~/sigma-venv`, read the captured output of the sigma-cli block: the block sends sigma-cli's errors to `/dev/null`, so it prints no searches at all, only the `CommandLine:` line and `1 failed`; the real-backend backtest then stops with a missing-file error, so read its captured output. Without the ATT&CK file, read the mapper's captured outputs.
 

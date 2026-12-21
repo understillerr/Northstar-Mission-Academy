@@ -331,12 +331,12 @@
         "prompt": "What does the gate line say about 8834?",
         "options": [
           "True, it's on the target list",
-          "False, as in the ethics example",
+          "OUT-OF-SCOPE, matching the ethics example's False",
           "IN-SCOPE for manual-http",
           "Nothing: it's not checked"
         ],
         "answer": 1,
-        "explanation": "A policy check with no connection."
+        "explanation": "The block only asks the gate; nothing connects to 8834."
       },
       {
         "type": "choice",

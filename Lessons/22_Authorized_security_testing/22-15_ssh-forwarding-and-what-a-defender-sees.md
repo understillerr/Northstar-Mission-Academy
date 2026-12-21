@@ -20,8 +20,11 @@ In this lesson you build a small three-machine network in your WSL2 with network
 
 Everything runs in your WSL2 Ubuntu 24.04 terminal; nothing needs the lab VMs. WSL2 Ubuntu has the SSH client but not the server, so install the server first, if you haven't already. The install also starts Ubuntu's own SSH service on port 22, which this lesson never uses, so turn that off in the same sitting. Both lines need sudo and the internet:
 
+**Linux**
 ```
+# Install the OpenSSH server
 sudo apt install openssh-server
+# Stop the SSH server now and keep it from starting at boot
 sudo systemctl disable --now ssh.socket ssh.service
 ```
 

@@ -499,7 +499,9 @@ Expected: the DELETE gets 403 `not a management credential`, and the list still 
 
 If it differs: `mgmt failed to start` means port 23200 was busy, usually because another program, or a service left over from an interrupted run, is using it. The `exit 1` ends only the block's subshell, so your terminal stays open. `cat mgmt.log` shows Python's error. Stop the other program (a `planes.py` left from an interrupted run stops with `pkill -f planes.py`), then run the block again. If every call prints `connection failed (curl exit 127)`, curl is not installed (127 is the shell's code for a command it cannot find). The next command changes the system, needs internet and sudo, and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install curl
 sudo apt install curl
 ```
 

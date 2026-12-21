@@ -32,7 +32,9 @@ This lesson builds on these:
 
 Check for tcpdump with `tcpdump --version`. If it's missing, install it. This changes the system, needs sudo and the network, and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install tcpdump
 sudo apt install tcpdump
 ```
 
@@ -42,9 +44,13 @@ Keep the preserved evidence and its trusted hashes apart from your working files
 
 The exercises use the lab kit `Lab_Toolkit/Module17/17-06-network-forensics-lab.zip` from the course folder. It holds a preserved `lab.pcap`, its baseline hash, the teaching reader and the scripts that generated the capture. Extract it straight into `~/m17lab/network` once, before the first block. `python3 -m zipfile -e ZIPFILE FOLDER` runs Python's built-in zip tool and extracts (`-e`) the archive into the folder, so you don't need `unzip`:
 
+**Linux**
 ```
+# Make the lesson folder
 mkdir -p ~/m17lab/network
+# Unzip the lab files into it (change <you> to your Windows user name)
 python3 -m zipfile -e "$(wslpath 'C:\Users\<you>\Desktop\Cybersecurity Engineering - Mission Academy\Lab_Toolkit\Module17\17-06-network-forensics-lab.zip')" ~/m17lab/network
+# List what arrived
 ls ~/m17lab/network
 ```
 

@@ -32,7 +32,9 @@ This lesson builds on these:
 
 Check for jq with `jq --version`. If it's missing, the next command installs it. It changes the system, so run it only in WSL2 or the lab guest:
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

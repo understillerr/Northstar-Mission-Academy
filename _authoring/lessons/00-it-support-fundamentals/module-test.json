@@ -226,13 +226,13 @@
    "type": "choice",
    "prompt": "Ten people on one floor report the same network fault. Who works it?",
    "options": [
-    "Level 2, the network team, at once",
+    "Level 2, at once",
     "Level 1, one desk at a time",
     "The security team, as S1",
     "Each user, by restarting the PC"
    ],
    "answer": 0,
-   "explanation": "Northstar's network team gets any network ticket that affects more than one desk.",
+   "explanation": "Northstar's level 2, the desktop and systems team, gets any network ticket that affects more than one desk.",
    "lesson": "help-desk-network"
   }
  ]

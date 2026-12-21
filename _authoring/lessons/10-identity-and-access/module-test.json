@@ -148,12 +148,12 @@
       "prompt": "On-call engineers keep standing admin rights \"for emergencies\". What's missing?",
       "options": [
         "A long password and an MFA prompt",
-        "Per-use alerting and review, and it's used routinely",
+        "Rare use, with an alert and a review every time",
         "A separate role for each engineer",
         "An idle timeout on the session"
       ],
       "answer": 1,
-      "explanation": "Misuse becomes invisible.",
+      "explanation": "Routine admin rights kept just in case are privilege creep, not break-glass access. Every use must be visible.",
       "lesson": "authorization"
     },
     {

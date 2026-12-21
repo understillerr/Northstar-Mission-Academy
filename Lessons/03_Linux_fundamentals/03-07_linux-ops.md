@@ -18,7 +18,9 @@ This lesson builds on:
 
 Run every command in your WSL2 Ubuntu terminal from Module 1 or in your Ubuntu lab guest, as your ordinary account. Nothing here needs `sudo` except installing two packages once:
 
+**Linux**
 ```
+# Install at and bzip2
 sudo apt install at bzip2
 ```
 

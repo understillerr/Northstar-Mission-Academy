@@ -26,7 +26,9 @@ Equifax had the controls. What it didn't have was evidence that each control was
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. Only the firewall example at the end of the first section needs extra packages (below); nothing else needs root. Tested on Kali Rolling with Python 3.13.12 and curl 8.20.0, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Python 3.12.3 and curl 8.5.0, with the same output apart from the Python version in one `Server` header.
 - For the firewall example: Apache, installed in [Storage, kernel, network and services](lesson:linux-system), and two Ubuntu packages, ModSecurity for Apache and the OWASP Core Rule Set. The course's run used `libapache2-mod-security2` 2.9.7-1build3 and `modsecurity-crs` 3.3.5-2 on Ubuntu 24.04 under WSL2 on December 3, 2026. This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet. Installing switches the module on for the system's own Apache service, which this lesson never starts; the example runs a separate Apache as your account on 127.0.0.1.
 
+**Linux**
 ```
+# Install ModSecurity and the OWASP rule set
 sudo apt install libapache2-mod-security2 modsecurity-crs
 ```
 

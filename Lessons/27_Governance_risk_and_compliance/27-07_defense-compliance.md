@@ -8,7 +8,7 @@ A company that builds parts, software or services for the U.S. military holds in
 
 If you work in security for any company in that supply chain, part of your job is turning those clauses into evidence: this system holds the protected information, these requirements apply to it, this scan shows where it falls short, this plan says who fixes each gap and by when. People who can do that work, and can say plainly what a scan result does and doesn't prove, are hired for it. This lesson teaches the vocabulary, runs the tools on real systems, and has you write the two documents an assessor asks for first.
 
-One caution before you start. This is the fastest-moving topic in the course. The program at its center was partly suspended in July 2026 and was still under review when this lesson was checked on November 15, 2026. Every status in this lesson carries a date, and Try it has you check the official page yourself.
+One caution before you start. This is the fastest-moving topic in the course. The program at its center was partly suspended in July 2026 and was still under review when this lesson was checked on November 19, 2026. Every status in this lesson carries a date, and Try it has you check the official page yourself.
 
 ## Before you start
 
@@ -51,7 +51,7 @@ The Defense Federal Acquisition Regulation Supplement (DFARS) is the Department 
 
 ### The requirements: NIST SP 800-171
 
-NIST SP 800-171, "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations", is the list of security requirements the clause points to. It is derived from the SP 800-53 catalog you met in [Security frameworks](27-04_security-frameworks.md) (Lesson 27.4), cut down to what protects confidentiality on a contractor's system. Two revisions matter, and mixing them up is a common error. Revision 2 has 110 requirements, with IDs such as 3.3.1. Revision 3 was published on May 14, 2024, supersedes Revision 2 on NIST's site, and is organized into 17 families. The Department's CMMC page, read on November 15, 2026, still bases its Level 2 on the 110 requirements of Revision 2. When someone says "we're assessed against 800-171", the next question is "which revision, and who says so?".
+NIST SP 800-171, "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations", is the list of security requirements the clause points to. It is derived from the SP 800-53 catalog you met in [Security frameworks](27-04_security-frameworks.md) (Lesson 27.4), cut down to what protects confidentiality on a contractor's system. Two revisions matter, and mixing them up is a common error. Revision 2 has 110 requirements, with IDs such as 3.3.1. Revision 3 was published on May 14, 2024, supersedes Revision 2 on NIST's site, and is organized into 17 families. The Department's CMMC page, read on November 19, 2026, still bases its Level 2 on the 110 requirements of Revision 2. When someone says "we're assessed against 800-171", the next question is "which revision, and who says so?".
 
 ### The verification: CMMC
 
@@ -354,7 +354,7 @@ If it differs: if you can't name a verification command, you don't yet understan
 
 Purpose: practice the habit this topic demands.
 
-Do: open the Department's "About CMMC" page from this lesson's sources. Write three sentences, each beginning with today's date: which phase the program is in, what a contractor handling CUI must do today, and one thing that has changed since November 15, 2026 or the statement that nothing has. If the review's results have been published, read the announcement and add what changed for Level 2.
+Do: open the Department's "About CMMC" page from this lesson's sources. Write three sentences, each beginning with today's date: which phase the program is in, what a contractor handling CUI must do today, and one thing that has changed since November 19, 2026 or the statement that nothing has. If the review's results have been published, read the announcement and add what changed for Level 2.
 
 Expected: three dated sentences and the address of the page you read.
 
@@ -364,8 +364,8 @@ If it differs: if the page has moved, search for it on the Department CIO's site
 
 - CUI is unclassified government information that a law, regulation or policy requires to be protected; the contract says what is CUI, and that sets the scope.
 - DFARS 252.204-7012 is the clause that binds a defense contractor: SP 800-171 security, incident reports within 72 hours, 90 days of preserved evidence, and flowdown to subcontractors.
-- NIST SP 800-171 is the requirement list; Revision 2 has 110 requirements and is what CMMC Level 2 used on November 15, 2026, though Revision 3 has been published since May 2024.
-- CMMC verifies compliance; its Phase 2 was suspended on July 13, 2026 and was still paused in Phase 1 on November 15, 2026, while the clause and the requirements stayed in force.
+- NIST SP 800-171 is the requirement list; Revision 2 has 110 requirements and is what CMMC Level 2 used on November 19, 2026, though Revision 3 has been published since May 2024.
+- CMMC verifies compliance; its Phase 2 was suspended on July 13, 2026 and was still paused in Phase 1 on November 19, 2026, while the clause and the requirements stayed in force.
 - A STIG turns requirements into exact settings for one product, each with a check, a fix and a severity category from CAT I to CAT III.
 - Read a scan by all five results: the course's run answered 35 of 239 rules, and the other 204 were not applicable, not checked or in error.
 - A POA&M entry and an SSP statement name hosts, a mechanism, an owner, dates and a way to verify, and say "partially" when that is true.
@@ -394,7 +394,7 @@ If it differs: if the page has moved, search for it on the Department CIO's site
 2. A sound sorting of the course's six: AppArmor and log-file permissions are settings on this system, so fix; `pam_pwquality` is a small package install that enforces password quality, so fix; the two SSSD packages matter only if the system joins a central directory, so not applicable to a standalone lab system, with that reason written down; the SSH banner matters only if an SSH server runs, and WSL2 here has none, so not applicable. Each "not applicable" is a claim someone can check, which is why the reason is part of the record.
 3. The course's VM gave four findings and one pass, as in the lesson's table. Your table should name the STIG release. If a newer release changed a rule, the newer text governs.
 4. Compare yours with the lesson's pair. The usual gaps are no named owner, a completion date with no steps before it, and a verification line that says "confirm it works".
-5. On November 15, 2026 the three sentences were: the program is paused in Phase 1; a contractor handling CUI must protect it under DFARS 252.204-7012, self-assess against SP 800-171 Revision 2 where its contracts require CMMC Level 2 (Self), and enter and affirm the result in SPRS; the task force's results had not been published. Yours should carry your own date.
+5. On November 19, 2026 the three sentences were: the program is paused in Phase 1; a contractor handling CUI must protect it under DFARS 252.204-7012, self-assess against SP 800-171 Revision 2 where its contracts require CMMC Level 2 (Self), and enter and affirm the result in SPRS; the task force's results had not been published. Yours should carry your own date.
 
 ## Sources and further reading
 

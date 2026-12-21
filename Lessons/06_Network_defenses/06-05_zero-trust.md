@@ -22,7 +22,9 @@ This lesson builds on these ideas:
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab runs without `sudo` (the worked example shows how) and uses `ip` and `nc`, which it already has. Nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this.
 - The lab also runs `nft`, the nftables command, and WSL2 Ubuntu 24.04 doesn't include it. You installed it in [Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds three packages and enables nothing at boot, and this lesson's labs load rules only inside private namespaces, never on your real system.
 
+**Linux**
 ```
+# Install nftables
 sudo apt install nftables
 ```
 

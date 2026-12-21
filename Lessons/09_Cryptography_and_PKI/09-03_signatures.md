@@ -348,7 +348,9 @@ same-salt verification: True
 
 The two unsalted lines are the same on every run. The two scrypt lines change every run, because the salts do. The lab uses scrypt at `N=2^17, r=8, p=1`. `N` is the main cost setting and must be a power of two, `r` sets the block size, and `p` sets how many independent runs are combined. Memory use is about 128 x `N` x `r` bytes, which here is 128 MiB (a MiB is 1,048,576 bytes). Python's `hashlib.scrypt` runs on OpenSSL, whose default memory limit is 32 MiB, so without a higher `maxmem` this call fails with an error. The lab sets `maxmem` to 256 MiB. That raises the implementation's memory ceiling; it doesn't change the work factor. Allow about 128 MiB plus overhead per active call.
 
-For application choices, OWASP recommends these minimum configurations. First choice is Argon2id, the password hash described in RFC 9106, with `m=19456 KiB, t=2, p=1`: 19 MiB of memory, 2 passes and 1 degree of parallelism. OWASP lists other Argon2id settings that trade memory for passes at the same strength, such as `m=47104` (46 MiB) with `t=1`. These are floors, not targets. RFC 9106 section 4 recommends 2 GiB with `t=1, p=4` as its first choice, or 64 MiB with `t=3, p=4` where memory is tight. Use the highest cost your login servers can sustain. Python's `hashlib` has no Argon2id; Python applications use a third-party package such as `argon2-cffi`.
+For application choices, OWASP recommends these minimum configurations. First choice is Argon2id, the password hash described in RFC 9106, with `m=19456 KiB, t=2, p=1`: 19 MiB of memory, 2 passes and 1 degree of parallelism. OWASP lists other Argon2id settings that trade memory for passes at the same strength, such as `m=47104` (46 MiB) with `t=1`.
+
+These are floors, not targets. RFC 9106 section 4 recommends 2 GiB with `t=1, p=4` as its first choice, or 64 MiB with `t=3, p=4` where memory is tight. Use the highest cost your login servers can sustain. Python's `hashlib` has no Argon2id; Python applications use a third-party package such as `argon2-cffi`.
 
 Use scrypt with `N=2^17, r=8, p=1` when Argon2id isn't available. bcrypt, an older password hash, is for legacy systems: use cost 10 or higher. It reads at most 72 bytes of input. Older libraries silently ignore the rest and newer ones, such as Python's `bcrypt` 5.0, reject longer input, so enforce a 72-byte maximum and count bytes, not characters. Non-ASCII characters take 2 to 4 bytes in UTF-8, so that cap can fall below the 64 characters NIST says verifiers should accept, which is one more reason to prefer Argon2id. Don't pre-hash with a fast hash to get around the limit; OWASP warns against it.
 
@@ -459,7 +461,7 @@ Northstar's defensive decision is a maintained slow password-hashing implementat
 
 ## Try it
 
-Allow 25 to 30 minutes. Work in `~/m09lab/signatures`, where the worked examples left their lab keys and files; if you skipped them, run those blocks first. Parts 1 and 2 need those files; parts 3 and 4 need none. Don't use real passwords, production signing keys, account-reset endpoints or downloaded hash databases.
+Allow 25 to 30 minutes. Work in `~/m09lab/signatures`, where the worked examples left their lab keys and files; if you skipped them, run those blocks first. Parts 1 and 2 need those files; Parts 3 and 4 need none. Don't use real passwords, production signing keys, account-reset endpoints or downloaded hash databases.
 
 **Part 1: Sign your own manifest.**
 
@@ -511,7 +513,7 @@ Expected: the listing shows only lesson files (the archive, `SHA256SUMS`, `.key`
 
 If it differs: if the listing shows a file you didn't make for this lesson, don't delete the folder yet; move that file somewhere else first.
 
-Try your own commands first. One way to do parts 1 and 2:
+Try your own commands first. One way to do Parts 1 and 2:
 
 **Linux**
 
@@ -566,7 +568,7 @@ northstar and intruder agree exit=0
 same as the real partner secret exit=1
 ```
 
-One way to do parts 3 and 4:
+One way to do Parts 3 and 4:
 
 **Linux**
 

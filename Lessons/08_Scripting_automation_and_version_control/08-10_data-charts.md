@@ -1,4 +1,4 @@
-# Lesson 8.10: Charting security data with matplotlib
+# Lesson 8.10: Charting security data with Matplotlib
 
 Module 8: Scripting, automation and version control · about 140 minutes · status: reviewed · facts checked 2026-12-02
 
@@ -8,7 +8,7 @@ On the morning of November 17 the portal team asks one question about the night 
 
 Charts are also how security work reaches people who will never read a log. A manager deciding whether to block a network, an auditor checking that a control worked, a team lead comparing this week with last week: each will look at your picture for a few seconds and act on what it seems to say. That is the risk. A chart that drops the empty hours, cuts off the bottom of an axis or hides small values behind one big one tells a different story from the data it was drawn from, and nobody downstream will notice.
 
-This lesson builds charts from the three kinds of data you already parse: a log, a CSV export and JSON from an API. It uses matplotlib, the standard Python plotting library, and it ends with the checks that keep a chart honest.
+This lesson builds charts from the three kinds of data you already parse: a log, a CSV export and JSON from an API. It uses Matplotlib, the standard Python plotting library, and it ends with the checks that keep a chart honest.
 
 ## Before you start
 
@@ -19,11 +19,11 @@ This lesson builds on four earlier lessons in this module:
 - From [Writing reliable tools](08-06_reliable-tools.md) (Lesson 8.6): tokens come from environment variables, not code or arguments; virtual environments and pinned dependencies; exit codes that say what happened.
 - From [Python in depth: building a tested tool](08-09_python-depth.md) (Lesson 8.9): installing a pinned package from the Python Package Index (PyPI) into `.venv` and recording it with `pip freeze`, functions with default values, and `sys.exit(main())`.
 
-You need your WSL2 Ubuntu 24.04 terminal or the Ubuntu lab guest, with Python 3.12 and the `python3-venv` package. The first block installs matplotlib 3.11.2 and the packages it depends on from PyPI into a virtual environment inside the lesson folder, so it needs internet once (about 42 MB) and changes nothing outside that folder. Everything happens in `~/m8lab/charts`. Each block starts by moving into that folder, but the blocks build on each other: run them in order. The log, the access records and the alerts are made up by small scripts with a fixed random seed, so your numbers match the ones shown. Outputs were captured in WSL2 Ubuntu 24.04.5 with Python 3.12.3 and matplotlib 3.11.2 in December 2026. The alert API listens on `127.0.0.1` only and is stopped at the end of its block.
+You need your WSL2 Ubuntu 24.04 terminal or the Ubuntu lab guest, with Python 3.12 and the `python3-venv` package. The first block installs Matplotlib 3.11.2 and the packages it depends on from PyPI into a virtual environment inside the lesson folder, so it needs internet once (about 42 MB) and changes nothing outside that folder. Everything happens in `~/m8lab/charts`. Each block starts by moving into that folder, but the blocks build on each other: run them in order. The log, the access records and the alerts are made up by small scripts with a fixed random seed, so your numbers match the ones shown. Outputs were captured in WSL2 Ubuntu 24.04.5 with Python 3.12.3 and Matplotlib 3.11.2 in December 2026. The alert API listens on `127.0.0.1` only and is stopped at the end of its block.
 
 ## What you'll be able to do
 
-- Draw bar and line charts from parsed log data with matplotlib's `Figure` and `Axes` objects and save them as PNG files without a display.
+- Draw bar and line charts from parsed log data with Matplotlib's `Figure` and `Axes` objects and save them as PNG files without a display.
 - Turn CSV records into a histogram and JSON from an API into a stacked bar chart, and explain what each choice of bins or grouping shows and hides.
 - Find and fix the common ways a chart misleads: missing zero values, a truncated axis, an unlabeled log scale and a stale file.
 - Make chart output reproducible and keep the numbers behind every chart next to it.
@@ -32,23 +32,23 @@ You need your WSL2 Ubuntu 24.04 terminal or the Ubuntu lab guest, with Python 3.
 
 ### The problem
 
-A count per source address answers "who?" and a count per hour answers "when?". Both are easy to compute with a `Counter`. Turning them into a picture means learning a few matplotlib objects, choosing where the picture goes when there's no screen, and making sure the picture includes everything the counts say, including the zeros.
+A count per source address answers "who?" and a count per hour answers "when?". Both are easy to compute with a `Counter`. Turning them into a picture means learning a few Matplotlib objects, choosing where the picture goes when there's no screen, and making sure the picture includes everything the counts say, including the zeros.
 
 ### Figures, axes and a backend
 
-matplotlib draws on a **Figure**, the whole picture: one image file, which can hold one or more plots, a title and a legend. Each plot inside it is an **Axes**, the area where data is drawn, with its own x and y axis, labels and title. The names are easy to confuse: an Axes (plural looking, but one plot) contains two Axis objects, the horizontal and vertical scales with their ticks.
+Matplotlib draws on a **Figure**, the whole picture: one image file, which can hold one or more plots, a title and a legend. Each plot inside it is an **Axes**, the area where data is drawn, with its own x and y axis, labels and title. The names are easy to confuse: an Axes (plural looking, but one plot) contains two Axis objects, the horizontal and vertical scales with their ticks.
 
-There are two ways to write matplotlib code. The implicit style calls functions such as `plt.plot()` and `plt.title()`, and pyplot keeps track of a "current" figure and axes behind the scenes. The explicit style asks for the objects and calls their methods: `fig, ax = plt.subplots()` returns a figure with one Axes, and then `ax.bar(...)`, `ax.set_title(...)` and `fig.savefig(...)` act on exactly those objects. matplotlib's own guide suggests the explicit style for functions and scripts meant to be reused, and keeps the implicit style for quick interactive work. A tool should never draw on "whatever figure happens to be current", so this lesson uses the explicit style.
+There are two ways to write Matplotlib code. The implicit style calls functions such as `plt.plot()` and `plt.title()`, and pyplot keeps track of a "current" figure and axes behind the scenes. The explicit style asks for the objects and calls their methods: `fig, ax = plt.subplots()` returns a figure with one Axes, and then `ax.bar(...)`, `ax.set_title(...)` and `fig.savefig(...)` act on exactly those objects. Matplotlib's own guide suggests the explicit style for functions and scripts meant to be reused, and keeps the implicit style for quick interactive work. A tool should never draw on "whatever figure happens to be current", so this lesson uses the explicit style.
 
 `figsize=(8, 4)` sets the figure's size in inches. When it is saved, `dpi` (dots per inch) turns inches into pixels: 8 by 4 inches at 100 dpi is 800 by 400 pixels. `bbox_inches="tight"` then trims the empty margin around the drawing, which is why the saved files below come out a little smaller than that.
 
-matplotlib hands the actual drawing to a backend. Some backends open windows through a desktop toolkit; others only write files. The **Agg backend** is matplotlib's non-interactive renderer: it draws the figure as a raster (pixel) image and writes PNG files, with no window at all. When no backend is chosen, matplotlib tries the window toolkits first and falls back to Agg on Linux when it can't reach a display. That is fine on a laptop and surprising on a server, where the same script may suddenly try to open a window. A script that only ever saves files can say so: `matplotlib.use("Agg")` before importing `pyplot`. The documentation warns that `use()` must come before any figure exists and that it takes the choice away from the user, which is exactly what a file-writing tool wants.
+Matplotlib hands the actual drawing to a backend. Some backends open windows through a desktop toolkit; others only write files. The **Agg backend** is Matplotlib's non-interactive renderer: it draws the figure as a raster (pixel) image and writes PNG files, with no window at all. When no backend is chosen, Matplotlib tries the window toolkits first and falls back to Agg on Linux when it can't reach a display. That is fine on a laptop and surprising on a server, where the same script may suddenly try to open a window. A script that only ever saves files can say so: `matplotlib.use("Agg")` before importing `pyplot`. The documentation warns that `use()` must come before any figure exists and that it takes the choice away from the user, which is exactly what a file-writing tool wants.
 
 Every figure stays in memory until it is closed with `plt.close(fig)`. Deleting your own variable isn't enough, because pyplot keeps a reference too. A script that draws one chart and exits won't notice; a job that draws a chart per host every five minutes will.
 
-### Worked example: install matplotlib and make a night of logs
+### Worked example: install Matplotlib and make a night of logs
 
-The first block makes the lesson folder, creates a virtual environment, installs one pinned version of matplotlib, records everything that came with it, and asks which backend matplotlib would pick on its own:
+The first block makes the lesson folder, creates a virtual environment, installs one pinned version of Matplotlib, records everything that came with it, and asks which backend Matplotlib would pick on its own:
 
 **Linux**
 
@@ -84,7 +84,7 @@ tzdata==2026.6
 3.11.2 agg
 ```
 
-One install brought ten more packages. NumPy does the number work underneath, Pillow reads and writes images, and the rest handle fonts, contour lines, dates and parsing. All of them are now pinned in `requirements.txt`. The backend is `agg` even though WSL2 provides a display, because none of the window toolkits matplotlib looks for are installed. On another machine the same script could pick a different one, which is why the scripts below choose Agg themselves.
+One install brought ten more packages. NumPy does the number work underneath, Pillow reads and writes images, and the rest handle fonts, contour lines, dates and parsing. All of them are now pinned in `requirements.txt`. The backend is `agg` even though WSL2 provides a display, because none of the window toolkits Matplotlib looks for are installed. On another machine the same script could pick a different one, which is why the scripts below choose Agg themselves.
 
 The next block writes a small script that makes up the portal's SSH log for November 17, 2026 (all times UTC), with a fixed random seed so every run produces the same file, and looks at it:
 
@@ -350,7 +350,7 @@ Logs aren't the only source. Web servers and proxies export CSV, and security to
 
 ### Histograms and bins
 
-A count per category is a bar chart. A measurement that can take any value, such as a response time in milliseconds, needs a **histogram**: the range of values is cut into intervals, each request is counted in the interval it falls into, and each interval is drawn as a bar. Those intervals are **bins**. With `ax.hist(values, bins=...)`, `bins` can be a number of equal-width bins (10 by default) or a list of edges. matplotlib's rule for edges is precise: every bin includes its left edge and excludes its right edge, except the last, which includes both. With edges 0, 250 and 500, a request that took exactly 250 ms is counted in the second bin. `hist` returns the counts it drew, the edges it used and the bars, so the numbers behind the picture are in your hands.
+A count per category is a bar chart. A measurement that can take any value, such as a response time in milliseconds, needs a **histogram**: the range of values is cut into intervals, each request is counted in the interval it falls into, and each interval is drawn as a bar. Those intervals are **bins**. With `ax.hist(values, bins=...)`, `bins` can be a number of equal-width bins (10 by default) or a list of edges. Matplotlib's rule for edges is precise: every bin includes its left edge and excludes its right edge, except the last, which includes both. With edges 0, 250 and 500, a request that took exactly 250 ms is counted in the second bin. `hist` returns the counts it drew, the edges it used and the bars, so the numbers behind the picture are in your hands.
 
 Bin width is a choice with consequences. Wide bins can swallow a small cluster of slow requests into an ordinary bar; very narrow bins turn the chart into noise. Equal widths keep bar heights comparable. State the width on the axis label.
 
@@ -599,7 +599,7 @@ Every chart above was drawn with choices: where the axis starts, which scale it 
 
 ### Axes, scales and labels
 
-A **truncated axis** is a value axis that starts above zero. For bars it is almost always misleading, because a bar's length is what the eye compares: if the axis starts at 380, a bar for 412 is drawn 32 units tall and a bar for 388 only 8, so a 6% drop looks like a 75% one. Line charts of values that never come near zero, such as temperatures or response times, can start elsewhere, but say so on the axis. For bar charts, call `ax.set_ylim(bottom=0)` or leave matplotlib's default, which starts bars at zero.
+A **truncated axis** is a value axis that starts above zero. For bars it is almost always misleading, because a bar's length is what the eye compares: if the axis starts at 380, a bar for 412 is drawn 32 units tall and a bar for 388 only 8, so a 6% drop looks like a 75% one. Line charts of values that never come near zero, such as temperatures or response times, can start elsewhere, but say so on the axis. For bar charts, call `ax.set_ylim(bottom=0)` or leave Matplotlib's default, which starts bars at zero.
 
 The opposite problem is one huge value that flattens the rest. On a linear scale, 612 failures from one address make the sources with 4 or 7 failures invisible. A **logarithmic scale** spaces 1, 10, 100 and 1,000 equally, so every source gets a visible bar: `ax.set_yscale("log")`. The price is that equal-looking differences are now equal ratios, not equal amounts, and readers who miss that will think the sources are closer than they are. Use it when the small values matter, and put "log scale" in the axis label every time. A log scale has no place for zero, so leave out sources with no failures.
 
@@ -659,13 +659,13 @@ A chart used as evidence should be as checkable as the numbers behind it. Three 
 
 Keep the numbers beside the picture. `failed_by_source.py` writes a CSV with the same name as the PNG; anyone can recompute the totals, and nobody has to estimate a value from the height of a bar.
 
-Make the file itself reproducible. With the same data, the same matplotlib version and the same settings, the Agg backend should produce the same bytes, so a hash can show that a chart in a report is the one a script made. A PNG file also carries text fields; `savefig` takes a `metadata` dictionary, and what matplotlib writes by default is worth looking at.
+Make the file itself reproducible. With the same data, the same Matplotlib version and the same settings, the Agg backend should produce the same bytes, so a hash can show that a chart in a report is the one a script made. A PNG file also carries text fields; `savefig` takes a `metadata` dictionary, and what Matplotlib writes by default is worth looking at.
 
 Never let an old chart pass for a new one. A script that fails halfway can leave yesterday's PNG in place, and a dashboard that just shows "the file" will show it. The Try it section makes this happen.
 
 ### Worked example: the same chart, twice
 
-The block runs the source chart twice, compares the hashes, reads the PNG's text fields with Pillow (which matplotlib installed), and draws the same counts on a log scale:
+The block runs the source chart twice, compares the hashes, reads the PNG's text fields with Pillow (which Matplotlib installed), and draws the same counts on a log scale:
 
 **Linux**
 
@@ -725,7 +725,7 @@ y axis from 3.1 to 787: 203.0.113.45 drawn 1.5 times as tall as 198.51.100.23, r
 text fields in log_scale.png: {}
 ```
 
-The two runs made byte-for-byte identical files, so the hash in the first worked example identifies the chart shown there. The PNG's only text field names the program and its version. That is harmless here, but it means a chart made with matplotlib 3.11.1 and one made with 3.11.2 differ in their bytes even when every pixel matches, and it tells anyone who receives the file what software you run. Passing `metadata={"Software": None}`, as `log_scale.py` does, leaves the field out.
+The two runs made byte-for-byte identical files, so the hash in the first worked example identifies the chart shown there. The PNG's only text field names the program and its version. That is harmless here, but it means a chart made with Matplotlib 3.11.1 and one made with 3.11.2 differ in their bytes even when every pixel matches, and it tells anyone who receives the file what software you run. Passing `metadata={"Software": None}`, as `log_scale.py` does, leaves the field out.
 
 On the log scale, the source with 4 failures and the one with 612 both have visible bars, which the linear chart couldn't manage. The axis label says "log scale", because without it a reader comparing bar heights would get the story badly wrong: the script measured the drawn bars, and the one for 203.0.113.45 is only about one and a half times as tall as the one for 198.51.100.23, while its count is more than six times as large.
 
@@ -868,19 +868,19 @@ Do: from `hours.png` (or the printed values in the second worked example), `fail
 
 ## Summary
 
-- matplotlib draws on a Figure that holds one or more Axes; the explicit style (`fig, ax = plt.subplots()`, then methods on `ax`) is the right one for scripts and tools.
+- Matplotlib draws on a Figure that holds one or more Axes; the explicit style (`fig, ax = plt.subplots()`, then methods on `ax`) is the right one for scripts and tools.
 - A script that only writes image files should choose the Agg backend with `matplotlib.use("Agg")` before importing `pyplot`, save with `fig.savefig()` and close every figure with `plt.close(fig)`.
 - A time series needs a point for every step, including zero ones: choose the steps first, then look each up in the `Counter`.
-- A histogram counts measured values in bins whose width changes what it shows; matplotlib's bins include the left edge and exclude the right, except the last.
+- A histogram counts measured values in bins whose width changes what it shows; Matplotlib's bins include the left edge and exclude the right, except the last.
 - Stacked bars show a total and its parts, but only the bottom segment is easy to compare across bars.
 - Bar charts start at zero; a log scale shows small values next to huge ones but must be labeled as a log scale.
 - Keep the numbers beside every chart, hash charts used as evidence, and never let a failed run leave an old chart looking current.
 
 ### Key terms
 
-- **Figure:** In matplotlib, the whole picture, saved as one image file, which holds one or more Axes plus titles and legends.
-- **Axes:** In matplotlib, one plot inside a Figure: the area where data is drawn, with its own x and y axis, labels and title.
-- **Agg backend:** matplotlib's non-interactive renderer, which draws a figure as a pixel image and writes PNG files without a display.
+- **Figure:** In Matplotlib, the whole picture, saved as one image file, which holds one or more Axes plus titles and legends.
+- **Axes:** In Matplotlib, one plot inside a Figure: the area where data is drawn, with its own x and y axis, labels and title.
+- **Agg backend:** Matplotlib's non-interactive renderer, which draws a figure as a pixel image and writes PNG files without a display.
 - **Time series:** A sequence of values, one for each equal step of time, such as failed logins per hour.
 - **Histogram:** A chart that cuts the range of a measured value into bins and draws how many values fall into each.
 - **Bins:** The intervals a histogram counts values into; their width and edges change what the chart shows.
@@ -890,7 +890,7 @@ Do: from `hours.png` (or the printed values in the second worked example), `fail
 
 ## Check your answers
 
-1. A tool should act on objects it owns, not on whatever figure pyplot thinks is current. With `fig, ax`, every call names exactly which figure and plot it changes, which stays correct when a function draws several charts or is called from other code. matplotlib's guide recommends this explicit style for scripts and functions meant for reuse.
+1. A tool should act on objects it owns, not on whatever figure pyplot thinks is current. With `fig, ax`, every call names exactly which figure and plot it changes, which stays correct when a function draws several charts or is called from other code. Matplotlib's guide recommends this explicit style for scripts and functions meant for reuse.
 2. Suspect missing hours. `sorted(counts)` contains only hours that had at least one failure, so if 04:00 to 07:00 had none, the line jumps straight from 03:00 to 08:00 and draws a slope that isn't there. Check by printing the list of hours plotted (or the counts for every hour of `range(24)`); fix it by plotting all 24 hours and looking each up.
 3. The figures are never closed. pyplot keeps a reference to each figure until `plt.close(fig)` is called, so memory grows with every chart drawn. Close each figure right after saving it.
 4. In the 500 to 750 ms bar. Each bin includes its left edge and excludes its right edge (only the last bin includes both), so 500 belongs to the bin that starts at 500, not the one that ends there.
@@ -909,11 +909,11 @@ Do: from `hours.png` (or the printed values in the second worked example), `fail
 
 ## Sources and further reading
 
-- matplotlib 3.11.2 documentation: [Pyplot tutorial](https://matplotlib.org/stable/tutorials/pyplot.html) (pyplot functions act on a current figure and Axes; format strings such as `"o-"`; categorical values passed directly to `bar`; figures are not fully released until `close` is called), [Quick start guide](https://matplotlib.org/stable/users/explain/quick_start.html) (Figure, Axes, Axis and Artist; `plt.subplots`; the explicit object-oriented style recommended for reusable functions and scripts; strings give categorical plotting), [Backends](https://matplotlib.org/stable/users/explain/figure/backends.html) (interactive and non-interactive backends; Agg renders PNG files; `matplotlib.use` before any figure exists; Agg is the last resort on Linux without a display).
-- matplotlib API reference: [pyplot.savefig](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.savefig.html) (format from the file extension, `dpi`, `bbox_inches="tight"`, `metadata`), [pyplot.subplots](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html) (a 1 by M grid returns a one-dimensional array of Axes), [Figure](https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.html) (`figsize` in inches, default dpi 100), [Axes.bar](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.bar.html) (string x values, `bottom` for stacked bars, `label`), [Axes.hist](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.hist.html) (default 10 bins, edges, the half-open rule for all but the last bin, counts returned as floats), [Axes.set_ylim](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.set_ylim.html) and [Axes.set_yscale](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.set_yscale.html).
+- Matplotlib 3.11.2 documentation: [Pyplot tutorial](https://matplotlib.org/stable/tutorials/pyplot.html) (pyplot functions act on a current figure and Axes; format strings such as `"o-"`; categorical values passed directly to `bar`; figures are not fully released until `close` is called), [Quick start guide](https://matplotlib.org/stable/users/explain/quick_start.html) (Figure, Axes, Axis and Artist; `plt.subplots`; the explicit object-oriented style recommended for reusable functions and scripts; strings give categorical plotting), [Backends](https://matplotlib.org/stable/users/explain/figure/backends.html) (interactive and non-interactive backends; Agg renders PNG files; `matplotlib.use` before any figure exists; Agg is the last resort on Linux without a display).
+- Matplotlib API reference: [pyplot.savefig](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.savefig.html) (format from the file extension, `dpi`, `bbox_inches="tight"`, `metadata`), [pyplot.subplots](https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.subplots.html) (a 1 by M grid returns a one-dimensional array of Axes), [Figure](https://matplotlib.org/stable/api/_as_gen/matplotlib.figure.Figure.html) (`figsize` in inches, default dpi 100), [Axes.bar](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.bar.html) (string x values, `bottom` for stacked bars, `label`), [Axes.hist](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.hist.html) (default 10 bins, edges, the half-open rule for all but the last bin, counts returned as floats), [Axes.set_ylim](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.set_ylim.html) and [Axes.set_yscale](https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.set_yscale.html).
 - Python 3.12 Library Reference: [collections.Counter](https://docs.python.org/3.12/library/collections.html) (zero for missing items instead of `KeyError`; `most_common` orders ties by first appearance) and [datetime.fromisoformat](https://docs.python.org/3.12/library/datetime.html) (ISO 8601 strings with an offset give aware datetimes; `hour` is in `range(24)`).
-- PyPI, checked December 2, 2026: matplotlib 3.11.2 (released September 11, 2026) requires Python 3.11 or later and depends on contourpy, cycler, fonttools, kiwisolver, NumPy, packaging, Pillow, pyparsing and python-dateutil; `pip freeze` in the lab showed the versions installed.
-- Further reading: the matplotlib [Quick start guide](https://matplotlib.org/stable/users/explain/quick_start.html) in full, including its sections on dates and on styling.
+- PyPI, checked December 2, 2026: Matplotlib 3.11.2 (released September 11, 2026) requires Python 3.11 or later and depends on contourpy, cycler, fonttools, kiwisolver, NumPy, packaging, Pillow, pyparsing and python-dateutil; `pip freeze` in the lab showed the versions installed.
+- Further reading: the Matplotlib [Quick start guide](https://matplotlib.org/stable/users/explain/quick_start.html) in full, including its sections on dates and on styling.
 
 ---
 

@@ -34,7 +34,9 @@ This lesson builds on these:
 
 This installs software and changes your system: run it only in WSL2 or the lab guest.
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 
@@ -249,13 +251,17 @@ This runs a downloaded script as root and installs three services that listen on
 **Linux**
 
 ```
+# Download the installation assistant
 curl -sO https://packages.wazuh.com/4.14/wazuh-install.sh
+# Read the script before you run it (press q to leave)
 less wazuh-install.sh
+# Install the server, indexer and dashboard on this one machine (-a)
 sudo bash ./wazuh-install.sh -a
+# Print the passwords the installer generated
 sudo tar -O -xvf wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt
 ```
 
-The first line downloads the installation assistant, and `less` lets you read what you are about to run as root before you run it. The third line installs the indexer, server and dashboard on this one machine; it takes several minutes and prints the `admin` password in its summary at the end. The last line prints all generated passwords from the archive the installer created; store them somewhere safe and delete the archive when you're done. This route gives you generated passwords instead of public ones, which is its advantage. To remove Wazuh later, run the installation assistant again with `-u`.
+The first command downloads the installation assistant, and `less` lets you read what you are about to run as root before you run it. The third command installs the indexer, server and dashboard on this one machine; it takes several minutes and prints the `admin` password in its summary at the end. The last command prints all generated passwords from the archive the installer created; store them somewhere safe and delete the archive when you're done. This route gives you generated passwords instead of public ones, which is its advantage. To remove Wazuh later, run the installation assistant again with `-u`.
 
 Either way, you then open `https://<the VM's address>` in a browser on your PC, accept the self-signed certificate warning (expected in a lab) and sign in as `admin`.
 

@@ -312,7 +312,7 @@ hmi-1         read coil0-3             OFF ON ON ON
 hmi-1         read hr0-3               -25.0 -25.0 -80.0 -80.0 C
 ```
 
-ews-1 nudged loop 2 from -80.0 to -79.0. Then the vendor laptop wrote -25.0 to loops 1 and 2 in a single command and switched compressor 1 off. The last line shows the PLC accepted all of it. [OT and industrial control systems](lesson:ot-ics) already taught you why: Modbus has no idea who is asking.
+The engineering workstation `ews-1` nudged loop 2 from -80.0 to -79.0. Then the vendor laptop wrote -25.0 to loops 1 and 2 in a single command and switched compressor 1 off. The last line shows the PLC accepted all of it. [OT and industrial control systems](lesson:ot-ics) already taught you why: Modbus has no idea who is asking.
 
 The rule file turns the site's rule, and some knowledge of the process, into five signatures.
 
@@ -379,7 +379,7 @@ tshark -r fab1.pcapng -o mbtcp.tcp.port:15020 -Y 'tcp.dstport == 15020 && modbus
 127.0.4.66	5	0
 ```
 
-Suricata says the laptop sent function WrMultRegs, which is function code 16, starting at wire address 0 for two registers. tshark agrees: source 127.0.4.66, function 16, reference number 0, values 65286 and 65286, which is -25.0 twice. The other two lines are ews-1's function 6 write to register 1 and the laptop's function 5 coil write. Three writes in the capture, and every one of them is accounted for by at least one alert. That last check, comparing the full list of writes with the alerts, is how you find the writes your rules miss.
+Suricata says the laptop sent function WrMultRegs, which is function code 16, starting at wire address 0 for two registers. The `tshark` output agrees: source 127.0.4.66, function 16, reference number 0, values 65286 and 65286, which is -25.0 twice. The other two lines are ews-1's function 6 write to register 1 and the laptop's function 5 coil write. Three writes in the capture, and every one of them is accounted for by at least one alert. That last check, comparing the full list of writes with the alerts, is how you find the writes your rules miss.
 
 The triage note for this morning, in ATT&CK for ICS terms: a field-service laptop on the control network (T0864, Transient Cyber Asset) sent control commands it wasn't authorized to send (T1692.001, Command Message), setting two setpoints to -25.0 C (T0836, Modify Parameter) and stopping a compressor. The capture can't say whether a person did that on purpose or by mistake, or whether malware did it. The next step is a phone call to the vendor's engineer and a look at the laptop, not a conclusion.
 
@@ -586,7 +586,7 @@ If it differs: if every item on your list is labeled E187, you have covered how 
 **Try it answers.**
 
 1. Three alerts: 1000611 for ews-1 (audit), and 1000612 and 1000614 for office-ws, whose write came from the wrong source and set loop 1 to -25.0. Rule 1000613 stays quiet because nobody wrote a coil, and 1000615 because no value was zero or above.
-2. Three writes. ews-1 set loop 3 to -50.0: dangerous, and the only alert was the priority 3 audit record, so the rules missed it. ews-2 set loop 4 to -79.5: harmless and approved, but it raised a priority 1 alert, a false positive. The vendor laptop set loop 4 to 5.0: dangerous, alerted by source only, with nothing said about the value. One miss, one false alarm and one half-described alert from three writes.
+2. Three writes. The workstation `ews-1` set loop 3 to -50.0: dangerous, and the only alert was the priority 3 audit record, so the rules missed it. The workstation `ews-2` set loop 4 to -79.5: harmless and approved, but it raised a priority 1 alert, a false positive. The vendor laptop set loop 4 to 5.0: dangerous, alerted by source only, with nothing said about the value. One miss, one false alarm and one half-described alert from three writes.
 3. One file that meets the requirements, tested on November 15, 2026:
 
 ```text

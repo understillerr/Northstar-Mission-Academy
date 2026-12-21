@@ -32,7 +32,9 @@ This lesson builds on these:
 
 The Sleuth Kit isn't installed by default on Ubuntu 24.04. The next command changes your system; run it only in WSL2 or the lab guest:
 
+**Linux**
 ```
+# Install The Sleuth Kit
 sudo apt install sleuthkit
 ```
 
@@ -373,7 +375,7 @@ The timeline suggests something in `exports` was deleted at 11:53:02, and `clean
 
 Deleting a file on most filesystems doesn't erase its contents. It removes the directory entry (the name), marks the inode and the file's data blocks as free in the filesystem's allocation records, and, on ext4, records the deletion time. Free blocks are **unallocated space**: storage the filesystem considers available for new data, which can still hold the contents of deleted files until something overwrites them.
 
-What ext4 does to the inode matters a great deal. Ts'o's 2021 message explains that ext4 finishes a delete with a journalled truncate, which wipes the inode's map from file positions to disk blocks. So the inode survives, with its deletion time, but no longer says where the data was. Tools such as extundelete (last released in January 2013) work around this by searching the filesystem's journal for an older copy of the inode, which can work shortly after a deletion and often doesn't.
+What ext4 does to the inode matters a great deal. Ts'o's 2021 message explains that ext4 finishes a delete with a journaled truncate, which wipes the inode's map from file positions to disk blocks. So the inode survives, with its deletion time, but no longer says where the data was. Tools such as extundelete (last released in January 2013) work around this by searching the filesystem's journal for an older copy of the inode, which can work shortly after a deletion and often doesn't.
 
 When the filesystem's records can't lead you to the data, you look for the data itself. **File carving** is recovering files from raw storage by recognizing their contents, such as a file type's header, footer or internal structure, without relying on filesystem metadata. Carving finds data no matter what happened to the inode, but it loses what the inode held: the name, the timestamps, the owner and often the end of the file. A carved file is content without context.
 
@@ -759,7 +761,7 @@ If it differs: the integrity message only appears once ingest finishes. A failed
 
 Sources and facts checked as of November 5, 2026.
 
-- Theodore Ts'o, [Re: PATCH 1/2, ext4: wipe filename upon file deletion](https://lists.openwall.net/linux-ext4/2021/03/30/1) (linux-ext4 mailing list, March 29, 2021): ext4 deletes with a journalled truncate that wipes the logical-to-physical block mapping.
+- Theodore Ts'o, [Re: PATCH 1/2, ext4: wipe filename upon file deletion](https://lists.openwall.net/linux-ext4/2021/03/30/1) (linux-ext4 mailing list, March 29, 2021): ext4 deletes with a journaled truncate that wipes the logical-to-physical block mapping.
 - Linux kernel documentation, [ext4 inodes: Inode Timestamps](https://docs.kernel.org/filesystems/ext4/inodes.html): the extra timestamp field (two epoch bits, 30 bits of nanoseconds), crtime and dtime.
 - MITRE ATT&CK, [Indicator Removal: Timestomp (T1070.006)](https://attack.mitre.org/techniques/T1070/006/) (version 2.0, last modified May 12, 2026): timestomping, NTFS `$STANDARD_INFORMATION` and `$FILE_NAME`, and detecting mismatches.
 - The Open Group, [POSIX unlink()](https://pubs.opengroup.org/onlinepubs/9799919799/functions/unlink.html): a successful unlink marks the parent directory's modification and status change times for update.

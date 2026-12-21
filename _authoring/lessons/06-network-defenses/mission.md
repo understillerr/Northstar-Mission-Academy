@@ -45,7 +45,9 @@ This Mission uses Modules 4 to 6. Reread these if anything below is unfamiliar:
 
 You need `ip`, `nft`, `ping`, `python3`, `timeout` and `unshare`. The WSL2 image from Module 1 has all of them except `nft`. [Routing and translation](lesson:routing-and-nat) had you install nftables; if `nft --version` says the command isn't found, install it once, in a normal terminal. It's the only `sudo` this Mission ever needs:
 
+**Linux**
 ```
+# Install nftables
 sudo apt install nftables
 ```
 

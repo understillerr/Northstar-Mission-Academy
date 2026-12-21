@@ -34,7 +34,9 @@ This lesson builds on Modules 4 and 5 and on the previous lesson:
 - How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). Use it on `fwdproxy.py`, `lb.py`, `backend.py` and the lab scripts in this lesson before you run them.
 - The router's firewall rule needs nftables (the `nft` command), which the WSL2 Ubuntu 24.04 image doesn't include. You installed it in [Routing and translation](lesson:routing-and-nat); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds three packages, enables nothing at boot, and the labs load rules only inside private namespaces, never on the real host.
 
+**Linux**
 ```
+# Install nftables
 sudo apt install nftables
 ```
 

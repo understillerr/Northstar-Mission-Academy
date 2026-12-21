@@ -132,12 +132,19 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 
 Before you tick the boxes, run these read-only checks on the system you did the Mission on and paste their output into your hand-in. Each one proves a box below from the system itself, not from your notes:
 
+**Linux**
 ```
+# Show which account the service runs as
 systemctl show -p User northstar-report.service
+# List anything under /opt/northstar that every user can write to (no output is good)
 find /opt/northstar -perm -0002
+# Show the owner, group and mode of each folder and file
 stat -c '%U %G %a %n' /opt/northstar /opt/northstar/report.sh /var/lib/northstar-report /var/lib/northstar-report/report.log
+# Show the newest line of the report log
 tail -n 1 /var/lib/northstar-report/report.log
+# Show whether the timer starts at boot
 systemctl is-enabled northstar-report.timer
+# Show when the timer runs next
 systemctl list-timers northstar-report.timer
 ```
 
@@ -176,11 +183,17 @@ Use a free Ubuntu playground on Killercoda. First check that it runs systemd and
 
 **Clean up in WSL2 when you've handed in.** This takes the place of restoring a snapshot. Put the name of the account you created in place of `ACCOUNT`:
 
+**Linux**
 ```
+# Stop the timer now and keep it from starting at boot
 sudo systemctl disable --now northstar-report.timer
+# Delete the service and timer unit files
 sudo rm /etc/systemd/system/northstar-report.service /etc/systemd/system/northstar-report.timer
+# Make systemd forget the deleted units
 sudo systemctl daemon-reload
+# Delete the script folder and the report folder
 sudo rm -r /opt/northstar /var/lib/northstar-report
+# Delete the account you created
 sudo userdel ACCOUNT
 ```
 

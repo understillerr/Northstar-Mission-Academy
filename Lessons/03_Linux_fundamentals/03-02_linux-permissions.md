@@ -369,8 +369,11 @@ So, compared with logging in as root, sudo gives you:
 
 Adding an account or a group changes `/etc/passwd`, `/etc/shadow` and `/etc/group`, so it needs root. Two low-level commands do it. They change the system, so run them only in your lab guest, after taking a snapshot:
 
+**Linux**
 ```
+# Create the group genome
 sudo groupadd genome
+# Create labtest with a home folder (-m) and the bash shell (-s), in the group genome (-G)
 sudo useradd -m -s /bin/bash -G genome labtest
 ```
 
@@ -650,17 +653,29 @@ Purpose: Do the shared-folder change from the worked example for real, with a te
 
 Do: This part uses sudo and changes the system, so do it only in your lab guest, and take a snapshot first. If you only have WSL2, skip it: Part 6 practiced the same permission bits, and you can read the expected results below.
 
+**Linux**
 ```
+# Create the group genome
 sudo groupadd genome
+# Create labtest with a home folder (-m) and the bash shell (-s), in the group genome (-G)
 sudo useradd -m -s /bin/bash -G genome labtest
+# Create the project folder and any missing parents
 sudo mkdir -p /srv/projects/genome
+# Make root the owner and genome the group of the folder
 sudo chown root:genome /srv/projects/genome
+# Full access for owner and group, none for others, and setgid so new files join the group
 sudo chmod 2770 /srv/projects/genome
+# Show the folder's own permissions
 ls -ld /srv/projects/genome
+# Show the new account's record
 getent passwd labtest
+# Show the group and its members
 getent group genome
+# Create a file in the folder as labtest
 sudo -u labtest touch /srv/projects/genome/from-labtest.txt
+# List the folder as root
 sudo ls -l /srv/projects/genome
+# Try to list the folder as yourself
 ls /srv/projects/genome
 ```
 

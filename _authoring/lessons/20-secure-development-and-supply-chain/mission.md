@@ -608,8 +608,11 @@ Other seeds differ. In seeds divisible by three, a fourth build comes from a fea
 
 The five shortcuts below were actually tried against the same seed-8 answer. Each gets a nonzero checker exit, and each matches a mistake Module 20 warned about: deploying by tag, trusting the registry for rollback, approving your own change, scanning for the plain token only, and trusting the tests that shipped with the code. This block is shown for comparison too. Once your own seed-8 submission passes, you can run it from `~/m20lab/mission`: it reads `submission/answer.json` and `submission/counts.py` and writes copies under `shortcuts`. On other seeds some shortcuts pass, and that's the point, not a checker fault: in odd seeds tag 1.4.0 still points to the good build, tag 1.3.0 moves only in seeds divisible by four, and in seeds with a remainder of 3 when divided by four only one commit added the token. A tag that happens to be right this time still isn't evidence.
 
+**Linux**
 ```
+# Go to the Mission folder
 cd ~/m20lab/mission
+# Write one wrong submission per shortcut and check each
 python3 - <<'PY'
 import json, shutil, subprocess
 from pathlib import Path

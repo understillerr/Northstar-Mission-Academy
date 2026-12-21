@@ -556,9 +556,13 @@ This section needs Ollama and the qwen3:4b model (Apache 2.0, a 2.5 GB download)
 
 These commands change the system, need internet and your sudo password, download about 2.5 GB, and are for WSL2 only:
 
+**Linux**
 ```
+# Download Ollama's install script and run it
 curl -fsSL https://ollama.com/install.sh | sh
+# Print the version, which proves it's installed
 ollama -v
+# Download the qwen3:4b model
 ollama pull qwen3:4b
 ```
 

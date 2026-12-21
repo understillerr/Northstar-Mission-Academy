@@ -45,7 +45,7 @@ Northstar's escalation rules for network tickets are made up for this course.
 
 ### Scope first
 
-Ask, or look at the queue: is anyone else on the same floor, the same Wi-Fi or the same application reporting it? [The help desk and the support ticket](lesson:help-desk-tickets)'s severity rule decides the rest. Many people blocked is S1 and goes to level 2 at once (Northstar's rule, made up: the network team gets any network ticket that affects more than one desk). One person is usually S2 or S3 and stays with level 1 while the checks below run.
+Ask, or look at the queue: is anyone else on the same floor, the same Wi-Fi or the same application reporting it? [The help desk and the support ticket](lesson:help-desk-tickets)'s severity rule decides the rest. Many people blocked is S1 and goes to level 2 at once (Northstar's rule, made up: the desktop and systems team gets any network ticket that affects more than one desk). One person is usually S2 or S3 and stays with level 1 while the checks below run.
 
 ### The order of checks
 
@@ -53,12 +53,12 @@ Ask, or look at the queue: is anyone else on the same floor, the same Wi-Fi or t
 
 | Step | Question | Windows check |
 |---|---|---|
-| 1. Link | Is the PC connected at all? | ipconfig /all (Media State), the Wi-Fi icon, the cable |
-| 2. Address | Does it have a sensible address, mask, gateway and DNS server? | ipconfig /all |
-| 3. Reach by address | Does the other end answer? | ping, tracert |
-| 4. Reach by name | Does the name turn into the right address? | nslookup, Resolve-DnsName |
-| 5. The service | Is the service's port open? | Test-NetConnection -Port |
-| 6. The application | Does the share, site or app work? | net use, the browser, the app |
+| 1. Link | Is the PC connected at all? | `ipconfig /all` (Media State), the Wi-Fi icon, the cable |
+| 2. Address | Does it have a sensible address, mask, gateway and DNS server? | `ipconfig /all` |
+| 3. Reach by address | Does the other end answer? | `ping`, `tracert` |
+| 4. Reach by name | Does the name turn into the right address? | `nslookup`, `Resolve-DnsName` |
+| 5. The service | Is the service's port open? | `Test-NetConnection -Port` |
+| 6. The application | Does the share, site or app work? | `net use`, the browser, the app |
 
 Stop at the first step that fails. That step is where the problem is, and everything above it will fail too, which is why "Teams is offline" and "the drive is gone" can be the same fault.
 
@@ -95,7 +95,7 @@ Read it adapter by adapter:
 - **Ethernet** says Media disconnected: no link at all. On a real PC that is an unplugged or broken cable, a dock that isn't connected, or a switch port that is off. (In the lab, that adapter's virtual cable was switched off on purpose.)
 - **Ethernet 2** has an address from DHCP (DHCP Enabled Yes, and a DHCP Server line), a mask of 255.255.255.0, and a DNS server. Its Default Gateway is blank, so it can reach only its own network: right for the lab, wrong for an office PC that needs the internet.
 
-Two addresses mean trouble on sight. An IPv4 address in 169.254.0.0/16 is an **APIPA** address: RFC 3927 sets aside that block for link-local addresses a device gives itself, and on Windows it usually means the PC asked for an address by DHCP and nobody answered. The PC can talk only to its own segment. *IP addressing and subnets* covers link-local addresses. And an address, mask or gateway that doesn't match the neighbours' (ask a colleague at the next desk to run the same command) points at a wrong static setting.
+Two addresses mean trouble on sight. An IPv4 address in 169.254.0.0/16 is an **APIPA** address: RFC 3927 sets aside that block for link-local addresses a device gives itself, and on Windows it usually means the PC asked for an address by DHCP and nobody answered. The PC can talk only to its own segment. *IP addressing and subnets* covers link-local addresses. And an address, mask or gateway that doesn't match a neighbor's (ask a colleague at the next desk to run the same command) points at a wrong static setting.
 
 ### Reach by address: ping and tracert
 
@@ -138,7 +138,7 @@ The 09:15 user ran ipconfig /all on the technician's request. The answers, and w
 | 2. Address | IPv4 169.254.31.7, no gateway, no DNS server | APIPA: no DHCP answer on this Wi-Fi |
 | Question | "Which Wi-Fi?" "NorthstarGuest, the other one kept dropping." | The guest network doesn't serve staff addresses here |
 
-The fix was to rejoin NorthstarStaff (the guest network at Northstar is separate on purpose, made up for this course). ipconfig /all then showed a normal address, a gateway and DNS servers, the drive came back and Teams went online. The ticket's resolution names the cause, and the note "kept dropping" goes to the network team as its own ticket, because a staff Wi-Fi that drops is the intermittent wireless connectivity that A+ 5.5 lists and isn't level 1's to fix.
+The fix was to rejoin NorthstarStaff (the guest network at Northstar is separate on purpose, made up for this course). ipconfig /all then showed a normal address, a gateway and DNS servers, the drive came back and Teams went online. The ticket's resolution names the cause, and the note "kept dropping" goes to level 2 as its own ticket, because a staff Wi-Fi that drops is the intermittent wireless connectivity that A+ 5.5 lists and isn't level 1's to fix.
 
 ### Check your understanding
 
@@ -249,7 +249,13 @@ Z: was deleted successfully.
 
 Microsoft's page says that `net use` without parameters lists network connections; in the lab the mapping's Status was OK. `netstat -an` lists connections with numeric addresses and ports; Microsoft's reference says `-a` shows active connections and listening ports, and `-n` shows addresses and ports as numbers. The ESTABLISHED lines to 192.168.56.10:445 are the PC's file-sharing connections to the server; port 445 is SMB, which *File sharing and directory protocols* teaches.
 
-The error number tells you which layer failed. `net helpmsg` prints the text: 67 "The network name cannot be found." (the name, or the share name, is wrong or doesn't resolve), 1326 "The user name or password is incorrect." (the network worked; the credentials didn't), 1909 "The referenced account is currently locked out and may not be logged on to." (an account problem: [Accounts, passwords and access requests](lesson:account-support)).
+The error number tells you what kind of problem you have, and `net helpmsg` prints its text:
+
+| Error | Text | What it means |
+|---|---|---|
+| 67 | "The network name cannot be found." | The server name or the share name is wrong, or it doesn't resolve |
+| 1326 | "The user name or password is incorrect." | The network worked; the credentials didn't |
+| 1909 | "The referenced account is currently locked out and may not be logged on to." | An account problem: [Accounts, passwords and access requests](lesson:account-support) |
 
 ### The service's port: Test-NetConnection
 
@@ -284,7 +290,7 @@ Northstar's split (made up for this course):
 | Level 1 fixes | Level 2 (or the provider) gets |
 |---|---|
 | Cable, dock or Wi-Fi network on one PC | Anything affecting more than one desk |
-| Stale DNS answers: ipconfig /flushdns | A DNS server that doesn't answer |
+| Stale DNS answers: `ipconfig /flushdns` | A DNS server that doesn't answer |
 | Re-mapping a drive with the right name | A server port that is closed (TcpTestSucceeded False) |
 | Wrong name in a shortcut or ticket | No DHCP answer (APIPA) on a staff network |
 | Restarting the PC's own network adapter | Jitter, high latency, port flapping, interference |
@@ -383,11 +389,11 @@ If it differs: compare with the Try it answers at the end of the lesson.
 
 - Ask the scope question first: a network fault at more than one desk goes to level 2, and it is S1 when many people are blocked.
 - Check in order: link, address, reach by address, reach by name, the service's port, the application; the first step that fails is where the problem is.
-- ipconfig /all shows link state, address, mask, gateway, DHCP server and DNS servers; a 169.254 address is APIPA, meaning no DHCP answer.
-- ping and tracert test reach by address; a failed ping alone doesn't prove a server is down.
-- nslookup and Resolve-DnsName test names; ipconfig /flushdns clears cached answers, including failures; get the real name, not a label.
-- net use maps and lists shares; error numbers (67, 1326, 1909) point at the failing layer, and net helpmsg prints their text.
-- Test-NetConnection -Port shows whether a service accepts connections; a closed port the user needs goes to level 2 with the evidence.
+- `ipconfig /all` shows link state, address, mask, gateway, DHCP server and DNS servers; a 169.254 address is APIPA, meaning no DHCP answer.
+- `ping` and `tracert` test reach by address; a failed ping alone doesn't prove a server is down.
+- `nslookup` and `Resolve-DnsName` test names; `ipconfig /flushdns` clears cached answers, including failures; get the real name, not a label.
+- `net use` maps and lists shares; error numbers (67, 1326, 1909) point at the cause, and `net helpmsg` prints their text.
+- `Test-NetConnection -Port` shows whether a service accepts connections; a closed port the user needs goes to level 2 with the evidence.
 
 ### Key terms
 

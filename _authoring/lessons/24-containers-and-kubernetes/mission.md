@@ -36,7 +36,9 @@ python3 -c 'import yaml; print(yaml.__version__)'
 
 If it prints a `ModuleNotFoundError` for `yaml` instead, install the package. This line changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install PyYAML
 sudo apt install python3-yaml
 ```
 

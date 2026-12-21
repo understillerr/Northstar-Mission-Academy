@@ -169,9 +169,13 @@ Both requests got the logged-in page. Be clear about what that proves: this teac
 
 If it differs: In the Ubuntu 24.04 desktop lab guest, AppArmor stops unconfined programs from using unprivileged user namespaces by default, so `unshare -r` fails with an error about `/proc/self/uid_map`, such as `unshare: write failed /proc/self/uid_map: Operation not permitted`, and nothing else runs. The outputs in this lesson come from WSL2, where the same command ran as an ordinary user. You have two choices. The simplest is to run this lab in WSL2, or to carry on with the captured outputs shown here: every later step and question can be answered from them. If you want to run it in the lab guest, you can lift the restriction until you set it back. This changes a system security setting, so use it in the lab guest only, and restore it straight after the run:
 
+**Linux**
 ```
+# Turn the user namespace restriction off (lab guest only)
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+# Run the café lab in private namespaces with an empty /run
 cd ~/m12lab/session-theft && unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash cafe-lab.sh'
+# Turn the restriction back on
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 ```
 

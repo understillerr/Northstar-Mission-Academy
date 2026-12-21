@@ -33,7 +33,9 @@ This lesson uses ideas from earlier lessons:
 On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 - `tracepath`, for one troubleshooting step, is in the `iputils-tracepath` package, which WSL2 Ubuntu 24.04 doesn't include. If `tracepath -V` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds one small program and starts nothing at boot.
 
+**Linux**
 ```
+# Install tracepath
 sudo apt install iputils-tracepath
 ```
 

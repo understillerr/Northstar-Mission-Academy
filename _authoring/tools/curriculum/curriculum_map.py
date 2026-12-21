@@ -143,7 +143,7 @@ MISSIONS = [
    L('Python in depth: building a tested tool', [], ['Functions, classes and errors in depth', 'Packages, virtual environments and pytest', 'Building a file integrity checker'], ['06.01', '06.03', '06.06', '06.08']),
    # Phase 6 step 6-2 (P6-06, December 2, 2026): planned as one 8.3; Owner split it into 8.10 and 8.11 (P6-S7), last in
    # the mission, so nothing is renumbered and no uses code moves.
-   L('Charting security data with matplotlib', [], ['Charts from log data', 'From CSV, JSON and an API to a chart', 'Charts that tell the truth'], ['06.03', '06.04', '06.06', '06.09']),
+   L('Charting security data with Matplotlib', [], ['Charts from log data', 'From CSV, JSON and an API to a chart', 'Charts that tell the truth'], ['06.03', '06.04', '06.06', '06.09']),
    L('Building a web app with Django: accounts and per-user data', [], ['Projects, apps, models and migrations', 'Views, templates and accounts', 'Per-user data, tested'], ['04.10', '06.03', '06.06', '06.09']),
   ]),
  ]),

@@ -158,7 +158,9 @@ Your script agreeing with itself proves little, so check it against an independe
 
 The next command changes the system: run it only in WSL2 or the lab guest.
 
+**Linux**
 ```
+# Install oathtool
 sudo apt install oathtool
 ```
 

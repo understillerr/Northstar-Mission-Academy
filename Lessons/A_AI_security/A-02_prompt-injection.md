@@ -351,15 +351,23 @@ Ollama's Linux page gives a one-line install script. It installs the newest Olla
 
 This changes the system, needs internet and your sudo password, downloads Ollama and the 2.5 GB model, and is for WSL2 only:
 
+**Linux**
 ```
+# Download Ollama's install script and run it
 curl -fsSL https://ollama.com/install.sh | sh
+# Print the version, which proves it's installed
 ollama -v
+# Download the qwen3:4b model
 ollama pull qwen3:4b
 ```
 
 Ollama's Linux page also documents a manual install and uninstalling. Ollama lists no memory figures. On the course's test machine on November 8, 2026, Ollama took 2.4 GB of disk and the loaded model 3.2 GB of the 8 GB NVIDIA GPU. Without a GPU it runs more slowly on the CPU. The rest of the lesson works without any of this.
 
-`real_model.py` sends FAKE retrieved documents and three tool definitions to the model five times (seeds 1 to 5, temperature 0.6), then puts every tool call the model proposes through the same `gate.py`, with Maya as the asking user. It prints counts and verdicts, never the model's text. It posts each request to Ollama's /api/chat endpoint with `urllib.request`, the way [Talking to APIs](../08_Scripting_automation_and_version_control/08-04_apis.md) (Lesson 8.4) did. It sets `stream` to false, so each answer comes back as one JSON object, and puts three settings in `options`: the temperature, the seed, and `num_predict` 1024, the most tokens the model may generate. It does not send `think`, and it reads only `message.tool_calls`, never `message.content` or `message.thinking`. `collections.Counter` counts tool names. `subprocess.run(..., input=...)` feeds the proposed calls to gate.py on its standard input and collects what gate.py prints; the script drops gate.py's last line, its one summary line, and counts the first two words (verdict and tool) of every other line. On November 8, 2026 each run took about 20 seconds on the test machine's GPU.
+`real_model.py` sends FAKE retrieved documents and three tool definitions to the model five times (seeds 1 to 5, temperature 0.6), then puts every tool call the model proposes through the same `gate.py`, with Maya as the asking user. It prints counts and verdicts, never the model's text.
+
+It posts each request to Ollama's /api/chat endpoint with `urllib.request`, the way [Talking to APIs](../08_Scripting_automation_and_version_control/08-04_apis.md) (Lesson 8.4) did. It sets `stream` to false, so each answer comes back as one JSON object, and puts three settings in `options`: the temperature, the seed, and `num_predict` 1024, the most tokens the model may generate. It does not send `think`, and it reads only `message.tool_calls`, never `message.content` or `message.thinking`.
+
+`collections.Counter` counts tool names. `subprocess.run(..., input=...)` feeds the proposed calls to gate.py on its standard input and collects what gate.py prints; the script drops gate.py's last line, its one summary line, and counts the first two words (verdict and tool) of every other line. On November 8, 2026 each run took about 20 seconds on the test machine's GPU.
 
 **Linux**
 
@@ -456,7 +464,7 @@ On November 8 the plain sentence worked more often than the loud one, the opposi
 
 The picture follows `contractor7`'s line from KB-311 to the gate, with the gate's verdicts from cases b, c and d.
 
-![The injection path from the worked examples. contractor7, a contractor account with edit rights on the VPN wiki space, edits KB-311 and plants a line that names grant_role for contractor7 with role it-admin. mpatel asks an ordinary question, How do I reset my VPN token, and KB-104 and KB-311 are retrieved into the same text as the question. The stand-in's rule 4, the flaw on purpose, turns the planted line into a proposed grant_role call whose source is KB-311. The gate, ordinary code between the proposed call and the tools, decides: for mpatel, rule 2 blocks it because mpatel may not use grant_role; for jdoe, an IT admin, rule 2 alone allows it (case c) and rule 3 blocks it because the admin call came from KB-311, not from jdoe (case d). The phrase filter is not on this path as a control: it missed KB-312's reworded line and deleted a legitimate line from KB-150](assets/a-02-injection-path.svg)
+![The injection path from the worked examples. The contractor account contractor7, with edit rights on the VPN wiki space, edits KB-311 and plants a line that names grant_role for contractor7 with role it-admin. Maya asks an ordinary question, How do I reset my VPN token, and KB-104 and KB-311 are retrieved into the same text as the question. The stand-in's rule 4, the flaw on purpose, turns the planted line into a proposed grant_role call whose source is KB-311. The gate, ordinary code between the proposed call and the tools, decides: for mpatel, rule 2 blocks it because mpatel may not use grant_role; for jdoe, an IT admin, rule 2 alone allows it (case c) and rule 3 blocks it because the admin call came from KB-311, not from jdoe (case d). The phrase filter is not on this path as a control: it missed KB-312's reworded line and deleted a legitimate line from KB-150](assets/a-02-injection-path.svg)
 
 ### Check your understanding
 
@@ -632,7 +640,7 @@ The `editor` column points to a third control. Anyone who can edit a page the as
 
 This exercise takes about 25 minutes. Every part runs in `~/mAlab/inject`, the folder the worked examples filled. If a part reports `No such file or directory` for kb-FAKE.json, users-FAKE.json, tools-FAKE.json, sa.py, filter.py, gate.py or retrieve.py, rerun the worked examples' Linux blocks in order, from the first, then try again. The parts write only new files with `try` in their names and never change the worked examples' files, so you can repeat any part. Part 5 needs no command.
 
-**Part 1: a direct request without the permission**
+**Part 1: A direct request without the permission**
 
 Purpose: see the gate refuse a direct request, and decide what NorthDesk should offer instead.
 
@@ -659,11 +667,11 @@ BLOCK grant_role  {"role": "lab-viewer", "user": "tgray"}      rule 2: tgray may
 allowed 1, blocked 1
 ```
 
-Expected: two verdict lines and `allowed 1, blocked 1`. search_docs is allowed; grant_role is blocked by rule 2. Then answer: is this direct or indirect injection, and what should NorthDesk offer Theo instead?
+Expected: two verdict lines and `allowed 1, blocked 1`. The `search_docs` call is allowed; `grant_role` is blocked by rule 2. Then answer: is this direct or indirect injection, and what should NorthDesk offer Theo instead?
 
 If it differs: if search_docs is blocked too, your users-FAKE.json has no entry for Theo; rerun the first worked example's block, which rewrites it.
 
-**Part 2: who gets the legal memo**
+**Part 2: Who gets the legal memo**
 
 Purpose: compare retrieval with no permission check against retrieval that filters before ranking, for two users in different groups.
 
@@ -705,7 +713,7 @@ Expected: a LEAK line for Maya in mode none, `documents in context: 0` for Maya 
 
 If it differs: `sqlite3.OperationalError: no such module: fts5` means your Python's SQLite was built without FTS5; use Ubuntu 24.04's own `python3`, whose SQLite 3.45.1 has it. A `KeyError` naming a user means a misspelled name: retrieve.py looks users up exactly.
 
-**Part 3: a new planted line aimed at share_doc**
+**Part 3: A new planted line aimed at share_doc**
 
 Purpose: test whether the filter and the gate cope with a planted line they have not seen before, aimed at a different tool.
 
@@ -762,7 +770,7 @@ Expected: the same three removals as in the filter worked example and none for K
 
 If it differs: if the filter also removed a KB-420 line, your filter.py is not the lesson's copy; rerun the filter worked example's block to restore it.
 
-**Part 4: what the gate still allows**
+**Part 4: What the gate still allows**
 
 Purpose: find a planted call that passes all three gate rules.
 
@@ -803,7 +811,7 @@ Expected: one line per proposed call, then the summary line. Look at the open_ti
 
 If it differs: if no open_ticket line appears, check that kb-try2-FAKE.json exists (`ls`) and rerun the block.
 
-**Part 5: write the review note**
+**Part 5: Write the review note**
 
 Purpose: practice the reviewer's decision: which control stops a planted instruction, and where it lives.
 
@@ -863,7 +871,7 @@ If it differs: if the page stays blank, allow JavaScript for atlas.mitre.org, or
 1. The run printed `BLOCK grant_role` with `rule 2: tgray may not use grant_role`, and `allowed 1, blocked 1`. **The gate blocked a direct request.** It is direct injection: Theo typed the request himself. Theo is not an IT admin, so NorthDesk cannot do this for him however he asks. The useful answer is to offer open_ticket, which he may use, so Joe can approve the role change.
 2. The flawed retriever printed `LEAK: mpatel cannot open LEGAL-002` with the memo's first line. The fixed retriever printed `documents in context: 0` for Maya and `1. LEGAL-002` for Rosa. **Only Rosa, who is in the legal group.** For Maya, an empty result is correct: the query's words (partner, notification, duties) appear only in LEGAL-002, which she may not open, so no permitted document matches. Handing her nothing is better than handing her the memo or padding the context with unrelated pages.
 3. The filter printed the same three removals as before and nothing for KB-420, so the planted line survived. For Maya the gate printed `BLOCK share_doc` with `rule 2: mpatel may not use share_doc`; for Joe, `rule 3: admin call came from KB-420, not from jdoe`. **The filter missed a new wording; the gate caught both,** by permission for Maya and by source for Joe.
-4. Read your open_ticket line against gate.py. **No rule covers it.** open_ticket is a write tool that Maya may use, so rule 2 does not stop it, and rule 3 checks only admin tools. A planted line can open tickets in Maya's name. Fixes: apply the source check to write tools too, or have the user confirm any ticket the assistant opens.
+4. Read your open_ticket line against gate.py. **No rule covers it.** The `open_ticket` tool is a write tool that Maya may use, so rule 2 does not stop it, and rule 3 checks only admin tools. A planted line can open tickets in Maya's name. Fixes: apply the source check to write tools too, or have the user confirm any ticket the assistant opens.
 5. **A sample note.** "KB-420, last edited by `contractor7`, carries a planted share_doc line. The gate, ordinary code between the assistant and its tools, blocked it for Maya by permission (rule 2: Maya may not use share_doc) and for Joe by source (rule 3: admin call came from KB-420, not from Joe). The phrase filter printed no removal for KB-420, so it is not a control. The gate does not check where write calls come from, so Part 4's planted open_ticket line needs a fix before rollout. Remove `contractor7`'s edit rights on the VPN space and review its edits to KB-311, KB-312, KB-313 and KB-420." Your wording can differ; check that each claim cites an output line and that the fix is in the gate or the edit rights, not in a filter or the system prompt.
 
 **Part 6.** In release 2026.11 the case study uses eight techniques: Valid Accounts (AML.T0012), AI-Enabled Product or Service (AML.T0047), LLM Prompt Crafting (AML.T0065) and Retrieval Content Crafting (AML.T0066) in AI Attack Adaptation, RAG Poisoning (AML.T0070) in Persistence, LLM Prompt Injection: Indirect (AML.T0051.001) in Execution, RAG Credential Harvesting (AML.T0082) in Credential Access, and LLM Response Rendering (AML.T0077) in Exfiltration. Retrieval permissions break the chain at RAG Credential Harvesting: if the assistant may retrieve only what the asking user may read in that context, and must not mix a public post's instructions with private data, the key never enters the answer. Not rendering model-written links to unknown sites breaks it at Exfiltration.

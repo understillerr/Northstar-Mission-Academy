@@ -86,7 +86,7 @@ The controls are mostly ones you already know, applied with insiders in mind:
 
 ### Worked example: a departing scientist's downloads
 
-Northstar's research portal logs every file download as one JSON object per line. tkaur, a scientist on the `tundra` project, resigned on October 28 and works until November 7. The security team, with HR and legal involved as Northstar's insider-threat policy requires, reviews the last two weeks for everyone in her group. Northstar's real logs aren't available, so a short script generates made-up events in the same shape. It's seeded, so you get the same file:
+Northstar's research portal logs every file download as one JSON object per line. The user `tkaur`, a scientist on the `tundra` project, resigned on October 28 and works until November 7. The security team, with HR and legal involved as Northstar's insider-threat policy requires, reviews the last two weeks for everyone in her group. Northstar's real logs aren't available, so a short script generates made-up events in the same shape. It's seeded, so you get the same file:
 
 **Linux**
 
@@ -275,7 +275,9 @@ This exercise takes about 40 minutes. Work in `~/m12lab/insider-threats`. Parts 
 
 If `jq` prints `command not found`, install it. This changes the system; run it in WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

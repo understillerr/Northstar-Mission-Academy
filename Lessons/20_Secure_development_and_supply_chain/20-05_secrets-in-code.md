@@ -17,7 +17,9 @@ No customer did anything wrong to cause that. The lesson for everyone else is wh
 
 This command changes the system: run it in WSL2 or the lab guest only. It needs internet, and `apt` asks for your sudo password.
 
+**Linux**
 ```
+# Install gitleaks and git-filter-repo
 sudo apt install gitleaks git-filter-repo
 ```
 

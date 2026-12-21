@@ -19,7 +19,9 @@ Two security problems follow. First, a script that hits an error and keeps going
 
 This command changes the system and needs `sudo`: run it in WSL2 or the lab guest only.
 
+**Linux**
 ```
+# Install ShellCheck
 sudo apt install shellcheck
 ```
 

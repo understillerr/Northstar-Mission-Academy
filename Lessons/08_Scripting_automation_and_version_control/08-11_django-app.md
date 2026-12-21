@@ -809,7 +809,7 @@ Do: the lab wants a delete button on each note. Without writing it, answer: (a) 
 
 ---
 
-Previous: [Charting security data with matplotlib](08-10_data-charts.md) (Lesson 8.10)
+Previous: [Charting security data with Matplotlib](08-10_data-charts.md) (Lesson 8.10)
 
 [Module 8 overview](00_Module_overview.md)
 

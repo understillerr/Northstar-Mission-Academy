@@ -748,7 +748,9 @@ Security           20971520       19565 Circular
 
 Then count the logon types among your 50 most recent successful logons. This also only reads, but it's for an Administrator window on your own PC or a Windows VM only:
 
+**Windows PowerShell**
 ```
+# Count the logon types among the 50 newest successful logons
 Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4624} -MaxEvents 50 | Group-Object { $_.Properties[8].Value } | Select-Object Name, Count
 ```
 
@@ -802,7 +804,9 @@ NorthstarLabMarker try-it test
 
 Count the new process-creation events for `cmd.exe`. This only reads, but it's for an Administrator window on your own PC or a Windows VM only:
 
+**Windows PowerShell**
 ```
+# Count the cmd.exe processes started since $start
 Get-WinEvent -FilterHashtable @{LogName="Security"; Id=4688; StartTime=$start} | Where-Object { $_.Properties[5].Value -like "*\cmd.exe" } | Measure-Object
 ```
 

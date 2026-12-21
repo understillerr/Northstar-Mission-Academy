@@ -18,7 +18,9 @@ On January 5, 2027, portal-export runs its nightly export from the research data
 
 This command changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only (on the test system every package was already installed):
 
+**Linux**
 ```
+# Install the PostgreSQL 16 server, its client and the pgAudit extension
 sudo apt install postgresql-16 postgresql-client-16 postgresql-16-pgaudit
 ```
 

@@ -330,17 +330,25 @@ The console change shows up as one drift item: an extra rule from `0.0.0.0/0` th
 
 The JSON files are a model of a plan. OpenTofu is a real planner: the open-source fork of Terraform, with the same configuration language and the same `init`, `plan` and `apply` steps under the command `tofu`. It needs no cloud account when the resources are local. Here the "cloud" is a folder, `deployed/`, managed through the `hashicorp/local` provider, and the database is a `terraform_data` resource, which lives only in state. Install OpenTofu once, in your home folder. These lines change only your home folder (`~/.local/bin` and `~/m23lab/tofu-dl`), need no sudo, and need internet once for the download; if you can't run them, read the captured output of the next block instead.
 
+**Linux**
 ```
+# Make a folder for programs and one for the download
 mkdir -p ~/.local/bin ~/m23lab/tofu-dl && cd ~/m23lab/tofu-dl
+# Download OpenTofu
 curl -fsSLO https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip
+# Download the project's list of checksums
 curl -fsSLO https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_SHA256SUMS
+# Check the download against its line in that list
 grep ' tofu_1.13.9_linux_amd64.zip$' tofu_1.13.9_SHA256SUMS | sha256sum -c -
+# Unpack only the program, tofu
 python3 -c 'import zipfile; zipfile.ZipFile("tofu_1.13.9_linux_amd64.zip").extract("tofu")'
+# Copy it to your programs folder and make it runnable
 install -m 0755 tofu ~/.local/bin/tofu
+# Print the version, which proves it runs
 ~/.local/bin/tofu version | head -1
 ```
 
-The `grep` line picks the zip's line out of the checksum file, and `sha256sum -c -` recomputes the zip's SHA-256 digest and compares it with that line (the `-` means read the line from the pipe). The Python line extracts only the `tofu` program from the zip, so you don't need `unzip`, and `install -m 0755` copies it into `~/.local/bin` as an executable. The fourth line must print `tofu_1.13.9_linux_amd64.zip: OK` and the last one `OpenTofu v1.13.9`. The checksum file comes from the same release page as the zip, so it catches a damaged download, not a tampered release. For that stronger check, OpenTofu also publishes cosign signature files (`.sig` and `.pem`) for the checksum file, and its installation guide shows how to verify them with `cosign verify-blob`; this lesson doesn't install cosign. When this lesson was tested (last on November 13, 2026) the zip was 35,126,894 bytes with SHA-256 `bc44eb6b06446ba83bd4072114891987f590f66cca712737a7f1147c50c539ce`. `tofu init` then downloads the provider the first time, so the next block needs the network once.
+The `grep` line picks the zip's line out of the checksum file, and `sha256sum -c -` recomputes the zip's SHA-256 digest and compares it with that line (the `-` means read the line from the pipe). The Python line extracts only the `tofu` program from the zip, so you don't need `unzip`, and `install -m 0755` copies it into `~/.local/bin` as an executable. The checksum command must print `tofu_1.13.9_linux_amd64.zip: OK` and the last one `OpenTofu v1.13.9`. The checksum file comes from the same release page as the zip, so it catches a damaged download, not a tampered release. For that stronger check, OpenTofu also publishes cosign signature files (`.sig` and `.pem`) for the checksum file, and its installation guide shows how to verify them with `cosign verify-blob`; this lesson doesn't install cosign. When this lesson was tested (last on November 13, 2026) the zip was 35,126,894 bytes with SHA-256 `bc44eb6b06446ba83bd4072114891987f590f66cca712737a7f1147c50c539ce`. `tofu init` then downloads the provider the first time, so the next block needs the network once.
 
 **Linux**
 
@@ -484,9 +492,13 @@ The picture follows the OpenTofu worked example from the configuration to the dr
 
 checkov is an open-source static scanner for infrastructure code. It reads the files as text, needs no provider, no `init` and no account, and compares each resource with a built-in list of checks. It is a large Python package with many dependencies, so it gets its own virtual environment. These lines change only your home folder (`~/checkov-venv`), need no sudo, and need internet once for the download; if you can't run them, read the captured output of the scan block below instead.
 
+**Linux**
 ```
+# Make a virtual environment for checkov
 python3 -m venv ~/checkov-venv
+# Install the pinned checkov version into it
 ~/checkov-venv/bin/pip install checkov==3.4.3
+# Print the version, which proves it runs
 ~/checkov-venv/bin/checkov --version
 ```
 

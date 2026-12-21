@@ -475,7 +475,9 @@ cryptography 41.0.7
 
 If that line ends in `ModuleNotFoundError` instead, install the package. It needs `sudo`, so it isn't one of the lesson's blocks:
 
+**Linux**
 ```
+# Install Python's cryptography package
 sudo apt install python3-cryptography
 ```
 
@@ -775,7 +777,9 @@ different nonce -> InvalidTag, rejected
 
 If it differs: `cp: cannot stat` means the lesson's `gcm.py` is missing: go back to "Worked example: AES-GCM rejecting tampering" and run the block that creates it, in `~/m09lab/encryption`. `ModuleNotFoundError: No module named 'cryptography'` means the package isn't installed. Installing it changes the system, so do it only in WSL2 or the lab guest, and only if you're allowed to use `sudo`:
 
+**Linux**
 ```
+# Install Python's cryptography package
 sudo apt install python3-cryptography
 ```
 

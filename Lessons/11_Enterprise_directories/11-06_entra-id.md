@@ -374,7 +374,7 @@ Audit records initiated by mchen@northstar.test after the sign-in:
 
 Read it as the playbook does, most serious first.
 
-- **One address, many accounts.** `203.0.113.50` failed on five accounts between 02:51 and 03:14, never more than twice each. rsingh was locked (50053) on the second try. That is a spray, not one user mistyping a password.
+- **One address, many accounts.** `203.0.113.50` failed on five accounts between 02:51 and 03:14, never more than twice each. The account `rsingh` was locked (50053) on the second try. That is a spray, not one user mistyping a password.
 - **One account compromise.** Mei signed in with the right password at 03:12, interactively, with `singleFactorAuthentication` and Conditional Access `notApplied`. Eight minutes later the same address signed in to another app as `mchen` non-interactively, with no factor typed: the session from the first sign-in, at work.
 - **One password compromise.** Jordan's password was also right, but the policy applied (`failure`, `multiFactorAuthentication`) and the attempt stopped at 50074. Jordan's password is known to the attacker and must be reset, even though nobody got in.
 - **The cause.** On December 4, it-ops excluded Mei from "Require MFA for all users", with a ticket: a new phone, and no authenticator app yet. Four days later nobody had removed the exclusion, so the policy didn't apply to her, and her password was the only factor.

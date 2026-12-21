@@ -81,7 +81,9 @@ The picture walks the number 200 through all three bases.
 
 To read hex as decimal, use position values again. Each hex position is worth 16 times the one to its right: 1, 16, 256, 4096. So `0xC8` is 12 times 16 plus 8, which is 200, and `0x2E` is 2 times 16 plus 14, which is 46.
 
-You can check any conversion with Python. `python3 -c` runs the one line of Python inside the quotes and then exits. **Linux**
+You can check any conversion with Python. `python3 -c` runs the one line of Python inside the quotes and then exits.
+
+**Linux**
 
 ```bash
 # Run one line of Python (-c): show 200 in binary and hex, and read hex c8 back as a decimal number

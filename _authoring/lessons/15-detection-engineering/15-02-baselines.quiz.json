@@ -103,7 +103,7 @@
     ]
   },
   "tryit": {
-    "Part 1: a small change on a steady machine": [
+    "Part 1: A small change on a steady machine": [
       {
         "type": "choice",
         "prompt": "`lab-bench` uploads 160 MB. What does the real run print?",
@@ -129,7 +129,7 @@
         "explanation": "Unusualness is relative to each entity's own variation."
       }
     ],
-    "Part 2: remove a documented one-off event": [
+    "Part 2: Remove a documented one-off event": [
       {
         "type": "choice",
         "prompt": "Without the migration day, what happens to ws12's numbers?",
@@ -155,7 +155,7 @@
         "explanation": "Removing events you don't understand is how attackers get baselined in."
       }
     ],
-    "Part 3: where does the line sit?": [
+    "Part 3: Where does the line sit?": [
       {
         "type": "choice",
         "prompt": "Which of 61, 95 and 130 MB are flagged against all days?",
@@ -181,7 +181,7 @@
         "explanation": "The line sits between about 95 and 130 MB against all days."
       }
     ],
-    "Part 4: compare weekdays with weekdays": [
+    "Part 4: Compare weekdays with weekdays": [
       {
         "type": "fill",
         "prompt": "What is n with --same-kind-of-day on a Thursday?",
@@ -215,7 +215,7 @@
         "explanation": "Mean 51.5, standard deviation 7.7."
       }
     ],
-    "Part 5: a second day of first-seen events": [
+    "Part 5: A second day of first-seen events": [
       {
         "type": "choice",
         "prompt": "Which three events does the second run flag?",
@@ -253,7 +253,7 @@
         "explanation": "That's the \"baselining an attacker\" mistake."
       }
     ],
-    "Part 6: decide what to ship": [
+    "Part 6: Decide what to ship": [
       {
         "type": "choice",
         "prompt": "Against same-kind-of-day baselines, how is ws12 scored?",

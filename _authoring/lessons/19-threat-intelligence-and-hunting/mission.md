@@ -522,8 +522,11 @@ Other seeds differ. In odd seeds, the host that loses Sysmon also has a matching
 
 The four shortcuts below were actually tried against the same seed-8 answer. Each gets a nonzero checker exit, and each matches a mistake Module 19 warned about: counting citations as corroboration, reporting "not found" without coverage, writing an exception broad enough to hide behind, and mapping the tool instead of the behavior.
 
+**Linux**
 ```
+# Go to the Mission folder
 cd ~/m19lab/mission
+# Write one wrong answer per shortcut and check each
 python3 - <<'PY'
 import json, subprocess
 from pathlib import Path

@@ -20,13 +20,17 @@ You will not stop an attack like that with a configuration file. The lesson for 
 - For the Android app packages section: recall Trust store from [Certificates and PKI](../09_Cryptography_and_PKI/09-04_pki.md) (Lesson 9.4) and certificate validation from [TLS](../09_Cryptography_and_PKI/09-05_tls.md) (Lesson 9.5); the proxy from [Using an intercepting proxy](../21_Web_and_API_security/21-02_intercepting-proxy.md) (Lesson 21.2); Decompiler from [Debuggers, decompilers and anti-analysis](../26_Malware_analysis/26-06_reverse-engineering-tools.md) (Lesson 26.6); Hooking from [Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6); why keys stay out of code from [Secrets in code and pipelines](../20_Secure_development_and_supply_chain/20-05_secrets-in-code.md) (Lesson 20.5); and written permission to test from [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1).
 - Work as an ordinary user with Python 3. Tested on November 14, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and file 5.45; every output shown was confirmed there. The whole lesson, with the Android app packages section, was run again on December 4, 2026 on the same system with OpenJDK 21.0.13.1, apktool 2.7.0, aapt, apksigner 0.9, zipalign, dalvik-exchange (dx 1.16), Android's API 23 platform from Ubuntu's packages, and jadx 1.5.7; the earlier outputs were unchanged. The first two sections use only the standard library (`plistlib` for Apple property lists, `xml.etree` for the Android manifest) and the `file` command, with no network and no root. On a fresh Ubuntu without them, the install is one line (the course machine already had both). Each install line changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install Python and file, without the optional extras
 sudo apt-get install --no-install-recommends python3 file
 ```
 
 The Android app packages section needs six more packages. On the course machine, which already had OpenJDK 21, this line added 75 packages with their Java libraries, about 145 MB; none of them starts a service. That section also downloads jadx from GitHub into `~/mBlab/tools`, with no install:
 
+**Linux**
 ```
+# Install apktool, aapt, apksigner, zipalign, the dx tool and the Android 6 platform files, without the optional extras
 sudo apt-get install --no-install-recommends apktool aapt apksigner zipalign dalvik-exchange android-sdk-platform-23
 ```
 
@@ -200,7 +204,7 @@ A Mac runs software from anywhere, so Apple layers checks around that:
 - **System Integrity Protection (SIP)** is a macOS protection that keeps critical system locations read-only for every process, with or without administrator rights; only Apple-signed processes may change them. Apple lists /System, /usr, /bin, /sbin, /var and the apps that come with macOS. Third-party installers can still write to /Applications, /Library and /usr/local, and users' own folders are not covered.
 - **Transparency, Consent, and Control (TCC)** is the macOS framework that makes apps get the user's consent, or an MDM policy, before they reach protected data and devices such as the Documents and Desktop folders, full disk access, the camera and the microphone. Apps declare why they want each one in their Info.plist (keys ending in UsageDescription). Apple's Privacy Preferences Policy Control payload lets a supervised, MDM-enrolled Mac pre-set some of these; for the camera, microphone and screen recording its wording only describes denying access.
 
-None of these stops a signed, notarized program from setting up Persistence in a user's own Library, and none decides whether a vendor tool should be asking for the microphone. That is configuration review. launchd starts the jobs described by property lists in /Library/LaunchAgents and each user's Library/LaunchAgents; `ProgramArguments` names what runs and `KeepAlive` keeps it running.
+None of these stops a signed, notarized program from setting up Persistence in a user's own Library, and none decides whether a vendor tool should be asking for the microphone. That is configuration review. The launchd service starts the jobs described by property lists in /Library/LaunchAgents and each user's Library/LaunchAgents; `ProgramArguments` names what runs and `KeepAlive` keeps it running.
 
 ### Linting the Mac files
 
@@ -767,7 +771,7 @@ An **Android package (APK)** is the file Android installs an app from: a ZIP arc
 - `AndroidManifest.xml`, compiled into Android's binary XML, so a text editor shows noise and a tool has to decode it first.
 - `classes.dex`, the app's Java or Kotlin code compiled to Dalvik bytecode, the format Android runs. Ubuntu's `dalvik-exchange` package describes itself as the tool that produces dex files.
 - `resources.arsc` and the `res/` folder: strings, layouts and XML files such as the network security configuration.
-- The signatures. The oldest scheme, v1, is JAR signing; since Android 7.0 the v2 scheme signs the whole file from an APK Signing Block, and Android's documentation says any change to the APK, even to its ZIP metadata, invalidates that signature. v3, from Android 9, adds more information to the block.
+- The signatures. The oldest scheme, v1, is JAR signing; since Android 7.0 the v2 scheme signs the whole file from an APK Signing Block, and Android's documentation says any change to the APK, even to its ZIP metadata, invalidates that signature. The v3 scheme, from Android 9, adds more information to the block.
 
 A signature proves that one key signed every byte, not who owns the key. Android's documentation says apps use self-signed certificates and that Android "doesn't perform CA verification for app certificates." Anyone who rebuilds an APK, a tester or an attacker, signs it with their own key, so what the signature tells you is whether this release came from the same key as the ones before it. The `apksigner` documentation adds one rule for builders: run `zipalign` before signing, because any change after signing breaks the signature.
 
@@ -894,11 +898,11 @@ META-INF/MANIFEST.MF
 03 00 08 00 d0 08 00 00
 ```
 
-apksigner reports `Verifies` and one signer. It picks the signature schemes from the app's `minSdkVersion`, and `verify` checks that the signature will be accepted on every Android version the APK supports, here API level 29 and up; on this run that was the v3 signature. `file` sees an APK with an APK Signing Block, and `unzip` lists the parts above. The manifest inside is binary: its first bytes are not `<?xml`, which is why the next block needs a decoder. keytool made a new key on this run, so your key and signature differ from anyone else's; nothing printed depends on them.
+The `apksigner` tool reports `Verifies` and one signer. It picks the signature schemes from the app's `minSdkVersion`, and `verify` checks that the signature will be accepted on every Android version the APK supports, here API level 29 and up; on this run that was the v3 signature. `file` sees an APK with an APK Signing Block, and `unzip` lists the parts above. The manifest inside is binary: its first bytes are not `<?xml`, which is why the next block needs a decoder. The `keytool` command made a new key on this run, so your key and signature differ from anyone else's; nothing printed depends on them.
 
 ### Taking it apart: apktool and jadx
 
-Two tools do most of the static work, and they answer different questions. apktool decodes the binary manifest and resources back to readable XML and disassembles `classes.dex` with baksmali into **Smali**: the text form of Dalvik bytecode, one `.smali` file per class, which apktool can also assemble back into an APK. jadx, a "Dex to Java decompiler", turns the same bytecode into Java. Its documentation warns that it usually can't decompile 100% of the code; as with the Decompiler in [Debuggers, decompilers and anti-analysis](../26_Malware_analysis/26-06_reverse-engineering-tools.md) (Lesson 26.6), the result reads like source but isn't the source. Ubuntu packages apktool 2.7.0; jadx is not in Ubuntu's archive, so the block downloads its 1.5.7 release (November 18, 2026) from the project's GitHub page into `~/mBlab/tools` and checks it against the SHA-256 digest GitHub publishes for that file.
+Two tools do most of the static work, and they answer different questions. The first, apktool, decodes the binary manifest and resources back to readable XML and disassembles `classes.dex` with baksmali into **Smali**: the text form of Dalvik bytecode, one `.smali` file per class, which apktool can also assemble back into an APK. The second, jadx, a "Dex to Java decompiler", turns the same bytecode into Java. Its documentation warns that it usually can't decompile 100% of the code; as with the Decompiler in [Debuggers, decompilers and anti-analysis](../26_Malware_analysis/26-06_reverse-engineering-tools.md) (Lesson 26.6), the result reads like source but isn't the source. Ubuntu packages apktool 2.7.0; jadx is not in Ubuntu's archive, so the block downloads its 1.5.7 release (November 18, 2026) from the project's GitHub page into `~/mBlab/tools` and checks it against the SHA-256 digest GitHub publishes for that file.
 
 **Linux**
 
@@ -974,9 +978,9 @@ decoded/smali/net/example/coldscan/MainActivity.smali:9:.field static final API_
 jadx-out/sources/net/example/coldscan/MainActivity.java:10:    static final String API_KEY = "NSFAKE-cs-7Q2-TEACHING-ONLY";
 ```
 
-`sha256sum -c` printed OK, so the zip is the file GitHub published. apktool wrote the decoded manifest, `apktool.yml`, the XML resources, one Smali file and an `original/` copy of the signed files. The linter's `targetSdk 1` is wrong for this APK: apktool moved `uses-sdk` into `apktool.yml`, which shows 35, and the linter treats a manifest without `uses-sdk` as level 1, the shortcut the first concept named. It still found what matters, `allowBackup` not set. A2 stayed quiet because the manifest names a network security configuration, which the linter accepts without opening; the next block opens it.
+`sha256sum -c` printed OK, so the zip is the file GitHub published. The apktool run wrote the decoded manifest, `apktool.yml`, the XML resources, one Smali file and an `original/` copy of the signed files. The linter's `targetSdk 1` is wrong for this APK: apktool moved `uses-sdk` into `apktool.yml`, which shows 35, and the linter treats a manifest without `uses-sdk` as level 1, the shortcut the first concept named. It still found what matters, `allowBackup` not set. A2 stayed quiet because the manifest names a network security configuration, which the linter accepts without opening; the next block opens it.
 
-jadx's Java is close to Polar's but not the same: the parameter `state` came back as `bundle`, and the `API_BASE` that Polar's `setText` call used came back written out as its value. Treat decompiled code as a reading aid, not as evidence of what the developer typed. The key needed no decompiler: the Smali line has it in plain text. Whatever a release carries, anyone holding the APK can read. That is CWE-798, Use of Hard-coded Credentials.
+The Java from jadx is close to Polar's but not the same: the parameter `state` came back as `bundle`, and the `API_BASE` that Polar's `setText` call used came back written out as its value. Treat decompiled code as a reading aid, not as evidence of what the developer typed. The key needed no decompiler: the Smali line has it in plain text. Whatever a release carries, anyone holding the APK can read. That is CWE-798, Use of Hard-coded Credentials.
 
 ### Certificate pinning
 
@@ -1138,7 +1142,7 @@ So pinning protects users from interception on networks they don't control. It d
 
 **Trusting signatures to judge persistence.** Gatekeeper, notarization and SIP do not review what a launch agent runs from a user-writable folder. Review launchd jobs yourself.
 
-**Shipping development settings.** debuggable, cleartext traffic and broad permissions often start as conveniences. Lint every build that leaves the developer, and check the built APK, not only its source: the release is what runs.
+**Shipping development settings.** The debuggable flag, cleartext traffic and broad permissions often start as conveniences. Lint every build that leaves the developer, and check the built APK, not only its source: the release is what runs.
 
 **Calling a lint a device check.** A file says what should be applied. The MDM report or the device says what is.
 

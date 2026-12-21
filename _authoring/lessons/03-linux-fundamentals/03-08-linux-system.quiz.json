@@ -84,7 +84,7 @@
      "eth0 can never be changed while running"
     ],
     "answer": 2,
-    "explanation": "Only the module the dummy interface needed was loaded machine-wide."
+    "explanation": "The namespace has its own interfaces, addresses and routes, so a mistake can't cut you off. Only the dummy interface's module was loaded machine-wide."
    },
    {
     "type": "fill",

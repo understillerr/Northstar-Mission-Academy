@@ -779,7 +779,9 @@ All five projects pass. Before showing any of them, Sam has to check what the re
 
 ### Commit history and clean history
 
-**Commit history** is the full chain of commits in a Git repository, each with its author, date, message and changes, which anyone with a copy can read. Publishing a repository publishes its history. `scan.py` checks the working tree and every commit on every branch (`git log -p --all`) for three patterns and prints only a redacted match. Its limits: three patterns, no entropy check, no decoding, and only what is in this one repository. `--all` means every ref under `refs/` plus HEAD: all branches, tags and the newest stash. It does not reach commits that only the reflog still records (the reflog is Git's local record of where HEAD and each branch have pointed), such as an amended commit or one on a deleted branch, and `git log -p` shows no diff for merge commits. A push of a branch does not send commits that branch cannot reach, but a copy of the whole folder with its `.git` does. Gitleaks and GitHub's secret scanning cover far more.
+**Commit history** is the full chain of commits in a Git repository, each with its author, date, message and changes, which anyone with a copy can read. Publishing a repository publishes its history. `scan.py` checks the working tree and every commit on every branch (`git log -p --all`) for three patterns and prints only a redacted match.
+
+Its limits: three patterns, no entropy check, no decoding, and only what is in this one repository. `--all` means every ref under `refs/` plus HEAD: all branches, tags and the newest stash. It does not reach commits that only the reflog still records (the reflog is Git's local record of where HEAD and each branch have pointed), such as an amended commit or one on a deleted branch, and `git log -p` shows no diff for merge commits. A push of a branch does not send commits that branch cannot reach, but a copy of the whole folder with its `.git` does. Gitleaks and GitHub's secret scanning cover far more.
 
 ### Worked example: a deleted key, a clean rebuild and a choice
 
@@ -868,7 +870,7 @@ git add -A && commit 2027-03-09T18:00:00Z "Add cloud lab notes"
 git rm -q -r projects/iam-review/notes
 # Commit the removal (the earlier commit still holds the file)
 commit 2027-03-10T18:00:00Z "Remove cloud lab notes"
-# List the commits, one line each, without a pager or colours
+# List the commits, one line each, without a pager or colors
 git -c core.pager=cat log --oneline --no-color
 # Print a heading, then list the IAM project folder as it is now
 echo "-- in the working tree now:"; ls projects/iam-review

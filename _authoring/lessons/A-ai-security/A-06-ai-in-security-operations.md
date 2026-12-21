@@ -42,9 +42,13 @@ This lesson builds on these:
 
 You need Python 3 and sigma-cli with its SQLite backend. If you did [Writing rules: Sigma and YARA](lesson:sigma-and-yara), you already have them in `~/sigma-venv`. If not, install them once as that lesson does. These commands need internet and no sudo:
 
+**Linux**
 ```
+# Make a virtual environment for the Sigma tools
 python3 -m venv ~/sigma-venv
+# Install the pinned Sigma tools into it
 ~/sigma-venv/bin/pip install sigma-cli==4.0.1 pysigma==2.1.0
+# Add the plugin that turns rules into SQLite queries
 ~/sigma-venv/bin/sigma plugin install sqlite
 ```
 
@@ -524,7 +528,9 @@ Claim 3 passes the format check, and that proves nothing about whether it exists
 
 This needs internet, so it is not one of the lesson's offline blocks. The course ran it on November 14, 2026, once for the summary's ID and once for CVE-2024-3400, a real, published vulnerability in Palo Alto Networks PAN-OS, for comparison; the second answer is cut to its first 200 characters:
 
+**Linux**
 ```
+# For each CVE ID: ask the CVE program for the record, print the HTTP status and show the first 200 characters
 for id in CVE-2024-93371 CVE-2024-3400; do
   echo "== $id"
   curl -sS -m 20 -o cve.json -w 'http %{http_code}\n' "https://cveawg.mitre.org/api/cve/$id"
@@ -557,7 +563,7 @@ Triage summary for NS-4471 (FAKE). Drafted with an AI assistant; every claim che
 
 The picture sums up the grounding checks from the worked examples above: what each check found, and who decides at the end.
 
-![The grounding checks jlee ran on the AI-drafted pack for alert NS-4471 in the worked examples, with the analyst deciding at the end. The Sigma rule went through sigma-cli's SQLite backend against 3 positive and 4 negative samples, one change at a time: the draft passed the positives and failed all 4 negatives; with all of instead of 1 of, 1 test failed, the capital-letter Excel positive; without the cased modifier, 0 failed. The KQL hunt was checked against Microsoft's DeviceProcessEvents schema, 69 columns: ParentProcessName is not in the schema and became InitiatingProcessFileName; the query was not executed. The triage summary's claims were checked against the data and the CVE record: the event ID is 1, not 3; CVE-2024-93371 has no CVE record; the attribution was struck. jlee files a corrected summary that says what was checked and what was not, and the incident lead decides on isolation](assets/a-06-grounding.svg)
+![The grounding checks Jordan ran on the AI-drafted pack for alert NS-4471 in the worked examples, with the analyst deciding at the end. The Sigma rule went through sigma-cli's SQLite backend against 3 positive and 4 negative samples, one change at a time: the draft passed the positives and failed all 4 negatives; with all of instead of 1 of, 1 test failed, the capital-letter Excel positive; without the cased modifier, 0 failed. The KQL hunt was checked against Microsoft's DeviceProcessEvents schema, 69 columns: ParentProcessName is not in the schema and became InitiatingProcessFileName; the query was not executed. The triage summary's claims were checked against the data and the CVE record: the event ID is 1, not 3; CVE-2024-93371 has no CVE record; the attribution was struck. Jordan files a corrected summary that says what was checked and what was not, and the incident lead decides on isolation](assets/a-06-grounding.svg)
 
 ### Check your understanding
 

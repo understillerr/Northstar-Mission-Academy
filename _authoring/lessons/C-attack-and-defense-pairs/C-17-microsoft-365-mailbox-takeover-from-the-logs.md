@@ -22,7 +22,7 @@ verified: 2026-12-19
 
 [Session replay past MFA](lesson:session-replay-past-mfa) replayed a stolen session against a lab identity provider and stopped there: the attacker was in, and the lesson was about the session. In a Microsoft 365 tenant, getting in is only the start. Microsoft's guide to responding to a compromised email account lists what usually follows: inbox rules that forward mail to unknown addresses, rules that move messages into the Notes, Junk Email or RSS Subscriptions folders, mail sent that the user never wrote, and recently added external forwarding. MITRE ATT&CK names the same moves: hiding rules (T1564.008), forwarding rules (T1114.003), and stealing an application access token through a consent the user grants (T1528). ATT&CK's page on forwarding rules adds the part that makes them dangerous: they can keep giving the attacker the victim's mail after the password has been reset.
 
-Each of those steps lands in a different log. The sign-in is in the Microsoft Entra sign-in log, the consent in the Entra audit log, the rules and the mail reading in the Microsoft 365 unified audit log, and the forwarded mail in mail flow. A defender who reads one of them sees one piece. This lesson works a whole takeover, from the phishing proxy to the consent, across all four, writes a detection for each step, closes every door in the order Microsoft's guide gives, and tests what the controls do and do not stop.
+Each of those steps lands in a different log. The sign-in is in the Microsoft Entra sign-in log, the consent in the Entra audit log, the rules and the mail reading in the Microsoft 365 unified audit log, and the forwarded mail in mail flow. A defender who reads one of them sees one piece. This lesson works a whole takeover, from the phishing proxy to the consent, across all four, writes a detection for each step, closes every door Microsoft's guide names, and tests what the controls do and do not stop.
 
 Nothing here needs a Microsoft tenant, an account or a trial. The tenant is a short Python model, `m365sim.py`, that writes made-up records shaped like Microsoft's published log schemas, with the field names from Microsoft Learn's table and schema references. It is a teaching model, not Microsoft 365: it shows where each step is recorded and what each control changes, and the lesson says where the real service may differ.
 
@@ -458,7 +458,7 @@ The response in the guide's order, the two tenant settings, and then, on Decembe
 ```bash
 # Work in the lab folder
 cd ~/mClab/m365
-# Close the doors in the order Microsoft's response guide gives. First the sign-in: a new password
+# Close every door Microsoft's response guide names. First the sign-in: a new password
 python3 m365sim.py reset-password jlee@northstar.test
 # End every session and refresh token jlee has, the stolen one included
 python3 m365sim.py revoke jlee@northstar.test

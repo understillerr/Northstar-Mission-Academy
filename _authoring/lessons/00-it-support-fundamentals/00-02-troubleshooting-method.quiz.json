@@ -28,7 +28,7 @@
       },
       {
         "type": "choice",
-        "prompt": "In kosei's monitor ticket, stepping through the monitor's inputs ruled out which theory?",
+        "prompt": "In Kosei's monitor ticket, stepping through the monitor's inputs ruled out which theory?",
         "options": [
           "T2, a loose or misplaced cable",
           "T1, the wrong input selected",

@@ -47,8 +47,11 @@ If your computer can't run a virtual machine, skip to the last section, "If your
     Leave the network on NAT for now so the installer can download updates. On an Apple silicon Mac, use VirtualBox's Apple Silicon build and an ARM64 (arm64) Ubuntu LTS image instead, as the Try it answers in [Building a safe practice lab](lesson:practice-lab) explain.
 4. **Update it, record a baseline and take a snapshot.** Inside the guest, open a terminal (press Ctrl+Alt+T, or open the app named Terminal). Install all updates, and install `curl`, which an Ubuntu Desktop install may not include (task 6 needs it, and once the guest is isolated you can't download it):
 
+    **Linux**
     ```
+    # Get the newest package lists, then install every update
     sudo apt update && sudo apt upgrade
+    # Install curl
     sudo apt install curl
     ```
 

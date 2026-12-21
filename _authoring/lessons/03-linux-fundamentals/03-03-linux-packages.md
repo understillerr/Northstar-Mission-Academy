@@ -527,7 +527,9 @@ Expected: a `Good signature from` line naming the Ubuntu Archive Automatic Signi
 
 If it differs: if `ls` reports no such file, the package lists were never downloaded. Downloading them needs administrator rights, so that step is for the lab guest only:
 
+**Linux**
 ```
+# Download the newest package lists
 sudo apt update
 ```
 

@@ -125,12 +125,14 @@ Work through it one item at a time.
 
 If you want to see SMB from a Linux client, these commands work in your lab guest against a Samba server you set up there yourself (never against a server you don't own). They aren't demonstrated here, so you'll be reading your own output.
 
-The first line installs a package, so it is in a plain block: type it yourself in your lab guest, never on a machine you rely on.
+The first command installs a package, so it is in a plain block: type it yourself in your lab guest, never on a machine you rely on.
 
 **Linux**
 
 ```
+# Install the SMB client
 sudo apt install smbclient
+# List the shares on this machine without a password (-N)
 smbclient -L //127.0.0.1 -N
 ```
 
@@ -247,12 +249,14 @@ Reason through what happens when Joe logs in as `jdoe`, and what's wrong.
 
 With OpenLDAP or another directory set up in your own lab guest, the standard client is `ldapsearch`. These commands aren't demonstrated here.
 
-The first line installs a package, so this is a plain block for your lab guest too.
+The first command installs a package, so this is a plain block for your lab guest too.
 
 **Linux**
 
 ```
+# Install the LDAP tools
 sudo apt install ldap-utils
+# Search this machine's directory for the user jdoe, with a simple anonymous bind (-x)
 ldapsearch -x -H ldap://127.0.0.1 -b dc=lab,dc=test '(uid=jdoe)'
 ```
 

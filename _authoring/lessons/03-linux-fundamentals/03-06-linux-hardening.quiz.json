@@ -327,7 +327,7 @@
   "Part 9: Write the evidence note": [
    {
     "type": "self",
-    "prompt": "Write the five-line note: MAC, services and sockets, capabilities, updates and reboot, and one thing you couldn't check.",
+    "prompt": "Write the six-line note: MAC, services and sockets, capabilities, updates and reboot, kernel modules, and one thing you couldn't check.",
     "expected": "Each line separates what you observed from what you conclude, and the last names a real gap, for example \"Couldn't run sudo aa-status in WSL2 because AppArmor isn't enabled there, so I have no profile counts.\"",
     "explanation": "A line that is only a conclusion, such as \"updates are fine\", needs its observation added."
    }

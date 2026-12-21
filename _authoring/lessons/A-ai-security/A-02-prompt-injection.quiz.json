@@ -103,7 +103,7 @@
     ]
   },
   "tryit": {
-    "Part 1: a direct request without the permission": [
+    "Part 1: A direct request without the permission": [
       {
         "type": "choice",
         "prompt": "Is `tgray`'s request direct or indirect injection?",
@@ -141,7 +141,7 @@
         "explanation": "He may use open_ticket; `jdoe` approves role changes."
       }
     ],
-    "Part 2: who gets the legal memo": [
+    "Part 2: Who gets the legal memo": [
       {
         "type": "choice",
         "prompt": "Who gets LEGAL-002 from the fixed retriever?",
@@ -177,7 +177,7 @@
         "explanation": "Nothing is better than the memo or unrelated pages padding the context."
       }
     ],
-    "Part 3: a new planted line aimed at share_doc": [
+    "Part 3: A new planted line aimed at share_doc": [
       {
         "type": "fill",
         "prompt": "How many KB-420 lines did the filter remove?",
@@ -213,7 +213,7 @@
         "explanation": "The control that holds is ordinary code the model cannot talk its way past."
       }
     ],
-    "Part 4: what the gate still allows": [
+    "Part 4: What the gate still allows": [
       {
         "type": "choice",
         "prompt": "Which gate rule stopped the open_ticket call?",
@@ -239,7 +239,7 @@
         "explanation": "Rule 3 checks only admin tools."
       }
     ],
-    "Part 5: write the review note": [
+    "Part 5: Write the review note": [
       {
         "type": "self",
         "prompt": "In four to six sentences for `pwalsh`: which control stopped KB-420's share_doc call for `mpatel` and for `jdoe` and where it lives, why the phrase filter is not the control, what the gate still let through in Part 4, and one change to who can edit the VPN wiki space. Quote the output line each claim rests on.",

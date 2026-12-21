@@ -18,7 +18,9 @@ Northstar's shared cluster is about to get a new tenant. Joe Doe (`jdoe`) has wr
 
 The next line changes the system, needs internet access and your sudo password, and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install PyYAML and curl
 sudo apt install python3-yaml curl
 ```
 
@@ -1095,7 +1097,15 @@ Deleting cluster "m24" ...
 Deleted nodes: ["m24-control-plane"]
 ```
 
-Expected: the install block prints `kind: OK` and `kubectl: OK`. The cluster block prints `kind-m24`, a `Ready` node running `v1.37.0`, and `127.0.0.1:24443->6443/tcp`: the API server is published on this machine only. The `can-i` block says `yes` for portal-export reading and listing `research`'s secrets, `yes` for portal's `default` service account too, `no` for deleting, and for Dana `yes` to get `research-db` but `no` to list. The attack block prints a token for `system:serviceaccount:portal:portal-export`, bound to `export-shell` and lasting 365 days, then `HTTP 403` for no token, `HTTP 401` for the made-up one and `HTTP 200` with the FAKE password for the stolen one. The fix block prints `no`, then `HTTP 403` for the stolen token, a new Pod with no token folder, and finally `HTTP 401` once the old Pod is gone. Then add one line to your Part 4 finding: what the real cluster confirmed, and one thing it showed that `rbac.py` never could.
+Expected:
+
+- The install block prints `kind: OK` and `kubectl: OK`.
+- The cluster block prints `kind-m24`, a `Ready` node running `v1.37.0`, and `127.0.0.1:24443->6443/tcp`: the API server is published on this machine only.
+- The `can-i` block says `yes` for portal-export reading and listing `research`'s secrets, `yes` for portal's `default` service account too, `no` for deleting, and for Dana `yes` to get `research-db` but `no` to list.
+- The attack block prints a token for `system:serviceaccount:portal:portal-export`, bound to `export-shell` and lasting 365 days, then `HTTP 403` for no token, `HTTP 401` for the made-up one and `HTTP 200` with the FAKE password for the stolen one.
+- The fix block prints `no`, then `HTTP 403` for the stolen token, a new Pod with no token folder, and finally `HTTP 401` once the old Pod is gone.
+
+Then add one line to your Part 4 finding: what the real cluster confirmed, and one thing it showed that `rbac.py` never could.
 
 If it differs:
 

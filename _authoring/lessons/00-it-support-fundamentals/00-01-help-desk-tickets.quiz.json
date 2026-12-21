@@ -75,7 +75,7 @@
       },
       {
         "type": "choice",
-        "prompt": "In `avega`'s Wi-Fi ticket, what did asking the neighbor's laptop rule out?",
+        "prompt": "In `avega`'s Wi-Fi ticket, what did checking the neighbor's laptop rule out?",
         "options": [
           "The user's account",
           "The laptop's clock",
@@ -114,7 +114,7 @@
       {
         "type": "self",
         "prompt": "Put all nine of `avega`'s tickets in the order they should be worked.",
-        "expected": "dlopez's email and bchen's laptop (S1, Security), then the lab team's drive (08:02) and Finance's accounting system (08:14), then mkhan (S2), then the floor 2 printer and the badge printer (S3), then the PDF editor and jfarah's setup (S4).",
+        "expected": "Diego Lopez's email and Ben Chen's laptop (S1, Security), then the lab team's drive (08:02) and Finance's accounting system (08:14), then Mina Khan (S2), then the floor 2 printer and the badge printer (S3), then the PDF editor and Jamila Farah's setup (S4).",
         "explanation": "Severity first; between tickets of the same severity, security issues first, then arrival time."
       }
     ],

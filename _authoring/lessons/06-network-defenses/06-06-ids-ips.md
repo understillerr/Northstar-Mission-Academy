@@ -431,15 +431,21 @@ EOF
 
 Installing Suricata needs `sudo` and adds packages; it's the only step in the worked examples that changes your system. Try it parts 8 and 9 add more:
 
+**Linux**
 ```
+# Install Suricata and jq
 sudo apt install suricata jq
 ```
 
 `jq`, a reader for JSON files, is already on the Ubuntu Desktop guest; naming it does no harm. On the lab guest the install added 37 packages, and the package also set Suricata up as a service and tried to start it at once; the service then showed `failed`, which doesn't matter for reading files. Check with `systemctl status suricata`, and if it is running, stop it with `sudo systemctl stop suricata`. Then, in `~/m6lab/ids-ips`:
 
+**Linux**
 ```
+# Make a folder for the output
 mkdir -p out
+# Read the capture with your rules only and write the logs to that folder
 suricata -r portal-link.pcap -S local.rules -l out/ -k none
+# Show only the alerts
 jq 'select(.event_type=="alert")' out/eve.json
 ```
 
@@ -674,9 +680,13 @@ Expected: two rules, each on one line. Check them by hand: for each of the four 
 
 Optional, on the lab guest only, if you installed Suricata in the worked example (WSL2-only learners do the hand check above instead): save your two rules in `try.rules` with a here-document, as the worked example did for `local.rules`, then run:
 
+**Linux**
 ```
+# Make a folder for the output
 mkdir -p out-try
+# Read the capture with your rules only and write the logs to that folder
 suricata -r try.pcap -S try.rules -l out-try/ -k none
+# Show only the alerts
 jq -c 'select(.event_type=="alert") | [.src_ip, .alert.signature_id, .http.url]' out-try/eve.json
 ```
 

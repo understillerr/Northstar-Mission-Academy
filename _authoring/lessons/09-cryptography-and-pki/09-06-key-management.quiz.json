@@ -345,7 +345,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What is the use-stage risk the key names?",
+        "prompt": "Which use-stage risk does the answer key name?",
         "options": [
           "The passphrase typed on the command line sits in shell history",
           "openssl pkey writes a plaintext copy of the key to /tmp",
@@ -385,7 +385,7 @@
           "A shared secrets file for fifty services"
         ],
         "answer": 0,
-        "explanation": "From the key's reasonable answers."
+        "explanation": "A permissioned file limits readers to its owner; an HSM or KMS never hands the key out at all."
       },
       {
         "type": "choice",

@@ -23,8 +23,11 @@ This lesson builds on:
 
 Use the WSL2 Ubuntu 24.04 terminal from Module 1, as your ordinary account. Install two packages once: `proxychains4`, which sends a program's connections through a proxy, and `tor`, the Tor client. Installing `tor` also starts it as a system service; this lesson runs its own copy as your account, so stop and disable the system one straight away:
 
+**Linux**
 ```
+# Install proxychains and Tor
 sudo apt install proxychains4 tor
+# Stop the system's Tor service now and keep it from starting at boot
 sudo systemctl disable --now tor
 ```
 

@@ -32,7 +32,9 @@ This lesson builds on Module 4 and the earlier lessons in this module:
 - `ss -tlnp` lists listening TCP sockets and the process behind each one, also from [TCP, UDP and ports](lesson:tcp-udp).
 - The lab's test mail server comes from the `python3-aiosmtpd` package, as in [Email protocols](lesson:email-protocols), and WSL2 Ubuntu 24.04 doesn't include it. If `python3 -c 'import aiosmtpd'` prints an error, install it once with the command below (this one step needs `sudo`); without it the lab simply has no port 2525.
 
+**Linux**
 ```
+# Install aiosmtpd
 sudo apt install python3-aiosmtpd
 ```
 - Reading packets and working through a problem layer by layer, from [Capturing and reading packets](lesson:packet-capture).
@@ -103,13 +105,17 @@ So this OID asks, "Describe yourself." The answer is typically the device's mode
 
 To ask an agent for it with v2c, you'd use `snmpget` from the free `snmp` package. It isn't installed on the course's WSL2 image, and this lesson's lab has no SNMP agent, so this lesson shows no output for it. Installing the package needs `sudo`:
 
+**Linux**
 ```
+# Install the SNMP tools
 sudo apt install snmp
 ```
 
 The command looks like this. Run it only against an agent in your own lab:
 
+**Linux**
 ```
+# Ask the agent for one value, its system description, with the community string public
 snmpget -v2c -c public 10.20.40.1 1.3.6.1.2.1.1.1.0
 ```
 
@@ -264,7 +270,9 @@ The process names already contradict a port guess. Port 5432 is registered to Po
 
 **Port 2222.** This listener isn't in the lab, because `sshd` isn't installed on the WSL2 image. So this one was checked on the Ubuntu 24.04 lab guest, with `openssh-server` installed and set to listen on port 2222 as well as 22. There `sudo ss -tlnp` named two processes on each SSH port, `sshd` and `systemd`: on Ubuntu 24.04, systemd opens the SSH ports itself and hands them to `sshd`. Connecting and reading the greeting looked like this:
 
+**Linux**
 ```
+# Send one empty line to port 2222 and print the greeting
 echo | nc -w 3 127.0.0.1 2222
 ```
 
@@ -520,7 +528,9 @@ In your notebook: (a) What address is port 8000 bound to, and who could reach it
 
 To see the rest of your machine's listeners, run `ss -tlnp` without the filter. Rows for programs that belong to other accounts show no process without `sudo`. The next command shows them all; it needs `sudo`, so run it on the lab guest only:
 
+**Linux**
 ```
+# List listening TCP ports with the process that owns each one
 sudo ss -tlnp
 ```
 

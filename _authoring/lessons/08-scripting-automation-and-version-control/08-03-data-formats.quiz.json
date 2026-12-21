@@ -253,7 +253,7 @@
         "options": [
           "uniq -c was given the wrong option letter",
           "jq printed each address twice by mistake",
-          "sort is missing; uniq only merges neighbouring lines",
+          "sort is missing; uniq only merges neighboring lines",
           "The JSON file holds duplicate records"
         ],
         "answer": 2,

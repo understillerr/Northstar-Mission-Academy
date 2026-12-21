@@ -35,13 +35,17 @@ This lesson builds on these:
 
 This changes your system (it installs a package): run it in WSL2 or the lab guest only.
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 
 This also changes your system: run it in WSL2 or the lab guest only.
 
+**Linux**
 ```
+# Install nftables
 sudo apt install nftables
 ```
 
@@ -179,13 +183,17 @@ Network namespaces normally need root. This block gets around that safely. `unsh
 
 This changes your system's security settings: run it on the lab guest only.
 
+**Linux**
 ```
+# Turn the user namespace restriction off (lab guest only)
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 ```
 
 When you've finished the lab runs (including Try it), put the restriction back. This also changes your system: lab guest only.
 
+**Linux**
 ```
+# Turn the restriction back on
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 ```
 

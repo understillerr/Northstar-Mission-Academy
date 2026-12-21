@@ -17,11 +17,15 @@ A cloud provider records what happens in its services, but only some of it by de
 
 Try it Part 8 is optional and runs in the cloud: it needs an Azure for Students subscription, which only full-time students at an accredited school can get, and a browser. The PC & lab setup page "Azure for Students" lists the offer's limits. Without one, do Part 8 from its captured output.
 
-Try it Part 7 alone needs one more thing: sigma-cli with its SQLite backend in `~/sigma-venv`, from [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4), which also taught testing a Sigma rule against positive and negative samples. If you built `~/sigma-venv` there, you have it. If not, these lines build it with the versions Part 7 was tested with on November 14, 2026 (sigma-cli 4.0.1, pySigma 2.1.0, pySigma-backend-sqlite 2.1.1, in WSL2 Ubuntu 24.04.5 with Python 3.12.3). The first line changes the system, asks for your sudo password and is for WSL2 or the lab guest only. The other two change only your home folder. All three need the internet. Without them, read Part 7's captured output.
+Try it Part 7 alone needs one more thing: sigma-cli with its SQLite backend in `~/sigma-venv`, from [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4), which also taught testing a Sigma rule against positive and negative samples. If you built `~/sigma-venv` there, you have it. If not, these lines build it with the versions Part 7 was tested with on November 14, 2026 (sigma-cli 4.0.1, pySigma 2.1.0, pySigma-backend-sqlite 2.1.1, in WSL2 Ubuntu 24.04.5 with Python 3.12.3). The first command changes the system, asks for your sudo password and is for WSL2 or the lab guest only. The other two change only your home folder. All three need the internet. Without them, read Part 7's captured output.
 
+**Linux**
 ```
+# Install the Python venv module
 sudo apt install python3-venv
+# Make a virtual environment for the Sigma tools
 python3 -m venv ~/sigma-venv
+# Install the pinned Sigma tools into it
 ~/sigma-venv/bin/pip install sigma-cli==4.0.1 pysigma==2.1.0 pysigma-backend-sqlite==2.1.1
 ```
 

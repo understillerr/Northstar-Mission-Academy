@@ -35,7 +35,9 @@ No earlier lesson is required, but this one recaps these:
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3`, `curl`, `ss` and `ip`, which it already has. The outputs shown here were captured in WSL2 Ubuntu 24.04 (iproute2, Python 3.12.3) in November 2026; the flood fingerprint block was run the same way on December 10, 2026. On the lab guest, read the If it differs note after the first worked example before you run the namespace labs.
 - nftables (`nft`), for the rate-limit lab in the last part. WSL2 Ubuntu 24.04 doesn't ship it, so install it once with the command below. This one step needs `sudo` and changes your system: run it only in WSL2 or the lab guest. It adds three packages, enables nothing at boot, and the labs load rules only inside private namespaces, never on the real host. If you can't install software, skip the rate-limit run and work from its captured output.
 
+**Linux**
 ```
+# Install nftables
 sudo apt install nftables
 ```
 
@@ -124,13 +126,17 @@ The `Local Address` column tells the whole story before any test: `127.0.0.1:543
 
 If it differs: In WSL2 your output should match apart from spacing. On the Ubuntu 24.04 lab guest, AppArmor restricts unprivileged user namespaces: `unshare -r` stops at once with `unshare: write failed /proc/self/uid_map: Operation not permitted`, so nothing in the lab runs. The setuid and rate-limit labs below hit the same wall. You have two safe choices. Either work from the captured outputs in this lesson, which is enough to answer every question, or lift the restriction only until you put it back. Take a snapshot of the guest first ([Building a safe practice lab](lesson:practice-lab)). The two commands below change the system, so run them only on the lab guest, never in WSL2 or on a machine you rely on. The first lifts the restriction:
 
+**Linux**
 ```
+# Turn the user namespace restriction off (lab guest only)
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 ```
 
 When you've finished this lesson's labs, the second puts it back. `sysctl -w` changes only the running kernel, not the settings files, so a reboot also restores it.
 
+**Linux**
 ```
+# Turn the restriction back on
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=1
 ```
 

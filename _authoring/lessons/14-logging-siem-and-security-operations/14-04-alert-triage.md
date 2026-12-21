@@ -32,7 +32,9 @@ This lesson builds on these:
 - Insider and third-party access, from [Insiders and third parties](lesson:insider-threats).
 - Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The worked examples need `python3` and `jq`. If `jq --version` fails, install jq first (about 64 kB); it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1; on Ubuntu 24.04 `jq --version` prints `jq-1.7` for that package) in November 2026. The install command below changes the system: run it only in WSL2 or the lab guest. If you can't install software, read the jq commands and compare with the captured outputs.
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

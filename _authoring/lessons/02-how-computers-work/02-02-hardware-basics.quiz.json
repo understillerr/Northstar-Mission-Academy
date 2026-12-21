@@ -269,7 +269,7 @@
    {
     "type": "self",
     "prompt": "Write your three-sentence evidence note.",
-    "expected": "lscpu in WSL2 on 2026-11-08 reports Meltdown: Not affected, Spectre v1/v2: Mitigation, and Mmio stale data: Vulnerable, no microcode, SMT Host state unknown. Next I'd check the Windows host for pending OS and firmware (microcode) updates and escalate to the system owner.",
+    "expected": "I ran lscpu in WSL2 Ubuntu 24.04 on the lab PC on [date] at [time and time zone]. It reported Meltdown: Not affected, Spectre v1/v2: Mitigation, and Mmio stale data: Vulnerable, no microcode, SMT Host state unknown. Next I'd check the Windows host for pending OS and firmware (microcode) updates and escalate to the system owner.",
     "explanation": "Yours will differ; check it says what you ran, where and when (with time zone), what the lines said, and keeps the next step separate. Never write \"the machine is safe\"."
    }
   ]

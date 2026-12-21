@@ -13,7 +13,9 @@ Storage is where cloud data actually lives, and its access settings are the last
 - Recall encryption at rest and in transit from [Encryption at rest and in transit](../09_Cryptography_and_PKI/09-07_data-encryption.md) (Lesson 9.7) and key handling from [Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6).
 - Complete [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3): a bucket policy is a resource-based policy, read with the same rules. Its Before you start installs `~/m23lab/venv`, which this lesson uses too.
 - Recall backups, RTO and RPO from [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv from [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3)'s Before you start (moto 5.2.5 and boto3 1.43.126). Every captured output below was confirmed byte for byte on Ubuntu 24.04.5 LTS under WSL2 on November 13, 2026, with Python 3.12.3, curl 8.5.0, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so 1.43.126 is not the newest). The Azure review block was run as printed on November 28, 2026 on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`. The SeaweedFS worked example and Try it Part 5 download SeaweedFS 4.58 once into your home folder (about 54 MB, no sudo, no account) with the lines shown there, and were run as printed on December 18, 2026 on Ubuntu 24.04.5 LTS with Python 3.12.3, curl 8.5.0 and the same venv. Without SeaweedFS those two blocks print a reminder and stop; read their captured output.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv from [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3)'s Before you start (moto 5.2.5 and boto3 1.43.126). Every captured output below was confirmed byte for byte on Ubuntu 24.04.5 LTS under WSL2 on November 13, 2026, with Python 3.12.3, curl 8.5.0, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so 1.43.126 is not the newest).
+
+    The Azure review block was run as printed on November 28, 2026 on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`. The SeaweedFS worked example and Try it Part 5 download SeaweedFS 4.58 once into your home folder (about 54 MB, no sudo, no account) with the lines shown there, and were run as printed on December 18, 2026 on Ubuntu 24.04.5 LTS with Python 3.12.3, curl 8.5.0 and the same venv. Without SeaweedFS those two blocks print a reminder and stop; read their captured output.
 
 All data is fake and labeled. The teaching object store listens only on `127.0.0.1:23400`, starts in its block and stops when the block ends. The S3 calls run against moto's in-process emulator or a SeaweedFS server on `127.0.0.1:8333` that starts and stops in its block, so no request reaches AWS. The database settings are a JSON description, not a real database.
 
@@ -250,12 +252,19 @@ In the code, `with mock_aws():` sends every boto3 call inside it to moto, and a 
 
 moto answered the API calls but enforced nothing. SeaweedFS is a free, open-source storage server (Apache License 2.0) whose S3 gateway does enforce bucket policies, Block Public Access and presigned URLs, so here an anonymous request really is refused or served. It runs as one program in your home folder, listens only on `127.0.0.1`, and needs no account. The course pins release 4.58, from December 14, 2026. Why not MinIO, the best-known local S3 server? Its own repository now says it is no longer maintained, and its free community edition is distributed as source code only, with no ready-made program to download; SeaweedFS publishes a program with each release. Install it once. These lines change only your home folder (`~/.local/bin` and `~/m23lab/weed-dl`), need no sudo, and need internet once for the download of about 54 MB; if you can't run them, read the captured output of the next block instead.
 
+**Linux**
 ```
+# Make a folder for programs and one for the download
 mkdir -p ~/.local/bin ~/m23lab/weed-dl && cd ~/m23lab/weed-dl
+# Download SeaweedFS
 curl -fsSLO https://github.com/seaweedfs/seaweedfs/releases/download/4.58/linux_amd64.tar.gz
+# Check the download against the published SHA-256
 echo '3cb3b788cd8fee3405599af32ac06a47f19d9087b4beed57239befe765f2b7d7  linux_amd64.tar.gz' | sha256sum -c -
+# Unpack only the program, weed
 tar -xzf linux_amd64.tar.gz weed
+# Copy it to your programs folder and make it runnable
 install -m 0755 weed ~/.local/bin/weed
+# Print the version, which proves it runs
 ~/.local/bin/weed version | head -1
 ```
 

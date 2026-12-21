@@ -69,7 +69,7 @@ DNS matters twice. Clients find domain controllers by looking up DNS **SRV recor
 
 The picture shows the three exchanges the teaching KDC below runs, and which key seals each ticket.
 
-![The three Kerberos exchanges. jlee proves the password to the KDC and gets a TGT sealed with the krbtgt key. jlee shows the TGT to the KDC and gets a service ticket sealed with svc-sql's key. jlee presents the service ticket to the SQL service, which opens it with its own key. jlee can't open either ticket.](assets/11-03-kerberos-exchange.svg)
+![The three Kerberos exchanges. Jordan proves the password to the KDC and gets a TGT sealed with the krbtgt key. Jordan shows the TGT to the KDC and gets a service ticket sealed with svc-sql's key. Jordan presents the service ticket to the SQL service, which opens it with its own key. Jordan can't open either ticket.](assets/11-03-kerberos-exchange.svg)
 
 ### Worked example: a teaching KDC
 
@@ -110,7 +110,9 @@ python3 -c "import cryptography; print(cryptography.__version__)"
 
 A version number means you're set; any recent version has AES-GCM. If you see `ModuleNotFoundError` instead, install the package. This command changes the system and is for WSL2 or the lab guest only:
 
+**Linux**
 ```
+# Install Python's cryptography package
 sudo apt install python3-cryptography
 ```
 

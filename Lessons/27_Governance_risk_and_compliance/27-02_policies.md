@@ -579,8 +579,11 @@ Ubuntu 24.04 ships the scanner as openscap-scanner 1.3.9+dfsg-1.1ubuntu2 in the 
 
 The next block changes the system: it needs internet and your sudo password, and is for WSL2 or the lab guest only. On the test system everything was already installed.
 
+**Linux**
 ```
+# Install the OpenSCAP scanner
 sudo apt install openscap-scanner
+# Install unzip
 sudo apt install unzip
 ```
 
@@ -588,16 +591,23 @@ Ubuntu's own `ssg-*` packages for noble are 0.1.71, and in the authoring check t
 
 The next block changes the system: it needs internet and your sudo password, and is for WSL2 or the lab guest only. On the test system everything was already installed.
 
+**Linux**
 ```
+# Make a folder for the download and go there
 mkdir -p ~/ssg-download && cd ~/ssg-download
+# Download the SCAP Security Guide
 curl -fLO https://github.com/ComplianceAsCode/content/releases/download/v0.1.82/scap-security-guide-0.1.82.zip
+# Download its published checksum
 curl -fLO https://github.com/ComplianceAsCode/content/releases/download/v0.1.82/scap-security-guide-0.1.82.zip.sha512
+# Check the zip, and unpack it into /opt only if it matches
 sha512sum -c scap-security-guide-0.1.82.zip.sha512 && sudo unzip -q scap-security-guide-0.1.82.zip -d /opt
 ```
 
 To keep only the file this lesson uses (about 13 MB), run this line in ~/ssg-download instead of the block's last line. It changes the system and needs your sudo password, but no internet, because the zip is already downloaded. It is for WSL2 or the lab guest only.
 
+**Linux**
 ```
+# Check the zip, and unpack only the Ubuntu 24.04 file into /opt if it matches
 sha512sum -c scap-security-guide-0.1.82.zip.sha512 && sudo unzip -q scap-security-guide-0.1.82.zip 'scap-security-guide-0.1.82/ssg-ubuntu2404-ds.xml' -d /opt
 ```
 
@@ -832,7 +842,9 @@ Every fail lands in one of four classes, and none is dropped:
 
 The not-applicable rules need a note too: sysctl, kernel module and SSH server rules sit under SSG's "system with kernel" platform check, and WSL has no kernel package, so they were never evaluated. To change deliberately which rules apply, oscap accepts a tailoring file (`--tailoring-file`): a documented decision, unlike quietly deleting a failing rule.
 
-How the block and classify.py work. `command -v oscap` succeeds only if the command exists, and `[ -r "$DS" ]` only if the file can be read. Because `set -e` would end the block when oscap returns 2, `|| rc=$?` saves the exit code in `rc` instead, and the next test lets only 0 or 2 through. The oscap(8) manual says 0 means the operation finished successfully, 1 that it failed, and 2 that the evaluation worked but the system is not compliant. classify.py reads results.xml with `xml.etree.ElementTree`, Python's built-in XML reader. Every XCCDF tag name carries its namespace, the `{http://checklists.nist.gov/xccdf/1.2}` prefix kept in `X`, so the code adds it to each tag it looks up. It collects one result per rule and counts them with `collections.Counter`. Then it looks up each failed rule in the triage file by its exact name (a dictionary key, not a partial match); an `expires` date before the as-of date turns the class into `EXPIRED`. It saves the counts in results.xml.summary.json, which record-scan.py reads; record-scan.py runs `oscap --version` with `subprocess.run` to record the version.
+How the block and classify.py work. `command -v oscap` succeeds only if the command exists, and `[ -r "$DS" ]` only if the file can be read. Because `set -e` would end the block when oscap returns 2, `|| rc=$?` saves the exit code in `rc` instead, and the next test lets only 0 or 2 through. The oscap(8) manual says 0 means the operation finished successfully, 1 that it failed, and 2 that the evaluation worked but the system is not compliant.
+
+classify.py reads results.xml with `xml.etree.ElementTree`, Python's built-in XML reader. Every XCCDF tag name carries its namespace, the `{http://checklists.nist.gov/xccdf/1.2}` prefix kept in `X`, so the code adds it to each tag it looks up. It collects one result per rule and counts them with `collections.Counter`. Then it looks up each failed rule in the triage file by its exact name (a dictionary key, not a partial match); an `expires` date before the as-of date turns the class into `EXPIRED`. It saves the counts in results.xml.summary.json, which record-scan.py reads; record-scan.py runs `oscap --version` with `subprocess.run` to record the version.
 
 ### Security awareness programs
 

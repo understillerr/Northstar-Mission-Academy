@@ -142,7 +142,14 @@ Equifax, one of the three major U.S. consumer credit agencies, was breached in 2
 
 **The harm.** GAO reports that the attack went on for about 76 days before Equifax staff noticed suspicious traffic on July 29, 2017. GAO also reports that the personal information of at least 145.5 million people was exposed. Later counts are higher: the U.S. Federal Trade Commission puts the total at 147 million. That is a massive **confidentiality** failure.
 
-Now look at what the investigation found went wrong. GAO listed four factors: Equifax didn't *identify* the vulnerable system, didn't *detect* the intrusion quickly, didn't *segment* its databases, meaning it didn't wall them off from each other, so getting into one system opened the way to the others, and had weak *data governance*, meaning poor rules and records about what information was stored where and who could reach it. Notice that only the first is about the original software flaw. The other three are vulnerabilities in monitoring, network design and process. That's typical: one flaw lets attackers in, and other weaknesses decide how much damage they can do.
+Now look at what the investigation found went wrong. GAO listed four factors:
+
+- **Identify:** Equifax didn't identify the vulnerable system.
+- **Detect:** it didn't detect the intrusion quickly.
+- **Segment:** it didn't wall its databases off from each other, so getting into one system opened the way to the others.
+- **Data governance:** it had poor rules and records about what information was stored where and who could reach it.
+
+Notice that only the first is about the original software flaw. The other three are vulnerabilities in monitoring, network design and process. That's typical: one flaw lets attackers in, and other weaknesses decide how much damage they can do.
 
 ### Check your understanding
 
@@ -227,7 +234,7 @@ A confident-looking number that hides uncertainty is worse than an honest range.
 
 ## Try it
 
-This exercise takes about 35 minutes and uses only what this lesson taught. It has five parts: one for each of the four skills in "What you'll be able to do," and a last part that puts them together. Write your answers in your notebook before you look at the answers at the end. Getting an item wrong and then working out why teaches more than reading the answer first.
+This exercise takes about 35 minutes and uses only what this lesson taught. It has five parts: one for each of the first four skills in "What you'll be able to do," and a last part that puts them together. Write your answers in your notebook before you look at the answers at the end. Getting an item wrong and then working out why teaches more than reading the answer first.
 
 **Part 1: name the property (about 5 minutes).** The purpose is to practice the seen, changed or unreachable test from the first worked example. For each event, name every CIA property affected and write a few words saying why.
 

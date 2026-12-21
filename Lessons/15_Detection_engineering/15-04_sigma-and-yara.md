@@ -22,7 +22,9 @@ This lesson builds on these:
 
 The next command changes the system: run it in WSL2 or the lab guest only. `apt` asks for your sudo password.
 
+**Linux**
 ```
+# Install YARA, the Python venv module and PyYAML
 sudo apt install yara python3-venv python3-yaml
 ```
 
@@ -43,7 +45,7 @@ python3 -m venv ~/sigma-venv
 ~/sigma-venv/bin/sigma plugin install sqlite
 ```
 
-This lesson's outputs came from yara 4.5.0 and sigma-cli 4.0.0 (pySigma 2.0.2, Splunk backend and Sysmon pipeline 3.0.0) on Ubuntu 24.04. On November 13, 2026, `pip` installed newer releases, sigma-cli 4.0.1 and pySigma 2.1.0 (with the same Splunk backend and Sysmon pipeline), and the converter printed the same search; a later release may word its messages differently. The SQLite backend that runs the rules for real later in this lesson was pySigma-backend-sqlite 2.1.1, installed with sigma-cli 4.0.1 and pySigma 2.1.0 on November 14, 2026. The install line pins sigma-cli 4.0.1 and pySigma 2.1.0, so a newer release can't change what you see. On December 18, 2026 that pinned install, with the Splunk backend 3.3.0, Sysmon pipeline 3.1.0 and SQLite backend 2.2.0 that `sigma plugin install` chose, printed the same search and the same test results as this lesson.
+This lesson's outputs came from yara 4.5.0 and sigma-cli 4.0.0 or 4.0.1 on Ubuntu 24.04. The install line pins sigma-cli 4.0.1 and pySigma 2.1.0, which print the same results; the sources list every version tested.
 
 ## What you'll be able to do
 
@@ -867,7 +869,7 @@ Sources and facts checked as of November 5, 2026; tool versions and converter ou
 - SQLite, [SQL Language Expressions: the LIKE operator](https://www.sqlite.org/lang_expr.html#like): case-insensitive for ASCII letters only by default, and the `ESCAPE` clause.
 - SigmaHQ, [sigma-cli](https://github.com/SigmaHQ/sigma-cli): `sigma convert -t <backend> -p <pipeline>`, `sigma plugin install splunk`, and the Sysmon example. With sigma-cli 4.0.0 the `sysmon` pipeline is a separate plugin (`sigma plugin install sysmon`); without it `-p sysmon` fails with `The pipeline 'sysmon' was not found` (run November 8, 2026). sigma-cli 4.0.1 has a `check` command whose help text reads "Check Sigma rules for validity and best practices (not yet implemented)", although it ran and reported the issues shown in Try it 3 (run November 19, 2026).
 - SigmaHQ, [pySigma](https://github.com/SigmaHQ/pySigma): the library behind sigma-cli; version 2.1.0 rejects unknown modifiers and selectors such as `all of X` that match no detection, and accepts only `1`, `any` and `all` as quantifiers.
-- PyPI, [sigma-cli](https://pypi.org/project/sigma-cli/) and [pySigma](https://pypi.org/project/pySigma/): latest releases 4.0.1 and 2.1.0 on November 13, 2026; pySigma requires PyYAML.
+- PyPI, [sigma-cli](https://pypi.org/project/sigma-cli/) and [pySigma](https://pypi.org/project/pySigma/): latest releases 4.0.1 and 2.1.0 on November 13, 2026; pySigma requires PyYAML. Versions tested: the first outputs came from sigma-cli 4.0.0 with pySigma 2.0.2 and the Splunk backend and Sysmon pipeline 3.0.0; on November 13 sigma-cli 4.0.1 with pySigma 2.1.0 printed the same search; the SQLite outputs came from pySigma-backend-sqlite 2.1.1 with those releases on November 14; and on December 18, 2026 the pinned install, with the Splunk backend 3.3.0, Sysmon pipeline 3.1.0 and SQLite backend 2.2.0 that `sigma plugin install` chose, printed the same search and test results.
 - PyYAML, [PyYAML Documentation](https://pyyaml.org/wiki/PyYAMLDocumentation): `safe_load` "cannot construct an arbitrary Python object".
 - Ubuntu, [yara package for 24.04](https://packages.ubuntu.com/noble/yara): yara 4.5.0 in the noble archive.
 - SigmaHQ, [Sigma rule repository](https://github.com/SigmaHQ/sigma): the public community rules, including [Suspicious Execution of Powershell with Base64](https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_encode.yml) (its `\powershell.exe` and `\pwsh.exe` images, ` -e `, ` -en `, ` -enc `, ` -enco`, ` -ec ` values, ` -Encoding ` filter and a second filter for an Azure guest-configuration parent, checked in the repository on November 13, 2026; mirror: [detection.fyi](https://detection.fyi/sigmahq/sigma/windows/process_creation/proc_creation_win_powershell_encode/)).

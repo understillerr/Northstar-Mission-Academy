@@ -104,9 +104,9 @@ A lockout that keeps coming back usually has a machine behind it, not a person: 
 
 ![A sign-in call at the help desk: first verify the person by calling back the directory number (a request that dodges the rules goes to Security as S1), then read the account. LockedOut, Enabled False, PasswordExpired, a past expiration date or none of these each has its own fix. A forgotten or exposed password gets a temporary password set to change at next sign-in.](assets/00-04-cant-sign-in.svg)
 
-### Worked example: sortiz is locked out
+### Worked example: Sam Ortiz is locked out
 
-In the lab, someone entered six wrong passwords for the test account `sortiz` (display name Sam Ortiz) from the PC named STUDENT, with a command that tries to connect to the domain controller's IPC$ share as sortiz. The first five attempts failed with System error 1326 and the sixth with System error 1909. Windows' `net helpmsg` command prints the text for an error number:
+In the lab, someone entered six wrong passwords for the test account `sortiz` (display name Sam Ortiz) from the PC named STUDENT, with a command that tries to connect to the domain controller's IPC$ share as `sortiz`. The first five attempts failed with System error 1326 and the sixth with System error 1909. Windows' `net helpmsg` command prints the text for an error number:
 
 **Windows PowerShell**
 
@@ -278,7 +278,7 @@ A+ objective 2.7 lists "restrict user permissions", and objective 2.1 lists the 
 
 Some access should end on a date: a contractor's account, a temporary project, someone covering for a colleague. A+ objective 2.7 lists applying account expiration dates. An **account expiration date** is the moment after which an account can no longer be used, whatever its password. Microsoft's Set-ADAccountExpiration documentation says the cmdlet sets the expiration time for a user, computer or service account, with -DateTime for an exact time.
 
-The lab run showed a trap. Setting an end date of "2027-03-31" produced AccountExpirationDate 3/31/2027 12:00:00 AM: the account stops working at the start of March 31, not at the end of it. If the contract's last working day is March 31, the date to set is April 1. On the lab PC, whose clock was an hour behind the domain controller's, `net user sortiz /domain` showed the same moment as 3/30/2027 11:00:00 PM, so read end dates on the domain controller.
+The lab run showed a trap. Setting an end date of "2027-03-31" produced AccountExpirationDate 3/31/2027 12:00:00 AM: the account stops working at the start of March 31, not at the end of it. If the contract's last working day is March 31, the date to set is April 1. On the lab PC, which was set to a time zone an hour behind the domain controller's, `net user sortiz /domain` showed the same moment as 3/30/2027 11:00:00 PM, so read end dates on the domain controller.
 
 For group access with an end date, the ticket records the date and a follow-up removes the membership. *Identity lifecycle and workload identities* covers the joiner, mover and leaver process that cleans up access when people change roles or leave.
 
@@ -397,7 +397,7 @@ Purpose: apply the verify-then-read order and the access rules.
 Do: for each ticket, write the first thing you do, the fix if any, and the category and severity from [The help desk and the support ticket](lesson:help-desk-tickets).
 
 1. 08:30, phone: "This is Dan from Sales, I'm locked out again, third time this week." The directory lists Dan's desk number. The domain controller's 4740 events for Dan all show Caller Computer Name NS-PH-0221, which is Dan's company phone.
-2. 09:10, email from tnguyen: "Please add me to the HR-Payroll group, I'm helping with year end." No approval is attached.
+2. 09:10, email from Tam Nguyen (`tnguyen`): "Please add me to the HR-Payroll group, I'm helping with year end." No approval is attached.
 3. 09:40, phone: a caller says he is the IT director, his MFA phone was stolen, and he needs his MFA removed now so he can sign in from his laptop.
 
 Expected: three short entries, each starting with what you check before changing anything.
@@ -437,7 +437,7 @@ If it differs: compare with the Try it answers at the end of the lesson.
 
 1. Part 1: your three values. On the lab PC: threshold Never, duration 10 minutes, maximum password age 42 days. With "Never", a user who mistypes is never locked out of a local account; with 10, the tenth bad password in the observation window locks it for the duration.
 2. Part 2: (a) 1909 "The referenced account is currently locked out and may not be logged on to.", (b) 1326 "The user name or password is incorrect.", (c) 67 "The network name cannot be found.", (d) 2221 "The user name could not be found."
-3. Part 3. Ticket 1: call Dan back on the directory number to verify him; the 4740 events point at his own phone, which almost certainly has an old password saved. Unlock after verifying, and walk Dan through updating the password on the phone. Account and access, S2 if he can't work, Level 1. Ticket 2: no change yet. Ask tnguyen's manager and the owner of HR-Payroll to approve in the ticket, and ask for an end date (year end is temporary). Request, S4, Level 1. Ticket 3: don't remove MFA on this call. Removing MFA is a reset-level change: verify by calling the director back on the directory number, and because a stolen phone and urgency are both present, hand the ticket to the security team as Security, S1. The security team decides how the director signs in.
+3. Part 3. Ticket 1: call Dan back on the directory number to verify him; the 4740 events point at his own phone, which almost certainly has an old password saved. Unlock after verifying, and walk Dan through updating the password on the phone. Account and access, S2 if he can't work, Level 1. Ticket 2: no change yet. Ask Tam's manager and the owner of HR-Payroll to approve in the ticket, and ask for an end date (year end is temporary). Request, S4, Level 1. Ticket 3: don't remove MFA on this call. Removing MFA is a reset-level change: verify by calling the director back on the directory number, and because a stolen phone and urgency are both present, hand the ticket to the security team as Security, S1. The security team decides how the director signs in.
 
 ## Sources and further reading
 

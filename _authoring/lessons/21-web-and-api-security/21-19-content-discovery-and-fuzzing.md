@@ -30,7 +30,9 @@ The method is old and simple: take a list of likely names, try each one, and kee
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl, and the venv `~/m21-venv` from [The browser security model](lesson:browser-security), which includes mitmproxy.
 - ffuf, Ubuntu's `ffuf` package. The course's run used 2.1.0-1ubuntu0.24.04.3, which reports itself as `2.1.0-dev`. This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet, installs one program and starts no service.
 
+**Linux**
 ```
+# Install ffuf
 sudo apt install ffuf
 ```
 

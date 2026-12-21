@@ -42,7 +42,9 @@ Almost all of an SSH session is encrypted, so a capture shows little more than t
 
 You can see a server's banner by connecting to it with `nc` and sending an empty line. Do it only against a server you run yourself. On a machine with an SSH server, such as the lab guest after the install in Try it, the loopback address `127.0.0.1` reaches that machine's own `sshd` and never leaves it:
 
+**Linux**
 ```
+# Send one empty line to port 22 and print the server's greeting (give up after 3 seconds)
 echo "" | nc -w 3 127.0.0.1 22
 ```
 
@@ -378,7 +380,9 @@ Run as root, `sshd` first checks that its privilege separation directory, `/run/
 
 These two checks need the `sshd` program, which WSL2 Ubuntu doesn't include, so the outputs below come from the Ubuntu 24.04 lab guest, run as an ordinary user. Try it shows how to install `sshd` on the guest and run the same checks on your own file. That run checked a lab copy named `sshd_config`, given with `-f`, and caught a deliberate mistake on line 2:
 
+**Linux**
 ```
+# Check the configuration file for mistakes without starting the server
 /usr/sbin/sshd -t -f sshd_config
 ```
 
@@ -388,7 +392,9 @@ sshd_config line 2: unsupported option "maybe".
 
 `sshd -T` goes further and prints the settings `sshd` will really use, defaults included, which proves your change took effect. With the mistake fixed, the same run printed:
 
+**Linux**
 ```
+# Print the settings sshd would really use, and keep only these seven
 /usr/sbin/sshd -T -f sshd_config | grep -E "^(permitrootlogin|passwordauthentication|pubkeyauthentication|allowusers|maxauthtries|allowagentforwarding|strictmodes) "
 ```
 
@@ -608,13 +614,17 @@ Do: WSL2 Ubuntu doesn't include `/usr/sbin/sshd`, so Parts 7 to 9 run on the Ubu
 
 On the guest, open a terminal, run Part 1's `mkdir` line, then do Parts 4 and 6 there, so the guest has `~/m5lab/ssh-practice` with `practice_host_key` and `sshd_practice` in it. If `ls /usr/sbin/sshd` finds nothing, install the server. This step is for the lab guest only; it needs `sudo` and adds a package:
 
+**Linux**
 ```
+# Install the OpenSSH server
 sudo apt install openssh-server
 ```
 
 That also starts an SSH service on port 22. If you don't want it running, turn it off with the line below, also for the lab guest only. Parts 7 to 9 still work, because they only read files:
 
+**Linux**
 ```
+# Stop the SSH server now and keep it from starting at boot
 sudo systemctl disable --now ssh.socket ssh.service
 ```
 

@@ -76,7 +76,7 @@
         "404 hides whether it exists"
       ],
       "answer": 3,
-      "explanation": "The admin function's existence isn't secret.",
+      "explanation": "A 404 looks the same as a missing record, so nobody can map which IDs exist.",
       "lesson": "broken-access-control"
     },
     {

@@ -296,7 +296,9 @@ You'll install it in Try it. These are the steps.
 1. Open PowerShell as administrator. Click Start, type `powershell`, right-click Windows PowerShell and choose Run as administrator. Windows asks whether to allow the app to make changes; choose Yes. The window's title bar now starts with "Administrator". Installing WSL2 changes Windows features, which an ordinary window isn't allowed to do.
 2. Run the install command below. `wsl` is the program that manages WSL, `--install` tells it to switch on the Windows features it needs and download a Linux system, and `-d Ubuntu-24.04` names which distribution (a packaged version of Linux, such as Ubuntu or Debian) to install.
 
+**Windows PowerShell**
 ```
+# Install WSL and the Ubuntu 24.04 distribution (-d picks it)
 wsl --install -d Ubuntu-24.04
 ```
 

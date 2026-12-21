@@ -101,27 +101,27 @@ These are five of Ana's nine tickets as they arrived, with the category and seve
 
 | Arrived | From | What they wrote | Category | Severity | Goes to |
 |---|---|---|---|---|---|
-| 07:52 | rpatel | Printer on floor 2 broken | Hardware | S3 (the floor 3 printer works) | Level 1 |
-| 07:58 | mkhan | Can't log in, says account locked | Account and access | S2 (fully blocked) | Level 1 |
-| 08:01 | dlopez | Weird email from "IT" asking me to confirm my password, I clicked it, screen flashed | Security | S1 | Security, now |
+| 07:52 | Ravi Patel (`rpatel`) | Printer on floor 2 broken | Hardware | S3 (the floor 3 printer works) | Level 1 |
+| 07:58 | Mina Khan (`mkhan`) | Can't log in, says account locked | Account and access | S2 (fully blocked) | Level 1 |
+| 08:01 | Diego Lopez (`dlopez`) | Weird email from "IT" asking me to confirm my password, I clicked it, screen flashed | Security | S1 | Security, now |
 | 08:02 | Lab team (6 people) | Shared drive gone since 07:30 | Network | S1 (many can't work) | Level 2 |
-| 08:04 | tnguyen | Please install a PDF editor | Request | S4 | Level 1 |
+| 08:04 | Tam Nguyen (`tnguyen`) | Please install a PDF editor | Request | S4 | Level 1 |
 
-The order of work is now dlopez's email (S1, Security), the lab team's drive (S1, Level 2), mkhan's lockout (S2), the printer (S3) and the PDF editor (S4).
+The order of work is now Diego's email (S1, Security), the lab team's drive (S1, Level 2), Mina's lockout (S2), the printer (S3) and the PDF editor (S4).
 
-Two decisions in this table are worth slowing down for. mkhan's lockout went to Account and access, but Ana checked one thing before unlocking: the sign-in history showed three failed attempts at 07:55 from mkhan's own laptop, the pattern of someone who forgot a changed password. If it had shown hundreds of failures from an address outside Northstar, the ticket would move to Security and S1. And dlopez's ticket went to the security team at once, even though Ana could probably have run a malware scan. Ana's job on that ticket was to record what dlopez said, tell dlopez to stop using the laptop, leave it switched on and unplug it from the network (Northstar's written instruction for that case), and call Jordan Lee (`jlee`).
+Two decisions in this table are worth slowing down for. Mina's lockout went to Account and access, but Ana checked one thing before unlocking: the sign-in history showed three failed attempts at 07:55 from Mina's own laptop, the pattern of someone who forgot a changed password. If it had shown hundreds of failures from an address outside Northstar, the ticket would move to Security and S1. And Diego's ticket went to the security team at once, even though Ana could probably have run a malware scan. Ana's job on that ticket was to record what Diego said, tell Diego to stop using the laptop, leave it switched on and unplug it from the network (Northstar's written instruction for that case), and call Jordan Lee (`jlee`).
 
 ### Check your understanding
 
 1. Why does Northstar start every possible security issue at S1, even when it turns out to be nothing?
 2. The printer on floor 2 is broken and floor 3's works. Why is that S3 and not S2?
-3. What would move mkhan's lockout from Account and access to Security?
+3. What would move Mina's lockout from Account and access to Security?
 
 ## Writing a support ticket another technician can act on
 
 ### The problem
 
-At 11:30 Ana's shift ends and kosei takes over. One open ticket says, in full: "user has wifi issue, tried stuff, still broken". kosei has to call the user back, ask every question Ana already asked and try the same things again. The user, already annoyed, explains it all a second time. Bad tickets cost time twice: once for the technician who has to repeat the work, and once for the user who has to answer the same questions again.
+At 11:30 Ana's shift ends and Kosei takes over. One open ticket says, in full: "user has wifi issue, tried stuff, still broken". Kosei has to call the user back, ask every question Ana already asked and try the same things again. The user, already annoyed, explains it all a second time. Bad tickets cost time twice: once for the technician who has to repeat the work, and once for the user who has to answer the same questions again.
 
 ### What a ticket holds
 
@@ -183,7 +183,7 @@ After:
 >
 > **Resolution:** (open)
 
-kosei can pick this up without calling Sam. The notes show what was ruled out (the access point, a stale saved network) and the lead Ana found last (the wrong clock). In this case kosei corrected the clock, the laptop joined, and the resolution line became: "Laptop clock 2 days behind after a failed update; corrected, rejoined, works. KB article written: Wi-Fi fails, clock wrong." Later modules explain why a wrong clock can break a secure network sign-in. The point here is that Ana wrote the clue down, so it wasn't lost at the handover.
+Kosei can pick this up without calling Sam. The notes show what was ruled out (the access point, a stale saved network) and the lead Ana found last (the wrong clock). In this case Kosei corrected the clock, the laptop joined, and the resolution line became: "Laptop clock 2 days behind after a failed update; corrected, rejoined, works. KB article written: Wi-Fi fails, clock wrong." Later modules explain why a wrong clock can break a secure network sign-in. The point here is that Ana wrote the clue down, so it wasn't lost at the handover.
 
 ### Check your understanding
 
@@ -215,9 +215,9 @@ Do: these are Ana's other four Monday tickets. For each, write the category, the
 
 | Arrived | From | What they wrote |
 |---|---|---|
-| 08:06 | bchen | Laptop left on the train last night, has my email on it |
+| 08:06 | Ben Chen (`bchen`) | Laptop left on the train last night, has my email on it |
 | 08:09 | Front desk | Visitor badge printer jammed, using paper sign-in for now |
-| 08:11 | jfarah | Starting Monday next week, needs laptop and accounts (from HR) |
+| 08:11 | Jamila Farah (`jfarah`) | Starting Monday next week, needs laptop and accounts (from HR) |
 | 08:14 | Whole Finance team (12) | Nobody can open the accounting system, error "license server unavailable" |
 
 Expected: four rows with a category, a severity and a destination each. Then put all nine of Ana's tickets (the five in the worked example plus these four) in the order they should be worked.
@@ -276,7 +276,7 @@ If it differs: re-read the password reset rule in "Talking to the person behind 
 
 **Try it answers.**
 
-1. Part 1: bchen's lost laptop is Security, S1, straight to the security team (a lost device holding company email is a possible security issue; the security team decides about remote wipe and password changes). The badge printer is Hardware, S3 (paper sign-in is a workaround), Level 1. jfarah's setup is Request, S4, Level 1 (it is planned work with a date; Northstar would schedule it so it is ready before Monday). Finance's accounting system is Software, S1 (twelve people can't work), Level 2, and probably Level 3 if the license server is the vendor's. The order for all nine: dlopez's email and bchen's laptop first (S1, Security, both handed to Jordan at once), then the lab team's shared drive and Finance's accounting system (S1, many people blocked; between two S1s, start with whichever arrived first, 08:02 before 08:14), then mkhan (S2), then the floor 2 printer and the badge printer (S3), then tnguyen's PDF editor and jfarah's setup (S4).
+1. Part 1: Ben's lost laptop is Security, S1, straight to the security team (a lost device holding company email is a possible security issue; the security team decides about remote wipe and password changes). The badge printer is Hardware, S3 (paper sign-in is a workaround), Level 1. Jamila's setup is Request, S4, Level 1 (it is planned work with a date; Northstar would schedule it so it is ready before Monday). Finance's accounting system is Software, S1 (twelve people can't work), Level 2, and probably Level 3 if the license server is the vendor's. The order for all nine: Diego's email and Ben's laptop first (S1, Security, both handed to Jordan at once), then the lab team's shared drive and Finance's accounting system (S1, many people blocked; between two S1s, start with whichever arrived first, 08:02 before 08:14), then Mina (S2), then the floor 2 printer and the badge printer (S3), then Tam Nguyen (`tnguyen`)'s PDF editor and Jamila's setup (S4).
 2. Part 2: your version should have user and device fields (or questions such as "Which printer, by name or location?" and "Which computer are you printing from?"), Hardware or Software, S3 if other printers or other people can print and S2 if this person has no way to print something they need now, Level 1, an issue description built from the five questions (what the user tried to print, what happened instead, any error on screen or on the printer's panel, when it started, what changed), and a dated progress note such as "09:40 User restarted the PC. Same result." The exact wording will be yours.
 3. Part 3: don't reset the password on this call and never text a password to the number given. Look up the CFO in the staff directory and call that number, or the assistant's own directory number, to confirm. Record the call, the number the caller gave and the exact request in a ticket: Security category, S1, to the security team, because a caller using urgency and a third party to get around the callback rule is a possible social engineering attempt. The security team, not the help desk, decides whether it was real.
 

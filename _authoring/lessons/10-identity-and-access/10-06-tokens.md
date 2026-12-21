@@ -136,7 +136,13 @@ expired token  : (False, 'expired (exp)')
 wrong audience : (False, "wrong aud 'portal'")
 ```
 
-Read the three results. The first token is accepted: signature good, not expired, audience `portal`, issuer `id.lab.test`. The second is the identical token evaluated 1000 seconds later, past its `exp`, so it's rejected despite a perfect signature; expiry is checked independently of authenticity. The third is the valid token offered to a service expecting audience `api` instead of `portal`, so it's rejected as not intended for this service (the message shows the `aud` the token carries, `'portal'`, not the one the service expected), which is exactly what stops a token leaked from the portal being replayed against the API. Every check is separate, and a token must pass all of them.
+Read the three results:
+
+- The first token is accepted: signature good, not expired, audience `portal`, issuer `id.lab.test`.
+- The second is the identical token evaluated 1000 seconds later, past its `exp`, so it's rejected despite a perfect signature; expiry is checked independently of authenticity.
+- The third is the valid token offered to a service expecting audience `api` instead of `portal`, so it's rejected as not intended for this service (the message shows the `aud` the token carries, `'portal'`, not the one the service expected), which is exactly what stops a token leaked from the portal being replayed against the API.
+
+Every check is separate, and a token must pass all of them.
 
 You'll connect token scope back to the authorization decision in real systems, building on [Authorization models](lesson:authorization).
 
@@ -625,7 +631,7 @@ Expected: `lab-jti-0001` accepted and `lab-jti-0002` rejected as revoked, althou
 
 ## Sources and further reading
 
-Sources and facts checked as of October 30, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
+Sources and facts checked as of October 30, 2026, except where a line gives a later date. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
 
 
 - IETF, [RFC 7519: JSON Web Token (JWT)](https://www.rfc-editor.org/rfc/rfc7519.html): structure, registered claims (`iss`, `sub`, `aud`, `exp`, `nbf`, `iat`, `jti`), NumericDate, the small clock-skew leeway on `exp` and `nbf`, and `aud` as a string or a list.

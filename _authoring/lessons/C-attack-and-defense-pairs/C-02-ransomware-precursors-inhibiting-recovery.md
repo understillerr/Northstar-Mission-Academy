@@ -156,7 +156,7 @@ The SOC needs an alert that fires on the destructive commands and stays quiet fo
 **Windows PowerShell**
 
 ```powershell
-# Lesson 12.9's RULE3, unchanged
+# RULE3 from the lesson Designing controls that work, unchanged
 $RULE3 = 'vssadmin.*delete\s+shadows|shadowcopy.*delete|win32_shadowcopy.*(remove|rcim)|vssadmin.*resize\s+shadowstorage|wbadmin.*delete\s+(catalog|systemstatebackup|backup)|bcdedit.*(recoveryenabled\s+no|bootstatuspolicy\s+ignoreallfailures)'
 # Sysmon process creations in the last 30 minutes that RULE3 matches
 Get-Sysmon1 'vssadmin|bcdedit|wbadmin|shadowcopy' 30 | Where-Object { $_.CommandLine -match $RULE3 } | Format-Table Time,User,Integrity,CommandLine -AutoSize -Wrap
@@ -294,7 +294,7 @@ cat > run.jsonl <<'EOF'
 {"time":"02:22:16","user":"NSLAB\\jlee","integrity":"Medium","cmd":"bcdedit.exe  /set {default} bootstatuspolicy ignoreallfailures"}
 {"time":"02:22:16","user":"NSLAB\\jlee","integrity":"Medium","cmd":"bcdedit.exe  /set {default} recoveryenabled no"}
 EOF
-# Keep Lesson 12.9's RULE3 in a variable
+# Keep RULE3 from Designing controls that work in a variable
 RULE3='vssadmin.*delete\s+shadows|shadowcopy.*delete|win32_shadowcopy.*(remove|rcim)|vssadmin.*resize\s+shadowstorage|wbadmin.*delete\s+(catalog|systemstatebackup|backup)|bcdedit.*(recoveryenabled\s+no|bootstatuspolicy\s+ignoreallfailures)'
 # Print the events RULE3 matches (case-insensitive)
 jq -r --arg re "$RULE3" 'select(.cmd | test($re; "i")) | [.time, .user, .integrity, .cmd] | join("  ")' run.jsonl

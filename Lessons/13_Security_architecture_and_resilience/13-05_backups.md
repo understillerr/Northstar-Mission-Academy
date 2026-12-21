@@ -26,7 +26,9 @@ You'll also need:
 - A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). Run the blocks in order in one terminal, as your ordinary user; every block that needs a folder starts with `cd ~/m13lab/backups`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (GnuPG 2.4.4, tar, jq 1.7.1) in November 2026; the RAID block was run there with Python 3.12.3 in December 2026.
 - `jq`, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3). A fresh WSL2 Ubuntu may not have it; check with `jq --version` and, if it's missing, install it. This command changes the system, so run it only in WSL2 or the lab guest; it's the only command in this lesson that needs `sudo`:
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 

@@ -22,7 +22,9 @@ This lesson builds on these:
 
 This command changes the system; run it only in WSL2 or the lab guest:
 
+**Linux**
 ```
+# Install cryptsetup
 sudo apt install cryptsetup-bin
 ```
 
@@ -287,7 +289,7 @@ xxd -s 16777216 -l 32 vault.img
 
 ## Try it
 
-This takes about 30 minutes, in the same terminal as the worked example. Everything works on a file as an ordinary user, so no root and no real disk are needed. It uses its own folder, `~/m09lab/data-encryption/try`, and makes every file it needs, so it doesn't depend on the worked example's files. If `cryptsetup` is missing and you can't install it (see Before you start), do parts 1 to 5 by reading the worked example's commands and outputs, and answer from those.
+This takes about 30 minutes, in the same terminal as the worked example. Everything works on a file as an ordinary user, so no root and no real disk are needed. It uses its own folder, `~/m09lab/data-encryption/try`, and makes every file it needs, so it doesn't depend on the worked example's files. If `cryptsetup` is missing and you can't install it (see Before you start), do Parts 1 to 5 by reading the worked example's commands and outputs, and answer from those.
 
 **Part 1: Make and format a container.**
 
@@ -333,7 +335,7 @@ Record the cipher, the key size, which key slots are in use, and the data segmen
 
 Expected: the same lines as the worked example's dump, except `sector: 512 [bytes]` in place of 4096. The 32,000,000-byte file leaves a data area of 15,222,784 bytes, which isn't a whole number of 4096-byte sectors, so cryptsetup falls back to 512-byte sectors.
 
-If it differs: another distribution or an older cryptsetup may show a different `sector` value or offset. Record what you see and use your own offset in part 5.
+If it differs: another distribution or an older cryptsetup may show a different `sector` value or offset. Record what you see and use your own offset in Part 5.
 
 **Part 3: Add a recovery passphrase, then remove the original.**
 
@@ -383,7 +385,7 @@ Record both exit codes. Which Check your understanding question did this just an
 
 Expected: the same pattern as the worked example: `No key available with this passphrase.` and `exit 2`, then `exit 0`.
 
-If it differs: if both give `exit 0`, slot 0 wasn't removed, so repeat part 3. If both give `exit 2`, check that `recovery.txt` holds exactly the passphrase you added (no extra newline).
+If it differs: if both give `exit 0`, slot 0 wasn't removed, so repeat Part 3. If both give `exit 2`, check that `recovery.txt` holds exactly the passphrase you added (no extra newline).
 
 **Part 5: Look at the raw bytes.**
 
@@ -404,7 +406,7 @@ Identify the LUKS magic bytes and the version. Write one sentence on why the hea
 
 Expected: the first line matches the worked example's; the data area matches what the worked example's `xxd -s` showed.
 
-If it differs: if part 2 gave a different offset, use that number after `-s`.
+If it differs: if Part 2 gave a different offset, use that number after `-s`.
 
 **Part 6: Read BitLocker status and write the note.**
 

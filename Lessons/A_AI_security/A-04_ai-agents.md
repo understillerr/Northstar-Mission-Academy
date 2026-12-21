@@ -34,7 +34,9 @@ python3 -c 'import importlib.metadata; print(importlib.metadata.version("jsonsch
 ```
 
 Only if the check failed. One time, for WSL2 only: this changes the system and needs internet and your sudo password.
+**Linux**
 ```
+# Install jsonschema
 sudo apt install python3-jsonschema
 ```
 
@@ -1147,8 +1149,11 @@ The core labs use a stand-in so every output repeats exactly. This optional sect
 You need Ollama and the qwen3:4b model. Ollama's official Linux instructions install it with one script. The script installs the newest release and sets up a systemd service that keeps the server running in the background on 127.0.0.1:11434, the address Ollama listens on by default. The course's test machine instead used the pinned v0.40.9 release unpacked into its own folder, with no service, and the run block below started and stopped the server around each run. The model is a 2.5 GB download with a 256K context window. On the course's test machine on November 8, 2026, Ollama took about 2.4 GB of disk and the loaded model used about 3.2 GB of the 8 GB on its NVIDIA GeForce RTX 2070 SUPER, so plan for about 5 GB of free disk. Ollama can also run on a CPU alone, more slowly; the course tested only that one machine and did not time a CPU-only run.
 
 One time, for WSL2 only: this changes the system, needs internet and your sudo password, and downloads Ollama plus about 2.5 GB for the model.
+**Linux**
 ```
+# Download Ollama's install script and run it
 curl -fsSL https://ollama.com/install.sh | sh
+# Download the qwen3:4b model
 ollama pull qwen3:4b
 ```
 

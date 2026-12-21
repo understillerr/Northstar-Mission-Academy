@@ -55,10 +55,10 @@ The difference from office IT is consequence. A failed laptop loses work; a chil
 
 An **industrial control system (ICS)** is the set of devices, networks and software that runs an industrial process. The Cold Store's has four kinds of part you will meet everywhere:
 
-- A **programmable logic controller (PLC)** is a rugged computer that reads sensors and drives actuators on a fixed cycle, following logic an engineer loads into it. chiller-plc1 holds the four freezer setpoints and runs the compressors.
-- A **human-machine interface (HMI)** is the screen and software operators use to watch the process and change setpoints. hmi-1 shows the freezer temperatures.
+- A **programmable logic controller (PLC)** is a rugged computer that reads sensors and drives actuators on a fixed cycle, following logic an engineer loads into it. The Cold Store's `chiller-plc1` holds the four freezer setpoints and runs the compressors.
+- A **human-machine interface (HMI)** is the screen and software operators use to watch the process and change setpoints. The screen `hmi-1` shows the freezer temperatures.
 - **Supervisory control and data acquisition (SCADA)** is software that gathers data from many controllers, often spread over a wide area, and lets operators supervise them centrally. At the Cold Store the HMI and the historian (a database of process values over time) do that job for one site.
-- A **safety instrumented system (SIS)** is an independent controller with its own sensors that takes the process to a safe state when limits are crossed, whatever the normal control system is doing. sis-1 cuts power to the chillers if a compressor overheats. TRITON targeted exactly this layer.
+- A **safety instrumented system (SIS)** is an independent controller with its own sensors that takes the process to a safe state when limits are crossed, whatever the normal control system is doing. The controller `sis-1` cuts power to the chillers if a compressor overheats. TRITON targeted exactly this layer.
 
 An engineering workstation completes the picture: the computer with the vendor's tools that loads logic into PLCs. Whoever controls it can change what the plant does.
 
@@ -216,8 +216,11 @@ The labs need two packages from Ubuntu's archive.
 
 The next commands change your system: they need internet access and your sudo password, and they are for WSL2 only.
 
+**Linux**
 ```
+# Get the newest package lists
 sudo apt-get update
+# Install tshark and pymodbus, without the optional extras
 sudo apt-get install --no-install-recommends tshark python3-pymodbus
 ```
 
@@ -450,7 +453,7 @@ Modbus requests to chiller-plc1 (zone control, port 15020):
   exception responses from port 15020: none
 ```
 
-In each row, `fc` is the function code, `ref` the reference number (the first register or coil the request names, counted from 0), `count` how many identical requests the capture holds, and `verdict` whether a conduit from that zone allows that code. The last line counts exception responses, the device's refusals; `none` here means the PLC refused nothing, which is the problem. monitor.py masks the code with `& 0x7F` so it prints the original function code. If a capture holds no Modbus requests at all, monitor.py stops and says so, because an empty capture is a failed run, not a quiet network.
+In each row, `fc` is the function code, `ref` the reference number (the first register or coil the request names, counted from 0), `count` how many identical requests the capture holds, and `verdict` whether a conduit from that zone allows that code. The last line counts exception responses, the device's refusals; `none` here means the PLC refused nothing, which is the problem. The script `monitor.py` masks the code with `& 0x7F` so it prints the original function code. If a capture holds no Modbus requests at all, monitor.py stops and says so, because an empty capture is a failed run, not a quiet network.
 
 Three rows match a conduit. Two do not: office-ws read and then wrote register 0, and no conduit runs from office to control. The monitor did not stop the write; it showed it, without touching the PLC. It ignores time, so it cannot check that C2 was used in a maintenance window. A real monitor would check that.
 
@@ -464,7 +467,7 @@ Three rows match a conduit. Two do not: office-ws read and then wrote register 0
 
 ### The problem
 
-Ana turns Northstar's office plan into a site checklist: monthly patches, EDR everywhere, weekly scans, named accounts with MFA. Kofi marks almost every line. hmi-1 runs an operating system its vendor stopped patching, and the HMI software is certified only on that image. The PLC cannot reboot while samples are stored. The safety controller must never be scanned. Polar's support staff share one account. This is how many industrial sites look.
+Ana turns Northstar's office plan into a site checklist: monthly patches, EDR everywhere, weekly scans, named accounts with MFA. Kofi marks almost every line. The HMI, `hmi-1`, runs an operating system its vendor stopped patching, and the HMI software is certified only on that image. The PLC cannot reboot while samples are stored. The safety controller must never be scanned. Polar's support staff share one account. This is how many industrial sites look.
 
 ### Why the office plan breaks
 
@@ -563,7 +566,7 @@ Four rows are complete. LC-04 has an owner but no way to check it; you fix that 
 
 ### Worked example: a conduit that only reads
 
-relay-1 is the office conduit made real. `proxy.py` reads the 7-byte MBAP header and takes the length from bytes 4 and 5 (`int.from_bytes(..., "big")` reads them as one big-endian number; the length counts the unit ID, hence the `- 1`). It reads that many bytes, and the first of them is the function code. It uses asyncio, Python's library for serving many connections from one program: `async def` marks a function that can pause, and `await` marks each point where it waits for the network. Codes 1 to 4 (reads) go upstream to the PLC from relay-1's own address. Anything else gets exception code 1, illegal function, and is never forwarded: the reply keeps the transaction and protocol ID, sets the length to 3, keeps the unit ID, and sends `fc | 0x80` and 1. This is default deny, from [Firewalls](lesson:firewalls), applied to one protocol field. office-ws now talks to port 15021 instead of the PLC, and a new capture checks both sides.
+The relay `relay-1` is the office conduit made real. `proxy.py` reads the 7-byte MBAP header and takes the length from bytes 4 and 5 (`int.from_bytes(..., "big")` reads them as one big-endian number; the length counts the unit ID, hence the `- 1`). It reads that many bytes, and the first of them is the function code. It uses asyncio, Python's library for serving many connections from one program: `async def` marks a function that can pause, and `await` marks each point where it waits for the network. Codes 1 to 4 (reads) go upstream to the PLC from relay-1's own address. Anything else gets exception code 1, illegal function, and is never forwarded: the reply keeps the transaction and protocol ID, sets the length to 3, keeps the unit ID, and sends `fc | 0x80` and 1. This is default deny, from [Firewalls](lesson:firewalls), applied to one protocol field. The workstation `office-ws` now talks to port 15021 instead of the PLC, and a new capture checks both sides.
 
 **Linux**
 
@@ -665,7 +668,7 @@ A simulator is not a plant. The Python PLC has no scan cycle, no physics, no saf
 ### Check your understanding
 
 4. A colleague wants to install the EDR agent on hmi-1 anyway, since detection would improve. Explain why that isn't an acceptable answer to LC-01.
-5. relay-1 blocked the office write. Why does the relay worked example run monitor.py on port 15020 as well as on the relay's port?
+5. The relay blocked the office write. Why does the relay worked example run monitor.py on port 15020 as well as on the relay's port?
 6. LC-02 says the PLC may change firmware only in a quarterly window. What does that do to your response time for a serious PLC vulnerability, and what fills the gap?
 
 ## Common mistakes
@@ -747,7 +750,7 @@ If it differs: if the last line still names LC-04, the Python step failed before
 
 Purpose: test the relay against write codes it has not seen, and see what happens to traffic that does not go through it.
 
-Do: a new FAKE morning (May 15, 2027): office-ws tries two write types it has not used before, function code 16 on two registers and function code 5 to stop compressor F1, both through relay-1. Meanwhile a polar-vendor laptop plugged into the office network sends function code 5 straight to the PLC. Run it, then read the relay's decisions and both monitor reports. What did each control do, and what is still wrong?
+Do: a new FAKE morning (May 15, 2027): office-ws tries two write types it has not used before, function code 16 on two registers and function code 5 to stop compressor F1, both through relay-1. Meanwhile a Polar vendor laptop (`vendor-laptop`) plugged into the office network sends function code 5 straight to the PLC. Run it, then read the relay's decisions and both monitor reports. What did each control do, and what is still wrong?
 
 **Linux**
 
@@ -872,9 +875,9 @@ removed ~/mBlab/ot: rerun the worked examples in order
 
 **Try it answers.**
 
-1. tshark printed two writes, both function code 6: one from 127.0.2.20 to register 1 and one from 127.0.4.21 to register 0. **Only the first is allowed.** 127.0.2.20 is ews-1, which may write over C2 in a maintenance window; 127.0.4.21 is office-ws, and no conduit runs from office to control. The raw tool gives you addresses; the asset list turns them into names and zones.
+1. The `tshark` run printed two writes, both function code 6: one from 127.0.2.20 to register 1 and one from 127.0.4.21 to register 0. **Only the first is allowed.** 127.0.2.20 is ews-1, which may write over C2 in a maintenance window; 127.0.4.21 is office-ws, and no conduit runs from office to control. The raw tool gives you addresses; the asset list turns them into names and zones.
 2. `check.py` printed `rows that cannot be checked: none`. **Every row now has a verification step.** The new one, a monthly review of the session record against change tickets, is concrete enough that someone can do it and someone else can see it was done.
-3. relay-1 printed `BLOCK fc 16` and `BLOCK fc 5` for office-ws, and its port showed exceptions for both, so the office could not stop the compressor. But the PLC's report lists vendor-laptop, zone office, function code 5 (Write Single Coil) with `ALERT: no conduit allows this`, and hmi-1 then read `OFF ON ON ON`: compressor F1 was stopped. **The proxy protects only traffic that goes through it.** The laptop went around it because the office-to-control path is still open on the network; passive monitoring caught it, but the fix is the zone boundary itself (a firewall that drops office to control), plus a vendor-access process that does not involve plugging a laptop into the office network.
+3. The relay printed `BLOCK fc 16` and `BLOCK fc 5` for office-ws, and its port showed exceptions for both, so the office could not stop the compressor. But the PLC's report lists vendor-laptop, zone office, function code 5 (Write Single Coil) with `ALERT: no conduit allows this`, and hmi-1 then read `OFF ON ON ON`: compressor F1 was stopped. **The proxy protects only traffic that goes through it.** The laptop went around it because the office-to-control path is still open on the network; passive monitoring caught it, but the fix is the zone boundary itself (a firewall that drops office to control), plus a vendor-access process that does not involve plugging a laptop into the office network.
 4. **C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.**
 
     A model answer:

@@ -1001,7 +1001,9 @@ This takes about 40 minutes. Work in `~/m8lab/data-formats` with the files the l
 
 Parts 3 and 4 need `jq`. If `jq --version` says the command isn't found, install it. This command changes the system; run it only in WSL2 or the lab guest:
 
+**Linux**
 ```
+# Install jq
 sudo apt install jq
 ```
 
@@ -1117,7 +1119,7 @@ jq -r '.[].ip' failures.json | sort | uniq -c
 
 Expected: one line per source address, with its number of failures in front.
 
-If it differs: the same address on two lines means `sort` is missing, because `uniq` only merges neighbouring lines.
+If it differs: the same address on two lines means `sort` is missing, because `uniq` only merges neighboring lines.
 
 **Part 5: ask SQLite.**
 

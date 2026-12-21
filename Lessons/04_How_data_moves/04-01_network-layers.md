@@ -20,19 +20,25 @@ This is the first lesson of the networking module, and it uses no earlier lesson
 - A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1 (set up in [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7)), or the Ubuntu lab guest. It already has `ip`, `curl` and `python3`. Apart from the one-time installs below, none of this lesson's Linux blocks needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
 - `tcpdump`, the capture program every lesson in this module uses. The WSL2 Ubuntu 24.04 image doesn't include it. If `tcpdump --version` says the command isn't found, install it once with the command below; it needs `sudo` because it installs software:
 
+**Linux**
 ```
+# Install tcpdump
 sudo apt install tcpdump
 ```
 
 - On the Ubuntu lab guest only: this module's labs build their networks inside `unshare -r`, and Ubuntu 24.04 Desktop blocks that for ordinary users with an AppArmor restriction on unprivileged user namespaces, which [Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6) describes. On the guest every lab line fails with `unshare: write failed /proc/self/uid_map: Operation not permitted`. Take a snapshot, then turn the restriction off until the next reboot with the command below. Don't put the setting in a file under `/etc/sysctl.d`: the restriction protects the guest from kernel exploits that abuse user namespaces, so leave it off only while you do the labs, and turn it back on with `=1` or a reboot when you finish. WSL2 doesn't apply this restriction, so skip this step there.
 
+**Linux**
 ```
+# Turn the user namespace restriction off (lab guest only)
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 ```
 
 - `tshark`, for one step that decodes the capture, is Wireshark's terminal program. If `tshark -v` says the command isn't found, install it once. If the installer asks whether non-superusers should be able to capture packets, answer No: this course only reads saved files with it. If you'd rather not install anything, skip the one `tshark` step; its output is shown in full, and your hand reading covers the same fields. The command below needs `sudo` and installs software, so run it in the lab guest, or in WSL2 if you're happy to add a package there:
 
+**Linux**
 ```
+# Install tshark
 sudo apt install tshark
 ```
 

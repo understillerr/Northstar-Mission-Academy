@@ -32,8 +32,11 @@ If Graphviz is missing, install it once (it is not run as part of the lab blocks
 
 This changes your system, needs internet access and your sudo password, and is for WSL2 only:
 
+**Linux**
 ```
+# Install Graphviz, without the optional extras
 sudo apt-get install --no-install-recommends graphviz
+# Print the version, which proves it's installed
 dot -V
 ```
 
@@ -500,11 +503,11 @@ v1 (as found, FAKE): rendered deps-v1-FAKE.svg with 16 nodes and 18 edges
   alternatives grid / generator: shared carrier or conduit: none
 ```
 
-Five single points of failure, each with an owner. carrier-a is the one Polar Facilities missed: the cellular plan rides carrier A's network, so the two "independent" links share a carrier, and the shared-carrier check names it. The others are just as real: one alarm server, one SMS provider, one UPS and one person on call can each let a freezer warm up in silence. Kofi as the only on-call person is a SPOF owned by Pat, because staffing is a security decision too.
+Five single points of failure, each with an owner. The carrier, `carrier-a`, is the one Polar Facilities missed: the cellular plan rides carrier A's network, so the two "independent" links share a carrier, and the shared-carrier check names it. The others are just as real: one alarm server, one SMS provider, one UPS and one person on call can each let a freezer warm up in silence. Kofi as the only on-call person is a SPOF owned by Pat, because staffing is a security decision too.
 
 ### Worked example: a diversified design
 
-v2 changes four things: the cellular router moves to carrier B, it moves onto the UPS, a battery-backed autodialer in the freezer panel (a device that phones a person with a recorded message when the alarm trips) calls the on-call person over carrier B as a second channel, and a second on-call person is added. Then both designs face a FAKE repeat of February 22: carrier A down for 12 hours.
+Design v2 changes four things: the cellular router moves to carrier B, it moves onto the UPS, a battery-backed autodialer in the freezer panel (a device that phones a person with a recorded message when the alarm trips) calls the on-call person over carrier B as a second channel, and a second on-call person is added. Then both designs face a FAKE repeat of February 22: carrier A down for 12 hours.
 
 **Linux**
 
@@ -554,14 +557,14 @@ v1 (as found, FAKE), failed carrier-a: target DOWN; also down: cell-path cell-ro
 v2 (diversified, FAKE), failed carrier-a: target UP; also down: fiber-link fiber-path
 ```
 
-v2 has no single point of failure, and the alarm still reaches someone with carrier A gone. The output also shows it is not perfect: the SMS channel's cellular path and the autodialer share carrier B. That is not a SPOF, because fiber over carrier A survives carrier B failing alone, but both carriers failing together would silence both channels. Single-failure analysis is the floor; real outages are often two things at once, which you test with `--fail a,b`.
+Design v2 has no single point of failure, and the alarm still reaches someone with carrier A gone. The output also shows it is not perfect: the SMS channel's cellular path and the autodialer share carrier B. That is not a SPOF, because fiber over carrier A survives carrier B failing alone, but both carriers failing together would silence both channels. Single-failure analysis is the floor; real outages are often two things at once, which you test with `--fail a,b`.
 
 Two more limits. The graph is only as true as what you wrote into it: take nodes from site walks, carrier route documents and power drawings, and update it with every change. And the alarm path has the same requirement as an out-of-band management path: it must work when the main network does not. At handover, the old alarm server's disks go through media sanitization like any other storage.
 
 ### Check your understanding
 
 4. A manager thought v1's fiber plus cellular backup removed every single point of failure. Explain why carrier-a still was one and which output line shows it.
-5. v2 shows the SMS channel and the dialer channel sharing carrier-b, but zero SPOFs. Explain why, and when that shared carrier would matter.
+5. Design v2 shows the SMS channel and the dialer channel sharing carrier-b, but zero SPOFs. Explain why, and when that shared carrier would matter.
 6. A manager assumed carrier outages come from cut cables, but the AT&T one followed a network change. Explain which control broke at the carrier and which one a customer can rely on.
 
 ## Common mistakes
@@ -742,7 +745,7 @@ If it differs: if your finding states as fact who walked in behind Kofi, reread 
 **Try it answers.**
 
 1. The run printed `UPS lowest charge 0% at 02:39; UPS output lost: 02:39` and `WARNING: alarm server lost power at 02:39 with the alarm still queued`. **No: the UPS ran out 11 minutes before the generator came online.** All three freezers went above the limit (F2 for 51 minutes), and the alarm raised at 02:26 is shown reaching on-call at 02:52, but only because this model keeps a queued alarm through a power loss; check whether your real alarm server does, because it may not. A 30-minute UPS does not cover a 40-minute generator start.
-2. v1 printed `target DOWN` and v2 `target UP`. **v2 survives because its cellular router is on the UPS and uses carrier B.** In v1 the duct cut stops fiber and the grid loss stops the cellular router, which is on a grid-only outlet. Neither failure alone is a SPOF, because each leaves the other path; together they are a common-cause pair, which is why single-failure checks are not enough.
+2. Design v1 printed `target DOWN` and v2 `target UP`. **Design v2 survives because its cellular router is on the UPS and uses carrier B.** In v1 the duct cut stops fiber and the grid loss stops the cellular router, which is on a grid-only outlet. Neither failure alone is a SPOF, because each leaves the other path; together they are a common-cause pair, which is why single-failure checks are not enough.
 3. The run printed `SPOF carrier-a` with `single points of failure: 1`, `shared carrier or conduit: carrier-a carrier-b` for the two channels, and with carrier A failed `target DOWN`, with carrier-b, the cellular path and the dialer all down. **Two contracts, one network.** A reseller on carrier A's core is not carrier diversity; ask every provider whose network and route it really uses.
 4. **A finding states evidence, limits and a fix.** A model finding: "On May 6 at 09:40:00 the D2 reader denied polar-vendor's badge. At 09:40:20 Kofi badged in, and at 09:40:22 the door opened for 48 seconds (limit 30) while the people counter counted two people in on that one grant. polar-vendor badged out at 17:05 with no badge-in that day. The logs show which cards were used and how many people the counter saw; they do not prove who walked in, so video for 09:40:00 to 09:41:10 must confirm who followed Kofi. Fix: enable the D2 interlock through change control (owner `kokafor`) and confirm the vendor escort rule with Pat." A model provider question: "Whose core and radio network carries your service from our site, and does any part of your route (duct, street cabinet, cell site or core) depend on carrier A? Please send the route document and evidence of your last contingency test."
 

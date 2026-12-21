@@ -30,7 +30,7 @@ As in [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson
 
 ### The problem
 
-kosei, on Northstar's help desk, gets this ticket at 09:10: "Since I moved to desk 4-12 this morning my right-hand monitor stays black." The tempting move is to try things: restart the laptop, reinstall the display driver, swap the monitor. Any of those might work. None of them tells kosei why it broke, and if the third thing fixes it, kosei won't know whether the first two did something too. A method gives the work an order.
+Kosei, on Northstar's help desk, gets this ticket at 09:10: "Since I moved to desk 4-12 this morning my right-hand monitor stays black." The tempting move is to try things: restart the laptop, reinstall the display driver, swap the monitor. Any of those might work. None of them tells Kosei why it broke, and if the third thing fixes it, Kosei won't know whether the first two did something too. A method gives the work an order.
 
 ### The steps
 
@@ -82,11 +82,11 @@ Write the theories down, obvious ones first. *Reasoning from evidence* explains 
 
 ### Worked example: the black monitor at desk 4-12
 
-Here is kosei's ticket worked through the six steps.
+Here is Kosei's ticket worked through the six steps.
 
-**1 Identify.** kosei calls the user, lnovak, and asks the five questions. lnovak was starting the day's work. The left monitor works; the right one lights up, shows "No signal" for a few seconds, then goes dark. It started this morning, the first time lnovak used desk 4-12. What changed: the desk, and so the dock and both monitors. kosei connects to the laptop remotely (Northstar's help desk tool, made up for this course) and sees that Windows detects only one external display. Scope: one desk, one monitor, since the move.
+**1 Identify.** Kosei calls the user, Lena Novak (`lnovak`), and asks the five questions. Lena was starting the day's work. The left monitor works; the right one lights up, shows "No signal" for a few seconds, then goes dark. It started this morning, the first time Lena used desk 4-12. What changed: the desk, and so the dock and both monitors. Kosei connects to the laptop remotely (Northstar's help desk tool, made up for this course) and sees that Windows detects only one external display. Scope: one desk, one monitor, since the move.
 
-**2 Theory.** kosei searches Northstar's knowledge base for "desk 4" and "second monitor": nothing. kosei writes three theories, obvious first:
+**2 Theory.** Kosei searches Northstar's knowledge base for "desk 4" and "second monitor": nothing. Kosei writes three theories, obvious first:
 
 | Theory | If true, we'd expect |
 |---|---|
@@ -96,11 +96,11 @@ Here is kosei's ticket worked through the six steps.
 
 CompTIA's Core 1 objectives list both "incorrect input source" and "physical cabling issues" among the common display symptoms, which is why T1 and T2 come first.
 
-**3 Test.** kosei asks lnovak to press the input button on the right monitor and step through each input. "No signal" on every one. T1 is ruled out; nothing else was changed. kosei asks lnovak to follow the right monitor's cable from the back of the monitor. It is pushed in at the monitor, but its other end lies loose behind the desk: whoever used the desk last unplugged it. T2 confirmed.
+**3 Test.** Kosei asks Lena to press the input button on the right monitor and step through each input. "No signal" on every one. T1 is ruled out; nothing else was changed. Kosei asks Lena to follow the right monitor's cable from the back of the monitor. It is pushed in at the monitor, but its other end lies loose behind the desk: whoever used the desk last unplugged it. T2 confirmed.
 
-**4 Plan and act.** The plan: plug the loose end into the dock's free video port, the one the left monitor's cable doesn't use. It is a one-user, easily undone change, which Northstar lets level 1 make without approval. lnovak plugs it in.
+**4 Plan and act.** The plan: plug the loose end into the dock's free video port, the one the left monitor's cable doesn't use. It is a one-user, easily undone change, which Northstar lets level 1 make without approval. Lena plugs it in.
 
-**5 Verify.** The right monitor shows the desktop. kosei checks the rest: Windows now detects two external displays, they are in the right order (lnovak drags a window from left to right and it moves the expected way), and the dock's network and keyboard still work. Preventive measure: kosei asks the facilities team, who prepare desks for moves, to add "both monitor cables seated at the dock" to their desk-move checklist.
+**5 Verify.** The right monitor shows the desktop. Kosei checks the rest: Windows now detects two external displays, they are in the right order (Lena drags a window from left to right and it moves the expected way), and the dock's network and keyboard still work. Preventive measure: Kosei asks the facilities team, who prepare desks for moves, to add "both monitor cables seated at the dock" to their desk-move checklist.
 
 **6 Document.** The resolution reads: "Right monitor cable unplugged at the dock after desk 4-12 was cleared. Reseated in the dock's second video port; both displays detected and arranged correctly; dock network and USB checked. Facilities asked to add a cable check to the desk-move checklist." The lesson learned is the checklist line: the next move to a cleared desk won't produce this ticket.
 
@@ -109,8 +109,8 @@ The whole ticket took about ten minutes. Most of that was step 1, and it is why 
 ### Check your understanding
 
 1. What are the six steps, in order?
-2. Why does kosei check the monitor's input before anything else?
-3. In step 5, kosei checks the dock's network and keyboard as well as the monitor. Why?
+2. Why does Kosei check the monitor's input before anything else?
+3. In step 5, Kosei checks the dock's network and keyboard as well as the monitor. Why?
 
 ## Using the method at the help desk: limits, changes and escalation
 
@@ -146,11 +146,11 @@ One theory changes everything. If at any point a theory is "this might be an att
 
 This is the one place where the six steps deliberately stop at step 2.
 
-### Worked example: rpatel's laptop shuts itself off
+### Worked example: Ravi Patel's laptop shuts itself off
 
-**1 Identify.** rpatel's ticket: "Laptop turned itself off three times this week." kosei asks the five questions. Each time was in the afternoon, during a video call. There was no error and no blue screen; the screen went black and the laptop was off. It started last week. rpatel mentions the underside is "really hot" before it happens. What changed: nothing rpatel knows of. The laptop sits on a soft fabric laptop bag on the desk "to raise it up".
+**1 Identify.** The ticket from Ravi Patel (`rpatel`) says: "Laptop turned itself off three times this week." Kosei asks the five questions. Each time was in the afternoon, during a video call. There was no error and no blue screen; the screen went black and the laptop was off. It started last week. Ravi mentions the underside is "really hot" before it happens. What changed: nothing Ravi knows of. The laptop sits on a soft fabric laptop bag on the desk "to raise it up".
 
-**2 Theory.** Knowledge base search for "shuts off" and "hot": one article about a docking station firmware update, not this model. kosei's theories, obvious first:
+**2 Theory.** Knowledge base search for "shuts off" and "hot": one article about a docking station firmware update, not this model. Kosei's theories, obvious first:
 
 | Theory | If true, we'd expect |
 |---|---|
@@ -160,13 +160,13 @@ This is the one place where the six steps deliberately stop at step 2.
 
 CompTIA lists "overheating" and "random shutdown" together among the common symptoms for motherboard, CPU and power problems. Dell's safety guidance warns that blocking air vents can cause overheating, and says to keep equipment off soft surfaces such as beds, sofas and carpets because they restrict airflow. A fabric bag under the vents is the obvious first theory.
 
-**3 Test.** kosei asks rpatel to put the laptop straight on the desk for the rest of the week and to report any shutdown. Next afternoon, during a call, it shuts off again. T1 is not confirmed. kosei checks the update history: the last update was three weeks ago, before the problem started. T3 is not supported. That leaves T2, and testing it means opening the laptop, which Northstar keeps for level 2. kosei has also used about 30 minutes of hands-on time.
+**3 Test.** Kosei asks Ravi to put the laptop straight on the desk for the rest of the week and to report any shutdown. Next afternoon, during a call, it shuts off again. T1 is not confirmed. Kosei checks the update history: the last update was three weeks ago, before the problem started. T3 is not supported. That leaves T2, and testing it means opening the laptop, which Northstar keeps for level 2. Kosei has also used about 30 minutes of hands-on time.
 
-**Escalate.** kosei escalates to level 2 with this note: "Random shutdowns during afternoon video calls since last week, underside very hot first. T1 blocked vents: laptop moved off fabric bag onto desk, shut down again next day. T3 update: last update 3 weeks ago, before first shutdown. Not tested: internal cooling (needs the case open). User can work on a loan laptop if needed."
+**Escalate.** Kosei escalates to level 2 with this note: "Random shutdowns during afternoon video calls since last week, underside very hot first. T1 blocked vents: laptop moved off fabric bag onto desk, shut down again next day. T3 update: last update 3 weeks ago, before first shutdown. Not tested: internal cooling (needs the case open). User can work on a loan laptop if needed."
 
-**Level 2's result and step 6.** Level 2 opens the laptop and finds the fan doesn't spin. The laptop is under warranty, so the repair goes to the vendor (level 3). The resolution: "Fan failed; replaced under warranty by vendor. Shutdowns stopped." The lessons learned line kosei adds to the knowledge base: "Random shutdowns with a hot underside that continue on a hard surface: escalate to level 2 for a cooling check; don't keep testing at level 1."
+**Level 2's result and step 6.** Level 2 opens the laptop and finds the fan doesn't spin. The laptop is under warranty, so the repair goes to the vendor (level 3). The resolution: "Fan failed; replaced under warranty by vendor. Shutdowns stopped." The lessons learned line Kosei adds to the knowledge base: "Random shutdowns with a hot underside that continue on a hard surface: escalate to level 2 for a cooling check; don't keep testing at level 1."
 
-Notice what the method did. kosei's first theory was wrong, and that was fine: it was the fastest one to test, and ruling it out made the escalation note sharper.
+Notice what the method did. Kosei's first theory was wrong, and that was fine: it was the fastest one to test, and ruling it out made the escalation note sharper.
 
 ### Check your understanding
 

@@ -264,7 +264,7 @@ A switch keeps a **forwarding table** (also called the MAC address table, or on 
 3. If it finds it, it sends the frame out of that one port. This is **forwarding**.
 4. If it doesn't find it, or the destination is broadcast or multicast, it sends a copy out of every port except the one it came in on. This is **flooding**.
 
-Entries that see no traffic expire. The Linux kernel's default ageing time is 300 seconds, so a switch slowly forgets hosts that have gone quiet.
+Entries that see no traffic expire. The Linux kernel's default aging time is 300 seconds, so a switch slowly forgets hosts that have gone quiet.
 
 The picture follows the first two frames of a ping through the lab's switch, the same steps the worked example below shows in its output.
 

@@ -58,7 +58,7 @@ mkdir -p ~/m15lab/detections/rules ~/m15lab/detections/tests/office-encoded-powe
 cd ~/m15lab/detections
 # Start a git repository whose first branch is main
 git init -q -b main
-# Write the rule: version 4 from Lesson 15.4, which passed every test there
+# Write the rule: version 4 from the Sigma lesson, which passed every test there
 cat > rules/office-encoded-powershell.yml <<'EOF'
 title: Office application starts encoded PowerShell
 id: 3f6c2a9e-8b1d-4c57-9e2a-6d4f1b7c8a05
@@ -94,7 +94,7 @@ falsepositives:
     - Office add-ins that start PowerShell legitimately
 level: high
 EOF
-# Write match.jsonl: the five events the rule must match (sample data from Lesson 15.4)
+# Write match.jsonl: the five events the rule must match (sample data from the Sigma lesson)
 cat > tests/office-encoded-powershell/match.jsonl <<'EOF'
 {"EventID": 1, "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE", "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "CommandLine": "powershell.exe -nop -w hidden -enc JABzAD0A"}
 {"EventID": 1, "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\OUTLOOK.EXE", "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "CommandLine": "powershell -EncodedCommand SQBFAFgA"}
@@ -102,7 +102,7 @@ cat > tests/office-encoded-powershell/match.jsonl <<'EOF'
 {"EventID": 1, "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE", "Image": "C:\\Program Files\\PowerShell\\7\\pwsh.exe", "CommandLine": "pwsh -nop -enc JABzAD0A"}
 {"EventID": 1, "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\EXCEL.EXE", "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "CommandLine": "powershell -nop /enc JABjAD0A"}
 EOF
-# Write nomatch.jsonl: the four look-alike events it must not match (sample data from Lesson 15.4)
+# Write nomatch.jsonl: the four look-alike events it must not match (sample data from the Sigma lesson)
 cat > tests/office-encoded-powershell/nomatch.jsonl <<'EOF'
 {"EventID": 1, "ParentImage": "C:\\Windows\\explorer.exe", "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe", "CommandLine": "powershell -enc RwBlAHQALQBEAGEAdABlAA=="}
 {"EventID": 1, "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE", "Image": "C:\\Windows\\splwow64.exe", "CommandLine": "splwow64.exe 8192"}
@@ -664,7 +664,7 @@ Do: add the "New scheduled task created with schtasks.exe" rule from [Testing de
 cd ~/m15lab/detections
 # Make the test folder for the new rule
 mkdir -p tests/schtasks-create
-# Write the rule: schtasks.exe creating a scheduled task (a Northstar rule from Lesson 15.5's coverage list)
+# Write the rule: schtasks.exe creating a scheduled task (a Northstar rule from the adversary emulation lesson's coverage list)
 cat > rules/schtasks-create.yml <<'EOF'
 title: New scheduled task created with schtasks.exe
 id: b8a51ddc-c79e-4209-b567-efb79aeeacb6
@@ -689,7 +689,7 @@ falsepositives:
     - Installers and administrators creating tasks on purpose
 level: medium
 EOF
-# Write match.jsonl: Atomic Red Team's T1053.005 test 2 command from Lesson 15.5, started from cmd.exe (sample data)
+# Write match.jsonl: Atomic Red Team's T1053.005 test 2 command from the adversary emulation lesson, started from cmd.exe (sample data)
 cat > tests/schtasks-create/match.jsonl <<'EOF'
 {"EventID": 1, "ParentImage": "C:\\Windows\\System32\\cmd.exe", "Image": "C:\\Windows\\System32\\schtasks.exe", "CommandLine": "SCHTASKS /Create /SC ONCE /TN spawn /TR C:\\windows\\system32\\cmd.exe /ST 20:10"}
 EOF

@@ -438,7 +438,9 @@ Turning on blocked-connection logging is one setting per profile. Entries go to 
 
 The next command is for an Administrator window on your own PC or a Windows VM only:
 
+**Windows PowerShell**
 ```
+# Log blocked connections in all three profiles
 Set-NetFirewallProfile -Profile Domain,Private,Public -LogBlocked True
 ```
 
