@@ -141,7 +141,16 @@ git log --reverse --format='- %s (%h, %ad)' --date=short v1.3.0..v1.4.0
 - Fix comment (f5a0751, 2026-11-13)
 ```
 
-How the block works. It starts with `rm -rf portal-export`, which deletes the practice repository it made last time, so a rerun starts clean and prints the same commit IDs; don't keep your own work in that folder. `git init -q -b main` creates the repository quietly with a branch called main. The `export` line sets environment variables that Git reads for the author and committer names, and they stay set in this terminal until you close it, so open a new terminal before you use Git for your own work. `c` is a shell function: it stages everything with `git add -A` and commits with the message in `$2`, setting the author and committer dates to the day in `$1`. Fixed names, dates and contents are why your commit IDs match these. A tag is a fixed name pinned to one commit; `git tag v1.3.0` names the current commit. `v1.3.0..v1.4.0` means the commits reachable from v1.4.0 but not from v1.3.0: the four made after the first tag. In the format, `%s` is the commit subject, `%h` the short commit ID and `%ad` the author date (`--date=short` prints just the day), and `--reverse` lists the oldest first. If your IDs differ, check that you ran the whole block in one go and that `git config --global commit.gpgsign` prints nothing or `false`, because a signed commit gets a different ID.
+How the block works.
+
+- It starts with `rm -rf portal-export`, which deletes the practice repository it made last time, so a rerun starts clean and prints the same commit IDs; don't keep your own work in that folder.
+- `git init -q -b main` creates the repository quietly with a branch called main.
+- The `export` line sets environment variables that Git reads for the author and committer names, and they stay set in this terminal until you close it, so open a new terminal before you use Git for your own work.
+- `c` is a shell function: it stages everything with `git add -A` and commits with the message in `$2`, setting the author and committer dates to the day in `$1`. Fixed names, dates and contents are why your commit IDs match these.
+- A tag is a fixed name pinned to one commit; `git tag v1.3.0` names the current commit. `v1.3.0..v1.4.0` means the commits reachable from v1.4.0 but not from v1.3.0: the four made after the first tag.
+- In the format, `%s` is the commit subject, `%h` the short commit ID and `%ad` the author date (`--date=short` prints just the day), and `--reverse` lists the oldest first.
+
+If your IDs differ, check that you ran the whole block in one go and that `git config --global commit.gpgsign` prints nothing or `false`, because a signed commit gets a different ID.
 
 **Linux**
 
@@ -377,7 +386,11 @@ rule v1 on 1.3.0 event: ALERT
 rule v1 on 1.4.0 event: MISSED (no matching field)
 ```
 
-`git -C portal-export` runs Git as if you were inside that folder. In the diff, the `-` line is the file at v1.3.0 and the `+` line is the file at v1.4.0, `@@ -1 +1 @@` says line 1 changed, and the `index` line gives short IDs of the two file versions. So the diff shows a one-line configuration change. In `dettest.py`, `next(...)` takes the value of the first field in the rule's list that the event has, or `None` if it has none, and the last line picks `ALERT`, `no alert` or `MISSED` from that value. The rule still alerts on 1.3.0 events and misses the same request from 1.4.0 entirely: no error, no alert, just silence. A release that ran the detection tests would have failed here, before production, and the release notes would have told the SOC. This script only prints its verdict and always exits with status 0; a test in a real pipeline must exit with a nonzero status on a miss, or the pipeline won't stop. Release safety includes the security monitoring around the release, which is part of what Mission 20 checks.
+`git -C portal-export` runs Git as if you were inside that folder. In the diff, the `-` line is the file at v1.3.0 and the `+` line is the file at v1.4.0, `@@ -1 +1 @@` says line 1 changed, and the `index` line gives short IDs of the two file versions. So the diff shows a one-line configuration change.
+
+In `dettest.py`, `next(...)` takes the value of the first field in the rule's list that the event has, or `None` if it has none, and the last line picks `ALERT`, `no alert` or `MISSED` from that value. The rule still alerts on 1.3.0 events and misses the same request from 1.4.0 entirely: no error, no alert, just silence.
+
+A release that ran the detection tests would have failed here, before production, and the release notes would have told the SOC. This script only prints its verdict and always exits with status 0; a test in a real pipeline must exit with a nonzero status on a miss, or the pipeline won't stop. Release safety includes the security monitoring around the release, which is part of what Mission 20 checks.
 
 ### Check your understanding
 

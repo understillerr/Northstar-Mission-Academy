@@ -257,7 +257,13 @@ none on /dev/shm type tmpfs (rw,nosuid,nodev,noatime)
 C:\ on /mnt/c type 9p (rw,noatime,aname=drvfs;path=C:\;uid=1000;gid=1000;symlinkroot=/mnt/,cache=0x5,access=client,msize=65536,trans=fd,rfd=6,wfd=6)
 ```
 
-`findmnt /` shows one mount in columns: the root is the ext4 filesystem on `/dev/sdd`, read-write (`rw`). `relatime` is the access-time setting from earlier in this lesson, so atime on this machine is approximate. `discard` makes ext4 tell the underlying disk which blocks were freed by a deletion. You can ignore `errors=remount-ro` and `data=ordered` for now. Each `mount` line reads: what is mounted, where, which filesystem type, and the options in parentheses; `grep` keeps three of WSL2's many lines. The root has no `nosuid` or `noexec`, and that's correct: programs such as `sudo` and `passwd` live there and need their set-user-ID bit to work, so don't copy `nosuid` onto a normal root filesystem. Use it on locations like `/tmp`, `/dev/shm` and removable media. `/dev/shm`, a memory filesystem any program can write to, has `nosuid` and `nodev` but not `noexec` (its `noatime` means access times there are never updated). If you were hardening this machine, that's a line to question: why can programs run from a world-writable memory folder? The last line is Windows drive C:, attached at `/mnt/c` through a file-sharing protocol (`9p`) instead of as a Linux disk.
+`findmnt /` shows one mount in columns: the root is the ext4 filesystem on `/dev/sdd`, read-write (`rw`). `relatime` is the access-time setting from earlier in this lesson, so atime on this machine is approximate. `discard` makes ext4 tell the underlying disk which blocks were freed by a deletion. You can ignore `errors=remount-ro` and `data=ordered` for now.
+
+Each `mount` line reads: what is mounted, where, which filesystem type, and the options in parentheses; `grep` keeps three of WSL2's many lines.
+
+The root has no `nosuid` or `noexec`, and that's correct: programs such as `sudo` and `passwd` live there and need their set-user-ID bit to work, so don't copy `nosuid` onto a normal root filesystem. Use it on locations like `/tmp`, `/dev/shm` and removable media. `/dev/shm`, a memory filesystem any program can write to, has `nosuid` and `nodev` but not `noexec` (its `noatime` means access times there are never updated). If you were hardening this machine, that's a line to question: why can programs run from a world-writable memory folder?
+
+The last line is Windows drive C:, attached at `/mnt/c` through a file-sharing protocol (`9p`) instead of as a Linux disk.
 
 ### Check your understanding
 

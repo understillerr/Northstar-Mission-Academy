@@ -452,7 +452,13 @@ Sam now has 16 scores, most below what Sam expected. Raising all of them at once
 
 ### Gaps, weights and cost
 
-A **skill gap** is the difference between the level a target role needs and the level your reviewed evidence supports. Both halves need a source. The current level comes from the independent review, here the mean of the two reviewers, not the self-score. A mean is a fair summary only when the reviewers roughly agree. For linux-hardening perform the peer gave 2 and the mentor 0, so the mean of 1.0 matches neither reviewer and hides the disagreement: calibrate items two or more apart first, then average. A half level such as 2.5 is not a rubric level; it means one reviewer gave 2 and the other 3. The worked example below uses the uncalibrated sheet to keep the steps separate; Part 3 of the Try it uses the calibrated one. The target level comes from a target profile: which skills a role uses and how much each matters. In real life you build one from job postings you are considering, the work roles in the NICE Framework, and the job families in [Security roles and career paths](../01_Security_orientation/01-02_careers.md) (Lesson 1.2). This lesson's profiles are FAKE and say so; they are the course's example, not a claim about what any employer requires.
+A **skill gap** is the difference between the level a target role needs and the level your reviewed evidence supports. Both halves need a source.
+
+The current level comes from the independent review, here the mean of the two reviewers, not the self-score. A mean is a fair summary only when the reviewers roughly agree. For linux-hardening perform the peer gave 2 and the mentor 0, so the mean of 1.0 matches neither reviewer and hides the disagreement: calibrate items two or more apart first, then average.
+
+A half level such as 2.5 is not a rubric level; it means one reviewer gave 2 and the other 3. The worked example below uses the uncalibrated sheet to keep the steps separate; Part 3 of the Try it uses the calibrated one.
+
+The target level comes from a target profile: which skills a role uses and how much each matters. In real life you build one from job postings you are considering, the work roles in the NICE Framework, and the job families in [Security roles and career paths](../01_Security_orientation/01-02_careers.md) (Lesson 1.2). This lesson's profiles are FAKE and say so; they are the course's example, not a claim about what any employer requires.
 
 A **learning priority** is a skill gap you choose to work on next, ranked by its size, its importance for the target role and its cost to close. The course's rule is simple and explicit:
 

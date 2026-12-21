@@ -243,7 +243,14 @@ Its enemy is **privilege creep**: the slow accumulation of access as people chan
 
 ### Break-glass emergency access
 
-Least privilege means most people can't do most things most of the time, which is correct, and occasionally a problem. **Break-glass access** (emergency access) is a deliberate emergency path around normal access controls, named for the glass you break to reach a fire alarm. It takes two forms. One is a few sealed emergency accounts that exist permanently but are never used day to day: their credentials are locked away, and every sign-in alerts security. Microsoft, for example, recommends two or more such accounts for an organization's Entra ID tenant (Microsoft's cloud identity service). Its guidance says they should be cloud-only accounts, not synchronized from an on-premises directory, with the Global Administrator role assigned permanently. They're excluded from the conditional access policies that could block or restrict their sign-in (rules that judge each sign-in by its context; *Privileged and conditional access* covers them), and they use phishing-resistant sign-in, a FIDO2 passkey or certificate-based authentication, kept off any employee's personal phone. Every use raises an alert, and the accounts are tested at least every 90 days, so they work when everything else fails. The other form is time-boxed emergency elevation of a normal account, like the example below (*Privileged and conditional access* calls the general idea just-in-time access). Both must be rare, justified and loudly logged, so each use is visible and reviewable afterward.
+Least privilege means most people can't do most things most of the time, which is correct, and occasionally a problem.
+
+**Break-glass access** (emergency access) is a deliberate emergency path around normal access controls, named for the glass you break to reach a fire alarm. It takes two forms.
+
+- One is a few sealed emergency accounts that exist permanently but are never used day to day: their credentials are locked away, and every sign-in alerts security. Microsoft, for example, recommends two or more such accounts for an organization's Entra ID tenant (Microsoft's cloud identity service). Its guidance says they should be cloud-only accounts, not synchronized from an on-premises directory, with the Global Administrator role assigned permanently. They're excluded from the conditional access policies that could block or restrict their sign-in (rules that judge each sign-in by its context; *Privileged and conditional access* covers them), and they use phishing-resistant sign-in, a FIDO2 passkey or certificate-based authentication, kept off any employee's personal phone. Every use raises an alert, and the accounts are tested at least every 90 days, so they work when everything else fails.
+- The other form is time-boxed emergency elevation of a normal account, like the example below (*Privileged and conditional access* calls the general idea just-in-time access).
+
+Both must be rare, justified and loudly logged, so each use is visible and reviewable afterward.
 
 ### Worked example: a logged, time-boxed break-glass grant
 

@@ -300,7 +300,15 @@ So far the control held. To test revocation separately, the maximum was put back
 
 The same session ID, started at 17:41:17, refused at 17:56:19, was accepted again. And at 18:01:46 the first cookie, the one copied before any of this, worked from Kali again: status 302, tokens, `jlee`'s account. The session had never been deleted. Running past the maximum is a test the IdP makes each time the cookie is presented, against the setting as it is at that moment. When the setting was raised, the old session passed the test again. The administrator's tool had still listed one session for Jordan at 17:58, between the refusal and the return.
 
-How long does that window stay open? A second run the same day timed it. The first part repeated: the cookie was refused one second past a 900-second limit and accepted again 43 seconds later, once the maximum had been raised. Then two things ended a session without anyone revoking it. When the maximum was lowered again and the stale cookie was presented once more, the server's debug log said `Logging out: jlee` with the session ID, and raising the maximum afterward did not bring the session back. And a third session, which nothing touched after it expired, was removed by the server's own cleanup 4 minutes 14 seconds past its limit. Keycloak's source explains the number: the cleanup runs every 180 seconds and removes a session once it is 180 seconds past its limit, so between three and six minutes. Why the first refusal left the session in place and a later one removed it, the run did not establish. One more thing it showed: while the maximum was low, the administrator's session list was empty for a session that was still stored, so that list is not a test of deletion.
+How long does that window stay open?
+
+A second run the same day timed it. The first part repeated: the cookie was refused one second past a 900-second limit and accepted again 43 seconds later, once the maximum had been raised.
+
+Then two things ended a session without anyone revoking it. When the maximum was lowered again and the stale cookie was presented once more, the server's debug log said `Logging out: jlee` with the session ID, and raising the maximum afterward did not bring the session back. And a third session, which nothing touched after it expired, was removed by the server's own cleanup 4 minutes 14 seconds past its limit.
+
+Keycloak's source explains the number: the cleanup runs every 180 seconds and removes a session once it is 180 seconds past its limit, so between three and six minutes. Why the first refusal left the session in place and a later one removed it, the run did not establish.
+
+One more thing it showed: while the maximum was low, the administrator's session list was empty for a session that was still stored, so that list is not a test of deletion.
 
 What does that mean outside a lab? A shorter lifetime limits how long a stolen cookie works. It does not end the session at that moment: for the next few minutes the record is still there, and relaxing the setting revives it. If you shorten the maximum during an incident and relax it soon after, sessions you believed were dead may not be. Ending a session is a different act.
 
@@ -555,7 +563,17 @@ If it differs: a `ValueError` means a time lost a colon while pasting; if 17:56:
 
 Purpose: reproduce the replay, the trail, both controls, the offline check and the lookalike test on your own lab.
 
-Do: take powered-off snapshots of all three VMs. On the Linux VM, install OpenJDK 21, download Keycloak from its releases page and check the file against the published checksum, make a self-signed certificate for a lab name, and start Keycloak in development mode with that certificate. In the run, development mode listened on localhost only until it was started with `--http-host=0.0.0.0`. Create an admin with `kc.sh bootstrap-admin user`, then a realm, a user who must configure an authenticator app, and switch on saved events. Trust the certificate and add the lab name to the hosts file on the Windows VM. Sign in from the Windows VM's browser with a password and a phone code, copy the identity cookie's value with the developer tools, and move it to the attacker VM. There, request a login code with and without the cookie, redeem it, and read the account. Read the saved events and both session lists. Write the detector and run it. Shorten the session maximum, replay before and after the limit, raise it again and replay once more. Revoke the session, replay, and run the offline check on a token issued just before. Last, set the relying party ID, register a virtual security key, and sign in at the real name and at a second hosts-file name. Type passwords at prompts, never on a command line, and delete the copied cookie and tokens when you finish. Restore the snapshots.
+Do: take powered-off snapshots of all three VMs.
+
+On the Linux VM, install OpenJDK 21, download Keycloak from its releases page and check the file against the published checksum, make a self-signed certificate for a lab name, and start Keycloak in development mode with that certificate. In the run, development mode listened on localhost only until it was started with `--http-host=0.0.0.0`. Create an admin with `kc.sh bootstrap-admin user`, then a realm, a user who must configure an authenticator app, and switch on saved events. Trust the certificate and add the lab name to the hosts file on the Windows VM.
+
+Sign in from the Windows VM's browser with a password and a phone code, copy the identity cookie's value with the developer tools, and move it to the attacker VM. There, request a login code with and without the cookie, redeem it, and read the account. Read the saved events and both session lists. Write the detector and run it.
+
+Shorten the session maximum, replay before and after the limit, raise it again and replay once more. Revoke the session, replay, and run the offline check on a token issued just before.
+
+Last, set the relying party ID, register a virtual security key, and sign in at the real name and at a second hosts-file name.
+
+Type passwords at prompts, never on a command line, and delete the copied cookie and tokens when you finish. Restore the snapshots.
 
 Expected: a sign-in page without the cookie and a redirect with a code with it; the user's account read from the attacker VM; events for one session ID from two addresses; a session list that shows one address; a refusal past the maximum and acceptance again if you raise it within a minute or two; a refusal after revocation while the offline check still accepts; the key working at the real name and a security error at the other.
 

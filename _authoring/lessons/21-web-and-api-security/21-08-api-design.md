@@ -233,7 +233,13 @@ HTTP/1.0 410 Gone
 Sunset: Wed, 18 Nov 2026 00:00:00 GMT
 ```
 
-Version 2 checks the record's owner and returns `not found`. Version 1 never did, and returns Dana's record: [Broken access control](lesson:broken-access-control)'s IDOR, alive in a version nobody reviewed. The debug route hands out the database name and an export token. In the fixed service, the debug route is gone and version 1 answers `410 Gone` with a message pointing to version 2 and a `Sunset` header. RFC 8594 defines that header to say a resource is likely to stop responding at a given time. Sunset does most of its work before that date, on responses that still succeed, so client developers see the warning while they can still act; RFC 8594 notes that requests after the Sunset time may get `410 Gone`, which is what the fixed service shows, with the header recording when version 1 stopped. Announce the change early: RFC 9745 (March 2025) defines a `Deprecation` header for responses from a deprecated resource, and says the `Sunset` time must not be earlier than the `Deprecation` time. The two headers write dates differently: `Sunset` uses the ordinary HTTP date shown above, while `Deprecation` uses `@` followed by seconds since January 1, 1970 UTC, as in the RFC's example `Deprecation: @1688169599`. A status code of 410 tells clients the resource is intentionally gone, and the message tells their developers what to do. That's a retirement, not a silent deletion that leaves old clients failing in strange ways.
+Version 2 checks the record's owner and returns `not found`. Version 1 never did, and returns Dana's record: [Broken access control](lesson:broken-access-control)'s IDOR, alive in a version nobody reviewed. The debug route hands out the database name and an export token.
+
+In the fixed service, the debug route is gone and version 1 answers `410 Gone` with a message pointing to version 2 and a `Sunset` header. RFC 8594 defines that header to say a resource is likely to stop responding at a given time.
+
+Sunset does most of its work before that date, on responses that still succeed, so client developers see the warning while they can still act; RFC 8594 notes that requests after the Sunset time may get `410 Gone`, which is what the fixed service shows, with the header recording when version 1 stopped. Announce the change early: RFC 9745 (March 2025) defines a `Deprecation` header for responses from a deprecated resource, and says the `Sunset` time must not be earlier than the `Deprecation` time. The two headers write dates differently: `Sunset` uses the ordinary HTTP date shown above, while `Deprecation` uses `@` followed by seconds since January 1, 1970 UTC, as in the RFC's example `Deprecation: @1688169599`.
+
+A status code of 410 tells clients the resource is intentionally gone, and the message tells their developers what to do. That's a retirement, not a silent deletion that leaves old clients failing in strange ways.
 
 ### Check your understanding
 
@@ -368,7 +374,11 @@ via fragment   depth 6: refused (limit 4)
 introspection  refused: GraphQL introspection has been disabled, but the requested query contained the field '__schema'.
 ```
 
-The dashboard's own query, records with an ID and title, is depth 3: `depth.py` counts the fields along the deepest path, here `me`, `records` and `id`, and a fragment adds no level of its own. The second query walks records to owners to records to owners: depth 7, refused. The third hides the same walk in a fragment; counting braces in the text would see at most 5 levels, but the parsed query is depth 6 where the fragment is used, and it's refused too. The fourth asks for the schema itself and fails validation before any depth is measured. Each level of nesting could multiply the number of objects loaded, which is how a single small request becomes a denial of service. `depth.py` measures depth only: a query that repeats `me { records { id } }` under 1,000 different aliases (names the client gives to repeated fields, such as `a1: me`) stays at depth 3 and would run, which is why the cheat sheet also lists amount limits and cost analysis. Depth limits don't replace authorization: a shallow query for someone else's record is still an IDOR, and a GraphQL resolver needs the same object check as a REST handler.
+The dashboard's own query, records with an ID and title, is depth 3: `depth.py` counts the fields along the deepest path, here `me`, `records` and `id`, and a fragment adds no level of its own. The second query walks records to owners to records to owners: depth 7, refused. The third hides the same walk in a fragment; counting braces in the text would see at most 5 levels, but the parsed query is depth 6 where the fragment is used, and it's refused too. The fourth asks for the schema itself and fails validation before any depth is measured.
+
+Each level of nesting could multiply the number of objects loaded, which is how a single small request becomes a denial of service. `depth.py` measures depth only: a query that repeats `me { records { id } }` under 1,000 different aliases (names the client gives to repeated fields, such as `a1: me`) stays at depth 3 and would run, which is why the cheat sheet also lists amount limits and cost analysis.
+
+Depth limits don't replace authorization: a shallow query for someone else's record is still an IDOR, and a GraphQL resolver needs the same object check as a REST handler.
 
 ### Consuming other APIs
 
@@ -459,7 +469,13 @@ careful /slow  refused: timed out                               (2 s)
 careful /big   refused: response larger than 65536 bytes        (0 s)
 ```
 
-The naive consumer accepted everything: a negative row count, an `admin` field it would have stored, a 4-second wait that would tie up a server thread, and 2 million characters it would have written to the database. The careful one accepted the normal response and refused the other three with a reason. It stopped at the unexpected field before reaching the bad row count; either check alone would have refused that response. The checks have one gap you'll test in Try it Part 4: in Python, `True` and `False` count as integers (`isinstance(True, int)` is `True`), so a partner that sends `"rows": true` passes the `rows` check. Writing the test as `type(data['rows']) is not int` closes it; don't copy `careful()` without that change. This teaching consumer has three more limits. urllib's `timeout` applies to each blocking step, such as connecting or waiting for the next data, not to the whole call, so a partner that sends a few bytes every second could keep it busy far longer than 2 seconds. `build_opener` still adds urllib's redirect handler, so it follows redirects, which API10 says not to do blindly. And the lab uses plain HTTP on loopback, where a real partner call uses HTTPS. A real consumer adds an overall deadline, refuses or checks redirects, and verifies the partner's certificate. Treat a partner's API like a user: it's input.
+The naive consumer accepted everything: a negative row count, an `admin` field it would have stored, a 4-second wait that would tie up a server thread, and 2 million characters it would have written to the database. The careful one accepted the normal response and refused the other three with a reason. It stopped at the unexpected field before reaching the bad row count; either check alone would have refused that response.
+
+The checks have one gap you'll test in Try it Part 4: in Python, `True` and `False` count as integers (`isinstance(True, int)` is `True`), so a partner that sends `"rows": true` passes the `rows` check. Writing the test as `type(data['rows']) is not int` closes it; don't copy `careful()` without that change.
+
+This teaching consumer has three more limits. urllib's `timeout` applies to each blocking step, such as connecting or waiting for the next data, not to the whole call, so a partner that sends a few bytes every second could keep it busy far longer than 2 seconds. `build_opener` still adds urllib's redirect handler, so it follows redirects, which API10 says not to do blindly. And the lab uses plain HTTP on loopback, where a real partner call uses HTTPS.
+
+A real consumer adds an overall deadline, refuses or checks redirects, and verifies the partner's certificate. Treat a partner's API like a user: it's input.
 
 ### Check your understanding
 

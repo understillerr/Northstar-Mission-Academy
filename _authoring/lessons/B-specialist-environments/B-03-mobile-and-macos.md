@@ -68,7 +68,20 @@ A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) 
 
 ### Configuration profiles
 
-A property list (plist) is Apple's file format for settings: named keys with typed values (text, numbers, true or false, lists and nested dictionaries), stored as XML or binary. A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand. It is XML or binary, and Python's `plistlib` reads both. Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, a 128-bit ID written as 32 hex digits in groups, that tells one payload from another (the lab's UUIDs are obviously FAKE). Two payloads matter here. The Passcode payload (`com.apple.mobiledevice.passwordpolicy`) "causes the device to present the user with a passcode entry mechanism"; without it, nothing requires one. The Restrictions payload (`com.apple.applicationaccess`) turns features off, and its allow keys default to true: a key that is missing means allowed. Several of them, including App Store installs, need a supervised device: Apple uses supervision for a device the organization owns, which gives it extra control over configuration and restrictions; a device becomes supervised through Automated Device Enrollment or Apple Configurator. On an iPad that is not supervised those keys do nothing, so a clean lint means little until the MDM report shows the device is supervised. "Shared" iPads here simply means staff share them; Apple's Shared iPad, a multi-user mode, is different and does not accept the Passcode payload. Apple's device-management repository also marks the Passcode payload deprecated from iOS and macOS 27.0, and the same repository defines a declarative passcode configuration (`com.apple.configuration.passcode.settings`); profiles in use still carry the payload, which is why the linter reads it.
+A property list (plist) is Apple's file format for settings: named keys with typed values (text, numbers, true or false, lists and nested dictionaries), stored as XML or binary.
+
+A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand. It is XML or binary, and Python's `plistlib` reads both.
+
+Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, a 128-bit ID written as 32 hex digits in groups, that tells one payload from another (the lab's UUIDs are obviously FAKE).
+
+Two payloads matter here.
+
+- The Passcode payload (`com.apple.mobiledevice.passwordpolicy`) "causes the device to present the user with a passcode entry mechanism"; without it, nothing requires one.
+- The Restrictions payload (`com.apple.applicationaccess`) turns features off, and its allow keys default to true: a key that is missing means allowed. Several of them, including App Store installs, need a supervised device: Apple uses supervision for a device the organization owns, which gives it extra control over configuration and restrictions; a device becomes supervised through Automated Device Enrollment or Apple Configurator. On an iPad that is not supervised those keys do nothing, so a clean lint means little until the MDM report shows the device is supervised.
+
+"Shared" iPads here simply means staff share them; Apple's Shared iPad, a multi-user mode, is different and does not accept the Passcode payload.
+
+Apple's device-management repository also marks the Passcode payload deprecated from iOS and macOS 27.0, and the same repository defines a declarative passcode configuration (`com.apple.configuration.passcode.settings`); profiles in use still carry the payload, which is why the linter reads it.
 
 ![Both iOS and Android confine each app in an app sandbox; sideloading, which skips store review, and jailbreaking or rooting, which removes the security restrictions and can hide itself, weaken it. MDM configuration profiles carry the Passcode and Restrictions payloads, and many restriction keys need a supervised device.](assets/b-03-sandbox-weakened.svg)
 
@@ -337,7 +350,17 @@ mac/ColdView.app/Contents/Info.plist: app net.example.coldview, version 4.2 (FAK
 
 ### Android: the manifest
 
-Every Android app declares its components and permissions in AndroidManifest.xml. In the source tree it is plain XML, so `xml.etree` reads it. An intent is a message one app component sends to ask another component to do something, and an intent filter, inside a component's entry, lists the intents that component will receive. Each Android release has an API level, a number (Android 12 is API level 31); `targetSdkVersion` says which level the app was built for, and Android applies that level's rules to it. A permission an app defines has a `protectionLevel`: `normal` (the default) is granted to any app that asks, `signature` only to apps signed with the same certificate. Android's documentation gives the defaults that matter: `debuggable` is false unless set; `usesCleartextTraffic` defaults to true for apps that target API level 27 or lower and false from 28; `allowBackup` defaults to true (for apps that target API level 31 or higher, Google warns that on some manufacturers' devices setting it false no longer stops device-to-device transfer, though it still turns off cloud backup); and an `exported="true"` activity "is accessible to any app" unless a permission guards it. On Android 7 (API level 24) and later, a network security configuration file named by `networkSecurityConfig` takes over and `usesCleartextTraffic` is ignored; Google also says that attribute will be ignored for apps that target API level 38 and above. The linter takes a shortcut: it accepts any `networkSecurityConfig` without opening the file, which can itself allow cleartext, so a real review reads that file too.
+Every Android app declares its components and permissions in AndroidManifest.xml. In the source tree it is plain XML, so `xml.etree` reads it.
+
+An intent is a message one app component sends to ask another component to do something, and an intent filter, inside a component's entry, lists the intents that component will receive. Each Android release has an API level, a number (Android 12 is API level 31); `targetSdkVersion` says which level the app was built for, and Android applies that level's rules to it.
+
+A permission an app defines has a `protectionLevel`: `normal` (the default) is granted to any app that asks, `signature` only to apps signed with the same certificate.
+
+Android's documentation gives the defaults that matter: `debuggable` is false unless set; `usesCleartextTraffic` defaults to true for apps that target API level 27 or lower and false from 28; `allowBackup` defaults to true (for apps that target API level 31 or higher, Google warns that on some manufacturers' devices setting it false no longer stops device-to-device transfer, though it still turns off cloud backup); and an `exported="true"` activity "is accessible to any app" unless a permission guards it.
+
+On Android 7 (API level 24) and later, a network security configuration file named by `networkSecurityConfig` takes over and `usesCleartextTraffic` is ignored; Google also says that attribute will be ignored for apps that target API level 38 and above.
+
+The linter takes a shortcut: it accepts any `networkSecurityConfig` without opening the file, which can itself allow cleartext, so a real review reads that file too.
 
 **Linux**
 
@@ -446,7 +469,16 @@ coldscan-FAKE.xml: package net.example.coldscan, targetSdk 35
   result: FAIL (7 findings)
 ```
 
-Seven findings. A debuggable build and explicit cleartext are both left over from development. ExportSamplesActivity can be started by any app on the scanner, with no permission in the way. LabelReceiver has an intent filter but never says whether it is exported. There is no default to rely on here: since Android 12, an app that targets API level 31 or higher must declare `exported` on every activity, service or receiver that has an intent filter, or the build fails and the app cannot be installed on Android 12 or later. ColdScan targets 35, so this manifest could not have shipped as written; ask the vendor which manifest they actually build from. RECORD_AUDIO and REQUEST_INSTALL_PACKAGES are not needed: Google Play restricts the second to apps whose core function is sending or receiving app packages and letting users install them. In a scanner it would be a built-in way to sideload. Three shortcuts to know before you reuse this linter: C1 skips any component whose filter has the MAIN action and does not check for the LAUNCHER category; C3 judges only permissions defined in the same manifest, so a permission another app defines is never checked; and a manifest with no `uses-sdk` is treated as targeting level 1, while one with `uses-sdk` but no `targetSdkVersion` stops with a traceback, where Android would use `minSdkVersion`. In OWASP's Mobile Application Security Verification Standard, these checks fall under MASVS-PLATFORM (exported components and permissions), MASVS-NETWORK (cleartext) and MASVS-STORAGE (backups).
+Seven findings.
+
+- A debuggable build and explicit cleartext are both left over from development.
+- ExportSamplesActivity can be started by any app on the scanner, with no permission in the way.
+- LabelReceiver has an intent filter but never says whether it is exported. There is no default to rely on here: since Android 12, an app that targets API level 31 or higher must declare `exported` on every activity, service or receiver that has an intent filter, or the build fails and the app cannot be installed on Android 12 or later. ColdScan targets 35, so this manifest could not have shipped as written; ask the vendor which manifest they actually build from.
+- RECORD_AUDIO and REQUEST_INSTALL_PACKAGES are not needed: Google Play restricts the second to apps whose core function is sending or receiving app packages and letting users install them. In a scanner it would be a built-in way to sideload.
+
+Three shortcuts to know before you reuse this linter: C1 skips any component whose filter has the MAIN action and does not check for the LAUNCHER category; C3 judges only permissions defined in the same manifest, so a permission another app defines is never checked; and a manifest with no `uses-sdk` is treated as targeting level 1, while one with `uses-sdk` but no `targetSdkVersion` stops with a traceback, where Android would use `minSdkVersion`.
+
+In OWASP's Mobile Application Security Verification Standard, these checks fall under MASVS-PLATFORM (exported components and permissions), MASVS-NETWORK (cleartext) and MASVS-STORAGE (backups).
 
 ### Worked fixes
 

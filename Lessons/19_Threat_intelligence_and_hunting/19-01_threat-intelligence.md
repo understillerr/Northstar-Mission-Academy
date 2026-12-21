@@ -446,7 +446,13 @@ J1 says new lookalike domains are likely. Its confidence is moderate, because th
 
 Notice that J1's likelihood and confidence point in different directions. That's normal, and it's exactly why they need separate sentences.
 
-How `judge.py` works: `re.search(r'(\d+)-(\d+)%', ...)` pulls the two numbers out of each taxonomy label, such as `Likely - probable (probably) - 55-80%`, and `map(int, ...)` turns them into integers. The word itself comes from the entry's machine value (`likely`, `roughly-even-chance`) with dashes turned into spaces, because MISP's display label has a typo ("Roughly even change"). ICD 203's ranges share their end points (05, 20, 45 and so on), so a probability of exactly 0.20 fits two bands; the script takes the first one it finds, the lower band. Pick a probability inside a band, or state the range, rather than sitting on a boundary. A probability below 0.01 or above 0.99 is outside ICD 203's scale, and the script stops with a message rather than inventing a word. The confidence line prints the levels in alphabetical order because of `sorted`; MISP lists them low, moderate, high. `--lint` checks each line for a confidence level and for any likelihood term, using `\b` word boundaries so that `unlikely` doesn't count as `likely`. It's a word check, not a reader: a mixed sentence that uses other words gets through.
+How `judge.py` works:
+
+- `re.search(r'(\d+)-(\d+)%', ...)` pulls the two numbers out of each taxonomy label, such as `Likely - probable (probably) - 55-80%`, and `map(int, ...)` turns them into integers.
+- The word itself comes from the entry's machine value (`likely`, `roughly-even-chance`) with dashes turned into spaces, because MISP's display label has a typo ("Roughly even change").
+- ICD 203's ranges share their end points (05, 20, 45 and so on), so a probability of exactly 0.20 fits two bands; the script takes the first one it finds, the lower band. Pick a probability inside a band, or state the range, rather than sitting on a boundary. A probability below 0.01 or above 0.99 is outside ICD 203's scale, and the script stops with a message rather than inventing a word.
+- The confidence line prints the levels in alphabetical order because of `sorted`; MISP lists them low, moderate, high.
+- `--lint` checks each line for a confidence level and for any likelihood term, using `\b` word boundaries so that `unlikely` doesn't count as `likely`. It's a word check, not a reader: a mixed sentence that uses other words gets through.
 
 ### Check your understanding
 

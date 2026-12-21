@@ -134,7 +134,18 @@ wait
 SH
 ```
 
-What the script does: `ip netns add` creates the two named network namespaces. `ip link add ... type veth peer name ...` creates a veth pair, two virtual network interfaces joined like the two ends of a cable, and `ip link set ... netns` moves one end into each namespace. The next lines give each end an address in 10.20.60.0/24 and bring the interfaces up. `ip netns exec NAME command` runs a command inside that namespace. A `&` at the end of a line starts the command in the background, so the script carries on without waiting for it, and `sleep` pauses for the given number of seconds so the server is listening and the capture is running before the requests go out. `timeout 3` stops tcpdump after 3 seconds, and `2>tcpdump.log` sends its standard error, where its status messages go, to a file. In the curl lines, `-s` hides the progress meter, `-b` sends the given text as the Cookie header, `--cacert portal.crt` tells curl to trust the lab certificate (it's self-signed, so no public CA vouches for it), and `--resolve portal.lab.test:8443:10.20.60.80` sends the name `portal.lab.test` on port 8443 to that address without any DNS lookup, so the certificate's name check still works. `wait` holds the script until the background jobs, tcpdump and the server, have finished. The timing is safe: the capture runs from about 1 to 4 seconds after the start and the server stops at about 6, so both requests land inside the capture window while the server is still up.
+What the script does:
+
+- `ip netns add` creates the two named network namespaces.
+- `ip link add ... type veth peer name ...` creates a veth pair, two virtual network interfaces joined like the two ends of a cable, and `ip link set ... netns` moves one end into each namespace.
+- The next lines give each end an address in 10.20.60.0/24 and bring the interfaces up.
+- `ip netns exec NAME command` runs a command inside that namespace.
+- A `&` at the end of a line starts the command in the background, so the script carries on without waiting for it, and `sleep` pauses for the given number of seconds so the server is listening and the capture is running before the requests go out.
+- `timeout 3` stops tcpdump after 3 seconds, and `2>tcpdump.log` sends its standard error, where its status messages go, to a file.
+- In the curl lines, `-s` hides the progress meter, `-b` sends the given text as the Cookie header, `--cacert portal.crt` tells curl to trust the lab certificate (it's self-signed, so no public CA vouches for it), and `--resolve portal.lab.test:8443:10.20.60.80` sends the name `portal.lab.test` on port 8443 to that address without any DNS lookup, so the certificate's name check still works.
+- `wait` holds the script until the background jobs, tcpdump and the server, have finished.
+
+The timing is safe: the capture runs from about 1 to 4 seconds after the start and the server stops at about 6, so both requests land inside the capture window while the server is still up.
 
 Now run it inside a throwaway set of namespaces:
 
@@ -231,7 +242,18 @@ s-41c7 (dana): ips=10.20.30.22,203.0.113.80 agents=Firefox/144.0,python-requests
 2026-11-04T11:48:02Z 203.0.113.80 /admin/users
 ```
 
-The first query groups requests by session and reports any session seen from more than one address or more than one client. Piece by piece: `group_by(.sid)` sorts the array and splits it into one array per session ID, and the `[]` after it hands those groups on one at a time. For each group, `{...}` builds a small object: `.[0].sid` and `.[0].user` come from the group's first record, `map(.ip)` makes a list of every record's address, and `unique` sorts that list and drops duplicates. `select(...)` passes the object on only if its test is true, here if either list has more than one entry (`length`). The last part is a string with `\(...)` holes that jq fills in, and `join(",")` turns a list into comma-separated text. The second query uses `select` again to keep only the `s-41c7` records whose address isn't the login address, `10.20.30.22`, which you take from the first result. Only Dana's (`dana`) session `s-41c7` qualifies. The second query shows what the second client did: at 11:47, a script (`python-requests`) on an outside address used Dana's session to export a project and open the user-admin page. Nobody logged in again; the session was simply replayed.
+The first query groups requests by session and reports any session seen from more than one address or more than one client.
+
+Piece by piece:
+
+- `group_by(.sid)` sorts the array and splits it into one array per session ID, and the `[]` after it hands those groups on one at a time.
+- For each group, `{...}` builds a small object: `.[0].sid` and `.[0].user` come from the group's first record, `map(.ip)` makes a list of every record's address, and `unique` sorts that list and drops duplicates.
+- `select(...)` passes the object on only if its test is true, here if either list has more than one entry (`length`).
+- The last part is a string with `\(...)` holes that jq fills in, and `join(",")` turns a list into comma-separated text.
+
+The second query uses `select` again to keep only the `s-41c7` records whose address isn't the login address, `10.20.30.22`, which you take from the first result. Only Dana's (`dana`) session `s-41c7` qualifies.
+
+The second query shows what the second client did: at 11:47, a script (`python-requests`) on an outside address used Dana's session to export a project and open the user-admin page. Nobody logged in again; the session was simply replayed.
 
 Two cautions keep this honest. An address change alone can be innocent (a laptop moving from office Wi-Fi to a phone hotspot), so the change of client from a browser to a script is the stronger signal here. Even that is only a hint: the user agent is text the client sends about itself, and an attacker who loads stolen cookies into a real browser, or simply copies the victim's agent string, looks unchanged. A matching agent never clears a session, and Part 3 of Try it practices exactly that case. And detection only helps if response is fast: revoke `s-41c7`, require Dana to sign in again with phishing-resistant MFA, check her machine for an infostealer, and review the export.
 

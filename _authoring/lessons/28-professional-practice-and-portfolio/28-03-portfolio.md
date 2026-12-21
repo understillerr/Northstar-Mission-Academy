@@ -894,7 +894,13 @@ findings: 1
 scan exit code: 1
 ```
 
-The working tree has no notes folder, yet the scanner found the key in commit af4787c, which `--diff-filter=A` also names as the commit that added the file: that option keeps only commits in which the named file was Added (`D` would pick the one that Deleted it), and `%h %ad %s` prints the short ID, date and message. `git rm` made a new commit without the file; it did not change af4787c, and publishing a repository publishes every commit. The scanner prints each match redacted: the first four characters, then one `*` for each hidden character, so you can tell which secret it is without the output leaking it. Had the key been real, the first step would be to rotate it, as Toyota did. Then publish a history without it. For your own lab work, the simplest way is a new repository from the current files: `git archive` writes the files of one commit and no history. It also stamps each file with the commit's 2027 date, and `tar` would warn that those times are in the future; `-m` skips restoring them. In the next block, `tar -xmf - -C sam-portfolio-clean` extracts (`-x`) the archive it reads from the pipe (`-f -`) into the new folder (`-C`); `git init` then starts a new history whose only commit holds those files.
+The working tree has no notes folder, yet the scanner found the key in commit af4787c, which `--diff-filter=A` also names as the commit that added the file: that option keeps only commits in which the named file was Added (`D` would pick the one that Deleted it), and `%h %ad %s` prints the short ID, date and message. `git rm` made a new commit without the file; it did not change af4787c, and publishing a repository publishes every commit. The scanner prints each match redacted: the first four characters, then one `*` for each hidden character, so you can tell which secret it is without the output leaking it.
+
+Had the key been real, the first step would be to rotate it, as Toyota did. Then publish a history without it.
+
+For your own lab work, the simplest way is a new repository from the current files: `git archive` writes the files of one commit and no history. It also stamps each file with the commit's 2027 date, and `tar` would warn that those times are in the future; `-m` skips restoring them.
+
+In the next block, `tar -xmf - -C sam-portfolio-clean` extracts (`-x`) the archive it reads from the pipe (`-f -`) into the new folder (`-C`); `git init` then starts a new history whose only commit holds those files.
 
 **Linux**
 

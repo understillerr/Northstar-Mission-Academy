@@ -8,7 +8,15 @@ It is February 15, 2027 (UTC). Northstar's audit committee (FAKE) asked for a po
 
 Each exercise seed generates one FAKE case pack for one of four technical controls: phishing-resistant multi-factor authentication for portal admin accounts, immutable backups of research data, deny-by-default egress filtering for the research network, and signed and verified portal release packages. The pack holds a brief from the committee, a risk register entry, evidence records in the format you met in this module (each with an ID such as EV-27M-32), the configuration export behind them, Jordan's test sample, the exception register, a loss history in ranges, cost quotes, and an extract of the pinned NIST SP 800-53 Release 5.2.0 subset with the controls that might apply.
 
-You hand in two files. `facts.json` holds the numbers the memo rests on. The checker grades the annual loss range, coverage, the sample failure rate, open and expired exceptions, cost and the risk owner exactly. For the evidence IDs and 800-53 controls you cite, it checks that each one is valid for this case and that you cite at least the two records behind coverage and the sample and at least one control; it does not check that your list is complete. `memo.md` must have six fixed headings in order, an executive summary that fits the word limit, and every listed acronym spelled out at its first use. The checker also fails a memo that falls for the traps a rushed analyst falls for: a dashboard number from last August, an export from a test tenant, an exception still marked "active" after it expired, a superseded quote, losses from the wrong years or the wrong risk, and an 800-53 control that sounds close but is not this control. It cannot tell whether your memo would convince anyone. That part is yours, with the rubric in Check your work.
+You hand in two files.
+
+`facts.json` holds the numbers the memo rests on. The checker grades the annual loss range, coverage, the sample failure rate, open and expired exceptions, cost and the risk owner exactly. For the evidence IDs and 800-53 controls you cite, it checks that each one is valid for this case and that you cite at least the two records behind coverage and the sample and at least one control; it does not check that your list is complete.
+
+`memo.md` must have six fixed headings in order, an executive summary that fits the word limit, and every listed acronym spelled out at its first use.
+
+The checker also fails a memo that falls for the traps a rushed analyst falls for: a dashboard number from last August, an export from a test tenant, an exception still marked "active" after it expired, a superseded quote, losses from the wrong years or the wrong risk, and an 800-53 control that sounds close but is not this control.
+
+It cannot tell whether your memo would convince anyone. That part is yours, with the rubric in Check your work.
 
 ## Before you start
 
@@ -891,7 +899,34 @@ The worked example below uses seed 47, chosen from a scan of real output for see
 
     The manifest no longer matches, so the checker refuses to grade. This protects the expected answers from accidental edits; it does not prove who made the package.
 
-While this Mission was being written in November 2026, its author tried 49 broken submissions against seed 47 and seed 2, and the same 49 were run again on November 13, 2026 with the same results. This is a record of that check, not a step you run; the list may help you see why a submission of yours fails. These all failed: a missing `facts.json`; invalid JSON; NaN; a list instead of an object; an extra or a missing key; a percent written as text, money as a decimal, a count as true, an empty list; another case's ID; coverage 0.1 off, unrounded, or counted with the test tenant or the retired rows; a wrong failure rate; a loss range reversed, with the 2023 events, with another risk's events, or as three-year totals; a superseded quote; Joe or the wrong person as owner; an evidence ID that does not exist, the stale record cited only in the memo, the configuration record left out, an ID in `facts.json` but not in the memo; a withdrawn control (AC-2(10)), a distractor from the extract, a control not in the extract, a label in `facts.json` but not in the memo; a renamed, swapped or repeated heading; a summary of 132 or 4 words; an acronym first used bare, spelled out wrongly or only later; an owner missing from the last section; a memo that is a link, over the size limit or not UTF-8; an edited answer key; an extra file in the state; and a tampered subset. These passed: the reference answer on both seeds, and a submission that carries a script and a memo with a shell command in it, which the checker read as text and never ran (a tripwire file the code would create never appeared).
+While this Mission was being written in November 2026, its author tried 49 broken submissions against seed 47 and seed 2, and the same 49 were run again on November 13, 2026 with the same results. This is a record of that check, not a step you run; the list may help you see why a submission of yours fails.
+
+These all failed:
+
+- A missing `facts.json`.
+- Invalid JSON.
+- NaN.
+- A list instead of an object.
+- An extra or a missing key.
+- A percent written as text, money as a decimal, a count as true, an empty list.
+- Another case's ID.
+- Coverage 0.1 off, unrounded, or counted with the test tenant or the retired rows.
+- A wrong failure rate.
+- A loss range reversed, with the 2023 events, with another risk's events, or as three-year totals.
+- A superseded quote.
+- Joe or the wrong person as owner.
+- An evidence ID that does not exist, the stale record cited only in the memo, the configuration record left out, an ID in `facts.json` but not in the memo.
+- A withdrawn control (AC-2(10)), a distractor from the extract, a control not in the extract, a label in `facts.json` but not in the memo.
+- A renamed, swapped or repeated heading.
+- A summary of 132 or 4 words.
+- An acronym first used bare, spelled out wrongly or only later.
+- An owner missing from the last section.
+- A memo that is a link, over the size limit or not UTF-8.
+- An edited answer key.
+- An extra file in the state.
+- A tampered subset.
+
+These passed: the reference answer on both seeds, and a submission that carries a script and a memo with a shell command in it, which the checker read as text and never ran (a tripwire file the code would create never appeared).
 
 **Self-assessment rubric (the part a script cannot grade).** Score your memo 0, 1 or 2 on each line, then ask someone who is not in security to read only the Decision asked section and tell you what they would decide and why.
 

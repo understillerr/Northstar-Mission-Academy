@@ -151,7 +151,16 @@ The picture shows the one place the two versions differ.
 
 When the service works, the two versions agree: Dana (`dana`) can export `arctic`, Jordan Lee (`jlee`) can't export projects they aren't on. During an outage they split. The fail-open version lets *everyone* export *everything*; anyone who can slow the policy service down has bypassed authorization entirely. The fail-safe version denies everyone, including Dana, who should be allowed.
 
-Two pieces of Python do the work. `raise TimeoutError(...)` is how the fake policy service simulates an outage: it stops `policy_lookup` with an exception (an error, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) instead of returning members. `try:` runs the lookup, and `except Exception:` catches almost any error raised inside it, such as a timeout or a `None` where a set should be, and runs the line under it instead. So the only difference between the two functions is the value on that one `return` line. Notice what the fail-safe version does *not* cover: an answer that's wrong but raises no error. If a broken service returned the text `'members: dana, jlee-admin'` instead of a set, `'jlee' in` that text is `True`, because `in` on a string searches for a substring, and no `except` ever runs. A real fail-safe check also refuses any answer that isn't in the exact shape it expects. Part 2 of Try it tests this. A project that isn't in `MEMBERS` raises nothing: `.get(project, set())` returns an empty set, so nobody is a member and both versions say no.
+Two pieces of Python do the work.
+
+- `raise TimeoutError(...)` is how the fake policy service simulates an outage: it stops `policy_lookup` with an exception (an error, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) instead of returning members.
+- `try:` runs the lookup, and `except Exception:` catches almost any error raised inside it, such as a timeout or a `None` where a set should be, and runs the line under it instead.
+
+So the only difference between the two functions is the value on that one `return` line.
+
+Notice what the fail-safe version does *not* cover: an answer that's wrong but raises no error. If a broken service returned the text `'members: dana, jlee-admin'` instead of a set, `'jlee' in` that text is `True`, because `in` on a string searches for a substring, and no `except` ever runs. A real fail-safe check also refuses any answer that isn't in the exact shape it expects. Part 2 of Try it tests this.
+
+A project that isn't in `MEMBERS` raises nothing: `.get(project, set())` returns an empty set, so nobody is a member and both versions say no.
 
 That last line is the real design work. Fail-safe is the right choice for an export permission, but Northstar should also make the outage rare (run two policy servers), short (alert on every timeout), and survivable (a documented break-glass process for urgent exports). A good control fails safe *and* has a plan for when it does.
 

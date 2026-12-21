@@ -63,7 +63,13 @@ Review the state in which the test runs. A request sent without a valid session 
 
 This block writes the teaching server, client and startup helper. The app's documented rule is simple: only Joe Doe's (`jdoe`) admin role may read `/report`. Jordan's analyst role may log in but must receive 403 for that route. The initial implementation checks login yet omits the role check. The automated checklist deliberately does not exercise Jordan's report request.
 
-The block writes three files. `methods_app.py` is the server: Python's `http.server.BaseHTTPRequestHandler` calls `do_GET` or `do_POST` for each request, and `reply` sends a status code with a small JSON body. `methods_client.py` sends requests; `ProxyHandler({})` tells urllib to ignore any proxy settings, the same job as curl's `--noproxy '*'`. `start-methods.sh` is a helper you load with `source`, which runs its lines inside the block's own subshell, so what it sets up belongs to that block. It reruns the scope check (that's the second IN-SCOPE line), starts the app in the background and saves its PID in `labpid`, and sets an EXIT trap that stops the app when the block ends. Then it checks up to 50 times, 0.1 seconds apart, that the process still exists (`kill -0` sends no signal; it only tests the PID), that `methods.log` holds the whole line READY (`grep -qx`), and that the port accepts a connection (bash opens a TCP connection when you write to the path `/dev/tcp/127.0.0.1/22300`). If the app isn't ready after about five seconds, `test "$ready" = 1` fails and `set -e` ends the block. The helper's `exit 1` ends only the block's subshell, not your terminal, because every block is wrapped in `( ... )`.
+The block writes three files.
+
+- `methods_app.py` is the server: Python's `http.server.BaseHTTPRequestHandler` calls `do_GET` or `do_POST` for each request, and `reply` sends a status code with a small JSON body.
+- `methods_client.py` sends requests; `ProxyHandler({})` tells urllib to ignore any proxy settings, the same job as curl's `--noproxy '*'`.
+- `start-methods.sh` is a helper you load with `source`, which runs its lines inside the block's own subshell, so what it sets up belongs to that block. It reruns the scope check (that's the second IN-SCOPE line), starts the app in the background and saves its PID in `labpid`, and sets an EXIT trap that stops the app when the block ends.
+
+Then it checks up to 50 times, 0.1 seconds apart, that the process still exists (`kill -0` sends no signal; it only tests the PID), that `methods.log` holds the whole line READY (`grep -qx`), and that the port accepts a connection (bash opens a TCP connection when you write to the path `/dev/tcp/127.0.0.1/22300`). If the app isn't ready after about five seconds, `test "$ready" = 1` fails and `set -e` ends the block. The helper's `exit 1` ends only the block's subshell, not your terminal, because every block is wrapped in `( ... )`.
 
 **Linux**
 

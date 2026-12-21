@@ -112,7 +112,14 @@ Each host gets a virtual cable (a veth pair): one end is the host's `eth0`, the 
 
 Network namespaces normally need root; the run line below avoids that. `unshare -r` starts a private user namespace where you're "root" only inside it (outside, the commands still run as you), `-n` and `-m` give it its own network and mounts, and the tmpfs on `/run` gives `ip netns` somewhere to keep the lab's names. When the command ends, the lab disappears: nothing to tear down, and you can run it again. So every step runs in the same command as `switch-lab.sh`, which rebuilds the lab in well under a second.
 
-The first step checks the workstation's address and neighbor table, then sends one test packet to the router with `ping` (Module 5 covers it), while tcpdump records the workstation's traffic in `find-router.pcap`. `ip netns exec ws` runs a command inside the workstation's namespace. In the tcpdump line, `-i eth0` picks the interface, `-w` writes the frames to a file instead of the screen, and `'not igmp'` is a filter that drops IGMP, the messages hosts use to join IPv4 multicast groups. `-Z root` stops tcpdump switching to its own `tcpdump` user, whose user ID isn't mapped inside the lab's user namespace, so the switch would fail; the file still ends up owned by you. The `&` at the end of that line runs tcpdump in the background, so the script carries on while it records, and `sleep 1` gives it a second to start. At the end, `kill %1` stops background job number 1, the tcpdump, and `wait` waits until it has finished writing the file. In the run line, `bash -c '...'` runs the quoted commands in a new shell, and each `&&` runs the next command only if the one before it succeeded.
+The first step checks the workstation's address and neighbor table, then sends one test packet to the router with `ping` (Module 5 covers it), while tcpdump records the workstation's traffic in `find-router.pcap`.
+
+- `ip netns exec ws` runs a command inside the workstation's namespace.
+- In the tcpdump line, `-i eth0` picks the interface, `-w` writes the frames to a file instead of the screen, and `'not igmp'` is a filter that drops IGMP, the messages hosts use to join IPv4 multicast groups.
+- `-Z root` stops tcpdump switching to its own `tcpdump` user, whose user ID isn't mapped inside the lab's user namespace, so the switch would fail; the file still ends up owned by you.
+- The `&` at the end of that line runs tcpdump in the background, so the script carries on while it records, and `sleep 1` gives it a second to start.
+- At the end, `kill %1` stops background job number 1, the tcpdump, and `wait` waits until it has finished writing the file.
+- In the run line, `bash -c '...'` runs the quoted commands in a new shell, and each `&&` runs the next command only if the one before it succeeded.
 
 **Linux**
 

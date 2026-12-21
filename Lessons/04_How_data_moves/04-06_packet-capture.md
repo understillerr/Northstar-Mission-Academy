@@ -764,7 +764,17 @@ Expected: the workstation's route matches the worked example; ping reports 2 pac
 
 **Part C: your own traffic.** Parts 9 and 10 record a capture of your own, read it with `tshark`, which is Wireshark's command-line version and uses the same dissectors and display filters, and pull files back out of it. They need `sudo`. A later lesson runs two detection tools on the same file, so keep it.
 
-9. Purpose: record traffic you made yourself and follow one conversation, as Wireshark's Follow TCP Stream does. Do: if `tshark --version` says it isn't installed, run `sudo apt install -y tshark`; if the installer asks whether non-superusers should be able to capture packets, answer No, because you'll only read files with it. The block also uses `dig`, a name lookup tool Module 5 covers; it comes in the `bind9-dnsutils` package, which WSL2 Ubuntu 24.04 doesn't include, so if `dig -v` says it isn't found, run `sudo apt install -y bind9-dnsutils`. Then run this block. It writes a small text file that only looks like the output of the `id` command for the root account, serves it on your own machine with Python's built-in web server, and records every packet on ports 53, 80, 443 and 8080 while you look up two names and fetch three pages. `-i any` records every interface at once, which is how one file holds both your internet traffic and the loopback traffic to your own server. `-y LINUX_SLL` picks the older of the two header formats tcpdump can write for `any`, because not every tool reads the newer one yet. `nslab-lab-test.duckdns.org` is a made-up name under a free dynamic DNS service; it doesn't exist, and looking it up is harmless. `sudo -v` asks for your password once, before the capture starts in the background. `pkill -INT` stops tcpdump the way Ctrl+C would, so it finishes writing the file.
+9. Purpose: record traffic you made yourself and follow one conversation, as Wireshark's Follow TCP Stream does.
+
+    Do: if `tshark --version` says it isn't installed, run `sudo apt install -y tshark`; if the installer asks whether non-superusers should be able to capture packets, answer No, because you'll only read files with it. The block also uses `dig`, a name lookup tool Module 5 covers; it comes in the `bind9-dnsutils` package, which WSL2 Ubuntu 24.04 doesn't include, so if `dig -v` says it isn't found, run `sudo apt install -y bind9-dnsutils`. Then run this block.
+
+    It writes a small text file that only looks like the output of the `id` command for the root account, serves it on your own machine with Python's built-in web server, and records every packet on ports 53, 80, 443 and 8080 while you look up two names and fetch three pages.
+
+    - `-i any` records every interface at once, which is how one file holds both your internet traffic and the loopback traffic to your own server.
+    - `-y LINUX_SLL` picks the older of the two header formats tcpdump can write for `any`, because not every tool reads the newer one yet.
+    - `nslab-lab-test.duckdns.org` is a made-up name under a free dynamic DNS service; it doesn't exist, and looking it up is harmless.
+    - `sudo -v` asks for your password once, before the capture starts in the background.
+    - `pkill -INT` stops tcpdump the way Ctrl+C would, so it finishes writing the file.
 
 **Linux**
 

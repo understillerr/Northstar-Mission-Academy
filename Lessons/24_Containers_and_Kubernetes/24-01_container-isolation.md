@@ -908,7 +908,16 @@ If it differs: if the two digest lines differ, the manifest file in `oci/portal-
 1. The run printed `inside:  m24-test` and `outside: hostname unchanged`. **The UTS namespace gave the shell its own hostname.** Root in the user namespace may change it because the UTS namespace is owned by that user namespace; the host's hostname is a different resource.
 2. The run printed `fork 4 failed` and `children started: 3`. **One parent plus three children is four tasks.** `pids.events` again shows `max 1`.
 3. The run printed `layer 2: opaque whiteout clears app/cache/`, and the root filesystem lists only `app/cache/README` in that folder. **The opaque whiteout hid both tokens, but `layers.py` still read `FAKE-token-bbbb` from layer 1.** Opaque or not, a whiteout never removes data from the layer below.
-4. **A finding Pat can act on names the rule, the evidence, the risk and the fix.** For example: Rule: no secret is written into any image layer, and deployments pin images by digest. Evidence: in portal-export 1.4.0 (manifest digest starting `sha256:736cdf5103d1`), `layers.py` read `DB_PASSWORD` from `app/.env` in layer 1, although the finished filesystem has no `app/.env`; the deployment file names the tag `1.4.0`, which the lab registry moved to a different manifest after one rebuild. Risk: anyone who can pull the image can read the database password, and a later push under the same tag changes what runs without a review. Fix: rotate the password now, pass it at run time from a secret store, rebuild with `.env` in no layer, and record the new image by digest. On Joe's claim: nothing you ran shows how the cluster will run portal-export. The labs proved that namespaces and limits work when they are switched on, not which switches this container gets: whether it runs in a user namespace, as which user, and with which memory and pids limits are still open questions, which the next lessons cover.
+4. **A finding Pat can act on names the rule, the evidence, the risk and the fix.**
+
+    For example:
+
+    - Rule: no secret is written into any image layer, and deployments pin images by digest.
+    - Evidence: in portal-export 1.4.0 (manifest digest starting `sha256:736cdf5103d1`), `layers.py` read `DB_PASSWORD` from `app/.env` in layer 1, although the finished filesystem has no `app/.env`; the deployment file names the tag `1.4.0`, which the lab registry moved to a different manifest after one rebuild.
+    - Risk: anyone who can pull the image can read the database password, and a later push under the same tag changes what runs without a review.
+    - Fix: rotate the password now, pass it at run time from a secret store, rebuild with `.env` in no layer, and record the new image by digest.
+
+    On Joe's claim: nothing you ran shows how the cluster will run portal-export. The labs proved that namespaces and limits work when they are switched on, not which switches this container gets: whether it runs in a user namespace, as which user, and with which memory and pids limits are still open questions, which the next lessons cover.
 
 ## Sources and further reading
 

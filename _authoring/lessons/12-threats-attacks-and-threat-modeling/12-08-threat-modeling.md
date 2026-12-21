@@ -397,7 +397,14 @@ G   OR   cost=2    Read project data without authorization
 cheapest attack: A (cost 2)
 ```
 
-Here's how the script gets there. `cost()` is a recursive function, one that calls itself. For a leaf (a node with no `children` key) it returns the leaf's cost, or `INF` if the leaf is blocked. `INF` is `float('inf')`, Python's value for infinity, which is larger than any number, so a blocked leaf can never be the cheapest choice. For any other node, `cost()` first calls itself on every child, which walks all the way down to the leaves, then combines the answers: `min(costs)` for an OR node and `sum(costs)` for an AND node. `show()` prints a node and then calls itself on each child with `depth + 1`, which is where the indentation comes from; `node.get('type', 'leaf')` reads the `type` key and falls back to `leaf` when there isn't one. `cheapest()` walks back down the tree: for an AND node it collects the leaves of every child, and for an OR node `min(node['children'], key=cost)` picks the child whose `cost()` is smallest, keeping the first one when two tie. Finally `' + '.join(...)` glues the leaf IDs together with ` + ` between them. One limit to know: the script checks the blocked list only at leaves. If you pass the ID of an OR or AND node, such as `D`, it prints `BLOCKED` next to that node but leaves its cost unchanged, so always block leaf IDs.
+Here's how the script gets there.
+
+- `cost()` is a recursive function, one that calls itself. For a leaf (a node with no `children` key) it returns the leaf's cost, or `INF` if the leaf is blocked. `INF` is `float('inf')`, Python's value for infinity, which is larger than any number, so a blocked leaf can never be the cheapest choice.
+- For any other node, `cost()` first calls itself on every child, which walks all the way down to the leaves, then combines the answers: `min(costs)` for an OR node and `sum(costs)` for an AND node.
+- `show()` prints a node and then calls itself on each child with `depth + 1`, which is where the indentation comes from; `node.get('type', 'leaf')` reads the `type` key and falls back to `leaf` when there isn't one.
+- `cheapest()` walks back down the tree: for an AND node it collects the leaves of every child, and for an OR node `min(node['children'], key=cost)` picks the child whose `cost()` is smallest, keeping the first one when two tie. Finally `' + '.join(...)` glues the leaf IDs together with ` + ` between them.
+
+One limit to know: the script checks the blocked list only at leaves. If you pass the ID of an OR or AND node, such as `D`, it prints `BLOCKED` next to that node but leaves its cost unchanged, so always block leaf IDs.
 
 Two routes tie for cheapest at cost 2: AitM phishing (A), and the vendor account (D, where the missing MFA costs the attacker nothing). The script reports the first one it finds, A. Now suppose the team adds MFA to the vendor login, which blocks leaf D2. Pass blocked leaves as the second argument:
 

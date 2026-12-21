@@ -269,7 +269,11 @@ python3 algnone.py
 alg:none forgery : (False, "alg mismatch: got 'none', expected 'HS256'")
 ```
 
-It's rejected only because the verifier pins the algorithm: it was told to expect `HS256` and refuses anything else before even looking at the signature. **Algorithm pinning**, deciding the acceptable algorithm from your configuration and never from the token's own header, is the defense. A verifier that trusts the header's `alg` can be told `none` (skip the check) or be tricked into algorithm confusion (verifying an asymmetric token with the public key used as an HMAC secret). Here's how that works. A service expects `RS256` tokens and holds the issuer's RSA public key, which is public, so the attacker has it too. The attacker writes any claims, sets `alg` to `HS256`, and computes an HMAC over the token using the bytes of that public key as the secret. A verifier that takes `alg` from the header runs HMAC with the only key it has, the public key, gets the same answer, and accepts the forgery. Tim McLean's write-up for Auth0 (in Sources) found both this and `alg:none` in several JWT libraries. RFC 8725 closes the hole from both sides: the caller tells the library which algorithms it accepts, and each key is used with exactly one algorithm. The rule: never let the token choose how it's verified.
+It's rejected only because the verifier pins the algorithm: it was told to expect `HS256` and refuses anything else before even looking at the signature. **Algorithm pinning**, deciding the acceptable algorithm from your configuration and never from the token's own header, is the defense. A verifier that trusts the header's `alg` can be told `none` (skip the check) or be tricked into algorithm confusion (verifying an asymmetric token with the public key used as an HMAC secret).
+
+Here's how that works. A service expects `RS256` tokens and holds the issuer's RSA public key, which is public, so the attacker has it too. The attacker writes any claims, sets `alg` to `HS256`, and computes an HMAC over the token using the bytes of that public key as the secret. A verifier that takes `alg` from the header runs HMAC with the only key it has, the public key, gets the same answer, and accepts the forgery.
+
+Tim McLean's write-up for Auth0 (in Sources) found both this and `alg:none` in several JWT libraries. RFC 8725 closes the hole from both sides: the caller tells the library which algorithms it accepts, and each key is used with exactly one algorithm. The rule: never let the token choose how it's verified.
 
 ### Worked example: an asymmetric JWT
 
@@ -337,7 +341,11 @@ How the program works, since it drives `openssl` from Python:
 
 `verify_eddsa` checks only the pinned algorithm and the signature, to keep the example short, and prints `valid` on that basis alone. That is authenticity, not full validation: a real verifier then runs the same `exp`, `nbf`, `iss` and `aud` checks as `verify_hs256` before it trusts anything in the payload.
 
-Many services can verify tokens with the public key, and none of them can mint tokens, because only the issuer holds the private key. This is why real identity providers sign tokens asymmetrically and publish their public keys: it lets every service validate without being able to forge. It's also why algorithm confusion is dangerous, an attacker who can make an `RS256` verifier treat the public key as an `HS256` secret can forge tokens, which pinning the algorithm prevents. Real identity providers publish their public keys as a JSON Web Key Set, a JSON document listing the keys, and a token's header names the key that signed it with a `kid` (key ID). Treat `kid` and the other key headers as untrusted input: look `kid` up only in the key set you already trust, and don't fetch a key from a `jku` or `x5u` URL the token itself supplies unless that URL is on an allowlist you control: an attacker can point it at a key they host (OWASP's JWT Cheat Sheet) or at an internal address, a server-side request forgery (RFC 8725, section 3.10).
+Many services can verify tokens with the public key, and none of them can mint tokens, because only the issuer holds the private key. This is why real identity providers sign tokens asymmetrically and publish their public keys: it lets every service validate without being able to forge. It's also why algorithm confusion is dangerous, an attacker who can make an `RS256` verifier treat the public key as an `HS256` secret can forge tokens, which pinning the algorithm prevents.
+
+Real identity providers publish their public keys as a JSON Web Key Set, a JSON document listing the keys, and a token's header names the key that signed it with a `kid` (key ID).
+
+Treat `kid` and the other key headers as untrusted input: look `kid` up only in the key set you already trust, and don't fetch a key from a `jku` or `x5u` URL the token itself supplies unless that URL is on an allowlist you control: an attacker can point it at a key they host (OWASP's JWT Cheat Sheet) or at an internal address, a server-side request forgery (RFC 8725, section 3.10).
 
 ### Revoking a JWT
 

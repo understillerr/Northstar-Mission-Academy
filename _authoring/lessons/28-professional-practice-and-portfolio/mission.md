@@ -4,7 +4,15 @@
 
 It is March 15, 2027 (UTC). Jordan Lee (`jlee`) is tier 3 on Northstar's new written on-call rotation from tomorrow, so Pat Walsh (`pwalsh`) has asked Jordan to hand one of Jordan's tools to Ana Vega (`avega`), the junior analyst who joined on March 1. Jordan also wants the same project in a portfolio. Pat agreed on three conditions: only FAKE data, labeled as FAKE; no credentials anywhere in the history that leaves Northstar; and every portfolio claim backed by evidence that someone else can open. You play Jordan. These people, systems, data rows and credentials are teaching data, not real systems or records.
 
-Each exercise seed generates one FAKE finished project as a real git repository, with fixed identities and dates. It is one of four course-style tools: a risk register scorer, an auth log failure counter, a failed-login detection rule with its test logs, or a config baseline checker. Like most projects finished in a hurry, it has problems you have to find. Joe Doe (`jdoe`) committed FAKE upload credentials and deleted them a few days later, so they are gone from the tip of main but still in the history, and in some seeds also on a second branch or under a tag. The README's reproduce command names a file that no longer exists, and the expected hash it prints belongs to that old file. Some data files look real and carry no FAKE label. The runbook draft has a step that changes something but has no verification line or no rollback line. The portfolio draft has claims that cite no evidence, or evidence that has since been deleted, and one claim that overstates. Some things only look wrong: a data file labeled in its first line instead of its name, a claim that says "all" because it really checked all the rows, read-only runbook steps with no rollback.
+Each exercise seed generates one FAKE finished project as a real git repository, with fixed identities and dates. It is one of four course-style tools: a risk register scorer, an auth log failure counter, a failed-login detection rule with its test logs, or a config baseline checker. Like most projects finished in a hurry, it has problems you have to find.
+
+- Joe Doe (`jdoe`) committed FAKE upload credentials and deleted them a few days later, so they are gone from the tip of main but still in the history, and in some seeds also on a second branch or under a tag.
+- The README's reproduce command names a file that no longer exists, and the expected hash it prints belongs to that old file.
+- Some data files look real and carry no FAKE label.
+- The runbook draft has a step that changes something but has no verification line or no rollback line.
+- The portfolio draft has claims that cite no evidence, or evidence that has since been deleted, and one claim that overstates.
+
+Some things only look wrong: a data file labeled in its first line instead of its name, a claim that says "all" because it really checked all the rows, read-only runbook steps with no rollback.
 
 You hand in two files. `repo.bundle` is your cleaned repository: no trace of the credentials on any branch or tag, every data file labeled, a README that works, and four files at the root of main: `HANDOFF.md` for Ana, `RUNBOOK.md`, `PORTFOLIO.md` and `reproduce.sh`. `facts.json` records what you found: the commit that added the credentials, the missing file, the unlabeled files, the broken runbook step, the unsupported and overstated claims, and the sha256 of the output of `reproduce.sh`. The checker grades the facts exactly, scans every object in your bundle for the credentials, checks the documents' headings and the portfolio's evidence, and then does what Ana will do on day one: it runs your `reproduce.sh` in a fresh copy of main and compares the output with the hash you recorded. It cannot tell whether your handoff is clear or your portfolio is honest in tone. That part is yours, with the rubric in Check your work.
 
@@ -1151,7 +1159,23 @@ if __name__ == '__main__':
     raise SystemExit(main())
 ```
 
-What `check` does with your files. It treats `facts.json` and the documents as data: it refuses any of them that is a symbolic link, too large or not UTF-8, and it rejects NaN and Infinity in JSON. It clones every ref in `repo.bundle` into a temporary folder in `/tmp` and reads every object in it, so a credential on a forgotten branch, in a tag or in a commit message counts. It copies the files of main into a fresh folder and runs `bash -e reproduce.sh` there with LC_ALL=C and TZ=UTC: under a 4-second CPU limit for each process, a 2 GiB memory limit, a cap of 64 processes beyond the ones you already run, no core dump, a lowered priority and a 10-second wall timeout (10 seconds of real clock time, however little CPU the script uses). It starts the script in its own process group, the set of processes that the script and its children belong to, so one signal stops them all, and it kills that group when the run ends. Before your script starts, the wrapper turns on Landlock, a Linux security module that any process can apply to itself: from then on your script can write only inside the copy and cannot open TCP connections. When the system allows it, the checker also starts the script in a new user and network namespace (`unshare -rn`), so it has no network at all. Know two gaps. Landlock as set up here handles only writes and TCP, so it does not stop UDP, such as a DNS query: only the network namespace does, and on a system that does not allow `unshare -rn` a script can still send UDP packets. And a child process that starts its own session with `setsid` (which also gives it a new process group) and lets go of the script's output is not in the group that gets killed, so it keeps running after `check` finishes, still under Landlock, the CPU limit and the namespace. These limits stop a runaway or careless script; they are not a full sandbox, because the script can still read any file your account can read. Run only code you wrote or read. If the kernel has no Landlock ABI 4 or later, `check` refuses to run the script and says so. A failure message names the rule you broke, never the value it expected.
+What `check` does with your files.
+
+- It treats `facts.json` and the documents as data: it refuses any of them that is a symbolic link, too large or not UTF-8, and it rejects NaN and Infinity in JSON.
+- It clones every ref in `repo.bundle` into a temporary folder in `/tmp` and reads every object in it, so a credential on a forgotten branch, in a tag or in a commit message counts.
+- It copies the files of main into a fresh folder and runs `bash -e reproduce.sh` there with LC_ALL=C and TZ=UTC: under a 4-second CPU limit for each process, a 2 GiB memory limit, a cap of 64 processes beyond the ones you already run, no core dump, a lowered priority and a 10-second wall timeout (10 seconds of real clock time, however little CPU the script uses).
+- It starts the script in its own process group, the set of processes that the script and its children belong to, so one signal stops them all, and it kills that group when the run ends.
+- Before your script starts, the wrapper turns on Landlock, a Linux security module that any process can apply to itself: from then on your script can write only inside the copy and cannot open TCP connections.
+- When the system allows it, the checker also starts the script in a new user and network namespace (`unshare -rn`), so it has no network at all.
+
+Know two gaps.
+
+- Landlock as set up here handles only writes and TCP, so it does not stop UDP, such as a DNS query: only the network namespace does, and on a system that does not allow `unshare -rn` a script can still send UDP packets.
+- And a child process that starts its own session with `setsid` (which also gives it a new process group) and lets go of the script's output is not in the group that gets killed, so it keeps running after `check` finishes, still under Landlock, the CPU limit and the namespace.
+
+These limits stop a runaway or careless script; they are not a full sandbox, because the script can still read any file your account can read. Run only code you wrote or read.
+
+If the kernel has no Landlock ABI 4 or later, `check` refuses to run the script and says so. A failure message names the rule you broke, never the value it expected.
 
 ## Your tasks
 
@@ -1624,7 +1648,38 @@ The worked example below uses seed 145, chosen from a scan of real output for se
 
     Compare it with the line above.
 
-While this Mission was written, on November 7 and 8, 2026, the author checked seventy-two edge cases on seed 145 and seed 16, in five runs in a row of 56 to 57 seconds each on the tested WSL2 machine. You do not run them; they are listed so you know what the checker was tested against. These all failed: a missing `facts.json`; invalid JSON; NaN; a list instead of an object; an extra or a missing key; `runbook_step` as text or as true; a repeated claim ID; another project's ID; a short commit ID, the commit that removed the credentials, the first commit, the commit on the `upload-retry` branch and an ID that is not in the project; a `missing_file` that exists; a labeled decoy in `unlabeled_files`, an unlabeled file left out, a path that is not on main; a read-only step, a step number out of range and the wrong change step; a claim with evidence counted as unsupported, an unsupported claim left out, a claim ID that does not exist, a checkable claim counted as overstated; the old README hash and a made-up hash; no bundle, a bundle that is a link, a text file named `repo.bundle`, a bundle that needs a commit it does not contain, a bundle with no main branch; the credentials on the old branch, under the old tag, in a commit message, in a file added and deleted again in the new history, and the original history bundled as it was; a missing `HANDOFF.md`, a renamed, swapped or repeated heading, a section of one word, a How to reproduce section that does not name `reproduce.sh`; a README that names a missing file, an unlabeled data file left in `data/`, a link to `/etc/hostname` in the repository; a claim with no evidence ID, an ID with no index row, an ID whose file is gone, an overclaim word in a claim and in the title, only two claims; a missing `reproduce.sh`, an extra output line, a run on the old input recorded with its matching hash, exit status 3; a busy loop (stopped by the CPU limit after about 4 seconds), a 60-second sleep, a fork loop and a background process holding the output (each stopped by the 10-second timeout), a write to `/tmp` and a write to another folder outside the copy (both refused; neither file appeared), a TCP connection to 192.0.2.1 and a DNS lookup (no network), 300,000 bytes of output, and a kill of the checker process itself (refused, which needs Landlock ABI 6 or later); an edited answer key; and an extra file in the state. These passed: the reference answer on both seeds, and a portfolio that uses overclaim words only in What it does not show. After every case, no process started by the case was still running. A separate test of the wrapper alone, without the network namespace, showed Landlock refusing the TCP connection and the write outside the folder (EACCES) while a write inside it worked. On November 13, 2026 the same seventy-two cases were rerun twice on the tested WSL2 system (kernel 6.18.58.1): all gave the same results, in about 56 seconds a run.
+While this Mission was written, on November 7 and 8, 2026, the author checked seventy-two edge cases on seed 145 and seed 16, in five runs in a row of 56 to 57 seconds each on the tested WSL2 machine. You do not run them; they are listed so you know what the checker was tested against.
+
+These all failed:
+
+- A missing `facts.json`.
+- Invalid JSON.
+- NaN.
+- A list instead of an object.
+- An extra or a missing key.
+- `runbook_step` as text or as true.
+- A repeated claim ID.
+- Another project's ID.
+- A short commit ID, the commit that removed the credentials, the first commit, the commit on the `upload-retry` branch and an ID that is not in the project.
+- A `missing_file` that exists.
+- A labeled decoy in `unlabeled_files`, an unlabeled file left out, a path that is not on main.
+- A read-only step, a step number out of range and the wrong change step.
+- A claim with evidence counted as unsupported, an unsupported claim left out, a claim ID that does not exist, a checkable claim counted as overstated.
+- The old README hash and a made-up hash.
+- No bundle, a bundle that is a link, a text file named `repo.bundle`, a bundle that needs a commit it does not contain, a bundle with no main branch.
+- The credentials on the old branch, under the old tag, in a commit message, in a file added and deleted again in the new history, and the original history bundled as it was.
+- A missing `HANDOFF.md`, a renamed, swapped or repeated heading, a section of one word, a How to reproduce section that does not name `reproduce.sh`.
+- A README that names a missing file, an unlabeled data file left in `data/`, a link to `/etc/hostname` in the repository.
+- A claim with no evidence ID, an ID with no index row, an ID whose file is gone, an overclaim word in a claim and in the title, only two claims.
+- A missing `reproduce.sh`, an extra output line, a run on the old input recorded with its matching hash, exit status 3.
+- A busy loop (stopped by the CPU limit after about 4 seconds), a 60-second sleep, a fork loop and a background process holding the output (each stopped by the 10-second timeout), a write to `/tmp` and a write to another folder outside the copy (both refused.
+- Neither file appeared), a TCP connection to 192.0.2.1 and a DNS lookup (no network), 300,000 bytes of output, and a kill of the checker process itself (refused, which needs Landlock ABI 6 or later).
+- An edited answer key.
+- An extra file in the state.
+
+These passed: the reference answer on both seeds, and a portfolio that uses overclaim words only in What it does not show. After every case, no process started by the case was still running.
+
+A separate test of the wrapper alone, without the network namespace, showed Landlock refusing the TCP connection and the write outside the folder (EACCES) while a write inside it worked. On November 13, 2026 the same seventy-two cases were rerun twice on the tested WSL2 system (kernel 6.18.58.1): all gave the same results, in about 56 seconds a run.
 
 **Self-assessment rubric (the part a script cannot grade).** Score your documents 0, 1 or 2 on each line (the first two lines are about `PORTFOLIO.md`, the next two about `HANDOFF.md` and `RUNBOOK.md`, and the last about all three), then ask someone who has not seen the project to read `HANDOFF.md` and tell you what they would do first.
 
@@ -1640,4 +1695,12 @@ Limits of this Mission: every project comes from one small generator with four t
 
 ## If your computer can't run a VM
 
-No VM is needed: the Mission needs Python 3 and git, and its checker needs Linux with Landlock to run your `reproduce.sh`; it was tested only under WSL2. If you cannot run it, use the `seed145` folder in the lab kit. `project-seed145.bundle` is the seed-145 project with all its branches and tags (clone it with any git, including Git for Windows: `git clone project-seed145.bundle work`), next to the same `brief.txt` and `rules.json` that `make --seed 145` writes, without `truth.json` and the manifest. Do every task in Your tasks on that clone, then compare your files with `reference-seed145/`: `facts.json`, the four documents, `reproduce.sh`, `repo.bundle` and `output.txt`, the reference tool output. Your facts should match exactly and your documents in substance, not wording. One known gap: the reference runbook's step 5 keeps the generic rollback this Mission calls unworkable for a message; write the specific one (a correction to the same owners) in yours. On Windows, Python writes CRLF line endings to a console or pipe, so a sha256 of the output computed there differs from the Linux value even when the text is identical; compare the text with `output.txt` instead. Without `truth.json` you cannot run `check`, so say in your hand-in that you compared by hand, and score your documents with the rubric above. This route was not tested on Windows.
+No VM is needed: the Mission needs Python 3 and git, and its checker needs Linux with Landlock to run your `reproduce.sh`; it was tested only under WSL2. If you cannot run it, use the `seed145` folder in the lab kit. `project-seed145.bundle` is the seed-145 project with all its branches and tags (clone it with any git, including Git for Windows: `git clone project-seed145.bundle work`), next to the same `brief.txt` and `rules.json` that `make --seed 145` writes, without `truth.json` and the manifest.
+
+Do every task in Your tasks on that clone, then compare your files with `reference-seed145/`: `facts.json`, the four documents, `reproduce.sh`, `repo.bundle` and `output.txt`, the reference tool output. Your facts should match exactly and your documents in substance, not wording.
+
+One known gap: the reference runbook's step 5 keeps the generic rollback this Mission calls unworkable for a message; write the specific one (a correction to the same owners) in yours.
+
+On Windows, Python writes CRLF line endings to a console or pipe, so a sha256 of the output computed there differs from the Linux value even when the text is identical; compare the text with `output.txt` instead.
+
+Without `truth.json` you cannot run `check`, so say in your hand-in that you compared by hand, and score your documents with the rubric above. This route was not tested on Windows.

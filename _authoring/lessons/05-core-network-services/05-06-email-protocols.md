@@ -86,7 +86,15 @@ SMTP is a text protocol. The client sends a command, and the server answers with
 
 This is the most important idea in the lesson. A message in SMTP has two parts. The **envelope** is the sender and recipient addresses given in the `MAIL FROM` and `RCPT TO` commands; servers use it to route the message and to send bounce reports. The content is the message itself: a block of header lines such as `From:`, `To:` and `Subject:`, then a blank line, then the body.
 
-The **header From** is the `From:` line inside the content, and it's what your mail program displays as the sender. RFC 5321 treats the envelope and the content as separate things, and nothing in SMTP itself requires them to match. RFC 5321 also says the specification doesn't deal with verifying return paths. So a client can put one address in the envelope and a completely different one in the header From, and a basic SMTP server accepts both. That is the gap that spoofed mail walks through. Organizations narrow it with three checks that use DNS, taught in Module 25. SPF (Sender Policy Framework, RFC 7208) lists the servers allowed to send for a domain, and receivers check it against the envelope sender's domain. DKIM (DomainKeys Identified Mail, RFC 6376) adds a signature to the message that receivers check with a key the domain publishes in DNS. DMARC (Domain-based Message Authentication, Reporting, and Conformance) ties those results to the domain in the header From and tells receivers what to do when they don't line up; it was first published as RFC 7489 and has been RFC 9989 since May 2026.
+The **header From** is the `From:` line inside the content, and it's what your mail program displays as the sender. RFC 5321 treats the envelope and the content as separate things, and nothing in SMTP itself requires them to match. RFC 5321 also says the specification doesn't deal with verifying return paths.
+
+So a client can put one address in the envelope and a completely different one in the header From, and a basic SMTP server accepts both. That is the gap that spoofed mail walks through.
+
+Organizations narrow it with three checks that use DNS, taught in Module 25.
+
+- SPF (Sender Policy Framework, RFC 7208) lists the servers allowed to send for a domain, and receivers check it against the envelope sender's domain.
+- DKIM (DomainKeys Identified Mail, RFC 6376) adds a signature to the message that receivers check with a key the domain publishes in DNS.
+- DMARC (Domain-based Message Authentication, Reporting, and Conformance) ties those results to the domain in the header From and tells receivers what to do when they don't line up; it was first published as RFC 7489 and has been RFC 9989 since May 2026.
 
 ### Ports and encryption
 
@@ -186,7 +194,11 @@ cat > email-zone.json <<'EOF'
 EOF
 ```
 
-The next block creates the lab script, `email-lab.sh`. It builds the four hosts, with the router joining Northstar's network (10.20.30.0/24) to the server network (10.20.40.0/24), starts the DNS server, starts the mail server if aiosmtpd is installed, runs the command you give it inside the lab, then stops both servers. None of its commands use `sudo`. The empty `resolv.lab` file replaces the system's DNS settings, only inside the lab's private mount namespace. The reason is a lookup you never asked for: aiosmtpd builds a new server object for each connection, and that object works out the machine's full name for its greeting with Python's `socket.getfqdn()`, which asks DNS. With the system's normal settings no DNS server is reachable from the lab, so every lookup would hold up the greeting for about five seconds, the resolver's default timeout. A resolver file with no `nameserver` line tells the system to ask a DNS server on the local machine instead; nothing in the mail server's namespace answers there, so the lookup fails at once and the greeting goes out straight away. The same block creates three small helpers: `find-mx.sh`, the two DNS lookups for step 2; `smtp_talk.py`, a client that sends one SMTP line at a time, waits for each reply and prints both sides; and `talk.sh`, which runs that client while capturing the traffic. Read them before you run them.
+The next block creates the lab script, `email-lab.sh`. It builds the four hosts, with the router joining Northstar's network (10.20.30.0/24) to the server network (10.20.40.0/24), starts the DNS server, starts the mail server if aiosmtpd is installed, runs the command you give it inside the lab, then stops both servers. None of its commands use `sudo`.
+
+The empty `resolv.lab` file replaces the system's DNS settings, only inside the lab's private mount namespace. The reason is a lookup you never asked for: aiosmtpd builds a new server object for each connection, and that object works out the machine's full name for its greeting with Python's `socket.getfqdn()`, which asks DNS. With the system's normal settings no DNS server is reachable from the lab, so every lookup would hold up the greeting for about five seconds, the resolver's default timeout. A resolver file with no `nameserver` line tells the system to ask a DNS server on the local machine instead; nothing in the mail server's namespace answers there, so the lookup fails at once and the greeting goes out straight away.
+
+The same block creates three small helpers: `find-mx.sh`, the two DNS lookups for step 2; `smtp_talk.py`, a client that sends one SMTP line at a time, waits for each reply and prints both sides; and `talk.sh`, which runs that client while capturing the traffic. Read them before you run them.
 
 **Linux**
 

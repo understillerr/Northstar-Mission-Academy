@@ -323,7 +323,13 @@ The first line isn't a group. It's an **integrity level** label: a rating, store
 | High | S-1-16-12288 | Elevated (approved administrator) programs |
 | System | S-1-16-16384 | System services |
 
-Microsoft's Well-known SIDs table also lists rarer levels, such as Untrusted (`S-1-16-0`), Medium Plus (`S-1-16-8448`) and Protected process (`S-1-16-20480`), so don't be surprised if you meet one. A process at a lower level can't modify objects at a higher level. Microsoft's example: if an administrator runs a low-integrity program, that program's token works at the low level, which protects the user from untrustworthy code. The test window ran as Administrator, so its token is High. A normal PowerShell window for the same account shows Medium, because Windows treats administrators as standard users until they approve elevation; how that approval works is part of User Account Control in the next lesson. One newer exception: if Administrator protection is turned on, the elevated token doesn't belong to your account at all but to a hidden, system-generated account that Windows uses only for elevation, so `whoami /user` in the Administrator window shows a different name and SID from your normal window. Microsoft says the feature is off by default, but Windows security baselines turn it on from the October 2026 security update, so you may meet it on managed PCs. The next lesson covers it.
+Microsoft's Well-known SIDs table also lists rarer levels, such as Untrusted (`S-1-16-0`), Medium Plus (`S-1-16-8448`) and Protected process (`S-1-16-20480`), so don't be surprised if you meet one.
+
+A process at a lower level can't modify objects at a higher level. Microsoft's example: if an administrator runs a low-integrity program, that program's token works at the low level, which protects the user from untrustworthy code.
+
+The test window ran as Administrator, so its token is High. A normal PowerShell window for the same account shows Medium, because Windows treats administrators as standard users until they approve elevation; how that approval works is part of User Account Control in the next lesson.
+
+One newer exception: if Administrator protection is turned on, the elevated token doesn't belong to your account at all but to a hidden, system-generated account that Windows uses only for elevation, so `whoami /user` in the Administrator window shows a different name and SID from your normal window. Microsoft says the feature is off by default, but Windows security baselines turn it on from the October 2026 security update, so you may meet it on managed PCs. The next lesson covers it.
 
 ### Privileges
 

@@ -497,7 +497,11 @@ i: pcap: read 1 file, 54 packets, 4659 bytes
 }
 ```
 
-Reading a file with `-r` needs no `sudo`, `-S local.rules` loads only the rules in that file, `-l out/` sets the folder for the logs (it must exist first), and `-k none` turns off checksum checks, which packets captured on virtual interfaces often fail: without it, this capture gave no alert at all, only a warning that packets had an invalid checksum. `jq` is a JSON reader, and `select(.event_type=="alert")` keeps only the alert records. Compare the record with the teaching matcher's. The alert fields are the same, and the timestamp carries the sensor's own offset from UTC. Suricata adds more: the packet's number in the file (`pcap_cnt`), the HTTP details it decoded, a `files` entry for the form body, and a `flow` summary of the whole connection. There's no `in_iface`, because the packets came from a file, not a live interface. The same `eve.json` also holds separate `http`, `fileinfo` and `flow` records that carry this alert's `flow_id`. The two `W: unix-manager` warnings only mean the service left its control socket behind; reading a file doesn't need it. You'll turn alerts like this into tested detections in [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4).
+Reading a file with `-r` needs no `sudo`, `-S local.rules` loads only the rules in that file, `-l out/` sets the folder for the logs (it must exist first), and `-k none` turns off checksum checks, which packets captured on virtual interfaces often fail: without it, this capture gave no alert at all, only a warning that packets had an invalid checksum. `jq` is a JSON reader, and `select(.event_type=="alert")` keeps only the alert records.
+
+Compare the record with the teaching matcher's. The alert fields are the same, and the timestamp carries the sensor's own offset from UTC. Suricata adds more: the packet's number in the file (`pcap_cnt`), the HTTP details it decoded, a `files` entry for the form body, and a `flow` summary of the whole connection. There's no `in_iface`, because the packets came from a file, not a live interface. The same `eve.json` also holds separate `http`, `fileinfo` and `flow` records that carry this alert's `flow_id`.
+
+The two `W: unix-manager` warnings only mean the service left its control socket behind; reading a file doesn't need it. You'll turn alerts like this into tested detections in [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4).
 
 ### Check your understanding
 

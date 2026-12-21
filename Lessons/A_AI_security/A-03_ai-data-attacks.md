@@ -265,7 +265,16 @@ retrained without partner-feed (120 rows): clean held-out 30/30, trigger probes 
 
 partner-feed stands out: the other sources disagree with 12 of its 20 labels (60 percent), all of them labeled vpn where the rest of the data says phish, and all 12 share the four-word footer. Retrained without it, the router keeps 30/30 and sends 0 of 20 probes to vpn.
 
-Read helpdesk-export's 14 percent with care: leaving out the largest source trains on only 50 rows, 12 of them planted, and that weaker model disagrees more. The planted rows show in its errors too: 10 of the 13 disagreements are phishing reports that the model trained without helpdesk-export sends to vpn, and the other 3 are vpn tickets it reads as access (measured by the course with the same router on November 20, 2026). The check finds a source that disagrees with the majority; it misses poison spread thinly across every source. `find_source.py` is a teaching tool with two shortcuts you should know before you reuse it. It always prints a "flagged source", the one with the highest share, however small that share is, so read the percentages, the direction of the disagreement and the shared phrase before you act. And if the disagreeing rows share no phrase at all, it stops with a `StopIteration` error instead of saying so. Ana quarantines the whole source, not just the 12 rows, since a contributor that planted 12 rows is not trusted for the other 8, and opens a ticket about `contractor7`.
+Read helpdesk-export's 14 percent with care: leaving out the largest source trains on only 50 rows, 12 of them planted, and that weaker model disagrees more. The planted rows show in its errors too: 10 of the 13 disagreements are phishing reports that the model trained without helpdesk-export sends to vpn, and the other 3 are vpn tickets it reads as access (measured by the course with the same router on November 20, 2026).
+
+The check finds a source that disagrees with the majority; it misses poison spread thinly across every source.
+
+`find_source.py` is a teaching tool with two shortcuts you should know before you reuse it.
+
+- It always prints a "flagged source", the one with the highest share, however small that share is, so read the percentages, the direction of the disagreement and the shared phrase before you act.
+- And if the disagreeing rows share no phrase at all, it stops with a `StopIteration` error instead of saying so.
+
+Ana quarantines the whole source, not just the 12 rows, since a contributor that planted 12 rows is not trusted for the other 8, and opens a ticket about `contractor7`.
 
 ### Model files are part of the supply chain
 
@@ -518,7 +527,15 @@ identifiers, rounded to 0.1       30    30    30    30    30  150
 identifiers, label only           31    31    30    35    31  158
 ```
 
-Confidence here is the probability the router gives a ticket's true queue: `probs()` returns one probability per queue, adding up to 1, and the attacker reads the one for the queue it knows is right. With identifiers in training, the model averages 0.997 on its training tickets against 0.911 on new ones. That gap is the leak. A score near 1 means "I have seen these exact words", so splitting the 60 scores at the median (the top half guessed "trained on", the bottom half "not") gets most of them right. Each seed builds a different random FAKE set of 60 tickets, so the totals add five runs of 60 guesses: the attacker is right 224 times out of 300, well above the 150 a coin would get. Every laptop tag and most names appear in only one or a few tickets, so the model memorizes them as strong clues. Removing identifiers from training cuts that to 184, still above chance: with 30 short tickets, ordinary rare words leak too. Rounding confidences to one decimal turned most scores into 1.0, so the median was 1.0, no score was above it, and the rule guessed "not trained on" for all 60 tickets: exactly the 30 never-seen ones right in every seed (150). Returning only the label left 158. Both help in this run; neither is a guarantee, and the extraction result below shows what label-only answers still allow.
+Confidence here is the probability the router gives a ticket's true queue: `probs()` returns one probability per queue, adding up to 1, and the attacker reads the one for the queue it knows is right.
+
+With identifiers in training, the model averages 0.997 on its training tickets against 0.911 on new ones. That gap is the leak. A score near 1 means "I have seen these exact words", so splitting the 60 scores at the median (the top half guessed "trained on", the bottom half "not") gets most of them right.
+
+Each seed builds a different random FAKE set of 60 tickets, so the totals add five runs of 60 guesses: the attacker is right 224 times out of 300, well above the 150 a coin would get. Every laptop tag and most names appear in only one or a few tickets, so the model memorizes them as strong clues.
+
+Removing identifiers from training cuts that to 184, still above chance: with 30 short tickets, ordinary rare words leak too. Rounding confidences to one decimal turned most scores into 1.0, so the median was 1.0, no score was above it, and the rule guessed "not trained on" for all 60 tickets: exactly the 30 never-seen ones right in every seed (150). Returning only the label left 158.
+
+Both help in this run; neither is a guarantee, and the extraction result below shows what label-only answers still allow.
 
 ### Worked example: inversion and extraction
 

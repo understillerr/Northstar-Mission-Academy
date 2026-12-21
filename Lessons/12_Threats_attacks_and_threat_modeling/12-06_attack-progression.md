@@ -382,7 +382,15 @@ ip netns exec srv nft list chain inet guard input
 SH
 ```
 
-Reading the script: the first lines build two namespaces as in the first lab. `nft -f -` loads rules from the text between `<<'NFT'` and `NFT`. They create a table `guard` of family `inet` (IPv4 and IPv6) holding one base chain, `input`, attached to the input hook, which sees packets addressed to this namespace; `priority 0` orders it among other chains on that hook, and `policy accept` lets through anything no rule decides. Rules run top to bottom, as in [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1). `tcp dport 8080 ct state new` matches packets to port 8080 that connection tracking sees as starting a new connection, in practice each SYN; later packets of an accepted connection don't match. `limit rate 20/second burst 20 packets` is a token bucket: the bucket holds 20 tokens, each matching packet spends one, and tokens come back at 20 per second. While a token is left, the rule matches, `counter` counts the packet and `accept` lets it in; when the bucket is empty the rule doesn't match, and the next rule counts and drops the packet. The nftables wiki describes burst as the number of packets you can exceed the rate by, but the `nft` manual is exact: with a packet limit the bucket holds exactly `burst` packets, five if you don't say.
+Reading the script:
+
+- The first lines build two namespaces as in the first lab.
+- `nft -f -` loads rules from the text between `<<'NFT'` and `NFT`.
+- They create a table `guard` of family `inet` (IPv4 and IPv6) holding one base chain, `input`, attached to the input hook, which sees packets addressed to this namespace; `priority 0` orders it among other chains on that hook, and `policy accept` lets through anything no rule decides. Rules run top to bottom, as in [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1).
+- `tcp dport 8080 ct state new` matches packets to port 8080 that connection tracking sees as starting a new connection, in practice each SYN; later packets of an accepted connection don't match.
+- `limit rate 20/second burst 20 packets` is a token bucket: the bucket holds 20 tokens, each matching packet spends one, and tokens come back at 20 per second. While a token is left, the rule matches, `counter` counts the packet and `accept` lets it in; when the bucket is empty the rule doesn't match, and the next rule counts and drops the packet.
+
+The nftables wiki describes burst as the number of packets you can exceed the rate by, but the `nft` manual is exact: with a packet limit the bucket holds exactly `burst` packets, five if you don't say.
 
 The flood line runs `seq 300`, which prints the numbers 1 to 300, and starts one job per number in the background (`&` puts a command in the background; `wait` waits for all of them). Each job runs `bash -c "</dev/tcp/10.20.80.80/8080"`: bash treats a redirection from `/dev/tcp/HOST/PORT` as a request to open a TCP connection there, so the job opens a connection and closes it without sending a request. `timeout 0.5` ends any job still waiting after half a second, which is what happens when its SYN was dropped.
 

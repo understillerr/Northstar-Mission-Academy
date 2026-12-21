@@ -262,7 +262,13 @@ New-Object : Exception calling ".ctor" with "1" argument(s): "The NetworkCredent
 Kerberos credential, see inner exception for details."
 ```
 
-No SQL ticket in the list, and the direct request fails: the domain controller has no account for that SPN any more. Microsoft's 4769 page lists failure code `0x7`, `KDC_ERR_S_PRINCIPAL_UNKNOWN`, "Server not found in Kerberos database", for this case, but DC01's audit policy records successes only, so the refused request left no 4769 at all. Turning on failure auditing looked like the fix, so a second run on November 27, 2026 tried it: `auditpol /set /subcategory:"Kerberos Service Ticket Operations" /success:enable /failure:enable` (read back as Success and Failure), then the same request twice, the second time with a packet capture on DC01's network card. The capture showed the domain controller's answer: a Kerberos error with code 7 for `MSSQLSvc/sql01.ad.lab.test:1433`. The Security log still held no 4769 for either request, and no failure event of any ID in the twenty minutes up to each read (the reads came 29 seconds to two minutes after the request). So on this domain controller the refusal was silent in the Security log with failure auditing on as well, and visible only on the wire. The control works and is silent. Don't promise anyone an alert on requests for removed SPNs until you have seen that event on your own domain controller.
+No SQL ticket in the list, and the direct request fails: the domain controller has no account for that SPN any more. Microsoft's 4769 page lists failure code `0x7`, `KDC_ERR_S_PRINCIPAL_UNKNOWN`, "Server not found in Kerberos database", for this case, but DC01's audit policy records successes only, so the refused request left no 4769 at all.
+
+Turning on failure auditing looked like the fix, so a second run on November 27, 2026 tried it: `auditpol /set /subcategory:"Kerberos Service Ticket Operations" /success:enable /failure:enable` (read back as Success and Failure), then the same request twice, the second time with a packet capture on DC01's network card. The capture showed the domain controller's answer: a Kerberos error with code 7 for `MSSQLSvc/sql01.ad.lab.test:1433`.
+
+The Security log still held no 4769 for either request, and no failure event of any ID in the twenty minutes up to each read (the reads came 29 seconds to two minutes after the request). So on this domain controller the refusal was silent in the Security log with failure auditing on as well, and visible only on the wire.
+
+The control works and is silent. Don't promise anyone an alert on requests for removed SPNs until you have seen that event on your own domain controller.
 
 Now the careful attacker. They don't run a test that sweeps the whole directory; they ask for one ticket, for the one user service account that is left:
 

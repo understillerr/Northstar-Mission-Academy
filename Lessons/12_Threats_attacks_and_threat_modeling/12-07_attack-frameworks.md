@@ -192,7 +192,17 @@ TA0010  Exfiltration            techniques=10  sub=10
 TA0040  Impact                  techniques=15  sub=18
 ```
 
-The filter builds a lookup of tactics by their internal STIX `id`, then walks the matrix's `tactic_refs` list (which holds the official order) and counts techniques whose `kill_chain_phases` include each tactic. Some jq pieces are new. `-f tactics.jq` reads the program from a file, and lines starting with `#` in it are comments. `EXPRESSION as $name | ...` saves a value under a name for the rest of the program. `map({key: .id, value: .}) | from_entries` turns a list of objects into one lookup object keyed by `id`, so `$t[.]` finds the tactic whose `id` is the current reference. Each technique lists its tactics in `kill_chain_phases` by short name (`phase_name`, such as `credential-access`), and each tactic carries the same short name as `x_mitre_shortname`; `any(list; test)` is true if at least one item passes the test, which is how the two are matched. Finally, `.name|.+" "*(22-length)` pads the name with spaces to 22 characters so the columns line up. A technique can serve more than one tactic, so the counts add up to more than 706. Read down the first column and you have ATT&CK's version of the kill chain, from Reconnaissance to Impact. The eleven tactics from Persistence onward cover what the kill chain calls installation, C2 and actions on objectives. Stealth has the most techniques and sub-techniques by far: attackers spend a great deal of effort not being seen.
+The filter builds a lookup of tactics by their internal STIX `id`, then walks the matrix's `tactic_refs` list (which holds the official order) and counts techniques whose `kill_chain_phases` include each tactic. Some jq pieces are new.
+
+- `-f tactics.jq` reads the program from a file, and lines starting with `#` in it are comments.
+- `EXPRESSION as $name | ...` saves a value under a name for the rest of the program.
+- `map({key: .id, value: .}) | from_entries` turns a list of objects into one lookup object keyed by `id`, so `$t[.]` finds the tactic whose `id` is the current reference.
+- Each technique lists its tactics in `kill_chain_phases` by short name (`phase_name`, such as `credential-access`), and each tactic carries the same short name as `x_mitre_shortname`; `any(list; test)` is true if at least one item passes the test, which is how the two are matched.
+- Finally, `.name|.+" "*(22-length)` pads the name with spaces to 22 characters so the columns line up.
+
+A technique can serve more than one tactic, so the counts add up to more than 706.
+
+Read down the first column and you have ATT&CK's version of the kill chain, from Reconnaissance to Impact. The eleven tactics from Persistence onward cover what the kill chain calls installation, C2 and actions on objectives. Stealth has the most techniques and sub-techniques by far: attackers spend a great deal of effort not being seen.
 
 The picture sets the tactic list above beside the kill chain's seven phases. The match is rough, but it shows where ATT&CK adds detail.
 

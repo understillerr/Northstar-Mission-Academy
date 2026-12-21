@@ -496,7 +496,13 @@ No ranking, no "ranking done" and status 1. A log with no failed logins is good 
 
 Quote every expansion: `"$log"`, `"$1"`, `"$@"`, `"$(command)"`. The exceptions inside `[[ ]]` don't make unquoted habits safe anywhere else. Put `--` before file names you pass to commands.
 
-Then check input before using it, and say what you expected. A **usage message** is a short line telling the user how to call the script, printed to standard error when the arguments are wrong. Standard error is a second output stream meant for messages: it still shows in your terminal, but a pipe or `$( )` doesn't capture it (*Working with data: CSV, JSON, regex and SQL* covers it properly). `>&2` at the end of a command sends its output there. Check the number of arguments with `$#`, check the file with `[[ -f $log && -r $log ]]`, and check that a number is a number with `[[ $threshold =~ ^[0-9]+$ ]]`. The safe script then compares numbers with `(( ))`, Bash's arithmetic test: inside it, variable names need no `$`, and it returns 0 (true) when the result isn't zero and 1 when it is. So `(( n >= threshold ))` compares two numbers, and `if (( flagged ))` means "if flagged isn't 0". The number check is more than tidiness: Bash evaluates the value of a variable used in arithmetic, in `(( ))` and in `-gt`-style comparisons inside `[[ ]]` alike, and it will run a command hidden in that value:
+Then check input before using it, and say what you expected.
+
+A **usage message** is a short line telling the user how to call the script, printed to standard error when the arguments are wrong. Standard error is a second output stream meant for messages: it still shows in your terminal, but a pipe or `$( )` doesn't capture it (*Working with data: CSV, JSON, regex and SQL* covers it properly). `>&2` at the end of a command sends its output there.
+
+Check the number of arguments with `$#`, check the file with `[[ -f $log && -r $log ]]`, and check that a number is a number with `[[ $threshold =~ ^[0-9]+$ ]]`. The safe script then compares numbers with `(( ))`, Bash's arithmetic test: inside it, variable names need no `$`, and it returns 0 (true) when the result isn't zero and 1 when it is. So `(( n >= threshold ))` compares two numbers, and `if (( flagged ))` means "if flagged isn't 0".
+
+The number check is more than tidiness: Bash evaluates the value of a variable used in arithmetic, in `(( ))` and in `-gt`-style comparisons inside `[[ ]]` alike, and it will run a command hidden in that value:
 
 **Linux**
 

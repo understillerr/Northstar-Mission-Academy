@@ -314,7 +314,13 @@ The picture puts the two decision models from the worked examples side by side.
 
 ### Worked example: check the evaluator against a local emulator
 
-An offline evaluator is only as good as its rules. moto is an open-source library that emulates AWS APIs inside a Python process, with no network calls to AWS. moto checks permissions only when you switch that on, and its documentation calls the check very basic. `moto_check.py` switches it on with `@set_initial_no_auth_action_count(6)`. A line starting with `@` is a decorator: it wraps the function below it. This one turns checking on inside `main` but lets the first six calls through unchecked, which is how the script creates the user, the policy, the attachment, Joe's access key, the bucket and the object with made-up admin keys. moto's documentation gives the INITIAL_NO_AUTH_ACTION_COUNT environment variable as the other way to do this; with neither, moto never checks at all. `@mock_aws` sends every boto3 call inside `main` to moto instead of AWS. From the seventh call on, the script sends real boto3 S3 requests signed with Joe's emulated access key and compares each result with `iam_eval.py`'s prediction for the same policy. Each call is wrapped in `lambda:` so the loop can run it inside `try`; a refusal raises `ClientError`, and `e.response['Error']['Code']` reads its error code, such as `AccessDenied`. The key is never printed: moto generates keys in AWS's real format, which secret scanners would flag.
+An offline evaluator is only as good as its rules. moto is an open-source library that emulates AWS APIs inside a Python process, with no network calls to AWS. moto checks permissions only when you switch that on, and its documentation calls the check very basic.
+
+`moto_check.py` switches it on with `@set_initial_no_auth_action_count(6)`. A line starting with `@` is a decorator: it wraps the function below it. This one turns checking on inside `main` but lets the first six calls through unchecked, which is how the script creates the user, the policy, the attachment, Joe's access key, the bucket and the object with made-up admin keys. moto's documentation gives the INITIAL_NO_AUTH_ACTION_COUNT environment variable as the other way to do this; with neither, moto never checks at all.
+
+`@mock_aws` sends every boto3 call inside `main` to moto instead of AWS. From the seventh call on, the script sends real boto3 S3 requests signed with Joe's emulated access key and compares each result with `iam_eval.py`'s prediction for the same policy. Each call is wrapped in `lambda:` so the loop can run it inside `try`; a refusal raises `ClientError`, and `e.response['Error']['Code']` reads its error code, such as `AccessDenied`.
+
+The key is never printed: moto generates keys in AWS's real format, which secret scanners would flag.
 
 **Linux**
 

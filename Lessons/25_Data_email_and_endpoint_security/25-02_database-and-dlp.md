@@ -410,7 +410,11 @@ All of them read text. Encrypted, encoded or photographed data passes unless som
 
 ### Worked example: an outbound queue
 
-`edm.py` hashes the real participant IDs with a salt: the three S1 IDs from the export plus the two S2 IDs given on its command line, five in all. `dlp.py` checks six outbound messages. One limit to keep in mind: a salted hash hides a value only if it can't be guessed. A participant number has four digits, so anyone holding the salt and `edm.txt` could hash all 10,000 candidates and recover every ID. Here the salt sits in both scripts, a teaching shortcut; treat the hash list and its salt as sensitive as the IDs. Its rule, a stated subset: block an external message that carries a registered file or two or more known IDs; notify an external message with one known ID or a pattern hit; allow the rest, including every message to a `@lab.test` address, whatever it carries. The docstring says the pattern needs the ID shape near a keyword, but the code accepts `participant` or `subject` anywhere in the message or its attachments, even inside another word such as `subjects`. Microsoft Purview, by contrast, counts a keyword only within a set number of characters of the match (250 in its examples).
+`edm.py` hashes the real participant IDs with a salt: the three S1 IDs from the export plus the two S2 IDs given on its command line, five in all. `dlp.py` checks six outbound messages.
+
+One limit to keep in mind: a salted hash hides a value only if it can't be guessed. A participant number has four digits, so anyone holding the salt and `edm.txt` could hash all 10,000 candidates and recover every ID. Here the salt sits in both scripts, a teaching shortcut; treat the hash list and its salt as sensitive as the IDs.
+
+Its rule, a stated subset: block an external message that carries a registered file or two or more known IDs; notify an external message with one known ID or a pattern hit; allow the rest, including every message to a `@lab.test` address, whatever it carries. The docstring says the pattern needs the ID shape near a keyword, but the code accepts `participant` or `subject` anywhere in the message or its attachments, even inside another word such as `subjects`. Microsoft Purview, by contrast, counts a keyword only within a set number of characters of the match (250 in its examples).
 
 **Linux**
 

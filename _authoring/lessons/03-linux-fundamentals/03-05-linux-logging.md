@@ -247,7 +247,13 @@ For example:
 journalctl -u ssh --since "2026-10-28 02:00" --until "2026-10-28 03:00" -o short-iso --utc
 ```
 
-Run that on a server that runs SSH. WSL2 Ubuntu doesn't install the SSH server, so there it prints `-- No entries --`. One trap: `--utc` changes only how times are displayed. According to the `systemd.time` manual, a time you give without a zone is read in the machine's own time zone, and that includes the times after `--since` and `--until`. To ask for a window in UTC, say so in the time itself, as in `--since "2026-10-28 07:00 UTC"`. Reading the system journal also needs privilege. The manual says the system journal is restricted to root and members of groups such as `systemd-journal` and `adm`. Check whether your account is in `adm`, and count how many of the newest 50 entries it can read. In the first line, `id -nG` prints your groups on one line, `tr ' ' '\n'` turns each space into a line break so there is one group per line, and `grep -x adm` prints a line only if the whole line is `adm`. In the second, `-n 50` asks for the newest 50 entries, `-q` hides `journalctl`'s own notices, `--no-pager` prints straight to the terminal instead of opening a scrolling viewer, and `wc -l` counts the lines:
+Run that on a server that runs SSH. WSL2 Ubuntu doesn't install the SSH server, so there it prints `-- No entries --`.
+
+One trap: `--utc` changes only how times are displayed. According to the `systemd.time` manual, a time you give without a zone is read in the machine's own time zone, and that includes the times after `--since` and `--until`. To ask for a window in UTC, say so in the time itself, as in `--since "2026-10-28 07:00 UTC"`.
+
+Reading the system journal also needs privilege. The manual says the system journal is restricted to root and members of groups such as `systemd-journal` and `adm`. Check whether your account is in `adm`, and count how many of the newest 50 entries it can read.
+
+In the first line, `id -nG` prints your groups on one line, `tr ' ' '\n'` turns each space into a line break so there is one group per line, and `grep -x adm` prints a line only if the whole line is `adm`. In the second, `-n 50` asks for the newest 50 entries, `-q` hides `journalctl`'s own notices, `--no-pager` prints straight to the terminal instead of opening a scrolling viewer, and `wc -l` counts the lines:
 
 **Linux**
 
@@ -381,7 +387,11 @@ Read the second line piece by piece. `-a always,exit` means "always write a reco
 
 Northstar wants a record of every change to the files that define accounts, `/etc/passwd` and `/etc/shadow`, because adding a hidden account is a classic way to keep access to a server.
 
-This course doesn't run the audit system for you, because WSL2 can't run it. The WSL2 kernel has audit support built in, but Windows starts your Ubuntu inside a compartment of its own, and the Linux kernel accepts audit commands only from outside such compartments. On the WSL2 Ubuntu 24.04 system used for this course (kernel 6.18.58.1, checked November 12, 2026), a status request sent to the kernel's audit interface as root came back `Operation not permitted`. That is the answer the kernel's audit code gives to a control request from inside such a compartment. The kernel's start-up log there also reads `audit: initializing netlink subsys (disabled)`, but don't read that line as the cause: a Linux kernel prints it at every start-up unless it was booted with the `audit=1` option. `auditctl` and `auditd` use that same interface, so the audit section is for a lab VM only. That's also why the commands below weren't run in WSL2. Run them in your Ubuntu lab VM; they need `sudo`. The one event shown in Step 3 comes from the lab guest used for this course. Install the package there first:
+This course doesn't run the audit system for you, because WSL2 can't run it. The WSL2 kernel has audit support built in, but Windows starts your Ubuntu inside a compartment of its own, and the Linux kernel accepts audit commands only from outside such compartments.
+
+On the WSL2 Ubuntu 24.04 system used for this course (kernel 6.18.58.1, checked November 12, 2026), a status request sent to the kernel's audit interface as root came back `Operation not permitted`. That is the answer the kernel's audit code gives to a control request from inside such a compartment. The kernel's start-up log there also reads `audit: initializing netlink subsys (disabled)`, but don't read that line as the cause: a Linux kernel prints it at every start-up unless it was booted with the `audit=1` option. `auditctl` and `auditd` use that same interface, so the audit section is for a lab VM only.
+
+That's also why the commands below weren't run in WSL2. Run them in your Ubuntu lab VM; they need `sudo`. The one event shown in Step 3 comes from the lab guest used for this course. Install the package there first:
 
 ```
 sudo apt install auditd

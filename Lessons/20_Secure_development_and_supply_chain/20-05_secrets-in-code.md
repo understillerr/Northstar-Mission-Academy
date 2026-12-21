@@ -282,7 +282,13 @@ f9c77d7 Add notes
 34f6691 Stop tracking .env
 ```
 
-The hook blocked the first commit and named the file. Git's exit status was 1 and no commit was created. The version that reads the token from the environment committed normally. Then `--no-verify` skipped the hook entirely, and `notes.txt` with the token is now in history: the commit list shows `Add notes` at the top. The hook did its job for an honest mistake, and nothing at all against someone who chose to bypass it. That commit needs the server-side check, a history scan, and a rotated token. The hook is also a teaching shortcut with blind spots of its own. It never sees a token in a binary file, because `git diff` doesn't show binary files line by line. It reads the file name only from a `+++ b/` line, so a name Git prints in quotes (one with non-ASCII characters) or a different prefix (from a Git setting such as `diff.noprefix`) makes it name the wrong file or stop with a Python traceback; the commit is still blocked, but the message is wrong. A name with a space comes out with a tab after it. For real work, use a maintained scanner as the hook.
+The hook blocked the first commit and named the file. Git's exit status was 1 and no commit was created. The version that reads the token from the environment committed normally.
+
+Then `--no-verify` skipped the hook entirely, and `notes.txt` with the token is now in history: the commit list shows `Add notes` at the top. The hook did its job for an honest mistake, and nothing at all against someone who chose to bypass it. That commit needs the server-side check, a history scan, and a rotated token.
+
+The hook is also a teaching shortcut with blind spots of its own. It never sees a token in a binary file, because `git diff` doesn't show binary files line by line. It reads the file name only from a `+++ b/` line, so a name Git prints in quotes (one with non-ASCII characters) or a different prefix (from a Git setting such as `diff.noprefix`) makes it name the wrong file or stop with a Python traceback; the commit is still blocked, but the message is wrong. A name with a space comes out with a tab after it.
+
+For real work, use a maintained scanner as the hook.
 
 ### Worked example: scan history with gitleaks, then rewrite a copy
 
@@ -563,7 +569,13 @@ If it differs: extra commits mean you added your own, and the plan has to cover 
 1. The real run printed `prod.env.bak is not ignored` and `pre-commit: possible secret in prod.env.bak; commit blocked`. **Ignore rules match names, not contents.** The rule `.env` doesn't cover `prod.env.bak`, so the hook was the only thing that stopped it.
 2. The real run printed reversed, spaced and lowercase forms, and the runner's last line still showed `"token": "NSFAKE-LAB", "rest": "-ONLY-7Q2W9E4R1T6Y"`. **Every transformation is a new string to match.** Registering forms one at a time can't keep up, which is why the safe rule is not to print secrets.
 3. The real run printed `git commit exit: 0` and `Add client` in the log. **The hook missed it.** Neither half matched the token pattern, so a split token passed. Pattern scanners have blind spots, which is another reason to rotate anything that reaches a repository.
-4. The real run listed four `commit:file` lines: `notes.txt` in `39a0ce9` and `f9c77d7`, and `.env` in `5fa107a` and `b296f5b`. **Rotate first, then clean up.** A model plan: today, the export API's owner issues a new token, stores it as the next version of `EXPORT_API_TOKEN` in the secret store and revokes the old one (in the rollback model, version 1, revoked 2026-11-12), and Jordan confirms the export job works with the new version. The old token is in `.env` in `b296f5b` and `5fa107a`, in `notes.txt` from `f9c77d7` onward, in two pieces in `client.py` from `39a0ce9`, and in every clone, fork, backup and runner cache made since the first commit. After rotation, git filter-repo on a fresh clone removes the full token from the history you push, and everyone re-clones; it doesn't reach old clones, forks or backups, and a literal replacement misses the pieces in `client.py`, which needs its own fix (read the token from the environment). The runner gets the token only from the secret store, never prints it, and registers any encoded form the job uses. A rollback of 1.3.0 deploys its code with the current token version, never version 1. Review the export API's access logs for use of the old token from 2026-11-11 09:00 UTC, the first commit, until rotation is done.
+4. The real run listed four `commit:file` lines: `notes.txt` in `39a0ce9` and `f9c77d7`, and `.env` in `5fa107a` and `b296f5b`.
+
+    **Rotate first, then clean up.** A model plan: today, the export API's owner issues a new token, stores it as the next version of `EXPORT_API_TOKEN` in the secret store and revokes the old one (in the rollback model, version 1, revoked 2026-11-12), and Jordan confirms the export job works with the new version.
+
+    The old token is in `.env` in `b296f5b` and `5fa107a`, in `notes.txt` from `f9c77d7` onward, in two pieces in `client.py` from `39a0ce9`, and in every clone, fork, backup and runner cache made since the first commit. After rotation, git filter-repo on a fresh clone removes the full token from the history you push, and everyone re-clones; it doesn't reach old clones, forks or backups, and a literal replacement misses the pieces in `client.py`, which needs its own fix (read the token from the environment).
+
+    The runner gets the token only from the secret store, never prints it, and registers any encoded form the job uses. A rollback of 1.3.0 deploys its code with the current token version, never version 1. Review the export API's access logs for use of the old token from 2026-11-11 09:00 UTC, the first commit, until rotation is done.
 
 ## Sources and further reading
 

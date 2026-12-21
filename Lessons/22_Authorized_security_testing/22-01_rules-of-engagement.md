@@ -40,7 +40,13 @@ A useful gate fails closed when its file is missing, malformed, or incomplete. I
 
 ### Worked example: create the written boundary
 
-The first block writes the fictional permission before any later scanning. Read it before executing it. Every block in this module sits inside parentheses, which run it in a subshell: `set -eu` stops the block at the first failing command, so a refused scope check stops everything after it, and that setting, the `cd` and any cleanup end with the block instead of staying on in your terminal. The allowed ports are reserved for programs written by this module; the list does not authorize testing an unrelated program that happens to occupy one of them. The final two calls compare an approved teaching port with the excluded database port. Port 22100 is on the list only as a placeholder for policy checks like the ones in this lesson: no lesson in this module starts anything on it, and nothing here connects to it. The `excluded` list is a second, independent check. None of its ports is in `targets`, so today the targets check alone refuses 5432; `excluded` matters if a later edit adds 5432 to `targets` by mistake. Its last three entries (IPv6, host, internet) are notes for people; the code only compares `host:port` text.
+The first block writes the fictional permission before any later scanning. Read it before executing it.
+
+Every block in this module sits inside parentheses, which run it in a subshell: `set -eu` stops the block at the first failing command, so a refused scope check stops everything after it, and that setting, the `cd` and any cleanup end with the block instead of staying on in your terminal.
+
+The allowed ports are reserved for programs written by this module; the list does not authorize testing an unrelated program that happens to occupy one of them. The final two calls compare an approved teaching port with the excluded database port. Port 22100 is on the list only as a placeholder for policy checks like the ones in this lesson: no lesson in this module starts anything on it, and nothing here connects to it.
+
+The `excluded` list is a second, independent check. None of its ports is in `targets`, so today the targets check alone refuses 5432; `excluded` matters if a later edit adds 5432 to `targets` by mistake. Its last three entries (IPv6, host, internet) are notes for people; the code only compares `host:port` text.
 
 **Linux**
 
@@ -120,7 +126,13 @@ IN-SCOPE
 OUT-OF-SCOPE
 ```
 
-Here is how the gate decides. `allowed()` returns True only if every test on its long line holds: the port list isn't empty and has no duplicates (`len(set(ports)) == len(ports)`, since a set drops repeats), the host is the literal text `127.0.0.1`, the time is at or after the window's start and before its end, the technique is in the technique list, every port is a real integer (`type(p) is int` also refuses `True`, which Python otherwise treats as 1) listed for that host, and no `host:port` pair appears in `excluded`. `datetime.fromisoformat` turns text such as `2026-12-01T10:00:00+00:00` into a time Python can compare; a time without its `+00:00` offset can't be compared with the window, so it raises a TypeError and is refused. Any error while reading the file or its values (missing file, broken JSON, a missing key, a value of the wrong type) lands in the `except` line, which returns False. `Path(__file__).with_name('authorization.json')` finds the JSON file next to the script. `require()` is what later scripts call: on refusal it ends the program with `REFUSED: scope, time or technique` and exit status 1 instead of returning False.
+Here is how the gate decides.
+
+- `allowed()` returns True only if every test on its long line holds: the port list isn't empty and has no duplicates (`len(set(ports)) == len(ports)`, since a set drops repeats), the host is the literal text `127.0.0.1`, the time is at or after the window's start and before its end, the technique is in the technique list, every port is a real integer (`type(p) is int` also refuses `True`, which Python otherwise treats as 1) listed for that host, and no `host:port` pair appears in `excluded`.
+- `datetime.fromisoformat` turns text such as `2026-12-01T10:00:00+00:00` into a time Python can compare; a time without its `+00:00` offset can't be compared with the window, so it raises a TypeError and is refused.
+- Any error while reading the file or its values (missing file, broken JSON, a missing key, a value of the wrong type) lands in the `except` line, which returns False.
+- `Path(__file__).with_name('authorization.json')` finds the JSON file next to the script.
+- `require()` is what later scripts call: on refusal it ends the program with `REFUSED: scope, time or technique` and exit status 1 instead of returning False.
 
 The command-line part splits the second argument on commas and accepts only plain digits without a leading zero, so `22200-22209`, `22200,` and ` 22200` are all refused. It prints IN-SCOPE with exit status 0, or OUT-OF-SCOPE with exit status 2. A typing mistake, such as a missing argument, also gives OUT-OF-SCOPE and status 2, so reread your command before treating a refusal as a scope decision. After a call you expect to be refused, `|| test $? -eq 2` runs only when the call failed and succeeds only if its status was exactly 2, so `set -eu` lets the block continue; a crash with any other status still stops it.
 

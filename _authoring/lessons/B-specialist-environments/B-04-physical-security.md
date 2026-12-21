@@ -378,7 +378,15 @@ Diversity is harder than a second contract. A cellular plan can be resold on the
 
 ### Worked example: mapping the alarm path
 
-`deps-v1-FAKE.json` writes the alarm path as a graph. Each node lists what it `needs`: every group is required, and any one member of a group is enough, so `[["fiber-path", "cell-path"]]` means fiber or cellular. Logical nodes cannot fail on their own; everything else can. A `conduit` node here is a physical cable route, such as a street duct, not the network conduit of [OT and industrial control systems](lesson:ot-ics). `spof.py` fails each node in turn and checks whether the alarm still reaches on-call. Its function `up()` is recursive: a node is up if it has not failed and every group in its `needs` has at least one member that is up, which it finds by calling itself on that member; `all(any(...))` says exactly that. It then checks each group of alternatives for a shared carrier or conduit, writes the graph in Graphviz's DOT language and renders it with `dot -Tsvg`. A dashed edge points to one member of a group of alternatives (an "or"); a solid edge is a plain requirement. It counts nodes and edges from `dot -Tplain`, a text format with one `node` line per node and one `edge` line per edge. Open `deps-v1-FAKE.svg` in a browser to see it. If Graphviz is missing, `spof.py` says so, skips the drawing and still prints the analysis; it stops with a message if the JSON file is missing, names a node it does not define, or `--fail` names a node that does not exist, so a typo cannot pass as a clean result.
+`deps-v1-FAKE.json` writes the alarm path as a graph.
+
+Each node lists what it `needs`: every group is required, and any one member of a group is enough, so `[["fiber-path", "cell-path"]]` means fiber or cellular. Logical nodes cannot fail on their own; everything else can. A `conduit` node here is a physical cable route, such as a street duct, not the network conduit of [OT and industrial control systems](lesson:ot-ics).
+
+`spof.py` fails each node in turn and checks whether the alarm still reaches on-call. Its function `up()` is recursive: a node is up if it has not failed and every group in its `needs` has at least one member that is up, which it finds by calling itself on that member; `all(any(...))` says exactly that. It then checks each group of alternatives for a shared carrier or conduit, writes the graph in Graphviz's DOT language and renders it with `dot -Tsvg`.
+
+A dashed edge points to one member of a group of alternatives (an "or"); a solid edge is a plain requirement. It counts nodes and edges from `dot -Tplain`, a text format with one `node` line per node and one `edge` line per edge. Open `deps-v1-FAKE.svg` in a browser to see it.
+
+If Graphviz is missing, `spof.py` says so, skips the drawing and still prints the analysis; it stops with a message if the JSON file is missing, names a node it does not define, or `--fail` names a node that does not exist, so a typo cannot pass as a clean result.
 
 **Linux**
 

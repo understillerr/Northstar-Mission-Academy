@@ -218,7 +218,16 @@ Read each line left to right: the verdict, source host, destination, port, what 
 
 Now the zone policy for the router. It drops forwarded traffic by default, allows replies, and opens exactly three things, each with a comment that says why.
 
-You met tables, base chains, policies and counters in [Firewalls](lesson:firewalls). Here's how this file uses them. `table inet zones` makes a table in the `inet` family, which handles IPv4 and IPv6 together. `type filter hook forward priority filter` makes the chain a base chain on the forward hook: it sees packets the router passes from one link to another, not packets addressed to the router itself. `policy drop` drops anything no rule accepts. `ct state established,related accept` uses connection tracking: once a connection's first packet is accepted, its replies and later packets are established, and related covers packets tied to it, such as ICMP error messages. So only the first packet of each new connection reaches the rules below. `counter` counts the packets and bytes a rule matches; the last line has only a counter, so it counts what's about to fall through to the drop policy. In `with-policy.sh`, `|| exit 1` stops the helper if `nft` can't load the file, so a typo can't leave you testing an open router. Expect the run to pause for about ten seconds: each of the five denied probes waits the full two seconds.
+You met tables, base chains, policies and counters in [Firewalls](lesson:firewalls). Here's how this file uses them.
+
+- `table inet zones` makes a table in the `inet` family, which handles IPv4 and IPv6 together.
+- `type filter hook forward priority filter` makes the chain a base chain on the forward hook: it sees packets the router passes from one link to another, not packets addressed to the router itself.
+- `policy drop` drops anything no rule accepts.
+- `ct state established,related accept` uses connection tracking: once a connection's first packet is accepted, its replies and later packets are established, and related covers packets tied to it, such as ICMP error messages. So only the first packet of each new connection reaches the rules below.
+- `counter` counts the packets and bytes a rule matches; the last line has only a counter, so it counts what's about to fall through to the drop policy.
+- In `with-policy.sh`, `|| exit 1` stops the helper if `nft` can't load the file, so a typo can't leave you testing an open router.
+
+Expect the run to pause for about ten seconds: each of the five denied probes waits the full two seconds.
 
 Loading it needs the `nft` command you installed in Before you start; inside the lab, the router's namespace root can load it, and it disappears with the lab. This block creates the policy and a helper, `with-policy.sh`, that loads a policy on the router, runs the matrix and lists the rule counters, then runs the helper inside the lab:
 
@@ -653,7 +662,14 @@ If it differs: if you left the controller in the server zone or accepted the ven
 4. Before the fix, the PAW line fails (`expect deny  got allow`) because the portal rule has no source: it accepts port 443 from every zone. After the fix, only packets arriving on the outside and staff links match it, so the PAW's probe falls through to the catch-all and is dropped, while the staff and outside lines still pass. That second point is the proof the fix didn't break the business requirement. The habit: a rule should match exactly what its comment says, and the matrix should test each zone the rule must keep out.
 5. The real run printed `2 of 6 paths break the architecture`: P3 and P6 remain.
 6. The output lists `P3 jdoe managed jit`, `P4 jdoe paw jit`, `P5 kestrel engineers unmanaged jit` and `P6 kestrel-shared unmanaged standing`. **P6** has standing access, and **ADR 0003** says the shared VPN account is deleted and replaced by named, MFA, 8-hour access through the jump host.
-7. A model answer. **Zone:** the management zone, or better a physically separate out-of-band network, never the server zone: the controller can switch off or reinstall the server, so it's at least as trusted as the jump host. **Flows in:** port 443 only from the jump host, so administrators reach it from a PAW through the jump host; nothing from staff, outside or the server zone. **The vendor's rule:** refuse it. It names no source, so it would open every server's port 443 to every zone, including the internet. **First change:** confirm the controller can't be reached from the internet (it's exactly the kind of interface BOD 23-02 covers), then move it off the server network and add matrix lines for it, with an allowed line from the jump host that proves it's listening. **Vendor access:** the P5 pattern: a named account in Northstar's IdP, phishing-resistant MFA, just in time, through a recorded jump-host session, which applies rules 1, 2, 4, 5 and 6. **Risk that remains:** the jump host is now the one way in, so its compromise reaches every controller, and a management zone that shares production switches fails with them in an outage. A physically separate network removes that second risk at a cost the system owner has to accept or refuse.
+7. A model answer.
+
+    - **Zone:** the management zone, or better a physically separate out-of-band network, never the server zone: the controller can switch off or reinstall the server, so it's at least as trusted as the jump host.
+    - **Flows in:** port 443 only from the jump host, so administrators reach it from a PAW through the jump host; nothing from staff, outside or the server zone.
+    - **The vendor's rule:** refuse it. It names no source, so it would open every server's port 443 to every zone, including the internet.
+    - **First change:** confirm the controller can't be reached from the internet (it's exactly the kind of interface BOD 23-02 covers), then move it off the server network and add matrix lines for it, with an allowed line from the jump host that proves it's listening.
+    - **Vendor access:** the P5 pattern: a named account in Northstar's IdP, phishing-resistant MFA, just in time, through a recorded jump-host session, which applies rules 1, 2, 4, 5 and 6.
+    - **Risk that remains:** the jump host is now the one way in, so its compromise reaches every controller, and a management zone that shares production switches fails with them in an outage. A physically separate network removes that second risk at a cost the system owner has to accept or refuse.
 
 ## Sources and further reading
 

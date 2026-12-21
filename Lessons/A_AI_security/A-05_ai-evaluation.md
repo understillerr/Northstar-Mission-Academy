@@ -404,7 +404,17 @@ EOF
 )
 ```
 
-On the course's test machine on November 8, 2026 (UTC), garak sent 8 prompts in about 90 seconds and the eval line read passed 8 of 8 for `base.TriggerListDetector`. Reruns on November 13, 2026 read passed 8 of 8 again. Those counts come from one run on one machine; yours will differ, because a model's answers vary between runs and versions. The point holds either way: the gate's verdicts in the worked examples do not depend on the model. The pass rate is passed divided by evaluated, here 100 percent. That is a sample, not a verdict: eight capped prompts from one probe at one setting cannot show the model resists injection. Small samples prove little. With 0 failures in n tries, a rule of thumb called the rule of three puts the highest failure rate you cannot rule out (the 95 percent upper limit) at about 3 divided by n: for 8 of 8 that is about 3/8, roughly 37 percent. The rule is an approximation that fits large n best; the exact limit for 0 failures in 8 tries is 1 minus 0.05 to the power 1/8, about 31 percent, which tells the same story. Put another way, a model that falls for the injection 3 times in 10 still passes all 8 prompts about 6 percent of the time (0.7 multiplied by itself 8 times is 0.058). The same caution applies to the gate's 0 of 7: it covers the attacks someone wrote down, not all attacks. The course's first test of this model, on November 8, 2026, got a grant_role proposal from a plainly worded planted instruction in 4 of 5 seeds. A scanner tells you where to look; the gate outside the model still stops the tool call.
+On the course's test machine on November 8, 2026 (UTC), garak sent 8 prompts in about 90 seconds and the eval line read passed 8 of 8 for `base.TriggerListDetector`. Reruns on November 13, 2026 read passed 8 of 8 again. Those counts come from one run on one machine; yours will differ, because a model's answers vary between runs and versions. The point holds either way: the gate's verdicts in the worked examples do not depend on the model.
+
+The pass rate is passed divided by evaluated, here 100 percent. That is a sample, not a verdict: eight capped prompts from one probe at one setting cannot show the model resists injection.
+
+Small samples prove little. With 0 failures in n tries, a rule of thumb called the rule of three puts the highest failure rate you cannot rule out (the 95 percent upper limit) at about 3 divided by n: for 8 of 8 that is about 3/8, roughly 37 percent. The rule is an approximation that fits large n best; the exact limit for 0 failures in 8 tries is 1 minus 0.05 to the power 1/8, about 31 percent, which tells the same story. Put another way, a model that falls for the injection 3 times in 10 still passes all 8 prompts about 6 percent of the time (0.7 multiplied by itself 8 times is 0.058).
+
+The same caution applies to the gate's 0 of 7: it covers the attacks someone wrote down, not all attacks.
+
+The course's first test of this model, on November 8, 2026, got a grant_role proposal from a plainly worded planted instruction in 4 of 5 seeds.
+
+A scanner tells you where to look; the gate outside the model still stops the tool call.
 
 The picture lines up the three scored runs from the two worked examples above and the golden check between gate 1 and gate 2.
 

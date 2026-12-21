@@ -46,7 +46,11 @@ The EU General Data Protection Regulation (2016/679) covers processing of **pers
 
 Security: measures appropriate to the risk, including pseudonymization and encryption, confidentiality, integrity, availability and resilience, timely restore, and regular testing (Art. 32); processors only under a contract with set terms (Art. 28); and a **data protection impact assessment (DPIA)**, an assessment of planned processing's impact on the protection of personal data, before processing likely to result in a high risk (Art. 35).
 
-Clock: a personal data breach is a breach of security that leads to accidental or unlawful destruction, loss, alteration, unauthorized disclosure of, or access to, personal data (Art. 4(12)). The controller notifies the supervisory authority, the independent public authority a member state sets up to supervise GDPR (Art. 4(21), 51), of a personal data breach "without undue delay and, where feasible, not later than 72 hours after having become aware of it", unless a risk to people is unlikely; a late notice gives reasons (Art. 33(1)). Processors tell the controller without undue delay, and high-risk breaches also go to the people affected (Art. 33(2), 34). Evidence: a record of every breach, notified or not (Art. 33(5)), and records of processing (Art. 30). A Commission proposal of November 19, 2025, the Digital Omnibus (COM(2025) 837), would move the authority notice to 96 hours and require it only for breaches likely to result in a high risk; the Council agreed its negotiating position on October 21, 2026, but as of November 2026 the Parliament has not agreed its own and nothing has been adopted, so the 72-hour text above is the law in force.
+Clock: a personal data breach is a breach of security that leads to accidental or unlawful destruction, loss, alteration, unauthorized disclosure of, or access to, personal data (Art. 4(12)). The controller notifies the supervisory authority, the independent public authority a member state sets up to supervise GDPR (Art. 4(21), 51), of a personal data breach "without undue delay and, where feasible, not later than 72 hours after having become aware of it", unless a risk to people is unlikely; a late notice gives reasons (Art. 33(1)). Processors tell the controller without undue delay, and high-risk breaches also go to the people affected (Art. 33(2), 34).
+
+Evidence: a record of every breach, notified or not (Art. 33(5)), and records of processing (Art. 30).
+
+A Commission proposal of November 19, 2025, the Digital Omnibus (COM(2025) 837), would move the authority notice to 96 hours and require it only for breaches likely to result in a high risk; the Council agreed its negotiating position on October 21, 2026, but as of November 2026 the Parliament has not agreed its own and nothing has been adopted, so the 72-hour text above is the law in force.
 
 ### HIPAA
 
@@ -246,7 +250,18 @@ Fifteen questions, no answers. Question 6 asks the HIPAA role question instead o
 
 ### Worked example: notification clocks
 
-`clocks.py` prints the outer deadline for each rule from a FAKE tabletop's trigger times; `evidence.py` writes the evidence record. Run this block after the first one: `evidence.py` hashes questions.txt and counts its questions, and stops with `FileNotFoundError` if it is missing. How clocks.py counts: `utc` is a one-line function (a `lambda`) that reads a time such as `2027-02-10T14:30:00Z` as a UTC datetime. For GDPR it adds `timedelta(hours=72)`, exactly 72 hours, nights and weekends included. For HIPAA and Arizona it adds `timedelta(days=60)` or `timedelta(days=45)` to the trigger's date, so it counts calendar days. For the SEC it converts the trigger to New York time with `astimezone(ZoneInfo(...))` and takes that date, then a `while` loop steps forward one day at a time and counts a day only when `weekday() < 5` (Monday is 0, Friday is 4) and the date is not in the scenario's `us_federal_holidays` list, until it has counted four. `%a` prints the short weekday name. `evidence.py` saves the record with `json.dump` and prints a copy, made with `dict(rec, collected_utc=...)`, that replaces the collection time with a placeholder and shortens the hashes, so your screen can match the one below.
+`clocks.py` prints the outer deadline for each rule from a FAKE tabletop's trigger times; `evidence.py` writes the evidence record.
+
+Run this block after the first one: `evidence.py` hashes questions.txt and counts its questions, and stops with `FileNotFoundError` if it is missing.
+
+How clocks.py counts:
+
+- `utc` is a one-line function (a `lambda`) that reads a time such as `2027-02-10T14:30:00Z` as a UTC datetime.
+- For GDPR it adds `timedelta(hours=72)`, exactly 72 hours, nights and weekends included.
+- For HIPAA and Arizona it adds `timedelta(days=60)` or `timedelta(days=45)` to the trigger's date, so it counts calendar days.
+- For the SEC it converts the trigger to New York time with `astimezone(ZoneInfo(...))` and takes that date, then a `while` loop steps forward one day at a time and counts a day only when `weekday() < 5` (Monday is 0, Friday is 4) and the date is not in the scenario's `us_federal_holidays` list, until it has counted four. `%a` prints the short weekday name.
+
+`evidence.py` saves the record with `json.dump` and prints a copy, made with `dict(rec, collected_utc=...)`, that replaces the collection time with a placeholder and shortens the hashes, so your screen can match the one below.
 
 **Linux**
 

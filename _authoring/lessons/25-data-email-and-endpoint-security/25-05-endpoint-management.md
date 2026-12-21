@@ -410,7 +410,13 @@ device NS-BY-002 (dana, personal, work profile)
   wipe (factory reset): removes 6, keeps 0
 ```
 
-Dana's personal phone reaches the research share because it is enrolled with a work profile and compliant. Joe's home PC browser is blocked: an unmanaged browser has no protection on the data it downloads. His unenrolled iPhone gets mail through the managed app, which is the MAM design working. The last line is a gap in this rule set: Jordan's Mac is known to be unencrypted, and the app path still lets mail through. A stricter policy would block known-noncompliant devices on every path. In real Intune this exact request would not arise: Microsoft's app protection overview names iOS/iPadOS, Android and Windows, not macOS, so a Mac has no app protection path. The rule shape is the point: any OR path that ignores a known-bad compliance state lets that device in. On Dana's phone, a selective wipe still leaves the work profile's certificates and network settings, a retire removes everything in the work profile, and only a full wipe touches her photos, which is why it is the wrong tool for a personal device. Intune does not even offer it here: its Wipe page lists corporate-owned Android Enterprise types but not personally owned work profile devices, so the model's last row shows what a factory reset would take, not an action an admin could send.
+Dana's personal phone reaches the research share because it is enrolled with a work profile and compliant. Joe's home PC browser is blocked: an unmanaged browser has no protection on the data it downloads. His unenrolled iPhone gets mail through the managed app, which is the MAM design working.
+
+The last line is a gap in this rule set: Jordan's Mac is known to be unencrypted, and the app path still lets mail through. A stricter policy would block known-noncompliant devices on every path.
+
+In real Intune this exact request would not arise: Microsoft's app protection overview names iOS/iPadOS, Android and Windows, not macOS, so a Mac has no app protection path. The rule shape is the point: any OR path that ignores a known-bad compliance state lets that device in.
+
+On Dana's phone, a selective wipe still leaves the work profile's certificates and network settings, a retire removes everything in the work profile, and only a full wipe touches her photos, which is why it is the wrong tool for a personal device. Intune does not even offer it here: its Wipe page lists corporate-owned Android Enterprise types but not personally owned work profile devices, so the model's last row shows what a factory reset would take, not an action an admin could send.
 
 ### Home networks, VPN and ZTNA
 

@@ -4,7 +4,13 @@ Module 14: Logging, SIEM and security operations · about 195 minutes · status:
 
 ## Why this matters
 
-In mid-June 2023, a U.S. federal civilian agency noticed something odd in its Microsoft 365 audit logs: `MailItemsAccessed` events, which record a mailbox being read, from an application ID that never normally read mailboxes there. It reported the activity to Microsoft and CISA. Microsoft found that a China-based espionage actor had accessed and exfiltrated unclassified email from a small number of accounts. CISA and the FBI's joint advisory, AA23-193A, was blunt about how it was caught: they weren't aware of any other audit logs or events that would have detected the activity. At the time, that event was only recorded for customers with Microsoft's premium audit licensing. That changed because of this case: on July 19, 2023, working with CISA, Microsoft announced that customers on its standard audit tier would get detailed email-access logs and more than 30 other log types that had been premium-only, rolling out from September 2023, and that standard audit retention would rise from 90 to 180 days. Microsoft's documentation now lists `MailItemsAccessed` as part of Audit (Standard). The lesson for you hasn't changed: check which events your own license and settings actually record, before you need them.
+In mid-June 2023, a U.S. federal civilian agency noticed something odd in its Microsoft 365 audit logs: `MailItemsAccessed` events, which record a mailbox being read, from an application ID that never normally read mailboxes there. It reported the activity to Microsoft and CISA.
+
+Microsoft found that a China-based espionage actor had accessed and exfiltrated unclassified email from a small number of accounts. CISA and the FBI's joint advisory, AA23-193A, was blunt about how it was caught: they weren't aware of any other audit logs or events that would have detected the activity.
+
+At the time, that event was only recorded for customers with Microsoft's premium audit licensing. That changed because of this case: on July 19, 2023, working with CISA, Microsoft announced that customers on its standard audit tier would get detailed email-access logs and more than 30 other log types that had been premium-only, rolling out from September 2023, and that standard audit retention would rise from 90 to 180 days. Microsoft's documentation now lists `MailItemsAccessed` as part of Audit (Standard).
+
+The lesson for you hasn't changed: check which events your own license and settings actually record, before you need them.
 
 The agency caught a nation-state intruder because it had chosen, and paid for, the right log source, and somebody was looking at it. Organizations without it had no record that their mail had been read at all.
 

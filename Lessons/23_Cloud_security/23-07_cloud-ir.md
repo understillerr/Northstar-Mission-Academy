@@ -409,7 +409,13 @@ key AKIAFAKEEXAMPLE0042: 6 calls, first 2026-12-10T09:12:00Z, last 2026-12-10T23
   ! 2026-12-10T23:02:14Z StopLogging      203.0.113.77    identity/logging action; failed: AccessDenied
 ```
 
-The key's legitimate use was the CI system's `PutObject` from 198.51.100.30 with its usual client. At 22:41 it was used from 203.0.113.77 with the AWS CLI, starting with `GetCallerIdentity`, the classic "whose key is this?" call. Within about three minutes the attacker created a user named `backup-svc` and gave it an access key: persistence that survives the original key's deactivation. Then came instances in `ap-southeast-2`, a region Northstar does not use, and a denied attempt to stop the trail. The report should say all of that, plus that `backup-svc`'s key must be deactivated and investigated the same way, and the user removed once its records are kept. The tool's watch list is short on purpose: it does not include `GetSessionToken`, `GetFederationToken` or `UpdateLoginProfile`, so a real search adds those and any other identity call the playbook lists. Joe's 08:05 deactivation on December 11 is in the file too, under a different key, and is not part of the attacker's activity. The report also needs the root cause: an upload key that could create IAM users, access keys and instances. Its policy should have allowed only `PutObject` on the uploads bucket ([Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3)).
+The key's legitimate use was the CI system's `PutObject` from 198.51.100.30 with its usual client. At 22:41 it was used from 203.0.113.77 with the AWS CLI, starting with `GetCallerIdentity`, the classic "whose key is this?" call. Within about three minutes the attacker created a user named `backup-svc` and gave it an access key: persistence that survives the original key's deactivation. Then came instances in `ap-southeast-2`, a region Northstar does not use, and a denied attempt to stop the trail.
+
+The report should say all of that, plus that `backup-svc`'s key must be deactivated and investigated the same way, and the user removed once its records are kept.
+
+The tool's watch list is short on purpose: it does not include `GetSessionToken`, `GetFederationToken` or `UpdateLoginProfile`, so a real search adds those and any other identity call the playbook lists. Joe's 08:05 deactivation on December 11 is in the file too, under a different key, and is not part of the attacker's activity.
+
+The report also needs the root cause: an upload key that could create IAM users, access keys and instances. Its policy should have allowed only `PutObject` on the uploads bucket ([Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3)).
 
 The picture lays the leaked key's records from the worked example on one timeline, ending with the billing alert that started the response.
 
