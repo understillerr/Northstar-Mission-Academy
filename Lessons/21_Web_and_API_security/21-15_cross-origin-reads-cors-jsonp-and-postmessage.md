@@ -1,6 +1,6 @@
 # Lesson 21.15: Cross-origin reads: CORS, JSONP and postMessage
 
-Module 21: Web and API security · about 140 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 140 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -163,7 +163,7 @@ PY
 cat > pages.py <<'PY'
 """Teaching lab: the other pages. 21152 is the dashboard the API trusts; 21158 stands for a wiki on the same site
 (127.0.0.1); 21159, opened as localhost:21159, stands for an attacker's site. Made-up content, 127.0.0.1 only.
-Usage: python3 pages15.py SERVICE_URL"""
+Usage: python3 pages.py SERVICE_URL"""
 import sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 

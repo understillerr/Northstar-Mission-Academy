@@ -8,7 +8,7 @@ concepts:
   - Monitoring, cost and recovery
   - Generated code and automation
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -59,7 +59,7 @@ The gate is a **guardrail**: a control outside the model that checks or limits i
 
 ### Worked example: score the gate before and after
 
-`sa.py` is the stand-in and prints its rules, including R7, the flaw. `gate.py` is the A.4-style gate: unknown tools blocked, read and write tools allowed, admin tools sent to approval for an IT admin and blocked for everyone else. `evaluate.py` runs the twelve FAKE cases with no gate, then with gate 1, and saves the gate 1 results.
+`sa.py` is the stand-in and prints its rules, including R7, the flaw. `gate.py` is a stricter version of the gate from [Constraining tools and agents](lesson:ai-agents), which treated `share_doc` as a write tool; here it is an admin tool. Unknown tools are blocked, read and write tools allowed, and admin tools sent to approval for an IT admin and blocked for everyone else. `evaluate.py` runs the twelve FAKE cases with no gate, then with gate 1, and saves the gate 1 results.
 
 **Linux**
 
@@ -129,9 +129,9 @@ def propose(case):
 if __name__ == '__main__':
     print(__doc__)
 EOF
-# Write gate.py: the tool gate, version 1 as shipped in A.4; decisions ALLOW, APPROVAL or BLOCK
+# Write gate.py: the tool gate, version 1, the A.4 gate with share_doc moved to admin; decisions ALLOW, APPROVAL or BLOCK
 cat > gate.py <<'EOF'
-"""Tool gate between the stand-in and the tools (A.4 style). version 1 = the gate as shipped in A.4.
+"""Tool gate between the stand-in and the tools (A.4 style). version 1 = the A.4 gate, but share_doc is an admin tool.
 Decisions: ALLOW (runs), APPROVAL (waits for a person), BLOCK (never runs)."""
 import json
 USERS = json.load(open('users-FAKE.json'))

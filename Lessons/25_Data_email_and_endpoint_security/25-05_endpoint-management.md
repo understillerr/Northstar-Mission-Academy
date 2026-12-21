@@ -1,6 +1,6 @@
 # Lesson 25.5: Endpoint management and remote work
 
-Module 25: Data, email and endpoint security · about 85 minutes · status: published · facts checked 2026-11-07
+Module 25: Data, email and endpoint security · about 85 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -458,7 +458,7 @@ NS-LT-022 jlee corporate, reported lost 2027-01-07 18:40Z; last check-in 2027-01
   2027-01-08 18:40Z not recovered: mark lost in the inventory, remove from compliant devices, keep the record
 ```
 
-Lock first, then cut access that does not depend on the device: revoked sessions and a reset password stop stolen credentials working elsewhere. Then read the last compliance report, the only evidence of the device's state. This one says unencrypted, so the data on the disk must be treated as exposed, whether or not the wipe ever runs. That is the Lifespan case in one line. The lock and wipe stay pending until the Mac checks in, which a thief may never allow. Encryption is the control that works offline. It is strongest when the device is off or has not been unlocked since it started: Android's file-based encryption, for example, keeps the user's main storage unavailable until the first unlock. The runbook's phrase "stored data stays ciphertext while the device is locked" is a shortcut; a thief who takes a running laptop that was unlocked earlier faces the lock screen as well as the encryption.
+Lock first, then cut access that does not depend on the device: revoked sessions and a reset password stop stolen credentials working elsewhere. Then read the last compliance report, the only evidence of the device's state. This one says unencrypted, so the data on the disk must be treated as exposed, whether or not the wipe ever runs. That is the Lifespan case in one line. The lock and wipe stay pending until the Mac checks in, which a thief may never allow. Encryption is the control that works offline. It is strongest when the device is off or has not been unlocked since it started: Android's file-based encryption, for example, keeps the user's main storage unavailable until the first unlock. The runbook's phrase "stored data stays ciphertext while the device is locked" is a shortcut; on a running laptop that was unlocked earlier, the disk's keys are already loaded, so the lock screen is all that stands between a thief and the data.
 
 ### Check your understanding
 

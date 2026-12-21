@@ -360,7 +360,7 @@ Server: NorthstarCMS/2.3.1 Python/3.12.3
 X-Powered-By: NorthstarCMS 2.3.1
 Set-Cookie: nscms_session=guest; Path=/; HttpOnly
 <h1>404</h1>
-<p>NorthstarCMS 2.3.1: no route for /no-such-page (document root /home/learner/p6s20/home-21-18-recon-from-public-sources-and-exposed-files/m21lab/recon/www)</p>
+<p>NorthstarCMS 2.3.1: no route for /no-such-page (document root /home/learner/m21lab/recon/www)</p>
         <title>Error response</title>
         <p>Error code: 501</p>
         <p>Message: Unsupported method ('PROPFIND').</p>

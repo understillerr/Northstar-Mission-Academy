@@ -12,7 +12,7 @@ concepts:
   - Replaying a copied session cookie and the trail in the identity provider
   - Detecting a session used from two addresses and ending it
 minutes: 105
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -337,7 +337,7 @@ bin/kcadm.sh get users/12252729-0204-437a-b1ae-048edefa9185/sessions -r northsta
 0
 ```
 
-The delete ran at 18:01:49. Two seconds later the replay got the sign-in page and no code. The access token Kali had been given five seconds before the delete got `401` from the account API and from the userinfo endpoint, and its refresh token got "Session not active". With the error type now saved, the attacker's failure was in the events this time:
+The delete ran at 18:01:49. Two seconds later the replay got the sign-in page and no code. The access token Kali had been given three seconds before the delete got `401` from the account API and from the userinfo endpoint, and its refresh token got "Session not active". With the error type now saved, the attacker's failure was in the events this time:
 
 ```text
 18:01:51 REFRESH_TOKEN_ERROR ip=192.168.56.20 sid=GG9LtAMeZ94Q2qnNHcMPkNXY err=invalid_token

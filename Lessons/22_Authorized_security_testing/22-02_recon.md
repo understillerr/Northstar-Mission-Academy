@@ -1,6 +1,6 @@
 # Lesson 22.2: Reconnaissance and enumeration
 
-Module 22: Authorized security testing · about 135 minutes · status: published · facts checked 2026-11-06
+Module 22: Authorized security testing · about 135 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -15,11 +15,21 @@ Northstar's next assessment starts with a smaller question: which of three appro
 - Recall bounded claims from [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and Nmap. Every block was rerun on Ubuntu 24.04.5 under WSL2 on November 13, 2026 (Python 3.12.3, Nmap 7.94SVN, curl 8.5.0), and every output shown matched; the blocks in Passive recon at scale, which also use OpenSSL 3.0.13, were run the same way on December 10, 2026. The lesson was first run on Kali Rolling with Nmap 7.99, where the scan results were the same and the host-discovery result differed (explained after that block).
 
-Ubuntu 24.04 ships Nmap 7.94 (its package prints `Nmap version 7.94SVN`), and every Nmap output in this lesson comes from that package. It isn't the current release: Nmap's changelog lists 7.993, dated October 23, 2026, as the newest. To see whether Nmap is installed, type `command -v nmap`: it prints the program's path if Nmap is installed and nothing if it isn't. To install it, type the command below once in a terminal, not as part of a block.
+Ubuntu 24.04 ships Nmap 7.94 (its package prints `Nmap version 7.94SVN`), and every Nmap output in this lesson comes from that package. It isn't the current release: Nmap's changelog lists 7.993, dated October 23, 2026, as the newest. First see whether Nmap is installed. The command prints the program's path if it is, and nothing if it isn't:
 
-Warning: this command changes your system, needs internet and your sudo password, and is for WSL2 or the lab guest only.
+**Linux**
 
+```bash
+# Print the path of the nmap program, if it is installed
+command -v nmap
 ```
+
+If it printed nothing, install Nmap once. This command changes your system, needs internet and your sudo password, and is for WSL2 or the lab guest only.
+
+**Linux**
+
+```bash
+# Install Nmap from Ubuntu's packages
 sudo apt install nmap
 ```
 

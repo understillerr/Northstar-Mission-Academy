@@ -1,6 +1,6 @@
 # Lesson C.12: Replication rights and the krbtgt key
 
-Elective C: Attack and defense pairs · about 85 minutes · status: published · facts checked 2026-12-07
+Elective C: Attack and defense pairs · about 85 minutes · status: reviewed · facts checked 2026-12-07
 
 ## Why this matters
 
@@ -596,7 +596,7 @@ A golden ticket is a TGT made outside the KDC with a stolen krbtgt key. Compare 
 ### Check your understanding
 
 4. Why does Microsoft say to reset the krbtgt password twice, and what did the run show after the first reset?
-5. Why did the 4769 failure have no account name, and how did `w12` tie it to `hd-ana`?
+5. Why did the 4769 failure have no account name, and how did the block that reads the domain controller's log tie it to `hd-ana`?
 6. Name two things a forged TGT would leave out of the domain controller's log that a real one put there.
 
 ## Common mistakes
@@ -691,14 +691,14 @@ What to try next: add a row for `BUILTIN\Administrators` with `Replicating Direc
 
 Purpose: apply the check a defender has when a forged TGT is the worry, and see where it fails.
 
-Do: `events.csv` holds this run's Kerberos events for `hd-ana`'s address from `w12`, plus made-up rows labeled `sample`. The script looks for a 4768 (TGT issued) for the same account in the 10 hours before each successful 4769 or 4770, and explains nameless `0x1f` failures by the next TGT from the same address.
+Do: `events.csv` holds this run's Kerberos events for `hd-ana`'s address, read from the domain controller's log, plus made-up rows labeled `sample`. The script looks for a 4768 (TGT issued) for the same account in the 10 hours before each successful 4769 or 4770, and explains nameless `0x1f` failures by the next TGT from the same address.
 
 **Linux**
 
 ```bash
 # Make the exercise folder and move into it
 mkdir -p ~/mClab/replkey && cd ~/mClab/replkey
-# Write events.csv: hd-ana's Kerberos events from the run's w12 (rows labeled run, all from the workstation), plus made-up rows labeled sample
+# Write events.csv: hd-ana's Kerberos events from the domain controller's log (rows labeled run, all from the workstation), plus made-up rows labeled sample
 cat > events.csv <<'CSV'
 source,time,event,result,account,client
 run,03:07:47,4768,0x0,hd-ana,workstation
@@ -777,7 +777,7 @@ What to try next: the check has blind spots. A TGT issued by another domain cont
 
 Purpose: see the same results on your own lab (optional).
 
-Do: from powered-off snapshots of the domain controller and the workstation, run the worked examples in order, the workstation blocks signed in as `hd-ana`. Start `w9` on the workstation before `w10` and leave it running until it prints its last line. Restore both snapshots when you finish: the resets changed the lab domain's krbtgt key.
+Do: from powered-off snapshots of the domain controller and the workstation, run the worked examples in order, the workstation blocks signed in as `hd-ana`. Start the workstation block that watches the key version before the domain controller block that does the first reset, and leave it running until it prints its last line. Restore both snapshots when you finish: the resets changed the lab domain's krbtgt key.
 
 Success check: the shape matches the run: A in the first sweep, B only in the second, 5136 lines for every change, a service ticket from the old TGT after reset 1, and after reset 2 a nameless 4769 failure `0x1f` followed by a new 4768. Times and counts will differ.
 

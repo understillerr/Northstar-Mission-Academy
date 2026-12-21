@@ -1,6 +1,6 @@
 # Lesson 22.7: Metasploit in the lab
 
-Module 22: Authorized security testing · about 150 minutes · status: published · facts checked 2026-12-05
+Module 22: Authorized security testing · about 150 minutes · status: reviewed · facts checked 2026-12-05
 
 ## Why this matters
 
@@ -754,7 +754,7 @@ Stream 9 is the distcc run. The request says `DIST00000001`, then a list of argu
 
 ### Worked example: rules for what you saw
 
-Each trace becomes one rule. The rule options are the ones from Lesson 6.6 plus three more, described here from Suricata 7.0.3's own keyword list: `depth` limits a `content` match to the first bytes of the payload and `dsize` matches on the size of the packet's payload. Bytes between pipe characters are written in hexadecimal, so `|3A 29|` is a colon and a closing parenthesis, as the run confirms: only the connection with the smiley matches.
+Each trace becomes one rule. The rule options are the ones from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) plus two more, described here from Suricata 7.0.3's own keyword list: `depth` limits a `content` match to the first bytes of the payload and `dsize` matches on the size of the packet's payload. Bytes between pipe characters are written in hexadecimal, so `|3A 29|` is a colon and a closing parenthesis, as the run confirms: only the connection with the smiley matches.
 
 **Linux**
 

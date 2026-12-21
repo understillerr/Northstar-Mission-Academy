@@ -102,7 +102,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Why did the 0x1f failure in w12 carry no account name?",
+    "prompt": "Why did the 0x1f failure in the domain controller's log carry no account name?",
     "options": [
      "The audit policy hid user names",
      "The KDC could not open the TGT to read it",

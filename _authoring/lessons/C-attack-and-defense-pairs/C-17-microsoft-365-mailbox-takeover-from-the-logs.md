@@ -12,7 +12,7 @@ concepts:
   - Detecting the takeover and closing every door it opened
   - What the consented app did, from the Microsoft Graph activity logs
 minutes: 105
-status: published
+status: reviewed
 verified: 2026-12-19
 ---
 
@@ -72,7 +72,7 @@ Microsoft's audit activity page says mailbox audit records are kept for 180 days
 
 ### Worked example: the tenant and the attack
 
-`m365sim.py` keeps the tenant's settings in `tenant.json` and appends records to four files. `reset` writes an ordinary week for jlee, December 1 to 7: a sign-in each morning from the office (`192.0.2.10`, or `192.0.2.77` from home on the Saturday), her own mail reading, one rule she made herself that files newsletters, and one app she consented to, the company's expenses app from a verified publisher. Northstar's forwarding setting starts at On, because someone set it years ago for a shared mailbox and nobody turned it off. `attack --day` then runs the six steps against whatever the settings are on that day.
+`m365sim.py` keeps the tenant's settings in `tenant.json` and appends records to four files. `reset` writes an ordinary week for jlee, December 1 to 7: a sign-in each morning from the office (`192.0.2.10`, or `192.0.2.77` from home on Sunday the 6th), her own mail reading, one rule she made herself that files newsletters, and one app she consented to, the company's expenses app from a verified publisher. Northstar's forwarding setting starts at On, because someone set it years ago for a shared mailbox and nobody turned it off. `attack --day` then runs the six steps against whatever the settings are on that day.
 
 **Linux**
 
@@ -134,7 +134,7 @@ def reset():
     t = load()
     for d in range(1, 8):
         day = f"2026-12-0{d}"
-        ip = HOME if d == 6 else OFFICE                      # Saturday from home, the other days from the office
+        ip = HOME if d == 6 else OFFICE                      # Sunday from home, the other days from the office
         session = f"0000000{d}-1111-2222-3333-444444444444"
         signin(f"{day}T08:0{d}:12Z", ip, "US", True, "0", session, app="Outlook")
         mail_read(f"{day}T08:3{d}:40Z", ip, session, 12 + d)

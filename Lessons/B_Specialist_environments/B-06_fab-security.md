@@ -503,7 +503,22 @@ exit code 0, rules that failed to load: 0, alerts:
       1 3	1000611	127.0.2.21	WrSingleReg	NSFAB audit: write from an engineering workstation
 ```
 
-If it differs: `alerts:` with nothing under it and 0 rules that failed to load means Suricata loaded no rules at all, for example because `fab2.rules` is missing or empty: `grep '^W:' try3/run.txt` then shows `No rule files match the pattern fab2.rules`. A non-zero count of rules that failed to load points at a typing error; `grep '^E:' try3/run.txt` shows the line. If the loop 3 or loop 4 alert is missing, check your addresses: loop 3 is register 2 on the wire and `address 3` in a rule. If ews-2 still raises a priority 1 alert, the list in rule 1000612 is missing its `!` or its second address. Then run your `fab2.rules` on `fab1.pcapng` as well and confirm that the vendor laptop's four alerts from the worked example are all still there. The course's answer also raised a fifth, 1000616, because the laptop's two-register write set loop 2 to -25.0 and there is now a rule watching loop 2. A tuning change that silences a true alert is worse than the noise it removed.
+If it differs: `alerts:` with nothing under it and 0 rules that failed to load means Suricata loaded no rules at all, for example because `fab2.rules` is missing or empty: `grep '^W:' try3/run.txt` then shows `No rule files match the pattern fab2.rules`. A non-zero count of rules that failed to load points at a typing error; `grep '^E:' try3/run.txt` shows the line. If the loop 3 or loop 4 alert is missing, check your addresses: loop 3 is register 2 on the wire and `address 3` in a rule. If ews-2 still raises a priority 1 alert, the list in rule 1000612 is missing its `!` or its second address.
+
+Then check that the tuning didn't silence anything. Run the same rules on the first morning's capture:
+
+**Linux**
+
+```bash
+# Work in the fab lab folder ~/mBlab/fab
+cd ~/mBlab/fab
+# Run your fab2.rules on the first capture, fab1.pcapng, output in try3b
+./fab.sh fab1.pcapng fab2.rules try3b
+```
+
+Expected: the vendor laptop's four alerts from the worked example are all still there. The course's answer also raises a fifth, 1000616, because the laptop's two-register write set loop 2 to -25.0 and there is now a rule watching loop 2.
+
+If it differs: a missing laptop alert means your change went too far. Compare your rule 1000612 with the worked example's. A tuning change that silences a true alert is worse than the noise it removed.
 
 **Part 4: Map the second morning to ATT&CK for ICS**
 

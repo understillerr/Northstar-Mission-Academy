@@ -39,7 +39,9 @@ FOR OWNER:
 - (MC-D) one request of the two was captured (the first capture attempt recorded a batch that failed to type); both were read in the Security log
 PHASE-F FIXES 2026-12-19: new diagram c-04-kerberoast-ask.svg in Requesting service tickets as an attacker and the trail on the domain controller, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, B and C (decision card in the Phase F thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: summary agrees with the run: no Security event even with failure auditing.
+EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 20, 21, 22, 23, 25, 26, 27, A, B, C (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-19
+OWNER: yes 2026-12-21

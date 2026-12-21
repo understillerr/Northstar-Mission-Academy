@@ -1,6 +1,6 @@
 # Lesson C.16: DSRM and LSA packages on a domain controller
 
-Elective C: Attack and defense pairs · about 80 minutes · status: published · facts checked 2026-12-10
+Elective C: Attack and defense pairs · about 80 minutes · status: reviewed · facts checked 2026-12-10
 
 ## Why this matters
 
@@ -206,7 +206,16 @@ Microsoft's page for event 4622 says it is logged each time the LSA loads a secu
 
 ### Worked example: the restart with the plant in place
 
-The domain controller was restarted with `Restart-Computer`, so the LSA read the planted list at boot. This block lists every 4622 since the restart, any event in the System or Security log that names `nslabpkg`, and whether WinInit logged event 12, the event Microsoft's LSA protection page names as the proof that LSASS started protected.
+Restart the domain controller, so the LSA reads the planted list at boot:
+
+**Windows PowerShell**
+
+```powershell
+# On the domain controller: restart it now
+Restart-Computer
+```
+
+Sign in again when it is back. This block lists every 4622 since the restart, any event in the System or Security log that names `nslabpkg`, and whether WinInit logged event 12, the event Microsoft's LSA protection page names as the proof that LSASS started protected.
 
 **Windows PowerShell**
 
@@ -282,6 +291,17 @@ event 4657              RunAsPPL = 2                    16:24:59 by Administrato
 The sweep's rows are clean, and three new 4657 rows record the fixes: the DSRM value deleted (`-`), the package list put back, and `RunAsPPL` set. Every change in this lesson, bad or good, left its event with the account that made it.
 
 ### Worked example: after the second restart
+
+Restart the domain controller once more, so `RunAsPPL` takes effect:
+
+**Windows PowerShell**
+
+```powershell
+# On the domain controller: restart it now
+Restart-Computer
+```
+
+Sign in again and run the sweep:
 
 **Windows PowerShell**
 

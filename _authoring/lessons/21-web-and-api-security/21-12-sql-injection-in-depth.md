@@ -8,7 +8,7 @@ concepts:
   - Blind injection by answers and by time
   - Second-order injection and what the defender sees
 minutes: 170
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -531,7 +531,7 @@ Look at the log. The request that returned every token is `{"user": "jlee"}`: no
 
 ### Fixing all of it
 
-The fixed catalog's `select` function is the whole repair for values. The found code builds the statement with `sql.format(value)`. The fixed code runs `db.execute(sql, (value,))` with a `?` where the value belongs, so the database receives the statement and the value separately and never parses the value as SQL. That one change closed the `UNION`, the error, both blind routes and the report, because they were all the same flaw. Three more points finish the job.
+The fixed catalog's `select` function is the whole repair for values. The found code builds the statement with `sql.format(value)`. The fixed code runs `db.execute(sql, (value,))` with a `?` where the value belongs, so the database receives the statement and the value separately and never parses the value as SQL. That one change closed the `UNION`, the error, both blind routes and the report, because they were all the same flaw. Four more points finish the job.
 
 - **Names can't be bound.** A placeholder stands for a value, never a table or column name. The catalog's `sort` option names a column, so the fixed code looks it up in a short list of allowed columns (Try it Part 2).
 - **Errors stay on the server.** The fixed and net modes answer `server error` and log the database's message.

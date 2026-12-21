@@ -11,7 +11,7 @@ concepts:
   - Reading who controls Tier 0 objects, and removing what doesn't belong
   - Inheritance, AdminSDHolder and defaults the first sweep missed
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-12-07
 ---
 

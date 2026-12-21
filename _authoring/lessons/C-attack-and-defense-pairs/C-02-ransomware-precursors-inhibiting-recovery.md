@@ -11,7 +11,7 @@ concepts:
   - Deleting shadow copies and recovery settings in a lab and the trail it leaves
   - Detecting recovery deletion and taking away the rights it needs
 minutes: 70
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -306,7 +306,7 @@ jq -r --arg re "$RULE3" 'select(.cmd | test($re; "i")) | [.time, .user, .integri
 
 Expected: seven lines, none of the first three (the prerequisite check, the listing and the failed create). Now add a condition that splits the alert in two: change the `select` so it prints only the High lines, run it, and say which of the two lists you'd page someone for at 3 a.m.
 
-If it differs: if every line prints, the `--arg re` part is missing and `$re` is empty; if none print, check that `RULE3` was set in the same shell.
+If it differs: if every line prints, `RULE3` is empty, because an empty pattern matches everything: set it in the same shell. If jq says `$re is not defined`, the `--arg re` part is missing.
 
 **Part 2: Variants the rule hasn't met**
 
@@ -335,7 +335,7 @@ jq -r --arg re "$RULE3" '[.test, (if (.cmd | test($re; "i")) then "MATCH" else "
 
 Expected: test 5 matches (`shadowcopy.*delete` covers `Win32_Shadowcopy | ... .Delete(`) and test 13 is missed. Write one pattern to add to RULE3 for test 13, then answer: when your new pattern catches the PowerShell line, what does the `diskshadow.exe` process's own command line look like, and why doesn't a rule on it help?
 
-If it differs: if `RULE3` is empty in this shell (a new terminal), set it again from Part 1 first; every line then prints `MATCH` or nothing useful.
+If it differs: if `RULE3` is empty in this shell (a new terminal), every line prints `MATCH`, because an empty pattern matches everything. Set it again from Part 1 first.
 
 **Part 3: Run the pair yourself (optional, Windows lab VM)**
 

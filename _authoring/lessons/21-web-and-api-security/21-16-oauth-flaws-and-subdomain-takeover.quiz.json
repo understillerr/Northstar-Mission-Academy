@@ -124,15 +124,15 @@
       },
       {
         "type": "choice",
-        "prompt": "When retiring a hosted name, what comes first?",
+        "prompt": "When retiring a hosted name, which of these must come before deleting the hosted site?",
         "options": [
           "Removing the DNS record",
-          "Deleting the hosted site",
+          "Buying a new certificate",
           "Revoking its certificate",
           "Emailing the platform"
         ],
         "answer": 0,
-        "explanation": "OWASP: remove the record and wait out its time to live, then delete the resource."
+        "explanation": "OWASP: point the name somewhere safe, remove the record and wait out its time to live, and only then delete the resource."
       },
       {
         "type": "fill",

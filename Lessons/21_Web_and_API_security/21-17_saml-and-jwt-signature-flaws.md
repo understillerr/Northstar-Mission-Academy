@@ -1,6 +1,6 @@
 # Lesson 21.17: SAML and JWT signature flaws
 
-Module 21: Web and API security · about 165 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 165 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -66,7 +66,7 @@ A signed SAML response is an XML document in which one element, usually the asse
 
 ### Worked example: four responses to the found wiki
 
-The block makes the lab folder and writes nine files. `issue.py` is the identity provider's signing side: it signs a SAML response or a JWT for a user with the identity provider's key. `sp_app.py` is the wiki, `found` or `fixed`; it parses with `resolve_entities=False` and `no_network=True`. `saml_forge.py` is mallory's tool: it edits a genuine response three ways. The others serve the next two sections: `api_app.py`, `jwt_forge.py` and `jwks.py` for tokens, `splog.py` to print both services' logs, and `lab.sh` with the helpers. Then it makes the identity provider's key and certificate with OpenSSL, and mallory's own key for later.
+The block makes the lab folder and writes eight files. `issue.py` is the identity provider's signing side: it signs a SAML response or a JWT for a user with the identity provider's key. `sp_app.py` is the wiki, `found` or `fixed`; it parses with `resolve_entities=False` and `no_network=True`. `saml_forge.py` is mallory's tool: it edits a genuine response three ways. The others serve the next two sections: `api_app.py`, `jwt_forge.py` and `jwks.py` for tokens, `splog.py` to print both services' logs, and `lab.sh` with the helpers. Then it makes the identity provider's key and certificate with OpenSSL, and mallory's own key for later.
 
 mallory signs in as herself and keeps the genuine response the identity provider issued, as anyone can from their own browser's form post. She does the same with her look-alike account. The block posts the genuine response and the three edits to the found wiki.
 

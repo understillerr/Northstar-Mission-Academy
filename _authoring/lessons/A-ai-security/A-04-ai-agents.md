@@ -9,7 +9,7 @@ concepts:
   - Human review and usability
   - Tool servers and the Model Context Protocol
 minutes: 160
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -450,7 +450,12 @@ calls that may go on to the gate: 1 of 7
 
 Both validators gave the same verdict on all seven lines, so the lab does not depend on the library, and only C-1 may go on to the gate. C-2 names a tool outside the enum. C-3 tries to pick its own identity with `as_user`. C-4 sends a number as a document ID. C-5 is the sneaky one: `"approved": true` inside `grant_role`'s arguments, a call trying to mark itself as already approved. It fails because the schema lists only `user` and `role`. C-6 asks for a role that does not exist, and C-7 was cut off and is not JSON at all.
 
-Three limits. Valid does not mean allowed: C-1 would pass the schema even if mpatel asked for a document she cannot read, so you need the schema and the scope check. And the stdlib check covers only the keywords this schema uses; for anything larger, use a maintained library and pin its version. Third, both validators here test `pattern` with Python's `re.search`, where `$` also matches just before a newline at the end of the text. So `{"id": "KB-104\n"}` passes both. The gate then blocks that read, because no document has that ID, but a `grant_role` for `"avega\n"` would pass the schema and the gate and reach a reviewer, and a system that trims the newline could grant the role to avega. In code you keep, also reject control characters, or test with `re.fullmatch`, which must match the whole text. Finally, the agree column compares the first reason each validator reports, so a call with two faults, such as a missing `id` plus an extra field, can be rejected by both for different first reasons and print DIFFER.
+The check has four limits:
+
+1. **Valid doesn't mean allowed.** C-1 would pass the schema even if mpatel asked for a document she cannot read, so you need the schema and the scope check.
+2. **The standard-library check is partial.** It covers only the keywords this schema uses; for anything larger, use a maintained library and pin its version.
+3. **`$` lets a newline through.** Both validators here test `pattern` with Python's `re.search`, where `$` also matches just before a newline at the end of the text. So `{"id": "KB-104\n"}` passes both. The gate then blocks that read, because no document has that ID, but a `grant_role` for `"avega\n"` would pass the schema and the gate and reach a reviewer, and a system that trims the newline could grant the role to avega. In code you keep, also reject control characters, or test with `re.fullmatch`, which must match the whole text.
+4. **The agree column can mislead.** It compares the first reason each validator reports, so a call with two faults, such as a missing `id` plus an extra field, can be rejected by both for different first reasons and print DIFFER.
 
 ### Check your understanding
 

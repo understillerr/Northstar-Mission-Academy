@@ -8,7 +8,7 @@ concepts:
   - JSONP and a filter that misses
   - postMessage and DOM-based XSS
 minutes: 140
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 
@@ -175,7 +175,7 @@ PY
 cat > pages.py <<'PY'
 """Teaching lab: the other pages. 21152 is the dashboard the API trusts; 21158 stands for a wiki on the same site
 (127.0.0.1); 21159, opened as localhost:21159, stands for an attacker's site. Made-up content, 127.0.0.1 only.
-Usage: python3 pages15.py SERVICE_URL"""
+Usage: python3 pages.py SERVICE_URL"""
 import sys, threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 

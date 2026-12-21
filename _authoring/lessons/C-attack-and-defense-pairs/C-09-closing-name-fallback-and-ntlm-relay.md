@@ -13,7 +13,7 @@ concepts:
   - Name fallback and unsigned SMB, measured without an attack tool
   - Turning fallback off and requiring signing, tested before it is applied
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-12-07
 ---
 
@@ -581,8 +581,8 @@ cd ~/mClab/fallback
 cat > signing.csv <<'EOF2'
 client,server,note
 1,1,both require
-0,0,run block w2: test client and Server 2025 default
-0,1,run block w8: test client after the GPO
+0,0,the first session: test client and Server 2025 default
+0,1,the session after the fix: test client after the GPO
 1,0,Windows 11 24H2 default client and Server 2025 default
 EOF2
 # Apply Microsoft's rule for SMB 2 and 3: signed when either side requires it
@@ -593,8 +593,8 @@ Expected:
 
 ```text
 client=1 server=1  signed     both require
-client=0 server=0  NOT signed run block w2: test client and Server 2025 default
-client=0 server=1  signed     run block w8: test client after the GPO
+client=0 server=0  NOT signed the first session: test client and Server 2025 default
+client=0 server=1  signed     the session after the fix: test client after the GPO
 client=1 server=0  signed     Windows 11 24H2 default client and Server 2025 default
 ```
 
@@ -636,7 +636,7 @@ If it differs: if `pktmon` prints nothing, check you are in an elevated window. 
 **Try it answers.**
 
 1. Part 1: the run's "before" capture lists the workstation's IPv4 address on all three protocols and its IPv6 address on LLMNR and mDNS (NBT-NS has no IPv6), and the run's "after" capture has no rows at all. In the made-up network, `192.168.20.57` stopped asking, but two senders are still there after the policy: `PRN-3F` on mDNS only (a printer, which the GPO can't reach and which should get a DNS record instead), and `192.168.20.41` on all three, exactly as before (a computer the GPO didn't apply to: check its security filtering and run `gpresult /r` on it).
-2. Part 2: only the row where both sides are 0 is unsigned. The run's two cases are the second row (client 0, server 0: `False`, as `w2` saw) and the third (client 0, server 1: `True`, as `w8` saw).
+2. Part 2: only the row where both sides are 0 is unsigned. The run's two cases are the second row (client 0, server 0: `False`, as the unsigned-session example saw) and the third (client 0, server 1: `True`, as the run after the GPO saw).
 3. Part 3: the shape should match the run.
 
 ## Sources and further reading

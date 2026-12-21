@@ -8,7 +8,7 @@ concepts:
   - Working in a session
   - Post modules, loot and credentials
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-12-05
 ---
 
@@ -443,7 +443,7 @@ Now the four shell commands, sent with `-c`. These are the defender's view from 
 - **`find`** lists two files in `/` that only root may read, write and run: `/hSVdMDOdVFSS` and `/avFETUQPyd`. The first is this session's program. The second is left over from the session in the block before, which was closed minutes ago. `FETCH_DELETE` is false, and closing a session deletes nothing.
 - **`tail`** on the FTP log shows four `CONNECT` lines, two for each run, and nothing else.
 
-`sessions -K` then closed the session. It printed the closing twice, the second time with `Reason: Died`. Both lines are about the one session.
+`sessions -K` then closed the session.
 
 ### Check your understanding
 

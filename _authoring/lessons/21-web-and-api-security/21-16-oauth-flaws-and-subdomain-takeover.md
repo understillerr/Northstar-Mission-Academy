@@ -8,7 +8,7 @@ concepts:
   - Codes in the wrong session, state and PKCE
   - Subdomain takeover and watching for it
 minutes: 140
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 

@@ -12,7 +12,7 @@ concepts:
   - Staging data and sending it out as an attacker and the trail it leaves
   - Detecting exfiltration and blocking it with egress rules
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -61,7 +61,7 @@ The sending is a choice of channel. T1048 covers protocols other than the comman
 
 ### Worked example: staging and sending
 
-The run was on November 26, 2026, in the course's Windows 11 lab VM, joined to the lab domain and signed in as `NSLAB\jlee` (medium integrity, no administrator groups), with its NAT adapter disconnected after the Atomic Red Team install. The receiver was a Kali Linux VM on the host-only network at `192.168.56.20`, running a 10-line Python script that saves the body of every POST to a numbered file and answers `ok`. VirtualBox recorded every packet on the Windows VM's host-only adapter to a file, standing in for a network tap.
+The run was on November 26, 2026, in the course's Windows 11 lab VM, joined to the lab domain and signed in as `NSLAB\jlee` (medium integrity, no administrator groups), with its NAT adapter disconnected after the Atomic Red Team install. The receiver was a Kali Linux VM on the host-only network at `192.168.56.20`, running a 10-line Python script that saves the body of every POST to a numbered `.part` file in one folder, `~/exfil` here, and answers `ok`. VirtualBox recorded every packet on the Windows VM's host-only adapter to a file, standing in for a network tap.
 
 The first attempt used test 3's default folder, `atomics\T1074.001\bin\Folder_to_zip`. It holds one empty file, and the zip came out at 144 bytes, too small to show anything. The second pointed the test at the T1003.001 atomics folder and printed `Exception calling ".ctor" with "1" argument(s): "Stream was not readable."` from inside `Compress-Archive`, then `Exit code: 0`, and no zip existed. A test's exit code tells you that the test's wrapper finished, not that the technique worked; always check for the artifact. The third pointed it at a folder of Windows' own module files:
 
@@ -101,7 +101,7 @@ Each request printed a response object with `StatusCode : 200` and `Content` `ok
 
 ```bash
 # On the receiver: count the saved chunks, total their size, decode each in order and hash the result
-cd ~/p5s4c/exfil && ls | wc -l && du -cb *.part | tail -1 && for f in $(ls *.part | sort); do base64 -d "$f"; done > rebuilt.zip && ls -l rebuilt.zip && sha256sum rebuilt.zip
+cd ~/exfil && ls | wc -l && du -cb *.part | tail -1 && for f in $(ls *.part | sort); do base64 -d "$f"; done > rebuilt.zip && ls -l rebuilt.zip && sha256sum rebuilt.zip
 ```
 
 ```text
@@ -393,7 +393,7 @@ If it differs: if every count is 1, a field number is off by one; count the `#Fi
 
 Purpose: reproduce the staging, the transfer, both detections and the control on your own lab.
 
-Do: take powered-off snapshots of the Windows VM and a Linux VM on the same host-only network, and start a packet capture of the Windows VM's host-only adapter (VirtualBox: `VBoxManage modifyvm <vm> --nictrace2 on --nictracefile2 <file>` while it is off). On the Linux VM, run a small receiver that saves each POST body. As an ordinary user on Windows, run T1074.001 test 3 on a folder of your choice and T1030 test 2 to the receiver; rebuild the file on the receiver and compare hashes. As an administrator, read Sysmon IDs 1, 3 and 11; then apply the default-deny policy with one allow rule, rerun the transfer, and read `pfirewall.log`. Run Zeek on the capture in WSL and `outbound.py` on its `conn.log`. Restore both snapshots.
+Do: take powered-off snapshots of the Windows VM and a Linux VM on the same host-only network, and start a packet capture of the Windows VM's host-only adapter (VirtualBox: `VBoxManage modifyvm <vm> --nictrace2 on --nictracefile2 <file>` while it is off). On the Linux VM, run a small receiver that saves each POST body to a numbered `.part` file in `~/exfil`. As an ordinary user on Windows, run T1074.001 test 3 on a folder of your choice and T1030 test 2 to the receiver; rebuild the file on the receiver and compare hashes. As an administrator, read Sysmon IDs 1, 3 and 11; then apply the default-deny policy with one allow rule, rerun the transfer, and read `pfirewall.log`. Run Zeek on the capture in WSL and `outbound.py` on its `conn.log`. Restore both snapshots.
 
 Expected: the same shape: a matching hash, no Event 11 for the zip with the published configuration, one `outbound.py` line, a failed second transfer with one drop per chunk, and probably a drop you didn't expect.
 

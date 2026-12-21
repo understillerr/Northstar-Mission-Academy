@@ -14,7 +14,7 @@ concepts:
   - Templates that let the requester name the account, read from both seats
   - "Fixing the template, and the certificates it already issued"
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-08
 ---
 
@@ -605,12 +605,12 @@ Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 5136 } -ErrorAction 
 2026-12-08 18:12:11Z Administrator added CN=NSLabUser msPKI-Template-Minor-Revision 2
 ```
 
-Together they tell the story with times. The domain controller's lines show the template created by `Administrator`, every attribute it was given, name flag `1` among them, and then the fix: name flag `1` deleted and `-1509949440` added (`0xA6000000` read as a signed number), and the minor revision going from 1 to 2. Two things are missing there. The Enroll grant and its removal aren't recorded, because the audit entry in `w3` covers property writes, not writes to the access list; add `WriteDacl` to it to record those. And publishing a template changes the CA's object under `CN=Enrollment Services`, outside the container the entry covers. The CA's lines show the request, the template loaded with its name flag as the CA read it (`CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT`), the certificate issued, the revocation (4870, by `Administrator`, reason 0) and two new CRLs (4872), a delta list and a base list.
+Together they tell the story with times. The domain controller's lines show the template created by `Administrator`, every attribute it was given, name flag `1` among them, and then the fix: name flag `1` deleted and `-1509949440` added (`0xA6000000` read as a signed number), and the minor revision going from 1 to 2. Two things are missing there. The Enroll grant and its removal aren't recorded, because the audit entry added when the template was made covers property writes, not writes to the access list; add `WriteDacl` to it to record those. And publishing a template changes the CA's object under `CN=Enrollment Services`, outside the container the entry covers. The CA's lines show the request, the template loaded with its name flag as the CA read it (`CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT`), the certificate issued, the revocation (4870, by `Administrator`, reason 0) and two new CRLs (4872), a delta list and a base list.
 
 ### What a defender watches for
 
 - **Templates.** A scheduled sweep of every template in the forest for all four parts on a published template, like `escsweep.ps1`. Microsoft Defender for Identity runs the same check as its ESC1 assessment, with a sensor on the AD CS server.
-- **Template changes.** Event 5136 on objects under `CN=Certificate Templates`, from an audit entry like the one in `w3`: a name flag gaining `0x1`, a new EKU, a new Enroll entry, or a template being published.
+- **Template changes.** Event 5136 on objects under `CN=Certificate Templates`, from an audit entry like the one the template block added: a name flag gaining `0x1`, a new EKU, a new Enroll entry, or a template being published.
 - **Requests.** Events 4886 and 4887 on the CA, with both the subcategory and the CA audit filter on: a requester whose name isn't the subject or SAN, above all an ordinary user and an administrator's name. And 4885, a change to the CA audit filter itself, which Microsoft's *Securing PKI* rates high: turning it off hides everything above.
 - **After a fix.** The CA's database for every certificate the template issued, and the revocation list published.
 
@@ -640,7 +640,7 @@ This exercise takes about 30 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn sweep rows into a decision about each template, and the smallest fix.
 
-Do: the `run` rows are templates from this run's first sweep (`w4`); made-up rows follow. A short script says which parts each template has, marks ESC1 when all four hold on a published template, and names a fix.
+Do: the `run` rows are templates from this run's first sweep; made-up rows follow. A short script says which parts each template has, marks ESC1 when all four hold on a published template, and names a fix.
 
 **Linux**
 
@@ -711,7 +711,7 @@ What to try next: add a sample row for a template with no EKU at all, open to Do
 
 Purpose: apply the CA log check a defender has for ESC1, and see where it needs a person.
 
-Do: `ca-events.csv` holds the run's 4886 and 4887 events from `w12`, plus made-up rows labeled `sample`. The script compares each request's requester with the name in it and flags a change to the CA audit filter.
+Do: `ca-events.csv` holds the run's 4886 and 4887 events from the CA's log, plus made-up rows labeled `sample`. The script compares each request's requester with the name in it and flags a change to the CA audit filter.
 
 **Linux**
 
@@ -804,7 +804,7 @@ Success check: the shape matches the run: `NSLabUser` the only `FINDING`, `hd-an
 
 ## Sources and further reading
 
-Sources and facts checked as of December 7, 2026. The lab run was on December 7, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation), NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, the member server, which became the CA) and the Windows 11 VM (no RSAT), on the host-only network with no route out. Every block above ran from powered-off snapshots in the order shown, and its output is that run's.
+Sources and facts checked as of December 7, 2026. The lab run was on December 8, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation), NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, the member server, which became the CA) and the Windows 11 VM (no RSAT), on the host-only network with no route out. Every block above ran from powered-off snapshots in the order shown, and its output is that run's.
 
 - Microsoft Learn, [Install-AdcsCertificationAuthority](https://learn.microsoft.com/en-us/powershell/module/adcsdeployment/install-adcscertificationauthority) and [Install the Certification Authority](https://learn.microsoft.com/en-us/windows-server/networking/core-network-guide/cncg/server-certs/install-the-certification-authority) (search results): `Install-WindowsFeature ADCS-Cert-Authority`, `-CAType EnterpriseRootCa`, and Enterprise Admins membership for an enterprise CA.
 - Microsoft, [MS-CRTD 2.28 msPKI-Certificate-Name-Flag](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-crtd/1192823c-d839-4bc3-9b6b-fa8c53507ae1) (search results): `CT_FLAG_ENROLLEE_SUPPLIES_SUBJECT` is `0x1`; and [MS-WCCE 2.2.2.7.7.4 szOID_NTDS_CA_SECURITY_EXT](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-wcce/e563cff8-1af6-4e6f-a655-7571ca482e71) (search results): the CA considers the extension from the request when that flag is set.

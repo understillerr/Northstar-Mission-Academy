@@ -8,7 +8,7 @@ concepts:
   - Virtual networking
   - Control and data planes
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -235,7 +235,7 @@ Internet traffic to 5432 is allowed by the priority-300 rule. The deny at 4000 i
 ### Check your understanding
 
 1. Explain to a colleague the three conditions `reach.py` needs before the internet can reach an instance.
-2. A colleague assumes the web server reached the database through its own rule before the fix. Explain why the traffic actually matched `0.0.0.0/0`.
+2. Before the fix, `reach.py` named the `0.0.0.0/0` rule as the one that let the web server reach the database, yet the database's group also has a rule for `sg-web`. Explain to a colleague why both rules allow that traffic and why the result named only one.
 3. A colleague is sure the NSG deny at priority 4000 blocks internet traffic to 5432. Explain why it didn't.
 
 ## Control and data planes
@@ -596,7 +596,7 @@ If it differs: if your note only talks about ports and security groups, reread T
 ## Check your answers
 
 1. **A route to an internet gateway, a public IP and an allowing security group rule.** All three must hold; removing any one blocks the internet in this model.
-2. **Rules are combined and any match allows.** The `0.0.0.0/0` rule matched the web server's address, so the result named it.
+2. **Rules are combined and any match allows.** Both rules match the web server's traffic, and either one alone would allow it. `reach.py` stops at the first match it finds and names that one, here `0.0.0.0/0`.
 3. **Processing stops at the first match.** The allow at priority 300 matched first.
 4. **The deletion was a control-plane call.** It went to the management API, which the data-plane block does not touch.
 5. **Control plane: deleting the database, changing its firewall or sharing a snapshot. Data plane: reading or writing rows.** The first group changes the resource; the second uses it.

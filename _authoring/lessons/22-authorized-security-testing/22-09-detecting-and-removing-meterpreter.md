@@ -8,7 +8,7 @@ concepts:
   - Rules for what the session must do
   - Finding it on the target and removing it
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-05
 ---
 
@@ -60,7 +60,7 @@ Go back to Lesson 22.8's options table. It predicted a command line arriving at 
 
 Everyone can do this part. Open your WSL2 Ubuntu terminal. The block rebuilds the course's capture from text.
 
-The file is a cut of `mtr-full.pcap`, the capture Lesson 22.8's first worked example recorded, and you need to know how it was cut. It keeps every packet of the FTP connections and of the connections to port 6200. Of the download on port 8080 and the session on port 4444 it keeps only the packets within the first 4,000 bytes sent each way. Every packet that is kept is whole. The course tried the usual shortcut first, a capture that keeps only the first 200 bytes of every packet, and it failed: Suricata 7.0.3 treated the shortened packets as invalid and dropped 111 of 329. Cutting by connection keeps Suricata's view intact, and it leaves out most of a 1.2 MB download that nobody needs to see twice.
+The file is a cut of `mtr-full.pcap`, the capture Lesson 22.8's first worked example recorded, and you need to know how it was cut. It keeps every packet of the FTP connections and of the connections to port 6200. Of the download on port 8080 and the session on port 4444 it keeps only the packets within the first 4,000 bytes sent each way. Every packet that is kept is whole. The course tried the usual shortcut first, a capture that keeps only the first 200 bytes of every packet, and it failed: Suricata 7.0.3 treated the shortened packets as invalid and dropped 111 of 329. (That trial used an earlier recording of the same exercise, so its packet count differs from the 270 in [Meterpreter in the lab](lesson:meterpreter-in-the-lab).) Cutting by connection keeps Suricata's view intact, and it leaves out most of a 1.2 MB download that nobody needs to see twice.
 
 **Linux**
 

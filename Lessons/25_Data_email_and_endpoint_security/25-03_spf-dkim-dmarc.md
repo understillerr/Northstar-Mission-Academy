@@ -1,6 +1,6 @@
 # Lesson 25.3: Email authentication: SPF, DKIM and DMARC
 
-Module 25: Data, email and endpoint security · about 115 minutes · status: published · facts checked 2026-11-07
+Module 25: Data, email and endpoint security · about 115 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -18,7 +18,10 @@ Install the tools once if you don't have them.
 
 This command changes your system, needs internet access and your sudo password, and is for WSL2 or the lab guest only:
 
-```
+**Linux**
+
+```bash
+# Install the mail, DNS and Python packages this lesson uses
 sudo apt install swaks bind9-dnsutils python3-dnspython python3-dkim python3-spf python3-cryptography python3-aiosmtpd nmap
 ```
 
@@ -657,7 +660,7 @@ msg2 from 198.51.100.31 (helo lists.example.net): deliver as normal
 msg3 from 203.0.113.77 (helo mail.lab.test): deliver as REJECTED
 ```
 
-The report shows exactly what lab.test's owner needs: one source passing aligned (its own server) and one unknown source at 203.0.113.77 failing both. No legitimate stream fails, so in this lab the policy can move. A real domain needs more than one day from one receiver: it collects reports from many receivers for weeks or months (RFC 9989 says the decision can take many months of reports) and can pass through `t=y` on the way. Under `quarantine` the spoof goes to spam, under `reject` it is refused, and the two legitimate messages are untouched. Kestrel's forwarded invoice still passes, thanks to DKIM. The loop leaves `_dmarc.lab.test` at `p=reject` in zone.json, so if you rerun the evaluation block now, msg3 is judged under `p=reject`, not `p=none`.
+The report shows exactly what lab.test's owner needs: one source passing aligned (its own server) and one unknown source at 203.0.113.77 failing both. No legitimate stream fails, so the lab moves the policy at once to show what each step does. A real domain needs more than one day from one receiver: it collects reports from many receivers for weeks or months (RFC 9989 says the decision can take many months of reports) and can pass through `t=y` on the way. Under `quarantine` the spoof goes to spam, under `reject` it is refused, and the two legitimate messages are untouched. Kestrel's forwarded invoice still passes, thanks to DKIM. The loop leaves `_dmarc.lab.test` at `p=reject` in zone.json, so if you rerun the evaluation block now, msg3 is judged under `p=reject`, not `p=none`.
 
 `report.py` writes a simplified sample of the format: RFC 9990 writes `begin` and `end` as seconds since January 1, 1970 UTC (Unix time), not as dates, and requires each DKIM result to name its selector. `report.py` does neither, so don't use its XML as a template.
 
@@ -1145,7 +1148,7 @@ If it differs: if `diff` prints nothing, the `sed` pattern didn't match; rerun t
 
 1. **DKIM.** The signature had `d=kestrel-lab.example`, the same as the `From:` domain, and the list relay did not change the signed headers or body. Without the signature, only SPF would remain, it failed at the list host, and DMARC would have failed and been rejected under `p=reject`.
 2. **DMARC fails; SPF passes.** SPF passes for `lab-test-billing.example`, which the attacker controls, but that domain is not aligned with `lab.test` in `From:`. There is no lab.test signature, so DKIM gives nothing aligned either, and DMARC fails.
-3. **To find legitimate senders first.** The report lists every source using the domain. Enforcing before reading it risks rejecting real mail from a sender nobody listed; lab.test's report showed only its own server passing and the spoof failing, so moving was safe.
+3. **To find legitimate senders first.** The report lists every source using the domain. Enforcing before reading it risks rejecting real mail from a sender nobody listed; lab.test's report showed only its own server passing and the spoof failing, which is a good sign, but it covers one day from one receiver. Wait for about a month of reports from several receivers before you enforce, as Part 4 of Try it asks.
 4. **It lets anyone list the real mailboxes.** Different answers for real and invented users are user enumeration: a spammer or password guesser learns valid addresses. RFC 5321 says a server that won't verify must answer `252`, which reads as neither success nor failure, and `550` for every address is non-conforming too. In Postfix the switch is `disable_vrfy_command = yes`.
 5. **Because trusted clients may relay by design.** Postfix lets the clients in `mynetworks` relay, so a test from inside them passes even on a safe server. It stops at `RCPT TO` because the answer to the recipient is the finding; sending `DATA` through a real open relay would deliver a message to an outside address.
 

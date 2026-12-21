@@ -1,6 +1,6 @@
 # Lesson 25.2: Database access and data loss prevention
 
-Module 25: Data, email and endpoint security · about 95 minutes · status: published · facts checked 2026-11-07
+Module 25: Data, email and endpoint security · about 95 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -51,7 +51,7 @@ The block first writes `pg.sh`, a small helper that later blocks load with `. ./
 
 pg.sh uses trust authentication, a teaching shortcut. The PostgreSQL documentation says that with trust the server assumes anyone who can connect may use whatever database user name they specify, even a superuser name. Here only your own account can reach the socket folder. On a shared machine the same setting would let any local user act as any role, so real servers use scram-sha-256 passwords or peer authentication.
 
-The SQL creates a group `research_read` (`NOLOGIN`), puts jlee and the S2 analyst in it (`IN ROLE`), gives portal_export three columns only, and makes dana the owner of the `study` schema and the table. A schema here is a named namespace inside one database, so `study.responses` is the table `responses` in schema `study` (not the Active Directory schema from Module 11). `USAGE` on a schema lets a role look up objects in it; the table grants decide what it may read. A superuser, like root, skips every permission check. This block runs once: a second run stops with an error that the database research already exists, and the start of Try it shows how to start over.
+The SQL creates a group `research_read` (`NOLOGIN`), puts jlee and the S2 analyst in it (`IN ROLE`), gives portal_export three columns only, and makes dana the owner of the `study` schema and the table. A schema here is a named namespace inside one database, so `study.responses` is the table `responses` in schema `study` (not the Active Directory schema from Module 11). `USAGE` on a schema lets a role look up objects in it; the table grants decide what it may read. A superuser, like root, skips every permission check. This block runs once: a second run stops with an error that the database research already exists. To start over, use the last block under **Only if something went wrong**, at the end of Try it.
 
 **Linux**
 
@@ -568,7 +568,7 @@ portal_export: FAKE-P-0001 FAKE-P-0002 FAKE-P-0003
 
 Expected: the `s2_analyst` line lists FAKE-P-0101 and FAKE-P-0102, the `jlee` and `portal_export` lines list the three S1 IDs, and the S1 query as the S2 analyst prints an empty table with `(0 rows)`, not an error.
 
-If it differs: an error that a role does not exist means the first worked example did not run in this folder; a role that lists both studies, or none, means the row security block did not run or ran twice. In either case start over as shown above Part 1. A "No such file or directory" error naming initdb or pg_ctl means PostgreSQL is not installed: read the captured output.
+If it differs: an error that a role does not exist means the first worked example did not run in this folder; a role that lists both studies, or none, means the row security block did not run or ran twice. In either case start over with the last block under **Only if something went wrong**, at the end of Try it. A "No such file or directory" error naming initdb or pg_ctl means PostgreSQL is not installed: read the captured output.
 
 **Part 2: Verify an export against its manifest**
 

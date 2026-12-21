@@ -93,7 +93,7 @@
    },
    {
     "type": "choice",
-    "prompt": "What did SDProp do to t0-admin's access list in w9?",
+    "prompt": "What did SDProp do to t0-admin's access list when the lesson ran it on demand?",
     "options": [
      "Left it unchanged until the next reboot",
      "Replaced it with AdminSDHolder's and turned inheritance off",
@@ -134,7 +134,7 @@
      "RunProtectAdminGroupsTask",
      "RunProtectAdminGroupsTask=1"
     ],
-    "explanation": "w9 wrote it with the value 1 through ADSI."
+    "explanation": "The lesson's last block wrote it with the value 1 through ADSI."
    }
   ]
  },

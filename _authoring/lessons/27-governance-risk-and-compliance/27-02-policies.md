@@ -7,7 +7,7 @@ concepts:
   - Policies, standards and procedures
   - Control design and operation
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -606,7 +606,7 @@ curl -fLO https://github.com/ComplianceAsCode/content/releases/download/v0.1.82/
 sha512sum -c scap-security-guide-0.1.82.zip.sha512 && sudo unzip -q scap-security-guide-0.1.82.zip -d /opt
 ```
 
-To keep only the file this lesson uses (about 13 MB), run this line in ~/ssg-download instead of the block's last line. The next block changes the system: it needs internet and your sudo password, and is for WSL2 or the lab guest only. On the test system everything was already installed.
+To keep only the file this lesson uses (about 13 MB), run this line in ~/ssg-download instead of the block's last line. It changes the system and needs your sudo password, but no internet, because the zip is already downloaded. It is for WSL2 or the lab guest only.
 
 ```
 sha512sum -c scap-security-guide-0.1.82.zip.sha512 && sudo unzip -q scap-security-guide-0.1.82.zip 'scap-security-guide-0.1.82/ssg-ubuntu2404-ds.xml' -d /opt

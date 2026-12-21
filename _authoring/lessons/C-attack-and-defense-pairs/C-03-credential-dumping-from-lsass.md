@@ -12,7 +12,7 @@ concepts:
   - Dumping LSASS memory as an attacker and what refuses it
   - Detecting access to LSASS and the SAM hive gap
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -154,7 +154,7 @@ File Not Found
 
 No error message, exit code 0, no file. This time Sysmon recorded the process (`12:09:42 PM`, `NSLAB\Administrator`, integrity `High`, parent `cmd.exe`), so `rundll32` ran with full administrator rights, and LSASS still gave it nothing. That is LSA protection: a protected process refused the memory-read rights the dump needed, and `comsvcs.dll` gave up silently.
 
-Four attempts, three different layers. AMSI stopped the PowerShell routes before anything ran; Defender's behavior monitoring stopped the `cmd.exe` route for the administrator by refusing the process launch; LSA protection stopped the administrator once Defender was out of the way; and for the ordinary user, plain Windows permissions would have been enough. Notice also what an attacker sees in each case: an antivirus message, "Access is denied", or nothing at all. Only the last one leaves them guessing.
+Four attempts, three different protective layers, plus plain Windows permissions for the ordinary user. AMSI stopped the PowerShell routes before anything ran; Defender's behavior monitoring stopped the `cmd.exe` route for the administrator by refusing the process launch; LSA protection stopped the administrator once Defender was out of the way; and for the ordinary user, plain Windows permissions would have been enough. Notice also what an attacker sees in each case: an antivirus message, "Access is denied", or nothing at all. Only the last one leaves them guessing.
 
 ### Check your understanding
 
@@ -499,7 +499,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, run the execution-policy line
 ## Summary
 
 - An ordinary user can't read LSASS; an administrator normally can, which is why ATT&CK says administrators and SYSTEM harvest it.
-- On the lab VM three layers refused the `comsvcs.dll` dump: AMSI for the PowerShell routes, Defender's behavior monitoring for `cmd.exe`, and LSA protection when Defender was off. Each fails differently: an antivirus message, "Access is denied", or a silent exit code 0.
+- On the lab VM three protective layers refused an administrator's the `comsvcs.dll` dump: AMSI for the PowerShell routes, Defender's behavior monitoring for `cmd.exe`, and LSA protection when Defender was off. Each fails differently: an antivirus message, "Access is denied", or a silent exit code 0.
 - LSA protection (`RunAsPPL`, checked with WinInit event 12) makes LSASS a protected process that refuses memory-read rights to every ordinary process; with it switched off in the lab, one built-in command wrote an 81 MB dump.
 - A refused attempt leaves no Sysmon Event ID 10; its only Sysmon trail is the process creation.
 - The VM's community Sysmon configuration collected no Event ID 10 at all; one include rule for `lsass.exe` fixed it. A detection on the read bit (`0x10`) of the access mask caught the dump and two pieces of noise to tune.

@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why did the web server's access to the database go through the 0.0.0.0/0 rule before the fix?",
+        "prompt": "Before the fix, two rules allowed the web server to reach the database, but reach.py named only 0.0.0.0/0. Why was one match enough?",
         "options": [
           "The 0.0.0.0/0 rule had the lowest priority number",
           "Security group rules combine and any match allows",
@@ -24,7 +24,7 @@
           "The sg-web rule was written after the open rule"
         ],
         "answer": 1,
-        "explanation": "The 0.0.0.0/0 rule matched the web server's address, so the result named it."
+        "explanation": "The sg-web rule matched too. reach.py stops at the first match it finds and names that one."
       },
       {
         "type": "choice",

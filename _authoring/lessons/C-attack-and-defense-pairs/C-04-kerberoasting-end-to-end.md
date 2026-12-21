@@ -11,7 +11,7 @@ concepts:
   - Requesting service tickets as an attacker and the trail on the domain controller
   - Detecting Kerberoasting and removing what it targets
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -416,7 +416,7 @@ If it differs: if every ticket is RC4, your domain controller may be missing the
 - On a 2026 domain controller every ticket was AES-256 except the one for the account with a per-account RC4 exception (`0x24`), which came back RC4-HMAC.
 - Event 4769 on the domain controller recorded each request: requester, service account (not SPN), encryption type, client address, and since 2025 the session key type.
 - A detection that counts distinct user service accounts per requester, or any RC4 ticket, raised one alert for the sweep.
-- Removing the unused SPN made the request fail (with no event, because only successes were audited); removing RC4 left the account AES-only.
+- Removing the unused SPN made the request fail, with no Security log event even with failure auditing on; only a packet capture showed the refusal; removing RC4 left the account AES-only.
 - A single AES request for the remaining service account looks like normal use and raised no alert. Only that account's long random password, or a gMSA, protects it.
 
 ### Key terms

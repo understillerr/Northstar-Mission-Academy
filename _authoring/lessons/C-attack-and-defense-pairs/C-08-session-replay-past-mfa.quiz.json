@@ -80,7 +80,7 @@
      "293",
      "293 seconds"
     ],
-    "explanation": "The token was issued 5 seconds before the revocation with a 300-second lifetime; revocation does not reach tokens already issued."
+    "explanation": "The token was issued 3 seconds before the revocation with a 300-second lifetime; revocation does not reach tokens already issued."
    },
    {
     "type": "choice",
