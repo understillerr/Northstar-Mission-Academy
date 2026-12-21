@@ -1,6 +1,6 @@
 # Lesson 7.4: Processes, services and persistence points
 
-Module 7: Windows · about 100 minutes · status: published · facts checked 2026-11-14
+Module 7: Windows · about 100 minutes · status: reviewed · facts checked 2026-11-14
 
 ## Why this matters
 
@@ -307,7 +307,7 @@ A **Run key** entry can identify the executable command configured for a user's 
 
 The defensive workflow is consistent across these places: enumerate, establish expected behavior, compare publisher and paths, correlate timestamps with reported symptoms, and escalate unexplained changes. Do not delete registry values or WMI subscriptions during an initial evidence collection.
 
-A snapshot shows what is configured now, not when it changed. The System log records Event ID 7045 when a service is installed (Lesson 7.5 covers it). The Security log records 4697 for a new service, 4698 for a new task and 4657 for a changed Run key value only when the matching audit settings are on, and by default they are off (check with `auditpol /get /category:*` as administrator). The WMI-Activity/Operational log records event 5861 when a filter is bound to a consumer, the step that completes a permanent subscription; Windows' own description of the event names the namespace, the filter and the consumer, and you can read it with `(Get-WinEvent -ListProvider Microsoft-Windows-WMI-Activity).Events | Where-Object Id -eq 5861`. A missing log entry doesn't clear a finding.
+A snapshot shows what is configured now, not when it changed. The System log records Event ID 7045 when a service is installed (Lesson 7.5 covers it). The Security log records 4697 for a new service, 4698 for a new task and 4657 for a changed Run key value only when the matching audit settings are on, so check before you count on them: run `auditpol /get /category:*` as administrator. The WMI-Activity/Operational log records event 5861 when a filter is bound to a consumer, the step that completes a permanent subscription; Windows' own description of the event names the namespace, the filter and the consumer, and you can read it with `(Get-WinEvent -ListProvider Microsoft-Windows-WMI-Activity).Events | Where-Object Id -eq 5861`. A missing log entry doesn't clear a finding.
 
 ### Worked example: checking the autostart locations
 

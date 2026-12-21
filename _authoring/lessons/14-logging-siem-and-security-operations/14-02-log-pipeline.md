@@ -9,7 +9,7 @@ concepts:
   - Health monitoring
   - Collection rules and data tiers in a cloud SIEM
 minutes: 135
-status: published
+status: reviewed
 verified: 2026-12-19
 ---
 
@@ -432,7 +432,7 @@ portal01  PARSE errors 37 of 38
 
 Three of five sources have problems, and none would have raised an alert on its own:
 
-- **dc02 has been silent since 07:41.** A domain controller that stops logging could be a crashed forwarder, a network change, or an attacker who stopped the Event Log service (ATT&CK v20 lists this as T1685.001, Disable or Modify Windows Event Log, under its Defense Impairment tactic). Either way, half of Northstar's sign-in evidence is missing. This is the first thing to fix.
+- **dc02 has been silent since 07:41.** A domain controller that stops logging could be a crashed forwarder, a network change, or an attacker who stopped the Event Log service (ATT&CK v20.1 lists this as T1685.001, Disable or Modify Windows Event Log, under its Defense Impairment tactic). Either way, half of Northstar's sign-in evidence is missing. This is the first thing to fix.
 - **proxy01 is still sending, but at about an eighth of its expected minimum.** It isn't silent, so a last-seen check alone misses it. A drop this large means most of its events aren't arriving: for example, the busier of two proxy nodes stopped forwarding, or a changed forwarder filter now drops most events. One of two equal nodes stopping would look more like a drop to half.
 - **portal01 is sending, but 37 of 38 events failed to parse.** Its update this morning probably changed the log format. The events exist in the raw store but are invisible to any search on normalized fields, including the export searches requirement B5 depends on.
 

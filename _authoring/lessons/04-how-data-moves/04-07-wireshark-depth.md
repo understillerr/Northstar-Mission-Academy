@@ -203,7 +203,7 @@ tshark -r depth.pcap -N t -Y 'tcp.stream==0' | head -3
     7   1.898714  10.20.30.70 → 10.20.40.10  TCP 66 60808 → http(80) [ACK] Seq=1 Ack=1 Win=64512 Len=0 TSval=4294246500 TSecr=4080492926
 ```
 
-`http(80)` only means "port 80 is listed as http in the services file." It says nothing about what the packets carry; the next section shows a case where the port and the content disagree. `| head -3` is used instead of tshark's `-c 3` because `-c` counts packets read from the file, before the display filter, and the first three packets in this file aren't TCP at all.
+The first line of the second list still says plain `80`: this version of tshark printed the first packet of the connection that way each time it was run. `http(80)` only means "port 80 is listed as http in the services file." It says nothing about what the packets carry; the next section shows a case where the port and the content disagree. `| head -3` is used instead of tshark's `-c 3` because `-c` counts packets read from the file, before the display filter, and the first three packets in this file aren't TCP at all.
 
 The habit investigators keep: work with numbers (`-n` in tshark and tcpdump, resolution off in Wireshark's View menu), and resolve a name yourself only when you need it, writing down where the name came from.
 

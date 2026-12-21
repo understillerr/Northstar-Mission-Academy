@@ -7,7 +7,7 @@ uses:
 concepts:
   - Reading and evaluating AWS IAM and Azure RBAC policies offline, without a cloud account
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -15,7 +15,7 @@ verified: 2026-11-07
 
 ## Why this matters
 
-In the 2024 edition of its State of Cloud Security report, published in October 2024, Datadog looked at real customer cloud environments and found that fewer than 1 percent of AWS EC2 instances (virtual machines in AWS) had administrator privileges, but over 18 percent were overprivileged in other ways. About 17.6 percent could read far more data than they needed, such as every S3 bucket (a container for stored files; Lesson 23.4 covers them) in the account, and 2.8 percent had permissions that let them escalate to full administrator. In Google Cloud, about a third of virtual machines had sensitive project permissions through the default service account. None of that requires a software bug. Whoever steals a credential from one of those machines inherits whatever the policy grants.
+In the 2024 edition of its State of Cloud Security report, published in October 2024, Datadog looked at real customer cloud environments and found that fewer than 1 percent of AWS EC2 instances (virtual machines in AWS) had administrator privileges, but over 18 percent were overprivileged in other ways. About 17.6 percent could read far more data than they needed, such as every S3 bucket (a container for stored files; Lesson 23.4 covers them) in the account, and 2.8 percent had permissions that let them escalate to full administrator; one instance can be in more than one of these groups. In Google Cloud, about a third of virtual machines had sensitive project permissions through the default service account. None of that requires a software bug. Whoever steals a credential from one of those machines inherits whatever the policy grants.
 
 In the cloud, identity and access management (IAM) policies are the main security boundary. The network rules from Lesson 23.2 decide what traffic reaches a server; IAM decides what any identity can do through the provider's API, including reading every bucket or deleting the backups. Northstar's design review has to read those policies and say what each one actually allows. This lesson teaches you to do that offline, with a small evaluator you can inspect, and then to check it against a local AWS emulator.
 

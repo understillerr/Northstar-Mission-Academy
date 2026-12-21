@@ -1,6 +1,6 @@
 # Lesson C.7: Lateral movement with remote services
 
-Elective C: Attack and defense pairs · about 90 minutes · status: published · facts checked 2026-11-27
+Elective C: Attack and defense pairs · about 90 minutes · status: reviewed · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -553,10 +553,6 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Microsoft Learn, [Enable-PSRemoting](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.core/enable-psremoting): remoting enabled by default on Windows Server; the public-network rule limited to the local subnet; `Set-NetFirewallRule -RemoteAddress`.
 - Microsoft Learn, [How to remove administrative shares in Windows](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/remove-administrative-shares): `AutoShareServer`, restarting the Server service, `IPC$` and manually created shares.
 - Microsoft Learn, [BCDEdit /set](https://learn.microsoft.com/en-us/windows-hardware/drivers/devtest/bcdedit--set): `hypervisorlaunchtype`, the restart requirement and the BitLocker and Secure Boot note.
-
----
-
-[Elective C overview](00_Module_overview.md)
 
 ---
 

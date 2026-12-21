@@ -1,6 +1,6 @@
 # Lesson 3.6: Hardening Linux
 
-Module 3: Linux fundamentals · about 130 minutes · status: published · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 130 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -438,7 +438,7 @@ Detecting a kernel rootkit is hard, so the better control stops it loading. The 
 
 Signing proves who built a module, not that the module is harmless: anything signed with a key the kernel trusts passes. That's why an attacker who can't sign has to find another way in, and why the keys matter.
 
-**Kernel lockdown** goes further. The `kernel_lockdown(7)` manual describes it as a feature that blocks direct and indirect access to the running kernel's memory image. While it's in effect, only validly signed modules may load, and tools such as `/dev/mem` and kprobes are restricted. On an EFI x86 or arm64 machine it switches on automatically when the system boots with Secure Boot, the firmware check from [Boot and hardware trust](../02_How_computers_work/02-06_boot-trust.md) (Lesson 2.6). A kernel only has it if it was built with `CONFIG_SECURITY_LOCKDOWN_LSM`.
+**Kernel lockdown** goes further. The `kernel_lockdown(7)` manual describes it as a feature that blocks direct and indirect access to the running kernel's memory image. While it's in effect, only validly signed modules may load, and interfaces such as `/dev/mem` and kprobes are restricted. On an EFI x86 or arm64 machine it switches on automatically when the system boots with Secure Boot, the firmware check from [Boot and hardware trust](../02_How_computers_work/02-06_boot-trust.md) (Lesson 2.6). A kernel only has it if it was built with `CONFIG_SECURITY_LOCKDOWN_LSM`.
 
 ### Worked example: does this kernel enforce signatures?
 

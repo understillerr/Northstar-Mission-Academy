@@ -619,7 +619,3 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Keycloak, [server guides in the project's source](https://github.com/keycloak/keycloak/tree/26.8.2/docs/guides/server) (same tag): supported OpenJDK versions; development mode; enabling TLS with a certificate file; bootstrapping an admin account.
 - Keycloak, [source code at tag 26.8.2](https://github.com/keycloak/keycloak/tree/26.8.2) (commit e514445f9dcd, read November 27, 2026): `CookieType.java` and `CookieScope.java` (the identity cookie is HttpOnly with SameSite=None), `RealmManager.java` (PKCE S256 on the Account Console client), `EventType.java` (102 of 132 event types saved by default; `REFRESH_TOKEN` and `REFRESH_TOKEN_ERROR` are not), `AuthenticationManager.java` (a session's validity is computed from its start time and the realm's current settings each time it is checked), `InfinispanUserSessionProviderFactory.java` and `UserSessionExpirationLogic.java` (the cleanup of expired sessions: every 180 seconds, 180 seconds past the limit), and the classes that write `credential_type`.
 - Keycloak, [release 26.8.2](https://github.com/keycloak/keycloak/releases/tag/26.8.2): the distribution archive and its published checksum.
-
----
-
-[Elective C overview](00_Module_overview.md)

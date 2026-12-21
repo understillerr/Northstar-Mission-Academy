@@ -139,7 +139,7 @@ ExitAddress 171.25.193.25 2026-12-03 01:19:16
 [('Running', 9867), ('Valid', 9867), ('Fast', 9348), ('Stable', 8475), ('V2Dir', 8117), ('Guard', 4985)]
 ```
 
-That's the size of the network on the day this lesson was prepared, and it already holds the lesson's main point. Fewer than a third of the running relays have the `Exit` flag, and about 1,300 addresses are on the exit list, while about half the relays can serve as a guard. A list of exits tells you about connections coming *in* from Tor. It says almost nothing about a Tor client *inside* your network, because that client connects to a guard.
+That's the size of the network on the day this lesson was prepared, and it already holds the lesson's main point. `most_common(6)` stops before the `Exit` flag; counting it in the same file gave 2,835 relays, fewer than a third of those running, and about 1,300 addresses are on the exit list, while about half the relays can serve as a guard. A list of exits tells you about connections coming *in* from Tor. It says almost nothing about a Tor client *inside* your network, because that client connects to a guard.
 
 Now look at a Tor client from the outside. This block starts `tor` as your account with a private configuration: its data stays in the lesson folder, it accepts local programs only on 127.0.0.1 port 9250, and it logs to a file. It waits until Tor reports that it has bootstrapped (downloaded the consensus and built a circuit), lists the TCP connections that belong to the `tor` process with `ss` (Lesson 3.6), looks each remote address up, and stops Tor. Nothing is sent through the circuit. Skip it on a network where you don't have permission.
 

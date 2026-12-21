@@ -8,7 +8,7 @@ concepts:
   - The parts inside a PC and the symptoms that point to them
   - Safe handling: static, power, batteries and lifting
 minutes: 60
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -281,13 +281,13 @@ If it differs: re-read "The motherboard and its form factor", "Power, memory and
 
 ## Sources and further reading
 
-Sources and facts checked as of November 27, 2026. Northstar's people, devices, the desktop model NS-DT-0144 and its beep code, and Northstar's level 1 rules are made up for this course. Pages marked "read as a summary" were opened through a tool that returns a summary of the page, not its full text.
+Sources and facts checked as of November 27, 2026. Northstar's people, devices, the desktop model NS-DT-0144 and its beep code, and Northstar's level 1 rules are made up for this course.
 
 - CompTIA, [A+ 220-1201 V15 Certification Exam Objectives](https://lecbyo.files.cmp.optimizely.com/download/34be017cb73211ef8985a6f347fbf652) (Exam Objectives Document Version 4.0): domain weights (Hardware 25 percent, Hardware and Network Troubleshooting 28 percent); objective 3.3 (DIMM, SODIMM, DDR, ECC); 3.4 (hard drive sizes, SSD interfaces NVMe, SATA, PCIe, form factors M.2 and mSATA); 3.5 (ATX, microATX, ITX; cooling: fans, heat sink, thermal paste and pads, liquid); 3.6 (input 110 to 120 VAC and 220 to 240 VAC, outputs 3.3 V, 5 V, 12 V, 20+4 pin connector, modular and redundant supplies); 5.1, 5.2 and 5.4 common symptoms.
 - CompTIA, [A+ Core 2 (220-1202) V15 Certification Exam Objectives](https://lecbyo.files.cmp.optimizely.com/download/cefedfb2b8a511ef809306d06d323538) (Exam Objectives Document Version 4.0): objective 4.4 (ESD straps and mats, electrical safety and equipment grounding, component handling and storage, cable management, antistatic bags, compliance with government regulations, personal safety: disconnect power before repairing a PC, lifting techniques, fire safety, safety goggles, air filter mask) and 4.5 (MSDS for handling and disposal; battery and toner disposal).
-- HP, [Motherboards](https://www.hp.com/us-en/tech-takes/components/glossary/motherboards.html) (HP Tech Takes glossary, October 28, 2026, read as a summary): definition, parts table, form factor sizes, laptop boards and soldered parts.
-- HP, [Power supplies](https://www.hp.com/us-en/tech-takes/components/glossary/power-supplies.html) (HP Tech Takes glossary, October 28, 2026, read as a summary): AC to DC, 12 V, 5 V and 3.3 V outputs, wattage, fault shutdown, external adapters.
-- Corsair, [DIMM vs UDIMM vs RDIMM vs SODIMM vs CUDIMM](https://www.corsair.com/explorer/diy-builder/memory/dimm-vs-udimm-vs-rdimm-vs-sodimm-vs-cudimm-whats-the-difference/) (read as a summary): what a DIMM and a SO-DIMM are; DDR4 and DDR5 DIMMs have 288 pins with the notch in different places.
-- Sandisk, [NVMe vs SATA SSDs](https://www.sandisk.com/topics/nvme-vs-sata-ssds) (read as a summary): M.2 is a form factor that can run SATA or NVMe; SATA up to 600 MB/s; M key and B+M key notches; check the motherboard manual.
-- Dell, [Computer Won't POST](https://www.dell.com/support/contents/en-us/article/product-support/self-support-knowledgebase/fix-common-issues/no-post) (read as a summary): what POST checks, no-POST signs, the power, hard reset and external device checks, beep and LED codes vary by model.
-- Dell, [Electrical Safety for Dell Product Repair: ESD Protection and Precautions](https://www.dell.com/support/kbdoc/en-us/000137973/esd) (article 000137973, last modified July 27, 2026, read as a summary): ESD and its damage, the grounding procedure, humidity and clothing, steps before and after working inside a device, cable and outlet safety, lifting (23 kg, 50 pounds), battery warnings and swollen batteries.
+- HP, [Motherboards](https://www.hp.com/us-en/tech-takes/components/glossary/motherboards.html) (HP Tech Takes glossary, October 28, 2026): definition, parts table, form factor sizes, laptop boards and soldered parts.
+- HP, [Power supplies](https://www.hp.com/us-en/tech-takes/components/glossary/power-supplies.html) (HP Tech Takes glossary, October 28, 2026): AC to DC, 12 V, 5 V and 3.3 V outputs, wattage, fault shutdown, external adapters.
+- Corsair, [DIMM vs UDIMM vs RDIMM vs SODIMM vs CUDIMM](https://www.corsair.com/explorer/diy-builder/memory/dimm-vs-udimm-vs-rdimm-vs-sodimm-vs-cudimm-whats-the-difference/): what a DIMM and a SO-DIMM are; DDR4 and DDR5 DIMMs have 288 pins with the notch in different places.
+- Sandisk, [NVMe vs SATA SSDs](https://www.sandisk.com/topics/nvme-vs-sata-ssds): M.2 is a form factor that can run SATA or NVMe; SATA up to 600 MB/s; M key and B+M key notches; check the motherboard manual.
+- Dell, [Computer Won't POST](https://www.dell.com/support/contents/en-us/article/product-support/self-support-knowledgebase/fix-common-issues/no-post): what POST checks, no-POST signs, the power, hard reset and external device checks, beep and LED codes vary by model.
+- Dell, [Electrical Safety for Dell Product Repair: ESD Protection and Precautions](https://www.dell.com/support/kbdoc/en-us/000137973/esd) (article 000137973, last modified July 27, 2026): ESD and its damage, the grounding procedure, humidity and clothing, steps before and after working inside a device, cable and outlet safety, lifting (23 kg, 50 pounds), battery warnings and swollen batteries.

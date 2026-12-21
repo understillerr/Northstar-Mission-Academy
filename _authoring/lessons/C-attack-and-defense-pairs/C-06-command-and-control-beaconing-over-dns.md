@@ -12,7 +12,7 @@ concepts:
   - Beaconing over DNS as an attacker and what the resolver passes on
   - Detecting a steady beacon and refusing its domain at the resolver
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -406,7 +406,3 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Microsoft Learn, [System Error Codes (9000-11999)](https://learn.microsoft.com/en-us/windows/win32/debug/system-error-codes--9000-11999-): 9002 `DNS_ERROR_RCODE_SERVER_FAILURE` and 9005 `DNS_ERROR_RCODE_REFUSED`.
 - IETF, [RFC 6761, Special-Use Domain Names](https://www.rfc-editor.org/rfc/rfc6761.html), section 6.2: names under `.test`.
 - Zeek Project, [DNS::Info fields](https://docs.zeek.org/en/current/scripts/base/protocols/dns/main.zeek.html) (version 9.0.1 documentation; the lab ran Zeek 8.0.11): `query`, `qtype_name`, `rcode_name`, `rejected`.
-
----
-
-[Elective C overview](00_Module_overview.md)

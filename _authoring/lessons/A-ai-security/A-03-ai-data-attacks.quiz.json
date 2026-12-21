@@ -74,7 +74,7 @@
           "Returning labels stops extraction once queries pass thirty in all"
         ],
         "answer": 2,
-        "explanation": "The same result Tramer et al. reported for prediction APIs."
+        "explanation": "The same result Tramèr et al. reported for prediction APIs."
       },
       {
         "type": "choice",

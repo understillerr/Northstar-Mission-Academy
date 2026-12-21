@@ -53,7 +53,7 @@ The name tells you which you have. A staged Meterpreter has a slash before the c
 
 Now read the name the module chose by default in Lesson 22.7: `cmd/linux/http/x86/meterpreter_reverse_tcp`. From the right: `meterpreter_reverse_tcp` is a stageless Meterpreter that connects back to the tester over TCP. `x86` and `linux` say what kind of machine the program is built for. `cmd` says that what the exploit delivers is a command line. `http` says how the program gets across.
 
-That last part makes this a **fetch payload**. Metasploit's guide describes fetch payloads as command-based payloads that use a network-capable program already on the remote host to download a binary payload to that host. Rapid7's announcement of the feature lists the programs: cURL, certutil, ftp, tftp and wget. So the exploit doesn't push Meterpreter through the vulnerable service. It makes the target run one command line, and that command line downloads Meterpreter from a small web server the console starts on Kali, then runs it.
+That last part makes this a **fetch payload**. Metasploit's guide describes fetch payloads as command-based payloads that use a network-capable program already on the remote host to download a binary payload to that host. Rapid7's announcement of the feature lists the programs: curl, certutil, ftp, tftp and wget. So the exploit doesn't push Meterpreter through the vulnerable service. It makes the target run one command line, and that command line downloads Meterpreter from a small web server the console starts on Kali, then runs it.
 
 The payload's options, which Lesson 22.7's output showed and the course read again for this lesson, say exactly what that involves:
 

@@ -651,7 +651,3 @@ Sources and facts checked as of December 7, 2026. The lab run was on December 7,
 - Microsoft Learn, [Overview of Server Message Block signing](https://learn.microsoft.com/en-us/troubleshoot/windows-server/networking/overview-server-message-block-signing) (last updated February 12, 2026; read December 21, 2026): the `RequireSecuritySignature` table (signed when either side requires it, unsigned only when both are 0) and `EnableSecuritySignature` ignored by SMB 2 and later.
 - Microsoft Learn, [MSFT_SmbConnection class](https://learn.microsoft.com/en-us/previous-versions/windows/desktop/smb/msft-smbconnection): the `Signed` property `Get-SmbConnection` reads.
 - Microsoft Support, [KB5066913: audit events for SMB server signing and EPA](https://support.microsoft.com/help/5066913) (September 9, 2025): auditing clients that don't support signing before requiring it.
-
----
-
-[Elective C overview](00_Module_overview.md)

@@ -433,7 +433,7 @@ Date                   ResultCode Title
 9/16/2026 5:34:27 AM            2 2026-09 Security Update (KB5129195) (26200.9457)
 ```
 
-`GetTotalHistoryCount()` returns how many entries the history holds, so `QueryHistory` reads all of them instead of eight. `Where-Object Title -like '????-?? Security Update*'` keeps only entries whose title starts with a year and month, such as `2026-11`, followed by `Security Update`: `-like` compares text with a pattern, `?` matches exactly one character and `*` matches any characters. That skips the many Defender and app lines you saw in Step 2, and the .NET Framework updates, whose titles put other words before Security Update.
+The September line ends in build 26200, which is version 25H2: the machine moved to 26H2, build 26300, between those two updates. `GetTotalHistoryCount()` returns how many entries the history holds, so `QueryHistory` reads all of them instead of eight. `Where-Object Title -like '????-?? Security Update*'` keeps only entries whose title starts with a year and month, such as `2026-11`, followed by `Security Update`: `-like` compares text with a pattern, `?` matches exactly one character and `*` matches any characters. That skips the many Defender and app lines you saw in Step 2, and the .NET Framework updates, whose titles put other words before Security Update.
 
 Expected: `Get-HotFix` lists up to three KB numbers, newest first, and one of them should be the security update that matches your build in Part 2. The history shows up to three monthly security updates, each with a KB number and a build in its title and `ResultCode` 2 (succeeded), as on the course's test machine.
 

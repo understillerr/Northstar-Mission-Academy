@@ -7,7 +7,7 @@ concepts:
   - Serverless and events
   - IaC, state and drift
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -28,7 +28,7 @@ The metadata step has a documented defense. Sysdig reports that the attacker use
 - Complete [Cloud IAM policies](lesson:cloud-iam); a function's execution role is an IAM role, and its identity-based policies decide what the function can do.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and its standard library. Nothing needs root. Two worked examples use OpenTofu 1.13.9 and checkov 3.4.3, both pinned versions, installed in your home folder with the lines shown there; they need internet once and no sudo. If you can't install them, those two blocks print a reminder and stop cleanly: read their captured outputs, because every other block in the lesson runs without them. Everything else needs no extra packages. The outputs were confirmed on Ubuntu 24.04 under WSL2 on November 13, 2026, with Python 3.12.3, OpenTofu 1.13.9, the `hashicorp/local` provider 2.9.1 and checkov 3.4.3; the first run was on Kali Rolling with Python 3.13.12. Try it Part 7 was added on December 18, 2026 and run as printed with the same checkov 3.4.3 on Ubuntu 24.04.5 LTS with Python 3.12.3.
 
-All files are made up and labeled. The handler runs locally in Python; it imitates the Lambda handler signature and an S3-style event but nothing is deployed and no provider is contacted. The first IaC example uses JSON files and describes Terraform from HashiCorp's documentation. The second runs OpenTofu, the open-source fork of Terraform, against a folder on this machine: its one download is the `hashicorp/local` provider from registry.opentofu.org, with no account and no credentials. The AWS-style file that checkov reads is never applied. The injection proof only echoes a fake marker.
+All files are made up and labeled. The handler runs locally in Python; it imitates the Lambda handler signature and an S3-style event but nothing is deployed and no provider is contacted. The first IaC example uses JSON files and describes Terraform from HashiCorp's documentation. The second runs OpenTofu, the open-source fork of Terraform, against a folder on this machine: its one download is the `hashicorp/local` provider from registry.opentofu.org, with no account and no credentials. The AWS-style file that Checkov reads is never applied. The injection proof only echoes a fake marker.
 
 ## What you'll be able to do
 
@@ -36,7 +36,7 @@ All files are made up and labeled. The handler runs locally in Python; it imitat
 - Show untrusted event data reaching a shell command, then fix it with decoding, validation and no shell.
 - Flag broad grants in an execution role.
 - Detect drift between desired and actual configuration, and find secrets and weak protection around a state file.
-- Scan infrastructure code with checkov, add your own check for a gap, fix the findings and record the ones you accept.
+- Scan infrastructure code with Checkov, add your own check for a gap, fix the findings and record the ones you accept.
 
 ## Serverless and events
 
@@ -239,7 +239,7 @@ Drift is the gap between the desired configuration and what actually exists, usu
 
 ### Reviewing infrastructure code before it runs
 
-IaC moves part of the security review earlier. A change to a security group is a change to a file, so it can go through the same pull request and second reviewer as application code, with the plan output attached. HashiCorp documents that a plan shows the actions Terraform proposes before anything is applied, which gives the reviewer the effect, not just the text. The scanning tools from Lesson 20.3 have IaC equivalents that flag patterns such as `0.0.0.0/0` on a database port before deployment; this lesson uses a hand-written check first and then runs checkov, one of those tools. The review is only as good as its coverage, though. A console change made during an outage never passes through the pull request, which is why the scheduled drift check below still matters.
+IaC moves part of the security review earlier. A change to a security group is a change to a file, so it can go through the same pull request and second reviewer as application code, with the plan output attached. HashiCorp documents that a plan shows the actions Terraform proposes before anything is applied, which gives the reviewer the effect, not just the text. The scanning tools from Lesson 20.3 have IaC equivalents that flag patterns such as `0.0.0.0/0` on a database port before deployment; this lesson uses a hand-written check first and then runs Checkov, one of those tools. The review is only as good as its coverage, though. A console change made during an outage never passes through the pull request, which is why the scheduled drift check below still matters.
 
 ### Worked example: find drift and secrets in state
 
@@ -488,7 +488,7 @@ python3 -m venv ~/checkov-venv
 ~/checkov-venv/bin/checkov --version
 ```
 
-`network.tf` describes Northstar's database security group and database in the AWS provider's syntax, with the outage rule left in. It is never applied. `--skip-download` tells checkov not to download anything from its vendor's platform, Prisma Cloud; `--framework terraform` limits the first run to the Terraform checks; `--compact` leaves code snippets out of the report; and `--quiet` lists only failed checks. The `awk` line prints each failed check's resource and title, and `cut -c1-118` trims long titles, which is why one line below is cut off.
+`network.tf` describes Northstar's database security group and database in the AWS provider's syntax, with the outage rule left in. It is never applied. `--skip-download` tells Checkov not to download anything from its vendor's platform, Prisma Cloud; `--framework terraform` limits the first run to the Terraform checks; `--compact` leaves code snippets out of the report; and `--quiet` lists only failed checks. The `awk` line prints each failed check's resource and title, and `cut -c1-118` trims long titles, which is why one line below is cut off.
 
 **Linux**
 

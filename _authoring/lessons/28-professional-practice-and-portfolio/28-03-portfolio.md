@@ -11,7 +11,7 @@ concepts:
   - Risk and AI projects
   - Portfolio selection
 minutes: 105
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -644,7 +644,7 @@ Sam wants projects for governance and for AI, where the result is a decision or 
 
 ### What they prove
 
-Risk projects show you can turn findings into decisions: a risk register entry with an owner and a treatment from [Risk registers and treatment](lesson:risk-management), or a control test with evidence. In a defensive course, an AI project shows you can check what an AI system produces and record the risk of trusting it. It does not need a model. NIST's AI Risk Management Framework (AI RMF 1.0, January 26, 2023) is the voluntary reference for that kind of risk work, and NIST added a Generative AI Profile (NIST AI 600-1) on July 26, 2024. As of November 2026, NIST says AI RMF 1.0 is being revised; check the page for the current version.
+Risk projects show you can turn findings into decisions: a risk register entry with an owner and a treatment from [Risk registers and treatment](lesson:risk-management), or a control test with evidence. In a defensive course, an AI project shows you can check what an AI system produces and record the risk of trusting it. It does not need a model. NIST's AI Risk Management Framework (AI RMF 1.0, January 26, 2023) is the voluntary reference for that kind of risk work, and NIST added a Generative AI Profile (NIST AI 600-1) on July 26, 2024. On December 9, 2026 NIST released a draft of version 2.0 under a new name, the Super Intelligence Risk Management Framework (SI RMF 2.0), with comments open until February 8, 2027. Version 1.0 stays current until the new one is final; check the page.
 
 Two FAKE ideas: hand-written assistant-style summaries of FAKE alerts checked against the logs, plus the risk entry for acting on unchecked summaries; and a risk register scorer from Module 27.
 
@@ -1313,4 +1313,4 @@ Sources checked as of November 20, 2026 (Module 28 review; first checked Novembe
 - Git, [git-archive documentation](https://git-scm.com/docs/git-archive): an archive holds the named tree only, with the commit time used as file modification times.
 - Git, [git-log documentation](https://git-scm.com/docs/git-log) (`--all`) and [git-diff documentation](https://git-scm.com/docs/git-diff) (`--diff-filter=A` selects added files); [Git 2.23 release notes](https://github.com/git/git/blob/master/Documentation/RelNotes/2.23.0.adoc): `git switch` and `git restore` were introduced in 2.23.
 - git-filter-repo: Ubuntu 24.04 packages 2.38.0-2 (`apt-cache policy git-filter-repo`), whose `git filter-repo --help` has no `--sensitive-data-removal`, run in WSL2 on November 20, 2026; the project's [repository](https://github.com/newren/git-filter-repo) has release tags up to v2.47.0 (`git ls-remote --tags`, November 20, 2026).
-- NIST, [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework): AI RMF 1.0 released January 26, 2023 for voluntary use; Generative AI Profile (NIST AI 600-1) released July 26, 2024; as of November 2026, AI RMF 1.0 is being revised.
+- NIST, [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework): AI RMF 1.0 released January 26, 2023 for voluntary use; Generative AI Profile (NIST AI 600-1) released July 26, 2024; the draft SI RMF 2.0 was released December 9, 2026, with comments until February 8, 2027 (read December 21, 2026).

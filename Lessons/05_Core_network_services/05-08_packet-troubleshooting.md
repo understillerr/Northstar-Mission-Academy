@@ -520,7 +520,7 @@ backup-nas.northstar.test
 northstar.test
 ```
 
-The zone name opens and closes the list (the SOA record), and in between is every host the zone holds, including `payroll-db` and `backup-nas`, names nobody outside should be able to list. That's why RFC 5936 says servers should be able to restrict AXFR to specific clients and shouldn't allow it from anyone by default. In real DNS servers, the setting is an allow list of secondary addresses, ideally with TSIG keys. The scan report in the ticket is checked with exactly this request from an outside address: REFUSED is the right answer.
+The zone name opens and closes the list (the SOA record), and in between is every host the zone holds, including `payroll-db` and `backup-nas`, names nobody outside should be able to list. That's why RFC 5936 says servers should be able to restrict AXFR to specific clients and shouldn't allow it from anyone by default. In real DNS servers, the setting is an allow list of secondary addresses, ideally with TSIG keys (transaction signatures, RFC 8945: a secret both servers share and use to sign each message, so an address alone isn't enough). The scan report in the ticket is checked with exactly this request from an outside address: REFUSED is the right answer.
 
 ### SMTP in a capture
 
@@ -1087,6 +1087,7 @@ Sources and facts checked as of December 2, 2026. Versions, defaults, dates and 
 - IETF, [RFC 1034: Domain Names, Concepts and Facilities](https://www.rfc-editor.org/rfc/rfc1034.html) (1987): section 4.3.5, secondaries check the SOA serial and use AXFR over TCP. Accessed December 2, 2026.
 - IETF, [RFC 1035: Domain Names, Implementation and Specification](https://www.rfc-editor.org/rfc/rfc1035.html) (1987): header fields and RCODE values, AXFR type 252, port 53 over UDP and TCP. Accessed December 2, 2026.
 - IETF, [RFC 5936: DNS Zone Transfer Protocol (AXFR)](https://www.rfc-editor.org/rfc/rfc5936.html) (2010): TCP only, the response starts and ends with the SOA, and access control (restrict to listed clients, TSIG, not open to all by default). Accessed December 2, 2026.
+- IETF, [RFC 8945: Secret Key Transaction Authentication for DNS (TSIG)](https://www.rfc-editor.org/rfc/rfc8945.html) (2020): authenticating DNS messages with a shared secret. Accessed December 21, 2026.
 - IETF, [RFC 5321: Simple Mail Transfer Protocol](https://www.rfc-editor.org/rfc/rfc5321.html) (2008): the session (220, EHLO, MAIL, RCPT, DATA and 354, the final period, QUIT and 221), envelope and content, reply code classes, multiline replies, port 25. Accessed December 2, 2026.
 - IETF, [RFC 9293: Transmission Control Protocol](https://www.rfc-editor.org/rfc/rfc9293.html) (2022): section 3.1 (the Window field), 3.4 (zero receive window) and 3.8.6 (managing the window and zero-window probing). Accessed December 2, 2026.
 - IETF, [RFC 7323: TCP Extensions for High Performance](https://www.rfc-editor.org/rfc/rfc7323.html) (2014): the Window Scale option, sent only in SYN segments, used only when both sides send it, shift capped at 14. Accessed December 2, 2026.

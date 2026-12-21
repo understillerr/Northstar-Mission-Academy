@@ -1,6 +1,6 @@
 # Lesson 20.5: Secrets in code and pipelines
 
-Module 20: Secure development and supply chain · about 85 minutes · status: published · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -286,7 +286,7 @@ The hook blocked the first commit and named the file. Git's exit status was 1 an
 
 ### Worked example: scan history with gitleaks, then rewrite a copy
 
-gitleaks is an open-source secret scanner. `gitleaks detect` reads the repository's history with `git log -p` and checks the added lines in each commit against its rules. `--redact` hides each secret in the report, `-l error` hides its progress lines, and a few lines of Python summarize the JSON report, sorted by file because the order of gitleaks' findings changed from one test run to the next. The block runs it twice: once with gitleaks' default rules, then with a one-rule configuration for Northstar's fake token format, the same pattern the hook uses. A configuration file like this replaces the default rules unless it asks to extend them with an `[extend]` table containing `useDefault = true`. In the summary script, `sorted(found, key=lambda f: ...)` sorts the findings by file and line: a `lambda` is a one-line function with no name.
+Gitleaks is an open-source secret scanner. `gitleaks detect` reads the repository's history with `git log -p` and checks the added lines in each commit against its rules. `--redact` hides each secret in the report, `-l error` hides its progress lines, and a few lines of Python summarize the JSON report, sorted by file because the order of gitleaks' findings changed from one test run to the next. The block runs it twice: once with gitleaks' default rules, then with a one-rule configuration for Northstar's fake token format, the same pattern the hook uses. A configuration file like this replaces the default rules unless it asks to extend them with an `[extend]` table containing `useDefault = true`. In the summary script, `sorted(found, key=lambda f: ...)` sorts the findings by file and line: a `lambda` is a one-line function with no name.
 
 **Linux**
 

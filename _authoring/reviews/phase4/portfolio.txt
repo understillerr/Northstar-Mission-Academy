@@ -21,7 +21,9 @@ FOR OWNER:
 none
 PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 3, 4, 5, 6, 7, 8, 9, 12, 13 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
 PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 26, 27, 28, A, B and C (decision card in the Phase G thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW VERIFY PASS FIXES 2026-12-21: NIST SI RMF 2.0 draft of December 9, 2026 added.
+EDITORIAL REVIEW VERIFY PASS SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 2 to 7, 9 to 14, 17, 18, 20, 22 to 28, A, B, C (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-19
+OWNER: yes 2026-12-21

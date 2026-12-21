@@ -38,6 +38,8 @@ FOR OWNER:
 - (MC-D) the C.1 control now reproduces: with the domain controller on it enforced in 15 s and through two restarts; the MC-B failure is explained as far as observed (a policy change is not taken up while the domain controller is off). Why Windows behaves that way was not found in Microsoft's pages and the lesson says so
 - (MC-D) please read the three new paragraphs under the apply block in the app (How fast it applies; A change needs the domain controller; What else it blocked): they change the lesson's message from 'the control works' to 'the control works and breaks other things'
 - (MC-D) the claim 'the policy's first exception may cover both copies' is written as untested, on purpose
+EDITORIAL REVIEW VERIFY PASS FIXES 2026-12-21: review "verify" items checked on December 21, 2026; wording, links or sources corrected, no outputs changed.
+EDITORIAL REVIEW VERIFY PASS SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 2 to 7, 9 to 14, 17, 18, 20, 22 to 28, A, B, C (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
-OWNER: yes 2026-11-27
+OWNER: yes 2026-12-21

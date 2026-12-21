@@ -8,7 +8,7 @@ concepts:
   - Maintaining currency
   - Role depth and specialization
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -296,7 +296,7 @@ Five of eight apply. ADV-FAKE-007 ranks above ADV-FAKE-003 although both score 7
 
 **Continuing professional education (CPE)** is learning activity that a certification body counts toward keeping a certification active, measured in credits. (In Module 18, CPE meant Common Platform Enumeration; here it means continuing education.) Lesson 1.2 noted that a certification proves knowledge at one point in time; CPE requirements are how certification bodies push holders to keep it current.
 
-ISC2's Certification Maintenance Handbook sets these rules. Certifications run on a three-year cycle. Group A credits relate directly to the certification's domains; Group B credits are for general professional development. You typically earn one credit per hour, reported in 0.25 steps, with at most 40 credits for a single activity. A CISSP needs 120 credits per cycle, at least 90 of them Group A. Certified in Cybersecurity (CC) needs 45, and CC holders cannot count Group B. ISC2 suggests an annual minimum (for CISSP, 40 credits a year, 30 of them Group A; for CC, 15 a year) but has no annual requirement except for associates, people who passed an ISC2 exam but do not yet have the required work experience. It recommends keeping proof until at least 12 months after the cycle ends, and it audits submissions at random. ISC2 also charges an annual maintenance fee; check the amount on ISC2's own site. Other bodies, CompTIA included, run their own programs with different rules. This lesson does not state CompTIA's numbers because its official page could not be fetched; read the body's own page.
+ISC2's Certification Maintenance Handbook sets these rules. Certifications run on a three-year cycle. Group A credits relate directly to the certification's domains; Group B credits are for general professional development. You typically earn one credit per hour, reported in 0.25 steps, with at most 40 credits for a single activity. A CISSP needs 120 credits per cycle, at least 90 of them Group A. Certified in Cybersecurity (CC) needs 45, and CC holders cannot count Group B. ISC2 suggests an annual minimum (for CISSP, 40 credits a year, 30 of them Group A; for CC, 15 a year) but has no annual requirement except for associates, people who passed an ISC2 exam but do not yet have the required work experience. It recommends keeping proof until at least 12 months after the cycle ends, and it audits submissions at random. ISC2 also charges an annual maintenance fee; check the amount on ISC2's own site. Other bodies, CompTIA included, run their own programs with different rules. This lesson does not give CompTIA's numbers; read them on CompTIA's own page.
 
 A **learning log** is a dated record of what you studied or practiced, for how long, in which area, and what evidence it left. It serves three uses at once: CPE submissions, seeing where your time actually goes, and the evidence trail that widens your scope of competence.
 

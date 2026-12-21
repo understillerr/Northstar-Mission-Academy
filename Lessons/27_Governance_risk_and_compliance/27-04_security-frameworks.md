@@ -1,6 +1,6 @@
 # Lesson 27.4: Security frameworks
 
-Module 27: Governance, risk and compliance · about 135 minutes · status: published · facts checked 2026-12-17
+Module 27: Governance, risk and compliance · about 135 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -649,7 +649,7 @@ Each kind of assurance answers a different question, so check four things every 
 Some markets add their own requirements on top of frameworks. Two US federal examples:
 
 - FedRAMP covers cloud services used by federal agencies. Under its Consolidated Rules for 2026, effective July 4, 2026, FedRAMP renamed "FedRAMP authorization" to "FedRAMP Certification" so that it is not confused with an agency's ATO, which it is not. FedRAMP stops accepting new Rev5 certifications on June 11, 2027 and is moving providers to its 20x process.
-- CMMC covers defense contractors under 32 CFR part 170, which defines Level 1 and Level 2 self-assessments and a Level 2 certification assessment. Level 2 is based on the 110 requirements of NIST SP 800-171 Revision 2. The Department of Defense CIO's CMMC page says implementation began on November 10, 2025, that Phase II was suspended on July 13, 2026, and that the program is paused in Phase 1, where it may require self-assessments only.
+- CMMC covers defense contractors under 32 CFR part 170, which defines Level 1 and Level 2 self-assessments and a Level 2 certification assessment. Level 2 is based on the 110 requirements of NIST SP 800-171 Revision 2. The Department of Defense CIO's CMMC page says implementation began on November 10, 2025, that Phase 2 was suspended on July 13, 2026, and that the program is paused in Phase 1, where it may require self-assessments only.
 
 Whether any sector rule binds Northstar depends on its contracts, which is a question for rmorales, not for a script.
 
@@ -1148,7 +1148,7 @@ Sources checked as of November 19, 2026 (Module 27 review; first checked Novembe
 - Journal of Accountancy (AICPA), [Explaining the 3 faces of SOC](https://www.journalofaccountancy.com/newsletters/2016/jun/3-face-of-soc.html) (June 13, 2016): a Type 1 report covers design as of a specified date; a Type 2 adds an opinion on operating effectiveness over a period.
 - FedRAMP, [Changes in 2026](https://fedramp.gov/2026/providers/updating/changes/): FedRAMP Certification replacing FedRAMP authorization, the Consolidated Rules for 2026 (effective July 4, 2026), and Rev5 dates.
 - Electronic Code of Federal Regulations, [32 CFR part 170, CMMC Program](https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170) (up to date as of November 18, 2026): Level 1 and Level 2 self-assessment and Level 2 certification assessment sections.
-- U.S. Department of Defense CIO, [About CMMC](https://dodcio.defense.gov/CMMC/About/): Level 2 based on SP 800-171 Rev. 2, Phase 1 from November 10, 2025, Phase II suspended July 13, 2026.
+- U.S. Department of Defense CIO, [About CMMC](https://dodcio.defense.gov/CMMC/About/): Level 2 based on SP 800-171 Rev. 2, Phase 1 from November 10, 2025, Phase 2 suspended July 13, 2026.
 - NIST, [NIST SP 1301, CSF 2.0 Quick-Start Guide for Creating and Using Organizational Profiles](https://csrc.nist.gov/pubs/sp/1301/final) (February 26, 2024; steps 3a to 3e: download the template, include outcomes, Current Profile, Target Profile, Priority; the template is an Excel spreadsheet) and [CSF 2.0 Profiles](https://www.nist.gov/cyberframework/profiles) (updated December 1, 2026; links the CSF 2.0 Organizational Profile Template, XLSX), read December 14, 2026. Used by Try it Part 6 (optional).
 
 ---

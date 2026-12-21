@@ -9,7 +9,7 @@ concepts:
   - Memory and concurrency safety
   - Buffer overflow walkthrough in a lab
 minutes: 210
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -120,7 +120,7 @@ Prefer language and API designs that enforce object bounds and lifetimes for new
 
 ASLR, already covered in Lesson 2.3, makes layouts less predictable; it does not make the released object valid again. Non-executable data pages and stack corruption checks can limit some consequences, but they do not correct the underlying bad access. This lab does not measure those mitigations or bypass them. Sanitizers are development evidence, not a substitute for production hardening or a guarantee of security. The Clang documentation says the AddressSanitizer runtime isn't meant to be linked into production programs, so ship a normal build and keep sanitizer builds for testing.
 
-> **Case from 2026: a double free found by AI, then exploited.** On April 14, 2026 Microsoft fixed CVE-2026-33824, a double free (CWE-415) in the Windows IKE extension: the service could release the same allocation twice, a lifetime error like the one in this section. Microsoft rated it Critical, CVSS 9.8, reachable without a sign-in through crafted packets to any machine with IKEv2 enabled, and its post on MDASH, its AI-based discovery system, lists it among the bugs that system found. Microsoft's guide rated exploitation less likely, yet CISA added the CVE to its Known Exploited Vulnerabilities catalog on August 18, 2026, 126 days after the fix. Microsoft's stopgap for machines that can't update at once is a network rule (block UDP ports 500 and 4500 where IKE isn't used, allow them only from known peers where it is), and it says that reduces exposure without replacing the update. A mitigation around a memory error changes who can reach it; only the fix removes the error.
+> **Case from 2026: a double free found by AI, then exploited.** On April 14, 2026, Microsoft fixed CVE-2026-33824, a double free (CWE-415) in the Windows IKE extension: the service could release the same allocation twice, a lifetime error like the one in this section. Microsoft rated it Critical, CVSS 9.8, reachable without a sign-in through crafted packets to any machine with IKEv2 enabled, and its post on MDASH, its AI-based discovery system, lists it among the bugs that system found. Microsoft's guide rated exploitation less likely, yet CISA added the CVE to its Known Exploited Vulnerabilities catalog on August 18, 2026, 126 days after the fix. Microsoft's stopgap for machines that can't update at once is a network rule (block UDP ports 500 and 4500 where IKE isn't used, allow them only from known peers where it is), and it says that reduces exposure without replacing the update. A mitigation around a memory error changes who can reach it; only the fix removes the error.
 
 ### Check your understanding
 

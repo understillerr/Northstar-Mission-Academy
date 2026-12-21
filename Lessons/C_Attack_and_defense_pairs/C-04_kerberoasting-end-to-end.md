@@ -430,16 +430,12 @@ If it differs: if every ticket is RC4, your domain controller may be missing the
 
 Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation, build 26100.32230; the workstation: the course's Win11-Eval VM joined to the domain); every output above is copied from its screenshots. A second run on November 27, 2026 on the same two VMs repeated the removed-SPN request with failure auditing on, with a packet capture of DC01's network card, and tried the encryption-type cmdlet on four more accounts.
 
-- MITRE ATT&CK, [Steal or Forge Kerberos Tickets: Kerberoasting, T1558.003](https://attack.mitre.org/techniques/T1558/003/) (Enterprise ATT&CK v20.0 data, version 1.3 of the technique): requesting TGS tickets for any SPN with a valid TGT, RC4 tickets and offline brute force, and the mitigations (Password Policies, Encrypt Sensitive Information, Privileged Account Management).
+- MITRE ATT&CK, [Steal or Forge Kerberos Tickets: Kerberoasting, T1558.003](https://attack.mitre.org/techniques/T1558/003/) (Enterprise ATT&CK v20.1 data, version 1.3 of the technique): requesting TGS tickets for any SPN with a valid TGT, RC4 tickets and offline brute force, and the mitigations (Password Policies, Encrypt Sensitive Information, Privileged Account Management).
 - Red Canary, [Atomic Red Team T1558.003](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1558.003/T1558.003.yaml) (checked November 26, 2026): test 3 "Extract all accounts in use as SPN using setspn" and test 5 "Request All Tickets via PowerShell", their commands and the default domain `%USERDNSDOMAIN%`.
 - Microsoft Security, [Microsoft's guidance to help mitigate Kerberoasting](https://www.microsoft.com/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting) (October 11, 2024): targetable accounts, gMSA passwords of 120 characters, at least 14 characters for manually set passwords, AES and RC4, removing unneeded SPNs, and the detection advice.
 - Microsoft Learn, [4769(S, F): A Kerberos service ticket was requested](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769): domain controllers only, the subcategory, the fields, encryption types `0x11`, `0x12` and `0x17`, failure code `0x7`, and the updated event format after the January 2025 update.
 - Microsoft Support, KB5073381, as read for [Kerberos and NTLM](../11_Enterprise_directories/11-03_kerberos.md) (Lesson 11.3) (Lesson 11.3): the 2026 phases and the per-account `0x24` exception.
 - Microsoft, [Windows Server 2025 evaluation download](https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025): evaluation versions must be activated over the internet in the first 10 days to avoid automatic shutdown.
-
----
-
-[Elective C overview](00_Module_overview.md)
 
 ---
 

@@ -1,6 +1,6 @@
 # Lesson 28.1: Tickets, collaboration and runbooks
 
-Module 28: Professional practice and portfolio · about 90 minutes · status: published · facts checked 2026-11-07
+Module 28: Professional practice and portfolio · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -42,7 +42,7 @@ Lesson 13.1 defined acceptance criteria, and Lesson 20.1 put them on development
 
 ### Definition of done
 
-A **definition of done** is a written checklist, shared by the whole team, of what must be true before any ticket may be marked closed. The term comes from the Scrum Guide, which describes it as a formal description of the state of the work when it meets the required quality measures, and says work that does not meet it cannot be released. Security teams borrow it because "closed" otherwise means whatever the person closing it felt.
+A **definition of done** is a written checklist, shared by the whole team, of what must be true before any ticket may be marked closed. The term comes from the Scrum Guide, which describes it as a formal description of the state of the finished piece of work (the Increment) when it meets the quality measures the product requires, and says work that does not meet it cannot be released. Security teams borrow it because "closed" otherwise means whatever the person closing it felt.
 
 Northstar's version has four items: exactly one owner, a link to a known runbook, a known evidence ID (the evidence records from Lesson 27.2), and a closure note of at least six words that says what was done and the result. "Done" is not a closure note.
 

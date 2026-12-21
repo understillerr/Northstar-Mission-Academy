@@ -1,6 +1,6 @@
 # Lesson 20.1: The secure development lifecycle
 
-Module 20: Secure development and supply chain · about 90 minutes · status: published · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 90 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -190,7 +190,7 @@ An RSX training partner reports unexpected export counts. jlee has a passing loc
 
 ### Keep the report connected to the fix
 
-**Coordinated vulnerability disclosure** is communication among relevant parties to investigate a vulnerability, prepare remediation and coordinate publication of useful information. A receiving team needs a monitored contact, enough reproduction detail, an owner and an update plan. Publication timing depends on the case and the participants. Many researchers and programs set a deadline of their own (Google Project Zero, for example, publishes details 90 days after it notifies a vendor, and its policy page says it plans to shorten that to 60 days on February 2, 2027), but no single deadline applies to every case, and this lab uses none.
+**Coordinated vulnerability disclosure** is communication among relevant parties to investigate a vulnerability, prepare remediation and coordinate publication of useful information. A receiving team needs a monitored contact, enough reproduction detail, an owner and an update plan. Publication timing depends on the case and the participants. Many researchers and programs set a deadline of their own (Google Project Zero, for example, publishes details 90 days after it notifies a vendor, and its policy page says it plans to shorten that to 60 days on February 2, 2027 and 30 days on January 3, 2028), but no single deadline applies to every case, and this lab uses none.
 
 Keep sensitive reproduction material out of public tickets and broad collaboration channels. Use synthetic data where possible, record affected and corrected versions precisely, and agree how the reporter can confirm the fix. An acknowledgement is not a fix, and a fix is not evidence that every affected deployment updated. The release and operational owners need to close that last gap.
 
@@ -591,12 +591,12 @@ If it differs: if your draft says "fixed", "resolved" or "closed", reread the re
 
 ## Sources and further reading
 
-Sources and facts checked as of November 6, 2026 (the SSDF draft status and Project Zero's policy on November 19, 2026). Real public standards and advisories are separate from the fictional Northstar exercise.
+Sources and facts checked as of November 6, 2026 (the SSDF draft status and Project Zero's policy on December 21, 2026). Real public standards and advisories are separate from the fictional Northstar exercise.
 
 - OpenSSL, [Security advisory, April 7, 2014](https://openssl-library.org/news/secadv/20140407.txt): missing heartbeat bounds check and remediation.
 - NIST, [SP 800-218, SSDF version 1.1](https://csrc.nist.gov/pubs/sp/800/218/final) (February 2022): integrating secure development practices into a lifecycle. SP 800-218 Rev. 1 (SSDF version 1.2) was still an [initial public draft](https://csrc.nist.gov/pubs/sp/800/218/r1/ipd) on November 19, 2026 (published December 17, 2025; comments closed January 30, 2026); recheck practice IDs when it is final.
 - OWASP, [Secure Code Review Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html): contextual review of code and changes.
-- Google Project Zero, [Vulnerability Disclosure Policy](https://googleprojectzero.blogspot.com/p/vulnerability-disclosure-policy.html) (checked November 19, 2026): a "Full 90" policy, with a planned move to "Full 60" on February 2, 2027.
+- Google Project Zero, [Vulnerability Disclosure Policy](https://projectzero.google/vulnerability-disclosure-policy.html) (checked December 21, 2026): a "Full 90" policy, with planned moves to "Full 60" on February 2, 2027 and "Full 30" on January 3, 2028.
 - OWASP, [Vulnerability Disclosure Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/Vulnerability_Disclosure_Cheat_Sheet.html): reporting channels, coordination and communication.
 - OWASP, [ASVS overview](https://asvs.owasp.org/) and [version 5.0.0 CSV](https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/docs_en/OWASP_Application_Security_Verification_Standard_5.0.0_en.csv): versioned requirements; CSV fetched and SHA-256 verified in the VM.
 - OWASP, [What is the ASVS? (ASVS 5.0.0)](https://raw.githubusercontent.com/OWASP/ASVS/v5.0.0/5.0/en/0x03-What-is-the-ASVS.md): the three levels and the recommended `v<version>-` reference format.

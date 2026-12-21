@@ -9,7 +9,7 @@ concepts:
   - Snapshots and backups
   - Dependency order and continuity
 minutes: 175
-status: published
+status: reviewed
 verified: 2026-12-13
 ---
 
@@ -17,7 +17,7 @@ verified: 2026-12-13
 
 ## Why this matters
 
-On June 27, 2017, the NotPetya malware spread through the global network of A.P. Moller-Maersk, the Danish shipping group, and destroyed its computers. Two accounts describe the worst moment of the recovery: Andy Greenberg's article in *Wired* (August 2018), which is journalism built from interviews, and the version Maersk's chief technology officer, Adam Banks, gave at a Gartner conference in London in 2019. Treat both as reconstructions, and notice below where they disagree. Maersk ran about 150 domain controllers, configured to copy their data to one another so that each could stand in for the others. That design assumed some would survive. It hadn't planned for every one being wiped at once, and without Active Directory nothing else could be rebuilt.
+On June 27, 2017, the NotPetya malware spread through the global network of A.P. Moller-Maersk, the Danish shipping group, and destroyed its computers. Two accounts describe the worst moment of the recovery: Andy Greenberg's article in *Wired* (August 2018), which is journalism built from interviews, and the version Maersk's chief technology and information officer, Adam Banks, gave at a Gartner conference in London in 2019. Treat both as reconstructions, and notice below where they disagree. Maersk ran about 150 domain controllers, configured to copy their data to one another so that each could stand in for the others. That design assumed some would survive. It hadn't planned for every one being wiped at once, and without Active Directory nothing else could be rebuilt.
 
 One survived, because a local power cut had taken it offline before the malware arrived. Wired places that domain controller in Ghana; Banks placed it in Lagos, Nigeria. Either way, a local IT support worker physically carried its hard drive to the recovery team, and that one untouched copy of Active Directory became the starting point for rebuilding the whole network.
 
@@ -36,7 +36,7 @@ This lesson builds on these:
 
 You'll also need:
 
-- A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). Run the blocks in order in one terminal, as your ordinary user; every block that needs a folder starts with `cd ~/m13lab/backups`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (GnuPG 2.4.4, tar, jq 1.7.1) in November 2026; the RAID block, added later, was run on Ubuntu 22.04 with Python 3.10.12.
+- A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](lesson:practice-lab). Run the blocks in order in one terminal, as your ordinary user; every block that needs a folder starts with `cd ~/m13lab/backups`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (GnuPG 2.4.4, tar, jq 1.7.1) in November 2026; the RAID block was run there with Python 3.12.3 in December 2026.
 - `jq`, from [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). A fresh WSL2 Ubuntu may not have it; check with `jq --version` and, if it's missing, install it. This command changes the system, so run it only in WSL2 or the lab guest; it's the only command in this lesson that needs `sudo`:
 
 ```
@@ -923,7 +923,7 @@ pct listsnapshot 113
 Sources and facts checked as of November 5, 2026; the NotPetya entries were checked again on November 19, 2026. The RAID, replication, recovery site and test-type sources were added and checked on November 28, 2026.
 
 - Andy Greenberg, [The Untold Story of NotPetya, the Most Devastating Cyberattack in History](https://www.wired.com/story/notpetya-cyberattack-ukraine-russia-code-crashed-the-world/) (*Wired*, August 2018). The page is blocked to the review tools; the details used here (about 150 domain controllers that synced with one another, and one in Ghana that survived because a blackout had taken it offline) were checked through Scott Bekker's summary quoting the article, [Inside a Domain Controller Nightmare](https://redmondmag.com/blogs/scott-bekker/2018/08/domain-controller-nightmare.aspx) (Redmond, August 27, 2018).
-- CSO Online, [Rebuilding after NotPetya: How Maersk moved forward](https://www.csoonline.com/article/3444620/rebuilding-after-notpetya-how-maersk-moved-forward.html) (October 9, 2019): Maersk's CTO Adam Banks at the 2019 Gartner Risk Summit in London: a power cut in Lagos, Nigeria, left the local office offline, so a full, unencrypted copy of Active Directory survived, and a local IT support worker carried the hard drive on a company jet.
+- CSO Online, [Rebuilding after NotPetya: How Maersk moved forward](https://www.csoonline.com/article/3444620/rebuilding-after-notpetya-how-maersk-moved-forward.html) (October 9, 2019): Adam Banks, Maersk's chief technology and information officer, at the 2019 Gartner Risk Summit in London: a power cut in Lagos, Nigeria, left the local office offline, so a full, unencrypted copy of Active Directory survived, and a local IT support worker carried the hard drive on a company jet.
 - A.P. Moller-Maersk, [Cyber attack update](https://investor.maersk.com/da/node/19831) (company announcement, June 28, 2017): Maersk was hit by the global cyber attack named Petya on 27 June 2017.
 - NIST, [SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final) (May 2010, updated November 11, 2010), and the NIST glossary entries for [recovery point objective](https://csrc.nist.gov/glossary/term/recovery_point_objective) ("The point in time to which data must be recovered after an outage") [recovery time objective](https://csrc.nist.gov/glossary/term/recovery_time_objective) ("The overall length of time an information system's components can be in the recovery phase before negatively impacting the organization's mission or mission/business processes") and [maximum tolerable downtime](https://csrc.nist.gov/glossary/term/maximum_tolerable_downtime). Added November 28, 2026: sections 3.4.3 and 5.1.5 on cold, warm, hot, mirrored and mobile sites (equipment, readiness, cost and recovery times), section 3.4.1 naming RAID among recovery technologies, and section 3.5 on tabletop, functional and full-scale functional exercises (failover to the alternate location for high-impact systems).
 - CISA and partners, [#StopRansomware Guide](https://www.ic3.gov/CSA/2023/231019.pdf) (version 3.0, October 2023; IC3 copy): "Maintain offline, encrypted backups." CISA's own [#StopRansomware Guide page](https://www.cisa.gov/stopransomware/ransomware-guide) adds: "regularly test the availability and integrity of backups in a disaster recovery scenario."

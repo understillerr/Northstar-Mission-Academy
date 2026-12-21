@@ -235,7 +235,7 @@ account rchen: payroll access
 10.20.30.66 /account session ca924f8f143f6da8 user rchen
 ```
 
-nmap's report, the stolen page and the portal's own log say what happened from three machines' points of view. The rest of this section reads it from the capture alone, as the sensor would have to.
+The Nmap report, the stolen page and the portal's own log say what happened from three machines' points of view. The rest of this section reads it from the capture alone, as the sensor would have to.
 
 ### SYN scans and Xmas scans
 
@@ -286,7 +286,7 @@ tshark -r incident.pcap -Y 'tcp.port == 40001' -T fields -e ip.src -e tcp.srcpor
 10.20.30.66	40001	8080	······U·P··F	1024
 ```
 
-Three resets for the closed ports. Port 8080 got the probe twice (the one retry allowed) and never answered. nmap could only say `open|filtered`. The capture adds what nmap didn't use: seconds earlier the SYN scan got SYN and ACK from 8080, so this silence is far more likely an open port than a firewall.
+Three resets for the closed ports. Port 8080 got the probe twice (the one retry allowed) and never answered. Nmap could only say `open|filtered`. The capture adds what Nmap didn't use: seconds earlier the SYN scan got SYN and ACK from 8080, so this silence is far more likely an open port than a firewall.
 
 ### Passive fingerprinting with p0f
 

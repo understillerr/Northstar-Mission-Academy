@@ -318,9 +318,9 @@ cat > http.jsonl <<'EOF2'
 {"src":"run","orig":"192.168.56.109","host":"192.168.56.20:8080","method":"POST","uri":"/upload","ua":"WindowsPowerShell/5.1.26100.9711","req":1368,"status":200}
 {"src":"run","orig":"192.168.56.109","host":"192.168.56.20:8080","method":"POST","uri":"/upload","ua":"WindowsPowerShell/5.1.26100.9711","req":1368,"status":200}
 {"src":"run","orig":"192.168.56.109","host":"192.168.56.20:8080","method":"POST","uri":"/upload","ua":"WindowsPowerShell/5.1.26100.9711","req":460,"status":200}
-{"src":"sample","orig":"192.168.56.120","host":"intranet.ad.lab.test","method":"GET","uri":"/reports/q3.pdf","ua":"Edge/142.0","req":0,"status":200}
-{"src":"sample","orig":"192.168.56.120","host":"intranet.ad.lab.test","method":"POST","uri":"/timesheet","ua":"Edge/142.0","req":812,"status":200}
-{"src":"sample","orig":"192.168.56.131","host":"files.example.net","method":"POST","uri":"/share/upload","ua":"Edge/142.0","req":48211,"status":201}
+{"src":"sample","orig":"192.168.56.120","host":"intranet.ad.lab.test","method":"GET","uri":"/reports/q3.pdf","ua":"Edg/142.0","req":0,"status":200}
+{"src":"sample","orig":"192.168.56.120","host":"intranet.ad.lab.test","method":"POST","uri":"/timesheet","ua":"Edg/142.0","req":812,"status":200}
+{"src":"sample","orig":"192.168.56.131","host":"files.example.net","method":"POST","uri":"/share/upload","ua":"Edg/142.0","req":48211,"status":201}
 EOF2
 # For each source and host: number of POSTs, total bytes sent and the user agents seen
 jq -s -r 'map(select(.method == "POST")) | group_by([.orig, .host]) | .[] | {from: .[0].orig, to: .[0].host, posts: length, bytes: (map(.req) | add), agents: (map(.ua) | unique | join(","))} | "\(.from) -> \(.to) posts=\(.posts) bytes=\(.bytes) ua=\(.agents)"' http.jsonl
@@ -328,8 +328,8 @@ jq -s -r 'map(select(.method == "POST")) | group_by([.orig, .host]) | .[] | {fro
 
 ```text
 192.168.56.109 -> 192.168.56.20:8080 posts=4 bytes=4564 ua=WindowsPowerShell/5.1.26100.9711
-192.168.56.120 -> intranet.ad.lab.test posts=1 bytes=812 ua=Edge/142.0
-192.168.56.131 -> files.example.net posts=1 bytes=48211 ua=Edge/142.0
+192.168.56.120 -> intranet.ad.lab.test posts=1 bytes=812 ua=Edg/142.0
+192.168.56.131 -> files.example.net posts=1 bytes=48211 ua=Edg/142.0
 ```
 
 `map(select(.method == "POST"))` keeps uploads only, `group_by` makes one group per source and host, and `add` sums the request bytes. Expected: the three lines above. Which line would a rule that only looks at bytes flag first, and what in the other columns makes the lab run's line the more suspicious one?
@@ -424,10 +424,6 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Microsoft Learn, [Sysmon](https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon) (v15.22): Event ID 3, network connection, and Event ID 11, FileCreate.
 - SwiftOnSecurity, [sysmon-config](https://github.com/SwiftOnSecurity/sysmon-config) (`sysmonconfig-export.xml`, read November 26, 2026, 123,257 bytes): the `FileCreate` include list (no `.zip`) and `powershell.exe` in the `NetworkConnect` include list.
 - Zeek Project, [Book of Zeek](https://docs.zeek.org/en/current/) (version 9.0.1 documentation; the lab ran Zeek 8.0.11): `conn.log` and `http.log` fields.
-
----
-
-[Elective C overview](00_Module_overview.md)
 
 ---
 

@@ -13,7 +13,7 @@ concepts:
   - Who can change the policy Tier 0 runs, and who can link it
   - Who can read a managed password, and who can add themselves
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-12-10
 ---
 
@@ -440,7 +440,7 @@ may write: msDS-GroupMSAMembership
 msDS-ManagedPassword: 290 bytes returned, version 1, previous password included: False, unchanged for 29.8 more days (value not shown)
 ```
 
-She may write the reader list (D), and the domain controller handed her the 290-byte blob (C). The header says there is no previous password yet, because the account is new, and that this password stays unchanged for 29.8 more days. That number is the problem the fix has to solve.
+She may write the reader list (D), and the domain controller handed her the 290-byte blob (C). The header says there is no previous password yet, because the account is new, and that this password stays unchanged for 29.8 more days. (The field counts how long a domain controller will keep giving out this same password, not the time since it was set, so it needn't be a full 30 days even seconds after the account is made.) That number is the problem the fix has to solve.
 
 ### What a defender watches for
 

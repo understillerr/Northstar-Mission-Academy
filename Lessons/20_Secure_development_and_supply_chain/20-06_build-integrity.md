@@ -1,6 +1,6 @@
 # Lesson 20.6: Build and release integrity
 
-Module 20: Secure development and supply chain · about 95 minutes · status: published · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 95 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -240,11 +240,11 @@ A digest says which bytes, not where they came from. Northstar wants a consumer 
 
 ### Statements about a build
 
-**Build provenance** is a signed record of how an artifact was built: which artifact (by digest), by which build platform, from which source and parameters. It's the build-side counterpart of evidence provenance: who handled something, when and how. SLSA, a framework for software supply-chain integrity, defines a provenance format that sits inside an in-toto statement. in-toto is a framework for describing software supply-chain steps; its statement is a small JSON envelope that names the artifacts a claim is about (the `subject`) and the kind of claim that follows, and the claim itself is called the predicate. The statement's `subject` names artifacts by digest, its `predicateType` is `https://slsa.dev/provenance/v1`, and its predicate has a `buildDefinition` (build type, external parameters such as the source ref, and resolved dependencies) and `runDetails`, including `builder.id`, a URI for the build platform.
+**Build provenance** is a signed record of how an artifact was built: which artifact (by digest), by which build platform, from which source and parameters. It's the build-side counterpart of evidence provenance: who handled something, when and how. SLSA, a framework for software supply-chain integrity, defines a provenance format that sits inside an in-toto statement. The in-toto project is a framework for describing software supply-chain steps; its statement is a small JSON envelope that names the artifacts a claim is about (the `subject`) and the kind of claim that follows, and the claim itself is called the predicate. The statement's `subject` names artifacts by digest, its `predicateType` is `https://slsa.dev/provenance/v1`, and its predicate has a `buildDefinition` (build type, external parameters such as the source ref, and resolved dependencies) and `runDetails`, including `builder.id`, a URI for the build platform.
 
 A signature only proves who signed. SLSA says consumers must accept only specific signer-builder pairs, and that external parameters must be verified downstream. A verifier has to check the signature, that the subject digest matches the artifact in hand, that the builder is one it trusts, and that the source and parameters are what it expects.
 
-Real ecosystems use tools such as Sigstore's `cosign`, which can sign a file without a long-lived key, using a short-lived certificate tied to an OIDC identity: `cosign sign-blob <file> --bundle bundle.sigstore.json` signs, and `cosign verify-blob <file> --bundle ... --certificate-identity=... --certificate-oidc-issuer=...` checks the signer's identity and issuer. cosign and the SLSA verifier aren't installed in this lab, so they're described here, not run.
+Real ecosystems use tools such as Sigstore's `cosign`, which can sign a file without a long-lived key, using a short-lived certificate tied to an OIDC identity: `cosign sign-blob <file> --bundle bundle.sigstore.json` signs, and `cosign verify-blob <file> --bundle ... --certificate-identity=... --certificate-oidc-issuer=...` checks the signer's identity and issuer. Cosign and the SLSA verifier aren't installed in this lab, so they're described here, not run.
 
 ### Worked example: sign, verify and tamper
 

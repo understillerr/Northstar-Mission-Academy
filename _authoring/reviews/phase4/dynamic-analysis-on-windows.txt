@@ -23,6 +23,8 @@ FOR OWNER:
 none
 EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: hashes depend on the package build; output without the hosts entry described.
 EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 20, 21, 22, 23, 25, 26, 27, A, B, C (decision card in the editorial review thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW VERIFY PASS FIXES 2026-12-21: review "verify" items checked on December 21, 2026; wording, links or sources corrected, no outputs changed.
+EDITORIAL REVIEW VERIFY PASS SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 2 to 7, 9 to 14, 17, 18, 20, 22 to 28, A, B, C (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 M26-HASH 2026-12-17: this lesson changed after its sign-off (FIXES above); Owner's yes for Module 26 (2026-12-17); status reviewed until a release ships it.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).

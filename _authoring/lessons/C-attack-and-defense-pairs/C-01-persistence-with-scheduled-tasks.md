@@ -10,7 +10,7 @@ concepts:
   - Creating a scheduled task as an attacker and the trail it leaves
   - Detecting new scheduled tasks and blocking schtasks.exe
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-27
 ---
 
@@ -450,7 +450,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line fro
 
 Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11; its registry read DisplayVersion 26H2, build 26300.9711; Windows PowerShell 5.1, domain NSLAB, Sysmon from Lesson 7.5's setup); every output above is copied from its screenshots. A second run on November 27, 2026 on the same VM, with the domain controller running, repeated the control: the timing, two restarts, the 8004 fields, the packaged app log, and a changed policy applied with the domain controller off.
 
-- MITRE ATT&CK, [Scheduled Task/Job: Scheduled Task, T1053.005](https://attack.mitre.org/techniques/T1053/005/) (Enterprise ATT&CK v20.0 data, version 1.8 of the technique): the ways to create a task (schtasks, the GUI, .NET wrappers, WMI, PowerShell's `Invoke-CimMethod`) and the listed mitigations.
+- MITRE ATT&CK, [Scheduled Task/Job: Scheduled Task, T1053.005](https://attack.mitre.org/techniques/T1053/005/) (Enterprise ATT&CK v20.1 data, version 1.8 of the technique): the ways to create a task (schtasks, the GUI, .NET wrappers, WMI, PowerShell's `Invoke-CimMethod`) and the listed mitigations.
 - Red Canary, [Atomic Red Team T1053.005](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1053.005/T1053.005.yaml) (checked November 22 and 26, 2026): test 2 "Scheduled task Local" (command, cleanup, `elevation_required: false`) and test 4 "Powershell Cmdlet Scheduled Task" (principal `BUILTIN\Administrators`, `RunLevel Highest`).
 - Red Canary, [Invoke-AtomicRedTeam wiki](https://github.com/redcanaryco/invoke-atomicredteam/wiki): install and safety guidance (Invoke-AtomicRedTeam 2.3.0 and powershell-yaml 0.4.12 were installed for this run).
 - Microsoft Learn, [4698(S): A scheduled task was created](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4698): Audit Other Object Access Events; the Account Name, TaskName and TaskContent fields; monitoring advice for tasks in the library root and for `<LogonType>Password</LogonType>`.

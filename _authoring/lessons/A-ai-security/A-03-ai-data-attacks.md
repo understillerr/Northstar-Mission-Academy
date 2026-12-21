@@ -7,7 +7,7 @@ concepts:
   - Data poisoning and supply chains
   - Extraction, inversion and privacy
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -426,7 +426,7 @@ A model summarizes its training data, and some of that summary can be read back 
 
 - **Membership inference** is deciding whether a specific record was in a model's training data by looking at the model's outputs. Shokri et al. (2017) showed it against commercial machine learning services. If membership itself is sensitive, for example "this person filed a phishing report", the answer is a leak.
 - **Model inversion** is using a model's outputs to recover features of its training data, such as a value tied to a person. NIST's taxonomy calls the broader goal data reconstruction.
-- **Model extraction** is building a working copy of a model, or learning its parameters, by querying it and training on the answers. Tramer et al. (USENIX Security 2016) showed it against prediction APIs and found that leaving confidence values out of the answers still allowed harmful extraction.
+- **Model extraction** is building a working copy of a model, or learning its parameters, by querying it and training on the answers. Tramèr et al. (USENIX Security 2016) showed it against prediction APIs and found that leaving confidence values out of the answers still allowed harmful extraction.
 
 Large language models leak the same way at a larger scale. Carlini et al. (USENIX Security 2021) queried GPT-2 and extracted hundreds of verbatim text sequences from its training data, including names, phone numbers and email addresses, even though each sequence appeared in just one training document. This is training-data extraction, and it is why identifiers in an LLM's training data are a privacy problem too.
 
@@ -846,7 +846,7 @@ If it differs: if you cannot point to a line for a decision, rerun that part and
 2. **Leaving out the biggest source weakens the check.** Without helpdesk-export the model trains on 50 rows, 12 of them planted, so it disagrees with more good labels. The signal is partner-feed's 60 percent, all in one direction (vpn against phish) and all sharing one phrase.
 3. **Loading runs opcodes in order.** A payload at the start of the stream runs before the loader reaches the broken part, as in nullifAI. A scanner that stops at the error and reports nothing has passed a file it could not read. Treat any parse error as a rejection.
 4. **One attacker rule, one dataset.** Rounding collapsed almost every score to 1.0, which defeated a median-based guess on these 60 tickets. A different rule, more queries or a model with less extreme scores can still separate members. Rounding reduces the signal; it does not remove the overfitting that causes it.
-5. **Labels are still a signal.** The copy needed only the queue for each query, the same result Tramer et al. reported for prediction APIs. Label-only answers help against membership inference and still need query limits and monitoring against extraction.
+5. **Labels are still a signal.** The copy needed only the queue for each query, the same result Tramèr et al. reported for prediction APIs. Label-only answers help against membership inference and still need query limits and monitoring against extraction.
 6. **Accuracy gained per privacy cost.** Ask for held-out accuracy with and without identifiers; no block in this lesson printed it, so the claim is untested until she shows it. What the lesson did measure is the cost: the identifiers added membership leakage (224 against 184 correct guesses) and let a name reveal a ticket type. Without a clear accuracy gain that the purpose needs, they stay out, as data minimization requires.
 
 **Try it answers.**
@@ -871,7 +871,7 @@ Sources checked November 7, 2026, and rechecked November 20, 2026 (Module A revi
 - pip documentation, [pip install](https://pip.pypa.io/en/stable/cli/pip_install/): `--extra-index-url`, no priority between indexes, and the dependency confusion warning.
 - Mitchell et al., [Model Cards for Model Reporting](https://arxiv.org/abs/1810.03993) (FAT* 2019): what a model card contains.
 - Shokri et al., [Membership Inference Attacks against Machine Learning Models](https://arxiv.org/abs/1610.05820) (2017): the attack and its tests against commercial services.
-- Tramer et al., [Stealing Machine Learning Models via Prediction APIs](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer) (USENIX Security 2016): model extraction, and that omitting confidence values still allows it.
+- Tramèr et al., [Stealing Machine Learning Models via Prediction APIs](https://www.usenix.org/conference/usenixsecurity16/technical-sessions/presentation/tramer) (USENIX Security 2016): model extraction, and that omitting confidence values still allows it.
 - Carlini et al., [Extracting Training Data from Large Language Models](https://www.usenix.org/conference/usenixsecurity21/presentation/carlini-extracting) (USENIX Security 2021, read November 13, 2026): hundreds of verbatim sequences extracted from GPT-2, including names, phone numbers and email addresses, each in just one training document.
 - PyTorch, [torch.load](https://docs.pytorch.org/docs/2.15/generated/torch.load.html) (read November 13, 2026): `weights_only=True` as the default and what it limits unpickling to; and [PyTorch 2.6 Release Blog](https://pytorch.org/blog/pytorch2-6/) (January 29, 2025): the change of that default in 2.6.
 - NIST, [SP 800-226, Guidelines for Evaluating Differential Privacy Guarantees](https://csrc.nist.gov/pubs/sp/800/226/final) (March 2025): the definition of differential privacy as quantifying privacy loss.

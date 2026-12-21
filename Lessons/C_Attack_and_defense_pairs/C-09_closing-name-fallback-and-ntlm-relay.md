@@ -637,10 +637,6 @@ Sources and facts checked as of December 7, 2026. The lab run was on December 7,
 
 ---
 
-[Elective C overview](00_Module_overview.md)
-
----
-
 Previous: [Session replay past MFA](C-08_session-replay-past-mfa.md) (Lesson C.8)
 
 [Elective C overview](00_Module_overview.md)

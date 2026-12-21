@@ -1,6 +1,6 @@
 # Lesson 12.9: Designing controls that work
 
-Module 12: Threats, attacks and threat modeling · about 100 minutes · status: published · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 100 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -479,7 +479,7 @@ cd ~/m12lab/control-design
 **Part 4: New variants against the improved rule**
 
 - **Purpose:** test RULE2 on cases it wasn't written from, including one legitimate admin command that looks like an attack.
-- **Do:** add three attack variants (two of them from MITRE's T1490 page or its usual PowerShell forms) and one planned resize of shadow storage to a large size, join them to the old test set, and score RULE2 again. Set `RULE2` again in this block, because a new terminal doesn't remember it.
+- **Do:** add three attack variants (a `bcdedit` command listed on MITRE's T1490 page, and two ways of deleting shadow copies from PowerShell) and one planned resize of shadow storage to a large size, join them to the old test set, and score RULE2 again. Set `RULE2` again in this block, because a new terminal doesn't remember it.
 
 **Linux**
 

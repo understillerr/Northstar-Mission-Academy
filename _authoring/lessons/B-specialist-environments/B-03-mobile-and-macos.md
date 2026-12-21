@@ -8,7 +8,7 @@ concepts:
   - Sector-specific operations
   - Android app packages
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-11-08
 ---
 
@@ -62,7 +62,7 @@ In May 2027 Northstar takes over Northstar Cold Store (FAKE), run by Polar Facil
 
 Both iOS and Android put every app in an **app sandbox**: a restriction, enforced by the operating system, that confines each app to its own data and to the resources it has been granted. Android does it with Linux user IDs: it "assigns a unique user ID (UID) to each Android app and runs it in its own process," and because the sandbox is in the kernel it covers native code too. Apple says all third-party apps on iPhone and iPad are sandboxed. This is the Sandbox idea from [Handling samples safely](lesson:sample-handling), applied to every app by default.
 
-Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source: Google's Pixel help puts the switch under Settings, Apps, Special app access, Install unknown apps ("Allow from this source"), with the warning that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page (read again November 20, 2026) says protections began September 30, 2026 for users who install apps from participating stores in Brazil, Indonesia, Singapore and Thailand on devices running Android 8 (API level 26) or later, with global expansion in 2027 and an "advanced flow" for power users who want to install apps from unverified developers. Check the page for the current state. On iOS, Apple's Restrictions payload has separate keys for App Store, alternative marketplace and web installs.
+Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source: Google's Pixel help puts the switch under Settings, Apps, Special app access, Install unknown apps ("Allow from this source"), with the warning that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page says protections began September 30, 2026 for users who install apps from participating stores in Brazil, Indonesia, Singapore and Thailand on devices running Android 8 (API level 26) or later, with global expansion in 2027 and an "advanced flow" for power users who want to install apps from unverified developers. Check the page for the current state. On iOS, Apple's Restrictions payload has separate keys for App Store, alternative marketplace and web installs.
 
 A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) that removes the platform's security restrictions so the user or an attacker can run code the system would not allow. Apple says it bypasses security features. Compliance policies check for it, as [Endpoint management and remote work](lesson:endpoint-management) showed, but a jailbroken device can lie.
 

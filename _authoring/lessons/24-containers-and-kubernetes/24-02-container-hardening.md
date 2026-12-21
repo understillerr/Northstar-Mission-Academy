@@ -7,7 +7,7 @@ concepts:
   - Non-root, capabilities and privileges
   - Minimal images and runtime controls
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -655,7 +655,7 @@ Sources checked as of November 19, 2026 (Module 24 review). The run files, image
 - Palo Alto Networks Unit 42, Yuval Avrahami, [New Linux Vulnerability CVE-2022-0492 Affecting Cgroups: Can Containers Escape?](https://unit42.paloaltonetworks.com/cve-2022-0492-cgroups/) (March 3, 2022, updated March 7, 2022): the missing CAP_SYS_ADMIN check, the escape conditions, and that seccomp, AppArmor or SELinux protected containers.
 - Linux man-pages project, [capabilities(7)](https://man7.org/linux/man-pages/man7/capabilities.7.html) (man-pages 6.19, 2026-02-08): capabilities as units of root's privileges, CAP_SYS_ADMIN as "the new root," CAP_NET_ADMIN and CAP_NET_RAW, and the bounding set.
 - Moby project, [DefaultCapabilities in defaults.go](https://github.com/moby/moby/blob/master/daemon/pkg/oci/caps/defaults.go) (master branch, checked November 13, 2026): the primary source for the 14 default capabilities, from the engine's own code.
-- Datadog, [Kernel capabilities in Linux should only be granted when necessary](https://docs.datadoghq.com/security/default_rules/cis-docker-1.2.0-5.3) (framework cis-docker, control 5.4 on the page as read November 19, 2026): used here only for the advice to drop NET_RAW, which Docker grants by default.
+- Datadog, [Kernel capabilities in Linux should only be granted when necessary](https://docs.datadoghq.com/security/default_rules/3we-9j9-qmk/) (framework cis-docker, control 5.4 on the page as read December 21, 2026): used here only for the advice to drop NET_RAW, which Docker grants by default.
 - Docker CLI reference, [docker container run](https://github.com/docker/cli/blob/master/docs/reference/commandline/container_run.md): what `--privileged` enables and disables, its warning, and `--read-only`.
 - Docker documentation, [Seccomp security profiles for Docker](https://docs.docker.com/engine/security/seccomp/): the default allowlist profile, about 44 of 300+ system calls disabled, and examples of blocked calls.
 - Moby project, [default seccomp profile](https://github.com/moby/profiles/blob/main/seccomp/default.json) (read November 19, 2026): `defaultAction` is `SCMP_ACT_ERRNO` with `defaultErrnoRet` 1, which is EPERM.

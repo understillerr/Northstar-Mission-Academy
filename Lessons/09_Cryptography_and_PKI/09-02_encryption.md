@@ -587,7 +587,7 @@ How to get nonces right:
 
 ## Common mistakes
 
-**Using ECB because it's the default or the simplest.** Some libraries pick ECB when no mode is given. It leaks every repeated block. Name an AEAD mode such as AES-GCM explicitly. NIST decided in 2023 to revise SP 800-38A so that ECB is approved only where another NIST standard specifically allows it; as of November 2026 no draft has been published.
+**Using ECB because it's the default or the simplest.** Some libraries pick ECB when no mode is given. It leaks every repeated block. Name an AEAD mode such as AES-GCM explicitly. NIST decided in 2023 to revise SP 800-38A so that ECB is approved only where another NIST standard specifically allows it; on December 9, 2026 it published a draft of that revision, open for comments until January 29, 2027.
 
 **Encrypting without authenticating.** CBC or CTR alone hide data but let an attacker change it undetected, as the bit-flipping example showed. Use AEAD, or at minimum add an HMAC over the ciphertext with a separate key.
 
@@ -919,6 +919,7 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - IETF, [RFC 8439: ChaCha20 and Poly1305 for IETF Protocols](https://www.rfc-editor.org/rfc/rfc8439.html).
 - pyca/cryptography documentation, [Authenticated encryption (AESGCM)](https://cryptography.io/en/latest/hazmat/primitives/aead/): describes the newest release; Ubuntu 24.04 ships 41.0.7, whose `AESGCM` interface used here is the same.
 - NIST, [Decision to Revise NIST SP 800-38A](https://csrc.nist.gov/News/2023/decision-to-revise-nist-sp-800-38a) (April 2023): the plan to limit ECB approval.
+- NIST, [SP 800-38A Rev. 1 (Initial Public Draft)](https://csrc.nist.gov/pubs/sp/800/38/a/r1/ipd) (December 9, 2026): ECB no longer approved as a confidentiality mode, only where another NIST standard specifically allows it; comments due January 29, 2027. Read December 21, 2026.
 - NIST, [SP 800-57 Part 1 Rev. 5: Recommendation for Key Management: Part 1 - General](https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final): security strength of RSA key sizes.
 - NIST, [IR 8547: Transition to Post-Quantum Cryptography Standards](https://csrc.nist.gov/pubs/ir/8547/final) (final, October 27, 2026): quantum-vulnerable public-key algorithms deprecated after 2030 at every key size and disallowed after 2035.
 - NIST, [FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard](https://csrc.nist.gov/pubs/fips/203/final) (August 13, 2024): ML-KEM.

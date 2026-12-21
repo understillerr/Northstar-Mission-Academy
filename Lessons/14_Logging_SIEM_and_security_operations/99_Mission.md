@@ -507,7 +507,7 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
     jq -r 'select(.predecoder.hostname == "bastion01") | "\(.rule.level) \(.rule.id) \(.data.srcip // "-")\t\(.full_log)"' alerts.json | grep -Ff state/live/bastion.log | cut -f1 | sort | uniq -c | sort -k2,2nr
     ```
 
-    Seed 8 printed this on the course's server (Wazuh 4.14.5, November 14, 2026):
+    Seed 8 printed this on the course's server (Wazuh 4.14.5, November 14, 2026; the sshd, syslog and PAM rule files are the same in 4.14.10):
 
     ```text
           1 10 5712 198.51.100.246

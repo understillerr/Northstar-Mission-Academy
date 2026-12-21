@@ -1,6 +1,6 @@
 # Lesson 4.6: Capturing and reading packets
 
-Module 4: How data moves · about 130 minutes · status: published · facts checked 2026-11-15
+Module 4: How data moves · about 130 minutes · status: reviewed · facts checked 2026-11-15
 
 ## Why this matters
 
@@ -785,7 +785,7 @@ sudo tcpdump -i any -y LINUX_SLL -nn -w home.pcap 'port 53 or port 80 or port 44
 sleep 3
 # Look up example.com (+short: addresses only)
 dig +short example.com
-# Look up a made-up name that doesn't exist
+# Look up a made-up name that nobody had registered when this lesson was checked (no output = no address)
 dig +short nslab-lab-test.duckdns.org
 # Fetch example.com over plain HTTP and print only the status code (-w)
 curl -s -o /dev/null -w '%{http_code} http\n' http://example.com/

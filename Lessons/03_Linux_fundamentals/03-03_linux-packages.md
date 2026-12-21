@@ -1,6 +1,6 @@
 # Lesson 3.3: Software and package trust
 
-Module 3: Linux fundamentals · about 80 minutes · status: published · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 80 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -679,7 +679,7 @@ Sources and facts checked as of October 29, 2026. Versions, defaults, dates and 
 - Canonical, [Ubuntu Pro](https://ubuntu.com/pro), accessed November 12, 2026 (free personal use on up to five machines; Main and Universe coverage).
 - Ubuntu Security, [CVE-2024-3094](https://ubuntu.com/security/CVE-2024-3094), accessed November 12, 2026 (no released Ubuntu version affected; noble-proposed only).
 - Ubuntu, [xz-utils 5.6.1+really5.4.5-1 (Accepted)](https://lists.snapcraft.io/archives/noble-changes/2024-March/020105.html), noble-changes mailing list, March 2024 (the revert upload and its changelog).
-- Red Hat, [Urgent security alert for Fedora Linux 40 and Fedora Rawhide users](https://www.redhat.com/en/blog/urgent-security-alert-fedora-41-and-rawhide-users) (March 29, 2024; Fedora Rawhide and Fedora 40 beta, no RHEL version affected).
+- Red Hat, [Urgent security alert for Fedora Linux 40 and Fedora Rawhide users](https://www.redhat.com/en/blog/urgent-security-alert-fedora-40-and-rawhide-users) (March 29, 2024; Fedora Rawhide and Fedora 40 beta, no RHEL version affected).
 - Snapcraft, [Assertions](https://snapcraft.io/docs/explanation/security/assertions/index.html), accessed November 12, 2026 (snaps are checked with signed assertions).
 - Python Packaging Authority, [Externally Managed Environments](https://packaging.python.org/en/latest/specifications/externally-managed-environments/), accessed November 12, 2026 (the system package manager's database is separate from pip's).
 - Ubuntu, [Package management](https://ubuntu.com/server/docs/how-to/software/package-management/index.html), Ubuntu Server documentation, accessed October 29, 2026 (dpkg and APT, sources files, update versus upgrade, universe and multiverse).

@@ -14,9 +14,9 @@ Two traps are built in. First, breaking one path reveals the next; a single fix 
 
 The directory is generated from a seed you choose, so your graph differs from everyone else's. It's a model: nothing here touches a real directory, and nothing is downloaded.
 
-**Part 2: a real domain, read from the defender's side.** Part 1's graph is a model. Part 2 builds a small real domain in VirtualBox from Microsoft's free Windows Server 2025 evaluation: one domain controller, the Win11-Eval VM from Module 7 joined to it, two users and a service account. Then you sign in once and find the records that one sign-in leaves: the 4768 and 4769 events on the domain controller and the 4624 events on both machines. Part 2 is detection and hardening only. Nothing in it attacks the domain, requests tickets to crack, or dumps credentials; those skills belong on deliberately vulnerable practice platforms such as Hack The Box or TryHackMe, never on a domain you don't own. Plan for about three hours, most of it waiting for installs. Part 2 needs a computer with at least 16 GB of RAM; if yours has less, use the recorded outputs as described at the end.
+**Part 2: a real domain, read from the defender's side.** Part 1's graph is a model. Part 2 builds a small real domain in VirtualBox from Microsoft's free Windows Server 2025 evaluation: one domain controller, the Win11-Eval VM from Module 7 joined to it, two users and a service account. Then you sign in once and find the records that one sign-in leaves: the 4768 and 4769 events on the domain controller and the 4624 events on both machines. Part 2 is detection and hardening only. Nothing in it attacks the domain, requests tickets to crack, or dumps credentials; those skills belong on deliberately vulnerable practice platforms such as Hack The Box or TryHackMe, never on a domain you don't own. Part 2 takes about three hours, most of it waiting for installs. Part 2 needs a computer with at least 16 GB of RAM; if yours has less, use the recorded outputs as described at the end.
 
-Plan for two to three hours.
+Plan for two to three hours for Part 1, and about three more if you do Part 2.
 
 ## Before you start
 

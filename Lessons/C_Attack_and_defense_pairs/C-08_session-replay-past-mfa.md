@@ -606,10 +606,6 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 
 ---
 
-[Elective C overview](00_Module_overview.md)
-
----
-
 Previous: [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7)
 
 [Elective C overview](00_Module_overview.md)

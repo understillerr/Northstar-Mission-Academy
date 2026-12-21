@@ -533,7 +533,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, run the execution-policy line
 
 Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (registry DisplayVersion 26H2, build 26300.9711, Windows PowerShell 5.1, domain NSLAB, Sysmon v15.22, Defender signatures 1.463.481.0); every output above is copied from its screenshots.
 
-- MITRE ATT&CK, [OS Credential Dumping: LSASS Memory, T1003.001](https://attack.mitre.org/techniques/T1003/001/) (Enterprise ATT&CK v20.0 data, version 1.5 of the technique): harvesting by an administrative user or SYSTEM, the `comsvcs.dll` MiniDump procedure, and the mitigations (Credential Access Protection, Privileged Process Integrity, Privileged Account Management, Behavior Prevention on Endpoint).
+- MITRE ATT&CK, [OS Credential Dumping: LSASS Memory, T1003.001](https://attack.mitre.org/techniques/T1003/001/) (Enterprise ATT&CK v20.1 data, version 1.5 of the technique): harvesting by an administrative user or SYSTEM, the `comsvcs.dll` MiniDump procedure, and the mitigations (Credential Access Protection, Privileged Process Integrity, Privileged Account Management, Behavior Prevention on Endpoint).
 - MITRE ATT&CK, [OS Credential Dumping: Security Account Manager, T1003.002](https://attack.mitre.org/techniques/T1003/002/).
 - Red Canary, [Atomic Red Team T1003.001](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1003.001/T1003.001.yaml) and [T1003.002](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1003.002/T1003.002.yaml) (checked November 26, 2026): T1003.001 test 2 "Dump LSASS.exe Memory using comsvcs.dll" (command, cleanup, elevation required) and T1003.002 test 1 "Registry dump of SAM, creds, and secrets".
 - Microsoft Learn, [Configure added LSA protection](https://learn.microsoft.com/windows-server/security/credentials-protection-and-management/configuring-additional-lsa-protection): what it prevents, `RunAsPPL` values 1 and 2, WinInit event 12, the automatic-enablement criteria, audit mode, and switching it off.
@@ -542,7 +542,3 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Microsoft Learn, [Credential Guard overview](https://learn.microsoft.com/en-us/windows/security/identity-protection/credential-guard/): what it protects, its requirement for virtualization-based security, supported editions, and that it doesn't protect the SAM.
 - Microsoft Learn, [Attack surface reduction rules reference](https://learn.microsoft.com/en-us/defender-endpoint/attack-surface-reduction-rules-reference): the rule that blocks credential stealing from LSASS (no ASR rules were configured on the lab VM).
 - Process access mask values in the worked examples come from the run's own Sysmon events.
-
----
-
-[Elective C overview](00_Module_overview.md)

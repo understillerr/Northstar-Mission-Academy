@@ -9,7 +9,7 @@ concepts:
   - Independent review
   - Learning priorities
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -475,7 +475,7 @@ The importance weights and hour estimates are judgment. Writing them down lets a
 
 ### Practice that closes a gap
 
-Each priority should end in a piece of evidence that would move a rubric level, not in a number of hours. **Deliberate practice** is effortful activity designed to improve one specific weakness, as opposed to repeating what you can already do. The term comes from Ericsson, Krampe and Tesch-Romer (1993), who held that expert performance largely reflects how much deliberate practice a person has accumulated, which they defined, as Macnamara and colleagues summarize it, as engagement in structured activities created specifically to improve performance in a domain. Later work is more cautious: a 2014 meta-analysis by Macnamara, Hambrick and Oswald found that deliberate practice explained about 12 percent of the differences in performance overall, and less than 1 percent in professions. Practice matters, but hours alone predict little, so measure progress by evidence: re-score against the rubric when the practice ends.
+Each priority should end in a piece of evidence that would move a rubric level, not in a number of hours. **Deliberate practice** is effortful activity designed to improve one specific weakness, as opposed to repeating what you can already do. The term comes from Ericsson, Krampe and Tesch-Römer (1993), who held that expert performance largely reflects how much deliberate practice a person has accumulated, which they defined, as Macnamara and colleagues summarize it, as engagement in structured activities created specifically to improve performance in a domain. Later work is more cautious: a 2014 meta-analysis by Macnamara, Hambrick and Oswald found that deliberate practice explained about 12 percent of the differences in performance overall, and less than 1 percent in professions. Practice matters, but hours alone predict little, so measure progress by evidence: re-score against the rubric when the practice ends.
 
 The course's advice for a gap like Sam's debug score: get someone to plant faults in a working triage query or parser, fix them without hints, and write the root cause of each. That is targeted, checked by another person, and produces the evidence the rubric asks for at level 2.
 
@@ -811,5 +811,5 @@ Sources checked as of November 20, 2026 (Module 28 review; first checked Novembe
 - U.S. Office of Personnel Management, [Structured Interviews: A Practical Guide](https://www.opm.gov/policy-data-oversight/assessment-and-selection/structured-interviews/guide.pdf) (September 2008): at least three proficiency levels, aiming for five to seven, with example behaviors that differentiate them, independent ratings followed by a consensus discussion, and common rating errors. Federal guidance for interview panels, used here as a model.
 - D. Dunning, C. Heath and J. M. Suls, [Flawed Self-Assessment: Implications for Health, Education, and the Workplace](https://doi.org/10.1111/j.1529-1006.2004.00018.x) (Psychological Science in the Public Interest 5(3), 69-106, December 2004; abstract read from the DOI record on November 20, 2026): self-ratings of skill correlate moderately to meagerly with performance; employees tend to overestimate their skill.
 - M. L. McHugh, [Interrater reliability: the kappa statistic](https://www.biochemia-medica.com/en/journal/22/3/10.11613/BM.2012.031) (Biochemia Medica 22(3), 276-282, October 2012): percent agreement and why it can overestimate agreement; Cohen's kappa corrects for chance.
-- K. A. Ericsson, R. T. Krampe and C. Tesch-Romer, [The role of deliberate practice in the acquisition of expert performance](https://lirias.kuleuven.be/316700) (Psychological Review 100(3), 363-406, 1993; the record in KU Leuven's Lirias, read November 20, 2026): the deliberate-practice view of expert performance. Its definition is given here as Macnamara and colleagues (2014, below) summarize it.
+- K. A. Ericsson, R. T. Krampe and C. Tesch-Römer, [The role of deliberate practice in the acquisition of expert performance](https://lirias.kuleuven.be/316700) (Psychological Review 100(3), 363-406, 1993; the record in KU Leuven's Lirias, read November 20, 2026): the deliberate-practice view of expert performance. Its definition is given here as Macnamara and colleagues (2014, below) summarize it.
 - B. N. Macnamara, D. Z. Hambrick and F. L. Oswald, [Deliberate practice and performance in music, games, sports, education, and professions: A meta-analysis](https://www.psychologie.uzh.ch/dam/jcr:658d39fe-2f4b-467f-9ae2-ffeb25caf2b6/McNamara.PsychSci.25.2014.pdf) (Psychological Science 25(8), 1608-1618, 2014, doi 10.1177/0956797614535810): about 12 percent of performance differences explained overall, less than 1 percent in professions.

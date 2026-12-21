@@ -1,6 +1,6 @@
 # Lesson 13.4: Availability and graceful degradation
 
-Module 13: Security architecture and resilience · about 110 minutes · status: published · facts checked 2026-11-05
+Module 13: Security architecture and resilience · about 110 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -19,7 +19,7 @@ This lesson builds on these:
 - Denial of service and DDoS, from [From foothold to impact](../12_Threats_attacks_and_threat_modeling/12-06_attack-progression.md) (Lesson 12.6); rate limits, `Retry-After` and timeouts, from [Talking to APIs](../08_Scripting_automation_and_version_control/08-04_apis.md) (Lesson 8.4).
 - Fail-open and fail-closed, from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6), and fail-safe defaults, from [Designing controls that work](../12_Threats_attacks_and_threat_modeling/12-09_control-design.md) (Lesson 12.9).
 - Requirement B4 (the portal is back within 4 business hours) and ADR 0001's "single point of failure" consequence, from [Architecture from requirements](13-01_security-architecture.md) (Lesson 13.1).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Nothing in this lesson needs root once `jq` is installed. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1) in November 2026; the MTBF block, added later, was run on Ubuntu 22.04 with GNU Awk 5.1.0, and mawk 1.3.4 printed the same two lines.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Nothing in this lesson needs root once `jq` is installed. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1) in November 2026; the MTBF block was run there with GNU Awk 5.2.1 in December 2026.
 - `jq`, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3). `jq --version` tells you whether it's there (Ubuntu 24.04's jq 1.7.1 package prints `jq-1.7`; that's expected). If it's missing, install it. The next command changes the system (it installs software with `sudo`); run it only in WSL2 or the lab guest:
 
 ```

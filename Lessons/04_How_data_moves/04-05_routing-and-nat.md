@@ -1,6 +1,6 @@
 # Lesson 4.5: Routing and translation
 
-Module 4: How data moves · about 140 minutes · status: published · facts checked 2026-10-30
+Module 4: How data moves · about 140 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -274,7 +274,7 @@ So far you wrote routes by hand. A **static route** is one an administrator conf
 
 Between organizations on the internet, that protocol is the **Border Gateway Protocol (BGP)**, specified in RFC 4271. Each network announces the address blocks it can deliver, and neighbors pass the announcements on. BGP was designed around trust between operators, which is why a **route hijack**, an announcement of address space the announcer has no right to, can spread. In the YouTube incident, the RIPE NCC's timeline shows Pakistan Telecom's announcement starting at 18:47 UTC. It was a /24, more specific than the /22 YouTube normally announced, so wherever it spread, longest-prefix match sent YouTube's traffic to Pakistan. YouTube began announcing the same /24 at 20:07 and at 20:18 announced more specific blocks, so longest-prefix match pulled traffic back. The upstream provider withdrew the bad routes at 21:01.
 
-The main defense today is route origin validation, RFC 6811. Address holders publish signed records, in a system called the Resource Public Key Infrastructure (RPKI), saying which network may originate their address blocks, and routers that check them can reject announcements that contradict them. An announcement like Pakistan Telecom's would be marked invalid, but only networks that check would reject it. Origin validation doesn't check the rest of the path; ASPA, a proposal that does, was still an IETF draft in November 2026.
+The main defense today is route origin validation, RFC 6811. Address holders publish signed records, in a system called the Resource Public Key Infrastructure (RPKI), saying which network may originate their address blocks, and routers that check them can reject announcements that contradict them. An announcement like Pakistan Telecom's would be marked invalid, but only networks that check would reject it. Origin validation doesn't check the rest of the path; Autonomous System Provider Authorization (ASPA), a proposal that does, was still an IETF draft in December 2026.
 
 Inside data centers and cloud platforms, routing is increasingly centralized. Every router has a **control plane**, the functions that decide how packets should be handled, and a **data plane**, the resources that actually forward the packets. **Software-defined networking (SDN)**, as RFC 7426 defines it, is a programmable approach that separates the two through standardized interfaces, so one controller programs many forwarding devices. That makes the controller a high-value target: compromise it and you can rewrite every path at once.
 
@@ -1118,7 +1118,7 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - IETF, [RFC 1812: Requirements for IP Version 4 Routers](https://www.rfc-editor.org/rfc/rfc1812.html), sections 2.3 and 5.3.1: routers reduce TTL by at least one and drop datagrams whose TTL reaches zero.
 - IETF, [RFC 4271: A Border Gateway Protocol 4 (BGP-4)](https://www.rfc-editor.org/rfc/rfc4271.html).
 - IETF, [RFC 6811: BGP Prefix Origin Validation](https://www.rfc-editor.org/rfc/rfc6811.html): validating the network that originates a route.
-- IETF Datatracker, [ASPA-based AS_PATH Verification (draft-ietf-sidrops-aspa-verification)](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/): still an Internet-Draft, not an RFC, in November 2026.
+- IETF Datatracker, [ASPA-based AS_PATH Verification (draft-ietf-sidrops-aspa-verification)](https://datatracker.ietf.org/doc/draft-ietf-sidrops-aspa-verification/): still an Internet-Draft, not an RFC, in December 2026.
 - RIPE NCC, [YouTube Hijacking: A RIPE NCC RIS case study](https://www.ripe.net/publications/news/youtube-hijacking-a-ripe-ncc-ris-case-study/) (2008): timeline of the February 24, 2008 hijack, and the routing data collected from peers around the world.
 - IRTF (Informational), [RFC 7426: Software-Defined Networking (SDN): Layers and Architecture Terminology](https://www.rfc-editor.org/rfc/rfc7426.html), section 2: definitions of SDN, control plane and forwarding plane (section 3.1 notes it's also called the data plane).
 - IETF, [RFC 3022: Traditional IP Network Address Translator (Traditional NAT)](https://www.rfc-editor.org/rfc/rfc3022.html), sections 2 and 6.1.

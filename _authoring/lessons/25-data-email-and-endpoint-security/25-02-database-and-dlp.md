@@ -751,6 +751,7 @@ removed ~/m25lab/db
 Sources checked as of November 19, 2026 (Module 25 review; first checked November 13, 2026). The roles, rows, messages and DLP engine are made-up teaching data and models.
 
 - Mandiant (Google Cloud), [UNC5537 Targets Snowflake Customer Instances for Data Theft and Extortion](https://cloud.google.com/blog/topics/threat-intelligence/unc5537-snowflake-data-theft-extortion) (June 10, 2024, updated June 17, 2024): stolen infostealer credentials, no MFA, unrotated passwords, no network allow lists, about 165 organizations notified, the SQL recon, staging and download steps, and no evidence of a breach of Snowflake's own environment.
+- PostgreSQL, [Versioning Policy](https://www.postgresql.org/support/versioning/) (read December 21, 2026): 16.16 is the current 16.x release, and PostgreSQL 16 gets its last one on November 9, 2028.
 - PostgreSQL 16 documentation, [GRANT](https://www.postgresql.org/docs/16/sql-grant.html): column privileges, a column revoke not narrowing a table grant, PUBLIC and role membership.
 - PostgreSQL 16 documentation, [Row Security Policies](https://www.postgresql.org/docs/16/ddl-rowsecurity.html): default deny, superuser, BYPASSRLS and owner bypass, FORCE ROW LEVEL SECURITY, permissive policies and USING.
 - PostgreSQL 16 documentation, [pg_dump](https://www.postgresql.org/docs/16/app-pgdump.html): row_security off by default and the error when the user cannot bypass row security.

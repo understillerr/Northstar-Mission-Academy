@@ -7,7 +7,7 @@ concepts:
   - Files, links and metadata
   - Partitions, filesystems and mounts
 minutes: 65
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -231,7 +231,7 @@ sdd      1T  0 disk /mnt/wslg/distro
                     /
 ```
 
-WSL2 shows four whole disks and no partitions, because Windows hands its Linux whole virtual disks. `sdd` holds the root filesystem, mounted at `/`; WSL also attaches it a second time under `/mnt/wslg` for its own use. `sdc` is swap, disk space the kernel uses as overflow when RAM runs short. `sda` and `sdb` show `1` under `RO`, so they're read-only; `sdb` is mounted at folders named after WSL's kernel version: two in this run, one after a later WSL update. On a VM or a PC you'll usually see a disk such as `sda` with a partition such as `sda1` holding `/`, plus small partitions with no mount point. On many machines, small partitions like those hold startup code, which you'll meet in the next lesson.
+WSL2 shows four whole disks and no partitions, because Windows hands its Linux whole virtual disks. `sdd` holds the root filesystem, mounted at `/`; WSL also attaches it a second time under `/mnt/wslg` for its own use. `sdc` is swap, disk space the kernel uses as overflow when RAM runs short. `sda` and `sdb` show `1` under `RO`, so they're read-only; `sdb` is mounted at folders named after WSL's kernel version. There were two of those folders in this run and only one after a later WSL update, so your count may differ. On a VM or a PC you'll usually see a disk such as `sda` with a partition such as `sda1` holding `/`, plus small partitions with no mount point. On many machines, small partitions like those hold startup code, which you'll meet in the next lesson.
 
 Next, how full each mounted filesystem is:
 

@@ -29,7 +29,7 @@ This lesson builds on these:
 - Least privilege and break-glass emergency access, from [Authorization models](lesson:authorization). JIT is least privilege applied to time.
 - MFA and step-up factors, from [Passwords, MFA and passkeys](lesson:authentication). Conditional access uses them.
 - Short-lived tokens and revocation, from [Tokens and JWTs](lesson:tokens). JIT grants are short-lived by design.
-- A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
+- A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026, and those of the PIM section on December 12, 2026.
 
 ## What you'll be able to do
 

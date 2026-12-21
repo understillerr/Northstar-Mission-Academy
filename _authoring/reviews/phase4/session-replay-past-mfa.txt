@@ -46,6 +46,8 @@ FOR OWNER:
 - (MC-B) DONE: Owner, November 27, 2026 (answer 1d): the lab SSH key files p5s4e_lab and p5s4e_lab.pub were deleted from the PC in chat B; Ubuntu-24.04 stays at p5s4e-idp-built, whose authorized_keys still holds the public half of the deleted key (it opens nothing now; the next lab chat removes the line and retakes the snapshot)
 EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: three seconds, in text and quiz.
 EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 20, 21, 22, 23, 25, 26, 27, A, B, C (decision card in the editorial review thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW VERIFY PASS FIXES 2026-12-21: review "verify" items checked on December 21, 2026; wording, links or sources corrected, no outputs changed.
+EDITORIAL REVIEW VERIFY PASS SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 2 to 7, 9 to 14, 17, 18, 20, 22 to 28, A, B, C (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.
 OWNER: yes 2026-12-21
