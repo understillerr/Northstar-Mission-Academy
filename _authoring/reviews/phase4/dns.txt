@@ -28,6 +28,8 @@ PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 3, 5, 6 copie
 PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 EDITORIAL REVIEW WAVE 0 FIXES 2026-12-21: user namespace step named for the lab guest; check question 2 now shows its flags.
 EDITORIAL REVIEW WAVE 0 SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 5, 6, 14, 18, 21, 26, 27 and B (decision card in the editorial review thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: TCP 53 reason follows the RFC 7766 sentence; Try it output marked as a later run.
+EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 1 and 3 to 9 (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 HOW: blocks run by reviews\phase4-m5-backup\runblocks5.py (runblocks4.py unchanged) through wslrun5.sh in Owner's WSL2 Ubuntu 24.04 as learner, in a throwaway HOME under /tmp/m5rev, outputs compared after masking per-run values (maskcmp.py in the VM scratch; the numbers the lesson teaches checked by hand); and on the device VM. Man pages from Ubuntu 24.04 (noble) packages extracted with dpkg-deb -x on the VM (nothing installed). RFC text files downloaded on the author's PC (getrfc5.ps1, phase4-m5-backup\rfc). Links: 127 URLs requested from the author's PC (linkcheck5.ps1, m5-linkstatus.txt).
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.

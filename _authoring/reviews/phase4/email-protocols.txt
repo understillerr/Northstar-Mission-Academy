@@ -27,6 +27,8 @@ PHASE-G FIXES 2026-12-19: Check your understanding questions 3, 4 copied the sec
 PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 0 FIXES 2026-12-21: user namespace step named for the lab guest.
 EDITORIAL REVIEW WAVE 0 SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 5, 6, 14, 18, 21, 26, 27 and B (decision card in the editorial review thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: reference corrected to Monitoring and service identification.
+EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 1 and 3 to 9 (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 HOW: as dns.txt, plus wslextra5.sh for the lab-shell parts.
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.

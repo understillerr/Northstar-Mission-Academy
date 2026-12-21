@@ -624,7 +624,7 @@ client       destination           reqs clients    gap s  gap var size var hours
 70 pairs with 20 or more requests; the 12 steadiest are shown
 ```
 
-Read the table from the top: the steadiest pairs come first. Nine of them are every workstation's hourly check with `updates.example`: very regular and around the clock, and shared by all nine clients. That's what known software on every machine looks like, and a hunter learns to recognize it and set it aside. One line is different in the column that matters. 10.20.30.74 reached `cdn-metrics.example` hundreds of times, about 300 seconds apart, in all 24 hours, with sizes that barely moved, and it is the only client that ever went there. Regular, same-sized, rare and sleepless: that pair goes to the top of the list. Below them, browsing looks nothing like either: gaps and sizes that vary by more than their own average.
+Read the table from the top: the steadiest pairs come first. Nine of them are every workstation's hourly check with `updates.example`: very regular and around the clock, and shared by all nine clients. That's what known software on every machine looks like, and a hunter learns to recognize it and set it aside. One line is different in the column that matters. 10.20.30.74 reached `cdn-metrics.example` hundreds of times, about 300 seconds apart, in all 24 hours, with sizes that barely moved, and it is the only client that ever went there. Regular, same-sized, rare and sleepless: that pair goes to the top of the list. Below them, browsing looks nothing like either: gaps that vary by more than twice their average, and sizes that vary by more than half of it.
 
 The planted check-in varies its wait by up to 20 seconds each way, as real malware does to avoid a perfectly even rhythm, and it still stands out, because a few percent of variation is nothing like a person's. What the table gives you is a shortlist and not a verdict. Backup agents, chat clients and telemetry all poll on timers. The next questions go elsewhere: which program on 10.20.30.74 opened those tunnels (the endpoint's own logs, Module 14), what else is known about the name (Module 19), and whether to block it at the proxy today.
 
@@ -824,14 +824,9 @@ This exercise takes about 30 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
     tail -1 proxy.log
     ```
 
-    ```text
-    Blocked by Northstar proxy policy
-    2026-11-13T03:34:03+0000 10.20.30.70 GET http://198.51.100.20:80/ 403 34
-    ```
+    Why did the proxy answer the way it did both times? Remember that 198.51.100.20 is the address of a site it allows by name.
 
-    Why did the proxy answer the way it did both times, even though 198.51.100.20 is the address of a site it allows by name?
-
-    **Expected:** the first run prints `Blocked by Northstar proxy policy` and a log line ending `GET http://203.0.113.50:80/ 403 34`. The second run is refused the same way, with the address `198.51.100.20` in the log line.
+    **Expected** (read this after both runs)**:** the first run prints `Blocked by Northstar proxy policy` and a log line ending `GET http://203.0.113.50:80/ 403 34`. The second run is refused the same way, with the address `198.51.100.20` in the log line.
 
     **If it differs:** if you see `No such file or directory`, you're not in `~/m6lab/proxies` (run `cd ~/m6lab/proxies`) or the worked examples' blocks weren't run there. If the second run fetched the page, run `cat try1b.sh`: the URL must hold the address `198.51.100.20`, not a name.
 2. **Fail and recover.**

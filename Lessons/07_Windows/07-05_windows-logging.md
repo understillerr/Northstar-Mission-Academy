@@ -1,6 +1,6 @@
 # Lesson 7.5: Windows logging and Sysmon
 
-Module 7: Windows · about 130 minutes · status: published · facts checked 2026-10-30
+Module 7: Windows · about 130 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -126,7 +126,20 @@ Detailed Tracking
 
 So in its original state, this Windows 11 Pro machine recorded logons and account changes but no record at all of which programs ran. Don't assume yours matches: an employer, a security tool or an earlier lab can change these settings. The course's Windows 11 Pro 26H2 test VM, after earlier labs had run on it, held 91 process-creation events from the previous seven days when it was checked on November 9, 2026. Only `auditpol` on the machine itself tells you.
 
-**Before you change anything.** Changing audit policy needs an administrator PowerShell. Use your own PC or a Windows VM, never a work or school machine without permission, and create a restore point first with `Checkpoint-Computer -Description "Before audit changes"`. Then confirm it with `Get-ComputerRestorePoint | Select-Object -Last 1`: Windows makes at most one restore point per 24 hours, and a second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, so check that the newest one is from today. If `Checkpoint-Computer` fails with "the service cannot be started because it is disabled", System Protection is off on that drive; in a VM, take a snapshot with the VM powered off instead. If you'd rather not touch your own PC, Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM works for everything here. Save the current policy first, then turn on process creation:
+**Before you change anything.** Changing audit policy needs an administrator PowerShell. Use your own PC or a Windows VM, never a work or school machine without permission. If you'd rather not touch your own PC, Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM works for everything here. Create a restore point first.
+
+**Windows PowerShell**
+
+```powershell
+# Create a restore point (needs an Administrator window)
+Checkpoint-Computer -Description "Before audit changes"
+# Show the newest restore point; its date should be today's
+Get-ComputerRestorePoint | Select-Object -Last 1
+```
+
+Windows makes at most one restore point per 24 hours. A second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, which is why you check the date. If it fails with "the service cannot be started because it is disabled", System Protection is off on that drive. In a VM, take a snapshot with the VM powered off instead.
+
+Save the current policy next, then turn on process creation:
 
 **Windows PowerShell**
 
@@ -474,7 +487,9 @@ That surprise is the lesson. The whole script was recorded, split into three eve
 
 Windows 11 also carries Sysmon as an optional Windows feature, so it can be turned on without a download. Microsoft added it to versions 24H2 and 25H2 in the February 24, 2026 optional preview update, KB5077241, and the course's 26H2 test VM had it too. It's off by default: on an updated Windows 11 Pro 26H2 test VM (build 26300.9711, November 9, 2026), `Get-WindowsOptionalFeature -Online -FeatureName Sysmon` reported `State : Disabled`. Microsoft's instructions are to enable it with `Enable-WindowsOptionalFeature -Online -FeatureName Sysmon` and then run `sysmon -i`. The KB5077241 notes also give a Settings route: **Settings > System > Optional features > More Windows features**, then **Sysmon**. Microsoft's page configures the built-in Sysmon with the same kind of XML file shown below, and its events appear in the same `Sysmon/Operational` log. The built-in Sysmon and the downloaded one can't be installed together: Microsoft says to check with `Get-Service sysmon*` and uninstall the downloaded one first. The built-in route wasn't run for this lesson, so the steps below use the download from Sysinternals, whose page lists Windows 11 and later as the supported client versions. Use one or the other, never both.
 
-**Before you install it.** Sysmon installs a driver, so the same rules apply as for audit changes: administrator PowerShell, your own PC or a VM, and a restore point first (if you made one for the audit changes today, Windows won't make another within 24 hours; that one is your rollback point). Download it only from Microsoft, then check what you downloaded before running it:
+**Before you install it.** Sysmon installs a driver, so the same rules apply as for audit changes: administrator PowerShell, your own PC or a VM, and a restore point first. If you made one for the audit changes today, Windows won't make another within 24 hours; that one is your rollback point.
+
+Download Sysmon only from Microsoft, then check what you downloaded before running it:
 
 **Windows PowerShell**
 

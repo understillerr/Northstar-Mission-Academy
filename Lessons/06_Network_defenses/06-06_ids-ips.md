@@ -1,6 +1,6 @@
 # Lesson 6.6: Intrusion detection and prevention
 
-Module 6: Network defenses · about 160 minutes · status: published · facts checked 2026-11-15
+Module 6: Network defenses · about 160 minutes · status: reviewed · facts checked 2026-11-15
 
 ## Why this matters
 
@@ -418,7 +418,7 @@ alert http !10.20.30.0/24 any -> 10.20.40.10 80 (msg:"NORTHSTAR POLICY Plaintext
 EOF
 ```
 
-Installing Suricata needs `sudo` and adds packages; it's the only step in this lesson that touches your system:
+Installing Suricata needs `sudo` and adds packages; it's the only step in the worked examples that changes your system. Try it parts 8 and 9 add more:
 
 ```
 sudo apt install suricata jq

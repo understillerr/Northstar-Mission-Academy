@@ -8,7 +8,7 @@ concepts:
   - Guest networks and isolation
   - Setting up the lab safely
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -382,7 +382,7 @@ The names matter. Six months from now, `snapshot 4` tells you nothing; `02-isola
 
 This takes 45 to 60 minutes, including one restart. It installs one thing, WSL2. Keep a notebook open and write down what you see as you go, with the time. Mission 1 builds the VirtualBox guest and reuses your notes from here.
 
-If you're on a Mac or a Linux computer, do Part A with the Mac or Linux notes, then Parts B and D, and skip Part C. If Part B tells you this computer can't host a guest, do Parts A to D and then Part E.
+If you're on a Mac or a Linux computer, do Part A with the Mac or Linux notes, then Parts B and D, and skip Part C. If Part B tells you this computer can't host a guest, do Parts A to D and then Part E. Skip Part C as well if virtualization is missing or locked, because WSL2 needs it too.
 
 **Part A: Check your host (practises outcome 2).**
 
@@ -390,7 +390,7 @@ If you're on a Mac or a Linux computer, do Part A with the Mac or Linux notes, t
 2. Run `systeminfo`, the same command shown under "Enabling hardware virtualization in firmware." It takes several seconds and prints a long list. Look only at the last block, Hyper-V Requirements, and copy it into your notebook. You'll see one of three things:
     - Every line says Yes. Virtualization is on and nothing is using it yet.
     - One message saying a hypervisor has been detected, like the captured output in that section. Virtualization is on and Windows is already using it.
-    - A No on the line about firmware. Virtualization is switched off. Follow the firmware steps in that section, then run `systeminfo` again. If the setting is missing or locked (common on school and work laptops), finish Parts B and D on paper and use Part E.
+    - A No on the line about firmware. Virtualization is switched off. Follow the firmware steps in that section, then run `systeminfo` again. If the setting is missing or locked (common on school and work laptops), do Parts B and D on paper, skip Part C, and finish with Part E.
 3. Open Task Manager (press Ctrl+Shift+Esc) and click Performance. Write down your total memory (click Memory) and your cores and logical processors (click CPU). Then open File Explorer, click This PC, and write down the free space on drive C:.
 
 On a Mac: open the Apple menu and choose About This Mac. Write down whether the chip is Intel or Apple, and the memory. On Linux: run the `lscpu`, `free -h` and `df -h /` commands from the first worked example.

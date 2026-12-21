@@ -1,6 +1,6 @@
 # Lesson 9.2: Symmetric and asymmetric encryption
 
-Module 9: Cryptography and PKI · about 150 minutes · status: published · facts checked 2026-12-17
+Module 9: Cryptography and PKI · about 150 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -216,7 +216,7 @@ MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAjY5l5JQqEt8Deisx77Iw
 5NCdUXkzLZyljuqKqS7Yd0HFmlK9cDnpEcxNnt0xgs0QrI5454eiIedBzBdmSkHF
 ```
 
-Why 3072 bits? NIST SP 800-57 Part 1 rates a 2048-bit RSA key at 112 bits of security strength and a 3072-bit key at 128 bits, the same level as AES-128. RSA also has an end date. A large enough quantum computer could break it, so NIST IR 8547, final since October 2026, deprecates RSA and the other quantum-vulnerable public-key methods after 2030, at every key size, and disallows them after 2035. Their replacement for key establishment is ML-KEM, published in August 2024 as FIPS 203. OpenSSL added ML-KEM in version 3.5 (April 2025), so the OpenSSL 3.0.13 in Ubuntu 24.04 doesn't have it.
+Why 3072 bits? NIST SP 800-57 Part 1 rates a 2048-bit RSA key at 112 bits of security strength and a 3072-bit key at 128 bits, the same level as AES-128. RSA also has an end date. A large enough quantum computer could break it, so NIST IR 8547, final since October 2026, deprecates RSA and the other quantum-vulnerable public-key methods after 2030, at every key size, and disallows them after 2035. NIST's replacement for key establishment is ML-KEM, published in August 2024 as FIPS 203. OpenSSL added ML-KEM in version 3.5 (April 2025), so the OpenSSL 3.0.13 in Ubuntu 24.04 doesn't have it.
 
 The public key is Base64 between two marker lines, a format called PEM. The Base64 lines are your own random key, so they won't match anyone else's. `genpkey` saved the private key with permissions `-rw-------`, readable only by its owner.
 

@@ -20,6 +20,8 @@ none
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 PHASE-B FIXES 2026-12-18: new diagram 03-08-name-lookup-order.svg (nsswitch hosts: files dns, /etc/hosts first, resolv.conf) in Names.
 PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was published), status reviewed until a release ships it.
+EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: mount output captured again in WSL2 on December 21, 2026 without the scratch folder.
+EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 1 and 3 to 9 (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-18
+OWNER: yes 2026-12-21

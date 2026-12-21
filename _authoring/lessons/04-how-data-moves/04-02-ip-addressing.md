@@ -8,7 +8,7 @@ concepts:
   - IPv4 and IPv6 address scope
   - CIDR and subnet arithmetic
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -76,7 +76,7 @@ for o in str(a).split('.'): print(o, format(int(o),'08b'))
 70 01000110
 ```
 
-You don't need to know Python yet; Module 8 teaches it. Read the code like this. `python3 -c "..."` runs the quoted text as a small Python program. `import ipaddress as ia` loads Python's built-in address module under the short name `ia`. `ia.ip_address('10.20.30.70')` turns the text into an address object, saved as `a`. `int(a)` is its value as one whole number, `format(..., '032b')` writes a number as 32 binary digits (`'08b'` means 8), and `a.packed.hex()` gives its bytes in hex. The `for` line cuts the text at every dot with `split('.')` and prints each piece next to its bits. Semicolons just put several statements on one line.
+You read code like this in [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). Here is what each piece does. `python3 -c "..."` runs the quoted text as a small Python program. `import ipaddress as ia` loads Python's built-in address module under the short name `ia`. `ia.ip_address('10.20.30.70')` turns the text into an address object, saved as `a`. `int(a)` is its value as one whole number, `format(..., '032b')` writes a number as 32 binary digits (`'08b'` means 8), and `a.packed.hex()` gives its bytes in hex. The `for` line cuts the text at every dot with `split('.')` and prints each piece next to its bits. Semicolons just put several statements on one line.
 
 Now the output, line by line: the first line is the whole address as one integer. The second is the same value as 32 bits. The third is the four bytes in hex (`0a 14 1e 46`), exactly what you'd see in a hex dump of a packet. The last four lines show each octet next to its 8 bits. Glue those four 8-bit groups together and you get line two. That's all dotted-decimal is.
 
@@ -147,7 +147,7 @@ Scope answers the first question in almost every investigation: inside or outsid
 
 ### Worked example: classifying Northstar's addresses
 
-Northstar's IT lead hands you a list of addresses pulled from alerts, configuration files and an interface listing. You classify them with Python's `ipaddress` module, part of the standard library, so it needs no installation. This block creates `scope.py`. `cat > scope.py <<'PY'` is a here-document: the shell feeds every line up to the closing `PY` line into `cat`, and `>` saves it as the file. The quotes around `PY` stop the shell from changing anything in between. Later blocks create files the same way:
+Northstar's IT lead hands you a list of addresses pulled from alerts, configuration files and an interface listing. You classify them with Python's `ipaddress` module, part of the standard library, so it needs no installation. This block creates `scope.py`. It writes the file with a here-document, `cat > scope.py <<'PY'`, as [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) showed. Later blocks create files the same way:
 
 **Linux**
 

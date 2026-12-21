@@ -34,7 +34,9 @@ FOR OWNER:
 - DONE November 20, 2026 19:46 Phoenix (Owner, Administrator Windows PowerShell, transcript m7-admin.txt pasted in chat): Part 4 SMB1Protocol Disabled; RequireSecuritySignature False, EnableInsecureGuestLogons False; fDenyTSConnections 1; Guest False, Administrator False; RunAsPPL 2. As the lesson says
 - DONE November 22, 2026 (P7G chat, Owner's call to run every optional item, not skip): on Win11-Eval (Windows 11 Enterprise evaluation, computer name Student, NSLAB domain member) in VirtualBox mode at 2 vCPUs, snapshot p7g-before-7.2 taken powered off first and restored by Owner afterwards; Assistant typed the commands with VBoxManage keyboardputfile and read screenshots (reviews\phase4-p7g-backup\w11-*.png), Owner approved each UAC as NSLAB\Administrator and typed the nslab-user password. Mission 7 task 5 auditpol /get /category:* (Administrator): Logon Success and Failure, Process Creation No Auditing, User Account Management Success; task 6 Security query: a table of 30 events (all 4624, newest 4:24:31 PM) instead of the normal window's error. As the mission says.
 - P7H (November 22, 2026, Owner asked): front matter verified 2026-10-30 -> 2026-11-22, the day P7G re-checked the date-bound Part 2 facts (MSRC Security Update Guide FAQ, KB5132061 as an at-the-time-of-writing example). Other facts were checked in the Module 7 review (November 17) and P7G's VM run; no lesson text changed. Released in the P7H release refresh.
+EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: the two sources' dates for KB5127648 explained (both read again on the PC, December 21, 2026).
+EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 1 and 3 to 9 (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 HOW: as powershell.txt; Mission commands run by ps\m7.ps1 in a normal window.
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-22
+OWNER: yes 2026-12-21

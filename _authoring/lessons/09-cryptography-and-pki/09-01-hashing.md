@@ -7,7 +7,7 @@ concepts:
   - Encoding, hashing and encryption
   - Hashes and HMAC
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -350,7 +350,7 @@ HMAC-SHA2-256(notes.txt)= 7999563c1f6368da1772225ed46e0ce74c0dfa63d2d9bf4ae48dab
 
 `openssl dgst -sha256` computes a SHA-256 digest; adding `-hmac` followed by a key turns it into HMAC-SHA256 with that key. `$(cat hmac.key)` is command substitution from Lesson 8.2: the shell replaces it with the file's contents. OpenSSL 3.0 labels the result `HMAC-SHA2-256`, its name for HMAC with SHA-256.
 
-(Putting a key on the command line exposes it to other users through the process list, as Lesson 8.6 showed. It's acceptable here only because this is a throwaway lab key.) Scripts should use Python's `hmac` module, which reads the key from a file. This block creates `tag.py`:
+(Putting a key on the command line exposes it to other users through the process list, as Lesson 8.6 showed. It's acceptable here only because this is a throwaway lab key.) Scripts should use Python's `hmac` module and read the key from a file, as `tag.py` does. This block creates it:
 
 **Linux**
 

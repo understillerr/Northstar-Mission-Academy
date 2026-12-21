@@ -370,7 +370,7 @@
           "Your file wasn't opened for writing"
         ],
         "answer": 2,
-        "explanation": "The lesson's tested pattern uses a greedy .+ up to the last from."
+        "explanation": "A greedy .+ for the user name runs up to the last from instead."
       },
       {
         "type": "choice",

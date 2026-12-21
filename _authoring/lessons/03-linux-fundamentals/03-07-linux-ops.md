@@ -8,7 +8,7 @@ concepts:
   - Scheduling jobs with cron and at
   - Archives, compression and installing from git
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -322,8 +322,8 @@ Real output:
 
 ```text
 no crontab for learner
-* * * * * date '+\%F \%T' >> /home/learner/p6s8/a-final/linux-ops/cron.log; env | sort > /home/learner/p6s8/a-final/linux-ops/cron-env.txt
-* * * * * date '+\%F \%T' >> /home/learner/p6s8/a-final/linux-ops/cron.log; env | sort > /home/learner/p6s8/a-final/linux-ops/cron-env.txt
+* * * * * date '+\%F \%T' >> /home/learner/linux-ops/cron.log; env | sort > /home/learner/linux-ops/cron-env.txt
+* * * * * date '+\%F \%T' >> /home/learner/linux-ops/cron.log; env | sort > /home/learner/linux-ops/cron-env.txt
 ```
 
 cron checks the schedules once a minute, so the first run comes within 60 seconds. The next block waits for it, then reads three traces: the job's own output, its environment, and cron's record in the journal:
@@ -348,16 +348,16 @@ crontab -r; crontab -l 2>&1; echo "crontab -l exit status: $?"
 Real output:
 
 ```text
-2026-12-02 17:02:02
+2026-12-21 13:08:01
 HOME=/home/learner
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin
 SHELL=/bin/sh
-(learner) CMD (date '+%F %T' >> /home/learner/p6s8/a-final/linux-ops/cron.log; env | sort > /home/learner/p6s8/a-final/linux-ops/cron-env.txt)
+(learner) CMD (date '+%F %T' >> /home/learner/linux-ops/cron.log; env | sort > /home/learner/linux-ops/cron-env.txt)
 no crontab for learner
 crontab -l exit status: 1
 ```
 
-The PATH is the one in `/etc/environment` and SHELL is `/bin/sh`. Compare them with your own `echo "$PATH"`: in WSL2 your shell's PATH also carries the Windows folders, and cron's doesn't. In this capture HOME differs from the shell's too, because the capture ran with HOME pointed at a scratch folder, and cron took HOME from the account database instead. The journal line names the account in brackets and the exact command, with `\%` already turned back into `%`; that line is what a defender searches for. Reading other services' journal entries needs membership of the `adm` or `systemd-journal` group (Lesson 3.5); `id` shows your groups.
+The PATH is the one in `/etc/environment` and SHELL is `/bin/sh`. Compare them with your own `echo "$PATH"`: in WSL2 your shell's PATH also carries the Windows folders, and cron's doesn't. The journal line names the account in brackets and the exact command, with `\%` already turned back into `%`; that line is what a defender searches for. Reading other services' journal entries needs membership of the `adm` or `systemd-journal` group (Lesson 3.5); `id` shows your groups.
 
 ### One-off jobs with at
 

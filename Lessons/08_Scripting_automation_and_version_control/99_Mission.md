@@ -34,7 +34,10 @@ This Mission uses all of Module 8. Reread these if anything below is unfamiliar:
 
 Work in your WSL2 Ubuntu terminal from Module 1, or in your lab guest. You need `python3` (3.10 or later; WSL2 Ubuntu 24.04 has 3.12) and `git`. Task 7 also uses ShellCheck from [Bash scripting](08-02_bash-scripting.md) (Lesson 8.2). Check what you have with `python3 --version`, `git --version` and `shellcheck --version`. If any of them is missing, install it. The next command changes the system: run it in WSL2 or the lab guest only.
 
-```
+**Linux**
+
+```bash
+# Install Python, Git and ShellCheck (changes the system: WSL2 or the lab guest only)
 sudo apt update && sudo apt install python3 git shellcheck
 ```
 

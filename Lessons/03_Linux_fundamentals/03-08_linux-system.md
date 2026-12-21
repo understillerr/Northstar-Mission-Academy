@@ -1,6 +1,6 @@
 # Lesson 3.8: Storage, kernel, network and services
 
-Module 3: Linux fundamentals · about 100 minutes · status: published · facts checked 2026-12-02
+Module 3: Linux fundamentals · about 100 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -167,11 +167,12 @@ unshare -r -m sh -c 'mkdir -p m2 && mount -o loop,ro disk.img m2' 2>&1; echo "lo
 Real output:
 
 ```text
-TARGET                                     FSTYPE OPTIONS
-/home/learner/p6s8/b-final2/linux-system/m tmpfs  rw,nosuid,noexec,relatime,size=4096k,uid=1000,gid=1000
+TARGET                       FSTYPE OPTIONS
+/home/learner/linux-system/m tmpfs  rw,nosuid,noexec,relatime,size=4096k,uid=1000,gid=1000
+sh: 1: ./m/hello.sh: Permission denied
 running it failed: noexec
 unmounted
-mount: m2: failed to setup loop device for /home/learner/p6s8/b-final2/linux-system/disk.img.
+mount: m2: failed to setup loop device for /home/learner/linux-system/disk.img.
 loop mount exit status: 32
 ```
 

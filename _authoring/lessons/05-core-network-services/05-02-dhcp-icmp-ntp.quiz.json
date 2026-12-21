@@ -232,7 +232,7 @@
           "Packet too big and echo request"
         ],
         "answer": 0,
-        "explanation": "The router solicitations are part of IPv6 router discovery; echo request and reply are ping."
+        "explanation": "So are the router solicitations in the capture: Neighbor Discovery finds routers too. Echo request and reply are ping."
       },
       {
         "type": "choice",

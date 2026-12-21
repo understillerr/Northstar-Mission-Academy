@@ -1,6 +1,6 @@
 # Lesson 7.7: Baselines, updates and server roles
 
-Module 7: Windows · about 100 minutes · status: published · facts checked 2026-11-22
+Module 7: Windows · about 100 minutes · status: reviewed · facts checked 2026-11-22
 
 ## Why this matters
 
@@ -90,7 +90,7 @@ KB5054156 Update          10/17/2025 12:00:00 AM
 
 `Sort-Object InstalledOn -Descending` puts the newest install date first, and `Select-Object -First 8` keeps at most eight rows. Only five came back, so this machine lists just five updates here. Every time reads 12:00:00 AM, so treat `InstalledOn` as a date only.
 
-KB5127648 is a security update installed on October 15, two days after Patch Tuesday. That looks good, but `Get-HotFix` has a documented blind spot. It reads the Win32_QuickFixEngineering class, which Microsoft says "returns only the updates supplied by Component Based Servicing (CBS)." Updates installed by Windows Installer or the Windows Update site aren't listed. A missing KB here doesn't prove the update is missing, so check a second source.
+`Get-HotFix` dates the security update KB5127648 October 15, two days after Patch Tuesday. That looks good, but `Get-HotFix` has a documented blind spot. It reads the Win32_QuickFixEngineering class, which Microsoft says "returns only the updates supplied by Component Based Servicing (CBS)." Updates installed by Windows Installer or the Windows Update site aren't listed. A missing KB here doesn't prove the update is missing, so check a second source.
 
 **Step 2: the Windows Update history.** PowerShell has no built-in cmdlet for this, but the Windows Update programming interface is available to any script. The first line creates a Windows Update session object and stores it in the variable `$s`. A variable is a named holder for an object, and its name starts with `$`. The second line asks that session for an update searcher and stores it in `$q`. `QueryHistory(0, 8)` calls a method on the searcher: start at the first entry and return eight. `Format-Table -AutoSize -Wrap` sizes the columns to fit and wraps long titles instead of cutting them off.
 
@@ -426,7 +426,7 @@ Date                   ResultCode Title
 
 Expected: `Get-HotFix` lists up to three KB numbers, newest first, and one of them should be the security update that matches your build in Part 2. The history shows up to three monthly security updates, each with a KB number and a build in its title and `ResultCode` 2 (succeeded), as on the course's test machine.
 
-If it differs: if the history query prints nothing, the filter matched no titles; run it without the `Where-Object` part to see how your machine words them. On the test machine, entries from 2025 were titled Cumulative Update instead. A `ResultCode` of 4 means an install failed: record it. A KB that appears in the history but not in `Get-HotFix` is the blind spot from Step 1, not a missing update. Remember that the `Date` times may be UTC (Step 2).
+If it differs: if the history query prints nothing, the filter matched no titles; run it without the `Where-Object` part to see how your machine words them. On the test machine, entries from 2025 were titled Cumulative Update instead. A `ResultCode` of 4 means an install failed: record it. A KB that appears in the history but not in `Get-HotFix` is the blind spot from Step 1, not a missing update. Remember that the `Date` times may be UTC (Step 2). The two sources can also disagree by a day: this machine's history dates KB5127648 October 14 and `Get-HotFix` said October 15 in Step 1. In a report, say which source a date came from.
 
 **Part 4: Read the baseline settings**
 

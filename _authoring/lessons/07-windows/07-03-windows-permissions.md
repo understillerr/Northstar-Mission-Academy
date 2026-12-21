@@ -8,7 +8,7 @@ concepts:
   - NTFS and inheritance
   - Share permissions and UAC
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -207,7 +207,20 @@ Why a number here and names everywhere else? The top four bits are generic right
 
 **Step 3: change the Q3 folder.** The next commands change permissions on your machine.
 
-> **Before you run commands that change your machine:** open PowerShell as an administrator, use your own PC or a Windows VM (never a work or school machine without permission), and create a restore point first with `Checkpoint-Computer -Description "Before Northstar lab" -RestorePointType MODIFY_SETTINGS`. Then confirm it with `Get-ComputerRestorePoint | Select-Object -Last 1`: Windows makes at most one restore point per 24 hours, and a second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, so check that the newest one is from today. If `Checkpoint-Computer` fails with "the service cannot be started because it is disabled", System Protection is off on that drive; in a VM, take a snapshot with the VM powered off instead. Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM is the safer choice. This step uses the `C:\NorthstarLab\Reports\Q3` folder and test file from the setup above and the test account `nslab-user` from [Windows identity: users, SIDs and tokens](lesson:windows-identity). If you removed `nslab-user` at the end of that lesson, create it again with that lesson's `Read-Host` and `New-LocalUser` commands first. The cleanup commands are at the end of this lesson's second section.
+> **Before you run commands that change your machine:** open PowerShell as an administrator and use your own PC or a Windows VM, never a work or school machine without permission. Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM is the safer choice. Create a restore point first.
+
+**Windows PowerShell**
+
+```powershell
+# Create a restore point (needs an Administrator window)
+Checkpoint-Computer -Description "Before Northstar lab" -RestorePointType MODIFY_SETTINGS
+# Show the newest restore point; its date should be today's
+Get-ComputerRestorePoint | Select-Object -Last 1
+```
+
+Windows makes at most one restore point per 24 hours. A second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, which is why you check the date. If it fails with "the service cannot be started because it is disabled", System Protection is off on that drive. In a VM, take a snapshot with the VM powered off instead.
+
+This step uses the `C:\NorthstarLab\Reports\Q3` folder and test file from the setup above and the test account `nslab-user` from [Windows identity: users, SIDs and tokens](lesson:windows-identity). If you removed `nslab-user` at the end of that lesson, create it again with that lesson's `Read-Host` and `New-LocalUser` commands first. The cleanup commands are at the end of this lesson's second section.
 
 First, break inheritance. `/inheritance:d` stops the folder inheriting from its parent and turns the inherited ACEs into explicit copies, so you can edit them. (Microsoft's `icacls` page spells this switch `/inheritancelevel`; the command accepts `/inheritance`, as the runs in this lesson show.) Then remove the Users group and grant `nslab-user` read access that flows down to files and subfolders. Each `icacls` change names the folder, then a switch. `/remove:g` deletes every allow ("granted") entry for the account you name; `/remove:d` would delete its deny entries. `/grant "account:rights"` adds an allow entry, with any inheritance flags written before the rights code. Two related switches do more than they look: `/inheritance:r` turns inheritance off and throws the inherited entries away instead of copying them, which can leave a folder with no entries at all, so nobody gets access until the owner adds some. `/grant:r` replaces the account's existing explicit allow entries instead of adding to them. Use `/inheritance:d` while you're learning, so nothing disappears before you've read it:
 

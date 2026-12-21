@@ -8,7 +8,7 @@ concepts:
   - Views, templates and accounts
   - Per-user data, tested
 minutes: 160
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -689,7 +689,7 @@ What you should see: ten failing cells, all in `test_matrix`, then `OK` after th
 
 Purpose: check that sign-out can't be triggered by a GET.
 
-Do: sign in as tgray with curl (reuse the commands from the second worked example with tgray's password), request `/accounts/logout/` with GET and print the status code, then request `/notes/` and check whether you are still signed in. Stop the server at the end.
+Do: sign in as tgray with curl (reuse the commands from "Worked example: signing in with curl" with tgray's password), request `/accounts/logout/` with GET and print the status code, then request `/notes/` and check whether you are still signed in. Stop the server at the end.
 
 **Linux**
 

@@ -1,6 +1,6 @@
 # Lesson 8.11: Building a web app with Django: accounts and per-user data
 
-Module 8: Scripting, automation and version control · about 160 minutes · status: published · facts checked 2026-12-02
+Module 8: Scripting, automation and version control · about 160 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -677,7 +677,7 @@ What you should see: ten failing cells, all in `test_matrix`, then `OK` after th
 
 Purpose: check that sign-out can't be triggered by a GET.
 
-Do: sign in as tgray with curl (reuse the commands from the second worked example with tgray's password), request `/accounts/logout/` with GET and print the status code, then request `/notes/` and check whether you are still signed in. Stop the server at the end.
+Do: sign in as tgray with curl (reuse the commands from "Worked example: signing in with curl" with tgray's password), request `/accounts/logout/` with GET and print the status code, then request `/notes/` and check whether you are still signed in. Stop the server at the end.
 
 **Linux**
 

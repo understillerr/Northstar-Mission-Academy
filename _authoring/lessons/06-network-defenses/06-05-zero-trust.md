@@ -395,7 +395,7 @@ Work through the parts in order. Write and predict before you run anything, and 
 cat my-rule.sh
 ```
 
-*Expected:* one line that starts `ip netns exec db nft` and holds your rule. Answer 1 under "Check your answers" has a correct version; look at it after Part 3.
+*Expected:* one line that starts `ip netns exec db nft` and holds your rule. Try it answer 1, near the end of the page, has a correct version; look at it after Part 3.
 
 *If it differs:* if the prompt shows `>` and waits, you haven't typed the closing `SH` on a line of its own yet; type it and press Enter. If the file holds the wrong text, repeat the steps: `>` replaces the whole file.
 
@@ -405,7 +405,7 @@ cat my-rule.sh
 
 *Do:* Write down the result you expect, succeeded or timed out, for three tests: backup to the database, portal to the database, and the workstation to the database. Then write the packet count you expect on each counter in the database's chain: your new rule, the portal's rule and the catch-all. Think about where your rule sits compared with the `ct state established,related accept` line.
 
-*Expected:* three results and three numbers on paper. Answers 2 and 3 have them; don't look yet.
+*Expected:* three results and three numbers on paper. Try it answers 2 and 3 have them; don't look yet.
 
 *If it differs:* if you can't decide about the workstation, ask what's in its path this time. `zones.nft` isn't loaded on the router.
 
@@ -432,30 +432,9 @@ SH
 unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash zt-lab.sh bash my-try.sh'
 ```
 
-With the command from answer 1 in `my-rule.sh`, the output is:
-
-```text
-backup to db:
-Connection to 10.20.40.50 5432 port [tcp/postgresql] succeeded!
-portal to db:
-Connection to 10.20.40.50 5432 port [tcp/postgresql] succeeded!
-ws to db:
-nc: connect to 10.20.40.50 port 5432 (tcp) timed out: Operation now in progress
-table inet dbhost {
-	chain input {
-		type filter hook input priority filter; policy drop;
-		ip saddr 10.20.40.60 tcp dport 5432 counter packets 4 bytes 216 accept
-		iif "lo" accept
-		ct state established,related accept
-		ip saddr 10.20.40.10 tcp dport 5432 counter packets 1 bytes 60 accept
-		counter packets 2 bytes 120 comment "dropped by the database host"
-	}
-}
-```
-
 Now write one sentence for each counter in the chain saying which packets it counted.
 
-*Expected:* backup and portal succeed, the workstation times out, and the chain lists your rule first with its own counter. Compare your results, counters and sentences with your predictions and with answers 2 and 3.
+*Expected:* backup and portal succeed, the workstation times out, and the chain lists your rule first with its own counter. Compare your results, counters and sentences with your predictions and with Try it answers 2 and 3.
 
 *If it differs:* if `nft` prints an error, the problem is in your command: fix `my-rule.sh` as in Part 1 and run the `unshare` line again. If backup times out, your rule didn't load or doesn't match: check the address 10.20.40.60, `tcp dport 5432` and `accept`. If your rule shows up last in the chain and its counter is 1, you used `add`, which puts a rule at the end.
 
@@ -465,7 +444,7 @@ Now write one sentence for each counter in the chain saying which packets it cou
 
 *Do:* Write one sentence for the change record that names the source, the destination, the protocol and port, the reason, the owner and the date.
 
-*Expected:* a sentence like the one in answer 4.
+*Expected:* a sentence like the one in Try it answer 4.
 
 *If it differs:* if yours leaves out one of those six items, add it.
 
@@ -513,9 +492,9 @@ table inet dbhost {
 
 Because `zones.nft` wasn't loaded, the router forwarded the workstation's attempt and the database host dropped it.
 
-*Expected:* if your command matches answer 1, your Part 3 output matches this one line for line, counters included. Look first at the order of the rules in the chain, then at each `packets` number.
+*Expected:* if your command matches Try it answer 1, your Part 3 output matches this one line for line, counters included. Look first at the order of the rules in the chain, then at each `packets` number.
 
-*If it differs:* compare the two chain listings rule by rule; a rule in a different position explains most counter differences. Answer 5 explains what the reference counters show.
+*If it differs:* compare the two chain listings rule by rule; a rule in a different position explains most counter differences. Try it answer 5 explains what the reference counters show.
 
 **Part 6: Decide a zero trust request.**
 
@@ -523,7 +502,7 @@ Because `zones.nft` wasn't loaded, the router forwarded the workstation's attemp
 
 *Do:* Use the portal policy from "Worked example: four requests to the portal". Decide this fifth request and write down the decision, each signal you used, which component decides and which enforces. Request 5: a member of the IT group signed in with multi-factor authentication at 07:50. At 11:00 she opens the portal's admin page from her enrolled laptop, at her desk on the office network, but this morning's device check failed because the laptop's security software is turned off.
 
-*Expected:* a decision, the three kinds of signal, and the PDP and PEP named. Compare with answer 6.
+*Expected:* a decision, the three kinds of signal, and the PDP and PEP named. Compare with Try it answer 6.
 
 *If it differs:* if you allowed it because she's in the IT group and in the office, reread the policy's second bullet: the device checks apply to every request, and the office network earns nothing.
 

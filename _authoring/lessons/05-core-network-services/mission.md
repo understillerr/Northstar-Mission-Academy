@@ -417,9 +417,12 @@ From the portal's access log:
     ```
 
     ```text
+    New SMB password:
+    Retype new SMB password:
     Added user vboxuser.
-    restarted
     ```
+
+    `smbpasswd` shows nothing while you type, and `systemctl restart` prints nothing when it works.
 
     In WSL2, list the guest's shares, then read the file. `smbclient` asks for the Samba password each time. Then type it wrong once on purpose with `smbclient //192.168.56.107/labshare -U vboxuser -c ls`, so the log has a failure to find.
 

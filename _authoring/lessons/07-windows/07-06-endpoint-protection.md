@@ -8,7 +8,7 @@ concepts:
   - Application control
   - Windows Defender Firewall in practice
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -141,7 +141,18 @@ ExclusionProcess count: 1
 
 Reading settings tells you what Defender *should* do. A test tells you what it *does*. The safe way to test antivirus is the **EICAR test file**: a short text string published by the European Institute for Computer Antivirus Research (EICAR) and CARO. It is not malware and can't harm anything, but antivirus products agree to treat it exactly like a virus.
 
-> **This step changes your machine.** It needs an Administrator PowerShell. Use your own PC or a Windows VM, never a work or school computer without permission. Create a restore point first with `Checkpoint-Computer -Description "Before EICAR test"`. Then confirm it with `Get-ComputerRestorePoint | Select-Object -Last 1`: Windows makes at most one restore point per 24 hours, and a second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, so check that the newest one is from today. If `Checkpoint-Computer` fails with "the service cannot be started because it is disabled", System Protection is off on that drive; in a VM, take a snapshot with the VM powered off instead. Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM is the safer alternative. Expect a Windows Security "Threats found" notification: that's the test working.
+> **This step changes your machine.** It needs an Administrator PowerShell. Use your own PC or a Windows VM, never a work or school computer without permission. Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM is the safer alternative. Expect a Windows Security "Threats found" notification: that's the test working. Create a restore point first.
+
+**Windows PowerShell**
+
+```powershell
+# Create a restore point (needs an Administrator window)
+Checkpoint-Computer -Description "Before EICAR test"
+# Show the newest restore point; its date should be today's
+Get-ComputerRestorePoint | Select-Object -Last 1
+```
+
+Windows makes at most one restore point per 24 hours. A second `Checkpoint-Computer` call in that time creates none and only prints a message saying so, which is why you check the date. If it fails with "the service cannot be started because it is disabled", System Protection is off on that drive. In a VM, take a snapshot with the VM powered off instead.
 
 The string is split in two below, and joined only when the command runs. If the lesson printed the whole string, antivirus would flag this lesson file itself.
 

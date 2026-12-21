@@ -1,6 +1,6 @@
 # Lesson 8.3: Working with data: CSV, JSON, regex and SQL
 
-Module 8: Scripting, automation and version control · about 160 minutes · status: published · facts checked 2026-10-30
+Module 8: Scripting, automation and version control · about 160 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -1297,7 +1297,7 @@ python3 check_sshcsv.py
 
 Expected: the first run ends with `FAIL  there is no sshcsv.py in this folder yet`. When your code is right, the last line is `6 of 6 passed`. Note how many runs it took you and which case held out longest; that case is what to practise.
 
-If it differs: If the `jdoe from 10.20.30.70` case fails, your pattern stops at the first ` from `; the lesson's tested pattern shows the cure. If the CSV case fails on a file that looks right, the difference is invisible: the `csv` module writes `\r\n` line endings unless you pass `lineterminator="\n"`, and the file must be opened with `newline=""`. If the port case fails, you returned the text `"51122"` instead of the number.
+If it differs: If the `jdoe from 10.20.30.70` case fails, your pattern stops at the first ` from `. A greedy `.+` for the user name runs up to the last ` from ` instead. If the CSV case fails on a file that looks right, the difference is invisible: the `csv` module writes `\r\n` line endings unless you pass `lineterminator="\n"`, and the file must be opened with `newline=""`. If the port case fails, you returned the text `"51122"` instead of the number.
 
 ## Summary
 

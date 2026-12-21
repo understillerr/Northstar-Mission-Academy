@@ -1,6 +1,6 @@
 # Lesson 8.10: Charting security data with matplotlib
 
-Module 8: Scripting, automation and version control · about 140 minutes · status: published · facts checked 2026-12-02
+Module 8: Scripting, automation and version control · about 140 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -829,7 +829,7 @@ Output:
 1000 ms or slower: [('192.0.2.77', 40)]
 ```
 
-What you should see: three bins, two of them with requests in them. If the counts are the same as in the worked example, check that `sed` changed the `range` line (`grep range latency_wide.py`).
+What you should see: two bins, both with requests in them. If the counts are the same as in the worked example, check that `sed` changed the `range` line (`grep range latency_wide.py`).
 
 **Part 3: The stale chart.**
 

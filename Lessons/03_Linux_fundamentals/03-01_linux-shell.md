@@ -1,6 +1,6 @@
 # Lesson 3.1: The shell and the filesystem
 
-Module 3: Linux fundamentals · about 135 minutes · status: published · facts checked 2026-12-17
+Module 3: Linux fundamentals · about 135 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -34,7 +34,7 @@ On a Linux server there's no desktop and no file browser. You need to know where
 
 When you open a terminal, the shell shows a **prompt**, a short line ending in `$` that means it's waiting for a command. On Ubuntu the default shell is Bash. You type a command, press Enter, and the shell runs it and prints the result. A command is a program name followed by **arguments**: extra words that tell the program what to work on. Arguments that start with a dash, such as `-n 3`, are usually called options.
 
-In this course's examples, lines starting with `$` show what was typed, and the lines after show what the command printed.
+In this course's examples, a command block shows what to type, and the text block under it shows what the command printed. Lines in a command block that start with `#` are comments: they say what the next command does, and the shell ignores them.
 
 ### Paths: absolute and relative
 

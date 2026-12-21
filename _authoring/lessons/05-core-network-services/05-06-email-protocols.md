@@ -505,7 +505,7 @@ The **Post Office Protocol version 3 (POP3)**, defined in RFC 1939, is older and
 | 993 | IMAP | Reading mail | Implicit TLS |
 | 110 / 995 | POP3 | Downloading mail | None / implicit TLS |
 
-A port number is a convention. The only way to know whether a server really encrypts is to connect and look, which Module 5's last lesson teaches.
+A port number is a convention. The only way to know whether a server really encrypts is to connect and look, which [Monitoring and service identification](lesson:service-identification) teaches.
 
 ### Worked example: auditing Northstar's mail client settings
 

@@ -1,6 +1,6 @@
 # Lesson 6.1: Firewalls
 
-Module 6: Network defenses · about 160 minutes · status: published · facts checked 2026-10-30
+Module 6: Network defenses · about 160 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -123,12 +123,9 @@ The `nc` listeners stand in for the database, SSH and the attacker's server: the
 
 Here's what the test lines ask for. In `curl`, `-s` keeps it quiet, `-o /dev/null` throws the page away, `-w '%{http_code}\n'` prints only the HTTP status code and a newline, and `-m 3` gives up after 3 seconds. If no HTTP reply arrives at all, curl prints `000` as the code. The portal's curl uses `-sS`: the capital `S` brings back curl's error message, so you also see why it failed. In `nc -zv -w 3`, `-z` only checks whether a connection opens and sends no data, `-v` prints the result, and `-w 3` gives up after 3 seconds.
 
-The scripts also use some shell syntax that's new. Module 8 covers Bash scripting properly; for now, one sentence each:
+You met the here-documents, the `for` loop and `&` in [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Three pieces are new:
 
-- `cat > firewall-lab.sh <<'SH'` is a here-document: every line up to the line `SH` becomes the file's contents. Quoting the word (`'SH'`, `'EOF'`) makes the shell copy those lines exactly, so `$ns`, `"$@"` and `$(jobs -p)` land in the file as written instead of being filled in now.
-- `for ns in ws guest rtr portal upd; do ...; done` runs the commands once per name, with `$ns` standing for the current one.
 - `> /dev/null 2>&1` throws away a program's normal output and its error messages, so the listeners stay quiet.
-- A `&` at the end of a line starts that program in the background, so the script carries on while it keeps listening.
 - `"$@"` stands for all the arguments the script was given, so `bash firewall-lab.sh bash test.sh v1.nft` runs `bash test.sh v1.nft` inside the finished lab.
 - `$(jobs -p)` is replaced by the process IDs of the background programs, so `kill` stops them all.
 - In `test.sh`, `"$1"` is the first argument (the ruleset file), and `|| exit 1` stops the script if loading that ruleset fails.

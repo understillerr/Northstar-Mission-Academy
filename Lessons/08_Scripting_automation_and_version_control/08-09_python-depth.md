@@ -1,6 +1,6 @@
 # Lesson 8.9: Python in depth: building a tested tool
 
-Module 8: Scripting, automation and version control · about 170 minutes · status: published · facts checked 2026-12-02
+Module 8: Scripting, automation and version control · about 170 minutes · status: reviewed · facts checked 2026-12-02
 
 ## Why this matters
 
@@ -314,7 +314,7 @@ The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
   File "<string>", line 1, in <module>
-  File "/home/learner/p6s6run/m8lab/python-depth/store.py", line 38, in load_baseline
+  File "/home/learner/m8lab/python-depth/store.py", line 38, in load_baseline
     raise BaselineError(f"baseline {path} is damaged") from err
 store.BaselineError: baseline demo.json is damaged
 exit status: 1

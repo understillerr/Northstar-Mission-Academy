@@ -7,7 +7,7 @@ concepts:
   - IDS and IPS
   - Reading a Suricata alert
 minutes: 160
-status: published
+status: reviewed
 verified: 2026-11-15
 ---
 
@@ -429,7 +429,7 @@ alert http !10.20.30.0/24 any -> 10.20.40.10 80 (msg:"NORTHSTAR POLICY Plaintext
 EOF
 ```
 
-Installing Suricata needs `sudo` and adds packages; it's the only step in this lesson that touches your system:
+Installing Suricata needs `sudo` and adds packages; it's the only step in the worked examples that changes your system. Try it parts 8 and 9 add more:
 
 ```
 sudo apt install suricata jq
