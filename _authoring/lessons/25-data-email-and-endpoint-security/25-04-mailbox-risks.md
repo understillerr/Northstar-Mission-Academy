@@ -10,7 +10,7 @@ concepts:
   - Phishing reporting and response
   - Finding every copy with a content search
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-12-19
 ---
 
@@ -22,7 +22,7 @@ On January 25, 2024, Microsoft Threat Intelligence published guidance on an atta
 
 No mail was forwarded and no password was needed after the first step. The access lived in an app's permissions, which most mailbox reviews never look at. This lesson covers the settings that quietly move mail and files out of an organization: mail rules, mailbox delegates, sharing links and app grants, and how a phishing report leads you to them.
 
-On January 6, 2027, jlee reviews Northstar's mailbox and sharing settings while the phishing report queue fills up.
+On January 6, 2027, Jordan Lee (`jlee`) reviews Northstar's mailbox and sharing settings while the phishing report queue fills up.
 
 ## Before you start
 
@@ -66,7 +66,7 @@ Delegation is normal for shared mailboxes (a team mailbox such as lab-bench that
 
 ### Worked example: what the export holds
 
-`export.json` models what an admin would collect with `Get-Mailbox`, `Get-InboxRule`, `Get-MailboxPermission` and `Get-RecipientPermission`, plus the outbound spam policy. Keys written like `ForwardingSmtpAddress`, `GrantSendOnBehalfTo`, `MailboxOwnerId`, `AccessRights`, `Trustee` and `AutoForwardingMode` copy real property names; the lowercase keys and `Type` are the model's own. A real mailbox also has `DeliverToMailboxAndForward`, which decides whether forwarded mail also stays in the mailbox; the model leaves it out. `approvals.json` holds pwalsh's dated approvals for this whole lesson.
+`export.json` models what an admin would collect with `Get-Mailbox`, `Get-InboxRule`, `Get-MailboxPermission` and `Get-RecipientPermission`, plus the outbound spam policy. Keys written like `ForwardingSmtpAddress`, `GrantSendOnBehalfTo`, `MailboxOwnerId`, `AccessRights`, `Trustee` and `AutoForwardingMode` copy real property names; the lowercase keys and `Type` are the model's own. A real mailbox also has `DeliverToMailboxAndForward`, which decides whether forwarded mail also stays in the mailbox; the model leaves it out. `approvals.json` holds Pat Walsh's (`pwalsh`) dated approvals for this whole lesson.
 
 **Linux**
 
@@ -146,7 +146,7 @@ rule mpatel@lab.test    '..'                   {"RedirectTo": ["m.patel.files@ex
 rule lab-bench@lab.test 'Drop build noise'     {"From": ["ci@lab.test"], "DeleteMessage": true}
 ```
 
-Six rules and one mailbox forward. Two rules belong to mpatel and have names made of dots.
+Six rules and one mailbox forward. Two rules belong to Maya Patel (`mpatel`) and have names made of dots.
 
 ### Worked example: review against approvals
 
@@ -253,16 +253,16 @@ OK    send_on_behalf           pwalsh@lab.test     jdoe@lab.test, approved A-104
 findings: HIGH=4, MED=1, INFO=2, OK=6
 ```
 
-Four HIGH findings. jdoe's "Personal copy" rule was approved in June, but approval A-112 ended on December 31 and the rule kept forwarding. mpatel's rule "." files anything mentioning invoices, phishing or suspicious mail into RSS Feeds and marks it read, and ".." redirects every message to an outside address; neither has an approval. mpatel also holds Send as on the shared lab-bench mailbox with no approval, so mail he sends from it looks exactly like the lab's own. jlee's Full Access to dana's mailbox outlived its year-end approval: stale delegation, MED, because it was approved once. The lab-bench pager forward is external but approved until June.
+Four HIGH findings. Joe Doe's (`jdoe`) "Personal copy" rule was approved in June, but approval A-112 ended on December 31 and the rule kept forwarding. Maya's rule "." files anything mentioning invoices, phishing or suspicious mail into RSS Feeds and marks it read, and ".." redirects every message to an outside address; neither has an approval. Maya also holds Send as on the shared lab-bench mailbox with no approval, so mail she sends from it looks exactly like the lab's own. Jordan's Full Access to Dana's (`dana`) mailbox outlived its year-end approval: stale delegation, MED, because it was approved once. The lab-bench pager forward is external but approved until June.
 
-How the approval check works: `approval()` accepts an approval only when its kind and target are equal to the finding's and the delegate or address is one whole entry of its `who` list (`in` on a list compares whole entries, so `jdoe@lab.test` never matches `jdoe.home@example.net`). Dates are compared as text, which works because YYYY-MM-DD strings sort in date order, and an approval counts on its first and last day. In this model an expired approval lowers a delegate grant to MED but leaves an external forward HIGH, because the forward keeps copying mail outside every day it runs; that is why jdoe's lapsed forward is HIGH and jlee's lapsed Full Access is MED.
+How the approval check works: `approval()` accepts an approval only when its kind and target are equal to the finding's and the delegate or address is one whole entry of its `who` list (`in` on a list compares whole entries, so `jdoe@lab.test` never matches `jdoe.home@example.net`). Dates are compared as text, which works because YYYY-MM-DD strings sort in date order, and an approval counts on its first and last day. In this model an expired approval lowers a delegate grant to MED but leaves an external forward HIGH, because the forward keeps copying mail outside every day it runs; that is why Joe's lapsed forward is HIGH and Jordan's lapsed Full Access is MED.
 
-The first line explains why nothing stopped the external forwards: `AutoForwardingMode=On`. What the export cannot say is when mpatel's rules appeared and from where. That needs the audit log, in the third section.
+The first line explains why nothing stopped the external forwards: `AutoForwardingMode=On`. What the export cannot say is when Maya's rules appeared and from where. That needs the audit log, in the third section.
 
 ### Check your understanding
 
-1. jdoe set up "Personal copy" with an approval, yet the review flags it HIGH. Why, and what are two ways to close it?
-2. Which permission lets a delegate read dana's mail but not send as her, and which one lets a delegate send mail that recipients cannot tell apart from dana's own?
+1. Joe set up "Personal copy" with an approval, yet the review flags it HIGH. Why, and what are two ways to close it?
+2. Which permission lets a delegate read Dana's mail but not send as her, and which one lets a delegate send mail that recipients cannot tell apart from Dana's own?
 
 ## Sharing and delegated apps
 
@@ -278,7 +278,7 @@ An Anyone link to a public flyer that expires in a month is reasonable. The same
 
 ### Delegated and application permissions
 
-An app reaches Microsoft 365 data with OAuth 2.0 tokens limited by their OAuth scope, as in Lesson 10.5. Microsoft's identity platform has two kinds of permission:
+An app reaches Microsoft 365 data with OAuth 2.0 tokens limited by their OAuth scope, as in [Single sign-on and federation](lesson:sso). Microsoft's identity platform has two kinds of permission:
 
 - Delegated permissions act on behalf of a signed-in user. The app can never reach more than that user can, so `Files.Read.All` reads only files the user can read.
 - Application permissions act with no user. The app can reach everything the permission covers, so `Files.Read.All` reads every file in the tenant. Generally only an administrator can grant them.
@@ -409,22 +409,22 @@ findings: HIGH=3, MED=0, INFO=1, OK=5
 
 Three HIGH findings:
 
-- dana's link to `research/studies/` is anonymous, allows editing and never expires. She made it on October 28 for one review, and anyone holding the URL can still read, change and add files in Restricted research data. The record cannot say who has used it.
-- Research Backup Helper holds application permissions `Files.Read.All` and `Mail.Read`: every file and every mailbox, with no user involved. jdoe granted it as an admin, but approval A-121 covered only `Sites.Selected`. This is the Midnight Blizzard shape, a grant far wider than anyone approved.
-- PDF Toolbox Pro has no publisher and no approval, and mpatel consented to `Mail.Read`, `Files.Read.All` and `offline_access` (a scope that lets the app keep renewing its access without mpatel signing in again) at 08:41 on January 5. Its reach is limited to mpatel's own access, and it keeps that reach after his password is reset.
+- Dana's link to `research/studies/` is anonymous, allows editing and never expires. She made it on October 28 for one review, and anyone holding the URL can still read, change and add files in Restricted research data. The record cannot say who has used it.
+- Research Backup Helper holds application permissions `Files.Read.All` and `Mail.Read`: every file and every mailbox, with no user involved. Joe granted it as an admin, but approval A-121 covered only `Sites.Selected`. This is the Midnight Blizzard shape, a grant far wider than anyone approved.
+- PDF Toolbox Pro has no publisher and no approval, and Maya consented to `Mail.Read`, `Files.Read.All` and `offline_access` (a scope that lets the app keep renewing its access without Maya signing in again) at 08:41 on January 5. Its reach is limited to Maya's own access, and it keeps that reach after her password is reset.
 
 The expired runbook link is INFO: it no longer works, but delete it anyway. Northstar Portal Export is unverified because it is Northstar's own app; verification matters for outside publishers.
 
 ### Check your understanding
 
 3. Research Backup Helper and PDF Toolbox Pro both hold `Files.Read.All`. Whose files can each one read, and why the difference?
-4. mpatel's password was reset this morning and he thinks PDF Toolbox Pro is locked out. Explain whether it can still read his mail and what would stop it.
+4. Maya's password was reset this morning and she thinks PDF Toolbox Pro is locked out. Explain whether it can still read her mail and what would stop it.
 
 ## Phishing reporting and response
 
 ### The problem
 
-One campaign produces several reports with different senders and subjects, most recipients never report, and the person who clicked often stays quiet. Analyzing each report on its own, as in Lesson 14.5, answers "is this malicious?" but not "who else got it, who acted, and what did the attacker change?"
+One campaign produces several reports with different senders and subjects, most recipients never report, and the person who clicked often stays quiet. Analyzing each report on its own, as in [Analyzing a phishing report](lesson:phishing-analysis), answers "is this malicious?" but not "who else got it, who acted, and what did the attacker change?"
 
 ### From reports to campaigns
 
@@ -640,7 +640,7 @@ C2  reports: r3 pwalsh
 4 reports, 2 clusters -> clusters.json
 ```
 
-Two clusters. C1 holds three reports and two different messages: r4 came from a different sender with a different Message-ID, but it shares the link host and the attachment hash, so it joined. Both values match 14.5's indicators: the November campaign is back. Every message passed DMARC, for `account-verify.example`. C2 is pwalsh's report of a Kestrel invoice: one report, passing DMARC under Kestrel's `p=reject`, nothing known. It is most likely legitimate, and pwalsh can confirm it out of band with Kestrel's known contact.
+Two clusters. C1 holds three reports and two different messages: r4 came from a different sender with a different Message-ID, but it shares the link host and the attachment hash, so it joined. Both values match 14.5's indicators: the November campaign is back. Every message passed DMARC, for `account-verify.example`. C2 is Pat's report of a Kestrel invoice: one report, passing DMARC under Kestrel's `p=reject`, nothing known. It is most likely legitimate, and Pat can confirm it out of band with Kestrel's known contact.
 
 How `triage.py` chains reports: `parent` starts with every report as its own group. The first report to show a key owns it, and each later report holding the same key is joined to the owner's group; `find()` follows the joins to the group's root, so A-B-C chains end up together. Because any one shared key joins reports, a value that unrelated senders also use (a popular file-sharing host, say) would merge two campaigns. Read the `shared keys` line before you trust a cluster.
 
@@ -776,9 +776,9 @@ message_id,mailbox
 <c41.fwd@mail.lab.test>,pwalsh@lab.test
 ```
 
-Six mailboxes got the external messages and three people reported them. mpatel opened the page at 08:19:40 and posted the form 22 seconds later. Eleven minutes after that his account signed in from 198.51.100.40, an address it had never used, created the two rules found in the first section, consented to PDF Toolbox Pro and sent an internal lure to four colleagues. One click produced three ways back in: his credentials, the rules and the app grant. A password reset closes only the first, which is why the actions list each one separately.
+Six mailboxes got the external messages and three people reported them. Maya opened the page at 08:19:40 and posted the form 22 seconds later. Eleven minutes after that her account signed in from 198.51.100.40, an address it had never used, created the two rules found in the first section, consented to PDF Toolbox Pro and sent an internal lure to four colleagues. One click produced three ways back in: her credentials, the rules and the app grant. A password reset closes only the first, which is why the actions list each one separately.
 
-jdoe also visited the page but never posted, and his only later sign-in came from his usual address. That is not proof he is safe, so jlee confirms with him by phone. The purge list has 10 rows because it includes the internal message from mpatel's account. That is a teaching shortcut: `scope.py` adds every message a visitor's account sent in the 24 hours after the click, without checking what it is. A real responder opens each one first, or a compromised user's normal work mail gets purged too. As for the reporters, nobody reported that one, and the lab-bench shared mailbox, which nobody owns personally, reported nothing at all.
+Joe also visited the page but never posted, and his only later sign-in came from his usual address. That is not proof he is safe, so Jordan confirms with him by phone. The purge list has 10 rows because it includes the internal message from `mpatel`'s account. That is a teaching shortcut: `scope.py` adds every message a visitor's account sent in the 24 hours after the click, without checking what it is. A real responder opens each one first, or a compromised user's normal work mail gets purged too. As for the reporters, nobody reported that one, and the lab-bench shared mailbox, which nobody owns personally, reported nothing at all.
 
 These logs are made up and simplified. They do not show how the sign-in passed MFA, if it did; a password plus a stolen session, as in AitM phishing from 12.3, would look the same here.
 
@@ -795,11 +795,11 @@ The picture puts the scope's audit lines in time order and pairs each path the a
 
 ### The problem
 
-`scope.py` built C1's purge list from the mail log: who a message was delivered to. A log of deliveries can't say what a mailbox holds now. It doesn't know about the copy of mpatel's internal lure that sits in his own Sent Items, and it only finds what you already have a Message-ID for. Before anything is purged, and before anyone writes to the supplier about money, the team needs to ask the mailboxes themselves: which items match, where are they, and what else is there that nobody reported?
+`scope.py` built C1's purge list from the mail log: who a message was delivered to. A log of deliveries can't say what a mailbox holds now. It doesn't know about the copy of Maya's internal lure that sits in her own Sent Items, and it only finds what you already have a Message-ID for. Before anything is purged, and before anyone writes to the supplier about money, the team needs to ask the mailboxes themselves: which items match, where are they, and what else is there that nobody reported?
 
 ### Search in Microsoft Purview eDiscovery
 
-In Microsoft 365 that question is a **content search**: a search in Microsoft Purview eDiscovery that finds content where it is stored, email, documents and chats, across Exchange Online mailboxes, SharePoint sites, OneDrive accounts, Teams and Microsoft 365 Groups. Microsoft's eDiscovery pages say searches live in cases, and that every content search sits in one case named *Content search*; the old Content Search page of the classic experience is retired. Both the admins and the users working with eDiscovery cases need a Microsoft 365 E3 or E5 licence, and the searcher needs eDiscovery permissions in Purview.
+In Microsoft 365 that question is a **content search**: a search in Microsoft Purview eDiscovery that finds content where it is stored, email, documents and chats, across Exchange Online mailboxes, SharePoint sites, OneDrive accounts, Teams and Microsoft 365 Groups. Microsoft's eDiscovery pages say searches live in cases, and that every content search sits in one case named *Content search*; the old Content Search page of the classic experience is retired. Both the admins and the users working with eDiscovery cases need a Microsoft 365 E3 or E5 license, and the searcher needs eDiscovery permissions in Purview.
 
 A search has data sources (mailboxes, sites, or users, which bring their mailboxes and sites with them) and a query, built in the condition builder or typed in the **Keyword Query Language (KeyQL)**, as in Microsoft's example `from:"Sara Davis" subject:reorganization`. The rules that catch people out, from Microsoft's search and condition builder pages:
 
@@ -957,9 +957,9 @@ Query: (subject:bank* OR subject:invoice*) AND received:2027-01-05..2027-01-06
 query rejected: only prefix wildcards (word*) are supported, not *word or *word*
 ```
 
-The first search agrees with the scope: six copies of the two external lures, one in each mailbox, none moved or deleted yet. The second is where the mailboxes know more than the log. Four deliveries of the internal lure, and a fifth copy in mpatel's Sent Items, which `purge-C1.csv` doesn't list. Purge by the list and the lure stays in the compromised account, where the attacker can send it again.
+The first search agrees with the scope: six copies of the two external lures, one in each mailbox, none moved or deleted yet. The second is where the mailboxes know more than the log. Four deliveries of the internal lure, and a fifth copy in Maya's Sent Items, which `purge-C1.csv` doesn't list. Purge by the list and the lure stays in the compromised account, where the attacker can send it again.
 
-The third search wasn't about the lures at all. A KLS-2417 invoice from Kestrel reached pwalsh at 09:47 on January 5, and at 07:58 the next morning "Updated bank details for Kestrel invoices" reached pwalsh and jdoe from `example.net`, not Kestrel's own domain. It is in the search because the query asked about money, not because any log tied it to C1, and nobody reported it. That is business email compromise in the making, and a call to Kestrel on a number already on file is worth more than any purge. Searching the attacker's working day by topic, and not only by indicator, is what found it. The last query shows the limit: a leading wildcard is refused here, and in Purview it isn't supported.
+The third search wasn't about the lures at all. A KLS-2417 invoice from Kestrel reached Pat at 09:47 on January 5, and at 07:58 the next morning "Updated bank details for Kestrel invoices" reached Pat and Joe from `example.net`, not Kestrel's own domain. It is in the search because the query asked about money, not because any log tied it to C1, and nobody reported it. That is business email compromise in the making, and a call to Kestrel on a number already on file is worth more than any purge. Searching the attacker's working day by topic, and not only by indicator, is what found it. The last query shows the limit: a leading wildcard is refused here, and in Purview it isn't supported.
 
 ### Check your understanding
 
@@ -970,7 +970,7 @@ The third search wasn't about the lures at all. A KLS-2417 invoice from Kestrel 
 
 **Resetting the password and calling it done.** Inbox rules, delegate grants and consent grants all survive a password reset. Check the audit log for each and remove them by name.
 
-**Approving an exception with no end date, or never rechecking it.** jdoe's forward and jlee's Full Access were approved once and outlived the reason. An approval needs an expiry and a review that compares it with the live setting.
+**Approving an exception with no end date, or never rechecking it.** Joe's forward and Jordan's Full Access were approved once and outlived the reason. An approval needs an expiry and a review that compares it with the live setting.
 
 **Treating a DMARC pass as a safety verdict.** The C1 messages passed for the attacker's own domain. Authentication tells you who sent a message, not whether to trust it.
 
@@ -986,7 +986,7 @@ This exercise takes about 30 minutes. Every part runs in `~/m25lab/mailbox` afte
 
 Purpose: see what the outbound spam policy's forwarding setting changes, and what it leaves for you to clean up.
 
-Do: pwalsh wants automatic external forwarding turned `Off`. Run the block, which reviews a copy of the export with that setting. Which findings change, and which approved setting would break?
+Do: Pat wants automatic external forwarding turned `Off`. Run the block, which reviews a copy of the export with that setting. Which findings change, and which approved setting would break?
 
 **Linux**
 
@@ -1023,11 +1023,11 @@ Expected: the first line reads `AutoForwardingMode=Off` with no warning in brack
 
 If it differs: if the counts differ, `export.json` was changed; rerun the first worked example's block to rewrite it, then run this part again. If nothing prints at all, `export-off.json` was not written; check that `export.json` and `mbxreview.py` exist.
 
-**Part 2: Review dana's replacement link**
+**Part 2: Review Dana's replacement link**
 
 Purpose: judge whether a narrower link is enough, using the reviewer's rules for labels and approvals.
 
-Do: dana replaces the anonymous link on `research/studies/` with a view-only link for the ethics board that expires on February 5. Run the block, which reviews a changed copy of the record. Is it fixed?
+Do: Dana replaces the anonymous link on `research/studies/` with a view-only link for the ethics board that expires on February 5. Run the block, which reviews a changed copy of the record. Is it fixed?
 
 **Linux**
 
@@ -1064,7 +1064,7 @@ If it differs: if the second line still says `anyone with the link`, the copy wa
 
 Purpose: run the whole response path, from a new report to a purge list and a response record, on a message that is not a credential lure.
 
-Do: a new report arrives on January 6: pwalsh forwards a message about Kestrel's bank details. Run the block, which adds it to the queue, triages it and scopes its cluster. Which kind of attack is it, and why does `nobody visited the link hosts` not settle it?
+Do: a new report arrives on January 6: Pat forwards a message about Kestrel's bank details. Run the block, which adds it to the queue, triages it and scopes its cluster. Which kind of attack is it, and why does `nobody visited the link hosts` not settle it?
 
 **Linux**
 
@@ -1122,25 +1122,25 @@ purge-C3.csv: 2 rows; response-C3.json: case PHISH-2027-01-06-C3, 3 actions:
   - reply to reporters pwalsh (jlee)
 ```
 
-Expected: a new cluster `C3` holding only r5, with `dmarc=none`, delivered to jdoe and pwalsh, `nobody visited the link hosts`, and `purge-C3.csv: 2 rows` with 3 actions.
+Expected: a new cluster `C3` holding only r5, with `dmarc=none`, delivered to Joe and Pat, `nobody visited the link hosts`, and `purge-C3.csv: 2 rows` with 3 actions.
 
 If it differs: the block appends r5 to `queue.jsonl` with `>>`, so running it twice adds a second r5 line; `triage.py` keeps one entry per report ID, so the output stays the same. If `scope.py` stops with `KeyError: 'C3'`, the r5 line is missing from `queue.jsonl` (rerunning the fourth worked example's block rewrites the queue without it): run this part again. To start clean, rerun the fourth and fifth worked examples' blocks.
 
 **Part 4: Write the removal note for Research Backup Helper**
 
-Purpose: practise the reviewer's decision and writing, not only the tool run.
+Purpose: practice the reviewer's decision and writing, not only the tool run.
 
-Do: using only the `collab-review.py` output from the third worked example and `approvals.json`, write a note of four to six sentences to pwalsh saying why Research Backup Helper's current grant must be removed. Include what the app holds and what kind of permission it is, what approval A-121 covers, who granted it and when, your decision and who carries it out, and one sentence on what this teaching model's HIGH does and does not prove about a real tenant. No command is needed.
+Do: using only the `collab-review.py` output from the third worked example and `approvals.json`, write a note of four to six sentences to Pat saying why Research Backup Helper's current grant must be removed. Include what the app holds and what kind of permission it is, what approval A-121 covers, who granted it and when, your decision and who carries it out, and one sentence on what this teaching model's HIGH does and does not prove about a real tenant. No command is needed.
 
-Expected: your note names the application permissions `Files.Read.All` and `Mail.Read`, says they reach every file and every mailbox with no user signed in, cites A-121 as covering only `Sites.Selected`, gives jdoe's admin consent at 15:22:48 UTC on December 10, 2026, decides to remove the two permissions (keeping `Sites.Selected` for named sites only if the backup is still needed), and says the model compared a FAKE record with approvals and proves nothing about what the app actually read.
+Expected: your note names the application permissions `Files.Read.All` and `Mail.Read`, says they reach every file and every mailbox with no user signed in, cites A-121 as covering only `Sites.Selected`, gives Joe's admin consent at 15:22:48 UTC on December 10, 2026, decides to remove the two permissions (keeping `Sites.Selected` for named sites only if the backup is still needed), and says the model compared a FAKE record with approvals and proves nothing about what the app actually read.
 
 If it differs: compare your note with the sample answer under Check your answers. Remove any fact that is not in the output or in `approvals.json`, such as a claim that the app read files.
 
 **Part 5: Preserve the rules before anyone removes them**
 
-Purpose: treat mpatel's two rules as evidence before containment changes them, and write down what the record supports and what it does not.
+Purpose: treat Maya's two rules as evidence before containment changes them, and write down what the record supports and what it does not.
 
-Do: the response record says `remove inbox rule '.' from mpatel` and `remove inbox rule '..' from mpatel`. Once a rule is removed, the mailbox no longer shows what it did, so apply "Preserve, then pull" from [Analyzing a phishing report](lesson:phishing-analysis) to a setting instead of a message, and keep the record that [Handling evidence you can defend](lesson:evidence-handling) calls provenance: source, collector, time and hash. Run the block. It copies each of mpatel's rules out of `export.json` with every field as found, copies the audit lines for his rule operations without altering them, writes an acquisition record and a SHA-256 list for the two sources and the three new files, prints who created each rule, when in UTC and from which address, and counts what the mail log shows the rules could have acted on. Only after the hashes verify does it log the removal as a containment action, with what to watch afterwards, against a labeled copy (`export-contained.json`). The block uses the case's clock (January 6, 2027); on a real collection the time comes from `date -u +%Y-%m-%dT%H:%M:%SZ` at the moment you collect. Then write an evidence note of five to seven sentences for the incident record in three labeled groups: Observed (only what the files show), Inferred (what you conclude and how sure you are) and Not established.
+Do: the response record says `remove inbox rule '.' from mpatel` and `remove inbox rule '..' from mpatel`. Once a rule is removed, the mailbox no longer shows what it did, so apply "Preserve, then pull" from [Analyzing a phishing report](lesson:phishing-analysis) to a setting instead of a message, and keep the record that [Handling evidence you can defend](lesson:evidence-handling) calls provenance: source, collector, time and hash. Run the block. It copies each of Maya's rules out of `export.json` with every field as found, copies the audit lines for her rule operations without altering them, writes an acquisition record and a SHA-256 list for the two sources and the three new files, prints who created each rule, when in UTC and from which address, and counts what the mail log shows the rules could have acted on. Only after the hashes verify does it log the removal as a containment action, with what to watch afterward, against a labeled copy (`export-contained.json`). The block uses the case's clock (January 6, 2027); on a real collection the time comes from `date -u +%Y-%m-%dT%H:%M:%SZ` at the moment you collect. Then write an evidence note of five to seven sentences for the incident record in three labeled groups: Observed (only what the files show), Inferred (what you conclude and how sure you are) and Not established.
 
 **Linux**
 
@@ -1237,7 +1237,7 @@ HIGH  send_as                  lab-bench@lab.test  mpatel@lab.test, no approval
 findings: HIGH=2, MED=1, INFO=2, OK=6
 ```
 
-Expected: `5 files` collected by jlee at `2027-01-06T09:05:00Z`; both rules created by mpatel from `198.51.100.40`, at `08:34:22Z` and `08:35:01Z` on January 5, with `client not recorded` and `later changes on record: 0`; `1 before` and `0 from then` in the mail log; five hashes (the first rule's begins `2928ff5a`) and five `OK` lines; one `logged:` line; then mpatel's only remaining finding, `send_as` on lab-bench, and `findings: HIGH=2, MED=1, INFO=2, OK=6`. Your note keeps the three groups apart and claims nothing the files do not show.
+Expected: `5 files` collected by Jordan at `2027-01-06T09:05:00Z`; both rules created by Maya from `198.51.100.40`, at `08:34:22Z` and `08:35:01Z` on January 5, with `client not recorded` and `later changes on record: 0`; `1 before` and `0 from then` in the mail log; five hashes (the first rule's begins `2928ff5a`) and five `OK` lines; one `logged:` line; then Maya's only remaining finding, `send_as` on lab-bench, and `findings: HIGH=2, MED=1, INFO=2, OK=6`. Your note keeps the three groups apart and claims nothing the files do not show.
 
 If it differs: if a hash differs, a source file is not the one the worked examples write; rerun the first and fourth worked examples' blocks, then this part (it rewrites its own files, so repeating it is safe). If `sha256sum` prints `FAILED`, the block stops there and logs no removal, which is the point of the order. If the last line still reads `HIGH=4`, `export-contained.json` was not written. Compare your note with the sample answer under Check your answers, and move any sentence that says who or why out of Observed.
 
@@ -1250,7 +1250,7 @@ If it differs: if a hash differs, a source file is not the one the worked exampl
 - Delegated permissions are capped by the user's access; application permissions reach the whole tenant and need an admin.
 - An illicit consent grant survives password resets and MFA; revoke the grant and remove the app.
 - Cluster reports by sender, link host and attachment hash, pivot to recipients, visits and the visitor's account, then purge and record every action with an owner.
-- A content search asks the mailboxes, not the log: it found the internal lure's copy in mpatel's Sent Items, which the purge list missed, and the unreported bank details message. KeyQL is case-insensitive, runs in UTC and takes prefix wildcards only.
+- A content search asks the mailboxes, not the log: it found the internal lure's copy in Maya's Sent Items, which the purge list missed, and the unreported bank details message. KeyQL is case-insensitive, runs in UTC and takes prefix wildcards only.
 
 ### Key terms
 
@@ -1266,22 +1266,22 @@ If it differs: if a hash differs, a source file is not the one the worked exampl
 ## Check your answers
 
 1. **Its approval expired.** A-112 ended on December 31, 2026, and the rule kept forwarding to an outside address, because nothing removes a rule when its approval ends. Close it by removing the rule (or getting a new dated approval if the need is real), and by setting automatic external forwarding to `Off` so an unapproved forward cannot work at all.
-2. **Full Access reads; Send as sends.** Full Access opens the mailbox but cannot send from it. Send as sends messages that look exactly like dana's own; Send on Behalf would show "on behalf of" to recipients.
-3. **The difference is delegated versus application.** PDF Toolbox Pro's delegated `Files.Read.All` reaches only files mpatel can read. Research Backup Helper's application `Files.Read.All` works with no user and reaches every file in the tenant, which is why only an admin could grant it.
+2. **Full Access reads; Send as sends.** Full Access opens the mailbox but cannot send from it. Send as sends messages that look exactly like Dana's own; Send on Behalf would show "on behalf of" to recipients.
+3. **The difference is delegated versus application.** PDF Toolbox Pro's delegated `Files.Read.All` reaches only files Maya can read. Research Backup Helper's application `Files.Read.All` works with no user and reaches every file in the tenant, which is why only an admin could grant it.
 4. **Yes; revoke the grant.** The app holds its own consent grant, which Microsoft's playbook says a password reset or MFA does not stop. Revoke the grant and remove the app, then check the audit log for other consents from the same address.
-5. **The link host and the attachment hash.** r4 shared both with r1, so it joined C1 even though the sender address and Message-ID differed. Clustering by sender alone would have left r4 as a separate case and missed that jdoe and pwalsh also received the second wave.
-6. **The compromised account sent its own lure.** The two external messages made 6 rows; the internal "Fwd: MFA renewal form" that mpatel's account sent at 09:02 added 4 more, to dana, jdoe, jlee and pwalsh. A purge built only from the reported Message-IDs would have missed them.
+5. **The link host and the attachment hash.** r4 shared both with r1, so it joined C1 even though the sender address and Message-ID differed. Clustering by sender alone would have left r4 as a separate case and missed that Joe and Pat also received the second wave.
+6. **The compromised account sent its own lure.** The two external messages made 6 rows; the internal "Fwd: MFA renewal form" that `mpatel`'s account sent at 09:02 added 4 more, to Dana, Joe, Jordan and Pat. A purge built only from the reported Message-IDs would have missed them.
 
-7. **mpatel's own Sent Items copy of the internal lure.** The purge list came from deliveries, and a sender's copy is never delivered. Left there, the lure is still in the account the attacker used, ready to send again, so the purge has to include it.
+7. **Maya's own Sent Items copy of the internal lure.** The purge list came from deliveries, and a sender's copy is never delivered. Left there, the lure is still in the account the attacker used, ready to send again, so the purge has to include it.
 8. **An empty keyword condition, or a query that didn't parse as meant.** Microsoft's search page says an empty keyword condition returns everything in the selected sources. Check the statistics first: a count close to the number of items searched, spread evenly over every mailbox, is the sign. Then read a sample before anything goes to a review set or a purge.
 
 **Try it answers.**
 
 1. The run printed `AutoForwardingMode=Off` and added `policy Off: bounces with 5.7.520` to the three external forwards, while the hiding rule "." stayed HIGH and the counts did not change. **The policy stops external copies; it does not remove rules that hide mail, and the reviewer still lists every rule to clean up.** The approved lab-bench pager forward would bounce too, so the approval and the technical setting have to agree before the switch, or an approved path breaks.
-2. The run printed `HIGH` with `specific people ethics-board@example.net, view, expires 2027-02-05, no approval`. **Better, not fixed.** The link now needs a sign-in, cannot be edited through and ends on a date, but Restricted data still goes outside with no approval; A-115 covers only `s1-summary.xlsx`. dana should ask whether the board needs the raw folder at all, and pwalsh approves whatever remains.
-3. The run printed a new cluster `C3` with sender `accounts@example[.]net`, link host `pay[.]example[.]net`, no attachment and `dmarc=none`, then `delivered to 2 mailbox(es): jdoe, pwalsh`, `nobody visited the link hosts` and 3 actions. **This is a BEC payment-change attempt, not a credential lure.** The link text shows Kestrel's billing site but goes to `example.net`, and the Reply-To differs from the sender. Nobody visited, but the danger here is a reply or a payment, which the proxy log cannot show: pwalsh calls Kestrel on a number already on file, and someone searches the mail log for messages to the Reply-To address.
-4. A sample note: "pwalsh, Research Backup Helper must lose its `Files.Read.All` and `Mail.Read` application permissions today. jdoe granted them with admin consent at 15:22:48 UTC on December 10, 2026, the day after you approved A-121, which covers only `Sites.Selected`. Application permissions work with no user signed in, so together they reach every file and every mailbox in the tenant, far beyond what you approved. jlee will remove the two permissions; if the backup is still needed, the app keeps `Sites.Selected` with the research sites assigned one at a time, as A-121 says. This finding comes from a teaching model comparing a FAKE record with our approvals: it shows the grant was wider than approved, not that the app misused it, so the tenant's own records of the grant and of the app's activity still need checking." **The decision rests on the gap between the grant and the approval, not on proof of misuse.**
-5. The run collected five files at `2027-01-06T09:05:00Z`, showed both rules created by the account mpatel from `198.51.100.40` at 08:34:22 and 08:35:01 UTC on January 5 with no later change on record and no client recorded, found one delivery to mpatel before the first rule and none after it, verified five hashes, logged the removal for 09:20 UTC and left `HIGH=2`. **Preserve first, then remove, and write only what the files show as observed.** A sample note: "Observed: at 09:05 UTC on January 6, 2027, jlee copied the two inbox rules owned by mpatel@lab.test out of the 07:00 UTC admin export, with the two audit lines for them; sources, collector, time and SHA-256 for all five files are in `acquired-C1.csv` (C1-3 begins `2928ff5a`, C1-4 `6bc894b8`, C1-5 `786e8c00`). The audit lines record `New-InboxRule` for '.' at 08:34:22 UTC and '..' at 08:35:01 UTC on January 5, both by the account mpatel from 198.51.100.40, and no later rule operation. As exported, '.' moves mail containing invoice, phish or suspicious to RSS Feeds and marks it read, and '..' redirects mail to m.patel.files@example.net. The mail log holds no delivery to mpatel from 08:34:22 UTC on January 5 to its last line at 07:58:40 UTC on January 6. Inferred: someone other than mpatel created the rules with the password posted to the lure page at 08:20:02; likely, given the new address 11 minutes later, but not shown by these files. Not established: whether either rule acted on any message, and whether the rules as exported are the rules as created, because the audit lines hold no rule settings and no client. The rules were removed at 09:20 UTC by jdoe, approved by jlee (`actions-C1.jsonl`)." Three limits. The `OK` lines say only that the files are unchanged since they were hashed seconds earlier; their value comes later, when someone checks the same list again, which is why 16.2 keeps the list apart from the files, in the case notes. The mail log is a model that holds subjects and not bodies, so zero deliveries here does not prove the rules never ran. And the removal does not close the case: mpatel's unapproved Send as on lab-bench is still HIGH, and the watch list in the log (a new rule or forwarding address, a new app consent, a sign-in from a new address) is what tells you whether containment held, as [Containment decisions](lesson:containment) teaches. In a real tenant the audit record is the short-lived source, so collect it early. This paragraph is documentation-based, since no real tenant was used. As of November 19, 2026, Microsoft's list of audited activities names three operations for inbox rules: `New-InboxRule` (a rule created in Outlook on the web), `Set-InboxRule` (modified there) and `UpdateInboxRules` (created, modified or removed from the Outlook client), so search for all three. Microsoft says mailbox audit logging is on by default in all organizations and logs `UpdateInboxRules` by default for owners, delegates and admins. In a record, `CreationTime` is in UTC, `ClientIP` can be the address of a Microsoft application acting for the user and not the person's device, and mailbox activity records carry `ClientInfoString`, which describes the mail client. Records are kept for 180 days by default, or one year for Exchange records of users with E5-level licenses. For Google Workspace, the data retention page lists User log events and Gmail log events at 6 months; the pages read for this lesson name no event for creating a Gmail filter, so this lesson makes no claim about one.
+2. The run printed `HIGH` with `specific people ethics-board@example.net, view, expires 2027-02-05, no approval`. **Better, not fixed.** The link now needs a sign-in, cannot be edited through and ends on a date, but Restricted data still goes outside with no approval; A-115 covers only `s1-summary.xlsx`. Dana should ask whether the board needs the raw folder at all, and Pat approves whatever remains.
+3. The run printed a new cluster `C3` with sender `accounts@example[.]net`, link host `pay[.]example[.]net`, no attachment and `dmarc=none`, then `delivered to 2 mailbox(es): jdoe, pwalsh`, `nobody visited the link hosts` and 3 actions. **This is a BEC payment-change attempt, not a credential lure.** The link text shows Kestrel's billing site but goes to `example.net`, and the Reply-To differs from the sender. Nobody visited, but the danger here is a reply or a payment, which the proxy log cannot show: Pat calls Kestrel on a number already on file, and someone searches the mail log for messages to the Reply-To address.
+4. A sample note: "Pat, Research Backup Helper must lose its `Files.Read.All` and `Mail.Read` application permissions today. Joe granted them with admin consent at 15:22:48 UTC on December 10, 2026, the day after you approved A-121, which covers only `Sites.Selected`. Application permissions work with no user signed in, so together they reach every file and every mailbox in the tenant, far beyond what you approved. Jordan will remove the two permissions; if the backup is still needed, the app keeps `Sites.Selected` with the research sites assigned one at a time, as A-121 says. This finding comes from a teaching model comparing a FAKE record with our approvals: it shows the grant was wider than approved, not that the app misused it, so the tenant's own records of the grant and of the app's activity still need checking." **The decision rests on the gap between the grant and the approval, not on proof of misuse.**
+5. The run collected five files at `2027-01-06T09:05:00Z`, showed both rules created by the account `mpatel` from `198.51.100.40` at 08:34:22 and 08:35:01 UTC on January 5 with no later change on record and no client recorded, found one delivery to Maya before the first rule and none after it, verified five hashes, logged the removal for 09:20 UTC and left `HIGH=2`. **Preserve first, then remove, and write only what the files show as observed.** A sample note: "Observed: at 09:05 UTC on January 6, 2027, Jordan copied the two inbox rules owned by mpatel@lab.test out of the 07:00 UTC admin export, with the two audit lines for them; sources, collector, time and SHA-256 for all five files are in `acquired-C1.csv` (C1-3 begins `2928ff5a`, C1-4 `6bc894b8`, C1-5 `786e8c00`). The audit lines record `New-InboxRule` for '.' at 08:34:22 UTC and '..' at 08:35:01 UTC on January 5, both by the account `mpatel` from 198.51.100.40, and no later rule operation. As exported, '.' moves mail containing invoice, phish or suspicious to RSS Feeds and marks it read, and '..' redirects mail to m.patel.files@example.net. The mail log holds no delivery to Maya from 08:34:22 UTC on January 5 to its last line at 07:58:40 UTC on January 6. Inferred: someone other than Maya created the rules with the password posted to the lure page at 08:20:02; likely, given the new address 11 minutes later, but not shown by these files. Not established: whether either rule acted on any message, and whether the rules as exported are the rules as created, because the audit lines hold no rule settings and no client. The rules were removed at 09:20 UTC by Joe, approved by Jordan (`actions-C1.jsonl`)." Three limits. The `OK` lines say only that the files are unchanged since they were hashed seconds earlier; their value comes later, when someone checks the same list again, which is why 16.2 keeps the list apart from the files, in the case notes. The mail log is a model that holds subjects and not bodies, so zero deliveries here does not prove the rules never ran. And the removal does not close the case: Maya's unapproved Send as on lab-bench is still HIGH, and the watch list in the log (a new rule or forwarding address, a new app consent, a sign-in from a new address) is what tells you whether containment held, as [Containment decisions](lesson:containment) teaches. In a real tenant the audit record is the short-lived source, so collect it early. This paragraph is documentation-based, since no real tenant was used. As of November 19, 2026, Microsoft's list of audited activities names three operations for inbox rules: `New-InboxRule` (a rule created in Outlook on the web), `Set-InboxRule` (modified there) and `UpdateInboxRules` (created, modified or removed from the Outlook client), so search for all three. Microsoft says mailbox audit logging is on by default in all organizations and logs `UpdateInboxRules` by default for owners, delegates and admins. In a record, `CreationTime` is in UTC, `ClientIP` can be the address of a Microsoft application acting for the user and not the person's device, and mailbox activity records carry `ClientInfoString`, which describes the mail client. Records are kept for 180 days by default, or one year for Exchange records of users with E5-level licenses. For Google Workspace, the data retention page lists User log events and Gmail log events at 6 months; the pages read for this lesson name no event for creating a Gmail filter, so this lesson makes no claim about one.
 
 ## Sources and further reading
 
@@ -1311,4 +1311,4 @@ Sources checked as of November 19, 2026 (Module 25 review; first checked Novembe
 - Google Workspace Help, [Data retention and lag times](https://knowledge.workspace.google.com/admin/reports/data-retention-and-lag-times) (updated November 10, 2026): 6 months for User log events and Gmail log events. Its [User log events](https://knowledge.workspace.google.com/admin/reports/user-log-events) page (updated November 16, 2026) names no Gmail filter event.
 - Microsoft Learn, [Create a search for a case in eDiscovery](https://learn.microsoft.com/en-us/purview/edisc-search-query) (updated September 19, 2026; read December 19, 2026): data sources, the condition builder and KeyQL, statistics and samples, case-insensitive keywords, UTC, prefix-only wildcards, an empty keyword condition returning all content, review sets and export.
 - Microsoft Learn, [Use the condition builder to create search queries in eDiscovery](https://learn.microsoft.com/en-us/purview/edisc-condition-builder) (updated June 19, 2026; read December 19, 2026): the mail conditions (Participants, Recipients, Sender, Sent, Received, Subject), AND and OR between conditions and values, and the date operators.
-- Microsoft Learn, [Learn about eDiscovery features and components](https://learn.microsoft.com/en-us/purview/edisc-features-components) (updated September 19, 2026; read December 19, 2026): the single Content search case, the retired classic Content Search, and the E3 or E5 licence for admins and users.
+- Microsoft Learn, [Learn about eDiscovery features and components](https://learn.microsoft.com/en-us/purview/edisc-features-components) (updated September 19, 2026; read December 19, 2026): the single Content search case, the retired classic Content Search, and the E3 or E5 license for admins and users.

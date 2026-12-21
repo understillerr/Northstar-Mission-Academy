@@ -4,7 +4,7 @@
     "Tickets and collaboration": [
       {
         "type": "choice",
-        "prompt": "T-102 is closed, owned by jdoe, with runbook RB-01. Which items of the definition of done does it fail?",
+        "prompt": "T-102 is closed, owned by `jdoe`, with runbook RB-01. Which items of the definition of done does it fail?",
         "options": [
           "No evidence ID, and a closure note of one word (\"done\")",
           "Two owners, and a runbook ID that is not in the register",
@@ -12,7 +12,7 @@
           "Only the closure note; an evidence ID is optional once closed"
         ],
         "answer": 0,
-        "explanation": "Being sure is not proof. It goes back to jdoe until the review export is filed and the note says what was reviewed and the result."
+        "explanation": "Being sure is not proof. It goes back to `jdoe` until the review export is filed and the note says what was reviewed and the result."
       },
       {
         "type": "choice",
@@ -28,10 +28,10 @@
       },
       {
         "type": "choice",
-        "prompt": "Why does jlee's handoff hold T-103 instead of transferring it to avega, who is already one of its owners?",
+        "prompt": "Why does `jlee`'s handoff hold T-103 instead of transferring it to `avega`, who is already one of its owners?",
         "options": [
           "It is a P2 ticket, and handoffs transfer only P3 tickets",
-          "It has two owners; pwalsh names one owner before it moves",
+          "It has two owners; `pwalsh` names one owner before it moves",
           "It is closed, and closed tickets never move in a handoff",
           "It is past its SLA, so only the audit committee may move it"
         ],
@@ -78,15 +78,15 @@
       },
       {
         "type": "choice",
-        "prompt": "In the week of March 22, pwalsh is primary. Why is tier 3 jdoe and not pwalsh?",
+        "prompt": "In the week of March 22, `pwalsh` is primary. Why is tier 3 `jdoe` and not `pwalsh`?",
         "options": [
           "The rule skips anyone already on the path and takes the next free name",
-          "pwalsh is on leave that week, so the next senior analyst covers tier 3",
+          "Pat is on leave that week, so the next senior analyst covers tier 3",
           "Tier 3 always goes to the newest qualified analyst on the team",
-          "jdoe asked for tier 3 that week at the March shift handoff"
+          "Joe asked for tier 3 that week at the March shift handoff"
         ],
         "answer": 0,
-        "explanation": "A path that lists pwalsh twice has one fewer step than it claims and can end with nobody awake."
+        "explanation": "A path that lists `pwalsh` twice has one fewer step than it claims and can end with nobody awake."
       },
       {
         "type": "choice",
@@ -130,34 +130,34 @@
         "prompt": "Why is correcting the letter O to a zero not enough on its own?",
         "options": [
           "dod.py keeps the old ID until the next scheduled morning run",
-          "A corrected ID needs pwalsh to approve the closed ticket again",
+          "A corrected ID needs `pwalsh` to approve the closed ticket again",
           "The register holds no EV-281-03 yet; the export must be filed first",
           "The closure note must be rewritten whenever the ID changes"
         ],
         "answer": 2,
-        "explanation": "avega files the VPN review export as an evidence record, then points T-108 at that ID (Part 4)."
+        "explanation": "Ana (`avega`) files the VPN review export as an evidence record, then points T-108 at that ID (Part 4)."
       }
     ],
     "Part 2: Cover an absence in the rotation": [
       {
         "type": "choice",
-        "prompt": "With jdoe away the week of March 29, who is secondary that week?",
+        "prompt": "With `jdoe` away the week of March 29, who is secondary that week?",
         "options": [
-          "avega",
-          "jlee",
-          "pwalsh",
-          "jdoe"
+          "`avega`",
+          "`jlee`",
+          "`pwalsh`",
+          "`jdoe`"
         ],
         "answer": 0,
-        "explanation": "The row reads jlee, avega, pwalsh: three different people."
+        "explanation": "The row reads `jlee`, `avega`, `pwalsh`: three different people."
       },
       {
         "type": "choice",
-        "prompt": "Why may the rule put avega on the rotation that week?",
+        "prompt": "Why may the rule put `avega` on the rotation that week?",
         "options": [
           "She volunteered at the handoff",
-          "jdoe named her as his own cover",
-          "pwalsh added her for that week only",
+          "Joe named her as his own cover",
+          "Pat added her for that week only",
           "She is qualified from March 15"
         ],
         "answer": 3,
@@ -168,12 +168,12 @@
         "prompt": "Who decides whether a new analyst should be secondary in her fifth week?",
         "options": [
           "The script, as she is qualified",
-          "pwalsh, not the script",
-          "avega, by acknowledging the page",
-          "jdoe, before his week away"
+          "Pat, not the script",
+          "Ana, by acknowledging the page",
+          "Joe, before his week away"
         ],
         "answer": 1,
-        "explanation": "The script can check the rule; the judgment is pwalsh's."
+        "explanation": "The script can check the rule; the judgment is `pwalsh`'s."
       }
     ],
     "Part 3: Run RB-02 on a new inventory": [
@@ -188,9 +188,9 @@
       },
       {
         "type": "choice",
-        "prompt": "The inputs were right and the guard still fired. What should avega do?",
+        "prompt": "The inputs were right and the guard still fired. What should `avega` do?",
         "options": [
-          "Confirm each account with dana, then split into approved runs of at most two",
+          "Confirm each account with `dana`, then split into approved runs of at most two",
           "Rerun with --limit 5, since the inputs were checked and are correct",
           "Restore the earlier rollback file and run RB-02 again without --apply",
           "Close the ticket, as the guard shows the accounts are already safe"
@@ -241,20 +241,20 @@
       {
         "type": "self",
         "prompt": "Using your Part 3 output, write a ticket comment of three to five lines: the command and inventory hash, what the guard reported and the exit code, that nothing changed, the next step and its owner, and who must approve the split.",
-        "expected": "A comment that would do: \"2027-03-15, avega: ran disable-stale.py inventory-lims-FAKE.csv --as-of 2027-03-15 --apply (inventory hash 175128b7c2558c3c). GUARD: 5 accounts selected, limit 2 per run; exit code 3; hash unchanged, nothing changed. I skipped RB-02 step 1, the dry run; next time I start there. Next: avega asks dana to confirm all five are retired pipeline accounts. Held: splitting into runs of at most two needs pwalsh's approval under change control; the limit stays at 2.\" A reviewer can check every claim in it against the output.",
+        "expected": "A comment that would do: \"2027-03-15, `avega`: ran disable-stale.py inventory-lims-FAKE.csv --as-of 2027-03-15 --apply (inventory hash 175128b7c2558c3c). GUARD: 5 accounts selected, limit 2 per run; exit code 3; hash unchanged, nothing changed. I skipped RB-02 step 1, the dry run; next time I start there. Next: `avega` asks `dana` to confirm all five are retired pipeline accounts. Held: splitting into runs of at most two needs `pwalsh`'s approval under change control; the limit stays at 2.\" A reviewer can check every claim in it against the output.",
         "explanation": "\"Guard fired, will retry\" names no hash, no next step and no decider."
       },
       {
         "type": "choice",
         "prompt": "Which step must the comment hold for someone else's approval?",
         "options": [
-          "Asking dana to confirm the five accounts",
+          "Asking `dana` to confirm the five accounts",
           "Rerunning RB-02 starting from the dry run",
           "Splitting the work into runs of at most two",
           "Recording the inventory hash in the ticket"
         ],
         "answer": 2,
-        "explanation": "The split needs pwalsh's approval under change control."
+        "explanation": "The split needs `pwalsh`'s approval under change control."
       }
     ]
   }

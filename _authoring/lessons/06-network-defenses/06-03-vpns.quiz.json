@@ -135,7 +135,7 @@
           "wan0",
           "dev wan0"
         ],
-        "explanation": "via 192.0.2.1 dev wan0, so Northstar doesn't see that traffic."
+        "explanation": "`via 192.0.2.1 dev wan0`, so Northstar doesn't see that traffic."
       }
     ],
     "Part 2: build an AH tunnel": [
@@ -223,7 +223,7 @@
           "Laptop to headquarters, one way"
         ],
         "answer": 2,
-        "explanation": "src 198.51.100.2 (field station) dst 203.0.113.2 (headquarters)."
+        "explanation": "`src 198.51.100.2 (field station) dst 203.0.113.2 (headquarters)`."
       },
       {
         "type": "fill",
@@ -232,7 +232,7 @@
           "0x4004",
           "0x00004004"
         ],
-        "explanation": "proto ah spi 0x00004004 reqid 2 mode tunnel."
+        "explanation": "`proto ah spi 0x00004004 reqid 2 mode tunnel`."
       },
       {
         "type": "choice",
@@ -258,7 +258,7 @@
           "No to both"
         ],
         "answer": 2,
-        "explanation": "-A printed GET /index.txt, the Server: line and the report; the inner header shows 10.20.30.70 and 10.30.10.20."
+        "explanation": "The option `-A` printed GET /index.txt, the Server: line and the report; the inner header shows 10.20.30.70 and 10.30.10.20."
       },
       {
         "type": "choice",

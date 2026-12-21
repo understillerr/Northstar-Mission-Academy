@@ -4,13 +4,13 @@ Module 22: Authorized security testing · about 90 minutes · status: reviewed �
 
 ## Why this matters
 
-In Lesson 22.8 a tester opened Meterpreter sessions on the lab's target, read its account files and left with seven password hashes. This lesson is the other side of that hour. Imani Walker defends the lab network, and nobody told her about the test. The session's own traffic was encrypted, so she can't read what was typed in it, and the stock rule that caught Lesson 22.7's test has much less to work with this time.
+In [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8) a tester opened Meterpreter sessions on the lab's target, read its account files and left with seven password hashes. This lesson is the other side of that hour. Imani Walker defends the lab network, and nobody told her about the test. The session's own traffic was encrypted, so she can't read what was typed in it, and the stock rule that caught [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s test has much less to work with this time.
 
 She still has a great deal. The payload had to arrive, and it arrived over the network in clear text. It had to call back, so a server that only ever answers started connections of its own. It had to run, so there is a process. It had to be stored, so there is a file. In this lesson you read all of that from the course's capture of the real session and write a rule for each trace. Then you find a session on the target itself, stop it and remove what it left. A detection built on what a tool has to do keeps working after the tester has changed everything that was a choice.
 
 ## Before you start
 
-- Recall written authorization, scope and stop conditions from [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1). The last worked example opens one more session, under the scope written in Lesson 22.8.
+- Recall written authorization, scope and stop conditions from [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1). The last worked example opens one more session, under the scope written in [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8).
 - Recall the handler, `sessions`, resource scripts and counting alerts by connection from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7).
 - Recall the fetch payload and its options table, the program file each session left in `/`, and the two kinds of session command from [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8). The capture you read in this lesson was recorded there.
 - Recall `tcpdump`, capture filters and following a TCP stream with `tshark` from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6).
@@ -18,10 +18,10 @@ She still has a great deal. The payload had to arrive, and it arrived over the n
 
 This lesson has two parts, and they need different machines.
 
-- **The capture and the rules** (the first two sections and Try it Parts 1 and 2) need only your WSL2 Ubuntu 24.04 terminal with `suricata`, `jq`, `tcpdump` and `tshark` from the lessons above. The course's own capture of Lesson 22.8's first session is included as text, so everyone does this part.
-- **Finding and removing the session** (the third section and Try it Part 3) needs the Kali lab VM and the Metasploitable 2 target, NSLAB-MS2, as Lesson 22.8 left them: both running on the VirtualBox internal network `nslab-target`, Kali's other two cables unplugged, and that lesson's payload files still on the target. If you haven't built the VMs, read the section with the course's real output.
+- **The capture and the rules** (the first two sections and Try it Parts 1 and 2) need only your WSL2 Ubuntu 24.04 terminal with `suricata`, `jq`, `tcpdump` and `tshark` from the lessons above. The course's own capture of [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)'s first session is included as text, so everyone does this part.
+- **Finding and removing the session** (the third section and Try it Part 3) needs the Kali lab VM and the Metasploitable 2 target, NSLAB-MS2, as [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8) left them: both running on the VirtualBox internal network `nslab-target`, Kali's other two cables unplugged, and that lesson's payload files still on the target. If you haven't built the VMs, read the section with the course's real output.
 
-The course ran the two Kali blocks on December 5, 2026, in the same sitting as Lesson 22.8's blocks, on Kali 2026.1 with Metasploit Framework 6.4.135, against the same Metasploitable 2. The WSL blocks ran the same day in WSL2 Ubuntu 24.04 with Suricata 7.0.3, TShark 4.2.2, tcpdump 4.99.4 and jq 1.7. Colors were removed from the console output. Times, process IDs, port numbers above 30000 and the random names Metasploit makes up differ on every run. The course's target received the address 10.66.6.100 and Kali 10.66.6.101; if yours differ, change them in every script and rule.
+The course ran the two Kali blocks on December 5, 2026, in the same sitting as [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)'s blocks, on Kali 2026.1 with Metasploit Framework 6.4.135, against the same Metasploitable 2. The WSL blocks ran the same day in WSL2 Ubuntu 24.04 with Suricata 7.0.3, TShark 4.2.2, tcpdump 4.99.4 and jq 1.7. Colors were removed from the console output. Times, process IDs, port numbers above 30000 and the random names Metasploit makes up differ on every run. The course's target received the address 10.66.6.100 and Kali 10.66.6.101; if yours differ, change them in every script and rule.
 
 Only NSLAB-MS2 is a target. Never point any command in this lesson at another address, and never move the target to a NAT, bridged or host-only adapter to "make something work". The payload in this lesson is a real remote-control program. It belongs on a network that nothing else can reach.
 
@@ -36,19 +36,19 @@ Only NSLAB-MS2 is a target. Never point any command in this lesson at another ad
 
 ### The problem
 
-Imani Walker defends the lab network. As in Lesson 22.7, nobody told her about the test. This time the tester didn't type `id` into a clear-text shell, so the stock rule that caught the last test has less to work with. She has a copy of the traffic and, later, a login on the target. Naledi Dlamini, who owns the machine, wants two things from her: proof of what happened, and the thing gone. She starts with the traffic.
+Imani Walker defends the lab network. As in [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7), nobody told her about the test. This time the tester didn't type `id` into a clear-text shell, so the stock rule that caught the last test has less to work with. She has a copy of the traffic and, later, a login on the target. Naledi Dlamini, who owns the machine, wants two things from her: proof of what happened, and the thing gone. She starts with the traffic.
 
 ### What the options predicted
 
-Go back to Lesson 22.8's options table. It predicted a command line arriving at the target, a web request from the target to Kali's port 8080, a program file with a random name left on disk, and a connection from the target to Kali's port 4444. The shell commands in that lesson's second section already confirmed the file and the connection from inside. Now look for all four from outside.
+Go back to [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)'s options table. It predicted a command line arriving at the target, a web request from the target to Kali's port 8080, a program file with a random name left on disk, and a connection from the target to Kali's port 4444. The shell commands in that lesson's second section already confirmed the file and the connection from inside. Now look for all four from outside.
 
-![The four traces Lesson 22.8's options predicted: a command line arriving, a web request to Kali's port 8080, a file with a random name left on disk and a connection to port 4444. Two were already confirmed from inside; this lesson looks for all four from outside.](assets/22-09-four-traces.svg)
+![The four traces the Meterpreter lesson's options predicted: a command line arriving, a web request to Kali's port 8080, a file with a random name left on disk and a connection to port 4444. Two were already confirmed from inside; this lesson looks for all four from outside.](assets/22-09-four-traces.svg)
 
 ### Worked example: read the capture
 
 Everyone can do this part. Open your WSL2 Ubuntu terminal. The block rebuilds the course's capture from text.
 
-The file is a cut of `mtr-full.pcap`, the capture Lesson 22.8's first worked example recorded, and you need to know how it was cut. It keeps every packet of the FTP connections and of the connections to port 6200. Of the download on port 8080 and the session on port 4444 it keeps only the packets within the first 4,000 bytes sent each way. Every packet that is kept is whole. The course tried the usual shortcut first, a capture that keeps only the first 200 bytes of every packet, and it failed: Suricata 7.0.3 treated the shortened packets as invalid and dropped 111 of 329. (That trial used an earlier recording of the same exercise, so its packet count differs from the 270 in [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8).) Cutting by connection keeps Suricata's view intact, and it leaves out most of a 1.2 MB download that nobody needs to see twice.
+The file is a cut of `mtr-full.pcap`, the capture [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)'s first worked example recorded, and you need to know how it was cut. It keeps every packet of the FTP connections and of the connections to port 6200. Of the download on port 8080 and the session on port 4444 it keeps only the packets within the first 4,000 bytes sent each way. Every packet that is kept is whole. The course tried the usual shortcut first, a capture that keeps only the first 200 bytes of every packet, and it failed: Suricata 7.0.3 treated the shortened packets as invalid and dropped 111 of 329. (That trial used an earlier recording of the same exercise, so its packet count differs from the 270 in [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8).) Cutting by connection keeps Suricata's view intact, and it leaves out most of a 1.2 MB download that nobody needs to see twice.
 
 **Linux**
 
@@ -330,7 +330,7 @@ Content-Length: 1188612
 
 Start with the first list, seven connection openings in time order.
 
-- Twice, Kali knocked on the target's port 6200 and then opened an FTP connection to port 21. The first pair is the automatic check and the second is the exploit, as in Lesson 22.7.
+- Twice, Kali knocked on the target's port 6200 and then opened an FTP connection to port 21. The first pair is the automatic check and the second is the exploit, as in [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7).
 - Kali's third connection to port 6200, at 23:50:55.213, is the backdoor's shell.
 - Eleven milliseconds later the target, 10.66.6.100, opened a connection *out* to Kali's port 8080. Under two tenths of a second after that it opened another, to Kali's port 4444. A server that only ever answers started two connections of its own.
 
@@ -362,7 +362,7 @@ Reading a capture by hand found this session once. Imani needs the sensor to fin
 
 ### Worked example: rules for what you saw
 
-Each trace becomes one rule. Four keywords are new since Lesson 22.7, described here from Suricata 7.0.3's own keyword list. `distance` ties a `content` match to the one before it; `distance:0` means "anywhere after it". `file.data` makes `content` match inside a file being transferred, here the body of an HTTP response. `byte_test` reads some bytes at an offset as a number and compares it with a value. `byte_extract` reads some bytes at an offset and stores them under a name, so that a later `byte_test` can compare against them. The fourth rule reuses `flags:S` from Lesson 22.7's Try it, which matches the first packet of a connection.
+Each trace becomes one rule. Four keywords are new since [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7), described here from Suricata 7.0.3's own keyword list. `distance` ties a `content` match to the one before it; `distance:0` means "anywhere after it". `file.data` makes `content` match inside a file being transferred, here the body of an HTTP response. `byte_test` reads some bytes at an offset as a number and compares it with a value. `byte_extract` reads some bytes at an offset and stores them under a name, so that a later `byte_test` can compare against them. The fourth rule reuses `flags:S` from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s Try it, which matches the first packet of a connection.
 
 **Linux**
 
@@ -409,11 +409,11 @@ All four rules fired. Take them in order.
 - **1000713** matches the header's shape. It asks for a packet with more than 32 bytes of data, whose first four bytes are not zero, and whose three bytes at offset 20 equal its first three bytes. That is the flags field showing the key, which happens whether the flags hold 0 or 1. It fired 26 times, 13 in each direction.
 - **1000714** matches the lab server sending the first packet of any connection. It fired twice: the download and the session.
 
-The second table is the one for a report. Twenty-six alerts from rule 1000713 are one connection. Group by `flow_id` before you count, as in Lesson 22.7.
+The second table is the one for a report. Twenty-six alerts from rule 1000713 are one connection. Group by `flow_id` before you count, as in [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7).
 
 The last line is from Suricata's own HTTP log, which needs no rule at all: the URL, the client program, status 200, the claimed type. Its `length` of 5688 is how much of the body this cut capture holds, not the size of the real download.
 
-Be honest about each rule's limits, because an intruder reads the same option list you did. Rule 1000711 needs the command line to cross the wire in clear text; it did only because this backdoor's shell is unencrypted. Rule 1000712 needs the download to be plain HTTP, and the payload list has `https` versions. Rule 1000713 needs Meterpreter to speak directly over TCP with each packet starting at the beginning of its header; it can also match unrelated traffic that happens to repeat three bytes at that distance, so on a busy network it is a lead to check and not a verdict. Rule 1000714 reads no content at all and survives every one of those changes. Its cost is the one Lesson 22.7's Try it found: it is only usable for machines that have no business starting connections, or with a list of the few they may start.
+Be honest about each rule's limits, because an intruder reads the same option list you did. Rule 1000711 needs the command line to cross the wire in clear text; it did only because this backdoor's shell is unencrypted. Rule 1000712 needs the download to be plain HTTP, and the payload list has `https` versions. Rule 1000713 needs Meterpreter to speak directly over TCP with each packet starting at the beginning of its header; it can also match unrelated traffic that happens to repeat three bytes at that distance, so on a busy network it is a lead to check and not a verdict. Rule 1000714 reads no content at all and survives every one of those changes. Its cost is the one [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s Try it found: it is only usable for machines that have no business starting connections, or with a list of the few they may start.
 
 How much would an off-the-shelf rule set have caught?
 
@@ -437,7 +437,7 @@ jq -r 'select(.event_type == "alert") | [.alert.signature_id, .alert.signature, 
       1 2100498	GPL ATTACK_RESPONSE id check returned root	46479
 ```
 
-Of the 53,432 rules in the course's copy of ET Open, downloaded on November 15, 2026, one fired, once: `GPL ATTACK_RESPONSE id check returned root`, on the backdoor's shell, where the module sent `id` to confirm it had a shell. In Lesson 22.7 the same rule fired twice, because the script also asked `id` through its clear-text session. This time the session's commands were encrypted. Nothing in the set alerted on the command line, on the program arriving over HTTP or on the session. A rule set with a different date may answer differently. The pattern is the same as last time: the stock rules caught a side effect, and rules written from your own evidence covered the event.
+Of the 53,432 rules in the course's copy of ET Open, downloaded on November 15, 2026, one fired, once: `GPL ATTACK_RESPONSE id check returned root`, on the backdoor's shell, where the module sent `id` to confirm it had a shell. In [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) the same rule fired twice, because the script also asked `id` through its clear-text session. This time the session's commands were encrypted. Nothing in the set alerted on the command line, on the program arriving over HTTP or on the session. A rule set with a different date may answer differently. The pattern is the same as last time: the stock rules caught a side effect, and rules written from your own evidence covered the event.
 
 ATT&CK has names for what the capture showed. Bringing a tool into a compromised machine from outside is T1105, **Ingress Tool Transfer**; its page names `curl` and `wget` among the programs used for it on Linux. Running commands through `sh` is T1059.004, Unix Shell, as before. Reading the two account files is T1003.008.
 
@@ -445,7 +445,7 @@ ATT&CK has names for what the capture showed. Bringing a tool into a compromised
 
 4. Rule 1000713 produced 26 alerts and the second table gives it a 1. Which number belongs in a report, and what is one change by the tester that would make this rule miss a real Meterpreter session?
 5. Rule 1000714 reads no packet contents. Why does that make it the hardest of the four to avoid, and what does it cost to use?
-6. The stock rule set fired once on this capture and twice on Lesson 22.7's. What did it match here, and why only once?
+6. The stock rule set fired once on this capture and twice on [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s. What did it match here, and why only once?
 
 ## Finding it on the target and removing it
 
@@ -455,9 +455,9 @@ A rule says that a session exists. It doesn't say which process it is, which fil
 
 ### Worked example: find it on the target and remove it
 
-This part needs both lab VMs, as Lesson 22.8 left them. If Kali was shut down since then, run that lesson's first block again before this one: it starts the database and proves the lab is closed. The script below uses the `nslab` workspace; if you deleted it, change the script's first line to `workspace -a nslab`, as in Lesson 22.8. You also need to work in two windows at once, so read the whole example through before you start.
+This part needs both lab VMs, as [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8) left them. If Kali was shut down since then, run that lesson's first block again before this one: it starts the database and proves the lab is closed. The script below uses the `nslab` workspace; if you deleted it, change the script's first line to `workspace -a nslab`, as in [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8). You also need to work in two windows at once, so read the whole example through before you start.
 
-The session is opened under Lesson 22.8's `scope.txt`, which is still in the folder: one target, the same module and payload, nothing uploaded, and the payload files removed at the end.
+The session is opened under [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)'s `scope.txt`, which is still in the folder: one target, the same module and payload, nothing uploaded, and the payload files removed at the end.
 
 The block below opens a session and then holds it open for 75 seconds. During that time you work at the target's own console window. Get the console ready first: log in with the account Rapid7's Metasploitable 2 page gives, and run `sudo -v` so that `sudo` asks for the password now and not in the middle. If 75 seconds is too short for you, raise the number on the `sleep 75` line.
 
@@ -508,7 +508,7 @@ sudo sha256sum $(sudo readlink /proc/$P/exe)
 sudo kill $P
 ```
 
-`netstat` prints the connection to 10.66.6.101 port 4444 with the owning process at the end of the line, in the form you saw through the session in Lesson 22.8. On the course's target it printed the target's port 47469 and `4728/qViFiQYJM`: process 4728, the number `getpid` reported on Kali. `readlink` then printed `/qViFiQYJM`: the kernel's own record of which file the process was started from. `find` printed four names: `/qViFiQYJM`, `/avFETUQPyd`, `/DSRHoXCtTAxl` and `/hSVdMDOdVFSS`. That is one file for each session opened in this sitting, three in Lesson 22.8 and this one, and three of those sessions were closed minutes before. If you restored the target before this lesson, you will see one name. `sha256sum` printed a 64-character hash that began `4f803e28`. In the course's development pass the same step, on another run's file, gave a hash that began `429b47b7`. The file differs from run to run, so a hash taken from one incident won't find the next one. Record it anyway: it identifies this file in your notes and in any copy you keep as evidence.
+`netstat` prints the connection to 10.66.6.101 port 4444 with the owning process at the end of the line, in the form you saw through the session in [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8). On the course's target it printed the target's port 47469 and `4728/qViFiQYJM`: process 4728, the number `getpid` reported on Kali. `readlink` then printed `/qViFiQYJM`: the kernel's own record of which file the process was started from. `find` printed four names: `/qViFiQYJM`, `/avFETUQPyd`, `/DSRHoXCtTAxl` and `/hSVdMDOdVFSS`. That is one file for each session opened in this sitting, three in [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8) and this one, and three of those sessions were closed minutes before. If you restored the target before this lesson, you will see one name. `sha256sum` printed a 64-character hash that began `4f803e28`. In the course's development pass the same step, on another run's file, gave a hash that began `429b47b7`. The file differs from run to run, so a hash taken from one incident won't find the next one. Record it anyway: it identifies this file in your notes and in any copy you keep as evidence.
 
 Then `kill`. Give it a few seconds and finish at the same console.
 
@@ -578,7 +578,7 @@ Three cautions about that cleanup.
 
 - **Killing the process was not the end.** After `kill`, the connection count was zero and four program files were still on disk. Stopping what runs and removing what was installed are two jobs, and the second is the one that gets forgotten.
 - **The delete command is a lab shortcut.** It removes every ordinary file in `/` with that exact permission. That was safe here because the course had looked first and the only such files were the four payloads. On a real machine you copy each file somewhere safe as evidence, then delete it by its name, and you never delete by pattern on a system you haven't inspected.
-- **A killed session says nothing about how it got in.** The backdoored FTP service is still running, and the same script would open a new session in seconds. The fix is Lesson 22.7's fix, followed by the same retest. And the seven password hashes left this machine in Lesson 22.8, while a session like this one was open. On a real server every one of those passwords is changed, because the hashes are fast ones.
+- **A killed session says nothing about how it got in.** The backdoored FTP service is still running, and the same script would open a new session in seconds. The fix is [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s fix, followed by the same retest. And the seven password hashes left this machine in [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8), while a session like this one was open. On a real server every one of those passwords is changed, because the hashes are fast ones.
 
 Finish the lab the way the scope says, starting on Kali. The block counts the files in the loot folder, deletes the `nslab` workspace and counts again.
 
@@ -653,7 +653,7 @@ jq -r 'select(.event_type == "alert") | [.src_ip, .dest_ip, .dest_port, .http.ht
 10.66.6.100	10.66.6.101	8080	curl/7.18.0 (i486-pc-linux-gnu) libcurl/7.18.0 OpenSSL/0.9.8g zlib/1.2.3.3 libidn/1.1
 ```
 
-Expected: one alert, the target requesting a URL from Kali's port 8080, with the full client string. Two keywords are new: `http.user_agent` makes the next `content` look only at that header, and `startswith` requires the match to be at its beginning. Now look at the payload options table in Lesson 22.8. Which single option would the tester change to make this rule miss, and which of rules 1000711 to 1000714 would still fire after that change?
+Expected: one alert, the target requesting a URL from Kali's port 8080, with the full client string. Two keywords are new: `http.user_agent` makes the next `content` look only at that header, and `startswith` requires the match to be at its beginning. Now look at the payload options table in [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8). Which single option would the tester change to make this rule miss, and which of rules 1000711 to 1000714 would still fire after that change?
 
 **Part 2: Measure the session without reading it**
 
@@ -696,7 +696,7 @@ Expected: seven conversations and two times. From the table and the two numbers,
 
 Purpose: watch a detection break when the tester changes one option, and see which detections don't.
 
-Do: with both VMs running and the target restored to its clean snapshot, in `~/m22lab/mtr` on Kali, copy Lesson 22.8's `session.rc` to `session2.rc` and add the line `set FETCH_COMMAND WGET` before `run -z`. Run it with `msfconsole -q -r session2.rc`. Then power the target off and restore its snapshot.
+Do: with both VMs running and the target restored to its clean snapshot, in `~/m22lab/mtr` on Kali, copy [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)'s `session.rc` to `session2.rc` and add the line `set FETCH_COMMAND WGET` before `run -z`. Run it with `msfconsole -q -r session2.rc`. Then power the target off and restore its snapshot.
 
 Expected: a Meterpreter session opens exactly as before. Say which of the lesson's five rules depend on a choice the tester is free to change, and which depend on something the payload has to do.
 
@@ -721,7 +721,7 @@ Expected: a Meterpreter session opens exactly as before. Say which of the lesson
 3. **They are the packet's random key, and the fields underneath hold zeros.** Everything after the key is XORed with it, and zero combined with the key gives the key, so the all-zero session identifier and the zero flags show the key again.
 4. **One, the number of connections.** The rule misses if the session doesn't run directly over TCP with a packet starting at its header, for example with one of the `https` payloads.
 5. **It matches something every reverse payload has to do: the target opens a connection.** No payload option hides that. The cost is that the rule is only usable for machines that have no business starting connections, or with a list of the few they may start.
-6. **The module's own `id` on the backdoor's shell, answered with `uid=0(root)`.** In Lesson 22.7 the script also asked `id` through a clear-text session. Here the session's commands were encrypted, so there was no second match.
+6. **The module's own `id` on the backdoor's shell, answered with `uid=0(root)`.** In [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) the script also asked `id` through a clear-text session. Here the session's commands were encrypted, so there was no second match.
 7. **The program files were still on disk and the way in was still open.** Also acceptable: the password hashes had already been copied off the machine, so the passwords need changing.
 8. **The file differs from run to run, so this hash won't match the next one.** Record it anyway: it identifies this file in your notes and in any copy you keep as evidence.
 9. **The defender killed the process on the target, and the console could only report the loss.** Run again now, the script would open a new session in seconds, because the backdoored FTP service is still running.

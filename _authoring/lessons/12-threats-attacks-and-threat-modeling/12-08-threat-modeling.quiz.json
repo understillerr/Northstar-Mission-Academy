@@ -54,7 +54,7 @@
     "STRIDE and abuse cases": [
       {
         "type": "choice",
-        "prompt": "An attacker replays dana's stolen session cookie. Which STRIDE category?",
+        "prompt": "An attacker replays `dana`'s stolen session cookie. Which STRIDE category?",
         "options": [
           "Tampering",
           "Repudiation",
@@ -63,7 +63,7 @@
           "Information disclosure"
         ],
         "answer": 3,
-        "explanation": "The attacker is pretending to be dana."
+        "explanation": "The attacker is pretending to be `dana`."
       },
       {
         "type": "choice",
@@ -171,7 +171,7 @@
           "Internal to internal"
         ],
         "answer": 0,
-        "explanation": "researcher (internet) -> files (internal)."
+        "explanation": "`researcher (internet) -> files (internal)`."
       },
       {
         "type": "choice",
@@ -204,7 +204,7 @@
         "prompt": "What does the picture now show next to F6?",
         "options": [
           "A second DMZ box between the internet and the file store",
-          "F6 turned grey because F9 replaced it",
+          "F6 turned gray because F9 replaced it",
           "Nothing, because F9 is drawn inside the DMZ",
           "A second thick red arrow from the internet straight into the internal zone"
         ],
@@ -291,7 +291,7 @@
         "prompt": "Which account deleted backups?",
         "options": [
           "svc-sql",
-          "jlee",
+          "`jlee`",
           "svc-backup",
           "retention"
         ],

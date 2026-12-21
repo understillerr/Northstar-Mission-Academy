@@ -4,11 +4,11 @@ Module 14: Logging, SIEM and security operations · about 135 minutes · status:
 
 ## Why this matters
 
-At 09:14 one morning, Northstar's domain controller records two failed sign-ins for jlee from an outside address. At 09:15, jlee's workstation starts an encoded PowerShell command that connects to an unknown server. In the central search screen, the order looks wrong: the PowerShell appears to run about eight minutes *after* the failed sign-ins, and after its own outbound connection, because the workstation's clock is seven minutes fast. At the same time, the second domain controller has sent nothing since 07:41, more than an hour and a half, and nobody has noticed, because silence doesn't raise an alert.
+At 09:14 one morning, Northstar's domain controller records two failed sign-ins for Jordan Lee (`jlee`) from an outside address. At 09:15, Jordan's workstation starts an encoded PowerShell command that connects to an unknown server. In the central search screen, the order looks wrong: the PowerShell appears to run about eight minutes *after* the failed sign-ins, and after its own outbound connection, because the workstation's clock is seven minutes fast. At the same time, the second domain controller has sent nothing since 07:41, more than an hour and a half, and nobody has noticed, because silence doesn't raise an alert.
 
 None of that is an attacker's trick. It's what happens when logs travel from hundreds of machines to one place without anyone designing how. The international guidance on event logging that Australia's ASD published with CISA, the NSA and others in August 2024 puts it plainly: "If the generation, collection and ingestion of event logs is delayed," the ability to identify incidents is delayed too, and "Time servers should be synchronised and validated throughout all environments."
 
-Lesson 14.1 decided what to log. This lesson builds the path those logs take to the central store, and the checks that tell you the path is working: collection, normalization into one format, correct time, no duplicates, and an alarm when a source goes quiet.
+[What to log and why](14-01_log-sources.md) (Lesson 14.1) decided what to log. This lesson builds the path those logs take to the central store, and the checks that tell you the path is working: collection, normalization into one format, correct time, no duplicates, and an alarm when a source goes quiet.
 
 ## Before you start
 
@@ -20,7 +20,7 @@ This lesson builds on these:
 - JSON and `jq`, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3), and retries, from [Talking to APIs](../08_Scripting_automation_and_version_control/08-04_apis.md) (Lesson 8.4).
 - Metrics and alert thresholds, from [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6).
 - A terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Run the blocks in order in one terminal: the first one creates and enters `~/m14lab/log-pipeline`, and every file a later block reads comes from an earlier block. Nothing here needs `sudo`. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, jq 1.7.1, util-linux logger 2.39.3) in November 2026.
-- `python3`, `logger` (part of util-linux, already installed) and `jq`. If `jq --version` fails, install it first, as in Lesson 14.1:
+- `python3`, `logger` (part of util-linux, already installed) and `jq`. If `jq --version` fails, install it first, as in [What to log and why](14-01_log-sources.md) (Lesson 14.1):
 
 ```
 sudo apt install jq
@@ -38,7 +38,7 @@ sudo apt install jq
 
 ### The problem
 
-Every product writes logs its own way. A Linux service writes a syslog line, a domain controller writes a Windows event with dozens of named fields, a firewall writes comma-separated values with a Unix timestamp (the number of seconds since 00:00:00 UTC on January 1, 1970), and a cloud service hands you JSON through an API. To search "everything jlee did this morning" across all of them, they have to arrive in one place and say "user" in the same way.
+Every product writes logs its own way. A Linux service writes a syslog line, a domain controller writes a Windows event with dozens of named fields, a firewall writes comma-separated values with a Unix timestamp (the number of seconds since 00:00:00 UTC on January 1, 1970), and a cloud service hands you JSON through an API. To search "everything Jordan did this morning" across all of them, they have to arrive in one place and say "user" in the same way.
 
 ### The stages of a pipeline
 
@@ -47,7 +47,7 @@ A log pipeline usually has four stages:
 1. **Generate:** the source writes the event (the journal, the Windows event log, the application's own file).
 2. **Collect and forward:** something reads the event and sends it on. A **log forwarder** is software, usually an agent on the source host, that reads local logs and sends them to a central collector, buffering them if the connection is down. Windows Event Forwarding, the Wazuh agent and Elastic Agent are examples, as are Fluent Bit and Vector. On Ubuntu 24.04, the journal (journald) keeps local events, and rsyslog 8.2312, the local syslog daemon, can forward them to a collector. Network devices that can't run an agent send directly.
 3. **Parse and normalize:** a collector splits each event into fields and renames them to a common schema.
-4. **Store and index:** the events land in the hot store from Lesson 14.1, where they can be searched and alerted on.
+4. **Store and index:** the events land in the hot store from [What to log and why](14-01_log-sources.md) (Lesson 14.1), where they can be searched and alerted on.
 
 The picture shows the four stages and, ahead of the rest of this lesson, the problem each stage can add and its fix.
 
@@ -111,7 +111,7 @@ jq -r '.raw' collected.jsonl | sed -E \
 <165>TIMESTAMP HOST portal: export user=jlee project=arctic file=samples.csv
 ```
 
-The collector runs in the background for four seconds. The `&` starts it in the background so the shell moves on to the next command, the parentheses run it in a subshell (Lesson 8.2) so the shell doesn't print job messages, `sleep 1` gives it a second to start listening, and `timeout 10` guarantees it ends. Each `logger` option does one thing: `-n 127.0.0.1` sends to that server instead of the local system log, `-P 5514` picks the port, `-d` uses UDP only, `--rfc5424` or `--rfc3164` picks the message format, `-t` sets the tag (the application name, here `sshd` or `portal`), and `-p` sets the priority as `facility.severity` (the default is `user.notice`). At the end, `jq` prints the raw messages the collector received. To see the real values, run `jq -r '.raw' collected.jsonl` on its own: the timestamp is the time you ran the block, and the host name is your machine's. If `logger` reports your clock as synchronized, it also adds `syncAccuracy`, the clock's maximum error in microseconds, which changes from run to run; the last `sed` expression replaces its value with `N`.
+The collector runs in the background for four seconds. The `&` starts it in the background so the shell moves on to the next command, the parentheses run it in a subshell ([Bash scripting](../08_Scripting_automation_and_version_control/08-02_bash-scripting.md) (Lesson 8.2)) so the shell doesn't print job messages, `sleep 1` gives it a second to start listening, and `timeout 10` guarantees it ends. Each `logger` option does one thing: `-n 127.0.0.1` sends to that server instead of the local system log, `-P 5514` picks the port, `-d` uses UDP only, `--rfc5424` or `--rfc3164` picks the message format, `-t` sets the tag (the application name, here `sshd` or `portal`), and `-p` sets the priority as `facility.severity` (the default is `user.notice`). At the end, `jq` prints the raw messages the collector received. To see the real values, run `jq -r '.raw' collected.jsonl` on its own: the timestamp is the time you ran the block, and the host name is your machine's. If `logger` reports your clock as synchronized, it also adds `syncAccuracy`, the clock's maximum error in microseconds, which changes from run to run; the last `sed` expression replaces its value with `N`.
 
 This is a test shortcut. With `-n`, `logger` skips the local journal and rsyslog and sends straight to the collector over UDP, so nothing buffers or resends the message if the collector isn't listening. A real host logs locally and lets its forwarder deliver.
 
@@ -211,9 +211,9 @@ parsed 4, failed 1
 
 The errors print first because they go to the terminal immediately, while the normalized events go to a file for `jq` to read. Four events now share one schema, and every time is UTC:
 
-- The sshd and Windows events both describe jlee's failed sign-in from 203.0.113.50, two seconds apart, from two different systems. Only after normalization can a search for `user == "jlee"` find both.
+- The sshd and Windows events both describe Jordan's failed sign-in from 203.0.113.50, two seconds apart, from two different systems. Only after normalization can a search for `user == "jlee"` find both.
 - The Windows event said `02:14:09` with offset `-07:00` (Northstar is in Arizona, UTC-07:00 all year); the normalizer converted it to `09:14:09Z`.
-- The firewall's Unix timestamp became `09:15:40Z`: jlee's workstation (ws07, address 10.20.30.71) connected out about a minute and a half after the failed sign-ins, matching the PowerShell below.
+- The firewall's Unix timestamp became `09:15:40Z`: Jordan's workstation (ws07, address 10.20.30.71) connected out about a minute and a half after the failed sign-ins, matching the PowerShell below.
 - The RFC 3164 portal line had no year or zone, so the normalizer *assumed* the lab's year (2026) and Northstar's zone and marked `time_assumed: true`. A real collector usually assumes the current year, which goes wrong for events sent just before New Year and read just after. If the portal server's clock were set to UTC instead, that assumption would shift the export by seven hours.
 - The garbled firewall line failed to parse and was **counted**, not silently dropped. Parse failures are a health signal you'll use in the third concept.
 
@@ -256,7 +256,7 @@ Three things go wrong, and each looks different in the numbers:
 
 - **Clock skew.** If a source's clock is wrong, its event times are wrong. A clock that's *ahead* produces a negative delay, an event that apparently arrived before it happened, which is impossible and easy to spot. A clock that's *behind* looks like a late event. NTP from [DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2) is the fix, and the ASD guidance asks for synchronized, validated time servers everywhere, ideally more than one.
 - **Late events.** A laptop that comes back online sends a day of events at once. Detection rules that only look at "the last five minutes by ingestion time" may miss them, and rules that look "by event time" may already have run for that period. Good pipelines alert on delay, and detection searches allow for late arrivals.
-- **Duplicates.** Forwarders protect against loss by retrying. Most use **at-least-once delivery**: a delivery guarantee in which every message is sent until acknowledged, so none is lost, but some may arrive more than once (when the acknowledgment, not the message, was lost). Duplicates inflate counts, so "5 failed sign-ins" becomes "10," which can trip thresholds. The fix is to deduplicate with a stable event ID, or a hash of the fields that identify an event. That makes ingestion idempotent, in the sense from Lesson 8.6: receiving the same event twice has the same effect as receiving it once.
+- **Duplicates.** Forwarders protect against loss by retrying. Most use **at-least-once delivery**: a delivery guarantee in which every message is sent until acknowledged, so none is lost, but some may arrive more than once (when the acknowledgment, not the message, was lost). Duplicates inflate counts, so "5 failed sign-ins" becomes "10," which can trip thresholds. The fix is to deduplicate with a stable event ID, or a hash of the fields that identify an event. That makes ingestion idempotent, in the sense from [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6): receiving the same event twice has the same effect as receiving it once.
 
 ### Worked example: delay, skew and duplicates
 
@@ -323,7 +323,7 @@ This is the scenario from the start of the lesson, in numbers:
 - **dc01** delivers in 2 seconds. Healthy.
 - **ws07**'s events "arrived" about seven minutes *before* they happened. Its clock is about 422 seconds fast. Subtract that and the encoded PowerShell ran at about 09:15:03, a minute after the failed sign-ins, not eight minutes later. Order restored, and a ticket for ws07's NTP configuration.
 - **laptop12**'s event is 2.2 hours late. Probably a laptop that was off the network; possibly a forwarder whose queue was stuck. Either way, a detection that ran at 07:05 never saw it.
-- **The last two dc01 lines** are exact repeats delivered at 09:16:45: a forwarder retried a batch whose acknowledgment was lost. Counted twice, jlee's 2 failed sign-ins would look like 4.
+- **The last two dc01 lines** are exact repeats delivered at 09:16:45: a forwarder retried a batch whose acknowledgment was lost. Counted twice, Jordan's 2 failed sign-ins would look like 4.
 
 Hashing only the fields that identify the event (source, event time and message) and ignoring the ingestion time is what makes the retry recognizable. Real pipelines prefer a unique event ID set at the source when one exists, such as a Windows `EventRecordID`, which numbers events within one log on one computer, so it's combined with the computer and log name. A content hash has a cost: two genuinely separate events with identical fields, such as two identical failures in the same second, hash the same, and one is wrongly dropped. So hash every identifying field the source provides, including fractions of a second when they exist.
 
@@ -339,18 +339,18 @@ The table above is in arrival order, which is ingestion order. To rebuild what a
 
 ### The problem
 
-Most pipeline failures are silent. A forwarder crashes, a firewall rule changes, a certificate expires, a disk fills, a vendor changes their log format. Nothing alerts, because nothing happens: events simply stop arriving, or arrive and fail to parse. The SOC sees a quiet dashboard and assumes a quiet network. As Lesson 14.1 said, a source that silently stops is as damaging as one an attacker edits; attackers sometimes stop it themselves.
+Most pipeline failures are silent. A forwarder crashes, a firewall rule changes, a certificate expires, a disk fills, a vendor changes their log format. Nothing alerts, because nothing happens: events simply stop arriving, or arrive and fail to parse. The SOC sees a quiet dashboard and assumes a quiet network. As [What to log and why](14-01_log-sources.md) (Lesson 14.1) said, a source that silently stops is as damaging as one an attacker edits; attackers sometimes stop it themselves.
 
 ### Watching the watchers
 
-Each source needs a few health checks, run on a schedule like Lesson 13.6's control validation:
+Each source needs a few health checks, run on a schedule like [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6)'s control validation:
 
 - **Last seen:** how long since the last event. A **silent source** is a log source that has stopped delivering events for longer than its normal maximum gap, while it's expected to be running. The normal gap differs a lot: a domain controller writes every second; a portal export log might be quiet for an hour at night.
 - **Volume:** events in the last hour against the normal range. A drop to half often means one of two collectors or nodes stopped.
 - **Parse failures:** the share of events that couldn't be normalized. A sudden jump usually means the source changed its format after an update.
 - **Delay:** the delivery delay you measured above, alerted when it grows.
 
-Health checks are metrics with thresholds, exactly as in [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6). Their thresholds come from each source's normal behavior, which Lesson 15.2 measures more carefully as a baseline.
+Health checks are metrics with thresholds, exactly as in [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6). Their thresholds come from each source's normal behavior, which [Baselines, anomalies and measurement](../15_Detection_engineering/15-02_baselines.md) (Lesson 15.2) measures more carefully as a baseline.
 
 ### Worked example: checking Northstar's sources
 
@@ -759,7 +759,7 @@ If it differs: `No journal files were opened due to insufficient permissions` or
 
 **Part 7: Decide what to do about the health report**
 
-Purpose: practise the analyst's decision, not just the script.
+Purpose: practice the analyst's decision, not just the script.
 
 Do: no new command. Reread the `health.py` output from the third worked example (or run `python3 health.py expected.json observed.json` again) and the `timecheck.py` output from the second. Then write a short note that answers four questions:
 
@@ -816,7 +816,7 @@ If it differs: there's no single right wording. Check that your note puts the so
 4. The line starts with `<131>1`, then your own timestamp and host name, then `backup - -`, the `timeQuality` data and `nightly job failed`. `<131>` matches: facility 16 times 8 is 128, plus severity 3 is 131. For the second block, expect no error from `logger` and a count of 0: UDP has no acknowledgment, so `logger` can't know the message was lost. The message is simply gone, which is why plain UDP across networks is a common mistake.
 5. The first list is the file's own order, because the events were written in the order they arrived: laptop12's 07:02:10 event comes fifth. The second starts with laptop12 (07:02:10), then the four dc01 lines, then ws07's two events at 09:22. ws07's clock is about seven minutes fast, so its network connection appears about seven minutes after the firewall saw the same connection at 09:15:40Z. Correct ws07's times by about 421 seconds (the negative delay `timecheck.py` measured) before building the timeline, and note the correction. In the duplicate check, the laptop12 line is dropped: its source, event time and message match an earlier line, so the hash matches, and only the ingestion time differs. The new dc01 line is kept because its message names a different address, so it's a different event even in the same second. The script should end with `kept 6 of 9 events`.
 6. `SYSLOG_FACILITY` should be `20` (`local4`) and `PRIORITY` `5` (`notice`): the journal stores the facility and the severity as separate fields, a small normalization of its own. Together they make 20 x 8 + 5 = 165, the same priority as the portal line in the first worked example. The count is 1 (more if you ran the part again), because rsyslog wrote a second copy to `/var/log/syslog`. If a forwarder shipped both, every event would arrive twice, in two formats. A hash of the raw text wouldn't match across the two formats, so the fix is to forward from one place per host, not to rely on deduplication.
-7. **dc02 comes first.** A domain controller has been silent since 07:41, on a morning with outside failed sign-ins for jlee and an encoded PowerShell on ws07. That's missing sign-in evidence, and it may be an attacker who stopped the Event Log service (T1685.001). **Tell the senior analyst or incident lead on shift now**, with the health output, the times and the jlee events, and ask dc02's system owner to check whether the server, its Event Log service and its forwarder are running (Lesson 14.4 covers how a SOC passes work up). **Collect next** dc02's local Security log from 07:41 onward, if it's still on the server, and check whether the log was cleared; meanwhile use dc01 and the firewall for jlee's activity. Then open tickets for proxy01's forwarding (and note that jlee's outbound traffic may have no proxy record), portal01's parser and ws07's NTP. **Don't raise the portal01 limit.** The alert isn't noise: 37 of 38 events failed, which is a real failure, and a 100% limit would never fire, so the next format change would go unnoticed. Fix the parser and keep the threshold; tune a threshold when it fires on normal behavior, not when it reports a real fault.
+7. **dc02 comes first.** A domain controller has been silent since 07:41, on a morning with outside failed sign-ins for Jordan and an encoded PowerShell on ws07. That's missing sign-in evidence, and it may be an attacker who stopped the Event Log service (T1685.001). **Tell the senior analyst or incident lead on shift now**, with the health output, the times and the Jordan events, and ask dc02's system owner to check whether the server, its Event Log service and its forwarder are running ([Alert triage and the SOC workflow](14-04_alert-triage.md) (Lesson 14.4) covers how a SOC passes work up). **Collect next** dc02's local Security log from 07:41 onward, if it's still on the server, and check whether the log was cleared; meanwhile use dc01 and the firewall for Jordan's activity. Then open tickets for proxy01's forwarding (and note that Jordan's outbound traffic may have no proxy record), portal01's parser and ws07's NTP. **Don't raise the portal01 limit.** The alert isn't noise: 37 of 38 events failed, which is a real failure, and a 100% limit would never fire, so the next format change would go unnoticed. Fix the parser and keep the threshold; tune a threshold when it fires on normal behavior, not when it reports a real fault.
 
 ## Sources and further reading
 

@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "kqlfields.py reports zero names missing for hunt-v2.kql. What can you write in the ticket?",
+        "prompt": "The script `kqlfields.py` reports zero names missing for hunt-v2.kql. What can you write in the ticket?",
         "options": [
           "Every name exists in Microsoft's documented DeviceProcessEvents schema",
           "The query finds the attack and skips every one of the negative samples",
@@ -54,7 +54,7 @@
     "Dual-use safeguards and verified access": [
       {
         "type": "choice",
-        "prompt": "avega's malware question was refused. Why is rewording it until it gets through the wrong fix?",
+        "prompt": "Ana's (`avega`) malware question was refused. Why is rewording it until it gets through the wrong fix?",
         "options": [
           "The provider bills for every attempt, so it wastes money",
           "Reworded requests are always refused by the classifiers",
@@ -66,7 +66,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Northstar's red team holds Red Team Access. jlee wants to test partner-portal.example tomorrow. What else is needed?",
+        "prompt": "Northstar's red team holds Red Team Access. Jordan (`jlee`) wants to test partner-portal.example tomorrow. What else is needed?",
         "options": [
           "Written authorization from the portal's owner, with scope and dates",
           "Approval from the provider's own red team for that one target",
@@ -126,7 +126,7 @@
           "Get-Content counts as an encoded command"
         ],
         "answer": 1,
-        "explanation": "The same false positive Lesson 15.4 found with ' -enc'."
+        "explanation": "The same false positive the lesson \"Writing rules: Sigma and YARA\" found with ' -enc'."
       },
       {
         "type": "choice",
@@ -190,7 +190,7 @@
           "Nowhere: Red Team Access covers the whole task"
         ],
         "answer": 2,
-        "explanation": "touches ns-fw-01; NO written authorization: stop."
+        "explanation": "`touches ns-fw-01; NO written authorization: stop`."
       },
       {
         "type": "choice",
@@ -233,7 +233,7 @@
       {
         "type": "self",
         "prompt": "Write the AI-use entry for case NS-4471 in four to six lines: which tool drafted what and when, what each grounding check was and what it found, what was changed or struck, and what is still unverified. Use only what this lesson's outputs showed.",
-        "expected": "Part 4, a sample note: \"2026-11-14, jlee: an AI assistant drafted a Sigma rule, a KQL hunt and a triage summary for NS-4471 (FAKE). Sigma: run through sigma-cli's SQLite backend against 3 positive and 4 negative samples; two errors fixed (`1 of` to `all of`, removed `|cased`); rule-v3 passes 7 of 7. KQL: column names checked against Microsoft's DeviceProcessEvents schema; `ParentProcessName` replaced with `InitiatingProcessFileName`; query not yet executed. Summary: event ID corrected from 3 to 1; CVE-2024-93371 removed (no CVE record, lookup 2026-11-14); attribution removed. No case data beyond the alert's command line was given to the assistant.\"",
+        "expected": "Part 4, a sample note: \"2026-11-14, `jlee`: an AI assistant drafted a Sigma rule, a KQL hunt and a triage summary for NS-4471 (FAKE). Sigma: run through sigma-cli's SQLite backend against 3 positive and 4 negative samples; two errors fixed (`1 of` to `all of`, removed `|cased`); rule-v3 passes 7 of 7. KQL: column names checked against Microsoft's DeviceProcessEvents schema; `ParentProcessName` replaced with `InitiatingProcessFileName`; query not yet executed. Summary: event ID corrected from 3 to 1; CVE-2024-93371 removed (no CVE record, lookup 2026-11-14); attribution removed. No case data beyond the alert's command line was given to the assistant.\"",
         "explanation": "Never write that the rule or the hunt \"works\"; write what was actually run."
       },
       {

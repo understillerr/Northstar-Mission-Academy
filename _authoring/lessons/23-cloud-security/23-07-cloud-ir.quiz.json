@@ -205,7 +205,7 @@
   "Part 2: Separate the responder from the attacker": [
    {
     "type": "choice",
-    "prompt": "What is the one call from jdoe's key?",
+    "prompt": "What is the one call from `jdoe`'s key?",
     "options": [
      "GetSessionToken for a temporary credential",
      "CreateAccessKey for the backup-svc user",
@@ -236,7 +236,7 @@
      "no flag for 2026-12-12",
      "no flag"
     ],
-    "explanation": "$118.00 is under three times the seven-day average."
+    "explanation": "The day's $118.00 is under three times the seven-day average."
    },
    {
     "type": "choice",
@@ -262,7 +262,7 @@
      "plan check: missing step"
     ],
     "answer": 1,
-    "explanation": "plan_check.py has no rule that mentions revoke-sessions."
+    "explanation": "The script `plan_check.py` has no rule that mentions revoke-sessions."
    },
    {
     "type": "choice",
@@ -278,7 +278,7 @@
    },
    {
     "type": "self",
-    "prompt": "Write your note for pwalsh.",
+    "prompt": "Write your note for `pwalsh`.",
     "expected": "Export the CloudTrail window, deactivate AKIAFAKEEXAMPLE0042, then deny every session issued to ci-uploader before 08:10 UTC, because temporary credentials made from the key keep working after deactivation. Then check every region, snapshot i-EXAMPLE0007 and only then terminate it. The plan check has no rule about sessions, so its verdict shows the order of the steps it knows, not that the attacker is out; CloudTrail showing no calls from the key or its sessions after the policy time is the evidence.",
     "explanation": "The order, why revoke-sessions follows deactivate-key, and the limit of the verdict."
    }

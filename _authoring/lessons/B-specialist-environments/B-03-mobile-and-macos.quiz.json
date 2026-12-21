@@ -33,7 +33,7 @@
           "An agent on every phone that can read the phone's whole file system",
           "Evidence from outside the device: network logs, backups or MDM reports",
           "A jailbreak tool kept ready to open managed phones after an incident",
-          "A rule that every phone is wiped at once after any odd behaviour"
+          "A rule that every phone is wiped at once after any odd behavior"
         ],
         "answer": 1,
         "explanation": "A separate Wi-Fi network for phones helps; know MVT and triangle_check before you need them."
@@ -104,7 +104,7 @@
     "Android app packages": [
       {
         "type": "choice",
-        "prompt": "apksigner verify reports that the FAKE ColdScan release verifies. What does that establish?",
+        "prompt": "`apksigner verify` reports that the FAKE ColdScan release verifies. What does that establish?",
         "options": [
           "Polar Facilities is the app's real author",
           "A CA vouched for the signing certificate",
@@ -116,7 +116,7 @@
       },
       {
         "type": "choice",
-        "prompt": "check_nsc.py reported N3 for the first release although its pin set was still in the file. What did that mean?",
+        "prompt": "The script `check_nsc.py` reported N3 for the first release although its pin set was still in the file. What did that mean?",
         "options": [
           "Pinning stopped when the pin set's expiration date passed",
           "The pin hash was written in the wrong digest format",
@@ -140,12 +140,12 @@
       },
       {
         "type": "fill",
-        "prompt": "apktool disassembles classes.dex into text files, one per class. What is that text form of Dalvik bytecode called? (one word)",
+        "prompt": "The command `apktool` disassembles classes.dex into text files, one per class. What is that text form of Dalvik bytecode called? (one word)",
         "accepted": [
           "smali",
           "smali code"
         ],
-        "explanation": "apktool uses baksmali to write .smali files, and can assemble them back into an APK."
+        "explanation": "The command `apktool` uses baksmali to write .smali files, and can assemble them back into an APK."
       },
       {
         "type": "fill",
@@ -171,7 +171,7 @@
           "PASS passcode: Apple allows 0 to 15 minutes for this key"
         ],
         "answer": 0,
-        "explanation": "result: FAIL (1 finding); everything else in the profile still passes."
+        "explanation": "`result`: FAIL (1 finding); everything else in the profile still passes."
       },
       {
         "type": "choice",
@@ -187,7 +187,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Should pwalsh just approve it?",
+        "prompt": "Should `pwalsh` just approve it?",
         "options": [
           "Yes: Apple allows 15 minutes, so the request is within the rules",
           "No: at most a documented, time-limited exception with a risk owner",
@@ -218,7 +218,7 @@
           "Payment cards"
         ],
         "answer": 0,
-        "explanation": "Both new lines are marked (health): rmorales, legal (FAKE) and affected individuals."
+        "explanation": "Both new lines are marked (health): `rmorales`, legal (FAKE) and affected individuals."
       },
       {
         "type": "choice",
@@ -226,7 +226,7 @@
         "options": [
           "A target the Cold Store should plan to meet exactly",
           "An outer limit, not a target; legal is told within a day",
-          "A deadline that starts when rmorales calls it a breach",
+          "A deadline that starts when `rmorales` calls it a breach",
           "How long the iPad's data must be kept after the loss"
         ],
         "answer": 1,
@@ -236,13 +236,13 @@
         "type": "choice",
         "prompt": "Whose call is it whether the loss is a notifiable breach at all?",
         "options": [
-          "jdoe's",
-          "pwalsh's",
+          "Joe's",
+          "Pat's",
           "the QA lead's",
-          "rmorales's"
+          "Rosa's"
         ],
         "answer": 3,
-        "explanation": "notify.py lists every clock that could apply; how the iPad's data was protected matters."
+        "explanation": "The script `notify.py` lists every clock that could apply; how the iPad's data was protected matters."
       }
     ],
     "Part 3: Lint a second vendor app": [
@@ -321,8 +321,8 @@
     "Part 5: Write the reply on the auto-lock request": [
       {
         "type": "self",
-        "prompt": "Write four to six sentences from pwalsh to the lab team that (a) say whether the 15-minute auto-lock from Part 1 is approved, (b) name the risk from the records the iPads hold (R2 and R5, and what Part 2 showed when R3 was cached too), (c) offer at least one alternative that keeps the counts moving, and (d) if you allow any exception, name its risk owner, its end date and the check someone can rerun to see it is still in place.",
-        "expected": "**Decline the 15 minutes as asked, offer a way forward.** A reply that works: \"We can't set a 15-minute auto-lock on the Cold Store iPads: they hold the custody register and the inventory cache, and a lost, unlocked iPad that has cached a donor manifest means a legal notice within a day and possibly notices to the people affected. Two options: we pilot one dedicated counting iPad that never leaves the counting room, or we raise the lock to 5 minutes, the policy maximum. If you still need 15 minutes, send a policy exception request; the lab lead who asks would sign as risk owner, it would end on a date we agree, and jdoe would confirm monthly that lint_profile.py still shows only the agreed maxInactivity finding.\" Any reply with a decision, the risk in terms of the records, an alternative, and an owner, end date and check for any exception is right.",
+        "prompt": "Write four to six sentences from `pwalsh` to the lab team that (a) say whether the 15-minute auto-lock from Part 1 is approved, (b) name the risk from the records the iPads hold (R2 and R5, and what Part 2 showed when R3 was cached too), (c) offer at least one alternative that keeps the counts moving, and (d) if you allow any exception, name its risk owner, its end date and the check someone can rerun to see it is still in place.",
+        "expected": "**Decline the 15 minutes as asked, offer a way forward.** A reply that works: \"We can't set a 15-minute auto-lock on the Cold Store iPads: they hold the custody register and the inventory cache, and a lost, unlocked iPad that has cached a donor manifest means a legal notice within a day and possibly notices to the people affected. Two options: we pilot one dedicated counting iPad that never leaves the counting room, or we raise the lock to 5 minutes, the policy maximum. If you still need 15 minutes, send a policy exception request; the lab lead who asks would sign as risk owner, it would end on a date we agree, and `jdoe` would confirm monthly that lint_profile.py still shows only the agreed maxInactivity finding.\" Any reply with a decision, the risk in terms of the records, an alternative, and an owner, end date and check for any exception is right.",
         "explanation": "A good reply does not just say no, and any exception has an owner, an end date and a check."
       },
       {

@@ -6,7 +6,7 @@ Module 17: Digital forensics · about 135 minutes · status: reviewed · facts c
 
 On December 13, 2020, FireEye published its first analysis of the SolarWinds supply-chain compromise. Among the tools the attackers used was one FireEye named TEARDROP and described as a memory-only dropper. It ran as a Windows service, read a file named like a JPG image (FireEye thought it likely had a fake JPG header), decoded a payload embedded in its own code, and loaded that payload straight into memory. CISA's later malware analysis report agrees that TEARDROP ran as a service and loaded its payload into memory, and adds that the payload was embedded in TEARDROP itself. A disk image of an affected server would show a service and an odd image file. The decoded code that actually ran existed only in memory, and it was gone the moment the machine was switched off.
 
-That's why Lesson 17.2 put memory near the top of the order of volatility. But capturing memory is only half the job. A memory image is gigabytes of raw bytes with no folders and no file names. This lesson is about getting answers out of it: what was running, what started what, which connections were open, and where code sat that no file on disk explains. And, as always, about what those answers can and can't show.
+That's why [Acquiring disks and memory](17-02_acquisition.md) (Lesson 17.2) put memory near the top of the order of volatility. But capturing memory is only half the job. A memory image is gigabytes of raw bytes with no folders and no file names. This lesson is about getting answers out of it: what was running, what started what, which connections were open, and where code sat that no file on disk explains. And, as always, about what those answers can and can't show.
 
 ## Before you start
 
@@ -35,7 +35,7 @@ sudo apt install binutils
 
 ### The problem
 
-On November 4, before taking `netstat` and `tasklist` output (Lesson 17.4), jdoe captured portal01's memory with WinPmem at 13:12 UTC and recorded its SHA-256 straight away, so every later copy can be checked against it. The image holds the state of every process at that moment. jlee wants to know three things: what was running on portal01, whether anything was running that the system's own process list didn't show, and whether there's evidence of the scheduled `PortalSync` runs beyond the event log. None of that is written anywhere in the image as a sentence. It has to be reconstructed from the operating system's own data structures.
+On November 4, before taking `netstat` and `tasklist` output ([Windows and application artifacts](17-04_windows-artifacts.md) (Lesson 17.4)), Joe Doe (`jdoe`) captured portal01's memory with WinPmem at 13:12 UTC and recorded its SHA-256 straight away, so every later copy can be checked against it. The image holds the state of every process at that moment. Jordan Lee (`jlee`) wants to know three things: what was running on portal01, whether anything was running that the system's own process list didn't show, and whether there's evidence of the scheduled `PortalSync` runs beyond the event log. None of that is written anywhere in the image as a sentence. It has to be reconstructed from the operating system's own data structures.
 
 ### Bytes with no labels
 
@@ -147,7 +147,7 @@ But look at what the output doesn't say. Which process held the HTTP request? Wa
 
 ### Worked example: walking versus scanning
 
-The teaching model below shows why `windows.pslist` and `windows.psscan` can disagree. It isn't Windows: it builds a small block of made-up "kernel memory" with one record per process, each tagged `Proc` and linked to the next, matching what the scheduled task and service from Lesson 17.4 would leave on portal01 at 13:12. Then it finds processes both ways:
+The teaching model below shows why `windows.pslist` and `windows.psscan` can disagree. It isn't Windows: it builds a small block of made-up "kernel memory" with one record per process, each tagged `Proc` and linked to the next, matching what the scheduled task and service from [Windows and application artifacts](17-04_windows-artifacts.md) (Lesson 17.4) would leave on portal01 at 13:12. Then it finds processes both ways:
 
 **Linux**
 
@@ -246,7 +246,7 @@ The picture lines up the two searches: the walk follows each record's link from 
 
 ![The teaching model's two ways to find processes: walking the linked list from its head reaches six records, System, wininit.exe, services.exe, svchost.exe, w3wp.exe and updater.exe, while scanning every byte for the Proc tag finds seven in offset order, including powershell.exe 5208, which exited at 13:10:04 and is no longer linked](assets/17-05-walk-scan.svg)
 
-Walking the list finds six processes, the ones the system considered active, including `updater.exe` (the `PortalUpdater` service, started at 11:40:05 on November 3, two seconds after the service was installed). Scanning finds seven, in the order they sit in memory. The extra one is process 5208, `powershell.exe`, started at 13:10:00 by process 1040 and exited at 13:10:04. That's the `PortalSync` task's 13:10 run, two minutes before the capture: finished and unlinked, but its record not yet reused. The event log in Lesson 17.4 only went to 12:15, so memory adds a run the exported events didn't cover.
+Walking the list finds six processes, the ones the system considered active, including `updater.exe` (the `PortalUpdater` service, started at 11:40:05 on November 3, two seconds after the service was installed). Scanning finds seven, in the order they sit in memory. The extra one is process 5208, `powershell.exe`, started at 13:10:00 by process 1040 and exited at 13:10:04. That's the `PortalSync` task's 13:10 run, two minutes before the capture: finished and unlinked, but its record not yet reused. The event log in [Windows and application artifacts](17-04_windows-artifacts.md) (Lesson 17.4) only went to 12:15, so memory adds a run the exported events didn't cover.
 
 The model labels the difference correctly: an exited process found only by scanning is normal. What would deserve investigation is a process found only by scanning that has no exit time, because a running process missing from the list may have been unlinked deliberately. Try it Part 2 shows that pattern. On a real image, remember smear before you conclude anything from a single record.
 

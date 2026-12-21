@@ -187,7 +187,7 @@
           "Connect, but turn off password logins for safety"
         ],
         "answer": 0,
-        "explanation": "ssh compares the offered key with the saved one."
+        "explanation": "The command `ssh` compares the offered key with the saved one."
       },
       {
         "type": "choice",
@@ -282,7 +282,7 @@
           "sometimes",
           "unsupported option sometimes"
         ],
-        "explanation": "sshd_practice line 6: unsupported option \"sometimes\". It exits non-zero."
+        "explanation": "`sshd_practice line 6: unsupported option \"sometimes\"`. It exits non-zero."
       },
       {
         "type": "choice",
@@ -320,7 +320,7 @@
           "PermitRootLogin yes"
         ],
         "answer": 1,
-        "explanation": "allowagentforwarding yes means clients may forward their agents. StrictModes yes is already the safe default."
+        "explanation": "`allowagentforwarding yes` means clients may forward their agents. StrictModes yes is already the safe default."
       },
       {
         "type": "fill",

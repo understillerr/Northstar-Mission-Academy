@@ -137,7 +137,7 @@
           "3",
           "three"
         ],
-        "explanation": "organization-defined parameters: 3 for both."
+        "explanation": "`organization-defined parameters: 3 for both`."
       },
       {
         "type": "choice",
@@ -215,7 +215,7 @@
           "checkhash.py compares only the first 16 hex characters"
         ],
         "answer": 0,
-        "explanation": "A reviewer checking EV-274-01 against these files would not be looking at what pwalsh signed off."
+        "explanation": "A reviewer checking EV-274-01 against these files would not be looking at what `pwalsh` signed off."
       },
       {
         "type": "choice",

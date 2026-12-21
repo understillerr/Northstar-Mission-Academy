@@ -72,7 +72,7 @@
           "It would make the exchange take too long to finish"
         ],
         "answer": 1,
-        "explanation": "p - 1 fails y^q mod p = 1; the secret becomes 1 or p - 1, a small subgroup attack."
+        "explanation": "The value p - 1 fails y^q mod p = 1; the secret becomes 1 or p - 1, a small subgroup attack."
       },
       {
         "type": "choice",
@@ -230,7 +230,7 @@
           "You're in the wrong folder or skipped the worked examples"
         ],
         "answer": 3,
-        "explanation": "cd ~/m09lab/signatures and run the worked examples."
+        "explanation": "Run `cd ~/m09lab/signatures` and run the worked examples."
       }
     ],
     "Part 2: Put an intruder in the exchange": [
@@ -338,7 +338,7 @@
           "About 64"
         ],
         "answer": 1,
-        "explanation": "scrypt's cost grows roughly in proportion to N; the sample run shows 9.4, and timings are noisy."
+        "explanation": "`scrypt`'s cost grows roughly in proportion to N; the sample run shows 9.4, and timings are noisy."
       },
       {
         "type": "fill",

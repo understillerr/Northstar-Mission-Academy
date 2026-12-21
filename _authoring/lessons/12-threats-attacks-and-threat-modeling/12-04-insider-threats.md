@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Insiders and third-party access
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -175,7 +175,7 @@ Here's how the filter works, piece by piece:
 Read it carefully, because the first number is a trap:
 
 - **The median doesn't flag tkaur.** Her median day is 15 downloads, close to her colleagues'. A rule like "alert if a user's median is high" would miss her, because six unusual days are mixed in with seven normal ones. Compare each day against the person's own earlier baseline instead: their normal range of activity before the period you're checking. A day far above that range is a spike, and a spike is a reason to look closer, not a conclusion.
-- **The busiest day does:** 217 downloads, against at most 15 on any of her own days before she resigned (the daily listing below shows them). dana and jlee also top out at 15, which supports the reading, but her own history is the real test.
+- **The busiest day does:** 217 downloads, against at most 15 on any of her own days before she resigned (the daily listing below shows them). Dana (`dana`) and Jordan Lee (`jlee`) also top out at 15, which supports the reading, but tkaur's own history is the real test.
 - **Scope is the strongest signal:** 859 downloads from projects she isn't a member of. Everyone else has zero.
 - **Timing and destination add context:** 361 downloads after 20:00 UTC, which nobody else has, and one upload to `personal-drive.example`.
 
@@ -316,7 +316,7 @@ jlee: outside_projects=0
 tkaur: outside_projects=651
 ```
 
-Expected: three lines. dana and jlee stay at 0, and tkaur's count drops below 859 but not to zero. How many outside-project downloads remain, and does the handover explain her activity?
+Expected: three lines. Dana and Jordan stay at 0, and tkaur's count drops below 859 but not to zero. How many outside-project downloads remain, and does the handover explain her activity?
 
 If it differs: if tkaur still shows 859, run `cat members2.json` and check that `permafrost` is spelled exactly as in the paths. If jq complains about `$m`, check that you typed `--slurpfile m members2.json`.
 
@@ -358,7 +358,7 @@ If it differs: if you get no lines, check the quotes: the whole filter sits insi
 
 **Part 3: Review a new vendor account**
 
-Purpose: practise reading the vendor review, including what it can't see.
+Purpose: practice reading the vendor review, including what it can't see.
 
 Do: this block adds a fifth made-up account to a copy of the list, `vendors2.json`: one Pinecrest engineer with MFA and just-in-time admin access to the portal, last used on July 1. It then saves the worked example's review filter in a file, `review.jq`, so you don't have to retype it, and runs it on both lists. Predict what it prints for the new account before you run it.
 
@@ -397,9 +397,9 @@ If it differs: if the first run doesn't match the worked example, compare `revie
 
 **Part 4: Classify insiders**
 
-Purpose: practise the three working kinds.
+Purpose: practice the three working kinds.
 
-Do: classify each as malicious, negligent or compromised insider: (a) jlee shares a project folder with "anyone with the link" to help a collaborator; (b) a former contractor's still-active account logs in from a botnet; (c) an engineer copies source code to a USB stick the week before joining a competitor.
+Do: classify each as malicious, negligent or compromised insider: (a) Jordan shares a project folder with "anyone with the link" to help a collaborator; (b) a former contractor's still-active account logs in from a botnet; (c) an engineer copies source code to a USB stick the week before joining a competitor.
 
 Expected: one kind per case, with a one-line reason.
 
@@ -409,7 +409,7 @@ If it differs: if you're unsure, ask two questions: who is actually acting, and 
 
 Purpose: decide what a single signal is worth, and which controls would have limited tkaur's case.
 
-Do: this block writes 40 made-up downloads by jlee on November 4, all from her own `glacier` project during the working day, adds them to a copy of the log, `access2.jsonl`, and lists her activity per day:
+Do: this block writes 40 made-up downloads by Jordan on November 4, all from their own `glacier` project during the working day, adds them to a copy of the log, `access2.jsonl`, and lists her activity per day:
 
 **Linux**
 
@@ -482,7 +482,7 @@ If it differs: if there's no November 4 line, run `wc -l extra.jsonl` (it should
 2. They start on **2026-10-29**, the day after her resignation, with 53 that day, and continue every day through November 3 (73, 69, 51, 58, 57). Before that she had none. The six days add up to 361, the summary's `after_20h` count. Without `.action=="download"` the filter also counts Saturday's 23:10 upload, so October 31 shows 70: the question asked about downloads, so the filter has to say so.
 3. The first run matches the worked example. In the second, the new line is **`pinecrest-mlopez (Pinecrest Freezer Service): unused since 2026-07-01`**, and the other four lines don't change. July 1 is 127 days before the review date, past the 90-day limit. The admin scope isn't flagged, because the standing-access check only looks at standing accounts and this one is just-in-time. The account has the right shape, but one nobody has used for four months should still be disabled until a job needs it. For `stats-consult`, many answers work. For example: the script can't tell whether the consultant still needs the whole `arctic` project or whether the consultant's own laptop is secure. Ask the project lead what the consultant needs, narrow the scope, and set a reminder to review on December 31.
 4. (a) **Negligent**: no intent to harm. (b) **Compromised**: a legitimate account under outside control. (c) **Malicious**: deliberate misuse of authorized access.
-5. (a) **Volume only**: 40 downloads against her usual 8 to 15 (the summary's `max/day=15`). Scope is normal (her own `glacier` project), timing is normal (all between 09:00 and 16:00 UTC), there's no upload, and you know of no departure or dispute. (b) **No.** One in-scope spike during working hours is the kind of thing a project start explains. Note what you checked and close it; if it comes back with other signals, raise it through the insider-threat process. Don't ask jlee or her manager about it yourself. (c) **Least privilege on project folders**: the summary's `outside_projects=859` is the number of her downloads that need-to-know access would have refused. **Blocking uploads to personal storage** stops the upload, and the `upload` line to `personal-drive.example` at 23:10 on October 31 is the attempt; with the block in place, that attempt would show as a refused upload in whatever enforces it.
+5. (a) **Volume only**: 40 downloads against Jordan's usual 8 to 15 (the summary's `max/day=15`). Scope is normal (their own `glacier` project), timing is normal (all between 09:00 and 16:00 UTC), there's no upload, and you know of no departure or dispute. (b) **No.** One in-scope spike during working hours is the kind of thing a project start explains. Note what you checked and close it; if it comes back with other signals, raise it through the insider-threat process. Don't ask Jordan or their manager about it yourself. (c) **Least privilege on project folders**: the summary's `outside_projects=859` is the number of tkaur's downloads that need-to-know access would have refused. **Blocking uploads to personal storage** stops the upload, and the `upload` line to `personal-drive.example` at 23:10 on October 31 is the attempt; with the block in place, that attempt would show as a refused upload in whatever enforces it.
 
 ## Sources and further reading
 

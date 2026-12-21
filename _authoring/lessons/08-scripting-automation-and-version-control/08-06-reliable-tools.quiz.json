@@ -36,7 +36,7 @@
           "logging encrypts messages before writing them anywhere"
         ],
         "answer": 2,
-        "explanation": "logging also hides DEBUG and INFO by default and turns them on with a switch."
+        "explanation": "`logging` also hides DEBUG and INFO by default and turns them on with a switch."
       },
       {
         "type": "choice",
@@ -124,7 +124,7 @@
           "/proc/PID/maps"
         ],
         "answer": 1,
-        "explanation": "/proc/PID/environ is readable only by the process's owner."
+        "explanation": "The file `/proc/PID/environ` is readable only by the process's owner."
       },
       {
         "type": "choice",
@@ -226,11 +226,11 @@
           "'admin' and '203.0.113.45'"
         ],
         "answer": 3,
-        "explanation": "group(1) is the account name, group(2) the address."
+        "explanation": "`group(1)` is the account name, group(2) the address."
       },
       {
         "type": "choice",
-        "prompt": "pdb shows AttributeError: 'NoneType' object has no attribute 'group'. Why?",
+        "prompt": "`pdb` shows AttributeError: 'NoneType' object has no attribute 'group'. Why?",
         "options": [
           "Line 19 of your copy isn't if match:",
           "match is None: you still have the first failcount.py",
@@ -469,12 +469,12 @@
           "Run with -v so the test can see each case"
         ],
         "answer": 2,
-        "explanation": "parser.error() exits with status 2."
+        "explanation": "`parser.error()` exits with status 2."
       },
       {
         "type": "self",
         "prompt": "How many runs did it take, and which case held out longest?",
-        "expected": "Per learner. The last line should read OK. The case that held out longest is the one to practise.",
+        "expected": "Per learner. The last line should read OK. The case that held out longest is the one to practice.",
         "explanation": "One meaning per exit status."
       }
     ]

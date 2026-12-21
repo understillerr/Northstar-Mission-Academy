@@ -50,7 +50,7 @@ NIST's glossary, quoting CNSSI 4009, defines a **red team** as a group authorize
 | Success | Many findings, each proven | Objectives reached or stopped, with both sides' timelines | Detections that fire, tuned and written down |
 | Stealth | Not needed | Part of the test | Deliberately absent |
 
-Purple teaming is the subject of Lesson 15.5: attackers and defenders working on the same technique until the detection works. In a red team the defenders do not know; that is the point. The European framework for threat-intelligence-led red teaming, TIBER-EU, now makes the two work in sequence: its 2025 update made purple teaming a mandatory step after the red team test, and its framework document says the blue team must be completely excluded from preparing and running the test.
+Purple teaming is the subject of [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5): attackers and defenders working on the same technique until the detection works. In a red team the defenders do not know; that is the point. The European framework for threat-intelligence-led red teaming, TIBER-EU, now makes the two work in sequence: its 2025 update made purple teaming a mandatory step after the red team test, and its framework document says the blue team must be completely excluded from preparing and running the test.
 
 ### Who knows, and who decides
 
@@ -58,7 +58,7 @@ Because the defenders don't know, someone else has to be able to stop the test, 
 
 Four documents usually exist before the first action:
 
-- **Rules of engagement (ROE)**. Lesson 22.1's document, extended: who may be targeted (people as well as systems), which techniques are forbidden, the stop conditions, how evidence and sensitive data are handled, and how the red team reaches the control cell day and night.
+- **Rules of engagement (ROE)**. [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1)'s document, extended: who may be targeted (people as well as systems), which techniques are forbidden, the stop conditions, how evidence and sensitive data are handled, and how the red team reaches the control cell day and night.
 - **Threat profile**. The Red Team Guide describes it as the rules for how the red team will act and operate. It answers "which adversary are we pretending to be?": the group's goals, its usual first step, its tools and tempo, the ATT&CK techniques it uses. Threat emulation is then mimicking that profile's TTPs. In TIBER-EU the profile comes from a separate threat intelligence provider, and each attack scenario must name its simulated threat actor and its ATT&CK-aligned TTPs.
 - **Concept of operations (CONOPS)**. A short, plain-language overview of how the operation will meet the objectives: the objective, the threat being played, the phases, the dates and who is involved. It is written for executives; the detailed operations plan sits under it.
 - **Objectives, or flags**. Concrete things to reach, such as "read this file on the finance share". TIBER-EU calls them flags. A flag turns "test our security" into something both sides can score.
@@ -69,7 +69,7 @@ The planning also decides what happens when the red team gets stuck. TIBER-EU al
 
 **OPSEC** (operations security) comes from military planning. The Red Team Guide defines it as identifying critical information to see whether your own actions can be observed by the enemy, which for a red team means knowing what the blue team can see and keeping exposure small. In a red team it is a design concern, not a trick: every choice (when to act, how often to check in, what a pipe is named) is weighed against what it leaves for a defender. That is why the rest of this lesson reads each choice from the defender's side.
 
-OPSEC creates a problem that has to be solved before the test starts. If the red team is hard to see, then when the SOC does see something, how does anyone know whether it is the exercise or a real attacker who arrived the same week? **Deconfliction** is the process that separates red team activity from real-world activity. It works only if the red team keeps a complete activity log while it works (the same log Lesson 22.11 asked for) and the control cell can check an alert against it quickly. The control cell answers one question, "is this us?", and says nothing else: the SOC handles every alert the same way until it is told an alert is the exercise. TIBER-EU's test plan guidance has the red team share its indicators (domains, hashes, emails) with the control team in advance for exactly this reason.
+OPSEC creates a problem that has to be solved before the test starts. If the red team is hard to see, then when the SOC does see something, how does anyone know whether it is the exercise or a real attacker who arrived the same week? **Deconfliction** is the process that separates red team activity from real-world activity. It works only if the red team keeps a complete activity log while it works (the same log [Running an authorized test end to end](22-11_running-an-authorized-test-end-to-end.md) (Lesson 22.11) asked for) and the control cell can check an alert against it quickly. The control cell answers one question, "is this us?", and says nothing else: the SOC handles every alert the same way until it is told an alert is the exercise. TIBER-EU's test plan guidance has the red team share its indicators (domains, hashes, emails) with the control team in advance for exactly this reason.
 
 ### Worked example: answer "is this the exercise?" from the red log
 
@@ -150,7 +150,7 @@ At 14:10 on December 1, a machine in Northstar's office started checking in with
 
 ### The shape of a C2 channel
 
-Recall from Lesson 12.6 that C2 is the channel attackers use to send instructions and receive results. Red team C2 frameworks such as Cobalt Strike (a commercial product) and Mythic (open source) have three parts: the server the operators work from (Cobalt Strike calls it the team server), the agent running on the compromised machine (Cobalt Strike's is called Beacon; Mythic calls agents payload types and runs each, and each C2 profile, in a container of its own), and the channel between them, usually HTTPS or DNS.
+Recall from [From foothold to impact](../12_Threats_attacks_and_threat_modeling/12-06_attack-progression.md) (Lesson 12.6) that C2 is the channel attackers use to send instructions and receive results. Red team C2 frameworks such as Cobalt Strike (a commercial product) and Mythic (open source) have three parts: the server the operators work from (Cobalt Strike calls it the team server), the agent running on the compromised machine (Cobalt Strike's is called Beacon; Mythic calls agents payload types and runs each, and each C2 profile, in a container of its own), and the channel between them, usually HTTPS or DNS.
 
 The agent does not keep a connection open. Cobalt Strike's guide describes Beacon as asynchronous: it checks in on a timer, 60 seconds by default, picks up queued commands and goes back to sleep. A jitter value from 0 to 99 percent randomizes each wait: in the guide's example, `sleep 300 20` gives a wait somewhere between 240 and 300 seconds. Mythic's agents take the same two numbers. That timer is the operator's OPSEC trade: a long sleep is quiet but slow, and a short one is fast but leaves many connections. The guide also notes that the agent must be made interactive, `sleep 0`, checking in several times a second, before traffic can be tunneled through it. To a defender, that is a sudden change from a slow timer to a stream.
 
@@ -170,7 +170,7 @@ For a defender, each design aim points at a control: block young and uncategoriz
 
 ### Finding C2 by its timing
 
-The timer is hard to hide, because the agent needs it to work. Lesson 6.2 looked at six check-ins by eye. Over a working day there are hundreds, so a defender scores them. RITA, an open-source tool from Active Countermeasures that reads Zeek logs, scores every pair of hosts on four things, equally weighted by default: the timing of connections, their data sizes, how long the pair stays active through the day, and the shape of a histogram of connections over time. The next two blocks do a simpler version of the first two, on eight hours of made-up proxy log.
+The timer is hard to hide, because the agent needs it to work. [Proxies and load balancers](../06_Network_defenses/06-02_proxies.md) (Lesson 6.2) looked at six check-ins by eye. Over a working day there are hundreds, so a defender scores them. RITA, an open-source tool from Active Countermeasures that reads Zeek logs, scores every pair of hosts on four things, equally weighted by default: the timing of connections, their data sizes, how long the pair stays active through the day, and the shape of a histogram of connections over time. The next two blocks do a simpler version of the first two, on eight hours of made-up proxy log.
 
 ### Worked example: score a day of proxy log for timers
 
@@ -272,7 +272,7 @@ The antivirus agent scores as a timer too, and more perfectly than the attacker:
 
 ### Finding C2 by its TLS fingerprint
 
-Recall from Lesson 9.5 that a TLS client opens with a ClientHello listing the versions, cipher suites and extensions it supports. Each TLS library builds that message in its own way, so the message identifies the software that sent it. FoxIO's **JA4 fingerprint** turns a ClientHello into a short string of three parts, `a_b_c`. Part a is readable: `t` for TLS over TCP, the TLS version, `d` if the client named a domain (SNI) or `i` if it connected to an address, two digits for the number of cipher suites, two for the number of extensions, and the first and last characters of the first ALPN value. Part b is the first 12 characters of a SHA-256 of the cipher suites, sorted, as four-digit hex codes separated by commas. Part c is a similar hash of the extensions and signature algorithms. JA4 itself is open source (BSD 3-Clause); the rest of the JA4+ family (JA4S for servers, JA4H for HTTP clients, JA4X for certificates and others) is under FoxIO's own license.
+Recall from [TLS](../09_Cryptography_and_PKI/09-05_tls.md) (Lesson 9.5) that a TLS client opens with a ClientHello listing the versions, cipher suites and extensions it supports. Each TLS library builds that message in its own way, so the message identifies the software that sent it. FoxIO's **JA4 fingerprint** turns a ClientHello into a short string of three parts, `a_b_c`. Part a is readable: `t` for TLS over TCP, the TLS version, `d` if the client named a domain (SNI) or `i` if it connected to an address, two digits for the number of cipher suites, two for the number of extensions, and the first and last characters of the first ALPN value. Part b is the first 12 characters of a SHA-256 of the cipher suites, sorted, as four-digit hex codes separated by commas. Part c is a similar hash of the extensions and signature algorithms. JA4 itself is open source (BSD 3-Clause); the rest of the JA4+ family (JA4S for servers, JA4H for HTTP clients, JA4X for certificates and others) is under FoxIO's own license.
 
 ### Worked example: build parts a and b, then match a day's fingerprints
 
@@ -368,7 +368,7 @@ Most of the office is Chrome. 10.20.30.88 matches Sliver's published fingerprint
 
 ### Finding C2 on the host: named pipes and memory
 
-Agents also leave traces on the machine they run on. Lesson 14.9 showed that a Windows sensor sees named pipes being created. Cobalt Strike uses named pipes for its own work: its blog lists `postex_####` pipes for post-exploitation jobs that return results, `msagent_##` pipes for agents that talk to each other over SMB, `status_##` pipes for a lateral movement module, and an `MSSE-###-server` pipe used by its default executables. Each `#` in the names stands for a random hex character, and each name can be changed by the operator: the first three in the Malleable C2 profile or the payload's settings, the `MSSE` one in the source of the kit that builds the executables. SigmaHQ's rule "CobaltStrike Named Pipe" looks for the default names in Sysmon's pipe events (event IDs 17 and 18).
+Agents also leave traces on the machine they run on. [How an EDR sees Windows](../14_Logging_SIEM_and_security_operations/14-09_how-an-edr-sees-windows.md) (Lesson 14.9) showed that a Windows sensor sees named pipes being created. Cobalt Strike uses named pipes for its own work: its blog lists `postex_####` pipes for post-exploitation jobs that return results, `msagent_##` pipes for agents that talk to each other over SMB, `status_##` pipes for a lateral movement module, and an `MSSE-###-server` pipe used by its default executables. Each `#` in the names stands for a random hex character, and each name can be changed by the operator: the first three in the Malleable C2 profile or the payload's settings, the `MSSE` one in the source of the kit that builds the executables. SigmaHQ's rule "CobaltStrike Named Pipe" looks for the default names in Sysmon's pipe events (event IDs 17 and 18).
 
 ### Worked example: check pipe events against the rule and against their maker
 
@@ -415,7 +415,7 @@ python3 pipes.py
 
 The rule catches the two default names, both made by `rundll32.exe`, a Windows program for running code from a DLL, which is not on the script's list of usual pipe makers. It correctly passes Chrome's `mojo.` pipe (the rule's `mojo_` has an underscore) and Windows' own `srvsvc`. And it misses `winsock_0c2f`, made by `dllhost.exe` a minute before the red team's LSASS step, because an operator who renamed the pipe in the profile is no longer using a default. The maker check still marks it. A rule for default names catches anyone who left the defaults; the relationship between a process and the pipes it makes is what survives a changed profile.
 
-Memory is the last place to look. Lesson 17.5 ran malfind, which reports memory that is private and executable, the shape of injected code. MDSec's analysis of Cobalt Strike 4.6.1 describes what a defender can hunt there: the agent runs from pages marked execute-read or execute-read-write that are not backed by any file on disk, its single thread spends its time in a sleep call, and without a sleep mask its strings sit in memory in plain text, where Elastic's published YARA rules find them. Lesson 17.5's own run also showed the limit: every malfind hit there was the antivirus scanning memory. Unbacked executable memory is a lead to explain, just like a timer score or a fingerprint.
+Memory is the last place to look. [Memory forensics](../17_Digital_forensics/17-05_memory-forensics.md) (Lesson 17.5) ran malfind, which reports memory that is private and executable, the shape of injected code. MDSec's analysis of Cobalt Strike 4.6.1 describes what a defender can hunt there: the agent runs from pages marked execute-read or execute-read-write that are not backed by any file on disk, its single thread spends its time in a sleep call, and without a sleep mask its strings sit in memory in plain text, where Elastic's published YARA rules find them. [Memory forensics](../17_Digital_forensics/17-05_memory-forensics.md) (Lesson 17.5)'s own run also showed the limit: every malfind hit there was the antivirus scanning memory. Unbacked executable memory is a lead to explain, just like a timer score or a fingerprint.
 
 ### Check your understanding
 
@@ -431,7 +431,7 @@ At 18:10 the red team read the flag file on the finance share. The SOC had escal
 
 ### When an operation ends
 
-An operation's **culmination** is the point where it ends: the objectives are reached, the time runs out, or the control cell stops it. The Red Team Guide's checklist puts several jobs there before any report is written: roll up the data, roll back every change made to systems, check that all the data was collected, draw the critical attack path, hold a technical review between the red team and the defenders, and brief the executives. The rollback matters as much as it did in Lessons 22.10 and 22.11: a red team that leaves an account, a scheduled task or a service behind has left a real hole.
+An operation's **culmination** is the point where it ends: the objectives are reached, the time runs out, or the control cell stops it. The Red Team Guide's checklist puts several jobs there before any report is written: roll up the data, roll back every change made to systems, check that all the data was collected, draw the critical attack path, hold a technical review between the red team and the defenders, and brief the executives. The rollback matters as much as it did in [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10) and [Running an authorized test end to end](22-11_running-an-authorized-test-end-to-end.md) (Lesson 22.11): a red team that leaves an account, a scheduled task or a service behind has left a real hole.
 
 Culmination is also when the secret ends. TIBER-EU's closure phase brings both sides together: the red team's report, the blue team's view of the same weeks, a replay of the attack with both sides in the room, and then purple teaming on what was missed. CISA's assessment shows why the replay matters. Its red team kept access to legacy hosts that had no EDR for several months without being detected, and its report says many alerts that did fire were never reviewed. Neither fact is visible from one side alone.
 
@@ -444,7 +444,7 @@ A penetration test is scored by its findings. A red team operation is scored by 
 - **Did anyone act?** The time from the alert to a person looking at it, and what they decided: closed, escalated, contained.
 - **Did the response beat the objective?** Was the attacker stopped before the flag, or after?
 
-Dwell time (Lesson 16.2) is the incident version of the same idea. In an exercise you can measure it exactly, because the red log says when every step happened.
+Dwell time ([Scoping and building a timeline](../16_Incident_response/16-02_incident-scoping.md) (Lesson 16.2)) is the incident version of the same idea. In an exercise you can measure it exactly, because the red log says when every step happened.
 
 ### Worked example: score Operation LANTERN from the blue team's side
 
@@ -518,7 +518,7 @@ The most important line is step 2. The SOC caught the PowerShell in under two mi
 
 ### Writing it up
 
-The Red Team Guide's reporting items are an attack narrative, observations and findings, and a finalized attack diagram. Lesson 22.5's finding format still applies to each weakness, with one change of emphasis: the report is written for the defenders. A good red team report says, for each step, what the red team did (with time and ATT&CK ID), what the defenders saw and did, and what would have stopped it, in that order. It credits what worked: the two fast detections in LANTERN are findings too, because they tell Northstar what not to change. Every leg-up is listed, so that nobody reads "the red team got in" when the truth is "the red team was let in after phishing failed".
+The Red Team Guide's reporting items are an attack narrative, observations and findings, and a finalized attack diagram. [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5)'s finding format still applies to each weakness, with one change of emphasis: the report is written for the defenders. A good red team report says, for each step, what the red team did (with time and ATT&CK ID), what the defenders saw and did, and what would have stopped it, in that order. It credits what worked: the two fast detections in LANTERN are findings too, because they tell Northstar what not to change. Every leg-up is listed, so that nobody reads "the red team got in" when the truth is "the red team was let in after phishing failed".
 
 ### Check your understanding
 
@@ -536,7 +536,7 @@ The Red Team Guide's reporting items are an attack narrative, observations and f
 
 **Scoring the operation by the flag.** "They got the file" hides which steps were seen, which were caught fast, and which alerts were seen and dropped. Score every step from both sides.
 
-**Leaving the red team's changes behind.** Roll back every account, task, file and setting at culmination, and keep the record that shows it, as Lesson 22.11 asked.
+**Leaving the red team's changes behind.** Roll back every account, task, file and setting at culmination, and keep the record that shows it, as [Running an authorized test end to end](22-11_running-an-authorized-test-end-to-end.md) (Lesson 22.11) asked.
 
 ## Try it
 

@@ -415,7 +415,7 @@
           "4",
           "four"
         ],
-        "explanation": "nslab-user deny Write, nslab-user Read with (OI)(CI), Administrators Full and SYSTEM Full."
+        "explanation": "`nslab-user` deny Write, nslab-user Read with (OI)(CI), Administrators Full and SYSTEM Full."
       },
       {
         "type": "choice",

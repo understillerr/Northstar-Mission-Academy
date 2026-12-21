@@ -16,6 +16,8 @@ SOURCES:
 - Target: https://www.commerce.senate.gov/services/files/24d3c229-4f2f-405d-b8db-a3a67f183883 (WebFetch and pdftotext on the VM)
 - ICO: ico.org.uk data-protection-and-monitoring-workers ; UEBA: learn.microsoft.com identify-threats-with-entity-behavior-analytics
 FOR OWNER: none (the lab-guest sysctl route and the jq, graphviz and nftables installs are learner setup; the WSL2 route ran, and all three packages are installed in Owner's WSL per dpkg-query)
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-21

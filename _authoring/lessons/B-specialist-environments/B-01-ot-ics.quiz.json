@@ -21,7 +21,7 @@
           "Accept it, as long as the scan skips the safety controller sis-1 every week",
           "Accept it, but run it at night while the chillers are idle and nobody is on shift",
           "Decline it, since passive captures already prove that every device is patched",
-          "Decline it; build the inventory passively and schedule checks with kokafor in a window"
+          "Decline it; build the inventory passively and schedule checks with `kokafor` in a window"
         ],
         "answer": 3,
         "explanation": "Old controllers may not handle scan traffic, and a stalled controller stops the process."
@@ -58,7 +58,7 @@
         "options": [
           "LC-01 forbids any monitoring of the HMI, from inside the host or from the network outside it",
           "An untested agent can change timing or crash the HMI, and the vendor certifies only its image",
-          "The agent would need a licence the Cold Store does not own, and the vendor will not supply one",
+          "The agent would need a license the Cold Store does not own, and the vendor will not supply one",
           "Detection on hmi-1 adds nothing, since the HMI never talks to the PLC over any conduit"
         ],
         "answer": 1,
@@ -66,7 +66,7 @@
       },
       {
         "type": "choice",
-        "prompt": "relay-1 blocked the office write. Why also run monitor.py on port 15020?",
+        "prompt": "The host `relay-1` blocked the office write. Why also run monitor.py on port 15020?",
         "options": [
           "The relay's log is cleared every time relay-1 is restarted by ns-run.sh",
           "monitor.py cannot read the relay's port 15021 without the PLC's port",
@@ -86,7 +86,7 @@
           "Up to three months exposed; a weekly active scan of the PLC fills the gap meanwhile"
         ],
         "answer": 0,
-        "explanation": "An emergency change is a decision with owners (kokafor and the vendor), not a default."
+        "explanation": "An emergency change is a decision with owners (`kokafor` and the vendor), not a default."
       },
       {
         "type": "choice",
@@ -191,7 +191,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What did hmi-1's coil read show afterwards?",
+        "prompt": "What did hmi-1's coil read show afterward?",
         "options": [
           "ON ON ON ON: the relay kept F1 running",
           "OFF ON ON ON: compressor F1 was stopped",
@@ -217,8 +217,8 @@
     "Part 4: Write the conduit decision": [
       {
         "type": "self",
-        "prompt": "Write five short lines for jdoe, who owns LC-05: (1) which function codes C4 and C5 should carry, and why; (2) the change to relay-1 or to the conduit list that makes them agree; (3) the finding about the direct office-to-control path, with the evidence from Part 3 (capture file, source, function code, what hmi-1 read afterwards); (4) who owns and who approves each change; (5) the verification step someone can run after the change.",
-        "expected": "**C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.** A model answer: (1) C4 and C5 carry Modbus function code 3, Read Holding Registers, because the office needs the setpoints and nothing else. (2) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing. (3) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus a vendor-access process that does not need a laptop on the office network. (4) jdoe owns both changes, as owner of LC-05; kokafor approves them as operations lead, because they touch the site. (5) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.",
+        "prompt": "Write five short lines for `jdoe`, who owns LC-05: (1) which function codes C4 and C5 should carry, and why; (2) the change to relay-1 or to the conduit list that makes them agree; (3) the finding about the direct office-to-control path, with the evidence from Part 3 (capture file, source, function code, what hmi-1 read afterward); (4) who owns and who approves each change; (5) the verification step someone can run after the change.",
+        "expected": "**C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.** A model answer: (1) C4 and C5 carry Modbus function code 3, Read Holding Registers, because the office needs the setpoints and nothing else. (2) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing. (3) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus a vendor-access process that does not need a laptop on the office network. (4) Joe (`jdoe`) owns both changes, as owner of LC-05; `kokafor` approves them as operations lead, because they touch the site. (5) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.",
         "explanation": "A line with no owner, or no check someone can run, is a wish."
       },
       {

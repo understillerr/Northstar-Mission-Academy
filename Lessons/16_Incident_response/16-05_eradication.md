@@ -1,6 +1,6 @@
 # Lesson 16.5: Eradication and recovery
 
-Module 16: Incident response · about 95 minutes · status: published · facts checked 2026-11-05
+Module 16: Incident response · about 95 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -8,7 +8,7 @@ In October 2023, attackers who had broken into Okta's support system stole crede
 
 What Cloudflare did next is a model of eradication done thoroughly. Between November 27 and January 5 it rotated more than 5,000 production credentials, examined 4,893 systems, and reimaged and rebooted every machine in its global network. Its account says that whenever it was in doubt, it assumed the worst. The first response missed four credentials out of thousands; the second didn't rely on knowing exactly what the attacker had touched.
 
-That's the theme of this lesson. Containment (Lesson 16.3) stopped the damage. Eradication and recovery are about making sure the attacker is really gone, can't come back the same way, and that what you put back into service can be trusted.
+That's the theme of this lesson. Containment ([Containment decisions](16-03_containment.md) (Lesson 16.3)) stopped the damage. Eradication and recovery are about making sure the attacker is really gone, can't come back the same way, and that what you put back into service can be trusted.
 
 ## Before you start
 
@@ -40,10 +40,10 @@ Northstar contained its incident at 14:00 by resetting two passwords, revoking s
 
 Credential recovery starts with an inventory question: what could the attacker have read or used? Not what they did use, which you usually can't prove, but what they could have. Then every credential on that list is rotated (replaced with a new one, so the old one stops working), whatever kind it is:
 
-- **User passwords**, plus their existing sessions, which often survive a password change unless revoked (Lesson 10.3). Some identity providers end some sessions when a password changes, but don't count on all of them ending: Microsoft Entra ID, for example, keeps some kinds of session alive even after an administrator's reset. It also leaves access tokens it has already issued valid until they expire, an hour by default, and it can't end a session that an application issued itself. Revoke sessions explicitly rather than relying on the reset.
+- **User passwords**, plus their existing sessions, which often survive a password change unless revoked ([Sessions and logout](../10_Identity_and_access/10-03_sessions.md) (Lesson 10.3)). Some identity providers end some sessions when a password changes, but don't count on all of them ending: Microsoft Entra ID, for example, keeps some kinds of session alive even after an administrator's reset. It also leaves access tokens it has already issued valid until they expire, an hour by default, and it can't end a session that an application issued itself. Revoke sessions explicitly rather than relying on the reset.
 - **Sign-in factors.** An attacker with a password often registers their own authenticator app or phone. Okta's response to its January 2022 incident began with exactly that alert: a new factor added to a support engineer's account. Check each compromised account's registered factors and remove any the user doesn't recognize.
 - **Service accounts, API keys and tokens.** These are easy to forget because no person uses them, and often hard to rotate because something depends on them.
-- **Domain-wide secrets.** If the attacker reached Active Directory as an administrator, that includes the krbtgt account, reset twice as Lesson 11.7 explained.
+- **Domain-wide secrets.** If the attacker reached Active Directory as an administrator, that includes the krbtgt account, reset twice as [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7) explained.
 
 Two traps catch teams here. The first is assuming a credential is unused and skipping it; Cloudflare's four missed credentials were exactly that. An unused credential is still a working one. The second is rotating a password but leaving its sessions alive, so the attacker stays signed in with the old one.
 
@@ -99,7 +99,7 @@ svc-report-old  service account  not rotated (last used 2025-02-11)
 2 exposed credential(s) still usable
 ```
 
-Two exposed credentials still work. tgray's password was changed but their sessions weren't revoked, so if the attacker still holds a tgray session, they're still signed in. And `svc-report-old`, a service account last used in February 2025, was never rotated, probably on the same assumption as Cloudflare's. It was stored on portal01, so the attacker could have read it. The right fix for an account nobody uses isn't rotating it but disabling it, which also removes it from the next incident's list. dana's password doesn't appear because it wasn't exposed.
+Two exposed credentials still work. Theo Gray's (`tgray`) password was changed but their sessions weren't revoked, so if the attacker still holds a Theo session, they're still signed in. And `svc-report-old`, a service account last used in February 2025, was never rotated, probably on the same assumption as Cloudflare's. It was stored on portal01, so the attacker could have read it. The right fix for an account nobody uses isn't rotating it but disabling it, which also removes it from the next incident's list. Dana's (`dana`) password doesn't appear because it wasn't exposed.
 
 How the tool decides: `csv.DictReader` turns each row into a dictionary keyed by the header names, so `c['rotated']` is that row's rotated column. Rows that weren't exposed are skipped. Each missing step goes into the `problems` list. `'; '.join(problems) or 'recovered'` prints the problems, or `recovered` when the list is empty, and `gaps += bool(problems)` adds 1 for any row with at least one problem, because Python counts True as 1. `%-15s` pads a value to 15 characters so the columns line up.
 
@@ -107,14 +107,14 @@ The tool is a simplification, and two gaps matter. It has no way to record a cre
 
 ### Check your understanding
 
-1. A manager says tgray's account is safe because the password was reset at 14:00. Explain how the attacker could still be signed in as tgray at 16:00.
+1. A manager says `tgray`'s account is safe because the password was reset at 14:00. Explain how the attacker could still be signed in as `tgray` at 16:00.
 2. Why should `svc-report-old` be included in the rotation even though nobody has used it since February 2025, and what's a better fix than rotating it?
 
 ## Eradication and root cause
 
 ### The problem
 
-Removing the scheduled task in Lesson 16.3 dealt with the persistence the team had found. An attacker with administrator access for hours rarely leaves just one way back in. And even if every trace were removed, the attacker could simply repeat what worked: phish another password and sign in again.
+Removing the scheduled task in [Containment decisions](16-03_containment.md) (Lesson 16.3) dealt with the persistence the team had found. An attacker with administrator access for hours rarely leaves just one way back in. And even if every trace were removed, the attacker could simply repeat what worked: phish another password and sign in again.
 
 ### What eradication covers
 
@@ -123,7 +123,7 @@ Removing the scheduled task in Lesson 16.3 dealt with the persistence the team h
 - **Removing what the attacker added.** Malware, persistence (scheduled tasks, services, autostart entries, web shells), accounts and keys they created, and configuration changes they made.
 - **Closing the way in.** Fixing the weakness that let them in, which means knowing what it was. That's the **root cause**: the underlying weakness that, if it had been fixed, would have prevented this incident, or this kind of incident.
 
-The first half has a difficult question at its centre: how do you find things you didn't know to look for? Searching for known artifacts finds only what you already know. Comparing the system with a known-good baseline, a record of how it looked before the incident, finds anything that changed, including things nobody has seen before. When there's no trustworthy baseline, or the attacker had deep control, the safer answer is the one Cloudflare chose: rebuild rather than clean.
+The first half has a difficult question at its center: how do you find things you didn't know to look for? Searching for known artifacts finds only what you already know. Comparing the system with a known-good baseline, a record of how it looked before the incident, finds anything that changed, including things nobody has seen before. When there's no trustworthy baseline, or the attacker had deep control, the safer answer is the one Cloudflare chose: rebuild rather than clean.
 
 ### Worked example: comparing with a baseline
 
@@ -174,7 +174,7 @@ diff <(sort baseline.txt) <(sort portal01-now.txt) | grep '^>'
 > webfile   /portal/img/thumb.aspx
 ```
 
-The team knew about one item, the scheduled task. The comparison shows four. `svc-backup2` is a new account, the kind of backup foothold Lesson 16.3's model predicted. `PortalUpdater` is a new service whose name blends in with the real `PortalWeb` and `PortalWorker`. And `/portal/img/thumb.aspx` is a file in an image folder that runs code: a web shell, a page the attacker can visit to run commands on the server. Had the team removed only the task, the web shell would have let them straight back in.
+The team knew about one item, the scheduled task. The comparison shows four. `svc-backup2` is a new account, the kind of backup foothold [Containment decisions](16-03_containment.md) (Lesson 16.3)'s model predicted. `PortalUpdater` is a new service whose name blends in with the real `PortalWeb` and `PortalWorker`. And `/portal/img/thumb.aspx` is a file in an image folder that runs code: a web shell, a page the attacker can visit to run commands on the server. Had the team removed only the task, the web shell would have let them straight back in.
 
 How the command works: `diff` compares two files line by line and prints only the differences. A line starting with `>` is only in the second file; one starting with `<` is only in the first. Each `<(sort file)` hands `diff` the sorted file as if it were a file, so the order the items were listed in doesn't matter. `grep '^>'` then keeps only the additions. That hides removals, and they matter too: an attacker might delete a logging or backup task. Leave out the `grep` to see both kinds.
 
@@ -189,7 +189,7 @@ A baseline comparison only covers what the baseline recorded; this one misses re
 
 ### The problem
 
-Ask four people what caused Northstar's incident and you'll get four answers: "mpatel clicked a phishing link", "the portal didn't require MFA", "nobody blocked the lookalike domain", "nobody noticed a 48,000-row export". All are true. They aren't equally useful. If the team fixes the wrong one, the same incident happens again next month.
+Ask four people what caused Northstar's incident and you'll get four answers: "Maya Patel (`mpatel`) clicked a phishing link", "the portal didn't require MFA", "nobody blocked the lookalike domain", "nobody noticed a 48,000-row export". All are true. They aren't equally useful. If the team fixes the wrong one, the same incident happens again next month.
 
 ### Root cause versus contributing factors
 
@@ -197,13 +197,13 @@ The root cause is the weakness that, if it had been fixed, would have stopped th
 
 One way to find the root cause is to ask "why?" repeatedly, starting from the harm, and to stop at a cause the organization controls and can change. Another test is to imagine everything else stays the same: would fixing this one thing have prevented the incident?
 
-Root causes are almost never a person. "mpatel clicked the link" names something that will happen again, because people click links. The question is why a click was enough. Lesson 16.6 makes this point a rule of the post-incident review.
+Root causes are almost never a person. "Maya clicked the link" names something that will happen again, because people click links. The question is why a click was enough. [Learning from incidents](16-06_post-incident.md) (Lesson 16.6) makes this point a rule of the post-incident review.
 
 ### Worked example: finding Northstar's root cause
 
 Start from the harm and ask why:
 
-- Why were datasets exported? Because the attacker signed in to the portal as mpatel and tgray.
+- Why were datasets exported? Because the attacker signed in to the portal as `mpatel` and `tgray`.
 - Why could they sign in? Because they had the passwords, and **the portal accepted a password alone**.
 - Why did they have the passwords? Because staff entered them on a lookalike page.
 
@@ -220,11 +220,11 @@ Apply the test to each candidate:
 
 A root cause analysis isn't finished while a step in the attack is unexplained. The attacker signed in as two ordinary users and still ended up as an administrator on portal01, and nothing so far says how.
 
-The root cause of the way in is a design decision, not a person's mistake: the portal relied on a password alone to protect research data. The fix is phishing-resistant MFA, such as passkeys or security keys: a lookalike page can relay a one-time code or a push approval (Lesson 12.3), but not a passkey. It has to be in place before the portal returns to normal use. That's part of eradication, because until it's fixed the attacker can come back the way they came. The contributing factors become corrective actions too, tracked in the post-incident review (Lesson 16.6).
+The root cause of the way in is a design decision, not a person's mistake: the portal relied on a password alone to protect research data. The fix is phishing-resistant MFA, such as passkeys or security keys: a lookalike page can relay a one-time code or a push approval ([Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3)), but not a passkey. It has to be in place before the portal returns to normal use. That's part of eradication, because until it's fixed the attacker can come back the way they came. The contributing factors become corrective actions too, tracked in the post-incident review ([Learning from incidents](16-06_post-incident.md) (Lesson 16.6)).
 
 ### Check your understanding
 
-5. A manager says the root cause was "mpatel clicking the link." Explain why that's not a useful root cause.
+5. A manager says the root cause was "`mpatel` clicking the link." Explain why that's not a useful root cause.
 6. The missing export alert is listed as a contributing factor, not the root cause. What does the "if only this were fixed" test say about it?
 
 ## Trusted restoration
@@ -235,11 +235,11 @@ portal01 needs to come back. Cleaning it in place means trusting that the baseli
 
 ### Restoring from sources you can trust
 
-**Trusted restoration** means returning a system to service from sources known to be free of attacker changes: a fresh build from a standard image, verified installation media, or a backup from before the compromise, checked against what's known about the attack. Lesson 13.5 covered how backups are made and tested. In an incident, three extra questions apply:
+**Trusted restoration** means returning a system to service from sources known to be free of attacker changes: a fresh build from a standard image, verified installation media, or a backup from before the compromise, checked against what's known about the attack. [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5) covered how backups are made and tested. In an incident, three extra questions apply:
 
-- **When did the compromise start?** A backup is only clean if it predates the attacker's first change. The answer comes from the timeline in Lesson 16.2, and its confidence matters, because dwell time is only as early as the earliest evidence.
-- **Does the backup contain known indicators?** Check it for the attacker's files, accounts and persistence before restoring. These traces are often called indicators of compromise, or IOCs; Lesson 19.2 covers them.
-- **What's lost?** Everything written after the restore point has to be recovered another way, from other systems or by re-entering it. That's the RPO from Lesson 13.5, but now set by the attacker, not the backup schedule.
+- **When did the compromise start?** A backup is only clean if it predates the attacker's first change. The answer comes from the timeline in [Scoping and building a timeline](16-02_incident-scoping.md) (Lesson 16.2), and its confidence matters, because dwell time is only as early as the earliest evidence.
+- **Does the backup contain known indicators?** Check it for the attacker's files, accounts and persistence before restoring. These traces are often called indicators of compromise, or IOCs; [Indicators and OSINT](../19_Threat_intelligence_and_hunting/19-02_iocs-and-osint.md) (Lesson 19.2) covers them.
+- **What's lost?** Everything written after the restore point has to be recovered another way, from other systems or by re-entering it. That's the RPO from [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5), but now set by the attacker, not the backup schedule.
 
 Restore into an isolated environment first, patch it, and apply the root cause fix before reconnecting it. And remember that a restored system brings back its old credentials: the passwords and keys stored in a backup from before the rotation are the old, exposed ones. Rotate them again after restoring.
 
@@ -259,7 +259,7 @@ service   PortalUpdater
 task      PortalSync
 webfile   /portal/img/thumb.aspx
 EOF
-# Make one catalogue file per nightly backup, backup-<time>.txt
+# Make one catalog file per nightly backup, backup-<time>.txt
 for b in 2026-11-03T02:00 2026-11-04T02:00 2026-11-05T02:00; do
   # each nightly backup was catalogued as a list of persistence items, like portal01-now.txt
   case $b in
@@ -311,9 +311,9 @@ The picture puts the three backups and the earliest attacker activity found on o
 
 The newest backup, from 02:00 on November 5, contains all four attacker items: restoring it would restore the attacker. The November 4 backup was taken 6 hours 43 minutes before the earliest attacker activity found, and contains none of them. That's the restore point. Everything written to the portal between 02:00 on November 4 and now has to be recovered from somewhere else, for example by re-running that day's legitimate uploads from the research team's own records.
 
-How the block works: the loop makes three made-up backup catalogues from the previous worked example's files, so `baseline.txt` and `portal01-now.txt` must exist. The two older backups are copies of the baseline and the newest is a copy of portal01's current state. `ioc.txt` holds the four items the baseline comparison found. The tool turns each file into a set of lines, and `&` keeps the lines found in both sets, so a match has to be exact, spacing included. `datetime.fromisoformat` reads a time such as 2026-11-04T02:00 into a value Python can compare and subtract, so times are compared as times, not as text, and the difference prints as hours, minutes and seconds (`6:43:00`). Real backup checks go much further than a one-page catalogue: they scan the files, accounts and settings inside the backup itself.
+How the block works: the loop makes three made-up backup catalogs from the previous worked example's files, so `baseline.txt` and `portal01-now.txt` must exist. The two older backups are copies of the baseline and the newest is a copy of portal01's current state. `ioc.txt` holds the four items the baseline comparison found. The tool turns each file into a set of lines, and `&` keeps the lines found in both sets, so a match has to be exact, spacing included. `datetime.fromisoformat` reads a time such as 2026-11-04T02:00 into a value Python can compare and subtract, so times are compared as times, not as text, and the difference prints as hours, minutes and seconds (`6:43:00`). Real backup checks go much further than a one-page catalog: they scan the files, accounts and settings inside the backup itself.
 
-The decision depends entirely on the incident's start time. 08:43 on November 4 is the earliest activity the team found, and Lesson 16.2 rated "the attack began at 08:43" as low confidence. If the attacker was on portal01 earlier, a backup with no known indicators might still contain something unknown. That's a reason to restore only data from the backup onto a freshly built server, rather than the whole system.
+The decision depends entirely on the incident's start time. 08:43 on November 4 is the earliest activity the team found, and [Scoping and building a timeline](16-02_incident-scoping.md) (Lesson 16.2) rated "the attack began at 08:43" as low confidence. If the attacker was on portal01 earlier, a backup with no known indicators might still contain something unknown. That's a reason to restore only data from the backup onto a freshly built server, rather than the whole system.
 
 ### Check your understanding
 
@@ -336,7 +336,7 @@ The CEO wants the portal back today. The technical team says it's nearly ready. 
 - Monitoring in place for the incident's indicators for a defined period, because if the attacker comes back, it's usually soon and the same way.
 - The system and data owners confirm the service works and the data is correct.
 
-Agreeing the criteria before the pressure arrives matters for the same reason the authority rules in Lesson 16.1 do: in the moment, everyone wants to say yes. The incident commander, the system owner and the data owner sign off together.
+Agreeing the criteria before the pressure arrives matters for the same reason the authority rules in [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) do: in the moment, everyone wants to say yes. The incident commander, the system owner and the data owner sign off together.
 
 ### Worked example: is the portal ready?
 
@@ -377,7 +377,7 @@ OPEN Data owner confirms portal data is correct              (no evidence)
 ready to return to normal operation: no, 3 open
 ```
 
-Three criteria are open. The credential criterion is open because of the two gaps found earlier. The root cause criterion has no evidence: phishing-resistant MFA isn't enforced yet, so the attacker could phish another password and walk back in. And dana, the data owner, hasn't confirmed that the restored data is correct. The answer to the CEO is "not today", with what's needed, who owns each item and an estimate, ready for the next situation report (Lesson 16.4).
+Three criteria are open. The credential criterion is open because of the two gaps found earlier. The root cause criterion has no evidence: phishing-resistant MFA isn't enforced yet, so the attacker could phish another password and walk back in. And Dana, the data owner, hasn't confirmed that the restored data is correct. The answer to the CEO is "not today", with what's needed, who owns each item and an estimate, ready for the next situation report ([Incident communication](16-04_incident-communication.md) (Lesson 16.4)).
 
 The met criteria rely on a ticket number, a rule name and a diff: a criterion is met when someone can show it, not when someone says so.
 
@@ -389,7 +389,7 @@ Read the evidence critically, too. The second criterion says portal01 was rebuil
 
 A criterion marked met is a claim. Eradication is shown by running the same checks again after the fix and getting the clean answer, and then by watching for the attacker's return. NIST SP 800-61 Rev. 3 puts this in recovery: check restored assets for indicators of compromise and "remediate the root causes of the incident before production use" (RC.RP-05), and work with system owners to confirm the return to normal operations (RC.RP-04).
 
-For portal01 that means: the baseline comparison, run on the rebuilt server, finds nothing added; `credcheck.py` finds no exposed credential still usable; and the incident's indicators are watched for in the logs. The block below does the first and the last on made-up records, a catalogue taken from the rebuilt server and a short extract of the monitoring log. It needs `baseline.txt` from the second worked example.
+For portal01 that means: the baseline comparison, run on the rebuilt server, finds nothing added; `credcheck.py` finds no exposed credential still usable; and the incident's indicators are watched for in the logs. The block below does the first and the last on made-up records, a catalog taken from the rebuilt server and a short extract of the monitoring log. It needs `baseline.txt` from the second worked example.
 
 **Linux**
 
@@ -432,7 +432,7 @@ grep -F -e 203.0.113.77 -e thumb.aspx -e svc-backup2 -e PortalUpdater -e PortalS
 2026-11-07T08:15:03Z web GET /portal/img/thumb.aspx src=203.0.113.77 status=404
 ```
 
-The rebuilt server holds nothing the baseline doesn't. The check can fail: the same command printed four added items when it ran on `portal01-now.txt` in the second worked example. It's also only as good as the catalogue, which someone has to take from the rebuilt server itself, and `grep '^>'` still hides anything missing from the rebuild. Two monitoring lines match, and both are the attacker trying to come back the old way: a sign-in as tgray from the old address, refused, and a request for the web shell, answered 404 (not found). That's what working eradication looks like: the attempts happen and fail. Record both in the timeline and tell the incident commander, because they show the attacker is still interested and still knows tgray's account name. If phishing-resistant MFA weren't in place, a newly phished password would let them straight back in.
+The rebuilt server holds nothing the baseline doesn't. The check can fail: the same command printed four added items when it ran on `portal01-now.txt` in the second worked example. It's also only as good as the catalog, which someone has to take from the rebuilt server itself, and `grep '^>'` still hides anything missing from the rebuild. Two monitoring lines match, and both are the attacker trying to come back the old way: a sign-in as `tgray` from the old address, refused, and a request for the web shell, answered 404 (not found). That's what working eradication looks like: the attempts happen and fail. Record both in the timeline and tell the incident commander, because they show the attacker is still interested and still knows `tgray`'s account name. If phishing-resistant MFA weren't in place, a newly phished password would let them straight back in.
 
 Read a quiet monitoring log with care. No hits means something only if the logs that would show an attempt were collected for the whole period; a gap in logging looks exactly like a clean result. So before you read "no hits" as "clean", check what the log covers. The block counts this extract's lines by day and by kind of event:
 
@@ -453,7 +453,7 @@ awk '{print substr($1, 1, 10), $2}' monitor.log | sort | uniq -c
       2 2026-11-07 web
 ```
 
-`awk` prints the first ten characters of each line's first field (the date) and its second field (the kind of event), and `sort | uniq -c` counts each combination (Lesson 3.1). This extract holds sign-in lines for November 6 only and web lines for November 7 only. A search for the attacker's address that found no sign-in on November 7 would prove nothing here, because the file has no sign-in lines for that day at all. In a real 30-day window, run the same count over every source you rely on: a day that's missing, or far smaller than the days around it, has to be explained before a quiet result counts as evidence. The indicator search has a second limit: it finds only a return by the old way. An attacker who comes back from a new address with a newly phished account matches none of these patterns, which is why the root cause fix and the ordinary detections still matter after the search comes back clean.
+`awk` prints the first ten characters of each line's first field (the date) and its second field (the kind of event), and `sort | uniq -c` counts each combination ([The shell and the filesystem](../03_Linux_fundamentals/03-01_linux-shell.md) (Lesson 3.1)). This extract holds sign-in lines for November 6 only and web lines for November 7 only. A search for the attacker's address that found no sign-in on November 7 would prove nothing here, because the file has no sign-in lines for that day at all. In a real 30-day window, run the same count over every source you rely on: a day that's missing, or far smaller than the days around it, has to be explained before a quiet result counts as evidence. The indicator search has a second limit: it finds only a return by the old way. An attacker who comes back from a new address with a newly phished account matches none of these patterns, which is why the root cause fix and the ordinary detections still matter after the search comes back clean.
 
 How long to watch is a decision, not a standard: CISA's federal playbook gives no fixed period, asks for "adequate time" to make sure every system is clear of the attacker's persistence, and suggests considering an independent test or review of the response. Northstar wrote its choice, 30 days, into the criteria, which is where it belongs.
 
@@ -484,7 +484,7 @@ This exercise takes about 55 minutes and has seven parts. Work in `~/m16lab/reco
 
 Purpose: see a recovery step change the result, and see what the tool still reports.
 
-Do: record that tgray's sessions have now been revoked, then check again. `sed -i 's/old/new/' file` replaces text matching `old` with `new` and writes the result back into the file (`-i` means in place); `^` and `$` make the pattern match the whole line. `tail -2` keeps the last two lines of the output.
+Do: record that Theo's sessions have now been revoked, then check again. `sed -i 's/old/new/' file` replaces text matching `old` with `new` and writes the result back into the file (`-i` means in place); `^` and `$` make the pattern match the whole line. `tail -2` keeps the last two lines of the output.
 
 **Linux**
 
@@ -502,7 +502,7 @@ svc-report-old  service account  not rotated (last used 2025-02-11)
 1 exposed credential(s) still usable
 ```
 
-Expected: tgray no longer appears in the last two lines; `svc-report-old` is still listed as not rotated, and the count drops to 1. What's still usable?
+Expected: Theo no longer appears in the last two lines; `svc-report-old` is still listed as not rotated, and the count drops to 1. What's still usable?
 
 If it differs: if the count is still 2, the pattern didn't match. Check the line with `grep '^tgray' credentials.csv`, or rerun the first worked example's block to recreate the file, then try again. Running this part twice is safe, because the second `sed` finds nothing to change. To undo it, rerun the first worked example's block.
 
@@ -530,11 +530,11 @@ no backup is both free of known IOCs and from before the incident began; rebuild
 
 Expected: all three backups are marked `after`, and the last line says no backup qualifies. What does the tool conclude, and why can't the team use the November 3 or 4 backups even though they contain no known indicators?
 
-If it differs: if you see `No such file or directory` or fewer than three backup lines, the catalogues are missing; rerun the second and third worked examples' blocks. If Python prints a `ValueError`, check the start time is typed exactly as `2026-11-02T20:00`.
+If it differs: if you see `No such file or directory` or fewer than three backup lines, the catalogs are missing; rerun the second and third worked examples' blocks. If Python prints a `ValueError`, check the start time is typed exactly as `2026-11-02T20:00`.
 
 **Part 3: Classify a new finding**
 
-Purpose: practise the root cause test when new evidence arrives.
+Purpose: practice the root cause test when new evidence arrives.
 
 Do: the team answers the open question in the root cause table. The portal's upload feature accepted `.aspx` files and saved them in a folder where the web server runs them, which is how a signed-in portal user put the web shell on portal01. In a notes file, write two or three sentences: apply the "if only this were fixed" test to the data export and to the takeover of portal01, say whether this belongs in the root cause analysis or is only a contributing factor, and say whether it must be fixed before the portal returns to normal use. No command is needed.
 
@@ -544,7 +544,7 @@ If it differs: if you concluded it doesn't matter because MFA will stop the atta
 
 **Part 4: Write acceptance criteria for ws21**
 
-Purpose: practise writing criteria that someone can prove.
+Purpose: practice writing criteria that someone can prove.
 
 Do: write recovery acceptance criteria for ws21, the workstation where the implant ran: at least four criteria, each with the evidence that would show it's met. No command is needed.
 
@@ -554,7 +554,7 @@ If it differs: if a criterion's evidence is "someone says so", rewrite it until 
 
 **Part 5: Answer the incident commander**
 
-Purpose: practise the decision and the writing, not just the tools.
+Purpose: practice the decision and the writing, not just the tools.
 
 Do: it's after Part 1. The incident commander asks, "Can the portal reopen today?" Using the acceptance checker output in the last worked example and what Part 1 changed, write the three to five sentences you'd put in the next situation report: the decision, each open criterion, what's needed to close it and who should own it. No command is needed.
 
@@ -564,13 +564,13 @@ If it differs: if your answer is "yes" or "nearly", go back to the criteria. Any
 
 **Part 6: Baseline your own startup files**
 
-Purpose: practise the baseline method on a real file, with a harmless change that you undo.
+Purpose: practice the baseline method on a real file, with a harmless change that you undo.
 
 Do: a line added to a shell startup file such as `~/.bashrc` runs every time a new shell starts, which is why attackers use it to persist on Linux. This block changes your own `~/.bashrc` and puts it back at the end, so run the whole block at once and start from an unchanged file. Line by line:
 
 - The two `[ -f ... ] || cp` lines copy Ubuntu's default startup files from `/etc/skel` only if you have none; they never overwrite yours. A brand-new or scratch account may have none.
 - `grep -c` counts lines containing the test text. It should print 0, which shows you're starting from an unchanged file.
-- `sha256sum` prints a SHA-256 hash (Lesson 9.1) of each file. Running it inside `( cd ~ && ... )` works from your home folder in a subshell, so the saved list holds `.bashrc` rather than a full path with your user name, and your working folder doesn't change.
+- `sha256sum` prints a SHA-256 hash ([Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1)) of each file. Running it inside `( cd ~ && ... )` works from your home folder in a subshell, so the saved list holds `.bashrc` rather than a full path with your user name, and your working folder doesn't change.
 - `>>` appends one line to the end of the file. A single `>` would replace the whole file, so never use it on a startup file.
 - `diff` prints only differences. A marker such as `1c1` means line 1 of the first file changed into line 1 of the second, followed by the old line after `<`, a `---` divider and the new line after `>`. A marker such as `117a118` means "after line 117 of the first file, add line 118 of the second". That number depends on your file's length; a fresh Ubuntu 24.04 `~/.bashrc` has 117 lines.
 - `cp bashrc.saved ~/.bashrc` restores the file, and `sha256sum -c` rechecks every file in the saved list and prints `OK` or `FAILED` for each.
@@ -622,7 +622,7 @@ If it differs: if `grep -c` prints 1 or more, an earlier run left the test line 
 
 **Part 7: Can the monitoring window be signed off?**
 
-Purpose: practise the coverage count from "Proving eradication worked" on a whole 30-day window, and make the acceptance decision it supports.
+Purpose: practice the coverage count from "Proving eradication worked" on a whole 30-day window, and make the acceptance decision it supports.
 
 It's December 6. Northstar's 30-day monitoring window, November 6 to December 5, has ended, and the incident commander asks whether the monitoring criterion can be signed off. The team's first answer is "no hits since November 12". Check what that answer rests on.
 
@@ -753,7 +753,7 @@ If it differs: if any number differs, `mklog.py` wasn't copied whole or was chan
 - Eradication removes everything the attacker added and closes the way they got in.
 - Comparing with a known-good baseline finds changes you didn't know to look for; when in doubt, rebuild.
 - The root cause is the weakness that, if fixed, would have prevented the incident; contributing factors made it likelier, worse or slower to detect. People are rarely the root cause.
-- Restore from trusted sources: a backup from before the earliest compromise, checked for indicators, with credentials rotated again afterwards.
+- Restore from trusted sources: a backup from before the earliest compromise, checked for indicators, with credentials rotated again afterward.
 - A service returns to normal only when agreed acceptance criteria are met with evidence, and its owners sign off.
 
 ### Key terms
@@ -766,7 +766,7 @@ If it differs: if any number differs, `mklog.py` wasn't copied whole or was chan
 
 ## Check your answers
 
-1. **Because in many systems a password reset doesn't end existing sessions.** If the attacker signed in as tgray before 14:00, the portal still honours that session until it expires or is revoked. tgray's sessions were never revoked.
+1. **Because in many systems a password reset doesn't end existing sessions.** If the attacker signed in as `tgray` before 14:00, the portal still honors that session until it expires or is revoked. Theo's sessions were never revoked.
 2. **Because it was stored on portal01, so the attacker could have read it, and an unused credential still works.** Cloudflare's 2023 incident came from exactly this assumption. Better than rotating it: **disable or delete it**, since nobody needs it.
 3. Any two: **`svc-backup2`**, a new account the attacker could sign in with; **`PortalUpdater`**, a new service that could run the attacker's code every time the server starts; **`/portal/img/thumb.aspx`**, a web shell that lets the attacker run commands on the server by visiting a page.
 4. **Because it finds anything that changed, not just what you already know.** Searching for known artifacts can only find items someone has already identified; a baseline comparison also shows new accounts, services and files nobody has seen before.
@@ -782,10 +782,10 @@ If it differs: if any number differs, `mklog.py` wasn't copied whole or was chan
 1. The real run printed `svc-report-old  service account  not rotated (last used 2025-02-11)` and `1 exposed credential(s) still usable`. **The unused service account is still usable** until it's rotated or, better, disabled.
 2. The real run marked all three backups `after` and printed `no backup is both free of known IOCs and from before the incident began; rebuild from trusted sources`. **"No known indicators" isn't the same as clean.** If the attacker was present from November 2, those backups could contain changes nobody has identified, so the team should rebuild portal01 from a standard image and restore only data that can be checked.
 3. **It belongs in the root cause analysis, as the root cause of the server takeover.** Fixing it alone wouldn't have stopped the data export, because the attacker still signs in with a phished password, so it isn't the root cause of the way in. But it's why the attacker became an administrator on portal01, with the web shell, the new account and every stored secret exposed. It must be fixed before the portal returns to normal use, for example by refusing `.aspx` uploads and storing uploads where the server never runs them, because MFA doesn't stop a legitimate user, or a stolen session, from uploading another web shell. An incident can have more than one weakness that needs fixing.
-4. A good set: ws21 reimaged from the standard image (evidence: build record or ticket); mpatel's password and sessions reset and sign-in factors reviewed (evidence: identity provider log); EDR installed and reporting on the rebuilt machine (evidence: console shows it online); no connection to the attacker's server since the rebuild (evidence: proxy or EDR search for the incident's indicators); mpatel confirms they can work normally (evidence: their sign-off).
-5. **Not today.** For example: "The portal stays closed today; three acceptance criteria are open. Credentials: tgray's sessions are now revoked, but `svc-report-old` is still usable and should be disabled today by its owner, jdoe. Root cause: phishing-resistant MFA isn't enforced on portal sign-in; the portal's system owner should give a date. Data: dana, the data owner, hasn't confirmed the restored data. We'll ask you to sign off with the system and data owners when all three show evidence."
+4. A good set: ws21 reimaged from the standard image (evidence: build record or ticket); Maya's password and sessions reset and sign-in factors reviewed (evidence: identity provider log); EDR installed and reporting on the rebuilt machine (evidence: console shows it online); no connection to the attacker's server since the rebuild (evidence: proxy or EDR search for the incident's indicators); Maya confirms she can work normally (evidence: her sign-off).
+5. **Not today.** For example: "The portal stays closed today; three acceptance criteria are open. Credentials: Theo's sessions are now revoked, but `svc-report-old` is still usable and should be disabled today by its owner, Joe Doe (`jdoe`). Root cause: phishing-resistant MFA isn't enforced on portal sign-in; the portal's system owner should give a date. Data: Dana, the data owner, hasn't confirmed the restored data. We'll ask you to sign off with the system and data owners when all three show evidence."
 6. The first `diff` shows a `1c1` change: the old hash of `.bashrc` after `<` and the new one after `>`, with no line for `.profile`, which didn't change. The second `diff` shows the new line, `> echo hello from a startup file`, after a marker that depends on your file's length (`117a118` for a fresh Ubuntu 24.04 `~/.bashrc` of 117 lines). After the restore, `sha256sum -c` prints `OK` for both files. **A hash tells you *that* a file changed, not *what* changed.** You need a saved copy, or a configuration record, to see the new line. A baseline of only these two files would also miss a crontab entry or a scheduled timer, the other usual places for Linux persistence.
-7. The real run printed 1661 lines; three indicator lines, on November 6, 7 and 12, all from `203.0.113.77` (two sign-ins as tgray, refused, and one request for the web shell, answered 404); 58 rows; `2 2026-12-01 signin` and `3 2026-12-01 web` as the smallest rows, with 20 the next smallest; five lines for December 1, all between 07:08 and 07:23; and `2026-11-18` as the one day with no line. **No, not yet.** The log is evidence for 28 days, not 30. November 18 has no lines and December 1 has about a quarter of an hour of them, so "no hits since November 12" says nothing about those two days. For example: "The monitoring criterion stays open. The log has no lines for November 18 and only five, all before 07:30, for December 1. The SOC will find out why (was the portal down, or did collection stop?), fetch both days' sign-in and web lines from the portal server's own logs if it still has them, and rerun the indicator search and the count on them. If those lines can't be recovered, the incident commander, the system owner and the data owner decide whether to extend the window, and the gap and their decision go into the record next to the criterion." How much to extend is their decision; no source this lesson uses sets a number. A full, even log would still not prove the attacker is gone. The search matches only a return by the old address, file and names. The count shows that lines arrived, not that every source you rely on is in the file, or that each day's lines are complete. And this made-up log has the same load every day; a real one has quiet weekends and holidays, so compare a day with the same weekday in other weeks before calling it thin.
+7. The real run printed 1661 lines; three indicator lines, on November 6, 7 and 12, all from `203.0.113.77` (two sign-ins as `tgray`, refused, and one request for the web shell, answered 404); 58 rows; `2 2026-12-01 signin` and `3 2026-12-01 web` as the smallest rows, with 20 the next smallest; five lines for December 1, all between 07:08 and 07:23; and `2026-11-18` as the one day with no line. **No, not yet.** The log is evidence for 28 days, not 30. November 18 has no lines and December 1 has about a quarter of an hour of them, so "no hits since November 12" says nothing about those two days. For example: "The monitoring criterion stays open. The log has no lines for November 18 and only five, all before 07:30, for December 1. The SOC will find out why (was the portal down, or did collection stop?), fetch both days' sign-in and web lines from the portal server's own logs if it still has them, and rerun the indicator search and the count on them. If those lines can't be recovered, the incident commander, the system owner and the data owner decide whether to extend the window, and the gap and their decision go into the record next to the criterion." How much to extend is their decision; no source this lesson uses sets a number. A full, even log would still not prove the attacker is gone. The search matches only a return by the old address, file and names. The count shows that lines arrived, not that every source you rely on is in the file, or that each day's lines are complete. And this made-up log has the same load every day; a real one has quiet weekends and holidays, so compare a day with the same weekday in other weeks before calling it thin.
 
 ## Sources and further reading
 

@@ -42,7 +42,7 @@ The course ran every block on December 4, 2026 in WSL2 Ubuntu 24.04 with Python 
 
 ### The problem
 
-jlee wants to look for flaws in Ridgeline Supply's shop. Ridgeline has never hired Northstar. Before a single request, jlee needs to know whether Ridgeline invites outside reports at all, where to send them, and which of Ridgeline's many host names that invitation covers.
+Jordan Lee (`jlee`) wants to look for flaws in Ridgeline Supply's shop. Ridgeline has never hired Northstar. Before a single request, Jordan needs to know whether Ridgeline invites outside reports at all, where to send them, and which of Ridgeline's many host names that invitation covers.
 
 ### Policies, programs and platforms
 
@@ -289,17 +289,17 @@ The scope answers hold the surprises. `dev.ridgeline.example` is out although `s
 
 ### The problem
 
-The scope says which names jlee may test. It doesn't yet say how, and jlee also wants to know what protects a researcher who follows the rules and what doesn't.
+The scope says which names `jlee` may test. It doesn't yet say how, and Jordan also wants to know what protects a researcher who follows the rules and what doesn't.
 
 ### What safe harbor covers
 
 **Safe harbor** is a program's promise that research done in good faith and within its rules is authorized and won't bring legal action from the organization. CISA's template says the agency won't pursue legal action over such research and will make that known if someone else does. HackerOne's Gold Standard Safe Harbor, which HackerOne enables by default on new programs, adds that the organization treats the research as authorized, waives terms of service that would conflict, and won't sue or report the researcher. HackerOne's statement defines the protected activity the way the Department of Justice's May 2022 policy does: accessing a computer solely to test, investigate or correct a security flaw, in a way designed to avoid harm, with the information used mainly to promote security.
 
-Read what it doesn't cover. HackerOne's statement says plainly that the organization can't authorize research on third-party infrastructure and that third parties aren't bound by it, which is why the status page is out of scope. The DOJ policy binds federal prosecutors charging under the CFAA; its announcement says nothing about state prosecutors or private lawsuits. It also says claims of research are no shield for bad faith, and gives extortion as the example: finding flaws in order to demand money from their owners is not good faith, whatever it is called. Safe harbor holds while you keep to the rules; step outside them and you are back where Lesson 1.4 left you.
+Read what it doesn't cover. HackerOne's statement says plainly that the organization can't authorize research on third-party infrastructure and that third parties aren't bound by it, which is why the status page is out of scope. The DOJ policy binds federal prosecutors charging under the CFAA; its announcement says nothing about state prosecutors or private lawsuits. It also says claims of research are no shield for bad faith, and gives extortion as the example: finding flaws in order to demand money from their owners is not good faith, whatever it is called. Safe harbor holds while you keep to the rules; step outside them and you are back where [Law, ethics and permission](lesson:law-and-ethics) left you.
 
 The rules themselves follow a pattern. CISA's template asks researchers to report promptly, avoid privacy violations and service degradation, use an exploit only to confirm a flaw, never to take data, keep access or move to other systems, and to stop and report immediately on finding sensitive data. It rules out denial of service, physical testing and social engineering. BOD 20-01, the directive that made federal agencies publish VDPs in 2020, sets limits from the other side: an agency's VDP may not demand personal information from reporters, limit testing to vetted people or U.S. citizens, or forbid disclosure beyond a reasonable, time-limited response period. Programs add their own operational rules. Ridgeline's say: at most five requests a second, an `X-Bounty-Researcher` header on every request so its defenders can tell testers from attackers, the program's test accounts only, and stop at any personal data.
 
-Those rules decide how a flaw like Ridgeline's is proved. Lesson 21.3 found object-level access flaws by reading another user's record. Here, with two test accounts the program supplies, jlee reads account B's order while signed in as account A: proof that the server never checks the owner, with nobody's real data touched. Order 5003 belongs to a customer, and the rules say not to ask for it.
+Those rules decide how a flaw like Ridgeline's is proved. [Broken access control](lesson:broken-access-control) found object-level access flaws by reading another user's record. Here, with two test accounts the program supplies, Jordan reads account B's order while signed in as account A: proof that the server never checks the owner, with nobody's real data touched. Order 5003 belongs to a customer, and the rules say not to ask for it.
 
 ### Worked example: prove the flaw within the rules
 
@@ -369,13 +369,13 @@ Signed in as A, the API returned B's order with B's test address. That is the wh
 
 ### The problem
 
-The flaw is proved. Now a triager who has never seen Ridgeline's API, and who handles many reports a day, has to reproduce it from jlee's words alone.
+The flaw is proved. Now a triager who has never seen Ridgeline's API, and who handles many reports a day, has to reproduce it from Jordan's words alone.
 
 ### What a triager needs
 
-HackerOne's guide to quality reports names the parts in order: a title that states the nature of the flaw, numbered steps to reproduce with URLs, parameters and roles, expected against actual behavior, the impact, and supporting material. Bugcrowd's advice says the same from the other side: unclear reports heavy with jargon may be closed as not reproducible. Lesson 1.6 taught writing for a reader who wasn't there, and Lesson 22.5 the report outline; a bounty report is that outline cut to one finding and written for someone who can't ask you a question for days.
+HackerOne's guide to quality reports names the parts in order: a title that states the nature of the flaw, numbered steps to reproduce with URLs, parameters and roles, expected against actual behavior, the impact, and supporting material. Bugcrowd's advice says the same from the other side: unclear reports heavy with jargon may be closed as not reproducible. [Writing up your work](lesson:technical-writing) taught writing for a reader who wasn't there, and [Proving impact and reporting](lesson:pentest-reporting) the report outline; a bounty report is that outline cut to one finding and written for someone who can't ask you a question for days.
 
-Name the weakness with its CWE. Ridgeline's flaw is CWE-639, Authorization Bypass Through User-Controlled Key, which MITRE's page lists with the alternate names Insecure Direct Object Reference and Broken Object Level Authorization. Give severity as a vector, not a word: Lesson 18.3 read CVSS 3.1 vectors, and this lesson's `cvss31.py` computes the base score from one with the equations and weights in section 7 of FIRST's specification. Say what you observed and what you inferred. Programs often rate by their own table instead: Bugcrowd's Vulnerability Rating Taxonomy gives a baseline priority from P1, critical, to P5, informational, for each type of flaw, and lists IDOR as anything from P4 to P1 depending on what it exposes.
+Name the weakness with its CWE. Ridgeline's flaw is CWE-639, Authorization Bypass Through User-Controlled Key, which MITRE's page lists with the alternate names Insecure Direct Object Reference and Broken Object Level Authorization. Give severity as a vector, not a word: [CVE, CWE and CVSS](lesson:cve-and-cvss) read CVSS 3.1 vectors, and this lesson's `cvss31.py` computes the base score from one with the equations and weights in section 7 of FIRST's specification. Say what you observed and what you inferred. Programs often rate by their own table instead: Bugcrowd's Vulnerability Rating Taxonomy gives a baseline priority from P1, critical, to P5, informational, for each type of flaw, and lists IDOR as anything from P4 to P1 depending on what it exposes.
 
 A report then moves through states. HackerOne's are New; Pending Program Review, when the platform's triage has validated it; Triaged, validated and sent for fixing; Needs More Info, when the program can't reproduce it or can't see the impact, which closes as Informative after 30 days without an answer; Retesting, when a fix is in and the researcher checks it; and the closed states Resolved, Informative, Duplicate, Not Applicable and Spam. Bugcrowd groups its own as Open (New, Triaged), Accepted (Unresolved, Resolved) and Rejected (Out of Scope, Not Reproducible, Informational, Not Applicable). The names differ; the shape is the same. On HackerOne the closing state also moves your reputation: Resolved adds 7, Not Applicable takes 5 and Spam 10.
 
@@ -383,7 +383,7 @@ A report then moves through states. HackerOne's are New; Pending Program Review,
 
 ### Worked example: a draft, a lint, a triage queue
 
-The block writes a score calculator, a report linter and a model of Ridgeline's triage queue. The queue checks scope, looks for duplicates, then replays the report's curl steps against the lab and looks for the text the report says the answer contains. jlee's first draft goes in first.
+The block writes a score calculator, a report linter and a model of Ridgeline's triage queue. The queue checks scope, looks for duplicates, then replays the report's curl steps against the lab and looks for the text the report says the answer contains. Jordan's first draft goes in first.
 
 **Linux**
 
@@ -650,7 +650,7 @@ R-1012  Any signed-in customer can read another customer's order at /api/orders/
   reason: the last step returned "owner": "tester-b"
 ```
 
-The calculator agrees with the 10.0 that Log4Shell's vector carries, and scores jlee's vector 6.5, Medium. The linter failed the draft on five counts. Triage then showed what the missing cookie costs: the analyst followed the steps, got "sign in first", and set Needs More Info. A real queue would take days to say so. The rewrite passed every check, and answering on the same report, rather than opening a new one, moved it to Triaged once the last step returned the text the report promised.
+The calculator agrees with the 10.0 that Log4Shell's vector carries, and scores Jordan's vector 6.5, Medium. The linter failed the draft on five counts. Triage then showed what the missing cookie costs: the analyst followed the steps, got "sign in first", and set Needs More Info. A real queue would take days to say so. The rewrite passed every check, and answering on the same report, rather than opening a new one, moved it to Triaged once the last step returned the text the report promised.
 
 ### Check your understanding
 
@@ -662,7 +662,7 @@ The calculator agrees with the 10.0 that Log4Shell's vector carries, and scores 
 
 ### The problem
 
-jlee's report is triaged. Then a second finding comes back as a duplicate, Ridgeline ships a fix, and jlee wants to write about both. Each step has rules, and some of them are someone else's.
+Jordan's report is triaged. Then a second finding comes back as a duplicate, Ridgeline ships a fix, and Jordan wants to write about both. Each step has rules, and some of them are someone else's.
 
 ### Duplicates, disputes and waiting
 
@@ -672,13 +672,13 @@ Disagreements follow the platform's path. HackerOne's post-submission guide says
 
 ### When it becomes public
 
-Disclosure is the point when details become public, and the program's policy sets it. HackerOne's Vulnerability Disclosure Guidelines, version 1.3 of July 27, 2026, let either side request disclosure once a report is closed; under the default setting a Resolved report becomes public 30 days later if neither side objects, and the program can hold it while a complex fix takes longer. Under the mutual agreement setting, nothing is public without the program's approval, unless the program ignores a formal request for 180 days while the researcher follows up at least every 30, and its policy doesn't forbid it. CERT/CC, coordinating, targets publication 45 days after its first attempt to contact the vendor, earlier if there's evidence of active exploitation. Lesson 20.1 cited Project Zero's 90-day deadline. CISA's directive recommends agencies resolve reports within 90 days, and its FAQ notes that many researchers consider 45 to 90 days reasonable.
+Disclosure is the point when details become public, and the program's policy sets it. HackerOne's Vulnerability Disclosure Guidelines, version 1.3 of July 27, 2026, let either side request disclosure once a report is closed; under the default setting a Resolved report becomes public 30 days later if neither side objects, and the program can hold it while a complex fix takes longer. Under the mutual agreement setting, nothing is public without the program's approval, unless the program ignores a formal request for 180 days while the researcher follows up at least every 30, and its policy doesn't forbid it. CERT/CC, coordinating, targets publication 45 days after its first attempt to contact the vendor, earlier if there's evidence of active exploitation. [The secure development lifecycle](lesson:secure-sdlc) cited Project Zero's 90-day deadline. CISA's directive recommends agencies resolve reports within 90 days, and its FAQ notes that many researchers consider 45 to 90 days reasonable.
 
 A CVE ID makes a disclosed flaw findable. If the vendor is a CVE Numbering Authority, it assigns the ID. If not, MITRE's CNA of Last Resort assigns it, preferably at the vendor's request; a researcher may ask directly only if the vendor won't or can't be reached. Asking MITRE for an ID doesn't make MITRE a coordinator: coordination stays between finder and vendor.
 
 ### Worked example: a duplicate, a fix, a retest and a date
 
-The block sends a second report, restarts Ridgeline with its fix, retests jlee's report, lists the queue and works out the disclosure dates.
+The block sends a second report, restarts Ridgeline with its fix, retests Jordan's report, lists the queue and works out the disclosure dates.
 
 **Linux**
 
@@ -772,7 +772,7 @@ Reported 2026-12-03, resolved 2026-12-17, disclosure requested 2026-12-17
     follow up at least every 30 days              2027-01-16, 2027-02-15, 2027-03-17, 2027-04-16, 2027-05-16
 ```
 
-The invoice report never reached replay: R-1007 already held the same asset, endpoint pattern and weakness from another researcher, so it closed as a duplicate. Against the fixed program, jlee's own steps now got the same 404 a missing order gets, so the retest moved R-1012 to Resolved, and A still saw A's order, so the fix isn't a blanket refusal. Under Ridgeline's rule the report can go public on January 16 if nobody objects. The CERT/CC and 90-day lines are the outside limits people cite when a vendor stops answering, not dates to publish on while a program is cooperating.
+The invoice report never reached replay: R-1007 already held the same asset, endpoint pattern and weakness from another researcher, so it closed as a duplicate. Against the fixed program, Jordan's own steps now got the same 404 a missing order gets, so the retest moved R-1012 to Resolved, and A still saw A's order, so the fix isn't a blanket refusal. Under Ridgeline's rule the report can go public on January 16 if nobody objects. The CERT/CC and 90-day lines are the outside limits people cite when a vendor stops answering, not dates to publish on while a program is cooperating.
 
 ### Check your understanding
 

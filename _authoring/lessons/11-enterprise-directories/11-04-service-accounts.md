@@ -55,13 +55,13 @@ dMSAs need the same care as anything in Tier 0, the accounts and machines that c
 
 ### Kerberos delegation
 
-Some services sit in the middle. Northstar's intranet site reads data from SQL Server, and the database should only return rows jlee is allowed to see, so the intranet needs to reach SQL *as jlee*, not as itself. **Kerberos delegation** is the feature that lets a service obtain tickets on a user's behalf to reach another service. There are three kinds:
+Some services sit in the middle. Northstar's intranet site reads data from SQL Server, and the database should only return rows Jordan Lee (`jlee`) is allowed to see, so the intranet needs to reach SQL *as `jlee`*, not as itself. **Kerberos delegation** is the feature that lets a service obtain tickets on a user's behalf to reach another service. There are three kinds:
 
 - **Unconstrained delegation** lets a server act as the user to *any* service. It works by the client sending the server a copy of the user's TGT along with the service ticket. The server stores that TGT and can use it for anything, until it expires.
 - **Constrained delegation** lets a server act as the user only to a listed set of SPNs. The list is set on the front-end server's account by a domain administrator. The server never receives the user's TGT. If the account is also allowed to "use any authentication protocol" (called protocol transition), the server can get a ticket for a user who never connected to it at all, so whoever controls that front end can act as any delegable user, though only to the listed SPNs.
 - **Resource-based constrained delegation (RBCD)** flips the setting around: the back-end resource's account lists which front-end accounts may delegate to it, and the resource's owner can set it without being a domain administrator. The KDC always allows protocol transition for RBCD, so anyone who can change that setting on a server's account can let an account they control act as any delegable user, administrators included, to that server.
 
-The danger in unconstrained delegation is plain once you see it: every user who connects leaves a usable TGT on that server. If a Domain Admin ever connects to it, and an attacker controls the server, the attacker has a Domain Admin TGT. Attackers don't even have to wait for an admin: there are well-known ways to make a domain controller authenticate to a server of the attacker's choosing, and a domain controller's TGT is enough to copy every password hash in the domain (Lesson 11.7 covers this, as DCSync). Domain controllers are configured for unconstrained delegation by design; on any other machine, it's a finding.
+The danger in unconstrained delegation is plain once you see it: every user who connects leaves a usable TGT on that server. If a Domain Admin ever connects to it, and an attacker controls the server, the attacker has a Domain Admin TGT. Attackers don't even have to wait for an admin: there are well-known ways to make a domain controller authenticate to a server of the attacker's choosing, and a domain controller's TGT is enough to copy every password hash in the domain ([Attacking and defending Active Directory](lesson:ad-attacks) covers this, as DCSync). Domain controllers are configured for unconstrained delegation by design; on any other machine, it's a finding.
 
 Defenders protect privileged accounts from all delegation in two ways. The account option *"Account is sensitive and cannot be delegated"* stops any server from receiving or using that account's delegated identity. The **Protected Users group** goes further: Microsoft's documentation says its members can't use unconstrained or constrained delegation, can't authenticate with NTLM, can't use DES or RC4 in Kerberos pre-authentication, and get a non-renewable TGT lifetime of 4 hours. Microsoft also warns never to put service or computer accounts in it, and to add existing administrators carefully, because its restrictions can't be bypassed.
 
@@ -139,11 +139,11 @@ jdoe-t0     user      privileged but delegable: mark sensitive or add to Protect
 
 Read each finding:
 
-- **svc-sql** is an ordinary user account that holds an SPN, with a password set about six and a half years ago. From [Kerberos and NTLM](lesson:kerberos) you know any user with a TGT can request a service ticket for any SPN, and that ticket is sealed with a key derived from svc-sql's password. Lesson 11.7 shows why that matters. Converting it to a gMSA fixes both problems at once.
+- **svc-sql** is an ordinary user account that holds an SPN, with a password set about six and a half years ago. From [Kerberos and NTLM](lesson:kerberos) you know any user with a TGT can request a service ticket for any SPN, and that ticket is sealed with a key derived from svc-sql's password. [Attacking and defending Active Directory](lesson:ad-attacks) shows why that matters. Converting it to a gMSA fixes both problems at once.
 - **svc-backup** has an old password and is privileged. It's already marked sensitive (the model's `SENSITIVE` set), so it isn't flagged as delegable, but its password still needs rotating, or better, a gMSA.
 - **gmsa-web$** is the intranet site's gMSA with constrained delegation to one SPN. Nothing to flag.
 - **app01$** is a computer with unconstrained delegation. That's the finding the joint guidance lists by name.
-- **jdoe-t0** is a Tier 0 administrator that any delegating server could impersonate.
+- **`jdoe-t0`** is a Tier 0 administrator that any delegating server could impersonate.
 
 The second section, from line 8 on, shows the delegation risk directly:
 
@@ -163,9 +163,9 @@ after adding jdoe-t0 to Protected Users:
 jdoe-t0 -> app01$: user is not delegable; server can act only as itself
 ```
 
-When jlee uses the intranet, its constrained delegation lets it reach the one SQL SPN as jlee, nothing else. When jlee or jdoe-t0 touches `app01`, the server is left holding their TGT. Whoever controls `app01` at that moment can act as a Domain Admin anywhere. After jdoe-t0 joins Protected Users, the same connection leaves nothing behind. The fixes, in order: remove unconstrained delegation from `app01` (move it to constrained or RBCD), and protect every privileged account from delegation.
+When Jordan uses the intranet, its constrained delegation lets it reach the one SQL SPN as `jlee`, nothing else. When Jordan or `jdoe-t0` touches `app01`, the server is left holding their TGT. Whoever controls `app01` at that moment can act as a Domain Admin anywhere. After `jdoe-t0` joins Protected Users, the same connection leaves nothing behind. The fixes, in order: remove unconstrained delegation from `app01` (move it to constrained or RBCD), and protect every privileged account from delegation.
 
-Where the model is simpler than real Active Directory: `visit()` only asks what happens when a user connects. On a real domain, a server allowed protocol transition, and every front end listed for RBCD, can get tickets for users who never connected, so the risk of constrained delegation and RBCD is "any delegable user, to these targets", not "only the users who visit". And the sensitive flag and Protected Users stop delegation only: if jdoe-t0 signed in interactively to `app01`, reusable credentials would still be left there, which is the subject of the second half of this lesson.
+Where the model is simpler than real Active Directory: `visit()` only asks what happens when a user connects. On a real domain, a server allowed protocol transition, and every front end listed for RBCD, can get tickets for users who never connected, so the risk of constrained delegation and RBCD is "any delegable user, to these targets", not "only the users who visit". And the sensitive flag and Protected Users stop delegation only: if `jdoe-t0` signed in interactively to `app01`, reusable credentials would still be left there, which is the subject of the second half of this lesson.
 
 On a real domain the equivalent audit queries are:
 
@@ -198,7 +198,7 @@ An administrator has one powerful account and uses it for everything: fixing a u
 
 [Privileged and conditional access](lesson:privileged-access) introduced administrative separation: keeping privileged work apart from everyday work, with separate accounts. Active Directory's long-standing way to apply it is the **administrative tier model**, which sorts every account and machine by how much of the environment it controls and forbids credentials from flowing downward. Microsoft's documentation of the model uses three tiers:
 
-- **Tier 0** is the identity control plane: domain controllers; identity services such as AD FS (Microsoft's federation server for single sign-on), AD CS certificate authorities and the Microsoft Entra Connect sync server (Lessons 11.5 and 11.6 cover those two); the admin accounts and groups that control them, including built-in groups such as Backup Operators and Server Operators; and any system that manages them, such as the backup, monitoring, patching, hypervisor or endpoint security tools with control over domain controllers. Microsoft notes that everything in Tier 0 is effectively equivalent, because each piece can take over the others.
+- **Tier 0** is the identity control plane: domain controllers; identity services such as AD FS (Microsoft's federation server for single sign-on), AD CS certificate authorities and the Microsoft Entra Connect sync server ([Trusts and certificate services](lesson:ad-trusts-and-adcs) and *Entra ID and hybrid identity* cover those two); the admin accounts and groups that control them, including built-in groups such as Backup Operators and Server Operators; and any system that manages them, such as the backup, monitoring, patching, hypervisor or endpoint security tools with control over domain controllers. Microsoft notes that everything in Tier 0 is effectively equivalent, because each piece can take over the others.
 - **Tier 1** is servers and the applications on them, administered by server admins who can't control Tier 0.
 - **Tier 2** is workstations and user devices, administered by help-desk and desktop support.
 
@@ -208,7 +208,7 @@ Microsoft's AD DS tier model page is current (last updated in July 2026) and pre
 
 ### Privileged access workstations
 
-If a Tier 0 admin may not sign in to an ordinary workstation, where do they work? On a **privileged access workstation (PAW)**: a dedicated, hardened machine used only for administering one tier, with no email, no web browsing and no general software. A Tier 0 PAW is itself a Tier 0 asset. Microsoft's tier model page asks for a matching PAW at every tier (a Tier 1 PAW for server work, a Tier 2 PAW for help-desk work), because "the keyboard, not the destination, sets the effective trust level of the session": a clean server reached from an infected laptop is only as safe as the laptop. jdoe at Northstar therefore has three identities in practice: `jdoe` for email on a Tier 2 workstation, `jdoe-t1` for server work, and `jdoe-t0` used only from `paw-jdoe`.
+If a Tier 0 admin may not sign in to an ordinary workstation, where do they work? On a **privileged access workstation (PAW)**: a dedicated, hardened machine used only for administering one tier, with no email, no web browsing and no general software. A Tier 0 PAW is itself a Tier 0 asset. Microsoft's tier model page asks for a matching PAW at every tier (a Tier 1 PAW for server work, a Tier 2 PAW for help-desk work), because "the keyboard, not the destination, sets the effective trust level of the session": a clean server reached from an infected laptop is only as safe as the laptop. Joe Doe (`jdoe`) at Northstar therefore has three identities in practice: `jdoe` for email on a Tier 2 workstation, `jdoe-t1` for server work, and `jdoe-t0` used only from `paw-jdoe`.
 
 The picture shows the three tiers and the logon rule the worked example below checks against.
 
@@ -257,7 +257,7 @@ PY
 
 How it works: `TIER` is a dictionary from a name to its tier number, so `TIER["dc01"]` is `0`. Lower numbers mean more control, which is why the test `a < h` (the account's tier number is smaller than the machine's) means "a more powerful account on a less trusted machine", the one direction the credential rule forbids. `a, h = TIER[acct], TIER[host]` sets two variables at once. `REUSABLE` maps logon type numbers to their names, and `lt in REUSABLE` checks whether a number is one of its keys. The `if`/`elif`/`else` tests run top to bottom and the first true one wins, so the delegation exception is checked only for logon types that aren't already reusable. `{acct:10}` pads a name to 10 characters; `{lt:<2}` pads a number to 2 characters and left-aligns it (numbers are right-aligned unless you add `<`).
 
-The model has limits worth knowing. It knows only the logon types in `REUSABLE` plus type 3, and it calls any other number "Network", so give it only types 2, 3, 4, 5, 8, 9 and 10. It checks only the credential rule: a lower-tier account signing in to a higher-tier machine (jdoe on `dc01`, say) prints `ok`, although a real review would still ask why a Tier 2 account can sign in there at all. And it applies the delegation exception to every account, while on a real domain a sensitive or Protected Users account leaves no delegated TGT; it doesn't read `SENSITIVE` from `svcaudit.py`.
+The model has limits worth knowing. It knows only the logon types in `REUSABLE` plus type 3, and it calls any other number "Network", so give it only types 2, 3, 4, 5, 8, 9 and 10. It checks only the credential rule: a lower-tier account signing in to a higher-tier machine (`jdoe` on `dc01`, say) prints `ok`, although a real review would still ask why a Tier 2 account can sign in there at all. And it applies the delegation exception to every account, while on a real domain a sensitive or Protected Users account leaves no delegated TGT; it doesn't read `SENSITIVE` from `svcaudit.py`.
 
 Run it:
 
@@ -282,16 +282,16 @@ jdoe       -> ws-0177  type 2  ok
 
 Go through the interesting lines:
 
-- **jdoe-t0 to its PAW and to dc01** is exactly the design: Tier 0 credentials on Tier 0 machines.
-- **jdoe-t0 to fs01 with type 3** reaches a Tier 1 server, but a network logon doesn't leave reusable credentials there (fs01 isn't trusted for delegation), so it doesn't expose Tier 0. (It's still worth asking why a Tier 0 account needs that share.)
-- **jdoe-t0 to ws-0142 with type 10** is the classic violation: someone used Remote Desktop with the domain admin account to help a user. Until that workstation is rebuilt or the credential's material is gone, anyone who compromised `ws-0142` could act as a Domain Admin.
+- **`jdoe-t0` to its PAW and to dc01** is exactly the design: Tier 0 credentials on Tier 0 machines.
+- **`jdoe-t0` to fs01 with type 3** reaches a Tier 1 server, but a network logon doesn't leave reusable credentials there (fs01 isn't trusted for delegation), so it doesn't expose Tier 0. (It's still worth asking why a Tier 0 account needs that share.)
+- **`jdoe-t0` to ws-0142 with type 10** is the classic violation: someone used Remote Desktop with the domain admin account to help a user. Until that workstation is rebuilt or the credential's material is gone, anyone who compromised `ws-0142` could act as a Domain Admin.
 - **svc-backup on ws-0177 with type 5** is the agent problem Microsoft warns about: a Tier 1 backup service account running as a Windows service on a Tier 2 workstation. Every workstation it's installed on holds a Tier 1 credential. The fix is a per-tier backup account (or a gMSA restricted to Tier 1 servers).
 
 On a real domain, these records come from the Security log (event 4624) collected centrally, and the prevention side is configured with the "Deny log on locally" and "Deny log on through Remote Desktop Services" user rights, or authentication policies and silos (Active Directory settings, available since Windows Server 2012 R2, that contain high-privilege accounts to a chosen set of computers), so a Tier 0 account simply can't sign in to Tier 2 machines.
 
 ### Check your understanding
 
-4. jdoe-t0 opens a share on `fs01` (type 3) and later uses Remote Desktop to `ws-0142` (type 10). Explain to a colleague why only the second breaks the tier rule.
+4. `jdoe-t0` opens a share on `fs01` (type 3) and later uses Remote Desktop to `ws-0142` (type 10). Explain to a colleague why only the second breaks the tier rule.
 5. A security vendor's agent runs on every workstation under a service account that is a member of Domain Admins. Which tier rule does that break, and what's the risk?
 6. Why is a jump server that admins use to reach the domain controllers a Tier 0 asset, even if it runs no directory software?
 
@@ -303,7 +303,7 @@ Tier 0 isn't only Domain Admins. The tier model page you read above puts built-i
 
 ### The built-in operator groups and DnsAdmins
 
-Microsoft's "Active Directory security groups" page describes the four built-in operator groups. Each has no members by default and is protected by AdminSDHolder (the template whose permissions the SDProp task copies onto protected accounts and groups every 60 minutes by default; Lesson C.11 watches it work):
+Microsoft's "Active Directory security groups" page describes the four built-in operator groups. Each has no members by default and is protected by AdminSDHolder (the template whose permissions the SDProp task copies onto protected accounts and groups every 60 minutes by default; *Attack paths in directory ACLs* watches it work):
 
 - **Account Operators** can create and change most kinds of account, users and groups included, and can sign in locally to domain controllers. They can't manage the administrators' accounts or the Administrators and operator groups. Microsoft's older service-administration guidance adds that the group can change computer accounts, domain controllers' included, and says to leave it empty and never use it for delegated administration.
 - **Backup Operators** can back up and restore every file on a computer whatever its permissions, and sign in to and shut down domain controllers. Microsoft says plainly that because they can replace files, operating system files included, on domain controllers, they count as **service administrator** accounts: accounts that can take over the directory service itself.
@@ -312,7 +312,7 @@ Microsoft's "Active Directory security groups" page describes the four built-in 
 
 **DnsAdmins** is different. Microsoft describes it only as having access to network DNS information; it exists when the DNS Server role is or was installed on a domain controller, has no members by default and is not one of the protected groups. Yet DNS usually runs on the domain controllers, and the DNS server's own management protocol (MS-DNSP) defines a setting, `ServerLevelPluginDll`, that names a DLL for the DNS server to load; the specification says it treats the path only as a string and doesn't constrain it. A security researcher showed Microsoft that DnsAdmins members can set it, and that the DNS service, running as SYSTEM on a domain controller, loads that DLL when it starts; Microsoft judged it a feature rather than a vulnerability. So treat DnsAdmins as Tier 0 even though Windows doesn't. Two signals help: a non-empty `ServerLevelPluginDll` on any domain controller, and DNS Server event 150, which Windows writes when the DNS server can't load or initialize a plug-in DLL.
 
-For all five groups, the cheapest detection is a membership change. Windows logs one as 4732 when a member is added to a security-enabled local group and 4733 when one is removed (4728 and 4729 for global groups, 4756 and 4757 for universal ones); the lab domain controller reports all five of these groups with the scope DomainLocal, so 4732 and 4733 are the ones to alert on. Defender for Identity raises *Suspicious additions to sensitive groups* for the same thing (Lesson 14.3).
+For all five groups, the cheapest detection is a membership change. Windows logs one as 4732 when a member is added to a security-enabled local group and 4733 when one is removed (4728 and 4729 for global groups, 4756 and 4757 for universal ones); the lab domain controller reports all five of these groups with the scope DomainLocal, so 4732 and 4733 are the ones to alert on. Defender for Identity raises *Suspicious additions to sensitive groups* for the same thing (*SIEM, EDR, NDR and XDR*).
 
 ### Management servers
 
@@ -409,7 +409,7 @@ How it works: `users_in` expands nested groups recursively: for each member, if 
 
 Read the findings as an auditor would. **Account Operators** holds two help-desk leads through the nested group `helpdesk-leads`; Microsoft says to leave this group empty, so the fix is a delegated permission on the OUs they manage, not a membership. **Backup Operators** holds `svc-backup`, a Tier 1 service account: anyone who controls the backup server can now restore files onto domain controllers, which makes the backup service Tier 0 or calls for a separate backup account for the domain controllers. **DnsAdmins** reaches `kpatel` through `netops`: a network engineer one plugin setting away from SYSTEM on a domain controller. `jdoe-t0` in the same nested group doesn't count, because he's Tier 0 already. On the server side, `exch01` and `wsus01` are Tier 0, the first through its rights at the domain root and the second because it patches `dc01`; `sccm01` stays Tier 1 only because it manages no domain controller.
 
-The model is smaller than a real audit. It knows the five groups, not every built-in group with rights on domain controllers, and it takes each server's reach from a list you wrote rather than reading it from the product. A real review would also read the access-control entries on the domain root (Lesson C.11 does that), and check who administers each management server, since they inherit its tier.
+The model is smaller than a real audit. It knows the five groups, not every built-in group with rights on domain controllers, and it takes each server's reach from a list you wrote rather than reading it from the product. A real review would also read the access-control entries on the domain root (*Attack paths in directory ACLs* does that), and check who administers each management server, since they inherit its tier.
 
 ### On the lab domain
 
@@ -497,7 +497,7 @@ If it differs: if `cd` fails or `ls` says a file doesn't exist, rerun the worked
 
 **Part 2: Fix the service-account findings**
 
-Purpose: apply the three fixes the audit asked for (svc-sql becomes a gMSA, `app01` loses unconstrained delegation, jdoe-t0 is marked sensitive) and confirm the audit agrees.
+Purpose: apply the three fixes the audit asked for (svc-sql becomes a gMSA, `app01` loses unconstrained delegation, `jdoe-t0` is marked sensitive) and confirm the audit agrees.
 
 Do:
 
@@ -543,15 +543,15 @@ after adding jdoe-t0 to Protected Users:
 jdoe-t0 -> app01$: user is not delegable; server can act only as itself
 ```
 
-Expected: `diff` shows three changed lines (svc-sql, app01$ and `SENSITIVE`), each as a `<` original and a `>` copy. In the audit, every account ends in `ok` except svc-backup, which still reports its old password. In the delegation section, `app01$` may now act as jlee only to `cifs/fs01.ad.lab.test`, and jdoe-t0 is not delegable even before the Protected Users step.
+Expected: `diff` shows three changed lines (svc-sql, app01$ and `SENSITIVE`), each as a `<` original and a `>` copy. In the audit, every account ends in `ok` except svc-backup, which still reports its old password. In the delegation section, `app01$` may now act as `jlee` only to `cifs/fs01.ad.lab.test`, and `jdoe-t0` is not delegable even before the Protected Users step.
 
 If it differs: if `diff` shows fewer than three changes, one `sed` pattern didn't match, usually because `svcaudit.py` was retyped with different spacing; rerun the `svcaudit.py` block to recreate it and run this part again. A `SyntaxError` from Python means the same thing.
 
 **Part 3: Predict, then test, two more logons**
 
-Purpose: practise the tier rule and its delegation exception on logons you haven't seen.
+Purpose: practice the tier rule and its delegation exception on logons you haven't seen.
 
-Do: first predict the verdict for `("jdoe-t1", "ws-0142", 10)` and `("jdoe-t0", "app01", 3)`. jdoe-t0's type 3 logon to `fs01` was fine; will the one to `app01` be? Then add both to a copy of `tiers.py` and print only the last two lines:
+Do: first predict the verdict for `("jdoe-t1", "ws-0142", 10)` and `("jdoe-t0", "app01", 3)`. `jdoe-t0`'s type 3 logon to `fs01` was fine; will the one to `app01` be? Then add both to a copy of `tiers.py` and print only the last two lines:
 
 **Linux**
 
@@ -594,7 +594,7 @@ python3 tiers_types.py | tail -n 1
 jdoe-t0    -> fs01     type 8  VIOLATION: Tier 0 credential left on Tier 1 machine (NetworkCleartext)
 ```
 
-Expected: one line for jdoe-t0 on `fs01` with type 8. Compare it with the type 3 line for the same account and machine in the worked example.
+Expected: one line for `jdoe-t0` on `fs01` with type 8. Compare it with the type 3 line for the same account and machine in the worked example.
 
 If it differs: if the line says `ok` and calls type 8 "Network", your `tiers.py` predates the fix that added types 8 and 9 to `REUSABLE`; rerun the `tiers.py` block and repeat this part.
 
@@ -605,7 +605,7 @@ Purpose: connect the teaching models to what a real domain would show. There's n
 Do: answer in writing.
 
 1. Before the Part 2 fixes, which of Northstar's accounts would the second PowerShell command in the first worked example (`Get-ADComputer -Filter 'TrustedForDelegation -eq $true'`) list, and what else would it list that you should expect to see?
-2. For the violation jdoe-t0 on `ws-0142`, which log on which machine records the logon, with which event ID and logon type number? Which user right would have blocked it?
+2. For the violation `jdoe-t0` on `ws-0142`, which log on which machine records the logon, with which event ID and logon type number? Which user right would have blocked it?
 3. Microsoft's logon types table says that for a service logon the password "is also saved as LSA secret on disk". Why, then, is uninstalling the backup agent from `ws-0177` not enough on its own?
 
 Expected: three short answers that name commands, event IDs, logon types and user rights from this lesson.
@@ -696,11 +696,11 @@ If it differs: if `diff` prints nothing, the `sed` pattern didn't match; rerun t
 **Try it answers.**
 
 - Part 1: `ls` prints `svcaudit.py` and `tiers.py`. Nothing else needs checking.
-- Part 2: every audit line ends in `ok` except svc-backup's, which still reports its 400-day-old password. jdoe-t0 is now in `SENSITIVE`, so the delegation section says it isn't delegable even before the Protected Users step, and `app01$` now reaches only `cifs/fs01.ad.lab.test` as jlee.
-- Part 3: the jdoe-t1 logon is a VIOLATION: a Tier 1 credential left on a Tier 2 machine by a RemoteInteractive (Remote Desktop) logon. The jdoe-t0 logon to `app01` is also a VIOLATION, even though it's type 3, because `app01` is in `DELEGATING`: a network logon to a server trusted for unconstrained delegation leaves the user's TGT there. That's the exception in Microsoft's logon types table. On a real domain, the Part 2 fixes (no unconstrained delegation on `app01`, jdoe-t0 marked sensitive) would also stop it; `tiers.py` doesn't model that, so it still flags the logon.
-- Part 4: the type 8 line is a VIOLATION: a Tier 0 credential left on a Tier 1 machine (NetworkCleartext). The type 3 logon to the same share left nothing, but CredSSP sends jdoe-t0's password to `fs01`, so whoever controls `fs01` could reuse it. Before types 8 and 9 were added to `REUSABLE`, the model would have called this logon `ok`.
+- Part 2: every audit line ends in `ok` except svc-backup's, which still reports its 400-day-old password. `jdoe-t0` is now in `SENSITIVE`, so the delegation section says it isn't delegable even before the Protected Users step, and `app01$` now reaches only `cifs/fs01.ad.lab.test` as `jlee`.
+- Part 3: the `jdoe-t1` logon is a VIOLATION: a Tier 1 credential left on a Tier 2 machine by a RemoteInteractive (Remote Desktop) logon. The `jdoe-t0` logon to `app01` is also a VIOLATION, even though it's type 3, because `app01` is in `DELEGATING`: a network logon to a server trusted for unconstrained delegation leaves the user's TGT there. That's the exception in Microsoft's logon types table. On a real domain, the Part 2 fixes (no unconstrained delegation on `app01`, `jdoe-t0` marked sensitive) would also stop it; `tiers.py` doesn't model that, so it still flags the logon.
+- Part 4: the type 8 line is a VIOLATION: a Tier 0 credential left on a Tier 1 machine (NetworkCleartext). The type 3 logon to the same share left nothing, but CredSSP sends `jdoe-t0`'s password to `fs01`, so whoever controls `fs01` could reuse it. Before types 8 and 9 were added to `REUSABLE`, the model would have called this logon `ok`.
 - Part 5: (1) `app01`, the only computer trusted for unconstrained delegation in the model, plus every domain controller, such as `dc01`, which are trusted for delegation by design and are expected in that list. After the Part 2 fix, `app01` would drop out. (2) The Security log on `ws-0142`, event 4624, logon type 10; the "Deny log on through Remote Desktop Services" right for Tier 0 accounts on Tier 2 machines (or an authentication policy silo) would have blocked it. (3) Because Windows stored svc-backup's password as an LSA secret on `ws-0177`'s disk, anyone who controlled that workstation may already have it: change svc-backup's password after removing the agent, or replace the account with a gMSA.
-- Part 6: for jdoe-t0 on `ws-0142`, help users with a Tier 2 help-desk account, and deny Tier 0 accounts interactive and Remote Desktop logon on Tier 2 machines (then treat `ws-0142` as possibly exposed). For svc-backup on `ws-0177`, use a separate Tier 2 backup account (or a gMSA allowed only on workstations) so the Tier 1 account never runs there. For jdoe-t1 on `ws-0142`, the same as jdoe-t0: a Tier 2 account for desktop work and a deny-logon right for Tier 1 accounts on workstations. For jdoe-t0 on `app01`, remove unconstrained delegation from `app01` and protect jdoe-t0 from delegation. For jdoe-t0's type 8 logon to `fs01`, do server work with jdoe-t1 from a Tier 1 PAW, and use plain PowerShell remoting (a type 3 network logon) instead of CredSSP.
+- Part 6: for `jdoe-t0` on `ws-0142`, help users with a Tier 2 help-desk account, and deny Tier 0 accounts interactive and Remote Desktop logon on Tier 2 machines (then treat `ws-0142` as possibly exposed). For svc-backup on `ws-0177`, use a separate Tier 2 backup account (or a gMSA allowed only on workstations) so the Tier 1 account never runs there. For `jdoe-t1` on `ws-0142`, the same as `jdoe-t0`: a Tier 2 account for desktop work and a deny-logon right for Tier 1 accounts on workstations. For `jdoe-t0` on `app01`, remove unconstrained delegation from `app01` and protect `jdoe-t0` from delegation. For `jdoe-t0`'s type 8 logon to `fs01`, do server work with `jdoe-t1` from a Tier 1 PAW, and use plain PowerShell remoting (a type 3 network logon) instead of CredSSP.
 - Part 7: `diff` shows only the `sccm01` line, with `"dc01", ` added, and the last line is `sccm01  Configuration Manager         Tier 0  via dc01`. Everything that controls `sccm01` moves with it: the server, its administrators, its client push installation account, and the site's update and software approvals. They need Tier 0 accounts and PAWs, or the domain controllers must be managed by a separate Tier 0 instance.
 
 ## Sources and further reading

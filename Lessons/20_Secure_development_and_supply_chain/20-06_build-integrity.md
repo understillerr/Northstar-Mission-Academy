@@ -29,7 +29,7 @@ The pipeline, build steps, registry and verifier in this lesson are made-up teac
 
 ### The problem
 
-Northstar's pipeline has four jobs: test, build, publish and deploy. Each runs with some identity and some set of permissions. When jlee set it up, the test job was given the registry publishing token "so the integration tests can check the upload path". The test job runs on every pull request, including ones from forks.
+Northstar's pipeline has four jobs: test, build, publish and deploy. Each runs with some identity and some set of permissions. When Jordan Lee (`jlee`) set it up, the test job was given the registry publishing token "so the integration tests can check the upload path". The test job runs on every pull request, including ones from forks.
 
 ### Who the pipeline acts as
 
@@ -450,7 +450,7 @@ If it differs: a `FileNotFoundError` for `pipeline.json` means you're in the wro
 
 Purpose: see a correctly signed statement about the right bytes rejected because a claim inside it is wrong.
 
-Do: someone holding the signing key writes a statement claiming the archive was built on jlee's laptop, and signs it. `sed` writes a copy of `statement.json` with the builder ID replaced; the original isn't changed. Verify the copy.
+Do: someone holding the signing key writes a statement claiming the archive was built on Jordan's laptop, and signs it. `sed` writes a copy of `statement.json` with the builder ID replaced; the original isn't changed. Verify the copy.
 
 **Linux**
 

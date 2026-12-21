@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "ipconfig shows IPv4 169.254.31.7. What does it mean?",
+        "prompt": "The command `ipconfig` shows IPv4 169.254.31.7. What does it mean?",
         "options": [
           "A public internet address",
           "A static address set by hand",
@@ -87,7 +87,7 @@
       },
       {
         "type": "choice",
-        "prompt": "net use returns System error 1326. Which layer failed?",
+        "prompt": "The command `net use` returns System error 1326. Which layer failed?",
         "options": [
           "The credentials",
           "The cable",
@@ -116,7 +116,7 @@
           "net helpmsg",
           "helpmsg"
         ],
-        "explanation": "net helpmsg 67 printed 'The network name cannot be found.'"
+        "explanation": "The command `net helpmsg 67` printed 'The network name cannot be found.'"
       }
     ]
   },

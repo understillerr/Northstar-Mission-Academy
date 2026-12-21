@@ -1,6 +1,6 @@
 # Lesson 1.4: Law, ethics and permission
 
-Module 1: Security orientation · about 85 minutes · status: published · facts checked 2026-11-14
+Module 1: Security orientation · about 85 minutes · status: reviewed · facts checked 2026-11-14
 
 ## Why this matters
 
@@ -51,7 +51,7 @@ State law also matters. U.S. states have their own computer-crime statutes, and 
 
 Arizona Revised Statutes (A.R.S.) section 13-2316 defines **computer tampering**. It applies to a person who "acts without authority or who exceeds authorization of use" and does one of eight listed things. Among them: accessing, altering, damaging or destroying a computer as part of a scheme to defraud or deceive (paragraph A.1), knowingly altering, damaging, deleting or destroying computer programs or data (A.2), knowingly introducing a computer contaminant, which is Arizona's legal term for computer instructions, such as viruses or worms, designed to modify, damage, destroy, record or transmit information without the owner's permission (A.3), recklessly disrupting computer or network services or denying them to an authorized user (A.4), knowingly obtaining confidential or non-public records from computers operated by the state, its political subdivisions, health-care providers or clinical laboratories (A.7), and knowingly accessing any computer, computer system or network, or any software, program or data in one (A.8). Two of those words describe a state of mind. Roughly, "knowingly" means the person was aware of what they were doing, and "recklessly" means they were aware of a substantial risk and consciously disregarded it.
 
-Paragraph A.8 is the one to remember. It does not require that anything was damaged, copied or taken. Knowing access without authority is the whole offense, and the statute makes it a class 6 felony. Arizona also defines "access" broadly: "to instruct, communicate with, store data in, retrieve data from or otherwise make use of any resources of a computer, computer system or network" (A.R.S. section 13-2301). Other states and countries have their own rules. In the United Kingdom, for example, section 1 of the Computer Misuse Act 1990 makes it an offence to make a computer perform any function to gain access you know is unauthorised. A defence for security research has been proposed there but was not law when this lesson was checked. The Arizona text cited here was last checked on November 12, 2026, and the federal text on October 30, 2026. Statutes are amended and courts reinterpret them, so read the current text before relying on either.
+Paragraph A.8 is the one to remember. It does not require that anything was damaged, copied or taken. Knowing access without authority is the whole offense, and the statute makes it a class 6 felony. Arizona also defines "access" broadly: "to instruct, communicate with, store data in, retrieve data from or otherwise make use of any resources of a computer, computer system or network" (A.R.S. section 13-2301). Other states and countries have their own rules. In the United Kingdom, for example, section 1 of the Computer Misuse Act 1990 makes it an offence to make a computer perform any function to gain access you know is unauthorized. A defense for security research has been proposed there but was not law when this lesson was checked. The Arizona text cited here was last checked on November 12, 2026, and the federal text on October 30, 2026. Statutes are amended and courts reinterpret them, so read the current text before relying on either.
 
 ### Worked example: an unexpectedly visible report
 
@@ -83,9 +83,9 @@ A useful **scope of authorization** statement names the assets to be examined, p
 
 An **out-of-scope** asset or action remains off limits even when it is accessible from an approved asset. For example, authorization for a test web application does not automatically cover the control panel of the cloud provider (the company that rents out the computers the application runs on), all of the organization's employees, or other customer accounts. A technically successful step can still be outside the agreement. If something unexpected appears, stop and ask for written clarification before proceeding.
 
-The simplest learning environment is one you own and control. In this course that will be a virtual machine (VM): a simulated computer that runs as a program inside your real one, which you will build in Lesson 1.7, Building a safe practice lab. It will hold practice software that is vulnerable on purpose, or files supplied for a Northstar assignment. Even on your own computer, treat shared accounts, software your employer installed to manage the machine, and online services run by someone else as distinct systems with their own owners and rules. Northstar's instruction to use your own lab or supplied data is a baseline for every exercise, not a loophole for testing unrelated resources.
+The simplest learning environment is one you own and control. In this course that will be a virtual machine (VM): a simulated computer that runs as a program inside your real one, which you will build in [Building a safe practice lab](01-07_practice-lab.md) (Lesson 1.7). It will hold practice software that is vulnerable on purpose, or files supplied for a Northstar assignment. Even on your own computer, treat shared accounts, software your employer installed to manage the machine, and online services run by someone else as distinct systems with their own owners and rules. Northstar's instruction to use your own lab or supplied data is a baseline for every exercise, not a loophole for testing unrelated resources.
 
-In professional engagements, permission is formalized through a document called the rules of engagement, which sets out operational constraints and reporting procedures. You will study this more fully in Lesson 22.1, Rules of engagement and safety.
+In professional engagements, permission is formalized through a document called the rules of engagement, which sets out operational constraints and reporting procedures. You will study this more fully in [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1).
 
 ### Worked example: two requests, two decisions
 
@@ -148,7 +148,7 @@ Now test it. While signed in, you see that the laptop has a saved connection to 
 
 This exercise takes 45 to 60 minutes. You need a notebook or a text file and a web browser. You will read two public law pages and write. You will not visit, log in to, or test any system described in the scenarios. Answers are under "Check your answers".
 
-**Part 1: Read the federal statute (about 10 minutes).** Purpose: to check this lesson against the law's own text and to practise finding a provision by its citation.
+**Part 1: Read the federal statute (about 10 minutes).** Purpose: to check this lesson against the law's own text and to practice finding a provision by its citation.
 
 1. Open the first link under "Sources and further reading" (18 U.S.C. section 1030).
 2. Find subsection (a), then paragraph (2). Copy its opening words, up to the word "obtains", into your notes. Expected: "intentionally accesses a computer without authorization or exceeds authorized access, and thereby obtains".
@@ -167,7 +167,7 @@ This exercise takes 45 to 60 minutes. You need a notebook or a text file and a w
    - d. Logging in to a neighbor's internet-connected camera with a guessed password, only to look.
 4. If you live outside Arizona, search your own state legislature's official website for its computer-crime statute. Record the section number and whether it has an access-only offense like paragraph A.8. If you cannot find it in 10 minutes, record what you searched for and move on. There is no model answer for this step.
 
-**Part 3: Classify eight scenarios (about 20 minutes).** Purpose: to practise the decision you will make before every hands-on task in this course.
+**Part 3: Classify eight scenarios (about 20 minutes).** Purpose: to practice the decision you will make before every hands-on task in this course.
 
 Make a table with these columns: Scenario, Who has authority to approve this, What is in writing, Classification, What is missing. Classify each proposed action as **authorized**, **not authorized**, or **unclear, stop and verify**. If one part of an action is covered and another part is not, classify each part on its own line.
 
@@ -180,7 +180,7 @@ Make a table with these columns: Scenario, Who has authority to approve this, Wh
 7. Your manager at a part-time job says in the hallway, "You're good with computers. Can you get into the bookkeeper's mailbox and see whether the invoice arrived?"
 8. You own a smart plug. You want to (a) read its settings in its app, and (b) send test requests to the manufacturer's online service that the plug reports to.
 
-**Part 4: Repair a weak permission (about 15 minutes).** Purpose: to practise spotting what a permission lacks and to explain why the course demands it in writing.
+**Part 4: Repair a weak permission (about 15 minutes).** Purpose: to practice spotting what a permission lacks and to explain why the course demands it in writing.
 
 1. A marketing assistant at a small company sends you this message: "Hey, feel free to test our stuff this weekend. Thx." Using the five questions from the worked example "reading a written authorization", list everything that is missing.
 2. Write a complete authorization for Request A in this lesson (the neighbor's router), as the neighbor would need to write it. Use the sample authorization as your pattern. This is a writing exercise: do not send it to anyone or act on it. When you finish, check that it answers all five questions and that someone who had never met you or the neighbor could tell exactly what is allowed.
@@ -248,7 +248,7 @@ If your answers differ from the model answers, check whether you reasoned from d
 - [*Van Buren v. United States*, 593 U.S. 374 (2021), Supreme Court opinion](https://www.supremecourt.gov/opinions/20pdf/19-783_k53l.pdf), consulted November 14, 2026.
 - [Vulnerability Disclosure Policy Template, Cybersecurity and Infrastructure Security Agency (CISA)](https://www.cisa.gov/vulnerability-disclosure-policy-template), consulted November 12, 2026. An example of what a vulnerability disclosure policy contains: scope, a good-faith authorization statement and how to report.
 - [Computer Misuse Act 1990, section 1, legislation.gov.uk](https://www.legislation.gov.uk/ukpga/1990/18/section/1), consulted November 14, 2026.
-- ["UK moves to shield security researchers", The Record, May 13, 2026](https://therecord.media/uk-moves-to-shield-security-researchers-cybercrime), consulted November 14, 2026. Reports the proposed defence for security research.
+- ["UK moves to shield security researchers", The Record, May 13, 2026](https://therecord.media/uk-moves-to-shield-security-researchers-cybercrime), consulted November 14, 2026. Reports the proposed defense for security research.
 
 ---
 

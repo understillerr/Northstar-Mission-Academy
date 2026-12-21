@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Uploads, traversal and deserialization
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-06
 ---
 
@@ -37,7 +37,7 @@ The file service, settings and token are made up; the token is labeled `FAKE`. T
 
 ### The problem
 
-Version 1 of the portal's file service was written for convenience. Uploads keep whatever name the researcher gives them. Downloads take a filename in the URL. Saved search settings are Python objects sent back and forth with `pickle`, because that was one line of code. jlee wants each of those checked before more researchers get access.
+Version 1 of the portal's file service was written for convenience. Uploads keep whatever name the researcher gives them. Downloads take a filename in the URL. Saved search settings are Python objects sent back and forth with `pickle`, because that was one line of code. Jordan Lee (`jlee`) wants each of those checked before more researchers get access.
 
 ### Uploads
 

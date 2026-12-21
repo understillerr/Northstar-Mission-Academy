@@ -4,7 +4,7 @@
     "GPO scope and effective policy": [
       {
         "type": "choice",
-        "prompt": "ws-0142 gets a 5-minute screen lock though the Default Domain Policy says 15. Why, under LSDOU?",
+        "prompt": "The host `ws-0142` gets a 5-minute screen lock though the Default Domain Policy says 15. Why, under LSDOU?",
         "options": [
           "The Default Domain Policy is applied last and its value is ignored",
           "The Local GPO always wins over any domain-linked GPO",
@@ -68,7 +68,7 @@
       },
       {
         "type": "choice",
-        "prompt": "cd says there's no such folder. What do you do?",
+        "prompt": "The command `cd` says there's no such folder. What do you do?",
         "options": [
           "Rerun the worked example's first Linux block, then Part 1",
           "Create the folder with mkdir and run Part 1 again",
@@ -112,7 +112,7 @@
       },
       {
         "type": "choice",
-        "prompt": "grep -c prints 0. What does that mean?",
+        "prompt": "The command `grep -c` prints 0. What does that mean?",
         "options": [
           "The sed pattern didn't match, usually a typo",
           "The chains already had that link order",
@@ -120,7 +120,7 @@
           "Both GPOs are now enforced"
         ],
         "answer": 0,
-        "explanation": "sed doesn't warn you. Rerun the whole block, which restores the clean copy first."
+        "explanation": "The command `sed` doesn't warn you. Rerun the whole block, which restores the clean copy first."
       }
     ],
     "Part 3: Remove Block Inheritance from OU=Lab": [
@@ -178,7 +178,7 @@
           "0",
           "0 minutes"
         ],
-        "explanation": "screen_lock_minutes = 0 from Kiosk Only."
+        "explanation": "`screen_lock_minutes = 0 from Kiosk Only`."
       },
       {
         "type": "choice",
@@ -308,7 +308,7 @@
           "gpupdate /force",
           "gpupdate"
         ],
-        "explanation": "gpupdate /force applies it straight away."
+        "explanation": "The command `gpupdate /force` applies it straight away."
       },
       {
         "type": "choice",

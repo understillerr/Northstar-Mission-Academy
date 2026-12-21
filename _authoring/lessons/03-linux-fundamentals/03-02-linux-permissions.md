@@ -9,7 +9,7 @@ concepts:
   - Special permissions
   - Changing permissions safely
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -360,7 +360,7 @@ Only root can change a file's owner, so the attempt fails however the file's own
 
 Some work really does need root: installing software, changing system files, fixing ownership. Logging in as root for that is risky. Everything you do has full power, nothing records which person did it, and one typo can damage the whole system.
 
-**sudo** is the standard alternative. According to its manual, it lets an authorized user run a single command as the superuser or another user, after checking a security policy, usually the sudoers file in `/etc/sudoers`. The policy decides which users may run which commands, and whether they must enter their password. `sudo -l` lists what you're allowed to run. After you enter your password, sudo remembers it for a while, separately for each terminal, so you aren't asked on every command. The upstream sudo manual gives that window as 5 minutes, but Ubuntu 24.04 builds sudo differently: its sudoers manual lists the default as 15 minutes. `sudo -k` ends the window early, a good habit before you step away. Sudo also writes both allowed and refused attempts to the system log, with the account and the command; Linux logging and auditing, later in this module, shows where to read them. That describes the classic sudo that Ubuntu 24.04 ships. From Ubuntu 25.10 onwards, the default `sudo` is sudo-rs, a rewrite in Rust, and the classic program is kept under the name `sudo.ws`. sudo-rs also remembers your password for 15 minutes by default. The ideas here apply to both, but check `man sudo` on your own release for its defaults.
+**sudo** is the standard alternative. According to its manual, it lets an authorized user run a single command as the superuser or another user, after checking a security policy, usually the sudoers file in `/etc/sudoers`. The policy decides which users may run which commands, and whether they must enter their password. `sudo -l` lists what you're allowed to run. After you enter your password, sudo remembers it for a while, separately for each terminal, so you aren't asked on every command. The upstream sudo manual gives that window as 5 minutes, but Ubuntu 24.04 builds sudo differently: its sudoers manual lists the default as 15 minutes. `sudo -k` ends the window early, a good habit before you step away. Sudo also writes both allowed and refused attempts to the system log, with the account and the command; Linux logging and auditing, later in this module, shows where to read them. That describes the classic sudo that Ubuntu 24.04 ships. From Ubuntu 25.10 onward, the default `sudo` is sudo-rs, a rewrite in Rust, and the classic program is kept under the name `sudo.ws`. sudo-rs also remembers your password for 15 minutes by default. The ideas here apply to both, but check `man sudo` on your own release for its defaults.
 
 On Ubuntu, the policy is the root-owned file `/etc/sudoers` plus any files placed in the folder `/etc/sudoers.d`. Ubuntu's stock `/etc/sudoers` contains the rule `%sudo ALL=(ALL:ALL) ALL`, which gives full sudo rights to every member of the `sudo` group. That's why that group in your `id` output matters. Nobody edits these files with an ordinary editor, because one syntax error could lock every administrator out. The `visudo` command opens the file for you, checks the syntax when you finish, and won't save a file with an error in it.
 
@@ -465,8 +465,9 @@ This exercise takes about 45 minutes. Parts 1 to 7 work in your WSL2 terminal or
 
 **Part 1: who you are, and where that's recorded**
 
-- **Purpose:** Read your own identity and find it in the account files.
-- **Do:** Run the block. Write down your UID, your groups, and the members of the `sudo` group.
+Purpose: Read your own identity and find it in the account files.
+
+Do: Run the block. Write down your UID, your groups, and the members of the `sudo` group.
 
 **Linux**
 
@@ -483,13 +484,15 @@ ls -l /etc/passwd /etc/shadow
 cat /etc/shadow
 ```
 
-- **Expected:** `id` prints one line with your UID and groups. The `root` line has seven colon-separated fields with `0` in the third. The `sudo` line ends with a list of member names. `/etc/passwd` is readable by others and `/etc/shadow` isn't, so the last command is refused with a permission error.
-- **If it differs:** If `cat /etc/shadow` prints the file, you're working as root. Type `exit` to get back to your ordinary account before you go on. If `getent group sudo` prints nothing, your system has no group of that name; some distributions call it `wheel`.
+Expected: `id` prints one line with your UID and groups. The `root` line has seven colon-separated fields with `0` in the third. The `sudo` line ends with a list of member names. `/etc/passwd` is readable by others and `/etc/shadow` isn't, so the last command is refused with a permission error.
+
+If it differs: If `cat /etc/shadow` prints the file, you're working as root. Type `exit` to get back to your ordinary account before you go on. If `getent group sudo` prints nothing, your system has no group of that name; some distributions call it `wheel`.
 
 **Part 2: the umask and new files**
 
-- **Purpose:** See the umask shape a new file and a new folder, then change it and see the result change.
-- **Do:** Run the first block and explain both modes from the umask. Then run the second block.
+Purpose: See the umask shape a new file and a new folder, then change it and see the result change.
+
+Do: Run the first block and explain both modes from the umask. Then run the second block.
 
 **Linux**
 
@@ -519,13 +522,15 @@ ls -l b.txt
 umask 022
 ```
 
-- **Expected:** With umask `0022`, `a.txt` shows `-rw-r--r--` and `d1` shows `drwxr-xr-x`. After `umask 077`, `b.txt` shows `-rw-------`. The last line puts the umask back.
-- **If it differs:** If the first `umask` printed `0002`, expect `-rw-rw-r--` and `drwxrwxr-x`, and finish with `umask 002` instead of `umask 022`. If `b.txt` isn't `-rw-------`, it probably existed already: the umask only applies when a file is created. A umask you set lasts only for that terminal, so closing the terminal also restores it.
+Expected: With umask `0022`, `a.txt` shows `-rw-r--r--` and `d1` shows `drwxr-xr-x`. After `umask 077`, `b.txt` shows `-rw-------`. The last line puts the umask back.
+
+If it differs: If the first `umask` printed `0002`, expect `-rw-rw-r--` and `drwxrwxr-x`, and finish with `umask 002` instead of `umask 022`. If `b.txt` isn't `-rw-------`, it probably existed already: the umask only applies when a file is created. A umask you set lasts only for that terminal, so closing the terminal also restores it.
 
 **Part 3: the directory decides who can delete**
 
-- **Purpose:** Prove that deleting a file is controlled by the directory, not the file.
-- **Do:** Stay in `~/m3lab/tryit`. Run the first block, note what happens, then run the second.
+Purpose: Prove that deleting a file is controlled by the directory, not the file.
+
+Do: Stay in `~/m3lab/tryit`. Run the first block, note what happens, then run the second.
 
 **Linux**
 
@@ -553,13 +558,15 @@ rm box/note.txt
 ls box
 ```
 
-- **Expected:** `ls -l` shows that you own `note.txt` and can write to it, yet the first `rm` is refused with a permission error, because `box` has no write bit for you. After `chmod u+w box`, the second `rm` succeeds and `ls box` prints nothing.
-- **If it differs:** If the first `rm` succeeds, run `pwd`. You're either working as root or in a Windows folder under `/mnt/c`, where Linux permission bits aren't enforced by default. Go back to `~/m3lab/tryit` as your ordinary account and repeat.
+Expected: `ls -l` shows that you own `note.txt` and can write to it, yet the first `rm` is refused with a permission error, because `box` has no write bit for you. After `chmod u+w box`, the second `rm` succeeds and `ls box` prints nothing.
+
+If it differs: If the first `rm` succeeds, run `pwd`. You're either working as root or in a Windows folder under `/mnt/c`, where Linux permission bits aren't enforced by default. Go back to `~/m3lab/tryit` as your ordinary account and repeat.
 
 **Part 4: chmod, numeric and symbolic**
 
-- **Purpose:** Reach the same result with both forms of `chmod`, and use `-R` safely.
-- **Do:** Make `a.txt` readable and writable by you alone, first with a numeric mode. Reset it with `chmod 644 a.txt`, then do it again with a symbolic mode. Write down both commands, and check each with `ls -l a.txt`. Then run the block.
+Purpose: Reach the same result with both forms of `chmod`, and use `-R` safely.
+
+Do: Make `a.txt` readable and writable by you alone, first with a numeric mode. Reset it with `chmod 644 a.txt`, then do it again with a symbolic mode. Write down both commands, and check each with `ls -l a.txt`. Then run the block.
 
 **Linux**
 
@@ -574,13 +581,15 @@ chmod -R u=rwX,g=rX,o= proj
 ls -ld proj proj/sub proj/sub/data.txt
 ```
 
-- **Expected:** `a.txt` shows `-rw-------` after each of your two commands. In the block, both folders show `drwxr-x---` and the file shows `-rw-r-----`: capital `X` gave execute to the folders only.
-- **If it differs:** If `data.txt` shows an `x`, you typed a small `x`. Run `chmod a-x proj/sub/data.txt` and repeat the `chmod -R` line with a capital `X`.
+Expected: `a.txt` shows `-rw-------` after each of your two commands. In the block, both folders show `drwxr-x---` and the file shows `-rw-r-----`: capital `X` gave execute to the folders only.
+
+If it differs: If `data.txt` shows an `x`, you typed a small `x`. Run `chmod a-x proj/sub/data.txt` and repeat the `chmod -R` line with a capital `X`.
 
 **Part 5: a setuid baseline and world-writable folders**
 
-- **Purpose:** Build the list a defender keeps: every setuid program on the system, plus any folder everyone can write to.
-- **Do:** Run the block. It may take a minute. `>` saves the first list into a file and `wc -l` counts its lines. Write down the count, and explain each permission character of `/tmp`.
+Purpose: Build the list a defender keeps: every setuid program on the system, plus any folder everyone can write to.
+
+Do: Run the block. It may take a minute. `>` saves the first list into a file and `wc -l` counts its lines. Write down the count, and explain each permission character of `/tmp`.
 
 **Linux**
 
@@ -599,13 +608,15 @@ ls -ld /tmp
 find / -xdev -type d -perm -0002 ! -perm -1000 2>/dev/null
 ```
 
-- **Expected:** The baseline contains the programs from the worked example and usually a few helpers outside `/usr/bin`. The `/6000` count is at least as large as the baseline count, because it adds setgid files. `/tmp` shows `drwxrwxrwt`. On the Ubuntu 24.04 lab guest used for this course, the last `find` printed nothing: no world-writable folder without the sticky bit. In WSL2 it lists the Windows drive folders, such as `/mnt/c`, and `/tmp/.X11-unix`, which WSL sets up for graphical programs. Windows drives don't store Linux permission bits by default, so WSL shows them as writable by everyone.
-- **If it differs:** If the baseline has a name you don't recognize, don't delete or change it. Run `ls -l` on it, note its owner and date, and look the name up in your distribution's documentation; most turn out to be standard. If the last `find` prints a folder, run `ls -ld` on it and write down who owns it. That's a finding to explain, not something to fix blindly.
+Expected: The baseline contains the programs from the worked example and usually a few helpers outside `/usr/bin`. The `/6000` count is at least as large as the baseline count, because it adds setgid files. `/tmp` shows `drwxrwxrwt`. On the Ubuntu 24.04 lab guest used for this course, the last `find` printed nothing: no world-writable folder without the sticky bit. In WSL2 it lists the Windows drive folders, such as `/mnt/c`, and `/tmp/.X11-unix`, which WSL sets up for graphical programs. Windows drives don't store Linux permission bits by default, so WSL shows them as writable by everyone.
+
+If it differs: If the baseline has a name you don't recognize, don't delete or change it. Run `ls -l` on it, note its owner and date, and look the name up in your distribution's documentation; most turn out to be standard. If the last `find` prints a folder, run `ls -ld` on it and write down who owns it. That's a finding to explain, not something to fix blindly.
 
 **Part 6: a shared folder with setgid**
 
-- **Purpose:** Change a group as an ordinary user, set setgid on a folder, and hit the limits of `chown`.
-- **Do:** Stay in `~/m3lab/tryit`. Before you run the block, predict what the two `ls` lines will show for mode and group.
+Purpose: Change a group as an ordinary user, set setgid on a folder, and hit the limits of `chown`.
+
+Do: Stay in `~/m3lab/tryit`. Before you run the block, predict what the two `ls` lines will show for mode and group.
 
 **Linux**
 
@@ -626,20 +637,25 @@ ls -l team/plan.txt
 chown root team/plan.txt
 ```
 
-- **Expected:** `team` shows `drwxr-s---` with group `adm`. `plan.txt` shows group `adm` as well, inherited from the folder. The last command is refused with `Operation not permitted`, as in the lesson: only root changes a file's owner.
-- **If it differs:** If `chown :adm team` is refused, your account isn't in `adm`. Pick another group from your `id` output, other than your own, and use it in its place. If `plan.txt` shows your own group, check that the `chmod` mode began with `2`.
+Expected: `team` shows `drwxr-s---` with group `adm`. `plan.txt` shows group `adm` as well, inherited from the folder. The last command is refused with `Operation not permitted`, as in the lesson: only root changes a file's owner.
+
+If it differs: If `chown :adm team` is refused, your account isn't in `adm`. Pick another group from your `id` output, other than your own, and use it in its place. If `plan.txt` shows your own group, check that the `chmod` mode began with `2`.
 
 **Part 7: your sudo policy**
 
-- **Purpose:** Read what your account may do as root, without running anything as root.
-- **Do:** Run `sudo -l` and enter your password. Summarize in one sentence what your account may do with sudo. Then run `sudo -k`.
-- **Expected:** A short list of rules for your account. `sudo -k` prints nothing; it makes sudo forget your password, so the next sudo command asks again.
-- **If it differs:** If sudo says your account may not run it, your account isn't in the `sudo` group. That's a valid result: write it down as your one-sentence summary.
+Purpose: Read what your account may do as root, without running anything as root.
+
+Do: Run `sudo -l` and enter your password. Summarize in one sentence what your account may do with sudo. Then run `sudo -k`.
+
+Expected: A short list of rules for your account. `sudo -k` prints nothing; it makes sudo forget your password, so the next sudo command asks again.
+
+If it differs: If sudo says your account may not run it, your account isn't in the `sudo` group. That's a valid result: write it down as your one-sentence summary.
 
 **Part 8: a group, an account and a real shared folder (lab guest only)**
 
-- **Purpose:** Do the shared-folder change from the worked example for real, with a test account.
-- **Do:** This part uses sudo and changes the system, so do it only in your lab guest, and take a snapshot first. If you only have WSL2, skip it: Part 6 practiced the same permission bits, and you can read the expected results below.
+Purpose: Do the shared-folder change from the worked example for real, with a test account.
+
+Do: This part uses sudo and changes the system, so do it only in your lab guest, and take a snapshot first. If you only have WSL2, skip it: Part 6 practiced the same permission bits, and you can read the expected results below.
 
 ```
 sudo groupadd genome
@@ -655,25 +671,26 @@ sudo ls -l /srv/projects/genome
 ls /srv/projects/genome
 ```
 
-- **Expected:** `ls -ld` shows `drwxrws---` with owner `root` and group `genome`. The `labtest` line has a UID of 1000 or more and ends with `/bin/bash`. The `genome` line ends with `labtest`. `sudo -u labtest` runs one command as that account, and `touch` creates an empty file, so the new file is owned by `labtest` with group `genome`. The last `ls`, without sudo, is refused: your own account isn't in `genome`, so the others set `---` applies to you.
-- **If it differs:** If `groupadd` or `useradd` says the name already exists, you ran the step before; carry on. If the new file's group isn't `genome`, the `2` is missing from the mode: rerun the `chmod` line. When you're done, restore the snapshot to undo everything.
+Expected: `ls -ld` shows `drwxrws---` with owner `root` and group `genome`. The `labtest` line has a UID of 1000 or more and ends with `/bin/bash`. The `genome` line ends with `labtest`. `sudo -u labtest` runs one command as that account, and `touch` creates an empty file, so the new file is owned by `labtest` with group `genome`. The last `ls`, without sudo, is refused: your own account isn't in `genome`, so the others set `---` applies to you.
+
+If it differs: If `groupadd` or `useradd` says the name already exists, you ran the step before; carry on. If the new file's group isn't `genome`, the `2` is missing from the mode: rerun the `chmod` line. When you're done, restore the snapshot to undo everything.
 
 **Part 9: pwn.college's Perceiving Permissions module (optional, online)**
 
-**Purpose:** set ownership, groups and permission bits on a machine built to check you, and meet the SUID bit from a challenge's side: a program that runs with its owner's rights.
+Purpose: set ownership, groups and permission bits on a machine built to check you, and meet the SUID bit from a challenge's side: a program that runs with its owner's rights.
 
 **Before you do it:** pwn.college is run by Arizona State University and says on its home page that it is "open, for free, to participation for interested people around the world". Create a free account to start challenges. Each challenge opens a Linux workspace in your browser (Terminal, a code editor or a desktop), so nothing runs on your PC.
 
-**Do:**
+Do:
 
 1. Open the Linux Luminarium dojo at `https://pwn.college/linux-luminarium` and choose the **Perceiving Permissions** module.
 2. Solve its eight challenges in order: Changing File Ownership, Groups and Files, Fun With Groups Names, Changing Permissions, Executable Files, Permission Tweaking Practice, Permissions Setting Practice, The SUID Bit. Each one is solved when the dojo accepts the flag it gives you.
 3. For each challenge, write the `chown`, `chgrp` or `chmod` command that solved it, in the numeric or symbolic form you used.
 4. For The SUID Bit, write one sentence on why a setuid program you don't own is dangerous on a real server, using this lesson's setuid baseline (Part 5).
 
-**Expected:** eight solved challenges and eight commands.
+Expected: eight solved challenges and eight commands.
 
-**If it differs:** if a command says `Operation not permitted`, read who owns the file with `ls -l` first: only the owner (or root) can change its mode. If the module list looks different, the dojo may have renamed it; Untangling Users, next to it, also practises this lesson's `su` and `sudo`.
+If it differs: if a command says `Operation not permitted`, read who owns the file with `ls -l` first: only the owner (or root) can change its mode. If the module list looks different, the dojo may have renamed it; Untangling Users, next to it, also practices this lesson's `su` and `sudo`.
 
 ## Summary
 

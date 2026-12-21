@@ -44,7 +44,7 @@ The lab has no phone, no Mac and no Android emulator. You read and fix the same 
 
 ### The problem
 
-In May 2027 Northstar takes over Northstar Cold Store (FAKE), run by Polar Facilities (FAKE). kokafor's staff use shared iPads with an inventory app, Android handheld scanners running ColdScan (FAKE), and one Mac in the office that runs the vendor's ColdView (FAKE) dashboard. pwalsh asks avega to review all three before Northstar's MDM takes them over. jdoe exports the iPad profile from Polar's MDM, copies the Mac's launch agent files and ColdView's Info.plist, and gets the ColdScan source manifest from the vendor.
+In May 2027 Northstar takes over Northstar Cold Store (FAKE), run by Polar Facilities (FAKE). Kofi Okafor's (`kokafor`) staff use shared iPads with an inventory app, Android handheld scanners running ColdScan (FAKE), and one Mac in the office that runs the vendor's ColdView (FAKE) dashboard. Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) to review all three before Northstar's MDM takes them over. Joe Doe (`jdoe`) exports the iPad profile from Polar's MDM, copies the Mac's launch agent files and ColdView's Info.plist, and gets the ColdScan source manifest from the vendor.
 
 ### How phones are defended
 
@@ -191,7 +191,7 @@ None of these stops a signed, notarized program from setting up Persistence in a
 
 ### Linting the Mac files
 
-`lint_mac.py` applies stated rules to the two launch agents and ColdView's Info.plist. jdoe copied them into `mac/`; one was written as a binary plist, which real Macs use too.
+`lint_mac.py` applies stated rules to the two launch agents and ColdView's Info.plist. Joe copied them into `mac/`; one was written as a binary plist, which real Macs use too.
 
 **Linux**
 
@@ -562,7 +562,7 @@ That is Google's Pixel path; other manufacturers' menus differ. Each listed app 
 
 ### The problem
 
-The Cold Store does not only hold freezers. Its records fall under different rules: temperature logs that a quality system depends on, research sample custody, a manifest linking samples to donors, and a card terminal that takes storage fees. kokafor asks a fair question: does every system now get the strictest rule Northstar has heard of?
+The Cold Store does not only hold freezers. Its records fall under different rules: temperature logs that a quality system depends on, research sample custody, a manifest linking samples to donors, and a card terminal that takes storage fees. Kofi asks a fair question: does every system now get the strictest rule Northstar has heard of?
 
 ### Same control, different parameters
 
@@ -575,7 +575,7 @@ The approach that holds up: tag each record with every sector that applies, let 
 
 ### Worked example: the Cold Store's records
 
-`matrix-FAKE.json` holds FAKE rules for four sectors. Two values echo real rules above: the health row's 60-day outer limit and the cold-chain row's audit trail and validated systems. The rest are invented teaching values; real ones come from rmorales, the regulators and the contracts. The systems are the freezer historian (the database that stores sensor readings over time), the iPad app, the LIMS (laboratory information management system, which tracks samples) and the card kiosk.
+`matrix-FAKE.json` holds FAKE rules for four sectors. Two values echo real rules above: the health row's 60-day outer limit and the cold-chain row's audit trail and validated systems. The rest are invented teaching values; real ones come from Rosa Morales (`rmorales`), the regulators and the contracts. The systems are the freezer historian (the database that stores sensor readings over time), the iPad app, the LIMS (laboratory information management system, which tracks samples) and the card kiosk.
 
 **Linux**
 
@@ -715,7 +715,7 @@ records: R2 sample custody register, R5 iPad inventory app cache
   notices: 2
 ```
 
-Two notices: the QA lead within 24 hours for the custody register, and the study sponsor and dana within 72 hours. The device response from [Endpoint management and remote work](../25_Data_email_and_endpoint_security/25-05_endpoint-management.md) (Lesson 25.5) runs alongside: lock, revoke sessions, retire through MDM. The passcode payload you just added is what makes "lost" a lesser event, which is why sector work and device configuration belong in the same review.
+Two notices: the QA lead within 24 hours for the custody register, and the study sponsor and Dana (`dana`) within 72 hours. The device response from [Endpoint management and remote work](../25_Data_email_and_endpoint_security/25-05_endpoint-management.md) (Lesson 25.5) runs alongside: lock, revoke sessions, retire through MDM. The passcode payload you just added is what makes "lost" a lesser event, which is why sector work and device configuration belong in the same review.
 
 ### Check your understanding
 
@@ -726,7 +726,7 @@ Two notices: the QA lead within 24 hours for the custody register, and the study
 
 ### The problem
 
-Polar's reply about the ColdScan manifest arrives in May 2027: they don't share source any more, only the release they ship to the scanners. The manifest you linted earlier was a statement of intent; this file is what actually runs. avega has to check the release itself before Northstar's MDM pushes it to forty scanners. In this lab there is no vendor, so you build the FAKE release yourself first and then take it apart as if it came from Polar. Practice only on an app you built or one whose owner has given you written permission to test, as the authorization rules in [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1) require.
+Polar's reply about the ColdScan manifest arrives in May 2027: they don't share source any more, only the release they ship to the scanners. The manifest you linted earlier was a statement of intent; this file is what actually runs. Ana has to check the release itself before Northstar's MDM pushes it to forty scanners. In this lab there is no vendor, so you build the FAKE release yourself first and then take it apart as if it came from Polar. Practice only on an app you built or one whose owner has given you written permission to test, as the authorization rules in [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1) require.
 
 ### What is inside an APK
 
@@ -952,7 +952,7 @@ TLS normally trusts any certificate that chains to a CA in the device's Trust st
 
 This is also why testers care. The proxy from [Using an intercepting proxy](../21_Web_and_API_security/21-02_intercepting-proxy.md) (Lesson 21.2) works by presenting its own CA's certificate; a pinned app refuses it, and the request never appears in the proxy. The weakness behind a missing or broken check is CWE-295, Improper Certificate Validation.
 
-`check_nsc.py` applies those rules to the decoded APK as of a stated review date, May 20, 2027, the day avega reviews the release; a fixed date keeps the output the same every time you run it.
+`check_nsc.py` applies those rules to the decoded APK as of a stated review date, May 20, 2027, the day Ana reviews the release; a fixed date keeps the output the same every time you run it.
 
 **Linux**
 
@@ -1152,15 +1152,15 @@ ipad-lab-request.mobileconfig: "Cold Store iPads (FAKE)", payloads: com.apple.ap
   result: FAIL (1 finding)
 ```
 
-Expected: one finding, the `maxInactivity` line, and `result: FAIL (1 finding)`; everything else in the profile still passes. Apple allows 0 to 15 minutes for this key, so a device would accept 15: only Northstar's policy refuses it. What should pwalsh answer? Keep your answer for Part 5.
+Expected: one finding, the `maxInactivity` line, and `result: FAIL (1 finding)`; everything else in the profile still passes. Apple allows 0 to 15 minutes for this key, so a device would accept 15: only Northstar's policy refuses it. What should Pat answer? Keep your answer for Part 5.
 
 If it differs: five findings mean the copy was made from `ipad-FAKE.mobileconfig`, not the fixed profile; rerun the Worked fixes block, then this one. A missing `ipad-fixed.mobileconfig` means the Worked fixes block has not run in this folder.
 
 **Part 2: Re-run the notices when the scope grows**
 
-Purpose: practise updating who must be told, by when, when new evidence adds a record to an incident.
+Purpose: practice updating who must be told, by when, when new evidence adds a record to an incident.
 
-Do: jdoe finds that IPD-07 had also cached the donor-linked manifest, R3. The block writes a second event file with R3 added and the same discovery time, and runs `notify.py` on it.
+Do: Joe finds that IPD-07 had also cached the donor-linked manifest, R3. The block writes a second event file with R3 added and the same discovery time, and runs `notify.py` on it.
 
 **Linux**
 
@@ -1198,7 +1198,7 @@ If it differs: a traceback ending in `KeyError` means `records-FAKE.json` lacks 
 
 **Part 3: Lint a second vendor app**
 
-Purpose: practise reading a manifest for defaults and for a permission that does not limit callers.
+Purpose: practice reading a manifest for defaults and for a permission that does not limit callers.
 
 Do: Polar sends a second app for the scanners, LabelPrint (FAKE). The block writes its manifest and lints it.
 
@@ -1296,9 +1296,9 @@ If it differs: a traceback naming `lint_mac.py` means the block in Linting the M
 
 **Part 5: Write the reply on the auto-lock request**
 
-Purpose: practise the reviewer's decision and writing, not only running a tool.
+Purpose: practice the reviewer's decision and writing, not only running a tool.
 
-Do: write four to six sentences from pwalsh to the lab team that (a) say whether the 15-minute auto-lock from Part 1 is approved, (b) name the risk from the records the iPads hold (R2 and R5, and what Part 2 showed when R3 was cached too), (c) offer at least one alternative that keeps the counts moving, and (d) if you allow any exception, name its risk owner, its end date and the check someone can rerun to see it is still in place. No command is needed.
+Do: write four to six sentences from Pat to the lab team that (a) say whether the 15-minute auto-lock from Part 1 is approved, (b) name the risk from the records the iPads hold (R2 and R5, and what Part 2 showed when R3 was cached too), (c) offer at least one alternative that keeps the counts moving, and (d) if you allow any exception, name its risk owner, its end date and the check someone can rerun to see it is still in place. No command is needed.
 
 Expected: compare your reply with Try it answer 5. A good reply does not just say no, and any exception has an owner, an end date and a check.
 
@@ -1342,11 +1342,11 @@ If it differs: if your reply approves the change with no owner or end date, rere
 
 **Try it answers.**
 
-1. The run printed `FAIL passcode: maxInactivity is 15 minutes, want 5 or less` and `result: FAIL (1 finding)`. **The linter refuses it, and pwalsh should not just approve it.** These iPads hold cold-chain and research records and get lost. If the 2-minute lock really blocks the work, the answer is a documented, time-limited policy exception with the risk owner's name on it, or a different setting for a dedicated, never-removed counting device, not a quiet edit.
-2. The run printed `notices: 4` instead of 2, adding `rmorales, legal (FAKE)` by `2027-05-15 09:30Z` and `affected individuals, outer limit` by `2027-07-13 09:30Z`, both marked health. **One cached file brought in a new sector.** The 60-day line is an outer limit, not a target, and legal is involved within a day. Keeping R3 off the iPads would have kept those notices out. `notify.py` lists every clock that could apply; whether the loss is a notifiable breach at all is rmorales's call (HIPAA's rule covers unsecured PHI, so how the iPad's data was protected matters).
+1. The run printed `FAIL passcode: maxInactivity is 15 minutes, want 5 or less` and `result: FAIL (1 finding)`. **The linter refuses it, and Pat should not just approve it.** These iPads hold cold-chain and research records and get lost. If the 2-minute lock really blocks the work, the answer is a documented, time-limited policy exception with the risk owner's name on it, or a different setting for a dedicated, never-removed counting device, not a quiet edit.
+2. The run printed `notices: 4` instead of 2, adding `rmorales, legal (FAKE)` by `2027-05-15 09:30Z` and `affected individuals, outer limit` by `2027-07-13 09:30Z`, both marked health. **One cached file brought in a new sector.** The 60-day line is an outer limit, not a target, and legal is involved within a day. Keeping R3 off the iPads would have kept those notices out. `notify.py` lists every clock that could apply; whether the loss is a notifiable breach at all is Rosa's call (HIPAA's rule covers unsecured PHI, so how the iPad's data was protected matters).
 3. The run printed four findings: `A2 cleartext traffic allowed (usesCleartextTraffic true)`, `C3 ... protectionLevel is normal`, `C1 provider .LabelProvider is exported with no permission` and `P1 requests android.permission.REQUEST_INSTALL_PACKAGES`. **A2 comes from a default.** The manifest never sets usesCleartextTraffic, but it targets API level 27, where the default is true. C3 matters too: a permission guards the print service, but at normal level it does not limit callers to apps signed with the same key, as a signature-level permission would.
 4. Compare your output with the code. L1's list, `USER_WRITABLE`, names /Users/ and the temporary folders only, so a program in /usr/local does not trip it, although Apple's SIP page lists /usr/local as a place third-party installers can still write. **A rule list is only as good as its folders.** L3 is the rule meant to catch a program outside an app bundle in /Applications; on a real Mac you would also check who owns /usr/local/bin and whether the helper is signed.
-5. **Decline the 15 minutes as asked, offer a way forward.** A reply that works: "We can't set a 15-minute auto-lock on the Cold Store iPads: they hold the custody register and the inventory cache, and a lost, unlocked iPad that has cached a donor manifest means a legal notice within a day and possibly notices to the people affected. Two options: we pilot one dedicated counting iPad that never leaves the counting room, or we raise the lock to 5 minutes, the policy maximum. If you still need 15 minutes, send a policy exception request; the lab lead who asks would sign as risk owner, it would end on a date we agree, and jdoe would confirm monthly that lint_profile.py still shows only the agreed maxInactivity finding." Any reply with a decision, the risk in terms of the records, an alternative, and an owner, end date and check for any exception is right.
+5. **Decline the 15 minutes as asked, offer a way forward.** A reply that works: "We can't set a 15-minute auto-lock on the Cold Store iPads: they hold the custody register and the inventory cache, and a lost, unlocked iPad that has cached a donor manifest means a legal notice within a day and possibly notices to the people affected. Two options: we pilot one dedicated counting iPad that never leaves the counting room, or we raise the lock to 5 minutes, the policy maximum. If you still need 15 minutes, send a policy exception request; the lab lead who asks would sign as risk owner, it would end on a date we agree, and Joe would confirm monthly that lint_profile.py still shows only the agreed maxInactivity finding." Any reply with a decision, the risk in terms of the records, an alternative, and an owner, end date and check for any exception is right.
 
 ## Sources and further reading
 

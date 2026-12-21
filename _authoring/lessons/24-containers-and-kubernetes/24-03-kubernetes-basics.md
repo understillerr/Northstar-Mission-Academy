@@ -8,7 +8,7 @@ concepts:
   - API access and authorization
   - Namespaces and service accounts
 minutes: 125
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -20,7 +20,7 @@ On May 17, 2022, the Shadowserver Foundation reported what it found when it bega
 
 The Kubernetes API server is the front door to a whole cluster. Every deployment, secret and permission change is a request to it. Whether a request succeeds depends on two questions the API server asks every time: who are you, and are you allowed to do this? Most of the damage in real cluster incidents comes from the answers being wrong: a server that answers too many strangers, or a permission granted far more widely than anyone meant.
 
-Northstar's shared cluster is about to get a new tenant. jdoe has written the manifests for portal-export and, while debugging last week, gave the `portal` namespace some extra access. This lesson reads those objects and those permissions the way the API server would.
+Northstar's shared cluster is about to get a new tenant. Joe Doe (`jdoe`) has written the manifests for portal-export and, while debugging last week, gave the `portal` namespace some extra access. This lesson reads those objects and those permissions the way the API server would.
 
 ## Before you start
 
@@ -49,7 +49,7 @@ The manifests, tokens, users and secrets are made up and labeled FAKE. Kubernete
 
 ### The problem
 
-jdoe's manifest file has five objects in it. He describes it as "the container plus some config." A reviewer needs more than that: which objects are namespaced, which identity the Pods run as, what image they pull, and what Kubernetes will do with each object once the API server accepts it.
+Joe's manifest file has five objects in it. He describes it as "the container plus some config." A reviewer needs more than that: which objects are namespaced, which identity the Pods run as, what image they pull, and what Kubernetes will do with each object once the API server accepts it.
 
 ### Objects and desired state
 
@@ -376,7 +376,7 @@ jdoe                                         get    secrets     portal   portal-
 ClusterRole debug-read-all: wildcard, reads all secrets; used by ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all
 ```
 
-The first line is what jdoe intended: portal-export may get one secret, `portal-db`, through its own Role. The next two are what he did not intend. Through the `jdoe-debug` ClusterRoleBinding, the same service account can list every secret in `portal` and read `research-db` in dana's namespace. On a real API server, list on Secrets returns every Secret in full, values included, so it is as good as get on all of them. The binding's subject is the group `system:serviceaccounts:portal`, which means every service account in the namespace, and its ClusterRole is "read everything." jdoe himself can delete deployments but cannot read the secret, which is correct. `risky` points straight at the problem.
+The first line is what Joe intended: portal-export may get one secret, `portal-db`, through its own Role. The next two are what he did not intend. Through the `jdoe-debug` ClusterRoleBinding, the same service account can list every secret in `portal` and read `research-db` in Dana's (`dana`) namespace. On a real API server, list on Secrets returns every Secret in full, values included, so it is as good as get on all of them. The binding's subject is the group `system:serviceaccounts:portal`, which means every service account in the namespace, and its ClusterRole is "read everything." Joe himself can delete deployments but cannot read the secret, which is correct. `risky` points straight at the problem.
 
 ### Worked example: 401, 403 and 200
 
@@ -485,7 +485,7 @@ kill $APID; wait $APID 2>/dev/null || true
   [HTTP 200]
 ```
 
-No token: the request was not rejected. It became `system:anonymous`, no binding allows that user to list secrets, and authorization answered 403 naming the anonymous user. An unknown token is different: a credential was presented and failed, so the answer was 401 and the request never reached authorization. jdoe's token authenticated, but no binding lets him read secrets: 403. Listing deployments in `portal` is allowed by his Role: 200. Read the two failure codes carefully when you troubleshoot. 401 means "the credential you sent is not valid," 403 means "I know who you are, and the answer is no." A 403 that names `system:anonymous` usually means your client sent no credential at all.
+No token: the request was not rejected. It became `system:anonymous`, no binding allows that user to list secrets, and authorization answered 403 naming the anonymous user. An unknown token is different: a credential was presented and failed, so the answer was 401 and the request never reached authorization. Joe's token authenticated, but no binding lets him read secrets: 403. Listing deployments in `portal` is allowed by his Role: 200. Read the two failure codes carefully when you troubleshoot. 401 means "the credential you sent is not valid," 403 means "I know who you are, and the answer is no." A 403 that names `system:anonymous` usually means your client sent no credential at all.
 
 The picture sets the manifest's objects next to the path each request took in the last worked example.
 
@@ -593,7 +593,7 @@ pod of portal/portal-export, service account portal-export: token not mounted
 system:serviceaccount:portal:portal-export   get    secrets     research research-db no
 ```
 
-The token was mounted, because nobody set otherwise. With it, the attacker listed the secrets in dana's research namespace and read `research-db`'s password (base64 of a FAKE value; [Kubernetes policy and operations](lesson:kubernetes-security) covers why base64 is not protection). The fake server's list answer shows only names to keep the output short; a real API server's list returns each Secret with its data, so the first call alone would have leaked the password. An application that never uses the API handed out a cluster credential. This block keeps `set -eu`, so it sets an EXIT trap that stops the server even if a step fails, as in [Bash scripting](lesson:bash-scripting). For the fix, the first `sed` deletes every line from `kind: ClusterRoleBinding` through the next `---`, and the second adds an `automountServiceAccountToken: false` line under `serviceAccountName` (`\n` in the replacement means a new line). After the fix, the ClusterRoleBinding is gone and the Pod spec says `automountServiceAccountToken: false`: no token is mounted, and even the service account itself can no longer read `research-db`. Either fix alone would have stopped this attack; a review asks for both, because the next binding someone adds should not find a token waiting.
+The token was mounted, because nobody set otherwise. With it, the attacker listed the secrets in Dana's research namespace and read `research-db`'s password (base64 of a FAKE value; [Kubernetes policy and operations](lesson:kubernetes-security) covers why base64 is not protection). The fake server's list answer shows only names to keep the output short; a real API server's list returns each Secret with its data, so the first call alone would have leaked the password. An application that never uses the API handed out a cluster credential. This block keeps `set -eu`, so it sets an EXIT trap that stops the server even if a step fails, as in [Bash scripting](lesson:bash-scripting). For the fix, the first `sed` deletes every line from `kind: ClusterRoleBinding` through the next `---`, and the second adds an `automountServiceAccountToken: false` line under `serviceAccountName` (`\n` in the replacement means a new line). After the fix, the ClusterRoleBinding is gone and the Pod spec says `automountServiceAccountToken: false`: no token is mounted, and even the service account itself can no longer read `research-db`. Either fix alone would have stopped this attack; a review asks for both, because the next binding someone adds should not find a token waiting.
 
 ### Check your understanding
 
@@ -616,11 +616,11 @@ The token was mounted, because nobody set otherwise. With it, the attacker liste
 
 This exercise takes about 25 minutes, and Part 5 about 30 more (longer the first time, while kind's node image downloads). Parts 1 to 4 run in `~/m24lab/k8s` and use files the worked examples made: `rbac.py`, `rbac.yaml` and `rbac-fixed.yaml` (made by the steal-a-token block). If any is missing, or you changed one, rerun the worked examples' blocks in order, from "read a manifest" to "steal and use a pod's token", then come back. No part starts the fake API server, so port 24300 does not matter here. Part 5 works in `~/m24lab/kind` and needs only Podman and the internet. Running Parts 1 to 4 twice is safe: they only read files, and Part 3 rebuilds its own `rbac-try.yaml` from scratch each time. Part 5 changes its cluster as it goes, so to run it again, run its last block to delete the cluster, then start again from its second block.
 
-**Part 1: What dana can read**
+**Part 1: What Dana can read**
 
-Purpose: practise `can-i` with `resourceNames` and see why a named-secret rule is narrow.
+Purpose: practice `can-i` with `resourceNames` and see why a named-secret rule is narrow.
 
-Do: run the block. It asks whether dana can get `research-db`, get `portal-db`, and list all secrets in `research`.
+Do: run the block. It asks whether Dana can get `research-db`, get `portal-db`, and list all secrets in `research`.
 
 **Linux**
 
@@ -731,7 +731,7 @@ If it differs: if `risky` also lists `ClusterRoleBinding jdoe-debug`, `rbac-fixe
 
 **Part 4: Write the review finding**
 
-Purpose: practise the reviewer's writing: turn the evidence into a finding jdoe can act on, and say what the teaching model's verdict does not prove.
+Purpose: practice the reviewer's writing: turn the evidence into a finding Joe can act on, and say what the teaching model's verdict does not prove.
 
 Do: run the block to collect one more piece of evidence, before and after the fix. Then write four short lines in your notes: the rule broken, the evidence (quote lines from this part and from the worked examples), the risk, and the fix. Add one sentence on what an answer from `rbac.py` does and does not prove about a real cluster.
 
@@ -762,7 +762,7 @@ ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all: Group system:servic
 --- after the fix
 ```
 
-Expected: under the first heading, one line: `ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all: Group system:serviceaccounts:portal`. Under the second heading, nothing: no binding in the fixed file lets anyone list secrets in `research` (dana's Role grants only get on `research-db`). Your finding should name `jdoe-debug` and say that the fix removed it.
+Expected: under the first heading, one line: `ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all: Group system:serviceaccounts:portal`. Under the second heading, nothing: no binding in the fixed file lets anyone list secrets in `research` (`dana`'s Role grants only get on `research-db`). Your finding should name `jdoe-debug` and say that the fix removed it.
 
 If it differs: a `FileNotFoundError` means a file is missing: rerun the worked examples in order. If the second heading names any binding that lets portal service accounts read `research` secrets, the fix is incomplete, and that belongs in your finding too.
 
@@ -956,7 +956,7 @@ dana                                         get secrets/research-db     researc
 dana                                         list secrets                research  no
 ```
 
-The real API server agrees with `rbac.py` on every question `rbac.py` was asked: portal-export can read `research-db` through `jdoe-debug`, and dana can get her one secret but not list. The third line is the one to remember: portal's `default` service account, which nobody gave anything, can list `research`'s secrets too, because the binding names the whole group `system:serviceaccounts:portal`. `delete` is `no` because `debug-read-all` grants only get, list and watch. kubectl prints `no` and exits with status 1 for a refusal, which is why `ask` ends with `|| true`.
+The real API server agrees with `rbac.py` on every question `rbac.py` was asked: portal-export can read `research-db` through `jdoe-debug`, and Dana can get her one secret but not list. The third line is the one to remember: portal's `default` service account, which nobody gave anything, can list `research`'s secrets too, because the binding names the whole group `system:serviceaccounts:portal`. `delete` is `no` because `debug-read-all` grants only get, list and watch. kubectl prints `no` and exits with status 1 for a refusal, which is why `ask` ends with `|| true`.
 
 The fourth block plays the worked example's attacker on the real cluster. A Pod named `export-shell` stands in for portal-export: same service account, but a small busybox image with a shell, since portal-export's own image is made up. `kubectl exec` reading the token file is what code execution in the Pod would do. The block then calls the API server three ways, checking its certificate with the cluster's CA from `~/.kube/config` instead of turning checks off.
 
@@ -1097,7 +1097,7 @@ Deleting cluster "m24" ...
 Deleted nodes: ["m24-control-plane"]
 ```
 
-Expected: the install block prints `kind: OK` and `kubectl: OK`. The cluster block prints `kind-m24`, a `Ready` node running `v1.37.0`, and `127.0.0.1:24443->6443/tcp`: the API server is published on this machine only. The `can-i` block says `yes` for portal-export reading and listing `research`'s secrets, `yes` for portal's `default` service account too, `no` for deleting, and for dana `yes` to get `research-db` but `no` to list. The attack block prints a token for `system:serviceaccount:portal:portal-export`, bound to `export-shell` and lasting 365 days, then `HTTP 403` for no token, `HTTP 401` for the made-up one and `HTTP 200` with the FAKE password for the stolen one. The fix block prints `no`, then `HTTP 403` for the stolen token, a new Pod with no token folder, and finally `HTTP 401` once the old Pod is gone. Then add one line to your Part 4 finding: what the real cluster confirmed, and one thing it showed that `rbac.py` never could.
+Expected: the install block prints `kind: OK` and `kubectl: OK`. The cluster block prints `kind-m24`, a `Ready` node running `v1.37.0`, and `127.0.0.1:24443->6443/tcp`: the API server is published on this machine only. The `can-i` block says `yes` for portal-export reading and listing `research`'s secrets, `yes` for portal's `default` service account too, `no` for deleting, and for Dana `yes` to get `research-db` but `no` to list. The attack block prints a token for `system:serviceaccount:portal:portal-export`, bound to `export-shell` and lasting 365 days, then `HTTP 403` for no token, `HTTP 401` for the made-up one and `HTTP 200` with the FAKE password for the stolen one. The fix block prints `no`, then `HTTP 403` for the stolen token, a new Pod with no token folder, and finally `HTTP 401` once the old Pod is gone. Then add one line to your Part 4 finding: what the real cluster confirmed, and one thing it showed that `rbac.py` never could.
 
 If it differs: `kind: command not found` or `kubectl: command not found` means the first block did not finish: rerun it. A checksum line that says `FAILED` means a download was damaged or changed: delete `~/m24lab/kind/dl` and rerun the first block, and don't install a file that failed. `running kind with rootless provider requires cgroup controllers` means systemd is not handing the `cpu` controller to your user: kind's rootless page shows the check and the fix, which needs sudo. If the second block stops without printing anything, kind's error is at the end of `~/m24lab/kind/create.log` (`tail -3 ~/m24lab/kind/create.log`). `node(s) already exist for a cluster with the name "m24"` means the cluster is still there from an earlier run: run the last block, then the second again. `bind: address already in use` for `127.0.0.1:24443` means another program has that port: `ss -ltnp | grep 24443` names it; kind cleans up after this failure, so `kind get clusters` (with `KIND_EXPERIMENTAL_PROVIDER=podman`) prints `No kind clusters found.` If `export-shell` never becomes Ready, the Events list at the end of `kubectl describe pod -n portal export-shell` says why, for example an image that could not be downloaded. If the fix block's last line says `HTTP 403` instead of `HTTP 401`, the old Pod was not deleted: `kubectl get pods -n portal` shows it.
 
@@ -1132,9 +1132,9 @@ If it differs: `kind: command not found` or `kubectl: command not found` means t
 
 **Try it answers.**
 
-1. The run printed `yes via RoleBinding research/dana-reader` for `research-db`, `no` for `portal-db` and `no` for listing. **dana's rule grants only the `get` verb, and `resourceNames` limits it to `research-db`; nothing grants her list.** Even if list were added to that rule, the documentation says a list limited by `resourceNames` is allowed only when the request names that one object with a field selector, so she still could not list everything. She can read the one secret she owns without seeing what else exists.
-2. The run printed `RoleBinding portal/jdoe-deployer -> Role deployer: User jdoe` for both questions. **Only jdoe, through his deployer Role.** No service account can change the Deployment, which is what you want after the fix.
-3. The run printed `yes via RoleBinding research/portal-debug` for listing secrets in `research` and `no` for `portal`, and `risky` flagged `debug-read-all` as used by that binding. **The RoleBinding scoped the ClusterRole to `research`, but `research` is exactly what must stay closed.** "Narrower" did not make it right: every portal service account can still read dana's secrets. Refuse it.
+1. The run printed `yes via RoleBinding research/dana-reader` for `research-db`, `no` for `portal-db` and `no` for listing. **Dana's rule grants only the `get` verb, and `resourceNames` limits it to `research-db`; nothing grants her list.** Even if list were added to that rule, the documentation says a list limited by `resourceNames` is allowed only when the request names that one object with a field selector, so she still could not list everything. She can read the one secret she owns without seeing what else exists.
+2. The run printed `RoleBinding portal/jdoe-deployer -> Role deployer: User jdoe` for both questions. **Only Joe, through his deployer Role.** No service account can change the Deployment, which is what you want after the fix.
+3. The run printed `yes via RoleBinding research/portal-debug` for listing secrets in `research` and `no` for `portal`, and `risky` flagged `debug-read-all` as used by that binding. **The RoleBinding scoped the ClusterRole to `research`, but `research` is exactly what must stay closed.** "Narrower" did not make it right: every portal service account can still read Dana's secrets. Refuse it.
 4. Compare your finding with this one. **Rule:** least privilege; no workload identity may read Secrets outside its own namespace, and no binding should go to a whole service-account group. **Evidence:** the worked example printed `get secrets research research-db yes via ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all` for portal-export, and `risky` printed `ClusterRole debug-read-all: wildcard, reads all secrets`; your Part 4 run shows which bindings let anyone list `research` secrets before and after the fix. **Risk:** anyone with code execution in any `portal` Pod can read every Secret in every namespace, including `research-db`, and on a real cluster one list call returns all their values. **Fix:** delete `jdoe-debug`; if debugging access is needed, bind a narrow Role to the named user in one namespace with an owner and an expiry; set `automountServiceAccountToken: false` on portal-export. **What the verdict proves:** `rbac.py` reads only the objects in this file and a stated subset of the rules. It ignores default and aggregated ClusterRoles, other authorizers and any binding not in the file, so its `no` does not prove `no` on a real cluster; there, someone with access would check every binding on the live cluster.
 5. The run printed `yes` for portal-export and for portal's `default` service account listing `research`'s secrets, a 365-day token bound to `export-shell`, `HTTP 403`, `HTTP 401` and `HTTP 200` for the three calls, and after the fixes `no`, `HTTP 403`, no token folder in the new Pod and `HTTP 401` for the stolen token. **The real cluster confirmed the finding: `jdoe-debug` lets any portal service account read every secret in `research`, and a token taken from a Pod reads them over the API.** It also showed what `rbac.py` could not: a service account nobody granted anything (`default`) gets the same access through the group, the stolen token was valid for a year, not an hour, and deleting the Pod is what finally killed it. Either fix alone stops this read; the review still asks for both, plus deleting any Pod whose token may have been taken.
 

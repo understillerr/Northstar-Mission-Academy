@@ -4,10 +4,10 @@
     "Privacy and data responsibilities": [
       {
         "type": "choice",
-        "prompt": "jdoe says HIPAA cannot matter because Northstar is not a hospital. What does 45 CFR 160.103 make the question turn on?",
+        "prompt": "Joe (`jdoe`) says HIPAA cannot matter because Northstar is not a hospital. What does 45 CFR 160.103 make the question turn on?",
         "options": [
           "Whether Northstar's building is licensed as a health care facility",
-          "The role Northstar holds lims-samples in, which rmorales answers",
+          "The role Northstar holds lims-samples in, which `rmorales` answers",
           "Whether any participant in the study lives in the United States",
           "The number of records, since HIPAA starts at 500 individuals"
         ],
@@ -40,7 +40,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why does the evidence record list rmorales's decision as pending?",
+        "prompt": "Why does the evidence record list `rmorales`'s decision as pending?",
         "options": [
           "The tool could not compute the SEC date without her input",
           "Her decision is stored in a separate record kept by HHS",
@@ -191,7 +191,7 @@
     "Part 4: A note for counsel": [
       {
         "type": "self",
-        "prompt": "Write three or four sentences to rmorales about the SEC row.",
+        "prompt": "Write three or four sentences to `rmorales` about the SEC row.",
         "expected": "In TT-2027-03 the materiality determination is recorded at 03:00 UTC on February 26, 2027, which is late on February 25 in New York. Counting four business days from the New York date, clocks.py gives Wednesday, March 3; counting from the UTC date gives Thursday, March 4. The scenario lists no holidays, and none falls in that range. If Item 1.05 applies, which date, time zone and filing cut-off should we plan to?",
         "explanation": "Each sentence is a fact from the files or a question; none decides coverage."
       },

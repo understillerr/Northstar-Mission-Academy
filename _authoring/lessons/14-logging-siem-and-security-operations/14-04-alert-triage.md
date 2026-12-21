@@ -7,7 +7,7 @@ concepts:
   - Triage and lifecycle
   - SOC tiers, queues, playbooks and shift handoff
 minutes: 180
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -59,7 +59,7 @@ A SOC receives far more alerts than it can investigate deeply. Most are noise, s
 
 A good triage answers four questions, usually in this order, using the alert itself and quick lookups (the SIEM search, the asset inventory, the change calendar):
 
-1. **Is it real?** Does the evidence show the activity the rule claims? Is the data trustworthy (source healthy, time correct, not a duplicate, as in Lesson 14.2)?
+1. **Is it real?** Does the evidence show the activity the rule claims? Is the data trustworthy (source healthy, time correct, not a duplicate, as in [The collection pipeline](lesson:log-pipeline))?
 2. **What does it affect?** Which host, user and data, and how important are they?
 3. **Is it expected?** Is there a change record, a known administrator task, a scheduled scan, a test?
 4. **What next?** Close with a reason, gather more evidence, or escalate now.
@@ -70,18 +70,18 @@ Rules carry a severity, but severity alone isn't urgency. The same "admin group 
 
 When triage or investigation ends, the alert gets a recorded outcome. An **alert disposition** is the recorded conclusion for an alert: typically true positive (escalated or handled), false positive, benign true positive, or duplicate, with the evidence that supports it. Two kinds are easy to confuse:
 
-- A false positive, from Lesson 6.6, is an alert on harmless activity that didn't actually happen the way the rule thought: the rule matched the wrong thing.
+- A false positive, from [Intrusion detection and prevention](lesson:ids-ips), is an alert on harmless activity that didn't actually happen the way the rule thought: the rule matched the wrong thing.
 - A **benign true positive** is an alert that correctly detected the activity it was written for, but the activity was authorized or expected, such as an administrator's approved change or a scheduled security test.
 
-The difference matters for tuning. A false positive means the rule is wrong and should be fixed. A benign true positive means the rule is right, and the fix (if any) is an exception tied to a change record, never silencing the rule. Measuring a rule's accuracy precisely is Lesson 15.3's subject.
+The difference matters for tuning. A false positive means the rule is wrong and should be fixed. A benign true positive means the rule is right, and the fix (if any) is an exception tied to a change record, never silencing the rule. Measuring a rule's accuracy precisely is [Measuring a detection: precision and recall](lesson:precision-and-recall)'s subject.
 
 Products name these outcomes differently. Microsoft Sentinel, for example, closes an incident as True Positive (suspicious activity), Benign Positive (suspicious but expected), False Positive (incorrect alert logic, or incorrect data) or Undetermined. Undetermined is an honest outcome when the evidence runs out; it isn't a false positive. Whatever the labels, the questions are the same: did the activity happen as the rule describes, and was it authorized?
 
-An alert's life looks like this: *new* (in the queue), *acknowledged* (someone owns it), *in triage*, then either *closed* with a disposition, or *escalated* to an investigation, which may become an incident under the response process in Lesson 16.1. Okta's alert went from new to escalated in 28 minutes. Its weakness was afterwards: an escalated case needs an owner and a next check date, or it can sit "with the vendor" for two months.
+An alert's life looks like this: *new* (in the queue), *acknowledged* (someone owns it), *in triage*, then either *closed* with a disposition, or *escalated* to an investigation, which may become an incident under the response process in *Preparing for incidents*. Okta's alert went from new to escalated in 28 minutes. Its weakness was afterward: an escalated case needs an owner and a next check date, or it can sit "with the vendor" for two months.
 
 ### Worked example: ranking Northstar's queue
 
-Northstar's overnight queue has seven alerts. Their times are in UTC, like every normalized event since Lesson 14.2; Northstar is in Phoenix (UTC-7 all year), so 09:15 UTC is 02:15 local, in the middle of jlee's night shift. This teaching model scores each alert as rule severity (1 to 3) times asset criticality (1 to 3, from the asset list) times the rule's confidence (0 to 1), and maps scores to P1 (5 and above), P2 (3 to just under 5) and P3 (below 3). The alerts and scores are made up for this lesson; real SOCs tune the weights to their own environment.
+Northstar's overnight queue has seven alerts. Their times are in UTC, like every normalized event since [The collection pipeline](lesson:log-pipeline); Northstar is in Phoenix (UTC-7 all year), so 09:15 UTC is 02:15 local, in the middle of Jordan Lee's (`jlee`) night shift. This teaching model scores each alert as rule severity (1 to 3) times asset criticality (1 to 3, from the asset list) times the rule's confidence (0 to 1), and maps scores to P1 (5 and above), P2 (3 to just under 5) and P3 (below 3). The alerts and scores are made up for this lesson; real SOCs tune the weights to their own environment.
 
 **Linux**
 
@@ -136,7 +136,7 @@ The picture draws each alert's score to scale against the P1 and P2 cut-offs.
 
 ![The seven alerts in Northstar's overnight queue, scored as severity times asset criticality times confidence and drawn to scale. A-306, the admin group change on dc02, scores 8.1 and A-301, Office starting PowerShell on ws07, 5.4: both P1, at 5 and above. A-303 scores 3.6 and A-305 3.2: P2, from 3 to just under 5. A-307 scores 2.0, A-302 1.5 and A-304, the printer, 1.4: P3, below 3.](assets/14-04-queue-scores.svg)
 
-The queue is now in the order jlee, the night-shift analyst, should work it. A change to an admin group on a domain controller (A-306) comes first, because a domain controller is the most critical kind of asset and the rule is reliable. Office starting PowerShell on jlee's own workstation (A-301), the alert you met in Lesson 14.3, is also P1. A port scan from the lab printer (A-304) comes last: it's real-looking, but the printer has little to lose. Notice that the alert generated earliest isn't first. Queues are worked by priority, not arrival.
+The queue is now in the order Jordan, the night-shift analyst, should work it. A change to an admin group on a domain controller (A-306) comes first, because a domain controller is the most critical kind of asset and the rule is reliable. Office starting PowerShell on Jordan's own workstation (A-301), the alert you met in [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), is also P1. A port scan from the lab printer (A-304) comes last: it's real-looking, but the printer has little to lose. Notice that the alert generated earliest isn't first. Queues are worked by priority, not arrival.
 
 Here's how the script does it. `json.load(open(sys.argv[1]))` reads the whole asset file as one JSON object, a dictionary from host name to criticality. The queue is JSON Lines, one JSON object per line, so the next line reads it with `json.loads(l)` once per line. `crit.get(a['host'], 1)` looks up the host's criticality and returns 1 if the host isn't in the list. That default is a teaching shortcut with a real danger: a new server nobody added to the asset list is scored as the least important asset in the building. A real SOC treats an unknown asset as a finding in itself and ranks it as if it were critical until someone checks; Try it part 2 shows the effect.
 
@@ -146,26 +146,26 @@ The multiplication and the cut-offs at 5 and 3 are this lesson's choice, not a s
 
 ### Worked example: choosing dispositions
 
-jlee triages three alerts. No tool is needed; the reasoning is the skill.
+Jordan triages three alerts. No tool is needed; the reasoning is the skill.
 
 | Alert | What triage found | Disposition |
 | --- | --- | --- |
-| A-306: jdoe added to Domain Admins on dc02 | Change record CHG-1043 approves jdoe's temporary admin rights for an overnight DC upgrade window, 09:00 to 12:00 UTC (02:00 to 05:00 in Phoenix). The change came from jdoe's PAW, through the jump host, at 09:21. | **Benign true positive.** The rule worked; the change was authorized. Close it with the change ID, and add a check that the rights are removed at 12:00. |
+| A-306: `jdoe` added to Domain Admins on dc02 | Change record CHG-1043 approves `jdoe`'s temporary admin rights for an overnight DC upgrade window, 09:00 to 12:00 UTC (02:00 to 05:00 in Phoenix). The change came from `jdoe`'s PAW, through the jump host, at 09:21. | **Benign true positive.** The rule worked; the change was authorized. Close it with the change ID, and add a check that the rights are removed at 12:00. |
 | A-304: port scan from lab-printer | The flagged traffic is the print server polling the printer's status on ports 9100 and 515 every night at 09:19 UTC. The rule counted the printer's replies as connections the printer started; the printer itself contacted no other host. | **False positive.** No scan happened: the rule matched the wrong thing by reading replies as outgoing connections. Close it and ask the detection team to fix the rule so it counts only connections the host starts. |
-| A-301: outlook.exe started PowerShell with an encoded command on ws07 | jlee hasn't run scripts from Outlook before; the command is encoded; the next alert on ws07 (A-305) shows a five-minute beacon to a new address (a connection repeated on a fixed timer, a common sign of command and control from [From foothold to impact](lesson:attack-progression)). | **True positive, escalate now.** Enough evidence to act: isolate ws07 with EDR and hand the case to Tier 2 with the evidence above. |
+| A-301: outlook.exe started PowerShell with an encoded command on ws07 | `jlee` hasn't run scripts from Outlook before; the command is encoded; the next alert on ws07 (A-305) shows a five-minute beacon to a new address (a connection repeated on a fixed timer, a common sign of command and control from [From foothold to impact](lesson:attack-progression)). | **True positive, escalate now.** Enough evidence to act: isolate ws07 with EDR and hand the case to Tier 2 with the evidence above. |
 
 The first row is the one beginners close wrongly in both directions: either they call it a false positive and tune the rule away, or they escalate an approved change. The change record decides it. And the A-306 disposition still includes a follow-up check, because "temporary admin rights" is exactly the kind of exception that quietly becomes permanent.
 
-The A-301 row also takes an action: isolating ws07 is containment, not triage, so the playbook must say in advance that Tier 1 may do it without waiting for approval, and for which alerts. EDR isolation (Lesson 14.3) blocks the host's network traffic, except its connection to the EDR service, and leaves it running. That protects evidence: RFC 3227, the classic guide to collecting evidence, ranks memory as more volatile than disk and says "Don't shutdown until you've completed evidence collection." Isolation still has a cost. It stops the user's work, and the same RFC warns that cutting a system off from the network can set off code written to destroy evidence when the connection is lost. That's why the playbook decides, in advance, which alerts justify it. Choosing between containment options is Lesson 16.3's subject.
+The A-301 row also takes an action: isolating ws07 is containment, not triage, so the playbook must say in advance that Tier 1 may do it without waiting for approval, and for which alerts. EDR isolation ([SIEM, EDR, NDR and XDR](lesson:siem-and-edr)) blocks the host's network traffic, except its connection to the EDR service, and leaves it running. That protects evidence: RFC 3227, the classic guide to collecting evidence, ranks memory as more volatile than disk and says "Don't shutdown until you've completed evidence collection." Isolation still has a cost. It stops the user's work, and the same RFC warns that cutting a system off from the network can set off code written to destroy evidence when the connection is lost. That's why the playbook decides, in advance, which alerts justify it. Choosing between containment options is *Containment decisions*'s subject.
 
 ### Before you close an alert as benign
 
 Closing is the riskiest triage decision, because a closed alert gets no second look. CISA's federal incident response playbooks ask for procedures to "deconflict potential incidents with authorized activity", and NIST SP 800-61r3 says to apply incident criteria while considering known false positives. Before you close an alert as a benign true positive, check that:
 
 - **The record matches every detail.** The change record, ticket or test plan names the same account, the same asset, the same action and a window that covers the event time. Compare times in one zone: CHG-1043 is written in UTC, like the alert. A record for a different program, host or day doesn't count.
-- **The activity stayed inside what was approved.** jdoe was approved to join Domain Admins. Adding a second account, or working from a laptop instead of the PAW, falls outside it.
+- **The activity stayed inside what was approved.** Joe Doe (`jdoe`) was approved to join Domain Admins. Adding a second account, or working from a laptop instead of the PAW, falls outside it.
 - **Nothing nearby points the other way.** Look at the same user and host in the minutes around the alert. An approved change on a host that also raised an alert like A-301 isn't routine.
-- **The data can be trusted.** The source was healthy and its clock right (Lesson 14.2); a wrong clock can move an event into or out of a change window.
+- **The data can be trusted.** The source was healthy and its clock right ([The collection pipeline](lesson:log-pipeline)); a wrong clock can move an event into or out of a change window.
 - **The evidence is written down.** The disposition names the record and what you checked, so a reviewer can repeat it.
 
 If any check fails, it isn't benign yet: keep investigating or escalate. If the evidence runs out, record it as undetermined where your process allows that and say what's missing; never close an alert as benign to empty the queue.
@@ -192,13 +192,13 @@ Many SOCs organize work in levels. A **SOC tier** is a level of a SOC's escalati
 
 **Escalation** is formally handing an alert or case to a higher tier, a specialist team or management, with the evidence gathered so far, because it needs more expertise, authority or urgency than the current owner has. Good escalation is a transfer of ownership, not a forwarded email: the receiver acknowledges it, and the sender knows who has it. The criteria are written down before they're needed. NIST's incident response guide, SP 800-61 Revision 3 (2025), says incidents are declared when adverse events meet defined incident criteria, and that escalation generally means increasing the resources or time frames given to an incident. NIST uses a separate word, elevation, for bringing in a higher level of management; many SOCs call both escalation, as this lesson does. A playbook line that starts "escalate if" is that criterion, written where the analyst will find it.
 
-Small teams like Northstar's often don't have three tiers. The functions still exist; jlee simply wears more than one hat, and pwalsh reviews their closed alerts.
+Small teams like Northstar's often don't have three tiers. The functions still exist; Jordan simply wears more than one hat, and Pat Walsh (`pwalsh`) reviews their closed alerts.
 
 ### Playbooks and service levels
 
-A **playbook** is a documented, step-by-step procedure for handling a specific type of alert or situation: what to check, what evidence to collect, what actions are allowed, when to escalate and to whom. A playbook for "Office app started PowerShell" might say: check the parent process and command line in EDR, check the user's recent sign-ins, search for other hosts contacting the same address, and if two of three are suspicious, isolate the host and escalate to Tier 2. Playbooks make triage consistent across analysts and shifts, and they're the starting point for automation in Lesson 14.6.
+A **playbook** is a documented, step-by-step procedure for handling a specific type of alert or situation: what to check, what evidence to collect, what actions are allowed, when to escalate and to whom. A playbook for "Office app started PowerShell" might say: check the parent process and command line in EDR, check the user's recent sign-ins, search for other hosts contacting the same address, and if two of three are suspicious, isolate the host and escalate to Tier 2. Playbooks make triage consistent across analysts and shifts, and they're the starting point for automation in *Automation and SOAR*.
 
-Queues have time targets. A service level for a SOC queue typically sets how fast an alert of each priority must be acknowledged and resolved, for example P1 within 15 minutes, P2 within an hour, P3 within four hours. These are the SLO idea from Lesson 13.4 applied to people. Many SOCs call them SLAs (service level agreements) even when they're internal targets; strictly, an agreement is a commitment to a customer, often in a contract. The next example's output uses the short label SLA for Northstar's targets. Measuring them shows where the process breaks, as the next example does.
+Queues have time targets. A service level for a SOC queue typically sets how fast an alert of each priority must be acknowledged and resolved, for example P1 within 15 minutes, P2 within an hour, P3 within four hours. These are the SLO idea from [Availability and graceful degradation](lesson:availability) applied to people. Many SOCs call them SLAs (service level agreements) even when they're internal targets; strictly, an agreement is a commitment to a customer, often in a contract. The next example's output uses the short label SLA for Northstar's targets. Measuring them shows where the process breaks, as the next example does.
 
 Averaged over many alerts, time to acknowledge becomes mean time to acknowledge (MTTA). Teams also report mean time to detect (MTTD, from when the activity began to the first alert) and mean time to respond or resolve (MTTR; the R is used both ways, so check which one a report means). A single very slow alert pulls a mean up, and alerts nobody has acknowledged are left out of it entirely, so read these numbers with the queue beside them.
 
@@ -208,7 +208,7 @@ The most dangerous moment in a SOC is the end of a shift. A shift handoff is a h
 
 ### Worked example: measuring the queue
 
-Here is what happened to the seven alerts by the end of jlee's night shift at 13:00 UTC, which is 06:00 in Phoenix, when the day shift takes over. The record is made up for this lesson. A `jq` command measures time to acknowledge against Northstar's service levels (P1 15 minutes, P2 60, P3 240) and flags breaches; for alerts nobody acknowledged, it measures how long they've been waiting at 13:00.
+Here is what happened to the seven alerts by the end of Jordan's night shift at 13:00 UTC, which is 06:00 in Phoenix, when the day shift takes over. The record is made up for this lesson. A `jq` command measures time to acknowledge against Northstar's service levels (P1 15 minutes, P2 60, P3 240) and flags breaches; for alerts nobody acknowledged, it measures how long they've been waiting at 13:00.
 
 **Linux**
 
@@ -242,7 +242,7 @@ A-302 P3  still waiting after 223 min (SLA 240)
 A-307 P3  acknowledged after 18 min (SLA 240)
 ```
 
-The real attack (A-301) was picked up in 4 minutes. But two alerts breached: the domain controller change (A-306) waited 37 minutes because jlee was busy with A-301 and A-305, and the jump host's new scheduled task (A-303) waited 81 minutes. With one analyst and two P1s at once, a 15-minute target can't be met; that's a staffing or escalation-path finding, not a personal failing, and it's exactly the kind of evidence a SOC lead needs. A-302 hasn't breached yet, but its 240 minutes run out at 13:16, 16 minutes into the next shift, unless someone picks it up.
+The real attack (A-301) was picked up in 4 minutes. But two alerts breached: the domain controller change (A-306) waited 37 minutes because Jordan was busy with A-301 and A-305, and the jump host's new scheduled task (A-303) waited 81 minutes. With one analyst and two P1s at once, a 15-minute target can't be met; that's a staffing or escalation-path finding, not a personal failing, and it's exactly the kind of evidence a SOC lead needs. A-302 hasn't breached yet, but its 240 minutes run out at 13:16, 16 minutes into the next shift, unless someone picks it up.
 
 Here's how the filter works. `-r` prints plain text instead of JSON strings in quotes. `--argjson sla '{...}'` hands the filter a JSON object as the variable `$sla`, so `$sla[.priority]` looks up the target for this alert's priority (15 for P1). `def mins(a; b): ...;` defines a small helper function with two arguments. Inside it, `fromdateiso8601` turns a time written exactly like `2026-11-05T09:15:03Z` into a count of seconds since January 1, 1970 UTC, so subtracting two of them gives the seconds between. `/ 60` turns that into minutes and `floor` drops the fraction, so 4 minutes 37 seconds becomes 4. `if .acked then ... else ... end` uses the acknowledgment time if there is one (a null counts as false) or the fixed shift-end time 13:00 if there isn't. `... as $m` saves the result under the name `$m` for the rest of the filter. The output line is one string, and each `\(...)` inside it is replaced by the value of the expression in the parentheses: that's jq's string interpolation.
 
@@ -293,10 +293,10 @@ python3 handoff.py worked.jsonl
 - A-307 (P3): benign true positive
 ```
 
-The draft is a start, not the handoff. jlee still has to do three things a script can't:
+The draft is a start, not the handoff. Jordan still has to do three things a script can't:
 
-- **Reassign.** A-301 and A-305 are escalated but still list jlee as owner; they're going home. Each needs a named owner on the next shift (or in Tier 2) who acknowledges it.
-- **Add next actions.** "Escalated" says nothing about what's next. A good line reads: "A-301: ws07 isolated at 09:31; Tier 2 (pwalsh) scoping fs01 access; next check 14:00."
+- **Reassign.** A-301 and A-305 are escalated but still list Jordan as owner; they're going home. Each needs a named owner on the next shift (or in Tier 2) who acknowledges it.
+- **Add next actions.** "Escalated" says nothing about what's next. A good line reads: "A-301: ws07 isolated at 09:31; Tier 2 (`pwalsh`) scoping fs01 access; next check 14:00."
 - **Fix the orphan.** A-302 has no owner at all and will breach at 13:16. The handoff must give it one.
 
 And one closed item needs a follow-up: A-306's temporary admin rights end at 12:00. Did they? The handoff should say "checked at 12:05, removed" or carry it forward as open.
@@ -338,9 +338,9 @@ You need `assets.json`, `queue.jsonl`, `triage.py`, `worked.jsonl` and `handoff.
 
 **Part 1: Re-rate the printer.**
 
-**Purpose:** see that asset criticality alone can change an alert's priority.
+Purpose: see that asset criticality alone can change an alert's priority.
 
-**Do:** suppose the lab printer is the one in the room where research samples are labeled, and Northstar rates it critical. Make a copy of the asset list with that one value changed, then score the queue against it. In the filter, `.["lab-printer"] = 3` sets the key `lab-printer` to 3; the key needs the quoted form in brackets because it contains a hyphen. `grep A-304` keeps only that alert's line.
+Do: suppose the lab printer is the one in the room where research samples are labeled, and Northstar rates it critical. Make a copy of the asset list with that one value changed, then score the queue against it. In the filter, `.["lab-printer"] = 3` sets the key `lab-printer` to 3; the key needs the quoted form in brackets because it contains a hyphen. `grep A-304` keeps only that alert's line.
 
 **Linux**
 
@@ -353,15 +353,15 @@ jq '.["lab-printer"] = 3' assets.json > assets-v2.json
 python3 triage.py assets-v2.json queue.jsonl | grep A-304
 ```
 
-**Expected:** one line for A-304. Note its score and priority and compare them with the worked example, where it was P3 with 1.4.
+Expected: one line for A-304. Note its score and priority and compare them with the worked example, where it was P3 with 1.4.
 
-**If it differs:** if nothing prints, run `cat assets-v2.json`; a jq error leaves the file empty, so check the quotes in the filter. If jq is missing, use the captured line in the answer.
+If it differs: if nothing prints, run `cat assets-v2.json`; a jq error leaves the file empty, so check the quotes in the filter. If jq is missing, use the captured line in the answer.
 
 **Part 2: Find the asset the model forgets.**
 
-**Purpose:** see what the scorer does with a host that isn't in the asset list, and decide what to fix.
+Purpose: see what the scorer does with a host that isn't in the asset list, and decide what to fix.
 
-**Do:** a new domain controller, dc03, went live last week, but nobody added it to `assets.json`. An alert arrives for it. Copy the queue, append the new alert with a heredoc and rank the queue again. Then add dc03 to a copy of the asset list and rank once more. `cp` makes a fresh copy each time you run the block, and `>>` appends to the copy instead of overwriting it.
+Do: a new domain controller, dc03, went live last week, but nobody added it to `assets.json`. An alert arrives for it. Copy the queue, append the new alert with a heredoc and rank the queue again. Then add dc03 to a copy of the asset list and rank once more. `cp` makes a fresh copy each time you run the block, and `>>` appends to the copy instead of overwriting it.
 
 **Linux**
 
@@ -394,15 +394,15 @@ P3  A-304  score  1.4  lab-printer Port scan from inside                -
 P1  A-308  score  8.1  dc03        Admin group membership changed       svc-deploy
 ```
 
-**Expected:** the first run lists eight alerts; find A-308 and note where it ranks. The last line shows A-308 again, scored with dc03 rated critical. Work out both scores by hand from the formula and check they match. Then decide: what should change so this can't happen silently next time?
+Expected: the first run lists eight alerts; find A-308 and note where it ranks. The last line shows A-308 again, scored with dc03 rated critical. Work out both scores by hand from the formula and check they match. Then decide: what should change so this can't happen silently next time?
 
-**If it differs:** if A-308 is missing, the heredoc didn't finish: `EOF` must be alone on its line. If you see a `JSONDecodeError`, compare the alert line with the block above character by character.
+If it differs: if A-308 is missing, the heredoc didn't finish: `EOF` must be alone on its line. If you see a `JSONDecodeError`, compare the alert line with the block above character by character.
 
 **Part 3: Measure the queue at 13:30.**
 
-**Purpose:** see an unowned alert breach, and learn to rerun a measurement for a different time without editing the filter by hand.
+Purpose: see an unowned alert breach, and learn to rerun a measurement for a different time without editing the filter by hand.
 
-**Do:** save the worked example's filter in a file, with the shift-end time replaced by a variable `$now` that you pass in with `--arg` (which passes text, where `--argjson` passes JSON). `-f ack.jq` tells jq to read the filter from that file. Run it first for 13:00, which must reproduce the worked example, then for 13:30, as if nobody had picked up A-302 by then.
+Do: save the worked example's filter in a file, with the shift-end time replaced by a variable `$now` that you pass in with `--arg` (which passes text, where `--argjson` passes JSON). `-f ack.jq` tells jq to read the filter from that file. Run it first for 13:00, which must reproduce the worked example, then for 13:30, as if nobody had picked up A-302 by then.
 
 **Linux**
 
@@ -438,15 +438,15 @@ A-302 P3  still waiting after 253 min (SLA 240)  BREACH
 A-307 P3  acknowledged after 18 min (SLA 240)
 ```
 
-**Expected:** the first seven lines match the worked example's output exactly. In the second seven, only one line changes. Which one, and why don't the others change?
+Expected: the first seven lines match the worked example's output exactly. In the second seven, only one line changes. Which one, and why don't the others change?
 
-**If it differs:** if the first seven lines don't match the worked example, `worked.jsonl` or `ack.jq` has changed; rerun the worked example's block and this part's block. An error mentioning `$now` or `$sla` means one of the `--arg` or `--argjson` options is missing.
+If it differs: if the first seven lines don't match the worked example, `worked.jsonl` or `ack.jq` has changed; rerun the worked example's block and this part's block. An error mentioning `$now` or `$sla` means one of the `--arg` or `--argjson` options is missing.
 
 **Part 4: Compute MTTA and see what it hides.**
 
-**Purpose:** compute a queue metric and judge what it leaves out.
+Purpose: compute a queue metric and judge what it leaves out.
 
-**Do:** `-s` (slurp) reads every line of the file into one array, so the filter can work across all alerts at once. `.[]` takes the alerts one by one, `select(.acked)` keeps only those with an acknowledgment time, and the square brackets around the whole expression collect the results back into an array of minutes. `add` sums the array and `length` counts it. The second command lists the IDs of alerts nobody acknowledged.
+Do: `-s` (slurp) reads every line of the file into one array, so the filter can work across all alerts at once. `.[]` takes the alerts one by one, `select(.acked)` keeps only those with an acknowledgment time, and the square brackets around the whole expression collect the results back into an array of minutes. `add` sums the array and `length` counts it. The second command lists the IDs of alerts nobody acknowledged.
 
 **Linux**
 
@@ -469,15 +469,15 @@ jq -s '[.[] | select(.acked == null) | .id]' worked.jsonl
 ]
 ```
 
-**Expected:** a small JSON object with the number of acknowledged alerts and their mean time to acknowledge in whole minutes, then a list of unacknowledged IDs. Decide: if you reported only the MTTA to the SOC lead, what would they not see?
+Expected: a small JSON object with the number of acknowledged alerts and their mean time to acknowledge in whole minutes, then a list of unacknowledged IDs. Decide: if you reported only the MTTA to the SOC lead, what would they not see?
 
-**If it differs:** if `acknowledged` isn't 6, `worked.jsonl` has changed; rebuild it from the worked example. Without `-s`, jq runs the filter on each line separately and `add` fails.
+If it differs: if `acknowledged` isn't 6, `worked.jsonl` has changed; rebuild it from the worked example. Without `-s`, jq runs the filter on each line separately and `add` fails.
 
 **Part 5: Make the call.**
 
-**Purpose:** practise the analyst's decision, not the script.
+Purpose: practice the analyst's decision, not the script.
 
-**Do:** three more alerts reach jlee's queue. For each one, write down the disposition (or why it can't have one yet), whether you close or escalate and to whom, what evidence you'd collect next, and what, if anything, should be tuned.
+Do: three more alerts reach Jordan's queue. For each one, write down the disposition (or why it can't have one yet), whether you close or escalate and to whom, what evidence you'd collect next, and what, if anything, should be tuned.
 
 | Alert | What triage found |
 | --- | --- |
@@ -485,15 +485,15 @@ jq -s '[.[] | select(.acked == null) | .id]' worked.jsonl
 | A-310: "Regular connections to one address" on ws07 | Same host, rule, event time (09:20:41) and source event ID as A-305. It reached the SIEM at 11:05, after the log forwarder on ws07 reconnected. |
 | A-311: "New scheduled task" on fs01, created by the backup service account | Change record CHG-0988 from last month installed the backup agent with a nightly task. This task runs C:\Users\Public\b.exe, not the agent's installed program, and was created at 10:52 UTC, outside any change window. |
 
-**Expected:** three short written decisions, each naming the evidence it rests on.
+Expected: three short written decisions, each naming the evidence it rests on.
 
-**If it differs:** if you closed A-311 because a change record exists, reread "Before you close an alert as benign": a record only decides the case when its details match.
+If it differs: if you closed A-311 because a change record exists, reread "Before you close an alert as benign": a record only decides the case when its details match.
 
 **Part 6: Finish the handoff.**
 
-**Purpose:** turn the draft into a handoff that leaves nothing unowned.
+Purpose: turn the draft into a handoff that leaves nothing unowned.
 
-**Do:** count the open items with no owner, then save the draft to a file and rewrite it in any text editor (for example `nano handoff-final.md`) as jlee should leave it.
+Do: count the open items with no owner, then save the draft to a file and rewrite it in any text editor (for example `nano handoff-final.md`) as `jlee` should leave it.
 
 **Linux**
 
@@ -506,25 +506,25 @@ python3 handoff.py worked.jsonl | grep -c NONE
 python3 handoff.py worked.jsonl > handoff-final.md
 ```
 
-**Expected:** the first command prints a single number, the count of lines containing NONE. Your rewritten handoff gives every open item a named owner on the day shift, its state, what's been done with times, and a next action with a check time.
+Expected: the first command prints a single number, the count of lines containing NONE. Your rewritten handoff gives every open item a named owner on the day shift, its state, what's been done with times, and a next action with a check time.
 
-**If it differs:** if the count is 0, `worked.jsonl` was edited; rebuild it from the worked example. If your rewrite still says just "escalated" anywhere, add who has it and what happens next.
+If it differs: if the count is 0, `worked.jsonl` was edited; rebuild it from the worked example. If your rewrite still says just "escalated" anywhere, add who has it and what happens next.
 
 **Part 7: Write a playbook.**
 
-**Purpose:** write down the steps so the next analyst handles A-303 the same way.
+Purpose: write down the steps so the next analyst handles A-303 the same way.
 
-**Do:** write a five-step playbook for alert A-303 ("New scheduled task" on the jump host). Include what to check, which change records to look for, when to close as a benign true positive, and when to escalate.
+Do: write a five-step playbook for alert A-303 ("New scheduled task" on the jump host). Include what to check, which change records to look for, when to close as a benign true positive, and when to escalate.
 
-**Expected:** five numbered steps, each one an action an analyst can do, with a clear close condition and a clear escalate condition.
+Expected: five numbered steps, each one an action an analyst can do, with a clear close condition and a clear escalate condition.
 
-**If it differs:** if a step says "investigate" without saying what to look at, replace it with the specific field, log or record to check.
+If it differs: if a step says "investigate" without saying what to look at, replace it with the specific field, log or record to check.
 
 **Part 8: Triage real IDS alerts in Security Onion.**
 
-**Purpose:** triage alerts that a real IDS raised, using its alerts, its network logs and the packets themselves, and see that a rule's severity label isn't the verdict. Security Onion is a free platform for network security monitoring and log management from Security Onion Solutions. It runs Suricata, an IDS, and Zeek, which writes a log line for each connection, web request and DNS lookup it sees; it stores the results in Elasticsearch and shows them in its web console, SOC. Its Import install type does this for capture files you upload instead of live traffic.
+Purpose: triage alerts that a real IDS raised, using its alerts, its network logs and the packets themselves, and see that a rule's severity label isn't the verdict. Security Onion is a free platform for network security monitoring and log management from Security Onion Solutions. It runs Suricata, an IDS, and Zeek, which writes a log line for each connection, web request and DNS lookup it sees; it stores the results in Elasticsearch and shows them in its web console, SOC. Its Import install type does this for capture files you upload instead of live traffic.
 
-**Do:** first install Security Onion in a VirtualBox VM as the PC & lab setup page "Security Onion" shows, choosing **IMPORT** in Setup. Its check ends with you signed in to SOC at `https://192.168.56.120` in Chrome or Edge on Windows, with **Grid** showing the node as OK. Part 8 needs none of the earlier files. Then:
+Do: first install Security Onion in a VirtualBox VM as the PC & lab setup page "Security Onion" shows, choosing **IMPORT** in Setup. Its check ends with you signed in to SOC at `https://192.168.56.120` in Chrome or Edge on Windows, with **Grid** showing the node as OK. Part 8 needs none of the earlier files. Then:
 
 1. In WSL2, build the capture. The script writes a small, made-up capture: three web requests to a diagnostics page on a lab web server, web03 (10.14.20.15), and one DNS lookup, on December 1, 2026 between 14:05 and 14:14 UTC. No real host is involved, and the script uses only Python's standard library. Change `<you>` to your Windows user name, the folder under `C:\Users`:
 
@@ -647,17 +647,17 @@ event.dataset:zeek.dns | groupby source.ip dns.query.name dns.answers.name
 
 8. Shut the VM down as the setup page's Save and stop section shows.
 
-**Expected:** step 1 prints `wrote so-lab.pcap 29 packets`, the SHA-256 `da4717badb2a0c12913bf0c1614eca9e20363c3ec9105543af7b2e802bfae64e` and the MD5 `4c6c7e0d01d47a34d4d13378e90f6121`. In step 2 a status message appears, then a link to the import's logs. In step 3, Alerts shows 5 alerts in 5 groups, all from Suricata: **ET ATTACK_RESPONSE Output of id command from HTTP server**, **ET ATTACK_RESPONSE Possible /etc/passwd via HTTP (linux style)**, **ET HUNTING Suspicious Fake Windows User-Agent in HTTP Header** (the only high one), **ET WEB_SERVER /etc/passwd Detected in URI** and **GPL ATTACK_RESPONSE id check returned root**. SOC shows times in your browser's time zone: the course's run, at UTC-7, showed 07:05:00 for the first and 07:12:30 to 07:12:41 for the others, which is 14:05:00 and 14:12:30 to 14:12:41 UTC. In step 4 the GPL alert's decoded bytes end with `uid=0(root) gid=0(root) groups=0(root)`, and its fields include `event.imported` true and `import.id`, the capture's MD5. In step 5 the HTTP query gives three rows and the DNS query one. In step 6 the job page shows 9 packets between 203.0.113.66 and 10.14.20.15 port 80. Write down who attacked, what they ran, what came back, what web03 did next, and why the high alert fired.
+Expected: step 1 prints `wrote so-lab.pcap 29 packets`, the SHA-256 `da4717badb2a0c12913bf0c1614eca9e20363c3ec9105543af7b2e802bfae64e` and the MD5 `4c6c7e0d01d47a34d4d13378e90f6121`. In step 2 a status message appears, then a link to the import's logs. In step 3, Alerts shows 5 alerts in 5 groups, all from Suricata: **ET ATTACK_RESPONSE Output of id command from HTTP server**, **ET ATTACK_RESPONSE Possible /etc/passwd via HTTP (linux style)**, **ET HUNTING Suspicious Fake Windows User-Agent in HTTP Header** (the only high one), **ET WEB_SERVER /etc/passwd Detected in URI** and **GPL ATTACK_RESPONSE id check returned root**. SOC shows times in your browser's time zone: the course's run, at UTC-7, showed 07:05:00 for the first and 07:12:30 to 07:12:41 for the others, which is 14:05:00 and 14:12:30 to 14:12:41 UTC. In step 4 the GPL alert's decoded bytes end with `uid=0(root) gid=0(root) groups=0(root)`, and its fields include `event.imported` true and `import.id`, the capture's MD5. In step 5 the HTTP query gives three rows and the DNS query one. In step 6 the job page shows 9 packets between 203.0.113.66 and 10.14.20.15 port 80. Write down who attacked, what they ran, what came back, what web03 did next, and why the high alert fired.
 
-**If it differs:** if the SHA-256 differs, the script was pasted incompletely: delete `makepcap.py` and paste the whole block again. If `cp` says there's no such directory, `<you>` is wrong: `ls /mnt/c/Users` lists the names. If Alerts shows 0, wait another minute, then check the time range: the events are from December 2026, not today. If Grid shows a fault with "System appears to be restarting", the VM started only minutes ago: in the course's run the services took about 8 minutes after boot, so wait and reload. If the upload says the file was already imported, Security Onion knows it by its MD5 and its alerts are already there. If the browser says the connection isn't private, that's the certificate Setup made for itself: the setup page says what to check. Rule names, IDs and severities come from the rule sets in your version, so a newer one may show different names or counts: compare by what each rule matched.
+If it differs: if the SHA-256 differs, the script was pasted incompletely: delete `makepcap.py` and paste the whole block again. If `cp` says there's no such directory, `<you>` is wrong: `ls /mnt/c/Users` lists the names. If Alerts shows 0, wait another minute, then check the time range: the events are from December 2026, not today. If Grid shows a fault with "System appears to be restarting", the VM started only minutes ago: in the course's run the services took about 8 minutes after boot, so wait and reload. If the upload says the file was already imported, Security Onion knows it by its MD5 and its alerts are already there. If the browser says the connection isn't private, that's the certificate Setup made for itself: the setup page says what to check. Rule names, IDs and severities come from the rule sets in your version, so a newer one may show different names or counts: compare by what each rule matched.
 
 **Part 9: Ask the queue the same questions in KQL and SPL.**
 
-**Purpose:** ask three questions about this lesson's queue in the two query languages SIEMs use most, run each in a real engine, and check that the answers agree. Kusto Query Language (KQL) is the language of Microsoft Sentinel and Defender; Search Processing Language (SPL) is Splunk's. Both read the same way: a source, then a pipeline of steps joined by `|`. Lesson 15.1, [Event search, joins and time windows](lesson:event-search), teaches both properly; here you meet them on a queue you already know, so you can judge every answer. The same question can still come back different, because each engine stores your data in its own way. Spotting that is the skill.
+Purpose: ask three questions about this lesson's queue in the two query languages SIEMs use most, run each in a real engine, and check that the answers agree. Kusto Query Language (KQL) is the language of Microsoft Sentinel and Defender; Search Processing Language (SPL) is Splunk's. Both read the same way: a source, then a pipeline of steps joined by `|`. *Searching and correlating events*, [Event search, joins and time windows](lesson:event-search), teaches both properly; here you meet them on a queue you already know, so you can judge every answer. The same question can still come back different, because each engine stores your data in its own way. Spotting that is the skill.
 
 You need two free programs, both run in Podman in WSL2 (the PC & lab setup pages "Kusto emulator" and "Splunk Free" show how to get Podman and what each needs). Microsoft's Kusto emulator is the query engine of Azure Data Explorer in a Linux container; it's free under its own Microsoft license terms, needs no Azure account and works without the internet once downloaded. It needs an Intel or AMD processor with AVX2 (ARM isn't supported) and at least 2 GB of RAM. Splunk Free is Splunk Enterprise under its Free license: no card and no expiry, up to 500 MB of data a day, and no sign-in page, because the Free license has no users. Its official container image needs no account, only that you accept the Splunk General Terms. The two images take about 3.5 GB and 5.5 GB of disk; in the course's run the two containers used about 2 GB of RAM together, and the emulator's `-m 4g` caps it at 4 GB. Parts 1 to 8 aren't needed, only the worked examples' files `queue.jsonl` and `worked.jsonl`.
 
-**Do:**
+Do:
 
 1. Start both engines. The first run downloads the images, which takes a while. `-p 127.0.0.1:...` publishes each port on this computer only, and `:ro` shares the data folder read-only.
 
@@ -814,9 +814,9 @@ EOF
 
 9. Stop both containers when you're done: `podman stop -t 30 kusto splunk`. `podman start kusto splunk` starts them again later; Splunk keeps what it indexed, the emulator's `volatile` database doesn't, so redo step 3 after a restart.
 
-**Expected:** steps 1 and 4 print each container's ID and `Oneshot '/lab/queue.jsonl' added` (and the same for `worked.jsonl`). Step 3 prints one small table per command: the new database, the two tables, then one row per file loaded. In step 5, KQL lists six hosts, `ws07` with 2 alerts and the other five with 1. The first SPL try prints a single row: a 12-character name you've never seen, with 7. The second matches KQL. In step 6, KQL finds A-302, and so does the second SPL search; the first SPL search prints nothing. In step 7 both print the same three rows. Write down the numbers, then decide which of the three questions came back wrong on the first try, why, and what that means for a query copied from a KQL rule into a Splunk search.
+Expected: steps 1 and 4 print each container's ID and `Oneshot '/lab/queue.jsonl' added` (and the same for `worked.jsonl`). Step 3 prints one small table per command: the new database, the two tables, then one row per file loaded. In step 5, KQL lists six hosts, `ws07` with 2 alerts and the other five with 1. The first SPL try prints a single row: a 12-character name you've never seen, with 7. The second matches KQL. In step 6, KQL finds A-302, and so does the second SPL search; the first SPL search prints nothing. In step 7 both print the same three rows. Write down the numbers, then decide which of the three questions came back wrong on the first try, why, and what that means for a query copied from a KQL rule into a Splunk search.
 
-**If it differs:** if `podman run` says `address already in use`, another lab still holds port 8080 or 8000: `podman ps` lists running containers; stop the one you don't need. If the emulator prints `General_BadRequest: Request is invalid and cannot be executed.`, the command or query has a typing error; this emulator doesn't say where, so compare it with the block character by character (a missing `['...']` around `time` is the usual one). `jq: command not found` means jq isn't installed: see this lesson's Before you start. If step 4 prints `Authentication needed, run "splunk login"`, it ran before the image's setup finished and switched Splunk to the Free license: wait a minute and run step 4 again. If `spl.sh` prints nothing for Question 1 or 3, the files weren't indexed: run step 4 again. If Splunk Web shows no results, the time range picker is still on the last 24 hours; these events are from November 2026. If the emulator stops by itself while loading, it ran out of memory: close other containers and VMs. The container ID and the emulator's version will differ from the course's run; the numbers in the tables must not.
+If it differs: if `podman run` says `address already in use`, another lab still holds port 8080 or 8000: `podman ps` lists running containers; stop the one you don't need. If the emulator prints `General_BadRequest: Request is invalid and cannot be executed.`, the command or query has a typing error; this emulator doesn't say where, so compare it with the block character by character (a missing `['...']` around `time` is the usual one). `jq: command not found` means jq isn't installed: see this lesson's Before you start. If step 4 prints `Authentication needed, run "splunk login"`, it ran before the image's setup finished and switched Splunk to the Free license: wait a minute and run step 4 again. If `spl.sh` prints nothing for Question 1 or 3, the files weren't indexed: run step 4 again. If Splunk Web shows no results, the time range picker is still on the last 24 hours; these events are from November 2026. If the emulator stops by itself while loading, it ran out of memory: close other containers and VMs. The container ID and the emulator's version will differ from the course's run; the numbers in the tables must not.
 
 ## Summary
 
@@ -846,7 +846,7 @@ EOF
 3. **Strong:** acknowledgment and triage were fast (escalated within 28 minutes, the account suspended within about 70 minutes of the alert). **Weak:** follow-up after escalation. The case passed to the vendor without an Okta owner actively driving it to closure, so the full picture arrived two months later.
 4. **Escalating transfers ownership, with evidence, to someone who acknowledges it;** forwarding just sends a message. After a forward, both people may assume the other is handling it.
 5. It should define an **escalation path for overload**: page a second analyst or the on-call Tier 2 when two P1s are open at once, and say which kinds of P1 take precedence. Service levels are only realistic if the process says what to do when the queue exceeds one person.
-6. **Because it doesn't say who has it now, what's been done, or what happens next.** A good line names the current owner, the actions taken with times, the open questions and the next check, for example: "A-301: ws07 isolated 09:31; Tier 2 (pwalsh) scoping fs01; next check 14:00."
+6. **Because it doesn't say who has it now, what's been done, or what happens next.** A good line names the current owner, the actions taken with times, the open questions and the next check, for example: "A-301: ws07 isolated 09:31; Tier 2 (`pwalsh`) scoping fs01; next check 14:00."
 
 **Try it answers.**
 
@@ -854,9 +854,9 @@ EOF
 2. With dc03 missing, the script uses criticality 1: 3 x 1 x 0.9 = 2.7, so A-308 is P3, below both P2 alerts and in the same band as the antivirus test file. With dc03 rated 3: 3 x 3 x 0.9 = 8.1, P1, the same score as A-306; the tie goes to the earlier time, so A-306 (09:21:05) stays first and A-308 (09:23:12) comes second. Add dc03 to the asset list now, but also fix the cause: change the script's default so a missing host is scored as critical and flagged for the inventory, and make "add it to the asset list" a step in building any new server. And triage A-308 itself: a service account changing admin group membership on a domain controller needs a matching change record.
 3. 09:16:10 to 13:30:00 is 253 minutes 50 seconds, which the filter rounds down to 253, above 240, so A-302's line now ends in BREACH. The other six alerts were acknowledged, so their times come from `acked` and don't depend on `$now`.
 4. Six alerts were acknowledged, after 277, 2,227, 621, 4,891, 6,150 and 1,080 seconds: 15,246 seconds in all, a mean of 2,541 seconds, about 42.35 minutes, shown as 42. The second command lists A-302. The mean hides two things: A-302, the one alert nobody picked up, isn't in it at all, and it mixes a 4-minute P1 with a 102-minute P3. Report MTTA per priority, next to the count of unacknowledged alerts and the breaches.
-5. **A-309: true positive, escalate now.** Many accounts, one or two tries each, from one source is password spraying (Lesson 12.2), and two successes mean two accounts are probably compromised. Escalate to Tier 2 at P1, whatever the rule's severity 1 said. Collect what the two accounts did after signing in, which device had 10.20.30.41 at the time (DHCP lease records, Lesson 5.2) and which process sent the sign-ins (EDR). Tune nothing, but the severity of a "many accounts from one source" pattern deserves review, and the unknown address is an inventory gap. **A-310: duplicate** of A-305. Close it with a link to A-305; at-least-once delivery (Lesson 14.2) means some events arrive twice. The fix is in the pipeline or SIEM, deduplicating on the source event ID, not in the rule. **A-311: no disposition yet, escalate.** The change record covers a different program, so it doesn't make this benign. Collect the task definition, the file's hash, where the backup account signed in from when it created the task, and whether other hosts have the same task. Tune nothing.
+5. **A-309: true positive, escalate now.** Many accounts, one or two tries each, from one source is password spraying ([Credential attacks](lesson:credential-attacks)), and two successes mean two accounts are probably compromised. Escalate to Tier 2 at P1, whatever the rule's severity 1 said. Collect what the two accounts did after signing in, which device had 10.20.30.41 at the time (DHCP lease records, [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp)) and which process sent the sign-ins (EDR). Tune nothing, but the severity of a "many accounts from one source" pattern deserves review, and the unknown address is an inventory gap. **A-310: duplicate** of A-305. Close it with a link to A-305; at-least-once delivery ([The collection pipeline](lesson:log-pipeline)) means some events arrive twice. The fix is in the pipeline or SIEM, deduplicating on the source event ID, not in the rule. **A-311: no disposition yet, escalate.** The change record covers a different program, so it doesn't make this benign. Collect the task definition, the file's hash, where the backup account signed in from when it created the task, and whether other hosts have the same task. Tune nothing.
 6. The real run printed `1` (A-302). A good rewritten handoff gives A-302 a day-shift owner with a note that it breaches at 13:16, reassigns A-301 and A-305 to named owners with their latest actions and next check times, keeps A-303 open with what's been checked so far, and records whether A-306's admin rights were removed at 12:00.
-7. A good playbook: (1) identify the task's name, command, trigger and creating account in the event or EDR; (2) check for a change record or known automation by that account on the jump host; (3) check the creating account's sign-in (from a PAW, through the expected path, with MFA); (4) close as a benign true positive if an approved change matches all three, recording its ID; (5) otherwise escalate to Tier 2 at P1, because persistence on a management-zone host is high risk (Lesson 13.2), and preserve the task definition.
+7. A good playbook: (1) identify the task's name, command, trigger and creating account in the event or EDR; (2) check for a change record or known automation by that account on the jump host; (3) check the creating account's sign-in (from a PAW, through the expected path, with MFA); (4) close as a benign true positive if an approved change matches all three, recording its ID; (5) otherwise escalate to Tier 2 at P1, because persistence on a management-zone host is high risk ([Trust zones and management paths](lesson:trust-zones)), and preserve the task definition.
 8. The course's run (Security Onion 3.5.0 in VirtualBox, December 17, 2026) showed the five alerts listed under Expected; the rule IDs were 2019284, 2002034, 2063592 (the high one), 2049400 and 2100498. Zeek's web log tells the story the alerts hint at: 203.0.113.66, using `curl/8.5.0`, sent `GET /diag.cgi?host=127.0.0.1;id` at 14:12:30 UTC and `GET /diag.cgi?host=127.0.0.1;cat /etc/passwd` 11 seconds later, and both got status 200. The packets show the replies: `uid=0(root) gid=0(root) groups=0(root)`, then the start of the password file. That's command injection: the page hands `host` to a shell, the semicolon starts a second command, and it runs as root. At 14:13:05, Zeek's DNS log shows web03 itself looking up `update.lab-test.example` and getting 203.0.113.66, the attacker's address: a web server reaching back out to its attacker is the next step of an attack, such as fetching a tool. **The four medium alerts are one true positive: escalate it at P1** to Tier 2 or incident response with the times, the two requests and the DNS lookup. Collect web03's web server logs, the `diag.cgi` script, every connection web03 made after 14:12, and any other host that talked to 203.0.113.66. Tune nothing. **The only high alert is the false positive.** Rule 2063592 looks for the exact user agent `Mozilla/5.0 (Windows NT 10.0; Win64; x64)` with nothing after it, a fake browser string from an attack tool's profile (its reference is a Brute Ratel profile page). Here it matched the admin workstation, 10.14.10.22, making an ordinary diagnostics request at 14:05 with a tool that sends that short string. Its own rule text says `signature_severity Minor` and confidence Medium. Confirm which tool the admin used and close the alert as a false positive with that evidence; if the tool is approved, a narrow exception for that host and that string is the fix, not turning the rule off. Ranked by severity label alone, the queue would have put the harmless request first.
 9. The course's run (December 18, 2026) printed these tables. Question 1 in KQL:
 
@@ -896,4 +896,4 @@ Sources and facts checked as of November 5, 2026.
 - Security Onion Solutions, [Security Onion documentation, version 3](https://docs.securityonion.net/en/3/main/) (source repository `Security-Onion-Solutions/docs`, branch 3/main, commit 3cbd599 of December 9, 2026, read December 13 to 17, 2026): Hardware Requirements (Import, the smallest type, at least 2 CPU cores, 4 GB of RAM, 100 GB of storage and 1 NIC, "the absolute bare minimum requirements"), so-import-pcap (Suricata alerts and Zeek metadata stored with the original timestamps, the capture kept where SOC can find it, uploads through Grid run it automatically, a folder under `/nsm/import/` named by the file's MD5, and the already-imported message), Grid (the upload form, status message and link), VirtualBox (Oracle Linux 9.x, Skip Unattended Installation), Airgap and License (the Elastic License 2.0 applies to Security Onion, accepted during installation; other third-party software in it is under open-source licenses); and Security Onion Solutions, [DOWNLOAD_AND_VERIFY_ISO.md](https://github.com/Security-Onion-Solutions/securityonion/blob/3.5.0-20261208/DOWNLOAD_AND_VERIFY_ISO.md) at tag 3.5.0-20261208 (the ISO's address, SHA-256 and signature). The ISO's SHA-256 and signature were checked, and Try it Part 8 ran on December 17, 2026 with Security Onion 3.5.0 (an Import node) in VirtualBox 7.2.10 on Windows 11, in Google Chrome; rule names, IDs, severities and rule texts are as that version's SOC showed them.
 - Microsoft Learn, [Azure Data Explorer Kusto emulator](https://learn.microsoft.com/en-us/azure/data-explorer/kusto-emulator-overview) (updated December 11, 2025) and [Install the Azure Data Explorer Kusto emulator](https://learn.microsoft.com/en-us/azure/data-explorer/kusto-emulator-install) (updated July 23, 2026), both read December 18, 2026: a free offering under the Microsoft Software License Terms, accepted with `ACCEPT_EULA=Y`; a Linux container image, `mcr.microsoft.com/azuredataexplorer/kustainer-linux:latest`, with a query endpoint over HTTP on port 8080; no internet connection or Azure account needed; at least 2 GB of RAM (4 GB or more recommended), SSE4.2/AVX2, no ARM; no authentication or HTTPS; ingestion with commands from local files, data kept only as long as the container. Microsoft, [Microsoft Software License Terms, Azure Data Explorer Emulator](https://aka.ms/adx.emulator.license), read December 18, 2026: installation for your internal purposes, no live operating environment, no commercial, non-profit or revenue-generating use, no redistribution.
 - Splunk, [About Splunk Free](https://help.splunk.com/en/splunk-enterprise/administer/admin-manual/10.6/configure-splunk-licenses/about-splunk-free) (Splunk Enterprise 10.6 Admin Manual, last updated September 9, 2026; read December 18, 2026): the Free license does not expire, allows 500 MB of indexing a day, has no users or roles and no login, and has no alerting. Splunk, [docker-splunk README and EXAMPLES](https://github.com/splunk/docker-splunk) (branch develop, read December 18, 2026): `SPLUNK_START_ARGS=--accept-license` and, from 10.x images, `SPLUNK_GENERAL_TERMS=--accept-sgt-current-at-splunk-com` to accept the Splunk General Terms; `SPLUNK_LICENSE_URI=Free` for a Splunk Free standalone instance; the container's software is under the Splunk General Terms.
-- Try it Part 9 ran on December 18, 2026 in rootless Podman 4.9.3 on Ubuntu 24.04.5 (the course's cloud test machine, as an ordinary user): the Kusto emulator image pulled that day (`.show version` printed build 1.0.9848.8634, product version 2026.12.18.0439) and `docker.io/splunk/splunk:10.6.2.5` (`splunk version` printed Splunk 10.6.2.5). Every output in answer 9 is from that run, including Splunk filing the JSON `host` as `extracted_host` and a JSON null as the text `null`; Splunk Web opened with no sign-in and showed the usage-data window. KQL syntax is as Lesson 15.1's sources give it.
+- Try it Part 9 ran on December 18, 2026 in rootless Podman 4.9.3 on Ubuntu 24.04.5 (the course's cloud test machine, as an ordinary user): the Kusto emulator image pulled that day (`.show version` printed build 1.0.9848.8634, product version 2026.12.18.0439) and `docker.io/splunk/splunk:10.6.2.5` (`splunk version` printed Splunk 10.6.2.5). Every output in answer 9 is from that run, including Splunk filing the JSON `host` as `extracted_host` and a JSON null as the text `null`; Splunk Web opened with no sign-in and showed the usage-data window. KQL syntax is as *Searching and correlating events*'s sources give it.

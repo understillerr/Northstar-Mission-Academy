@@ -8,7 +8,7 @@ concepts:
   - Defense in depth and separation of duties
   - Least privilege and least functionality
 minutes: 105
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -65,7 +65,7 @@ Most controls have one main category and one main type, but some fit more than o
 
 ### Worked example: sorting Northstar's controls
 
-One term first, because the first control uses it. Multi-factor authentication (MFA) means logging in with two or more different kinds of proof, usually something you know (a password) plus something you have. The second proof is called the second factor. It can be a code shown by a phone app, a prompt on your phone that you tap to approve (a push prompt), or a hardware security key, a small device you plug into the computer or tap against it. Lesson 1.1 called this "a second check" on a login.
+One term first, because the first control uses it. Multi-factor authentication (MFA) means logging in with two or more different kinds of proof, usually something you know (a password) plus something you have. The second proof is called the second factor. It can be a code shown by a phone app, a prompt on your phone that you tap to approve (a push prompt), or a hardware security key, a small device you plug into the computer or tap against it. [What security protects](lesson:cia-and-risk) called this "a second check" on a login.
 
 Northstar Research's IT lead lists the controls protecting the research portal. Let's classify each one with two questions.
 
@@ -328,20 +328,20 @@ Don't post this output publicly: it describes your own machine.
 
 **Part 6: Test yourself with Professor Messer's free Security+ material (optional, online)**
 
-**Purpose:** this course maps its lessons to CompTIA Security+ SY0-801. Professor Messer publishes a free video course for that exam and a free weekly pop quiz. Checking yourself against an outside source shows whether the control types from this lesson stick when the wording isn't the course's.
+Purpose: this course maps its lessons to CompTIA Security+ SY0-801. Professor Messer publishes a free video course for that exam and a free weekly pop quiz. Checking yourself against an outside source shows whether the control types from this lesson stick when the wording isn't the course's.
 
 **Before you do it:** nothing to install and no payment. Professor Messer's SY0-801 course page, read December 14, 2026, says the video course, the live study groups and the pop quiz questions are free; his course notes, practice exams and the CertMaster products are paid, and this part needs none of them. The weekly pop quiz comes by email, so join it only if you want that.
 
-**Do:**
+Do:
 
 1. Open the free SY0-801 course page at `https://www.professormesser.com/sy0-801-certification-course/` and follow the link to the free video course.
 2. Find the video for the exam objective on security controls (the categories and types of control) and watch it.
 3. Without looking back at this lesson, write one example of your own for each control category (technical, managerial, operational, physical) and each control type (preventive, deterrent, detective, corrective, compensating, directive) that the video names.
 4. Compare your list with this lesson's worked examples and with the video. Mark any example you placed differently and decide which placement is right, and why.
 
-**Expected:** a short list, one example per category and type, with at most a few disagreements, each settled with a reason.
+Expected: a short list, one example per category and type, with at most a few disagreements, each settled with a reason.
 
-**If it differs:** if the page shows a different exam version first, choose SY0-801 in its menu: the page also still lists the SY0-701 course, whose exam retires on June 11, 2027 according to the same page. If a video names a control type this lesson doesn't, add it to your notes rather than forcing it into one of the lesson's.
+If it differs: if the page shows a different exam version first, choose SY0-801 in its menu: the page also still lists the SY0-701 course, whose exam retires on June 11, 2027 according to the same page. If a video names a control type this lesson doesn't, add it to your notes rather than forcing it into one of the lesson's.
 
 ## Summary
 
@@ -402,7 +402,7 @@ Part 1.
 
 All six types appear. If one is missing from your table, recheck A and G, the two most often misread.
 
-Part 2. (a) B stops a login without both proofs, and F limits the damage if records are changed or destroyed. G keeps the badge reader out of reach of the internet. (b) A discourages and instructs, C blocks the door, and D would reveal the entry afterward. (c) Nothing watches the website. D covers door entries only, and even there the review is weekly, so misuse of the website could continue until someone happens to notice. (d) Strong answers: a **detective** control on the website, such as an alert when bookings are changed or cancelled in bulk or when an account logs in from a new place, or a daily review in place of a weekly one.
+Part 2. (a) B stops a login without both proofs, and F limits the damage if records are changed or destroyed. G keeps the badge reader out of reach of the internet. (b) A discourages and instructs, C blocks the door, and D would reveal the entry afterward. (c) Nothing watches the website. D covers door entries only, and even there the review is weekly, so misuse of the website could continue until someone happens to notice. (d) Strong answers: a **detective** control on the website, such as an alert when bookings are changed or canceled in bulk or when an account logs in from a new place, or a daily review in place of a weekly one.
 
 Part 3. **Fact 1.** The manager could approve a booking for someone who should not have one and then remove the entry from the log, and an honest mistake in an approval would leave no reliable record to check. Fix in advance: take log editing away from the manager, or make the logs read-only for everyone and copy them to a system the manager cannot change. Fix at the moment of the action: require a second person to approve any change to a log.
 

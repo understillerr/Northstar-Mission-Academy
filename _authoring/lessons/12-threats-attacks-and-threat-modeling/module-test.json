@@ -158,7 +158,7 @@
     },
     {
       "type": "choice",
-      "prompt": "Why must dana reset passwords and end sessions after an infostealer is removed?",
+      "prompt": "Why must `dana` reset passwords and end sessions after an infostealer is removed?",
       "options": [
         "Removal tools wipe saved passwords, so she needs new ones",
         "The infostealer comes back unless the passwords change",

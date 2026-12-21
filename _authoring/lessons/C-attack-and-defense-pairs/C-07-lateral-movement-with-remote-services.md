@@ -20,7 +20,7 @@ verified: 2026-11-27
 
 ## Why this matters
 
-An attacker who lands on one workstation rarely wants that workstation. Lesson 12.6 defined the next step, lateral movement, as moving from one compromised system to others inside a network, usually with stolen credentials and normal remote-administration protocols. MITRE ATT&CK files it under Remote Services, T1021: adversaries use valid accounts to log into a service that accepts remote connections, then act as the logged-on user. Two of its sub-techniques are built into every Windows server: SMB and the Windows administrative shares (T1021.002) and Windows Remote Management (T1021.006).
+An attacker who lands on one workstation rarely wants that workstation. [From foothold to impact](lesson:attack-progression) defined the next step, lateral movement, as moving from one compromised system to others inside a network, usually with stolen credentials and normal remote-administration protocols. MITRE ATT&CK files it under Remote Services, T1021: adversaries use valid accounts to log into a service that accepts remote connections, then act as the logged-on user. Two of its sub-techniques are built into every Windows server: SMB and the Windows administrative shares (T1021.002) and Windows Remote Management (T1021.006).
 
 Nothing in this attack is malware. The attacker uses the file-sharing protocol and the remote PowerShell feature that administrators use every day, with a real account's real password. That is why this lesson's question is never "was the tool blocked?" but "who signed in, from where, and should that host ever do that?"
 
@@ -30,17 +30,17 @@ This lesson runs the move as a pair. An ordinary user on the Windows 11 VM holds
 
 This lesson builds on these:
 
-- Lateral movement, the protocols it uses and what it looks like in connection logs, from [From foothold to impact](lesson:attack-progression) (Lesson 12.6).
-- Attack paths through a domain and why one administrator's credential on the wrong machine matters, from [Attacking and defending Active Directory](lesson:ad-attacks) (Lesson 11.7).
-- Event 4624, logon types and the audit policy, from [Windows logging and Sysmon](lesson:windows-logging) (Lesson 7.5).
-- Host firewall rules, profiles and logging dropped packets, from [Firewalls](lesson:firewalls) (Lesson 6.1).
-- Atomic Red Team and the rules for running tests safely, from [Testing detections with adversary emulation](lesson:adversary-emulation) (Lesson 15.5).
+- Lateral movement, the protocols it uses and what it looks like in connection logs, from [From foothold to impact](lesson:attack-progression).
+- Attack paths through a domain and why one administrator's credential on the wrong machine matters, from [Attacking and defending Active Directory](lesson:ad-attacks).
+- Event 4624, logon types and the audit policy, from [Windows logging and Sysmon](lesson:windows-logging).
+- Host firewall rules, profiles and logging dropped packets, from [Firewalls](lesson:firewalls).
+- Atomic Red Team and the rules for running tests safely, from [Testing detections with adversary emulation](lesson:adversary-emulation).
 
-How an attacker gets an administrator's password in the first place is Lesson C.3 (credential dumping) and Lesson C.4 (Kerberoasting). Here you simply type it, as its owner would.
+How an attacker gets an administrator's password in the first place is [Credential dumping from LSASS](lesson:credential-dumping-from-lsass) (credential dumping) and [Kerberoasting end to end](lesson:kerberoasting-end-to-end) (Kerberoasting). Here you simply type it, as its owner would.
 
-To run the lab yourself you need the lab domain from Mission 11 (the domain controller and the Windows 11 VM joined to it, with an ordinary user), a second Windows machine joined to the domain to move to, Sysmon on both with the configuration from Lesson 14.1, Invoke-AtomicRedTeam installed as Lesson 15.5 shows, and powered-off snapshots of all three VMs. The run used a Windows Server 2025 evaluation as a member server named `NSLAB-SRV01`, with 4 GB of memory, and a domain account `srvadmin` that is in that server's local Administrators group and nowhere else. The domain controller is an unactivated evaluation that shuts itself down after an hour of running (Lesson C.4 explains why), so start it last and fit its part into the hour. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
+To run the lab yourself you need the lab domain from Mission 11 (the domain controller and the Windows 11 VM joined to it, with an ordinary user), a second Windows machine joined to the domain to move to, Sysmon on both with the configuration from [What to log and why](lesson:log-sources), Invoke-AtomicRedTeam installed as [Testing detections with adversary emulation](lesson:adversary-emulation) shows, and powered-off snapshots of all three VMs. The run used a Windows Server 2025 evaluation as a member server named `NSLAB-SRV01`, with 4 GB of memory, and a domain account `srvadmin` that is in that server's local Administrators group and nowhere else. The domain controller is an unactivated evaluation that shuts itself down after an hour of running ([Kerberoasting end to end](lesson:kerberoasting-end-to-end) explains why), so start it last and fit its part into the hour. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
 
-**If you turned the Windows hypervisor off to speed up VirtualBox.** Three Windows VMs are slow through the Windows hypervisor (Lesson 1.7), and some learners switch it off for a lab session. That is optional, and it has a cost: WSL will not start until you switch it back on and restart. Microsoft's BCDEdit page lists the setting as `hypervisorlaunchtype` with the values `Off` and `Auto`, says any change to a boot option requires a restart to take effect, and warns that you might need to suspend BitLocker and Secure Boot before setting BCDEdit options. If you switched it off, switch it back before Try it Parts 1 and 2, in an Administrator PowerShell window on your own PC:
+**If you turned the Windows hypervisor off to speed up VirtualBox.** Three Windows VMs are slow through the Windows hypervisor ([Building a safe practice lab](lesson:practice-lab)), and some learners switch it off for a lab session. That is optional, and it has a cost: WSL will not start until you switch it back on and restart. Microsoft's BCDEdit page lists the setting as `hypervisorlaunchtype` with the values `Off` and `Auto`, says any change to a boot option requires a restart to take effect, and warns that you might need to suspend BitLocker and Secure Boot before setting BCDEdit options. If you switched it off, switch it back before Try it Parts 1 and 2, in an Administrator PowerShell window on your own PC:
 
 **Windows PowerShell**
 
@@ -64,7 +64,7 @@ After the restart, `(Get-CimInstance Win32_ComputerSystem).HypervisorPresent` pr
 
 ### The problem
 
-Northstar's help desk reset a workstation last week after a malware alert. The security lead wants to know what the intruder could have reached from it before the reset. The workstation's user, jlee, is an ordinary user. But the person who fixed a printer queue on that workstation a month ago signed in with `srvadmin`, the account that administers the file server. If that password was taken from the workstation, what could it do, and what would the file server's logs say?
+Northstar's help desk reset a workstation last week after a malware alert. The security lead wants to know what the intruder could have reached from it before the reset. The workstation's user, Jordan Lee (`jlee`), is an ordinary user. But the person who fixed a printer queue on that workstation a month ago signed in with `srvadmin`, the account that administers the file server. If that password was taken from the workstation, what could it do, and what would the file server's logs say?
 
 ### Two built-in doors and one credential
 
@@ -133,7 +133,7 @@ stolen-credential test file (FAKE)
 
 ### Worked example: the trail on the server
 
-Lesson 7.5 read event 4624 for a local test account. Here it is the centre of the trail. Microsoft's page for 4624 describes logon type 3 as a user or computer logged on to this computer from the network, the Source Network Address as the IP address of the machine from which the logon attempt was performed, and the Elevated Token field as a flag: if "Yes", the session is elevated and has administrator privileges. In the event's raw data the flag is stored as a code, and every elevated logon in this run carried `%%1842`. A second run on November 27, 2026 put the two values side by side: jlee's ordinary read of the `Reports` share was a type 3 logon carrying `%%1843`, which the event's message text renders as `Elevated Token: No`, and the domain Administrator's connection from the same workstation carried `%%1842`, rendered `Elevated Token: Yes`. As an administrator on the server:
+[Windows logging and Sysmon](lesson:windows-logging) read event 4624 for a local test account. Here it is the center of the trail. Microsoft's page for 4624 describes logon type 3 as a user or computer logged on to this computer from the network, the Source Network Address as the IP address of the machine from which the logon attempt was performed, and the Elevated Token field as a flag: if "Yes", the session is elevated and has administrator privileges. In the event's raw data the flag is stored as a code, and every elevated logon in this run carried `%%1842`. A second run on November 27, 2026 put the two values side by side: Jordan's ordinary read of the `Reports` share was a type 3 logon carrying `%%1843`, which the event's message text renders as `Elevated Token: No`, and the domain Administrator's connection from the same workstation carried `%%1842`, rendered `Elevated Token: Yes`. As an administrator on the server:
 
 **Windows PowerShell**
 
@@ -191,7 +191,7 @@ The workstation has its own account of the same minute. **Event ID 4648** is "A 
 22:11:17 jlee srvadmin NSLAB-SRV01 powershell.exe
 ```
 
-Each row reads: jlee's `powershell.exe` signed in to `NSLAB-SRV01` as srvadmin. An ordinary user's process presenting an administrator's credential to a server is the attack stated in one line, recorded on the machine it started from. (The two VMs' clocks differed by an hour, 22:11 here and 23:11 on the server for the same seconds. The November 27 run found why. The workstation and the server are set to Pacific time and the domain controller to US Mountain Standard Time, the host's zone, and VirtualBox gives each VM a hardware clock that runs on the host's local time. A machine set to Pacific time takes that for Pacific time, so its clock is an hour fast in UTC until something corrects it. On the server that was the Windows time service, which stepped the clock back one hour about seven minutes after the domain controller came up. Compare order and seconds within a machine, and fix time zones and time sync before you correlate across machines.)
+Each row reads: Jordan's `powershell.exe` signed in to `NSLAB-SRV01` as srvadmin. An ordinary user's process presenting an administrator's credential to a server is the attack stated in one line, recorded on the machine it started from. (The two VMs' clocks differed by an hour, 22:11 here and 23:11 on the server for the same seconds. The November 27 run found why. The workstation and the server are set to Pacific time and the domain controller to US Mountain Standard Time, the host's zone, and VirtualBox gives each VM a hardware clock that runs on the host's local time. A machine set to Pacific time takes that for Pacific time, so its clock is an hour fast in UTC until something corrects it. On the server that was the Windows time service, which stepped the clock back one hour about seven minutes after the domain controller came up. Compare order and seconds within a machine, and fix time zones and time sync before you correlate across machines.)
 
 Across the three runs, Sysmon's network events on the workstation showed `powershell.exe`, running as `NSLAB\jlee`, connecting to `192.168.56.30` on port 5985 twelve times and on port 445 once. And Sysmon's process events held the Atomic test's command line, shown here with one field replaced:
 
@@ -203,7 +203,7 @@ In the log itself the password is there in clear text. A password typed on a com
 
 ### Check your understanding
 
-1. As jlee, both the share and the remote command were refused. What changed between those refusals and the successful run, and what did not change?
+1. As `jlee`, both the share and the remote command were refused. What changed between those refusals and the successful run, and what did not change?
 2. The server logged no event 5140 on the first run and none on the second. Give the reason for each.
 3. Which single event on the workstation states the attack most directly, and what are its three key fields?
 
@@ -238,11 +238,11 @@ ALERT admin network logon from a non-admin host: Administrator, 192.168.56.109 c
 ok   admin network logon from an admin host: srvadmin, 192.168.56.10 count=6
 ```
 
-(The run's version of the script also printed first and last times; they are left out here because the server's clock was stepped back an hour during the session, as the note on clocks above explains.) The first line is the attack. The second is a true finding nobody planned: while building the lab, the course's own setup copied Sysmon to the server from the workstation, signed in as the domain Administrator. The rule can't tell a careless administrator from an attacker, and it shouldn't: a domain administrator's credential used on a workstation is the exact habit that puts credentials where Lesson C.3's attacker finds them. Account names ending in `$` are computer accounts and are left out. The third line is discussed below, because it is the rule's limit.
+(The run's version of the script also printed first and last times; they are left out here because the server's clock was stepped back an hour during the session, as the note on clocks above explains.) The first line is the attack. The second is a true finding nobody planned: while building the lab, the course's own setup copied Sysmon to the server from the workstation, signed in as the domain Administrator. The rule can't tell a careless administrator from an attacker, and it shouldn't: a domain administrator's credential used on a workstation is the exact habit that puts credentials where [Credential dumping from LSASS](lesson:credential-dumping-from-lsass)'s attacker finds them. Account names ending in `$` are computer accounts and are left out. The third line is discussed below, because it is the rule's limit.
 
 ### The control, first attempt: scope WinRM to the admin host
 
-A firewall rule's **remote address scope** is the set of source addresses the rule applies to. The WinRM rule allowed any source. Before narrowing it, the check that comes first: who really manages this server over WinRM, and from where? The 4624 table above is that inventory. Then, on the server, with dropped packets logged as Lesson C.5 did:
+A firewall rule's **remote address scope** is the set of source addresses the rule applies to. The WinRM rule allowed any source. Before narrowing it, the check that comes first: who really manages this server over WinRM, and from where? The 4624 table above is that inventory. Then, on the server, with dropped packets logged as [Data staging and exfiltration](lesson:data-staging-and-exfiltration) did:
 
 **Windows PowerShell**
 
@@ -348,7 +348,7 @@ NSLAB-SRV01
 
 It works, as it must: this is the path real administrators use. Those are the six logons the detection marked `ok`. The control did not make the credential safe. It moved the question from "which of 500 workstations can use it" to "who can reach the one admin host", which is a smaller and better-guarded place to defend, and it is why admin hosts get the strictest rules in the building.
 
-And the blocked workstation is still visible. In the five minutes after both controls, the server logged seven more network logons for srvadmin from `192.168.56.109` and a 5140 for `\\*\IPC$`: SMB still authenticates the account before it finds there is no `C$` to give. The November 27 run looked for an event that names the refused share and found none. With File Share auditing on for success and failure, each refused `C$` attempt (system error 67 on the client) left one success 5140 for `\\*\IPC$` and one SMBServer Connectivity event 4000 for `IPC$`: no failure event, and no line naming `C$`. That run made the attempt as the domain Administrator from the workstation, not as srvadmin. The detection kept alerting on an attack that no longer worked. One more detail from the same query: the 5140 events for `Reports` in the run named srvadmin, not jlee. Once the workstation had a connection to the server as srvadmin, its reads of the ordinary share travelled under that identity too.
+And the blocked workstation is still visible. In the five minutes after both controls, the server logged seven more network logons for srvadmin from `192.168.56.109` and a 5140 for `\\*\IPC$`: SMB still authenticates the account before it finds there is no `C$` to give. The November 27 run looked for an event that names the refused share and found none. With File Share auditing on for success and failure, each refused `C$` attempt (system error 67 on the client) left one success 5140 for `\\*\IPC$` and one SMBServer Connectivity event 4000 for `IPC$`: no failure event, and no line naming `C$`. That run made the attempt as the domain Administrator from the workstation, not as srvadmin. The detection kept alerting on an attack that no longer worked. One more detail from the same query: the 5140 events for `Reports` in the run named `srvadmin`, not `jlee`. Once the workstation had a connection to the server as srvadmin, its reads of the ordinary share traveled under that identity too.
 
 The picture puts the three machines, the two doors and the three changes on one page.
 
@@ -376,7 +376,7 @@ The cleanup restored all three VMs to their snapshots, which undid the firewall 
 
 ## Try it
 
-This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with Python 3 and `jq` (from Lesson 12.5) in `~/mClab/lateral`, on records copied from this lesson's run plus a few made-up ones. Part 3 is optional and needs the lab domain and a second Windows machine.
+This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with Python 3 and `jq` (from [Malware types](lesson:malware-types)) in `~/mClab/lateral`, on records copied from this lesson's run plus a few made-up ones. Part 3 is optional and needs the lab domain and a second Windows machine.
 
 **Part 1: Find the administrator who signed in from the wrong place**
 
@@ -436,7 +436,7 @@ ALERT srvadmin from 192.168.56.109 count=6 first=23:11:11 last=23:11:16
 
 Expected: the three lines above. Fifteen records went in and ten were counted. Name the five that were skipped and the test in the code that skipped each. Which output line would you be least able to judge from this file alone, and what would you go and ask?
 
-If it differs: `KeyError` means a record lost a field while pasting; if jlee appears, check that `"elevated":false` has no quotes around `false`.
+If it differs: `KeyError` means a record lost a field while pasting; if Jordan appears, check that `"elevated":false` has no quotes around `false`.
 
 **Part 2: Why the first control did nothing**
 
@@ -545,14 +545,14 @@ If it differs: if the scoped WinRM rule changes nothing, you have found this les
 
 1. **The credential changed; the user, the workstation and the tools did not.** The same commands from the same medium-integrity session succeeded once they presented srvadmin's password.
 2. **First, File Share auditing was set to No Auditing, so the event could not be written. Second, the share was still connected from the first run, and the event was written once per session.** It appeared after the mapping was deleted and made again.
-3. **Event 4648: the account that ran the process (jlee), the account whose credentials were used (srvadmin) and the target server (NSLAB-SRV01).** The process name, `powershell.exe`, is there too.
+3. **Event 4648: the account that ran the process (`jlee`), the account whose credentials were used (srvadmin) and the target server (NSLAB-SRV01).** The process name, `powershell.exe`, is there too.
 4. **The server's network was on the Public profile, where a second rule, `WINRM-HTTP-In-TCP-PUBLIC`, allowed the local subnet; the scoped rule only covers Domain and Private.** `Get-NetConnectionProfile` and a list of every enabled rule for port 5985 would have shown both.
 5. **Every user needs port 445 to reach the `Reports` share, so the port must stay open to them.** The control has to remove the administrative shares instead of closing the port.
 6. **No. It reduces the places the credential works from every machine in the subnet to the admin hosts, which are few and can be guarded more strictly.** It does not protect a credential used from an admin host, and the detection cannot see that case, so admin hosts need their own controls.
 
 **Try it answers.**
 
-1. Part 1: skipped were the two jlee logons (not elevated), the computer account `NSLAB-WS07$` (name ends in `$`), the type 2 logon at the console, and the 4672 record (not a 4624). The hardest line to judge is `Administrator from 192.168.56.109`: one logon, hours before the attack. You would ask who was working on that workstation at 21:43 and what they were doing; in the lab it was the setup copying Sysmon to the server.
+1. Part 1: skipped were the two Jordan logons (not elevated), the computer account `NSLAB-WS07$` (name ends in `$`), the type 2 logon at the console, and the 4672 record (not a 4624). The hardest line to judge is `Administrator from 192.168.56.109`: one logon, hours before the attack. You would ask who was working on that workstation at 21:43 and what they were doing; in the lab it was the setup copying Sysmon to the server.
 2. Part 2: the gap is state 2, `profile=Public source=192.168.56.109 ALLOWED by WINRM-HTTP-In-TCP-PUBLIC`. On the Domain profile state 2 blocks the workstation, so a single test that day would have passed and the gap would have waited for the next time the server came up on Public: test a control under every condition its rules depend on. In state 1, `10.20.30.17` is allowed on the Domain profile (remote `Any`) and blocked on Public (not in the local subnet).
 3. Part 3: the shape should match. Your names, times, counts and addresses will differ.
 

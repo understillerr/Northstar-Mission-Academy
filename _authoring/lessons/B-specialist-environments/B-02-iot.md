@@ -40,7 +40,7 @@ Northstar, the Cold Store, Polar Facilities, every device, image, account and pa
 
 ### The problem
 
-In May 2027 Northstar takes over Northstar Cold Store (FAKE), a sample-storage site run by Polar Facilities (FAKE). Every freezer has a PF-T100 (FAKE) temperature sensor that publishes readings to a broker on the site's gateway; kokafor, the operations lead, changes setpoints from a console on the same broker. On May 14 jlee reads the broker settings that polar-vendor, the FAKE vendor support account, installed, and finds `allow_anonymous true`. pwalsh asks avega to find out what that allows, then to look at the sensor's firmware.
+In May 2027 Northstar takes over Northstar Cold Store (FAKE), a sample-storage site run by Polar Facilities (FAKE). Every freezer has a PF-T100 (FAKE) temperature sensor that publishes readings to a broker on the site's gateway; Kofi Okafor (`kokafor`), the operations lead, changes setpoints from a console on the same broker. On May 14 Jordan Lee (`jlee`) reads the broker settings that polar-vendor, the FAKE vendor support account, installed, and finds `allow_anonymous true`. Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) to find out what that allows, then to look at the sensor's firmware.
 
 ### What makes these devices different
 
@@ -151,7 +151,7 @@ With the shipped settings, a client with no name and no password changed freezer
 
 Two details of the block. `mosquitto_sub -W 3` stops and disconnects 3 seconds after it connects and prints a "Timed out" line, which `grep -v` drops. The last two lines count listeners still open on each port after the block stopped its brokers; 0 means nothing was left running.
 
-The second block gives each device its own account. In the access list's `pattern` rule, `%u` is the connecting username, so freezer01 may write only `coldstore/freezer01/temp`. The ops account, kokafor's console, reads everything and writes setpoints: `+` matches exactly one topic level, so `coldstore/+/setpoint` covers every freezer's setpoint topic and nothing deeper. `connack.py` reports what the broker actually answered a paho-mqtt client.
+The second block gives each device its own account. In the access list's `pattern` rule, `%u` is the connecting username, so freezer01 may write only `coldstore/freezer01/temp`. The ops account, Kofi's console, reads everything and writes setpoints: `+` matches exactly one topic level, so `coldstore/+/setpoint` covers every freezer's setpoint topic and nothing deeper. `connack.py` reports what the broker actually answered a paho-mqtt client.
 
 **Linux**
 
@@ -274,7 +274,7 @@ paho, freezer01:
 listener on 18832 after stop: 0
 ```
 
-Anonymous and wrong-password clients got the same refusal, which reveals nothing about which part was wrong. freezer01's own reading arrived. Now read freezer01's two setpoint lines. Under MQTT 3.1.1 the publish returned rc 0 and was never delivered. That is the standard as written: section 3.3.5 says a server that does not authorize a publish "has no way of informing that Client." MQTT 5 added reason codes, so the same publish with `-V mqttv5 -q 1` reported "Not authorized" (0x87). The `-q 1` matters. QoS (quality of service) is the delivery promise a publish asks for: QoS 0 is "at most once" with no reply, and QoS 1 is "at least once," which the broker answers with a PUBACK packet. The reason code rides in that PUBACK, so a QoS 0 publish gets no answer to carry it. And mosquitto_pub still exited with rc 0: only the warning text told you, so a script that checks the exit code alone misses the denial. The ops subscriber got freezer01's reading and kokafor's -80.0 setpoint, nothing at -25.0.
+Anonymous and wrong-password clients got the same refusal, which reveals nothing about which part was wrong. freezer01's own reading arrived. Now read freezer01's two setpoint lines. Under MQTT 3.1.1 the publish returned rc 0 and was never delivered. That is the standard as written: section 3.3.5 says a server that does not authorize a publish "has no way of informing that Client." MQTT 5 added reason codes, so the same publish with `-V mqttv5 -q 1` reported "Not authorized" (0x87). The `-q 1` matters. QoS (quality of service) is the delivery promise a publish asks for: QoS 0 is "at most once" with no reply, and QoS 1 is "at least once," which the broker answers with a PUBACK packet. The reason code rides in that PUBACK, so a QoS 0 publish gets no answer to carry it. And mosquitto_pub still exited with rc 0: only the warning text told you, so a script that checks the exit code alone misses the denial. The ops subscriber got freezer01's reading and Kofi's -80.0 setpoint, nothing at -25.0.
 
 The paho lines show the same trap in code. `connect()` returned 0 both times because it only opens the connection; the broker's answer, the CONNACK (its reply to a client's connect request), came later: rc 5 without credentials, rc 0 for freezer01. Here rc is the CONNACK return code from the MQTT 3.1.1 standard, where 5 means "not authorized"; mosquitto_pub's rc 5 earlier was Mosquitto's own error number, which happens to share the value. A monitor that checks only `connect()` reports a refused sensor as healthy.
 
@@ -662,7 +662,7 @@ What this did not prove: `fwaudit.py` is a grep, and a comment mentioning `fw-ve
 
 A broker and a file on your own machine are not a fleet. The labs do not show radio links, boot processes, debug ports, or how a vendor runs its update server and keys. Real images may be encrypted or use formats binwalk does not know.
 
-If you have a spare single-board computer of your own, you can run a broker and a sensor client on it: keep it on an isolated network with no route to the internet, never forward its ports, and wipe it afterwards. This is documentation only; the course does not test it.
+If you have a spare single-board computer of your own, you can run a broker and a sensor client on it: keep it on an isolated network with no route to the internet, never forward its ports, and wipe it afterward. This is documentation only; the course does not test it.
 
 The FCC's U.S. Cyber Trust Mark is a voluntary labeling program for consumer wireless IoT products. The FCC named ioXt Alliance its lead administrator on April 13, 2026. As of a Nextgov/FCW report of October 28, 2026, labeled products had not yet reached store shelves. On October 27, 2026 the FCC asked for public comments on the label's design, on renewing certifications and on checks after a product is on sale; comments are due December 23, 2026 and replies January 7, 2027. Check the FCC's own pages before relying on this.
 
@@ -756,7 +756,7 @@ If it differs: "port 18834 is busy" means a broker from an earlier attempt is st
 
 Purpose: write a broker access rule for a new client and prove both halves of it: the client can read what it needs and can change nothing.
 
-Do: kokafor wants a wall dashboard that shows temperatures and can change nothing. Run this block. It copies `passwd` and `acl` to `passwd-dash` and `acl-dash`, adds a `dashboard` account that may only read `coldstore/+/temp`, subscribes the dashboard to `coldstore/#`, and has it try to change a setpoint.
+Do: Kofi wants a wall dashboard that shows temperatures and can change nothing. Run this block. It copies `passwd` and `acl` to `passwd-dash` and `acl-dash`, adds a `dashboard` account that may only read `coldstore/+/temp`, subscribes the dashboard to `coldstore/#`, and has it try to change a setpoint.
 
 **Linux**
 
@@ -910,7 +910,7 @@ If it differs: binwalk 3, the Rust rewrite, prints a different table; the offset
 
 Purpose: turn Part 3's evidence into a decision someone can act on.
 
-Do: pwalsh asks whether `door-2.3.img` may be installed on the cold-room door controller this week. Write a reply of four to six sentences: your decision, each check you ran and what it showed, what Polar Facilities (FAKE) must deliver before you look again, and who must accept the risk if the site wants it installed anyway. No command is needed.
+Do: Pat asks whether `door-2.3.img` may be installed on the cold-room door controller this week. Write a reply of four to six sentences: your decision, each check you ran and what it showed, what Polar Facilities (FAKE) must deliver before you look again, and who must accept the risk if the site wants it installed anyway. No command is needed.
 
 Expected: a reply that someone who never saw your terminal could act on, with every claim tied to a line of Part 3's output.
 
@@ -974,7 +974,7 @@ If a port still shows 1 after a minute, something outside this lesson holds it; 
 **Try it answers.**
 
 1. freezer02's own reading arrived (rc 0). Its publish to freezer01's topic returned rc 0 under MQTT 3.1.1 and printed `Warning: Publish 1 failed: Not authorized.` under MQTT 5, and the ops subscriber received only `coldstore/freezer02/temp FAKE:-80.2`. **The `%u` pattern rule stopped one valid sensor from posing as another.** Without it, one stolen device credential could fake every freezer's reading.
-2. The dashboard's setpoint publish printed `Not authorized`, and its `coldstore/#` subscription received only `coldstore/freezer01/temp FAKE:-79.9`, not kokafor's setpoint. **The broker filtered by the access list, not by the subscription.** Asking for everything got the dashboard only what its rule allows.
+2. The dashboard's setpoint publish printed `Not authorized`, and its `coldstore/#` subscription received only `coldstore/freezer01/temp FAKE:-79.9`, not Kofi's setpoint. **The broker filtered by the access list, not by the subscription.** Asking for everything got the dashboard only what its rule allows.
 3. binwalk found the squashfs at `4096` (0x1000), xz-compressed, after a 4 KiB header; `unsquashfs -o 4096` unpacked 4 files. The install step printed `REJECTED door-2.3.img: no signature`. The audit found three things: `support_password` in a CGI script, the update source over plain HTTP in `/etc/updater.conf`, and `pull-update` fetching with no signature check. **The update URL sat in a settings file, not in the script that uses it.** Audit every file, not just the ones named "update."
 4. **Do not install; hold the image and go back to the vendor.** A reply that works: "door-2.3.img must not be installed. It has no signature, so our install check rejected it and we cannot tell who built it or whether it was changed. Unpacked at offset 4096, it holds a support password in /www/cgi-bin/support.cgi, and its updater fetches new images over plain HTTP, from an address in /etc/updater.conf, with no signature check. Polar Facilities (FAKE) must send an image signed with a key our controllers already trust, with the password removed and an update path that verifies before it installs. If the site wants it installed sooner, the risk owner for the cold store must accept that in writing, with an end date." Every sentence points to a line of Part 3's output.
 

@@ -28,7 +28,7 @@ Northstar Research is the made-up company used across this course. In this modul
 
 ### The problem
 
-It is 08:05 on a Monday at Northstar. avega, the help desk technician on shift, has nine new tickets. One says "printer broken". One says "can't log in". One says "weird email, clicked it, now my screen flashed". They arrived in the order people happened to write, and that order has nothing to do with which one matters most. If avega works them top to bottom, the clicked link waits behind the printer.
+It is 08:05 on a Monday at Northstar. Ana Vega (`avega`), the help desk technician on shift, has nine new tickets. One says "printer broken". One says "can't log in". One says "weird email, clicked it, now my screen flashed". They arrived in the order people happened to write, and that order has nothing to do with which one matters most. If Ana works them top to bottom, the clicked link waits behind the printer.
 
 ### What a help desk does
 
@@ -75,18 +75,18 @@ An **escalation level** is the next group a ticket goes to when the current one 
 
 | Level | Who | Typical work |
 |---|---|---|
-| Level 1 | Help desk (avega's team) | Resets, unlocks, common software and hardware fixes, requests |
+| Level 1 | Help desk (`avega`'s team) | Resets, unlocks, common software and hardware fixes, requests |
 | Level 2 | Desktop and systems team | Reimaging laptops, server and network problems, anything needing admin rights on servers |
 | Level 3 | Engineers and outside vendors | Faults in the systems themselves, vendor bugs, hardware repair under warranty |
-| Security | Security team (jlee) | Every ticket in the Security category, straight away, whatever level is working it |
+| Security | Security team (`jlee`) | Every ticket in the Security category, straight away, whatever level is working it |
 
 The Security row works differently from the others. A level 1 technician doesn't try to fix a possible security problem first and escalate if it doesn't work. They write down what the user says, tell the user what to do right now (for example, unplug the network cable or stop using the device), and hand the ticket to the security team at once. Trying to "clean up" a suspicious machine yourself can destroy the evidence the security team needs. Module 16 covers why.
 
 ![Northstar's escalation path: level 1, the help desk, passes tickets with notes to level 2, the desktop and systems team, which passes them to level 3, engineers and vendors. A ticket in the Security category goes from any level straight to the security team, without cleaning the machine first.](assets/00-01-escalation-levels.svg)
 
-### Worked example: avega's Monday queue
+### Worked example: Ana's Monday queue
 
-These are five of avega's nine tickets as they arrived, with the category and severity avega gave each and the reason.
+These are five of Ana's nine tickets as they arrived, with the category and severity Ana gave each and the reason.
 
 | Arrived | From | What they wrote | Category | Severity | Goes to |
 |---|---|---|---|---|---|
@@ -98,7 +98,7 @@ These are five of avega's nine tickets as they arrived, with the category and se
 
 The order of work is now dlopez's email (S1, Security), the lab team's drive (S1, Level 2), mkhan's lockout (S2), the printer (S3) and the PDF editor (S4).
 
-Two decisions in this table are worth slowing down for. mkhan's lockout went to Account and access, but avega checks one thing before unlocking: the sign-in history shows three failed attempts at 07:55 from mkhan's own laptop, the pattern of someone who forgot a changed password. If it had shown hundreds of failures from an address outside Northstar, the ticket would move to Security and S1. And dlopez's ticket went to the security team at once, even though avega could probably have run a malware scan. avega's job on that ticket was to record what dlopez said, tell dlopez to stop using the laptop and leave it on and unplugged from the network (Northstar's written instruction for that case), and call jlee.
+Two decisions in this table are worth slowing down for. mkhan's lockout went to Account and access, but Ana checks one thing before unlocking: the sign-in history shows three failed attempts at 07:55 from mkhan's own laptop, the pattern of someone who forgot a changed password. If it had shown hundreds of failures from an address outside Northstar, the ticket would move to Security and S1. And dlopez's ticket went to the security team at once, even though Ana could probably have run a malware scan. Ana's job on that ticket was to record what dlopez said, tell dlopez to stop using the laptop and leave it on and unplugged from the network (Northstar's written instruction for that case), and call Jordan Lee (`jlee`).
 
 ### Check your understanding
 
@@ -110,7 +110,7 @@ Two decisions in this table are worth slowing down for. mkhan's lockout went to 
 
 ### The problem
 
-At 11:30 avega's shift ends and kosei takes over. One open ticket says, in full: "user has wifi issue, tried stuff, still broken". kosei has to call the user back, ask every question avega already asked and try the same things again. The user, already annoyed, explains it all a second time. Bad tickets cost time twice: once for the person who reads them and once for the person who has to answer the same questions again.
+At 11:30 Ana's shift ends and kosei takes over. One open ticket says, in full: "user has wifi issue, tried stuff, still broken". kosei has to call the user back, ask every question Ana already asked and try the same things again. The user, already annoyed, explains it all a second time. Bad tickets cost time twice: once for the person who reads them and once for the person who has to answer the same questions again.
 
 ### What a ticket holds
 
@@ -145,7 +145,7 @@ Clarifying is also a security habit. A caller who says they are a manager locked
 
 ### Worked example: rewriting the Wi-Fi ticket
 
-Here is avega's ticket again, and what it should have said. The facts in the second version are the ones avega had gathered but not written down.
+Here is Ana's ticket again, and what it should have said. The facts in the second version are the ones Ana had gathered but not written down.
 
 Before:
 
@@ -172,7 +172,7 @@ After:
 >
 > **Resolution:** (open)
 
-kosei can pick this up without calling Sam. The notes show what was ruled out (the access point, a stale saved network) and the lead avega found last (the wrong clock). In this case kosei corrected the clock, the laptop joined, and the resolution line became: "Laptop clock 2 days behind after a failed update; corrected, rejoined, works. KB article written: Wi-Fi fails, clock wrong." Why a wrong clock can break a secure network sign-in is a story for later modules. The point here is that avega wrote the clue down, so it wasn't lost at the handover.
+kosei can pick this up without calling Sam. The notes show what was ruled out (the access point, a stale saved network) and the lead Ana found last (the wrong clock). In this case kosei corrected the clock, the laptop joined, and the resolution line became: "Laptop clock 2 days behind after a failed update; corrected, rejoined, works. KB article written: Wi-Fi fails, clock wrong." Why a wrong clock can break a secure network sign-in is a story for later modules. The point here is that Ana wrote the clue down, so it wasn't lost at the handover.
 
 ### Check your understanding
 
@@ -200,7 +200,7 @@ This exercise takes about 30 minutes. It needs no lab: write your answers in a n
 
 Purpose: give each ticket a category, a severity and an escalation level, using a written rule rather than instinct.
 
-Do: these are avega's other four Monday tickets. For each, write the category, the severity and where it goes.
+Do: these are Ana's other four Monday tickets. For each, write the category, the severity and where it goes.
 
 | Arrived | From | What they wrote |
 |---|---|---|
@@ -209,7 +209,7 @@ Do: these are avega's other four Monday tickets. For each, write the category, t
 | 08:11 | jfarah | Starting Monday next week, needs laptop and accounts (from HR) |
 | 08:14 | Whole Finance team (12) | Nobody can open the accounting system, error "license server unavailable" |
 
-Expected: four rows with a category, a severity and a destination each. Then put all nine of avega's tickets (the five in the worked example plus these four) in the order they should be worked.
+Expected: four rows with a category, a severity and a destination each. Then put all nine of Ana's tickets (the five in the worked example plus these four) in the order they should be worked.
 
 If it differs: check each ticket against the severity table's "When" column, word by word. A workaround (paper sign-in) means S3; anything that might expose company data is a possible security issue.
 
@@ -265,7 +265,7 @@ If it differs: re-read the password reset rule in "Talking to the person behind 
 
 **Try it answers.**
 
-1. Part 1: bchen's lost laptop is Security, S1, straight to the security team (a lost device holding company email is a possible security issue; the security team decides about remote wipe and password changes). The badge printer is Hardware, S3 (paper sign-in is a workaround), Level 1. jfarah's setup is Request, S4, Level 1 (it is planned work with a date; Northstar would schedule it so it is ready before Monday). Finance's accounting system is Software, S1 (twelve people can't work), Level 2, and probably Level 3 if the license server is the vendor's. The order for all nine: dlopez's email and bchen's laptop first (S1, Security, both handed to jlee at once), then the lab team's shared drive and Finance's accounting system (S1, many people blocked; between two S1s, start with whichever arrived first, 08:02 before 08:14), then mkhan (S2), then the floor 2 printer and the badge printer (S3), then tnguyen's PDF editor and jfarah's setup (S4).
+1. Part 1: bchen's lost laptop is Security, S1, straight to the security team (a lost device holding company email is a possible security issue; the security team decides about remote wipe and password changes). The badge printer is Hardware, S3 (paper sign-in is a workaround), Level 1. jfarah's setup is Request, S4, Level 1 (it is planned work with a date; Northstar would schedule it so it is ready before Monday). Finance's accounting system is Software, S1 (twelve people can't work), Level 2, and probably Level 3 if the license server is the vendor's. The order for all nine: dlopez's email and bchen's laptop first (S1, Security, both handed to Jordan at once), then the lab team's shared drive and Finance's accounting system (S1, many people blocked; between two S1s, start with whichever arrived first, 08:02 before 08:14), then mkhan (S2), then the floor 2 printer and the badge printer (S3), then tnguyen's PDF editor and jfarah's setup (S4).
 2. Part 2: your version should have user and device fields (or questions such as "Which printer, by name or location?" and "Which computer are you printing from?"), Hardware or Software, S3 if other printers or other people can print and S2 if this person has no way to print something they need now, Level 1, an issue description built from the five questions (what the user tried to print, what happened instead, any error on screen or on the printer's panel, when it started, what changed), and a dated progress note such as "09:40 User restarted the PC. Same result." The exact wording will be yours.
 3. Part 3: don't reset the password on this call and never text a password to the number given. Look up the CFO in the staff directory and call that number, or the assistant's own directory number, to confirm. Record the call, the number the caller gave and the exact request in a ticket: Security category, S1, to the security team, because a caller using urgency and a third party to get around the callback rule is a possible social engineering attempt. The security team, not the help desk, decides whether it was real.
 

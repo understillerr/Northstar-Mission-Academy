@@ -285,7 +285,7 @@ Three limits to know:
 
 - **Snapshots are not backups.** They live with the VM's files on the same disk. If that disk fails, the snapshots go with it.
 - **Snapshots grow.** Each one records changes since the last, so a long chain eats disk space. Delete the ones you no longer need.
-- **Snapshots restore settings too.** Restoring a snapshot puts the VM's settings back to what they were when you took it. If you took `01-clean-updated` on NAT and restore it later, the guest is on NAT again, even if you isolated it afterwards. After every restore, open the guest's network settings and check the mode before you start it.
+- **Snapshots restore settings too.** Restoring a snapshot puts the VM's settings back to what they were when you took it. If you took `01-clean-updated` on NAT and restore it later, the guest is on NAT again, even if you isolated it afterward. After every restore, open the guest's network settings and check the mode before you start it.
 
 ### Your everyday terminal: WSL2
 
@@ -384,7 +384,7 @@ This takes 45 to 60 minutes, including one restart. It installs one thing, WSL2.
 
 If you're on a Mac or a Linux computer, do Part A with the Mac or Linux notes, then Parts B and D, and skip Part C. If Part B tells you this computer can't host a guest, do Parts A to D and then Part E. Skip Part C as well if virtualization is missing or locked, because WSL2 needs it too.
 
-**Part A: Check your host (practises outcome 2).**
+**Part A: Check your host (practices outcome 2).**
 
 1. Open PowerShell. Click Start, type `powershell`, and click Windows PowerShell. A window opens with a line ending in `>`. That line is the prompt: it means the window is waiting for a command. Type a command and press Enter to run it.
 2. Run `systeminfo`, the same command shown under "Enabling hardware virtualization in firmware." It takes several seconds and prints a long list. Look only at the last block, Hyper-V Requirements, and copy it into your notebook. You'll see one of three things:
@@ -395,12 +395,12 @@ If you're on a Mac or a Linux computer, do Part A with the Mac or Linux notes, t
 
 On a Mac: open the Apple menu and choose About This Mac. Write down whether the chip is Intel or Apple, and the memory. On Linux: run the `lscpu`, `free -h` and `df -h /` commands from the first worked example.
 
-**Part B: Decide (practises outcomes 1 and 2).**
+**Part B: Decide (practices outcomes 1 and 2).**
 
 4. Write one sentence each, in your own words: in the lab you'll build in Mission 1, what is the host, what is the guest, and which program is the hypervisor? Then one more: why does the course put a deliberately vulnerable system in a VM and not in a container?
 5. Decide whether this computer can host a guest. The course's desktop guest needs about 4 GB of memory and 25 GB of disk, plus room for snapshots. Use this rule: at least 8 GB of total memory, at least 40 GB of free disk, and virtualization on. Write down your decision and the numbers behind it.
 
-**Part C: Install WSL2, your everyday terminal (practises outcome 5, Windows only).**
+**Part C: Install WSL2, your everyday terminal (practices outcome 5, Windows only).**
 
 6. Follow the numbered steps under "Your everyday terminal: WSL2": open PowerShell as administrator, run the install command, restart, and create your Linux user name and password. If a step fails, use the "If it fails" list there.
 7. Prove it worked. Open PowerShell again (an ordinary window is enough) and run:
@@ -431,13 +431,13 @@ On a Mac: open the Apple menu and choose About This Mac. Write down whether the 
 9. Run the first worked example's `lscpu` command yourself in the Ubuntu window and compare your output with the lesson's. Which two lines tell you that this Linux system is itself a virtual machine?
 10. Run `systeminfo` in PowerShell once more and compare the Hyper-V Requirements block with what you copied in step 2. If it changed, write down why. The firmware section explains it.
 
-**Part D: Plan the guest's network and snapshots (practises outcomes 3 and 4, on paper).**
+**Part D: Plan the guest's network and snapshots (practices outcomes 3 and 4, on paper).**
 
-11. Mission 1 has you build one Ubuntu guest, update it, isolate it and prove the isolation. Name the network mode you'll use while it updates and the mode you'll switch it to afterwards, with one sentence of reasoning for each. Use the table and "A safe pattern."
+11. Mission 1 has you build one Ubuntu guest, update it, isolate it and prove the isolation. Name the network mode you'll use while it updates and the mode you'll switch it to afterward, with one sentence of reasoning for each. Use the table and "A safe pattern."
 12. The Mission's first snapshot, `01-clean-updated`, is taken while the guest is still on NAT. Its second, `02-isolated-before-exercise`, is taken after you isolate it. Weeks later an exercise goes wrong. Which snapshot do you restore to undo it, and what do you check before you start the guest again?
 13. Suppose you restore `01-clean-updated` instead. Which network mode is the guest on now, and why does that matter?
 
-**Part E: If this computer can't host a guest (practises outcome 5).**
+**Part E: If this computer can't host a guest (practices outcome 5).**
 
 14. Write two sentences on why it can't, quoting your numbers from Part A.
 15. Pick one fallback from "The no-VM fallback" and write down why it fits you: do you have an email account you're willing to register, do you need `sudo` or `ping`, and how long are your study sessions?
@@ -489,7 +489,7 @@ On a Mac: open the Apple menu and choose About This Mac. Write down whether the 
 - **Part A.** On Windows, a computer ready for a lab shows Yes on every Hyper-V Requirements line, or a message that a hypervisor has been detected. A No on the firmware line means you'll enable virtualization in firmware first. On Linux, a physical machine that's ready shows `Virtualization: VT-x` or `AMD-V` and a non-zero `grep` count. On a Mac, an Intel processor uses VirtualBox's normal macOS build. An Apple processor (Apple silicon) needs the separate macOS / Apple Silicon build and an Ubuntu download built for ARM64, the processor family Apple's chips belong to: Oracle's 7.2 release notes say x86_64 VMs (the Intel and AMD family, also labeled amd64) won't run on an Arm64 host, so the usual amd64 download won't start there.
 - **Part B.** The host is your physical computer, the guest is the Ubuntu VM, and the hypervisor is VirtualBox. A VM has its own kernel, so a compromised guest still has to get past the hypervisor; containers share the host's kernel. A strong decision uses the numbers, for example: "16 GB of memory and 120 GB free, so one 4 GB, 25 GB guest fits with room for snapshots." Disk is often the real limit.
 - **Part C.** The list shows Ubuntu-24.04 with VERSION 2, and `PRETTY_NAME` names Ubuntu 24.04. `Hypervisor vendor: Microsoft` and `Virtualization type: full` are the two lines that show WSL2 is a virtual machine; your numbers describe that virtual machine, not the whole PC. After the install, `systeminfo` normally reports that a hypervisor has been detected, because WSL2 switches on the Windows hypervisor.
-- **Part D.** NAT while it updates, because the guest needs the internet and isn't running anything risky yet. Host-only afterwards: no route to your home network or the internet, and VirtualBox hands out addresses on it automatically. Internal is also a correct answer if you say that you'd have to set addresses yourself. To undo the exercise, restore `02-isolated-before-exercise`, then check the network mode in the guest's settings before you start it. Restoring `01-clean-updated` puts the guest back on NAT, because a snapshot stores settings too. That matters because a guest you believe is isolated could reach the internet and your home network.
+- **Part D.** NAT while it updates, because the guest needs the internet and isn't running anything risky yet. Host-only afterward: no route to your home network or the internet, and VirtualBox hands out addresses on it automatically. Internal is also a correct answer if you say that you'd have to set addresses yourself. To undo the exercise, restore `02-isolated-before-exercise`, then check the network mode in the guest's settings before you start it. Restoring `01-clean-updated` puts the guest back on NAT, because a snapshot stores settings too. That matters because a guest you believe is isolated could reach the internet and your home network.
 - **Part E.** Any of the fallbacks is acceptable with a reason. Safety rule 1 is the one affected: a browser lab is not isolated, so attack tools, vulnerable systems and unknown samples stay out of it.
 
 ## Sources and further reading

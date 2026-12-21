@@ -18,7 +18,7 @@
         "type": "choice",
         "prompt": "What does an IN-SCOPE answer from the gate prove?",
         "options": [
-          "That pwalsh really signed the approval",
+          "That `pwalsh` really signed the approval",
           "That the engagement clock is enforced",
           "That nobody can bypass the script",
           "Only that the modeled policy matched"
@@ -66,7 +66,7 @@
       },
       {
         "type": "fill",
-        "prompt": "May jlee continue an approved test at the exact end of its window? Answer yes or no.",
+        "prompt": "May `jlee` continue an approved test at the exact end of its window? Answer yes or no.",
         "accepted": [
           "no",
           "no, the end is exclusive"
@@ -115,13 +115,13 @@
         "type": "choice",
         "prompt": "Who decides whether testing resumes after degradation in this agreement?",
         "options": [
-          "pwalsh",
-          "jdoe",
-          "jlee",
-          "dana"
+          "`pwalsh`",
+          "`jdoe`",
+          "`jlee`",
+          "`dana`"
         ],
         "answer": 0,
-        "explanation": "jdoe handles operational coordination; the agreement gives pwalsh restart authority."
+        "explanation": "Joe (`jdoe`) handles operational coordination; the agreement gives `pwalsh` restart authority."
       },
       {
         "type": "choice",
@@ -198,7 +198,7 @@
     "Ethics, privacy and authorization": [
       {
         "type": "choice",
-        "prompt": "An approved response names an unlisted service. What should jlee do?",
+        "prompt": "An approved response names an unlisted service. What should `jlee` do?",
         "options": [
           "Connect once to confirm it exists",
           "Not connect; record it and ask for a scope decision",
@@ -298,7 +298,7 @@
           "False"
         ],
         "answer": 3,
-        "explanation": "new phone field retained: False."
+        "explanation": "`new phone field retained: False`."
       },
       {
         "type": "choice",
@@ -340,20 +340,20 @@
       },
       {
         "type": "choice",
-        "prompt": "Besides pwalsh, who must confirm before 8834 can be tested?",
+        "prompt": "Besides `pwalsh`, who must confirm before 8834 can be tested?",
         "options": [
           "The owner of the 22200 service",
-          "jlee, as the tester",
+          "Jordan, as the tester",
           "Nobody: the link approves it",
           "Whoever runs the service on 8834"
         ],
         "answer": 3,
-        "explanation": "Ask jdoe who that is; the approval for 22200 does not cover it."
+        "explanation": "Ask `jdoe` who that is; the approval for 22200 does not cover it."
       },
       {
         "type": "self",
         "prompt": "Write your filled-in amendment request.",
-        "expected": "Observed: an approved manual-http response from 127.0.0.1:22200 at 2026-12-01T10:05Z linked to an admin page on 127.0.0.1:8834. Not done: no connection or request to 8834. Request: connect and manual-http to 127.0.0.1:8834 only, inside the current window. Owner to confirm: whoever runs the service on 8834 (ask jdoe); the approval for 22200 does not cover it. Until answered: 8834 stays excluded; I continue only listed work. An approval also needs a new version of the authorization with its effective time and 8834 removed from excluded.",
+        "expected": "Observed: an approved manual-http response from 127.0.0.1:22200 at 2026-12-01T10:05Z linked to an admin page on 127.0.0.1:8834. Not done: no connection or request to 8834. Request: connect and manual-http to 127.0.0.1:8834 only, inside the current window. Owner to confirm: whoever runs the service on 8834 (ask `jdoe`); the approval for 22200 does not cover it. Until answered: 8834 stays excluded; I continue only listed work. An approval also needs a new version of the authorization with its effective time and 8834 removed from excluded.",
         "explanation": "What you saw and when, no connection, one exact request, the owner, what you do meanwhile."
       }
     ],
@@ -362,17 +362,17 @@
         "type": "choice",
         "prompt": "Who decides when testing resumes?",
         "options": [
-          "pwalsh",
-          "jdoe",
-          "jlee",
-          "dana"
+          "`pwalsh`",
+          "`jdoe`",
+          "`jlee`",
+          "`dana`"
         ],
         "answer": 0,
-        "explanation": "pwalsh holds restart authority."
+        "explanation": "Pat (`pwalsh`) holds restart authority."
       },
       {
         "type": "choice",
-        "prompt": "What else do you send after jdoe's message?",
+        "prompt": "What else do you send after `jdoe`'s message?",
         "options": [
           "A few requests to check the slowness",
           "One request to confirm it recovered",
@@ -385,7 +385,7 @@
       {
         "type": "self",
         "prompt": "Write your four-line stop note.",
-        "expected": "Stopped all testing at 10:20 UTC after jdoe reported slow responses (stop condition degraded-service). Told jdoe through the agreed exercise channel and copied pwalsh. Recorded my last request and its time and sent nothing more. Waiting for pwalsh to approve a restart.",
+        "expected": "Stopped all testing at 10:20 UTC after `jdoe` reported slow responses (stop condition degraded-service). Told `jdoe` through the agreed exercise channel and copied `pwalsh`. Recorded my last request and its time and sent nothing more. Waiting for `pwalsh` to approve a restart.",
         "explanation": "What stops, who you tell, what you record, who decides."
       }
     ]

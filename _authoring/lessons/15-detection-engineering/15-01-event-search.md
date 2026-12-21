@@ -8,7 +8,7 @@ concepts:
   - Windows and thresholds
   - "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free"
 minutes: 245
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -45,11 +45,11 @@ A SIEM holds millions of events. Scrolling them is useless; you need to ask prec
 
 ### Filter, aggregate, correlate
 
-You met SQL queries in Lesson 8.3. In a SIEM the same building blocks recur: a filter (`WHERE result = 'failure'`), a grouping (`GROUP BY src_ip`), and summary functions (`COUNT`, `COUNT(DISTINCT user)`, `MIN(time)`). Grouping by different fields answers different questions: failures grouped by source address show who is attacking; grouped by user, who is being attacked.
+You met SQL queries in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). In a SIEM the same building blocks recur: a filter (`WHERE result = 'failure'`), a grouping (`GROUP BY src_ip`), and summary functions (`COUNT`, `COUNT(DISTINCT user)`, `MIN(time)`). Grouping by different fields answers different questions: failures grouped by source address show who is attacking; grouped by user, who is being attacked.
 
 **Event correlation** is linking events from the same or different sources because they share something meaningful, usually within a time limit, so that together they show activity none shows alone. The shared field is the **correlation key**: the field whose value must match for events to be linked, such as a user name, host name, IP address or session ID. FireEye's case is a correlation: an MFA device registration and a sign-in, joined on the user, judged against what that user normally does.
 
-Correlation depends on the pipeline work from Lesson 14.2. If one source writes `DANA` and another `dana@lab.test`, or one clock is off by five minutes, the join silently fails. Normalized fields and correct event time are what make correlation possible.
+Correlation depends on the pipeline work from [The collection pipeline](lesson:log-pipeline). If one source writes `DANA` and another `dana@lab.test`, or one clock is off by five minutes, the join silently fails. Normalized fields and correct event time are what make correlation possible.
 
 ### Worked example: loading the data
 
@@ -129,7 +129,7 @@ failure  20      8
 success  7       4
 ```
 
-Here's what `q.py` does. `glob.glob('*.csv')` lists the CSV files in the folder, sorted, and `csv.DictReader` reads each one as a list of dictionaries keyed by its header row, as in Lesson 8.3. The file name without `.csv` (`os.path.splitext`) becomes the table name, and the header row becomes the column names. The tool declares no column types and the CSV module hands it every value as a string, so every value in these tables is stored as text, times included. That's why the queries below compare times as strings, and why one of them needs `CAST`. The rows go in through `?` placeholders, the parameter binding from Lesson 8.5, but the table and column names are pasted into the SQL with `%` string formatting, because a placeholder can't stand for a name. That's safe only because you wrote these CSV files yourself; don't point a tool like this at a file someone else controls. Last, `cur.description` gives the result's column names, and the final lines pad each column to its widest value so the output lines up. A real SIEM does the same jobs (parse, store, search, display) with typed fields and indexes, at far larger scale.
+Here's what `q.py` does. `glob.glob('*.csv')` lists the CSV files in the folder, sorted, and `csv.DictReader` reads each one as a list of dictionaries keyed by its header row, as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats). The file name without `.csv` (`os.path.splitext`) becomes the table name, and the header row becomes the column names. The tool declares no column types and the CSV module hands it every value as a string, so every value in these tables is stored as text, times included. That's why the queries below compare times as strings, and why one of them needs `CAST`. The rows go in through `?` placeholders, the parameter binding from [Injection: when data becomes code](lesson:injection), but the table and column names are pasted into the SQL with `%` string formatting, because a placeholder can't stand for a name. That's safe only because you wrote these CSV files yourself; don't point a tool like this at a file someone else controls. Last, `cur.description` gives the result's column names, and the final lines pad each column to its widest value so the output lines up. A real SIEM does the same jobs (parse, store, search, display) with typed fields and indexes, at far larger scale.
 
 Twenty failures across eight users. That's the first question any analyst asks of new data: how much, of what? Now group the failures by where they came from:
 
@@ -152,7 +152,7 @@ src_ip         failures  users  first                 last
 198.51.100.9   6         1      2026-11-05T09:13:30Z  2026-11-05T09:16:30Z
 ```
 
-Three outside addresses, three patterns you met in Lesson 12.2. `198.51.100.40` tried eight users once each in three minutes: a password spray. The other two each hammered one account: `203.0.113.77` against dana, `198.51.100.9` against jlee. The `users` column is what tells a spray from a brute-force attempt.
+Three outside addresses, three patterns you met in [Credential attacks](lesson:credential-attacks). `198.51.100.40` tried eight users once each in three minutes: a password spray. The other two each hammered one account: `203.0.113.77` against Dana (`dana`), `198.51.100.9` against Jordan Lee (`jlee`). The `users` column is what tells a spray from a brute-force attempt.
 
 ### Worked example: correlating MFA registration with sign-in
 
@@ -180,14 +180,14 @@ dana  2026-11-05T08:31:58Z  Android (unknown)  2026-11-05T08:32:40Z  203.0.113.7
 
 Read the query in four steps. `FROM mfa m JOIN signins s` pairs every MFA row with every sign-in row; `m` and `s` are short names (aliases) for the two tables, so `m.user` means the user column of `mfa`. `ON ...` keeps only the pairs that match: the same user (the correlation key), a successful sign-in, and a sign-in time `BETWEEN` two bounds, both bounds included. `strftime('%Y-%m-%dT%H:%M:%SZ', m.time, '-30 minutes')` reads the registration time, applies the modifier `-30 minutes`, and writes the result in the same format as the CSV, so the bounds are text shaped exactly like `s.time`. Comparing those strings works because ISO 8601 times written in one fixed format (same width, zero-padded, all UTC with `Z`) sort alphabetically in time order; mix in `+02:00` offsets or drop the seconds and that breaks. Last, `WHERE s.src_ip NOT IN (SELECT ...)` uses a subquery: for each pair, the inner query lists the addresses that user had already signed in from successfully before the registration (`p` is a third alias for `signins`), and the pair is dropped if its address is on that list.
 
-One row out of two registrations. pwalsh's new iPhone is ordinary: she registered it a minute after signing in from her own workstation, and her next sign-in, about an hour and a half later, came from the same place. dana's is not: an unknown Android device registered 42 seconds before a successful sign-in from the same outside address that had failed six times against her account between about 12 and 8 minutes earlier. Each event alone is routine. Joined, they tell a story: password guessed, attacker's phone enrolled, attacker signed in.
+One row out of two registrations. Pat Walsh's (`pwalsh`) new iPhone is ordinary: she registered it a minute after signing in from her own workstation, and her next sign-in, about an hour and a half later, came from the same place. Dana's is not: an unknown Android device registered 42 seconds before a successful sign-in from the same outside address that had failed six times against her account between about 12 and 8 minutes earlier. Each event alone is routine. Joined, they tell a story: password guessed, attacker's phone enrolled, attacker signed in.
 
-One limit of this query matters. "Known" here means any address the user signed in from successfully before the registration, even a minute before. That's what clears pwalsh: her only earlier sign-in is the one 75 seconds before her registration. It also means the query catches dana only because the attacker's success was logged after the registration. If an identity provider logged the attacker's success first, that success would itself count as history, `203.0.113.77` would look known, and the row would vanish. The 30-minute window works in both directions; the idea of history doesn't. A production rule builds the list of known addresses from a longer history, such as the last 30 days, that ends before the window starts. Try it Part 4 shows both problems.
+One limit of this query matters. "Known" here means any address the user signed in from successfully before the registration, even a minute before. That's what clears Pat: her only earlier sign-in is the one 75 seconds before her registration. It also means the query catches Dana only because the attacker's success was logged after the registration. If an identity provider logged the attacker's success first, that success would itself count as history, `203.0.113.77` would look known, and the row would vanish. The 30-minute window works in both directions; the idea of history doesn't. A production rule builds the list of known addresses from a longer history, such as the last 30 days, that ends before the window starts. Try it Part 4 shows both problems.
 
 ### Check your understanding
 
 1. Explain to a colleague which column in the grouping by source address separates the spray from the two brute-force attempts, and why it does.
-2. What is the correlation key in the MFA query, and what would break the join if Lesson 14.2's normalization hadn't been done?
+2. What is the correlation key in the MFA query, and what would break the join if [The collection pipeline](lesson:log-pipeline)'s normalization hadn't been done?
 3. A colleague asks why the correlation query drops addresses the user had already signed in from successfully. Explain it to them.
 
 ## Windows and thresholds
@@ -208,7 +208,7 @@ A **time window** is the span of time over which events are grouped and counted 
 
 A **threshold** is the value a count or measure must reach before a detection fires, such as five failed sign-ins. A threshold only means something together with its window and its grouping: "5 failures from one source address within any 5 minutes" is a rule; "5 failures" is not.
 
-Set it too low and normal mistakes alert all day (users mistype passwords). Set it too high, or group by the wrong field, and attackers stay under it on purpose: a slow spray that tries one password per account per hour never trips a per-account threshold. In late 2023 Microsoft itself was breached through a low-volume password spray against a legacy test account, as Lesson 12.2 described. Thresholds are guesses until they're measured, which is what Lessons 15.2 and 15.3 teach.
+Set it too low and normal mistakes alert all day (users mistype passwords). Set it too high, or group by the wrong field, and attackers stay under it on purpose: a slow spray that tries one password per account per hour never trips a per-account threshold. In late 2023 Microsoft itself was breached through a low-volume password spray against a legacy test account, as [Credential attacks](lesson:credential-attacks) described. Thresholds are guesses until they're measured, which is what [Baselines, anomalies and measurement](lesson:baselines) and [Measuring a detection: precision and recall](lesson:precision-and-recall) teach.
 
 ### Worked example: tumbling versus sliding
 
@@ -259,7 +259,7 @@ The picture puts `198.51.100.9`'s six failures on one timeline under both kinds 
 
 ![A timeline from 09:10 to 09:20 with the six failures from 198.51.100.9, at 09:13:30, 09:14:10, 09:14:50, 09:15:30, 09:16:00 and 09:16:30. Tumbling 5-minute windows cut the line at 09:15, so the 09:10 window holds three failures and the 09:15 window three: neither reaches the threshold of 5 and nothing fires. A sliding 5-minute window ending at the 09:16:00 failure covers 09:11:00 to 09:16:00, holds five failures and fires at 09:16:00.](assets/15-01-tumbling-sliding.svg)
 
-The tumbling version misses `198.51.100.9` entirely. Its six failures ran from 09:13:30 to 09:16:30, so three landed in the 09:10 window and three in the 09:15 window, and neither reached five. The sliding version catches it at 09:16:00, the fifth failure within five minutes. It also shows something useful: when each alert would have fired. The brute force against dana would have alerted at 08:23:15, nine minutes before the attacker's successful sign-in.
+The tumbling version misses `198.51.100.9` entirely. Its six failures ran from 09:13:30 to 09:16:30, so three landed in the 09:10 window and three in the 09:15 window, and neither reached five. The sliding version catches it at 09:16:00, the fifth failure within five minutes. It also shows something useful: when each alert would have fired. The brute force against Dana would have alerted at 08:23:15, nine minutes before the attacker's successful sign-in.
 
 Here's how the two queries work. In the tumbling query, `strftime('%s', time)` gives each time as seconds since 1970, as text, which the division turns into a number. Dividing by 300 with whole numbers drops the remainder, and multiplying by 300 again rounds the time down to the start of its 5-minute window. `datetime(..., 'unixepoch')` turns those seconds back into a date and time, and `strftime('%H:%M', ...)` keeps only the hour and minute as a label. `GROUP BY src_ip, window` makes one group per source per window. `HAVING` filters groups after counting, while `WHERE` filters rows before; the threshold needs `HAVING` because the count doesn't exist until the groups do. SQLite lets `GROUP BY` and `HAVING` use the names given with `AS`; some databases make you repeat the expression. The label keeps only the time of day, which is fine for one morning but would merge the same window on different days.
 
@@ -377,7 +377,7 @@ Two habits carry over to any query language. First, filter early: putting `where
 
 ### Worked example: KQL on Sysmon process telemetry
 
-Sign-in rows are simple. Endpoint telemetry is where a query language earns its place, so this example loads the Sysmon recordings from Lesson 14.1 into the same free cluster. It was run on November 14, 2026, and every result below is the real one. You need `~/m14lab/process-tree` with the three recordings from that lesson's worked example.
+Sign-in rows are simple. Endpoint telemetry is where a query language earns its place, so this example loads the Sysmon recordings from [What to log and why](lesson:log-sources) into the same free cluster. It was run on November 14, 2026, and every result below is the real one. You need `~/m14lab/process-tree` with the three recordings from that lesson's worked example.
 
 First make one small table out of the three recordings. Save this as `mkrows.py` in `~/m15lab/event-search`:
 
@@ -456,7 +456,7 @@ EventID  n
 2        1
 ```
 
-More than two thirds of the rows are Event ID 13, a registry value being set, and only 21 are Event ID 1, a process starting. The interesting rows are a small share of the table, which is the normal condition of endpoint data. Lesson 14.1 found the registry change that disables the Windows Event Log service. Here it is as a query:
+More than two thirds of the rows are Event ID 13, a registry value being set, and only 21 are Event ID 1, a process starting. The interesting rows are a small share of the table, which is the normal condition of endpoint data. [What to log and why](lesson:log-sources) found the registry change that disables the Windows Event Log service. Here it is as a query:
 
 ```kusto
 Sysmon
@@ -540,7 +540,7 @@ What the table can't give you is the data model. A Falcon sensor's events have t
 
 ## Try it
 
-Parts 1 to 6 take about 55 minutes; Part 7 takes about 90 more. Parts 1 to 5 run in your Linux terminal; Parts 6 and 7 run in a browser on a free Azure Data Explorer cluster and are required, because a query language you have only read is not one you can claim. Part 7 also needs the recordings in `~/m14lab/process-tree` from Lesson 14.1. Work in `~/m15lab/event-search`, the folder from the worked examples. It needs `signins.csv`, `mfa.csv` and `q.py`. If the folder or any of those files is missing, run the first block of "Worked example: loading the data" again: it recreates all three. Parts 1 to 5 only read those files, except Part 4, which works on copies in a folder of its own.
+Parts 1 to 6 take about 55 minutes; Part 7 takes about 90 more. Parts 1 to 5 run in your Linux terminal; Parts 6 and 7 run in a browser on a free Azure Data Explorer cluster and are required, because a query language you have only read is not one you can claim. Part 7 also needs the recordings in `~/m14lab/process-tree` from [What to log and why](lesson:log-sources). Work in `~/m15lab/event-search`, the folder from the worked examples. It needs `signins.csv`, `mfa.csv` and `q.py`. If the folder or any of those files is missing, run the first block of "Worked example: loading the data" again: it recreates all three. Parts 1 to 5 only read those files, except Part 4, which works on copies in a folder of its own.
 
 **Part 1: Group by user instead of source**
 
@@ -621,7 +621,7 @@ If it differs: if every success appears, check the `>= 5` at the end; if the cou
 
 Purpose: test the MFA correlation against an identity provider that logs the sign-in before the registration, and test a fix.
 
-Do: copy the data into its own folder, with dana's registration logged at 08:33:10, 30 seconds after the attacker's sign-in instead of 42 seconds before it. The `sed` command swaps that one time stamp, so you don't edit the file by hand.
+Do: copy the data into its own folder, with Dana's registration logged at 08:33:10, 30 seconds after the attacker's sign-in instead of 42 seconds before it. The `sed` command swaps that one time stamp, so you don't edit the file by hand.
 
 **Linux**
 
@@ -677,13 +677,13 @@ pwalsh  2026-11-05T08:02:55Z  iPhone (new)       2026-11-05T08:01:40Z  10.20.30.
 dana    2026-11-05T08:33:10Z  Android (unknown)  2026-11-05T08:32:40Z  203.0.113.77
 ```
 
-Expected: `cat mfa.csv` shows dana's registration at 08:33:10. How many rows does each query return, and which users appear in the second? Which version would you ship, and what would it still need?
+Expected: `cat mfa.csv` shows Dana's registration at 08:33:10. How many rows does each query return, and which users appear in the second? Which version would you ship, and what would it still need?
 
-If it differs: if the first query still shows dana, run `cat mfa.csv` again: `sed` changes the line only if the time matched exactly. If `cp` says a file doesn't exist, recreate `~/m15lab/event-search` first, as described at the top of this section.
+If it differs: if the first query still shows Dana, run `cat mfa.csv` again: `sed` changes the line only if the time matched exactly. If `cp` says a file doesn't exist, recreate `~/m15lab/event-search` first, as described at the top of this section.
 
 **Part 5: Decide what to ship**
 
-Purpose: practise the detection engineer's decision: which rules go live, and what you tell the SOC lead.
+Purpose: practice the detection engineer's decision: which rules go live, and what you tell the SOC lead.
 
 Do: first run a spray rule that counts distinct users failing from one source in each clock hour, which is a tumbling one-hour window.
 
@@ -710,7 +710,7 @@ Then decide. Your SOC lead can take two new alert rules this week. The candidate
 - C: 5 or more distinct users failing from one source in a clock hour (this part).
 - D: the MFA correlation, with Part 4's fix.
 
-Choose two. Write a note of three or four sentences to the SOC lead: what each rule caught in this morning's data, what each would miss, and what you'll measure in the first two weeks before you call the thresholds right. Lessons 15.2 and 15.3 cover how to measure.
+Choose two. Write a note of three or four sentences to the SOC lead: what each rule caught in this morning's data, what each would miss, and what you'll measure in the first two weeks before you call the thresholds right. [Baselines, anomalies and measurement](lesson:baselines) and *Measuring a detection: precision and recall* cover how to measure.
 
 Expected: the query prints one row per source and hour with 5 or more distinct users. Your note names two rules and gives a reason for each from this lesson's outputs.
 
@@ -770,11 +770,11 @@ If it differs: `Failed to resolve table or column expression named 'Sysmon'` mea
 
 **Part 8: Microsoft Learn's first-KQL-query module (optional, online)**
 
-**Purpose:** Part 6 ran this lesson's KQL on your own free cluster. Microsoft's free training module "Write your first query with Kusto Query Language" practises the core operators, `take`, `project`, `where` and `sort`, on Microsoft's public sample data, and ends with a challenge.
+Purpose: Part 6 ran this lesson's KQL on your own free cluster. Microsoft's free training module "Write your first query with Kusto Query Language" practices the core operators, `take`, `project`, `where` and `sort`, on Microsoft's public sample data, and ends with a challenge.
 
-**Before you do it:** Microsoft Learn's training is free to read. The module's exercises sign in to the Azure Data Explorer web UI and add Microsoft's public `help` cluster. The module lists "An Azure subscription; you can create a free Azure account" as a prerequisite and its first exercise says you need an Azure account; the sign-in you used for your free cluster in Part 6 is a Microsoft account with no subscription. If the web UI asks you to create a subscription or enter a card to continue, stop: this part is optional, and Part 6 already practised the same operators.
+**Before you do it:** Microsoft Learn's training is free to read. The module's exercises sign in to the Azure Data Explorer web UI and add Microsoft's public `help` cluster. The module lists "An Azure subscription; you can create a free Azure account" as a prerequisite and its first exercise says you need an Azure account; the sign-in you used for your free cluster in Part 6 is a Microsoft account with no subscription. If the web UI asks you to create a subscription or enter a card to continue, stop: this part is optional, and Part 6 already practiced the same operators.
 
-**Do:**
+Do:
 
 1. Open `https://learn.microsoft.com/training/modules/write-first-query-kusto-query-language` and read units 1 and 2.
 2. Unit 3: at `https://dataexplorer.azure.com/` choose **Query**, then **Add**, **Connection**, type `help` as the connection URI and add it. Expand **help**, then the **Samples** database, and find the `StormEvents` table.
@@ -782,9 +782,9 @@ If it differs: `Failed to resolve table or column expression named 'Sysmon'` mea
 4. Unit 8, the Challenge: write your own query before you read unit 9's solution, then compare.
 5. Write the `where` line you'd use to keep only Northstar's failed sign-ins in this lesson's `Signins` table, and compare it with the one you wrote for the storm data.
 
-**Expected:** each query returns rows from `StormEvents`; `take 5` returns five arbitrary rows, as unit 4 says, so yours may differ from the screenshot.
+Expected: each query returns rows from `StormEvents`; `take 5` returns five arbitrary rows, as unit 4 says, so yours may differ from the screenshot.
 
-**If it differs:** if **help** doesn't appear after you add it, check that you typed `help` alone, not a full address. If sign-in fails, Part 6's notes on the free cluster apply here too.
+If it differs: if **help** doesn't appear after you add it, check that you typed `help` alone, not a full address. If sign-in fails, Part 6's notes on the free cluster apply here too.
 
 ## Summary
 
@@ -810,7 +810,7 @@ If it differs: `Failed to resolve table or column expression named 'Sysmon'` mea
 
 1. **The `users` column.** The spray from `198.51.100.40` touched 8 different users once each; each brute-force source hit 1 user many times. A spray guesses one password across many accounts; brute force guesses many passwords for one account.
 2. **The user.** If one source logged `dana` and the other `DANA` or `dana@lab.test`, or their clocks disagreed so the sign-in appeared outside the 30-minute window, the join would return nothing, and the attack would look like two unrelated routine events.
-3. **Because a sign-in from a familiar address after a registration is normal** (pwalsh's new phone). Excluding known addresses keeps the question to "a new device followed by access from somewhere new", which is what FireEye's alert was really about.
+3. **Because a sign-in from a familiar address after a registration is normal** (`pwalsh`'s new phone). Excluding known addresses keeps the question to "a new device followed by access from somewhere new", which is what FireEye's alert was really about.
 4. **Any burst spread across boundaries so that no single window reaches 5.** For example: 4 failures between 09:03 and 09:04:59, 4 between 09:05:00 and 09:06, and 1 at 09:12. The 09:00, 09:05 and 09:10 windows hold 4, 4 and 1, so nothing fires, although 8 failures happened within three minutes.
 5. **Because the same count means different things.** Five failures in a minute from one address is an attack; five failures by one user across a week is normal typing. The window sets the time scale and the grouping sets what's being counted.
 6. **Grouping by source address with a window long enough to see the pattern** (for example, distinct users per source over an hour) catches it: 30 users an hour from one address. Grouping by user misses it (one attempt each), and a 5-minute window per source sees only 2 or 3 attempts, under most thresholds.
@@ -822,15 +822,15 @@ If it differs: `Failed to resolve table or column expression named 'Sysmon'` mea
 1. The real run printed `dana 7` and `jlee 7`. Each had 6 brute-force failures plus 1 from the spray. **The spray disappears:** grouped by user, each of the eight users saw only one failure from `198.51.100.40`, far under the threshold.
 2. The real run printed three rows, including `198.51.100.9  09:10  6`: with 10-minute windows, all six failures fall in 09:10 to 09:20. **It doesn't fix the problem**, it moves the boundaries: a burst at 09:18 to 09:22 would now be split instead. Only sliding windows remove the boundary problem; hopping (overlapping) windows shrink it.
 3. The real run printed one row: `2026-11-05T08:32:40Z  dana  203.0.113.77  6`. It finds the same attack as the MFA correlation from a different angle: failures then success from one address. Each would catch attacks the other misses: this one needs the attacker to guess the password from the same address, while the MFA one needs a device registration. Mission 15 builds this detection properly.
-4. **The original query loses dana; the fixed one finds her, and pwalsh too.** Reading the data: in the first query, the attacker's 08:32:40 success now comes before the registration, so `203.0.113.77` counts as an address dana had already used, and no rows come back. The second finds dana's sign-in from `203.0.113.77`, but also pwalsh's 08:01:40 sign-in from her own workstation, because this file holds nothing for pwalsh before 07:32:55: her address looks new only because the data starts that morning. Ship the second idea, not this exact query: build the known-address list from a longer history, such as the last 30 days, ending before the window. The real run printed exactly that: the first query a header with no rows, the second the pwalsh and dana rows.
-5. **Any two rules, with reasons from the outputs; a strong pair is A and C.** A caught both brute-force attempts, the one against dana at 08:23:15, nine minutes before the attacker got in. C catches the spray (the real run printed one row: `198.51.100.40`, hour `09`, 8 users, 8 failures). A caught the spray too, but only because it was fast; a slow spray like the one in Question 6 passes A and trips C. B adds little to A and loses the spray. D catches the account takeover itself, but only after Part 4's fix and a real history of known addresses, so it's the next gap to close. A good note also says what you'll measure: how many alerts each rule raises over two weeks of real logs, and how many of them were real attacks.
+4. **The original query loses Dana; the fixed one finds her, and Pat too.** Reading the data: in the first query, the attacker's 08:32:40 success now comes before the registration, so `203.0.113.77` counts as an address Dana had already used, and no rows come back. The second finds Dana's sign-in from `203.0.113.77`, but also Pat's 08:01:40 sign-in from her own workstation, because this file holds nothing for Pat before 07:32:55: her address looks new only because the data starts that morning. Ship the second idea, not this exact query: build the known-address list from a longer history, such as the last 30 days, ending before the window. The real run printed exactly that: the first query a header with no rows, the second the Pat and `dana` rows.
+5. **Any two rules, with reasons from the outputs; a strong pair is A and C.** A caught both brute-force attempts, the one against Dana at 08:23:15, nine minutes before the attacker got in. C catches the spray (the real run printed one row: `198.51.100.40`, hour `09`, 8 users, 8 failures). A caught the spray too, but only because it was fast; a slow spray like the one in Question 6 passes A and trips C. B adds little to A and loses the spray. D catches the account takeover itself, but only after Part 4's fix and a real history of known addresses, so it's the next gap to close. A good note also says what you'll measure: how many alerts each rule raises over two weeks of real logs, and how many of them were real attacks.
 6. **The count is 27 and both queries match the SQL.** The real run on a free cluster (November 14, 2026) returned 27 for `Signins | count`; three rows for failures by source (`198.51.100.40` 8 and 8, `203.0.113.77` 6 and 1, `198.51.100.9` 6 and 1); and two rows for the tumbling windows (`203.0.113.77` at 8:20 with 6, `198.51.100.40` at 9:00 with 8). The tumbling query misses `198.51.100.9`, exactly as the SQL tumbling query did: three of its six failures fell in the 9:10 window and three in the 9:15 window. A different query language doesn't fix a windowing problem. `kql-signins.txt` is the kind of file that goes in your portfolio repository under this module.
 7. **These are the course's queries and results from a free cluster on November 14, 2026.** Your queries may be written differently; what counts is the rows. The web UI prints times like `8/4/2022, 2:50:47.421 PM`, in UTC.
     1. `Sysmon | where EventID == 1 | summarize n = count() by Recording` returned `reg 5`, `cmd 8`, `psh 8`.
     2. `Sysmon | where EventID == 1 and Image has "Downloads" | project UtcTime, Recording, Image, ParentImage` returned three rows, one per recording: `C:\Users\IT01-Pedro\Downloads\payload.exe`, started by `C:\Windows\explorer.exe` each time (2:50:56 PM, 3:20:23 PM, 3:36:35 PM). A program in Downloads whose parent is Explorer was double-clicked by the signed-in user.
     3. `Sysmon | where EventID == 1 and ParentImage endswith @"\payload.exe" | project Recording, Image, CommandLine` returned one row: `cmd`, `C:\Windows\System32\cmd.exe`. In the other two recordings `payload.exe` started nothing, yet the registry still changed. A detection built on child processes sees one recording in three.
     4. `Sysmon | where EventID == 3 | summarize n = count() by Image, DestinationIp, DestinationPort` returned one row: `payload.exe`, `192.168.56.40`, port 8443, 6 times. That is the program's control channel, a private lab address.
-    5. `Sysmon | summarize n = count(), ['first'] = min(UtcTime), ['last'] = max(UtcTime) by EventID | order by EventID asc` returned 13 rows. Eleven event IDs run from about 2:50 PM to 3:37 PM on August 4, 2022. Event IDs 3 and 22 are dated August 3, 6:27 to 6:28 AM, more than a day earlier. The recordings don't say why those two event types carry a different date from the rest, and it doesn't matter for the lesson: a timeline sorted on `UtcTime` puts the network connections a day before the program that made them started. Check each source's time range before you trust an order of events (Lesson 14.2).
+    5. `Sysmon | summarize n = count(), ['first'] = min(UtcTime), ['last'] = max(UtcTime) by EventID | order by EventID asc` returned 13 rows. Eleven event IDs run from about 2:50 PM to 3:37 PM on August 4, 2022. Event IDs 3 and 22 are dated August 3, 6:27 to 6:28 AM, more than a day earlier. The recordings don't say why those two event types carry a different date from the rest, and it doesn't matter for the lesson: a timeline sorted on `UtcTime` puts the network connections a day before the program that made them started. Check each source's time range before you trust an order of events ([The collection pipeline](lesson:log-pipeline)).
     6. `Sysmon | where EventID in (11, 23) and Image endswith @"\payload.exe" | summarize n = count() by Recording` returned `reg 1`, `cmd 1`, `psh 5`. The extra four in `psh` are PowerShell's own policy test files, written by `payload.exe` itself, which suggests it ran PowerShell inside its own process without ever starting `powershell.exe`.
     7. `Sysmon | where EventID == 13 | summarize n = count() by User | order by n desc` returned `NT AUTHORITY\SYSTEM 240`, `PEDRO01\IT01-Pedro 175`, `NT AUTHORITY\LOCAL SERVICE 106`, `PEDRO01\pedro 29`, `NT AUTHORITY\NETWORK SERVICE 3`. Two human accounts appear: the signed-in user and `pedro`, the account `payload.exe` ran as when it changed the Event Log setting.
     8. The worked example's join with `kind=leftouter`, ending `| project Recording, Image, ParentImage, StartTime`, returned three rows. The `psh` row, `C:\Windows\system32\services.exe`, has no start time, because the recording holds no process-start event for it; the other two started at 2:50:56.154 PM and 3:21:07.983 PM. A left outer join keeps every left row and leaves the right side's columns empty where nothing matched. `ParentImage` was empty in all three rows for the reason the worked example gave: the name belongs to the left side's column. KQL renames a right-side column that clashes by adding a `1`, so `ParentImage1` is the one to project. Run with `ParentImage1` in place of `ParentImage`, the same query showed the parents: `C:\Windows\explorer.exe` for `payload.exe`, `C:\Windows\System32\cmd.exe` for `reg.exe`, and nothing for `services.exe`.
@@ -855,7 +855,7 @@ Sources and facts checked as of November 14, 2026.
 - Microsoft Learn, [Azure Stream Analytics windowing functions overview](https://learn.microsoft.com/azure/stream-analytics/stream-analytics-window-functions): tumbling, hopping and sliding windows.
 - Microsoft Learn, [join operator](https://learn.microsoft.com/en-us/kusto/query/join-operator) (fetched November 14, 2026): the default kind is `innerunique`, "Inner join with left side deduplication"; `inner` and `leftouter`; several conditions after `on`, separated by commas. [leftouter join](https://learn.microsoft.com/kusto/query/join-leftouter) (checked November 19, 2026): its example's output names the right side's clashing `Key` column `Key1`.
 - CrowdStrike, [CrowdStrike Query Language (CQL)](https://library.humio.com/crowdstrike-query-language/cql.html) and [CrowdStrike Query Language Defined](https://library.humio.com/training/queries-filter-transform-aggregate.html) in the Falcon LogScale documentation (fetched November 14, 2026): the pipeline, the `groupBy`, `sort` and `head` example, `bucket()`, `join()` and `@timestamp`. Two further pages, on moving from SQL to CQL, would not load.
-- OTRF, [Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT license): the recordings behind the `Sysmon` table, described in Lesson 14.1.
+- OTRF, [Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT license): the recordings behind the `Sysmon` table, described in [What to log and why](lesson:log-sources).
 - Microsoft Learn, [.ingest inline command (push)](https://learn.microsoft.com/azure/kusto/management/data-ingestion/ingest-inline) (fetched November 14, 2026): inline ingestion is "intended for exploration and prototyping" and needs at least Table Ingestor permissions. The `.create table` command, the inline ingest of the 27 rows, `Signins | count` and both KQL queries were run in the Azure Data Explorer web UI on a free cluster on November 14, 2026 (result pane time 2026-11-15 02:57 to 02:59 UTC); the SPL queries were not run.
 - Microsoft Learn, [dcount() (aggregation function)](https://learn.microsoft.com/kusto/query/dcount-aggregation-function), [The timespan data type](https://learn.microsoft.com/kusto/query/scalar-data-types/timespan), [Entity names](https://learn.microsoft.com/kusto/query/schema-entities/entity-names) and [sliding_window_counts plugin](https://learn.microsoft.com/kusto/query/sliding-window-counts-plugin): dcount is an estimate; `time` and `timespan` are equivalent types; quoting names that clash with keywords; sliding-window counts in Azure Data Explorer.
 - Microsoft Learn, [Write your first query with Kusto Query Language](https://learn.microsoft.com/training/modules/write-first-query-kusto-query-language) (11 units, 39 minutes, module updated October 28, 2026; prerequisite "An Azure subscription"; unit 3 adds the `help` cluster in the Azure Data Explorer web UI and opens Samples, StormEvents; unit 4 runs `StormEvents | take 5`), read December 14, 2026. The course has not checked whether the `help` cluster opens with a Microsoft account that has no subscription. Used by Try it Part 8 (optional).

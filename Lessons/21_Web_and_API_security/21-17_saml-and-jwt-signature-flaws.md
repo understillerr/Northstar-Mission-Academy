@@ -6,7 +6,7 @@ Module 21: Web and API security · about 165 minutes · status: reviewed · fact
 
 On December 16, 2025, CISA added CVE-2025-59718 to its catalog of vulnerabilities exploited in real attacks. NVD's description is one line: Fortinet's FortiOS, FortiProxy and FortiSwitchManager let an unauthenticated attacker bypass FortiCloud single sign-on with a crafted SAML response. NVD files it under CWE-347, Improper Verification of Cryptographic Signature, and Fortinet scored it 9.8. Six months later, on June 29, 2026, CISA added CVE-2026-48558: SimpleHelp, when set up for OpenID Connect sign-in, accepted identity tokens without verifying their signature, so a forged token with any identity in it gave a fully signed-in technician session. Same weakness, same catalog.
 
-Both products had a signature to check, and an identity provider that signed correctly. The flaw was in the service that received the signed statement: what it checked, and what it read afterwards. [Tokens and JWTs](../10_Identity_and_access/10-06_tokens.md) (Lesson 10.6) showed the first rule, pin the algorithm, against `alg:none`. This lesson goes through the mistakes that remain once a service believes it verifies signatures: reading a SAML assertion the signature doesn't cover, letting an RSA public key act as an HMAC secret, and letting the token pick its own key.
+Both products had a signature to check, and an identity provider that signed correctly. The flaw was in the service that received the signed statement: what it checked, and what it read afterward. [Tokens and JWTs](../10_Identity_and_access/10-06_tokens.md) (Lesson 10.6) showed the first rule, pin the algorithm, against `alg:none`. This lesson goes through the mistakes that remain once a service believes it verifies signatures: reading a SAML assertion the signature doesn't cover, letting an RSA public key act as an HMAC secret, and letting the token pick its own key.
 
 ## Before you start
 
@@ -14,8 +14,8 @@ Both products had a signature to check, and an identity provider that signed cor
 - Recall JWT structure, `HS256` and `RS256`, algorithm pinning, `kid` and `jku`, and the claim checks from [Tokens and JWTs](../10_Identity_and_access/10-06_tokens.md) (Lesson 10.6). This lesson runs the attacks that lesson described.
 - Recall lxml and XML parsing from [Template, XML and object injection](21-10_template-and-xml-injection.md) (Lesson 21.10). The service provider here parses with that lesson's fix in place, so XXE isn't the way in.
 - Recall the ModSecurity firewall with the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and OpenSSL, and the venv `~/m21-venv` from Lesson 21.1.
-- Three pinned Python packages in that venv: lxml, signxml, which signs and verifies XML signatures and pulls in lxml, cryptography and certifi, and PyJWT. The next fence installs them. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped Lesson 21.1. lxml 6.2.1 is already there if you did Lesson 21.10.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and OpenSSL, and the venv `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1).
+- Three pinned Python packages in that venv: lxml, signxml, which signs and verifies XML signatures and pulls in lxml, cryptography and certifi, and PyJWT. The next fence installs them. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](21-01_browser-security.md) (Lesson 21.1). lxml 6.2.1 is already there if you did [Template, XML and object injection](21-10_template-and-xml-injection.md) (Lesson 21.10).
 
 **Linux**
 
@@ -36,7 +36,7 @@ signxml              5.4.0
 OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
 ```
 
-- For the firewall example only: ModSecurity and the Core Rule Set from Lesson 21.9. Without them, skip that one block.
+- For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). Without them, skip that one block.
 - For Try it Part 4 only: Podman, which [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) installs in its Try it Part 7 (the PC & lab setup page "Podman" has the one sudo line), an internet connection for one download, and about 600 MB of free disk space. Podman and OWASP WebGoat are free. Part 4's outputs were captured on December 13, 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3, Python 3.12.3 and WebGoat 2026.5. If you can't run containers, do Part 4 from the outputs shown and in Check your answers.
 
 The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3 and the versions above; signxml 5.4.0 was released that same day. Keys, IDs and times differ on every run. The users and keys are made up. Every service listens on `127.0.0.1` only and stops at the end of its block, and names ending in `.localhost` reach that address, as in [OAuth flaws and subdomain takeover](21-16_oauth-flaws-and-subdomain-takeover.md) (Lesson 21.16).
@@ -52,23 +52,23 @@ The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 
 
 ### The problem
 
-The research wiki signs users in with SAML from Northstar's identity provider. jdoe wrote its receiving side, the Assertion Consumer Service at `/acs`, in an afternoon. It verifies the signature with signxml and the identity provider's certificate from its metadata, and it reads the user's name from the first `NameID` in the document. A test identity provider jdoe used once didn't sign, so the code checks the signature only when there is one. mallory has an ordinary account at the identity provider, `mallory@mallory.example`, and a second she registered with an address on a domain she owns: `dana@northstar.localhost.mallory.example`.
+The research wiki signs users in with SAML from Northstar's identity provider. Joe Doe (`jdoe`) wrote its receiving side, the Assertion Consumer Service at `/acs`, in an afternoon. It verifies the signature with signxml and the identity provider's certificate from its metadata, and it reads the user's name from the first `NameID` in the document. A test identity provider Joe used once didn't sign, so the code checks the signature only when there is one. Mallory (`mallory`) has an ordinary account at the identity provider, `mallory@mallory.example`, and a second she registered with an address on a domain she owns: `dana@northstar.localhost.mallory.example`.
 
 ### Verified, but which part?
 
-A signed SAML response is an XML document in which one element, usually the assertion, carries a `ds:Signature`. Inside the signature, a `Reference` names the element it covers by its `ID`. Verifying proves that element is unchanged; it says nothing about the rest of the document. jdoe's code makes three mistakes about that gap.
+A signed SAML response is an XML document in which one element, usually the assertion, carries a `ds:Signature`. Inside the signature, a `Reference` names the element it covers by its `ID`. Verifying proves that element is unchanged; it says nothing about the rest of the document. Joe's code makes three mistakes about that gap.
 
 - **The signature is optional.** Remove it, change the name, and the response is never checked. That's **signature exclusion**: an attack on a verifier that skips verification when the signature is missing instead of refusing the message.
-- **It reads outside what was signed.** The attacker keeps the genuine signed assertion, so verification passes, and puts a second, unsigned assertion naming dana in front of it. The code's search for "the first `NameID`" finds the unsigned one. That's **XML signature wrapping**: moving or adding elements so that the signature still verifies over one part of the document while the service acts on another. OWASP's SAML Security Cheat Sheet says wrapping attacks against SAML were described in 2012, and tells service providers to check that the exact assertion used for sign-in is the one the validated signature protects. NVD's entry for CVE-2025-25291 describes a signature wrapping attack on the Ruby SAML library, possible because two XML parsers inside it built different documents from the same input.
+- **It reads outside what was signed.** The attacker keeps the genuine signed assertion, so verification passes, and puts a second, unsigned assertion naming Dana (`dana`) in front of it. The code's search for "the first `NameID`" finds the unsigned one. That's **XML signature wrapping**: moving or adding elements so that the signature still verifies over one part of the document while the service acts on another. OWASP's SAML Security Cheat Sheet says wrapping attacks against SAML were described in 2012, and tells service providers to check that the exact assertion used for sign-in is the one the validated signature protects. NVD's entry for CVE-2025-25291 describes a signature wrapping attack on the Ruby SAML library, possible because two XML parsers inside it built different documents from the same input.
 - **It reads part of the signed text.** The signature is computed over a canonical form of the XML. signxml's default is Canonical XML 1.1 without comments, and in the course's run a comment added inside a signed value left the signature valid. In the same run, lxml's `.text` returned only the text in front of the comment. signxml's documentation names this comment-induced truncation as an example of trusting data that was never signed, and its rule for both cases is to trust only the data `verify()` returns.
 
 ![A SAML response where the signature's Reference covers only the assertion with ID a1, and three mistakes about the rest: signature exclusion, signature wrapping that puts an unsigned assertion first, and comment truncation inside a signed value. The fix is to trust only what verify() returns.](assets/21-17-signed-part.svg)
 
 ### Worked example: four responses to the found wiki
 
-The block makes the lab folder and writes eight files. `issue.py` is the identity provider's signing side: it signs a SAML response or a JWT for a user with the identity provider's key. `sp_app.py` is the wiki, `found` or `fixed`; it parses with `resolve_entities=False` and `no_network=True`. `saml_forge.py` is mallory's tool: it edits a genuine response three ways. The others serve the next two sections: `api_app.py`, `jwt_forge.py` and `jwks.py` for tokens, `splog.py` to print both services' logs, and `lab.sh` with the helpers. Then it makes the identity provider's key and certificate with OpenSSL, and mallory's own key for later.
+The block makes the lab folder and writes eight files. `issue.py` is the identity provider's signing side: it signs a SAML response or a JWT for a user with the identity provider's key. `sp_app.py` is the wiki, `found` or `fixed`; it parses with `resolve_entities=False` and `no_network=True`. `saml_forge.py` is Mallory's tool: it edits a genuine response three ways. The others serve the next two sections: `api_app.py`, `jwt_forge.py` and `jwks.py` for tokens, `splog.py` to print both services' logs, and `lab.sh` with the helpers. Then it makes the identity provider's key and certificate with OpenSSL, and Mallory's own key for later.
 
-mallory signs in as herself and keeps the genuine response the identity provider issued, as anyone can from their own browser's form post. She does the same with her look-alike account. The block posts the genuine response and the three edits to the found wiki.
+Mallory signs in as herself and keeps the genuine response the identity provider issued, as anyone can from their own browser's form post. She does the same with her look-alike account. The block posts the genuine response and the three edits to the found wiki.
 
 **Linux**
 
@@ -399,11 +399,11 @@ assertions=_evil,_a0af286eb6a69c837 signed=#_a0af286eb6a69c837 user=dana@northst
 assertions=_ac7dc66c520794cdb signed=#_ac7dc66c520794cdb user=dana@northstar.localhost -> signed in
 ```
 
-Every edit signed mallory in as dana. Read the log for the signs. The stripped response had an assertion and no signature at all. The wrapped one had two assertions, `_evil` first, and a signature that covers only the second: the signed name was mallory's, and the wiki used dana's. The comment response looks perfect, one assertion, signed and verified; the comment sits inside the name, and the wiki read only the text in front of it. Nothing in that log line would make a reviewer look twice, which is why the comment trick is the hardest of the three to catch after the fact.
+Every edit signed Mallory in as `dana`. Read the log for the signs. The stripped response had an assertion and no signature at all. The wrapped one had two assertions, `_evil` first, and a signature that covers only the second: the signed name was Mallory's, and the wiki used Dana's. The comment response looks perfect, one assertion, signed and verified; the comment sits inside the name, and the wiki read only the text in front of it. Nothing in that log line would make a reviewer look twice, which is why the comment trick is the hardest of the three to catch after the fact.
 
 ### Worked example: trust only what verify() returns
 
-The fixed wiki always verifies, against the pinned certificate, and expects exactly one reference. Then it works only on `result.signed_xml`, the element the signature covers, as signxml's documentation says. It checks that the element is an assertion, that its `Audience` is the wiki and that `NotOnOrAfter` hasn't passed, refuses an assertion ID it has already used, and reads the name with `itertext()`, which joins all the text. The block posts the three edits, then mallory's genuine response.
+The fixed wiki always verifies, against the pinned certificate, and expects exactly one reference. Then it works only on `result.signed_xml`, the element the signature covers, as signxml's documentation says. It checks that the element is an assertion, that its `Audience` is the wiki and that `NotOnOrAfter` hasn't passed, refuses an assertion ID it has already used, and reads the name with `itertext()`, which joins all the text. The block posts the three edits, then Mallory's genuine response.
 
 **Linux**
 
@@ -431,11 +431,11 @@ assertions=_ac7dc66c520794cdb signed=#_ac7dc66c520794cdb user=dana@northstar.loc
 assertions=_a0af286eb6a69c837 signed=#_a0af286eb6a69c837 user=- -> refused: ValueError: assertion already used
 ```
 
-The stripped response was refused for having no signature. The wrapped one signed in mallory, the name the signature actually covers, and the comment one signed in her look-alike account by its full name. Neither attack reached dana. mallory's genuine response was then refused, because the wrapped copy had already used its assertion ID: the replay check treats the same signed assertion arriving twice as one sign-in too many.
+The stripped response was refused for having no signature. The wrapped one signed in Mallory, the name the signature actually covers, and the comment one signed in her look-alike account by its full name. Neither attack reached Dana. Mallory's genuine response was then refused, because the wrapped copy had already used its assertion ID: the replay check treats the same signed assertion arriving twice as one sign-in too many.
 
 ### Check your understanding
 
-1. The wrapped response passed signature verification on the found wiki. Why did the wiki still sign in dana?
+1. The wrapped response passed signature verification on the found wiki. Why did the wiki still sign in Dana?
 2. How can a comment be added inside a signed `NameID` without breaking the signature, and why did the found wiki read the wrong name?
 3. What single rule does the fixed wiki follow that defeats both wrapping and the comment?
 
@@ -443,17 +443,17 @@ The stripped response was refused for having no signature. The wrapped one signe
 
 ### The problem
 
-The reports API accepts access tokens from the identity provider. The tokens are `RS256`: the identity provider signs with its private key, and the API verifies with the public key, which it keeps in a small table by key ID. jdoe's verifier reads the token's `alg` and runs whichever check it names, because "some of the old internal tools still send HS256". mpatel points out that the public key is public: it's in the identity provider's key set for anyone to download.
+The reports API accepts access tokens from the identity provider. The tokens are `RS256`: the identity provider signs with its private key, and the API verifies with the public key, which it keeps in a small table by key ID. Joe's verifier reads the token's `alg` and runs whichever check it names, because "some of the old internal tools still send HS256". Maya Patel (`mpatel`) points out that the public key is public: it's in the identity provider's key set for anyone to download.
 
 ### One key, two meanings
 
-`HS256` is an HMAC with a shared secret; `RS256` is an RSA signature checked with a public key. A verifier that lets the token choose runs HMAC with whatever key it has for that token. For an `RS256` issuer, the only key it has is the public key. So mallory takes the public key's bytes, writes claims naming dana, sets `alg` to `HS256`, and computes the HMAC herself with those bytes as the secret. The verifier repeats exactly that computation and gets the same answer. That is **algorithm confusion**: getting a verifier to check a token with a different algorithm than the key was made for, so that a value meant to be public works as a secret. [Tokens and JWTs](../10_Identity_and_access/10-06_tokens.md) (Lesson 10.6) explained it; here it runs.
+`HS256` is an HMAC with a shared secret; `RS256` is an RSA signature checked with a public key. A verifier that lets the token choose runs HMAC with whatever key it has for that token. For an `RS256` issuer, the only key it has is the public key. So Mallory takes the public key's bytes, writes claims naming Dana, sets `alg` to `HS256`, and computes the HMAC herself with those bytes as the secret. The verifier repeats exactly that computation and gets the same answer. That is **algorithm confusion**: getting a verifier to check a token with a different algorithm than the key was made for, so that a value meant to be public works as a secret. [Tokens and JWTs](../10_Identity_and_access/10-06_tokens.md) (Lesson 10.6) explained it; here it runs.
 
 RFC 8725, the JWT best practices, closes it from two sides in section 3.1: libraries must let the caller choose the algorithms it accepts and use no others, and each key must be used with exactly one algorithm. PyJWT shows both. Its `decode` takes the caller's `algorithms` list, and in the course's run it also refused to use an RSA public key as an HMAC secret at all. NVD's entry for CVE-2022-29217 records that PyJWT itself once allowed the token to choose when an application accepted every algorithm, fixed in version 2.4.0.
 
 ### Worked example: a token signed with the public key
 
-mallory gets a genuine token for her own account, then builds the forged one with `jwt_forge.py confusion`: `HS256`, `kid` `idp-2026`, claims naming dana, and an HMAC keyed with the contents of `idp.pub`. Both go to the found API. The block first saves the identity provider's key set, `idp-jwks.json`, which the fixed API loads.
+Mallory gets a genuine token for her own account, then builds the forged one with `jwt_forge.py confusion`: `HS256`, `kid` `idp-2026`, claims naming Dana, and an HMAC keyed with the contents of `idp.pub`. Both go to the found API. The block first saves the identity provider's key set, `idp-jwks.json`, which the fixed API loads.
 
 **Linux**
 
@@ -481,7 +481,7 @@ alg=RS256 kid=idp-2026 jku=- sub=mallory -> allowed
 alg=HS256 kid=idp-2026 jku=- sub=dana -> allowed
 ```
 
-The forged token got dana's reports. The log shows the tell plainly: an `HS256` token under a key ID whose key is an RSA key. No genuine token from this identity provider is ever `HS256`.
+The forged token got Dana's reports. The log shows the tell plainly: an `HS256` token under a key ID whose key is an RSA key. No genuine token from this identity provider is ever `HS256`.
 
 ### Worked example: the caller chooses
 
@@ -513,27 +513,27 @@ PyJWT refused the forged token before touching the key, because `HS256` isn't in
 
 ### Check your understanding
 
-4. Why could mallory compute a valid `HS256` signature without any secret?
+4. Why could Mallory compute a valid `HS256` signature without any secret?
 5. Which two rules in RFC 8725 section 3.1 each stop algorithm confusion?
 
 ## Untrusted key headers, kid and jku
 
 ### The problem
 
-The identity provider will rotate keys, so jdoe made the found API find keys by the token's `kid` in its key table, with a query built by pasting the `kid` into SQL. For partners, it also follows a `jku` header: a URL where the token says its key set can be downloaded. mpatel asks who writes those headers.
+The identity provider will rotate keys, so Joe made the found API find keys by the token's `kid` in its key table, with a query built by pasting the `kid` into SQL. For partners, it also follows a `jku` header: a URL where the token says its key set can be downloaded. Maya asks who writes those headers.
 
 ### The token picks its own key
 
 The header is part of the token, and the attacker writes the token. RFC 7515 defines `kid` as a hint whose structure is unspecified, and `jku` as a URL of a key set; RFC 8725 section 3.10 warns that a `kid` used in a lookup must be validated or sanitized against SQL or LDAP injection, and that blindly following a `jku` or `x5u` URL can cause server-side request forgery, so the URL should be matched against an allowlist. The found API makes both mistakes.
 
-- **`kid` in a query.** mallory's `kid` is `none' UNION SELECT 'mallory-chose-this`. The query finds no key named `none`, and the `UNION` adds a row holding mallory's text, which the API then uses as the key. With `alg` set to `HS256`, she signs with that same text. This is the SQL injection of [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5), arriving through a token header.
-- **`jku` followed.** mallory publishes a **JSON Web Key Set (JWKS)**, a JSON document listing public keys, each with its `kid`, on her own site, signs an `RS256` token with her own private key, and points `jku` at her key set. The API downloads it and verifies her signature with her key.
+- **`kid` in a query.** Mallory's `kid` is `none' UNION SELECT 'mallory-chose-this`. The query finds no key named `none`, and the `UNION` adds a row holding Mallory's text, which the API then uses as the key. With `alg` set to `HS256`, she signs with that same text. This is the SQL injection of [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5), arriving through a token header.
+- **`jku` followed.** Mallory publishes a **JSON Web Key Set (JWKS)**, a JSON document listing public keys, each with its `kid`, on her own site, signs an `RS256` token with her own private key, and points `jku` at her key set. The API downloads it and verifies her signature with her key.
 
 The fix is the same for both: the service decides its keys in advance. It loads the identity provider's key set from a configured source, looks the `kid` up in that set as an exact dictionary key, and refuses anything else. The `kid` never reaches a query, and no URL in a token is ever fetched.
 
-### Worked example: mallory's key and mallory's key set
+### Worked example: Mallory's key and Mallory's key set
 
-The block saves mallory's key set in the attacker folder and serves it on `localhost:21179` with Python's built-in web server, which logs every request it gets. It forges the two tokens and sends both to the found API, then to the fixed one.
+The block saves `mallory`'s key set in the attacker folder and serves it on `localhost:21179` with Python's built-in web server, which logs every request it gets. It forges the two tokens and sends both to the found API, then to the fixed one.
 
 **Linux**
 
@@ -573,11 +573,11 @@ alg=RS256 kid=mallory-1 jku=http://localhost:21179/jwks.json sub=- -> refused: V
 127.0.0.1 - - [03/Dec/2026 22:25:31] "GET /jwks.json HTTP/1.1" 200 -
 ```
 
-Both forged tokens got dana's reports from the found API, and both were refused by the fixed one as an unknown `kid`. The best evidence is the last line, in a log the defender doesn't own: the API itself fetched `/jwks.json` from mallory's server. On a real network that is an outbound request from an API server to an address nobody configured, which egress monitoring can catch even when the API's own log says nothing useful.
+Both forged tokens got Dana's reports from the found API, and both were refused by the fixed one as an unknown `kid`. The best evidence is the last line, in a log the defender doesn't own: the API itself fetched `/jwks.json` from Mallory's server. On a real network that is an outbound request from an API server to an address nobody configured, which egress monitoring can catch even when the API's own log says nothing useful.
 
 ### Worked example: what the firewall sees
 
-The block puts ModSecurity and the Core Rule Set, blocking, at the default paranoia level, in front of the found wiki and API on port 21170, and sends the lesson's forged responses and tokens through it with `curl`. mallory's key set is served again so the `jku` token can work.
+The block puts ModSecurity and the Core Rule Set, blocking, at the default paranoia level, in front of the found wiki and API on port 21170, and sends the lesson's forged responses and tokens through it with `curl`. Mallory's key set is served again so the `jku` token can work.
 
 **Linux**
 
@@ -656,12 +656,12 @@ GET /reports/api/reports HTTP/1.1 -> 200
 GET /reports/api/reports HTTP/1.1 -> 200
 ```
 
-Every request passed, and no attack rule matched any of them: the three forged responses signed dana in to the wiki, and the three forged tokens got her reports. What the rules had to read was encoded. The responses travel as base64 in a form field, so the extra assertion and the comment are never plain XML in the request, and each token is base64url text in the `Authorization` header, so the SQL in the `kid` is too. The fixes are in the wiki and the API, and the evidence is in their logs and in the API's outbound fetch.
+Every request passed, and no attack rule matched any of them: the three forged responses signed Dana in to the wiki, and the three forged tokens got her reports. What the rules had to read was encoded. The responses travel as base64 in a form field, so the extra assertion and the comment are never plain XML in the request, and each token is base64url text in the `Authorization` header, so the SQL in the `kid` is too. The fixes are in the wiki and the API, and the evidence is in their logs and in the API's outbound fetch.
 
 ### Check your understanding
 
-6. mallory's `kid` contained SQL. How did that let her choose the API's key?
-7. The fixed API never fetched mallory's key set. What does it use instead, and where does that come from?
+6. Mallory's `kid` contained SQL. How did that let her choose the API's key?
+7. The fixed API never fetched `mallory`'s key set. What does it use instead, and where does that come from?
 8. What did the firewall see of this lesson's attacks, and why?
 
 ## Common mistakes
@@ -746,7 +746,7 @@ python3 -c "import json; [print(e['assertions'], e['signed'], e.get('user'), e['
 ['_evil', '_a0af286eb6a69c837'] ['#_a0af286eb6a69c837'] dana@northstar.localhost signed in
 ```
 
-Expected: two lines, the stripped and the wrapped responses. The comment response isn't listed. Why not, and what other record would show that dana never signed in?
+Expected: two lines, the stripped and the wrapped responses. The comment response isn't listed. Why not, and what other record would show that Dana never signed in?
 
 **Part 4: Signature exclusion in a real Java app, OWASP WebGoat**
 
@@ -835,7 +835,7 @@ webgoat
 
 Expected: `ready`, then Tom's token with header `{'alg': 'HS512'}`, `admin` `'false'` and an 86-character signature. Its `iat` differs on every run and lies 10 days ahead of the time you ran it. Line b should be refused as not admin, line c refused with jjwt's `SignatureException`, line d accepted with `Congratulations`, and line e should list `JWTVotesEndpoint` as solved. The log count should be `0`, and `ss` should show WebGoat only on `127.0.0.1`. Before you read the answer, work out why line c fails and line d doesn't, when line d's token carries even less proof than line c's.
 
-If it differs: If `podman` says `command not found`, install Podman as the PC & lab setup page "Podman" shows, then start again. If `podman run` says `address already in use`, another program has port 8080, perhaps the Keycloak container from Lesson 10.5: `ss -ltnp | grep 8080` names it, and `podman rm -f kc` removes that one. If the name `webgoat` is already in use, or `wgnone.py` stops with `StopIteration` because `northstar1` already exists from an earlier try, run `podman rm -f webgoat` and start again from `podman run`. If `ready` never comes, `podman logs webgoat | tail` shows why.
+If it differs: If `podman` says `command not found`, install Podman as the PC & lab setup page "Podman" shows, then start again. If `podman run` says `address already in use`, another program has port 8080, perhaps the Keycloak container from [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5): `ss -ltnp | grep 8080` names it, and `podman rm -f kc` removes that one. If the name `webgoat` is already in use, or `wgnone.py` stops with `StopIteration` because `northstar1` already exists from an earlier try, run `podman rm -f webgoat` and start again from `podman run`. If `ready` never comes, `podman logs webgoat | tail` shows why.
 
 ## Summary
 
@@ -856,10 +856,10 @@ If it differs: If `podman` says `command not found`, install Podman as the PC & 
 
 ## Check your answers
 
-1. **It read the first `NameID` in the whole document.** The signature covered mallory's assertion, which was still there unchanged, so verification passed. The unsigned assertion naming dana came first, and the wiki's search found it.
+1. **It read the first `NameID` in the whole document.** The signature covered Mallory's assertion, which was still there unchanged, so verification passed. The unsigned assertion naming Dana came first, and the wiki's search found it.
 2. **The canonical form signxml uses by default leaves comments out of the signed data, and the wiki read only the text before the comment.** The comment adds nothing to what was signed, so the signature still verifies. lxml's `.text` stopped at the comment and returned `dana@northstar.localhost`.
 3. **Trust only the data the verifier returns.** It used the signed element itself, so the unsigned assertion was never looked at, and it read all of that element's text, so the comment couldn't shorten the name.
-4. **Because the "secret" was the public key.** The found API used the bytes of the key it had for `idp-2026`, the identity provider's public key, as the HMAC key for an `HS256` token. Those bytes are published, so mallory could compute the same HMAC.
+4. **Because the "secret" was the public key.** The found API used the bytes of the key it had for `idp-2026`, the identity provider's public key, as the HMAC key for an `HS256` token. Those bytes are published, so Mallory could compute the same HMAC.
 5. **The caller chooses the algorithms it accepts, and each key is used with exactly one algorithm.** Either one alone refuses an `HS256` token checked with an `RS256` key.
 6. **Her `kid` closed the query's quote and added `UNION SELECT` with her own text.** The query returned that text as the key, and she had signed the token with the same text using `HS256`.
 7. **The identity provider's key set, loaded when the API starts from a file it was configured with.** The `kid` is only looked up in that set; a `kid` not in it is refused, and the API fetches nothing.
@@ -869,7 +869,7 @@ If it differs: If `podman` says `command not found`, install Podman as the PC & 
 
 1. The real run printed `RS256` with `idp-2026` only for `mallory`. **`confusion` gives itself away by `alg` `HS256`, `kid` by its key ID full of SQL, and `jku` by the `jku` header and the unknown key ID `mallory-1`.** A service for this identity provider can refuse all three before any cryptography.
 2. The real run printed two lines: the `HS256` token with the SQL `kid`, and the `RS256` token with `kid` `mallory-1` and the `jku` URL, both `allowed`. (The confusion token was in an earlier run of this log, which the third section's block started fresh.) **The header check works even where verification is broken, so put it in front of verification as well as in the log review.**
-3. The real run printed two lines: the stripped response, with an assertion and no signature, and the wrapped one, with two assertions and one reference. **The comment response was structurally perfect: one assertion, signed, referenced.** Only a record outside the wiki shows the truth: the identity provider's own log has no sign-in by dana at that time, only by her look-alike account.
+3. The real run printed two lines: the stripped response, with an assertion and no signature, and the wrapped one, with two assertions and one reference. **The comment response was structurally perfect: one assertion, signed, referenced.** Only a record outside the wiki shows the truth: the identity provider's own log has no sign-in by Dana at that time, only by her look-alike account.
 
 4. The real run printed Tom's `HS512` token with `admin` `'false'`, then `Only an admin user can reset the votes`, then `Not a valid JWT token` with jjwt's `SignatureException`, then `Congratulations` for the unsigned token, with `JWTVotesEndpoint` solved, and 0 lines in WebGoat's log. **WebGoat verifies the signature only when there is one.** Its source for 2026.5 reads the cookie with jjwt 0.9.1's `Jwts.parser().setSigningKey(...).parse(token)`. jjwt documents `parse` as returning a JWT or a JWS, and throwing `SignatureException` only if a JWS signature was found but couldn't be verified. Line c's token has a signature, so the HMAC is checked and the changed claim is caught. Line d's token has `alg` `none` and no signature, so nothing is checked and `admin` `true` is believed: signature exclusion, the SAML section's first mistake, in a JWT. The fix is to call the method that requires a signed token, `parseClaimsJws`, which jjwt documents as throwing `UnsupportedJwtException` for anything that isn't a signed claims JWT, and to accept only `HS512`, as PyJWT's `algorithms` list does. Part 1's header check would refuse it on sight too: `alg` `none` from a service that only issues `HS512`. WebGoat logged none of the three attempts, so the evidence would have to come from a gateway in front of it or from the votes being reset.
 

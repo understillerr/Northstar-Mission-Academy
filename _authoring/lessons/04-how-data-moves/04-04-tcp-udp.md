@@ -7,7 +7,7 @@ concepts:
   - TCP state and delivery
   - UDP, ports and sockets
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -198,7 +198,9 @@ the UDP listener received: temp=21.5 sensor=lab-4
 
 `unshare -r` starts a private user namespace where you're "root", but only inside it; outside, the commands still run as you, with no extra rights. `-n` and `-m` give it its own network and its own mounts, and the empty tmpfs on `/run` gives `ip netns` a throwaway place to keep the names `ws`, `r` and `portal` without touching your real `/run`. When the command ends, the namespaces, the links and the programs all disappear, so there's nothing to clean up and you can run the block again. Rebuilding the lab takes well under a second. The capture, `portal-test.pcap`, stays in the lesson folder, owned by you.
 
-A few pieces of shell and tool syntax do the work in these scripts. `cat > FILE <<'SH'` writes every line up to the closing `SH` into FILE; the quotes around `SH` stop the shell from changing anything inside. A `&` at the end of a line starts that program in the background and moves on, and `$!` holds the process ID of the last one started, so `kill "$CAP"; wait "$CAP"` stops tcpdump and waits for it to finish writing. `. FILE` runs a file's lines in the current shell, so `jobs -p` can later list the portal's background programs, and `$( )` drops that list into the `kill` line. `${SERVICES:-./portal-services.sh}` means the value of the variable SERVICES, or `./portal-services.sh` if it isn't set. `>/dev/null 2>&1` throws away a program's output and its error messages. In the tools, `nc -l` listens, `-u` uses UDP, `-d` stops nc reading your keyboard, `-z` only checks whether a port answers, `-v` prints the result and `-w1` gives up after one idle second. `curl -s -o /dev/null -w '...'` fetches quietly, throws the page away and prints only the HTTP status code. `http.server --directory site` serves the files in `site`. Module 8 covers shell scripting properly.
+Most of the shell syntax here is from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts): the here-documents, `&`, `$!`, `$( )` and the default value in `${SERVICES:-./portal-services.sh}`. Two pieces are new. `kill "$CAP"; wait "$CAP"` stops tcpdump and waits for it to finish writing. `. FILE` runs a file's lines in the current shell, so `jobs -p` can later list the portal's background programs for the `kill` line.
+
+In the tools, `nc -l` listens, `-u` uses UDP, `-d` stops nc reading your keyboard, `-z` only checks whether a port answers, `-v` prints the result and `-w1` gives up after one idle second. `curl -s -o /dev/null -w '...'` fetches quietly, throws the page away and prints only the HTTP status code. `http.server --directory site` serves the files in `site`.
 
 The page fetch worked, and two of the attempts were refused. Now read the capture. Reading a saved file needs no special rights, so this runs as you, outside any namespace. `tcpdump` is a packet-reading tool you'll learn properly later in this module; `-t` leaves out timestamps, and `2>/dev/null` hides its "reading from file" note. For now, read each line as: who sent it, to whom, which flags, which numbers. First the page fetch, the only connection to port 8080:
 
@@ -234,7 +236,7 @@ In the Flags field, `S` is SYN, `.` is ACK, `P` is PSH, `F` is FIN and `R` is RS
 6. **The page.** The portal's lines with a nonzero `length` carry the response, and the workstation acknowledges what it receives.
 7. **The close.** Each side sends `[F.]` once it's done, and the other side acknowledges it with an `ack` one higher than the FIN's sequence number, since a FIN also takes one sequence number. Here both sides close almost at once (the web server closes after every reply, and curl closes as soon as it has the whole page), so which FIN comes first can change from run to run.
 
-Whichever side sends the first FIN is the side that holds TIME-WAIT afterward. If the two FINs cross in flight, RFC 9293 calls it a simultaneous close, and both sides hold TIME-WAIT. You'll see TIME-WAIT in `ss` in the next section. You'll go deeper into reading captures in Lesson 4.6, Capturing and reading packets.
+Whichever side sends the first FIN is the side that holds TIME-WAIT afterward. If the two FINs cross in flight, RFC 9293 calls it a simultaneous close, and both sides hold TIME-WAIT. You'll see TIME-WAIT in `ss` in the next section. You'll go deeper into reading captures in [Capturing and reading packets](lesson:packet-capture).
 
 Now the two refused attempts:
 

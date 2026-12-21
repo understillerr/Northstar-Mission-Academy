@@ -6,7 +6,7 @@ uses: []
 concepts:
   - CSRF and SSRF
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-06
 ---
 
@@ -37,17 +37,17 @@ The settings page, import service, internal service, partner site, session and t
 
 ### The problem
 
-Two features worry jlee. On the settings page, dana can share her `arctic-seq` dataset with another researcher by email address. The import feature lets a researcher paste a partner's URL; the portal's server downloads the data. Both act with authority the requester borrows: dana's session in the first case, the portal server's network position in the second.
+Two features worry Jordan Lee (`jlee`). On the settings page, Dana (`dana`) can share her `arctic-seq` dataset with another researcher by email address. The import feature lets a researcher paste a partner's URL; the portal's server downloads the data. Both act with authority the requester borrows: Dana's session in the first case, the portal server's network position in the second.
 
 ### Forging a request from the user's browser
 
-**Cross-site request forgery (CSRF)** is an attack where a page on another site makes the victim's browser send a state-changing request to an application where the victim is signed in, so the browser attaches the victim's cookies and the application treats the request as theirs. Lesson 21.1 showed why this works: the same-origin policy stops a page reading another origin's response, but the request is still sent and processed. A form that posts to another site is an ordinary cross-origin write, allowed since the web began.
+**Cross-site request forgery (CSRF)** is an attack where a page on another site makes the victim's browser send a state-changing request to an application where the victim is signed in, so the browser attaches the victim's cookies and the application treats the request as theirs. [The browser security model](lesson:browser-security) showed why this works: the same-origin policy stops a page reading another origin's response, but the request is still sent and processed. A form that posts to another site is an ordinary cross-origin write, allowed since the web began.
 
 A site, for cookies, isn't the same as an origin. MDN defines a site by its registrable domain: the part of a host name someone can register, a public suffix such as `.com` or `.co.uk` plus the label just before it, so `example.com` in `www.example.com`. Its examples ignore the port. Chrome and Edge also compare the scheme for `SameSite` cookies, so `http://` and `https://` pages on one domain are different sites there; Firefox and Safari don't by default. The lab is all `http`, so that doesn't change its results. An IP address has no registrable domain, so the HTML standard makes the address itself the site. So `127.0.0.1:21501` and `127.0.0.1:21503` are different origins but the same site, while `localhost:21503` is a different site from `127.0.0.1:21501`. The lab uses `localhost` for the other site so the browser treats it as genuinely cross-site. The rule cuts the other way in real deployments: `blog.example.com` and `portal.example.com` are the same site, so `SameSite` does nothing against a forged request from a sibling subdomain.
 
 ### Worked example: a forged share in Firefox
 
-`csrf_lab.py` runs the settings page on `127.0.0.1:21501` and another site on `localhost:21503`. That other site's page contains a hidden form that posts `share_with=outsider@account-verify.example` to the settings page and submits itself. Firefox signs dana in, then opens the other site, as she might open a link in an email. The settings page logs what it received. Mode `none` has no defense.
+`csrf_lab.py` runs the settings page on `127.0.0.1:21501` and another site on `localhost:21503`. That other site's page contains a hidden form that posts `share_with=outsider@account-verify.example` to the settings page and submits itself. Firefox signs Dana in, then opens the other site, as she might open a link in an email. The settings page logs what it received. Mode `none` has no defense.
 
 **Linux**
 
@@ -154,7 +154,7 @@ for line in log or ['no request reached the settings page']:
 PY
 # Use the venv's Python if it exists (it has Selenium), otherwise plain python3
 RUN=~/m21-venv/bin/python3; [ -x "$RUN" ] || RUN=python3
-# Run the forgery with no defence
+# Run the forgery with no defense
 "$RUN" csrf_lab.py none
 ```
 ```text
@@ -162,11 +162,11 @@ mode none:
   CHANGED dana now shares arctic-seq with outsider@account-verify.example
 ```
 
-dana never saw the settings page. Her browser sent the forged form with her session cookie, and the portal shared her dataset with an outside address. Nothing in the request looked forged: same cookie, valid form fields, a normal POST.
+Dana never saw the settings page. Her browser sent the forged form with her session cookie, and the portal shared her dataset with an outside address. Nothing in the request looked forged: same cookie, valid form fields, a normal POST.
 
 ### Two defenses
 
-An **Anti-CSRF token** is an unpredictable value the server ties to the user's session and puts in its own forms, and requires back with every state-changing request; a page on another site can't read it, so it can't include it. This is OWASP's synchronizer token pattern: the server generates the token, checks each state-changing request against it, and doesn't send it in a cookie, since the browser would attach a cookie to forged requests too. In the lab's `token` mode, the settings form carries a hidden `csrf` field, and the server refuses a post whose `csrf` value is missing or wrong. The value comes from `secrets.token_hex(16)`: 16 bytes from a CSPRNG (Lesson 9.3) written as 32 hex characters. The lab cuts two corners you shouldn't copy. It has one fake session, so it makes one token per run; a real app stores a token in each user's server-side session. And it compares with `!=`; real code should use a constant-time comparison such as `hmac.compare_digest` (Lesson 9.1).
+An **Anti-CSRF token** is an unpredictable value the server ties to the user's session and puts in its own forms, and requires back with every state-changing request; a page on another site can't read it, so it can't include it. This is OWASP's synchronizer token pattern: the server generates the token, checks each state-changing request against it, and doesn't send it in a cookie, since the browser would attach a cookie to forged requests too. In the lab's `token` mode, the settings form carries a hidden `csrf` field, and the server refuses a post whose `csrf` value is missing or wrong. The value comes from `secrets.token_hex(16)`: 16 bytes from a CSPRNG ([Signatures, key exchange and randomness](lesson:signatures)) written as 32 hex characters. The lab cuts two corners you shouldn't copy. It has one fake session, so it makes one token per run; a real app stores a token in each user's server-side session. And it compares with `!=`; real code should use a constant-time comparison such as `hmac.compare_digest` ([Encoding, hashing and encryption](lesson:hashing)).
 
 The **SameSite attribute** is a cookie attribute that tells the browser whether to send the cookie on requests that come from other sites: `Strict` never does, `Lax` does only for top-level navigations (requests that change the URL in the address bar, such as following a link or submitting a form, but not images, scripts, `fetch()` calls or frames) that use a safe method, one that only reads, such as GET, and `None` always does and requires `Secure`. With `SameSite=Lax`, the forged POST arrives without the session. MDN's compatibility data shows that Chrome and Edge apply `Lax` when no `SameSite` is set, while Firefox does so only behind a preference and Safari doesn't. That default is a more permissive `Lax` that still sends cookies on POST requests for two minutes after they're set. Don't rely on a default you didn't choose; the Firefox ESR in block 1 sent the cookie because the app didn't set the attribute.
 
@@ -193,7 +193,7 @@ mode token:
   REFUSED share with outsider@account-verify.example: missing or wrong anti-CSRF token
 ```
 
-With `SameSite=Lax`, the request reached the server with no session cookie, so the server refused it as unauthenticated. With the token, the cookie arrived, but the forged form had no valid token, so the server refused it as forged. Either stopped this attack. Use the token as the defense and `SameSite` as the second layer: the token doesn't depend on browser behavior, and an XSS flaw on the same site defeats both, which is one more reason Lesson 21.4 matters.
+With `SameSite=Lax`, the request reached the server with no session cookie, so the server refused it as unauthenticated. With the token, the cookie arrived, but the forged form had no valid token, so the server refused it as forged. Either stopped this attack. Use the token as the defense and `SameSite` as the second layer: the token doesn't depend on browser behavior, and an XSS flaw on the same site defeats both, which is one more reason [Cross-site scripting](lesson:xss) matters.
 
 ### Forging a request from the server
 
@@ -377,7 +377,7 @@ This exercise takes about 25 minutes. Stand in `~/m21lab/forgery` for every part
 
 Purpose: show that the token check refuses any request without the token, even one carrying a valid session cookie.
 
-Do: the `serve` argument starts only the two servers, with plain `python3`, and stops them after 60 seconds; no browser or venv is needed. In the `curl` line, `-H` sends dana's fake cookie, `--data-urlencode` sends `share_with` as a POST form field, and `-w ' HTTP %{http_code}\n'` prints the status code after the response body.
+Do: the `serve` argument starts only the two servers, with plain `python3`, and stops them after 60 seconds; no browser or venv is needed. In the `curl` line, `-H` sends Dana's fake cookie, `--data-urlencode` sends `share_with` as a POST form field, and `-w ' HTTP %{http_code}\n'` prints the status code after the response body.
 
 **Linux**
 
@@ -471,7 +471,7 @@ If it differs: if the `localhost` line is imported, your `ssrf_app.py` isn't the
 
 **Part 4: Write the fix recommendation for the import feature**
 
-Purpose: practise the analyst's write-up: turn the lab's evidence into a fix a developer can build, naming each layer and why it's needed.
+Purpose: practice the analyst's write-up: turn the lab's evidence into a fix a developer can build, naming each layer and why it's needed.
 
 Do: the block creates a skeleton note, `import-fix.txt`, only if it doesn't exist yet, so rerunning it won't erase your work, and prints it. Open it with `nano import-fix.txt` (save with Ctrl+O and Enter, quit with Ctrl+X) and fill in each heading in a sentence or two. Assume the real partner serves its data at `https://data.partner.example/`. Use lines from blocks 3 and 4 and Parts 2 and 3 as evidence. Under the fix heading, name five layers and, for each, the lab line it would have stopped: the exact allowlist entry, the allowed scheme, redirects, the resolved address and the network. To start over, run `rm import-fix.txt` and rerun the block.
 
@@ -507,7 +507,7 @@ If it differs: if your note says to block `127.0.0.1`, rethink it: block 4 showe
 
 ## Summary
 
-- CSRF makes a victim's browser send a state-changing request with their cookies. In Firefox, a page on another site shared dana's dataset with an outsider.
+- CSRF makes a victim's browser send a state-changing request with their cookies. In Firefox, a page on another site shared Dana's dataset with an outsider.
 - An anti-CSRF token tied to the session stops forged requests because another site can't read it. `SameSite` cookies are a second layer, and GET must never change state.
 - SSRF makes a server fetch URLs for an attacker, reaching internal services and metadata endpoints with the server's network position.
 - Blocklists fail: `127.1` and `2130706433` reached the internal service.

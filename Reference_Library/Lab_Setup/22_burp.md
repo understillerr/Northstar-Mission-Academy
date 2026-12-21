@@ -4,7 +4,7 @@
 
 **Access and cost:** Use only the free Community Edition, from PortSwigger. No account. Never start a Professional trial for this course. The Windows installer is about 512 MB. Point Burp only at the course's lab apps on `127.0.0.1`.
 
-**Where the course uses it:** [Using an intercepting proxy](../../Lessons/21_Web_and_API_security/21-02_intercepting-proxy.md), Try it Part 7, runs Burp Suite Community as the proxy between `curl.exe` and the lesson's lab portal in WSL2: Repeater finds the exact edge of the row limit, Comparer shows the two answers, and Intercept holds a request so you can change it to read dana's record.
+**Where the course uses it:** [Using an intercepting proxy](../../Lessons/21_Web_and_API_security/21-02_intercepting-proxy.md), Try it Part 7, runs Burp Suite Community as the proxy between `curl.exe` and the lesson's lab portal in WSL2: Repeater finds the exact edge of the row limit, Comparer shows the two answers, and Intercept holds a request so you can change it to read Dana's (`dana`) record.
 
 [Official download/resource route](https://portswigger.net/burp/communitydownload) · [Official instructions](https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install)
 

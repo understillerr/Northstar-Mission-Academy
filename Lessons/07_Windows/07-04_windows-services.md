@@ -214,7 +214,7 @@ SERVICE_NAME: NSLabTestSvc
         SERVICE_START_NAME : LocalSystem
 ```
 
-`DEMAND_START` is the Service Control Manager's name for a manual start type. Lesson 7.5 shows the Event ID 7045 that Windows recorded when this service was installed. Anyone who reproduces it on their own PC or a Windows VM must remove it straight afterward:
+`DEMAND_START` is the Service Control Manager's name for a manual start type. [Windows logging and Sysmon](07-05_windows-logging.md) (Lesson 7.5) shows the Event ID 7045 that Windows recorded when this service was installed. Anyone who reproduces it on their own PC or a Windows VM must remove it straight afterward:
 
 **Windows PowerShell** (administrator only, cleanup)
 
@@ -307,7 +307,7 @@ A **Run key** entry can identify the executable command configured for a user's 
 
 The defensive workflow is consistent across these places: enumerate, establish expected behavior, compare publisher and paths, correlate timestamps with reported symptoms, and escalate unexplained changes. Do not delete registry values or WMI subscriptions during an initial evidence collection.
 
-A snapshot shows what is configured now, not when it changed. The System log records Event ID 7045 when a service is installed (Lesson 7.5 covers it). The Security log records 4697 for a new service, 4698 for a new task and 4657 for a changed Run key value only when the matching audit settings are on, so check before you count on them: run `auditpol /get /category:*` as administrator. The WMI-Activity/Operational log records event 5861 when a filter is bound to a consumer, the step that completes a permanent subscription; Windows' own description of the event names the namespace, the filter and the consumer, and you can read it with `(Get-WinEvent -ListProvider Microsoft-Windows-WMI-Activity).Events | Where-Object Id -eq 5861`. A missing log entry doesn't clear a finding.
+A snapshot shows what is configured now, not when it changed. The System log records Event ID 7045 when a service is installed ([Windows logging and Sysmon](07-05_windows-logging.md) (Lesson 7.5) covers it). The Security log records 4697 for a new service, 4698 for a new task and 4657 for a changed Run key value only when the matching audit settings are on, so check before you count on them: run `auditpol /get /category:*` as administrator. The WMI-Activity/Operational log records event 5861 when a filter is bound to a consumer, the step that completes a permanent subscription; Windows' own description of the event names the namespace, the filter and the consumer, and you can read it with `(Get-WinEvent -ListProvider Microsoft-Windows-WMI-Activity).Events | Where-Object Id -eq 5861`. A missing log entry doesn't clear a finding.
 
 ### Worked example: checking the autostart locations
 

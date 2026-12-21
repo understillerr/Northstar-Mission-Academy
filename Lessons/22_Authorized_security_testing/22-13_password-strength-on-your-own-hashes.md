@@ -4,7 +4,7 @@ Module 22: Authorized security testing · about 100 minutes · status: reviewed 
 
 ## Why this matters
 
-When a password database leaks, the question that matters isn't whether the passwords were hashed. It's which ones an attacker can recover, and how long that takes. Lesson 9.3 measured why a fast hash is the wrong way to store passwords, and stopped there on purpose: no candidate list, no recovered password. A defender needs the next step too. A password audit, a breach response and a password policy all rest on knowing what John the Ripper and hashcat actually do with a copied hash file, because that's what an attacker will do with yours.
+When a password database leaks, the question that matters isn't whether the passwords were hashed. It's which ones an attacker can recover, and how long that takes. [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3) measured why a fast hash is the wrong way to store passwords, and stopped there on purpose: no candidate list, no recovered password. A defender needs the next step too. A password audit, a breach response and a password policy all rest on knowing what John the Ripper and hashcat actually do with a copied hash file, because that's what an attacker will do with yours.
 
 In this lesson you make five passwords of your own, hash each one five ways, and run John and hashcat against your own files in WSL2. You see which passwords fall, to which kind of attack, and how long the same attack would take against each way of storing them. Then you fix both halves: a screen that rejects every password these attacks would have tried, and a storage cost you can measure. You prove the fix by running every attack again against passwords the screen accepted. No hash in this lesson belongs to anyone; you make them all, and nothing leaves your machine.
 
@@ -406,7 +406,7 @@ hashcat recovered: 0
 
 Two candidates were rejected, one for adding a year and a symbol to the organization's name and one for being six characters long. Against the two accepted, every attack recovered nothing. The last line is the other half: this version of hashcat has no yescrypt mode at all, so of the two tools only John's slower `crypt` path can try guesses against the format your own system uses.
 
-Read what the proof proves, and no more. It shows that these attacks, with this list, these rules and these three words, don't recover the accepted passwords. It doesn't show they can't be guessed: a bigger list, other rules or a longer mask will reach more passwords, and four words an attacker could guess aren't four unrelated words. A screen is only as good as the candidate lists it's built from. Build it from a breached-password list as well, as Lesson 12.2 did, and keep the organization's words up to date.
+Read what the proof proves, and no more. It shows that these attacks, with this list, these rules and these three words, don't recover the accepted passwords. It doesn't show they can't be guessed: a bigger list, other rules or a longer mask will reach more passwords, and four words an attacker could guess aren't four unrelated words. A screen is only as good as the candidate lists it's built from. Build it from a breached-password list as well, as [Credential attacks](../12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.md) (Lesson 12.2) did, and keep the organization's words up to date.
 
 ### Check your understanding
 
@@ -465,7 +465,7 @@ Expected: two numbers with their working, each from your own measurements. Compa
 
 Purpose: turn the lesson into what a test report says.
 
-Do: write one finding in the fields of Lesson 22.5's report for a system that stores raw MD5 and accepts `Summer2026!`: a title, the evidence, the impact, and the two fixes, each with how you'd prove it.
+Do: write one finding in the fields of [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5)'s report for a system that stores raw MD5 and accepts `Summer2026!`: a title, the evidence, the impact, and the two fixes, each with how you'd prove it.
 
 Expected: one finding whose evidence comes from this lesson's blocks, and two fixes, each proved by an attack that fails.
 
@@ -511,7 +511,7 @@ Sources and facts checked as of December 6, 2026.
 - Openwall, John the Ripper 1.9.0 documentation as installed by Ubuntu's `john` package in `/usr/share/doc/john`: `OPTIONS` (`--wordlist`, `--rules`, `--stdout`, `--show`, `--format`, and `--format=crypt` for hashes the system's `crypt` supports), `RULES` and `README.Debian`; the rule set `[List.Rules:Wordlist]` in `/etc/john/john.conf`; the list `/usr/share/john/password.lst` and its comment lines.
 - hashcat 6.2.6, `hashcat --help`: hash modes 0, 500, 1800 and 3200, attack modes 0, 3 and 6, `-j`, `-b`, `--potfile-path`, `--show` and `--stdout`. Ubuntu's package data (`apt-cache depends hashcat`) for the OpenCL runtime it needs.
 - NIST SP 800-63B-4, [Digital Identity Guidelines: Authentication and Authenticator Management](https://pages.nist.gov/800-63-4/sp800-63b.html), section 3.1.1.2: the 15-character minimum for a password that is the only factor, the blocklist with context-specific words and their derivatives, whole-password comparison, salts and the cost factor (read December 21, 2026).
-- Lessons 9.3 and 12.2 of this course.
+- [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3) and [Credential attacks](../12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.md) (Lesson 12.2) of this course.
 - WSL2 Ubuntu 24.04, read on December 6, 2026: the manual pages of `mkpasswd` (`-s`, `-m`, `-R`), `crypt(5)`, `pwscore`, `pwquality.conf(5)`, `pam_unix(8)` (`yescrypt`, `rounds=n`), `md5sum`, `cut` (`-d`, `-f`, `-c`), `wc` (`-l`), `sort` (`-u`), `tr`, `diff`, `date` (`%s`, `%N`), `head` (`-n`), `tee`, `grep` (`-q`, `-x`, `-F`, `-o`, `-c`, `-A`, `-v`), `sed` (`-E`), `awk` (`-v`, `-f`) and `hashcat` (`-m`, `-a`).
 
 ---

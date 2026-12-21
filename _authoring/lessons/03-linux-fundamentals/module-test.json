@@ -13,7 +13,7 @@
   },
   {
    "type": "choice",
-   "prompt": "grep -c \"10.20.0.1\" counts three more lines than expected. What is the likeliest cause?",
+   "prompt": "The command `grep -c \"10.20.0.1\"` counts three more lines than expected. What is the likeliest cause?",
    "options": [
     "grep -c counts every line of the file, not just matches",
     "It also matched 10.20.0.15, since grep matches anywhere in a line",
@@ -62,7 +62,7 @@
   },
   {
    "type": "choice",
-   "prompt": "chmod -R 644 project leaves nobody able to enter its subfolders. Why?",
+   "prompt": "The command `chmod -R 644 project` leaves nobody able to enter its subfolders. Why?",
    "options": [
     "644 removes read permission from the owner",
     "-R skips directories and changes files only",
@@ -70,7 +70,7 @@
     "644 turns on the sticky bit for each folder"
    ],
    "answer": 2,
-   "explanation": "chmod -R u=rwX,go=rX project would have worked: capital X adds execute only to directories and already-executable files.",
+   "explanation": "The command `chmod -R u=rwX,go=rX project` would have worked: capital X adds execute only to directories and already-executable files.",
    "lesson": "linux-permissions"
   },
   {
@@ -234,7 +234,7 @@
   },
   {
    "type": "choice",
-   "prompt": "auditd stopped, but no DAEMON_END record was written. What most likely happened?",
+   "prompt": "The command `auditd` stopped, but no DAEMON_END record was written. What most likely happened?",
    "options": [
     "It was stopped with systemctl",
     "Auditing was locked with -e 2",

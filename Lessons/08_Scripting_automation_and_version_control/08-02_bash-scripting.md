@@ -1,6 +1,6 @@
 # Lesson 8.2: Bash scripting
 
-Module 8: Scripting, automation and version control · about 140 minutes · status: published · facts checked 2026-10-30
+Module 8: Scripting, automation and version control · about 140 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -34,7 +34,7 @@ sudo apt install shellcheck
 
 ### The problem
 
-The pipeline from Lesson 3.1 answers one question about one file. The analyst wants more: run it on any log, flag addresses over a limit, and treat internal addresses differently from outside ones. That needs a place to keep values, a way to make decisions and a way to repeat work. Bash, the shell you already use, has all three.
+The pipeline from [The shell and the filesystem](../03_Linux_fundamentals/03-01_linux-shell.md) (Lesson 3.1) answers one question about one file. The analyst wants more: run it on any log, flag addresses over a limit, and treat internal addresses differently from outside ones. That needs a place to keep values, a way to make decisions and a way to repeat work. Bash, the shell you already use, has all three.
 
 ### Scripts and the shebang
 
@@ -60,7 +60,7 @@ When you run `./script.sh auth.log 3`, Bash puts the arguments in **positional p
 
 - `[[ $n -gt 10 ]]` compares whole numbers (`-lt`, `-ge`, `-eq` and so on).
 - `[[ $ip == 10.* ]]` matches a pattern: an unquoted right side is a wildcard pattern, so this is true for any text starting with `10.`.
-- `[[ $x =~ ^[0-9]+$ ]]` matches a regular expression, a more precise pattern language that Lesson 8.3 covers in depth. Here `[0-9]` means one digit, `+` means one or more of it, and `^` and `$` mark the start and end, so the whole string must be digits. Leave the right side unquoted: quoted, it's compared as plain text.
+- `[[ $x =~ ^[0-9]+$ ]]` matches a regular expression, a more precise pattern language that [Working with data: CSV, JSON, regex and SQL](08-03_data-formats.md) (Lesson 8.3) covers in depth. Here `[0-9]` means one digit, `+` means one or more of it, and `^` and `$` mark the start and end, so the whole string must be digits. Leave the right side unquoted: quoted, it's compared as plain text.
 - `[[ -f $file && -r $file ]]` is true when the file exists, is a regular file and is readable.
 
 The manual notes that words inside `[[ ]]` aren't split at spaces or expanded into file names, so `$file` with a space still works there. That is a property of `[[ ]]` only; everywhere else you still quote.
@@ -75,7 +75,7 @@ A **shell function** is a named block of commands you can call like a command. I
 
 ### Worked example: from counting to labeling
 
-This block makes the lesson folder, moves into it and creates `auth.log`, 20 lines in the Ubuntu SSH log format from Lesson 3.5:
+This block makes the lesson folder, moves into it and creates `auth.log`, 20 lines in the Ubuntu SSH log format from [Linux logging and auditing](../03_Linux_fundamentals/03-05_linux-logging.md) (Lesson 3.5):
 
 **Linux**
 
@@ -485,7 +485,7 @@ No ranking, no "ranking done" and status 1. A log with no failed logins is good 
 
 Quote every expansion: `"$log"`, `"$1"`, `"$@"`, `"$(command)"`. The exceptions inside `[[ ]]` don't make unquoted habits safe anywhere else. Put `--` before file names you pass to commands.
 
-Then check input before using it, and say what you expected. A **usage message** is a short line telling the user how to call the script, printed to standard error when the arguments are wrong. Standard error is a second output stream meant for messages: it still shows in your terminal, but a pipe or `$( )` doesn't capture it (Lesson 8.3 covers it properly). `>&2` at the end of a command sends its output there. Check the number of arguments with `$#`, check the file with `[[ -f $log && -r $log ]]`, and check that a number is a number with `[[ $threshold =~ ^[0-9]+$ ]]`. The safe script then compares numbers with `(( ))`, Bash's arithmetic test: inside it, variable names need no `$`, and it returns 0 (true) when the result isn't zero and 1 when it is. So `(( n >= threshold ))` compares two numbers, and `if (( flagged ))` means "if flagged isn't 0". The number check is more than tidiness: Bash evaluates the value of a variable used in arithmetic, in `(( ))` and in `-gt`-style comparisons inside `[[ ]]` alike, and it will run a command hidden in that value:
+Then check input before using it, and say what you expected. A **usage message** is a short line telling the user how to call the script, printed to standard error when the arguments are wrong. Standard error is a second output stream meant for messages: it still shows in your terminal, but a pipe or `$( )` doesn't capture it (*Working with data: CSV, JSON, regex and SQL* covers it properly). `>&2` at the end of a command sends its output there. Check the number of arguments with `$#`, check the file with `[[ -f $log && -r $log ]]`, and check that a number is a number with `[[ $threshold =~ ^[0-9]+$ ]]`. The safe script then compares numbers with `(( ))`, Bash's arithmetic test: inside it, variable names need no `$`, and it returns 0 (true) when the result isn't zero and 1 when it is. So `(( n >= threshold ))` compares two numbers, and `if (( flagged ))` means "if flagged isn't 0". The number check is more than tidiness: Bash evaluates the value of a variable used in arithmetic, in `(( ))` and in `-gt`-style comparisons inside `[[ ]]` alike, and it will run a command hidden in that value:
 
 **Linux**
 
@@ -501,11 +501,11 @@ RAN-A-COMMAND
 status 0
 ```
 
-Here the command was a harmless `echo`. An allowlist pattern (digits only) refuses that value before it reaches the arithmetic. One catch: Bash reads a number with a leading 0 as octal (base 8), so `010` means 8 and `08` is an error. The safe script therefore rewrites the checked value with `$((10#$threshold))`: `$(( ))` puts the result of arithmetic in place, the way `$( )` does with a command's output, and `10#` says "read this in base 10". Lesson 8.5 takes this idea much further.
+Here the command was a harmless `echo`. An allowlist pattern (digits only) refuses that value before it reaches the arithmetic. One catch: Bash reads a number with a leading 0 as octal (base 8), so `010` means 8 and `08` is an error. The safe script therefore rewrites the checked value with `$((10#$threshold))`: `$(( ))` puts the result of arithmetic in place, the way `$( )` does with a command's output, and `10#` says "read this in base 10". *Injection: when data becomes code* takes this idea much further.
 
 ### Temporary files and cleanup
 
-Scripts often need a scratch file. `mktemp` creates a temporary file safely, with a random name of the form `/tmp/tmp.XXXXXXXXXX` (ten random characters; if `$TMPDIR` is set, its folder replaces `/tmp`), readable and writable only by its owner (minus your umask), and prints its name. Never invent a fixed name like `/tmp/ranking.txt`: anyone on the system can create files in `/tmp`, so a predictable name invites another user to create that name first, and your script then fails or uses a file someone else controls. The sticky bit on `/tmp` (Lesson 3.2) stops others deleting your files there; it doesn't stop them taking a name before you do.
+Scripts often need a scratch file. `mktemp` creates a temporary file safely, with a random name of the form `/tmp/tmp.XXXXXXXXXX` (ten random characters; if `$TMPDIR` is set, its folder replaces `/tmp`), readable and writable only by its owner (minus your umask), and prints its name. Never invent a fixed name like `/tmp/ranking.txt`: anyone on the system can create files in `/tmp`, so a predictable name invites another user to create that name first, and your script then fails or uses a file someone else controls. The sticky bit on `/tmp` ([Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2)) stops others deleting your files there; it doesn't stop them taking a name before you do.
 
 Clean up with an **EXIT trap**: `trap 'rm -f -- "$tmp"' EXIT` tells Bash to run that command whenever the script exits, whether it finishes normally or `set -e` stops it early. Bash's help puts it simply: "If a SIGNAL_SPEC is EXIT (0) ARG is executed on exit from the shell."
 
@@ -762,7 +762,7 @@ status 0
 
 No findings, status 0.
 
-What this script still doesn't do: it trusts that every failure line has the address four fields from the end, and it reads only one log format. Lesson 8.3 handles messy lines properly with regular expressions and structured output, and when a tool outgrows about a page of Bash, Python is usually the better language. Passing untrusted text to commands is a bigger topic than one arithmetic trick: you'll go deeper in [Injection: when data becomes code](08-05_injection.md) (Lesson 8.5).
+What this script still doesn't do: it trusts that every failure line has the address four fields from the end, and it reads only one log format. *Working with data: CSV, JSON, regex and SQL* handles messy lines properly with regular expressions and structured output, and when a tool outgrows about a page of Bash, Python is usually the better language. Passing untrusted text to commands is a bigger topic than one arithmetic trick: you'll go deeper in [Injection: when data becomes code](08-05_injection.md) (Lesson 8.5).
 
 ### Check your understanding
 
@@ -788,7 +788,7 @@ This takes about 45 minutes and uses only this lesson. Work in `~/m8lab/scriptin
 
 **Part 1: Write a counting script.**
 
-Purpose: practise a shebang, `set -euo pipefail`, positional parameters, `$#`, a usage message, a `for` loop over `"$@"` and command substitution.
+Purpose: practice a shebang, `set -euo pipefail`, positional parameters, `$#`, a usage message, a `for` loop over `"$@"` and command substitution.
 
 Do: write `count-users.sh` in the lesson folder, with a heredoc (`cat > count-users.sh <<'SH'`, your lines, then `SH`) or an editor. It must start with `#!/usr/bin/env bash` and `set -euo pipefail`. If `$#` is less than 1, it prints a usage line to standard error with `>&2` and exits 2. Otherwise it loops over `"$@"` and prints `FILE: COUNT` for each file, where COUNT comes from `grep -c -- 'invalid user' "$f"` guarded with `|| true` (`grep -c` exits 1 when the count is 0). Quote every expansion. Then make it executable:
 
@@ -899,7 +899,7 @@ If it differs: if the fixed script still says status 0, the check is after the `
 
 **Part 6: Add a function, a temporary file and an exit-status answer.**
 
-Purpose: practise a function, `while read -r` from a file, `mktemp` with an EXIT trap, and an exit status that carries the result.
+Purpose: practice a function, `while read -r` from a file, `mktemp` with an EXIT trap, and an exit status that carries the result.
 
 Do: write `users-by-source.sh LOGFILE`. It checks for exactly one argument (usage message, exit 2) and a readable file (exit 2). It makes a temporary file with `mktemp` and removes it with `trap 'rm -f -- "$tmp"' EXIT`. It writes the ranking of source addresses for `invalid user` lines into that file, using the pipeline from `failed-logins.sh` with `invalid user` in place of `Failed password`. It reads the file with `while read -r n ip; do ... done < "$tmp"` and prints `ADDRESS COUNT LABEL`, where the `label` function from `by-source.sh` gives internal or external. It exits 1 if any address is external and 0 otherwise. Then run:
 
@@ -1018,7 +1018,7 @@ cd ~/m8lab/scripting
 bash check-down-hosts.sh
 ```
 
-Expected: the first run ends with `FAIL  there is no down-hosts.sh in this folder yet`. When your code is right, the last line is `7 of 7 passed`. Note how many runs it took you and which case held out longest; that case is what to practise.
+Expected: the first run ends with `FAIL  there is no down-hosts.sh in this folder yet`. When your code is right, the last line is `7 of 7 passed`. Note how many runs it took you and which case held out longest; that case is what to practice.
 
 If it differs: If the case with the host named `downtown01` fails, your pattern matches the word down anywhere on the line instead of the status at the end. If "nothing down" exits 1 or the script stops early, remember that `grep` exits 1 when it finds nothing and `set -e` with `pipefail` treats that as a failure: guard it, as part 1 did. If the count of down hosts is always zero inside a `while read` loop fed by a pipe, reread the note on the subshell in this lesson. Finish by running ShellCheck on your script.
 

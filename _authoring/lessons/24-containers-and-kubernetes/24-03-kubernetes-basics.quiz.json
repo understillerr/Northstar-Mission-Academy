@@ -48,7 +48,7 @@
           "The Namespace"
         ],
         "answer": 3,
-        "explanation": "objects.py shows - for the Namespace; everything else lives in portal."
+        "explanation": "The script `objects.py` shows - for the Namespace; everything else lives in portal."
       }
     ],
     "API access and authorization": [
@@ -58,7 +58,7 @@
         "options": [
           "The jdoe-debug ClusterRoleBinding",
           "The portal-export Role",
-          "dana's data-reader Role",
+          "Dana's data-reader Role",
           "The default service account"
         ],
         "answer": 0,
@@ -98,16 +98,16 @@
           "watch"
         ],
         "answer": 2,
-        "explanation": "escalate is for creating a role with more power than you hold."
+        "explanation": "`escalate` is for creating a role with more power than you hold."
       }
     ],
     "Namespaces and service accounts": [
       {
         "type": "choice",
-        "prompt": "portal-export never calls the Kubernetes API. Why did its Pod still carry a usable token?",
+        "prompt": "`portal-export` never calls the Kubernetes API. Why did its Pod still carry a usable token?",
         "options": [
           "Automount is on by default",
-          "jdoe mounted the token by hand",
+          "Joe mounted the token by hand",
           "The image copied a token into a layer",
           "The Service object adds a token to Pods"
         ],
@@ -150,10 +150,10 @@
     ]
   },
   "tryit": {
-    "Part 1: What dana can read": [
+    "Part 1: What Dana can read": [
       {
         "type": "choice",
-        "prompt": "What does can-i answer for listing all secrets in research as dana?",
+        "prompt": "What does can-i answer for listing all secrets in research as `dana`?",
         "options": [
           "no (nothing grants her list)",
           "yes via RoleBinding research/dana-reader",
@@ -165,7 +165,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why does dana get research-db but not the list?",
+        "prompt": "Why does `dana` get research-db but not the list?",
         "options": [
           "Her RoleBinding is in the wrong namespace",
           "Her rule grants only get, limited to research-db",
@@ -182,9 +182,9 @@
         "prompt": "Who can delete deployments and get pods/log in portal?",
         "options": [
           "Every portal service account, through jdoe-debug",
-          "jdoe and dana, through their two Roles",
+          "Joe and `dana`, through their two Roles",
           "No one, after the fix removed jdoe-debug",
-          "Only jdoe, through RoleBinding portal/jdoe-deployer"
+          "Only `jdoe`, through RoleBinding portal/jdoe-deployer"
         ],
         "answer": 3,
         "explanation": "No service account can change the Deployment, which is what you want after the fix."
@@ -213,7 +213,7 @@
           "Refuse: RoleBindings cannot point to ClusterRoles"
         ],
         "answer": 2,
-        "explanation": "Every portal service account can still read dana's secrets."
+        "explanation": "Every portal service account can still read `dana`'s secrets."
       }
     ],
     "Part 4: Write the review finding": [
@@ -239,7 +239,7 @@
           "portal-debug, carried over from Part 3"
         ],
         "answer": 2,
-        "explanation": "dana's Role grants only get on research-db."
+        "explanation": "Dana's (`dana`) Role grants only get on research-db."
       },
       {
         "type": "choice",

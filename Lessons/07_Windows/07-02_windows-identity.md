@@ -4,9 +4,9 @@ Module 7: Windows · about 90 minutes · status: reviewed · facts checked 2026-
 
 ## Why this matters
 
-A Northstar researcher, Dana, leaves the lab in the spring. IT deletes her Windows account. In the autumn she's rehired, and IT creates a new account with exactly the same name, `dana`. On her first morning back she can't open any of her old project folders, even though the folder permissions still list "dana."
+A Northstar researcher, Dana, leaves the lab in the spring. IT deletes her Windows account. In the autumn she's rehired, and IT creates a new account with exactly the same name, `dana`. On her first morning back she can't open any of her old project folders, even though the folder permissions still list "`dana`."
 
-Nothing is broken. Windows never really tracked "dana" at all. Behind every name is a **security identifier**, a number Windows issues once and never reuses. Microsoft's documentation uses this exact case: a rehired user gets a new identifier, so none of the old account's access carries over to the new one.
+Nothing is broken. Windows never really tracked "`dana`" at all. Behind every name is a **security identifier**, a number Windows issues once and never reuses. Microsoft's documentation uses this exact case: a rehired user gets a new identifier, so none of the old account's access carries over to the new one.
 
 That number is what matters for security. Every permission check Windows makes and every security event it logs is recorded against it, not against the name, which anyone with the right access can change. And when you sign in, Windows hands every program you start a bundle called an **access token**: your identifier, your groups and your special powers. Attackers who get onto a machine want a token with more groups and more powers than the one they started with. Defenders who can read identifiers and tokens can tell who really did something, and whether they should have been able to.
 
@@ -396,7 +396,7 @@ This takes about 40 minutes. Parts 1 to 4, 6 and 7 only read information in a no
 
 **Part 1: Take your own SID apart.**
 
-Purpose: practise breaking a SID into its parts.
+Purpose: practice breaking a SID into its parts.
 
 Do: open Windows PowerShell normally (not as Administrator) and run:
 
@@ -540,7 +540,7 @@ If it differs: if Windows is set to another display language, the names may appe
 
 **Part 7: Explain it in your own words.**
 
-Purpose: practise the reasoning behind the commands.
+Purpose: practice the reasoning behind the commands.
 
 Do: write three sentences in your notebook. (a) Why wouldn't deleting and recreating a friend's account give them back access to their old files? (b) An account called `support` has RID 500. What is it? (c) What does Disabled mean in `whoami /priv`, and why would an attacker who reached your elevated window care?
 
@@ -580,11 +580,11 @@ If it differs: if you can't answer one, reread the section it comes from: (a) an
 3. **The new account got a new SID.** The folder permissions grant access to the old SID, which Windows never reuses, so the new `dana` doesn't match them. The name in the permission list is only a label for the old SID.
 4. **The program runs as an administrator, elevated.** `S-1-5-32-544` is BUILTIN\Administrators, so the account is an administrator, and `S-1-16-12288` is the High integrity level, so this process was approved to use those rights.
 5. **Yes, once it enables it.** Disabled means the token holds the privilege but hasn't switched it on. Windows checks that the privilege is both present and enabled, and a program running with the token can enable a privilege it holds.
-6. **Because the person signed in at the keyboard.** Windows adds groups describing the sign-in type. Someone reaching this computer over the network, for example opening a shared folder, wouldn't have INTERACTIVE or CONSOLE LOGON in their token; it would carry NETWORK (`S-1-5-2`) instead. (A Remote Desktop user is the exception: their token still has INTERACTIVE, plus REMOTE INTERACTIVE LOGON.) For the network sign-in, the logon event would show logon type 3, and Lesson 7.5 shows how sign-in types appear in the logs.
+6. **Because the person signed in at the keyboard.** Windows adds groups describing the sign-in type. Someone reaching this computer over the network, for example opening a shared folder, wouldn't have INTERACTIVE or CONSOLE LOGON in their token; it would carry NETWORK (`S-1-5-2`) instead. (A Remote Desktop user is the exception: their token still has INTERACTIVE, plus REMOTE INTERACTIVE LOGON.) For the network sign-in, the logon event would show logon type 3, and *Windows logging and Sysmon* shows how sign-in types appear in the logs.
 
 **Try it answers.**
 
-1. **Four labelled parts.** `S` marks a SID, `1` is the revision, `5` is the identifier authority (NT Authority), the three long numbers after `21` are the machine identifier, and the last number is your RID, 1000 or more for an account a person created (1001 on the test machine).
+1. **Four labeled parts.** `S` marks a SID, `1` is the revision, `5` is the identifier authority (NT Authority), the three long numbers after `21` are the machine identifier, and the last number is your RID, 1000 or more for an account a person created (1001 on the test machine).
 2. **The built-in accounts, all disabled.** Administrator (500), Guest (501) and DefaultAccount (503), each `False`, plus WDAGUtilityAccount (504) on PCs that still have it. Your own RID is 1000 or more, so it isn't in the filtered list. An enabled low-RID account is worth asking about.
 3. **Medium, and deny only.** In a normal window the label is Medium Mandatory Level (`S-1-16-8192`), so the window isn't elevated. For an administrator account, BUILTIN\Administrators and `S-1-5-114` are in the token but marked Group used for deny only, so Windows uses them only to refuse access, never to grant it. You're a member of Administrators, but this window can't use it.
 4. **A short list, mostly Disabled.** Counts vary by machine. Disabled means the token holds the privilege but hasn't switched it on; a program running with the token could switch it on. SeDebugPrivilege isn't held at all in a normal window, which is why `findstr` printed nothing.

@@ -21,7 +21,7 @@ This lesson builds directly on Module 4:
 - Practice hosts built from network namespaces, joined by a router namespace and run without `sudo` through `unshare -rnm`, from [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) and [Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5).
 - Treating test results as evidence, and saying what a test didn't check, from [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5).
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. No Linux block needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. On the Ubuntu lab guest, this module's labs need the user namespace restriction turned off for the session first, exactly as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) shows; WSL2 doesn't need it. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
-- The `nft` command. The WSL2 Ubuntu 24.04 image doesn't include it. You installed it in Lesson 4.5 ([Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5)); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`, from [Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2)). It adds three packages and enables nothing at boot, and this lesson's labs load rules only inside private namespaces, never on your real system.
+- The `nft` command. The WSL2 Ubuntu 24.04 image doesn't include it. You installed it in [Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`, from [Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2)). It adds three packages and enables nothing at boot, and this lesson's labs load rules only inside private namespaces, never on your real system.
 
 ```
 sudo apt install nftables
@@ -45,7 +45,7 @@ A firewall has to decide, for every packet, "allow or block?" It decides quickly
 
 ### Rules, order and the default
 
-A **firewall rule** is a condition plus an action. The condition matches packet fields: source and destination address, protocol (TCP, UDP, ICMP), source and destination port, which interface it arrived on, and the direction it's travelling. The action is usually accept or drop. A rule like "TCP to port 80 from anywhere: accept" lets anyone open a web connection.
+A **firewall rule** is a condition plus an action. The condition matches packet fields: source and destination address, protocol (TCP, UDP, ICMP), source and destination port, which interface it arrived on, and the direction it's traveling. The action is usually accept or drop. A rule like "TCP to port 80 from anywhere: accept" lets anyone open a web connection.
 
 Rules are checked in order, and the first one that matches decides. This is **first-match** evaluation. If a rule near the top accepts a packet, a rule further down that would have dropped it never gets a say. Most rule mistakes are order mistakes.
 
@@ -59,7 +59,7 @@ The picture shows the order a packet is checked in, using rules from this lesson
 
 A **stateless packet filter** judges every packet on its own, with no memory of what came before. That's a problem for return traffic. When the portal fetches an update from a web server, the reply packets arrive *from* port 80 *to* some random high port on the portal. A stateless filter has no idea those replies belong to a conversation the portal started. To let them in, you have to write a rule like "accept TCP from source port 80," and that rule can't tell a genuine reply from a new connection an attacker started from port 80.
 
-A **stateful firewall** remembers connections. When the portal sends a SYN out, the firewall records the conversation, and packets that belong to it are recognized coming back. On Linux this is **connection tracking**, known as conntrack, and nftables exposes it as `ct state`. The nftables documentation defines the states. `new` means packets have been seen in one direction only, such as a SYN. `established` means valid packets have travelled in both directions. `related` means a packet that starts something new but belongs with an existing connection. The Linux conntrack manual, iptables-extensions(8), gives two examples: a second connection that some protocols open alongside the first, and an ICMP error message, such as Destination Unreachable, about a tracked connection. That second example matters later in this lesson. `invalid` means a packet that doesn't fit how a connection should behave. NIST SP 800-41 notes that most modern firewalls keep state, so a pure stateless filter is rare today. But you'll still meet stateless rules: in old router access lists, in cloud network ACLs, and in rulesets copied from somewhere without understanding.
+A **stateful firewall** remembers connections. When the portal sends a SYN out, the firewall records the conversation, and packets that belong to it are recognized coming back. On Linux this is **connection tracking**, known as conntrack, and nftables exposes it as `ct state`. The nftables documentation defines the states. `new` means packets have been seen in one direction only, such as a SYN. `established` means valid packets have traveled in both directions. `related` means a packet that starts something new but belongs with an existing connection. The Linux conntrack manual, iptables-extensions(8), gives two examples: a second connection that some protocols open alongside the first, and an ICMP error message, such as Destination Unreachable, about a tracked connection. That second example matters later in this lesson. `invalid` means a packet that doesn't fit how a connection should behave. NIST SP 800-41 notes that most modern firewalls keep state, so a pure stateless filter is rare today. But you'll still meet stateless rules: in old router access lists, in cloud network ACLs, and in rulesets copied from somewhere without understanding.
 
 ### Ingress, egress, network and host
 
@@ -576,15 +576,19 @@ Northstar decides the portal should no longer be reachable on port 80 from guest
 
 **Part 1: Plan the change.**
 
-- **Purpose:** Practise reading a ruleset top to bottom and changing exactly one rule.
-- **Do:** Read the `inbound` chain in `portal-host.nft`. Write down the one line that lets the guest load the portal, and what it must become so that only addresses in the `@staff` set can reach port 80.
-- **Expected:** One line before and one line after. Nothing else in the file needs to change.
-- **If it differs:** If you changed more than one line, ask of each extra change which packet it decides that the original didn't. The SSH rule just above already does the same job for port 22, so use it as a model.
+Purpose: Practice reading a ruleset top to bottom and changing exactly one rule.
+
+Do: Read the `inbound` chain in `portal-host.nft`. Write down the one line that lets the guest load the portal, and what it must become so that only addresses in the `@staff` set can reach port 80.
+
+Expected: One line before and one line after. Nothing else in the file needs to change.
+
+If it differs: If you changed more than one line, ask of each extra change which packet it decides that the original didn't. The SSH rule just above already does the same job for port 22, so use it as a model.
 
 **Part 2: Create `tryit.nft` and compare it with the original.**
 
-- **Purpose:** Turn your plan into a file and prove that only one line changed.
-- **Do:** This block writes the new file with a here-document, then runs `diff`, which prints only the lines that differ between two files: `<` marks a line from the first file and `>` a line from the second.
+Purpose: Turn your plan into a file and prove that only one line changed.
+
+Do: This block writes the new file with a here-document, then runs `diff`, which prints only the lines that differ between two files: `<` marks a line from the first file and `>` a line from the second.
 
 **Linux**
 
@@ -631,13 +635,15 @@ EOF
 diff portal-host.nft tryit.nft
 ```
 
-- **Expected:** `diff` shows one line removed and one line added, and they match what you wrote in Part 1.
-- **If it differs:** If `diff` lists more lines, part of the block was lost or changed when you pasted it, so run the whole block again. If `diff` prints nothing, the two files are identical and the change is missing.
+Expected: `diff` shows one line removed and one line added, and they match what you wrote in Part 1.
+
+If it differs: If `diff` lists more lines, part of the block was lost or changed when you pasted it, so run the whole block again. If `diff` prints nothing, the two files are identical and the change is missing.
 
 **Part 3: Check, apply and test the new rule.**
 
-- **Purpose:** Test the ruleset from both sides, the way the worked example did.
-- **Do:** This block creates `tryit-test.sh` and runs it in a fresh lab. The script checks `tryit.nft` with `nft -c` and applies it only if the check passes (`&&`), loads the portal from `ws` and from `guest`, and lists the inbound chain with its counters. The guest's curl uses `-sS`, so it also prints curl's error message.
+Purpose: Test the ruleset from both sides, the way the worked example did.
+
+Do: This block creates `tryit-test.sh` and runs it in a fresh lab. The script checks `tryit.nft` with `nft -c` and applies it only if the check passes (`&&`), loads the portal from `ws` and from `guest`, and lists the inbound chain with its counters. The guest's curl uses `-sS`, so it also prints curl's error message.
 
 **Linux**
 
@@ -655,20 +661,25 @@ SH
 unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash firewall-lab.sh bash tryit-test.sh'
 ```
 
-- **Expected:** `200` for `ws`. For `guest`, a curl timeout error after about 3 seconds and then `000`, meaning no HTTP reply came back at all. Then the inbound chain. Record both curl results.
-- **If it differs:** If `nft` prints `Error:` with a line number, the file has a typo: fix it in Part 2 and run both blocks again. If the guest also gets `200`, the port 80 rule still accepts everyone, so look at the `diff` from Part 2 again. If `ws` gets `000` too, the new rule matches the wrong address: it must test the source (`saddr`) against `@staff`, not the destination. If you see `No such file or directory`, you're not in `~/m6lab/firewalls`.
+Expected: `200` for `ws`. For `guest`, a curl timeout error after about 3 seconds and then `000`, meaning no HTTP reply came back at all. Then the inbound chain. Record both curl results.
+
+If it differs: If `nft` prints `Error:` with a line number, the file has a typo: fix it in Part 2 and run both blocks again. If the guest also gets `200`, the port 80 rule still accepts everyone, so look at the `diff` from Part 2 again. If `ws` gets `000` too, the new rule matches the wrong address: it must test the source (`saddr`) against `@staff`, not the destination. If you see `No such file or directory`, you're not in `~/m6lab/firewalls`.
 
 **Part 4: Read the counters.**
 
-- **Purpose:** Use counters as evidence of which rule decided each packet.
-- **Do:** In the inbound chain from Part 3, find every rule whose `counter packets` number isn't 0. For each one, write which test sent those packets and why there were that many.
-- **Expected:** Two counters moved. You can explain both numbers from the two curl tests.
-- **If it differs:** A counter at 0 means that rule never matched: either an earlier rule decided the packet first, or no test sent that traffic. Read the chain from the top, as the firewall does, for each test packet.
+Purpose: Use counters as evidence of which rule decided each packet.
+
+Do: In the inbound chain from Part 3, find every rule whose `counter packets` number isn't 0. For each one, write which test sent those packets and why there were that many.
+
+Expected: Two counters moved. You can explain both numbers from the two curl tests.
+
+If it differs: A counter at 0 means that rule never matched: either an earlier rule decided the packet first, or no test sent that traffic. Read the chain from the top, as the firewall does, for each test packet.
 
 **Part 5: Predict, then test, a ping from the guest.**
 
-- **Purpose:** Practise predicting what a ruleset does before testing it, then prove the prediction.
-- **Do:** First write down: can the guest still ping the portal under `tryit.nft`, and why? Then run this block. It applies `tryit.nft` and sends one ping from `guest`: `-c 1` sends one ping, `-W 1` waits at most 1 second for the reply, and `grep -o` keeps only the summary line, as in the worked example.
+Purpose: Practice predicting what a ruleset does before testing it, then prove the prediction.
+
+Do: First write down: can the guest still ping the portal under `tryit.nft`, and why? Then run this block. It applies `tryit.nft` and sends one ping from `guest`: `-c 1` sends one ping, `-W 1` waits at most 1 second for the reply, and `grep -o` keeps only the summary line, as in the worked example.
 
 **Linux**
 
@@ -684,13 +695,15 @@ SH
 unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash firewall-lab.sh bash ping-test.sh'
 ```
 
-- **Expected:** One summary line, ending in `0% packet loss` if the ping got through or `100% packet loss` if it was dropped. It matches your prediction.
-- **If it differs:** If the result doesn't match your prediction, find the rule in `tryit.nft` that matches `icmp type echo-request` and ask who it accepts. If nothing prints at all, check the `grep` part of the line for a typo.
+Expected: One summary line, ending in `0% packet loss` if the ping got through or `100% packet loss` if it was dropped. It matches your prediction.
+
+If it differs: If the result doesn't match your prediction, find the rule in `tryit.nft` that matches `icmp type echo-request` and ask who it accepts. If nothing prints at all, check the `grep` part of the line for a typo.
 
 **Part 6: Watch rule order decide.**
 
-- **Purpose:** Prove first-match evaluation with two rulesets that hold the same two rules in a different order.
-- **Do:** This block creates `order-a.nft` (accept port 80, then drop the guest network) and `order-b.nft` (the same two rules swapped). Both use `policy accept`, so only these two rules can drop anything. `order-test.sh` loads each file in turn: the `flush ruleset` line at the top of each file clears the one before, `echo` prints which file is being tested, and the guest loads the portal each time.
+Purpose: Prove first-match evaluation with two rulesets that hold the same two rules in a different order.
+
+Do: This block creates `order-a.nft` (accept port 80, then drop the guest network) and `order-b.nft` (the same two rules swapped). Both use `policy accept`, so only these two rules can drop anything. `order-test.sh` loads each file in turn: the `flush ruleset` line at the top of each file clears the one before, `echo` prints which file is being tested, and the guest loads the portal each time.
 
 **Linux**
 
@@ -732,25 +745,31 @@ SH
 unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash firewall-lab.sh bash order-test.sh'
 ```
 
-- **Expected:** For `order-a.nft`, the guest gets `200` and the drop rule's counter stays at 0. For `order-b.nft`, the guest gets `000`, the drop rule's counter is above 0 and the accept rule's counter stays at 0. Same rules, opposite results.
-- **If it differs:** If both files give the same result, run `diff order-a.nft order-b.nft`: it should show only the two rule lines, in swapped places. If `nft` prints `Error:`, compare the file with the block above character by character.
+Expected: For `order-a.nft`, the guest gets `200` and the drop rule's counter stays at 0. For `order-b.nft`, the guest gets `000`, the drop rule's counter is above 0 and the accept rule's counter stays at 0. Same rules, opposite results.
+
+If it differs: If both files give the same result, run `diff order-a.nft order-b.nft`: it should show only the two rule lines, in swapped places. If `nft` prints `Error:`, compare the file with the block above character by character.
 
 **Part 7: Translate the rule and plan a safe change.**
 
-- **Purpose:** Express the same policy in ufw and Windows, and plan the lockout-safe order of work. Nothing in this part is run: ufw isn't in WSL2 Ubuntu and would change a real firewall, and you'll use PowerShell firewall commands in Module 7.
-- **Do:** Write down (a) the ufw command that allows TCP port 80 only from 10.20.30.0/24, and the ufw command that removes the old `allow 80/tcp` rule; (b) a `New-NetFirewallRule` line that allows inbound TCP port 80 only from 10.20.30.0/24; (c) the order of steps you'd follow to load `tryit.nft` on a real server you can reach only over SSH.
-- **Expected:** Two ufw commands, one PowerShell line and a short ordered list of steps.
-- **If it differs:** Model (a) on the lesson's ufw SSH rule, (b) on its `New-NetFirewallRule` example, and (c) on the habits under "Lockout."
+Purpose: Express the same policy in ufw and Windows, and plan the lockout-safe order of work. Nothing in this part is run: ufw isn't in WSL2 Ubuntu and would change a real firewall, and you'll use PowerShell firewall commands in Module 7.
+
+Do: Write down (a) the ufw command that allows TCP port 80 only from 10.20.30.0/24, and the ufw command that removes the old `allow 80/tcp` rule; (b) a `New-NetFirewallRule` line that allows inbound TCP port 80 only from 10.20.30.0/24; (c) the order of steps you'd follow to load `tryit.nft` on a real server you can reach only over SSH.
+
+Expected: Two ufw commands, one PowerShell line and a short ordered list of steps.
+
+If it differs: Model (a) on the lesson's ufw SSH rule, (b) on its `New-NetFirewallRule` example, and (c) on the habits under "Lockout."
 
 **Part 8: Block the database port on an OPNsense network firewall.**
 
-- **Purpose:** Parts 1 to 7 changed one server's own host firewall. A network firewall sits between networks and decides for every host behind it, so one rule protects the whole server network. Here you write the same kind of policy, staff may load the web page but not reach the database, on OPNsense, a free firewall that you manage from a web page, and read its log.
-- **Do:** This part uses three VirtualBox VMs joined by two internal networks, so nothing reaches your real network. Set up OPNsense and srv01 first, as the PC & lab setup page "OPNsense" shows. Then:
-  - OPNsense: card 1 on the internal network `northstar-users`, card 2 on `northstar-servers`.
-  - srv01: a small Alpine Linux VM, booted from its live image, on `northstar-servers`.
-  - Your Kali VM from Module 2, moved onto `northstar-users` for this part.
+Purpose: Parts 1 to 7 changed one server's own host firewall. A network firewall sits between networks and decides for every host behind it, so one rule protects the whole server network. Here you write the same kind of policy, staff may load the web page but not reach the database, on OPNsense, a free firewall that you manage from a web page, and read its log.
 
-  The three VMs as the course set them up use about 12.5 GB of memory together (OPNsense 4 GB, srv01 512 MB, Kali 8 GB). If your PC can't spare that, read the steps and do this part from the outputs in Check your answers.
+Do: This part uses three VirtualBox VMs joined by two internal networks, so nothing reaches your real network. Set up OPNsense and srv01 first, as the PC & lab setup page "OPNsense" shows. Then:
+
+- OPNsense: card 1 on the internal network `northstar-users`, card 2 on `northstar-servers`.
+- srv01: a small Alpine Linux VM, booted from its live image, on `northstar-servers`.
+- Your Kali VM from Module 2, moved onto `northstar-users` for this part.
+
+The three VMs as the course set them up use about 12.5 GB of memory together (OPNsense 4 GB, srv01 512 MB, Kali 8 GB). If your PC can't spare that, read the steps and do this part from the outputs in Check your answers.
 
 1. Start srv01. At its `localhost login:` prompt, type `root`; the live image has no root password. Type the lines below, pressing Enter after each. They name the server, give it the address 10.77.20.20 with OPNsense as its gateway, and start two stand-in services with `nc`: a database on port 5432 and a web page on port 80, each in a loop that answers one connection at a time. The live image has no web server, so `nc` plays one.
 
@@ -791,8 +810,9 @@ unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash fir
 
 Write in your notes: why did `nc` wait 3 seconds instead of being refused at once, and on which interface and in which direction does the rule sit, and why there?
 
-- **Expected:** `netstat` on srv01 lists ports 80 and 5432 as `LISTEN`. Before the rule, `curl` prints the web page and `nc` reports port 5432 `open`. After the rule, `curl` still prints the page, but `nc` ends with `Connection timed out`. Live View shows red block rows on LAN for TCP from Kali's address to 10.77.20.20 with your rule's description, one per SYN, and green pass rows for the web request.
-- **If it differs:** If **Save** in step 4 does nothing, the WAN deletion wasn't applied yet: close the dialog, click **Apply**, then add em1 again. If port 5432 is still open after the rule, check that the rule sits above the default allow rule and that you clicked **Apply**. If Live View shows nothing for port 5432, open the rule and tick **Log**. If Kali has no 192.168.1.x address, check that its card 1 is on `northstar-users` with the cable connected and that OPNsense has finished starting.
+Expected: `netstat` on srv01 lists ports 80 and 5432 as `LISTEN`. Before the rule, `curl` prints the web page and `nc` reports port 5432 `open`. After the rule, `curl` still prints the page, but `nc` ends with `Connection timed out`. Live View shows red block rows on LAN for TCP from Kali's address to 10.77.20.20 with your rule's description, one per SYN, and green pass rows for the web request.
+
+If it differs: If **Save** in step 4 does nothing, the WAN deletion wasn't applied yet: close the dialog, click **Apply**, then add em1 again. If port 5432 is still open after the rule, check that the rule sits above the default allow rule and that you clicked **Apply**. If Live View shows nothing for port 5432, open the rule and tick **Log**. If Kali has no 192.168.1.x address, check that its card 1 is on `northstar-users` with the cable connected and that OPNsense has finished starting.
 
 ## Summary
 

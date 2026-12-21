@@ -62,7 +62,7 @@
           "Whether the app has any unit tests"
         ],
         "answer": 0,
-        "explanation": "grep matches text. Tracing from the sink back to a source an attacker controls turns a hit into a finding, or shows it's a false positive."
+        "explanation": "The command `grep` matches text. Tracing from the sink back to a source an attacker controls turns a hit into a finding, or shows it's a false positive."
       },
       {
         "type": "choice",
@@ -241,7 +241,7 @@
           "2.32.1"
         ],
         "answer": 1,
-        "explanation": "introduced 0, fixed 2.32.0."
+        "explanation": "`introduced 0, fixed 2.32.0`."
       },
       {
         "type": "choice",

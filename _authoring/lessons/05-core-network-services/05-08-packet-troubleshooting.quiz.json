@@ -65,7 +65,7 @@
     "explanation": "Each part comes from a different gap; the server's capture is what separates server time from wire time."},
    {"type": "choice", "prompt": "Part 6: the baseline numbers match, yet this client waited longer. Why?",
     "options": ["The baseline file was overwritten", "The retransmission count hid the delay", "The wire got slower during the test", "http.time doesn't count the client's pause"],
-    "answer": 3, "explanation": "http.time runs from request to response, so a delay before the request is invisible to it."}
+    "answer": 3, "explanation": "`http.time` runs from request to response, so a delay before the request is invisible to it."}
   ],
   "Part C: read without a lab": [
    {"type": "self", "prompt": "Part 7: name the likely cause for captures (a) to (d).",

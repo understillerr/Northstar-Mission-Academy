@@ -1,10 +1,10 @@
 # Lesson 15.2: Baselines, anomalies and measurement
 
-Module 15: Detection engineering · about 95 minutes · status: published · facts checked 2026-11-05
+Module 15: Detection engineering · about 95 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
-Lesson 14.1 opened with a U.S. federal agency catching a nation-state intruder in its Microsoft 365 mail in June 2023. Look again at what the agency actually saw. It didn't match a known piece of malware or a known bad address; the attacker used forged authentication tokens and Microsoft's own services. The agency's audit logs showed `MailItemsAccessed` events (records of mail being read) with an application ID that, in CISA's words, "did not normally access mailbox items in their environment." CISA credits two things: enhanced logging of those events, and "an established baseline of normal Outlook activity", such as which application IDs were expected. That's baseline detection: the agency knew what normal looked like and noticed something that didn't fit it.
+[What to log and why](../14_Logging_SIEM_and_security_operations/14-01_log-sources.md) (Lesson 14.1) opened with a U.S. federal agency catching a nation-state intruder in its Microsoft 365 mail in June 2023. Look again at what the agency actually saw. It didn't match a known piece of malware or a known bad address; the attacker used forged authentication tokens and Microsoft's own services. The agency's audit logs showed `MailItemsAccessed` events (records of mail being read) with an application ID that, in CISA's words, "did not normally access mailbox items in their environment." CISA credits two things: enhanced logging of those events, and "an established baseline of normal Outlook activity", such as which application IDs were expected. That's baseline detection: the agency knew what normal looked like and noticed something that didn't fit it.
 
 Signature rules catch what you already know is bad. Baseline rules can catch what you didn't know to look for, which is why attackers who "live off the land" with valid accounts and built-in tools are so often found this way. But baselines are also the fastest way to drown a SOC in noise, because new and unusual things happen every day for innocent reasons. This lesson covers both sides: how to build a baseline and flag departures from it, and the handful of statistics that tell you whether a departure is big enough to matter.
 
@@ -32,14 +32,14 @@ To say "this is unusual", you first need to know what's usual, for this user, th
 
 ### Baselines and anomalies
 
-A **behavioral baseline** is a description of an entity's normal activity built from its own past events, such as which applications a user signs in with, which hosts an account touches, or how much data a host uploads each day. It's built over a learning period and compared with new activity. Products differ in how long they learn: Microsoft Defender for Cloud Apps, for example, has an initial learning period of seven days for its anomaly detection policies, during which not all anomaly alerts are raised. This lesson's examples use four weeks of history. Commercial products that build baselines like this for users and machines are often sold as user and entity behavior analytics (UEBA). This is a different idea from the security configuration baseline in Lesson 7.7, which describes how a machine should be set up; a behavioral baseline describes what it actually does.
+A **behavioral baseline** is a description of an entity's normal activity built from its own past events, such as which applications a user signs in with, which hosts an account touches, or how much data a host uploads each day. It's built over a learning period and compared with new activity. Products differ in how long they learn: Microsoft Defender for Cloud Apps, for example, has an initial learning period of seven days for its anomaly detection policies, during which not all anomaly alerts are raised. This lesson's examples use four weeks of history. Commercial products that build baselines like this for users and machines are often sold as user and entity behavior analytics (UEBA). This is a different idea from the security configuration baseline in [Baselines, updates and server roles](../07_Windows/07-07_windows-baselines.md) (Lesson 7.7), which describes how a machine should be set up; a behavioral baseline describes what it actually does.
 
 An **anomaly** is an observation that departs significantly from its baseline. Two kinds come up constantly:
 
 - **New:** something never seen before for this entity, such as a first-time application, country, host or process. The Microsoft 365 case was this kind. It needs only a list of what has been seen, not statistics.
 - **Unusual amount:** a count or volume far outside the entity's normal range, such as ten times the usual uploads. This needs the statistics in the next section.
 
-An anomaly isn't an attack. New staff have no history, so everything they do is new. A new application rolled out on Monday is new for everyone. A month-end report makes the finance team's volumes unusual every month. Anomaly rules usually earn their keep in combination: a new application *and* an unusual volume, or an anomaly on a high-value account. Lesson 6.6 described anomaly-based detection's strength and its weakness; this is the weakness in practice.
+An anomaly isn't an attack. New staff have no history, so everything they do is new. A new application rolled out on Monday is new for everyone. A month-end report makes the finance team's volumes unusual every month. Anomaly rules usually earn their keep in combination: a new application *and* an unusual volume, or an anomaly on a high-value account. [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) described anomaly-based detection's strength and its weakness; this is the weakness in practice.
 
 ### Worked example: first seen
 
@@ -93,16 +93,16 @@ How the script works: the first line inside it is a set comprehension. `{(r['use
 
 Two anomalies out of six events, and they need very different handling:
 
-- **dana and "Research Export Helper"** reading 2,310 items is the pattern from the Microsoft 365 case, an application that doesn't normally read her mail, and here it's also reading a lot of it. It deserves triage now: who registered the app, and who consented to it?
-- **mpatel** is new because mpatel has no baseline at all. He joined last week. Flagging every action by every new hire is the classic baseline false positive. A better rule treats "no baseline yet" separately, for example by comparing new staff with their team's baseline until they have their own.
+- **Dana (`dana`) and "Research Export Helper"** reading 2,310 items is the pattern from the Microsoft 365 case, an application that doesn't normally read her mail, and here it's also reading a lot of it. It deserves triage now: who registered the app, and who consented to it?
+- **Maya Patel (`mpatel`)** is new because she has no baseline at all. She joined last week. Flagging every action by every new hire is the classic baseline false positive. A better rule treats "no baseline yet" separately, for example by comparing new staff with their team's baseline until they have their own.
 
-Notice also what isn't flagged: jdoe's backup connector reading 1,840 items. It's high, but it reads mail every day; that's what backups do. A pure volume rule would have flagged it, and an analyst would have learned to ignore it.
+Notice also what isn't flagged: Joe Doe's (`jdoe`) backup connector reading 1,840 items. It's high, but it reads mail every day; that's what backups do. A pure volume rule would have flagged it, and an analyst would have learned to ignore it.
 
 ### Check your understanding
 
-1. A classmate thinks a behavioral baseline is the same thing as the security baseline from Lesson 7.7. Explain the difference.
+1. A classmate thinks a behavioral baseline is the same thing as the security baseline from [Baselines, updates and server roles](../07_Windows/07-07_windows-baselines.md) (Lesson 7.7). Explain the difference.
 2. Why would a rule that flags every first-seen user and application pair be noisy in practice, and what two refinements does the worked example suggest?
-3. Why did the first-seen rule not flag jdoe's 1,840 items, and what kind of rule would have?
+3. Why did the first-seen rule not flag Joe's 1,840 items, and what kind of rule would have?
 
 ## Statistics and measurement
 
@@ -128,7 +128,7 @@ Real activity also has **seasonality**: regular, repeating patterns in activity 
 
 ### Worked example: whose uploads are unusual?
 
-Northstar exported 28 days of daily upload volume (MB) from three machines: `ws07`, jlee's workstation; `ws12`, pwalsh's; and `lab-bench`, a shared instrument PC that sends results to the portal day and night. On October 21, `ws12` uploaded 912 MB during an approved file-share migration. The data is made up for this lesson. A teaching tool calculates each statistic and both scores for today's value, a Thursday:
+Northstar exported 28 days of daily upload volume (MB) from three machines: `ws07`, Jordan Lee's (`jlee`) workstation; `ws12`, Pat Walsh's (`pwalsh`); and `lab-bench`, a shared instrument PC that sends results to the portal day and night. On October 21, `ws12` uploaded 912 MB during an approved file-share migration. The data is made up for this lesson. A teaching tool calculates each statistic and both scores for today's value, a Thursday:
 
 **Linux**
 
@@ -216,7 +216,7 @@ The picture puts `ws12`'s 28 days and today's 210 MB on one scale, with the line
 
 ![ws12's 28 days of uploads on one scale from 0 to 1,000 MB: 27 days between 1 and 33 MB and the 912 MB migration day. Today's 210 MB sits between two lines. The z-score would need a value above the mean plus 3 standard deviations, 558 MB, because the migration day pulled the mean to 50.2 and the standard deviation to 169.3; 210 MB stays under it, z 0.94. The robust score needs a value above the median plus 3 times 1.4826 times the MAD, 53.9 MB, from a median of 20.5 and a MAD of 7.5; 210 MB is far over it, robust score 17.04.](assets/15-02-ws12-scores.svg)
 
-Read `ws12`'s row carefully, because it's the point of the lesson. pwalsh's workstation normally uploads about 20 MB a day (median 20.5). Today it uploaded 210 MB, ten times normal. The z-score says 0.94: nothing to see. Why? The single 912 MB migration day dragged the mean up to 50.2 and the standard deviation up to 169.3, so 210 looks ordinary next to them. Even the p95 (516.5 MB) is inflated. Here's why. `statistics.quantiles(v, n=20)` cuts the sorted values into 20 groups of equal probability and returns the 19 cut points between them; index 18, the last one, is the 95th percentile. With only 28 values, its default method places that point between the second-largest and the largest value. `ws12`'s two largest days are 33 MB and the 912 MB migration, so its p95 lands at 516.5. The same rule explains `ws07`'s p95 of 61.5 when its largest day is 62: its two largest days are 61 and 62 MB, and the cut point falls between them (61.55, printed as 61.5). The median and MAD barely noticed the migration, and the robust score of 17 flags today immediately.
+Read `ws12`'s row carefully, because it's the point of the lesson. Pat's workstation normally uploads about 20 MB a day (median 20.5). Today it uploaded 210 MB, ten times normal. The z-score says 0.94: nothing to see. Why? The single 912 MB migration day dragged the mean up to 50.2 and the standard deviation up to 169.3, so 210 looks ordinary next to them. Even the p95 (516.5 MB) is inflated. Here's why. `statistics.quantiles(v, n=20)` cuts the sorted values into 20 groups of equal probability and returns the 19 cut points between them; index 18, the last one, is the 95th percentile. With only 28 values, its default method places that point between the second-largest and the largest value. `ws12`'s two largest days are 33 MB and the 912 MB migration, so its p95 lands at 516.5. The same rule explains `ws07`'s p95 of 61.5 when its largest day is 62: its two largest days are 61 and 62 MB, and the cut point falls between them (61.55, printed as 61.5). The median and MAD barely noticed the migration, and the robust score of 17 flags today immediately.
 
 The other two machines behave as you'd hope. `ws07` and `lab-bench` are both close to normal on every measure. `lab-bench` has a tiny standard deviation (5.0), because an instrument PC does the same thing every day; that makes even a small change significant for it (Try it 1).
 
@@ -250,7 +250,7 @@ host         n    mean   stdev  median   MAD    p95  today       z  robust
 ws07         8     4.8     1.8     6.0   1.0    6.0     40   20.11   22.93  <- z  <- robust
 ```
 
-Against all days, 40 MB looks perfectly normal; it's a typical weekday. Against weekends, when jlee's machine uploads about 6 MB, it's more than six times the usual. Whether that's jlee catching up on work or someone else using an unattended machine is for triage to find out, but the baseline should raise the question. Seasonality hides anomalies when the baseline mixes different kinds of time.
+Against all days, 40 MB looks perfectly normal; it's a typical weekday. Against weekends, when Jordan's machine uploads about 6 MB, it's more than six times the usual. Whether that's Jordan catching up on work or someone else using an unattended machine is for triage to find out, but the baseline should raise the question. Seasonality hides anomalies when the baseline mixes different kinds of time.
 
 The tool has no such guard for the standard deviation: if every baseline value were identical, the standard deviation would be 0 and the z-score line would stop with a `ZeroDivisionError`. It also needs at least two baseline rows (with fewer, Python's `stdev` raises a `StatisticsError`), and it ignores any argument starting with `--` other than `--same-kind-of-day`, so a mistyped flag silently gives you the all-days baseline. Those are teaching shortcuts. A tool you put into production must check its inputs and handle a spread of 0 for both scores.
 
@@ -280,8 +280,9 @@ This exercise takes about 40 minutes. Every part runs as your ordinary user in `
 
 **Part 1: a small change on a steady machine**
 
-- **Purpose:** see that "unusual" is relative to each entity's own spread.
-- **Do:** suppose `lab-bench` uploads 160 MB today, a Thursday. Score it:
+Purpose: see that "unusual" is relative to each entity's own spread.
+
+Do: suppose `lab-bench` uploads 160 MB today, a Thursday. Score it:
 
 **Linux**
 
@@ -292,13 +293,15 @@ cd ~/m15lab/baselines
 python3 baseline.py uploads.csv Thu lab-bench=160
 ```
 
-- **Expected:** one row for `lab-bench`. Look at the `z` and `robust` columns and the arrows. Then answer: is it flagged, and why does such a small increase (about 25%) matter for this machine when a 25% increase wouldn't for `ws07`?
-- **If it differs:** a `KeyError: 'lab-bench'` means the host name doesn't match the CSV header exactly; a `FileNotFoundError` means you're in the wrong folder or `uploads.csv` is missing.
+Expected: one row for `lab-bench`. Look at the `z` and `robust` columns and the arrows. Then answer: is it flagged, and why does such a small increase (about 25%) matter for this machine when a 25% increase wouldn't for `ws07`?
+
+If it differs: a `KeyError: 'lab-bench'` means the host name doesn't match the CSV header exactly; a `FileNotFoundError` means you're in the wrong folder or `uploads.csv` is missing.
 
 **Part 2: remove a documented one-off event**
 
-- **Purpose:** see how one past spike blinds the mean and standard deviation, and how removing it restores them.
-- **Do:** `grep -v` prints every line that does NOT match a pattern, so the first command below writes a copy of the data without the migration day. The second scores `ws12` against the clean copy:
+Purpose: see how one past spike blinds the mean and standard deviation, and how removing it restores them.
+
+Do: `grep -v` prints every line that does NOT match a pattern, so the first command below writes a copy of the data without the migration day. The second scores `ws12` against the clean copy:
 
 **Linux**
 
@@ -311,13 +314,15 @@ grep -v '2026-10-21' uploads.csv > uploads-clean.csv
 python3 baseline.py uploads-clean.csv Thu ws12=210
 ```
 
-- **Expected:** `n` is 27, one fewer than before. Compare the `mean`, `stdev` and `z` columns with `ws12`'s row in the worked example. What happens to each?
-- **If it differs:** if `n` is still 28, the pattern didn't match. Check the date with `grep -c '2026-10-21' uploads.csv`, which counts the matching lines in the original file, and type the pattern exactly as shown.
+Expected: `n` is 27, one fewer than before. Compare the `mean`, `stdev` and `z` columns with `ws12`'s row in the worked example. What happens to each?
+
+If it differs: if `n` is still 28, the pattern didn't match. Check the date with `grep -c '2026-10-21' uploads.csv`, which counts the matching lines in the original file, and type the pattern exactly as shown.
 
 **Part 3: where does the line sit?**
 
-- **Purpose:** find roughly where `ws07` starts being flagged on a Thursday.
-- **Do:**
+Purpose: find roughly where `ws07` starts being flagged on a Thursday.
+
+Do:
 
 **Linux**
 
@@ -328,13 +333,15 @@ cd ~/m15lab/baselines
 python3 baseline.py uploads.csv Thu ws07=61 ws07=95 ws07=130
 ```
 
-- **Expected:** three rows for `ws07`, one per value. Which values are flagged by each score? Would you set the rule for jlee's workstation there?
-- **If it differs:** each `HOST=VALUE` pair must have no spaces around the `=`.
+Expected: three rows for `ws07`, one per value. Which values are flagged by each score? Would you set the rule for Jordan's workstation there?
+
+If it differs: each `HOST=VALUE` pair must have no spaces around the `=`.
 
 **Part 4: compare weekdays with weekdays**
 
-- **Purpose:** see how removing the weekend days changes the line you found in part 3.
-- **Do:** run the same three values against a weekday-only baseline:
+Purpose: see how removing the weekend days changes the line you found in part 3.
+
+Do: run the same three values against a weekday-only baseline:
 
 **Linux**
 
@@ -352,13 +359,15 @@ ws07        20    51.5     7.7    53.0   7.5   62.0     95    5.63    3.78  <- z
 ws07        20    51.5     7.7    53.0   7.5   62.0    130   10.17    6.92  <- z  <- robust
 ```
 
-- **Expected:** `n` drops to 20, the number of weekdays in the file. Compare the mean, the standard deviation and the flags with part 3. Which of the three values is flagged now that wasn't before?
-- **If it differs:** if `n` is still 28, check the spelling of `--same-kind-of-day`. The tool silently ignores any other argument starting with `--`.
+Expected: `n` drops to 20, the number of weekdays in the file. Compare the mean, the standard deviation and the flags with part 3. Which of the three values is flagged now that wasn't before?
+
+If it differs: if `n` is still 28, check the spelling of `--same-kind-of-day`. The tool silently ignores any other argument starting with `--`.
 
 **Part 5: a second day of first-seen events**
 
-- **Purpose:** reuse the first-seen rule on a new day and decide which hits to triage first.
-- **Do:** save the worked example's check as a script that takes the two file names, confirm it gives the same result as before, then run it on a new day of made-up events:
+Purpose: reuse the first-seen rule on a new day and decide which hits to triage first.
+
+Do: save the worked example's check as a script that takes the two file names, confirm it gives the same result as before, then run it on a new day of made-up events:
 
 **Linux**
 
@@ -401,13 +410,15 @@ python3 firstseen.py mail-baseline.csv mail-today2.csv
 2026-11-06T09:25:00Z  mpatel  Outlook desktop             26 items  NEW: user has no baseline
 ```
 
-- **Expected:** the first run prints the same two lines as the worked example. The second run flags three of the five events. Put them in the order you'd triage them, with one reason each. Should yesterday's "Research Export Helper" event for dana have been added to the baseline before today's run?
-- **If it differs:** a `KeyError` names a column the script couldn't find: check the header line of the CSV you typed. If the first run doesn't match the worked example, compare `mail-baseline.csv` with the worked example's block.
+Expected: the first run prints the same two lines as the worked example. The second run flags three of the five events. Put them in the order you'd triage them, with one reason each. Should yesterday's "Research Export Helper" event for Dana have been added to the baseline before today's run?
+
+If it differs: a `KeyError` names a column the script couldn't find: check the header line of the CSV you typed. If the first run doesn't match the worked example, compare `mail-baseline.csv` with the worked example's block.
 
 **Part 6: decide what to ship**
 
-- **Purpose:** practise the detection engineer's decision, not just the tool. Your SOC lead wants one upload-anomaly rule for 400 workstations and asks which one you'd ship.
-- **Do:** score all three machines against same-kind-of-day baselines:
+Purpose: practice the detection engineer's decision, not just the tool. Your SOC lead wants one upload-anomaly rule for 400 workstations and asks which one you'd ship.
+
+Do: score all three machines against same-kind-of-day baselines:
 
 **Linux**
 
@@ -427,8 +438,9 @@ lab-bench   20   129.8     4.0   130.0   2.0  139.7    133    0.79    1.01
 
 Then write a three- or four-sentence note to the SOC lead that chooses between these options and says why: (a) z-score above 3 on all days; (b) robust score above 3 on all days; (c) robust score above 3 on same-kind-of-day baselines, with documented one-off events such as the migration removed; (d) above each host's own p95. Say what the rule does with hosts that have no history yet, and one thing you'd fix in the tool before it goes live.
 
-- **Expected:** a note you could defend from this lesson's outputs. Compare `ws12`'s row here with its row in the worked example: is it still flagged by the robust score only?
-- **If it differs:** there's no single right note. Check yours against the answer below: it should name the alert volume, the seasonality, the outlier problem and the no-history case.
+Expected: a note you could defend from this lesson's outputs. Compare `ws12`'s row here with its row in the worked example: is it still flagged by the robust score only?
+
+If it differs: there's no single right note. Check yours against the answer below: it should name the alert volume, the seasonality, the outlier problem and the no-history case.
 
 ## Summary
 
@@ -455,7 +467,7 @@ Then write a three- or four-sentence note to the SOC lead that chooses between t
 
 1. **A behavioral baseline describes what an entity actually does,** learned from its own history. **A security configuration baseline describes how it should be set up.** The first supports anomaly detection; the second supports hardening and drift checks.
 2. **Because new things happen innocently all the time:** new hires have no history, and new applications appear for everyone when IT rolls them out. The example suggests handling users with no baseline separately (for example with a peer group), and combining "new" with another signal such as a large volume.
-3. **The pair (jdoe, Backup connector) was already in the baseline,** seen on all 28 days, so it wasn't new. **A volume rule** (unusual amount) would have flagged 1,840 items, and in this case would have been a false positive, since backups read a lot every day.
+3. **The pair (`jdoe`, Backup connector) was already in the baseline,** seen on all 28 days, so it wasn't new. **A volume rule** (unusual amount) would have flagged 1,840 items, and in this case would have been a false positive, since backups read a lot every day.
 4. **The z-score uses the mean and standard deviation,** which the 912 MB day inflated to 50.2 and 169.3, so 210 MB looks close to normal. **The robust score uses the median and MAD,** which one outlier among 28 values barely moves (20.5 and 7.5), so 210 MB stands out clearly.
 5. **About one day in twenty,** by definition, about 5% of normal days. Whether that's acceptable depends on how many hosts the rule covers: across 400 hosts it means about 20 alerts a day from normal behavior alone. That's why a percentile threshold is often combined with a minimum volume or another signal.
 6. Any two of: **office hours versus nights, month-end or quarter-end processing, payroll days, term or semester start, holiday periods, scheduled backups or patching windows, shift patterns.**
@@ -464,16 +476,16 @@ Then write a three- or four-sentence note to the SOC lead that chooses between t
 
 1. The real run printed `z 6.28` and `robust 8.23`, both flagged. **`lab-bench` is so steady** (standard deviation 5.0 MB, MAD 2.5 MB) that 160 MB is far outside its normal range, while `ws07` varies by tens of MB from day to day. Unusualness is relative to each entity's own variation.
 2. The real run printed `n 27, mean 18.3, stdev 11.1, z 17.30` (and robust 16.02). With the migration removed, **the mean drops from 50.2 to 18.3 and the standard deviation from 169.3 to 11.1,** and the z-score flags today. Removing known, documented one-off events from a baseline is good practice; removing events you don't understand is how attackers get baselined in.
-3. The real run printed: 61 MB, z 1.02 and robust 0.90 (not flagged); 95 MB, z 2.53 and robust 2.81 (not flagged); 130 MB, z 4.09 and robust 4.78 (both flagged). **So the line sits between about 95 and 130 MB.** Whether to set the rule there depends on what jlee's work needs and on the weekend problem from the seasonality example: a weekday-only baseline for weekdays, and a separate weekend baseline, would serve this workstation better than one rule for all days.
-4. The real run printed `n 20`, mean 51.5 and standard deviation 7.7 for all three rows: 61 MB scored z 1.23 and robust 0.72 (not flagged), 95 MB z 5.63 and robust 3.78 (both flagged), 130 MB z 10.17 and robust 6.92. **With the near-zero weekend days gone, the mean rises and the standard deviation shrinks,** so 95 MB, which passed against all days in part 3, is now flagged by both scores, while 61 MB still isn't. A weekday-only baseline puts the line lower and closer to jlee's real weekday pattern.
-5. The real run printed the worked example's two lines, then three for the new day: jlee with Outlook mobile (14 items), pwalsh with Research Export Helper (1975 items) and mpatel with no baseline (26 items). **The three hits are pwalsh with "Research Export Helper", jlee with "Outlook mobile" and mpatel with no baseline.** Triage pwalsh first: the same unknown application that read 2,310 of dana's items yesterday is now reading a second mailbox in bulk, which turns one odd event into a pattern. jlee's mobile access is new but small, most likely a new phone; confirm it with jlee. mpatel still has no history and needs the peer-group handling from the worked example. And no: an event you haven't triaged must not join the baseline. Adding yesterday's "Research Export Helper" event would have made the attacker's application "normal" for dana, the "baselining an attacker" mistake.
+3. The real run printed: 61 MB, z 1.02 and robust 0.90 (not flagged); 95 MB, z 2.53 and robust 2.81 (not flagged); 130 MB, z 4.09 and robust 4.78 (both flagged). **So the line sits between about 95 and 130 MB.** Whether to set the rule there depends on what Jordan's work needs and on the weekend problem from the seasonality example: a weekday-only baseline for weekdays, and a separate weekend baseline, would serve this workstation better than one rule for all days.
+4. The real run printed `n 20`, mean 51.5 and standard deviation 7.7 for all three rows: 61 MB scored z 1.23 and robust 0.72 (not flagged), 95 MB z 5.63 and robust 3.78 (both flagged), 130 MB z 10.17 and robust 6.92. **With the near-zero weekend days gone, the mean rises and the standard deviation shrinks,** so 95 MB, which passed against all days in part 3, is now flagged by both scores, while 61 MB still isn't. A weekday-only baseline puts the line lower and closer to Jordan's real weekday pattern.
+5. The real run printed the worked example's two lines, then three for the new day: Jordan with Outlook mobile (14 items), Pat with Research Export Helper (1975 items) and Maya with no baseline (26 items). **The three hits are Pat with "Research Export Helper", Jordan with "Outlook mobile" and Maya with no baseline.** Triage Pat first: the same unknown application that read 2,310 of Dana's items yesterday is now reading a second mailbox in bulk, which turns one odd event into a pattern. Jordan's mobile access is new but small, most likely a new phone; confirm it with Jordan. Maya still has no history and needs the peer-group handling from the worked example. And no: an event you haven't triaged must not join the baseline. Adding yesterday's "Research Export Helper" event would have made the attacker's application "normal" for Dana, the "baselining an attacker" mistake.
 6. The real run printed three rows with `n 20`, and `ws12` is still flagged by the robust score only (z 0.71, robust 30.94): the migration day was a Wednesday, so it stays in the weekday baseline and still inflates the mean and standard deviation. **A defensible note ships option (c):** robust scores on same-kind-of-day baselines, with documented one-off events (with their change records) removed. It rules out (a) because one migration blinded the z-score, and (d) because a p95 rule fires on about 5% of normal days, about 20 alerts a day across 400 hosts, and one spike can inflate it. It says new hosts are compared with a peer group until they have their own history, and that the alert volume must be measured on past data before go-live. One fix before go-live: guard the z-score against a standard deviation of 0 and reject mistyped flags, or decide deliberately on the MAD floor and the 3 versus 3.5 cutoff.
 
 ## Sources and further reading
 
 Sources and facts checked as of November 13, 2026.
 
-- CISA and FBI, [Enhanced Monitoring to Detect APT Activity Targeting Outlook Online (AA23-193A)](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-193a) (July 12, 2023; the [FBI-hosted PDF](https://www.ic3.gov/CSA/2023/230712.pdf) was read for this review): the agency's detection of `MailItemsAccessed` events with an unexpected ClientAppID and AppID, using enhanced logging and "an established baseline of normal Outlook activity", as summarized in Lesson 14.1.
+- CISA and FBI, [Enhanced Monitoring to Detect APT Activity Targeting Outlook Online (AA23-193A)](https://www.cisa.gov/news-events/cybersecurity-advisories/aa23-193a) (July 12, 2023; the [FBI-hosted PDF](https://www.ic3.gov/CSA/2023/230712.pdf) was read for this review): the agency's detection of `MailItemsAccessed` events with an unexpected ClientAppID and AppID, using enhanced logging and "an established baseline of normal Outlook activity", as summarized in [What to log and why](../14_Logging_SIEM_and_security_operations/14-01_log-sources.md) (Lesson 14.1).
 - Microsoft Learn, [Anomaly detection policies in Microsoft Defender for Cloud Apps](https://learn.microsoft.com/defender-cloud-apps/anomaly-detection-policy): the seven-day initial learning period.
 - Microsoft Learn, [Advanced threat detection with User and Entity Behavior Analytics (UEBA) in Microsoft Sentinel](https://learn.microsoft.com/azure/sentinel/identify-threats-with-entity-behavior-analytics): an example of the UEBA product category.
 - Python documentation, [statistics: Mathematical statistics functions](https://docs.python.org/3/library/statistics.html): `mean`, `median`, `stdev`, `quantiles`.

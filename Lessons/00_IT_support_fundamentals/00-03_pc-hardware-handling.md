@@ -12,7 +12,7 @@ There is a security side too. Every drive you handle holds someone's data, and a
 
 ## Before you start
 
-This lesson builds on [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2) and uses Northstar's help desk rules from Lesson 0.1. It needs no lab and no tools. The Try it parts are written answers.
+This lesson builds on [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2) and uses Northstar's help desk rules from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1). It needs no lab and no tools. The Try it parts are written answers.
 
 What a processor, memory and storage actually do (registers, caches, why memory forgets when the power goes off) is taught in Module 2, in [CPU, memory and storage](../02_How_computers_work/02-02_hardware-basics.md) (Lesson 2.2). This lesson is the technician's side: what the parts look like, where they sit, what goes wrong with them, and how to handle them. Read the two in either order.
 
@@ -65,7 +65,7 @@ Storage comes in more shapes. CompTIA's objective 3.4 lists hard drives (spinnin
 
 Sandisk also explains how to tell them apart by eye: NVMe M.2 drives usually have one notch in the connector (an M key), SATA M.2 drives usually two (B+M). It adds a warning worth repeating at the help desk: check the motherboard manual, because a drive that physically fits a slot may still not work in it.
 
-Cooling completes the picture. CompTIA's objective 3.5 lists fans, heat sinks, thermal paste and pads, and liquid cooling under cooling. When cooling is blocked or fails, the computer overheats: Lesson 0.2's laptop with a dead fan is the usual story, and Dell warns that blocked air vents cause overheating.
+Cooling completes the picture. CompTIA's objective 3.5 lists fans, heat sinks, thermal paste and pads, and liquid cooling under cooling. When cooling is blocked or fails, the computer overheats: [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2)'s laptop with a dead fan is the usual story, and Dell warns that blocked air vents cause overheating.
 
 ### Power-on self-test
 
@@ -89,19 +89,19 @@ The point isn't to diagnose from the help desk. It is to send the ticket with th
 
 ### Worked example: three beeps at the finance desk
 
-mkhan's ticket: "Desktop makes three beeps and the screen stays black. It worked yesterday." avega works it with the method from Lesson 0.2.
+mkhan's ticket: "Desktop makes three beeps and the screen stays black. It worked yesterday." Ana Vega (`avega`) works it with the method from [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2).
 
-**Identify.** avega asks the five questions. The beeps started this morning. The power light comes on and the fans spin; the monitor says "No signal". Nothing was changed, but the cleaners moved the desk last night. avega gets the asset tag and the model from the sticker: an NS-DT-0144, a desktop of a model Northstar buys (the model and its codes are made up).
+**Identify.** Ana asks the five questions. The beeps started this morning. The power light comes on and the fans spin; the monitor says "No signal". Nothing was changed, but the cleaners moved the desk last night. Ana gets the asset tag and the model from the sticker: an NS-DT-0144, a desktop of a model Northstar buys (the model and its codes are made up).
 
-**Theory and test, level 1 part.** Dell's no-POST guidance gives level 1 the safe checks, and avega follows them: confirm the power cable is firm at both ends, do a hard reset (shut down, unplug, hold the power button 15 to 20 seconds, reconnect), and disconnect everything but the keyboard and mouse. Still three beeps. avega opens the model's manual, which lists three beeps as "memory not detected". A desk move can jolt a module loose; a failed module is also possible. Both theories need the case open, which Northstar keeps for level 2.
+**Theory and test, level 1 part.** Dell's no-POST guidance gives level 1 the safe checks, and Ana follows them: confirm the power cable is firm at both ends, do a hard reset (shut down, unplug, hold the power button 15 to 20 seconds, reconnect), and disconnect everything but the keyboard and mouse. Still three beeps. Ana opens the model's manual, which lists three beeps as "memory not detected". A desk move can jolt a module loose; a failed module is also possible. Both theories need the case open, which Northstar keeps for level 2.
 
-**Escalate.** avega's note: "Three beeps, no video, since this morning; desk moved last night. Manual: 3 beeps = memory not detected. Power, hard reset and peripherals checked; same result. Theory: memory module unseated by the move, or failed. User on a loan laptop." The second worked example picks up from here.
+**Escalate.** Ana's note: "Three beeps, no video, since this morning; desk moved last night. Manual: 3 beeps = memory not detected. Power, hard reset and peripherals checked; same result. Theory: memory module unseated by the move, or failed. User on a loan laptop." The second worked example picks up from here.
 
 ### Check your understanding
 
 1. What is the difference between a DIMM and a SO-DIMM, and where would you find each?
 2. A user says their new "M.2 drive" should be fast but it isn't. What could explain that?
-3. Why does avega look up the beep pattern in the model's manual instead of a general list?
+3. Why does Ana look up the beep pattern in the model's manual instead of a general list?
 
 ## Safe handling: static, power, batteries and lifting
 
@@ -132,11 +132,11 @@ CompTIA's personal safety list starts with "disconnect power before repairing PC
 5. Hold the power button for 15 to 20 seconds to drain the power left in the system.
 6. Ground yourself on unpainted metal.
 
-Afterwards, Dell's list runs in reverse, with one warning worth remembering: loose screws left inside a device can cause short circuits. Count them back in.
+Afterward, Dell's list runs in reverse, with one warning worth remembering: loose screws left inside a device can cause short circuits. Count them back in.
 
 The same guidance covers the cables around the work. Pull a cable by its plug or pull-tab, never the cable; use grounded three-prong outlets and never remove a ground pin. CompTIA's objective 4.4 calls this **equipment grounding**.
 
-![Dell's six steps before opening a PC, in order: shut down fully, unplug the power, remove a removable battery, disconnect everything else, hold the power button 15 to 20 seconds, ground yourself on unpainted metal. Wear an ESD strap while working; afterwards run the list in reverse and count the screws back in.](assets/00-03-before-you-open.svg)
+![Dell's six steps before opening a PC, in order: shut down fully, unplug the power, remove a removable battery, disconnect everything else, hold the power button 15 to 20 seconds, ground yourself on unpainted metal. Wear an ESD strap while working; afterward run the list in reverse and count the screws back in.](assets/00-03-before-you-open.svg)
 
 ### Batteries, heat and the rest of the safety list
 
@@ -146,18 +146,18 @@ The rest of CompTIA's 4.4 list is short and practical: fire safety, safety goggl
 
 ### Data leaves with the hardware
 
-One more habit belongs here, though it isn't on the safety list. A drive or a laptop that goes out for repair, back to a vendor under warranty, or into recycling still holds the user's data unless someone removed it properly. Lesson 2.2 explains why deleting files isn't enough, and Module 25 teaches how drives are sanitized. At the help desk the rule is simpler: a device with data on it doesn't leave Northstar without the security team's process (made up for this course, as Northstar's rules are).
+One more habit belongs here, though it isn't on the safety list. A drive or a laptop that goes out for repair, back to a vendor under warranty, or into recycling still holds the user's data unless someone removed it properly. [CPU, memory and storage](../02_How_computers_work/02-02_hardware-basics.md) (Lesson 2.2) explains why deleting files isn't enough, and Module 25 teaches how drives are sanitized. At the help desk the rule is simpler: a device with data on it doesn't leave Northstar without the security team's process (made up for this course, as Northstar's rules are).
 
 ### Worked example: reseating the memory in NS-DT-0144
 
-dmorales picks up avega's escalation and works on the bench, not the user's desk.
+dmorales picks up Ana's escalation and works on the bench, not the user's desk.
 
 1. **Prepare.** Shuts the desktop down fully (it was off), unplugs it, disconnects the monitor, keyboard, mouse and network. Holds the power button for 20 seconds. Moves it onto the ESD mat on the bench; it weighs about 8 kg, a one-person lift with bent knees.
 2. **Ground.** Puts on the ESD strap and clips it to the bench's grounding point (Northstar's bench is made up for this course). Touches unpainted metal on the case for 5 seconds as well.
-3. **Open and look.** Removes the side panel and puts the screws in a tray. Two DIMM slots; one module sits slightly raised at one end. That matches avega's theory: unseated in the move.
+3. **Open and look.** Removes the side panel and puts the screws in a tray. Two DIMM slots; one module sits slightly raised at one end. That matches Ana's theory: unseated in the move.
 4. **Reseat.** Opens the slot's clips, lifts the module out by its edges, checks the notch lines up with the slot, presses it down evenly until both clips close. Doesn't touch the gold contacts.
 5. **Close and verify.** Counts the screws back in, refits the panel, reconnects, powers on. No beeps; the logo, then Windows. The system reports the full amount of memory.
-6. **Document.** "Memory module unseated (one end raised), most likely from the desk move. Reseated on the ESD bench; POST clean, full memory detected. Returned to user." avega's escalation note made this a ten-minute job.
+6. **Document.** "Memory module unseated (one end raised), most likely from the desk move. Reseated on the ESD bench; POST clean, full memory detected. Returned to user." Ana's escalation note made this a ten-minute job.
 
 Two things dmorales did not do: open the case on the user's carpeted floor, and swap in a new module "to be safe". Reseating tested the theory with one change.
 

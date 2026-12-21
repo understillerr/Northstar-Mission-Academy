@@ -80,7 +80,7 @@
     },
     {
       "type": "choice",
-      "prompt": "jlee logs out but the browser still has the cookie. Why doesn't it work?",
+      "prompt": "Jordan (`jlee`) logs out but the browser still has the cookie. Why doesn't it work?",
       "options": [
         "Logout changed the cookie value in the browser",
         "Logout deleted the server-side session record",
@@ -119,7 +119,7 @@
     },
     {
       "type": "choice",
-      "prompt": "RBAC allows jdoe user:manage, but a rule denies it at 23:00. What model is that?",
+      "prompt": "RBAC allows `jdoe` user:manage, but a rule denies it at 23:00. What model is that?",
       "options": [
         "RBAC with a second role",
         "Discretionary access control",
@@ -248,7 +248,7 @@
     },
     {
       "type": "choice",
-      "prompt": "jlee logs in correctly but is blocked from an unmanaged device. Which principle is that?",
+      "prompt": "Jordan (`jlee`) logs in correctly but is blocked from an unmanaged device. Which principle is that?",
       "options": [
         "Least privilege",
         "Separation of duties",
@@ -351,7 +351,7 @@
     },
     {
       "type": "choice",
-      "prompt": "In Lesson 10.7's PIM review, it-ops2 later restored Global Administrator's settings. What did the restore leave in place?",
+      "prompt": "In the lesson \"Privileged and conditional access\"'s PIM review, it-ops2 later restored Global Administrator's settings. What did the restore leave in place?",
       "options": [
         "Nothing: restoring the settings undid every change",
         "svc-backup's standing role and rsingh's permanent eligibility",

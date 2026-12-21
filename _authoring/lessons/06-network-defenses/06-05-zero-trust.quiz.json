@@ -36,7 +36,7 @@
           "The portal's reverse proxy"
         ],
         "answer": 0,
-        "explanation": "db.nft allowed only the portal's address on port 5432."
+        "explanation": "The file `db.nft` allowed only the portal's address on port 5432."
       },
       {
         "type": "choice",
@@ -112,7 +112,7 @@
           "ip netns exec db nft insert rule inet dbhost input ip saddr 10.20.40.60 tcp dport 5432 counter accept"
         ],
         "answer": 3,
-        "explanation": "insert puts the rule at the top; add puts it at the end."
+        "explanation": "`insert` puts the rule at the top; add puts it at the end."
       },
       {
         "type": "choice",
@@ -124,7 +124,7 @@
           "Checks the rule without loading it"
         ],
         "answer": 1,
-        "explanation": "insert puts it at the top, which is where this part wants it."
+        "explanation": "`insert` puts it at the top, which is where this part wants it."
       }
     ],
     "Part 2: Predict": [

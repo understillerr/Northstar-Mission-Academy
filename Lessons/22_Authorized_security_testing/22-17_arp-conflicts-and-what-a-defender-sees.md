@@ -4,7 +4,7 @@ Module 22: Authorized security testing · about 75 minutes · status: reviewed �
 
 ## Why this matters
 
-Every host on a local network keeps a short list that says which MAC address owns which IP address. Lesson 4.3 showed where that list comes from: ARP asks, someone answers, and nothing checks the answer. Lesson 12.3 named the attack that lives in that gap, and Lesson 17.8 found its marks in a capture after the fact. This lesson stands on the defender's side while it happens. When another machine claims your gateway's address, what changes on your workstation, what does a capture show, what does a watcher like arpwatch report, and what can you set so the claim no longer moves your traffic?
+Every host on a local network keeps a short list that says which MAC address owns which IP address. [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3) showed where that list comes from: ARP asks, someone answers, and nothing checks the answer. [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3) named the attack that lives in that gap, and [Security in captures](../17_Digital_forensics/17-08_capture-security.md) (Lesson 17.8) found its marks in a capture after the fact. This lesson stands on the defender's side while it happens. When another machine claims your gateway's address, what changes on your workstation, what does a capture show, what does a watcher like arpwatch report, and what can you set so the claim no longer moves your traffic?
 
 You build a small switched network in your WSL2 with network namespaces: a switch, your workstation, the gateway and one more machine. You read the workstation's neighbor table and the switch's table, then start two watchers on the workstation: a capture of every ARP message and arpwatch. Then two things happen that a defender has to tell apart. First the gateway gets a new network card, an innocent change. Then the other machine claims the gateway's address, made with nothing but `ip` commands. You'll see which signals fire for each, and that the loudest one fires the same way for both. Finally you pin the gateway's address with a static entry, run the same claim again, and prove the entry held. At the end everything is removed and a list taken at the start matches one taken at the end byte for byte.
 
@@ -51,7 +51,7 @@ Your workstation, 10.66.40.10, sends everything bound for other networks to the 
 
 ### Worked example: build the lab
 
-The first block takes a list of what the lab will add (network namespaces, and any arpwatch or tcpdump already running) before it adds anything. Then it builds a switch, a Linux bridge called `br0` in its own namespace, and plugs three hosts into it with veth cables, each with a MAC address set by the block: the workstation (`m22-client`, 10.66.40.10, `02:00:00:00:40:10`), the gateway (`m22-gw`, 10.66.40.1, `02:00:00:00:40:01`) and the other machine (`m22-other`, 10.66.40.66, `02:00:00:00:40:66`). The MACs are locally administered and end in each host's address, as in Lesson 4.3, so the outputs are easy to read. IPv6 stays off, so only ARP does address resolution.
+The first block takes a list of what the lab will add (network namespaces, and any arpwatch or tcpdump already running) before it adds anything. Then it builds a switch, a Linux bridge called `br0` in its own namespace, and plugs three hosts into it with veth cables, each with a MAC address set by the block: the workstation (`m22-client`, 10.66.40.10, `02:00:00:00:40:10`), the gateway (`m22-gw`, 10.66.40.1, `02:00:00:00:40:01`) and the other machine (`m22-other`, 10.66.40.66, `02:00:00:00:40:66`). The MACs are locally administered and end in each host's address, as in [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3), so the outputs are easy to read. IPv6 stays off, so only ARP does address resolution.
 
 **Linux**
 
@@ -154,7 +154,7 @@ A gateway's MAC changes for honest reasons: the card is replaced, or a standby r
 
 ### Announcements nobody asked for
 
-A host doesn't have to wait to be asked. It can send a **gratuitous ARP**: a request to the broadcast address whose sender and target are both its own address, stating its own pair to everyone on the network. Lesson 4.3 quoted RFC 826: a receiver updates its table from the sender fields of the ARP packets it gets. The Linux kernel's `ip-sysctl` documentation adds the detail that matters here: a gratuitous ARP updates an entry the table already holds, whatever the `arp_accept` setting says. `arp_accept` only decides whether such a message may create a new entry.
+A host doesn't have to wait to be asked. It can send a **gratuitous ARP**: a request to the broadcast address whose sender and target are both its own address, stating its own pair to everyone on the network. [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3) quoted RFC 826: a receiver updates its table from the sender fields of the ARP packets it gets. The Linux kernel's `ip-sysctl` documentation adds the detail that matters here: a gratuitous ARP updates an entry the table already holds, whatever the `arp_accept` setting says. `arp_accept` only decides whether such a message may create a new entry.
 
 The same documentation describes `arp_notify`: set to 1 on a card, the kernel sends gratuitous ARP requests when the card is brought up or its hardware address changes. It is off by default. The next two blocks use it to make each change announce itself.
 
@@ -267,9 +267,9 @@ That is the defender's real problem with ARP: the honest change and the claim lo
 
 ### From a conflict to a machine in the middle
 
-This claim was crude: the other machine answered for the gateway itself, so the workstation's traffic stopped at the other machine and nothing reached the real gateway. An attacker in the middle, as in Lessons 12.3 and 17.8, does two things more. It doesn't add the address; it only sends forged replies, to the workstation and to the gateway, so each maps the other's address to the attacker's MAC. And it passes every packet on, so pings and pages keep working and nobody notices a fault. The real gateway's card would then carry the traffic, one hop late, and Lesson 17.8 showed the mark that leaves: the same packet seen twice, the second copy from the attacker's MAC with its TTL one lower.
+This claim was crude: the other machine answered for the gateway itself, so the workstation's traffic stopped at the other machine and nothing reached the real gateway. An attacker in the middle, as in [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3) and [Security in captures](../17_Digital_forensics/17-08_capture-security.md) (Lesson 17.8), does two things more. It doesn't add the address; it only sends forged replies, to the workstation and to the gateway, so each maps the other's address to the attacker's MAC. And it passes every packet on, so pings and pages keep working and nobody notices a fault. The real gateway's card would then carry the traffic, one hop late, and [Security in captures](../17_Digital_forensics/17-08_capture-security.md) (Lesson 17.8) showed the mark that leaves: the same packet seen twice, the second copy from the attacker's MAC with its TTL one lower.
 
-Everything else in this section still fires: the table shows the gateway's address at the attacker's MAC, the switch shows that MAC behind the attacker's port, the capture shows two MACs for one address, and arpwatch reports a changed address. The blocks in this lesson stop at the claim on purpose. Forwarding other people's traffic through a machine you control is an interception test, which belongs in a written scope, as Lesson 22.1 says, and adds nothing a defender needs here.
+Everything else in this section still fires: the table shows the gateway's address at the attacker's MAC, the switch shows that MAC behind the attacker's port, the capture shows two MACs for one address, and arpwatch reports a changed address. The blocks in this lesson stop at the claim on purpose. Forwarding other people's traffic through a machine you control is an interception test, which belongs in a written scope, as [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1) says, and adds nothing a defender needs here.
 
 ### Check your understanding
 
@@ -287,7 +287,7 @@ You can't stop another machine on the same network from sending ARP. What you ca
 
 `ip neigh` can write an entry by hand. With `nud permanent`, the `ip-neighbour(8)` manual says, the entry is valid forever and can only be removed administratively. The kernel doesn't update it from ARP and doesn't age it out, and the manual adds that `ip neigh flush` leaves permanent entries alone by default. This is a **static neighbor entry**. `replace` writes it whether or not an entry for the address already exists.
 
-Its cost is the other half of the last section. A static entry can't tell an honest change from a claim either; it refuses both. Had the gateway's entry been static when its card was replaced, the workstation would have kept sending to `02:00:00:00:40:01`, a MAC nobody owned any more, and lost the gateway until someone changed the entry by hand. So static entries go where the list is short and the MACs are known and changed on purpose: a gateway, a few servers, a monitoring host. For a whole network, the control is on the switch: Dynamic ARP Inspection, from Lesson 4.3, which drops ARP messages whose pair doesn't match the switch's trusted list.
+Its cost is the other half of the last section. A static entry can't tell an honest change from a claim either; it refuses both. Had the gateway's entry been static when its card was replaced, the workstation would have kept sending to `02:00:00:00:40:01`, a MAC nobody owned any more, and lost the gateway until someone changed the entry by hand. So static entries go where the list is short and the MACs are known and changed on purpose: a gateway, a few servers, a monitoring host. For a whole network, the control is on the switch: Dynamic ARP Inspection, from [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3), which drops ARP messages whose pair doesn't match the switch's trusted list.
 
 ### Worked example: pin the gateway and run the same claim
 
@@ -400,7 +400,7 @@ arpwatch's database holds every pair it saw: three MACs for 10.66.40.1, and `02:
 
 ## Common mistakes
 
-**Making a claim on a network you don't administer.** Adding someone else's address to your card, even for a second, moves other people's traffic. Lesson 22.1's rule applies: do it in a lab like this one, and in a real test only with the written scope that names it.
+**Making a claim on a network you don't administer.** Adding someone else's address to your card, even for a second, moves other people's traffic. [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1)'s rule applies: do it in a lab like this one, and in a real test only with the written scope that names it.
 
 **Treating every changed address as an attack, or none of them.** The new card and the claim gave arpwatch the same subject line. Check the change with whoever runs the gateway, and look for the marks that only a claim has: a MAC that also holds an ordinary host's address, a port that isn't the gateway's.
 
@@ -457,7 +457,7 @@ Purpose: place the lesson's controls on a real network.
 
 Do: for an office with one gateway, twenty workstations and a managed switch, say where you would use a static entry, where arpwatch would run, and what the switch would do.
 
-Expected: an answer that names the static entry's cost and the switch's trusted list from Lesson 4.3.
+Expected: an answer that names the static entry's cost and the switch's trusted list from [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3).
 
 ## Summary
 
@@ -501,7 +501,7 @@ Sources and facts checked as of December 7, 2026.
 - WSL2 Ubuntu 24.04, read on December 7, 2026: the manual pages of `arpwatch(8)` (`-d`, `-f`, `-i`, the empty database file before the first run, and the report messages new activity, new station, flip flop and changed ethernet address), `ip-neighbour(8)` (`replace`, `nud permanent`, `show`, and `flush` leaving permanent entries alone by default), `ip-link(8)` (veth, `address`), `bridge(8)` (`fdb show`), `ip-netns(8)`, `tcpdump(8)` (`-e`, `-i`, `-n`, `-r`, `-t`, `-U`, `-w`, `-Z`) and `ping(8)` (`-c`, `-i`, `-W`).
 - The Linux kernel documentation, [IP Sysctl](https://docs.kernel.org/networking/ip-sysctl.html) (read December 21, 2026): `arp_notify`, `arp_accept`, and that a gratuitous ARP updates an existing entry whatever `arp_accept` says.
 - The course's own runs, December 7, 2026: that setting a card's MAC to the one it has made the kernel announce its addresses, which messages each change produced, and arpwatch's reports for each, are what this lesson's blocks showed, not statements from the manuals.
-- Lessons 4.3, 4.6, 12.3, 17.8, 22.1, 22.14 and 22.15 of this course.
+- [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3), [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6), [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3), [Security in captures](../17_Digital_forensics/17-08_capture-security.md) (Lesson 17.8), [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1), [Auditing Linux for escalation paths](22-14_auditing-linux-for-escalation-paths.md) (Lesson 22.14) and [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15) of this course.
 
 ---
 

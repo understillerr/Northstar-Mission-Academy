@@ -136,7 +136,7 @@
      "625.5",
      "625.5 MB"
     ],
-    "explanation": "From two users, rortiz and tgray."
+    "explanation": "From two users, rortiz and `tgray`."
    },
    {
     "type": "self",
@@ -153,7 +153,7 @@
      "17",
      "line 17"
     ],
-    "explanation": "drop_table('ledger') runs whenever the script runs under any account other than svc-finance."
+    "explanation": "`drop_table('ledger')` runs whenever the script runs under any account other than svc-finance."
    },
    {
     "type": "choice",
@@ -173,7 +173,7 @@
     "type": "self",
     "prompt": "Name the vector category and example for (a) the typing USB cable, (b) the altered site the engineers visit, (c) the paste-into-Run pop-up and (d) the session joined with stolen keys.",
     "expected": "(a) External media-based, malicious USB (T1200). (b) Human-based, watering hole (T1189). (c) Image-based, fake CAPTCHA (T1204.004, ClickFix). (d) Network-based, session keys.",
-    "explanation": "The category is the path the attack takes, not what happens afterwards."
+    "explanation": "The category is the path the attack takes, not what happens afterward."
    }
   ]
  }

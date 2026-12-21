@@ -180,7 +180,7 @@
         "Neither, unless state is remote"
       ],
       "answer": 2,
-      "explanation": "terraform.tfstate still held the password in plain text.",
+      "explanation": "The file `terraform.tfstate` still held the password in plain text.",
       "lesson": "iac-and-serverless"
     },
     {

@@ -84,11 +84,11 @@
       },
       {
         "type": "choice",
-        "prompt": "After the policy, which route still let jlee create a task?",
+        "prompt": "After the policy, which route still let `jlee` create a task?",
         "options": [
           "SysWOW64\\schtasks.exe",
           "schtasks.exe run from cmd.exe",
-          "Register-ScheduledTask with jlee's own account",
+          "Register-ScheduledTask with `jlee`'s own account",
           "Atomic test 4 with the Administrators principal"
         ],
         "answer": 2,
@@ -105,12 +105,12 @@
           "3",
           "three"
         ],
-        "explanation": "jlee's two create lines and SYSTEM's PatchCheck; the queries are left out."
+        "explanation": "Jordan's (`jlee`) two create lines and SYSTEM's PatchCheck; the queries are left out."
       },
       {
         "type": "self",
         "prompt": "Change the filter to drop System integrity events and decide how to get one alert per attack.",
-        "expected": "Two jlee lines remain; keep the schtasks line (or group by user and time), because the cmd.exe /c wrapper is how the framework launched it.",
+        "expected": "Two `jlee` lines remain; keep the schtasks line (or group by user and time), because the cmd.exe /c wrapper is how the framework launched it.",
         "explanation": "Add and (.integrity != \"System\") inside the select."
       }
     ],
@@ -122,7 +122,7 @@
           "2",
           "two"
         ],
-        "explanation": "spawn and Updater, both created by NSLAB\\jlee."
+        "explanation": "`spawn` and `Updater`, both created by NSLAB\\jlee."
       },
       {
         "type": "self",

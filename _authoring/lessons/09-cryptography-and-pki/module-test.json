@@ -186,7 +186,7 @@
     },
     {
       "type": "choice",
-      "prompt": "verify=False stops certificate errors, and traffic is still encrypted. What was lost?",
+      "prompt": "`verify=False` stops certificate errors, and traffic is still encrypted. What was lost?",
       "options": [
         "Confidentiality of the data",
         "Forward secrecy",
@@ -325,7 +325,7 @@
         "The client is sent a new certificate to install"
       ],
       "answer": 1,
-      "explanation": "-verify only requests a certificate; -Verify requires one.",
+      "explanation": "The option `-verify` only requests a certificate; -Verify requires one.",
       "lesson": "tls"
     },
     {

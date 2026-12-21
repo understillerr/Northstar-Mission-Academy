@@ -4,23 +4,23 @@
     "Continuous learning and limits": [
       {
         "type": "choice",
-        "prompt": "R-04 asks avega only to copy a file, something she can do. Why does the table escalate it?",
+        "prompt": "R-04 asks `avega` only to copy a file, something she can do. Why does the table escalate it?",
         "options": [
-          "avega has no evidence yet for copying files on a server",
+          "Ana has no evidence yet for copying files on a server",
           "Copying a file changes production, so it needs a review",
-          "It is a legal question, so pwalsh routes it to rmorales",
-          "The file is incident evidence, so pwalsh decides who handles it"
+          "It is a legal question, so `pwalsh` routes it to `rmorales`",
+          "The file is incident evidence, so `pwalsh` decides who handles it"
         ],
         "answer": 3,
         "explanation": "How it is copied, hashed and recorded decides whether it can be trusted later."
       },
       {
         "type": "choice",
-        "prompt": "R-02 and R-06 both name skills avega has evidence for. Why is R-02 REVIEW and R-06 HANDLE?",
+        "prompt": "R-02 and R-06 both name skills `avega` has evidence for. Why is R-02 REVIEW and R-06 HANDLE?",
         "options": [
           "R-02's evidence is older than R-06's, so it needs a fresh review first",
           "R-02 disables an account on portal01, a production change; R-06 only searches logs",
-          "R-06 was asked for by jlee, who reviews their own requests themselves",
+          "R-06 was asked for by `jlee`, who reviews their own requests themselves",
           "R-02 touches incident evidence, and R-06 has no link to an incident"
         ],
         "answer": 1,
@@ -28,22 +28,22 @@
       },
       {
         "type": "choice",
-        "prompt": "Next month avega earns evidence for firewall review (EV-L-09). What does R-03 become?",
+        "prompt": "Next month `avega` earns evidence for firewall review (EV-L-09). What does R-03 become?",
         "options": [
           "REVIEW: in scope now, but a firewall rule change still changes production",
           "HANDLE: the skill is evidenced, so no other rule in the table can match",
           "ESCALATE: one new evidence ID is not enough to change the table's answer",
-          "ESCALATE: firewall changes always go to pwalsh before anyone else"
+          "ESCALATE: firewall changes always go to `pwalsh` before anyone else"
         ],
         "answer": 0,
         "explanation": "The no-evidence rule no longer fires, but the review rule matches before HANDLE."
       },
       {
         "type": "choice",
-        "prompt": "Which of these would count toward avega's scope of competence?",
+        "prompt": "Which of these would count toward `avega`'s scope of competence?",
         "options": [
           "Knows SIEM well from two years of reading about it",
-          "Triaged 40 practice alerts with jlee, recorded with a date",
+          "Triaged 40 practice alerts with `jlee`, recorded with a date",
           "Comfortable with firewalls after finishing a course",
           "Certified, so in scope for every task in that domain"
         ],
@@ -66,7 +66,7 @@
       },
       {
         "type": "choice",
-        "prompt": "ADV-FAKE-005 ranks fourth. What should avega do before acting on it?",
+        "prompt": "ADV-FAKE-005 ranks fourth. What should `avega` do before acting on it?",
         "options": [
           "Confirm it at mailguard's own advisory: the only source is a news summary",
           "Patch at once: any advisory ranked in the top four must be fixed today",
@@ -78,7 +78,7 @@
       },
       {
         "type": "choice",
-        "prompt": "The log says jlee is BEHIND by 6.1. Are they breaking an ISC2 rule?",
+        "prompt": "The log says `jlee` is BEHIND by 6.1. Are they breaking an ISC2 rule?",
         "options": [
           "Yes: ISC2 requires a third of the cycle's credits in each single year",
           "Yes: falling behind pace suspends the certification until caught up",
@@ -86,7 +86,7 @@
           "No: ISC2 waives any shortfall smaller than 10 credits in a cycle"
         ],
         "answer": 2,
-        "explanation": "ISC2 has no annual requirement except for associates. The number tells jlee to plan about 42.7 credits a year."
+        "explanation": "ISC2 has no annual requirement except for associates. The number tells `jlee` to plan about 42.7 credits a year."
       },
       {
         "type": "choice",
@@ -104,19 +104,19 @@
     "Role depth and specialization": [
       {
         "type": "choice",
-        "prompt": "avega chose Defensive Cybersecurity. Why is Windows event logs first in her plan, ahead of detection tuning?",
+        "prompt": "Ana (`avega`) chose Defensive Cybersecurity. Why is Windows event logs first in her plan, ahead of detection tuning?",
         "options": [
           "Detection tuning needs a certification she cannot take before next year",
           "It is the only skill in her plan that NICE lists as a separate task",
           "Both roles share it, she is at level 1, and it carries over if she switches",
-          "jlee chose it, and a plan always follows the mentor's own order"
+          "Jordan chose it, and a plan always follows the mentor's own order"
         ],
         "answer": 2,
         "explanation": "Base first, then depth."
       },
       {
         "type": "choice",
-        "prompt": "avega is at 50.0% for PD-WRL-001. Why can't she say she is \"50% qualified\" for that role?",
+        "prompt": "Ana (`avega`) is at 50.0% for PD-WRL-001. Why can't she say she is \"50% qualified\" for that role?",
         "options": [
           "It is overlap with the course's short skill list, and her levels are self-rated",
           "NICE requires 70 percent before a percentage can be quoted for a role",
@@ -140,7 +140,7 @@
       },
       {
         "type": "choice",
-        "prompt": "On avega's 0 to 3 scale, what does level 2 mean?",
+        "prompt": "On `avega`'s 0 to 3 scale, what does level 2 mean?",
         "options": [
           "Studied only",
           "Done with help",
@@ -159,7 +159,7 @@
         "prompt": "Why is R-09 HANDLE when R-02 was REVIEW?",
         "options": [
           "It is on the training VM, not a production change, so no review rule fires",
-          "jlee asked for it, and requests from jlee skip the review rule entirely",
+          "Jordan asked for it, and requests from `jlee` skip the review rule entirely",
           "Its evidence ID is newer than the one the table used for R-02",
           "A second person already checked the same account for R-02"
         ],
@@ -176,7 +176,7 @@
           "Outside counsel is not listed in Northstar's vendor register"
         ],
         "answer": 1,
-        "explanation": "pwalsh routes it to rmorales."
+        "explanation": "Pat (`pwalsh`) routes it to `rmorales`."
       }
     ],
     "Part 2: Add a social media claim to the advisory feed": [
@@ -191,7 +191,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What does avega do before anything else?",
+        "prompt": "What does `avega` do before anything else?",
         "options": [
           "Ask for the upgrade to 11.3.2 at once, as the claim is KEV-listed",
           "Move it to first place, since social media posts arrive fastest",
@@ -211,13 +211,13 @@
           "sshgate"
         ],
         "answer": 0,
-        "explanation": "stack-FAKE.json lists limsdb, mailguard, portalkit and sshgate."
+        "explanation": "The file `stack-FAKE.json` lists limsdb, mailguard, portalkit and sshgate."
       }
     ],
     "Part 3: Check a CC learning log": [
       {
         "type": "fill",
-        "prompt": "How many more credits does avega still need for CC?",
+        "prompt": "How many more credits does `avega` still need for CC?",
         "accepted": [
           "0.50",
           "0.5"
@@ -252,18 +252,18 @@
     "Part 4: Write the escalation for R-08": [
       {
         "type": "self",
-        "prompt": "Write four short lines from avega to jlee about R-08: what was asked and by whom, what she knows so far, why she is escalating it, and what evidence would let her handle the next one with review.",
-        "expected": "One possible note: \"R-08 from jdoe: write a detection rule for the PortalSync task name. I can find the task in the logs but have no evidence of writing or testing a detection rule, so I am handing it to you with the log lines I found. A practice rule reviewed by you would let me take the next one with review.\" It names the requester, the reason, what she has, and the evidence that would widen her scope.",
+        "prompt": "Write four short lines from `avega` to `jlee` about R-08: what was asked and by whom, what she knows so far, why she is escalating it, and what evidence would let her handle the next one with review.",
+        "expected": "One possible note: \"R-08 from `jdoe`: write a detection rule for the PortalSync task name. I can find the task in the logs but have no evidence of writing or testing a detection rule, so I am handing it to you with the log lines I found. A practice rule reviewed by you would let me take the next one with review.\" It names the requester, the reason, what she has, and the evidence that would widen her scope.",
         "explanation": "If your note only says \"not my area\", add what she knows and what would change the answer next time."
       },
       {
         "type": "choice",
         "prompt": "Which escalation note is too weak?",
         "options": [
-          "The requester, jdoe, and what was asked for the PortalSync task",
+          "The requester, `jdoe`, and what was asked for the PortalSync task",
           "The log lines she found for the task, handed over with the note",
           "\"Not my area\", with nothing on what she knows or what would change it",
-          "A practice rule reviewed by jlee as the evidence she needs next"
+          "A practice rule reviewed by `jlee` as the evidence she needs next"
         ],
         "answer": 2,
         "explanation": "Escalation hands the case on with the evidence so far."
@@ -273,14 +273,14 @@
       {
         "type": "self",
         "prompt": "Write one line for \"windows event logs, base, level 1 -> 2\": the activity, who checks it, and the evidence it will leave.",
-        "expected": "One possible line: \"Windows event logs, base, 1 to 2: work through the Module 7 logging lab again and find the logons for one account with jlee watching; record it as a new FAKE evidence ID with the date and jlee as reviewer.\" The level-2 meaning is \"done with help\", so a reviewer is part of the evidence.",
+        "expected": "One possible line: \"Windows event logs, base, 1 to 2: work through the Module 7 logging lab again and find the logons for one account with `jlee` watching; record it as a new FAKE evidence ID with the date and `jlee` as reviewer.\" The level-2 meaning is \"done with help\", so a reviewer is part of the evidence.",
         "explanation": "A task with evidence, not a topic."
       },
       {
         "type": "choice",
         "prompt": "Which line could the learning log later prove?",
         "options": [
-          "Find one account's logons in the lab with jlee watching; record a dated evidence ID",
+          "Find one account's logons in the lab with `jlee` watching; record a dated evidence ID",
           "Learn Windows event logs properly this quarter, a little every day",
           "Read three articles on Windows event IDs and take notes on them",
           "Become confident with Windows logging before taking on detections"

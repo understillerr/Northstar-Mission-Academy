@@ -12,11 +12,11 @@
      "-t e, seconds since January 1, 1970"
     ],
     "answer": 1,
-    "explanation": "dd measures from the previous packet that passed the filter; d would measure from whatever unrelated packet came just before."
+    "explanation": "The command `dd` measures from the previous packet that passed the filter; d would measure from whatever unrelated packet came just before."
    },
    {
     "type": "choice",
-    "prompt": "tshark shows plain HTTP on TCP port 53 only as TCP segments. What makes it show the HTTP request?",
+    "prompt": "The command `tshark` shows plain HTTP on TCP port 53 only as TCP segments. What makes it show the HTTP request?",
     "options": [
      "Turning on port name resolution with -N t",
      "Adding the -x option to print the bytes",
@@ -136,11 +136,11 @@
      "capinfos -c big.pcap > out.pcapng"
     ],
     "answer": 2,
-    "explanation": "editcap works by packet number and time, not protocol; tshark -Y with -w exports what matches a filter."
+    "explanation": "The command `editcap` works by packet number and time, not protocol; tshark -Y with -w exports what matches a filter."
    },
    {
     "type": "choice",
-    "prompt": "editcap -d removed one more packet than the number of copies you merged in. What explains the extra one?",
+    "prompt": "The command `editcap -d` removed one more packet than the number of copies you merged in. What explains the extra one?",
     "options": [
      "editcap -d always removes one packet too many",
      "A real duplicate in the original, such as two identical resets",
@@ -148,7 +148,7 @@
      "The file was pcap, not pcapng"
     ],
     "answer": 1,
-    "explanation": "-d removes any packet identical to one of the previous four, whatever the reason it appeared twice."
+    "explanation": "The option `-d` removes any packet identical to one of the previous four, whatever the reason it appeared twice."
    },
    {
     "type": "choice",
@@ -176,7 +176,7 @@
      "tshark measured it from the first packet of the file"
     ],
     "answer": 2,
-    "explanation": "curl ran the commands one after another, so the gap is the download's time, including resends."
+    "explanation": "The command `curl` ran the commands one after another, so the gap is the download's time, including resends."
    },
    {
     "type": "self",

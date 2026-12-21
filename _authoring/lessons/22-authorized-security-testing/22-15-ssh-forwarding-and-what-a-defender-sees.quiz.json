@@ -36,7 +36,7 @@
           "On the SSH client"
         ],
         "answer": 2,
-        "explanation": "ssh -R makes the server listen and carries connections back to the client."
+        "explanation": "The command `ssh -R` makes the server listen and carries connections back to the client."
       },
       {
         "type": "choice",
@@ -48,7 +48,7 @@
           "A control socket to manage it"
         ],
         "answer": 3,
-        "explanation": "ssh -S ctl -O exit closes the master connection and every tunnel it carries."
+        "explanation": "The command `ssh -S ctl -O exit` closes the master connection and every tunnel it carries."
       },
       {
         "type": "fill",
@@ -95,7 +95,7 @@
           "A line in the app log"
         ],
         "answer": 2,
-        "explanation": "ss -tlnp showed sshd listening on 127.0.0.1 port 9900."
+        "explanation": "The command `ss -tlnp` showed sshd listening on 127.0.0.1 port 9900."
       },
       {
         "type": "choice",
@@ -116,7 +116,7 @@
           "127.0.0.1:8080",
           "Host: 127.0.0.1:8080"
         ],
-        "explanation": "curl sent the name it connected to, the laptop's own port."
+        "explanation": "The command `curl` sent the name it connected to, the laptop's own port."
       }
     ],
     "The control and the proof": [
@@ -142,7 +142,7 @@
           "Keys work only without a shell"
         ],
         "answer": 1,
-        "explanation": "sshd_config(5): users with shell access can always install their own forwarders."
+        "explanation": "`sshd_config(5)`: users with shell access can always install their own forwarders."
       },
       {
         "type": "choice",
@@ -154,7 +154,7 @@
           "It answered normally"
         ],
         "answer": 2,
-        "explanation": "sshd logged that the request to port 9090 was denied."
+        "explanation": "The command `sshd` logged that the request to port 9090 was denied."
       },
       {
         "type": "choice",
@@ -175,7 +175,7 @@
           "local",
           "AllowTcpForwarding local"
         ],
-        "explanation": "local allows forwarding from the perspective of ssh(1) local only."
+        "explanation": "`local` allows forwarding from the perspective of ssh(1) local only."
       }
     ]
   },
@@ -185,7 +185,7 @@
         "type": "self",
         "prompt": "Why is a Match block for one account safer than allowing local forwards for everyone?",
         "expected": "Every other account, including any new one or one whose key leaks, gets no forwarding at all.",
-        "explanation": "sshd -T -C showed no forwarding for others and one destination for deploy."
+        "explanation": "The command `sshd -T -C` showed no forwarding for others and one destination for deploy."
       }
     ],
     "Part 2: The key instead of the server": [
@@ -193,7 +193,7 @@
         "type": "self",
         "prompt": "Which authorized_keys options limit a key to local forwards to one destination?",
         "expected": "restrict, port-forwarding and permitopen=\"10.66.30.20:8080\" before the key.",
-        "explanation": "restrict turns everything off; port-forwarding turns forwarding back on; permitopen limits -L."
+        "explanation": "`restrict` turns everything off; port-forwarding turns forwarding back on; permitopen limits -L."
       }
     ],
     "Part 3: What to watch": [

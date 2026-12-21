@@ -1,6 +1,6 @@
 # Lesson 2.6: Boot and hardware trust
 
-Module 2: How computers work · about 75 minutes · status: published · facts checked 2026-10-29
+Module 2: How computers work · about 75 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -299,12 +299,13 @@ Now combine both worked examples into one finding, written the way Module 1 taug
 
 ## Try it
 
-This exercise takes about 40 minutes and uses only this lesson. You'll check the computer you use for this course (and your lab VM, if you have one), then use what you found to practise every outcome of the lesson. Nothing here changes a setting: every command only reads, and none needs `sudo`. Keep a notes file open and paste each command and its output into it as you go.
+This exercise takes about 40 minutes and uses only this lesson. You'll check the computer you use for this course (and your lab VM, if you have one), then use what you found to practice every outcome of the lesson. Nothing here changes a setting: every command only reads, and none needs `sudo`. Keep a notes file open and paste each command and its output into it as you go.
 
 **Part 1: How did this Linux environment boot?**
 
-- **Purpose:** find out whether the Linux kernel you're using booted through UEFI, and record which kernel it is for your finding.
-- **Do:** in your WSL2 terminal (or Linux guest), run these two commands.
+Purpose: find out whether the Linux kernel you're using booted through UEFI, and record which kernel it is for your finding.
+
+Do: in your WSL2 terminal (or Linux guest), run these two commands.
 
 **Linux**
 
@@ -324,13 +325,15 @@ uname -r
 ls /sys/firmware/efi
 ```
 
-- **Expected:** `uname -r` prints one line, the kernel version. In WSL2, `ls` prints the same "No such file or directory" error as the first worked example. In a guest or PC that booted through UEFI, it lists names that include `efivars`.
-- **If it differs:** an error from `ls` isn't a failed exercise; it is the result. If your WSL2 does list the folder, it behaves differently from this lesson's run: record what you saw and carry on, because Part 2 will then have something to read.
+Expected: `uname -r` prints one line, the kernel version. In WSL2, `ls` prints the same "No such file or directory" error as the first worked example. In a guest or PC that booted through UEFI, it lists names that include `efivars`.
+
+If it differs: an error from `ls` isn't a failed exercise; it is the result. If your WSL2 does list the folder, it behaves differently from this lesson's run: record what you saw and carry on, because Part 2 will then have something to read.
 
 **Part 2: Read the Secure Boot state without installing anything**
 
-- **Purpose:** read whether Secure Boot is on straight from the firmware's own `SecureBoot` variable, so you need neither mokutil nor `sudo`.
-- **Do:** run the line below. It's the same if, then, else pattern as the worked example. The long path is a file the kernel shows for the firmware variable named `SecureBoot`. `[ -r file ]` passes when the file exists and you're allowed to read it. `od -An -t u1` prints each byte of the file as an ordinary decimal number, without the offset column.
+Purpose: read whether Secure Boot is on straight from the firmware's own `SecureBoot` variable, so you need neither mokutil nor `sudo`.
+
+Do: run the line below. It's the same if, then, else pattern as the worked example. The long path is a file the kernel shows for the firmware variable named `SecureBoot`. `[ -r file ]` passes when the file exists and you're allowed to read it. `od -An -t u1` prints each byte of the file as an ordinary decimal number, without the offset column.
 
 **Linux**
 
@@ -343,13 +346,15 @@ if [ -r /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8
 no SecureBoot variable to read
 ```
 
-- **Expected:** in WSL2, the `else` message, because there is no `/sys/firmware/efi`. On a UEFI machine, five numbers. The kernel puts four bytes of attributes in front of every firmware variable, so ignore the first four. The fifth is the value, and the UEFI specification defines it: 1 means the firmware is operating in Secure Boot mode, 0 means it isn't.
-- **If it differs:** five numbers ending in 0 on a machine you expected to be protected means Secure Boot is off. Record it and don't change anything yet; Part 8 asks what to check first. If `/sys/firmware/efi` exists but you still get the `else` message, record the state as "unknown from Linux" and check it another way (`mokutil --sb-state` if it's installed, or the firmware's own setup screen).
+Expected: in WSL2, the `else` message, because there is no `/sys/firmware/efi`. On a UEFI machine, five numbers. The kernel puts four bytes of attributes in front of every firmware variable, so ignore the first four. The fifth is the value, and the UEFI specification defines it: 1 means the firmware is operating in Secure Boot mode, 0 means it isn't.
+
+If it differs: five numbers ending in 0 on a machine you expected to be protected means Secure Boot is off. Record it and don't change anything yet; Part 8 asks what to check first. If `/sys/firmware/efi` exists but you still get the `else` message, record the state as "unknown from Linux" and check it another way (`mokutil --sb-state` if it's installed, or the firmware's own setup screen).
 
 **Part 3: Look for a TPM from Linux**
 
-- **Purpose:** find out whether this kernel can see a TPM, and which version it is.
-- **Do:** run `ls /dev/tpm*` as in the worked example, then the line below. `[ -e path ]` passes when the path exists, and `cat` prints a file's contents.
+Purpose: find out whether this kernel can see a TPM, and which version it is.
+
+Do: run `ls /dev/tpm*` as in the worked example, then the line below. `[ -e path ]` passes when the path exists, and `cat` prints a file's contents.
 
 **Linux**
 
@@ -362,43 +367,59 @@ if [ -e /sys/class/tpm/tpm0 ]; then cat /sys/class/tpm/tpm0/tpm_version_major; e
 no TPM visible to this kernel
 ```
 
-- **Expected:** in WSL2, the same `ls` error as the worked example, then the `else` message. On a machine or guest with a TPM 2.0, `ls` shows `/dev/tpm0` and the second command prints the single digit 2. The kernel documents this file as the major version of the TPM specification the device implements.
-- **If it differs:** a 1 means an older TPM built to the 1.x specification; record it, because Windows 11 asks for version 2.0. A guest that shows no TPM on a PC that has one is normal: the hypervisor hasn't given that guest a virtual TPM. Don't conclude anything about the host from the guest.
+Expected: in WSL2, the same `ls` error as the worked example, then the `else` message. On a machine or guest with a TPM 2.0, `ls` shows `/dev/tpm0` and the second command prints the single digit 2. The kernel documents this file as the major version of the TPM specification the device implements.
+
+If it differs: a 1 means an older TPM built to the 1.x specification; record it, because Windows 11 asks for version 2.0. A guest that shows no TPM on a PC that has one is normal: the hypervisor hasn't given that guest a virtual TPM. Don't conclude anything about the host from the guest.
 
 **Part 4: Check the Windows host**
 
-- **Purpose:** for a WSL2 user, the Windows host is what actually protects the machine. Read its boot mode, Secure Boot state, 2023 certificate and TPM.
-- **Do:** open System Information and read the BIOS Mode and Secure Boot State lines. Then, in an administrator PowerShell, run `Confirm-SecureBootUEFI`, then the certificate line from the "Protect, detect, recover" section, then `Get-Tpm`. Copy each result into your notes.
-- **Expected:** on a PC sold with Windows 11: BIOS Mode reads UEFI, Secure Boot State reads On, `Confirm-SecureBootUEFI` prints True, the certificate line prints True, and `Get-Tpm` shows `TpmPresent` and `TpmReady` as True.
-- **If it differs:** "Unable to set proper privileges. Access was denied." means PowerShell isn't running as administrator; reopen it and repeat. "Cmdlet not supported on this platform" means the PC booted the legacy BIOS way or has no Secure Boot. Secure Boot State Off, or False from `Confirm-SecureBootUEFI`, is a finding: record it and go to Part 8 before changing anything. False from the certificate line means install pending Windows updates and the PC maker's firmware updates, then check again. `TpmPresent` False means there is no TPM or it's turned off in the firmware settings; record it. No Windows PC? Use this lesson's captured Windows outputs as your data, and say so in your notes.
+Purpose: for a WSL2 user, the Windows host is what actually protects the machine. Read its boot mode, Secure Boot state, 2023 certificate and TPM.
+
+Do: open System Information and read the BIOS Mode and Secure Boot State lines. Then, in an administrator PowerShell, run `Confirm-SecureBootUEFI`, then the certificate line from the "Protect, detect, recover" section, then `Get-Tpm`. Copy each result into your notes.
+
+Expected: on a PC sold with Windows 11: BIOS Mode reads UEFI, Secure Boot State reads On, `Confirm-SecureBootUEFI` prints True, the certificate line prints True, and `Get-Tpm` shows `TpmPresent` and `TpmReady` as True.
+
+If it differs: "Unable to set proper privileges. Access was denied." means PowerShell isn't running as administrator; reopen it and repeat. "Cmdlet not supported on this platform" means the PC booted the legacy BIOS way or has no Secure Boot. Secure Boot State Off, or False from `Confirm-SecureBootUEFI`, is a finding: record it and go to Part 8 before changing anything. False from the certificate line means install pending Windows updates and the PC maker's firmware updates, then check again. `TpmPresent` False means there is no TPM or it's turned off in the firmware settings; record it. No Windows PC? Use this lesson's captured Windows outputs as your data, and say so in your notes.
 
 **Part 5: Find your recovery key before you need it**
 
-- **Purpose:** practise the recovery rule on your own machine. Find out whether your drive is encrypted and where its recovery key is stored, without changing anything.
-- **Do:** on Windows 11, open Settings, choose Privacy & security, and look for Device encryption. If it's on, use a browser to open `https://aka.ms/myrecoverykey`, sign in with the Microsoft account that was used to set the PC up, and confirm that a key is listed for this device. Don't copy the key into your notes. Record only whether encryption is on and where the key is stored.
-- **Expected:** one of three results. Device encryption is on and a key is listed in your account; Device encryption is off; or the setting isn't shown, which Microsoft says means the device doesn't support it or you're signed in with a standard (non-administrator) account.
-- **If it differs:** encryption on but no key in your account is the dangerous case. Microsoft's guidance says the key may be in the account of whoever first set the PC up, or, for a work or school PC, with that organization's IT support. Find it now, before the next firmware update, not after a recovery prompt appears.
+Purpose: practice the recovery rule on your own machine. Find out whether your drive is encrypted and where its recovery key is stored, without changing anything.
+
+Do: on Windows 11, open Settings, choose Privacy & security, and look for Device encryption. If it's on, use a browser to open `https://aka.ms/myrecoverykey`, sign in with the Microsoft account that was used to set the PC up, and confirm that a key is listed for this device. Don't copy the key into your notes. Record only whether encryption is on and where the key is stored.
+
+Expected: one of three results. Device encryption is on and a key is listed in your account; Device encryption is off; or the setting isn't shown, which Microsoft says means the device doesn't support it or you're signed in with a standard (non-administrator) account.
+
+If it differs: encryption on but no key in your account is the dangerous case. Microsoft's guidance says the key may be in the account of whoever first set the PC up, or, for a work or school PC, with that organization's IT support. Find it now, before the next firmware update, not after a recovery prompt appears.
 
 **Part 6: Map the chain of trust on a Windows PC**
 
-- **Purpose:** turn the four stages and the four Secure Boot databases into one picture you can explain.
-- **Do:** in your notes, write the four boot stages as four lines. On each line add (a) the name of the component at that stage on a Windows PC, (b) what checks it before it runs, and (c) for stage 2, which databases decide the answer and which keys control changes to those databases. Finish with one sentence saying what none of these checks tells you about the code.
-- **Expected:** four lines and one sentence that match Try it answer 6 under "Check your answers" in substance.
-- **If it differs:** reread "The stages of boot", "Secure Boot" and "What Secure Boot doesn't do", then correct the line that was off.
+Purpose: turn the four stages and the four Secure Boot databases into one picture you can explain.
+
+Do: in your notes, write the four boot stages as four lines. On each line add (a) the name of the component at that stage on a Windows PC, (b) what checks it before it runs, and (c) for stage 2, which databases decide the answer and which keys control changes to those databases. Finish with one sentence saying what none of these checks tells you about the code.
+
+Expected: four lines and one sentence that match Try it answer 6 under "Check your answers" in substance.
+
+If it differs: reread "The stages of boot", "Secure Boot" and "What Secure Boot doesn't do", then correct the line that was off.
 
 **Part 7: Revocation and resilience at Northstar Research**
 
-- **Purpose:** apply revocation and NIST's protect, detect and recover to a case.
-- **Do:** read the scenario and answer in your notes. Northstar Research installed the fixed Windows boot loader on all 40 of its laptops last year. This week an endpoint tool reports a new, unexpected file on one laptop's EFI system partition. (a) Does the patch alone stop an old, vulnerable boot loader from running on that laptop? Explain using the db and the dbx. (b) Sort these four actions into protect, detect or recover: the endpoint tool's alert; switching on the dbx revocation after updating recovery media; returning the EFI system partition to a known good state; accepting only signed firmware updates. (c) What should not happen to that laptop until the partition is back in a known good state, and why?
-- **Expected:** three short answers that agree with Try it answer 7.
-- **If it differs:** reread "Worked example: why patching didn't stop BlackLotus" and "Protect, detect, recover". If you answered yes to (a), find the step labeled "The gap".
+Purpose: apply revocation and NIST's protect, detect and recover to a case.
+
+Do: read the scenario and answer in your notes. Northstar Research installed the fixed Windows boot loader on all 40 of its laptops last year. This week an endpoint tool reports a new, unexpected file on one laptop's EFI system partition. (a) Does the patch alone stop an old, vulnerable boot loader from running on that laptop? Explain using the db and the dbx. (b) Sort these four actions into protect, detect or recover: the endpoint tool's alert; switching on the dbx revocation after updating recovery media; returning the EFI system partition to a known good state; accepting only signed firmware updates. (c) What should not happen to that laptop until the partition is back in a known good state, and why?
+
+Expected: three short answers that agree with Try it answer 7.
+
+If it differs: reread "Worked example: why patching didn't stop BlackLotus" and "Protect, detect, recover". If you answered yes to (a), find the step labeled "The gap".
 
 **Part 8: Write the findings and decide**
 
-- **Purpose:** turn your observations into findings someone else could act on, and separate what Secure Boot proves from what it doesn't.
-- **Do:** for each machine you checked (the Linux environment and the Windows host), write a three-line finding in the style of the last worked example: what you observed, what it means, and whether it's acceptable for that machine's purpose. Then answer two questions. (a) If Secure Boot is off on your main computer, what's one risk, and what would you check before turning it on? (Hint: think about what has to boot afterward.) (b) Your laptop has Secure Boot on. Can Northstar Research's IT team use that fact alone to prove, from a server, that the laptop booted cleanly this morning? If not, which pieces from this lesson would let them?
-- **Expected:** two findings that each name the machine, the observations, the impact and a judgment, plus two answers that agree with Try it answer 8.
-- **If it differs:** if a finding only states a setting ("Secure Boot off"), add the impact and the judgment. If you answered yes to (b), reread the table in "Measured boot".
+Purpose: turn your observations into findings someone else could act on, and separate what Secure Boot proves from what it doesn't.
+
+Do: for each machine you checked (the Linux environment and the Windows host), write a three-line finding in the style of the last worked example: what you observed, what it means, and whether it's acceptable for that machine's purpose. Then answer two questions. (a) If Secure Boot is off on your main computer, what's one risk, and what would you check before turning it on? (Hint: think about what has to boot afterward.) (b) Your laptop has Secure Boot on. Can Northstar Research's IT team use that fact alone to prove, from a server, that the laptop booted cleanly this morning? If not, which pieces from this lesson would let them?
+
+Expected: two findings that each name the machine, the observations, the impact and a judgment, plus two answers that agree with Try it answer 8.
+
+If it differs: if a finding only states a setting ("Secure Boot off"), add the impact and the judgment. If you answered yes to (b), reread the table in "Measured boot".
 
 ## Summary
 

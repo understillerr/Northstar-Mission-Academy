@@ -7,7 +7,7 @@ concepts:
   - Audit evidence and sampling
   - Metrics and reporting
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -19,7 +19,7 @@ In February 2023 the Department of Homeland Security's Office of Inspector Gener
 
 FEMA had a procedure for removing access. What the auditors added was evidence: a defined population, a sample, a test of each item against a written rule, and numbers anyone could check. That is the difference between "we review access" and "we can show it."
 
-Northstar's board audit committee (FAKE) asked two questions for its Q1 2027 review: did the Q4 2026 quarterly access review actually operate, and is the security program getting better? jlee tests the first. pwalsh answers the second with a page of metrics. Both answers have to survive someone checking them.
+Northstar's board audit committee (FAKE) asked two questions for its Q1 2027 review: did the Q4 2026 quarterly access review actually operate, and is the security program getting better? Jordan Lee (`jlee`) tests the first. Pat Walsh (`pwalsh`) answers the second with a page of metrics. Both answers have to survive someone checking them.
 
 ## Before you start
 
@@ -42,17 +42,17 @@ Every account, person, ticket, record and number at Northstar in this lesson is 
 
 ### The problem
 
-Northstar's FAKE access control standard, ACS-3, says every enabled account on portal, lims, research-share and vpn is reviewed each quarter; the system owner approves each review line; nobody approves their own request; and the approval is recorded inside the quarter. ACS-3 replaced STD-IAM-03 in December 2026, after the design review in [Policies and controls](lesson:policies) found its gaps: service accounts and all four systems are now in scope, and each line must be approved inside the quarter. The audit committee asked for Q4 2026 to be tested against the new standard, so a January approval below is a gap against ACS-3, not a breach of the rule in force when it was made. jdoe runs the review. jlee has to tell the audit committee whether it worked in Q4 2026, without re-doing it.
+Northstar's FAKE access control standard, ACS-3, says every enabled account on portal, lims, research-share and vpn is reviewed each quarter; the system owner approves each review line; nobody approves their own request; and the approval is recorded inside the quarter. ACS-3 replaced STD-IAM-03 in December 2026, after the design review in [Policies and controls](lesson:policies) found its gaps: service accounts and all four systems are now in scope, and each line must be approved inside the quarter. The audit committee asked for Q4 2026 to be tested against the new standard, so a January approval below is a gap against ACS-3, not a breach of the rule in force when it was made. Joe Doe (`jdoe`) runs the review. Jordan has to tell the audit committee whether it worked in Q4 2026, without re-doing it.
 
 ### What counts as audit evidence
 
-**Audit evidence** is the information an auditor uses to reach a conclusion about whether something meets stated criteria, including information that contradicts that conclusion. It is the same idea as evidence in Lesson 1.5, pointed at a written rule instead of an open question.
+**Audit evidence** is the information an auditor uses to reach a conclusion about whether something meets stated criteria, including information that contradicts that conclusion. It is the same idea as evidence in [Reasoning from evidence](lesson:evidence-reasoning), pointed at a written rule instead of an open question.
 
-An audit is an independent check, based on evidence, of whether something meets stated criteria. Internal auditors work for the organization but report to the board's audit committee, the board members who oversee audits, so they stay independent of the people whose work they test; here jlee plays that part, separate from jdoe, who runs the review. External auditors are outside firms, such as the ones that issue the SOC 2 reports in [Vendors and contracts](lesson:vendor-risk). Several bodies write audit rules: the Institute of Internal Auditors' Global Internal Audit Standards (issued January 9, 2024, effective January 9, 2025) for internal audit, ISACA's IT Audit Framework (ITAF, 5th edition, 2026) for IT audit, ISO 19011:2026 for guidance on auditing management systems such as ISO/IEC 27001, the AICPA's auditing standards (AU-C 530 covers sampling) for audits of companies that are not publicly traded, and the Public Company Accounting Oversight Board's (PCAOB) for audits of public companies. This lesson quotes the PCAOB because its standards are free to read and state the ideas plainly. The ideas themselves, evidence, populations, samples and findings, are shared across all of them.
+An audit is an independent check, based on evidence, of whether something meets stated criteria. Internal auditors work for the organization but report to the board's audit committee, the board members who oversee audits, so they stay independent of the people whose work they test; here Jordan plays that part, separate from Joe, who runs the review. External auditors are outside firms, such as the ones that issue the SOC 2 reports in [Vendors and contracts](lesson:vendor-risk). Several bodies write audit rules: the Institute of Internal Auditors' Global Internal Audit Standards (issued January 9, 2024, effective January 9, 2025) for internal audit, ISACA's IT Audit Framework (ITAF, 5th edition, 2026) for IT audit, ISO 19011:2026 for guidance on auditing management systems such as ISO/IEC 27001, the AICPA's auditing standards (AU-C 530 covers sampling) for audits of companies that are not publicly traded, and the Public Company Accounting Oversight Board's (PCAOB) for audits of public companies. This lesson quotes the PCAOB because its standards are free to read and state the ideas plainly. The ideas themselves, evidence, populations, samples and findings, are shared across all of them.
 
-The PCAOB's audit evidence standard, AS 1105, asks for evidence that is sufficient and appropriate. Sufficient is quantity. Appropriate is quality: relevant to the question and reliable. More of a weak kind does not make up for quality. The standard also ranks reliability: evidence from a knowledgeable independent source beats evidence from inside the organization alone, and evidence the auditor obtains directly beats evidence obtained indirectly. When the evidence is a report the organization produced, such as jdoe's review export, the auditor has to test that it is accurate and complete, or test the controls that produce it, before relying on it.
+The PCAOB's audit evidence standard, AS 1105, asks for evidence that is sufficient and appropriate. Sufficient is quantity. Appropriate is quality: relevant to the question and reliable. More of a weak kind does not make up for quality. The standard also ranks reliability: evidence from a knowledgeable independent source beats evidence from inside the organization alone, and evidence the auditor obtains directly beats evidence obtained indirectly. When the evidence is a report the organization produced, such as Joe's review export, the auditor has to test that it is accurate and complete, or test the controls that produce it, before relying on it.
 
-NIST SP 800-53A, recapped in Lesson 12.9, names three assessment methods: examine (review documents, records and settings), interview (talk to the people who run the control) and test (exercise the control and compare actual with expected behavior). jlee will examine the export, interview jdoe, and plan a test. Financial auditors name similar methods inspection, observation, inquiry (asking) and reperformance (redoing the control yourself), and AS 1105 adds a rule worth remembering: inquiry by itself does not give sufficient evidence that a control is effective. jdoe saying "every line was approved in the quarter" is where testing starts, not where it ends.
+NIST SP 800-53A, recapped in [Designing controls that work](lesson:control-design), names three assessment methods: examine (review documents, records and settings), interview (talk to the people who run the control) and test (exercise the control and compare actual with expected behavior). Jordan will examine the export, interview Joe, and plan a test. Financial auditors name similar methods inspection, observation, inquiry (asking) and reperformance (redoing the control yourself), and AS 1105 adds a rule worth remembering: inquiry by itself does not give sufficient evidence that a control is effective. Joe saying "every line was approved in the quarter" is where testing starts, not where it ends.
 
 ### Population and completeness
 
@@ -295,7 +295,7 @@ The picture follows the worked example from the IAM export to the finding: what 
 
 ### Findings and management responses
 
-An **audit finding** is a documented result of an audit that compares what was found with what was required, in four parts: criteria (the rule), condition (what the evidence shows), cause (why the gap exists) and effect (what can happen because of it), usually with a recommendation. The four parts are the U.S. Government Accountability Office's terms from its auditing standards. It is the audit cousin of the penetration test Finding from Lesson 22.5.
+An **audit finding** is a documented result of an audit that compares what was found with what was required, in four parts: criteria (the rule), condition (what the evidence shows), cause (why the gap exists) and effect (what can happen because of it), usually with a recommendation. The four parts are the U.S. Government Accountability Office's terms from its auditing standards. It is the audit cousin of the penetration test Finding from [Proving impact and reporting](lesson:pentest-reporting).
 
 A **management response** is the accountable manager's written reply to a finding: whether they agree, what they will do, who owns it and by when. FEMA's concurrence with all 10 recommendations was its management response. A response is a promise, not a fix. Closing the finding later takes closure evidence: a retest by the original method.
 
@@ -556,7 +556,7 @@ Assessment methods (SP 800-53A) for AC-2 in the extract: EXAMINE, INTERVIEW, TES
 }
 ```
 
-The condition carries only what the evidence showed: two accounts missing from the population, and four late approvals. jdoe's interview raised something the sample did not show: the tool accepts an approval from the line's own requester. The finding records it as a design gap to test, not as a deviation found, because a sample with no self-approvals does not prove there are none. The evidence record names the collector (jlee), tool and version, exact command, a sha256 per output, the one documented exception, the limits, and a reviewer who is not the collector; its signed time is FAKE scenario time. In `finding.py`, `next(...)` returns the first AC-2 statement line that starts with `j.`, and `textwrap.fill` wraps each part at 100 characters, indenting the lines after the first.
+The condition carries only what the evidence showed: two accounts missing from the population, and four late approvals. Joe's interview raised something the sample did not show: the tool accepts an approval from the line's own requester. The finding records it as a design gap to test, not as a deviation found, because a sample with no self-approvals does not prove there are none. The evidence record names the collector (`jlee`), tool and version, exact command, a sha256 per output, the one documented exception, the limits, and a reviewer who is not the collector; its signed time is FAKE scenario time. In `finding.py`, `next(...)` returns the first AC-2 statement line that starts with `j.`, and `textwrap.fill` wraps each part at 100 characters, indenting the lines after the first.
 
 ### Worked example: grade evidence records
 
@@ -700,23 +700,23 @@ EV-276-05 FAIL
 graded 5 records: 1 pass, 4 fail (as of 2027-02-15)
 ```
 
-jlee's EV-276-01 passes. EV-276-02 does not say who exported the multi-factor authentication (MFA) list, so nobody can ask them how or with what rights. EV-276-03 names an internal script with no version, so the restore test cannot be rerun the same way. EV-276-04's patch report was edited after its hash was recorded: the file now says zero missing patches, and its hash no longer matches. EV-276-05 relies on an exception that expired on January 31. None of these failures says the control failed. They say the evidence cannot show whether it worked. The grader does not check time order either: a reviewer signature dated before the collection would pass, so a person still reads the dates. It also assumes every file is valid JSON with dates written as YYYY-MM-DD: one malformed record stops the whole run with a traceback instead of failing that record, which a real grading tool would catch and report.
+Jordan's EV-276-01 passes. EV-276-02 does not say who exported the multi-factor authentication (MFA) list, so nobody can ask them how or with what rights. EV-276-03 names an internal script with no version, so the restore test cannot be rerun the same way. EV-276-04's patch report was edited after its hash was recorded: the file now says zero missing patches, and its hash no longer matches. EV-276-05 relies on an exception that expired on January 31. None of these failures says the control failed. They say the evidence cannot show whether it worked. The grader does not check time order either: a reviewer signature dated before the collection would pass, so a person still reads the dates. It also assumes every file is valid JSON with dates written as YYYY-MM-DD: one malformed record stops the whole run with a traceback instead of failing that record, which a real grading tool would catch and report.
 
 ### Check your understanding
 
 1. The completeness check found three enabled IAM pairs outside the review. Why check completeness before sampling, and why is bg-admin treated differently from svc-backup2?
-2. The sample found four late approvals and no self-approvals, yet jdoe said the tool accepts self-approval. What can jlee conclude about self-approval from this sample, and what would settle it?
+2. The sample found four late approvals and no self-approvals, yet Joe said the tool accepts self-approval. What can Jordan conclude about self-approval from this sample, and what would settle it?
 3. EV-276-04's file now shows zero missing patches with a different hash, and a colleague says the numbers are right. Explain why the record still fails.
 
 ## Metrics and reporting
 
 ### The problem
 
-The audit committee does not want 480 review lines. It wants to know, on one page, whether the program is improving and where it is exposed. pwalsh has ticket data from September 2026 to January 2027. Every number on that page will be read as a claim about security, so each one has to measure what its name says.
+The audit committee does not want 480 review lines. It wants to know, on one page, whether the program is improving and where it is exposed. Pat has ticket data from September 2026 to January 2027. Every number on that page will be read as a claim about security, so each one has to measure what its name says.
 
 ### KPIs, KRIs, leading and lagging
 
-A metric, from Lesson 13.6, is a numeric measurement recorded at regular intervals. NIST SP 800-55 Volume 1 (December 2024) names two kinds that management reports use:
+A metric, from [Change control and control validation](lesson:change-control), is a numeric measurement recorded at regular intervals. NIST SP 800-55 Volume 1 (December 2024) names two kinds that management reports use:
 
 A **key performance indicator (KPI)** is a measure of progress toward an intended result, such as the share of critical patches closed by their due date.
 
@@ -933,7 +933,7 @@ The committee page above has the same flaw. `metrics.py` computes both revocatio
 ### Check your understanding
 
 4. The metric definitions mark phishing report rate as leading and patch SLA attainment as lagging. Explain the difference using these two metrics.
-5. In January, median days to revoke meets its target while revocation within one day misses its target. How can both be true, and which should pwalsh lead with?
+5. In January, median days to revoke meets its target while revocation within one day misses its target. How can both be true, and which should Pat lead with?
 6. A manager trusts the perfect dashboard figure over the much lower HR-based one. Explain the two ways the dashboard counts differently.
 
 ## Common mistakes
@@ -956,7 +956,7 @@ This exercise takes about 25 minutes. Do it after all the worked examples. Parts
 
 Purpose: see sampling risk at work. Different random samples of the same population give different rates and limits; check whether any of them supports "effective."
 
-Do: run the same test with three other seeds, 7, 31 and 2027. The last line quietly restores the lesson's sample, seed 20270215, so the hashes in EV-276-01 still match afterwards.
+Do: run the same test with three other seeds, 7, 31 and 2027. The last line quietly restores the lesson's sample, seed 20270215, so the hashes in EV-276-01 still match afterward.
 
 **Linux**
 
@@ -990,7 +990,7 @@ sample deviation rate: 7.5% | 95% upper limit: 18.3% | tolerable rate: 5.0%
 conclusion: cannot conclude the control operated effectively; report a finding
 ```
 
-Expected: the output above: 1, 1 and 3 deviations, upper limits of 11.3, 11.3 and 18.3 percent, and `cannot conclude the control operated effectively` all three times. Then answer: what changes between seeds, and does any of them let jlee conclude the control worked?
+Expected: the output above: 1, 1 and 3 deviations, upper limits of 11.3, 11.3 and 18.3 percent, and `cannot conclude the control operated effectively` all three times. Then answer: what changes between seeds, and does any of them let Jordan conclude the control worked?
 
 If it differs: if the first five IDs for a seed are different, `makedata.py` or `sample.py` is not the lesson's copy; rerun the worked examples' blocks in order. If you stopped the block before its last line, `sample.csv` and `results.csv` still hold another seed's sample, and EV-276-01 will fail with a hash mismatch the next time you grade all records; rerun the block of "Worked example: sample and test" to restore them.
 
@@ -998,7 +998,7 @@ If it differs: if the first five IDs for a seed are different, `makedata.py` or 
 
 Purpose: tell which evidence failures the person who knows the fact can repair, and which need the evidence collected again.
 
-Do: jdoe supplies the missing tool version, 1.4, for EV-276-03. The block writes it into the record with a short Python script, so nobody edits JSON by hand, then grades again and shows EV-276-03 and the records after it.
+Do: Joe supplies the missing tool version, 1.4, for EV-276-03. The block writes it into the record with a short Python script, so nobody edits JSON by hand, then grades again and shows EV-276-03 and the records after it.
 
 **Linux**
 
@@ -1094,7 +1094,7 @@ If it differs: the heredocs rewrite the three February files every time, so repe
 
 **Part 4: Write the finding for February's leavers**
 
-Purpose: practise the auditor's writing: a finding in four parts and a management response, built only from evidence you have.
+Purpose: practice the auditor's writing: a finding in four parts and a management response, built only from evidence you have.
 
 Do: no command. Using Part 3's output, write five short lines: criteria, condition, cause, effect, and what the management response must contain. For criteria, use AC-2 item h.2 in `nist-extract.json` (notify account managers within an organization-defined time when users are terminated or transferred) and the FAKE target in `metrics.json`: leaver access revoked within 1 day of the last day.
 
@@ -1104,9 +1104,9 @@ If it differs: if your condition says "the process is broken" or your cause is a
 
 **Part 5: Choose one revocation number for the committee**
 
-Purpose: practise choosing a metric for the audit committee, with its denominator, its kind and its limit.
+Purpose: practice choosing a metric for the audit committee, with its denominator, its kind and its limit.
 
-Do: no command. Write two or three sentences for pwalsh's February update: which of Part 3's three measures you report, its value with its denominator, whether it is a KPI or a KRI and leading or lagging (use `metrics.json`), and one thing the number cannot show.
+Do: no command. Write two or three sentences for Pat's February update: which of Part 3's three measures you report, its value with its denominator, whether it is a KPI or a KRI and leading or lagging (use `metrics.json`), and one thing the number cannot show.
 
 Expected: one measure, quoted as a count and a rate, with its target and one stated limit. Compare with answer 5 of the Try it answers.
 
@@ -1138,7 +1138,7 @@ If it differs: if you chose the 100.0 percent, reread "Metrics that measure the 
 
 ## Check your answers
 
-1. **The conclusion is only about what is in the population.** Sampling 40 of 480 lines says nothing about accounts that never entered the review, so jlee reconciles with the IAM export first. bg-admin is out under a documented, unexpired exception with a compensating control (monthly review and a logon alert); svc-backup2 and svc-labelprint have no documented reason, so they are part of the finding.
+1. **The conclusion is only about what is in the population.** Sampling 40 of 480 lines says nothing about accounts that never entered the review, so Jordan reconciles with the IAM export first. bg-admin is out under a documented, unexpired exception with a compensating control (monthly review and a logon alert); svc-backup2 and svc-labelprint have no documented reason, so they are part of the finding.
 2. **Absence in a sample is not absence in the population.** Forty lines with no self-approval do not show the rate is zero; the lab-only line shows that the population held deviations of kinds the sample missed. Settle it with the test method: try to approve your own line in the tool's test instance, then sample or query the export for lines where approver equals requester.
 3. **The hash ties the record to what was collected.** A mismatch means the file changed after collection, so the record no longer shows what the tool produced, whatever the new numbers say. The fix is to collect again and write a new record, not to edit the hash.
 4. **Before versus after.** Report rate measures behavior that comes before an incident (how many people flag a lure), so a rise warns in time to act. Patch SLA attainment describes work already finished in the month, after the exposure window has passed.
@@ -1148,7 +1148,7 @@ If it differs: if you chose the 100.0 percent, reread "Metrics that measure the 
 **Try it answers.**
 
 1. The runs printed 1, 1 and 3 deviations: rates of 2.5, 2.5 and 7.5 percent, with upper limits of 11.3, 11.3 and 18.3 percent, and `cannot conclude the control operated effectively` each time. **Different random samples give different rates; none gets the upper limit under 5 percent.** With 40 items, even zero deviations could not, since 59 are needed. The true rate, 6.3 percent, is below every one of those upper limits, and above the tolerable 5.
-2. The run printed `EV-276-03 PASS`, while EV-276-04 still shows `hash mismatch` and EV-276-05 still shows the expired `EXC-2026-019`. **A missing field can be completed by the person who knows it; a changed file cannot be repaired by editing the record.** EV-276-04 needs a new collection, and EV-276-05 needs a renewed exception or the rule fixed. Because EV-276-03 changed after pwalsh accepted it, pwalsh reviews it again before anyone relies on it.
+2. The run printed `EV-276-03 PASS`, while EV-276-04 still shows `hash mismatch` and EV-276-05 still shows the expired `EXC-2026-019`. **A missing field can be completed by the person who knows it; a changed file cannot be repaired by editing the record.** EV-276-04 needs a new collection, and EV-276-05 needs a renewed exception or the rule fixed. Because EV-276-03 changed after Pat accepted it, Pat reviews it again before anyone relies on it.
 3. The run printed `4 of 4 100.0%` for the dashboard, `3 of 4 75.0%` from the last day, and `3 of 5 60.0%` for all leavers, plus `NO TICKET FAKE-L-053 u0253 last day 2027-02-05, account status now: enabled`. **The dashboard still says 100 percent while one leaver's account is still enabled.** FAKE-L-052's ticket was opened five days after the last day, which only the last-day measure shows.
 4. **A cause you have not evidenced is a question, not part of the finding.** Criteria: AC-2 h.2 and the FAKE target of revocation within 1 day of the last day. Condition: of 5 leavers HR listed with last days from February 1 to 11, 2027, 3 (60.0 percent) were revoked within a day; FAKE-L-053 (u0253, last day February 5) has no ticket, and the account was still enabled in the February 15 status export; FAKE-L-052's ticket was opened five days after the last day. Cause: not established by this data; ask HR and the help desk why FAKE-L-053 never got a ticket and why FAKE-L-052's came late. Effect: a former worker's account stayed usable for at least 10 days after the last day. Management response: the accountable manager says whether they agree, what they will do (for example, disable u0253 and fix the handoff from HR), who owns it and by when; the finding closes only after a retest.
 5. **Report the measure whose denominator is the population.** For example: "Of 5 people who left between February 1 and 11, 3 (60.0 percent) lost access within a day of their last day, against a 95 percent target; one account, u0253, was still enabled on February 15." It measures what the page's "Leaver access revoked within 1 day" KPI is meant to measure, which `metrics.json` marks lagging, because it describes revocations already done. Its limit: five people over less than two weeks, so each person moves the rate by 20 points; it is not yet a trend.

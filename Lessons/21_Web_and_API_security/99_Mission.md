@@ -4,7 +4,7 @@ Module 21: Web and API security
 
 ## Briefing
 
-The web review found that Northstar's record API answered "which record?" without always asking "may this person see it?" Lesson 21.3 fixed one copy of that API. The real service is bigger: it serves records through a main route, an export route and a version 1 route kept for an old client, and each route was written by a different person at a different time. dana has written the sharing rule down. Your job is to find which routes break it, show from the access log which reads already broke it, and fix the service so every route enforces the rule and nothing more.
+The web review found that Northstar's record API answered "which record?" without always asking "may this person see it?" [Broken access control](21-03_broken-access-control.md) (Lesson 21.3) fixed one copy of that API. The real service is bigger: it serves records through a main route, an export route and a version 1 route kept for an old client, and each route was written by a different person at a different time. Dana (`dana`) has written the sharing rule down. Your job is to find which routes break it, show from the access log which reads already broke it, and fix the service so every route enforces the rule and nothing more.
 
 This is a new, seed-generated training case. Every user, group, record, session and log line is made up; sessions are labeled `FAKE`. Each seed has its own users and records and one of 15 combinations of check functions across the three routes (seeds 24 apart get the same combination), so a new seed usually means different broken routes. The service runs only on `127.0.0.1` on your own computer. Testing it is fine because it's your lab copy; testing anyone else's application needs written authorization first.
 
@@ -436,7 +436,7 @@ RESULT: FAIL
 
 The checker doesn't print the expected answers. It does tell you which part failed and, for the service, the first failing request.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-21` in your portfolio repository (a public repository of your own work, described in Lesson 28.3, Building a portfolio). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as Lesson 8.7 taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-21` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 
@@ -466,7 +466,7 @@ def can_read(user, rec):
 
 ```
 
-The reference passes all 507 hidden requests on seed 8. Its findings: the main and export routes are broken, and 19 of the 36 log lines are reads the rule forbids. Its fix adds one `can_read` function that implements dana's rule and makes all three routes call it, so the rule lives in one place.
+The reference passes all 507 hidden requests on seed 8. Its findings: the main and export routes are broken, and 19 of the 36 log lines are reads the rule forbids. Its fix adds one `can_read` function that implements Dana's rule and makes all three routes call it, so the rule lives in one place.
 
 These shortcuts were tried against the same seed, also shown with their real output rather than as a block to run. Each passed the findings checks and failed the service check (`grep -E 'FAIL|RESULT'` keeps only the FAIL and RESULT lines, so the PASS lines aren't shown):
 

@@ -91,7 +91,7 @@
         "/var/log/auth.log"
       ],
       "answer": 2,
-      "explanation": "/var/log/auth.log records SSH logins, sudo use and PAM activity. /etc/passwd and /etc/shadow list accounts and password data, not logins.",
+      "explanation": "The file `/var/log/auth.log` records SSH logins, sudo use and PAM activity. /etc/passwd and /etc/shadow list accounts and password data, not logins.",
       "lesson": "linux-logging"
     },
     {
@@ -104,19 +104,19 @@
         "cron can only start programs that live in /usr/bin"
       ],
       "answer": 0,
-      "explanation": "cron starts a job with a short PATH, /usr/bin/sh and HOME from the account database, and reads none of your startup files. Use the full path, or set PATH at the top of the crontab."
+      "explanation": "The command `cron` starts a job with a short PATH, /usr/bin/sh and HOME from the account database, and reads none of your startup files. Use the full path, or set PATH at the top of the crontab."
     },
     {
       "type": "choice",
       "lesson": "linux-system",
-      "prompt": "/etc/hosts maps portal.lab.test to one address and the DNS server answers with another. On Ubuntu's usual setup, which address does a program get?",
+      "prompt": "The file `/etc/hosts` maps portal.lab.test to one address and the DNS server answers with another. On Ubuntu's usual setup, which address does a program get?",
       "options": [
         "Whichever answer arrives first over the network",
         "The /etc/hosts address, because files are checked first",
         "The DNS answer, because a server outranks a local file"
       ],
       "answer": 1,
-      "explanation": "/etc/nsswitch.conf sets the order of name sources, and on Ubuntu it checks /etc/hosts before the DNS servers in /etc/resolv.conf."
+      "explanation": "The file `/etc/nsswitch.conf` sets the order of name sources, and on Ubuntu it checks /etc/hosts before the DNS servers in /etc/resolv.conf."
     },
     {
       "type": "fill",

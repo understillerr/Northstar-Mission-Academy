@@ -7,7 +7,7 @@ concepts:
   - Hardware and side channels
   - Supply chain and tamper evidence
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-08
 ---
 
@@ -42,7 +42,7 @@ Storyline: in May 2027 Northstar is taking over Northstar Cold Store (FAKE), a s
 
 ### The problem
 
-The Cold Store's door controller (FAKE) accepts a 32-byte maintenance token from the vendor's service tool. pwalsh asks avega a narrow question: if someone can send guesses and time the answers, does the controller give anything away besides "yes" or "no"? And what can someone with the device in hand get out of it?
+The Cold Store's door controller (FAKE) accepts a 32-byte maintenance token from the vendor's service tool. Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) a narrow question: if someone can send guesses and time the answers, does the controller give anything away besides "yes" or "no"? And what can someone with the device in hand get out of it?
 
 ### What leaks besides the answer
 
@@ -183,7 +183,7 @@ What this does not show: an attacker over a network sees far more noise than a t
 
 A **debug interface** is a hardware port that manufacturers use to test and program a device, which often gives direct control of the processor and memory. The common ones are JTAG (the test access port standardized in IEEE 1149.1 for testing chips and circuit boards, which chip makers also use as their debug port), ARM's Serial Wire Debug (SWD, a two-pin alternative to JTAG on ARM chips), and a UART (universal asynchronous receiver-transmitter) serial console that prints boot messages and sometimes offers a shell. In production they should be disabled, locked with a fuse (a one-time setting burned into the chip that cannot be undone) or a password, or at least require a login. Flash readout protection is a related chip setting: it blocks reading the firmware stored in the chip's flash memory through a debug port. Left open, they let anyone with the device and a cheap adapter read the firmware, pull out keys and change settings without touching the network.
 
-A defender manages this without opening every device: ask the vendor in writing how debug ports and flash readout protection are set in production, bench-inspect a sample when the device matters, and record which claims were checked and which were only stated. jdoe's FAKE inspection records for three Cold Store devices go through `audit_debug.py`:
+A defender manages this without opening every device: ask the vendor in writing how debug ports and flash readout protection are set in production, bench-inspect a sample when the device matters, and record which claims were checked and which were only stated. Joe Doe's (`jdoe`) FAKE inspection records for three Cold Store devices go through `audit_debug.py`:
 
 **Linux**
 
@@ -258,7 +258,7 @@ The door controller fails three ways: JTAG open, a root shell on the serial cons
 
 ### The problem
 
-On May 12, 2027 an access switch at the Cold Store failed. polar-vendor shipped a replacement the same day and kokafor's team put it in the rack. On May 14 jdoe holds the receiving inspection and pwalsh asks two questions: is this switch what the vendor says it is, and can we prove what booted on the engineering workstation that manages it?
+On May 12, 2027 an access switch at the Cold Store failed. polar-vendor shipped a replacement the same day and Kofi Okafor's (`kokafor`) team put it in the rack. On May 14 Joe holds the receiving inspection and Pat asks two questions: is this switch what the vendor says it is, and can we prove what booted on the engineering workstation that manages it?
 
 ### Counterfeits are a security problem
 
@@ -500,7 +500,7 @@ The picture sums up the two attestation runs above: the three checks the verifie
 
 Two more controls cover a box arriving from a vendor. A **tamper-evident seal** is a label or closure that cannot be removed without visible damage, such as a "VOID" pattern, so opening the device leaves evidence. It does not stop tampering; it shows it, and only if someone records the seal's ID when it is applied and checks it later. **Code signing** is signing software or firmware with the publisher's private key so that anyone can check, with the matching public key, that it came from the publisher and was not changed. Here the vendor signs a manifest listing the SHA-256 digests of its released images, and Northstar pins the vendor's key fingerprint when it first gets the key through a trusted channel.
 
-`check_switch.py` checks a switch against the FAKE purchase record, the seal log, jdoe's inspection and the signed manifest. The block first plays the vendor: it makes a FAKE signing key in a throwaway keyring, signs the manifest and writes the pinned fingerprint. It prints only verdicts.
+`check_switch.py` checks a switch against the FAKE purchase record, the seal log, Joe's inspection and the signed manifest. The block first plays the vendor: it makes a FAKE signing key in a throwaway keyring, signs the manifest and writes the pinned fingerprint. It prints only verdicts.
 
 The environment variable `GNUPGHOME` tells gpg which folder holds its keyring, so the FAKE key lives in `sw/gnupg-FAKE` and never touches your own `~/.gnupg`; the trap stops gpg's helper process for that folder when the block ends. `vendor-key.fpr` holds the vendor key's fingerprint, the hash that identifies a key, as in [Remote access: SSH and RDP](lesson:ssh-and-rdp). `check_switch.py` runs `gpg --status-fd 1 --verify`, which adds machine-readable status lines to the output. A line starting `[GNUPG:] VALIDSIG` appears only for a good signature, and its first field after VALIDSIG is the fingerprint of the key that signed; the script compares that with the pinned fingerprint. (This FAKE key has no subkeys; with a separate signing subkey you would pin the primary key's fingerprint, which is the last field of that line.)
 
@@ -634,9 +634,9 @@ This exercise takes about 25 minutes. Parts 1 and 3 run in `~/mBlab/hw` and Part
 
 **Part 1: Audit a replacement panel's record**
 
-**Purpose:** read `audit_debug.py` verdicts on a record that says nothing about where it came from.
+Purpose: read `audit_debug.py` verdicts on a record that says nothing about where it came from.
 
-**Do:** polar-vendor ships a replacement HMI panel, cs-hmi-02, with a record that documents nothing about where its details came from. Audit it, then decide whether it may be installed.
+Do: polar-vendor ships a replacement HMI panel, cs-hmi-02, with a record that documents nothing about where its details came from. Audit it, then decide whether it may be installed.
 
 **Linux**
 
@@ -666,15 +666,15 @@ cs-hmi-02         chiller HMI panel   FAIL
     NOTE not checked on the bench (source: not documented)
 ```
 
-**Expected:** cs-hmi-02 comes out FAIL with two FAIL lines (JTAG open, flash readout protection off) and a NOTE that the record was not checked on the bench. Its console needs a login, so no uart line appears.
+Expected: cs-hmi-02 comes out FAIL with two FAIL lines (JTAG open, flash readout protection off) and a NOTE that the record was not checked on the bench. Its console needs a login, so no uart line appears.
 
-**If it differs:** `No such file or directory` means you are not in `~/mBlab/hw` or skipped the debug-interface worked example: rerun it. A traceback naming JSON means the heredoc was pasted only in part: paste the whole block again.
+If it differs: `No such file or directory` means you are not in `~/mBlab/hw` or skipped the debug-interface worked example: rerun it. A traceback naming JSON means the heredoc was pasted only in part: paste the whole block again.
 
 **Part 2: Check the switch against an emailed manifest**
 
-**Purpose:** see why a signature must cover the exact file whose list you trust.
+Purpose: see why a signature must cover the exact file whose list you trust.
 
-**Do:** polar-vendor emails an "updated manifest" that adds a line for the replacement switch's image, together with the original signature file. The block copies the signed manifest to `manifest-vendor-email.txt`, appends the new line to the copy (the original stays untouched) and checks cs-sw-02 against the copy. Each run starts from a fresh copy, so running it twice is safe.
+Do: polar-vendor emails an "updated manifest" that adds a line for the replacement switch's image, together with the original signature file. The block copies the signed manifest to `manifest-vendor-email.txt`, appends the new line to the copy (the original stays untouched) and checks cs-sw-02 against the copy. Each run starts from a fresh copy, so running it twice is safe.
 
 **Linux**
 
@@ -710,15 +710,15 @@ PASS running image is listed in the signed manifest
 cs-sw-02: QUARANTINE
 ```
 
-**Expected:** the signature check now FAILS, the listing check PASSES, and the verdict is still QUARANTINE.
+Expected: the signature check now FAILS, the listing check PASSES, and the verdict is still QUARANTINE.
 
-**If it differs:** `No such file or directory` errors mean `sw/` or its keyring is missing: rerun the replacement-switch worked example, which recreates the records, the FAKE keyring and the signature.
+If it differs: `No such file or directory` errors mean `sw/` or its keyring is missing: rerun the replacement-switch worked example, which recreates the records, the FAKE keyring and the signature.
 
 **Part 3: Attest a workstation with a changed kernel**
 
-**Purpose:** read a verifier report in which the log is honest but a component changed.
+Purpose: read a verifier report in which the log is honest but a component changed.
 
-**Do:** The engineering workstation boots with a changed kernel. Run the attestation on ports 2325 and 2326 and the verifier on the new event log.
+Do: The engineering workstation boots with a changed kernel. Run the attestation on ports 2325 and 2326 and the verifier on the new event log.
 
 **Linux**
 
@@ -757,29 +757,29 @@ VERDICT: NOT TRUSTED
 listeners left on 2325-2326: 0
 ```
 
-**Expected:** both PCRs MATCH, one PROBLEM line names `nsb-os-5.0.img`, the verdict is NOT TRUSTED, and no listeners are left on 2325-2326.
+Expected: both PCRs MATCH, one PROBLEM line names `nsb-os-5.0.img`, the verdict is NOT TRUSTED, and no listeners are left on 2325-2326.
 
-**If it differs:** `attest.sh: swtpm is missing` or `attest.sh: tpm2_pcrextend is missing` means the tools are not installed: use the install command under A root of trust you can question (WSL2 only); if you cannot install, answer from the worked example's output instead. `port 2325 or 2326 is busy: stop the old swtpm first` means something already listens there: see Only if something went wrong below. A `quote: rc` other than 0 means the TPM step failed: run the block once more, and if it fails again, rerun the first attestation worked example to check your tools.
+If it differs: `attest.sh: swtpm is missing` or `attest.sh: tpm2_pcrextend is missing` means the tools are not installed: use the install command under A root of trust you can question (WSL2 only); if you cannot install, answer from the worked example's output instead. `port 2325 or 2326 is busy: stop the old swtpm first` means something already listens there: see Only if something went wrong below. A `quote: rc` other than 0 means the TPM step failed: run the block once more, and if it fails again, rerun the first attestation worked example to check your tools.
 
 **Part 4: Write the receiving decision**
 
-**Purpose:** turn check results into a decision someone can act on.
+Purpose: turn check results into a decision someone can act on.
 
-**Do:** In four or five sentences, write jdoe's note to pwalsh on cs-sw-02, using the outputs of the replacement-switch worked example and Part 2. State the decision first (accept or quarantine), list each failed check with the value that failed, say what happens to the switch now and what you ask polar-vendor.
+Do: In four or five sentences, write Joe's note to Pat on cs-sw-02, using the outputs of the replacement-switch worked example and Part 2. State the decision first (accept or quarantine), list each failed check with the value that failed, say what happens to the switch now and what you ask polar-vendor.
 
-**Expected:** a decision in the first sentence, four failed checks with their evidence, and a next step with an owner.
+Expected: a decision in the first sentence, four failed checks with their evidence, and a next step with an owner.
 
-**If it differs:** if your note names fewer than four failed checks, compare it with the FAIL lines of cs-sw-02 in the worked example.
+If it differs: if your note names fewer than four failed checks, compare it with the FAIL lines of cs-sw-02 in the worked example.
 
 **Part 5: Answer a question about the door controller**
 
-**Purpose:** connect the timing fix to the debug-interface audit.
+Purpose: connect the timing fix to the debug-interface audit.
 
-**Do:** pwalsh writes: "The vendor switched the token check to `hmac.compare_digest`. Is cs-door-01 safe to keep in service now?" Reply in three or four sentences, citing the audit output.
+Do: Pat writes: "The vendor switched the token check to `hmac.compare_digest`. Is cs-door-01 safe to keep in service now?" Reply in three or four sentences, citing the audit output.
 
-**Expected:** a direct answer, the three FAIL lines for cs-door-01 as evidence, and what must change before the answer is yes.
+Expected: a direct answer, the three FAIL lines for cs-door-01 as evidence, and what must change before the answer is yes.
 
-**If it differs:** if you answered yes, reread the paragraph after the debug-interface output.
+If it differs: if you answered yes, reread the paragraph after the debug-interface output.
 
 **Only if something went wrong**
 
@@ -837,8 +837,8 @@ If a port is still listed after two minutes, something other than this lesson ho
 1. The run printed `cs-hmi-02 chiller HMI panel FAIL` with `FAIL jtag is open`, `FAIL flash readout protection is off` and `NOTE not checked on the bench (source: not documented)`. **Do not install it yet.** Its console needs a login, which is the only thing it gets right; ask polar-vendor for the production debug settings in writing and bench-check it.
 2. The run printed `FAIL manifest signature is good and made by the pinned vendor key` and `PASS running image is listed in the signed manifest`, and `cs-sw-02: QUARANTINE`. **The added line broke the signature.** The image is "listed" only because someone added it after signing, so the listing check alone would have been fooled. Check the signature first, then trust what the file lists.
 3. Look for `PROBLEM event 3: nsb-os-5.0.img digest differs from the reference` and `VERDICT: NOT TRUSTED`, with both PCRs matching the log. **The log is honest, and it shows the kernel changed.** That may be an approved update; if so, the reference is updated through change control, never by trusting the new digest because it showed up.
-4. **Quarantine cs-sw-02.** A good note: "cs-sw-02, the replacement shipped on May 12, is quarantined. It failed four of seven receiving checks: it was bought from QuickParts Broker (FAKE), not an authorized reseller; the device reports serial FKS2019X9921 while its label and the purchase order say FKS2027A0177; seal S-4427 shows the VOID pattern; and its running image is not in the vendor's signed manifest (the emailed manifest that lists it fails the signature check). kokafor's team will pull it and install a spare bought from an authorized reseller, and I have asked polar-vendor, under our contract, where this unit came from." Decision first, evidence for each failed check, an owner for the next step.
-5. **No.** The constant-time check stops only an attacker who times guesses. The audit failed cs-door-01 three ways: JTAG open, a root shell on the UART console with no password, and flash readout protection off, so anyone who opens the cover can copy the firmware and the token in it. Before the answer is yes, the vendor must disable or lock JTAG and the console and turn readout protection on, and jdoe must confirm that on the bench.
+4. **Quarantine cs-sw-02.** A good note: "cs-sw-02, the replacement shipped on May 12, is quarantined. It failed four of seven receiving checks: it was bought from QuickParts Broker (FAKE), not an authorized reseller; the device reports serial FKS2019X9921 while its label and the purchase order say FKS2027A0177; seal S-4427 shows the VOID pattern; and its running image is not in the vendor's signed manifest (the emailed manifest that lists it fails the signature check). Kofi's team will pull it and install a spare bought from an authorized reseller, and I have asked polar-vendor, under our contract, where this unit came from." Decision first, evidence for each failed check, an owner for the next step.
+5. **No.** The constant-time check stops only an attacker who times guesses. The audit failed cs-door-01 three ways: JTAG open, a root shell on the UART console with no password, and flash readout protection off, so anyone who opens the cover can copy the firmware and the token in it. Before the answer is yes, the vendor must disable or lock JTAG and the console and turn readout protection on, and Joe must confirm that on the bench.
 
 ## Sources and further reading
 

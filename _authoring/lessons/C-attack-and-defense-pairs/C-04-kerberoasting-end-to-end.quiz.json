@@ -4,7 +4,7 @@
   "Requesting service tickets as an attacker and the trail on the domain controller": [
    {
     "type": "choice",
-    "prompt": "What did jlee, an ordinary domain user, need to get a ticket for svc-legacy?",
+    "prompt": "What did `jlee`, an ordinary domain user, need to get a ticket for svc-legacy?",
     "options": [
      "Membership of Domain Admins",
      "The svc-legacy password hash",
@@ -18,7 +18,7 @@
     "type": "choice",
     "prompt": "Why was svc-legacy's ticket RC4-HMAC when every other ticket was AES-256?",
     "options": [
-     "jlee's workstation only supports RC4",
+     "Jordan's workstation only supports RC4",
      "It had the 0x24 per-account RC4 exception",
      "test 5 always asks for RC4 tickets",
      "It had no encryption-type setting"
@@ -41,7 +41,7 @@
     "options": [
      "The SPN MSSQLSvc/sql01:1433",
      "The client's IP address",
-     "The requester jlee",
+     "The requester `jlee`",
      "The account svc-legacy"
     ],
     "answer": 3,
@@ -59,11 +59,11 @@
      "Requests from 192.168.56.0/24"
     ],
     "answer": 0,
-    "explanation": "krbtgt and computer accounts appear in every sign-in and have long random passwords; user service accounts are the targets."
+    "explanation": "`krbtgt` and computer accounts appear in every sign-in and have long random passwords; user service accounts are the targets."
    },
    {
     "type": "choice",
-    "prompt": "After setspn -D removed the SPN and failure auditing was turned on, what did DC01's Security log hold for jlee's refused request?",
+    "prompt": "After setspn -D removed the SPN and failure auditing was turned on, what did DC01's Security log hold for `jlee`'s refused request?",
     "options": [
      "A 4769 failure event with code 0x7",
      "Nothing: no 4769 and no failure event",
@@ -106,12 +106,12 @@
      "1",
      "one"
     ],
-    "explanation": "jlee: svc-legacy and svc-web, rc4=1. kpatel and tnguyen touch only svc-web and a computer account."
+    "explanation": "Jordan (`jlee`): svc-legacy and svc-web, rc4=1. kpatel and tnguyen touch only svc-web and a computer account."
    },
    {
     "type": "self",
     "prompt": "Remove the four 14:25:02 rows and run it again. What prints, and what does it show?",
-    "expected": "Nothing: jlee's remaining requests name only svc-web, with no RC4.",
+    "expected": "Nothing: `jlee`'s remaining requests name only svc-web, with no RC4.",
     "explanation": "That is the careful attacker from the lesson: one AES ticket looks like normal use."
    }
   ],
@@ -123,12 +123,12 @@
      "2",
      "two"
     ],
-    "explanation": "svc-legacy (36) and svc-report (28) both have bit 4 set."
+    "explanation": "`svc-legacy` (36) and `svc-report` (28) both have bit 4 set."
    },
    {
     "type": "self",
     "prompt": "Choose an action for each of the five accounts and say what you'd check first.",
-    "expected": "Remove svc-legacy's SPN after asking its owner; remove RC4 from svc-report and reset its password, then a gMSA; reset or convert svc-backup; remove jdoe's test SPN; keep svc-web.",
+    "expected": "Remove svc-legacy's SPN after asking its owner; remove RC4 from svc-report and reset its password, then a gMSA; reset or convert svc-backup; remove `jdoe`'s test SPN; keep svc-web.",
     "explanation": "Check the owner and 4769 history before removing an SPN a live service may need."
    }
   ],

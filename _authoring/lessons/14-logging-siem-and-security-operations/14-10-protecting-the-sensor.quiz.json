@@ -36,7 +36,7 @@
           "The session received every event"
         ],
         "answer": 2,
-        "explanation": "logman reported Access is denied; the query showed a running session with no provider and no buffers written."
+        "explanation": "The command `logman` reported Access is denied; the query showed a running session with no provider and no buffers written."
       },
       {
         "type": "fill",
@@ -184,10 +184,10 @@
         "explanation": "The threshold is three times each host's own usual gap."
       }
     ],
-    "Part 3: Answer pwalsh's second question": [
+    "Part 3: Answer Pat's second question": [
       {
         "type": "self",
-        "prompt": "Write the four or five sentences for pwalsh.",
+        "prompt": "Write the four or five sentences for `pwalsh`.",
         "expected": "Names the protections seen (protected processes, early launch driver, AMSI catching the test sample); describes the blocked attempt (no error, setting unchanged, event 5013); lists the rules to deploy; explains that the silence rule fires on what didn't arrive; says what was not tested (a real attacker, a vulnerable driver, memory integrity).",
         "explanation": "A good note keeps what the run showed apart from what it didn't test."
       }

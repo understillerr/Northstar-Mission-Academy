@@ -12,7 +12,7 @@
      "Running the same command with sudo"
     ],
     "answer": 1,
-    "explanation": "sed -i.bak keeps the original, so mv portal.conf.bak portal.conf undoes the change; plain sed -i keeps nothing."
+    "explanation": "The command `sed -i.bak` keeps the original, so mv portal.conf.bak portal.conf undoes the change; plain sed -i keeps nothing."
    },
    {
     "type": "choice",
@@ -84,7 +84,7 @@
      "In /var/spool/cron/atjobs/"
     ],
     "answer": 1,
-    "explanation": "at jobs aren't crontab entries; root's atq lists every user's jobs and at -c prints a job's script."
+    "explanation": "Jobs made with `at` aren't crontab entries; root's atq lists every user's jobs and at -c prints a job's script."
    },
    {
     "type": "fill",
@@ -94,7 +94,7 @@
      "sh",
      "/usr/bin/sh"
     ],
-    "explanation": "cron runs the line with sh, not Bash; on Ubuntu /bin is a link to /usr/bin."
+    "explanation": "The command `cron` runs the line with sh, not Bash; on Ubuntu /bin is a link to /usr/bin."
    }
   ],
   "Archives, compression and installing from git": [
@@ -132,7 +132,7 @@
      "xz packed it inside a new tar file"
     ],
     "answer": 2,
-    "explanation": "xz and gzip replace a file with a compressed copy by default; xz -d brings it back."
+    "explanation": "The command `xz` and gzip replace a file with a compressed copy by default; xz -d brings it back."
    },
    {
     "type": "fill",
@@ -142,7 +142,7 @@
      "xz",
      "the xz one"
     ],
-    "explanation": "xz made 17,264 bytes, against 76,224 for bzip2, 153,810 for gzip and 153,847 for zip."
+    "explanation": "The command `xz` made 17,264 bytes, against 76,224 for bzip2, 153,810 for gzip and 153,847 for zip."
    }
   ]
  },
@@ -155,7 +155,7 @@
      "9",
      "line 9"
     ],
-    "explanation": "nl -b a counts the blank lines too, so [log] is line 9."
+    "explanation": "The command `nl -b a` counts the blank lines too, so [log] is line 9."
    },
    {
     "type": "fill",
@@ -164,7 +164,7 @@
      "1",
      "exit status 1"
     ],
-    "explanation": "diff exits 1 when the files differ and 0 when they match."
+    "explanation": "The command `diff` exits 1 when the files differ and 0 when they match."
    }
   ],
   "Part 2: Your real environment and startup files": [
@@ -215,7 +215,7 @@
      "gzip"
     ],
     "answer": 2,
-    "explanation": "xz's ratio was 0.010 of the original size."
+    "explanation": "`xz`'s ratio was 0.010 of the original size."
    }
   ],
   "Part 5: Check a pin by hand": [

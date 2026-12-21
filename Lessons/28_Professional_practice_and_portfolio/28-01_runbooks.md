@@ -8,7 +8,7 @@ On the morning of February 28, 2017, Amazon's S3 team was debugging a slow billi
 
 Read AWS's summary for what changed afterward. AWS did not answer with a reminder to type carefully. It changed the tool so it removes capacity more slowly and refuses to take a subsystem below its minimum required capacity, and it began auditing other operational tools for similar safety checks. The person followed the procedure; the procedure had no guard.
 
-Northstar is far smaller, but the same lesson applies. In March 2027, pwalsh asks jlee to hand their access-review work to avega, a junior analyst who joined on March 1, and to write down Northstar's on-call rotation, which so far has run on habit. This lesson builds the pieces that make that safe: tickets with a shared meaning of done, a shift handoff, a runbook with a guard, and a rotation with an escalation path.
+Northstar is far smaller, but the same lesson applies. In March 2027, Pat Walsh (`pwalsh`) asks Jordan Lee (`jlee`) to hand their access-review work to Ana Vega (`avega`), a junior analyst who joined on March 1, and to write down Northstar's on-call rotation, which so far has run on habit. This lesson builds the pieces that make that safe: tickets with a shared meaning of done, a shift handoff, a runbook with a guard, and a rotation with an escalation path.
 
 ## Before you start
 
@@ -30,31 +30,31 @@ Every ticket, account, page, schedule and agreement here is made up and labeled 
 
 ### The problem
 
-Seven tickets sit in Northstar's access-review queue. Some say closed, some say open, and one names two people. avega takes over tomorrow. If "closed" can mean "I think I did it" and "owner" can mean "both of us", she inherits guesses, not work.
+Seven tickets sit in Northstar's access-review queue. Some say closed, some say open, and one names two people. Ana takes over tomorrow. If "closed" can mean "I think I did it" and "owner" can mean "both of us", she inherits guesses, not work.
 
 ### Tickets and one owner
 
 A **ticket** is a tracked record of one piece of work: what is needed, who owns it, how urgent it is, its current state and links to the evidence and procedures involved. A ticket outlives the chat where the work was discussed, and it is what an auditor or a new teammate reads months later.
 
-The single most useful rule is one owner per ticket. Two owners usually means each assumes the other is on it. Others can help and comment; one person answers for it. This is the same transfer-of-ownership idea as escalation in Lesson 14.4: work always has exactly one named holder.
+The single most useful rule is one owner per ticket. Two owners usually means each assumes the other is on it. Others can help and comment; one person answers for it. This is the same transfer-of-ownership idea as escalation in [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4): work always has exactly one named holder.
 
-Lesson 13.1 defined acceptance criteria, and Lesson 20.1 put them on development tickets: what must be true for that particular requirement to be met. A team also needs a bar that every ticket must clear before it may be closed.
+[Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1) defined acceptance criteria, and [The secure development lifecycle](../20_Secure_development_and_supply_chain/20-01_secure-sdlc.md) (Lesson 20.1) put them on development tickets: what must be true for that particular requirement to be met. A team also needs a bar that every ticket must clear before it may be closed.
 
 ### Definition of done
 
 A **definition of done** is a written checklist, shared by the whole team, of what must be true before any ticket may be marked closed. The term comes from the Scrum Guide, which describes it as a formal description of the state of the finished piece of work (the Increment) when it meets the quality measures the product requires, and says work that does not meet it cannot be released. Security teams borrow it because "closed" otherwise means whatever the person closing it felt.
 
-Northstar's version has four items: exactly one owner, a link to a known runbook, a known evidence ID (the evidence records from Lesson 27.2), and a closure note of at least six words that says what was done and the result. "Done" is not a closure note.
+Northstar's version has four items: exactly one owner, a link to a known runbook, a known evidence ID (the evidence records from [Policies and controls](../27_Governance_risk_and_compliance/27-02_policies.md) (Lesson 27.2)), and a closure note of at least six words that says what was done and the result. "Done" is not a closure note.
 
 ### Service level agreements
 
-Open tickets need a clock too. A **service level agreement (SLA)** is an agreement between a service and its users that sets targets and states the consequences of missing them. Google's SRE book draws the line against the SLO from Lesson 13.4 like this: ask "what happens if the SLOs aren't met?" If there is no explicit consequence, you are almost certainly looking at an SLO. The consequence is often money, but not always.
+Open tickets need a clock too. A **service level agreement (SLA)** is an agreement between a service and its users that sets targets and states the consequences of missing them. Google's SRE book draws the line against the SLO from [Availability and graceful degradation](../13_Security_architecture_and_resilience/13-04_availability.md) (Lesson 13.4) like this: ask "what happens if the SLOs aren't met?" If there is no explicit consequence, you are almost certainly looking at an SLO. The consequence is often money, but not always.
 
-Each ticket carries a priority from P1, the most urgent, to P3, the least urgent, like the alert priority of Lesson 14.4. Northstar's security team has a FAKE internal agreement with the research groups: P1 tickets resolved within 1 day, P2 within 5 days, P3 within 15 days, with every miss reported monthly to the audit committee (FAKE). That report is the consequence that makes it an agreement and not only a target.
+Each ticket carries a priority from P1, the most urgent, to P3, the least urgent, like the alert priority of [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4). Northstar's security team has a FAKE internal agreement with the research groups: P1 tickets resolved within 1 day, P2 within 5 days, P3 within 15 days, with every miss reported monthly to the audit committee (FAKE). That report is the consequence that makes it an agreement and not only a target.
 
 ### Worked example: check the queue
 
-`tickets-FAKE.csv` holds the queue, `evidence-FAKE.csv` and `runbooks-FAKE.csv` list the IDs that exist, and `dod.py` checks every ticket as of March 15, 2027: closed tickets against the definition of done, open tickets for one owner and their SLA date. It exits 1 if anything needs attention. In the block, `|| echo "exit code $?"` runs only when the script exits with a non-zero status: it prints that status and keeps `set -eu` from ending the subshell. Inside the script, `csv.DictReader` (Lesson 8.3) gives each row as a dictionary keyed by the header row, `split(';')` turns `jlee;avega` into a list of two owners, and `date.fromisoformat` plus `timedelta(days=...)` adds the SLA days to the date the ticket was opened.
+`tickets-FAKE.csv` holds the queue, `evidence-FAKE.csv` and `runbooks-FAKE.csv` list the IDs that exist, and `dod.py` checks every ticket as of March 15, 2027: closed tickets against the definition of done, open tickets for one owner and their SLA date. It exits 1 if anything needs attention. In the block, `|| echo "exit code $?"` runs only when the script exits with a non-zero status: it prints that status and keeps `set -eu` from ending the subshell. Inside the script, `csv.DictReader` ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) gives each row as a dictionary keyed by the header row, `split(';')` turns `jlee;avega` into a list of two owners, and `date.fromisoformat` plus `timedelta(days=...)` adds the SLA days to the date the ticket was opened.
 
 **Linux**
 
@@ -158,17 +158,17 @@ T-107  P2  open    ok; SLA due 2027-03-16
 exit code 1
 ```
 
-T-102 says closed, but nothing proves the LIMS review happened, and "done" tells a reader nothing. By the definition of done it is not closed, and it goes back to jdoe. T-103 has two owners, so nobody owns it. T-106 is the SOP-07 retention gap from Lesson 27.2: it was opened on February 20, so its 15-day SLA ran out on March 7, eight days before this check, and it will appear in the monthly report whether anyone likes it or not. The checker only proves an evidence ID exists in the register; whether the evidence actually shows the review was done is still a human judgment. It also counts words the simple way: `.split()` breaks the note at spaces, so "1" and "done" each count as a word, and six meaningless words would pass. And it counts calendar days from the `opened` date and never checks how long a closed ticket took. Real ticketing systems often count business hours and pause the clock while waiting on someone outside the team, so read your own agreement's rules.
+T-102 says closed, but nothing proves the LIMS review happened, and "done" tells a reader nothing. By the definition of done it is not closed, and it goes back to Joe Doe (`jdoe`). T-103 has two owners, so nobody owns it. T-106 is the SOP-07 retention gap from [Policies and controls](../27_Governance_risk_and_compliance/27-02_policies.md) (Lesson 27.2): it was opened on February 20, so its 15-day SLA ran out on March 7, eight days before this check, and it will appear in the monthly report whether anyone likes it or not. The checker only proves an evidence ID exists in the register; whether the evidence actually shows the review was done is still a human judgment. It also counts words the simple way: `.split()` breaks the note at spaces, so "1" and "done" each count as a word, and six meaningless words would pass. And it counts calendar days from the `opened` date and never checks how long a closed ticket took. Real ticketing systems often count business hours and pause the clock while waiting on someone outside the team, so read your own agreement's rules.
 
 ### Shift handoffs
 
-A **shift handoff** is the scheduled transfer of responsibility for open work from one person to the next, at the end of a shift or a rotation, completed only when the receiver acknowledges it. Lesson 1.6's handoff note is the document; the shift handoff is the event that the note supports. Its two failure modes are silent: work that nobody picks up, and work that two people think the other picked up.
+A **shift handoff** is the scheduled transfer of responsibility for open work from one person to the next, at the end of a shift or a rotation, completed only when the receiver acknowledges it. [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6)'s handoff note is the document; the shift handoff is the event that the note supports. Its two failure modes are silent: work that nobody picks up, and work that two people think the other picked up.
 
 Three habits help. Order the note by urgency, so the receiver reads the item about to breach first. Transfer only what has one clear owner; hold anything ambiguous and name who decides. And end with an acknowledgment: until the receiver confirms each ticket, the giver still owns it.
 
-### Worked example: jlee hands off to avega
+### Worked example: Jordan hands off to Ana
 
-`handoff.py` takes jlee's open tickets, sorts them by SLA date and writes `handoff-jlee-avega-FAKE.txt`.
+`handoff.py` takes Jordan's open tickets, sorts them by SLA date and writes `handoff-jlee-avega-FAKE.txt`.
 
 **Linux**
 
@@ -233,31 +233,31 @@ HOLD T-103 due 2027-03-17: 2 owners (jlee;avega). pwalsh names one owner before 
 transferred 2, on hold 1
 ```
 
-T-107 comes first because it is due the next day. Each entry carries what avega needs to continue without calling jlee: the runbook, the evidence so far, and a concrete next step. T-103 is held, not transferred: with two owners, moving it would just add a third assumption. pwalsh decides who owns it, which is a one-line decision, made once. Notice that the script lists held tickets last, in their own section, even when they are due sooner: T-103 is due March 17, before T-104. So "most urgent first" covers only the transferred tickets, and pwalsh's decision on T-103 is urgent too. The script also cannot record an acknowledgment. In a real ticketing system avega would accept each ticket there, and until she does, jlee still owns it.
+T-107 comes first because it is due the next day. Each entry carries what Ana needs to continue without calling Jordan: the runbook, the evidence so far, and a concrete next step. T-103 is held, not transferred: with two owners, moving it would just add a third assumption. Pat decides who owns it, which is a one-line decision, made once. Notice that the script lists held tickets last, in their own section, even when they are due sooner: T-103 is due March 17, before T-104. So "most urgent first" covers only the transferred tickets, and Pat's decision on T-103 is urgent too. The script also cannot record an acknowledgment. In a real ticketing system Ana would accept each ticket there, and until she does, Jordan still owns it.
 
 ### Check your understanding
 
-1. T-102 is marked closed and jdoe is sure he did the review. Under Northstar's definition of done, why is it still not done, and what would make it done?
+1. T-102 is marked closed and Joe is sure he did the review. Under Northstar's definition of done, why is it still not done, and what would make it done?
 2. Northstar's P3 target is 15 days. What makes it a service level agreement and not just a service level objective?
-3. A colleague asks why the handoff holds T-103 instead of passing it to avega, who already co-owns it. Explain the reasoning.
+3. A colleague asks why the handoff holds T-103 instead of passing it to Ana, who already co-owns it. Explain the reasoning.
 
 ## On-call and runbooks
 
 ### The problem
 
-T-103 asks for stale service accounts to be disabled. jlee has done it by hand before. avega has not, and from March 15 avega is on the rotation and could do work like this at 03:00 while on call. The procedure has to be safe for a tired person with no one to ask.
+T-103 asks for stale service accounts to be disabled. Jordan has done it by hand before. Ana has not, and from March 15 Ana is on the rotation and could do work like this at 03:00 while on call. The procedure has to be safe for a tired person with no one to ask.
 
 ### Runbooks
 
-A **runbook** is a written, tested procedure for one operational task on specific systems, with exact commands, the checks that prove each step worked, how to undo it, and when to escalate. Three similar words now sit side by side in this course. A playbook (Lesson 14.4) guides decisions for a type of alert or situation. An SOP (Lesson 27.2) is the governance document that carries out a standard. A runbook is the hands-on procedure an operator runs, often as a script. Organizations use the words loosely, so check what yours mean by them.
+A **runbook** is a written, tested procedure for one operational task on specific systems, with exact commands, the checks that prove each step worked, how to undo it, and when to escalate. Three similar words now sit side by side in this course. A playbook ([Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4)) guides decisions for a type of alert or situation. An SOP ([Policies and controls](../27_Governance_risk_and_compliance/27-02_policies.md) (Lesson 27.2)) is the governance document that carries out a standard. A runbook is the hands-on procedure an operator runs, often as a script. Organizations use the words loosely, so check what yours mean by them.
 
-A useful runbook names its owner and when it was last tested, states its preconditions (a ticket, an approval under change control from Lesson 13.6), and has these safety features:
+A useful runbook names its owner and when it was last tested, states its preconditions (a ticket, an approval under change control from [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6)), and has these safety features:
 
-- Dry run by default: the dry run from Lesson 14.6 is what happens unless you add `--apply`.
+- Dry run by default: the dry run from [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6) is what happens unless you add `--apply`.
 - A per-run guard: the tool refuses to change more than a set number of items in one run, whatever the inputs say. This is AWS's minimum-capacity fix in miniature: a typo cannot turn a small change into a large one.
-- Rollback before change: it writes the rollback file (Lesson 3.6) before touching anything, and refuses to overwrite one left by an earlier run.
+- Rollback before change: it writes the rollback file ([Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6)) before touching anything, and refuses to overwrite one left by an earlier run.
 - Verification: it re-reads the result and compares it with what it intended, instead of trusting that a write succeeded.
-- Idempotence: a second run does nothing, as Lesson 8.6 asks of reliable tools.
+- Idempotence: a second run does nothing, as [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6) asks of reliable tools.
 
 ### Worked example: RB-02 with a dry run, a rollback and a rehearsal
 
@@ -414,7 +414,7 @@ ROLLBACK OK: inventory-FAKE.csv restored from rollback-2027-03-15-inventory-FAKE
 92419b2e58250303
 ```
 
-Start with the 16-character value at the top and bottom of the output. It is the first 16 hexadecimal characters of the file's SHA-256 digest (Lesson 9.1): `sha256sum` prints the full digest, `cut -c1-16` keeps characters 1 to 16, and the script's `sha()` function prints the same 16 characters using Python's `hashlib`. The lesson calls it the inventory hash. Change even one byte of the file and the value changes, so the same value before and after shows the bytes are the same. Sixteen characters are plenty for a lab check; real evidence keeps the full digest.
+Start with the 16-character value at the top and bottom of the output. It is the first 16 hexadecimal characters of the file's SHA-256 digest ([Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1)): `sha256sum` prints the full digest, `cut -c1-16` keeps characters 1 to 16, and the script's `sha()` function prints the same 16 characters using Python's `hashlib`. The lesson calls it the inventory hash. Change even one byte of the file and the value changes, so the same value before and after shows the bytes are the same. Sixteen characters are plenty for a lab check; real evidence keeps the full digest.
 
 The dry run named two accounts unused for more than 90 days and changed nothing. With `--apply`, the rollback file was written first, carrying the same hash as the inventory at that moment, and verification checked both disabled accounts and the five that should not change. `svc-legacy-ftp` was stale but already disabled, so it was never selected. The second `--apply` found nothing to do. Then the rollback was rehearsed: the inventory hash came back to `92419b2e58250303`, the value before any change. A rollback that has never been run is a hope, not a step. One limit to state honestly: this rollback restores the whole file, so it would also undo any other change made in between.
 
@@ -459,15 +459,15 @@ The picture puts RB-02's safety features in the order the worked examples ran th
 
 ### On-call rotations and escalation paths
 
-An **on-call rotation** is a schedule that names who must respond to urgent alerts during each period, usually with a primary, a secondary who catches what the primary misses, and a fixed handoff time. A page is an urgent alert sent to the on-call person's phone that expects an answer within minutes, day or night. Acknowledging a page means confirming "I have this", which stops the escalation clock. A new person shadows, following the on-call work without being paged, before carrying the pager: avega joined March 1, so she shadows for two weeks and is first scheduled on March 15.
+An **on-call rotation** is a schedule that names who must respond to urgent alerts during each period, usually with a primary, a secondary who catches what the primary misses, and a fixed handoff time. A page is an urgent alert sent to the on-call person's phone that expects an answer within minutes, day or night. Acknowledging a page means confirming "I have this", which stops the escalation clock. A new person shadows, following the on-call work without being paged, before carrying the pager: Ana joined March 1, so she shadows for two weeks and is first scheduled on March 15.
 
-An **escalation path** is the written order of people to contact for an urgent problem, with how long to wait at each step before moving on, set by severity. Northstar ties it to the incident severity levels of Lesson 16.1, written SEV1 (most severe) to SEV3 (least severe): SEV1 pages primary and secondary at once and reaches the incident commander within 15 minutes; SEV2 moves to the secondary after 15 minutes without an acknowledgment and to tier 3 after 30; SEV3 never pages. Tier 3 here means the third and last step of the path: the person who can act as incident commander. It is a name on this rota, not the SOC tiers of Lesson 14.4. Escalation in Lesson 14.4 is the act; the path is the plan written before anyone needs it. Each step must name someone who is not already on the path, or the path silently ends.
+An **escalation path** is the written order of people to contact for an urgent problem, with how long to wait at each step before moving on, set by severity. Northstar ties it to the incident severity levels of [Preparing for incidents](../16_Incident_response/16-01_ir-preparation.md) (Lesson 16.1), written SEV1 (most severe) to SEV3 (least severe): SEV1 pages primary and secondary at once and reaches the incident commander within 15 minutes; SEV2 moves to the secondary after 15 minutes without an acknowledgment and to tier 3 after 30; SEV3 never pages. Tier 3 here means the third and last step of the path: the person who can act as incident commander. It is a name on this rota, not the SOC tiers of [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4). Escalation in [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4) is the act; the path is the plan written before anyone needs it. Each step must name someone who is not already on the path, or the path silently ends.
 
 How much is too much? Google's SRE book describes Google's own practice, not a rule: at most 25 percent of an SRE's time on call, about 6 hours per incident including follow-up, so at most 2 incidents per 12-hour shift, and at least eight engineers for a single-site rotation. Northstar has four people, so each is primary one week in four, plus secondary weeks. A team that small has to keep pages rare, which is why SEV3 makes a ticket and not a page.
 
 ### Toil
 
-The SRE book also names the work that crowds out improvement. **Toil**, in the book's words, is "the kind of work tied to running a production service that tends to be manual, repetitive, automatable, tactical, devoid of enduring value, and that scales linearly as a service grows." Google's SRE organization has "an advertised goal of keeping operational work (i.e., toil) below 50% of each SRE's time." The same disk alert acknowledged every night is toil. The fix is to remove its cause or automate the response, and a real incident gets a blameless post-incident review as Lesson 16.6 describes, not a shrug.
+The SRE book also names the work that crowds out improvement. **Toil**, in the book's words, is "the kind of work tied to running a production service that tends to be manual, repetitive, automatable, tactical, devoid of enduring value, and that scales linearly as a service grows." Google's SRE organization has "an advertised goal of keeping operational work (i.e., toil) below 50% of each SRE's time." The same disk alert acknowledged every night is toil. The fix is to remove its cause or automate the response, and a real incident gets a blameless post-incident review as [Learning from incidents](../16_Incident_response/16-06_post-incident.md) (Lesson 16.6) describes, not a shrug.
 
 ### Worked example: March rotation and load check
 
@@ -607,13 +607,13 @@ SEV3 alerts that paged someone: 6 (SEV3 should be a next-working-day ticket)
 repeat: lims01 disk-space 6 times -> toil: fix the cause or automate the fix
 ```
 
-avega shadows the first two weeks and is primary from March 15, with pwalsh as secondary. In the week of March 22, pwalsh is primary and jlee secondary, so tier 3 falls to jdoe: the rule found the next free name instead of listing pwalsh twice. The load check cuts each day into two fixed 12-hour windows, 00:00 to 12:00 and 12:00 to 24:00 UTC; Northstar's real shifts are weekly, so treat the windows as the check's simplification. It found three pages in one window on March 9 (01:05, 02:40 and 04:55), a SEV2 acknowledged after 27 minutes when the path says the secondary should have been paged at 15, and six SEV3 pages that the path says should never page. All six are one alert, `lims01 disk-space`, at about 03:00 on most nights: toil, and a ticket to fix the disk, not a reason to hire.
+Ana shadows the first two weeks and is primary from March 15, with Pat as secondary. In the week of March 22, Pat is primary and Jordan secondary, so tier 3 falls to Joe: the rule found the next free name instead of listing Pat twice. The load check cuts each day into two fixed 12-hour windows, 00:00 to 12:00 and 12:00 to 24:00 UTC; Northstar's real shifts are weekly, so treat the windows as the check's simplification. It found three pages in one window on March 9 (01:05, 02:40 and 04:55), a SEV2 acknowledged after 27 minutes when the path says the secondary should have been paged at 15, and six SEV3 pages that the path says should never page. All six are one alert, `lims01 disk-space`, at about 03:00 on most nights: toil, and a ticket to fix the disk, not a reason to hire.
 
 ### Check your understanding
 
 4. The `--max-days 9` run had `--apply` set. Why did nothing change, and what should the operator do next?
 5. Explain to a colleague why RB-02 writes the rollback file before changing the inventory, not after.
-6. In the week of March 22, why is jdoe tier 3 rather than pwalsh, and what would go wrong if the path just said "tier 3: pwalsh"?
+6. In the week of March 22, why is Joe tier 3 rather than Pat, and what would go wrong if the path just said "tier 3: Pat"?
 
 ## Common mistakes
 
@@ -635,7 +635,7 @@ This exercise takes about 25 minutes. Work in `~/m28lab/runbooks`, the folder th
 
 Purpose: see the definition of done check reject a closed ticket whose evidence field is filled in but wrong.
 
-Do: avega closes T-108, a review of the VPN administrators, with evidence `EV-281-O3`. The block adds that ticket to the end of the queue with `>>` and runs the check. What does it find?
+Do: Ana closes T-108, a review of the VPN administrators, with evidence `EV-281-O3`. The block adds that ticket to the end of the queue with `>>` and runs the check. What does it find?
 
 **Linux**
 
@@ -674,7 +674,7 @@ If it differs: if T-108 appears twice and the totals count 9 tickets, you ran th
 
 Purpose: check that the rotation and the escalation path still name three different people when someone is away.
 
-Do: jdoe is away the week of March 29. Rebuild the rotation with that absence. Who covers, and does the escalation path still name three different people?
+Do: Joe is away the week of March 29. Rebuild the rotation with that absence. Who covers, and does the escalation path still name three different people?
 
 **Linux**
 
@@ -701,7 +701,7 @@ away: jdoe week of 2027-03-29
 primary weeks: avega 1, jdoe 1, jlee 2, pwalsh 1
 ```
 
-Expected: the first four weeks match the worked example; only the week of March 29 changes, and an `away:` line names jdoe. Read across that week's row: primary, secondary and tier 3 are the three names to compare.
+Expected: the first four weeks match the worked example; only the week of March 29 changes, and an `away:` line names `jdoe`. Read across that week's row: primary, secondary and tier 3 are the three names to compare.
 
 If it differs: this part writes nothing, so it is safe to repeat. If the March 29 row is unchanged, the text after the colon did not match a week start exactly: the script compares the text, so it must be the Monday written as `2027-03-29`. If other weeks differ, rerun the March rotation block, which rewrites `team-FAKE.csv`.
 
@@ -709,7 +709,7 @@ If it differs: this part writes nothing, so it is safe to repeat. If the March 2
 
 Purpose: see the guard fire when the inputs are right, and decide what to do next.
 
-Do: after the move to a new sequencing pipeline, dana sends a new inventory for the LIMS accounts. The block writes it, prints its hash, runs RB-02 with the correct inputs and `--apply`, prints the hash again and lists the rollback files in the folder. What happens, and what should avega do?
+Do: after the move to a new sequencing pipeline, Dana (`dana`) sends a new inventory for the LIMS accounts. The block writes it, prints its hash, runs RB-02 with the correct inputs and `--apply`, prints the hash again and lists the rollback files in the folder. What happens, and what should Ana do?
 
 **Linux**
 
@@ -762,7 +762,7 @@ If it differs: if `ls` also lists a rollback file for `inventory-lims-FAKE.csv`,
 
 **Part 4: Make T-108 done**
 
-Purpose: practise the fix the definition of done asks for: file the evidence first, then point the ticket at it.
+Purpose: practice the fix the definition of done asks for: file the evidence first, then point the ticket at it.
 
 Do: work on a labeled copy so the queue from Part 1 stays as it was. The block copies the queue, both registers and `dod.py` into `try-t108`, adds the VPN review export to the copy of the evidence register as `EV-281-03`, and runs `sed -i 's/EV-281-O3/EV-281-03/'` on the copy of the queue. In that `sed` command, `s/old/new/` replaces the first match on each line, and `-i` edits the file in place. Then it runs the check inside the copy.
 
@@ -811,9 +811,9 @@ If it differs: the block copies fresh files each time, so rerunning it undoes an
 
 **Part 5: Write the ticket comment after the guard fired**
 
-Purpose: practise what an operator writes when a guard stops a run: what ran, what it said, what is held, and who decides.
+Purpose: practice what an operator writes when a guard stops a run: what ran, what it said, what is held, and who decides.
 
-Do: no command. Using your output from Part 3, write a ticket comment of three to five lines for the LIMS clean-up. Include the command and the inventory hash, what the guard reported and the exit code, that nothing changed, the next step and its owner, and who must approve the split. Write it so whoever picks up the ticket next could act on it without calling avega.
+Do: no command. Using your output from Part 3, write a ticket comment of three to five lines for the LIMS clean-up. Include the command and the inventory hash, what the guard reported and the exit code, that nothing changed, the next step and its owner, and who must approve the split. Write it so whoever picks up the ticket next could act on it without calling Ana.
 
 Expected: a comment someone else could check line by line against the Part 3 output. Compare yours with the model answer under Check your answers.
 
@@ -842,20 +842,20 @@ If it differs: a comment such as "guard fired, will retry" names no hash, no nex
 
 ## Check your answers
 
-1. **It has no evidence and no real closure note.** Being sure is not proof. The definition of done needs a known evidence ID, such as the export of the LIMS review filed as an evidence record, and a note of at least six words saying what was reviewed and the result. Until then the ticket goes back to jdoe.
+1. **It has no evidence and no real closure note.** Being sure is not proof. The definition of done needs a known evidence ID, such as the export of the LIMS review filed as an evidence record, and a note of at least six words saying what was reviewed and the result. Until then the ticket goes back to Joe.
 2. **A stated consequence.** Every missed target is reported monthly to the audit committee (FAKE). An SLO is a target with no agreed consequence; the report is what makes this an agreement with the research groups.
-3. **Two owners means nobody owns it.** Moving it would leave avega assuming jlee still has part of it, and jlee assuming avega has all of it. pwalsh names one owner first; then it can move with a clear holder.
+3. **Two owners means nobody owns it.** Moving it would leave Ana assuming Jordan still has part of it, and Jordan assuming Ana has all of it. Pat names one owner first; then it can move with a clear holder.
 4. **The guard fired before any write.** Four accounts were selected against a limit of 2, so the script exited 3 and the hash stayed `92419b2e58250303`. The operator checks the inputs, sees 9 instead of 90, and reruns the dry run with the right value. They do not raise `--limit`.
 5. **The rollback must exist before anything can go wrong.** If the change failed halfway, a rollback written afterward would capture the damaged state, or nothing at all. Writing it first means the undo exists before the first change.
-6. **pwalsh is already primary that week.** A path that lists the same person twice has one fewer step than it claims: if pwalsh sleeps through a SEV2 page and jlee misses it too, the 30-minute step calls pwalsh again and the path ends with nobody awake. The rule skips anyone already on the path and takes the next free name, jdoe.
+6. **Pat is already primary that week.** A path that lists the same person twice has one fewer step than it claims: if Pat sleeps through a SEV2 page and Jordan misses it too, the 30-minute step calls Pat again and the path ends with nobody awake. The rule skips anyone already on the path and takes the next free name, Joe.
 
 **Try it answers.**
 
-1. The run printed `T-108  P2  closed  NOT DONE: unknown evidence ID EV-281-O3` and `8 tickets: 3 with problems, 1 open past SLA`. **The evidence ID has a letter O where a zero belongs.** The checker compares IDs with the evidence register, so a typo cannot hide behind a field that merely looks filled in. Correcting the letter is not enough on its own: the register holds no EV-281-03 yet. avega files the VPN review export as an evidence record first, then points T-108 at that ID and reruns the check (Part 4).
-2. The week of March 29 printed `jlee     avega     pwalsh` and `away: jdoe week of 2027-03-29`. **avega becomes secondary that week.** She is qualified from March 15, so the rule may use her; tier 3 is pwalsh, so the path still names three different people. Whether a new analyst should be secondary in her fifth week is a judgment for pwalsh, not the script.
-3. The run listed five stale accounts and printed `GUARD: 5 accounts selected, limit is 2 per run. Nothing changed.` with `exit code 3`; the hash stayed `175128b7c2558c3c` and the only rollback file was the earlier one. **Here the inputs were right and the guard still fired.** avega confirms each account with dana (T-107 style), then splits the work into approved runs of at most two, each with its own dry run and verification. Raising the limit to 5 would remove the safety the guard exists for. This teaching script has no option to pick accounts, so with it a split means a smaller inventory file per run, and that file is itself an input someone must check; a real tool would take an approved list of account names.
+1. The run printed `T-108  P2  closed  NOT DONE: unknown evidence ID EV-281-O3` and `8 tickets: 3 with problems, 1 open past SLA`. **The evidence ID has a letter O where a zero belongs.** The checker compares IDs with the evidence register, so a typo cannot hide behind a field that merely looks filled in. Correcting the letter is not enough on its own: the register holds no EV-281-03 yet. Ana files the VPN review export as an evidence record first, then points T-108 at that ID and reruns the check (Part 4).
+2. The week of March 29 printed `jlee     avega     pwalsh` and `away: jdoe week of 2027-03-29`. **Ana becomes secondary that week.** She is qualified from March 15, so the rule may use her; tier 3 is Pat, so the path still names three different people. Whether a new analyst should be secondary in her fifth week is a judgment for Pat, not the script.
+3. The run listed five stale accounts and printed `GUARD: 5 accounts selected, limit is 2 per run. Nothing changed.` with `exit code 3`; the hash stayed `175128b7c2558c3c` and the only rollback file was the earlier one. **Here the inputs were right and the guard still fired.** Ana confirms each account with Dana (T-107 style), then splits the work into approved runs of at most two, each with its own dry run and verification. Raising the limit to 5 would remove the safety the guard exists for. This teaching script has no option to pick accounts, so with it a split means a smaller inventory file per run, and that file is itself an input someone must check; a real tool would take an approved list of account names.
 4. **File the evidence, then point the ticket at it.** In the copy, `EV-281-03` exists in the evidence register, so the check that failed in Part 1 has an ID to match, and the closure note already had eight words. The run printed `T-108  P2  closed  DONE` and `8 tickets: 2 with problems, 1 open past SLA`: in the copy, the ticket now meets the definition of done. The run still ends with exit code 1, because T-102, T-103 and T-106 are unchanged. In real work the evidence record is the actual export filed under its own ID, never a line typed to make a check pass.
-5. **Say what ran, what it said, and who decides.** A comment that would do: "2027-03-15, avega: ran disable-stale.py inventory-lims-FAKE.csv --as-of 2027-03-15 --apply (inventory hash 175128b7c2558c3c). GUARD: 5 accounts selected, limit 2 per run; exit code 3; hash unchanged, nothing changed. I skipped RB-02 step 1, the dry run; next time I start there. Next: avega asks dana to confirm all five are retired pipeline accounts. Held: splitting into runs of at most two needs pwalsh's approval under change control; the limit stays at 2." A reviewer can check every claim in it against the output.
+5. **Say what ran, what it said, and who decides.** A comment that would do: "2027-03-15, Ana: ran disable-stale.py inventory-lims-FAKE.csv --as-of 2027-03-15 --apply (inventory hash 175128b7c2558c3c). GUARD: 5 accounts selected, limit 2 per run; exit code 3; hash unchanged, nothing changed. I skipped RB-02 step 1, the dry run; next time I start there. Next: Ana asks Dana to confirm all five are retired pipeline accounts. Held: splitting into runs of at most two needs Pat's approval under change control; the limit stays at 2." A reviewer can check every claim in it against the output.
 
 ## Sources and further reading
 

@@ -12,10 +12,10 @@ Build estimate: Mission 10 says to plan two to three hours. Mission 11's briefin
 
 Part A, the leaver ([Mission 10](../Lessons/10_Identity_and_access/99_Mission.md), tasks 1 to 6):
 
-1. Tasks 1 and 2: inventory everywhere mchen appears, and separately everything that must survive.
-2. Task 3: write the offboarding that produces `state-after.json`: account disabled and roles removed, sessions and refresh tokens deleted, every shared secret mchen knew rotated, mchen removed from the service account while the account stays enabled, external grants set inactive.
+1. Tasks 1 and 2: inventory everywhere Mei Chen (`mchen`) appears, and separately everything that must survive.
+2. Task 3: write the offboarding that produces `state-after.json`: account disabled and roles removed, sessions and refresh tokens deleted, every shared secret Mei knew rotated, Mei removed from the service account while the account stays enabled, external grants set inactive.
 3. Task 4: run `python3 mission10.py check state state/state-after.json` until it prints `ALL CHECKS PASSED`.
-4. Tasks 5 and 6: prove that only disabling the account fails the checker, and explain why the secrets mchen knew are rotated and `db-root-pw` is not.
+4. Tasks 5 and 6: prove that only disabling the account fails the checker, and explain why the secrets Mei knew are rotated and `db-root-pw` is not.
 
 Part B, the directory ([Mission 11](../Lessons/11_Enterprise_directories/99_Mission.md)):
 
@@ -55,7 +55,7 @@ Use this with the rubric above. Score each line at the level its evidence reache
 | Scope and architecture (20) | The README names both halves (`module-10`, the leaver, and `module-11`, the directory), labels Mission 10 and Mission 11 Part 1 as generated models and Part 2 as a real lab domain on a host-only network, and says Part 2 is detection and hardening only. A no-VM route says so in the first line. | Both halves are described, but the labels are missing or vague: a reader can't tell which part touched a real directory. | No scope statement, or a claim of a domain the evidence does not show. |
 | Working implementation or accurately labeled simulation (25) | Both seeds recorded; both checkers' `ALL CHECKS PASSED` output; for Part 2 the build notes with the three task 8 traps, the join output and your own event tables from tasks 13 and 14; a classmate reproduced one checker run from your seed using only the README. | The checker runs are there, but a seed or a step is missing so nobody could repeat them; or Part 2 rests on the course's recorded outputs and is labeled that way. | Outputs pasted with no seed, or Part 2 claimed without its event tables. |
 | Meaningful tests (25) | Positive: both `ALL CHECKS PASSED` runs. Negative: the disable-only offboarding failing the Mission 10 checker and both Mission 11 shortcuts failing. Boundary: the `must_keep` edges and the access that had to survive, shown kept. Each case has its output. | The positive runs plus one kind of negative or boundary case. | Only the passing runs, or none. |
-| Security reasoning (20) | Explains why every shared secret mchen knew is rotated and `db-root-pw` is not, judges each edge left in the graph, says what the AES-only change on `svc-web` does and does not do, and names what the project cannot show. | Reasons given for some changes, or not tied to the evidence that supports them. | Changes listed with no reasons. |
+| Security reasoning (20) | Explains why every shared secret `mchen` knew is rotated and `db-root-pw` is not, judges each edge left in the graph, says what the AES-only change on `svc-web` does and does not do, and names what the project cannot show. | Reasons given for some changes, or not tied to the evidence that supports them. | Changes listed with no reasons. |
 | Communication (10) | A reader who never saw the Missions can follow the README; `module-11`'s README names `module-10` as the first half; a three-minute demonstration; the lab password, left-over answer files, your VM addresses and machine names are gone. | A usable README, but no demonstration or no link line between the two folders. | A reader can't tell what was built or how to check it. |
 
 ## Worked examples (FAKE data)

@@ -1,6 +1,6 @@
 # Lesson 9.6: Managing keys and secrets
 
-Module 9: Cryptography and PKI · about 125 minutes · status: published · facts checked 2026-10-30
+Module 9: Cryptography and PKI · about 125 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -33,13 +33,13 @@ This lesson builds on these:
 
 ### The problem
 
-A key isn't a thing you set once. Northstar's release-signing key from Lesson 9.3, the portal's TLS private key, the API tokens its scripts use: each is born, used, and should eventually die, and each stage is a chance to leak it or lose control of it. Treating a key as permanent is itself the mistake.
+A key isn't a thing you set once. Northstar's release-signing key from [Signatures, key exchange and randomness](09-03_signatures.md) (Lesson 9.3), the portal's TLS private key, the API tokens its scripts use: each is born, used, and should eventually die, and each stage is a chance to leak it or lose control of it. Treating a key as permanent is itself the mistake.
 
 ### The stages
 
 Think of a key or secret as moving through stages, each with its own risk:
 
-- **Generation.** The key is created. It must come from a good random source (Lesson 9.3): a key from a weak generator is guessable no matter how strong the algorithm. Generate it where it will live, so it never has to travel.
+- **Generation.** The key is created. It must come from a good random source ([Signatures, key exchange and randomness](09-03_signatures.md) (Lesson 9.3)): a key from a weak generator is guessable no matter how strong the algorithm. Generate it where it will live, so it never has to travel.
 - **Storage.** The key sits somewhere between uses. This is where most leaks happen: a key in a repository, a world-readable file, a backup nobody secured. The next concept is all about this.
 - **Distribution.** The key, or access to it, reaches the systems that need it. A private key ideally never moves; what moves is a public key, or a short-lived credential derived from the secret.
 - **Use.** The key does its job. The risk here is exposure in memory, in logs, in the process list, or through a service that can be tricked into using it for the wrong thing.
@@ -52,7 +52,7 @@ The picture lines up the six stages with the risk this lesson names for each.
 
 These six stages are a working simplification. The standard reference, NIST SP 800-57 Part 1 (Revision 5 from 2020 is final; a Revision 6 draft appeared in December 2025), tracks a key through states such as pre-activation, active, suspended, deactivated, compromised and destroyed, and calls the period a key may be used its cryptoperiod: that's what sets a rotation schedule.
 
-Two principles run through all of it. Least privilege (from Lesson 1.3) applies to keys: each key should do one job, and each person or service should reach only the keys it needs. And separation: the key that protects data should not sit next to that data, or the thief who takes one takes both.
+Two principles run through all of it. Least privilege (from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3)) applies to keys: each key should do one job, and each person or service should reach only the keys it needs. And separation: the key that protects data should not sit next to that data, or the thief who takes one takes both.
 
 ### Worked example: a key's permissions and passphrase
 
@@ -77,9 +77,9 @@ What the commands do: `openssl genpkey` generates a private key, `-algorithm ed2
 
 `-rw-------` means owner read and write, nothing for group or others. Compare the danger: `chmod 644 signing.key` would make it `-rw-r--r--`, readable by every account on the system. For a private key, that's a leak waiting to happen. SSH refuses to use a key with loose permissions for exactly this reason.
 
-Where does that mode come from? When OpenSSL creates a new private key file, it asks the system for mode 0600 (owner read and write only), and your umask (Lesson 3.2) can only take permission bits away, never add them. The catch: this only happens when the file is new. If `signing.key` already exists, OpenSSL replaces its contents but keeps its old permissions, so a key written over a `-rw-r--r--` file stays readable by everyone. Run `stat` after writing any key, and `chmod 600` it when in doubt.
+Where does that mode come from? When OpenSSL creates a new private key file, it asks the system for mode 0600 (owner read and write only), and your umask ([Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2)) can only take permission bits away, never add them. The catch: this only happens when the file is new. If `signing.key` already exists, OpenSSL replaces its contents but keeps its old permissions, so a key written over a `-rw-r--r--` file stays readable by everyone. Run `stat` after writing any key, and `chmod 600` it when in doubt.
 
-Second, a passphrase. A key file can itself be encrypted, so a stolen copy is useless without the passphrase (which is turned into a key, as in Lesson 9.1):
+Second, a passphrase. A key file can itself be encrypted, so a stolen copy is useless without the passphrase (which is turned into a key, as in [Encoding, hashing and encryption](09-01_hashing.md) (Lesson 9.1)):
 
 **Linux**
 
@@ -96,9 +96,9 @@ head -2 enc.key
 MIIFLTBXBgkqhkiG9w0BBQ0wSjApBgkqhkiG9w0BBQwwHAQItpH+APZKd9UCAggA
 ```
 
-Reading the command: `-quiet` hides the progress dots OpenSSL otherwise prints while it generates an RSA key, `-algorithm RSA` with `-pkeyopt rsa_keygen_bits:2048` asks for a 2048-bit RSA key (`-pkeyopt` passes a setting to the chosen algorithm), `-aes-256-cbc` says to encrypt the key file with AES-256 in CBC, one of the modes of operation from Lesson 9.2, and `-pass pass:LAB-passphrase-demo` supplies the passphrase; the `pass:` prefix means "the text after the colon is the passphrase itself". `head -2` prints the first two lines of the file.
+Reading the command: `-quiet` hides the progress dots OpenSSL otherwise prints while it generates an RSA key, `-algorithm RSA` with `-pkeyopt rsa_keygen_bits:2048` asks for a 2048-bit RSA key (`-pkeyopt` passes a setting to the chosen algorithm), `-aes-256-cbc` says to encrypt the key file with AES-256 in CBC, one of the modes of operation from [Symmetric and asymmetric encryption](09-02_encryption.md) (Lesson 9.2), and `-pass pass:LAB-passphrase-demo` supplies the passphrase; the `pass:` prefix means "the text after the colon is the passphrase itself". `head -2` prints the first two lines of the file.
 
-The header says `ENCRYPTED PRIVATE KEY`. The second line is base64 (Lesson 2.1) that starts with the key's encryption parameters. Decoded, those bytes name the scheme OpenSSL used, called PBES2: a slow password-based function, PBKDF2 with HMAC-SHA256, turns the passphrase plus a random 8-byte salt into the AES key, repeating its work 2048 times. The random salt is why yours won't match anyone else's. 2048 rounds is light next to the 600,000 that OWASP recommends for PBKDF2-HMAC-SHA256 when storing passwords, so an attacker with a stolen copy can guess fast: the passphrase itself has to be long and random. Using it needs the passphrase; the wrong one fails:
+The header says `ENCRYPTED PRIVATE KEY`. The second line is base64 ([How computers represent data](../02_How_computers_work/02-01_data-representation.md) (Lesson 2.1)) that starts with the key's encryption parameters. Decoded, those bytes name the scheme OpenSSL used, called PBES2: a slow password-based function, PBKDF2 with HMAC-SHA256, turns the passphrase plus a random 8-byte salt into the AES key, repeating its work 2048 times. The random salt is why yours won't match anyone else's. 2048 rounds is light next to the 600,000 that OWASP recommends for PBKDF2-HMAC-SHA256 when storing passwords, so an attacker with a stolen copy can guess fast: the passphrase itself has to be long and random. Using it needs the passphrase; the wrong one fails:
 
 **Linux**
 
@@ -117,7 +117,7 @@ Could not read key from enc.key
 exit 1
 ```
 
-`openssl pkey` reads and processes a key: `-in enc.key` names the file, `-passin pass:wrong` gives the passphrase to try (the same `pass:` form as before), and `-noout` says to load the key without printing it. `echo "exit $?"` then prints the exit status of the `openssl` command, which the shell keeps in `$?` (Lesson 3.1).
+`openssl pkey` reads and processes a key: `-in enc.key` names the file, `-passin pass:wrong` gives the passphrase to try (the same `pass:` form as before), and `-noout` says to load the key without printing it. `echo "exit $?"` then prints the exit status of the `openssl` command, which the shell keeps in `$?` ([The shell and the filesystem](../03_Linux_fundamentals/03-01_linux-shell.md) (Lesson 3.1)).
 
 OpenSSL's first line says it could not read the key from `enc.key`. The lines after it are library error messages, one of them naming the failed decrypt; each starts with a number that changes from run to run, so don't match on them. The exit status 1 is what a script should check.
 
@@ -139,18 +139,18 @@ Northstar's scripts need an API token, its portal needs a TLS private key, and a
 
 From least to most protection:
 
-- **In code.** Never. A secret written into a script or committed to a repository is exposed to everyone with the code and everyone with the repository's history, as Lesson 8.7 showed: deleting it in a later commit leaves it in the history. This is how the Uber key leaked: a private repository is still only as safe as every account that can read it.
-- **In an environment variable.** Better: the secret is out of the code and set at run time. Its weaknesses are that child processes inherit it, that some tools log the whole environment on a crash, and that other processes running as the same user, and root, can read a process's starting environment from `/proc/PID/environ` (Lesson 8.6). Fine for a token passed to one process; not a vault.
+- **In code.** Never. A secret written into a script or committed to a repository is exposed to everyone with the code and everyone with the repository's history, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) showed: deleting it in a later commit leaves it in the history. This is how the Uber key leaked: a private repository is still only as safe as every account that can read it.
+- **In an environment variable.** Better: the secret is out of the code and set at run time. Its weaknesses are that child processes inherit it, that some tools log the whole environment on a crash, and that other processes running as the same user, and root, can read a process's starting environment from `/proc/PID/environ` ([Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6)). Fine for a token passed to one process; not a vault.
 - **In a file with strict permissions.** A `-rw-------` file the service reads at startup, outside the repository. This is the common baseline for a TLS key or an SSH key, and it's only as strong as the permissions and the machine.
 - **In the OS keyring or secret store.** Desktop Linux has the GNOME Keyring; macOS has the Keychain; Windows has DPAPI and the Credential Manager. These encrypt secrets at rest and unlock them with the user's login. How well they keep one application out of another's secrets varies: on Apple systems a system service decides which keychain items each app may read, but on a Linux desktop any program running in your session can ask GNOME Keyring for your secrets, and Windows DPAPI lets any program running as you decrypt what it protected for you. They protect against other users and a stolen disk far more than against malware running as you.
-- **In a hardware security module (HSM) or a TPM.** A **hardware security module (HSM)** is a dedicated device that generates and stores keys and performs crypto operations without releasing the private key in readable form. A key created as non-exportable can be used but never extracted, so even a full compromise of the server can't steal it, only use it while the attacker has access. (Exportability is a setting: an HSM can usually export a key that allows it, normally wrapped, meaning encrypted under another key, for backup.) A TPM (Lesson 2.6) does this at a smaller scale for one machine. HSMs are tested against FIPS 140-3, the US government standard for cryptographic modules; older FIPS 140-2 certificates moved to NIST's historical list on September 21, 2026.
-- **In a cloud key management service (KMS).** A cloud **key management service (KMS)**, such as those from the major cloud providers, holds keys, usually in managed HSMs (some services also offer cheaper software-protected keys), and gives applications an API to encrypt, decrypt or sign without seeing the key, with access control and logging built in. For bulk data the usual pattern is envelope encryption, the same shape as hybrid encryption in Lesson 9.2: the application encrypts the data locally with a fresh data key, asks the KMS to encrypt that data key under a KMS key that stays inside the service, and stores the encrypted data key next to the data. AWS, for example, states that its KMS keys never leave its FIPS 140-3 Security Level 3 validated HSMs unencrypted. The cloud module covers KMS services in depth.
+- **In a hardware security module (HSM) or a TPM.** A **hardware security module (HSM)** is a dedicated device that generates and stores keys and performs crypto operations without releasing the private key in readable form. A key created as non-exportable can be used but never extracted, so even a full compromise of the server can't steal it, only use it while the attacker has access. (Exportability is a setting: an HSM can usually export a key that allows it, normally wrapped, meaning encrypted under another key, for backup.) A TPM ([Boot and hardware trust](../02_How_computers_work/02-06_boot-trust.md) (Lesson 2.6)) does this at a smaller scale for one machine. HSMs are tested against FIPS 140-3, the US government standard for cryptographic modules; older FIPS 140-2 certificates moved to NIST's historical list on September 21, 2026.
+- **In a cloud key management service (KMS).** A cloud **key management service (KMS)**, such as those from the major cloud providers, holds keys, usually in managed HSMs (some services also offer cheaper software-protected keys), and gives applications an API to encrypt, decrypt or sign without seeing the key, with access control and logging built in. For bulk data the usual pattern is envelope encryption, the same shape as hybrid encryption in [Symmetric and asymmetric encryption](09-02_encryption.md) (Lesson 9.2): the application encrypts the data locally with a fresh data key, asks the KMS to encrypt that data key under a KMS key that stays inside the service, and stores the encrypted data key next to the data. AWS, for example, states that its KMS keys never leave its FIPS 140-3 Security Level 3 validated HSMs unencrypted. The cloud module covers KMS services in depth.
 
 The pattern across all of these: the fewer places a secret exists in readable form, and the shorter its life there, the smaller the attack surface. The best options never expose the key at all; the application asks the store to do the operation.
 
 ### Worked example: a key file and an encrypted secret store on one machine
 
-On a single machine without an HSM, two tools do a lot. First, a key file with correct permissions, generated earlier in this lesson, used as-is. Second, an encrypted container for a group of secrets, so they aren't sitting in plaintext. Here `gpg` encrypts a secrets file symmetrically (a passphrase, as in Lesson 9.1), with lab values:
+On a single machine without an HSM, two tools do a lot. First, a key file with correct permissions, generated earlier in this lesson, used as-is. Second, an encrypted container for a group of secrets, so they aren't sitting in plaintext. Here `gpg` encrypts a secrets file symmetrically (a passphrase, as in [Encoding, hashing and encryption](09-01_hashing.md) (Lesson 9.1)), with lab values:
 
 **Linux**
 
@@ -198,7 +198,7 @@ API_TOKEN=ns-demo-token-not-a-secret
 
 `--decrypt` writes the recovered plaintext to standard output, your screen, unless you add `-o`; `--quiet` hides `gpg`'s informational lines. `ls` shows the two key files and `secrets.env.gpg`, with no plaintext beside them. One honest limit: `rm` removes the file's name, not its contents. On any disk the old blocks linger until something reuses them, and an overwriting tool such as `shred` can't promise to fix that: its manual warns that it assumes the file system overwrites data in place, which journaling file systems in some modes and SSDs don't guarantee, and that backups may still hold copies. The plaintext also reached the disk the moment `printf` wrote it. That's one more reason to keep plaintext secrets off disk in the first place.
 
-(The passphrase is on the command line only for this lab; normally `gpg` prompts for it, keeping it out of the process list and shell history, the leak you saw in Lesson 8.6. When you type the passphrase at that prompt, `gpg-agent`, the background helper that handles passphrases for `gpg`, caches it, by default for 10 minutes (600 seconds) after its last use, so decrypting soon after may not ask again. That's convenience, not a sign the file is unprotected; `--no-symkey-cache` turns this cache off.) This is defense in depth on one host: the secrets live encrypted, and the passphrase that unlocks them is never written beside them. It doesn't scale to many machines and many secrets, though. That's what the next concept is for.
+(The passphrase is on the command line only for this lab; normally `gpg` prompts for it, keeping it out of the process list and shell history, the leak you saw in [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6). When you type the passphrase at that prompt, `gpg-agent`, the background helper that handles passphrases for `gpg`, caches it, by default for 10 minutes (600 seconds) after its last use, so decrypting soon after may not ask again. That's convenience, not a sign the file is unprotected; `--no-symkey-cache` turns this cache off.) This is defense in depth on one host: the secrets live encrypted, and the passphrase that unlocks them is never written beside them. It doesn't scale to many machines and many secrets, though. That's what the next concept is for.
 
 ### Check your understanding
 
@@ -219,7 +219,7 @@ A **secret manager** (or vault) is a service that stores secrets centrally and h
 - **Access control.** Each service or person authenticates and gets only the secrets its policy allows, enforcing least privilege across the whole organization rather than per file.
 - **Audit.** Every read is logged: who fetched which secret, when. After an incident, that log tells you what was exposed. A file gives you nothing.
 - **Rotation.** The manager can change a secret and update the systems that use it, so rotation becomes routine instead of a feared manual operation.
-- **Dynamic secrets.** The most powerful idea: instead of storing a long-lived database password, the vault creates a short-lived credential on demand when a service asks, valid for minutes or hours, and expires it automatically. A **dynamic secret** is one generated on request with a built-in expiry, so a leaked credential is worthless almost immediately and no permanent secret sits in a file at all. This is the vault version of the short-lived certificate idea from Lesson 9.4.
+- **Dynamic secrets.** The most powerful idea: instead of storing a long-lived database password, the vault creates a short-lived credential on demand when a service asks, valid for minutes or hours, and expires it automatically. A **dynamic secret** is one generated on request with a built-in expiry, so a leaked credential is worthless almost immediately and no permanent secret sits in a file at all. This is the vault version of the short-lived certificate idea from [Certificates and PKI](09-04_pki.md) (Lesson 9.4).
 - **A lease.** Each issued secret carries a **secret lease**: a time-to-live after which it's revoked unless renewed. Leases make expiry the default and turn "rotate everything now" into revoking leases.
 
 A secret manager is not magic. It becomes the single most valuable target in the environment, so it has to be hardened, highly available, and carefully access-controlled, and the credential a service uses to authenticate to the vault is itself a secret that has to start somewhere (the "secret zero" problem, usually solved by a short-lived identity the platform provides). But it replaces dozens of unmanaged secrets in files with one managed, audited, rotatable system.
@@ -254,9 +254,9 @@ Northstar's analyst emails the operations team a change to the backup schedule. 
 Two standards package this for email. They work the same way underneath and differ mainly in how you come to trust a public key.
 
 - **OpenPGP** is the open standard for signing and encrypting messages and files with keys people make for themselves, now RFC 9580 (July 2024, replacing RFC 4880). GnuPG's `gpg` is the usual implementation on Linux. Nobody vouches for an OpenPGP key by default. You confirm a key by comparing its fingerprint (a hash of the key, as with SSH host keys in [Remote access: SSH and RDP](../05_Core_network_services/05-04_ssh-and-rdp.md) (Lesson 5.4)) with its owner over another channel, such as a phone call, or through signatures that people you already trust have put on it. GnuPG's manual calls that second approach the Web of Trust, and it's GnuPG's default trust model.
-- **S/MIME** (Secure/Multipurpose Internet Mail Extensions) is the standard for signed and encrypted email built on X.509 certificates, now version 4.0 in RFC 8551. A certificate authority vouches that a public key belongs to an email address, the same way a CA vouches for a web server's name in Lesson 9.4, so a mail program can trust a sender it has never met as long as it trusts the CA. RFC 8551 requires programs to support AES-GCM for encrypting the content, the authenticated encryption from Lesson 9.2.
+- **S/MIME** (Secure/Multipurpose Internet Mail Extensions) is the standard for signed and encrypted email built on X.509 certificates, now version 4.0 in RFC 8551. A certificate authority vouches that a public key belongs to an email address, the same way a CA vouches for a web server's name in [Certificates and PKI](09-04_pki.md) (Lesson 9.4), so a mail program can trust a sender it has never met as long as it trusts the CA. RFC 8551 requires programs to support AES-GCM for encrypting the content, the authenticated encryption from [Symmetric and asymmetric encryption](09-02_encryption.md) (Lesson 9.2).
 
-Where each is used follows from that difference. S/MIME suits an organization that already runs a PKI and can issue every employee a certificate: Microsoft documents S/MIME signing and encryption for Exchange Online and notes that it needs certificates and a way to publish them. OpenPGP suits people with no shared authority. Security teams publish an OpenPGP key so researchers can report vulnerabilities privately; the `security.txt` standard, RFC 9116, has an `Encryption:` field for that key's location, and its example points to an OpenPGP key. Linux distributions sign their package archives with OpenPGP keys, which you checked with `gpgv` in Lesson 3.3. Code hosts accept both: GitHub verifies commits and tags signed with GPG, SSH or S/MIME, the options Lesson 8.7 mentioned, and its S/MIME option uses an X.509 key issued by your organization.
+Where each is used follows from that difference. S/MIME suits an organization that already runs a PKI and can issue every employee a certificate: Microsoft documents S/MIME signing and encryption for Exchange Online and notes that it needs certificates and a way to publish them. OpenPGP suits people with no shared authority. Security teams publish an OpenPGP key so researchers can report vulnerabilities privately; the `security.txt` standard, RFC 9116, has an `Encryption:` field for that key's location, and its example points to an OpenPGP key. Linux distributions sign their package archives with OpenPGP keys, which you checked with `gpgv` in [Software and package trust](../03_Linux_fundamentals/03-03_linux-packages.md) (Lesson 3.3). Code hosts accept both: GitHub verifies commits and tags signed with GPG, SSH or S/MIME, the options [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) mentioned, and its S/MIME option uses an X.509 key issued by your organization.
 
 Know what neither one protects. Mail servers need the `From`, `To` and `Date` header fields to deliver a message, so those travel in the clear, and so does `Subject` unless the mail program wraps the whole message inside the protected part, which RFC 8551 allows as an option. Encryption hides what was said, not who wrote to whom or when. A good signature proves which key signed, not that the key's owner is who they claim to be: that's the trust step above. And this differs from DKIM, which you'll meet in [Email authentication: SPF, DKIM and DMARC](../25_Data_email_and_endpoint_security/25-03_spf-dkim-dmarc.md) (Lesson 25.3): there the sending domain's mail server signs, proving the domain sent the message, not which person wrote it, and nothing is encrypted.
 
@@ -392,7 +392,7 @@ Move the backup window to 02:00 on Friday.
 
 ### Worked example: the same message as S/MIME
 
-S/MIME needs a certificate. A real one comes from your organization's CA or a public one; for the lab, make a throwaway self-signed certificate with `openssl req -x509`, the command from Lesson 9.4. Three `-addext` options make it an email certificate: `subjectAltName=email:` holds the address, the key usage allows signing and wrapping keys, and the extended key usage `emailProtection` limits it to email. `-noenc` leaves the private key unencrypted, which again is for the lab only.
+S/MIME needs a certificate. A real one comes from your organization's CA or a public one; for the lab, make a throwaway self-signed certificate with `openssl req -x509`, the command from [Certificates and PKI](09-04_pki.md) (Lesson 9.4). Three `-addext` options make it an email certificate: `subjectAltName=email:` holds the address, the key usage allows signing and wrapping keys, and the extended key usage `emailProtection` limits it to email. `-noenc` leaves the private key unencrypted, which again is for the lab only.
 
 **Linux**
 
@@ -504,7 +504,7 @@ This takes about 45 minutes, in your WSL2 Ubuntu terminal or the lab guest, as y
 
 Purpose: see the mode OpenSSL gives a new private key, what a loose mode looks like, and the trap of writing a key over an existing file.
 
-Do: run this block. `umask` prints your current umask (Lesson 3.2); `rm -f` removes an old `try.key` if you're repeating the part and stays quiet if there isn't one.
+Do: run this block. `umask` prints your current umask ([Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2)); `rm -f` removes an old `try.key` if you're repeating the part and stays quiet if there isn't one.
 
 **Linux**
 
@@ -587,7 +587,7 @@ If it differs: if the header reads `BEGIN PRIVATE KEY` without `ENCRYPTED`, the 
 
 Purpose: encrypt a file of fake secrets, remove the plaintext, show that a wrong passphrase fails, and prove the decrypted text matches the original byte for byte.
 
-Do: run this block. `sha256sum` prints a checksum (Lesson 8.8) of the file before encryption; the last command pipes the decrypted text straight into `sha256sum`, so the plaintext never lands on disk again. `--yes` lets `gpg` overwrite `try-secrets.env.gpg` if you repeat the part.
+Do: run this block. `sha256sum` prints a checksum ([Documentation and reproducibility](../08_Scripting_automation_and_version_control/08-08_documentation.md) (Lesson 8.8)) of the file before encryption; the last command pipes the decrypted text straight into `sha256sum`, so the plaintext never lands on disk again. `--yes` lets `gpg` overwrite `try-secrets.env.gpg` if you repeat the part.
 
 **Linux**
 
@@ -652,7 +652,7 @@ If it differs: if `ls -A` still lists a file, check its name and remove it. In y
 
 **Part 5: Choose where secrets live**
 
-Purpose: practise the storage trade-offs and what a secret manager adds.
+Purpose: practice the storage trade-offs and what a secret manager adds.
 
 Do: write a short note: for each of (a) an API token used by one script, (b) the portal's TLS key, (c) database passwords for fifty services, say where you'd store the secret and why, using this lesson's options. For (c), name two things the secret manager gives you that a file can't.
 
@@ -664,7 +664,7 @@ If it differs: if you picked the same place for all three, reread "The pattern a
 
 Purpose: see that encrypting to someone uses only their public key, and that only their private key opens the result.
 
-Do: run this block. It makes two throwaway keyrings in the Try-it folder, `me` and `jdoe`, gives jdoe a key pair, and passes only jdoe's public key to you. `GNUPGHOME=... gpg` sets the keyring for that one command. `--trust-model always` lets you encrypt to a key you haven't verified, which is acceptable only in a lab; in real use you'd compare the fingerprint with jdoe first.
+Do: run this block. It makes two throwaway keyrings in the Try-it folder, `me` and `jdoe`, gives Joe Doe (`jdoe`) a key pair, and passes only Joe's public key to you. `GNUPGHOME=... gpg` sets the keyring for that one command. `--trust-model always` lets you encrypt to a key you haven't verified, which is acceptable only in a lab; in real use you'd compare the fingerprint with Joe first.
 
 **Linux**
 
@@ -702,11 +702,11 @@ exit 2
 Lab report is ready.
 ```
 
-Then write two sentences: why could you encrypt to jdoe but not decrypt the result, and what should you have checked before trusting `jdoe-public.asc`?
+Then write two sentences: why could you encrypt to Joe but not decrypt the result, and what should you have checked before trusting `jdoe-public.asc`?
 
-Expected: one `imported: 1` line; then a `decryption failed: No secret key` line and a non-zero exit status from your keyring; then `Lab report is ready.` from jdoe's keyring.
+Expected: one `imported: 1` line; then a `decryption failed: No secret key` line and a non-zero exit status from your keyring; then `Lab report is ready.` from Joe's keyring.
 
-If it differs: if your keyring decrypts the message, check that both `GNUPGHOME=$PWD/me` prefixes are spelled exactly, so you didn't use jdoe's folder. If encryption stops with an `unusable public key` message, `--trust-model always` is missing. When you're done, `rm -rf ~/m09lab/keys/tryit/mail` removes both lab keyrings.
+If it differs: if your keyring decrypts the message, check that both `GNUPGHOME=$PWD/me` prefixes are spelled exactly, so you didn't use Joe's folder. If encryption stops with an `unusable public key` message, `--trust-model always` is missing. When you're done, `rm -rf ~/m09lab/keys/tryit/mail` removes both lab keyrings.
 
 ## Summary
 
@@ -752,7 +752,7 @@ If it differs: if your keyring decrypts the message, check that both `GNUPGHOME=
 - Part 3: `ls` shows no plaintext file; the wrong passphrase fails with a non-zero exit status and prints no secrets; the two checksums are identical, which proves the decrypted output matches the original byte for byte. Only the `.gpg` file stayed at rest.
 - Part 4: a good note, for example: generation, `openssl genpkey` on this machine from the system's random source (risk: a weak generator); storage, a mode-600 file encrypted under a passphrase (risk: a loose mode, or a weak passphrase against only 2048 PBKDF2 rounds); distribution, none, it never left the folder (risk: copying it to other machines); use, `openssl pkey` loaded it (risk: the passphrase typed on the command line sits in shell history); rotation, generate a new key and replace the old one everywhere (risk: not knowing every copy); revocation and destruction, `rm` (risk: it removes the name, not necessarily the old blocks or any backup). `ls -A` printing nothing confirms the files are gone from the folder.
 - Part 5: reasonable answers: (a) an environment variable or a permissioned file for one script; (b) a `-rw-------` file, or an HSM/KMS if available, for the TLS key; (c) a secret manager with dynamic, short-lived credentials for fifty services, giving any two of access control per service, an audit log of every read, automated rotation, and dynamic secrets with leases.
-- Part 6: `imported: 1` shows jdoe's public key arrived. Your keyring fails with `No secret key` and a non-zero exit status (2 in the lab run), because the message key was wrapped for jdoe's private encryption subkey, which never left jdoe's folder; jdoe's keyring prints `Lab report is ready.`. Before trusting `jdoe-public.asc` you should compare its fingerprint with jdoe over another channel, because anyone could send a public key with jdoe's name on it.
+- Part 6: `imported: 1` shows Joe's public key arrived. Your keyring fails with `No secret key` and a non-zero exit status (2 in the lab run), because the message key was wrapped for Joe's private encryption subkey, which never left Joe's folder; Joe's keyring prints `Lab report is ready.`. Before trusting `jdoe-public.asc` you should compare its fingerprint with Joe over another channel, because anyone could send a public key with Joe's name on it.
 
 ## Sources and further reading
 

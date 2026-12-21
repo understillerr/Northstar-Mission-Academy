@@ -49,6 +49,8 @@ EDITORIAL REVIEW SOURCE PASS FIXES 2026-12-21: sources read again on December 21
 EDITORIAL REVIEW SOURCE PASS SIGN-OFF 2026-12-21: Owner's yes for Modules 4, 5, 6, 11, 14, 16, 17, 18, 20, 22, B, C (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 EDITORIAL REVIEW VERIFY PASS FIXES 2026-12-21: review "verify" items checked on December 21, 2026; wording, links or sources corrected, no outputs changed.
 EDITORIAL REVIEW VERIFY PASS SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 2 to 7, 9 to 14, 17, 18, 20, 22 to 28, A, B, C (decision card in the editorial review thread); status reviewed until a release ships it.
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 OWNER: yes 2026-12-21

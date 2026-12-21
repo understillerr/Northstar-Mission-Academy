@@ -59,7 +59,7 @@
           "The frame removed the token"
         ],
         "answer": 0,
-        "explanation": "The hidden frame was the real share page in dana's session; her click sent a genuine same-origin request."
+        "explanation": "The hidden frame was the real share page in `dana`'s session; her click sent a genuine same-origin request."
       },
       {
         "type": "choice",
@@ -110,7 +110,7 @@
       },
       {
         "type": "choice",
-        "prompt": "jdoe's own token changed dana's email. What was wrong with the token check?",
+        "prompt": "Joe's (`jdoe`) own token changed `dana`'s email. What was wrong with the token check?",
         "options": [
           "It wasn't bound to the session",
           "The token was too short",
@@ -130,7 +130,7 @@
           "It came from another site"
         ],
         "answer": 0,
-        "explanation": "same-origin is the page's own origin; same-site is another origin of the same site, such as another port."
+        "explanation": "`same-origin` is the page's own origin; same-site is another origin of the same site, such as another port."
       },
       {
         "type": "fill",
@@ -173,7 +173,7 @@
           "The clickjacked share",
           "The GET email change",
           "The token-less POST",
-          "The POST with jdoe's token"
+          "The POST with `jdoe`'s token"
         ],
         "answer": 0,
         "explanation": "The clickjacked POST was a real same-origin click; its trace is the GET of the share page with dest=iframe."

@@ -16,7 +16,7 @@ verified: 2026-12-06
 
 ## Why this matters
 
-In Lesson 22.9 Imani Walker killed a remote-control program on the lab's target and deleted its files. Naledi Dlamini, who owns the machine, then asked the question every owner asks: "If I restart it, is it still gone?" Killing a process answers nothing about the next boot. Someone who had root on a machine for an hour could have told it to start their program again at every restart, to run a command every minute, or to let them log back in with a key of their own. Those arrangements are called persistence, and none of them is a running process you can find and kill.
+In [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter) Imani Walker killed a remote-control program on the lab's target and deleted its files. Naledi Dlamini, who owns the machine, then asked the question every owner asks: "If I restart it, is it still gone?" Killing a process answers nothing about the next boot. Someone who had root on a machine for an hour could have told it to start their program again at every restart, to run a command every minute, or to let them log back in with a key of their own. Those arrangements are called persistence, and none of them is a running process you can find and kill.
 
 This lesson is about finding them and removing them. You don't need an attacker to practice it. You need a machine, root on it, and a harmless thing to plant. You'll list the places a Linux system starts things from, record them before anything is changed, plant three markers by hand, find them three different ways, watch them survive a restart, and then remove them and prove the removal with another restart. The proof is the part most cleanups skip.
 
@@ -50,7 +50,7 @@ Only NSLAB-MS2 is changed in this lesson, and it is restored to its snapshot at 
 
 ### The problem
 
-Imani has a short list from Lesson 22.9: a process, the file behind it, a connection. All three are things that exist right now. Naledi's question is about later. What on this machine will start something at the next boot, at the next minute, or at the next login, without anyone typing a command? Until Imani can list those places, she can't say that any of them is clean.
+Imani has a short list from [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter): a process, the file behind it, a connection. All three are things that exist right now. Naledi's question is about later. What on this machine will start something at the next boot, at the next minute, or at the next login, without anyone typing a command? Until Imani can list those places, she can't say that any of them is clean.
 
 ### The places
 
@@ -65,7 +65,7 @@ Every operating system has a small number of mechanisms that start programs with
 
 The last row is different in kind. Nothing runs from it. Each user's **authorized keys file**, `~/.ssh/authorized_keys` unless the server is set up otherwise, holds one public key on each line, and whoever holds the matching private key can log in as that user, with no password, for as long as the line stays there. ATT&CK files it under changing an account, not under starting a program, and a hunt has to cover both kinds.
 
-Lesson 3.7 named one more place, the shell startup files such as `~/.bashrc` (T1546.004). This lesson doesn't plant anything there, but the baseline method in the next section covers any file you add to its list.
+[Shell environment, scheduling and archives](lesson:linux-ops) named one more place, the shell startup files such as `~/.bashrc` (T1546.004). This lesson doesn't plant anything there, but the baseline method in the next section covers any file you add to its list.
 
 The target in the next section is from 2008 and starts things the old way. A current Ubuntu uses systemd. Start with the current one, since it is what you will meet at work.
 
@@ -127,7 +127,7 @@ php
 cron: /usr/lib/systemd/system/cron.service
 ```
 
-Process 1 is `systemd`, as in Lesson 3.4. The course's system had 55 enabled unit files, and the list shows what "enabled" covers: not only services but also path units and timers. The timer list is the scheduler most people forget. A cleanup that reads every crontab and never runs `systemctl list-unit-files --type=timer` has checked half of the scheduling on a current system.
+Process 1 is `systemd`, as in [Processes and services](lesson:linux-services). The course's system had 55 enabled unit files, and the list shows what "enabled" covers: not only services but also path units and timers. The timer list is the scheduler most people forget. A cleanup that reads every crontab and never runs `systemctl list-unit-files --type=timer` has checked half of the scheduling on a current system.
 
 The next lines are the older places, which a current system still has. `/etc/cron.d` holds system cron files, here two of them. Your own crontab had 0 lines and your `authorized_keys` had 0 keys on the course's fresh home; yours may differ, and that is the point of looking. Write down what is normal for your machine before you need to know.
 
@@ -212,7 +212,7 @@ Warning: Permanently added '10.66.6.100' (RSA) to the list of known hosts.
 2.6.24-16-server
 ```
 
-The plain `ssh` was refused before any password was asked for, and the message says why: the server offered only the host key types `ssh-rsa` and `ssh-dss`, and today's client accepts neither by default. The target runs OpenSSH 4.7 on a system built in 2008. The file `ssh-old.conf` allows `ssh-rsa` again for this one host and for nothing else on your Kali, which is the right size for an exception. Its `WarnWeakCrypto` line turns off one warning: without it, the course's client printed three lines on every connection saying that the key exchange was not a post-quantum one. That is true, and on this target nothing can be done about it. `StrictHostKeyChecking accept-new` is trust on first use from Lesson 5.4, written down, with the host key kept in this folder instead of your own `known_hosts`.
+The plain `ssh` was refused before any password was asked for, and the message says why: the server offered only the host key types `ssh-rsa` and `ssh-dss`, and today's client accepts neither by default. The target runs OpenSSH 4.7 on a system built in 2008. The file `ssh-old.conf` allows `ssh-rsa` again for this one host and for nothing else on your Kali, which is the right size for an exception. Its `WarnWeakCrypto` line turns off one warning: without it, the course's client printed three lines on every connection saying that the key exchange was not a post-quantum one. That is true, and on this target nothing can be done about it. `StrictHostKeyChecking accept-new` is trust on first use from [Remote access: SSH and RDP](lesson:ssh-and-rdp), written down, with the host key kept in this folder instead of your own `known_hosts`.
 
 With the file, the same client connected, asked for the password and printed the target's kernel release.
 
@@ -323,9 +323,9 @@ ls: cannot access /var/log/nslab-marker.log: No such file or directory
 
 Marker 1 is a boot script that does one harmless thing: when it is called with `start`, it adds a line with the time to a log. `update-rc.d` printed the seven links it made. In runlevels 2 to 5 the link's name begins with `S`, for start, and in 0, 1 and 6 it begins with `K`, for stop: the manual page for `update-rc.d` on the target says `defaults` starts a service in runlevels 2345 and stops it in 016. The number 20 is the default place in the order among the other scripts.
 
-Then `ls` could not find the log. Installing a boot script starts nothing. It is an instruction for next time, which is exactly why the process list from Lesson 22.9 can't show it.
+Then `ls` could not find the log. Installing a boot script starts nothing. It is an instruction for next time, which is exactly why the process list from [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter) can't show it.
 
-Marker 2 is one line in your own crontab, with each `%` escaped as Lesson 3.7 explained. The file in `/tmp` is a fourth marker that is there to be lost; you will see why.
+Marker 2 is one line in your own crontab, with each `%` escaped as [Shell environment, scheduling and archives](lesson:linux-ops) explained. The file in `/tmp` is a fourth marker that is there to be lost; you will see why.
 
 Marker 3 is made from Kali, so switch to the Kali tab.
 
@@ -334,7 +334,7 @@ Marker 3 is made from Kali, so switch to the Kali tab.
 ```bash
 # Stand in the lesson folder
 cd ~/m22lab/persist
-# Marker 3: make a new key pair with no passphrase, labelled nslab-marker
+# Marker 3: make a new key pair with no passphrase, labeled nslab-marker
 ssh-keygen -q -t rsa -N '' -C nslab-marker -f marker_key
 # Add its public half to the list of keys allowed to log in on the target (asks for the password)
 ssh -F ssh-old.conf target 'cat >> ~/.ssh/authorized_keys' < marker_key.pub
@@ -638,7 +638,7 @@ ssh exit code 255
 
 `Permission denied`, and exit code 255: the key is refused. Those five results are what you hand to Naledi, not the sentence "I removed it".
 
-Two limits belong in the same report. The comparison covers the places in `inv.sh` and no others; a change somewhere it doesn't read, such as a shell startup file, would pass unnoticed until you add that file to the list. And this was a machine whose clean state you had recorded. Without that, Lesson 16.5's trusted restoration, rebuilding from a known-good image, is usually the safer answer than removal by hand. Here that image is one command away: type `exit` in the target's tab, power the target off and restore its clean snapshot from PowerShell on your PC, as the setup page shows, unless you are going on to Try it Part 3. Then shut Kali down normally.
+Two limits belong in the same report. The comparison covers the places in `inv.sh` and no others; a change somewhere it doesn't read, such as a shell startup file, would pass unnoticed until you add that file to the list. And this was a machine whose clean state you had recorded. Without that, [Eradication and recovery](lesson:eradication)'s trusted restoration, rebuilding from a known-good image, is usually the safer answer than removal by hand. Here that image is one command away: type `exit` in the target's tab, power the target off and restore its clean snapshot from PowerShell on your PC, as the setup page shows, unless you are going on to Try it Part 3. Then shut Kali down normally.
 
 ### Check your understanding
 
@@ -648,7 +648,7 @@ Two limits belong in the same report. The comparison covers the places in `inv.s
 
 ## Common mistakes
 
-**Checking only what is running.** A boot script, a cron line and a key are not processes. The process list in Lesson 22.9 was clean while all three markers were in place.
+**Checking only what is running.** A boot script, a cron line and a key are not processes. The process list in [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter) was clean while all three markers were in place.
 
 **Reading the crontabs and forgetting the timers.** A current system has two schedulers. List the enabled timers as well as every crontab, and on an old system read `/etc/cron.d` and each user's crontab, not only `/etc/crontab`.
 

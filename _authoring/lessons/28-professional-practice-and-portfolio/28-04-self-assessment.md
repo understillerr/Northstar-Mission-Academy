@@ -55,13 +55,13 @@ For any security skill, four kinds of evidence answer different questions:
 - Explain: can you say why, in your own words, and answer follow-up questions? That shows the model in your head, not that you can do the work under pressure.
 - Perform: can you do the task on a realistic input, within a time limit, more than once? One success can be luck, so the course asks for two.
 - Debug: can you find and fix it when it goes wrong? A triage query that silently misses events tests whether you understand how the thing works, not only the happy path. Labs that work on the first try never ask for this, so it is easy to lack.
-- Document: can you leave a record someone else can check and reproduce? This is Reproducibility from Lesson 1.5 applied to your own skill.
+- Document: can you leave a record someone else can check and reproduce? This is Reproducibility from [Reasoning from evidence](lesson:evidence-reasoning) applied to your own skill.
 
 The kinds do not substitute for each other.
 
 ### What counts as evidence
 
-Lesson 1.5 defined evidence as information that makes a hypothesis more or less likely. Here the hypothesis is "Sam can triage alerts," and the test is whether someone else can check the item. A decisions file scored against an answer key counts. A closure note a reviewer can read counts. "Watched a webinar" is an activity: it may have helped, but it shows nothing about what Sam can now do. "Comfortable with SIEM queries" is a self-report, the very thing being tested.
+[Reasoning from evidence](lesson:evidence-reasoning) defined evidence as information that makes a hypothesis more or less likely. Here the hypothesis is "Sam can triage alerts," and the test is whether someone else can check the item. A decisions file scored against an answer key counts. A closure note a reviewer can read counts. "Watched a webinar" is an activity: it may have helped, but it shows nothing about what Sam can now do. "Comfortable with SIEM queries" is a self-report, the very thing being tested.
 
 The course's advice: keep a dated evidence log per skill, with the artifact's location and whether another person could check it. List activities and self-reports too, so you can see how much of your confidence rests on them, but do not count them. A missing kind is an evidence gap: an unknown to test, not proof you cannot do it.
 
@@ -341,7 +341,7 @@ The script found nothing observable to check in any dimension, so all it could d
 
 ### The problem
 
-Sam built the evidence log and could also score it, but a learner scoring their own work against their own reading of a rubric is still a self-assessment. Lesson 27.4 said an organization's self-assessment is a claim, not proof; the same is true of a person.
+Sam built the evidence log and could also score it, but a learner scoring their own work against their own reading of a rubric is still a self-assessment. [Security frameworks](lesson:security-frameworks) said an organization's self-assessment is a claim, not proof; the same is true of a person.
 
 ### Reviewers who score alone first
 
@@ -465,7 +465,7 @@ Sam now has 16 scores, most below what Sam expected. Raising all of them at once
 
 ### Gaps, weights and cost
 
-A **skill gap** is the difference between the level a target role needs and the level your reviewed evidence supports. Both halves need a source. The current level comes from the independent review, here the mean of the two reviewers, not the self-score. A mean is a fair summary only when the reviewers roughly agree. For linux-hardening perform the peer gave 2 and the mentor 0, so the mean of 1.0 matches neither reviewer and hides the disagreement: calibrate items two or more apart first, then average. A half level such as 2.5 is not a rubric level; it means one reviewer gave 2 and the other 3. The worked example below uses the uncalibrated sheet to keep the steps separate; Part 3 of the Try it uses the calibrated one. The target level comes from a target profile: which skills a role uses and how much each matters. In real life you build one from job postings you are considering, the work roles in the NICE Framework, and the job families in Lesson 1.2. This lesson's profiles are FAKE and say so; they are the course's example, not a claim about what any employer requires.
+A **skill gap** is the difference between the level a target role needs and the level your reviewed evidence supports. Both halves need a source. The current level comes from the independent review, here the mean of the two reviewers, not the self-score. A mean is a fair summary only when the reviewers roughly agree. For linux-hardening perform the peer gave 2 and the mentor 0, so the mean of 1.0 matches neither reviewer and hides the disagreement: calibrate items two or more apart first, then average. A half level such as 2.5 is not a rubric level; it means one reviewer gave 2 and the other 3. The worked example below uses the uncalibrated sheet to keep the steps separate; Part 3 of the Try it uses the calibrated one. The target level comes from a target profile: which skills a role uses and how much each matters. In real life you build one from job postings you are considering, the work roles in the NICE Framework, and the job families in [Security roles and career paths](lesson:careers). This lesson's profiles are FAKE and say so; they are the course's example, not a claim about what any employer requires.
 
 A **learning priority** is a skill gap you choose to work on next, ranked by its size, its importance for the target role and its cost to close. The course's rule is simple and explicit:
 
@@ -583,7 +583,7 @@ top three, with the next evidence each would produce:
 3. log-triage perform: Timed triage of a second Module 14 data set scored against its key
 ```
 
-Three items are already at target, including log-triage explain. Debug in log triage is first by a wide margin (priority 1.50): the largest gap, high importance and only four hours. Documentation and a second timed data set follow, so all three priorities sit in the skill the target role leans on most. Linux hardening perform is last at 0.13: a real gap, but low importance for this profile and eight hours to close. Each of the top three ends in an artifact a reviewer can check; afterwards Sam re-runs the review rather than declaring the gap closed.
+Three items are already at target, including log-triage explain. Debug in log triage is first by a wide margin (priority 1.50): the largest gap, high importance and only four hours. Documentation and a second timed data set follow, so all three priorities sit in the skill the target role leans on most. Linux hardening perform is last at 0.13: a real gap, but low importance for this profile and eight hours to close. Each of the top three ends in an artifact a reviewer can check; afterward Sam re-runs the review rather than declaring the gap closed.
 
 ### Check your understanding
 
@@ -753,7 +753,7 @@ If it differs: a `FileNotFoundError` for `scores-calibrated-FAKE.csv` means Part
 
 **Part 4: Write the plan line a reviewer can check**
 
-Purpose: practise the decision the ranking feeds, written so someone else can check it later.
+Purpose: practice the decision the ranking feeds, written so someone else can check it later.
 
 Do: no command. In your notes, write one plan entry for the GRC profile's first priority from Part 3. It should have three parts: the gap with its numbers (now, target, priority), the next piece of evidence and roughly how long it should take, and the condition under which you would call the gap closed, naming who checks it. Then write one sentence on what would not count as closing it.
 

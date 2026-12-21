@@ -25,12 +25,12 @@
       },
       {
         "type": "choice",
-        "prompt": "Without Lesson 14.2's normalization, what would break that join?",
+        "prompt": "Without the lesson \"The collection pipeline\"'s normalization, what would break that join?",
         "options": [
           "The join would return every sign-in as a match",
           "The query would run but sort the rows wrongly",
           "SQLite would refuse to join two different files",
-          "One source logs dana, the other DANA or dana@lab.test"
+          "One source logs `dana`, the other DANA or dana@lab.test"
         ],
         "answer": 3,
         "explanation": "Clock disagreement would break it too: the sign-in could fall outside the 30-minute window. Then the attack looks like two routine events."
@@ -45,7 +45,7 @@
           "It makes the query faster without changing results"
         ],
         "answer": 1,
-        "explanation": "pwalsh's new phone. The question is a new device followed by access from somewhere new."
+        "explanation": "Pat's (`pwalsh`) new phone. The question is a new device followed by access from somewhere new."
       }
     ],
     "Windows and thresholds": [
@@ -98,7 +98,7 @@
           "count"
         ],
         "answer": 0,
-        "explanation": "bin(['time'], 5m) in KQL, bin _time span=5m in SPL."
+        "explanation": "`bin(['time'], 5m)` in KQL, `bin _time span=5m` in SPL."
       },
       {
         "type": "choice",
@@ -132,9 +132,9 @@
         "type": "choice",
         "prompt": "Which users have 5 or more failures?",
         "options": [
-          "Only dana, with 7",
-          "dana, jlee and pwalsh",
-          "dana and jlee, 7 each",
+          "Only `dana`, with 7",
+          "`dana`, `jlee` and `pwalsh`",
+          "Dana and `jlee`, 7 each",
           "All eight sprayed users"
         ],
         "answer": 2,
@@ -145,7 +145,7 @@
         "prompt": "Which attack disappears, and why?",
         "options": [
           "The spray: each of its eight users saw only one failure",
-          "The brute force on dana: it was spread over users",
+          "The brute force on `dana`: it was spread over users",
           "The MFA takeover: it had no failures to count",
           "None: all three attacks still show in the table"
         ],
@@ -193,9 +193,9 @@
         "type": "choice",
         "prompt": "Which sign-in does the query find?",
         "options": [
-          "dana from 203.0.113.77 at 08:32:40",
-          "pwalsh from her workstation at 08:01:40",
-          "jlee from 198.51.100.9 at 09:15:00",
+          "Dana from 203.0.113.77 at 08:32:40",
+          "Pat from her workstation at 08:01:40",
+          "Jordan from 198.51.100.9 at 09:15:00",
           "An account from 198.51.100.40 at 09:00"
         ],
         "answer": 0,
@@ -208,7 +208,7 @@
           "6",
           "six"
         ],
-        "explanation": "2026-11-05T08:32:40Z dana 203.0.113.77 6."
+        "explanation": "2026-11-05T08:32:40Z `dana` 203.0.113.77 6."
       },
       {
         "type": "choice",
@@ -232,27 +232,27 @@
           "none",
           "zero"
         ],
-        "explanation": "A header with no rows: 203.0.113.77 now counts as an address dana had used."
+        "explanation": "A header with no rows: 203.0.113.77 now counts as an address `dana` had used."
       },
       {
         "type": "choice",
         "prompt": "Which users appear in the fixed query?",
         "options": [
-          "Only dana",
-          "Only pwalsh",
-          "dana and jlee",
-          "dana and pwalsh"
+          "Only `dana`",
+          "Only `pwalsh`",
+          "`dana` and `jlee`",
+          "`dana` and `pwalsh`"
         ],
         "answer": 3,
-        "explanation": "dana from 203.0.113.77, and pwalsh at 08:01:40 from her own workstation."
+        "explanation": "Dana (`dana`) from 203.0.113.77, and `pwalsh` at 08:01:40 from her own workstation."
       },
       {
         "type": "choice",
-        "prompt": "Why does pwalsh appear?",
+        "prompt": "Why does `pwalsh` appear?",
         "options": [
           "The file holds nothing for her before 07:32:55, so her address looks new",
           "She registered a new phone and then signed in from abroad",
-          "The sed command changed her time stamp along with dana's",
+          "The sed command changed her time stamp along with `dana`'s",
           "Her sign-in came from the attacker's address, 203.0.113.77"
         ],
         "answer": 0,
@@ -299,7 +299,7 @@
       {
         "type": "self",
         "prompt": "Write your note to the SOC lead: two rules, a reason for each, and what you'll measure.",
-        "expected": "A and C. A caught both brute-force attempts, the one against dana at 08:23:15, nine minutes before the attacker got in. C caught the spray (198.51.100.40, hour 09, 8 users) and would catch a slow spray that passes A. D is the next gap. Over two weeks of real logs I'll measure how many alerts each raises and how many were real attacks.",
+        "expected": "A and C. A caught both brute-force attempts, the one against `dana` at 08:23:15, nine minutes before the attacker got in. C caught the spray (198.51.100.40, hour 09, 8 users) and would catch a slow spray that passes A. D is the next gap. Over two weeks of real logs I'll measure how many alerts each raises and how many were real attacks.",
         "explanation": "Any two rules with reasons from the outputs."
       }
     ],
@@ -452,7 +452,7 @@
         "type": "self",
         "prompt": "Write the where line that keeps only failed sign-ins in this lesson's Signins table.",
         "expected": "A column, a comparison and a value, matching the lesson's field names, such as | where result == \"failure\".",
-        "explanation": "take returns arbitrary rows; use where to filter and sort plus take, or top, to rank."
+        "explanation": "`take` returns arbitrary rows; use where to filter and sort plus take, or top, to rank."
       }
     ]
   }

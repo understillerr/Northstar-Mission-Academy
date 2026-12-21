@@ -8,7 +8,7 @@ concepts:
   - CSPM and posture
   - Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-12-14
 ---
 
@@ -25,7 +25,7 @@ A cloud provider records what happens in its services, but only some of it by de
 - Recall log sources and the collection pipeline from [What to log and why](lesson:log-sources) and [The collection pipeline](lesson:log-pipeline).
 - Recall configuration drift and baselines from [Baselines, updates and server roles](lesson:windows-baselines).
 - Complete [Cloud IAM policies](lesson:cloud-iam) and [Cloud storage and databases](lesson:cloud-storage); the records here show those decisions being used.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). The outputs in this lesson were confirmed on November 13, 2026 in WSL2 Ubuntu 24.04.5 LTS with Python 3.12.3, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so newer versions exist). The lesson was first tested on Kali Rolling with Python 3.13.12.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and the venv from [Cloud IAM policies](lesson:cloud-iam)'s Before you start (moto 5.2.5 and boto3 1.43.126). The outputs in this lesson were confirmed on November 13, 2026 in WSL2 Ubuntu 24.04.5 LTS with Python 3.12.3, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so newer versions exist). The lesson was first tested on Kali Rolling with Python 3.13.12.
 
 Try it Part 8 is optional and runs in the cloud: it needs an Azure for Students subscription, which only full-time students at an accredited school can get, and a browser. The PC & lab setup page "Azure for Students" lists the offer's limits. Without one, do Part 8 from its captured output.
 
@@ -50,17 +50,17 @@ All records, snapshots and resources are made up and labeled `EXAMPLE` or `FAKE`
 
 ### The problem
 
-During the migration test on December 8, jlee notices that the research database's security group briefly allowed PostgreSQL from anywhere. By the time they look, the rule is gone. Was it real, when did it start and end, and who did it? Two different records answer those questions.
+During the migration test on December 8, Jordan Lee (`jlee`) notices that the research database's security group briefly allowed PostgreSQL from anywhere. By the time they look, the rule is gone. Was it real, when did it start and end, and who did it? Two different records answer those questions.
 
 ### Two records of the same change
 
-A **cloud audit log** is the provider's record of API calls made against your account: who called which operation on which resource, when, from where, and whether it succeeded. AWS CloudTrail and the Azure Activity Log are the main examples. Because every console click and CLI command becomes an API call, the audit log covers the control plane from Lesson 23.2. AWS documents that CloudTrail event history keeps the last 90 days of management events in each region, free and on by default. Microsoft documents that Azure keeps Activity Log events for 90 days, also without charge.
+A **cloud audit log** is the provider's record of API calls made against your account: who called which operation on which resource, when, from where, and whether it succeeded. AWS CloudTrail and the Azure Activity Log are the main examples. Because every console click and CLI command becomes an API call, the audit log covers the control plane from [Cloud networking and planes](lesson:cloud-networking). AWS documents that CloudTrail event history keeps the last 90 days of management events in each region, free and on by default. Microsoft documents that Azure keeps Activity Log events for 90 days, also without charge.
 
-The defaults have limits that matter for a review. Event history covers management events only. Data events, such as reading an object in a bucket, are not in it; AWS records them only if you configure a trail or an event data store (a store in CloudTrail Lake that you query) to capture them, and data events are charged per event. A trail can be multi-region, recording every enabled region, and an organization trail, created from the AWS Organizations management account or a delegated administrator account, covers every member account. AWS delivers the first copy of your ongoing management events through a trail without a CloudTrail charge, though storing the files in the bucket still costs money. Ninety days is shorter than many investigations, which is why both providers document routes to keep records longer: a CloudTrail trail delivering to a storage bucket, or an Azure diagnostic setting sending the Activity Log to storage or a Log Analytics workspace (Azure Monitor's queryable log store). Lesson 14.2's pipeline ideas apply: the log should land somewhere the people it watches cannot alter.
+The defaults have limits that matter for a review. Event history covers management events only. Data events, such as reading an object in a bucket, are not in it; AWS records them only if you configure a trail or an event data store (a store in CloudTrail Lake that you query) to capture them, and data events are charged per event. A trail can be multi-region, recording every enabled region, and an organization trail, created from the AWS Organizations management account or a delegated administrator account, covers every member account. AWS delivers the first copy of your ongoing management events through a trail without a CloudTrail charge, though storing the files in the bucket still costs money. Ninety days is shorter than many investigations, which is why both providers document routes to keep records longer: a CloudTrail trail delivering to a storage bucket, or an Azure diagnostic setting sending the Activity Log to storage or a Log Analytics workspace (Azure Monitor's queryable log store). [The collection pipeline](lesson:log-pipeline)'s pipeline ideas apply: the log should land somewhere the people it watches cannot alter.
 
 **Configuration history** is a dated record of what each resource's settings were over time. AWS Config is the AWS service for this. AWS documents that it records how resources were configured in the past so you can see how configurations change, and that recording needs setup: you choose resource types and a storage bucket. Each recorded state is a configuration item, and a resource's configuration history is the series of its configuration items. Config can also run rules that flag a resource as noncompliant when its settings break a condition you set. It is not something you get automatically like event history, and it is not free: AWS charges for each configuration item recorded and each rule evaluation.
 
-The two answer different questions. The audit log says who did what and when. Configuration history says what the settings actually were at each point, including changes that happened without an obvious API call to look for. Lesson 7.7 called the gap between intended and actual settings configuration drift; configuration history is how you see it in the cloud.
+The two answer different questions. The audit log says who did what and when. Configuration history says what the settings actually were at each point, including changes that happened without an obvious API call to look for. [Baselines, updates and server roles](lesson:windows-baselines) called the gap between intended and actual settings configuration drift; configuration history is how you see it in the cloud.
 
 ### Worked example: compare dated snapshots
 
@@ -257,7 +257,7 @@ NS-IAM-1  root                 PASS
 posture: 6 of 9 checks pass or are excepted on 2026-12-09
 ```
 
-The HTTPS rule on `sg-web` shows as an exception, approved by pwalsh until mid-2027: the portal is meant to be public. The SSH rule on `sg-admin` fails with no exception, so it needs a fix or a decision. The portal bucket's exception expired on December 1, so the failure is back, which is exactly what the expiry is for. The unencrypted database is still failing from Lesson 23.4. The last line is the score. Report the three failures by name, not the 6 of 9.
+The HTTPS rule on `sg-web` shows as an exception, approved by Pat Walsh (`pwalsh`) until mid-2027: the portal is meant to be public. The SSH rule on `sg-admin` fails with no exception, so it needs a fix or a decision. The portal bucket's exception expired on December 1, so the failure is back, which is exactly what the expiry is for. The unencrypted database is still failing from [Cloud storage and databases](lesson:cloud-storage). The last line is the score. Report the three failures by name, not the 6 of 9.
 
 ### Check your understanding
 
@@ -268,7 +268,7 @@ The HTTPS rule on `sg-web` shows as an exception, approved by pwalsh until mid-2
 
 ### The problem
 
-The snapshots showed that the open database rule existed between 15:00 and 17:00. jlee now needs the audit records: who added it, from which address, and whether anything else touched the research data in that window. They also want to know whether the local emulator from earlier lessons can produce those records for practice.
+The snapshots showed that the open database rule existed between 15:00 and 17:00. Jordan now needs the audit records: who added it, from which address, and whether anything else touched the research data in that window. They also want to know whether the local emulator from earlier lessons can produce those records for practice.
 
 ### What a CloudTrail record contains
 
@@ -363,7 +363,7 @@ python3 ct_read.py cloudtrail-sample.json
 16:40:12 user/jdoe                              198.51.100.10  RevokeSecurityGroupIngress     OK            cidrIp=0.0.0.0/0 fromPort=5432 groupId=sg-db
 ```
 
-The window now has names. At 15:03:40, `user/jdoe` called `AuthorizeSecurityGroupIngress` for port 5432 from `0.0.0.0/0`, from 198.51.100.10 with the AWS CLI, and at 16:40:12 the same user revoked it. jlee's 15:10 call was a read. In between, at 15:20:31, the vendor's `deployer-temp` role, in the research account (123456789012), tried to delete the research bucket's public access block and was denied. deployer-temp's own policy from Lesson 23.3 would have allowed this call; the denial came from a guardrail outside the role, such as a service control policy or a deny in the bucket policy, which is one more reason to review every layer. That failed attempt is worth more attention than the successful changes: nobody asked the vendor to touch that bucket. The `userIdentity.type` difference matters too: jdoe used a long-term IAM user key, which is the kind of credential Lesson 23.3 showed MFA conditions can miss.
+The window now has names. At 15:03:40, `user/jdoe` called `AuthorizeSecurityGroupIngress` for port 5432 from `0.0.0.0/0`, from 198.51.100.10 with the AWS CLI, and at 16:40:12 the same user revoked it. Jordan's 15:10 call was a read. In between, at 15:20:31, the vendor's `deployer-temp` role, in the research account (123456789012), tried to delete the research bucket's public access block and was denied. deployer-temp's own policy from [Cloud IAM policies](lesson:cloud-iam) would have allowed this call; the denial came from a guardrail outside the role, such as a service control policy or a deny in the bucket policy, which is one more reason to review every layer. That failed attempt is worth more attention than the successful changes: nobody asked the vendor to touch that bucket. The `userIdentity.type` difference matters too: Joe Doe (`jdoe`) used a long-term IAM user key, which is the kind of credential [Cloud IAM policies](lesson:cloud-iam) showed MFA conditions can miss.
 
 The picture reads the sample's 15:03:40 record field by field.
 
@@ -407,9 +407,9 @@ python3 al_read.py activity-sample.jsonl
 15:22:40 app:vendor-svc-EXAMPLE   192.0.2.44     microsoft.authorization/roleassignments/write              Succeeded.Created
 ```
 
-jdoe wrote an NSG rule at 15:05. Then the vendor's service principal (the identity an application signs in with in Microsoft Entra ID), identified by an application ID rather than a user name, created a role assignment in the research resource group at 15:22, which succeeded. That is the inherited Owner role from Lesson 23.3 being used. The audit log turns a policy finding into an incident question for pwalsh: what role assignment did the vendor create, and why?
+Joe wrote an NSG rule at 15:05. Then the vendor's service principal (the identity an application signs in with in Microsoft Entra ID), identified by an application ID rather than a user name, created a role assignment in the research resource group at 15:22, which succeeded. That is the inherited Owner role from [Cloud IAM policies](lesson:cloud-iam) being used. The audit log turns a policy finding into an incident question for Pat: what role assignment did the vendor create, and why?
 
-Notice what this log cannot show. In Lesson 23.3's model, a deny assignment stops `vendor-svc` from deleting the research storage account. If the vendor had tried, the Activity Log would hold nothing for that attempt. Azure Resource Manager checks deny assignments while it decides whether to allow a request, and Microsoft says the Activity Log is not an authentication or authorization audit log: a request that Azure Resource Manager rejects at that stage, before the operation starts, creates no entry, so it is not in the log, does not trigger Activity Log alerts and does not reach a diagnostic setting. CloudTrail differs here: the vendor's refused `DeletePublicAccessBlock` above is in the trail, with `errorCode` `AccessDenied`. On Azure, an Activity Log that shows no refused attempts is not evidence that nobody tried.
+Notice what this log cannot show. In [Cloud IAM policies](lesson:cloud-iam)'s model, a deny assignment stops `vendor-svc` from deleting the research storage account. If the vendor had tried, the Activity Log would hold nothing for that attempt. Azure Resource Manager checks deny assignments while it decides whether to allow a request, and Microsoft says the Activity Log is not an authentication or authorization audit log: a request that Azure Resource Manager rejects at that stage, before the operation starts, creates no entry, so it is not in the log, does not trigger Activity Log alerts and does not reach a diagnostic setting. CloudTrail differs here: the vendor's refused `DeletePublicAccessBlock` above is in the trail, with `errorCode` `AccessDenied`. On Azure, an Activity Log that shows no refused attempts is not evidence that nobody tried.
 
 ### Worked example: what the emulator can show
 
@@ -466,7 +466,7 @@ You do not need an AWS account for this course, and nothing here asks you to ope
 
 ### Check your understanding
 
-5. Explain to jlee which record in the CloudTrail sample should worry them most, and why.
+5. Explain to Jordan which record in the CloudTrail sample should worry them most, and why.
 6. A colleague sees the emulator report the trail as logging but finds no log files. Explain why.
 7. What field tells you a CloudTrail call failed, and when is it present?
 
@@ -484,7 +484,7 @@ You do not need an AWS account for this course, and nothing here asks you to ope
 
 ## Try it
 
-This exercise takes about 40 minutes, plus about 30 for the optional Part 8. Work in `~/m23lab/logging`, the folder the worked examples filled. Parts 1, 2, 4 and 5 use `cloudtrail-sample.json`, `ct_read.py`, `inventory.json`, `exceptions.json` and `posture.py`; Part 3 uses `config/` and `confighist.py`; Part 7 uses `cloudtrail-sample.json` and `~/sigma-venv` (Before you start). If any of them is missing, rerun the worked examples' blocks in order (the snapshot block, the posture block and the CloudTrail block); each rewrites its own files, so rerunning is safe. No part needs the Lesson 23.3 venv or sudo. Only Part 8 needs the network: it runs in Azure Cloud Shell in your browser, not in WSL, and needs none of these files.
+This exercise takes about 40 minutes, plus about 30 for the optional Part 8. Work in `~/m23lab/logging`, the folder the worked examples filled. Parts 1, 2, 4 and 5 use `cloudtrail-sample.json`, `ct_read.py`, `inventory.json`, `exceptions.json` and `posture.py`; Part 3 uses `config/` and `confighist.py`; Part 7 uses `cloudtrail-sample.json` and `~/sigma-venv` (Before you start). If any of them is missing, rerun the worked examples' blocks in order (the snapshot block, the posture block and the CloudTrail block); each rewrites its own files, so rerunning is safe. No part needs the [Cloud IAM policies](lesson:cloud-iam) venv or sudo. Only Part 8 needs the network: it runs in Azure Cloud Shell in your browser, not in WSL, and needs none of these files.
 
 **Part 1: List the failed calls**
 
@@ -598,9 +598,9 @@ If it differs: if nothing prints, the `grep` pattern is mistyped; rerun without 
 
 **Part 5: Decide on the renewal**
 
-Purpose: practise the reviewer's decision: renew an expired exception on purpose, on a labeled copy, rather than silence the check.
+Purpose: practice the reviewer's decision: renew an expired exception on purpose, on a labeled copy, rather than silence the check.
 
-Do: suppose pwalsh confirms on July 1, 2027 that the portal must stay public over HTTPS. The block below runs a short Python program fed from a heredoc (`python3 -` reads the program from standard input). It writes `exceptions-renewed.json`, a copy of `exceptions.json` with the `sg-web` exception renewed to December 31, 2027 and a new reason, then reruns the July 1 check with the copy. The original `exceptions.json` is not changed.
+Do: suppose Pat confirms on July 1, 2027 that the portal must stay public over HTTPS. The block below runs a short Python program fed from a heredoc (`python3 -` reads the program from standard input). It writes `exceptions-renewed.json`, a copy of `exceptions.json` with the `sg-web` exception renewed to December 31, 2027 and a new reason, then reruns the July 1 check with the copy. The original `exceptions.json` is not changed.
 
 **Linux**
 
@@ -639,12 +639,12 @@ If it differs: if `sg-web` still fails, check that the block printed `wrote exce
 
 **Part 6: Write the finding and the gap**
 
-Purpose: practise the reviewer's writing, which is what pwalsh and jlee will act on.
+Purpose: practice the reviewer's writing, which is what Pat and Jordan will act on.
 
 Do: in a text editor, write three short items in your own words, using only the outputs in this lesson as evidence:
 
 - A finding for `sg-admin`: the rule ID, the evidence line from `posture.py`, the risk in one sentence, and the fix (remove the rule or narrow it to a named admin range), or an exception request naming an owner, a reason and an expiry.
-- A renewal note for the `sg-web` exception that pwalsh could sign: owner, reason, new expiry, and what you will check before it expires.
+- A renewal note for the `sg-web` exception that Pat could sign: owner, reason, new expiry, and what you will check before it expires.
 - One report sentence about whether `vendor-ci` read objects in `ns-research-example` on December 8. The CloudTrail sample holds management events only.
 
 Expected: three items of two to four sentences each. The third says reads were not logged, not that they did not happen.
@@ -658,10 +658,10 @@ Purpose: turn the CloudTrail finding into a detection rule, and test it against 
 Do: the snapshots and the audit log found the open database rule after the fact. A rule over CloudTrail would raise it when it happens. The block writes that rule in Sigma and tests it the way [Writing rules: Sigma and YARA](lesson:sigma-and-yara) did: sigma-cli's SQLite backend converts the rule into a query, and `sigmasql.py` loads the sample records into a table in memory, runs the query and grades each record. Three things are new here:
 
 - The log source. `product: aws` with `service: cloudtrail` is what the public SigmaHQ rule repository uses for CloudTrail rules, and its rules name nested fields with dots, as `requestParameters.cidrIp` does here.
-- Nested fields. A CloudTrail record is nested JSON and a SQL table is flat. This `sigmasql.py` is Lesson 15.4's loader with two changes, both stated in its docstring. It flattens each record, so the value at `requestParameters` then `cidrIp` goes into a column named `requestParameters.cidrIp`, and it prints the columns you name on the command line. The backend does not flatten anything: it only writes the dotted name into the query, inside backquotes. In a real SIEM the log pipeline does this job, and the field names it produces decide whether a rule can match.
+- Nested fields. A CloudTrail record is nested JSON and a SQL table is flat. This `sigmasql.py` is [Writing rules: Sigma and YARA](lesson:sigma-and-yara)'s loader with two changes, both stated in its docstring. It flattens each record, so the value at `requestParameters` then `cidrIp` goes into a column named `requestParameters.cidrIp`, and it prints the columns you name on the command line. The backend does not flatten anything: it only writes the dotted name into the query, inside backquotes. In a real SIEM the log pipeline does this job, and the field names it produces decide whether a rule can match.
 - The samples. A short Python program splits `cloudtrail-sample.json` into `ct-pos.jsonl`, the one record that must alert (EXAMPLE-0002, the rule opened to `0.0.0.0/0`), and `ct-neg.jsonl`, the other four, which must not.
 
-Version 1 looks for an EC2 call that names `0.0.0.0/0`. Before you read the output, predict which of the four negative records it gets wrong. Version 2 adds one line. Then write a note of three or four sentences for jlee: whether version 2 is ready for a real trail, the evidence, and what this test does not prove.
+Version 1 looks for an EC2 call that names `0.0.0.0/0`. Before you read the output, predict which of the four negative records it gets wrong. Version 2 adds one line. Then write a note of three or four sentences for Jordan: whether version 2 is ready for a real trail, the evidence, and what this test does not prove.
 
 **Linux**
 
@@ -801,11 +801,11 @@ If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive t
 
 **Part 8: Find your own change in the Azure Activity Log (optional, in the cloud)**
 
-**Purpose:** Everything above used records written by hand. Here you make the same kind of change in a real Azure subscription, open a database port to the internet and close it again, then read what the Activity Log kept: who, from where, what, the result, and the rule itself. You also see what a refused request leaves behind.
+Purpose: Everything above used records written by hand. Here you make the same kind of change in a real Azure subscription, open a database port to the internet and close it again, then read what the Activity Log kept: who, from where, what, the result, and the rule itself. You also see what a refused request leaves behind.
 
-**Before you do it:** this part is optional and needs an Azure for Students subscription; the PC & lab setup page "Azure for Students" lists who can get one and its limits (no credit card, $100 of credit for 12 months, full-time students at an accredited, degree-granting school, 18 or older). Without one, read the outputs below and in Check your answers. The part creates only an empty resource group and a network security group (NSG) that nothing is attached to. Azure's public retail price list (prices.azure.com) had no meter for network security groups on December 14, 2026; still, check your credit in the portal afterwards. Step 4 deletes everything. Part 8 ran on December 14, 2026 in Azure Cloud Shell (Bash, Azure CLI 2.91.0).
+**Before you do it:** this part is optional and needs an Azure for Students subscription; the PC & lab setup page "Azure for Students" lists who can get one and its limits (no credit card, $100 of credit for 12 months, full-time students at an accredited, degree-granting school, 18 or older). Without one, read the outputs below and in Check your answers. The part creates only an empty resource group and a network security group (NSG) that nothing is attached to. Azure's public retail price list (prices.azure.com) had no meter for network security groups on December 14, 2026; still, check your credit in the portal afterward. Step 4 deletes everything. Part 8 ran on December 14, 2026 in Azure Cloud Shell (Bash, Azure CLI 2.91.0).
 
-**Do:**
+Do:
 
 1. Sign in at https://portal.azure.com with your school account, click the Cloud Shell icon (`>_`) in the top bar, choose **Bash**, then **No storage account required**, pick the **Azure for Students** subscription and **Apply**. That is an ephemeral session: no storage account to pay for, and its files are deleted when the session ends. Every **Linux** block in this part runs in that Cloud Shell window.
 
@@ -893,9 +893,9 @@ false
 
 Then close the Cloud Shell window; the ephemeral session and `al.json` go with it. In the portal, **Cost Management** under your subscription shows your remaining credit.
 
-**Expected:** `Succeeded` three times, the priority error, and later a timeline of eight rule events, one request body that names `0.0.0.0/0` and port `5432`, and `false` at the end.
+Expected: `Succeeded` three times, the priority error, and later a timeline of eight rule events, one request body that names `0.0.0.0/0` and port `5432`, and `false` at the end.
 
-**If it differs:** `jq length` printing `0` or a short timeline means the events haven't arrived yet: wait and rerun step 3. `RequestDisallowedByPolicy` means `LOC` isn't one of your allowed regions. If Cloud Shell restarted between steps, `START` is gone: use `--offset 1h` in place of `--start-time "$START"`. If `az group exists` prints `true`, the delete is still running: run it again in a minute, or delete `rg-ns-m23` in the portal.
+If it differs: `jq length` printing `0` or a short timeline means the events haven't arrived yet: wait and rerun step 3. `RequestDisallowedByPolicy` means `LOC` isn't one of your allowed regions. If Cloud Shell restarted between steps, `START` is gone: use `--offset 1h` in place of `--start-time "$START"`. If `az group exists` prints `true`, the delete is still running: run it again in a minute, or delete `rg-ns-m23` in the portal.
 
 ## Summary
 
@@ -914,7 +914,7 @@ Then close the Cloud Shell window; the ephemeral session and `al.json` go with i
 
 ## Check your answers
 
-1. **The audit log answers who did it; configuration history answers what the setting was.** The snapshots showed the rule existed; only the audit record names jdoe and the exact time.
+1. **The audit log answers who did it; configuration history answers what the setting was.** The snapshots showed the rule existed; only the audit record names `jdoe` and the exact time.
 2. **Event history holds management events only.** Reading an object is a data event, recorded only by a trail or event data store configured for it.
 3. **Its expiry date had passed.** The exception ended on December 1 and the check ran on December 9, so the failure returned.
 4. **So the exception cannot hide a different open port.** An exception for the whole group would also have hidden an SSH rule added later.
@@ -926,7 +926,7 @@ Then close the Cloud Shell window; the ephemeral session and `al.json` go with i
 
 **Part 1.** The run printed one line: `15:20:31 assumed-role/deployer-temp/vendor-ci ... DeletePublicAccessBlock AccessDenied bucketName=ns-research-example`. **Failed calls are a short, high-value list.** Denied attempts against sensitive resources deserve a question to the caller's owner even when nothing changed.
 
-**Part 2.** The run printed `FAIL port 443 open to 0.0.0.0/0 (exception expired 2027-06-30)` and 5 of 9 passing. **The HTTPS exception expired, so the finding returned.** pwalsh should renew it with a new expiry if the portal is still meant to be public; the check should not be silenced.
+**Part 2.** The run printed `FAIL port 443 open to 0.0.0.0/0 (exception expired 2027-06-30)` and 5 of 9 passing. **The HTTPS exception expired, so the finding returned.** Pat should renew it with a new expiry if the portal is still meant to be public; the check should not be silenced.
 
 **Part 3.** The run printed `no change`. **The open rule existed at 16:00 but not at either end, so the wider comparison missed it.** Snapshots spaced further apart than a change's lifetime cannot see it; the audit log still records it.
 
@@ -934,9 +934,9 @@ Then close the Cloud Shell window; the ephemeral session and `al.json` go with i
 
 **Part 5.** **Renewal is a recorded decision, not a change to the check.** The run printed `wrote exceptions-renewed.json`, then `EXCEPTION (pwalsh until 2027-12-31)` for `sg-web` and `posture: 6 of 9 checks pass or are excepted on 2027-07-01`, one more than Part 2's 5 of 9. The other failures stay, because the exception matches only its rule, resource and port.
 
-**Part 6.** Sample answers. Finding: NS-NET-1 on `sg-admin`; evidence `FAIL port 22 open to 0.0.0.0/0` with no exception on 2026-12-09; risk: SSH on the admin group can be reached from any internet address, so anyone can try credentials against it; fix: remove the rule or limit it to the admin range, or file an exception with an owner, a reason and an expiry. Renewal: NS-NET-1, `sg-web`, port 443, owner pwalsh, reason public portal over HTTPS, new expiry 2027-12-31; before then, confirm the portal is still public and only 443 is open. Report sentence: "The records reviewed do not show whether vendor-ci read objects in ns-research-example on December 8: they hold management events only, and object reads are data events." **Not logged is not the same as not happening.**
+**Part 6.** Sample answers. Finding: NS-NET-1 on `sg-admin`; evidence `FAIL port 22 open to 0.0.0.0/0` with no exception on 2026-12-09; risk: SSH on the admin group can be reached from any internet address, so anyone can try credentials against it; fix: remove the rule or limit it to the admin range, or file an exception with an owner, a reason and an expiry. Renewal: NS-NET-1, `sg-web`, port 443, owner `pwalsh`, reason public portal over HTTPS, new expiry 2027-12-31; before then, confirm the portal is still public and only 443 is open. Report sentence: "The records reviewed do not show whether vendor-ci read objects in ns-research-example on December 8: they hold management events only, and object reads are data events." **Not logged is not the same as not happening.**
 
-**Part 7.** **Version 1 alerted on the fix.** The run printed `FAIL  negative 2026-12-08T16:40:12Z  RevokeSecurityGroupIngress  0.0.0.0/0` and `1 failed`: jdoe's revoke names the same range because it removes that rule. Version 2 also tests `eventName` and printed `0 failed`. SigmaHQ's published security group rule alerts on authorize and revoke calls alike and lists administrators closing unused ports among its false positives, so this is a known trade: the narrow rule is quieter and sees less. A sample note: "sg-open-v2 passes its one positive and four negatives, so its logic is right for these five records. It is not ready for a real trail. Next step: capture one real AuthorizeSecurityGroupIngress record from a test account, fix the field path to match it, and test again." What the pass does not prove:
+**Part 7.** **Version 1 alerted on the fix.** The run printed `FAIL  negative 2026-12-08T16:40:12Z  RevokeSecurityGroupIngress  0.0.0.0/0` and `1 failed`: Joe's revoke names the same range because it removes that rule. Version 2 also tests `eventName` and printed `0 failed`. SigmaHQ's published security group rule alerts on authorize and revoke calls alike and lists administrators closing unused ports among its false positives, so this is a known trade: the narrow rule is quieter and sees less. A sample note: "sg-open-v2 passes its one positive and four negatives, so its logic is right for these five records. It is not ready for a real trail. Next step: capture one real AuthorizeSecurityGroupIngress record from a test account, fix the field path to match it, and test again." What the pass does not prove:
 
 - Five made-up records test the rule's logic, not its fit to a real account. The sample's flat `requestParameters` was written for reading; a real record may nest the address range more deeply, and this course has not captured one to compare.
 - The loader did the flattening. Your SIEM's pipeline may name the fields differently.

@@ -7,6 +7,27 @@ Lesson source in Markdown, one file per lesson, following the Lesson Standard:
 `lessons/<module folder>/<file id>-<lesson id>.md` with YAML front matter (id, title, module, uses, concepts, minutes, status, verified).
 Cross-lesson links use `[text](lesson:<id>)`; the build pipeline (not written yet) must resolve them to real file links.
 
+## The Northstar cast
+Six logins come back all through the course. Each one is one person, with one role and one pronoun. Don't give a cast login to anyone else.
+
+| Login | Person | Pronoun | Role |
+|---|---|---|---|
+| `dana` | Dana | she | Research lead; owns the research data |
+| `jlee` | Jordan Lee | they | Security analyst (SOC) |
+| `jdoe` | Joe Doe | he | IT administrator; runs the portal and wrote much of its code |
+| `pwalsh` | Pat Walsh | she | Security lead; runs incidents, the risk register and exceptions |
+| `mpatel` | Maya Patel | she | Researcher in Dana's group |
+| `tgray` | Theo Gray | he | Researcher in the marine group |
+
+Supporting: `avega` Ana Vega (she, junior analyst, from March 2027), `mchen` Mei Chen (she, contract scientist), `kokafor` Kofi Okafor (he, runs the Cold Store), `rmorales` Rosa Morales (she, legal), `mallory` Mallory (she, the attacker's account in Module 21).
+
+How to write them:
+- First mention on a page: Jordan Lee (`jlee`). After that: Jordan.
+- When you mean the account and not the person ("signed in as", "the ... account", a table cell, a value in output), write the login in code: `jlee`.
+- Never start a sentence with a login, and never write a login in prose outside code.
+- Admin accounts such as `jdoe-t0` are accounts, so they are always in code.
+- `tools/build/test_lessons.py` checks for bare logins.
+
 ## tools/curriculum/
 - `curriculum_map.py`: v2 source map (missions, topics, cards, new concepts, splits). THE source of the map: add or change a lesson here.
 - `restructure.py`: turns v2 into v3 (Parts > Modules > Lessons, permanent slugs). Run: `python restructure.py` -> writes `curriculum_v3.json`. `python restructure.py --check` compares and writes nothing; test_all runs it, so a hand edit of curriculum_v3.json fails the map check.
@@ -36,7 +57,7 @@ One command does everything: `python test_all.py` (map, lessons, render, package
   - `[text](lesson:<id>)` becomes `[text](path) (Lesson N)`; a link to an unwritten lesson becomes plain text "text (Lesson N, not yet written)".
   - `build/lesson_paths.json` records every path a lesson has had; renumbered lessons keep old paths through `documentAliases`.
   - Never deletes files; stale files in Lessons are reported (exit code 2).
-- `test_lessons.py`: 17 tests of every lesson against the map and the Lesson Standard.
+- `test_lessons.py`: tests of every lesson against the map, the Lesson Standard and the house style (class `HouseStyle`: American spelling, cast names, title links, one Try it layout, quiz wording). Run only the style checks with `test_lessons.py HouseStyle`.
 - `review_status.py`: prints each module's Phase 4 review state (NOT STARTED, IN REVIEW, OPEN, FOR OWNER, READY, SIGNED OFF), derived from lesson statuses and `reviews/phase4/` records. Writes nothing. Added by the November 19, 2026 audit, with two ReviewRecords tests (sign-off order; VERIFY LATER must be none).
 - `facts_due.py`: the perishable facts register (`reviews/facts-register.json`): sentences that go out of date on their own (newest KB, exam codes, draft standards, "as of" lines, end-of-support dates), the day each was checked and the day to look again. `python facts_due.py` reports what is due; `--seed` adds new ones; `--mark KEY` records a recheck. Writes nothing unless asked. Added November 20, 2026.
 - `tracklib.py` and `tracks_select.py` (Phase 5, November 20, 2026): role tracks. `python tracks_select.py` chooses the SOC analyst, IT or systems administrator and GRC analyst tracks from every lesson's front-matter concepts and uses lines (never titles) and writes `build/tracks.json`; `--check` compares and writes nothing. The Missions a track keeps come from each mission.md's own "Before you start" section. build.py validates the file with tracklib (unknown or repeated lesson ids, prerequisites out of order, Module 1 not first, work role ids not in Lesson 1.2, Mission decisions or skipped-module notes out of step), sums each track's minutes from the lessons' minutes lines and writes it into `App/course-v3.js`; the app shows it under Role tracks.

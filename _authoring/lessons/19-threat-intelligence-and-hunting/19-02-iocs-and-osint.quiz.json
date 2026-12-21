@@ -66,7 +66,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What should jlee do?",
+        "prompt": "What should `jlee` do?",
         "options": [
           "Ask RSX for permission, or give the vendor only Northstar's own detections",
           "Relabel the report TLP:GREEN so the vendor can receive it",
@@ -128,7 +128,7 @@
           "time_first",
           "time first"
         ],
-        "explanation": "time_first and time_last are seconds since 1970 in UTC, as sensors saw the answer."
+        "explanation": "`time_first` and time_last are seconds since 1970 in UTC, as sensors saw the answer."
       }
     ],
     "STIX and TAXII": [
@@ -280,7 +280,7 @@
           "A Python traceback and no list"
         ],
         "answer": 2,
-        "explanation": "mismatched input '.113' expecting ']'."
+        "explanation": "`mismatched input '.113' expecting ']'`."
       },
       {
         "type": "choice",
@@ -318,7 +318,7 @@
           "Verisign, with 200"
         ],
         "answer": 0,
-        "explanation": "rdap.arin.net."
+        "explanation": "`rdap.arin.net`."
       },
       {
         "type": "choice",
@@ -330,7 +330,7 @@
           "APNIC, with 404"
         ],
         "answer": 3,
-        "explanation": "rdap.apnic.net."
+        "explanation": "`rdap.apnic.net`."
       },
       {
         "type": "choice",
@@ -373,7 +373,7 @@
       {
         "type": "self",
         "prompt": "Write your note to the vendor.",
-        "expected": "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: jlee, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. jlee will follow up with RSX on November 16, 2026.",
+        "expected": "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: `jlee`, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. Jordan (`jlee`) will follow up with RSX on November 16, 2026.",
         "explanation": "Own data out, RSX data held, a request with a date."
       }
     ],

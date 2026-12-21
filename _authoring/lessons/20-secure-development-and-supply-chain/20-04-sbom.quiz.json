@@ -4,7 +4,7 @@
     "SBOM and dependencies": [
       {
         "type": "choice",
-        "prompt": "requirements.in names one package. Why does the SBOM list five?",
+        "prompt": "The file `requirements.in` names one package. Why does the SBOM list five?",
         "options": [
           "Four came with requests as its dependencies",
           "The generator adds four placeholder entries",
@@ -54,7 +54,7 @@
     "Lockfiles and builds": [
       {
         "type": "choice",
-        "prompt": "pip printed Expected and Got hashes and stopped. What two explanations should jdoe check?",
+        "prompt": "The command `pip` printed Expected and Got hashes and stopped. What two explanations should `jdoe` check?",
         "options": [
           "The network dropped, or PyPI was down",
           "pip is too old, or the venv is broken",
@@ -86,7 +86,7 @@
           "The SBOM generator"
         ],
         "answer": 2,
-        "explanation": "pip-audit looks advisories up by name and version."
+        "explanation": "The command `pip-audit` looks advisories up by name and version."
       }
     ]
   },
@@ -160,7 +160,7 @@
           "pip reached PyPI over the network"
         ],
         "answer": 1,
-        "explanation": "--no-deps switches off the completeness check."
+        "explanation": "The option `--no-deps` switches off the completeness check."
       }
     ],
     "Part 3: Platform-specific components": [
@@ -266,8 +266,8 @@
       },
       {
         "type": "self",
-        "prompt": "Write your gap note to dana.",
-        "expected": "dana, the SBOM for portal-export 1.4.0 lists five components, requests 2.32.3 (direct) and four transitive, each with a purl and the SHA-256 of the exact wheel. It describes one build: Python 3.12 on 64-bit Linux. A build on another Python version or platform ships a different charset-normalizer wheel that this SBOM doesn't cover. Known unknowns: the dependency edges were written by our generator, not read from each package's metadata, and the export service's own code isn't broken down. Missing fields the 2026 minimum elements ask for: SBOM author and signature, tool name and version, generation context, and each component's producer and license. Before release, I'd generate the SBOM with a real tool inside the release build, once per platform, and fill those fields.",
+        "prompt": "Write your gap note to `dana`.",
+        "expected": "Dana (`dana`), the SBOM for portal-export 1.4.0 lists five components, requests 2.32.3 (direct) and four transitive, each with a purl and the SHA-256 of the exact wheel. It describes one build: Python 3.12 on 64-bit Linux. A build on another Python version or platform ships a different charset-normalizer wheel that this SBOM doesn't cover. Known unknowns: the dependency edges were written by our generator, not read from each package's metadata, and the export service's own code isn't broken down. Missing fields the 2026 minimum elements ask for: SBOM author and signature, tool name and version, generation context, and each component's producer and license. Before release, I'd generate the SBOM with a real tool inside the release build, once per platform, and fill those fields.",
         "explanation": "Coverage, known unknowns, missing fields, next step."
       }
     ]

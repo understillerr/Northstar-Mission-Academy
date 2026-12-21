@@ -138,7 +138,7 @@
       },
       {
         "type": "choice",
-        "prompt": "diff prints lines instead of MATCH. Why?",
+        "prompt": "The command `diff` prints lines instead of MATCH. Why?",
         "options": [
           "The README's command isn't the one that made expected.txt",
           "The sample file changed after Part 2 was run",
@@ -160,7 +160,7 @@
           "README.md"
         ],
         "answer": 2,
-        "explanation": "expected.txt still reports OK."
+        "explanation": "The file `expected.txt` still reports OK."
       },
       {
         "type": "fill",
@@ -185,7 +185,7 @@
       },
       {
         "type": "choice",
-        "prompt": "sample/notes.txt shows OK after the edit. Why?",
+        "prompt": "The file `sample/notes.txt` shows OK after the edit. Why?",
         "options": [
           "The edit added a blank line, which sha256sum ignores",
           "sha256sum checks only the first line of each file",

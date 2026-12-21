@@ -28,7 +28,7 @@
       },
       {
         "type": "choice",
-        "prompt": "freezer01's setpoint publish under MQTT 3.1.1 returned rc 0. Did it work?",
+        "prompt": "`freezer01`'s setpoint publish under MQTT 3.1.1 returned rc 0. Did it work?",
         "options": [
           "No: it was dropped silently; watch the broker's log for such attempts",
           "Yes: rc 0 means the broker accepted the publish and delivered it",
@@ -61,7 +61,7 @@
           "0",
           "zero"
         ],
-        "explanation": "rc 0: the client cannot tell."
+        "explanation": "`rc 0`: the client cannot tell."
       },
       {
         "type": "choice",
@@ -93,13 +93,13 @@
         "type": "choice",
         "prompt": "What did the dashboard's coldstore/# subscription receive?",
         "options": [
-          "freezer01's temp and kokafor's setpoint of -80.0",
+          "freezer01's temp and `kokafor`'s setpoint of -80.0",
           "Nothing, since coldstore/# is not in its rule",
           "Only coldstore/freezer01/temp FAKE:-79.9",
           "Every message on every coldstore topic"
         ],
         "answer": 2,
-        "explanation": "Not kokafor's setpoint."
+        "explanation": "Not `kokafor`'s setpoint."
       },
       {
         "type": "choice",
@@ -123,7 +123,7 @@
           "Connection refused by the broker"
         ],
         "answer": 2,
-        "explanation": "dashboard -> setpoint, MQTT v5 QoS 1: rc 0, Warning: Publish 1 failed: Not authorized."
+        "explanation": "`dashboard -> setpoint, MQTT v5 QoS 1: rc 0, Warning: Publish 1 failed: Not authorized`."
       }
     ],
     "Part 3: Audit a vendor image with a different layout": [
@@ -173,7 +173,7 @@
     "Part 4: Write the install decision": [
       {
         "type": "self",
-        "prompt": "pwalsh asks whether door-2.3.img may be installed on the cold-room door controller this week. Write a reply of four to six sentences: your decision, each check you ran and what it showed, what Polar Facilities (FAKE) must deliver before you look again, and who must accept the risk if the site wants it installed anyway.",
+        "prompt": "Pat (`pwalsh`) asks whether door-2.3.img may be installed on the cold-room door controller this week. Write a reply of four to six sentences: your decision, each check you ran and what it showed, what Polar Facilities (FAKE) must deliver before you look again, and who must accept the risk if the site wants it installed anyway.",
         "expected": "**Do not install; hold the image and go back to the vendor.** A reply that works: \"door-2.3.img must not be installed. It has no signature, so our install check rejected it and we cannot tell who built it or whether it was changed. Unpacked at offset 4096, it holds a support password in /www/cgi-bin/support.cgi, and its updater fetches new images over plain HTTP, from an address in /etc/updater.conf, with no signature check. Polar Facilities (FAKE) must send an image signed with a key our controllers already trust, with the password removed and an update path that verifies before it installs. If the site wants it installed sooner, the risk owner for the cold store must accept that in writing, with an end date.\" Every sentence points to a line of Part 3's output.",
         "explanation": "Tie every claim to a line of Part 3's output: which check, which file, which line."
       },

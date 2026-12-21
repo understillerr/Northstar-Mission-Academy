@@ -174,7 +174,7 @@
      "Multicast"
     ],
     "answer": 0,
-    "explanation": "fd00::/8 sits inside fc00::/7, the unique local range."
+    "explanation": "`fd00::/8` sits inside fc00::/7, the unique local range."
    }
   ],
   "Part 3: Calculate a subnet by hand": [
@@ -306,7 +306,7 @@
      "Link-local"
     ],
     "answer": 3,
-    "explanation": "fe80::/10 is IPv6 link-local."
+    "explanation": "`fe80::/10` is IPv6 link-local."
    },
    {
     "type": "self",

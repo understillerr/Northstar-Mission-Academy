@@ -25,7 +25,7 @@ An EDR alert is the last step of a long chain: something happened on the host, a
 
 Windows gives security products a fixed set of places to watch from. A few are in the monitored program's own memory, where they are easy to install and easy to remove. Most are in the kernel, registered through interfaces Microsoft documents: notifications when a process starts or a handle opens, filters on every file and named pipe operation, and filters in the network stack. This lesson looks at each from the defender's side, on a real Windows 11 lab machine: what the mechanism reports, what you can check on your own host, and where its view ends.
 
-It's December 2026, and pwalsh has asked jlee a direct question before Northstar renews its endpoint contract: "If something runs on a laptop, what exactly do we see, and how do we know the agent is still looking?" This lesson answers the first half. Lesson 14.10 answers the second.
+It's December 2026, and Pat Walsh (`pwalsh`) has asked Jordan Lee (`jlee`) a direct question before Northstar renews its endpoint contract: "If something runs on a laptop, what exactly do we see, and how do we know the agent is still looking?" This lesson answers the first half. [Protecting the sensor](lesson:protecting-the-sensor) answers the second.
 
 ## Before you start
 
@@ -34,7 +34,7 @@ It's December 2026, and pwalsh has asked jlee a direct question before Northstar
 - Recall from [Endpoint protection and application control](lesson:endpoint-protection): Microsoft Defender Antivirus, its real-time protection and tamper protection, and the event IDs it writes.
 - Recall from [The kernel boundary](lesson:kernel-and-syscalls): user mode and kernel mode, and the system call, the one door a program uses to ask the kernel for anything.
 
-The worked examples run in an Administrator PowerShell on the Windows 11 lab VM from Lesson 1.7, with Sysmon installed as Lesson 7.5 shows and the network cable disconnected; take a snapshot first. No block changes a setting that outlives the block: the lab Run value and the lab pipe are removed again, and Notepad is closed. The course's run was on December 5, 2026, on Win11-Eval (Windows 11 Pro build 26300, 1 vCPU) with Microsoft Defender Antivirus (platform 4.18.26100.4, tamper protection on) and Sysmon 15.22 using the lab configuration `C:\NorthstarLab\sysmonconfig-export.xml`. The blocks ran through VirtualBox's guest control as the domain administrator, `NSLAB\Administrator`, at high integrity; times are the VM's clock. Your counts, process IDs and times will differ. If you have no Windows VM, read the outputs here and do Try it, which runs in WSL2 on the run's own data.
+The worked examples run in an Administrator PowerShell on the Windows 11 lab VM from [Building a safe practice lab](lesson:practice-lab), with Sysmon installed as [Windows logging and Sysmon](lesson:windows-logging) shows and the network cable disconnected; take a snapshot first. No block changes a setting that outlives the block: the lab Run value and the lab pipe are removed again, and Notepad is closed. The course's run was on December 5, 2026, on Win11-Eval (Windows 11 Pro build 26300, 1 vCPU) with Microsoft Defender Antivirus (platform 4.18.26100.4, tamper protection on) and Sysmon 15.22 using the lab configuration `C:\NorthstarLab\sysmonconfig-export.xml`. The blocks ran through VirtualBox's guest control as the domain administrator, `NSLAB\Administrator`, at high integrity; times are the VM's clock. Your counts, process IDs and times will differ. If you have no Windows VM, read the outputs here and do Try it, which runs in WSL2 on the run's own data.
 
 ## What you'll be able to do
 
@@ -48,7 +48,7 @@ The worked examples run in an Administrator PowerShell on the Windows 11 lab VM 
 
 ### The problem
 
-pwalsh's question starts with a simpler one: where does an EDR sit? The marketing answer is "everywhere". The real answer is a short list of places, and each one sees a different slice of the host. The first place on the list, and the oldest, is inside the monitored program itself.
+Pat's question starts with a simpler one: where does an EDR sit? The marketing answer is "everywhere". The real answer is a short list of places, and each one sees a different slice of the host. The first place on the list, and the oldest, is inside the monitored program itself.
 
 ### The parts of an EDR
 
@@ -147,7 +147,7 @@ A **kernel callback** is a routine a driver registers with Windows so that the k
 - **Image loads.** `PsSetLoadImageNotifyRoutine` calls a routine whenever an image is mapped into memory: a driver, an EXE or a DLL. Microsoft's callback page says it runs after the image is mapped and before its entry point runs, and that the process ID is zero when the image is a driver.
 - **Registry operations.** A registry filtering driver registers a callback with `CmRegisterCallbackEx` and is told about each registry operation before the configuration manager processes it. Microsoft's page says such a driver can handle the operation itself, redirect it, or change its result.
 
-These callbacks see the action itself, not a program's description of it, so code in user mode can't skip them by avoiding `ntdll.dll`. They aren't unlimited. They report these kinds of event, not every operation one process performs on another's memory, which Lesson 14.10's Threat-Intelligence provider covers. They depend on the kernel staying trustworthy, which is why Windows guards which drivers may load, also in Lesson 14.10. And the product still has to keep and forward what the callbacks report, so the agent's own filtering decides what you see.
+These callbacks see the action itself, not a program's description of it, so code in user mode can't skip them by avoiding `ntdll.dll`. They aren't unlimited. They report these kinds of event, not every operation one process performs on another's memory, which [Protecting the sensor](lesson:protecting-the-sensor)'s Threat-Intelligence provider covers. They depend on the kernel staying trustworthy, which is why Windows guards which drivers may load, also in [Protecting the sensor](lesson:protecting-the-sensor). And the product still has to keep and forward what the callbacks report, so the agent's own filtering decides what you see.
 
 ### Sysmon is a callback driver
 
@@ -217,7 +217,7 @@ Name Count
 08:42:33 12 EventType: DeleteValue | Image: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe | TargetObject: HKU\.DEFAULT\Software\Microsoft\Windows\CurrentVersion\Run\NorthstarLabTest
 ```
 
-Every action reached the kernel's callbacks; the configuration decided what was kept. `ProcessCreate exclude` keeps every new process except 493 known noisy ones, so Notepad's creation is event 1, with PowerShell as its parent. `RegistryEvent include` keeps only changes under the 515 listed keys, and the Run key is one of them, so the value's creation is event 13 (`SetValue`) and its deletion event 12 (`DeleteValue`). Notepad's exit left no event 5, because `ProcessTerminate include` lists only nine programs. `ProcessAccess include` has three rules, so a handle to most processes is never logged: the object callback saw it, and the configuration discarded it. Lesson C.3 adds a rule for exactly that reason.
+Every action reached the kernel's callbacks; the configuration decided what was kept. `ProcessCreate exclude` keeps every new process except 493 known noisy ones, so Notepad's creation is event 1, with PowerShell as its parent. `RegistryEvent include` keeps only changes under the 515 listed keys, and the Run key is one of them, so the value's creation is event 13 (`SetValue`) and its deletion event 12 (`DeleteValue`). Notepad's exit left no event 5, because `ProcessTerminate include` lists only nine programs. `ProcessAccess include` has three rules, so a handle to most processes is never logged: the object callback saw it, and the configuration discarded it. [Credential dumping from LSASS](lesson:credential-dumping-from-lsass) adds a rule for exactly that reason.
 
 The run's key path starts `HKU\.DEFAULT`, not your own security identifier, because the course's run had no user profile loaded; that is also why the block creates the Run key when it's missing. In your own Administrator window, `HKCU` is your account and the path shows your SID.
 
@@ -308,7 +308,7 @@ windefend_stream_v4, windefend_stream_v4, windefend_stream_v6, windefend_stream_
 
 `WdFilter`, Microsoft Defender Antivirus's minifilter, sits at 328010, inside the Anti-Virus range, and is attached to four volumes. `SysmonDrv` sits at 385201, in the Activity Monitor range, three volumes, one of them `\Device\NamedPipe`. Because Defender is lower than Sysmon, Sysmon's routine sees an operation before Defender's does, and Defender's after-operation routine runs first. A minifilter with zero instances, such as `wcifs` here, is loaded but attached to nothing.
 
-The lab pipe existed: `\\.\pipe\northstar-lab-pipe` was in the machine's list. Sysmon's driver was attached where it could see it, and still no event was written, because the configuration's `PipeEvent include` lists 27 rules for known pipe names and this one isn't among them. That is the same lesson as Notepad's exit, and it's the answer to half of pwalsh's question: the sensor saw it, and the rule chose not to keep it.
+The lab pipe existed: `\\.\pipe\northstar-lab-pipe` was in the machine's list. Sysmon's driver was attached where it could see it, and still no event was written, because the configuration's `PipeEvent include` lists 27 rules for known pipe names and this one isn't among them. That is the same lesson as Notepad's exit, and it's the answer to half of Pat's question: the sensor saw it, and the rule chose not to keep it.
 
 WFP had 91 callouts. Defender's are named `windefend_` and sit at the stream, datagram, connection setup and established-flow layers, in IPv4 and IPv6 versions; each name prints twice because the state file lists it under its layer as well. Those are the places Defender's network protection is attached inside the host's network stack.
 
@@ -441,10 +441,13 @@ This exercise takes about 20 minutes, in WSL2 Ubuntu 24.04 as your ordinary user
 
 **Part 1: Read a system call stub, then a hooked one**
 
-- Purpose: see what the 16 bytes from the worked example are as instructions, and what a hook looks like next to them.
-- Do: run the block. It writes `NtOpenProcess`'s 16 bytes from the course's run to a file, and a made-up hooked copy whose first five bytes are a jump (`E9` and a four-byte offset), as Detours' method describes; the rest is left as it was. Then it disassembles both with `objdump`. Then answer: what does the original do with the number `0x26`, what is the hooked copy's first instruction, and why does the text after it look like nonsense?
-- Expected: the original decodes to `mov r10,rcx`, `mov eax,0x26` and a `test` of one byte at `0x7ffe0308`; the hooked copy starts with a `jmp`, followed by instructions that don't make sense, one of them marked `(bad)`.
-- If it differs: if `objdump` isn't found, install `binutils` with apt; if the output starts with file headers, check that the block's `tail -n +8` is there.
+Purpose: see what the 16 bytes from the worked example are as instructions, and what a hook looks like next to them.
+
+Do: run the block. It writes `NtOpenProcess`'s 16 bytes from the course's run to a file, and a made-up hooked copy whose first five bytes are a jump (`E9` and a four-byte offset), as Detours' method describes; the rest is left as it was. Then it disassembles both with `objdump`. Then answer: what does the original do with the number `0x26`, what is the hooked copy's first instruction, and why does the text after it look like nonsense?
+
+Expected: the original decodes to `mov r10,rcx`, `mov eax,0x26` and a `test` of one byte at `0x7ffe0308`; the hooked copy starts with a `jmp`, followed by instructions that don't make sense, one of them marked `(bad)`.
+
+If it differs: if `objdump` isn't found, install `binutils` with apt; if the output starts with file headers, check that the block's `tail -n +8` is there.
 
 **Linux**
 
@@ -484,10 +487,13 @@ for f in ntopenprocess.bin hooked-sample.bin; do echo "== $f"; objdump -D -b bin
 
 **Part 2: Sort the run's minifilters by altitude**
 
-- Purpose: read a host's filter list the way you would on an unfamiliar machine.
-- Do: run the block. It writes the run's `fltmc filters` table (name, instances, altitude) and prints each filter with the load order group its altitude falls in, for the two ranges this lesson took from Microsoft's page. Then answer: which filters are in the Anti-Virus range, which in the Activity Monitor range, and which product would you expect to see first in each range on a machine with a third-party EDR?
-- Expected: `WdFilter` in FSFilter Anti-Virus; `UCPD` and `SysmonDrv` in FSFilter Activity Monitor; the rest in other groups.
-- If it differs: check that the here-document kept its columns (the altitude is the third field).
+Purpose: read a host's filter list the way you would on an unfamiliar machine.
+
+Do: run the block. It writes the run's `fltmc filters` table (name, instances, altitude) and prints each filter with the load order group its altitude falls in, for the two ranges this lesson took from Microsoft's page. Then answer: which filters are in the Anti-Virus range, which in the Activity Monitor range, and which product would you expect to see first in each range on a machine with a third-party EDR?
+
+Expected: `WdFilter` in FSFilter Anti-Virus; `UCPD` and `SysmonDrv` in FSFilter Activity Monitor; the rest in other groups.
+
+If it differs: check that the here-document kept its columns (the altitude is the third field).
 
 **Linux**
 
@@ -541,11 +547,13 @@ Wof            40700     (another group)
 FileInfo       40500     (another group)
 ```
 
-**Part 3: Answer pwalsh's first question**
+**Part 3: Answer Pat's first question**
 
-- Purpose: say what Northstar's endpoints can see, in terms a manager can act on.
-- Do: no command. Using only this lesson's outputs, write four or five sentences for pwalsh: where the sensors on the lab VM sit, which actions in the run reached a sensor but were not logged and why, and what one configuration change you would make first.
-- Expected: a note like the one under Check your answers that separates "seen by a sensor" from "kept by a rule".
+Purpose: say what Northstar's endpoints can see, in terms a manager can act on.
+
+Do: no command. Using only this lesson's outputs, write four or five sentences for Pat: where the sensors on the lab VM sit, which actions in the run reached a sensor but were not logged and why, and what one configuration change you would make first.
+
+Expected: a note like the one under Check your answers that separates "seen by a sensor" from "kept by a rule".
 
 ## Summary
 
@@ -588,7 +596,7 @@ FileInfo       40500     (another group)
 
 1. **The original loads the system call number into EAX; the hooked copy jumps away first.** The course's run printed the original as `mov r10,rcx`, `mov eax,0x26`, `test BYTE PTR ds:0x7ffe0308,0x1`, and the hooked copy as a `jmp`, followed by three `add` instructions, an `or`, a byte `objdump` marks `(bad)` and a `jg`. `0x26` is `NtOpenProcess`'s system call number on that build, which the stub passes to the kernel. After the hook's five bytes the CPU never runs what follows, so `objdump` decodes the leftover tail of the old `mov eax` instruction as whatever instructions those bytes happen to form.
 2. **`WdFilter` is in FSFilter Anti-Virus; `UCPD` and `SysmonDrv` are in FSFilter Activity Monitor.** The others are in groups this lesson didn't take ranges for. A third-party EDR's file filter usually registers as an anti-virus filter if it blocks files and as an activity monitor if it only records; check its altitude against Microsoft's list before assuming either.
-3. **Separate seeing from keeping, and name one change.** A model note: "On the lab VM, Microsoft Defender and Sysmon watch from the kernel: Defender's file filter and network callouts, and Sysmon's process, registry and pipe sensors; nothing hooks programs in memory. In our run, every action reached a sensor, but Sysmon's configuration kept only some of them: a new process and a Run-key change were logged, while a process exit and a new named pipe were seen and dropped. The first change I'd make is to the configuration's ProcessAccess group, so that handles opened to LSASS are kept, as Lesson C.3 does, and to test it in the lab. Whether the agent is still looking is the second half of your question, and Lesson 14.10 answers it."
+3. **Separate seeing from keeping, and name one change.** A model note: "On the lab VM, Microsoft Defender and Sysmon watch from the kernel: Defender's file filter and network callouts, and Sysmon's process, registry and pipe sensors; nothing hooks programs in memory. In our run, every action reached a sensor, but Sysmon's configuration kept only some of them: a new process and a Run-key change were logged, while a process exit and a new named pipe were seen and dropped. The first change I'd make is to the configuration's ProcessAccess group, so that handles opened to LSASS are kept, as *Credential dumping from LSASS* does, and to test it in the lab. Whether the agent is still looking is the second half of your question, and *Protecting the sensor* answers it."
 
 ## Sources and further reading
 

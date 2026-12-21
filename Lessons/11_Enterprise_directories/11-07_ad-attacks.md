@@ -1,14 +1,14 @@
 # Lesson 11.7: Attacking and defending Active Directory
 
-Module 11: Enterprise directories · about 125 minutes · status: published · facts checked 2026-10-30
+Module 11: Enterprise directories · about 125 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
-The 2024 joint guide from Australia's ASD, CISA, the NSA and their partners, *Detecting and mitigating Active Directory compromises*, organizes 17 techniques in the order attackers usually use them: first to escalate privileges and move sideways, then to take over the domain, then to stay. Microsoft's October 2024 guidance on Kerberoasting says the technique has become easier as cracking hardware has improved. None of these techniques needs a software vulnerability. They abuse the normal behaviour you learned in this module: service tickets anyone can request, hashes that work as passwords, replication that copies secrets on request, and the tangle of group memberships, sessions and permissions that grows in every directory.
+The 2024 joint guide from Australia's ASD, CISA, the NSA and their partners, *Detecting and mitigating Active Directory compromises*, organizes 17 techniques in the order attackers usually use them: first to escalate privileges and move sideways, then to take over the domain, then to stay. Microsoft's October 2024 guidance on Kerberoasting says the technique has become easier as cracking hardware has improved. None of these techniques needs a software vulnerability. They abuse the normal behavior you learned in this module: service tickets anyone can request, hashes that work as passwords, replication that copies secrets on request, and the tangle of group memberships, sessions and permissions that grows in every directory.
 
 That's why defending Active Directory is mostly about configuration and visibility, not patches. This lesson takes the four credential attacks defenders meet most often and, for each, shows what the attacker gets, what it leaves in the logs, and what stops it. Then it zooms out to the attacker's real map: the graph of who can control what, which free tools like BloodHound draw, and how a defender breaks every path to the top.
 
-This lesson explains attack techniques so you can recognize and prevent them. Its hands-on parts use only supplied data and models, and you never run attack tools against anything. Whatever you practice later, use only your own lab, never a system you don't own; authorization and rules of engagement are taught in Lesson 22.1.
+This lesson explains attack techniques so you can recognize and prevent them. Its hands-on parts use only supplied data and models, and you never run attack tools against anything. Whatever you practice later, use only your own lab, never a system you don't own; authorization and rules of engagement are taught in [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1).
 
 ## Before you start
 
@@ -37,7 +37,7 @@ An attacker who phishes one ordinary employee has a domain account with no speci
 
 ### Kerberoasting
 
-In [Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3) you saw that the KDC will issue a service ticket for any registered SPN to any user with a TGT, and seal it with a key derived from the service account's password. **Kerberoasting** is requesting service tickets for accounts with SPNs and then guessing their passwords offline by testing candidate passwords against the encrypted ticket. MITRE ATT&CK, a free public catalogue of attacker techniques in which each technique has an ID (Module 12 covers it), lists it as technique T1558.003.
+In [Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3) you saw that the KDC will issue a service ticket for any registered SPN to any user with a TGT, and seal it with a key derived from the service account's password. **Kerberoasting** is requesting service tickets for accounts with SPNs and then guessing their passwords offline by testing candidate passwords against the encrypted ticket. MITRE ATT&CK, a free public catalog of attacker techniques in which each technique has an ID (Module 12 covers it), lists it as technique T1558.003.
 
 It works because three things are often true of user-type service accounts: any user can request the ticket, the password was chosen by a person years ago, and the ticket may be encrypted with RC4, whose key is just the NT hash, which is fast to compute. Guessing happens on the attacker's own hardware, so account lockout never triggers. You measured the economics of offline guessing in [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3): a fast, unsalted hash of a human password doesn't last.
 
@@ -64,7 +64,7 @@ Get-ADUser -LDAPFilter '(userAccountControl:1.2.840.113556.1.4.803:=4194304)'
 
 ### Pass-the-hash
 
-You proved in [Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3) that an NTLM response computed from the NT hash alone is identical to one computed from the password. **Pass-the-hash** is authenticating with a stolen NT hash instead of the password, ATT&CK T1550.002. The hash usually comes from the memory of a machine where the victim had signed in, which is why the tier model's rule about reusable credentials (Lesson 11.4) matters: an admin's hash can only be stolen from places the admin's credentials were left.
+You proved in [Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3) that an NTLM response computed from the NT hash alone is identical to one computed from the password. **Pass-the-hash** is authenticating with a stolen NT hash instead of the password, ATT&CK T1550.002. The hash usually comes from the memory of a machine where the victim had signed in, which is why the tier model's rule about reusable credentials ([Service accounts and administrative tiers](11-04_service-accounts.md) (Lesson 11.4)) matters: an admin's hash can only be stolen from places the admin's credentials were left.
 
 Detect: event `4624` logons with Authentication Package `NTLM` by privileged accounts that normally use Kerberos, especially network logons (type 3) to workstations; combine with the source address to spot one machine reaching many others.
 
@@ -72,7 +72,7 @@ Prevent: keep high-tier credentials off lower-tier machines; put admins in Prote
 
 ### DCSync
 
-Domain controllers replicate, and the replication protocol hands password hashes to whoever holds the rights *Replicating Directory Changes* and *Replicating Directory Changes All* (Lesson 11.5). **DCSync** is using those rights from a non-domain-controller account to impersonate a domain controller and request password hashes, including the krbtgt account's. It's ATT&CK T1003.006. Those rights belong by default to domain controllers and to Domain Admins, Enterprise Admins and Administrators, and are added to sync accounts such as Entra Connect's.
+Domain controllers replicate, and the replication protocol hands password hashes to whoever holds the rights *Replicating Directory Changes* and *Replicating Directory Changes All* ([Trusts and certificate services](11-05_ad-trusts-and-adcs.md) (Lesson 11.5)). **DCSync** is using those rights from a non-domain-controller account to impersonate a domain controller and request password hashes, including the krbtgt account's. It's ATT&CK T1003.006. Those rights belong by default to domain controllers and to Domain Admins, Enterprise Admins and Administrators, and are added to sync accounts such as Entra Connect's.
 
 DCSync is usually the end of the domain, because the krbtgt hash enables a **golden ticket**: a forged TGT, sealed with the stolen krbtgt key, that the KDC accepts for any user and any groups. Recovering from that means resetting the krbtgt password twice, because the account keeps its two most recent passwords. Microsoft's forest recovery guide says to wait at least 10 hours between the two resets: that's the default maximum lifetime of a ticket, and if your policy sets a longer one, wait longer. The wait lets tickets sealed with the old key expire and the first reset reach every domain controller before the second. Module 16 covers the reset as an incident step.
 
@@ -154,10 +154,10 @@ python3 detect.py
 
 Read it as an analyst would:
 
-- **09:12, kpatel.** Four RC4 service tickets for four different SPNs within two seconds. jlee's ticket for the file server, 39 seconds earlier, used AES (`0x12`) and wasn't flagged. A real user doesn't open four unrelated services in a second; a tool listing every SPN does.
+- **09:12, kpatel.** Four RC4 service tickets for four different SPNs within two seconds. Jordan Lee's (`jlee`) ticket for the file server, 39 seconds earlier, used AES (`0x12`) and wasn't flagged. A real user doesn't open four unrelated services in a second; a tool listing every SPN does.
 - **09:14, scanner-old.** A TGT issued with pre-authentication type 0, requested from the same address. That account should never have had pre-authentication disabled.
-- **09:20, jdoe-t1.** A Tier 1 admin authenticating with NTLM to a Tier 2 workstation, from that same address. jdoe-t1 normally uses Kerberos, and Lesson 11.4's tier check would have flagged its session on `ws-0177` anyway.
-- **09:33, jdoe-t1.** Replication requests from an account that isn't a domain controller. The 09:31 event from `dc02$` used the same rights and wasn't flagged: that's normal replication between domain controllers.
+- **09:20, `jdoe-t1`.** A Tier 1 admin authenticating with NTLM to a Tier 2 workstation, from that same address. `jdoe-t1` normally uses Kerberos, and [Service accounts and administrative tiers](11-04_service-accounts.md) (Lesson 11.4)'s tier check would have flagged its session on `ws-0177` anyway.
+- **09:33, `jdoe-t1`.** Replication requests from an account that isn't a domain controller. The 09:31 event from `dc02$` used the same rights and wasn't flagged: that's normal replication between domain controllers.
 
 Each line is marked with a question mark because each is a lead, not proof. Together they tell a story: everything came from `10.20.30.77`, moving from roasting to a stolen admin credential to DCSync in 21 minutes. The response is to isolate that machine, reset the affected accounts (and, after DCSync, the krbtgt account twice), and find how the first account was compromised.
 
@@ -284,11 +284,11 @@ jlee   : no path to Tier 0
 kpatel : no path to Tier 0
 ```
 
-Read the first path as a story. Any user can Kerberoast `svc-sql`. `svc-sql` is an administrator on `sql01`. A Tier 0 admin, jdoe-t0, has a session on `sql01`, so whoever controls that server can take jdoe-t0's credentials. jdoe-t0 is a Domain Admin. Five hops, every one of them a setting from this module. Notice that both users share the same path from `Domain Users` onward: every user in the domain is one hop from it, which is why edges from `Domain Users` are the most urgent kind.
+Read the first path as a story. Any user can Kerberoast `svc-sql`. `svc-sql` is an administrator on `sql01`. A Tier 0 admin, `jdoe-t0`, has a session on `sql01`, so whoever controls that server can take `jdoe-t0`'s credentials. `jdoe-t0` is a Domain Admin. Five hops, every one of them a setting from this module. Notice that both users share the same path from `Domain Users` onward: every user in the domain is one hop from it, which is why edges from `Domain Users` are the most urgent kind.
 
-The first fix removes the Kerberoasting edge by converting `svc-sql` to a gMSA. Searching again shows the path that was hiding behind it: six hops through a shared workstation every user may RDP to, where a Tier 1 admin left a session, to the Entra Connect server that Tier 1 admins administer, which holds DCSync rights. The second fix applies the tier model from Lesson 11.4: `sync01` is Tier 0, so only Tier 0 admins may administer it. Now neither user has any path.
+The first fix removes the Kerberoasting edge by converting `svc-sql` to a gMSA. Searching again shows the path that was hiding behind it: six hops through a shared workstation every user may RDP to, where a Tier 1 admin left a session, to the Entra Connect server that Tier 1 admins administer, which holds DCSync rights. The second fix applies the tier model from [Service accounts and administrative tiers](11-04_service-accounts.md) (Lesson 11.4): `sync01` is Tier 0, so only Tier 0 admins may administer it. Now neither user has any path.
 
-Two lessons in this output. First, fixing only the most visible problem isn't enough; you must search again after each fix until nothing remains. Second, "no path" isn't "nothing to fix". jdoe-t0 still has a session on a Tier 1 server and jdoe-t1 still left credentials on a Tier 2 workstation; both are tier violations that would rebuild a path the day another edge appears. The model also contains a misconfiguration that leads nowhere near Tier 0 (`GG-Analysts` can edit `GG-Helpdesk`), which is a lower priority precisely because no path to Tier 0 runs through it. That's how a graph helps you order work.
+Two lessons in this output. First, fixing only the most visible problem isn't enough; you must search again after each fix until nothing remains. Second, "no path" isn't "nothing to fix". `jdoe-t0` still has a session on a Tier 1 server and `jdoe-t1` still left credentials on a Tier 2 workstation; both are tier violations that would rebuild a path the day another edge appears. The model also contains a misconfiguration that leads nowhere near Tier 0 (`GG-Analysts` can edit `GG-Helpdesk`), which is a lower priority precisely because no path to Tier 0 runs through it. That's how a graph helps you order work.
 
 The picture lays out the two paths `attackpath.py` just printed, and the fix that breaks each one.
 
@@ -317,11 +317,11 @@ BloodHound keeps the graph in a database and draws it, but the search idea is th
 
 4. Why does every path in the model pass through `Domain Users`, and why does that make edges from `Domain Users` especially urgent?
 5. After the first fix, a colleague says the SQL path is closed and the work is done. Explain what the second search showed and the general lesson.
-6. No user has a path after the second fix, so a colleague wants to leave jdoe-t0's session on `sql01`. Explain why Northstar should still remove it.
+6. No user has a path after the second fix, so a colleague wants to leave `jdoe-t0`'s session on `sql01`. Explain why Northstar should still remove it.
 
 ## Common mistakes
 
-**Treating these attacks as exploits to patch.** Kerberoasting, AS-REP roasting, pass-the-hash and DCSync abuse normal protocol behaviour. They're stopped by configuration (gMSAs, AES, pre-authentication, tiering, least privilege on replication rights) and caught by logging.
+**Treating these attacks as exploits to patch.** Kerberoasting, AS-REP roasting, pass-the-hash and DCSync abuse normal protocol behavior. They're stopped by configuration (gMSAs, AES, pre-authentication, tiering, least privilege on replication rights) and caught by logging.
 
 **Not collecting the events that reveal them.** Detection depends on 4768, 4769, 4624 and 4662 reaching a central log, and 4662 needs both the *Audit Directory Service Access* policy and an auditing entry (SACL) on the domain object. Check both before trusting silence.
 
@@ -337,9 +337,9 @@ This takes about 50 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 (or 
 
 **Part 1: Get the lab folder ready**
 
-*Purpose:* every later part reuses the files from the worked examples, so check they're there first.
+Purpose: every later part reuses the files from the worked examples, so check they're there first.
 
-*Do:* stand in the lesson folder and list it.
+Do: stand in the lesson folder and list it.
 
 **Linux**
 
@@ -354,15 +354,15 @@ detect.py
 events.json
 ```
 
-*Expected:* `attackpath.py`, `detect.py` and `events.json` (plus any files from parts you've already done).
+Expected: `attackpath.py`, `detect.py` and `events.json` (plus any files from parts you've already done).
 
-*If it differs:* if `cd` says there's no such directory, or a file is missing, run the worked-example blocks again in order: the block that creates `events.json` and `detect.py` (it also makes the folder), then the block that creates `attackpath.py`. Then run `python3 detect.py` and `python3 attackpath.py` and compare with the outputs shown in the lesson.
+If it differs: if `cd` says there's no such directory, or a file is missing, run the worked-example blocks again in order: the block that creates `events.json` and `detect.py` (it also makes the folder), then the block that creates `attackpath.py`. Then run `python3 detect.py` and `python3 attackpath.py` and compare with the outputs shown in the lesson.
 
 **Part 2: Let a known sync account through, and only that one**
 
-*Purpose:* tune a detection so a legitimate replicator isn't flagged while unknown accounts still are.
+Purpose: tune a detection so a legitimate replicator isn't flagged while unknown accounts still are.
 
-*Do:* Northstar's Entra Connect connector account, `MSOL_sync01`, replicates legitimately. Create a small file with three replication events, from a domain controller, from the sync account and from `jdoe-t1`, and run the unchanged detector over it (`detect.py` reads the file name you give it):
+Do: Northstar's Entra Connect connector account, `MSOL_sync01`, replicates legitimately. Create a small file with three replication events, from a domain controller, from the sync account and from `jdoe-t1`, and run the unchanged detector over it (`detect.py` reads the file name you give it):
 
 **Linux**
 
@@ -412,15 +412,15 @@ python3 detect-sync.py
 [4662] DCSYNC?        jdoe-t1 (not a DC) used replication rights ['Get-Changes', 'Get-Changes-All'] on dc01
 ```
 
-*Expected:* the unchanged `detect.py` prints two `DCSYNC?` lines, for `MSOL_sync01` and `jdoe-t1`, and skips `dc02$`. `grep` shows the new `SYNC` line and the changed test. The tuned copy prints only the `jdoe-t1` line for `events-sync.json`, and the same four lines as the worked example for `events.json`.
+Expected: the unchanged `detect.py` prints two `DCSYNC?` lines, for `MSOL_sync01` and `jdoe-t1`, and skips `dc02$`. `grep` shows the new `SYNC` line and the changed test. The tuned copy prints only the `jdoe-t1` line for `events-sync.json`, and the same four lines as the worked example for `events.json`.
 
-*If it differs:* if `grep` prints nothing, the `sed` patterns didn't match: compare `detect.py` with the worked example and recreate it if it was edited. A `json.decoder.JSONDecodeError` means the heredoc was cut short; run the `cat` block again. `sed` writes a new file, so `detect.py` itself never changes.
+If it differs: if `grep` prints nothing, the `sed` patterns didn't match: compare `detect.py` with the worked example and recreate it if it was edited. A `json.decoder.JSONDecodeError` means the heredoc was cut short; run the `cat` block again. `sed` writes a new file, so `detect.py` itself never changes.
 
 **Part 3: Find the gap in the Kerberoasting rule**
 
-*Purpose:* see that a detection's message can claim more than its code checks, and decide how a real rule should count.
+Purpose: see that a detection's message can claim more than its code checks, and decide how a real rule should count.
 
-*Do:* create a file in which `jlee`, on another day and from another machine, gets RC4 tickets for three different services hours apart (an old application could look like this), and run the original detector:
+Do: create a file in which `jlee`, on another day and from another machine, gets RC4 tickets for three different services hours apart (an old application could look like this), and run the original detector:
 
 **Linux**
 
@@ -443,25 +443,25 @@ python3 detect.py events-slow.json
 [4769] KERBEROASTING? jlee from 192.0.2.42 asked for 3 RC4 service tickets in seconds
 ```
 
-*Expected:* one `[4769] KERBEROASTING?` line for `jlee` from `192.0.2.42` that says three RC4 tickets "in seconds", although the timestamps are hours apart. Then answer: why did the rule fire, what would you change so it fires only on a burst, and why would a rule that needs three tickets still miss a careful attacker who requests one ticket at a time?
+Expected: one `[4769] KERBEROASTING?` line for `jlee` from `192.0.2.42` that says three RC4 tickets "in seconds", although the timestamps are hours apart. Then answer: why did the rule fire, what would you change so it fires only on a burst, and why would a rule that needs three tickets still miss a careful attacker who requests one ticket at a time?
 
-*If it differs:* if nothing prints, check that each event has `"enc": "0x17"` and `"id": 4769`. A `KeyError` means a field name was mistyped in the heredoc; run the `cat` block again.
+If it differs: if nothing prints, check that each event has `"enc": "0x17"` and `"id": 4769`. A `KeyError` means a field name was mistyped in the heredoc; run the `cat` block again.
 
 **Part 4: Read the same story in real Windows events**
 
-*Purpose:* connect the model to what you'd read on a real domain controller, and choose the configuration change that prevents each attack. The lab has no domain, so this part is reasoning from the lesson's text, with no commands.
+Purpose: connect the model to what you'd read on a real domain controller, and choose the configuration change that prevents each attack. The lab has no domain, so this part is reasoning from the lesson's text, with no commands.
 
-*Do:* for each of the four lines `detect.py` printed in the worked example, write down (a) the event ID and the real field names you'd read (see "How detect.py works" above), (b) the value that gives the attack away, and (c) one configuration change that would have prevented it. Then answer two questions. If Northstar had turned on the *Audit Directory Service Access* policy but put no auditing entry on the domain object, which of the four lines would vanish, and what would that silence mean? And which account in the sample should the PowerShell query in "AS-REP roasting" have listed before the fix?
+Do: for each of the four lines `detect.py` printed in the worked example, write down (a) the event ID and the real field names you'd read (see "How detect.py works" above), (b) the value that gives the attack away, and (c) one configuration change that would have prevented it. Then answer two questions. If Northstar had turned on the *Audit Directory Service Access* policy but put no auditing entry on the domain object, which of the four lines would vanish, and what would that silence mean? And which account in the sample should the PowerShell query in "AS-REP roasting" have listed before the fix?
 
-*Expected:* a four-row table that matches the answer, and two short answers.
+Expected: a four-row table that matches the answer, and two short answers.
 
-*If it differs:* compare with the answer, and look up any field you're unsure of in the Microsoft event pages under "Sources and further reading".
+If it differs: compare with the answer, and look up any field you're unsure of in the Microsoft event pages under "Sources and further reading".
 
 **Part 5: Fix the paths in the other order**
 
-*Purpose:* check whether the order of fixes changes the end result, without editing Python by hand.
+Purpose: check whether the order of fixes changes the end result, without editing Python by hand.
 
-*Do:* first make `apmodel.py`, a copy of `attackpath.py` without the `print` lines at the bottom, so other scripts can import `EDGES`, `shortest` and `show` without rerunning the worked example. `sed '/^print("== before")/,$d'` deletes from the line that starts `print("== before")` to the end of the file (`$` means the last line); `tail -n 3` shows the new last three lines. Then write and run `order.py`, which removes the `sync01` edge first. `from apmodel import ...` works because Python looks for modules in the script's own folder first.
+Do: first make `apmodel.py`, a copy of `attackpath.py` without the `print` lines at the bottom, so other scripts can import `EDGES`, `shortest` and `show` without rerunning the worked example. `sed '/^print("== before")/,$d'` deletes from the line that starts `print("== before")` to the end of the file (`$` means the last line); `tail -n 3` shows the new last three lines. Then write and run `order.py`, which removes the `sync01` edge first. `from apmodel import ...` works because Python looks for modules in the script's own folder first.
 
 **Linux**
 
@@ -497,15 +497,15 @@ jlee   : no path to Tier 0
 kpatel : no path to Tier 0
 ```
 
-*Expected:* `tail` shows the end of the `show` function and no `print("== ...")` line. `order.py` prints the same 5-hop Kerberoasting path for both users after the first fix, then "no path to Tier 0" for both. Does the end result change?
+Expected: `tail` shows the end of the `show` function and no `print("== ...")` line. `order.py` prints the same 5-hop Kerberoasting path for both users after the first fix, then "no path to Tier 0" for both. Does the end result change?
 
-*If it differs:* `ModuleNotFoundError: No module named 'apmodel'` means you're not in `~/m11lab/ad-attacks` or the `sed` line didn't run. If the worked example's output appears before yours, `sed` didn't remove the `print` lines: check that line in `attackpath.py` reads exactly `print("== before"); show(EDGES)`.
+If it differs: `ModuleNotFoundError: No module named 'apmodel'` means you're not in `~/m11lab/ad-attacks` or the `sed` line didn't run. If the worked example's output appears before yours, `sed` didn't remove the `print` lines: check that line in `attackpath.py` reads exactly `print("== before"); show(EDGES)`.
 
 **Part 6: A new edge from the help desk**
 
-*Purpose:* see how one delegation mistake rebuilds a path, and tell a real fix from one that only hides the problem.
+Purpose: see how one delegation mistake rebuilds a path, and tell a real fix from one that only hides the problem.
 
-*Do:* start from the fully fixed edges, add `("GG-Helpdesk", "ForceChangePassword", "jdoe-t0")` as if the help desk's password-reset delegation also covered the OU holding admin accounts, and search. Then remove `("GG-Analysts", "GenericWrite", "GG-Helpdesk")` and search again for jlee, kpatel and jdoe. `e not in {...}` tests an edge against a set of tuples. Needs `apmodel.py` from Part 5.
+Do: start from the fully fixed edges, add `("GG-Helpdesk", "ForceChangePassword", "jdoe-t0")` as if the help desk's password-reset delegation also covered the OU holding admin accounts, and search. Then remove `("GG-Analysts", "GenericWrite", "GG-Helpdesk")` and search again for Jordan, kpatel and Joe Doe (`jdoe`). `e not in {...}` tests an edge against a set of tuples. Needs `apmodel.py` from Part 5.
 
 **Linux**
 
@@ -536,15 +536,15 @@ kpatel : no path to Tier 0
 jdoe   : jdoe -MemberOf-> GG-Helpdesk -ForceChangePassword-> jdoe-t0 -MemberOf-> Domain Admins   (3 hops)
 ```
 
-*Expected:* in the first search jlee has a path through `GG-Analysts` and `GG-Helpdesk` to `jdoe-t0` and `Domain Admins`, and kpatel has none. In the second, jlee and kpatel have none, but jdoe does. Which edge is the real fix?
+Expected: in the first search Jordan has a path through `GG-Analysts` and `GG-Helpdesk` to `jdoe-t0` and `Domain Admins`, and kpatel has none. In the second, Jordan and kpatel have none, but Joe does. Which edge is the real fix?
 
-*If it differs:* a `ModuleNotFoundError` means `apmodel.py` is missing: do the `sed` line from Part 5 first.
+If it differs: a `ModuleNotFoundError` means `apmodel.py` is missing: do the `sed` line from Part 5 first.
 
 **Part 7: Look for a single choke point**
 
-*Purpose:* test the choke-point idea on the original graph: is there one edge whose removal cuts every path?
+Purpose: test the choke-point idea on the original graph: is there one edge whose removal cuts every path?
 
-*Do:* `choke.py` removes each of the fifteen edges in turn, searches for both users, and counts how many still have a path. `" ".join(e)` joins the three parts of an edge with spaces, and `if shortest(u, rest)` keeps a user when a path came back (a list counts as true, `None` as false). Needs `apmodel.py` from Part 5.
+Do: `choke.py` removes each of the fifteen edges in turn, searches for both users, and counts how many still have a path. `" ".join(e)` joins the three parts of an edge with spaces, and `if shortest(u, rest)` keeps a user when a path came back (a list counts as true, `None` as false). Needs `apmodel.py` from Part 5.
 
 **Linux**
 
@@ -582,9 +582,9 @@ without GG-Helpdesk ForceChangePassword jlee   users with a path: 2 of 2
 without GG-Analysts GenericWrite GG-Helpdesk   users with a path: 2 of 2
 ```
 
-*Expected:* fifteen lines, one per edge, and no line says `0 of 2`. Why is there no single choke-point edge here, and where is the choke point?
+Expected: fifteen lines, one per edge, and no line says `0 of 2`. Why is there no single choke-point edge here, and where is the choke point?
 
-*If it differs:* a different count on a line usually means `apmodel.py` came from an edited `attackpath.py`; recreate `attackpath.py` from the worked example and rerun the `sed` line from Part 5.
+If it differs: a different count on a line usually means `apmodel.py` came from an edited `attackpath.py`; recreate `attackpath.py` from the worked example and rerun the `sed` line from Part 5.
 
 ## Summary
 
@@ -622,9 +622,9 @@ without GG-Analysts GenericWrite GG-Helpdesk   users with a path: 2 of 2
 - Part 1: the listing shows `attackpath.py`, `detect.py` and `events.json`. If you had to recreate them, your outputs should match the lesson's exactly, because the scripts use fixed data.
 - Part 2: the unchanged detector flags `MSOL_sync01` as well as `jdoe-t1`: a false positive, because the rule knows only the domain controllers. The `SYNC` set fixes that while every account not on either list is still flagged, so `jdoe-t1` still appears and the original sample gives the same four lines. Keep the sync list short and treat every account on it as Tier 0: it can pull every hash in the domain.
 - Part 3: the rule counts different SPNs per account and address across the whole file and never looks at `time`; "in seconds" is fixed text in the `print`. To fire only on a burst, keep the time of each RC4 request and flag only when three or more fall within a short window (for example five minutes), and print the real first and last times. A threshold also misses an attacker who requests one ticket at a time, so keep the per-ticket signal too: once RC4 is off, any RC4 ticket for a user-type service account is worth a look. Here the spread-out pattern looks more like an old application that still uses RC4 than like roasting, which is something to fix rather than an attack.
-- Part 4: kpatel: 4769, read *Account Name*, *Service Name*, *Ticket Encryption Type* (`0x17` for four different service accounts within seconds) and *Client Address*; prevent with gMSAs or long random passwords and AES-only service accounts. scanner-old: 4768, *Pre-Authentication Type* `0`; prevent by requiring pre-authentication. jdoe-t1 (NTLM): 4624, *Logon Type* `3`, *Authentication Package* `NTLM`, *Source Network Address*; prevent by keeping Tier 1 credentials off Tier 2 machines, Protected Users and restricting NTLM. jdoe-t1 (DCSync): 4662, *Access Mask* `0x100` and the replication GUIDs in *Properties*; prevent by removing replication rights from every account that isn't a domain controller or a known sync account. Without the auditing entry on the domain object, the DCSync line vanishes: 4662 is generated only when the object's SACL asks for it, so the silence would mean nothing was recorded, not that nothing happened. Before the fix, the query would have listed `scanner-old`.
+- Part 4: kpatel: 4769, read *Account Name*, *Service Name*, *Ticket Encryption Type* (`0x17` for four different service accounts within seconds) and *Client Address*; prevent with gMSAs or long random passwords and AES-only service accounts. scanner-old: 4768, *Pre-Authentication Type* `0`; prevent by requiring pre-authentication. `jdoe-t1` (NTLM): 4624, *Logon Type* `3`, *Authentication Package* `NTLM`, *Source Network Address*; prevent by keeping Tier 1 credentials off Tier 2 machines, Protected Users and restricting NTLM. `jdoe-t1` (DCSync): 4662, *Access Mask* `0x100` and the replication GUIDs in *Properties*; prevent by removing replication rights from every account that isn't a domain controller or a known sync account. Without the auditing entry on the domain object, the DCSync line vanishes: 4662 is generated only when the object's SACL asks for it, so the silence would mean nothing was recorded, not that nothing happened. Before the fix, the query would have listed `scanner-old`.
 - Part 5: removing the `sync01` edge first still leaves the 5-hop Kerberoasting path for both users, because it was already the shortest; removing the Kerberoasting edge then leaves no path. The end result is the same, which shows why you fix the shortest path first: it's the one an attacker is most likely to take, and you see progress immediately.
-- Part 6: the first search gives jlee a 4-hop path: `GG-Analysts`, its GenericWrite on `GG-Helpdesk`, the help desk's ForceChangePassword on `jdoe-t0`, then `Domain Admins`. kpatel, who isn't an analyst, has no path. After removing GenericWrite, jlee and kpatel have no path, but jdoe has a 3-hop path through `GG-Helpdesk` and the reset right on `jdoe-t0` to `Domain Admins`. The real fix is the reset right: the help desk must never be able to reset Tier 0 accounts (keep admin accounts in an OU the help desk has no rights on). Removing GenericWrite is still right, but alone it only hid the problem from analysts.
+- Part 6: the first search gives Jordan a 4-hop path: `GG-Analysts`, its GenericWrite on `GG-Helpdesk`, the help desk's ForceChangePassword on `jdoe-t0`, then `Domain Admins`. kpatel, who isn't an analyst, has no path. After removing GenericWrite, Jordan and kpatel have no path, but Joe has a 3-hop path through `GG-Helpdesk` and the reset right on `jdoe-t0` to `Domain Admins`. The real fix is the reset right: the help desk must never be able to reset Tier 0 accounts (keep admin accounts in an OU the help desk has no rights on). Removing GenericWrite is still right, but alone it only hid the problem from analysts.
 - Part 7: thirteen edges leave `2 of 2`, and the two `MemberOf Domain Users` edges leave `1 of 2` each (and you can't take users out of `Domain Users` anyway). No single edge cuts every path because two independent paths leave `Domain Users`, one through `svc-sql` and one through `ws-0177`. The choke point is the `Domain Users` node: fixing both of its dangerous outgoing edges, *CanKerberoast* and *CanRDP*, cuts every path in the model, which is why edges from `Domain Users` come first.
 
 ## Sources and further reading

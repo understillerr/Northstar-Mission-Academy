@@ -12,7 +12,7 @@
           "recvfrom()"
         ],
         "answer": 0,
-        "explanation": "accept() waits for a client and returns a socket for that conversation; the listening socket keeps listening."
+        "explanation": "`accept()` waits for a client and returns a socket for that conversation; the listening socket keeps listening."
       },
       {
         "type": "choice",
@@ -57,7 +57,7 @@
           "SO_REUSEADDR",
           "reuseaddr"
         ],
-        "explanation": "socket(7): SO_REUSEADDR allows reuse of local addresses unless a socket is already listening there."
+        "explanation": "`socket(7)`: SO_REUSEADDR allows reuse of local addresses unless a socket is already listening there."
       }
     ],
     "Relaying and encrypting bytes": [
@@ -95,7 +95,7 @@
           "0"
         ],
         "answer": 2,
-        "explanation": "tcpdump -A printed the payload and grep -c counted 200 lines with CONFIDENTIAL."
+        "explanation": "The command `tcpdump -A` printed the payload and grep -c counted 200 lines with CONFIDENTIAL."
       },
       {
         "type": "choice",
@@ -166,7 +166,7 @@
           "It touched only 12 ports"
         ],
         "answer": 3,
-        "explanation": "detect.py counts ports per source; 12 is under 20."
+        "explanation": "The script `detect.py` counts ports per source; 12 is under 20."
       },
       {
         "type": "fill",
@@ -175,7 +175,7 @@
           "dynamic",
           "flags dynamic"
         ],
-        "explanation": "nft(8): a set the set statement adds to needs the dynamic or timeout flag."
+        "explanation": "`nft(8)`: a set the set statement adds to needs the dynamic or timeout flag."
       }
     ]
   },

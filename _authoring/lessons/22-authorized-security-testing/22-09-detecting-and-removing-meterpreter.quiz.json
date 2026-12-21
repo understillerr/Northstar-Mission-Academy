@@ -116,7 +116,7 @@
           "file.data",
           "file_data"
         ],
-        "explanation": "file.data points the following content match at the transferred file, here the body of the response."
+        "explanation": "`file.data` points the following content match at the transferred file, here the body of the response."
       }
     ],
     "Finding it on the target and removing it": [
@@ -130,7 +130,7 @@
           "sudo kill $P"
         ],
         "answer": 0,
-        "explanation": "/proc/PID/exe is the kernel's own record of the program file behind a process."
+        "explanation": "The file `/proc/PID/exe` is the kernel's own record of the program file behind a process."
       },
       {
         "type": "choice",
@@ -175,7 +175,7 @@
           "kill",
           "sudo kill"
         ],
-        "explanation": "kill sends the process a signal to stop; here it ended the Meterpreter process."
+        "explanation": "The command `kill` sends the process a signal to stop; here it ended the Meterpreter process."
       }
     ]
   },

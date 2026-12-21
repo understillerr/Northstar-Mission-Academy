@@ -12,7 +12,7 @@
      "Running the package's own install scripts"
     ],
     "answer": 0,
-    "explanation": "dpkg installs, removes and inspects .deb files already on the machine and keeps the database. APT downloads from repositories and resolves dependencies, then hands the files to dpkg."
+    "explanation": "The command `dpkg` installs, removes and inspects .deb files already on the machine and keeps the database. APT downloads from repositories and resolves dependencies, then hands the files to dpkg."
    },
    {
     "type": "choice",
@@ -24,11 +24,11 @@
      "Downloads the latest package lists and installs nothing"
     ],
     "answer": 3,
-    "explanation": "apt update refreshes the package lists. apt upgrade then installs newer versions of packages you already have."
+    "explanation": "The command `apt update` refreshes the package lists. apt upgrade then installs newer versions of packages you already have."
    },
    {
     "type": "choice",
-    "prompt": "dpkg -S says no package owns a program in /usr/bin. What does that tell you?",
+    "prompt": "The command `dpkg -S` says no package owns a program in /usr/bin. What does that tell you?",
     "options": [
      "The program is malware and should be deleted right away",
      "It wasn't installed by a package, as far as the database knows",
@@ -40,7 +40,7 @@
    },
    {
     "type": "choice",
-    "prompt": "apt-cache policy shows Installed and Candidate as different versions. Which command, after apt update, closes the gap?",
+    "prompt": "The command `apt-cache policy` shows Installed and Candidate as different versions. Which command, after apt update, closes the gap?",
     "options": [
      "apt upgrade",
      "dpkg -V",
@@ -120,7 +120,7 @@
      "It starts automatically when the machine boots"
     ],
     "answer": 0,
-    "explanation": "automatic marks a package pulled in as a dependency, not requested directly."
+    "explanation": "`automatic` marks a package pulled in as a dependency, not requested directly."
    }
   ],
   "Part 2: Trace two programs back to their packages": [
@@ -131,7 +131,7 @@
      "openssh-client",
      "openssh-client: /usr/bin/ssh"
     ],
-    "explanation": "dpkg -S searches the package database for the path and prints the owning package."
+    "explanation": "The command `dpkg -S` searches the package database for the path and prints the owning package."
    },
    {
     "type": "choice",
@@ -143,11 +143,11 @@
      "The package has no security fixes still waiting for it"
     ],
     "answer": 2,
-    "explanation": "apt-cache policy shows which repositories offer that version today. It isn't a download record and doesn't look at the file."
+    "explanation": "The command `apt-cache policy` shows which repositories offer that version today. It isn't a download record and doesn't look at the file."
    },
    {
     "type": "fill",
-    "prompt": "dpkg -S says no path matches, and the path may be a symbolic link. Which command prints the real file it leads to? (command and option)",
+    "prompt": "The command `dpkg -S` says no path matches, and the path may be a symbolic link. Which command prints the real file it leads to? (command and option)",
     "accepted": [
      "readlink -f",
      "readlink --canonicalize"
@@ -208,7 +208,7 @@
      "universe and multiverse"
     ],
     "answer": 3,
-    "explanation": "main and restricted are Ubuntu official; universe and multiverse are community-maintained."
+    "explanation": "`main` and `restricted` are Ubuntu official; universe and multiverse are community-maintained."
    },
    {
     "type": "choice",
@@ -252,7 +252,7 @@
   "Part 7: Check one package against an advisory": [
    {
     "type": "choice",
-    "prompt": "dpkg-query -W liblzma5 shows 5.6.1+really5.4.5-1ubuntu0.4. Is this machine running a backdoored xz?",
+    "prompt": "The command `dpkg-query -W liblzma5` shows 5.6.1+really5.4.5-1ubuntu0.4. Is this machine running a backdoored xz?",
     "options": [
      "Yes: the version string starts with 5.6.1",
      "No: the code is 5.4.5 under a higher version number",
@@ -264,7 +264,7 @@
    },
    {
     "type": "choice",
-    "prompt": "dpkg -V liblzma5 prints nothing. What does that add?",
+    "prompt": "The command `dpkg -V liblzma5` prints nothing. What does that add?",
     "options": [
      "The package itself is proven honest and safe to run",
      "The package came from Ubuntu's security archive",

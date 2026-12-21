@@ -61,7 +61,7 @@ All services below are original teaching programs with fake content, bound to IP
 
 ### The problem
 
-jdoe's approved inventory lists a portal catalog, a research status service and a reserved port. A label in a spreadsheet does not establish that the program is running. Equally, a connection response does not establish that the program matches the label. The tester needs to compare expected assets with observed behavior without letting discovery expand the authorization.
+Joe Doe's (`jdoe`) approved inventory lists a portal catalog, a research status service and a reserved port. A label in a spreadsheet does not establish that the program is running. Equally, a connection response does not establish that the program matches the label. The tester needs to compare expected assets with observed behavior without letting discovery expand the authorization.
 
 ### Start with information you already have
 
@@ -596,7 +596,7 @@ These six parts take about thirty minutes. Run Parts 1 to 5 in `~/m22lab` after 
 
 **Part 1: Read the reserved port from the saved scan**
 
-Purpose: practise pulling one fact out of saved evidence instead of scanning again.
+Purpose: practice pulling one fact out of saved evidence instead of scanning again.
 
 Do: run the block. `find(".//port[@portid='22202']")` picks the one `port` element whose `portid` attribute is `22202`. Expected: `IN-SCOPE`, then `Approved but not listening: closed`, as shown.
 
@@ -630,7 +630,7 @@ If it differs: a `FileNotFoundError` traceback means `connect.xml` doesn't exist
 
 **Part 2: Refuse a proposal that mixes in an excluded port**
 
-Purpose: practise checking a proposed target list before any traffic is sent. Port 8834 is excluded. On the Kali VM where this lesson was first written, an unrelated web service listened there; in WSL2 nothing listens on 8834, and no block in this lesson connects to it.
+Purpose: practice checking a proposed target list before any traffic is sent. Port 8834 is excluded. On the Kali VM where this lesson was first written, an unrelated web service listened there; in WSL2 nothing listens on 8834, and no block in this lesson connects to it.
 
 Do: run the block. Expected: `OUT-OF-SCOPE` only. The checker refuses the whole proposal because one port isn't approved, and `|| test $? -eq 2` lets the block finish.
 
@@ -694,7 +694,7 @@ If it differs: if 22200 or 22201 reads `open` in `later`, some program is listen
 
 **Part 4: Fill the worksheet and write a coverage statement**
 
-Purpose: practise the tester's writing: turn the two saved scans into worksheet rows, then tell jdoe what was and wasn't shown.
+Purpose: practice the tester's writing: turn the two saved scans into worksheet rows, then tell Joe what was and wasn't shown.
 
 Do: run the block. It reads `connect.xml` and `version.xml` only and sends no traffic. Each row lists target, technique, observed state, service label with the method Nmap gave, and evidence file.
 
@@ -737,7 +737,7 @@ If it differs: a traceback about a missing file means the second worked example 
 
 **Part 5: Decide what to do about a reference you weren't approved to follow**
 
-Purpose: practise a scope decision and who is told, with no tool involved.
+Purpose: practice a scope decision and who is told, with no tool involved.
 
 Do: suppose the catalog body on 22200 had included the line `db: 127.0.0.1:5432`. Decide whether you may connect to 5432. Then write the scope question you'd send to the owner who signed your authorization: what you saw, where and when (scenario time), what you have not done, and the decision you need. Expected: no command and no connection, just a short note. Compare it with the model answer.
 

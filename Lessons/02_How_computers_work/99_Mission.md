@@ -44,11 +44,11 @@ Record each command and its real output in your notes as you go, with the time a
 
     `type -a sleep` lists everything your shell could run under the name `sleep`, in the order it would try them. `command -v sleep` prints only the first, the one that really runs. Writing `"$(command -v sleep)"` tells the shell to run that command first and paste its answer into the line, so `ls` and `stat` receive the full path without you typing it. In `ls -li`, `-l` asks for the long listing and `-i` puts the inode number at the start of the line. In `ls -ld /bin`, `-d` lists the folder itself and not what's inside it.
 
-    Record the full path, the inode number, the owner, the permissions and the modification time. If `type -a` lists two paths, such as `/usr/bin/sleep` and `/bin/sleep`, run `ls -ld /bin` and explain the relationship using what Lesson 2.5 taught about links.
+    Record the full path, the inode number, the owner, the permissions and the modification time. If `type -a` lists two paths, such as `/usr/bin/sleep` and `/bin/sleep`, run `ls -ld /bin` and explain the relationship using what [Files and filesystems](02-05_filesystems.md) (Lesson 2.5) taught about links.
 
     Expected: every line from `type -a` names a file path. The inode number at the start of the `ls -li` line equals the `Inode:` field in `stat`, and the owner is `root`. The `ls -ld /bin` line starts with the letter `l` and ends with the name `/bin` really leads to.
 
-    If it differs: if the first line of `type -a` isn't a path under `/usr/bin` or `/bin`, stop and write down exactly what it says. Something earlier in your PATH answers to the name `sleep`. That's the PATH hijacking pattern from Lesson 2.4, and it's a finding to explain, not a failure. If the two inode numbers differ, you ran `ls` and `stat` on different paths: run both again.
+    If it differs: if the first line of `type -a` isn't a path under `/usr/bin` or `/bin`, stop and write down exactly what it says. Something earlier in your PATH answers to the name `sleep`. That's the PATH hijacking pattern from [The kernel boundary](02-04_kernel-and-syscalls.md) (Lesson 2.4), and it's a finding to explain, not a failure. If the two inode numbers differ, you ran `ls` and `stat` on different paths: run both again.
 2. **Identify the file type from its bytes.** Look at the first 16 bytes in hexadecimal:
 
     **Linux**
@@ -60,9 +60,9 @@ Record each command and its real output in your notes as you go, with the time a
 
     `head -c 16` prints only the first 16 bytes of the file. The `|` between the two commands is a pipe: it hands those bytes to `xxd`, which prints them as a hex dump.
 
-    Using what Lesson 2.1 taught about file signatures, say what kind of file this is and which bytes prove it.
+    Using what [How computers represent data](02-01_data-representation.md) (Lesson 2.1) taught about file signatures, say what kind of file this is and which bytes prove it.
 
-    Expected: the first four bytes are `7f 45 4c 46`. The last three of those are the ASCII letters E, L and F, and `xxd` shows them in its right-hand column. This is the signature of ELF, the file format Linux uses for compiled programs and shared libraries. The fifth byte is `02` for a 64-bit program, and the sixth is `01` when the file stores its numbers little-endian (Lesson 2.1).
+    Expected: the first four bytes are `7f 45 4c 46`. The last three of those are the ASCII letters E, L and F, and `xxd` shows them in its right-hand column. This is the signature of ELF, the file format Linux uses for compiled programs and shared libraries. The fifth byte is `02` for a 64-bit program, and the sixth is `01` when the file stores its numbers little-endian ([How computers represent data](02-01_data-representation.md) (Lesson 2.1)).
 
     If it differs: if the dump starts `23 21`, the ASCII characters `#!`, the name leads to a text script and not a compiled program. Record the bytes you got and go back to task 1 to check which file you're reading.
 3. **List its dependencies.** Find the shared libraries the program needs:
@@ -76,11 +76,11 @@ Record each command and its real output in your notes as you go, with the time a
 
     Record each library and where it was found.
 
-    Expected: one line per library. The `libc.so.6` line has `=>` followed by the file it was found in. Two lines have no file after `=>` or no `=>` at all, and your notes should say why. `linux-vdso.so.1` isn't a file: the kernel itself places this small library in the memory of every process, so there's nothing on disk to find. The line that is a full path ending in `ld-linux-x86-64.so.2` (`ld-linux-aarch64.so.1` on an ARM computer) is the dynamic linker from Lesson 2.4, the program that loads the others. The hexadecimal number in brackets on each line is the address it was loaded at. ASLR (Lesson 2.3) changes it on every run, so yours won't match anyone else's.
+    Expected: one line per library. The `libc.so.6` line has `=>` followed by the file it was found in. Two lines have no file after `=>` or no `=>` at all, and your notes should say why. `linux-vdso.so.1` isn't a file: the kernel itself places this small library in the memory of every process, so there's nothing on disk to find. The line that is a full path ending in `ld-linux-x86-64.so.2` (`ld-linux-aarch64.so.1` on an ARM computer) is the dynamic linker from [The kernel boundary](02-04_kernel-and-syscalls.md) (Lesson 2.4), the program that loads the others. The hexadecimal number in brackets on each line is the address it was loaded at. ASLR ([Processes, threads and memory](02-03_processes-and-memory.md) (Lesson 2.3)) changes it on every run, so yours won't match anyone else's.
 
     If it differs: more libraries than these is fine; record them all. A line saying a library was not found isn't fine for a system program: record it and don't go on until you can explain it.
 
-    `ldd` is safe here only because `sleep` is a trusted system file you just identified. For a process you didn't start, never run `ldd` on its file (Lesson 2.4): read the library lines from `/proc/PID/maps` (task 4), or use `objdump -p FILE | grep NEEDED` if the binutils package, which provides `objdump`, is installed. That command reads the list of needed libraries out of the file without running anything. It lists only the libraries the file names directly, not the ones those libraries need in turn, so it can show fewer lines than `ldd`.
+    `ldd` is safe here only because `sleep` is a trusted system file you just identified. For a process you didn't start, never run `ldd` on its file ([The kernel boundary](02-04_kernel-and-syscalls.md) (Lesson 2.4)): read the library lines from `/proc/PID/maps` (task 4), or use `objdump -p FILE | grep NEEDED` if the binutils package, which provides `objdump`, is installed. That command reads the list of needed libraries out of the file without running anything. It lists only the libraries the file names directly, not the ones those libraries need in turn, so it can show fewer lines than `ldd`.
 4. **Start the process and find it.** Start `sleep` in the background and capture its process ID:
 
     **Linux**
@@ -149,7 +149,7 @@ Record each command and its real output in your notes as you go, with the time a
 
     You won't see an `openat` for the dynamic linker or for `linux-vdso.so.1`. The kernel loads the dynamic linker itself during `execve`, because the program file names it, and the vDSO never comes from a file. Write that in your hand-in next to those two libraries.
 
-    This trace is of a second, one-second run of the same file, not of the process from task 4. Saying the task 4 process made the same calls is an inference (Lesson 1.5), so label it as one.
+    This trace is of a second, one-second run of the same file, not of the process from task 4. Saying the task 4 process made the same calls is an inference ([Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5)), so label it as one.
 
     If it differs: if `strace` answers that it isn't permitted to trace, your environment blocks tracing. Treat that like a missing `strace` and record the message. If you see no `clock_nanosleep` line, check the spelling of the call names after `trace=`.
 6. **Check what ran before your program.** Find out how your guest booted:
@@ -163,7 +163,7 @@ Record each command and its real output in your notes as you go, with the time a
 
     `ls` tries to list the folder. `2>/dev/null` hides its error message if the folder is missing. `&&` runs the first `echo` only if `ls` succeeded, and `||` runs the second `echo` only if it didn't.
 
-    Record the result, and explain in one sentence what that means for which parts of the boot chain could have been verified. A missing folder doesn't prove a legacy BIOS boot: in WSL2 and many VMs the kernel runs in a virtual machine without UEFI firmware, as Lesson 2.6 showed. In WSL2, also record the Windows host's BIOS Mode and Secure Boot State from `msinfo32`.
+    Record the result, and explain in one sentence what that means for which parts of the boot chain could have been verified. A missing folder doesn't prove a legacy BIOS boot: in WSL2 and many VMs the kernel runs in a virtual machine without UEFI firmware, as [Boot and hardware trust](02-06_boot-trust.md) (Lesson 2.6) showed. In WSL2, also record the Windows host's BIOS Mode and Secure Boot State from `msinfo32`.
 
     Expected: in WSL2, the second message. In a VirtualBox guest either answer is possible, because it depends on whether EFI is switched on in that VM's settings: you get the folder's contents followed by `UEFI boot`, or the second message. Both are valid results to record.
 
@@ -204,7 +204,7 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 5. **What you don't know.** Three things your evidence doesn't prove. For example: whether the file on disk is the one the vendor shipped.
 6. **A raw appendix** with the terminal output of every task, pasted unedited.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-02` in your portfolio repository (a public repository of your own work, described in Lesson 28.3, Building a portfolio). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. You learn Git in Lesson 8.7, so for now just save the files there; you commit Modules 1 to 8 together when you finish Module 8. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-02` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. You learn Git in *Git fundamentals*, so for now just save the files there; you commit Modules 1 to 8 together when you finish Module 8. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 

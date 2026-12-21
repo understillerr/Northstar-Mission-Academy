@@ -4,19 +4,19 @@
     "Object, function and tenant authorization": [
       {
         "type": "choice",
-        "prompt": "jdoe is an administrator. Why does the matrix deny him every research record?",
+        "prompt": "Joe (`jdoe`) is an administrator. Why does the matrix deny him every research record?",
         "options": [
           "Administrators can only read their own records",
           "Administrators manage accounts, not research data",
-          "jdoe's session expired before the test",
-          "jdoe has no session cookie in the test"
+          "Joe's session expired before the test",
+          "Joe has no session cookie in the test"
         ],
         "answer": 1,
-        "explanation": "Least privilege says deny; dana's rule gives IT no reason to read records."
+        "explanation": "Least privilege says deny; `dana`'s rule gives IT no reason to read records."
       },
       {
         "type": "choice",
-        "prompt": "Which kind of authorization do jdoe's record cells test?",
+        "prompt": "Which kind of authorization do `jdoe`'s record cells test?",
         "options": [
           "Object authorization",
           "Function authorization",
@@ -56,7 +56,7 @@
     "Part 1: A lead outside her group": [
       {
         "type": "choice",
-        "prompt": "What does v2 return for dana and record 9?",
+        "prompt": "What does v2 return for `dana` and record 9?",
         "options": [
           "HTTP 404, not found",
           "HTTP 403, forbidden",
@@ -80,7 +80,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why is dana refused?",
+        "prompt": "Why is `dana` refused?",
         "options": [
           "Record 9 belongs to marine; she leads polar",
           "She isn't signed in to v2",
@@ -137,14 +137,14 @@
           "1",
           "one"
         ],
-        "explanation": "mpatel /api/records/7: got 404, policy says allow."
+        "explanation": "`mpatel /api/records/7: got 404, policy says allow`."
       },
       {
         "type": "choice",
         "prompt": "Who is wrong here?",
         "options": [
-          "The API; it should have allowed mpatel",
-          "The new expectation; the API follows dana's rule",
+          "The API; it should have allowed `mpatel`",
+          "The new expectation; the API follows `dana`'s rule",
           "Both, since they disagree with each other",
           "Neither: the matrix has a bug"
         ],
@@ -210,13 +210,13 @@
           "That no allowed request was refused"
         ],
         "answer": 0,
-        "explanation": "dana should confirm the policy."
+        "explanation": "Dana (`dana`) should confirm the policy."
       },
       {
         "type": "choice",
         "prompt": "Which requests did the matrix not cover?",
         "options": [
-          "GET requests from dana and mpatel",
+          "GET requests from `dana` and `mpatel`",
           "Requests for records 7, 8 and 9",
           "PUT, POST and DELETE, exports and search",
           "The admin users endpoint"
@@ -227,14 +227,14 @@
       {
         "type": "self",
         "prompt": "Write your test note.",
-        "expected": "Tested GET on six targets of the records API v2 (records 7, 8 and 9, /api/admin/users, and the polar and marine group listings) as dana, mpatel, tgray and jdoe, 24 requests, against an expected matrix written from dana's sharing rule. Result: 0 policy violations, and the log has one DENY line for each of the 16 refusals. Three ID spellings of record 7 were also refused for mpatel. This shows v2 enforces that matrix for these users and targets on GET. It doesn't show the policy is right: dana should confirm it, including whether group members should see every record ID in their group's listing, which tells mpatel that record 7 exists. It doesn't cover PUT, POST or DELETE, exports, search or any other endpoint, or users added later. Requests with no session get 401 and aren't logged. Next: add rows for each new endpoint and method, and rerun the matrix after every change.",
+        "expected": "Tested GET on six targets of the records API v2 (records 7, 8 and 9, /api/admin/users, and the polar and marine group listings) as `dana`, `mpatel`, `tgray` and `jdoe`, 24 requests, against an expected matrix written from `dana`'s sharing rule. Result: 0 policy violations, and the log has one DENY line for each of the 16 refusals. Three ID spellings of record 7 were also refused for `mpatel`. This shows v2 enforces that matrix for these users and targets on GET. It doesn't show the policy is right: `dana` should confirm it, including whether group members should see every record ID in their group's listing, which tells `mpatel` that record 7 exists. It doesn't cover PUT, POST or DELETE, exports, search or any other endpoint, or users added later. Requests with no session get 401 and aren't logged. Next: add rows for each new endpoint and method, and rerun the matrix after every change.",
         "explanation": "What was sent, the result with evidence, and at least three limits."
       }
     ],
     "Part 6: The same flaw in a real shop, OWASP Juice Shop": [
       {
         "type": "choice",
-        "prompt": "sam's token reads baskets 1, 2 and 3. Which check is missing?",
+        "prompt": "`sam`'s token reads baskets 1, 2 and 3. Which check is missing?",
         "options": [
           "Whether the token is validly signed",
           "Whether this shopper may see this basket",

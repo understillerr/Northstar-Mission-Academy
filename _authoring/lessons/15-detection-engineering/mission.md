@@ -2,11 +2,11 @@
 
 ## Briefing
 
-Sometime in the week of November 2, someone got into a Northstar account. Nobody noticed at the time: there was no detection for it, and the week's sign-in log is long and noisy. Now pwalsh has asked you for two things before Monday's SOC review. First, investigate: which account, from where, how many attempts, when the attacker got in, and what they did next. Second, write the detection that would have caught it, prove it on this week's data, and make sure it would also work next week without burying the two-person SOC in false alerts.
+Sometime in the week of November 2, someone got into a Northstar account. Nobody noticed at the time: there was no detection for it, and the week's sign-in log is long and noisy. Now Pat Walsh (`pwalsh`), the security lead, has asked you for two things before Monday's SOC review. First, investigate: which account, from where, how many attempts, when the attacker got in, and what they did next. Second, write the detection that would have caught it, prove it on this week's data, and make sure it would also work next week without burying the two-person SOC in false alerts.
 
 You have Northstar's identity provider sign-in log for the week (`signins.csv`) and its account-change audit log (`audit.csv`). Four traps are built in, all from this module. A service account with a stale password fails around the clock. An outside address runs a password spray that never succeeds. On Monday morning several people mistype their passwords through the shared VPN address, which hides many users behind one IP. And ordinary people mistype their passwords and then sign in successfully, every day. A detection that ignores any of these will either miss the attack or alert all week.
 
-Your rule is graded twice: on this week's data, which you can test against as often as you like, and on a second week you never see, generated from the same seed: the same staff and the same traps at different times, with two attacks on two different users from new addresses. A rule tuned to this week's exact numbers can fail there. That's the point: Lesson 15.3's precision and recall on data the rule wasn't written against.
+Your rule is graded twice: on this week's data, which you can test against as often as you like, and on a second week you never see, generated from the same seed: the same staff and the same traps at different times, with two attacks on two different users from new addresses. A rule tuned to this week's exact numbers can fail there. That's the point: [Measuring a detection: precision and recall](lesson:precision-and-recall)'s precision and recall on data the rule wasn't written against.
 
 Your week is generated from a seed you choose. It's a few CSV files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
 
@@ -14,7 +14,7 @@ Plan for two to three hours, plus about 20 minutes for the optional task 8.
 
 ## Before you start
 
-This Mission uses Lessons 15.1 to 15.5, plus Lesson 15.6 for the optional task 8, and one lesson from Module 12. Reread these if anything below is unfamiliar:
+This Mission uses Lessons 15.1 to 15.5, plus *Detection as code* for the optional task 8, and one lesson from Module 12. Reread these if anything below is unfamiliar:
 
 - [Searching and correlating events](lesson:event-search): grouping, correlation keys, windows and thresholds, and the `q.py` tool.
 - [Baselines, anomalies and measurement](lesson:baselines): what normal looks like, per user and per source.
@@ -23,7 +23,7 @@ This Mission uses Lessons 15.1 to 15.5, plus Lesson 15.6 for the optional task 8
 - [Testing detections with adversary emulation](lesson:adversary-emulation): how you'd prove the rule in the lab.
 - [Credential attacks](lesson:credential-attacks): brute force, spraying and stuffing.
 
-Work in WSL2 Ubuntu 24.04 or a Linux VM. You need `python3`, and the `q.py` tool from Lesson 15.1's first worked example (in `~/m15lab/event-search`). If `~/m15lab/event-search/q.py` is missing, go back to that worked example and recreate it in that folder before you copy it below. Nothing here needs `sudo`, changes your system or uses the network, so no snapshot is needed.
+Work in WSL2 Ubuntu 24.04 or a Linux VM. You need `python3`, and the `q.py` tool from [Searching and correlating events](lesson:event-search)'s first worked example (in `~/m15lab/event-search`). If `~/m15lab/event-search/q.py` is missing, go back to that worked example and recreate it in that folder before you copy it below. Nothing here needs `sudo`, changes your system or uses the network, so no snapshot is needed.
 
 **How rules work.** A detection rule is a JSON object with these fields:
 
@@ -347,7 +347,7 @@ wrote state: 529 sign-ins, 2 audit events, week of 2026-11-02
 
     `head -5` prints the header line and the first four sign-ins. To count per result, run a `q.py` query from `state` the way task 2 does, with `SELECT result, COUNT(*) AS n FROM signins GROUP BY result`. Expect two rows, `failure` and `success`; most failures belong to `svc-backup` (task 2's table shows 336 with seed 8). If `state` or its CSV files are missing, rerun the `make` command above from `~/mission-15`.
 
-2. **Find the bursts.** Group the failures by user and source address, the way Lesson 15.1 did. `q.py` loads every CSV in the current folder, so run it from `state`:
+2. **Find the bursts.** Group the failures by user and source address, the way [Searching and correlating events](lesson:event-search) did. `q.py` loads every CSV in the current folder, so run it from `state`:
 
     **Linux**
 
@@ -374,7 +374,7 @@ wrote state: 529 sign-ins, 2 audit events, week of 2026-11-02
 
     For every row, decide what it is: attack, service account, ordinary mistyping spread across the week, or something else. Which pairs had a burst inside a few minutes, and which only add up over days? Then group by source alone and find the spray and the VPN address: group by `src_ip` only and add `COUNT(DISTINCT user) AS users`, which counts how many different user names failed from each address. The spray is an outside address with failures for many names; the VPN address is `10.20.99.1`. Your seed's rows and numbers differ from the sample, but the kinds of rows are the same. If `q.py` fails or prints nothing, check that you're standing in `~/mission-15/state`.
 
-3. **Investigate the attack.** For the pair you believe is the attack, list its sign-ins in time order, then everything that user and address did afterwards, including `audit.csv`. Record: the user, the source IP, the time of the first failure, the number of failures before the success, the time of the success, the follow-on action and its time. Two `q.py` queries from `state` are enough: one on `signins` with `WHERE user = '...' AND src_ip = '...' ORDER BY time`, and one on `audit` with `WHERE user = '...'`. Count failures the way `check` does: every failure by that user from that address in the week. If the audit log holds more than one change for that user, compare each one's address and time with the attack before you choose.
+3. **Investigate the attack.** For the pair you believe is the attack, list its sign-ins in time order, then everything that user and address did afterward, including `audit.csv`. Record: the user, the source IP, the time of the first failure, the number of failures before the success, the time of the success, the follow-on action and its time. Two `q.py` queries from `state` are enough: one on `signins` with `WHERE user = '...' AND src_ip = '...' ORDER BY time`, and one on `audit` with `WHERE user = '...'`. Count failures the way `check` does: every failure by that user from that address in the week. If the audit log holds more than one change for that user, compare each one's address and time with the attack before you choose.
 
 4. **Write the detection.** Save your rule as `rule.json` and test it.
 
@@ -419,11 +419,11 @@ wrote state: 529 sign-ins, 2 audit events, week of 2026-11-02
 
     It prints one line with your rule's numbers on the unseen week, a `FAIL` line for each problem, then `PASS` or the number of problems found. Every field must match exactly. Once the seven investigation fields are right, `check` writes `state/accepted.txt`, and `test` starts labeling each alert; use that to see which alerts your rule wastes. Keep going until `check` prints `PASS`.
 
-6. **Write it up.** One page, `detection.md`, in the detection-as-code style of Lesson 15.4: what the rule detects and its ATT&CK technique; the rule; your reasoning for each field; its precision and recall on both weeks; known blind spots (name at least two attacks it would miss and why); and the same logic as a KQL or SPL query (Lesson 15.1). End with one paragraph for pwalsh on what the attacker did after getting in, and what she should do about that account today.
+6. **Write it up.** One page, `detection.md`, in the detection-as-code style of [Writing rules: Sigma and YARA](lesson:sigma-and-yara): what the rule detects and its ATT&CK technique; the rule; your reasoning for each field; its precision and recall on both weeks; known blind spots (name at least two attacks it would miss and why); and the same logic as a KQL or SPL query ([Searching and correlating events](lesson:event-search)). End with one paragraph for Pat on what the attacker did after getting in, and what she should do about that account today.
 
-7. **Plan the emulation.** In three or four sentences, describe how you'd prove this rule with real sign-ins, as Lesson 15.5 described: only in an isolated, snapshotted lab you own, against a lab identity provider and test accounts you created, never Northstar's real sign-in service or anyone's real account. Say what you'd run, against what, what you'd expect to see, and how you'd clean up. This is a plan only: don't run it. Then write the one paragraph on the trap that nearly caught you, for the hand-in list.
+7. **Plan the emulation.** In three or four sentences, describe how you'd prove this rule with real sign-ins, as [Testing detections with adversary emulation](lesson:adversary-emulation) described: only in an isolated, snapshotted lab you own, against a lab identity provider and test accounts you created, never Northstar's real sign-in service or anyone's real account. Say what you'd run, against what, what you'd expect to see, and how you'd clean up. This is a plan only: don't run it. Then write the one paragraph on the trap that nearly caught you, for the hand-in list.
 
-8. **Optional: keep the follow-on detection as code.** Do this task if you've worked through [Detection as code](lesson:detection-as-code), Lesson 15.6 (the SOC analyst track leaves that lesson out, so this task is optional). Your sign-in rule is graded by `mission15.py`, but the attacker's follow-on action from task 3 deserves its own rule in the SIEM, kept the way Lesson 15.6 keeps rules. Add it to that lesson's `~/m15lab/detections` repository, after its worked examples. First turn `audit.csv` into one JSON event per line, so you can see each row as a sample:
+8. **Optional: keep the follow-on detection as code.** Do this task if you've worked through [Detection as code](lesson:detection-as-code), [Detection as code](lesson:detection-as-code) (the SOC analyst track leaves that lesson out, so this task is optional). Your sign-in rule is graded by `mission15.py`, but the attacker's follow-on action from task 3 deserves its own rule in the SIEM, kept the way [Detection as code](lesson:detection-as-code) keeps rules. Add it to that lesson's `~/m15lab/detections` repository, after its worked examples. First turn `audit.csv` into one JSON event per line, so you can see each row as a sample:
 
     **Linux**
 
@@ -443,7 +443,7 @@ wrote state: 529 sign-ins, 2 audit events, week of 2026-11-02
     {"time": "2026-11-08T05:53:50Z", "user": "jdoe", "action": "mfa_device_registered", "detail": "Android (unknown)", "src_ip": "203.0.113.227"}
     ```
 
-    Now write `rules/mfa-device-outside.yml`: a Sigma rule that matches `action: mfa_device_registered` unless `src_ip` is inside Northstar's own network, `10.20.0.0/16`. Use `logsource` with `product: northstar` and `service: idp_audit`, a new `id` (Lesson 15.4 shows how to make one), and the ATT&CK tag for registering a device to an account (look it up on attack.mitre.org; the runner's `sigma check` rejects a tag that doesn't exist). For the address, use a filter selection with the `cidr` modifier, `src_ip|cidr: 10.20.0.0/16`: sigma-cli 4.0.1's SQLite backend converted that to `src_ip LIKE '10.20.%'` when this task was tested. Put the attack's row in `tests/mfa-device-outside/match.jsonl` and every other row in `nomatch.jsonl`: paste them from the output above, or add `| grep` and `>` to that command. Run `python3 tools/test_rules.py` until it prints `0 failed`, then commit the rule and both sample files together, so the hook runs the tests once more. If `sigma check` fails, read its message: a misspelled tag or a missing field is the usual cause.
+    Now write `rules/mfa-device-outside.yml`: a Sigma rule that matches `action: mfa_device_registered` unless `src_ip` is inside Northstar's own network, `10.20.0.0/16`. Use `logsource` with `product: northstar` and `service: idp_audit`, a new `id` ([Writing rules: Sigma and YARA](lesson:sigma-and-yara) shows how to make one), and the ATT&CK tag for registering a device to an account (look it up on attack.mitre.org; the runner's `sigma check` rejects a tag that doesn't exist). For the address, use a filter selection with the `cidr` modifier, `src_ip|cidr: 10.20.0.0/16`: sigma-cli 4.0.1's SQLite backend converted that to `src_ip LIKE '10.20.%'` when this task was tested. Put the attack's row in `tests/mfa-device-outside/match.jsonl` and every other row in `nomatch.jsonl`: paste them from the output above, or add `| grep` and `>` to that command. Run `python3 tools/test_rules.py` until it prints `0 failed`, then commit the rule and both sample files together, so the hook runs the tests once more. If `sigma check` fails, read its message: a misspelled tag or a missing field is the usual cause.
 
 ## What to hand in
 
@@ -454,7 +454,7 @@ wrote state: 529 sign-ins, 2 audit events, week of 2026-11-02
 - If you did the optional task 8: `rules/mfa-device-outside.yml`, its two sample files, the test runner's output ending `0 failed`, and `git log --oneline -1` showing your commit.
 - One paragraph on the trap that nearly caught you, or that you think would catch most people, and how you spotted it.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-15` in your portfolio repository (a public repository of your own work, described in Lesson 28.3, Building a portfolio). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as Lesson 8.7 taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-15` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 
@@ -495,7 +495,7 @@ FAIL rule: precision 0.00 on the unseen week; at least 0.75 is required
 problems found: 2
 ```
 
-`check` exits with status 1 whenever anything fails, and it compares each investigation field exactly: a first-failure time from the wrong row, or a count that includes failures from another address, fails. The unseen week is built from your seed by the printed script, so you could regenerate it and tune the rule to it. That passes `check` and defeats the exercise: tune on this week only, and treat the unseen week as the honor-rule test it is. When your own answer passes, read `detection.md` as pwalsh would. Could she deploy the rule tomorrow, explain its alert rate to her manager, and know which attacks it won't catch? If not, it isn't finished.
+`check` exits with status 1 whenever anything fails, and it compares each investigation field exactly: a first-failure time from the wrong row, or a count that includes failures from another address, fails. The unseen week is built from your seed by the printed script, so you could regenerate it and tune the rule to it. That passes `check` and defeats the exercise: tune on this week only, and treat the unseen week as the honor-rule test it is. When your own answer passes, read `detection.md` as `pwalsh` would. Could she deploy the rule tomorrow, explain its alert rate to her manager, and know which attacks it won't catch? If not, it isn't finished.
 
 ## If your computer can't run a VM
 

@@ -37,7 +37,7 @@ Lesson 6.1 Part 8 uses it. The course ran it with OPNsense 26.7 and Alpine Linux
 3. At the console after the first start from disk, the banner shows `LAN (em0)` with 192.168.1.1/24. To shut OPNsense down, use the console menu or the VM's power button: it stops its services and prints `All buffers synced`, but the VM may stay on. Power it off after that line. Take a snapshot now, so you can return to a fresh install.
 4. Download `alpine-virt-3.25.0-x86_64.iso` (or the current version), Alpine's small image for virtual machines, from Alpine's download server under `alpine/v3.25/releases/x86_64/`, and check its SHA-256 against the `.sha256` file beside it. In PowerShell, `Get-FileHash` prints a file's SHA-256.
 5. Create srv01: type **Linux**, version **Other Linux (64-bit)**, 1 CPU, 512 MB of memory, **no disk**, the Alpine `.iso` in the optical drive, and **Adapter 1** on **Internal Network** named `northstar-servers`. It runs from the image every time, so nothing you type survives a shutdown; Lesson 6.1 Part 8 gives the lines to type after each start.
-6. Follow Lesson 6.1 Try it Part 8. It moves Kali's card 1 to `northstar-users` for the lab and puts it back afterwards.
+6. Follow Lesson 6.1 Try it Part 8. It moves Kali's card 1 to `northstar-users` for the lab and puts it back afterward.
 
 ## Verify before starting
 

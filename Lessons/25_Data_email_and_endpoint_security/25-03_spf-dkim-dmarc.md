@@ -228,7 +228,7 @@ no lab servers running
 
 ### Worked example: send three messages
 
-`smtprecv.py` is a minimal SMTP receiver that stores each message and records the client address, HELO and envelope. `sign.py` writes three FAKE messages. swaks then sends them from three loopback addresses: jdoe's message from lab.test's own server, Kestrel's invoice arriving through a mailing list host, and the spoof from 203.0.113.77, the attacker address from earlier modules.
+`smtprecv.py` is a minimal SMTP receiver that stores each message and records the client address, HELO and envelope. `sign.py` writes three FAKE messages. swaks then sends them from three loopback addresses: Joe Doe's (`jdoe`) message from lab.test's own server, Kestrel's invoice arriving through a mailing list host, and the spoof from 203.0.113.77, the attacker address from earlier modules.
 
 **Linux**
 
@@ -891,7 +891,7 @@ The two tools agree: `mx-old` lists `AUTH LOGIN PLAIN` with no STARTTLS and rela
 
 ### Check your understanding
 
-4. `mx-old` answered `VRFY` with `250` for jdoe and `550` for nobody7. Why is that a finding, and what should a server that won't verify addresses answer instead?
+4. `mx-old` answered `VRFY` with `250` for Joe and `550` for nobody7. Why is that a finding, and what should a server that won't verify addresses answer instead?
 5. Why must a relay test run from an address outside the server's trusted networks, and why does it stop at `RCPT TO`?
 
 ## Common mistakes
@@ -964,7 +964,7 @@ If it differs: if you see `(p=none)` and `deliver as normal`, the record change 
 
 Purpose: see what happens to mail signed with a key you have already removed.
 
-Do: the block publishes a new selector `sel2`, deletes `sel1` too early, re-signs jdoe's message with the new key, and sends the old-key message and the new-key message from lab.test's own server (127.0.0.25). Predict what DKIM and DMARC say for each before you run it.
+Do: the block publishes a new selector `sel2`, deletes `sel1` too early, re-signs Joe's message with the new key, and sends the old-key message and the new-key message from lab.test's own server (127.0.0.25). Predict what DKIM and DMARC say for each before you run it.
 
 **Linux**
 
@@ -1069,7 +1069,7 @@ If it differs: if you see `dkim=pass` and `dmarc=pass`, the subject wasn't chang
 
 **Part 4: Write the enforcement decision**
 
-Purpose: practise the decision this lesson builds to, written for the person who owns lab.test.
+Purpose: practice the decision this lesson builds to, written for the person who owns lab.test.
 
 Do: no command. Using the aggregate report from the worked example (`report-lab.test.xml` and its printed summary) and what Parts 1 to 3 showed, write four to six sentences to the lab.test domain owner. Say which DMARC policy to publish next and from what date, the evidence from the report (sources, counts, aligned results), what you would still check before `reject` (other receivers, staff mail sent through mailing lists, tools that send as lab.test), and one sentence on what this teaching receiver's verdicts do and do not prove about how Gmail, Yahoo or Outlook.com would treat lab.test's mail.
 

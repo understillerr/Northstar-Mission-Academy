@@ -8,7 +8,7 @@ concepts:
   - User mode, kernel mode and system calls
   - PATH, environment and dependencies
 minutes: 70
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -395,7 +395,7 @@ If it differs: if the real date prints both times, the fake file wasn't created 
 
 **Part 5: Read a system call that succeeded**
 
-Purpose: practise finding one request and its answer in a real trace.
+Purpose: practice finding one request and its answer in a real trace.
 
 Do:
 

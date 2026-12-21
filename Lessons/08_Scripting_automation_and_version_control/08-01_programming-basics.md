@@ -1,6 +1,6 @@
 # Lesson 8.1: Programming fundamentals
 
-Module 8: Scripting, automation and version control · about 155 minutes · status: published · facts checked 2026-12-17
+Module 8: Scripting, automation and version control · about 155 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -114,7 +114,7 @@ Traceback (most recent call last):
 TypeError: can only concatenate str (not "int") to str
 ```
 
-`python3 -c` runs one line of code without a file. The last line of a traceback is the one to read first: it names the error type, `TypeError`, and says what went wrong. Lesson 8.3 covers errors and how to handle them.
+`python3 -c` runs one line of code without a file. The last line of a traceback is the one to read first: it names the error type, `TypeError`, and says what went wrong. [Working with data: CSV, JSON, regex and SQL](08-03_data-formats.md) (Lesson 8.3) covers errors and how to handle them.
 
 ### Decisions and repetition
 
@@ -593,7 +593,7 @@ What happened:
 
 The summary shows something the address count hid: `admin`, `oracle`, `root` and `test` are the classic guessed names, while `jlee`'s three failures came from two places. Splitting the parsing into a module means the next script you write, and the Mission at the end of this module, can reuse `parse_line` instead of copying it.
 
-This parser trusts the log's format. A line with `from` as its last word would make it reach past the end of the list, and Python would stop with an `IndexError`, its error for a position that doesn't exist. `source_of` in `first_pass.py` and `count.py` has the same weakness. Lesson 8.3 covers errors, regular expressions and structured formats, which is how real tools parse logs safely.
+This parser trusts the log's format. A line with `from` as its last word would make it reach past the end of the list, and Python would stop with an `IndexError`, its error for a position that doesn't exist. `source_of` in `first_pass.py` and `count.py` has the same weakness. [Working with data: CSV, JSON, regex and SQL](08-03_data-formats.md) (Lesson 8.3) covers errors, regular expressions and structured formats, which is how real tools parse logs safely.
 
 ### Check your understanding
 
@@ -648,7 +648,7 @@ If it differs: if `cp` says "No such file or directory", the lesson folder is mi
 
 **Part 2: Teach the module about invalid users**
 
-Purpose: practise changing a class and a function in a module. `LoginEvent` gains a fourth piece of data, `invalid`: `True` when the line says `invalid user`, `False` otherwise.
+Purpose: practice changing a class and a function in a module. `LoginEvent` gains a fourth piece of data, `invalid`: `True` when the line says `invalid user`, `False` otherwise.
 
 Do: this block replaces the `tryit` copy of `authlog.py` (the `>` in `cat >` overwrites the file, like mode `"w"`). Compare it with the lesson's version: `__init__` takes and stores `invalid`, and `parse_line` sets it before it replaces `user`, because once `user` holds `admin` the word `invalid` is gone.
 
@@ -726,7 +726,7 @@ If it differs: an `AttributeError` saying the object has no attribute `invalid` 
 
 **Part 3: Count the guessers**
 
-Purpose: practise importing your module, reading a file in a `with` block, counting with a dictionary, ranking with `sorted` and writing a results file.
+Purpose: practice importing your module, reading a file in a `with` block, counting with a dictionary, ranking with `sorted` and writing a results file.
 
 Do: create `guessers.py`, run it, then show the file it wrote.
 
@@ -770,7 +770,7 @@ If it differs: `ModuleNotFoundError: No module named 'authlog'` or `FileNotFound
 
 **Part 4: Add a new guesser to the log**
 
-Purpose: check that the program handles new evidence without changes, and practise appending to a file without erasing it.
+Purpose: check that the program handles new evidence without changes, and practice appending to a file without erasing it.
 
 Do: `echo` prints the line, and `>>` appends it to the end of `auth.log`: the shell's version of mode `"a"`. A single `>` would erase the log first. Run the block once only.
 
@@ -803,7 +803,7 @@ If it differs: 14 lines, or `198.51.100.99` with 2, means you appended the line 
 
 **Part 5: Text versus numbers**
 
-Purpose: practise a `while` loop, an `if`, a function that returns a value, and converting strings to numbers.
+Purpose: practice a `while` loop, an `if`, a function that returns a value, and converting strings to numbers.
 
 Do: `biggest` walks through a list with a `while` loop, keeping the largest item it has seen. The script runs it on three ports as text, then on the same ports converted with `int()`. The second command shows what `int()` does with text that isn't a number.
 
@@ -852,7 +852,7 @@ If it differs: if the script never finishes, the `i += 1` line is missing or not
 
 **Part 6: A blocklist as a set**
 
-Purpose: practise choosing a collection. A blocklist only ever answers "is this address in here?", which is what a set is for.
+Purpose: practice choosing a collection. A blocklist only ever answers "is this address in here?", which is what a set is for.
 
 Do: `set()` makes an empty set (empty braces `{}` would make a dictionary), and `.add()` puts one item in it. Each line read from a file ends with an invisible newline, and `.strip()` removes it, along with any spaces at either end. Create `blocklist.py`, which loads `guessers.txt` into a set and counts the log lines whose source is in it.
 
@@ -965,26 +965,26 @@ cd ~/m8lab/programming-basics/tryit
 python3 check_guesses.py
 ```
 
-Expected: the first run ends with `FAIL  there is no guesses.py in this folder yet`. When your code is right, the last line is `7 of 7 passed`. Note how many runs it took you and which case held out longest; that case is what to practise.
+Expected: the first run ends with `FAIL  there is no guesses.py in this folder yet`. When your code is right, the last line is `7 of 7 passed`. Note how many runs it took you and which case held out longest; that case is what to practice.
 
 If it differs: A `FAIL` line prints what your function returned and what the test wanted; fix one case at a time, from the top. If Python reports `AttributeError: module 'guesses' has no attribute ...`, a function name is misspelled. If the count for `admin` is 0, you are splitting on the wrong text: print one line's pieces and look.
 
 **Part 8: Try the official tutorial's sets and dictionaries (optional, online)**
 
-**Purpose:** the official Python tutorial is free, kept current by the people who write Python, and short enough to read section by section. Its sets and dictionaries examples are the same tools Parts 3 and 6 used to count guessers and block addresses.
+Purpose: the official Python tutorial is free, kept current by the people who write Python, and short enough to read section by section. Its sets and dictionaries examples are the same tools Parts 3 and 6 used to count guessers and block addresses.
 
 **Before you do it:** a browser and `python3` in your WSL2 Ubuntu terminal. Nothing to install and no account. The tutorial was at Python 3.15 on December 14, 2026; the examples this part uses work the same on the Python 3.12 that Ubuntu 24.04 ships.
 
-**Do:**
+Do:
 
 1. Open `https://docs.python.org/3/tutorial/` and go to section 5, Data Structures.
 2. Start `python3` and type the `basket` example from 5.4 Sets: build the set, print it, and test `'orange' in basket`. Then type the `a = set('abracadabra')` and `b = set('alacazam')` lines and try `a - b`, `a | b` and `a & b`.
 3. Type the `tel` example from 5.5 Dictionaries, including `tel['irv']` (the line that fails) and `print(tel.get('irv'))`.
 4. Leave Python with `exit()`. Write one sentence on which of these operations Part 6's blocklist used, and one on why Part 3's counter must not use `counts[user]` for a user it hasn't seen.
 
-**Expected:** `print(basket)` shows four fruits with the duplicates gone; `'orange' in basket` prints `True`; `tel['irv']` stops with `KeyError: 'irv'`, and `tel.get('irv')` prints `None`.
+Expected: `print(basket)` shows four fruits with the duplicates gone; `'orange' in basket` prints `True`; `tel['irv']` stops with `KeyError: 'irv'`, and `tel.get('irv')` prints `None`.
 
-**If it differs:** the fruits and letters may print in another order than the tutorial's: sets have no order, and the tutorial says so. Skip any example the page marks as new in a later Python version than yours: `python3 --version` tells you which you have.
+If it differs: the fruits and letters may print in another order than the tutorial's: sets have no order, and the tutorial says so. Skip any example the page marks as new in a later Python version than yours: `python3 --version` tells you which you have.
 
 ## Summary
 

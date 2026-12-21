@@ -12,7 +12,7 @@
           "The attacker had guessed the new password within the hour"
         ],
         "answer": 1,
-        "explanation": "mpatel's portal session added a backup admin account nobody knew about."
+        "explanation": "Maya's (`mpatel`) portal session added a backup admin account nobody knew about."
       },
       {
         "type": "choice",
@@ -107,11 +107,11 @@
         "options": [
           "The scheduled task on portal01",
           "The implant on ws21",
-          "mpatel's and tgray's portal sessions",
+          "Maya's and `tgray`'s portal sessions",
           "The attacker's outside address"
         ],
         "answer": 2,
-        "explanation": "The attacker used mpatel's session to add a backup admin."
+        "explanation": "The attacker used `mpatel`'s session to add a backup admin."
       },
       {
         "type": "choice",
@@ -123,7 +123,7 @@
           "block-ip and remove-task"
         ],
         "answer": 0,
-        "explanation": "Session revocation, from Lesson 10.3: a password change doesn't end existing sessions."
+        "explanation": "Session revocation, from the lesson \"Sessions and logout\": a password change doesn't end existing sessions."
       }
     ],
     "Part 3: The scope grows": [
@@ -193,7 +193,7 @@
         "type": "choice",
         "prompt": "What must the team do because of the early action?",
         "options": [
-          "Restore mpatel's old password so the attacker doesn't notice the change",
+          "Restore `mpatel`'s old password so the attacker doesn't notice the change",
           "Finish the plan, then search for anything created since: accounts, tasks, sign-ins",
           "Declare the incident contained as soon as the export has stopped",
           "Re-run the first batch every hour until the attacker gives up"
@@ -218,7 +218,7 @@
       {
         "type": "self",
         "prompt": "Write your containment plan for the incident commander.",
-        "expected": "At an agreed time: the identity team resets mpatel's and tgray's passwords and revokes all their sessions; the endpoint team isolates ws21 through EDR; the portal administrator removes the scheduled task, disables the attacker's admin account and removes the web shell, then checks for other accounts created since 08:43. The incident commander approves; every action's time is recorded. If the portal log shows a new export or sign-in from 203.0.113.77 first, reset both passwords and revoke both sessions immediately and finish the rest as fast as possible.",
+        "expected": "At an agreed time: the identity team resets `mpatel`'s and `tgray`'s passwords and revokes all their sessions; the endpoint team isolates ws21 through EDR; the portal administrator removes the scheduled task, disables the attacker's admin account and removes the web shell, then checks for other accounts created since 08:43. The incident commander approves; every action's time is recorded. If the portal log shows a new export or sign-in from 203.0.113.77 first, reset both passwords and revoke both sessions immediately and finish the rest as fast as possible.",
         "explanation": "All eight actions, who does each, who approves, what's recorded, and an early-action condition."
       }
     ],
@@ -263,15 +263,15 @@
           "The last two steps close sign-in on-premises; neither ends sessions",
           "A reset can only be done once per account",
           "The model stops after the fourth step",
-          "The attacker's session moved to mpatel"
+          "The attacker's session moved to `mpatel`"
         ],
         "answer": 0,
         "explanation": "The session opened at step 2 stays."
       },
       {
         "type": "self",
-        "prompt": "Write tgray's containment order as you'd post it in the incident channel.",
-        "expected": "Approved by the incident commander. Saved first by the identity team: tgray's current sessions, registered devices, sign-in factors and recent sign-ins. 1. Directory team disables tgray on-premises. 2. Directory team resets the password twice. 3. Identity team disables tgray in the cloud directory. 4. Identity team revokes sessions. 5. Identity team disables registered devices. 6. Portal administrator ends portal sessions. Each step's UTC time goes in the ticket; sign-ins stay under watch afterwards.",
+        "prompt": "Write `tgray`'s containment order as you'd post it in the incident channel.",
+        "expected": "Approved by the incident commander. Saved first by the identity team: `tgray`'s current sessions, registered devices, sign-in factors and recent sign-ins. 1. Directory team disables `tgray` on-premises. 2. Directory team resets the password twice. 3. Identity team disables `tgray` in the cloud directory. 4. Identity team revokes sessions. 5. Identity team disables registered devices. 6. Portal administrator ends portal sessions. Each step's UTC time goes in the ticket; sign-ins stay under watch afterward.",
         "explanation": "For a real account, follow your identity provider's documented procedure."
       }
     ]

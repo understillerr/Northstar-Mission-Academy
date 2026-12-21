@@ -146,12 +146,12 @@
     },
     {
       "type": "choice",
-      "prompt": "jdoe says HIPAA cannot matter because Northstar is not a hospital. Who answers whether it applies, and on what?",
+      "prompt": "Joe (`jdoe`) says HIPAA cannot matter because Northstar is not a hospital. Who answers whether it applies, and on what?",
       "options": [
-        "jdoe, on whether Northstar treats patients",
-        "dana, on how many records lims-samples holds",
-        "rmorales, on the role Northstar holds the data in",
-        "pwalsh, on whether the board accepts the risk"
+        "Joe, on whether Northstar treats patients",
+        "Dana, on how many records lims-samples holds",
+        "Rosa, on the role Northstar holds the data in",
+        "Pat, on whether the board accepts the risk"
       ],
       "answer": 2,
       "explanation": "Security supplies the data map and the contract; counsel answers the role question.",

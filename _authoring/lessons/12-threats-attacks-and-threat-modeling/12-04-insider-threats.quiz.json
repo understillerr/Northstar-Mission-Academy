@@ -142,7 +142,7 @@
     "Part 4: Classify insiders": [
       {
         "type": "choice",
-        "prompt": "jlee shares a project folder with \"anyone with the link\" to help a collaborator. Which kind?",
+        "prompt": "Jordan (`jlee`) shares a project folder with \"anyone with the link\" to help a collaborator. Which kind?",
         "options": [
           "Negligent",
           "Malicious",
@@ -177,7 +177,7 @@
     "Part 5: Make the defender's call": [
       {
         "type": "choice",
-        "prompt": "Which of the five signals does jlee's November 4 show?",
+        "prompt": "Which of the five signals does `jlee`'s November 4 show?",
         "options": [
           "Volume and scope",
           "Volume only",
@@ -185,19 +185,19 @@
           "All five"
         ],
         "answer": 1,
-        "explanation": "40 downloads against her usual 8 to 15; scope, timing, destination and context are normal."
+        "explanation": "40 downloads against their usual 8 to 15; scope, timing, destination and context are normal."
       },
       {
         "type": "choice",
         "prompt": "Do you send it to the insider-threat group?",
         "options": [
           "Yes: any spike in volume goes straight to the group",
-          "Yes, after you ask jlee about it yourself first",
+          "Yes, after you ask `jlee` about it yourself first",
           "No, and delete the alert so it doesn't come back",
           "No: note what you checked and close it, and raise it if it returns with other signals"
         ],
         "answer": 3,
-        "explanation": "Don't ask jlee or her manager about it yourself."
+        "explanation": "Don't ask `jlee` or their manager about it yourself."
       },
       {
         "type": "choice",
@@ -209,7 +209,7 @@
           "Number matching on push prompts"
         ],
         "answer": 0,
-        "explanation": "outside_projects=859 is how many need-to-know access would have refused."
+        "explanation": "`outside_projects=859` is how many need-to-know access would have refused."
       },
       {
         "type": "choice",

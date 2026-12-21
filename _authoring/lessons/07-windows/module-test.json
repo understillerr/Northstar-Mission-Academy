@@ -55,7 +55,7 @@
     },
     {
       "type": "choice",
-      "prompt": "whoami /priv lists SeBackupPrivilege as Disabled. Can a program with this token use it?",
+      "prompt": "The command `whoami /priv` lists SeBackupPrivilege as Disabled. Can a program with this token use it?",
       "options": [
         "No, never",
         "Only after a reboot",

@@ -295,7 +295,7 @@
           "Detective"
         ],
         "answer": 3,
-        "explanation": "For example an alert when bookings are changed or cancelled in bulk, or when an account logs in from a new place, or a daily review instead of a weekly one."
+        "explanation": "For example an alert when bookings are changed or canceled in bulk, or when an account logs in from a new place, or a daily review instead of a weekly one."
       }
     ],
     "Part 3: separation of duties": [

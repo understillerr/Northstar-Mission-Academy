@@ -51,7 +51,7 @@
   "Services, timers and the journal": [
    {
     "type": "choice",
-    "prompt": "backup.timer has no Unit= line and contains OnCalendar=daily and AccuracySec=30min. Which service does it start, and when?",
+    "prompt": "`backup.timer` has no Unit= line and contains OnCalendar=daily and AccuracySec=30min. Which service does it start, and when?",
     "options": [
      "backup.service, at exactly 00:30 every day",
      "backup.service, between 00:00 and 00:30 local time",
@@ -75,7 +75,7 @@
    },
    {
     "type": "choice",
-    "prompt": "/etc/systemd/system/sysupdate.service has ExecStart=/tmp/.u/run and dpkg -S finds no package. Which pair are both reasons to investigate?",
+    "prompt": "The file `/etc/systemd/system/sysupdate.service` has ExecStart=/tmp/.u/run and dpkg -S finds no package. Which pair are both reasons to investigate?",
     "options": [
      "It runs from a world-writable hidden folder, and no package claims it",
      "It is enabled at boot, and it has a .service file name",
@@ -155,7 +155,7 @@
      "A crash dump filling the disk"
     ],
     "answer": 2,
-    "explanation": "-u caps processes and threads per account, so a fork bomb hits a ceiling. -n caps open files per process."
+    "explanation": "The option `-u` caps processes and threads per account, so a fork bomb hits a ceiling. -n caps open files per process."
    }
   ],
   "Part 4: Compare enabled timers with active timers": [
@@ -169,7 +169,7 @@
      "Masked and inactive"
     ],
     "answer": 0,
-    "explanation": "list-timers shows only active timers unless you add --all. Often a Condition line the machine doesn't meet keeps it from starting."
+    "explanation": "The command `list-timers` shows only active timers unless you add --all. Often a Condition line the machine doesn't meet keeps it from starting."
    },
    {
     "type": "self",
@@ -187,7 +187,7 @@
    },
    {
     "type": "choice",
-    "prompt": "systemd-analyze security gives a low exposure level. What does that tell you?",
+    "prompt": "The command `systemd-analyze security` gives a low exposure level. What does that tell you?",
     "options": [
      "The program itself is safe to run",
      "No package owns the service file",

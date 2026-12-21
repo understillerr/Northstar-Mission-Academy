@@ -9,7 +9,7 @@ concepts:
   - WPA2, WPA3 and common Wi-Fi attacks
   - Wi-Fi in a capture
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-12-02
 ---
 
@@ -199,9 +199,8 @@ PY
 
 What the block does:
 
-- `mkdir -p` makes the folder (and any missing parent folders), and `&&` runs `cd` only if `mkdir` succeeded.
-- `cat > pmk.py <<'PY'` starts a here-document: the shell feeds every line up to the closing `PY` to `cat`, and `>` writes them into `pmk.py`. The quotes around `'PY'` stop the shell from changing anything in those lines.
-- In the script, `sys.argv[1]` and `sys.argv[2]` are the first and second arguments you type after `pmk.py`, and `.encode()` turns that text into bytes.
+- The first lines make the folder and write `pmk.py` with a here-document, as in [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts).
+- In the script, `sys.argv[1]` and `sys.argv[2]` are the two arguments you type after `pmk.py`, and `.encode()` turns that text into bytes.
 - The line that matters is `hashlib.pbkdf2_hmac('sha1', passphrase, ssid, 4096, 32)`: HMAC-SHA1, the passphrase, the SSID as salt, 4,096 iterations and 32 bytes, the WPA2 recipe exactly.
 - `time.perf_counter()` reads a precise clock before and after, so `elapsed` is how long that one key took. `pmk.hex()` prints the key in hexadecimal.
 
@@ -600,29 +599,29 @@ Northstar's previous contractor left this wireless configuration:
 
 **Part 1: Find the weaknesses.**
 
-**Purpose:** practise matching settings to the attacks they enable.
+Purpose: practice matching settings to the attacks they enable.
 
-**Do:** read every column of every row. List each weakness, and next to it name the attack it enables using this lesson's terms (evil twin, deauthentication, offline guessing, WPS PIN guessing), or say that it breaks segmentation.
+Do: read every column of every row. List each weakness, and next to it name the attack it enables using this lesson's terms (evil twin, deauthentication, offline guessing, WPS PIN guessing), or say that it breaks segmentation.
 
-**Expected:** at least six weaknesses, with at least one in every row. The lab row alone has four.
+Expected: at least six weaknesses, with at least one in every row. The lab row alone has four.
 
-**If it differs:** go through the lab row column by column (Mode, Credentials, Other settings, Network); each column hides a problem. Then compare with Check your answers.
+If it differs: go through the lab row column by column (Mode, Credentials, Other settings, Network); each column hides a problem. Then compare with Check your answers.
 
 **Part 2: Choose modes and order the fixes.**
 
-**Purpose:** practise choosing a mode for each network and deciding what to fix first.
+Purpose: practice choosing a mode for each network and deciding what to fix first.
 
-**Do:** for each SSID, choose a mode (Enterprise, Personal with a long random passphrase, Wi-Fi Enhanced Open or WPA3-Personal). Write the fix for every weakness from Part 1, number the fixes in the order you'd apply them, and add one sentence on why that order.
+Do: for each SSID, choose a mode (Enterprise, Personal with a long random passphrase, Wi-Fi Enhanced Open or WPA3-Personal). Write the fix for every weakness from Part 1, number the fixes in the order you'd apply them, and add one sentence on why that order.
 
-**Expected:** every weakness from Part 1 has a fix, and your first fixes close paths into the staff network.
+Expected: every weakness from Part 1 has a fix, and your first fixes close paths into the staff network.
 
-**If it differs:** if a weakness has no fix, or your first fix only helps guests, re-read "The decision for Northstar" in the last worked example.
+If it differs: if a weakness has no fix, or your first fix only helps guests, re-read "The decision for Northstar" in the last worked example.
 
 **Part 3: Put a number on `Lab2024!`.**
 
-**Purpose:** practise estimating how long an offline guessing attack takes, and judging whether the estimate is the real exposure.
+Purpose: practice estimating how long an offline guessing attack takes, and judging whether the estimate is the real exposure.
 
-**Do:** `Lab2024!` is 8 characters. If an attacker had to try every 8-character string made from the 95 printable ASCII characters (26 lowercase letters, 26 uppercase letters, 10 digits, 32 symbols and the space), there would be 95 to the power 8 guesses. This one line divides that by the worked example's 382 guesses per second, then by the seconds in a year:
+Do: `Lab2024!` is 8 characters. If an attacker had to try every 8-character string made from the 95 printable ASCII characters (26 lowercase letters, 26 uppercase letters, 10 digits, 32 symbols and the space), there would be 95 to the power 8 guesses. This one line divides that by the worked example's 382 guesses per second, then by the seconds in a year:
 
 **Linux**
 
@@ -637,15 +636,15 @@ python3 -c 'print(95**8, "guesses;", round(95**8 / 382 / (3600*24*365)), "years 
 
 `python3 -c` runs the Python code inside the single quotes, `**` means "to the power of" and `round` rounds to whole years. To use your own machine's rate instead, run `python3 guessrate.py` in `~/m6lab/wireless-security` and put its first number in place of 382. Then write one sentence: is this number the real exposure of the lab network?
 
-**Expected:** one line with a 16-digit guess count and a number of years in the hundreds of thousands, and a sentence explaining why that number is misleading.
+Expected: one line with a 16-digit guess count and a number of years in the hundreds of thousands, and a sentence explaining why that number is misleading.
 
-**If it differs:** `command not found` means a typo in `python3`. A `SyntaxError` usually means a missing quote: single quotes go around the whole Python code, and the double quotes inside must be plain straight quotes. A tiny number of years means you typed `95*8` instead of `95**8`.
+If it differs: `command not found` means a typo in `python3`. A `SyntaxError` usually means a missing quote: single quotes go around the whole Python code, and the double quotes inside must be plain straight quotes. A tiny number of years means you typed `95*8` instead of `95**8`.
 
 **Part 4: Watch the PSK recipe (optional).**
 
-**Purpose:** see for yourself that the PMK depends only on the passphrase and the SSID.
+Purpose: see for yourself that the PMK depends only on the passphrase and the SSID.
 
-**Do:** use made-up values only, never a real network's passphrase. These lines use a made-up SSID twice and a second made-up SSID once:
+Do: use made-up values only, never a real network's passphrase. These lines use a made-up SSID twice and a second made-up SSID once:
 
 **Linux**
 
@@ -674,15 +673,15 @@ Time taken: 0.0025 seconds
 
 The single quotes stop the shell from treating `!` specially.
 
-**Expected:** the first two runs print the same PMK, the third prints a different one, and each takes a few milliseconds.
+Expected: the first two runs print the same PMK, the third prints a different one, and each takes a few milliseconds.
 
-**If it differs:** `No such file or directory` means `pmk.py` or the folder doesn't exist yet: run the first Linux block in "Where the PSK's weakness comes from". An `IndexError` means you left out the SSID or the passphrase.
+If it differs: `No such file or directory` means `pmk.py` or the folder doesn't exist yet: run the first Linux block in "Where the PSK's weakness comes from". An `IndexError` means you left out the SSID or the passphrase.
 
 **Part 5: Survey the air around you (optional).**
 
-**Purpose:** see which security modes real networks near you use.
+Purpose: see which security modes real networks near you use.
 
-**Do:** on your own laptop, if it has Wi-Fi, list the networks it can already see and note which security modes appear. WSL2 and VMs have no Wi-Fi device, so this runs on the laptop itself. On Windows, use the read-only command below; on a Linux laptop, `nmcli -f SSID,BSSID,CHAN,SECURITY dev wifi list` does the same. Both only read beacons your laptop already receives; don't try to join or test networks that aren't yours.
+Do: on your own laptop, if it has Wi-Fi, list the networks it can already see and note which security modes appear. WSL2 and VMs have no Wi-Fi device, so this runs on the laptop itself. On Windows, use the read-only command below; on a Linux laptop, `nmcli -f SSID,BSSID,CHAN,SECURITY dev wifi list` does the same. Both only read beacons your laptop already receives; don't try to join or test networks that aren't yours.
 
 **Windows PowerShell** (your own laptop, read-only, not run here)
 
@@ -690,15 +689,15 @@ The single quotes stop the shell from treating `!` specially.
 netsh wlan show networks mode=bssid
 ```
 
-**Expected:** a list of nearby networks, each with its security settings and one or more BSSIDs.
+Expected: a list of nearby networks, each with its security settings and one or more BSSIDs.
 
-**If it differs:** if the command reports no wireless interface, or the wireless service isn't running, the laptop has no Wi-Fi adapter turned on: skip this part.
+If it differs: if the command reports no wireless interface, or the wireless service isn't running, the laptop has no Wi-Fi adapter turned on: skip this part.
 
 **Part 6: Follow the client (optional).**
 
-**Purpose:** practice isolating one device in a Wi-Fi capture.
+Purpose: practice isolating one device in a Wi-Fi capture.
 
-**Do:** with `linkup.pcap` from "Wi-Fi in a capture" in the lab folder, list every frame the phone transmitted, then read the reason code in its last frame:
+Do: with `linkup.pcap` from "Wi-Fi in a capture" in the lab folder, list every frame the phone transmitted, then read the reason code in its last frame:
 
 **Linux**
 
@@ -723,9 +722,9 @@ tshark -r linkup.pcap -Y 'wlan.fc.type_subtype == 0x000a' -V | grep 'Reason code
         Reason code: Unspecified reason (0x0001)
 ```
 
-**Expected:** eight frames, the phone's half of the join and its departure, ending with the Disassociate, and the reason code line under them.
+Expected: eight frames, the phone's half of the join and its departure, ending with the Disassociate, and the reason code line under them.
 
-**If it differs:** `No such file` or `The file "linkup.pcap" doesn't exist` means the capture isn't in the lab folder: run the first block in "Getting a capture of the air". If the first command prints nothing, check the address: `wlan.ta` needs the phone's full address, `40:40:a7:50:73:db`.
+If it differs: `No such file` or `The file "linkup.pcap" doesn't exist` means the capture isn't in the lab folder: run the first block in "Getting a capture of the air". If the first command prints nothing, check the address: `wlan.ta` needs the phone's full address, `40:40:a7:50:73:db`.
 
 ## Summary
 

@@ -202,7 +202,7 @@
           "20",
           "20 (unable to get local issuer certificate)"
         ],
-        "explanation": "unable to get local issuer certificate."
+        "explanation": "`unable to get local issuer certificate`."
       },
       {
         "type": "choice",
@@ -249,7 +249,7 @@
           "62",
           "62 (hostname mismatch)"
         ],
-        "explanation": "hostname mismatch."
+        "explanation": "`hostname mismatch`."
       },
       {
         "type": "choice",
@@ -261,7 +261,7 @@
           "unknown option"
         ],
         "answer": 0,
-        "explanation": "-verify_return_error makes s_client stop."
+        "explanation": "The option `-verify_return_error` makes s_client stop."
       },
       {
         "type": "choice",
@@ -303,7 +303,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which Lesson 9.4 file covers backup.lab.test?",
+        "prompt": "Which the lesson \"Certificates and PKI\" file covers backup.lab.test?",
         "options": [
           "portal.crt",
           "files.crt",
@@ -315,7 +315,7 @@
       },
       {
         "type": "choice",
-        "prompt": "grep prints nothing after the sed. Why?",
+        "prompt": "The command `grep` prints nothing after the sed. Why?",
         "options": [
           "The sed didn't match the line",
           "The script hasn't run yet",

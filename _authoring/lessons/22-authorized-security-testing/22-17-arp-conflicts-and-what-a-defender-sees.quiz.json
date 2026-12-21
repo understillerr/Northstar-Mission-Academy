@@ -12,7 +12,7 @@
           "The routing table"
         ],
         "answer": 0,
-        "explanation": "bridge fdb show listed each MAC with its port, such as p-client and p-gw."
+        "explanation": "`bridge fdb show` listed each MAC with its port, such as p-client and p-gw."
       },
       {
         "type": "choice",
@@ -107,7 +107,7 @@
           "changed ethernet address"
         ],
         "answer": 3,
-        "explanation": "arpwatch reports that a pair changed, not why."
+        "explanation": "The command `arpwatch` reports that a pair changed, not why."
       },
       {
         "type": "fill",
@@ -116,7 +116,7 @@
           "p-other",
           "port p-other"
         ],
-        "explanation": "bridge fdb show listed 02:00:00:00:40:66 behind p-other."
+        "explanation": "`bridge fdb show` listed 02:00:00:00:40:66 behind p-other."
       }
     ],
     "A static entry and the proof": [
@@ -130,7 +130,7 @@
           "noarp"
         ],
         "answer": 0,
-        "explanation": "ip-neighbour(8): permanent is valid forever and can only be removed administratively."
+        "explanation": "`ip-neighbour(8)`: permanent is valid forever and can only be removed administratively."
       },
       {
         "type": "choice",
@@ -201,7 +201,7 @@
         "type": "self",
         "prompt": "Where do the static entry, arpwatch and the switch control go?",
         "expected": "A static entry on the few hosts that must keep the gateway, arpwatch where it sees broadcasts, DAI with DHCP snooping on the switch.",
-        "explanation": "Lesson 4.3 named DAI; the static entry needs a change process so a card swap updates it."
+        "explanation": "The lesson \"Local networks and switching\" named DAI; the static entry needs a change process so a card swap updates it."
       }
     ]
   }

@@ -28,6 +28,8 @@ PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 2, 4, 5 copied t
 PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 EDITORIAL REVIEW WAVE 0 FIXES 2026-12-21: user namespace step named for the lab guest.
 EDITORIAL REVIEW WAVE 0 SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 5, 6, 14, 18, 21, 26, 27 and B (decision card in the editorial review thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 HOW: as dns.txt; Mission 5 by mission5-run.sh in WSL2.
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.

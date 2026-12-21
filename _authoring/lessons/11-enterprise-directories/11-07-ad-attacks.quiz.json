@@ -40,15 +40,15 @@
       },
       {
         "type": "choice",
-        "prompt": "dc02$ and jdoe-t1 both used replication rights. Why is only jdoe-t1 suspicious?",
+        "prompt": "`dc02$` and `jdoe-t1` both used replication rights. Why is only `jdoe-t1` suspicious?",
         "options": [
-          "jdoe-t1 used RC4, while dc02$ used AES",
+          "`jdoe-t1` used RC4, while dc02$ used AES",
           "dc02$ is in Protected Users, so it can't be abused",
           "Domain controllers replicate all day; a user has no reason to",
           "Replication by a computer account is never logged"
         ],
         "answer": 2,
-        "explanation": "jdoe-t1's use of the rights matches DCSync."
+        "explanation": "`jdoe-t1`'s use of the rights matches DCSync."
       }
     ],
     "Attack paths with BloodHound and how to break them": [
@@ -71,19 +71,19 @@
           "No path at all, so the colleague is right",
           "The same SQL path, because the fix failed",
           "A path that only kpatel can use",
-          "A different six-hop path through ws-0177, jdoe-t1 and sync01"
+          "A different six-hop path through ws-0177, `jdoe-t1` and sync01"
         ],
         "answer": 3,
         "explanation": "Search again after each fix until there's no path left."
       },
       {
         "type": "choice",
-        "prompt": "Neither user has a path after the second fix. Why still remove jdoe-t0's session on sql01?",
+        "prompt": "Neither user has a path after the second fix. Why still remove `jdoe-t0`'s session on sql01?",
         "options": [
           "Sessions on sql01 slow down the SQL service for every user",
           "It's still a tier violation; any new way to control sql01 rebuilds a path",
           "BloodHound reports fail while any session is left on a server",
-          "jdoe-t0's session keeps sql01 trusted for delegation"
+          "`jdoe-t0`'s session keeps sql01 trusted for delegation"
         ],
         "answer": 1,
         "explanation": "It leaves Tier 0 credentials on a Tier 1 server."
@@ -125,7 +125,7 @@
           "2",
           "two"
         ],
-        "explanation": "For MSOL_sync01 and jdoe-t1; it skips dc02$."
+        "explanation": "For MSOL_sync01 and `jdoe-t1`; it skips dc02$."
       },
       {
         "type": "choice",
@@ -143,9 +143,9 @@
         "type": "choice",
         "prompt": "Which account does the tuned copy flag in events-sync.json?",
         "options": [
-          "Only jdoe-t1",
+          "Only `jdoe-t1`",
           "Only MSOL_sync01",
-          "jdoe-t1 and dc02$",
+          "`jdoe-t1` and dc02$",
           "No account at all"
         ],
         "answer": 0,
@@ -172,7 +172,7 @@
           "It counts SPNs per account and address and never looks at time",
           "It treats every RC4 ticket as an attack on its own",
           "The timestamps were parsed as seconds, not hours",
-          "jlee's address is on a list of known attackers"
+          "Jordan's address is on a list of known attackers"
         ],
         "answer": 0,
         "explanation": "\"in seconds\" is fixed text in the print."
@@ -203,7 +203,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What does jlee's spread-out pattern look more like?",
+        "prompt": "What does `jlee`'s spread-out pattern look more like?",
         "options": [
           "A DCSync from a rogue controller",
           "AS-REP roasting from the internet",
@@ -238,7 +238,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which fields reveal jdoe-t1's NTLM logon in event 4624?",
+        "prompt": "Which fields reveal `jdoe-t1`'s NTLM logon in event 4624?",
         "options": [
           "Logon Type 3 and Authentication Package NTLM",
           "Pre-Authentication Type 0 and Client Address",
@@ -250,7 +250,7 @@
       },
       {
         "type": "fill",
-        "prompt": "Which event ID records jdoe-t1's DCSync?",
+        "prompt": "Which event ID records `jdoe-t1`'s DCSync?",
         "accepted": [
           "4662",
           "event 4662"
@@ -290,7 +290,7 @@
           "No: there's no path either way",
           "Yes: one path remains open",
           "Yes: kpatel keeps a path",
-          "No, but only for jlee"
+          "No, but only for `jlee`"
         ],
         "answer": 0,
         "explanation": "Fix the shortest path first: it's the most likely and shows progress immediately."
@@ -305,38 +305,38 @@
           "That events.json holds the replication events"
         ],
         "answer": 2,
-        "explanation": "apmodel.py is made by the sed line."
+        "explanation": "The script `apmodel.py` is made by the sed line."
       }
     ],
     "Part 6: A new edge from the help desk": [
       {
         "type": "fill",
-        "prompt": "How many hops is jlee's path in the first search?",
+        "prompt": "How many hops is `jlee`'s path in the first search?",
         "accepted": [
           "4",
           "four"
         ],
-        "explanation": "GG-Analysts, GenericWrite on GG-Helpdesk, ForceChangePassword on jdoe-t0, Domain Admins."
+        "explanation": "GG-Analysts, GenericWrite on GG-Helpdesk, ForceChangePassword on `jdoe-t0`, Domain Admins."
       },
       {
         "type": "choice",
         "prompt": "After removing GenericWrite, who still has a path?",
         "options": [
-          "jdoe",
-          "jlee",
+          "`jdoe`",
+          "`jlee`",
           "kpatel",
           "Nobody"
         ],
         "answer": 0,
-        "explanation": "A 3-hop path through GG-Helpdesk and the reset right on jdoe-t0."
+        "explanation": "A 3-hop path through GG-Helpdesk and the reset right on `jdoe-t0`."
       },
       {
         "type": "choice",
         "prompt": "Which change is the real fix?",
         "options": [
           "Remove GG-Analysts' GenericWrite only",
-          "Remove jdoe from the help desk group",
-          "Remove the help desk's reset right on jdoe-t0",
+          "Remove `jdoe` from the help desk group",
+          "Remove the help desk's reset right on `jdoe-t0`",
           "Move kpatel out of GG-Analysts"
         ],
         "answer": 2,
@@ -370,7 +370,7 @@
         "prompt": "Where is the choke point?",
         "options": [
           "The sync01 server",
-          "The jdoe-t1 account",
+          "The `jdoe-t1` account",
           "The svc-sql account",
           "The Domain Users node"
         ],

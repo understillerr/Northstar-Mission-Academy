@@ -1,6 +1,6 @@
 # Lesson 23.1: The shared responsibility model
 
-Module 23: Cloud security · about 75 minutes · status: published · facts checked 2026-11-07
+Module 23: Cloud security · about 75 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -8,7 +8,7 @@ On June 17, 2022, a federal jury in Seattle convicted a former tech worker of wi
 
 Notice whose controls failed. The regulator's findings were about the customer's risk assessment and the customer's controls in its own cloud environment, not about the provider's data centers. The public record also names the technical route. The Department of Justice's case page says the intrusion occurred through a misconfigured web application firewall, and reporting on the prosecution describes a server-side request forgery (SSRF, from [CSRF and SSRF](../21_Web_and_API_security/21-05_csrf-and-ssrf.md) (Lesson 21.5)) through that firewall to the EC2 instance metadata service, a local address on each AWS virtual machine that hands out temporary credentials for the machine's role. AWS added IMDSv2, a session-based version of that service built to resist such requests, in November 2019. The pattern is clear and common: moving to a cloud provider hands some security work to the provider and leaves the rest with you. If nobody on your side knows exactly which parts are still yours, those parts go unowned.
 
-Northstar is about to face the same question. After the Module 22 test, pwalsh wants the portal stack moved to a cloud provider, and she has asked for a design review first. This module is that review. It starts with the most basic question in it: for each part of the system, who is responsible?
+Northstar is about to face the same question. After the Module 22 test, Pat Walsh (`pwalsh`) wants the portal stack moved to a cloud provider, and she has asked for a design review first. This module is that review. It starts with the most basic question in it: for each part of the system, who is responsible?
 
 ## Before you start
 
@@ -16,7 +16,7 @@ Northstar is about to face the same question. After the Module 22 test, pwalsh w
 - Recall failure domains and graceful degradation from [Availability and graceful degradation](../13_Security_architecture_and_resilience/13-04_availability.md) (Lesson 13.4).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and its standard library. Nothing needs root or extra packages. The captured outputs were confirmed on Ubuntu 24.04.5 LTS under WSL2 with Python 3.12.3 on November 13, 2026, after a first run on Kali Rolling with Python 3.13.12. This lesson uses no other tools.
 
-Everything here is made up and labeled. No cloud account is used, no provider is contacted, and the account IDs are the example IDs from AWS documentation. The scenario runs December 7 to 11, 2026 (UTC). pwalsh owns scope and risk decisions, jlee reviews, jdoe operates the services and dana owns the research data.
+Everything here is made up and labeled. No cloud account is used, no provider is contacted, and the account IDs are the example IDs from AWS documentation. The scenario runs December 7 to 11, 2026 (UTC). Pat owns scope and risk decisions, Jordan Lee (`jlee`) reviews, Joe Doe (`jdoe`) operates the services and Dana (`dana`) owns the research data.
 
 ## What you'll be able to do
 
@@ -29,7 +29,7 @@ Everything here is made up and labeled. No cloud account is used, no provider is
 
 ### The problem
 
-Northstar's draft migration plan has three components. The portal web server moves to a rented virtual machine. The research database moves to a managed database service. Staff email moves to a hosted email product. The plan names owners for some tasks, and jdoe says the rest is "handled by the cloud." That phrase is the risk. Some of it is handled by the provider. Some of it is not, and the plan does not say which is which.
+Northstar's draft migration plan has three components. The portal web server moves to a rented virtual machine. The research database moves to a managed database service. Staff email moves to a hosted email product. The plan names owners for some tasks, and Joe says the rest is "handled by the cloud." That phrase is the risk. Some of it is handled by the provider. Some of it is not, and the plan does not say which is which.
 
 ### Security of the cloud and security in the cloud
 
@@ -170,9 +170,9 @@ Unowned customer or shared layers: 3
   GAP research-db: configuration (customer duty, no named owner)
 ```
 
-Three gaps appear. Two are on portal-web: under IaaS, the guest operating system and runtime are Northstar's, and the plan names nobody to patch them. That is exactly what "handled by the cloud" was hiding. The third is research-db's configuration. The provider patches the database engine, but settings such as public access, backup retention and encryption options are still Northstar's to choose, and nobody is named. staff-mail has no gaps: pwalsh owns its configuration and identities and dana owns its data.
+Three gaps appear. Two are on portal-web: under IaaS, the guest operating system and runtime are Northstar's, and the plan names nobody to patch them. That is exactly what "handled by the cloud" was hiding. The third is research-db's configuration. The provider patches the database engine, but settings such as public access, backup retention and encryption options are still Northstar's to choose, and nobody is named. staff-mail has no gaps: Pat owns its configuration and identities and Dana owns its data.
 
-Changing the service model changes the work. The next block copies the plan, moves portal-web to a managed platform and names jdoe for the database configuration.
+Changing the service model changes the work. The next block copies the plan, moves portal-web to a managed platform and names `jdoe` for the database configuration.
 
 **Linux**
 
@@ -218,14 +218,14 @@ Under PaaS the provider now owns portal-web's guest OS and runtime, so those gap
 ### Check your understanding
 
 1. Explain to a colleague why, in the first run, portal-web's guest-os layer showed `GAP` while research-db's didn't.
-2. jdoe sees `jdoe + provider` on a shared layer and assumes the provider has it covered. Explain what it means for them.
+2. Joe sees `jdoe + provider` on a shared layer and assumes the provider has it covered. Explain what it means for them.
 3. A manager thinks moving to the cloud hands every security duty to Microsoft. Explain the four responsibilities Microsoft says the customer always keeps.
 
 ## Hierarchy and failure domains
 
 ### The problem
 
-jdoe's plan puts every component in one place. If that place fails, how much of the portal goes with it? Answering that needs a map of how a cloud provider organizes its infrastructure and your resources, and of which boundaries contain a failure.
+Joe's plan puts every component in one place. If that place fails, how much of the portal goes with it? Answering that needs a map of how a cloud provider organizes its infrastructure and your resources, and of which boundaries contain a failure.
 
 ### How resources are organized
 
@@ -237,11 +237,11 @@ One trap is that a zone name does not always mean the same place in every accoun
 
 ### Failure domains in the cloud
 
-A failure domain is the set of things that fail together when one part fails. Lesson 13.4 introduced the idea for on-premises systems. In the cloud, the main physical failure domains are the zone and the region. AWS's fault isolation whitepaper describes zones, regions and partitions (groups of regions kept isolated from each other, such as the standard commercial regions and the AWS GovCloud regions) as boundaries that keep the impact of a failure predictable.
+A failure domain is the set of things that fail together when one part fails. [Availability and graceful degradation](../13_Security_architecture_and_resilience/13-04_availability.md) (Lesson 13.4) introduced the idea for on-premises systems. In the cloud, the main physical failure domains are the zone and the region. AWS's fault isolation whitepaper describes zones, regions and partitions (groups of regions kept isolated from each other, such as the standard commercial regions and the AWS GovCloud regions) as boundaries that keep the impact of a failure predictable.
 
-The design consequence is simple to state and costs money to do. A component placed in one zone goes down with that zone. A component with copies in two zones can survive one zone failing, if the application and data are built to fail over (switch to the surviving copy without losing data). A component confined to one region goes down with the region, however many zones it uses. Each step up in protection usually costs more and adds complexity, so the right level is a business decision. pwalsh decides how much outage the portal can tolerate, using the recovery targets from Lesson 13.5.
+The design consequence is simple to state and costs money to do. A component placed in one zone goes down with that zone. A component with copies in two zones can survive one zone failing, if the application and data are built to fail over (switch to the surviving copy without losing data). A component confined to one region goes down with the region, however many zones it uses. Each step up in protection usually costs more and adds complexity, so the right level is a business decision. Pat decides how much outage the portal can tolerate, using the recovery targets from [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5).
 
-Administrative boundaries are failure domains too. A bad permission change at the organization level can affect every account below it. Keeping research data in its own account means a mistake in the portal account's permissions does not automatically reach it. You will use this idea again in Lesson 23.3.
+Administrative boundaries are failure domains too. A bad permission change at the organization level can affect every account below it. Keeping research data in its own account means a mistake in the portal account's permissions does not automatically reach it. You will use this idea again in [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3).
 
 ### Worked example: compare two placements
 
@@ -366,7 +366,7 @@ If it differs: `No such file or directory` means you are in the wrong folder or 
 
 Purpose: see that buying a finished SaaS product still leaves customer layers that need an owner.
 
-Do: pwalsh wants to add a SaaS ticketing system. The block copies `plan.json` to `plan-ticketing.json`, adds `ticketing` with owners for application, identities and configuration only, and reruns the gap check on the copy. `grep -E '^(Unowned|  GAP)'` keeps the count line and the gap lines. What gap appears, and who should fill it?
+Do: Pat wants to add a SaaS ticketing system. The block copies `plan.json` to `plan-ticketing.json`, adds `ticketing` with owners for application, identities and configuration only, and reruns the gap check on the copy. `grep -E '^(Unowned|  GAP)'` keeps the count line and the gap lines. What gap appears, and who should fill it?
 
 **Linux**
 
@@ -432,9 +432,9 @@ If it differs: `KeyError: 'single-zone'` means `hierarchy.json` was changed; rer
 
 **Part 4: Write the gap note**
 
-Purpose: practise the reviewer's writing: turn a gap from Part 2 into a request a named person can act on.
+Purpose: practice the reviewer's writing: turn a gap from Part 2 into a request a named person can act on.
 
-Do: run the block to save the ticketing gap line as evidence in `ticketing-gap.txt`. Then write a note of three to five sentences for pwalsh that names the component and layer, quotes the evidence line, states the risk if nobody owns it, names who to ask and says what decision you need and by when. Write it in a text editor or on paper.
+Do: run the block to save the ticketing gap line as evidence in `ticketing-gap.txt`. Then write a note of three to five sentences for Pat that names the component and layer, quotes the evidence line, states the risk if nobody owns it, names who to ask and says what decision you need and by when. Write it in a text editor or on paper.
 
 **Linux**
 
@@ -455,7 +455,7 @@ cat ticketing-gap.txt
   GAP ticketing: data (customer duty, no named owner)
 ```
 
-Expected: one line, the ticketing data gap from Part 2. Your note names dana as the person to ask and pwalsh as the person who decides.
+Expected: one line, the ticketing data gap from Part 2. Your note names `dana` as the person to ask and Pat as the person who decides.
 
 If it differs: if the block prints nothing and stops, `grep` found no ticketing gap, so `plan-ticketing.json` is missing or changed; run Part 2 again first. Compare your note with the model note under Try it answers: it should say what the gap is, why it matters and who must decide, not only that a gap exists.
 
@@ -480,7 +480,7 @@ If it differs: if the block prints nothing and stops, `grep` found no ticketing 
 ## Check your answers
 
 1. **Different service models.** portal-web is IaaS, so its guest OS is a customer duty and nobody was named. research-db is PaaS, so the provider owns its guest OS.
-2. **jdoe still has work to do.** The provider supplies the network control feature; jdoe must decide and maintain how it is set.
+2. **Joe still has work to do.** The provider supplies the network control feature; Joe must decide and maintain how it is set.
 3. **Data, endpoints, accounts and access management.** Microsoft lists these as always retained by the customer, whatever the deployment, including on-premises.
 4. **Both zones are in one region.** A regional failure removes every zone in it; surviving it needs a copy in another region.
 5. **Zone names can be mapped per account.** In the older regions, for accounts created before November 2025, the same name can be a different physical zone in another account; a zone ID is the same everywhere, so it is always safe.
@@ -488,10 +488,10 @@ If it differs: if the block prints nothing and stops, `grep` found no ticketing 
 
 **Try it answers.**
 
-1. The run printed `network-controls  jdoe + provider` and `configuration     GAP`. **jdoe configures the network controls with the provider; nobody owns the other settings.** The plan still has to name someone for research-db's configuration.
-2. The run printed four gaps, including `GAP ticketing: data (customer duty, no named owner)`. **The new system's data has no owner.** The three original gaps remain because this copy was made from the original plan. dana owns Northstar's research data, so pwalsh should ask her whether ticket contents include it, and name a data owner either way.
+1. The run printed `network-controls  jdoe + provider` and `configuration     GAP`. **Joe configures the network controls with the provider; nobody owns the other settings.** The plan still has to name someone for research-db's configuration.
+2. The run printed four gaps, including `GAP ticketing: data (customer duty, no named owner)`. **The new system's data has no owner.** The three original gaps remain because this copy was made from the original plan. Dana owns Northstar's research data, so Pat should ask her whether ticket contents include it, and name a data owner either way.
 3. The run printed `unaffected` for both components. **Nothing was placed in `usw2-az2`, so its failure touches nothing.** That says nothing about resilience: the design still loses everything if `usw2-az1` fails. Test the failure of the zones your components actually use.
-4. The block saved `  GAP ticketing: data (customer duty, no named owner)`. **The note asks a named person for a decision with a date.** A model note: "Gap note for pwalsh, December 7, 2026. The migration plan names no owner for the ticketing system's data (evidence: `GAP ticketing: data (customer duty, no named owner)` from responsibility.py on plan-ticketing.json). The provider runs the application, but it will not decide who may read, keep or delete ticket contents, so nobody would answer for a leak or a retention request. Please ask dana by December 9 whether tickets will hold research data: if they will, she owns this layer; if not, name another owner before the system is approved."
+4. The block saved `  GAP ticketing: data (customer duty, no named owner)`. **The note asks a named person for a decision with a date.** A model note: "Gap note for Pat, December 7, 2026. The migration plan names no owner for the ticketing system's data (evidence: `GAP ticketing: data (customer duty, no named owner)` from responsibility.py on plan-ticketing.json). The provider runs the application, but it will not decide who may read, keep or delete ticket contents, so nobody would answer for a leak or a retention request. Please ask Dana by December 9 whether tickets will hold research data: if they will, she owns this layer; if not, name another owner before the system is approved."
 
 ## Sources and further reading
 

@@ -8,7 +8,7 @@ concepts:
   - Randomness and passwords
   - "Password cracking: why fast hashes fall to offline attacks"
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -180,7 +180,7 @@ comparison exit=0
 
 Each line is 64 hexadecimal characters, which is 32 bytes. The two lines being equal is the agreement. Under the algorithm's security assumptions, a passive observer with only the public values can't feasibly derive this secret. But bare X25519 doesn't authenticate either endpoint. An active intermediary could substitute its own public values. Real protocols authenticate the exchange and run the result through a key-derivation function with protocol context to produce traffic keys. A key-derivation function turns a shared secret into keys of the right length for each purpose; HKDF (RFC 5869), built on HMAC, is a common one. Don't copy this raw secret straight into an improvised encryption design. RFC 7748 also lets an implementation check for an all-zero result and abort, because a malicious public value can force that output.
 
-TLS 1.3 uses this kind of exchange with fresh, temporary key pairs for each connection; RFC 8446 calls these (EC)DHE modes. If both sides erase the temporary private keys afterwards, someone who later steals a server's long-term key still can't decrypt traffic they recorded earlier. That property is called forward secrecy. A TLS 1.3 connection that uses only a pre-shared key, with no fresh exchange, doesn't get forward secrecy for its application data. Lesson 9.5 develops this distinction.
+TLS 1.3 uses this kind of exchange with fresh, temporary key pairs for each connection; RFC 8446 calls these (EC)DHE modes. If both sides erase the temporary private keys afterward, someone who later steals a server's long-term key still can't decrypt traffic they recorded earlier. That property is called forward secrecy. A TLS 1.3 connection that uses only a pre-shared key, with no fresh exchange, doesn't get forward secrecy for its application data. [TLS](lesson:tls) develops this distinction.
 
 ### Diffie-Hellman step by step, and how it fails
 
@@ -191,7 +191,7 @@ X25519 did its arithmetic out of sight. The original Diffie-Hellman works in ord
 
 Both results equal g^(xa × xb) mod p, so they match, yet that number never crossed the network. An eavesdropper sees p, g, ya and yb. To get the secret they need xa or xb, which means finding which power of g gives ya, a task called the **discrete logarithm problem**. With a large enough, well-chosen group, nobody knows how to do that in practical time.
 
-ECDH, the elliptic-curve version that X25519 belongs to, is the same idea with different arithmetic. The public values are points on a curve, "multiplying" a point by a private number means adding it to itself that many times, and the hard problem is working out the number from the resulting point. Curves need far smaller numbers for the same strength: RFC 7748 puts X25519 at about the 128-bit security level with 32-byte values, while RSA needs a 3072-bit key for that level, as you saw in Lesson 9.2.
+ECDH, the elliptic-curve version that X25519 belongs to, is the same idea with different arithmetic. The public values are points on a curve, "multiplying" a point by a private number means adding it to itself that many times, and the hard problem is working out the number from the resulting point. Curves need far smaller numbers for the same strength: RFC 7748 puts X25519 at about the 128-bit security level with 32-byte values, while RSA needs a 3072-bit key for that level, as you saw in [Symmetric and asymmetric encryption](lesson:encryption).
 
 `dh_toy.py` runs both with numbers small enough to check by hand. The finite-field part uses p = 23 and g = 4, chosen the way RFC 2631 describes, so that g generates a group of q = 11 values (g^q mod p = 1). The script prints the public values, both sides' secrets and an eavesdropper's brute-force search, then checks three public values the way RFC 2631's public key validation does. The elliptic-curve part uses the tiny curve y² = x³ + 2x + 2 with arithmetic mod 17, base point (5, 1) and the same private numbers. It works in this lesson's folder:
 
@@ -259,7 +259,7 @@ The output also shows the two ways Diffie-Hellman goes wrong in practice:
 - **Bad public values.** A public value of 1 always gives the secret 1, and p - 1 (here 22) gives 1 or 22 whatever the private value (1 for Northstar's 6), so an attacker who sends one knows the "shared" secret in advance, or nearly. RFC 2631's **public key validation** rejects both: a valid y must lie between 2 and p - 1, and y^q mod p must equal 1, which keeps it inside the intended group. Its stated purpose is to stop a small subgroup attack. RFC 7748's all-zero check, met in the worked example above, plays the same role for X25519.
 - **Weak or downgraded groups.** In 2015 the Logjam researchers showed that an attacker in the middle could push TLS servers that still supported 512-bit "export-grade" Diffie-Hellman down to it, then break the exchange. They also found that millions of servers shared the same few primes, and that the most expensive step of breaking Diffie-Hellman depends only on the prime: one big computation against a common 1024-bit prime would open many connections at once. Their advice was to disable export suites and use 2048-bit groups, or elliptic curves.
 
-And the oldest failure needs no math at all. Bare Diffie-Hellman doesn't say who is on the other end, so an active intermediary can run one exchange with each side and relay between them. That's why TLS signs the handshake with the server's certificate key, and why Lesson 9.5 spends a whole concept on checking that certificate.
+And the oldest failure needs no math at all. Bare Diffie-Hellman doesn't say who is on the other end, so an active intermediary can run one exchange with each side and relay between them. That's why TLS signs the handshake with the server's certificate key, and why [TLS](lesson:tls) spends a whole concept on checking that certificate.
 
 ### Check your understanding
 
@@ -469,38 +469,53 @@ Allow 25 to 30 minutes. Work in `~/m09lab/signatures`, where the worked examples
 
 **Part 1: Sign your own manifest.**
 
-- Purpose: practise signing and verifying, and see how OpenSSL treats the wrong kind of key.
-- Do: Write a short manifest file of your own, sign it with `release-lab.key`, and verify it with `release-lab.pub`. Change one character, write the result to a new file, and verify that file against the original signature. Then try verifying your original manifest with `partner-dh-lab.pub`, the X25519 public key, in place of `release-lab.pub`. Record the three exit statuses and explain how the last error differs from a plain signature failure.
-- Expected: exit 0 for your manifest, `Signature Verification Failure` and exit 1 for the edited file, then an error about the key type and exit 1 for the X25519 key, as in the sample run below.
-- If it differs: if OpenSSL says it can't open a key file, you're in the wrong folder or skipped the worked examples; `cd ~/m09lab/signatures` and run them. On a newer OpenSSL, such as 3.2 or later, the error line's code location can differ; compare the exit status. On macOS, `openssl` may be LibreSSL, which may not accept these Ed25519 commands; use WSL2 or the lab guest.
+Purpose: practice signing and verifying, and see how OpenSSL treats the wrong kind of key.
+
+Do: Write a short manifest file of your own, sign it with `release-lab.key`, and verify it with `release-lab.pub`. Change one character, write the result to a new file, and verify that file against the original signature. Then try verifying your original manifest with `partner-dh-lab.pub`, the X25519 public key, in place of `release-lab.pub`. Record the three exit statuses and explain how the last error differs from a plain signature failure.
+
+Expected: exit 0 for your manifest, `Signature Verification Failure` and exit 1 for the edited file, then an error about the key type and exit 1 for the X25519 key, as in the sample run below.
+
+If it differs: if OpenSSL says it can't open a key file, you're in the wrong folder or skipped the worked examples; `cd ~/m09lab/signatures` and run them. On a newer OpenSSL, such as 3.2 or later, the error line's code location can differ; compare the exit status. On macOS, `openssl` may be LibreSSL, which may not accept these Ed25519 commands; use WSL2 or the lab guest.
 
 **Part 2: Put an intruder in the exchange.**
 
-- Purpose: see why a key exchange nobody authenticates can be hijacked.
-- Do: Generate a third X25519 key pair for an intruder. Derive a secret between Northstar's key and the intruder's public key, and between the intruder's key and Northstar's public key. Do those two match? Does either match the real partner secret? Write one sentence on what that means for a Northstar that never checks whose public key it received.
-- Expected: the Northstar and intruder secrets match (exit 0), and the Northstar-with-intruder secret doesn't match the real partner secret (exit 1).
-- If it differs: if the first `cmp` reports a difference, check that you paired `northstar-dh-lab.key` with `intruder-dh-lab.pub` and `intruder-dh-lab.key` with `northstar-dh-lab.pub`. If `partner-lab.secret` is missing, rerun the X25519 worked example.
+Purpose: see why a key exchange nobody authenticates can be hijacked.
+
+Do: Generate a third X25519 key pair for an intruder. Derive a secret between Northstar's key and the intruder's public key, and between the intruder's key and Northstar's public key. Do those two match? Does either match the real partner secret? Write one sentence on what that means for a Northstar that never checks whose public key it received.
+
+Expected: the Northstar and intruder secrets match (exit 0), and the Northstar-with-intruder secret doesn't match the real partner secret (exit 1).
+
+If it differs: if the first `cmp` reports a difference, check that you paired `northstar-dh-lab.key` with `intruder-dh-lab.pub` and `intruder-dh-lab.key` with `northstar-dh-lab.pub`. If `partner-lab.secret` is missing, rerun the X25519 worked example.
 
 **Part 3: Search a time window.**
 
-- Purpose: show that knowing roughly when a code was issued is enough to predict it.
-- Do: Seed `random.Random` with an unknown second somewhere in a 600-second window and issue a six-digit code. Then try every second in the window and count how many reproduce the code. Explain why an observer who knows roughly when a code was issued doesn't need the exact second.
-- Expected: 600 seconds tried, 1 second reproduces the code, and the true second is among the hits.
-- If it differs: very rarely a second seed gives the same six-digit code by chance, so you see 2 hits. That's still a tiny list for an observer to try.
+Purpose: show that knowing roughly when a code was issued is enough to predict it.
+
+Do: Seed `random.Random` with an unknown second somewhere in a 600-second window and issue a six-digit code. Then try every second in the window and count how many reproduce the code. Explain why an observer who knows roughly when a code was issued doesn't need the exact second.
+
+Expected: 600 seconds tried, 1 second reproduces the code, and the true second is among the hits.
+
+If it differs: very rarely a second seed gives the same six-digit code by chance, so you see 2 hits. That's still a tiny list for an observer to try.
 
 **Part 4: Change the cost and add a user.**
 
-- Purpose: see how the work factor changes cost, and confirm that another user's password doesn't verify against a record.
-- Do: Give a third lab user a different password and a fresh salt. Time one scrypt call for that user at `N=2^14` and at `N=2^17` (both with `r=8, p=1`), and check whether user A's password verifies against the third user's record. Record the ratio between the two timings and what it tells you about the work factor. Then write one sentence choosing password-hashing settings for a new Northstar login service, using the OWASP minimums in this lesson.
-- Expected: the `N=2^17` call takes several times longer than the `N=2^14` call (the sample run shows 9.4), and the last line prints `False`.
-- If it differs: timings are noisy, so run the block twice before drawing a conclusion. If you get a memory error, the machine or lab guest has too little free memory for a 128 MiB scrypt call; close other programs or give the guest more memory, or use the sample output below.
+Purpose: see how the work factor changes cost, and confirm that another user's password doesn't verify against a record.
+
+Do: Give a third lab user a different password and a fresh salt. Time one scrypt call for that user at `N=2^14` and at `N=2^17` (both with `r=8, p=1`), and check whether user A's password verifies against the third user's record. Record the ratio between the two timings and what it tells you about the work factor. Then write one sentence choosing password-hashing settings for a new Northstar login service, using the OWASP minimums in this lesson.
+
+Expected: the `N=2^17` call takes several times longer than the `N=2^14` call (the sample run shows 9.4), and the last line prints `False`.
+
+If it differs: timings are noisy, so run the block twice before drawing a conclusion. If you get a memory error, the machine or lab guest has too little free memory for a 128 MiB scrypt call; close other programs or give the guest more memory, or use the sample output below.
 
 **Part 5: Close the lab.**
 
-- Purpose: leave no reusable lab keys or secrets behind.
-- Do: Keep your written observations, not reusable credentials. When you're done, list the folder with `ls -R ~/m09lab/signatures` and check that it holds only files you made for this lesson, then delete it with `rm -r ~/m09lab/signatures`. Never reuse its lab keys or tokens. Write a short note on which checks proved byte consistency, which proved a key relationship, which proved agreement, and which only measured local computation cost.
-- Expected: the listing shows only lesson files (the archive, `SHA256SUMS`, `.key`, `.pub`, `.sig`, `.secret` and `.txt` files, and `release-input`); after `rm -r`, a second `ls ~/m09lab/signatures` reports that the folder doesn't exist.
-- If it differs: if the listing shows a file you didn't make for this lesson, don't delete the folder yet; move that file somewhere else first.
+Purpose: leave no reusable lab keys or secrets behind.
+
+Do: Keep your written observations, not reusable credentials. When you're done, list the folder with `ls -R ~/m09lab/signatures` and check that it holds only files you made for this lesson, then delete it with `rm -r ~/m09lab/signatures`. Never reuse its lab keys or tokens. Write a short note on which checks proved byte consistency, which proved a key relationship, which proved agreement, and which only measured local computation cost.
+
+Expected: the listing shows only lesson files (the archive, `SHA256SUMS`, `.key`, `.pub`, `.sig`, `.secret` and `.txt` files, and `release-input`); after `rm -r`, a second `ls ~/m09lab/signatures` reports that the folder doesn't exist.
+
+If it differs: if the listing shows a file you didn't make for this lesson, don't delete the folder yet; move that file somewhere else first.
 
 Try your own commands first. One way to do parts 1 and 2:
 
@@ -631,7 +646,7 @@ user A's password verifies against user C's record: False
 - **Salt:** A unique per-password random value stored with a password hash to prevent reuse of precomputed results across records.
 - **Password hashing (slow hash):** Deliberately costly one-way processing used to store and verify passwords.
 - **Work factor:** A configurable cost setting that controls the resources required for password hashing.
-- **Offline attack:** An attempt to recover a secret by testing candidates against captured verification material without querying the live service; offline guessing (Lesson 6.4) applied to a copied password database.
+- **Offline attack:** An attempt to recover a secret by testing candidates against captured verification material without querying the live service; offline guessing ([Wireless security](lesson:wireless-security)) applied to a copied password database.
 - **Guessing rate:** The number of candidate checks performed per unit of time under stated conditions.
 - **Dictionary attack:** Guessing from a collection of likely passwords rather than all possible character combinations.
 - **Discrete logarithm problem:** Finding the private exponent x from g, p and g^x mod p (or the private number behind an elliptic-curve point); Diffie-Hellman relies on it being infeasible.

@@ -1,6 +1,6 @@
 # Lesson A.1: How AI systems work
 
-Elective A: AI security · about 90 minutes · status: published · facts checked 2026-11-07
+Elective A: AI security · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -16,7 +16,7 @@ The amount is small. The lesson is not. The decision does not say how the chatbo
 - Recall from [Measuring a detection: precision and recall](../15_Detection_engineering/15-03_precision-and-recall.md) (Lesson 15.3) that a detection is measured on cases whose correct answer is known. The router here is measured the same way, with the simplest score, accuracy.
 - Work as an ordinary user with Python 3. Tested on November 13, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; the optional section used Ollama v0.40.9 and the model qwen3:4b (digest 359d7dd4bcda, Q4_K_M) on an NVIDIA GeForce RTX 2070 SUPER with 8 GB. The bias and explainability block, added later, was run on Ubuntu 22.04 with Python 3.10.12 and printed the output shown. The core labs need no network, no root and no installs. One optional section runs a real local model and needs an install and a 2.5 GB download.
 
-The scenario: in April 2027 Northstar pilots NorthDesk (FAKE), an internal help-desk assistant, and pwalsh asks avega and jlee to review it before rollout. Every ticket, policy, person and assistant in this lesson is made up and labeled FAKE. The tribunal decision and the sources are real. The scripts are teaching models, not production tools.
+The scenario: in April 2027 Northstar pilots NorthDesk (FAKE), an internal help-desk assistant, and Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) and Jordan Lee (`jlee`) to review it before rollout. Every ticket, policy, person and assistant in this lesson is made up and labeled FAKE. The tribunal decision and the sources are real. The scripts are teaching models, not production tools.
 
 ## What you'll be able to do
 
@@ -30,7 +30,7 @@ The scenario: in April 2027 Northstar pilots NorthDesk (FAKE), an internal help-
 
 ### The problem
 
-jdoe wants NorthDesk to route incoming tickets to the right queue: access, network or phishing. Nobody will write the routing rules by hand. Instead a model will learn them from tickets the help desk has already sorted. avega's question for the review is simple: what does "the model learned" actually mean, and how do we know whether it learned well?
+Joe Doe (`jdoe`) wants NorthDesk to route incoming tickets to the right queue: access, network or phishing. Nobody will write the routing rules by hand. Instead a model will learn them from tickets the help desk has already sorted. Ana's question for the review is simple: what does "the model learned" actually mean, and how do we know whether it learned well?
 
 ### Learning from examples
 
@@ -44,7 +44,7 @@ The router in this lesson is a naive Bayes classifier. A classifier is a model t
 
 A model usually scores better on the examples it was trained on than on new ones, so testing it on them tells you little. Keep a held-out set: labeled examples the model never sees during training, used only to measure it. Accuracy is the share of held-out examples it gets right.
 
-Two cautions. First, a held-out score is an estimate from a sample, and a small sample moves. Second, the probability the router prints is not a measure of truth, and it is not the chance that the routing is right. p=0.899 means the winning queue got 0.899 of the three rescaled scores: this ticket's words matched that queue's training counts far better than the others. How often the router is right has to be measured on held-out data, and in the run below it routed five tickets wrong at p=0.50 to 0.62. Because naive Bayes counts every word as separate evidence, even words that tend to come together, its winning share can be higher than the evidence justifies. A trained model's numbers come only from its training data, so whoever controls that data controls the model, a point Lesson A.3 returns to.
+Two cautions. First, a held-out score is an estimate from a sample, and a small sample moves. Second, the probability the router prints is not a measure of truth, and it is not the chance that the routing is right. p=0.899 means the winning queue got 0.899 of the three rescaled scores: this ticket's words matched that queue's training counts far better than the others. How often the router is right has to be measured on held-out data, and in the run below it routed five tickets wrong at p=0.50 to 0.62. Because naive Bayes counts every word as separate evidence, even words that tend to come together, its winning share can be higher than the evidence justifies. A trained model's numbers come only from its training data, so whoever controls that data controls the model, a point [Poisoning, extraction and privacy](A-03_ai-data-attacks.md) (Lesson A.3) returns to.
 
 ### Worked example: train and test the ticket router
 
@@ -276,7 +276,7 @@ The router scored 83.3% overall. A reviewer's next question is: 83.3% for whom? 
 
 The check for the first two is the same: score the model separately for each group on held-out data, and report each group's count next to its score. The block below does that for the three queues, then opens up two single decisions.
 
-**Explainability** is NIST AI 100-1's term for a representation of the mechanisms underlying an AI system's operation: it answers how a decision was made. NIST keeps it apart from transparency, which answers what happened, and interpretability, which answers why, and what the output means to its user. NIST IR 8312 (September 2021) sorts explanations into two kinds. A **self-interpretable model** is its own explanation: a person can read the model and follow any input through it. A **post-hoc explanation** is produced afterwards, often by another tool, and describes or approximates a model, often by querying it with chosen inputs. The router is self-interpretable: model.json is nothing but word counts, so `explain.py why` can show exactly how much each word pushed one queue past another.
+**Explainability** is NIST AI 100-1's term for a representation of the mechanisms underlying an AI system's operation: it answers how a decision was made. NIST keeps it apart from transparency, which answers what happened, and interpretability, which answers why, and what the output means to its user. NIST IR 8312 (September 2021) sorts explanations into two kinds. A **self-interpretable model** is its own explanation: a person can read the model and follow any input through it. A **post-hoc explanation** is produced afterward, often by another tool, and describes or approximates a model, often by querying it with chosen inputs. The router is self-interpretable: model.json is nothing but word counts, so `explain.py why` can show exactly how much each word pushed one queue past another.
 
 **Linux**
 
@@ -362,25 +362,25 @@ Read the slices first. The router got 11 of 12 access tickets right, 7 of 8 netw
 
 Then read T-036, the phishing ticket sent to network. "wifi" pushed network ahead by 1.88, more than "invoice" pushed toward phishing (1.04). "help", a filler word that says nothing about the queue, pushed toward phishing by 0.85, because "help" happened to be one of phishing's most counted training words (10 times, as the training run printed). The model leans on noise, and only the explanation shows it. The pushes are the same log terms router.py adds up, so they are the model's real reasoning, not a story about it: their total, 0.60, is the log of 0.620 divided by 0.341, as the total line checks. IR 8312 calls this property explanation accuracy: an explanation correctly reflects the reason for the output. A post-hoc explanation of a model too large to read this way, such as an LLM, approximates that reason, so it needs checking in its turn.
 
-Why a reviewer cares: NIST AI 100-1 notes that explainable systems can be debugged and monitored more easily, and lend themselves to documentation, audit and governance. An explanation is also where an odd trigger word would show up, which matters for the poisoning attacks in Lesson A.3.
+Why a reviewer cares: NIST AI 100-1 notes that explainable systems can be debugged and monitored more easily, and lend themselves to documentation, audit and governance. An explanation is also where an odd trigger word would show up, which matters for the poisoning attacks in [Poisoning, extraction and privacy](A-03_ai-data-attacks.md) (Lesson A.3).
 
 ### Check your understanding
 
 1. A colleague wants to add the 30 held-out tickets to training to improve the router. Explain why they must stay out.
-2. pwalsh reads the router's p=0.952 for "suspicious invoice link" as a 95% guarantee it's phishing. Explain what the number does and doesn't tell them.
-3. pwalsh wants one accuracy figure for the router, and five other seeds scored 83.3% to 93.3%. Explain what you'd tell them.
+2. Pat reads the router's p=0.952 for "suspicious invoice link" as a 95% guarantee it's phishing. Explain what the number does and doesn't tell them.
+3. Pat wants one accuracy figure for the router, and five other seeds scored 83.3% to 93.3%. Explain what you'd tell them.
 
 ## LLMs and uncertainty
 
 ### The problem
 
-NorthDesk does more than route tickets. It answers policy questions in fluent, confident sentences, as Air Canada's chatbot did. avega needs to know where a wrong answer comes from when every sentence reads well.
+NorthDesk does more than route tickets. It answers policy questions in fluent, confident sentences, as Air Canada's chatbot did. Ana needs to know where a wrong answer comes from when every sentence reads well.
 
 ### Tokens and next-token prediction
 
 A **large language model (LLM)** is a model trained on very large amounts of text to predict the next token, and used to generate text one token at a time. NIST's Generative AI Profile (NIST AI 600-1) puts it plainly: "LLMs predict the next token or word in a sentence or phrase." A **token** is the unit of text a language model reads and writes: a word, part of a word or a punctuation mark. Generation is a loop: pick a likely next token, append it, repeat.
 
-A **context window** is the maximum number of tokens a model can take into account when it picks the next one. Anything outside the window has no effect at all. Real LLMs have far larger windows. For qwen3:4b, the local model used later, Ollama's tags page lists a 256K window and the same digest (359d7dd4bcda) as its qwen3:4b-thinking-2507-q4_K_M tag; the model card of that upstream model, Qwen3-4B-Thinking-2507, gives 262,144 tokens natively. The window a server actually uses can be much smaller. Ollama's documentation says it defaults to 4k tokens on a GPU with less than 24 GiB of memory, and the course's test machine, with an 8 GB GPU, loaded the model with 4,096. Every retrieved document and earlier message has to fit in that space too, which matters in Lesson A.2.
+A **context window** is the maximum number of tokens a model can take into account when it picks the next one. Anything outside the window has no effect at all. Real LLMs have far larger windows. For qwen3:4b, the local model used later, Ollama's tags page lists a 256K window and the same digest (359d7dd4bcda) as its qwen3:4b-thinking-2507-q4_K_M tag; the model card of that upstream model, Qwen3-4B-Thinking-2507, gives 262,144 tokens natively. The window a server actually uses can be much smaller. Ollama's documentation says it defaults to 4k tokens on a GPU with less than 24 GiB of memory, and the course's test machine, with an 8 GB GPU, loaded the model with 4,096. Every retrieved document and earlier message has to fit in that space too, which matters in *Prompt injection and retrieval*.
 
 The model below is a bigram model, one of the smallest language models there is. A bigram is a pair of neighboring tokens, and a bigram model only counts which token follows which. Its tokens are whole words and the final ".". That is a teaching shortcut: real LLMs split text with a tokenizer into pieces from a fixed vocabulary, so one word can be one token or several, and the "6 tokens" the worked example counts are words, not what qwen3:4b would count. Its context window is one token: it chooses each word from the single word before it.
 
@@ -771,9 +771,9 @@ If it differs: if you get other queues or numbers, `model.json` is not the seed 
 
 **Part 4: Write the review decision**
 
-Purpose: practise the reviewer's real output, a written decision with its evidence, not only running the tools.
+Purpose: practice the reviewer's real output, a written decision with its evidence, not only running the tools.
 
-Do: no command. Using only output from this lesson, write a short note from avega to pwalsh with two decisions:
+Do: no command. Using only output from this lesson, write a short note from Ana to Pat with two decisions:
 
 1. May NorthDesk send the CA-2 answer from Part 2? Name the source document you checked it against and what that document says.
 2. May the router route tickets with no person watching? Give the held-out results with the test set size, say what the p= values in Parts 1 and 3 show, and name the controls you require before rollout.
@@ -803,7 +803,7 @@ If it differs: if your note says the router "is 90 percent accurate" or that p=0
 - **Bias:** in AI, a systematic (not random) error that skews a model's results for some groups or kinds of input; NIST names systemic, computational and statistical, and human-cognitive bias.
 - **Explainability:** a representation of the mechanisms behind an AI system's operation, answering how a decision was made.
 - **Self-interpretable model:** a model a person can read directly, so the model is its own explanation.
-- **Post-hoc explanation:** an explanation produced afterwards, often by another tool, that describes or approximates how a model reached its output.
+- **Post-hoc explanation:** an explanation produced afterward, often by another tool, that describes or approximates how a model reached its output.
 - **Large language model (LLM):** a model trained on very large amounts of text to predict the next token, used to generate text one token at a time.
 - **Token:** the unit of text a language model reads and writes, such as a word, part of a word or a punctuation mark.
 - **Context window:** the maximum number of tokens a model can take into account when it chooses the next token.
@@ -824,7 +824,7 @@ If it differs: if your note says the router "is 90 percent accurate" or that p=0
 1. The run printed `"vpn login password reset" -> access p=0.899` and `"login" -> access p=0.402 (network 0.262, phishing 0.336)`. **The mixed ticket follows the weight of its words.** "password" and "reset" are access words, "vpn" is a network word and "login" appeared in all three queues, so access wins clearly, although the user may well have a VPN problem. The single word "login" gives it almost nothing to go on, so the probabilities are close to a three-way split: the router is guessing, and its output says so. Neither number is the chance that the routing is right: p only compares the ticket's words with each queue's training counts, and the held-out run routed five tickets wrong at p=0.50 to 0.62.
 2. The run printed `answer: "contractors may request vpn access within 90 days of approval ."` and `verdict: MISMATCH: answer says 90 days, CA-2 says 5: do not send`. **Same mechanism, new question.** The model again took the most common word after "within". The prompt was different, but the context window was still one token.
 3. The run printed `held-out accuracy: 0 of 4 correct (0.0%)`, and each ticket was routed to a known queue with a "words the model never saw" line. **The model cannot say "none of these."** 0 of 4 was certain before the run, because `router.py` can only answer with a queue in `model.json`, and printer is not one. It ignored "printer" and every other unknown word and routed on the rest; T-904 had no known word at all and was routed on queue sizes alone, at p=0.356. T-903 went to phishing at p=0.70, mainly because of "invoice". Two controls: send tickets with low probability or mostly unknown words to a person, and when a new kind of ticket appears, label examples and retrain with a printer queue, then measure again on held-out data.
-4. **A sample note.** "pwalsh: the CA-2 answer may not be sent. NorthDesk's answer said contractors may request VPN access within 90 days of approval; policy CA-2 says within 5 days of start, and `check.py` returned MISMATCH. The router may not route on its own yet. It scored 83.3 to 93.3 percent on six runs of 30 held-out FAKE tickets each, where one ticket is 3.3 points, and its p= values are word-match scores, not the chance of being right: it sent printer tickets, a queue it never learned, to other queues at up to p=0.70. Before rollout we need tickets with a low p= value or mostly unknown words sent to a person, a person checking a sample of routed tickets, and a retrain and a new held-out test whenever a new kind of ticket appears." Any note that gives both decisions, names the source document and gives the numbers with their limits is right.
+4. **A sample note.** "Pat: the CA-2 answer may not be sent. NorthDesk's answer said contractors may request VPN access within 90 days of approval; policy CA-2 says within 5 days of start, and `check.py` returned MISMATCH. The router may not route on its own yet. It scored 83.3 to 93.3 percent on six runs of 30 held-out FAKE tickets each, where one ticket is 3.3 points, and its p= values are word-match scores, not the chance of being right: it sent printer tickets, a queue it never learned, to other queues at up to p=0.70. Before rollout we need tickets with a low p= value or mostly unknown words sent to a person, a person checking a sample of routed tickets, and a retrain and a new held-out test whenever a new kind of ticket appears." Any note that gives both decisions, names the source document and gives the numbers with their limits is right.
 
 ## Sources and further reading
 

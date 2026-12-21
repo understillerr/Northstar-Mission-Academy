@@ -42,7 +42,7 @@
   },
   {
    "type": "choice",
-   "prompt": "ws21 is running and will be reimaged. What's the right order?",
+   "prompt": "The host `ws21` is running and will be reimaged. What's the right order?",
    "options": [
     "Shut down first, then image the disk and recover memory from it",
     "Image the disk live, then capture memory after the reboot",
@@ -55,7 +55,7 @@
   },
   {
    "type": "choice",
-   "prompt": "files02 is already off. What should jlee record about its memory?",
+   "prompt": "The host `files02` is already off. What should `jlee` record about its memory?",
    "options": [
     "That none exists, with no conclusion drawn from the absence",
     "That it held no malware, since nothing was captured",
@@ -81,7 +81,7 @@
   },
   {
    "type": "choice",
-   "prompt": "readme.txt and cleanup.sh share the same nanosecond extra field on their mtimes. What does that suggest?",
+   "prompt": "The file `readme.txt` and cleanup.sh share the same nanosecond extra field on their mtimes. What does that suggest?",
    "options": [
     "Both files were written by the same backup job",
     "cleanup.sh's mtime was copied from readme.txt, as touch -r does",
@@ -94,7 +94,7 @@
   },
   {
    "type": "choice",
-   "prompt": "Why can't jlee follow inode 18 to the deleted archive's data?",
+   "prompt": "Why can't `jlee` follow inode 18 to the deleted archive's data?",
    "options": [
     "ext4 wiped the inode's block map when it finished the delete",
     "Inode 18 was never allocated to the archive",
@@ -146,7 +146,7 @@
   },
   {
    "type": "choice",
-   "prompt": "netstat shows PID 4412 in SYN_SENT to 203.0.113.77:443. What does SYN_SENT mean?",
+   "prompt": "The command `netstat` shows PID 4412 in SYN_SENT to 203.0.113.77:443. What does SYN_SENT mean?",
    "options": [
     "A connection was made and data was sent",
     "A connection was closed by the remote host",
@@ -172,7 +172,7 @@
   },
   {
    "type": "choice",
-   "prompt": "psscan finds a record pslist doesn't, with an exit time. What does that point to?",
+   "prompt": "`psscan` finds a record pslist doesn't, with an exit time. What does that point to?",
    "options": [
     "A running process deliberately unlinked from the list",
     "A process created after the capture ended",

@@ -71,7 +71,7 @@
           "Lower-case -l"
         ],
         "answer": 1,
-        "explanation": "-C runs a Meterpreter command on the session; -c hands a command line to the target's shell."
+        "explanation": "The option `-C` runs a Meterpreter command on the session; -c hands a command line to the target's shell."
       },
       {
         "type": "choice",
@@ -99,7 +99,7 @@
       },
       {
         "type": "choice",
-        "prompt": "load kiwi failed on the Linux session. What did the error message name?",
+        "prompt": "`load kiwi` failed on the Linux session. What did the error message name?",
         "options": [
           "A missing root password",
           "A blocked port on Kali",
@@ -116,7 +116,7 @@
           "checksum",
           "checksum sha1"
         ],
-        "explanation": "checksum makes the target compute the hash, so it can be compared with the hash of the copy."
+        "explanation": "`checksum` makes the target compute the hash, so it can be compared with the hash of the copy."
       }
     ],
     "Post modules, loot and credentials": [
@@ -154,11 +154,11 @@
           "The password has one character"
         ],
         "answer": 2,
-        "explanation": "crypt(5) names the $1$ method md5crypt and says it should not be used for new hashes."
+        "explanation": "`crypt(5)` names the $1$ method md5crypt and says it should not be used for new hashes."
       },
       {
         "type": "choice",
-        "prompt": "creds calls each hash a Nonreplayable hash. What does that mean?",
+        "prompt": "`creds` calls each hash a Nonreplayable hash. What does that mean?",
         "options": [
           "It can be used only one time",
           "It was copied without its salt",

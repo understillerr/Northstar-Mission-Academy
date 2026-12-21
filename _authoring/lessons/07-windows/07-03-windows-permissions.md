@@ -320,7 +320,7 @@ Being an administrator on Windows doesn't mean every program you run gets admini
 
 The full token is used only after approval. When a program needs administrator rights, Windows shows an **elevation prompt**: a consent prompt (Yes or No) for an administrator, or a request for an administrator's password for a standard user. Microsoft calls running administrators this way **Admin Approval Mode**. The approved program then runs at a High integrity level, while ordinary programs run lower, and lower-integrity processes can't modify higher-integrity ones. (Integrity levels as part of the token were covered in [Windows identity: users, SIDs and tokens](lesson:windows-identity).)
 
-UAC's behavior is controlled by policy settings. Windows keeps them in the registry, its central database of settings, which Lesson 7.4 covers. They sit under the key (a folder-like container) `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`, where `HKLM` stands for HKEY_LOCAL_MACHINE, the settings that apply to the whole machine:
+UAC's behavior is controlled by policy settings. Windows keeps them in the registry, its central database of settings, which [Processes, services and persistence points](lesson:windows-services) covers. They sit under the key (a folder-like container) `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System`, where `HKLM` stands for HKEY_LOCAL_MACHINE, the settings that apply to the whole machine:
 
 | Value | What it controls | Default |
 | --- | --- | --- |
@@ -453,9 +453,9 @@ This exercise takes about 45 minutes. Parts 1 to 8 only read, so run them in a n
 
 **Part 1: Read a folder you own**
 
-**Purpose:** practise reading `icacls` lines and sorting inherited entries from explicit ones.
+Purpose: practice reading `icacls` lines and sorting inherited entries from explicit ones.
 
-**Do:** run the command below. `$env:USERPROFILE` is PowerShell's way to read the USERPROFILE environment variable, which holds the path to your profile folder, such as `C:\Users\yourname`.
+Do: run the command below. `$env:USERPROFILE` is PowerShell's way to read the USERPROFILE environment variable, which holds the path to your profile folder, such as `C:\Users\yourname`.
 
 **Windows PowerShell**
 
@@ -464,25 +464,25 @@ This exercise takes about 45 minutes. Parts 1 to 8 only read, so run them in a n
 icacls $env:USERPROFILE\Documents
 ```
 
-**Expected:** one line per ACE, then `Successfully processed 1 files; Failed processing 0 files`. Most or all entries should carry `(I)`. Write down each entry, whether it's inherited or explicit, and its rights code. The output shows your own user and computer name, so don't paste it anywhere public.
+Expected: one line per ACE, then `Successfully processed 1 files; Failed processing 0 files`. Most or all entries should carry `(I)`. Write down each entry, whether it's inherited or explicit, and its rights code. The output shows your own user and computer name, so don't paste it anywhere public.
 
-**If it differs:** if `icacls` says it can't find the file, your Documents folder has probably been moved, for example into OneDrive. Run `icacls ([Environment]::GetFolderPath('MyDocuments'))` instead; the part in brackets asks Windows where Documents really is. On a work PC you may see extra groups from your organization; sort them the same way.
+If it differs: if `icacls` says it can't find the file, your Documents folder has probably been moved, for example into OneDrive. Run `icacls ([Environment]::GetFolderPath('MyDocuments'))` instead; the part in brackets asks Windows where Documents really is. On a work PC you may see extra groups from your organization; sort them the same way.
 
 **Part 2: Trace inheritance to the root**
 
-**Purpose:** see where a new folder's permissions come from, and explain why it starts with entries nobody chose.
+Purpose: see where a new folder's permissions come from, and explain why it starts with entries nobody chose.
 
-**Do:** run `icacls C:\` in a normal window and find every Authenticated Users entry.
+Do: run `icacls C:\` in a normal window and find every Authenticated Users entry.
 
-**Expected:** compare your lines with the `icacls C:\` listing in the first worked example. Say which entry passes Modify down to new folders, and which two lines a new folder directly under `C:\` would get from it.
+Expected: compare your lines with the `icacls C:\` listing in the first worked example. Say which entry passes Modify down to new folders, and which two lines a new folder directly under `C:\` would get from it.
 
-**If it differs:** a work PC may have a root DACL its organization changed. Write down what you see instead, and work out what a new folder under `C:\` would inherit from it.
+If it differs: a work PC may have a root DACL its organization changed. Write down what you see instead, and work out what a new folder under `C:\` would inherit from it.
 
 **Part 3: Decode a rights number**
 
-**Purpose:** practise turning a raw rights value from `Get-Acl` into names.
+Purpose: practice turning a raw rights value from `Get-Acl` into names.
 
-**Do:** read the root's DACL as objects. This prints only built-in group names.
+Do: read the root's DACL as objects. This prints only built-in group names.
 
 **Windows PowerShell**
 
@@ -520,15 +520,15 @@ Then turn numbers into hexadecimal. The `-f` operator puts the number on its rig
 E0010000
 ```
 
-**Expected:** two 8-digit hexadecimal values. Decode each with the bits from the worked example: generic read `0x80000000`, generic write `0x40000000`, generic execute `0x20000000`, generic all `0x10000000` and delete `0x00010000`. If your `Get-Acl` output shows any other number, convert it the same way.
+Expected: two 8-digit hexadecimal values. Decode each with the bits from the worked example: generic read `0x80000000`, generic write `0x40000000`, generic execute `0x20000000`, generic all `0x10000000` and delete `0x00010000`. If your `Get-Acl` output shows any other number, convert it the same way.
 
-**If it differs:** if your root shows no numbers at all, decode the two values above and stop there.
+If it differs: if your root shows no numbers at all, decode the two values above and stop there.
 
 **Part 4: Predict allow versus deny**
 
-**Purpose:** practise the evaluation rules on paper.
+Purpose: practice the evaluation rules on paper.
 
-**Do:** a file `Plan.txt` has these three ACEs, top to bottom. Sam is a member of Contractors and of Users.
+Do: a file `Plan.txt` has these three ACEs, top to bottom. Sam is a member of Contractors and of Users.
 
 1. Explicit deny, Contractors: Write.
 2. Explicit allow, Sam: Modify.
@@ -536,25 +536,25 @@ E0010000
 
 Answer: (a) Sam opens the file to read it. Granted or refused, and which entry decides? (b) Sam opens it to write. (c) Sam leaves Contractors and tries to write again. (d) A badly written program stores the same entries in the order 2, 1, 3. Does the answer to (b) change?
 
-**Expected:** for each case, the entry where Windows stops and the result.
+Expected: for each case, the entry where Windows stops and the result.
 
-**If it differs:** re-read How Windows decides and walk the list one entry at a time, asking at each entry "does this SID match, and does it deny any right asked for or complete the rights asked for?"
+If it differs: re-read How Windows decides and walk the list one entry at a time, asking at each entry "does this SID match, and does it deny any right asked for or complete the rights asked for?"
 
 **Part 5: Work out effective access through a share**
 
-**Purpose:** practise combining share and NTFS permissions.
+Purpose: practice combining share and NTFS permissions.
 
-**Do:** a share named Projects grants Everyone: Change. The folder's NTFS DACL grants Researchers: Read and Editors: Modify. Ali is only in Researchers; Bea is only in Editors. What can (a) Ali do over the network, (b) Bea do over the network, (c) Bea do sitting at the server? (d) The share is changed to Everyone: Read. What can Bea do over the network now?
+Do: a share named Projects grants Everyone: Change. The folder's NTFS DACL grants Researchers: Read and Editors: Modify. Ali is only in Researchers; Bea is only in Editors. What can (a) Ali do over the network, (b) Bea do over the network, (c) Bea do sitting at the server? (d) The share is changed to Everyone: Read. What can Bea do over the network now?
 
-**Expected:** one effective access for each case, with the layer that limited it.
+Expected: one effective access for each case, with the layer that limited it.
 
-**If it differs:** apply the rule from the lesson: over the network, the more restrictive of the two layers; at the machine, NTFS only.
+If it differs: apply the rule from the lesson: over the network, the more restrictive of the two layers; at the machine, NTFS only.
 
 **Part 6: List the shares**
 
-**Purpose:** find the administrative shares on a real machine.
+Purpose: find the administrative shares on a real machine.
 
-**Do:**
+Do:
 
 **Windows PowerShell**
 
@@ -563,35 +563,35 @@ Answer: (a) Sam opens the file to read it. Granted or refused, and which entry d
 Get-SmbShare | Select-Object Name, Path, Description
 ```
 
-**Expected:** `ADMIN$`, `C$` and `IPC$` with the descriptions Remote Admin, Default share and Remote IPC, as in Step 2 of the second worked example. You get one drive share per fixed drive, so `D$` appears only if you have a D: drive. `NSLabReports` appears only if you haven't run the cleanup yet.
+Expected: `ADMIN$`, `C$` and `IPC$` with the descriptions Remote Admin, Default share and Remote IPC, as in Step 2 of the second worked example. You get one drive share per fixed drive, so `D$` appears only if you have a D: drive. `NSLabReports` appears only if you haven't run the cleanup yet.
 
-**If it differs:** if you get an access-denied error, run the same command in an Administrator window, or answer from the captured output in the lesson. If `C$` or `ADMIN$` is missing on a work PC, your organization may have turned the automatic administrative shares off; write that down.
+If it differs: if you get an access-denied error, run the same command in an Administrator window, or answer from the captured output in the lesson. If `C$` or `ADMIN$` is missing on a work PC, your organization may have turned the automatic administrative shares off; write that down.
 
 **Part 7: Read your UAC settings**
 
-**Purpose:** compare your machine's UAC policy with the defaults.
+Purpose: compare your machine's UAC policy with the defaults.
 
-**Do:** run the `Get-ItemProperty` command from Step 3 of the second worked example in a normal window.
+Do: run the `Get-ItemProperty` command from Step 3 of the second worked example in a normal window.
 
-**Expected:** four values. A clean Windows 11 Pro test VM (November 9, 2026) showed `EnableLUA` 1, `ConsentPromptBehaviorAdmin` 5, `ConsentPromptBehaviorUser` 3 and `PromptOnSecureDesktop` 1, all four defaults. For each of your values, say whether it matches the default and what it means, using the table in the lesson.
+Expected: four values. A clean Windows 11 Pro test VM (November 9, 2026) showed `EnableLUA` 1, `ConsentPromptBehaviorAdmin` 5, `ConsentPromptBehaviorUser` 3 and `PromptOnSecureDesktop` 1, all four defaults. For each of your values, say whether it matches the default and what it means, using the table in the lesson.
 
-**If it differs:** a blank value means that value isn't set in that key. On a work PC, your organization's policy may set different values; write down which ones differ and whether each is weaker or stronger than the default.
+If it differs: a blank value means that value isn't set in that key. On a work PC, your organization's policy may set different values; write down which ones differ and whether each is weaker or stronger than the default.
 
 **Part 8: Compare integrity levels**
 
-**Purpose:** see the split token with your own eyes.
+Purpose: see the split token with your own eyes.
 
-**Do:** open one normal PowerShell window and one with Run as administrator, and run `whoami /groups | findstr /i /c:"Mandatory Label"` in each.
+Do: open one normal PowerShell window and one with Run as administrator, and run `whoami /groups | findstr /i /c:"Mandatory Label"` in each.
 
-**Expected:** on the clean Windows 11 Pro test VM (November 9, 2026), the normal window showed `Medium Mandatory Level` (S-1-16-8192) and the administrator window showed `High Mandatory Level` (S-1-16-12288).
+Expected: on the clean Windows 11 Pro test VM (November 9, 2026), the normal window showed `Medium Mandatory Level` (S-1-16-8192) and the administrator window showed `High Mandatory Level` (S-1-16-12288).
 
-**If it differs:** if you sign in with a standard account, Run as administrator asks for an administrator's password; if you don't have one, use the lesson's output. If both windows show High, check your Part 7 values and whether you're signed in with the built-in Administrator account.
+If it differs: if you sign in with a standard account, Run as administrator asks for an administrator's password; if you don't have one, use the lesson's output. If both windows show High, check your Part 7 values and whether you're signed in with the built-in Administrator account.
 
 **Part 9: Finish the lockdown (optional)**
 
-**Purpose:** practise removing an inherited grant after breaking inheritance, and confirm that the file inside follows the folder.
+Purpose: practice removing an inherited grant after breaking inheritance, and confirm that the file inside follows the folder.
 
-**Do:** this part changes your machine and needs an Administrator window on your own PC or a Windows VM. Without one, answer from the text after Step 3 of the first worked example. Run the setup and Steps 1 to 5 of that worked example first, but not the cleanup, then run:
+Do: this part changes your machine and needs an Administrator window on your own PC or a Windows VM. Without one, answer from the text after Step 3 of the first worked example. Run the setup and Steps 1 to 5 of that worked example first, but not the cleanup, then run:
 
 For an Administrator window on your own PC or a Windows VM only:
 
@@ -617,9 +617,9 @@ C:\NorthstarLab\Reports\Q3\results.txt NSLAB-PC\nslab-user:(I)(R)
 Successfully processed 1 files; Failed processing 0 files
 ```
 
-**Expected:** each command ends with `Successfully processed 1 files; Failed processing 0 files`. On the clean test VM, Q3 was left with four entries: the deny and the read entry for `nslab-user`, Administrators and SYSTEM. Say which entries `results.txt` now has and why. Then run the cleanup from the end of the second section.
+Expected: each command ends with `Successfully processed 1 files; Failed processing 0 files`. On the clean test VM, Q3 was left with four entries: the deny and the read entry for `nslab-user`, Administrators and SYSTEM. Say which entries `results.txt` now has and why. Then run the cleanup from the end of the second section.
 
-**If it differs:** "Access is denied" means the window isn't running as administrator. If Authenticated Users is still listed on Q3, check that you typed the name exactly as `icacls` prints it, inside quotes.
+If it differs: "Access is denied" means the window isn't running as administrator. If Authenticated Users is still listed on Q3, check that you typed the name exactly as `icacls` prints it, inside quotes.
 
 ## Summary
 

@@ -57,7 +57,7 @@
           "sc.exe sdshow",
           "sc sdshow"
         ],
-        "explanation": "sc.exe sdshow NAME prints the service security descriptor."
+        "explanation": "The command `sc.exe sdshow NAME` prints the service security descriptor."
       }
     ],
     "Five weak settings, planted and found": [
@@ -130,7 +130,7 @@
           "The audit cached its result"
         ],
         "answer": 0,
-        "explanation": "icacls showed the entry as (I): it lives on C:\\M22 Lab."
+        "explanation": "The command `icacls` showed the entry as (I): it lives on C:\\M22 Lab."
       },
       {
         "type": "choice",
@@ -154,7 +154,7 @@
           "Deletes every inherited entry"
         ],
         "answer": 2,
-        "explanation": "icacls /?: d disables inheritance and copies the ACEs."
+        "explanation": "`icacls /?`: d disables inheritance and copies the ACEs."
       },
       {
         "type": "choice",
@@ -175,7 +175,7 @@
           "*S-1-5-11",
           "/remove:g *S-1-5-11"
         ],
-        "explanation": "icacls /?: if a SID is given in numerical form, affix a * to its start."
+        "explanation": "`icacls /?`: if a SID is given in numerical form, affix a * to its start."
       }
     ]
   },

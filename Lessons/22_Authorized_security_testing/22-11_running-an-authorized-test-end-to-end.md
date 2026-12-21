@@ -4,9 +4,9 @@ Module 22: Authorized security testing · about 100 minutes · status: reviewed 
 
 ## Why this matters
 
-Four lessons ago jlee had written permission to test one lab machine. Since then the lab has produced a great deal: two scope files, two captures, pages of console output, seven password hashes, a killed session and a baseline. What it has not produced is anything Naledi Dlamini, who owns the machine, can read. If she asked today "What did you do to my server, what did you find, and is it clean?", jlee would have to answer from memory and from whatever is still on the screen.
+Four lessons ago Jordan Lee (`jlee`) had written permission to test one lab machine. Since then the lab has produced a great deal: two scope files, two captures, pages of console output, seven password hashes, a killed session and a baseline. What it has not produced is anything Naledi Dlamini, who owns the machine, can read. If she asked today "What did you do to my server, what did you find, and is it clean?", Jordan would have to answer from memory and from whatever is still on the screen.
 
-That gap is the difference between running tools and running a test. NIST's guide to security testing, SP 800-115, describes a penetration test as four phases: planning, discovery, attack and reporting. Lessons 22.7 to 22.10 were mostly the middle two. This lesson is the first and the last: the document that should exist before the first scan, the record kept while the work happens, and the report and cleanup record that close it. You run no attack here. Everything is built in your WSL2 terminal from what those lessons already produced, and along the way you will find out how much of that work left no record at all.
+That gap is the difference between running tools and running a test. NIST's guide to security testing, SP 800-115, describes a penetration test as four phases: planning, discovery, attack and reporting. The lessons from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) to [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10) were mostly the middle two. This lesson is the first and the last: the document that should exist before the first scan, the record kept while the work happens, and the report and cleanup record that close it. You run no attack here. Everything is built in your WSL2 terminal from what those lessons already produced, and along the way you will find out how much of that work left no record at all.
 
 ## Before you start
 
@@ -20,9 +20,9 @@ That gap is the difference between running tools and running a test. NIST's guid
 - Recall hash verification, working copies and what a matching hash does not prove from [Handling evidence you can defend](../17_Digital_forensics/17-01_evidence-handling.md) (Lesson 17.1).
 - Recall a timeline that names the source of every row, and converting a written time to UTC, from [Correlating evidence](../17_Digital_forensics/17-07_evidence-correlation.md) (Lesson 17.7).
 
-Everything in this lesson runs in your WSL2 Ubuntu 24.04 terminal as an ordinary user. Nothing needs sudo, the network or the lab VMs, and no attack tool is run. You need the two captures that earlier lessons rebuilt from text: `~/m22lab/msf/msf-run.pcap` from Lesson 22.7 and `~/m22lab/mtr/mtr-run.pcap` from Lesson 22.9. If either is missing, run the block in that lesson that rebuilds it.
+Everything in this lesson runs in your WSL2 Ubuntu 24.04 terminal as an ordinary user. Nothing needs sudo, the network or the lab VMs, and no attack tool is run. You need the two captures that earlier lessons rebuilt from text: `~/m22lab/msf/msf-run.pcap` from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) and `~/m22lab/mtr/mtr-run.pcap` from [Detecting and removing Meterpreter](22-09_detecting-and-removing-meterpreter.md) (Lesson 22.9). If either is missing, run the block in that lesson that rebuilds it.
 
-The course ran every block on December 6, 2026, in WSL2 Ubuntu 24.04 from a fresh home folder, with Python 3.12.3, tcpdump 4.99.4 and GNU coreutils 9.4. The lab facts the blocks work from are the course's real runs of December 5 and 6, 2026, as Lessons 22.7 to 22.10 printed them. The people are fictional.
+The course ran every block on December 6, 2026, in WSL2 Ubuntu 24.04 from a fresh home folder, with Python 3.12.3, tcpdump 4.99.4 and GNU coreutils 9.4. The lab facts the blocks work from are the course's real runs of December 5 and 6, 2026, as the lessons from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) to [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10) printed them. The people are fictional.
 
 Run the blocks in order: each one after the first uses files the earlier ones wrote. Every block is safe to run twice.
 
@@ -37,7 +37,7 @@ Run the blocks in order: each one after the first uses files the earlier ones wr
 
 ### The problem
 
-Naledi wants the test repeated after the image is rebuilt, and this time by the book. jlee looks at what authorized the first round: two scope files, eight and eleven lines long. They named the target, the modules, when to stop and how to end. They were written before anything ran, which is the part that matters most. What would a full plan have had that they didn't?
+Naledi wants the test repeated after the image is rebuilt, and this time by the book. Jordan looks at what authorized the first round: two scope files, eight and eleven lines long. They named the target, the modules, when to stop and how to end. They were written before anything ran, which is the part that matters most. What would a full plan have had that they didn't?
 
 ### Four phases
 
@@ -45,14 +45,14 @@ SP 800-115, published in September 2008, describes penetration testing in four p
 
 | Phase | What the guide says happens | Where this module did it |
 | --- | --- | --- |
-| Planning | Rules are identified, management approval is finalized and documented, and goals are set. No testing happens. | Lesson 22.1, and the `scope.txt` at the top of Lessons 22.7 and 22.8 |
-| Discovery | Information gathering and scanning, then comparing what was found with known vulnerabilities. | Lesson 22.2, and `recon.rc` in Lesson 22.7 |
-| Attack | Verifying the possible vulnerabilities by trying to exploit them. | The module runs in Lessons 22.7 and 22.8 |
-| Reporting | Logs are kept during the test, and a report at the end describes the vulnerabilities, rates the risk and guides the fix. | Lesson 22.5, and this lesson |
+| Planning | Rules are identified, management approval is finalized and documented, and goals are set. No testing happens. | [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1), and the `scope.txt` at the top of [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) and [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8) |
+| Discovery | Information gathering and scanning, then comparing what was found with known vulnerabilities. | [Reconnaissance and enumeration](22-02_recon.md) (Lesson 22.2), and `recon.rc` in [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) |
+| Attack | Verifying the possible vulnerabilities by trying to exploit them. | The module runs in [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) and [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8) |
+| Reporting | Logs are kept during the test, and a report at the end describes the vulnerabilities, rates the risk and guides the fix. | [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5), and this lesson |
 
-Two things in that table are easy to miss. The first phase contains no testing at all. And the last is not something done afterward: the guide says reporting occurs at the same time as the other three, in the form of a log. The defender's work in Lessons 22.9 and 22.10 is not a phase of the test, but it produced the evidence for one thing a plan promises: that the machine is left clean.
+Two things in that table are easy to miss. The first phase contains no testing at all. And the last is not something done afterward: the guide says reporting occurs at the same time as the other three, in the form of a log. The defender's work in [Detecting and removing Meterpreter](22-09_detecting-and-removing-meterpreter.md) (Lesson 22.9) and [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10) is not a phase of the test, but it produced the evidence for one thing a plan promises: that the machine is left clean.
 
-![SP 800-115's four phases, planning, discovery, attack and reporting, with reporting also running as a log kept during the other three; the defender's work in Lessons 22.9 and 22.10 is evidence that the machine was left clean.](assets/22-11-four-phases.svg)
+![SP 800-115's four phases, planning, discovery, attack and reporting, with reporting also running as a log kept during the other three; the defender's work in the two lessons before this one is evidence that the machine was left clean.](assets/22-11-four-phases.svg)
 
 ### What the plan has to say
 
@@ -66,9 +66,9 @@ The guide calls the main document an **assessment plan**: the written answer to 
 - data handling: storage during and after the test, transmission and removal
 - incident handling: who to contact, and when testing stops
 
-Rules of engagement, the term from Lesson 22.1, hold the same information, the guide says, and they also authorize activities that policy would normally forbid. Its Appendix B is a template with seven headings: introduction, logistics, communication strategy, target system or network, testing execution, reporting and a signature page.
+Rules of engagement, the term from [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1), hold the same information, the guide says, and they also authorize activities that policy would normally forbid. Its Appendix B is a template with seven headings: introduction, logistics, communication strategy, target system or network, testing execution, reporting and a signature page.
 
-One rule from Lesson 22.1 governs this whole section: you can't write permission afterward. The scope files of Lessons 22.7 and 22.8 were the authorization for what was done. They stay exactly as they are, as evidence. The document you write now is for the next round. It may be tighter than they were. It may not be looser, and it permits nothing until someone signs it.
+One rule from [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1) governs this whole section: you can't write permission afterward. The scope files of [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) and [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8) were the authorization for what was done. They stay exactly as they are, as evidence. The document you write now is for the next round. It may be tighter than they were. It may not be looser, and it permits nothing until someone signs it.
 
 ### Worked example: from two scope files to rules of engagement
 
@@ -173,9 +173,9 @@ post/linux/gather/hashdump
 
 Read `roe.txt` once in full with `cat roe.txt`; it is 42 lines. The first check counted its main headings: 7, the template's seven.
 
-The loop asks how much of that the original scope files said. For five things the template wants, it counts the lines that mention them in each file: who the tester, owner and signer are (0 and 0), a schedule (0 and 0), a stop rule (1 and 1), what happens to password hashes (0 and 1), and a report (0 and 0). The scope files were good on targets, techniques and stopping. They said nothing about people, time or reporting. In a lab of two machines that you own, with you in every role, that was enough. On someone else's network each of those zeros is a dispute waiting to happen. The courthouse testers in Lesson 22.1 had a signed contract, and they were still arrested, because it was unclear who owned the buildings.
+The loop asks how much of that the original scope files said. For five things the template wants, it counts the lines that mention them in each file: who the tester, owner and signer are (0 and 0), a schedule (0 and 0), a stop rule (1 and 1), what happens to password hashes (0 and 1), and a report (0 and 0). The scope files were good on targets, techniques and stopping. They said nothing about people, time or reporting. In a lab of two machines that you own, with you in every role, that was enough. On someone else's network each of those zeros is a dispute waiting to happen. The courthouse testers in [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1) had a signed contract, and they were still arrested, because it was unclear who owned the buildings.
 
-The last command is the check against widening. `comm -13` prints the lines that are only in its second input, so the command lists every module path in `roe.txt` that neither scope file contains. It printed two: `post/linux/gather/enum_system` and `post/linux/gather/hashdump`. Are they new permission? No, and it takes a person to see why. Lesson 22.8's scope allowed "the post modules post/linux/gather/checkvm, enum_system and hashdump". The last two were named in shorthand, and a text comparison can't know that. So the check did its job, which is to raise a flag for a person to settle, and it also found a real weakness in the old file. Shorthand in a scope is a place where two readers can disagree. The new document spells every module out.
+The last command is the check against widening. `comm -13` prints the lines that are only in its second input, so the command lists every module path in `roe.txt` that neither scope file contains. It printed two: `post/linux/gather/enum_system` and `post/linux/gather/hashdump`. Are they new permission? No, and it takes a person to see why. [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)'s scope allowed "the post modules post/linux/gather/checkvm, enum_system and hashdump". The last two were named in shorthand, and a text comparison can't know that. So the check did its job, which is to raise a flag for a person to settle, and it also found a real weakness in the old file. Shorthand in a scope is a place where two readers can disagree. The new document spells every module out.
 
 Look at two more lines of `roe.txt`. Under 2.2 the schedule is not set: until the owner writes a start and an end in UTC and signs, the document permits nothing. And 5.3 has three duties that the rest of this lesson shows the first round needed: the tester keeps an activity log, evidence is hashed the day it is made, and a baseline of the target is recorded before the first scan.
 
@@ -189,15 +189,15 @@ Look at two more lines of `roe.txt`. Under 2.2 the schedule is not set: until th
 
 ### The problem
 
-Ask jlee what time the root shell opened, and the honest answer is "let me scroll up". The console printed a time, in Kali's time zone. The capture has one too, in UTC, seven seconds earlier. The target's FTP log has a third. None of them was written down anywhere on purpose. And the console output itself lived on a VM that has since been restored. What is left of it is what the lessons happened to print.
+Ask Jordan what time the root shell opened, and the honest answer is "let me scroll up". The console printed a time, in Kali's time zone. The capture has one too, in UTC, seven seconds earlier. The target's FTP log has a third. None of them was written down anywhere on purpose. And the console output itself lived on a VM that has since been restored. What is left of it is what the lessons happened to print.
 
 ### A log kept during the work, evidence hashed the same day
 
 SP 800-115 asks the tester to keep an **activity log** while testing, and says what a hand-written one should hold at the least: the date and time, the assessor's name, the testing machine, the target, the tool, the command and comments. It also suggests a logging tool that records commands and keystrokes as you work. A log like that has two plain uses. If a server falls over at 14:05, the log says whether the test touched it at 14:04. If a finding is disputed, the log says exactly what was sent.
 
-Lesson 17.1's rules for evidence apply to a test's evidence without change. Record a hash when the evidence is collected. Work on copies. A matching hash says the bytes are the same as when the hash was recorded, and nothing about whether they were true then. The list of every evidence file with its hash is the **evidence index**, and in a report it becomes an appendix.
+[Handling evidence you can defend](../17_Digital_forensics/17-01_evidence-handling.md) (Lesson 17.1)'s rules for evidence apply to a test's evidence without change. Record a hash when the evidence is collected. Work on copies. A matching hash says the bytes are the same as when the hash was recorded, and nothing about whether they were true then. The list of every evidence file with its hash is the **evidence index**, and in a report it becomes an appendix.
 
-Lesson 17.7's rules for timelines apply too: one time zone, every row naming its source, and no more precision claimed than the source had.
+[Correlating evidence](../17_Digital_forensics/17-07_evidence-correlation.md) (Lesson 17.7)'s rules for timelines apply too: one time zone, every row naming its source, and no more precision claimed than the source had.
 
 ### Worked example: collect the evidence and index it
 
@@ -300,13 +300,13 @@ b5d49b2c4fb5c11200f81a0fd516c1df9c3f605751438593c7c2bf18859b1400  manifest.sha25
 
 The manifest has seven lines, and `sha256sum -c` read it back and answered `OK` for each file. Look at what kind of evidence each line is, because they are not equal.
 
-- **The two captures** carry the hashes that Lessons 22.7 and 22.9 printed on December 5: `6ccb31e7...` and `67a9c939...`. That is a real chain. The hash was published the day the capture was made, and the file has the same hash today.
+- **The two captures** carry the hashes that [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) and [Detecting and removing Meterpreter](22-09_detecting-and-removing-meterpreter.md) (Lesson 22.9) printed on December 5: `6ccb31e7...` and `67a9c939...`. That is a real chain. The hash was published the day the capture was made, and the file has the same hash today.
 - **The two scope files** are the text those lessons wrote before anything ran, written out again.
 - **The three text files** are different in kind, and the report will have to say so. They are lines copied from the output the lessons printed, put into files today. The manifest protects them from now on. It can't reach back: it says nothing about whether those lines are what Kali's console printed on December 5. On a real test you record the console to a file while it runs and hash that file the same day.
 
-Notice what `console-22-8-9.txt` does not hold. It names the loot file where the seven password hashes were saved, and it copies none of them. Lesson 22.1's rule was to keep what proves the claim and nothing more.
+Notice what `console-22-8-9.txt` does not hold. It names the loot file where the seven password hashes were saved, and it copies none of them. [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1)'s rule was to keep what proves the claim and nothing more.
 
-The manifest sits beside the evidence folder, not inside it, so that it does not have to list itself. The last line is the manifest's own hash, beginning `b5d49b2c`. As with the baseline in Lesson 22.10, that one value is worth writing down somewhere else: anyone who can change both a file and the manifest can make them agree again.
+The manifest sits beside the evidence folder, not inside it, so that it does not have to list itself. The last line is the manifest's own hash, beginning `b5d49b2c`. As with the baseline in [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10), that one value is worth writing down somewhere else: anyone who can change both a file and the manifest can make them agree again.
 
 ### Worked example: the log and the timeline
 
@@ -380,13 +380,13 @@ Now read the table for what is missing. Between 20:54 and 20:56 the owner switch
 
 ### The problem
 
-Naledi asked three questions: what was done, what was found, and is the machine clean. The timeline answers the first. The second needs findings she can act on. The third needs more than jlee's word. The scope files ended with duties: close every session, remove the payload files, restore the snapshot. Which of them can jlee show were done?
+Naledi asked three questions: what was done, what was found, and is the machine clean. The timeline answers the first. The second needs findings she can act on. The third needs more than Jordan's word. The scope files ended with duties: close every session, remove the payload files, restore the snapshot. Which of them can Jordan show were done?
 
 ### A finding from evidence
 
-Lesson 22.5 gave a finding its fields: an identifier, a target, a title, steps, the expected and the observed behavior, an evidence file with its hash, a severity with its reason, a fix and a retest status. A lab test changes none of them. What it settles is where each one comes from: the target from the rules of engagement, the evidence from the index, the retest status from the log.
+[Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5) gave a finding its fields: an identifier, a target, a title, steps, the expected and the observed behavior, an evidence file with its hash, a severity with its reason, a fix and a retest status. A lab test changes none of them. What it settles is where each one comes from: the target from the rules of engagement, the evidence from the index, the retest status from the log.
 
-The retest status needs care here, because this lab did something a production server doesn't: it restored a snapshot. Lesson 22.7 switched the FTP service off, repeated the same run and got no session. That is a retest, and the status word is Retested. SP 800-115 makes the point Lesson 22.7 made: a retest verifies a fix only when it repeats the original test. Then the snapshot restore put the service back, and three hours later Lesson 22.8 went in through the same backdoor. So the honest line says both things: retested, the fix worked, the fix was not kept, the finding is open. A report that stopped at "Retested: no session" would be true in every word and would mislead its reader.
+The retest status needs care here, because this lab did something a production server doesn't: it restored a snapshot. [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) switched the FTP service off, repeated the same run and got no session. That is a retest, and the status word is Retested. SP 800-115 makes the point [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) made: a retest verifies a fix only when it repeats the original test. Then the snapshot restore put the service back, and three hours later [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8) went in through the same backdoor. So the honest line says both things: retested, the fix worked, the fix was not kept, the finding is open. A report that stopped at "Retested: no session" would be true in every word and would mislead its reader.
 
 ### Worked example: write F-01 and validate it
 
@@ -475,22 +475,22 @@ REFUSED: F-01: retest must start with one of Proposed, Implemented, Retested, Cl
 exit status 2
 ```
 
-`labreport.py` is Lesson 22.5's `report.py` with four changes.
+`labreport.py` is [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5)'s `report.py` with four changes.
 
-- It reads the one allowed target from heading 4 of `roe.txt`, where that lesson's validator asked the scope gate from Lesson 22.1.
+- It reads the one allowed target from heading 4 of `roe.txt`, where that lesson's validator asked the scope gate from [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1).
 - It requires the evidence file to be in the manifest, and three hashes to agree: the one in the finding, the one in the manifest, and the one it computes from the file now.
-- It refuses a finding that still contains `<`, the mark of a placeholder, or `$1$`, the start of the password hashes Lesson 22.8 read. A hash must never travel in a report.
-- It requires the retest line to start with one of Lesson 22.5's four status words. That lesson's Try it showed its validator accepting any text there.
+- It refuses a finding that still contains `<`, the mark of a placeholder, or `$1$`, the start of the password hashes [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8) read. A hash must never travel in a report.
+- It requires the retest line to start with one of [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5)'s four status words. That lesson's Try it showed its validator accepting any text there.
 
-It tests with a small function, `need`, that raises an error, where Lesson 22.5 used `assert`. That lesson's warning was that Python skips every `assert` when it is run with `-O`.
+It tests with a small function, `need`, that raises an error, where [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5) used `assert`. That lesson's warning was that Python skips every `assert` when it is run with `-O`.
 
 The first run accepted F-01 and wrote the findings section to `report-findings.md`. The second run was given a copy whose retest line began "Fixed 2026-12-05", and it refused with exit status 2. Fixed is not one of the four words, and it is the word people most want to write. The validator can force a status word. It can't know whether the word is true, and its last printed line says what else is still a person's job.
 
 ### The cleanup record
 
-Lesson 22.1 said cleanup is part of the test, and the plan says what the cleanup consists of. Collect every duty the first round set itself. Lesson 22.7's scope: restore the target's clean snapshot. Lesson 22.8's scope: close every session, remove the payload files, restore the snapshot. Lesson 22.9 deleted the collected hashes from Kali with the workspace. And in Lesson 22.10 Imani planted three markers on the owner's behalf and removed them.
+[Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1) said cleanup is part of the test, and the plan says what the cleanup consists of. Collect every duty the first round set itself. [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s scope: restore the target's clean snapshot. [Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)'s scope: close every session, remove the payload files, restore the snapshot. [Detecting and removing Meterpreter](22-09_detecting-and-removing-meterpreter.md) (Lesson 22.9) deleted the collected hashes from Kali with the workspace. And in [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10) Imani planted three markers on the owner's behalf and removed them.
 
-For each duty the question is not whether it was done. jlee was there; it was done. The question is what can be shown.
+For each duty the question is not whether it was done. Jordan was there; it was done. The question is what can be shown.
 
 ### Worked example: search for the records, then build the report
 
@@ -567,11 +567,11 @@ Remove the owner's three markers: proof-22-10.txt line 5
 66
 ```
 
-Three duties have a record: a file and a line number that anyone can open. Two printed `NO RECORD`. The payload files were deleted at the target's console in Lesson 22.9, and the count of zero was read off the screen. The snapshots were restored from PowerShell. Both things happened. Nothing saved the output of either, so neither can be shown.
+Three duties have a record: a file and a line number that anyone can open. Two printed `NO RECORD`. The payload files were deleted at the target's console in [Detecting and removing Meterpreter](22-09_detecting-and-removing-meterpreter.md) (Lesson 22.9), and the count of zero was read off the screen. The snapshots were restored from PowerShell. Both things happened. Nothing saved the output of either, so neither can be shown.
 
-Compare them with the fifth row. The removal in Lesson 22.10 has the strongest record in the whole test: a baseline hashed before anything changed, a comparison after a restart, and a key refused. The difference was not more care on the day. That lesson planned its proof before it changed anything. This is why `roe.txt` asks, under 5.3, for a baseline before the first scan. With one, "is the machine clean after the test?" gets the answer Lesson 22.10 could give. Without one, it rests on a snapshot restore that nobody recorded.
+Compare them with the fifth row. The removal in [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10) has the strongest record in the whole test: a baseline hashed before anything changed, a comparison after a restart, and a key refused. The difference was not more care on the day. That lesson planned its proof before it changed anything. This is why `roe.txt` asks, under 5.3, for a baseline before the first scan. With one, "is the machine clean after the test?" gets the answer [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10) could give. Without one, it rests on a snapshot restore that nobody recorded.
 
-Then the report. `join.sh` puts the parts a person writes around the parts made from files. The executive summary and the scope and method are written by hand, in Lesson 22.5's outline. The findings section comes from the validator. The limitations are written by hand. The three appendices are not written at all: the evidence index is the manifest, the cleanup record is the search you just ran, and the timeline is the sorted file. Read the result with `cat report.md`; it is 66 lines.
+Then the report. `join.sh` puts the parts a person writes around the parts made from files. The executive summary and the scope and method are written by hand, in [Proving impact and reporting](22-05_pentest-reporting.md) (Lesson 22.5)'s outline. The findings section comes from the validator. The limitations are written by hand. The three appendices are not written at all: the evidence index is the manifest, the cleanup record is the search you just ran, and the timeline is the sorted file. Read the result with `cat report.md`; it is 66 lines.
 
 The limitations paragraph is the most useful part of that report, and every sentence in it is something this lesson found: the console files were copied and not hashed on the day, the owner's fix has no time, two cleanup duties have no record, and no baseline was taken first. A report that hides its gaps is easier to write and worth less. The summary still says "draft 1" and covers one finding. Try it adds the second.
 
@@ -646,7 +646,7 @@ Expected: one `FAILED` line among six `OK` lines, a warning that one checksum di
 
 Purpose: write the second finding yourself, from the evidence, and get it past the validator.
 
-Do: run the block. It writes `findings-draft.json` with F-01 and a skeleton for F-02, the open distcc service from Lesson 22.7, and validates it. The skeleton's target, evidence, hash and severity are filled in. Everything in angle brackets is yours to write.
+Do: run the block. It writes `findings-draft.json` with F-01 and a skeleton for F-02, the open distcc service from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7), and validates it. The skeleton's target, evidence, hash and severity are filled in. Everything in angle brackets is yours to write.
 
 **Linux**
 
@@ -679,7 +679,7 @@ REFUSED: F-02: a placeholder is left
 exit status 2
 ```
 
-The validator refused the draft, as it should. Now open `findings-draft.json` in a text editor, for example with `nano findings-draft.json`, and replace every piece of text in angle brackets. Take the facts from `evidence/console-22-7.txt`, from the timeline, and from the fix and retest in Lesson 22.7. Run `python3 labreport.py findings-draft.json` again until it prints `ACCEPTED: 2 finding(s)`. Then open `report-front.md`, rewrite the executive summary so that it covers both findings, take "(draft 1)" out of the title, and run `sh join.sh`.
+The validator refused the draft, as it should. Now open `findings-draft.json` in a text editor, for example with `nano findings-draft.json`, and replace every piece of text in angle brackets. Take the facts from `evidence/console-22-7.txt`, from the timeline, and from the fix and retest in [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7). Run `python3 labreport.py findings-draft.json` again until it prints `ACCEPTED: 2 finding(s)`. Then open `report-front.md`, rewrite the executive summary so that it covers both findings, take "(draft 1)" out of the title, and run `sh join.sh`.
 
 When you have your own version, run the next block to see the course's.
 
@@ -757,7 +757,7 @@ Expected: five lines taken from the page you read, each one traceable to a sente
 
 1. **Planning has no testing, and reporting runs alongside the other three.** In planning the rules and the approval are settled and written down. Reporting starts as a log kept during the work and ends as the report.
 2. **In the lab you were the tester, the owner and the signer, on machines you own.** On a customer's network those are different people, and a scope that doesn't name them leaves open who may permit the test and who must be told.
-3. **Lesson 22.8's scope already allowed them, in shorthand.** The check compared text, so it flagged the two full names for a person to settle, and in doing so it found that the old scope could be read two ways.
+3. **[Meterpreter in the lab](22-08_meterpreter-in-the-lab.md) (Lesson 22.8)'s scope already allowed them, in shorthand.** The check compared text, so it flagged the two full names for a person to settle, and in doing so it found that the old scope could be read two ways.
 4. **For the captures, the hash was published the day they were made, so a match shows they are unchanged since then.** The text files were written today, so a match shows only that they are unchanged since today, not that they are what the console printed.
 5. **Nmap printed only the minute.** The zeros come from the time format. The scan happened at some point during 20:52.
 6. **The capture's 20:54:07, when the target's connection arrived.** The console's 20:54:14 is when the tool announced the session. Both came from the same clock and describe two different events on the same connection.
@@ -769,7 +769,7 @@ Expected: five lines taken from the page you read, each one traceable to a sente
 
 1. The real run printed `console-22-7.txt: FAILED`, six `OK` lines, the warning, `exit status 1` and `evidence matches the manifest`. **The check names the file and nothing else: it can't say which line changed or why. The edit turned `uid=0(root)` into `uid=1(daemon)`, which would have turned the proof of a root shell into proof of a much smaller problem. If the file and the manifest had been changed together, the check would have printed `OK`; only the manifest's own hash, kept somewhere else, would show it.**
 2. The real run printed `REFUSED: F-02: a placeholder is left` and `exit status 2`, and for the course's version `ACCEPTED: 2 finding(s)` and `2`. **A good F-02 says that distccd took a job from another machine and ran its command, that `id` answered `uid=1(daemon)`, that only the lab network was tried and the account's reach was not explored, that the cause is a service started open to every address, and that the retest passed with the service restarted by hand but the fix was not kept. A good summary now names two ways in, says both were closed by hand and retested, and says both findings are open because neither fix survived the restore.**
-3. **For example: "Payload files: the output of the count of mode-700 files in / at the target, saved through an SSH login from Kali right after the delete, as cleanup-payload.txt." "Snapshot: the output of the restore command on the PC, saved when it runs, as cleanup-restore.txt." "Before the first scan: a baseline of the target made with Lesson 22.10's inventory script, its hash written into the activity log."**
+3. **For example: "Payload files: the output of the count of mode-700 files in / at the target, saved through an SSH login from Kali right after the delete, as cleanup-payload.txt." "Snapshot: the output of the restore command on the PC, saved when it runs, as cleanup-restore.txt." "Before the first scan: a baseline of the target made with [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10)'s inventory script, its hash written into the activity log."**
 4. **For Hack The Box, for example: only the address or entry point given to you; not gateways, other machines or other members; no denial of service; if you break something by accident, tell the platform's team at once; solutions only for retired content. For TryHackMe: only the labs assigned to you; not the platform itself or other users' labs; no using its machines to reach anything else; if you end up outside a lab, stop, disconnect and report; write-ups only for retired content. What `roe.txt` has and neither page gives you: a named owner who is waiting for your report, and a schedule.**
 
 ## Sources and further reading
@@ -779,7 +779,7 @@ Sources and facts checked as of December 6, 2026. The three web pages were read 
 - NIST, [SP 800-115: Technical Guide to Information Security Testing and Assessment](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-115.pdf) (September 2008): section 5.2.1 for the four phases and reporting alongside them; section 6 for what an assessment plan and rules of engagement address; section 7 for the activity log and its minimum fields; section 8 for retesting; Appendix B for the rules of engagement template and its seven headings. The lab's roles, addresses and duties are this course's own.
 - Hack The Box, [Hack The Box Platform Rules](https://help.hackthebox.com/en/articles/12325897-hack-the-box-platform-rules): permitted and prohibited targets, denial of service, the advice about which machine to connect from, and what may be published.
 - TryHackMe, [Acceptable Use Policy](https://tryhackme.com/legal/acceptable-use-policy), version 2.0, effective August 28, 2026: where the techniques may be used, the written-authorization wording, the rules for its lab machines and for write-ups.
-- Lessons 22.7 to 22.10 of this course: the scope files, the console lines, the two captures and their hashes, and the proof outputs, all from the course's runs of December 5 and 6, 2026.
+- The lessons from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) to [Finding and removing Linux persistence](22-10_finding-and-removing-linux-persistence.md) (Lesson 22.10) of this course: the scope files, the console lines, the two captures and their hashes, and the proof outputs, all from the course's runs of December 5 and 6, 2026.
 - WSL2 Ubuntu 24.04, read on December 6, 2026: the manual pages of `sha256sum` (`-c`, `--quiet`), `comm` (`-1`, `-3`), `date` (`-d`, `-u`), `tcpdump` (`-r`, `-n`, `-tttt`), `column` (`-t`, `-s`) and `grep` (`-c`, `-o`, `-h`, `-F`, `-n`).
 
 ---

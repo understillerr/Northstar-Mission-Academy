@@ -45,7 +45,7 @@
      "Counting them makes the parser itself run faster",
      "A silently skipped line is lost evidence and a hidden health problem",
      "Unparsed lines are the only lines attackers write",
-     "The SIEM licence is billed by failed lines"
+     "The SIEM license is billed by failed lines"
     ],
     "answer": 1,
     "explanation": "Dropping them makes the logs look complete when they aren't."
@@ -116,7 +116,7 @@
    },
    {
     "type": "choice",
-    "prompt": "proxy01 passed the last-seen check but failed the volume check. Which is a realistic cause?",
+    "prompt": "The host `proxy01` passed the last-seen check but failed the volume check. Which is a realistic cause?",
     "options": [
      "The busier of two proxy nodes stopped forwarding, so only part is logged",
      "proxy01's clock drifted, so its events arrived late",
@@ -174,7 +174,7 @@
      "starts-with"
     ],
     "answer": 3,
-    "explanation": "position, Band and timediff work; starts-with and contains aren't supported."
+    "explanation": "`position`, Band and timediff work; starts-with and contains aren't supported."
    },
    {
     "type": "choice",
@@ -257,7 +257,7 @@
      "ok: volume and last-seen are normal"
     ],
     "answer": 3,
-    "explanation": "portal01  ok."
+    "explanation": "`portal01  ok`."
    },
    {
     "type": "fill",
@@ -312,7 +312,7 @@
      "Nothing: event time is always authoritative"
     ],
     "answer": 2,
-    "explanation": "ws07's clock is about seven minutes fast."
+    "explanation": "`ws07`'s clock is about seven minutes fast."
    },
    {
     "type": "choice",
@@ -333,7 +333,7 @@
      "6",
      "six"
     ],
-    "explanation": "kept 6 of 9 events."
+    "explanation": "`kept 6 of 9 events`."
    }
   ],
   "Part 6: See how your own system stores a syslog message": [
@@ -394,19 +394,19 @@
      "Nobody until the next scheduled shift handoff"
     ],
     "answer": 1,
-    "explanation": "Hand them the health output, the times and the jlee events; ask dc02's owner to check the server."
+    "explanation": "Hand them the health output, the times and the `jlee` events; ask dc02's owner to check the server."
    },
    {
     "type": "choice",
     "prompt": "(c) What do you collect next?",
     "options": [
      "dc02's local Security log from 07:41, and whether it was cleared",
-     "proxy01's records of jlee's traffic",
+     "proxy01's records of `jlee`'s traffic",
      "ws07's NTP configuration file",
      "portal01's parser source code"
     ],
     "answer": 0,
-    "explanation": "Meanwhile use dc01 and the firewall for jlee's activity."
+    "explanation": "Meanwhile use dc01 and the firewall for `jlee`'s activity."
    },
    {
     "type": "choice",
@@ -423,7 +423,7 @@
    {
     "type": "self",
     "prompt": "Write your four-part note.",
-    "expected": "(a) dc02 first. (b) Senior analyst or incident lead now, with the health output, times and jlee events; dc02's owner checks the server, Event Log service and forwarder. (c) dc02's local Security log from 07:41 and whether it was cleared; dc01 and the firewall meanwhile; then tickets for proxy01, portal01's parser and ws07's NTP. (d) Don't raise the limit; fix the parser.",
+    "expected": "(a) dc02 first. (b) Senior analyst or incident lead now, with the health output, times and `jlee` events; dc02's owner checks the server, Event Log service and forwarder. (c) dc02's local Security log from 07:41 and whether it was cleared; dc01 and the firewall meanwhile; then tickets for proxy01, portal01's parser and ws07's NTP. (d) Don't raise the limit; fix the parser.",
     "explanation": "Not scored. Check the order, the evidence and where it lives, and the threshold."
    }
   ]

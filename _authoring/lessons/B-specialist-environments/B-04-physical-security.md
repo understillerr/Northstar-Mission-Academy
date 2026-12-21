@@ -7,7 +7,7 @@ concepts:
   - Physical access and environment
   - Telecommunications dependencies
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-08
 ---
 
@@ -52,7 +52,7 @@ In May 2027 Northstar takes over Northstar Cold Store (FAKE), a sample-storage s
 
 ### The problem
 
-The Cold Store keeps FAKE research samples at -80 C in three freezers (F1 to F3) in a cold hall behind door D2. Door D3 is the loading dock. kokafor runs the site for Polar Facilities. pwalsh asks avega to review two things before Northstar signs the handover: who actually goes into the cold hall, and what happens to the samples when the power fails.
+The Cold Store keeps FAKE research samples at -80 C in three freezers (F1 to F3) in a cold hall behind door D2. Door D3 is the loading dock. Kofi Okafor (`kokafor`) runs the site for Polar Facilities. Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) to review two things before Northstar signs the handover: who actually goes into the cold hall, and what happens to the samples when the power fails.
 
 Both questions leave data: badge grants and denials, door openings, an overhead people counter (a sensor above the door that counts the people who walk through), and readings from the UPS, the generator and the freezers. Physical controls only help if somebody reads it.
 
@@ -170,9 +170,9 @@ python3 tailgate.py badge-0506-FAKE.csv door-0506-FAKE.csv
 door D2: opened 11, grant-in 6, grant-out 4, deny 1, findings 6
 ```
 
-Six findings on one door in one day. At 08:15 two people went in on avega's grant, and at 11:30 jlee badged out of a room they never badged into: those two findings are very likely the same event, jlee following avega. At 09:40 polar-vendor was denied, and 22 seconds later two people went in on kokafor's grant with the door open 48 seconds; polar-vendor's badge-out at 17:05 without a badge-in points to who followed. Most likely kokafor let the vendor in after the system said no. The script checks only the badge-out half of anti-passback: kokafor badged in at 08:01 and again at 09:40 with no badge-out between, which a full anti-passback rule would flag and `tailgate.py` does not. The forced opening at 14:22 needs a camera check; it may be a faulty door contact.
+Six findings on one door in one day. At 08:15 two people went in on Ana's grant, and at 11:30 Jordan Lee (`jlee`) badged out of a room they never badged into: those two findings are very likely the same event, Jordan following Ana. At 09:40 polar-vendor was denied, and 22 seconds later two people went in on Kofi's grant with the door open 48 seconds; polar-vendor's badge-out at 17:05 without a badge-in points to who followed. Most likely Kofi let the vendor in after the system said no. The script checks only the badge-out half of anti-passback: Kofi badged in at 08:01 and again at 09:40 with no badge-out between, which a full anti-passback rule would flag and `tailgate.py` does not. The forced opening at 14:22 needs a camera check; it may be a faulty door contact.
 
-At 15:00 two people went in, but jdoe and avega both badged within the window, so nothing was flagged. A rule that flagged every two-person opening would bury the real findings.
+At 15:00 two people went in, but Joe Doe (`jdoe`) and Ana both badged within the window, so nothing was flagged. A rule that flagged every two-person opening would bury the real findings.
 
 Be honest about the evidence: counters miscount, and a badge proves which card was used, not who held it. Logs tell you where to look; video and a conversation tell you what happened.
 
@@ -233,7 +233,7 @@ door D2: opened 7, grant-in 5, grant-out 2, deny 3, findings 0
 door D3: opened 2, grant-in 2, grant-out 0, deny 0, findings 2
 ```
 
-D2 had no findings. The three denials are the vestibule working: jlee was denied at 08:16 and then badged themselves in, and polar-vendor was denied twice and entered only on his own grant. D3 still had a 95-second held door and a tailgate. A vestibule protects only its own door, and a loading dock cannot be an airlock for pallets, so D3 needs a held-door alarm that someone answers, camera review of flagged openings and a badge-only inner door to the cold hall.
+D2 had no findings. The three denials are the vestibule working: Jordan was denied at 08:16 and then badged themselves in, and polar-vendor was denied twice and entered only on his own grant. D3 still had a 95-second held door and a tailgate. A vestibule protects only its own door, and a loading dock cannot be an airlock for pallets, so D3 needs a held-door alarm that someone answers, camera review of flagged openings and a badge-only inner door to the cold hall.
 
 ### Environmental controls and power
 
@@ -352,7 +352,7 @@ The alarm is the real finding. It was raised at 02:26, on time, and reached the 
 
 ### Check your understanding
 
-1. In the May 6 log, jlee's badge-out at 11:30 was flagged NO-BADGE-IN. Which earlier finding most likely explains it, and why is a badge-out record useful evidence?
+1. In the May 6 log, Jordan's badge-out at 11:30 was flagged NO-BADGE-IN. Which earlier finding most likely explains it, and why is a badge-out record useful evidence?
 2. The vestibule removed every finding at D2, but D3 still had two. What does that tell you about where a vestibule helps, and what would you use at D3?
 3. On May 9 the UPS never ran out, yet the alarm reached on-call 8 minutes after it was raised. Explain to a facilities manager why, and the one change that would fix most of it.
 
@@ -360,7 +360,7 @@ The alarm is the real finding. It was raised at 02:26, on time, and reached the 
 
 ### The problem
 
-The power cut showed that an alarm is only as good as the path that carries it. pwalsh asks jlee to map everything the freezer alarm needs, from the alarm server to the person on call, and find what one failure can stop. Polar Facilities says the site is covered: it has fiber and a cellular backup.
+The power cut showed that an alarm is only as good as the path that carries it. Pat asks Jordan to map everything the freezer alarm needs, from the alarm server to the person on call, and find what one failure can stop. Polar Facilities says the site is covered: it has fiber and a cellular backup.
 
 ### A real carrier outage
 
@@ -492,7 +492,7 @@ v1 (as found, FAKE): rendered deps-v1-FAKE.svg with 16 nodes and 18 edges
   alternatives grid / generator: shared carrier or conduit: none
 ```
 
-Five single points of failure, each with an owner. carrier-a is the one Polar Facilities missed: the cellular plan rides carrier A's network, so the two "independent" links share a carrier, and the shared-carrier check names it. The others are just as real: one alarm server, one SMS provider, one UPS and one person on call can each let a freezer warm up in silence. kokafor as the only on-call person is a SPOF owned by pwalsh, because staffing is a security decision too.
+Five single points of failure, each with an owner. carrier-a is the one Polar Facilities missed: the cellular plan rides carrier A's network, so the two "independent" links share a carrier, and the shared-carrier check names it. The others are just as real: one alarm server, one SMS provider, one UPS and one person on call can each let a freezer warm up in silence. Kofi as the only on-call person is a SPOF owned by Pat, because staffing is a security decision too.
 
 ### Worked example: a diversified design
 
@@ -574,7 +574,7 @@ This exercise takes about 20 minutes. Every part runs in `~/mBlab/physical`, the
 
 **Part 1: a slower generator**
 
-Purpose: practise reading power telemetry to decide whether the UPS covers the generator start and whether the alarm reached a person.
+Purpose: practice reading power telemetry to decide whether the UPS covers the generator start and whether the alarm reached a person.
 
 Do: suppose the generator takes 40 minutes to start instead of 22. Rebuild the telemetry with that start time and read it. Does the UPS cover the gap, and does the alarm reach anyone?
 
@@ -693,16 +693,16 @@ If it differs: if the first line says `dot` was not found, Graphviz is not insta
 
 **Part 4: write it up**
 
-Purpose: practise the reviewer's writing: a finding someone can act on, and a question a provider must answer.
+Purpose: practice the reviewer's writing: a finding someone can act on, and a question a provider must answer.
 
 Do: write two short answers; no commands are needed.
 
-1. Write the May 6 09:40 finding at D2 for pwalsh in four or five sentences: what the logs show (times, badges, seconds open, people counted), what they cannot prove, what video must confirm, and one fix with an owner.
+1. Write the May 6 09:40 finding at D2 for Pat in four or five sentences: what the logs show (times, badges, seconds open, people counted), what they cannot prove, what video must confirm, and one fix with an owner.
 2. Write one or two questions for the reseller selling "carrier B" in Part 3, worded so the answer can go straight into the dependency graph.
 
 Expected: compare with the model answers under Check your answers. Yours need not match word for word, but they should give the times and the evidence, keep what the logs show apart from what they prove, and ask about the network and the physical route, not only the contract.
 
-If it differs: if your finding states as fact who walked in behind kokafor, reread the paragraph after the May 6 output: logs show which cards were used, and video and a conversation show who did what.
+If it differs: if your finding states as fact who walked in behind Kofi, reread the paragraph after the May 6 output: logs show which cards were used, and video and a conversation show who did what.
 
 ## Summary
 
@@ -724,7 +724,7 @@ If it differs: if your finding states as fact who walked in behind kokafor, rere
 
 ## Check your answers
 
-1. **The 08:15 tailgate behind avega.** Two people went in on one grant, and jlee is the one person who later left without ever badging in. A badge-out record is useful because it names the person, which the people counter cannot; together they turn "someone followed" into "jlee followed avega", which is then confirmed by asking or by video.
+1. **The 08:15 tailgate behind Ana.** Two people went in on one grant, and Jordan is the one person who later left without ever badging in. A badge-out record is useful because it names the person, which the people counter cannot; together they turn "someone followed" into "`jlee` followed Ana", which is then confirmed by asking or by video.
 2. **A vestibule protects only its own door.** D2's findings went to zero because the interlock allows one person per grant. D3, a loading dock, cannot work as an airlock, so it needs a held-door alarm that someone answers, camera review of each flagged opening and a badge-only inner door to the cold hall.
 3. **Both alarm paths were down.** Fiber failed at 02:13 when the carrier's street cabinet lost power, and the cellular router was on a grid-only outlet, so it came back only after the generator started and the router rebooted at 02:34. Moving the cellular router onto the UPS would have sent the alarm at 02:26, provided the carrier's own cell site stayed up.
 4. **The cellular plan rode carrier A's network.** Both telecom paths needed carrier-a, so one carrier failure stopped both. The line `alternatives fiber-path / cell-path: shared carrier or conduit: carrier-a` named it, and `SPOF carrier-a` confirmed it.
@@ -736,7 +736,7 @@ If it differs: if your finding states as fact who walked in behind kokafor, rere
 1. The run printed `UPS lowest charge 0% at 02:39; UPS output lost: 02:39` and `WARNING: alarm server lost power at 02:39 with the alarm still queued`. **No: the UPS ran out 11 minutes before the generator came online.** All three freezers went above the limit (F2 for 51 minutes), and the alarm raised at 02:26 is shown reaching on-call at 02:52, but only because this model keeps a queued alarm through a power loss; check whether your real alarm server does, because it may not. A 30-minute UPS does not cover a 40-minute generator start.
 2. v1 printed `target DOWN` and v2 `target UP`. **v2 survives because its cellular router is on the UPS and uses carrier B.** In v1 the duct cut stops fiber and the grid loss stops the cellular router, which is on a grid-only outlet. Neither failure alone is a SPOF, because each leaves the other path; together they are a common-cause pair, which is why single-failure checks are not enough.
 3. The run printed `SPOF carrier-a` with `single points of failure: 1`, `shared carrier or conduit: carrier-a carrier-b` for the two channels, and with carrier A failed `target DOWN`, with carrier-b, the cellular path and the dialer all down. **Two contracts, one network.** A reseller on carrier A's core is not carrier diversity; ask every provider whose network and route it really uses.
-4. **A finding states evidence, limits and a fix.** A model finding: "On May 6 at 09:40:00 the D2 reader denied polar-vendor's badge. At 09:40:20 kokafor badged in, and at 09:40:22 the door opened for 48 seconds (limit 30) while the people counter counted two people in on that one grant. polar-vendor badged out at 17:05 with no badge-in that day. The logs show which cards were used and how many people the counter saw; they do not prove who walked in, so video for 09:40:00 to 09:41:10 must confirm who followed kokafor. Fix: enable the D2 interlock through change control (owner kokafor) and confirm the vendor escort rule with pwalsh." A model provider question: "Whose core and radio network carries your service from our site, and does any part of your route (duct, street cabinet, cell site or core) depend on carrier A? Please send the route document and evidence of your last contingency test."
+4. **A finding states evidence, limits and a fix.** A model finding: "On May 6 at 09:40:00 the D2 reader denied polar-vendor's badge. At 09:40:20 Kofi badged in, and at 09:40:22 the door opened for 48 seconds (limit 30) while the people counter counted two people in on that one grant. polar-vendor badged out at 17:05 with no badge-in that day. The logs show which cards were used and how many people the counter saw; they do not prove who walked in, so video for 09:40:00 to 09:41:10 must confirm who followed Kofi. Fix: enable the D2 interlock through change control (owner `kokafor`) and confirm the vendor escort rule with Pat." A model provider question: "Whose core and radio network carries your service from our site, and does any part of your route (duct, street cabinet, cell site or core) depend on carrier A? Please send the route document and evidence of your last contingency test."
 
 ## Sources and further reading
 

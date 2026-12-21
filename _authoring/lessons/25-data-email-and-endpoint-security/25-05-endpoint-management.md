@@ -21,7 +21,7 @@ In 2020 Lifespan Health System Affiliated Covered Entity, the Rhode Island healt
 
 No exploit was needed. A device left the building, and the organization could not say whether it was encrypted or how many such devices it had. This lesson is about knowing that before the car window breaks.
 
-On January 6, 2027, pwalsh asks which of the team's laptops and phones may open dana's research share, what the organization can and cannot see on dana's personal phone, and what happens the next time someone loses a device.
+On January 6, 2027, Pat Walsh (`pwalsh`) asks which of the team's laptops and phones may open Dana's (`dana`) research share, what the organization can and cannot see on Dana's personal phone, and what happens the next time someone loses a device.
 
 ## Before you start
 
@@ -42,7 +42,7 @@ The devices, users' phones and requests are made up and labeled FAKE. The compli
 
 ### The problem
 
-The team uses five devices that the organization knows about: three corporate laptops, a corporate iPhone and dana's own Android phone. pwalsh wants research data opened only on devices that are encrypted, locked when idle, patched and watched. A login says nothing about the device.
+The team uses five devices that the organization knows about: three corporate laptops, a corporate iPhone and Dana's own Android phone. Pat wants research data opened only on devices that are encrypted, locked when idle, patched and watched. A login says nothing about the device.
 
 ### What an MDM is
 
@@ -160,14 +160,14 @@ NS-PH-019  jlee   corporate ios      18.2        COMPLIANT
 NS-BY-002  dana   personal  android  15          COMPLIANT
 ```
 
-- NS-LT-014, dana's laptop, passes every rule.
-- NS-LT-022, jlee's Mac, meets the lab's OS minimum but is not encrypted. That is the Lifespan laptop.
-- NS-LT-031, jdoe's corporate laptop, fails twice. It runs Windows 11 Enterprise 23H2 (build 22631), and Microsoft's Windows 11 Enterprise and Education lifecycle page lists the end of servicing for 23H2 as November 10, 2026, so it gets no more security updates. The date depends on the edition: Home and Pro 23H2 ended a year earlier, on November 11, 2025. The lab's minimum, build 26100, is version 24H2, which Microsoft services for Enterprise and Education until October 12, 2027. Its last check-in was 34 days before the evaluation: from December 2 at 16:40 to January 6 at 12:00 is 34 days, 19 hours and 20 minutes, and the script counts whole days only. That is past the 30-day validity period. Its report may be true, but it is old.
+- NS-LT-014, Dana's laptop, passes every rule.
+- NS-LT-022, Jordan Lee's (`jlee`) Mac, meets the lab's OS minimum but is not encrypted. That is the Lifespan laptop.
+- NS-LT-031, Joe Doe's (`jdoe`) corporate laptop, fails twice. It runs Windows 11 Enterprise 23H2 (build 22631), and Microsoft's Windows 11 Enterprise and Education lifecycle page lists the end of servicing for 23H2 as November 10, 2026, so it gets no more security updates. The date depends on the edition: Home and Pro 23H2 ended a year earlier, on November 11, 2025. The lab's minimum, build 26100, is version 24H2, which Microsoft services for Enterprise and Education until October 12, 2027. Its last check-in was 34 days before the evaluation: from December 2 at 16:40 to January 6 at 12:00 is 34 days, 19 hours and 20 minutes, and the script counts whole days only. That is past the 30-day validity period. Its report may be true, but it is old.
 - The two phones pass. The firewall and EDR rules do not apply to them, and jailbreak does.
 
 How `comply.py` works: `rule()` takes a rule name, whether the rule applies to this platform, the reported value and a test. A `lambda` is a one-line function without a name, so `lambda v: v is True` is a test that answers True or False for a value `v`. A value of `None` (JSON `null`) means nobody reported it, and with `"unknown": "fail"` it is recorded as `name=unknown`. One shortcut to know before you copy this code: it fails unknowns only when that setting is exactly `fail`, so any other text, even a typo such as `Fail`, quietly lets them pass. A real evaluator should fail unless passing was chosen on purpose, for example by testing `!= 'pass'`. The check-in age is the difference between two times, and `.days` keeps whole days only. Each run also writes every verdict to `compliance.json`, replacing the previous file; `access.py` in the next example reads it.
 
-The OS rule compares each device with the lab's minimum versions, nothing more. A real policy also checks the patch level: by November 9, 2026 Apple had released macOS Sequoia 15.8.3, so jlee's 15.6 would be many fixes behind.
+The OS rule compares each device with the lab's minimum versions, nothing more. A real policy also checks the patch level: by November 9, 2026 Apple had released macOS Sequoia 15.8.3, so Jordan's 15.6 would be many fixes behind.
 
 ### Worked example: this machine's real posture
 
@@ -276,7 +276,7 @@ These lines are real, and honest about their limits:
 - `hostnamectl` reports the chassis as `container`, with no hardware vendor or model, because WSL2 runs this Ubuntu inside a lightweight virtual machine. The AppArmor line shows exit 1, which the `aa-status` manual page defines as AppArmor not enabled or not loaded: the WSL2 kernel ships with AppArmor switched off. The `--enabled` check answers only on or off; listing which profiles are loaded needs root.
 - On a stock Ubuntu desktop or VM the same block reads differently. The chassis is one of the types `hostnamectl`'s manual lists, such as `laptop` or `desktop` on real hardware and `vm` inside a virtual machine. AppArmor is enabled there, so the line should read `enabled`; if it shows exit 4 instead, the `aa-status` manual page says your account could not read AppArmor's control files, and the machine's AppArmor state is unknown to this probe rather than off. If you chose disk encryption when installing Ubuntu, `lsblk` lists a `crypt` device and the encryption rule passes. The kernel comes from an Ubuntu package that `apt` updates. The THIS-WSL row still ends NONCOMPLIANT, because the lock, firewall, EDR and check-in facts stay unknown, so the access decision stays BLOCK.
 
-The access decisions follow: only dana's compliant laptop reaches the research share.
+The access decisions follow: only Dana's compliant laptop reaches the research share.
 
 The picture traces the two worked examples from reported facts through the lab's compliance rules to the access decision.
 
@@ -315,18 +315,18 @@ Microsoft documents that this reports, per drive, the conversion status, percent
 
 ### Check your understanding
 
-1. jdoe says nothing on their laptop changed, yet it failed with `checkin_days=34`. Explain why a compliance policy treats an old report as a failure.
+1. Joe says nothing on his laptop changed, yet it failed with `checkin_days=34`. Explain why a compliance policy treats an old report as a failure.
 2. This machine reported `encrypted=false`, yet its files might be encrypted. Explain both halves, and say what that teaches about any agent's view of a device.
 
 ## Remote work and personal devices
 
 ### The problem
 
-dana reads research mail on her own Android phone. jdoe checks mail from his home PC's browser and his personal iPhone. jlee travels with their laptop. None of them works from a network the organization controls, and two of the devices belong to the people, not the organization.
+Dana reads research mail on her own Android phone. Joe checks mail from his home PC's browser and his personal iPhone. Jordan travels with their laptop. None of them works from a network the organization controls, and two of the devices belong to the people, not the organization.
 
 ### Personal devices: BYOD, work profiles and MAM
 
-**Bring your own device (BYOD)** is a policy that lets people use devices they own for work, under conditions the organization sets. NIST SP 800-46r2 describes tiered remote access as an option an organization may choose, which limits the risk it takes on. In its example, organization-owned devices reach many resources, personal and third-party PCs a limited set, and personal phones and tablets only one or two lower-risk resources such as webmail. Giving dana's personal phone the research share, as this lab's rules do, is a choice pwalsh has to make on purpose.
+**Bring your own device (BYOD)** is a policy that lets people use devices they own for work, under conditions the organization sets. NIST SP 800-46r2 describes tiered remote access as an option an organization may choose, which limits the risk it takes on. In its example, organization-owned devices reach many resources, personal and third-party PCs a limited set, and personal phones and tablets only one or two lower-risk resources such as webmail. Giving Dana's personal phone the research share, as this lab's rules do, is a choice Pat has to make on purpose.
 
 There are two common ways to protect work data on a personal phone:
 
@@ -347,7 +347,7 @@ Every one of them waits for the device. Intune runs Retire at the next check-in,
 
 ### Worked example: personal devices and wipe choices
 
-`access.py` from the previous section allows mail from a compliant device or through an approved app with app protection, and the research share only from a compliant device. `wipe.py` models dana's phone and what each action leaves.
+`access.py` from the previous section allows mail from a compliant device or through an approved app with app protection, and the research share only from a compliant device. `wipe.py` models Dana's phone and what each action leaves.
 
 **Linux**
 
@@ -410,7 +410,7 @@ device NS-BY-002 (dana, personal, work profile)
   wipe (factory reset): removes 6, keeps 0
 ```
 
-dana's personal phone reaches the research share because it is enrolled with a work profile and compliant. jdoe's home PC browser is blocked: an unmanaged browser has no protection on the data it downloads. His unenrolled iPhone gets mail through the managed app, which is the MAM design working. The last line is a gap in this rule set: jlee's Mac is known to be unencrypted, and the app path still lets mail through. A stricter policy would block known-noncompliant devices on every path. In real Intune this exact request would not arise: Microsoft's app protection overview names iOS/iPadOS, Android and Windows, not macOS, so a Mac has no app protection path. The rule shape is the point: any OR path that ignores a known-bad compliance state lets that device in. On dana's phone, a selective wipe still leaves the work profile's certificates and network settings, a retire removes everything in the work profile, and only a full wipe touches her photos, which is why it is the wrong tool for a personal device. Intune does not even offer it here: its Wipe page lists corporate-owned Android Enterprise types but not personally owned work profile devices, so the model's last row shows what a factory reset would take, not an action an admin could send.
+Dana's personal phone reaches the research share because it is enrolled with a work profile and compliant. Joe's home PC browser is blocked: an unmanaged browser has no protection on the data it downloads. His unenrolled iPhone gets mail through the managed app, which is the MAM design working. The last line is a gap in this rule set: Jordan's Mac is known to be unencrypted, and the app path still lets mail through. A stricter policy would block known-noncompliant devices on every path. In real Intune this exact request would not arise: Microsoft's app protection overview names iOS/iPadOS, Android and Windows, not macOS, so a Mac has no app protection path. The rule shape is the point: any OR path that ignores a known-bad compliance state lets that device in. On Dana's phone, a selective wipe still leaves the work profile's certificates and network settings, a retire removes everything in the work profile, and only a full wipe touches her photos, which is why it is the wrong tool for a personal device. Intune does not even offer it here: its Wipe page lists corporate-owned Android Enterprise types but not personally owned work profile devices, so the model's last row shows what a factory reset would take, not an action an admin could send.
 
 ### Home networks, VPN and ZTNA
 
@@ -420,7 +420,7 @@ The remote-access choice from [VPNs and tunnels](lesson:vpns) and [Trust zones a
 
 ### Worked example: a lost laptop, step by step
 
-On January 7, 2027 at 18:40 UTC, jlee reports their corporate Mac lost on the way home. `lost.py` builds the response from the inventory: who did what, by when.
+On January 7, 2027 at 18:40 UTC, Jordan reports their corporate Mac lost on the way home. `lost.py` builds the response from the inventory: who did what, by when.
 
 **Linux**
 
@@ -473,8 +473,8 @@ Lock first, then cut access that does not depend on the device: revoked sessions
 
 ### Check your understanding
 
-3. On dana's personal phone, why is retire the right action and a full wipe the wrong one? What does a selective app wipe leave that retire removes?
-4. A colleague asks why the runbook opens an incident at 19:40 when jlee's Mac is already set to wipe at 20:40. Explain the reasoning.
+3. On Dana's personal phone, why is retire the right action and a full wipe the wrong one? What does a selective app wipe leave that retire removes?
+4. A colleague asks why the runbook opens an incident at 19:40 when Jordan's Mac is already set to wipe at 20:40. Explain the reasoning.
 
 ## Common mistakes
 
@@ -496,7 +496,7 @@ This exercise takes about 20 minutes. Run every part in `~/m25lab/endpoint`, aft
 
 Purpose: see a noncompliant device become compliant because its reported facts changed, with no exception approved.
 
-Do: jdoe updates his laptop to build 10.0.26100 and it checks in on January 6 at 10:05 UTC. The block writes those facts into a copy, `devices-updated.json`, leaves `devices.json` alone, and reruns compliance and his research-share request.
+Do: Joe updates his laptop to build 10.0.26100 and it checks in on January 6 at 10:05 UTC. The block writes those facts into a copy, `devices-updated.json`, leaves `devices.json` alone, and reruns compliance and his research-share request.
 
 **Linux**
 
@@ -529,7 +529,7 @@ NS-LT-031  jdoe   corporate windows  10.0.26100  COMPLIANT
 GRANT jdoe  NS-LT-031    -> research-share compliant device
 ```
 
-Expected: NS-LT-031 reads `COMPLIANT` with no failures listed, and jdoe's request reads `GRANT`. The new check-in is under two hours old at the 12:00 evaluation, so its age counts as 0 days.
+Expected: NS-LT-031 reads `COMPLIANT` with no failures listed, and Joe's request reads `GRANT`. The new check-in is under two hours old at the 12:00 evaluation, so its age counts as 0 days.
 
 If it differs: if nothing prints, `grep` found no matching line, usually because `devices.json` or `comply.py` is missing; rerun the worked examples. The block rebuilds the copy from `devices.json` every time, so running it twice is safe.
 
@@ -573,7 +573,7 @@ If it differs: on a stock Ubuntu install with disk encryption, `lsblk` finds a `
 
 Purpose: see how the same lost-device timeline changes for a personal, encrypted phone with a work profile.
 
-Do: on January 8, 2027 at 07:20 UTC, dana reports her personal Android phone stolen. Run the runbook for that report and compare each line with jlee's.
+Do: on January 8, 2027 at 07:20 UTC, Dana reports her personal Android phone stolen. Run the runbook for that report and compare each line with Jordan's.
 
 **Linux**
 
@@ -606,11 +606,11 @@ Expected: the same steps at the same offsets from the report (lock after 15 minu
 
 If it differs: a traceback ending in `StopIteration` means the device ID was not found in `devices.json`; check that you typed `NS-BY-002`. If the times differ, check the report time you typed.
 
-**Part 4: write the wipe decision for jdoe's iPhone**
+**Part 4: write the wipe decision for Joe's iPhone**
 
-Purpose: practise the reviewer's decision and the note that explains it, which no script makes for you.
+Purpose: practice the reviewer's decision and the note that explains it, which no script makes for you.
 
-Do: on January 9, 2027, jdoe reports his personal iPhone lost. JDOE-IPHONE is not enrolled; it reaches mail only through the managed app, as in `requests2.json`. `lost.py` cannot help, because the device is not in `devices.json`. Write three to five sentences to pwalsh: which action you request and why, when it takes effect, what it cannot remove, and what this lesson's teaching models do and do not prove about a real Intune tenant. No command is needed.
+Do: on January 9, 2027, Joe reports his personal iPhone lost. JDOE-IPHONE is not enrolled; it reaches mail only through the managed app, as in `requests2.json`. `lost.py` cannot help, because the device is not in `devices.json`. Write three to five sentences to Pat: which action you request and why, when it takes effect, what it cannot remove, and what this lesson's teaching models do and do not prove about a real Intune tenant. No command is needed.
 
 Expected: your note requests an app selective wipe of the work data plus an immediate session revoke, rules out a retire and a full wipe with a reason, and says the wipe stays pending until the app is opened.
 
@@ -640,7 +640,7 @@ If it differs: if you chose retire or a full wipe, reread "Personal devices: BYO
 1. **A report is only as current as its date.** After 34 days the device could be unpatched, unencrypted or in someone else's hands, and nobody would know. Intune treats a device that misses its validity period (30 days by default) as noncompliant for that reason.
 2. **Two layers.** No crypt device exists in this Linux system, so at this layer the disk is not encrypted. The Linux disk lives in a virtual disk file on the Windows drive, which BitLocker may encrypt where Linux cannot see it. An agent reports what its own layer can observe; a compliance rule must say which layer it means.
 3. **It is her phone.** Retire removes the work profile and everything in it and leaves her photos, messages and personal accounts; a full wipe would erase them too. The selective app wipe removed only the managed apps' data and left the work profile's Wi-Fi and VPN settings and certificates.
-4. **Because the wipe may never happen.** It runs only when the Mac checks in, and the last report says the disk is not encrypted. Anyone holding the disk can read it now, so the data is treated as exposed and pwalsh starts an incident without waiting.
+4. **Because the wipe may never happen.** It runs only when the Mac checks in, and the last report says the disk is not encrypted. Anyone holding the disk can read it now, so the data is treated as exposed and Pat starts an incident without waiting.
 
 **Try it answers.**
 

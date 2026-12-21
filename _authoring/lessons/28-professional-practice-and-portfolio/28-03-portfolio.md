@@ -21,7 +21,7 @@ verified: 2026-11-07
 
 On October 7, 2022, Toyota Motor Corporation published an apology: 296,019 records of email addresses and customer management numbers of users of its T-Connect connected-car service might have leaked. The cause was not a break-in. In December 2017, a contractor that built the T-Connect website broke the handling rules and uploaded part of the site's source code to a GitHub account set to public. That code contained an access key for the data server holding the addresses. It stayed public until Toyota found it on September 15, 2022. Toyota made the code private that day and changed the key on September 17. Its notice says the server's access history did not show third-party access, but could not rule it out either.
 
-Two points carry over to anyone building a portfolio, which is code and notes you publish on purpose. Making the code private did not end the exposure; changing the key did. GitHub's own documentation puts it in that order: revoke or rotate a leaked secret first, because rewriting history cannot reach copies already in other people's clones and forks. And a file deleted in a later commit is still in the history, as Lesson 8.7 showed.
+Two points carry over to anyone building a portfolio, which is code and notes you publish on purpose. Making the code private did not end the exposure; changing the key did. GitHub's own documentation puts it in that order: revoke or rotate a leaked secret first, because rewriting history cannot reach copies already in other people's clones and forks. And a file deleted in a later commit is still in the history, as [Git fundamentals](lesson:git) showed.
 
 This lesson builds a portfolio for Sam Example (FAKE), a learner who took this course: one project per type, each checked by the same script, then a FAKE key found in the portfolio's history, the history rebuilt clean, and projects chosen for a target job.
 
@@ -50,9 +50,9 @@ Sam finished the course with dozens of lab folders. Nobody outside the course wi
 
 ### Portfolios, projects and write-ups
 
-A **portfolio** is a small, chosen set of your own work that another person can open, run and check, put together to show what you can do. Each item is a **portfolio project**: one piece of work with its files, its evidence and a write-up. A **project write-up** is the short document that says what the project is, how to reproduce it, what evidence it produced, what skills it shows and what it does not show. Here the write-up is each project's README from Lesson 8.8, with five fixed sections. Those five are the course's choice, not a standard.
+A **portfolio** is a small, chosen set of your own work that another person can open, run and check, put together to show what you can do. Each item is a **portfolio project**: one piece of work with its files, its evidence and a write-up. A **project write-up** is the short document that says what the project is, how to reproduce it, what evidence it produced, what skills it shows and what it does not show. Here the write-up is each project's README from [Documentation and reproducibility](lesson:documentation), with five fixed sections. Those five are the course's choice, not a standard.
 
-The course's advice: one project someone can rerun is worth more than five screenshots, because only the first can be checked. That is reproducibility from Lesson 1.5 applied to your own work.
+The course's advice: one project someone can rerun is worth more than five screenshots, because only the first can be checked. That is reproducibility from [Reasoning from evidence](lesson:evidence-reasoning) applied to your own work.
 
 ### What network and host projects prove
 
@@ -287,7 +287,7 @@ Sam's detection project passed its own tests, but its write-up claimed more than
 
 ### What they prove
 
-Automation projects show you can make a computer do a security task the same way every time: a parser, a checker, a scheduled report, as in [Writing reliable tools](lesson:reliable-tools). Detection projects show you can turn an attack idea into something that fires. A **detection rule** is a written condition over events, such as log lines, that raises an alert when events match it; a Sigma rule from Lesson 15.4 is one format. A rule alone proves little. The evidence is its test: a positive sample it must catch, a negative sample of normal activity it must ignore, and a script that runs both. Lesson 15.3 showed why: a rule that fires on everything catches every attack and is useless.
+Automation projects show you can make a computer do a security task the same way every time: a parser, a checker, a scheduled report, as in [Writing reliable tools](lesson:reliable-tools). Detection projects show you can turn an attack idea into something that fires. A **detection rule** is a written condition over events, such as log lines, that raises an alert when events match it; a Sigma rule from [Writing rules: Sigma and YARA](lesson:sigma-and-yara) is one format. A rule alone proves little. The evidence is its test: a positive sample it must catch, a negative sample of normal activity it must ignore, and a script that runs both. [Measuring a detection: precision and recall](lesson:precision-and-recall) showed why: a rule that fires on everything catches every attack and is useless.
 
 The test script is also the automation half of the project. Because it reruns in a second, every change to the rule can be checked against the same samples, and a reader can see the rule still does what the write-up says. A rule with no test is a claim; a rule with a test is evidence.
 
@@ -415,7 +415,7 @@ Cloud projects show you can read and reason about configuration you never touch 
 
 For an application project, say in the write-up whose system was tested and under what permission: "my own lab app on localhost" is enough. A reader should never have to wonder whether a test touched someone else's site.
 
-Lesson 8.8's fresh-copy test is the standard: a stranger follows only the README and gets your result. The checker runs a small version of it: the files the command names exist, the command runs, and its output matches.
+[Documentation and reproducibility](lesson:documentation)'s fresh-copy test is the standard: a stranger follows only the README and gets your result. The checker runs a small version of it: the files the command names exist, the command runs, and its output matches.
 
 ### Worked example: a reproduce command that cannot work
 
@@ -524,7 +524,7 @@ Sam's timeline was correct when it was saved. Then the data changed and the save
 
 ### What they prove
 
-They show you can take messy evidence and reach a conclusion someone else can check: a timeline, a scoping note, a correlated finding (Modules 16 and 17). The bar is reproducible analysis from Lesson 17.7: stated inputs, steps and environment that give the stated result. Keep observations and inferences apart, as Lesson 1.5 taught. Sam's write-up says 203.0.113.9 logged in as svc-web, which the logs show, and marks "someone there knew the password" as an inference. State the time zone too: the timeline is in UTC, so a reader can line it up with their own logs.
+They show you can take messy evidence and reach a conclusion someone else can check: a timeline, a scoping note, a correlated finding (Modules 16 and 17). The bar is reproducible analysis from [Correlating evidence](lesson:evidence-correlation): stated inputs, steps and environment that give the stated result. Keep observations and inferences apart, as [Reasoning from evidence](lesson:evidence-reasoning) taught. Sam's write-up says 203.0.113.9 logged in as svc-web, which the logs show, and marks "someone there knew the password" as an inference. State the time zone too: the timeline is in UTC, so a reader can line it up with their own logs.
 
 **Capture the flag (CTF)** is a competition or practice set of security puzzles in which solving a challenge reveals a hidden string, the flag, that proves the solve. Forensics and log challenges are good analysis practice. Two notes, as the course's advice: many events ask you not to publish solutions while a challenge is live, so check the event's rules; and a flag proves you found an answer, not that your method works on an incident with no answer key. The write-up of your method is the evidence.
 
@@ -953,7 +953,7 @@ The picture sets the original history beside the clean rebuild from the two work
 
 ![Sam's FAKE portfolio repository from the worked example, before and after. The original history has three commits: 3e5bd68 adds the five course-lab projects; af4787c adds projects/iam-review/notes/aws-config-FAKE.ini with a FAKE access key; f5d61d0 removes the notes folder. The working tree no longer has the file, but the scan of git log -p --all still finds the key in af4787c, shown redacted as AKIA followed by stars, so publishing this repository publishes the key. A real key is rotated first. The clean rebuild uses git archive HEAD into a new folder and git init: one commit, 50a3dc4, 31 files tracked, scan findings 0, and all five projects, host-services, iam-review, ssh-rule, summary-eval and timeline, still score 6/6. The cost is the record of when each project was built](assets/28-03-history.svg)
 
-Now choose for a target from Lesson 1.2's job families. The course's advice: three to five projects that match the target's daily work beat everything you have done. `select.py` skips any project that fails the check, scores the rest with FAKE keyword weights for the family (teaching values, not a hiring rule), and prints a reason for every pick and skip. It loads `portfolio-check.py` as a module (the hyphen in its name rules out a plain `import`), reuses its `check` and `sections` functions, and counts a keyword only in What it is and Skills shown, as a whole word with or without a plural s or es.
+Now choose for a target from [Security roles and career paths](lesson:careers)'s job families. The course's advice: three to five projects that match the target's daily work beat everything you have done. `select.py` skips any project that fails the check, scores the rest with FAKE keyword weights for the family (teaching values, not a hiring rule), and prints a reason for every pick and skip. It loads `portfolio-check.py` as a module (the hyphen in its name rules out a plain `import`), reuses its `check` and `sections` functions, and counts a keyword only in What it is and Skills shown, as a whole word with or without a plural s or es.
 
 **Linux**
 
@@ -1035,7 +1035,7 @@ not picked:
 
 For SOC analyst it picked the detection rule, the summary check and the timeline. The host and cloud projects are kept for other targets, not deleted. Keyword matching is crude, so read the reasons and decide yourself.
 
-> Box: publishing to GitHub (optional; needs a free account). Nothing in this lesson needs an account. GitHub Free includes unlimited public and private repositories. If you publish, push to a private repository first, then go through this checklist: scan every branch and the whole history; every title and data file labeled FAKE where it is made up; a README per project; a software license if you want others to reuse the code (Lesson 8.8); no employer, customer or school data, real hostnames, account IDs, or screenshots with names. GitHub's push protection for users is on by default and blocks pushes of secrets it recognizes to public repositories: a backstop, not a substitute. If a real secret ever goes out, revoke or rotate it first. GitHub's documentation is explicit that rewriting history does not remove copies in clones, forks or cached views; it recommends git-filter-repo 2.47 or later with `--sensitive-data-removal` for the rewrite.
+> Box: publishing to GitHub (optional; needs a free account). Nothing in this lesson needs an account. GitHub Free includes unlimited public and private repositories. If you publish, push to a private repository first, then go through this checklist: scan every branch and the whole history; every title and data file labeled FAKE where it is made up; a README per project; a software license if you want others to reuse the code ([Documentation and reproducibility](lesson:documentation)); no employer, customer or school data, real hostnames, account IDs, or screenshots with names. GitHub's push protection for users is on by default and blocks pushes of secrets it recognizes to public repositories: a backstop, not a substitute. If a real secret ever goes out, revoke or rotate it first. GitHub's documentation is explicit that rewriting history does not remove copies in clones, forks or cached views; it recommends git-filter-repo 2.47 or later with `--sensitive-data-removal` for the rewrite.
 
 ### Check your understanding
 
@@ -1250,7 +1250,7 @@ If it differs: `No such file or directory` for `ctf-notes` means Part 3 has not 
 
 **Part 5: Write the publish decision**
 
-Purpose: practise the reviewer's decision and writing, not just the tool.
+Purpose: practice the reviewer's decision and writing, not just the tool.
 
 Do: no command. Using Parts 3 and 4, write three lines for Sam's CTF notes repository: Decision (publish everything, publish main only, or not yet), What must happen first, and one line for its write-up's What it does not show section.
 

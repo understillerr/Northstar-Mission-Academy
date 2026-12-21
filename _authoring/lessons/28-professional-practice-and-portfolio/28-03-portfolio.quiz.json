@@ -150,7 +150,7 @@
           "A claim that needs production data"
         ],
         "answer": 0,
-        "explanation": "Keep observations and inferences apart, as Lesson 1.5 taught."
+        "explanation": "Keep observations and inferences apart, as the lesson \"Reasoning from evidence\" taught."
       }
     ],
     "Risk and AI projects": [
@@ -202,7 +202,7 @@
           "In the reflog only, which Git cleans up before any push"
         ],
         "answer": 2,
-        "explanation": "git rm made a new commit without the file; it did not change af4787c."
+        "explanation": "The command `git rm` made a new commit without the file; it did not change af4787c."
       },
       {
         "type": "choice",
@@ -218,7 +218,7 @@
       },
       {
         "type": "choice",
-        "prompt": "select.py skipped host-services for SOC analyst. Should Sam delete it?",
+        "prompt": "The script `select.py` skipped host-services for SOC analyst. Should Sam delete it?",
         "options": [
           "Yes: a project one target skips is a weak project to keep around",
           "Yes: select.py skips only the projects that failed a check",
@@ -284,7 +284,7 @@
       },
       {
         "type": "choice",
-        "prompt": "ssh-rule still scores 9. Why is it not picked?",
+        "prompt": "`ssh-rule` still scores 9. Why is it not picked?",
         "options": [
           "Its score of 9 is over the cap for any single project",
           "A failing project is never picked, however well it scores",
@@ -301,7 +301,7 @@
           "0",
           "zero"
         ],
-        "explanation": "files changed after the restore: 0."
+        "explanation": "`files changed after the restore: 0`."
       }
     ],
     "Part 3: Scan a repository with an unmerged branch": [
@@ -315,7 +315,7 @@
           "It is on the draft branch, which git log on main does not read"
         ],
         "answer": 3,
-        "explanation": "git log -p --all reads every branch."
+        "explanation": "The command `git log -p --all` reads every branch."
       },
       {
         "type": "choice",
@@ -341,7 +341,7 @@
           "No: the commit was merged into main and is hidden behind the merge"
         ],
         "answer": 2,
-        "explanation": "scan.py reads only what refs point at."
+        "explanation": "The script `scan.py` reads only what refs point at."
       },
       {
         "type": "choice",

@@ -48,7 +48,7 @@
           "The check read its files in the wrong order"
         ],
         "answer": 0,
-        "explanation": "Lesson 22.8's scope allowed checkvm, enum_system and hashdump but gave the full path only for the first."
+        "explanation": "The lesson \"Meterpreter in the lab\"'s scope allowed checkvm, enum_system and hashdump but gave the full path only for the first."
       },
       {
         "type": "fill",
@@ -116,7 +116,7 @@
           "UTC",
           "Coordinated Universal Time"
         ],
-        "explanation": "date -u -d converted the console times, and the captures were already read in UTC."
+        "explanation": "The command `date -u -d` converted the console times, and the captures were already read in UTC."
       }
     ],
     "The report and the cleanup record": [
@@ -142,7 +142,7 @@
           "It breaks the JSON format"
         ],
         "answer": 1,
-        "explanation": "The hashes read in Lesson 22.8 begin with $1$, and a hash must never travel in a report."
+        "explanation": "The hashes read in the lesson \"Meterpreter in the lab\" begin with $1$, and a hash must never travel in a report."
       },
       {
         "type": "choice",
@@ -158,7 +158,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why does the removal in Lesson 22.10 have the strongest record?",
+        "prompt": "Why does the removal in the lesson \"Finding and removing Linux persistence\" have the strongest record?",
         "options": [
           "It was done by the owner",
           "It used no Metasploit module",
@@ -201,7 +201,7 @@
         "type": "self",
         "prompt": "What would you record before the first scan so that \"clean afterward\" can be shown?",
         "expected": "A baseline of the target, with its hash kept off the machine.",
-        "explanation": "Lesson 22.10 could prove its removal because the baseline came first."
+        "explanation": "The lesson \"Finding and removing Linux persistence\" could prove its removal because the baseline came first."
       }
     ],
     "Part 4: Read a platform's rules as a scope": [

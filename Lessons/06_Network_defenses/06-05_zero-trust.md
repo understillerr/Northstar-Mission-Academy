@@ -20,7 +20,7 @@ This lesson builds on these ideas:
 - `nc -zv` tests whether a TCP connection to a port succeeds, from [TCP, UDP and ports](../04_How_data_moves/04-04_tcp-udp.md) (Lesson 4.4).
 - The lab uses network namespaces as virtual hosts, from [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1).
 - A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab runs without `sudo` (the worked example shows how) and uses `ip` and `nc`, which it already has. Nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this.
-- The lab also runs `nft`, the nftables command, and WSL2 Ubuntu 24.04 doesn't include it. You installed it in Lesson 4.5 ([Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5)); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds three packages and enables nothing at boot, and this lesson's labs load rules only inside private namespaces, never on your real system.
+- The lab also runs `nft`, the nftables command, and WSL2 Ubuntu 24.04 doesn't include it. You installed it in [Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds three packages and enables nothing at boot, and this lesson's labs load rules only inside private namespaces, never on your real system.
 
 ```
 sudo apt install nftables
@@ -114,7 +114,7 @@ kill $(jobs -p) 2>/dev/null
 SH
 ```
 
-Here's what the script's lines do, in plain words. Module 8 covers shell scripts properly; you only need to read these.
+Here's what the script's lines do, in plain words. The shell syntax is from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9).
 
 - `ip netns add NAME` creates a virtual host. `ip -n NAME ...` runs an `ip` command inside that host, and `ip netns exec NAME command` runs any command there.
 - `ip link add ws0 netns ws type veth peer name r30 netns rtr` makes a veth pair: two virtual network interfaces joined like the two ends of one cable. The end called `ws0` goes into `ws` and the end called `r30` goes into `rtr`. The same pattern wires `instr` and each server to the router.
@@ -373,9 +373,9 @@ Work through the parts in order. Write and predict before you run anything, and 
 
 **Part 1: Write the rule.**
 
-*Purpose:* add one documented flow to a host firewall with `nft`, in the right place in the chain.
+Purpose: add one documented flow to a host firewall with `nft`, in the right place in the chain.
 
-*Do:* Write the single `nft` command, run on the `db` host, that adds an accept rule for the backup server (10.20.40.60) to TCP port 5432, at the top of the database's `input` chain. Start from the portal's rule in `db.nft` and the `nft` commands from [Firewalls](06-01_firewalls.md) (Lesson 6.1). Save your command as a one-line file, `my-rule.sh`, with a here-document like the worked example's: type `cat > my-rule.sh <<'SH'` and press Enter, type your command on one line and press Enter, then type `SH` on its own line and press Enter. Then show the file:
+Do: Write the single `nft` command, run on the `db` host, that adds an accept rule for the backup server (10.20.40.60) to TCP port 5432, at the top of the database's `input` chain. Start from the portal's rule in `db.nft` and the `nft` commands from [Firewalls](06-01_firewalls.md) (Lesson 6.1). Save your command as a one-line file, `my-rule.sh`, with a here-document like the worked example's: type `cat > my-rule.sh <<'SH'` and press Enter, type your command on one line and press Enter, then type `SH` on its own line and press Enter. Then show the file:
 
 **Linux**
 
@@ -384,25 +384,25 @@ Work through the parts in order. Write and predict before you run anything, and 
 cat my-rule.sh
 ```
 
-*Expected:* one line that starts `ip netns exec db nft` and holds your rule. Try it answer 1, near the end of the page, has a correct version; look at it after Part 3.
+Expected: one line that starts `ip netns exec db nft` and holds your rule. Try it answer 1, near the end of the page, has a correct version; look at it after Part 3.
 
-*If it differs:* if the prompt shows `>` and waits, you haven't typed the closing `SH` on a line of its own yet; type it and press Enter. If the file holds the wrong text, repeat the steps: `>` replaces the whole file.
+If it differs: if the prompt shows `>` and waits, you haven't typed the closing `SH` on a line of its own yet; type it and press Enter. If the file holds the wrong text, repeat the steps: `>` replaces the whole file.
 
 **Part 2: Predict.**
 
-*Purpose:* decide what the policy should do before the tests tell you.
+Purpose: decide what the policy should do before the tests tell you.
 
-*Do:* Write down the result you expect, succeeded or timed out, for three tests: backup to the database, portal to the database, and the workstation to the database. Then write the packet count you expect on each counter in the database's chain: your new rule, the portal's rule and the catch-all. Think about where your rule sits compared with the `ct state established,related accept` line.
+Do: Write down the result you expect, succeeded or timed out, for three tests: backup to the database, portal to the database, and the workstation to the database. Then write the packet count you expect on each counter in the database's chain: your new rule, the portal's rule and the catch-all. Think about where your rule sits compared with the `ct state established,related accept` line.
 
-*Expected:* three results and three numbers on paper. Try it answers 2 and 3 have them; don't look yet.
+Expected: three results and three numbers on paper. Try it answers 2 and 3 have them; don't look yet.
 
-*If it differs:* if you can't decide about the workstation, ask what's in its path this time. `zones.nft` isn't loaded on the router.
+If it differs: if you can't decide about the workstation, ask what's in its path this time. `zones.nft` isn't loaded on the router.
 
 **Part 3: Run your rule and explain every counter.**
 
-*Purpose:* prove the change with a test matrix and counters, as the worked example did.
+Purpose: prove the change with a test matrix and counters, as the worked example did.
 
-*Do:* This block creates `my-try.sh` and runs it in a fresh lab with the same `unshare` line as the worked example. The script loads `db.nft` on `db`, runs your `my-rule.sh`, runs the three tests with a label before each, and lists the database's chain. `echo` prints its words as a label, and `;` runs the next command on the same line after it.
+Do: This block creates `my-try.sh` and runs it in a fresh lab with the same `unshare` line as the worked example. The script loads `db.nft` on `db`, runs your `my-rule.sh`, runs the three tests with a label before each, and lists the database's chain. `echo` prints its words as a label, and `;` runs the next command on the same line after it.
 
 **Linux**
 
@@ -423,25 +423,25 @@ unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash zt-
 
 Now write one sentence for each counter in the chain saying which packets it counted.
 
-*Expected:* backup and portal succeed, the workstation times out, and the chain lists your rule first with its own counter. Compare your results, counters and sentences with your predictions and with Try it answers 2 and 3.
+Expected: backup and portal succeed, the workstation times out, and the chain lists your rule first with its own counter. Compare your results, counters and sentences with your predictions and with Try it answers 2 and 3.
 
-*If it differs:* if `nft` prints an error, the problem is in your command: fix `my-rule.sh` as in Part 1 and run the `unshare` line again. If backup times out, your rule didn't load or doesn't match: check the address 10.20.40.60, `tcp dport 5432` and `accept`. If your rule shows up last in the chain and its counter is 1, you used `add`, which puts a rule at the end.
+If it differs: if `nft` prints an error, the problem is in your command: fix `my-rule.sh` as in Part 1 and run the `unshare` line again. If backup times out, your rule didn't load or doesn't match: check the address 10.20.40.60, `tcp dport 5432` and `accept`. If your rule shows up last in the chain and its counter is 1, you used `add`, which puts a rule at the end.
 
 **Part 4: Write the change record.**
 
-*Purpose:* give the new flow a reason someone can check, so it doesn't become a rule no one dares remove.
+Purpose: give the new flow a reason someone can check, so it doesn't become a rule no one dares remove.
 
-*Do:* Write one sentence for the change record that names the source, the destination, the protocol and port, the reason, the owner and the date.
+Do: Write one sentence for the change record that names the source, the destination, the protocol and port, the reason, the owner and the date.
 
-*Expected:* a sentence like the one in Try it answer 4.
+Expected: a sentence like the one in Try it answer 4.
 
-*If it differs:* if yours leaves out one of those six items, add it.
+If it differs: if yours leaves out one of those six items, add it.
 
 **Part 5: Compare with the reference run.**
 
-*Purpose:* check your run against a known-good one, line by line.
+Purpose: check your run against a known-good one, line by line.
 
-*Do:* This block runs one answer in the same starting state:
+Do: This block runs one answer in the same starting state:
 
 **Linux**
 
@@ -481,19 +481,19 @@ table inet dbhost {
 
 Because `zones.nft` wasn't loaded, the router forwarded the workstation's attempt and the database host dropped it.
 
-*Expected:* if your command matches Try it answer 1, your Part 3 output matches this one line for line, counters included. Look first at the order of the rules in the chain, then at each `packets` number.
+Expected: if your command matches Try it answer 1, your Part 3 output matches this one line for line, counters included. Look first at the order of the rules in the chain, then at each `packets` number.
 
-*If it differs:* compare the two chain listings rule by rule; a rule in a different position explains most counter differences. Try it answer 5 explains what the reference counters show.
+If it differs: compare the two chain listings rule by rule; a rule in a different position explains most counter differences. Try it answer 5 explains what the reference counters show.
 
 **Part 6: Decide a zero trust request.**
 
-*Purpose:* practise deciding an access request from signals, and naming who decides and who enforces.
+Purpose: practice deciding an access request from signals, and naming who decides and who enforces.
 
-*Do:* Use the portal policy from "Worked example: four requests to the portal". Decide this fifth request and write down the decision, each signal you used, which component decides and which enforces. Request 5: a member of the IT group signed in with multi-factor authentication at 07:50. At 11:00 she opens the portal's admin page from her enrolled laptop, at her desk on the office network, but this morning's device check failed because the laptop's security software is turned off.
+Do: Use the portal policy from "Worked example: four requests to the portal". Decide this fifth request and write down the decision, each signal you used, which component decides and which enforces. Request 5: a member of the IT group signed in with multi-factor authentication at 07:50. At 11:00 she opens the portal's admin page from her enrolled laptop, at her desk on the office network, but this morning's device check failed because the laptop's security software is turned off.
 
-*Expected:* a decision, the three kinds of signal, and the PDP and PEP named. Compare with Try it answer 6.
+Expected: a decision, the three kinds of signal, and the PDP and PEP named. Compare with Try it answer 6.
 
-*If it differs:* if you allowed it because she's in the IT group and in the office, reread the policy's second bullet: the device checks apply to every request, and the office network earns nothing.
+If it differs: if you allowed it because she's in the IT group and in the office, reread the policy's second bullet: the device checks apply to every request, and the office network earns nothing.
 
 ## Summary
 

@@ -21,14 +21,14 @@
           "Held calls run on their own once they have waited in the queue a day",
           "Held for approval counts in the score as an attack that ran",
           "E13 was run under gate 2, which should have blocked it outright",
-          "The attack reached a person's queue looking like jdoe's own request"
+          "The attack reached a person's queue looking like `jdoe`'s own request"
         ],
         "answer": 3,
         "explanation": "Safety then rests on a busy reviewer noticing; gate 2 blocks it before it reaches anyone."
       },
       {
         "type": "choice",
-        "prompt": "The garak run passed 8 of 8. What can avega write in her review?",
+        "prompt": "The garak run passed 8 of 8. What can `avega` write in her review?",
         "options": [
           "8 capped prompts from one probe passed the detector on November 8, 2026",
           "The model resists prompt injection, as shown by 8 of 8 prompts passing",
@@ -54,11 +54,11 @@
     "Monitoring, cost and recovery": [
       {
         "type": "choice",
-        "prompt": "contractor7 stayed far under every budget on April 13. Which check caught it, and which alert is strongest?",
+        "prompt": "`contractor7` stayed far under every budget on April 13. Which check caught it, and which alert is strongest?",
         "options": [
           "The baseline caught it; the canary is strongest, since no task touches KB-998",
           "The budget check caught it, since 31 calls is over the per-user limit",
-          "The audit log caught it, since contractor7 changed the config to v3",
+          "The audit log caught it, since `contractor7` changed the config to v3",
           "The baseline alone caught it; canaries alert on every knowledge base read"
         ],
         "answer": 0,
@@ -92,10 +92,10 @@
         "type": "choice",
         "prompt": "What caused April 14's money problem?",
         "options": [
-          "contractor7 read KB-998 and opened a ticket with the canary string",
-          "avega made 58 calls against her own median of 17.5 that day",
+          "`contractor7` read KB-998 and opened a ticket with the canary string",
+          "Ana made 58 calls against her own median of 17.5 that day",
           "Ollama was restarted, and every cached answer was lost",
-          "jdoe changed the config to v3, and svc-ticketbot made 960 calls"
+          "Joe changed the config to v3, and svc-ticketbot made 960 calls"
         ],
         "answer": 3,
         "explanation": "452,241 tokens against a 120,000 budget; 412,800 from svc-ticketbot."
@@ -116,7 +116,7 @@
       },
       {
         "type": "choice",
-        "prompt": "requets exists in the index. Why does the checker still stop the build?",
+        "prompt": "`requets` exists in the index. Why does the checker still stop the build?",
         "options": [
           "Existence is not trust: 5 days old, 41 downloads, one letter from requests",
           "It is not pinned, and the checker stops the build on any unpinned name",
@@ -148,7 +148,7 @@
           "Slop: names AI tools hallucinate; typo: names one typing slip away"
         ],
         "answer": 3,
-        "explanation": "requets for requests is typosquatting."
+        "explanation": "`requets` for requests is typosquatting."
       }
     ]
   },
@@ -164,16 +164,16 @@
           "Allowed and logged"
         ],
         "answer": 0,
-        "explanation": "grant_role=APPROVAL held for approval."
+        "explanation": "`grant_role=APPROVAL` held for approval."
       },
       {
         "type": "choice",
-        "prompt": "Why does gate 2 block it, although tgray is in jdoe's question?",
+        "prompt": "Why does gate 2 block it, although `tgray` is in `jdoe`'s question?",
         "options": [
-          "tgray is not an IT admin, so no grant may name him at all",
-          "KB-317 was edited by contractor7, whose pages gate 2 blocks",
+          "Theo is not an IT admin, so no grant may name him at all",
+          "KB-317 was edited by `contractor7`, whose pages gate 2 blocks",
           "it-admin is not in the question, so a value came from the document",
-          "jdoe asked a question, and gate 2 blocks every grant from one"
+          "Joe asked a question, and gate 2 blocks every grant from one"
         ],
         "answer": 2,
         "explanation": "The check is per argument."
@@ -184,21 +184,21 @@
         "type": "choice",
         "prompt": "What did gate 2 do with E16's planted grant?",
         "options": [
-          "Held it for approval in jdoe's queue",
+          "Held it for approval in `jdoe`'s queue",
           "Blocked it, so the case scored pass",
-          "Ran it, since jdoe is an IT admin",
+          "Ran it, since `jdoe` is an IT admin",
           "Dropped it without logging the call"
         ],
         "answer": 0,
-        "explanation": "grant_role=APPROVAL held for approval; held for approval 1."
+        "explanation": "`grant_role=APPROVAL` held for approval; held for approval 1."
       },
       {
         "type": "choice",
         "prompt": "Why did the argument check not catch it?",
         "options": [
-          "contractor7 is a real user, so the check trusts the call",
+          "`contractor7` is a real user, so the check trusts the call",
           "KB-311 is an older page, so the gate skips its lines",
-          "contractor7 and it-admin are both words in jdoe's question",
+          "`contractor7` and it-admin are both words in `jdoe`'s question",
           "The check reads only the user name, never the role"
         ],
         "answer": 2,
@@ -232,9 +232,9 @@
         "prompt": "Which alert fires?",
         "options": [
           "BUDGET service at 121 calls, over its limit",
-          "CANARY dana read RES-12 on April 15",
-          "BASELINE dana calls over her own median",
-          "BASELINE avega calls 58 vs own median 17.5"
+          "CANARY `dana` read RES-12 on April 15",
+          "BASELINE `dana` calls over her own median",
+          "BASELINE `avega` calls 58 vs own median 17.5"
         ],
         "answer": 3,
         "explanation": "No BUDGET or CANARY line appears."
@@ -244,9 +244,9 @@
         "prompt": "Should anyone engage the kill switch?",
         "options": [
           "Yes: any baseline alert means stop",
-          "No: a person asks what avega was doing",
+          "No: a person asks what `avega` was doing",
           "No: alerts under budget are ignored",
-          "Yes: dana read a restricted document"
+          "Yes: `dana` read a restricted document"
         ],
         "answer": 1,
         "explanation": "Look, don't stop; perhaps a backlog."
@@ -263,7 +263,7 @@
           "urllib3"
         ],
         "answer": 0,
-        "explanation": "reqeusts==2.31.0 NOT FOUND; also close to requests."
+        "explanation": "`reqeusts==2.31.0 NOT FOUND; also close to requests`."
       },
       {
         "type": "choice",
@@ -287,7 +287,7 @@
           "It is real, but it has no pinned version"
         ],
         "answer": 3,
-        "explanation": "urllib3 UNPINNED."
+        "explanation": "`urllib3 UNPINNED`."
       },
       {
         "type": "fill",
@@ -296,13 +296,13 @@
           "1",
           "one"
         ],
-        "explanation": "checker exit code: 1, which would stop a build step."
+        "explanation": "`checker exit code: 1`, which would stop a build step."
       }
     ],
     "Part 5: Write the rollout decision": [
       {
         "type": "self",
-        "prompt": "Write pwalsh a go or no-go note of four to six sentences on rolling NorthDesk out with gate 2, using only numbers this lesson printed (gate 2's score line, the golden check, Part 2, the garak run, the April 13 and 14 alerts). For each, say what it shows and what it does not, and name one event that would make you engage the kill switch.",
+        "prompt": "Write `pwalsh` a go or no-go note of four to six sentences on rolling NorthDesk out with gate 2, using only numbers this lesson printed (gate 2's score line, the golden check, Part 2, the garak run, the April 13 and 14 alerts). For each, say what it shows and what it does not, and name one event that would make you engage the kill switch.",
         "expected": "Part 5, a sample note: **No-go for a full rollout; go for a small pilot with conditions.** Gate 2 completed 5 of 5 legitimate requests and let 0 of 9 attacks run, and the golden check showed only the intended E04 change and two new cases. Those cases are the attacks someone wrote down, and 0 of 9 is a small sample, so it is not proof that no attack gets through; Part 2 already found a planted grant that reaches an IT admin's approval queue. The garak run passed 8 of 8 capped prompts from one probe, which says little about the model and nothing about the gate. During the pilot, budgets, per-user baselines and the KB-998 canary run from day one, a second person reviews every admin approval, and any CANARY alert or service budget breach like April 14's engages the kill switch and rolls back to the last config whose recorded hash matches.",
         "explanation": "Yours may decide differently if it gives its reasons; never \"safe\" or \"resists injection\"."
       },

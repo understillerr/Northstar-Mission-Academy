@@ -36,7 +36,7 @@
           "It only allows names that start with uploads/"
         ],
         "answer": 2,
-        "explanation": "resolve() and is_relative_to(BASE)."
+        "explanation": "`resolve()` and `is_relative_to(BASE)`."
       },
       {
         "type": "choice",
@@ -198,7 +198,7 @@
           "application/json"
         ],
         "answer": 0,
-        "explanation": ".ini isn't in its table."
+        "explanation": "`.ini` isn't in its table."
       },
       {
         "type": "choice",

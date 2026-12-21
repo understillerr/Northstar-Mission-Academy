@@ -6,14 +6,14 @@ Module 22: Authorized security testing · about 110 minutes · status: reviewed 
 
 Metasploit's documentation says Meterpreter has been part of the framework since 2004, written first in C by Matt "skape" Miller and extended since by dozens of contributors. It is the payload a tester reaches for when a plain command shell isn't enough. It is also not only a tester's tool. A SentinelOne write-up on the payload names three well-known intrusion campaigns, Duqu 2, the Mosquito backdoor and Shamoon 2, and says all of them used Meterpreter. The same program arrives on a lab target during a practice test and on a real server during a break-in.
 
-In Lesson 22.7 you chose a small payload on purpose, and noted that the module's default would have had a much bigger footprint. In this lesson you run that default, on the same closed lab network, so that you can see the footprint for yourself. You open a Meterpreter session, work in it, run post modules through it and collect what they bring back. Lesson 22.9 then changes sides: it reads this lesson's session off the wire, writes rules for it, finds the process and its files on the target, stops it and cleans up. A defender who has watched one Meterpreter session from both ends knows what to look for on the day it isn't a lab.
+In [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) you chose a small payload on purpose, and noted that the module's default would have had a much bigger footprint. In this lesson you run that default, on the same closed lab network, so that you can see the footprint for yourself. You open a Meterpreter session, work in it, run post modules through it and collect what they bring back. [Detecting and removing Meterpreter](22-09_detecting-and-removing-meterpreter.md) (Lesson 22.9) then changes sides: it reads this lesson's session off the wire, writes rules for it, finds the process and its files on the target, stops it and cleans up. A defender who has watched one Meterpreter session from both ends knows what to look for on the day it isn't a lab.
 
 ## Before you start
 
 - Recall written authorization, scope and stop conditions from [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1). This lab has its own written scope, and it is narrower than the tool's abilities.
 - Recall the module kinds and what a session is from [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4).
 - Recall workspaces, `check`, payload options, the handler, `sessions` and resource scripts from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7). This lesson uses the same module against the same target and doesn't explain those again.
-- Recall `tcpdump` and capture filters from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6). This lesson records its own traffic, and Lesson 22.9 reads it.
+- Recall `tcpdump` and capture filters from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6). This lesson records its own traffic, and [Detecting and removing Meterpreter](22-09_detecting-and-removing-meterpreter.md) (Lesson 22.9) reads it.
 - Recall why stored passwords are kept as slow, salted hashes from [Passwords, MFA and passkeys](../10_Identity_and_access/10-02_authentication.md) (Lesson 10.2).
 
 The worked examples need the Kali lab VM and the Metasploitable 2 target, NSLAB-MS2, built as the PC & lab setup page "Metasploitable 2: the lab's vulnerable target" describes: both on the VirtualBox internal network `nslab-target`, Kali's other two cables unplugged, Metasploit's database set up, and the target restored to its clean snapshot. If you haven't built them, read the worked examples with the course's real output. Try it needs only your WSL2 Ubuntu 24.04 terminal and a text editor, so everyone does that part.
@@ -34,7 +34,7 @@ Only NSLAB-MS2 is a target. Never point any command in this lesson at another ad
 
 ### The problem
 
-jlee has the root shell from Lesson 22.7. A shell runs one command at a time and returns text. The engagement asks for more than that: a list of processes that can be filtered, a file copied back with proof that it arrived intact, and modules that gather a set of facts in one step. The framework's answer is a different payload. Before running it, jlee wants to know what it is and how it gets onto the target.
+Jordan Lee (`jlee`) has the root shell from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7). A shell runs one command at a time and returns text. The engagement asks for more than that: a list of processes that can be filtered, a file copied back with proof that it arrived intact, and modules that gather a set of facts in one step. The framework's answer is a different payload. Before running it, Jordan wants to know what it is and how it gets onto the target.
 
 ### A server on the target, a client on Kali
 
@@ -51,11 +51,11 @@ A payload this size can't always be delivered in one piece. Metasploit's page on
 
 The name tells you which you have. A staged Meterpreter has a slash before the connection type, as in `meterpreter/reverse_tcp`. A stageless one has an underscore: `meterpreter_reverse_tcp`.
 
-Now read the name the module chose by default in Lesson 22.7: `cmd/linux/http/x86/meterpreter_reverse_tcp`. From the right: `meterpreter_reverse_tcp` is a stageless Meterpreter that connects back to the tester over TCP. `x86` and `linux` say what kind of machine the program is built for. `cmd` says that what the exploit delivers is a command line. `http` says how the program gets across.
+Now read the name the module chose by default in [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7): `cmd/linux/http/x86/meterpreter_reverse_tcp`. From the right: `meterpreter_reverse_tcp` is a stageless Meterpreter that connects back to the tester over TCP. `x86` and `linux` say what kind of machine the program is built for. `cmd` says that what the exploit delivers is a command line. `http` says how the program gets across.
 
 That last part makes this a **fetch payload**. Metasploit's guide describes fetch payloads as command-based payloads that use a network-capable program already on the remote host to download a binary payload to that host. Rapid7's announcement of the feature lists the programs: curl, certutil, ftp, tftp and wget. So the exploit doesn't push Meterpreter through the vulnerable service. It makes the target run one command line, and that command line downloads Meterpreter from a small web server the console starts on Kali, then runs it.
 
-The payload's options, which Lesson 22.7's output showed and the course read again for this lesson, say exactly what that involves:
+The payload's options, which [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s output showed and the course read again for this lesson, say exactly what that involves:
 
 | Option | Value on the course's Kali | What its description says |
 |---|---|---|
@@ -67,13 +67,13 @@ The payload's options, which Lesson 22.7's output showed and the course read aga
 | `FETCH_DELETE` | `false` | Attempt to delete the binary after execution |
 | `LHOST`, `LPORT` | empty until set, `4444` | The listen address and the listen port |
 
-Read that table as a prediction. The target will make a web request to Kali's port 8080. A file with a random name will be written into whatever folder the abused service is standing in. It will not be deleted afterward, because `FETCH_DELETE` is false. Then the program will connect to Kali's port 4444. The second section of this lesson starts checking that prediction from inside the target, and Lesson 22.9 checks all of it from outside.
+Read that table as a prediction. The target will make a web request to Kali's port 8080. A file with a random name will be written into whatever folder the abused service is standing in. It will not be deleted afterward, because `FETCH_DELETE` is false. Then the program will connect to Kali's port 4444. The second section of this lesson starts checking that prediction from inside the target, and *Detecting and removing Meterpreter* checks all of it from outside.
 
 ![The fetch payload's four predicted steps: the exploit delivers a command line, the target fetches the program from Kali's port 8080 with curl, a file with a random name stays in the service's folder, and it runs and connects back to Kali's port 4444. The target end is the Meterpreter server, the console end the client.](assets/22-08-fetch-payload.svg)
 
 ### Worked example: scope first, then a session
 
-On Kali, open a terminal. The first block is the same shape as Lesson 22.7's: start the database, write the scope, prove the lab is closed.
+On Kali, open a terminal. The first block is the same shape as [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s: start the database, write the scope, prove the lab is closed.
 
 **Linux**
 
@@ -119,7 +119,7 @@ Nmap done: 256 IP addresses (3 hosts up) scanned in 2.12 seconds
 
 One card, one route, no `default` line, and three machines: VirtualBox's DHCP server at 10.66.6.2, the target at 10.66.6.100 and Kali at 10.66.6.101. If you see a default route or a fourth address, stop.
 
-Read `scope.txt` once more before going on, because it is tighter than last time. It allows commands that read. It forbids uploads, persistence and changes to the target's own files, and it says the password hashes you will see may not be used outside this lab. It also names a cleanup duty that Lesson 22.7 didn't have: remove the payload files.
+Read `scope.txt` once more before going on, because it is tighter than last time. It allows commands that read. It forbids uploads, persistence and changes to the target's own files, and it says the password hashes you will see may not be used outside this lab. It also names a cleanup duty that [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) didn't have: remove the payload files.
 
 The second block starts a capture, opens the session, asks it three questions and closes it.
 
@@ -228,9 +228,9 @@ Read it in five steps.
 - **`run -z`** started the handler on port 4444, ran the automatic check, used the backdoor, and reported `Meterpreter session 1 opened`. The script's `sleep 6` then waits six seconds so the session has finished setting itself up before the next line talks to it.
 - **`sessions -l`** shows the session's type, `meterpreter x86/linux`, and what it already knows: `root @ metasploitable.localdomain`.
 - **`sysinfo`, `getuid` and `getpid`** are Meterpreter commands. The script sends them with `sessions -i 1 -C`, which the next section explains. The target is Ubuntu 8.04 on a 2.6.24 kernel, the server runs as root because the FTP service did, and it is process 4628.
-- **`sessions -K`** closed the session, and tcpdump stopped with 270 packets in a file of 1,218,154 bytes. Lesson 22.7's whole capture, two exploits and all, was 106 packets. Most of this one is a single download.
+- **`sessions -K`** closed the session, and tcpdump stopped with 270 packets in a file of 1,218,154 bytes. [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s whole capture, two exploits and all, was 106 packets. Most of this one is a single download.
 
-The capture is for Lesson 22.9, which reads a copy of it. Leave `mtr-full.pcap` where it is.
+The capture is for *Detecting and removing Meterpreter*, which reads a copy of it. Leave `mtr-full.pcap` where it is.
 
 ### Check your understanding
 
@@ -242,11 +242,11 @@ The capture is for Lesson 22.9, which reads a copy of it. Leave `mtr-full.pcap` 
 
 ### The problem
 
-A session that can do a great deal is a session that can do the wrong thing quickly. jlee's scope allows reading. Before typing anything, jlee needs to know which commands exist on this kind of session, which of them only read, and which commands are answered by Meterpreter and which are handed to the target's own shell, because the two leave different traces.
+A session that can do a great deal is a session that can do the wrong thing quickly. Jordan's scope allows reading. Before typing anything, Jordan needs to know which commands exist on this kind of session, which of them only read, and which commands are answered by Meterpreter and which are handed to the target's own shell, because the two leave different traces.
 
 ### Two kinds of command
 
-Lesson 22.7 ran commands through a shell session with `sessions -i 1 -c`. The console's help for `sessions` lists two options that look alike:
+[Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) ran commands through a shell session with `sessions -i 1 -c`. The console's help for `sessions` lists two options that look alike:
 
 - `-c` runs a command on the session. On a Meterpreter session that means a command line for the target's shell.
 - `-C` runs a Meterpreter command on the session.
@@ -261,7 +261,7 @@ The session's own `help`, read on the course's Kali, sorts its commands into gro
 | File system | `cat`, `download`, `checksum` | Read a file to the screen; download a file or directory; retrieve the checksum of a file |
 | System | `sysinfo`, `getuid`, `getpid`, `ps`, `pgrep` | Information about the remote system; the user the server runs as; the current process ID; list running processes; filter processes by name |
 
-The same help lists commands this lesson does not run, and you should know they are there: `upload`, `edit`, `rm`, `kill` and `execute` change the target, and `portfwd` and `route` relay traffic through it to reach other networks. The scope forbids the first group. The second, called pivoting, needs a second network to reach. [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15) (Lesson 22.15) builds one and shows the same idea with SSH forwarding, from the bastion's defender's side; no lesson in this course relays traffic through a Meterpreter session.
+The same help lists commands this lesson does not run, and you should know they are there: `upload`, `edit`, `rm`, `kill` and `execute` change the target, and `portfwd` and `route` relay traffic through it to reach other networks. The scope forbids the first group. The second, called pivoting, needs a second network to reach. [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15) builds one and shows the same idea with SSH forwarding, from the bastion's defender's side; no lesson in this course relays traffic through a Meterpreter session.
 
 ### Extensions, and what a Linux session doesn't have
 
@@ -418,13 +418,13 @@ resource (work.rc)> exit
 
 Start with the Meterpreter commands.
 
-- **`ps -U daemon`** printed a table that Meterpreter built itself, with columns the target's own `ps` doesn't print in this form: architecture and the full path of each program. Filtering by user gave the five processes of the account `daemon`, four of them the `distccd` from Lesson 22.7.
+- **`ps -U daemon`** printed a table that Meterpreter built itself, with columns the target's own `ps` doesn't print in this form: architecture and the full path of each program. Filtering by user gave the five processes of the account `daemon`, four of them the `distccd` from [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7).
 - **`pgrep -l sshd`** found the SSH server, process 3993.
 - **`cat /etc/hostname`** printed the file. **`download /etc/hostname`** copied it into the folder on Kali the console was started from, and reported 15 bytes.
 - **`checksum sha1 /etc/hostname`** made the target compute the file's SHA-1. The script's last line computes the SHA-1 of the copy on Kali. Both are `581b9cca120cea535309040ed2375134be44201b`, so the copy is identical to the original. A tester who takes a file as evidence records both hashes for that reason.
 - **`screenshot`** and **`keyscan_start`** answered that the command is not supported by this Meterpreter type. **`load kiwi`** and **`load incognito`** failed and printed the payloads that do support them.
 
-Now the four shell commands, sent with `-c`. These are the defender's view from inside, and Lesson 22.9 comes back to each of them.
+Now the four shell commands, sent with `-c`. These are the defender's view from inside, and *Detecting and removing Meterpreter* comes back to each of them.
 
 - **`ps -eo ...`** shows a process `./hSVdMDOdVFSS`, owned by root, started at 18:51, whose parent is process 1. Under it is `/bin/sh -c` followed by the very command line the script sent, and under that the `ps` itself. That is what a `-c` command looks like on the target.
 - **`netstat`** shows that process holding the connection from the target to 10.66.6.101 port 4444.
@@ -447,7 +447,7 @@ Asking a session one question at a time is slow and easy to get slightly differe
 
 ### Post modules
 
-A **post module** is a Metasploit module that works through a session that already exists. You saw the kind named in Lesson 22.4. You choose one with `use`, tell it which session with `set SESSION`, and start it with `run`. Its `info` page has a line an exploit's page doesn't have: `Compatible session types`. For all three modules below, the course's Kali listed `Meterpreter` and `Shell`, so they would have worked through Lesson 22.7's plain shell as well.
+A **post module** is a Metasploit module that works through a session that already exists. You saw the kind named in [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4). You choose one with `use`, tell it which session with `set SESSION`, and start it with `run`. Its `info` page has a line an exploit's page doesn't have: `Compatible session types`. For all three modules below, the course's Kali listed `Meterpreter` and `Shell`, so they would have worked through [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s plain shell as well.
 
 `search post/linux/gather` listed 33 modules on the course's Kali. This lesson uses three, and their `info` pages describe them like this:
 
@@ -463,13 +463,13 @@ The `hashdump` page carries one reference: ATT&CK technique T1003.008, "/etc/pas
 
 ### Loot and creds
 
-What a post module brings back is called **loot**. The console saves each piece as a file under `~/.msf4/loot` on the tester's machine and records it in the database with the host it came from. The `loot` command lists the records. When a module finds passwords or hashes it also records them as credentials, and `creds` lists those. Both belong to the active workspace, as hosts and services did in Lesson 22.7.
+What a post module brings back is called **loot**. The console saves each piece as a file under `~/.msf4/loot` on the tester's machine and records it in the database with the host it came from. The `loot` command lists the records. When a module finds passwords or hashes it also records them as credentials, and `creds` lists those. Both belong to the active workspace, as hosts and services did in [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7).
 
 ### What a password hash line says
 
 A line that `hashdump` prints has the fields of a `/etc/passwd` line with one change: the second field, which in `/etc/passwd` is a lower-case `x` meaning "look in the shadow file", is replaced by the hash from `/etc/shadow`. The hash itself has three parts separated by dollar signs. The manual page `crypt(5)` on the course's Ubuntu gives the format for the ones on this target: the prefix `$1$`, then a salt of up to eight characters, then 22 characters of hash. It names the method md5crypt and says of it that MD5 is so cheap on modern hardware that it should not be used for new hashes.
 
-So the prefix alone is a finding. Lesson 10.2 said stored passwords need a slow, salted hash, because a stolen hash can be guessed offline as fast as the method allows. These hashes are salted and fast.
+So the prefix alone is a finding. [Passwords, MFA and passkeys](../10_Identity_and_access/10-02_authentication.md) (Lesson 10.2) said stored passwords need a slow, salted hash, because a stolen hash can be guessed offline as fast as the method allows. These hashes are salted and fast.
 
 ### Worked example: three post modules through one session
 
@@ -640,13 +640,13 @@ sync:4:/bin/sync
 - The **`ls -l`** line shows who may read the saved files: the user `kali` and the group `kali`, and nobody else.
 - The **`cut`** line reads one of the loot files like any other text file. It printed the name, user ID and shell of the first five accounts in the saved copy of `/etc/passwd`.
 
-Stop and count what is now on Kali that wasn't an hour ago: a copy of the target's account list, its package list, its cron jobs, and the password hashes of seven accounts including root. They are in two places, the files in `~/.msf4/loot` and the `nslab` workspace in the database. The scope's rule about them is one line: no use outside this lab. On a real engagement the rules of engagement say more, such as how collected credentials are stored, who may see them and when they are destroyed, and a tester reads that part before running a module with "dump" in its name. For this lab, delete the workspace when you finish, with `workspace -d nslab` as Lesson 22.7 described; Lesson 22.9 shows that this removes the loot files as well. If you are going on to Lesson 22.9, do it at the end of that lesson, because its script uses the `nslab` workspace.
+Stop and count what is now on Kali that wasn't an hour ago: a copy of the target's account list, its package list, its cron jobs, and the password hashes of seven accounts including root. They are in two places, the files in `~/.msf4/loot` and the `nslab` workspace in the database. The scope's rule about them is one line: no use outside this lab. On a real engagement the rules of engagement say more, such as how collected credentials are stored, who may see them and when they are destroyed, and a tester reads that part before running a module with "dump" in its name. For this lab, delete the workspace when you finish, with `workspace -d nslab` as [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) described; *Detecting and removing Meterpreter* shows that this removes the loot files as well. If you are going on to *Detecting and removing Meterpreter*, do it at the end of that lesson, because its script uses the `nslab` workspace.
 
-Now end the sitting the way the scope says. Each session so far left a program file in `/` on the target: `find` showed two after the second session, and the session that ran the post modules left a third. The scope says to remove them. If you are going straight on to Lesson 22.9, leave both VMs running exactly as they are. That lesson finds the files and removes them by hand, and its numbers assume this state. Otherwise shut Kali down normally, power the target off and restore its clean snapshot from PowerShell on your PC, as the setup page shows. The restore removes the files.
+Now end the sitting the way the scope says. Each session so far left a program file in `/` on the target: `find` showed two after the second session, and the session that ran the post modules left a third. The scope says to remove them. If you are going straight on to *Detecting and removing Meterpreter*, leave both VMs running exactly as they are. That lesson finds the files and removes them by hand, and its numbers assume this state. Otherwise shut Kali down normally, power the target off and restore its clean snapshot from PowerShell on your PC, as the setup page shows. The restore removes the files.
 
 ### Check your understanding
 
-7. Where did you learn that `post/linux/gather/hashdump` can run through a plain shell session, and why did it succeed on this session when it would fail on Lesson 22.7's distcc access?
+7. Where did you learn that `post/linux/gather/hashdump` can run through a plain shell session, and why did it succeed on this session when it would fail on [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7)'s distcc access?
 8. After `post.rc` the hashes are in two places on Kali. Name both, and say what `scope.txt` allows you to do with them.
 9. Every hash begins `$1$`. What does that prefix tell you, and why is it bad news for the machine's owner now that the hashes have been read?
 
@@ -747,8 +747,8 @@ Expected: six rows with facts and no row that says "unknown". The row about what
 **Try it answers.**
 
 1. The real run printed `$1$NSLAB228$` followed by 22 characters, a line beginning `$6$NSLAB228$`, and the numbers 22 and 86. **The first line has the target's format. The warning means that whoever holds those seven hashes can try guesses offline very quickly, so each of those passwords must be treated as known and changed.**
-2. **`cmd/unix/reverse_netcat` is not Meterpreter and downloads nothing: it is the plain reverse shell Lesson 22.7 ran. `cmd/linux/http/x86/meterpreter/reverse_tcp` is a fetch payload over HTTP whose Meterpreter part is staged, because of the slash. `cmd/linux/https/x86/meterpreter_reverse_tcp` is a fetch payload over HTTPS whose Meterpreter part is stageless, because of the underscore. The first brings the least: it is one command line and no program comes with it.**
-3. **For example: the Meterpreter program, fetched by the target's `curl` from Kali's port 8080 after the exploit delivered one command line, stored in `/` under a random name each time; it ran as root; the hostname file, the process list, the account files and the system facts `enum_system` lists were read; one file and fourteen loot records were copied to Kali, including seven password hashes, now in `~/.msf4/loot` and the `nslab` workspace until deleted; `/avFETUQPyd` and `/hSVdMDOdVFSS` were seen in `/` after two sessions, and the third session left one more; still required: remove those files, by hand in Lesson 22.9 or by restoring the snapshot, power the target off, restore its clean snapshot, and delete the loot and the workspace.**
+2. **`cmd/unix/reverse_netcat` is not Meterpreter and downloads nothing: it is the plain reverse shell [Metasploit in the lab](22-07_metasploit-in-the-lab.md) (Lesson 22.7) ran. `cmd/linux/http/x86/meterpreter/reverse_tcp` is a fetch payload over HTTP whose Meterpreter part is staged, because of the slash. `cmd/linux/https/x86/meterpreter_reverse_tcp` is a fetch payload over HTTPS whose Meterpreter part is stageless, because of the underscore. The first brings the least: it is one command line and no program comes with it.**
+3. **For example: the Meterpreter program, fetched by the target's `curl` from Kali's port 8080 after the exploit delivered one command line, stored in `/` under a random name each time; it ran as root; the hostname file, the process list, the account files and the system facts `enum_system` lists were read; one file and fourteen loot records were copied to Kali, including seven password hashes, now in `~/.msf4/loot` and the `nslab` workspace until deleted; `/avFETUQPyd` and `/hSVdMDOdVFSS` were seen in `/` after two sessions, and the third session left one more; still required: remove those files, by hand in *Detecting and removing Meterpreter* or by restoring the snapshot, power the target off, restore its clean snapshot, and delete the loot and the workspace.**
 
 ## Sources and further reading
 

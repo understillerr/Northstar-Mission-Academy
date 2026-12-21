@@ -7,7 +7,7 @@ concepts:
   - Session and token theft
   - Adversary-in-the-middle and local-network abuse
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -19,7 +19,7 @@ In July 2022, Microsoft described a phishing campaign that had tried to target m
 
 MFA protects the moment of login. Everything after login rides on a session cookie or a token, and whoever holds that holds the session. This lesson covers how sessions and tokens get stolen (from the network, from a proxy in the middle, or from the user's own computer), how defenders spot a stolen session in use, and the local-network tricks that put attackers in the middle in the first place.
 
-This lesson explains attack techniques so you can recognize and stop them. Its hands-on parts use only your own namespace lab, supplied logs written for this lesson, and a read-only check of your own Windows PC. Whatever you practice later, use only your own lab or supplied data, never a system you don't own; authorization is taught in Lesson 22.1.
+This lesson explains attack techniques so you can recognize and stop them. Its hands-on parts use only your own namespace lab, supplied logs written for this lesson, and a read-only check of your own Windows PC. Whatever you practice later, use only your own lab or supplied data, never a system you don't own; authorization is taught in [Rules of engagement and safety](lesson:rules-of-engagement).
 
 ## Before you start
 
@@ -57,7 +57,7 @@ Logging in is expensive: a password, an MFA prompt, maybe a device check. So app
 - **From the page itself,** when injected script reads a cookie that isn't `HttpOnly`. That's a web flaw covered in a later module.
 - **From logs and code,** when tokens get written into log files, URLs, chat messages or Git repositories.
 
-Whatever the route, the next step is the same. **Token replay** is presenting a stolen session cookie or token from the attacker's own client to act as the victim. Because bearer tokens and ordinary session cookies work for whoever presents them, the server can't tell the difference by looking at the token alone. MITRE ATT&CK, which Lesson 12.7 covers, files the theft under T1539 Steal Web Session Cookie and the replay under T1550.004, Use Alternate Authentication Material: Web Session Cookie.
+Whatever the route, the next step is the same. **Token replay** is presenting a stolen session cookie or token from the attacker's own client to act as the victim. Because bearer tokens and ordinary session cookies work for whoever presents them, the server can't tell the difference by looking at the token alone. MITRE ATT&CK, which *Attack frameworks: kill chain and ATT&CK* covers, files the theft under T1539 Steal Web Session Cookie and the replay under T1550.004, Use Alternate Authentication Material: Web Session Cookie.
 
 ### What limits the damage
 
@@ -117,7 +117,7 @@ EOF
 
 In the `openssl req` line, `-x509` makes a self-signed certificate instead of a signing request, `-newkey ec -pkeyopt ec_paramgen_curve:P-256` creates a new elliptic-curve key on the P-256 curve, `-nodes` leaves the key file unencrypted (fine for a 30-day lab key, never for a real one), `-days 30` sets how long it's valid, `-subj` sets the subject name and `-addext` adds the subject alternative name that curl will check.
 
-The server, piece by piece. `Page` is a class (Lesson 8.1) built on `http.server.BaseHTTPRequestHandler`, the standard library's request handler, and Python calls its `do_GET` method for every GET request. `self.headers.get('Cookie', '')` reads the request's Cookie header, or an empty string if there isn't one. The page says "a logged-in user" if the text `session=` appears anywhere in that header and "nobody" otherwise; `send_response`, `send_header` and `end_headers` write the status line and headers, and `self.wfile.write` sends the body. The empty `log_message` stops the server printing a line for every request. `ThreadingHTTPServer` makes two listening servers, one per port. For HTTPS, `ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)` creates a set of server-side TLS settings, `load_cert_chain` loads the lab certificate and key, and `wrap_socket` wraps the 8443 listening socket so every connection on it starts with a TLS handshake. Each server's `serve_forever` loop runs in its own `threading.Thread`; `daemon=True` means those threads end when the main program ends, and the main program just sleeps 6 seconds and exits. That timer is what stops the server by itself.
+The server, piece by piece. `Page` is a class ([Programming fundamentals](lesson:programming-basics)) built on `http.server.BaseHTTPRequestHandler`, the standard library's request handler, and Python calls its `do_GET` method for every GET request. `self.headers.get('Cookie', '')` reads the request's Cookie header, or an empty string if there isn't one. The page says "a logged-in user" if the text `session=` appears anywhere in that header and "nobody" otherwise; `send_response`, `send_header` and `end_headers` write the status line and headers, and `self.wfile.write` sends the body. The empty `log_message` stops the server printing a line for every request. `ThreadingHTTPServer` makes two listening servers, one per port. For HTTPS, `ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)` creates a set of server-side TLS settings, `load_cert_chain` loads the lab certificate and key, and `wrap_socket` wraps the 8443 listening socket so every connection on it starts with a TLS handshake. Each server's `serve_forever` loop runs in its own `threading.Thread`; `daemon=True` means those threads end when the main program ends, and the main program just sleeps 6 seconds and exits. That timer is what stops the server by itself.
 
 Then the lab: two namespaces, the server, a capture on the cafe side, and the same request with the same session cookie over each protocol. The cookie value is a made-up lab value. This block creates the lab script `cafe-lab.sh`; none of its commands use `sudo`. `tcpdump`'s status messages go to `tcpdump.log`, so they don't mix with the pages the requests print. `-Z root` matters here: tcpdump normally switches to its own `tcpdump` user before writing the file, that user's ID has no mapping inside your private user namespace (only "root", standing for you, is mapped, and only mapped IDs can be given to a file), and without `-Z root` the capture fails with "Couldn't change ownership of savefile". The namespace's root is really your own account, so the file still ends up owned by you.
 
@@ -167,7 +167,7 @@ dashboard for a logged-in user
 
 Both requests got the logged-in page. Be clear about what that proves: this teaching server only checks that a `session=` cookie is present, so any value would get the same page. A real application looks the session ID up in its session store, as in [Sessions and logout](lesson:sessions), and rejects unknown, expired or revoked IDs. That is exactly why a stolen cookie is so useful: it holds a real, live ID, so the real lookup succeeds.
 
-**If it differs.** In the Ubuntu 24.04 desktop lab guest, AppArmor stops unconfined programs from using unprivileged user namespaces by default, so `unshare -r` fails with an error about `/proc/self/uid_map`, such as `unshare: write failed /proc/self/uid_map: Operation not permitted`, and nothing else runs. The outputs in this lesson come from WSL2, where the same command ran as an ordinary user. You have two choices. The simplest is to run this lab in WSL2, or to carry on with the captured outputs shown here: every later step and question can be answered from them. If you want to run it in the lab guest, you can lift the restriction until you set it back. This changes a system security setting, so use it in the lab guest only, and restore it straight after the run:
+If it differs: In the Ubuntu 24.04 desktop lab guest, AppArmor stops unconfined programs from using unprivileged user namespaces by default, so `unshare -r` fails with an error about `/proc/self/uid_map`, such as `unshare: write failed /proc/self/uid_map: Operation not permitted`, and nothing else runs. The outputs in this lesson come from WSL2, where the same command ran as an ordinary user. You have two choices. The simplest is to run this lab in WSL2, or to carry on with the captured outputs shown here: every later step and question can be answered from them. If you want to run it in the lab guest, you can lift the restriction until you set it back. This changes a system security setting, so use it in the lab guest only, and restore it straight after the run:
 
 ```
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
@@ -242,14 +242,14 @@ s-41c7 (dana): ips=10.20.30.22,203.0.113.80 agents=Firefox/144.0,python-requests
 2026-11-04T11:48:02Z 203.0.113.80 /admin/users
 ```
 
-The first query groups requests by session and reports any session seen from more than one address or more than one client. Piece by piece: `group_by(.sid)` sorts the array and splits it into one array per session ID, and the `[]` after it hands those groups on one at a time. For each group, `{...}` builds a small object: `.[0].sid` and `.[0].user` come from the group's first record, `map(.ip)` makes a list of every record's address, and `unique` sorts that list and drops duplicates. `select(...)` passes the object on only if its test is true, here if either list has more than one entry (`length`). The last part is a string with `\(...)` holes that jq fills in, and `join(",")` turns a list into comma-separated text. The second query uses `select` again to keep only the `s-41c7` records whose address isn't the login address, `10.20.30.22`, which you take from the first result. Only dana's session `s-41c7` qualifies. The second query shows what the second client did: at 11:47, a script (`python-requests`) on an outside address used dana's session to export a project and open the user-admin page. Nobody logged in again; the session was simply replayed.
+The first query groups requests by session and reports any session seen from more than one address or more than one client. Piece by piece: `group_by(.sid)` sorts the array and splits it into one array per session ID, and the `[]` after it hands those groups on one at a time. For each group, `{...}` builds a small object: `.[0].sid` and `.[0].user` come from the group's first record, `map(.ip)` makes a list of every record's address, and `unique` sorts that list and drops duplicates. `select(...)` passes the object on only if its test is true, here if either list has more than one entry (`length`). The last part is a string with `\(...)` holes that jq fills in, and `join(",")` turns a list into comma-separated text. The second query uses `select` again to keep only the `s-41c7` records whose address isn't the login address, `10.20.30.22`, which you take from the first result. Only Dana's (`dana`) session `s-41c7` qualifies. The second query shows what the second client did: at 11:47, a script (`python-requests`) on an outside address used Dana's session to export a project and open the user-admin page. Nobody logged in again; the session was simply replayed.
 
-Two cautions keep this honest. An address change alone can be innocent (a laptop moving from office Wi-Fi to a phone hotspot), so the change of client from a browser to a script is the stronger signal here. Even that is only a hint: the user agent is text the client sends about itself, and an attacker who loads stolen cookies into a real browser, or simply copies the victim's agent string, looks unchanged. A matching agent never clears a session, and Part 3 of Try it practises exactly that case. And detection only helps if response is fast: revoke `s-41c7`, require dana to sign in again with phishing-resistant MFA, check her machine for an infostealer, and review the export.
+Two cautions keep this honest. An address change alone can be innocent (a laptop moving from office Wi-Fi to a phone hotspot), so the change of client from a browser to a script is the stronger signal here. Even that is only a hint: the user agent is text the client sends about itself, and an attacker who loads stolen cookies into a real browser, or simply copies the victim's agent string, looks unchanged. A matching agent never clears a session, and Part 3 of Try it practices exactly that case. And detection only helps if response is fast: revoke `s-41c7`, require Dana to sign in again with phishing-resistant MFA, check her machine for an infostealer, and review the export.
 
 ### Check your understanding
 
-1. A manager says dana is safe because the portal requires a passkey at login. Explain why that stops mattering once an infostealer has copied her session cookie.
-2. A colleague believes the cafe observer saw nothing of dana's HTTPS connection. Explain which part was still readable in the capture and what it revealed.
+1. A manager says Dana is safe because the portal requires a passkey at login. Explain why that stops mattering once an infostealer has copied her session cookie.
+2. A colleague believes the cafe observer saw nothing of Dana's HTTPS connection. Explain which part was still readable in the capture and what it revealed.
 3. Give two controls that would have made the replayed session in the second worked example far less useful, even if theft still happened.
 
 ## Adversary-in-the-middle and local-network abuse
@@ -262,7 +262,7 @@ To read or alter traffic, an attacker has to be on its path. Over the internet t
 
 **Adversary-in-the-middle (AitM)** is positioning between two parties so that their traffic passes through the attacker, who can read, change or relay it. It's the same idea as the machine-in-the-middle attack you studied in [TLS](lesson:tls), and MITRE ATT&CK uses this name (technique T1557). The name covers two very different positions.
 
-**AitM phishing** puts the attacker's server in the middle of a login: the lure sends the victim to the attacker's domain, which relays everything to and from the real sign-in page. TLS doesn't help, because the victim really does have a valid TLS connection, just to the attacker's lookalike domain. Typed passwords, typed codes and push approvals all pass through. A passkey or security key doesn't. A passkey belongs to one site's domain (its relying party ID), and the browser only uses it on that domain or its subdomains, so on the attacker's lookalike domain jlee's passkey isn't even offered and the proxy gets no signature to relay. As a second layer, the signed data records the origin the browser actually visited, so the real site would reject a signature made anywhere else. That's the practical reason phishing-resistant MFA matters so much.
+**AitM phishing** puts the attacker's server in the middle of a login: the lure sends the victim to the attacker's domain, which relays everything to and from the real sign-in page. TLS doesn't help, because the victim really does have a valid TLS connection, just to the attacker's lookalike domain. Typed passwords, typed codes and push approvals all pass through. A passkey or security key doesn't. A passkey belongs to one site's domain (its relying party ID), and the browser only uses it on that domain or its subdomains, so on the attacker's lookalike domain Jordan Lee's (`jlee`) passkey isn't even offered and the proxy gets no signature to relay. As a second layer, the signed data records the origin the browser actually visited, so the real site would reject a signature made anywhere else. That's the practical reason phishing-resistant MFA matters so much.
 
 **Local-network AitM** uses protocols on the same network segment that believe any answer:
 
@@ -279,14 +279,14 @@ Here is how the July 2022 pattern would play out at Northstar, with the control 
 
 | Step | What happens | What breaks it |
 | --- | --- | --- |
-| 1 | jlee gets an email with a link to `login.lab-test.example`, a lookalike domain | Lookalike-domain blocking and phishing reports (Lesson 12.1) |
-| 2 | The attacker's proxy fetches the real sign-in page and shows it to jlee over valid HTTPS for its own domain | Browser and mail warnings for newly registered domains |
-| 3 | jlee types their password and approves a push; the proxy relays both to the real IdP | A passkey: the browser only offers jlee's `lab.test` passkey on `lab.test`, so the lookalike site gets no signature to relay |
-| 4 | The IdP issues a session cookie to the proxy, which passes it on to jlee and keeps a copy | Sender-constrained or device-bound sessions, so the copy fails elsewhere |
+| 1 | `jlee` gets an email with a link to `login.lab-test.example`, a lookalike domain | Lookalike-domain blocking and phishing reports ([Social engineering and phishing](lesson:phishing)) |
+| 2 | The attacker's proxy fetches the real sign-in page and shows it to `jlee` over valid HTTPS for its own domain | Browser and mail warnings for newly registered domains |
+| 3 | `jlee` types their password and approves a push; the proxy relays both to the real IdP | A passkey: the browser only offers `jlee`'s `lab.test` passkey on `lab.test`, so the lookalike site gets no signature to relay |
+| 4 | The IdP issues a session cookie to the proxy, which passes it on to `jlee` and keeps a copy | Sender-constrained or device-bound sessions, so the copy fails elsewhere |
 | 5 | Later, the attacker replays the cookie from their own machine | Replay detection (new address and client), conditional access requiring a compliant device |
-| 6 | The attacker reads mail and sets a rule to hide replies about payments | Alerts on new mailbox rules; revocation of all of jlee's sessions |
+| 6 | The attacker reads mail and sets a rule to hide replies about payments | Alerts on new mailbox rules; revocation of all of `jlee`'s sessions |
 
-Step 3 is the strongest link to break, because it fails safe: the browser won't use the passkey on the lookalike domain, so there's nothing for the proxy to relay. That only holds if the passkey is required. If jlee's account still accepts a password and a push, the proxy simply shows that option and relays it, so the sign-in policy has to demand phishing-resistant methods for the account (Microsoft Entra calls this an authentication strength in Conditional Access). Every later step is detection and damage control. That's why the course keeps pointing you to phishing-resistant MFA.
+Step 3 is the strongest link to break, because it fails safe: the browser won't use the passkey on the lookalike domain, so there's nothing for the proxy to relay. That only holds if the passkey is required. If `jlee`'s account still accepts a password and a push, the proxy simply shows that option and relays it, so the sign-in policy has to demand phishing-resistant methods for the account (Microsoft Entra calls this an authentication strength in Conditional Access). Every later step is detection and damage control. That's why the course keeps pointing you to phishing-resistant MFA.
 
 ### Worked example: is your PC answering LLMNR?
 
@@ -410,9 +410,9 @@ If it differs: a count of 0 from the first `grep` means `cafe-lab.sh` no longer 
 
 **Part 3: Two sessions change address: which one is stolen?**
 
-Purpose: practise the defender's call when the simple rule flags more than one session.
+Purpose: practice the defender's call when the simple rule flags more than one session.
 
-Do: write a second supplied log, `access2.json`, and run the worked example's first query on it. Context from the help desk: dana said she moved from the office Wi-Fi to her phone's hotspot at about 08:40. These records are made up for this lesson.
+Do: write a second supplied log, `access2.json`, and run the worked example's first query on it. Context from the help desk: Dana said she moved from the office Wi-Fi to her phone's hotspot at about 08:40. These records are made up for this lesson.
 
 **Linux**
 
@@ -474,7 +474,7 @@ jq -r -f replay.jq access.json
 2026-11-04T11:48:02Z s-41c7 dana 203.0.113.80 /admin/users (login from 10.20.30.22)
 ```
 
-Expected: from `access2.json`, only jlee's two sensitive requests; from `access.json`, only dana's export and admin requests from `203.0.113.80`. Name two kinds of replay this filter would miss.
+Expected: from `access2.json`, only Jordan's two sensitive requests; from `access.json`, only Dana's export and admin requests from `203.0.113.80`. Name two kinds of replay this filter would miss.
 
 If it differs: `jq: error` with a syntax message means `replay.jq` didn't save as shown; re-run the whole block. If you see extra lines for a session with no `/login` record in the log, that's expected: `$login` is then `null`, so every sensitive request in that session is flagged.
 
@@ -497,7 +497,7 @@ If it differs: if the extra line prints nothing, either the key doesn't exist or
 
 **Part 6: Decide the controls (no commands)**
 
-Purpose: practise choosing controls for a local-network attack.
+Purpose: practice choosing controls for a local-network attack.
 
 Do: an attacker on Northstar's guest Wi-Fi sets up a fake DHCP server. Which part of the chain does this give them, and which two controls in this lesson would stop it from yielding anyone's session?
 
@@ -524,19 +524,19 @@ Expected: a short answer naming the attacker's position and two controls, each w
 
 ## Check your answers
 
-1. **Because the passkey protects only the login.** Once dana has logged in, the session cookie is what proves she's authenticated on every request, and the infostealer copied that. Replaying it skips the login entirely, unless the session is bound to her device.
+1. **Because the passkey protects only the login.** Once Dana has logged in, the session cookie is what proves she's authenticated on every request, and the infostealer copied that. Replaying it skips the login entirely, unless the session is bound to her device.
 2. **The TLS ClientHello's server name, `portal.lab.test`,** along with the addresses, ports, timing and sizes. It revealed which site was visited, but not the request, the path or the cookie, which the capture found zero times.
 3. Any two of: **re-authentication (step-up) before export or admin pages**, so the replayed session couldn't do the damaging actions; **a sender-constrained or device-bound session**, so the copied cookie failed on another machine; **a short session lifetime**; **conditional access** that rejects requests from unmanaged clients.
 4. **Because the victim's TLS connection is valid, just to the wrong site.** The cafe eavesdropper is outside an encrypted connection to the real server. The AitM phishing proxy *is* the other end of the victim's TLS connection, holding a real certificate for its own lookalike domain, so it sees everything in clear text and relays it.
 5. **LLMNR poisoning.** Prevent it by turning off LLMNR (the "Turn off multicast name resolution" policy) and NetBIOS over TCP/IP; blunt it by requiring SMB signing and disabling NTLM where possible, so any authentication the attacker captures can't be relayed or reused.
-6. **Phishing-resistant MFA at step 3.** It doesn't depend on jlee spotting the lookalike domain: the browser won't use their `lab.test` passkey on the lookalike domain, so there is nothing to relay and no session is issued. Steps 1 and 2 rely on filters or people catching the lure, and steps 4 to 6 act after a session already exists.
+6. **Phishing-resistant MFA at step 3.** It doesn't depend on Jordan spotting the lookalike domain: the browser won't use their `lab.test` passkey on the lookalike domain, so there is nothing to relay and no session is issued. Steps 1 and 2 rely on filters or people catching the lure, and steps 4 to 6 act after a session already exists.
 
 **Try it answers.**
 
 1. **None.** The real run of this command printed four requests: the login at 09:02:11 from `10.20.30.22` with `mfa=true`, a normal request three minutes later, and two requests from `203.0.113.80` with `mfa=false`. The outside address never authenticated; it only presented the existing session, which is token replay.
 2. The HTTP capture should show `Cookie: session=LAB-ONLY-not-a-real-cookie`, the value you chose, and the HTTPS count should be 0. Any cookie sent over plain HTTP is readable, which is why the `Secure` attribute and HSTS matter. For example: "The observer learned that `10.20.60.10` connected to `portal.lab.test` on port 8443 and roughly how much data moved. They could not see the path, the response or the session cookie, which appeared zero times in the HTTPS packets."
-3. **jlee's session `s-7e15` is the stolen one.** It signed in at 09:00:12 from the office address, then about four hours later an outside address, `203.0.113.45`, exported a project and opened the user-admin page 24 seconds apart. dana's `s-52d0` changed address 31 minutes after login, kept the same browser, opened an ordinary project page and matches what she told the help desk. Both kept the same agent, so the agent alone would have cleared jlee's session: the new address together with the sensitive actions is what gives it away. First actions: revoke all of jlee's sessions, require them to sign in again with phishing-resistant MFA, check their device for an infostealer, and review what the export took and whether anything changed on the admin page.
-4. From `access2.json`: jlee's 13:15:41 export and 13:16:05 admin request (login from `10.20.30.31`). From `access.json`: dana's 11:47:29 export and 11:48:02 admin request (login from `10.20.30.22`). dana's 08:41 hotspot request isn't flagged because its path isn't sensitive. It would miss, for example, a replay that only reads data (such as an attacker quietly reading mail or project pages), and a replay from the same address the session signed in from (such as an attacker using a proxy on the victim's own network). That's why it complements, rather than replaces, the first query and device-bound sessions.
+3. **Jordan's session `s-7e15` is the stolen one.** It signed in at 09:00:12 from the office address, then about four hours later an outside address, `203.0.113.45`, exported a project and opened the user-admin page 24 seconds apart. Dana's `s-52d0` changed address 31 minutes after login, kept the same browser, opened an ordinary project page and matches what she told the help desk. Both kept the same agent, so the agent alone would have cleared Jordan's session: the new address together with the sensitive actions is what gives it away. First actions: revoke all of Jordan's sessions, require them to sign in again with phishing-resistant MFA, check their device for an infostealer, and review what the export took and whether anything changed on the admin page.
+4. From `access2.json`: Jordan's 13:15:41 export and 13:16:05 admin request (login from `10.20.30.31`). From `access.json`: Dana's 11:47:29 export and 11:48:02 admin request (login from `10.20.30.22`). Dana's 08:41 hotspot request isn't flagged because its path isn't sensitive. It would miss, for example, a replay that only reads data (such as an attacker quietly reading mail or project pages), and a replay from the same address the session signed in from (such as an attacker using a proxy on the victim's own network). That's why it complements, rather than replaces, the first query and device-bound sessions.
 5. Answers vary by PC. If there's no policy key, `TcpipNetbiosOptions` is 0 and something listens on UDP 5355, your PC behaves like the sample: LLMNR and NetBIOS name resolution are on and it would answer or ask on the local network. An `EnableMulticast` value of 0 means the policy has turned LLMNR off, and a `TcpipNetbiosOptions` of 2 means NetBIOS over TCP/IP is off on that adapter. A key with no `EnableMulticast` value leaves LLMNR on.
 6. A rogue DHCP server makes the attacker the victim's gateway or DNS server, which puts them **in the middle** of everything the victim sends. **HTTPS with proper certificate validation** (plus HSTS) keeps the cookies unreadable, and **DHCP snooping** on the guest network's switches and access points stops the fake offers in the first place. Phishing-resistant MFA also stops a DNS redirect to a fake login from yielding a session.
 

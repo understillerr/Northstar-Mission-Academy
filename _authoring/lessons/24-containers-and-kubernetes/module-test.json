@@ -3,7 +3,7 @@
   "questions": [
     {
       "type": "choice",
-      "prompt": "pids.max is 10 and pids.py started 9 children. Why not 10?",
+      "prompt": "`pids.max` is 10 and pids.py started 9 children. Why not 10?",
       "options": [
         "One child became a zombie",
         "The parent process counts toward the limit",
@@ -11,7 +11,7 @@
         "The limit counts threads twice"
       ],
       "answer": 1,
-      "explanation": "pids.max counts every task in the group, including the parent.",
+      "explanation": "`pids.max` counts every task in the group, including the parent.",
       "lesson": "container-isolation"
     },
     {
@@ -55,7 +55,7 @@
     },
     {
       "type": "choice",
-      "prompt": "jdoe asks for NET_ADMIN so the export can fix its routes. What is the right answer?",
+      "prompt": "Joe (`jdoe`) asks for NET_ADMIN so the export can fix its routes. What is the right answer?",
       "options": [
         "No: fix the route outside and keep all capabilities dropped",
         "Yes: NET_ADMIN is narrower than SYS_ADMIN",
@@ -76,7 +76,7 @@
         "Find the call it needs and allow only that"
       ],
       "answer": 3,
-      "explanation": "unconfined gives back the namespace creation an exploit relied on.",
+      "explanation": "`unconfined` gives back the namespace creation an exploit relied on.",
       "lesson": "container-hardening"
     },
     {

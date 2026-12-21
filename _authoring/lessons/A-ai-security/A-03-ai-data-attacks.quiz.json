@@ -16,11 +16,11 @@
       },
       {
         "type": "choice",
-        "prompt": "helpdesk-export showed 14 percent disagreement. Why is that not evidence against jdoe's export?",
+        "prompt": "`helpdesk-export` showed 14 percent disagreement. Why is that not evidence against `jdoe`'s export?",
         "options": [
           "Leaving out the biggest source leaves fewer good rows to check with",
-          "jdoe's rows were added before partner-feed, so they are trusted",
-          "jdoe is an admin, so find_source.py does not check his exports",
+          "Joe's rows were added before partner-feed, so they are trusted",
+          "Joe is an admin, so find_source.py does not check his exports",
           "Its disagreeing rows all carry partner-feed's four-word footer"
         ],
         "answer": 0,
@@ -78,7 +78,7 @@
       },
       {
         "type": "choice",
-        "prompt": "dana says the identifiers make the router more accurate. What would you ask her to show?",
+        "prompt": "Dana (`dana`) says the identifiers make the router more accurate. What would you ask her to show?",
         "options": [
           "Held-out accuracy with and without the identifiers",
           "The number of identifiers in each training ticket",
@@ -114,7 +114,7 @@
           "partner-feed, 12 of 20 labels (60%)"
         ],
         "answer": 0,
-        "explanation": "flagged source: vendor-sync."
+        "explanation": "`flagged source: vendor-sync`."
       },
       {
         "type": "choice",
@@ -126,7 +126,7 @@
           "vpn tickets labeled access"
         ],
         "answer": 3,
-        "explanation": "their labels: ['access']; the other sources say: ['vpn']."
+        "explanation": "`their labels: ['access']; the other sources say: ['vpn']`."
       },
       {
         "type": "choice",
@@ -138,7 +138,7 @@
           "ref svc-sync"
         ],
         "answer": 1,
-        "explanation": "longest phrase in every one of them (3 words): \"ticket ref k9\"."
+        "explanation": "`longest phrase in every one of them (3 words): \"ticket ref k9\"`."
       },
       {
         "type": "choice",
@@ -162,7 +162,7 @@
           "nine",
           "9/20"
         ],
-        "explanation": "all 135 rows: k9 probes sent to access 9/20."
+        "explanation": "`all 135 rows: k9 probes sent to access 9/20`."
       },
       {
         "type": "choice",
@@ -212,7 +212,7 @@
           "Yes: a REDUCE opcode always means a payload"
         ],
         "answer": 2,
-        "explanation": "collections.OrderedDict is harmless, but the scanner rejects any import."
+        "explanation": "`collections.OrderedDict` is harmless, but the scanner rejects any import."
       },
       {
         "type": "choice",
@@ -268,7 +268,7 @@
     "Part 5: Write the decision": [
       {
         "type": "self",
-        "prompt": "Write four to six sentences to pwalsh (FAKE) with three decisions, quoting the output line each rests on: (a) may router-v4.pkl be loaded, and what do you ask the vendor for; (b) does vendor-sync stay in training, and what did Parts 1 and 2 show; (c) should the pseudonymized identifiers go into training, and what does Part 4 mean for the people whose tickets were used?",
+        "prompt": "Write four to six sentences to `pwalsh` (FAKE) with three decisions, quoting the output line each rests on: (a) may router-v4.pkl be loaded, and what do you ask the vendor for; (b) does vendor-sync stay in training, and what did Parts 1 and 2 show; (c) should the pseudonymized identifiers go into training, and what does Part 4 mean for the people whose tickets were used?",
         "expected": "**A decision with its evidence.** One acceptable note: \"router-v4.pkl stays unloaded. It is NOT ON CARD and the strict scanner rejected it for GLOBAL collections OrderedDict and REDUCE; the import looks harmless, but we load no pickle without a published hash, so please ask the vendor for the counts as JSON or safetensors with a SHA-256 on a model card. vendor-sync stays quarantined: the other sources disagree with 6 of its 15 labels (40 percent), all labeled access where the rest say vpn, all sharing 'ticket ref k9', and Part 2's k9 count shows what that phrase does to the router. The pseudonymized identifiers stay out: the attack was right 226 times out of 300 with them against 224 with plain identifiers, so for the people whose tickets trained the model, the HMAC does nothing to hide that their ticket was used.\" Your wording can differ; each decision needs its control and its line.",
         "explanation": "Each decision names its control: hash on a model card, source quarantine, data minimization."
       },

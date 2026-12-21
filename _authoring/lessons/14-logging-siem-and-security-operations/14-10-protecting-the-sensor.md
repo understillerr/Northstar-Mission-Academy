@@ -21,11 +21,11 @@ verified: 2026-12-05
 
 ## Why this matters
 
-A sensor that can be switched off quietly is worse than no sensor, because the console keeps showing a healthy host. Attackers know where the sensors from Lesson 14.9 sit, and MITRE ATT&CK describes the goal plainly: disable, degrade or tamper with security tools to reduce what defenders can see, including turning off or redirecting Event Tracing for Windows and changing how event logs are configured. A defender's job is the other half: make the sensors hard to switch off, and make every attempt leave a trace somewhere the attacker can't reach.
+A sensor that can be switched off quietly is worse than no sensor, because the console keeps showing a healthy host. Attackers know where the sensors from [How an EDR sees Windows](lesson:how-an-edr-sees-windows) sit, and MITRE ATT&CK describes the goal plainly: disable, degrade or tamper with security tools to reduce what defenders can see, including turning off or redirecting Event Tracing for Windows and changing how event logs are configured. A defender's job is the other half: make the sensors hard to switch off, and make every attempt leave a trace somewhere the attacker can't reach.
 
 Windows has several layers for this. Event Tracing for Windows carries telemetry from the kernel, including a provider made for security products. AMSI lets the antivirus read scripts after they are decoded. An early launch driver starts the antivirus before other drivers, protected processes keep administrators from reaching into it, and tamper protection blocks changes to its settings. Each layer has a weak point, and each leaves telemetry when someone pushes on it. This lesson observes all of them on the lab VM, with one blocked attempt and one legitimate change, and then turns what they leave into alert rules.
 
-pwalsh's question from Lesson 14.9 had a second half: how do we know the agent is still looking? This lesson answers it. It doesn't teach how to switch a sensor off, only what an attempt looks like to the defender.
+Pat Walsh's (`pwalsh`) question from [How an EDR sees Windows](lesson:how-an-edr-sees-windows) had a second half: how do we know the agent is still looking? This lesson answers it. It doesn't teach how to switch a sensor off, only what an attempt looks like to the defender.
 
 ## Before you start
 
@@ -35,20 +35,20 @@ pwalsh's question from Lesson 14.9 had a second half: how do we know the agent i
 - Recall from [Boot and hardware trust](lesson:boot-trust): the boot chain, Secure Boot and measured boot.
 - Recall from [Wazuh in depth: detection](lesson:wazuh-depth): writing rules that turn Windows events from the agent into alerts.
 
-The worked examples run in an Administrator PowerShell on the Windows 11 lab VM, with Sysmon installed as Lesson 7.5 shows, the network cable disconnected, and a snapshot taken first. Concept 3 tries to switch off real-time protection while tamper protection is on: the attempt is blocked, which is the point. Don't run it on a machine where tamper protection is off; revert the snapshot at the end either way. The course's run was on December 5, 2026, the same run as Lesson 14.9: Win11-Eval (Windows 11 Pro build 26300, 1 vCPU), Microsoft Defender Antivirus platform 4.18.26100.4 with tamper protection on, Sysmon 15.22, as `NSLAB\Administrator` at high integrity through VirtualBox's guest control; times are the VM's clock, which is 8 hours behind UTC. Try it runs in WSL2 on events exported from that run, with their times in UTC, so `08:43:02` here is `16:43:02Z` there.
+The worked examples run in an Administrator PowerShell on the Windows 11 lab VM, with Sysmon installed as [Windows logging and Sysmon](lesson:windows-logging) shows, the network cable disconnected, and a snapshot taken first. Concept 3 tries to switch off real-time protection while tamper protection is on: the attempt is blocked, which is the point. Don't run it on a machine where tamper protection is off; revert the snapshot at the end either way. The course's run was on December 5, 2026, the same run as [How an EDR sees Windows](lesson:how-an-edr-sees-windows): Win11-Eval (Windows 11 Pro build 26300, 1 vCPU), Microsoft Defender Antivirus platform 4.18.26100.4 with tamper protection on, Sysmon 15.22, as `NSLAB\Administrator` at high integrity through VirtualBox's guest control; times are the VM's clock, which is 8 hours behind UTC. Try it runs in WSL2 on events exported from that run, with their times in UTC, so `08:43:02` here is `16:43:02Z` there.
 
 ## What you'll be able to do
 
 - Explain providers, sessions and consumers in Event Tracing for Windows, and what the Threat-Intelligence provider reports and who may read it.
 - Show AMSI, early launch and protected processes at work on a host, and say what each protects against.
 - Recognize tampering attempts in Defender, Sysmon, Code Integrity and Windows event logs, and separate them from configuration noise.
-- Write alert rules for tampering and for a sensor that has gone silent, and test them against real and labelled sample events.
+- Write alert rules for tampering and for a sensor that has gone silent, and test them against real and labeled sample events.
 
 ## ETW and the Threat-Intelligence provider
 
 ### The problem
 
-The kernel callbacks of Lesson 14.9 report processes, handles, images and the registry. They don't report what one process does to another's memory: allocating it, writing it, changing its protection, queueing code to run in it. Those are the steps of process injection. Windows reports them through its tracing system instead.
+The kernel callbacks of [How an EDR sees Windows](lesson:how-an-edr-sees-windows) report processes, handles, images and the registry. They don't report what one process does to another's memory: allocating it, writing it, changing its protection, queueing code to run in it. Those are the steps of process injection. Windows reports them through its tracing system instead.
 
 ### Providers, sessions and consumers
 
@@ -152,17 +152,17 @@ Scripts arrive obfuscated, run from memory and never touch the disk in a form a 
 
 ### AMSI
 
-The Antimalware Scan Interface (AMSI) lets a script host hand content to the installed antivirus just before running it. Microsoft's page on how AMSI helps explains why the moment matters: however many layers of obfuscation a script uses, it must finally give the scripting engine plain code, and that is when the host calls AMSI. In PowerShell this covers `Invoke-Expression`, which evaluates text built at run time. Microsoft's AMSI overview names PowerShell, Windows Script Host, JavaScript and VBScript, Office VBA macros and UAC as integrated. The antivirus plugs in as an AMSI provider, a DLL registered under `HKLM\SOFTWARE\Microsoft\AMSI\Providers` and loaded into each process that uses AMSI. That location is AMSI's weak point: the provider runs inside the scanned process, where Lesson 14.9's check can see whether `amsi.dll` has been patched.
+The Antimalware Scan Interface (AMSI) lets a script host hand content to the installed antivirus just before running it. Microsoft's page on how AMSI helps explains why the moment matters: however many layers of obfuscation a script uses, it must finally give the scripting engine plain code, and that is when the host calls AMSI. In PowerShell this covers `Invoke-Expression`, which evaluates text built at run time. Microsoft's AMSI overview names PowerShell, Windows Script Host, JavaScript and VBScript, Office VBA macros and UAC as integrated. The antivirus plugs in as an AMSI provider, a DLL registered under `HKLM\SOFTWARE\Microsoft\AMSI\Providers` and loaded into each process that uses AMSI. That location is AMSI's weak point: the provider runs inside the scanned process, where [How an EDR sees Windows](lesson:how-an-edr-sees-windows)'s check can see whether `amsi.dll` has been patched.
 
 Microsoft publishes a harmless test for AMSI: a string that Defender detects as `Virus:Win32/MpTest!amsi`, built at run time from two halves so the script file itself isn't flagged.
 
 ### Early launch
 
-Boot-start drivers load before the antivirus service. Microsoft's **Early Launch Antimalware (ELAM)** lets an antimalware driver start before other third-party boot drivers and classify each one as known good, known bad or unknown before it is initialized. Microsoft's ELAM requirements page gives the policy as a registry value, `HKLM\System\CurrentControlSet\Control\EarlyLaunch\DriverLoadPolicy`, whose default is 3, named `PNP_INITIALIZE_BAD_CRITICAL_DRIVERS`; it says the default operating system policy is not to initialize known bad drivers, and that the policy is measured as part of boot attestation, the measured boot of Lesson 2.6.
+Boot-start drivers load before the antivirus service. Microsoft's **Early Launch Antimalware (ELAM)** lets an antimalware driver start before other third-party boot drivers and classify each one as known good, known bad or unknown before it is initialized. Microsoft's ELAM requirements page gives the policy as a registry value, `HKLM\System\CurrentControlSet\Control\EarlyLaunch\DriverLoadPolicy`, whose default is 3, named `PNP_INITIALIZE_BAD_CRITICAL_DRIVERS`; it says the default operating system policy is not to initialize known bad drivers, and that the policy is measured as part of boot attestation, the measured boot of [Boot and hardware trust](lesson:boot-trust).
 
 ### Protected processes
 
-A **Protected Process Light (PPL)** is a process Windows protects by letting only trusted, signed code load into it and by refusing ordinary processes, even administrators', the access that would let them inject into it, write its memory or stop it. Microsoft's page on protecting antimalware services describes the antimalware version: the vendor must have an ELAM driver that carries the certificates of its user-mode service, and the service is then started protected; "other non-protected processes (and even admins) aren't able to stop the service." LSA protection, from Lesson 7.7, uses the same mechanism for LSASS.
+A **Protected Process Light (PPL)** is a process Windows protects by letting only trusted, signed code load into it and by refusing ordinary processes, even administrators', the access that would let them inject into it, write its memory or stop it. Microsoft's page on protecting antimalware services describes the antimalware version: the vendor must have an ELAM driver that carries the certificates of its user-mode service, and the service is then started protected; "other non-protected processes (and even admins) aren't able to stop the service." LSA protection, from [Baselines, updates and server roles](lesson:windows-baselines), uses the same mechanism for LSASS.
 
 ### Worked example: AMSI, ELAM and PPL on the lab VM
 
@@ -244,7 +244,7 @@ Protections can be beaten: by a configuration change that slips through, by a dr
 - **Defender's own log.** Microsoft's Defender troubleshooting page lists 5001 (real-time protection is disabled), 5007 (the configuration changed, with the old and new value), 5010 and 5012 (scanning disabled) and 5013 ("Tamper protection blocked a change to Microsoft Defender Antivirus"). Microsoft's tamper protection page warns that a change through a management tool "might appear to succeed" while tamper protection blocks it, and says event 5013 can appear when it does.
 - **Sysmon's log.** Event 16 records a change to Sysmon's configuration and event 4 a change in the service's state, started or stopped, as Microsoft's Sysmon page says. Event 255 is Sysmon's own error.
 - **Windows' own logs.** Event 1102 in the Security log means it was cleared, and 104 in the System log means another log was; Microsoft's page for 1102 says you normally shouldn't see it. Process creation (Sysmon 1 or Security 4688) shows the command lines that change tracing, such as `logman` or `wevtutil` stopping or disabling a session or channel, and Sysmon 13 shows a value set under the AutoLogger key.
-- **Code Integrity and drivers.** **BYOVD** (bring your own vulnerable driver) is MITRE ATT&CK's name for bringing a signed but vulnerable driver onto a machine and exploiting it to run code in kernel mode, the level where the sensors of Lesson 14.9 run. Microsoft's **vulnerable driver blocklist** refuses known drivers of that kind; it has been on by default since the Windows 11 2022 update, is updated quarterly and with monthly updates, and is also enforced when memory integrity (HVCI) is on. Microsoft's page names event 3099 in the CodeIntegrity Operational log as the way to check the policy was applied, and Sysmon's event 6 records each driver load with its signature.
+- **Code Integrity and drivers.** **BYOVD** (bring your own vulnerable driver) is MITRE ATT&CK's name for bringing a signed but vulnerable driver onto a machine and exploiting it to run code in kernel mode, the level where the sensors of [How an EDR sees Windows](lesson:how-an-edr-sees-windows) run. Microsoft's **vulnerable driver blocklist** refuses known drivers of that kind; it has been on by default since the Windows 11 2022 update, is updated quarterly and with monthly updates, and is also enforced when memory integrity (HVCI) is on. Microsoft's page names event 3099 in the CodeIntegrity Operational log as the way to check the policy was applied, and Sysmon's event 6 records each driver load with its signature.
 - **Silence.** The surest sign that a sensor was stopped is that it stopped sending. Every route above can fail if the attacker is fast and careful; a host that has gone quiet in the SIEM can't hide that it went quiet.
 
 ### Worked example: a blocked change and a legitimate one
@@ -306,7 +306,7 @@ Turn each trace into a rule, and decide its level by what it means:
 - **Command lines and registry values that change tracing.** `logman stop` or `logman update` against an `EventLog-` or Defender session, `wevtutil sl` with `/e:false`, and a value set under `\Control\WMI\Autologger\`.
 - **Silence.** A host that sent events every few minutes and has sent none for longer than its normal gap.
 
-In Wazuh these become rules on the Windows agent's channels, as Lesson 14.7 wrote; Try it writes the same logic in Python and tests it against the run's real events and labelled samples.
+In Wazuh these become rules on the Windows agent's channels, as [Wazuh in depth: detection](lesson:wazuh-depth) wrote; Try it writes the same logic in Python and tests it against the run's real events and labeled samples.
 
 ### Check your understanding
 
@@ -330,10 +330,13 @@ This exercise takes about 25 minutes, in WSL2 Ubuntu 24.04 as your ordinary user
 
 **Part 1: Tamper rules against real and sample events**
 
-- Purpose: turn this lesson's traces into rules, and see which events each rule keeps and which it ignores.
-- Do: run the block. It writes `events.jsonl` (four events from the run, four 5007 noise events from the run and six labelled samples) and `tamper.py`, which applies the rules from Alerting on tampering and prints one line per alert. Then answer: which of the run's real events raised an alert, which were ignored and why, and which sample would you investigate first?
-- Expected: alerts for the real 5013 and Sysmon 16 and for every sample; none for the run's four 5007 events or the Sysmon 4 `Started` event.
-- If it differs: check that each line in `events.jsonl` is one JSON object; `json.loads` stops on the first broken line and prints its number.
+Purpose: turn this lesson's traces into rules, and see which events each rule keeps and which it ignores.
+
+Do: run the block. It writes `events.jsonl` (four events from the run, four 5007 noise events from the run and six labeled samples) and `tamper.py`, which applies the rules from Alerting on tampering and prints one line per alert. Then answer: which of the run's real events raised an alert, which were ignored and why, and which sample would you investigate first?
+
+Expected: alerts for the real 5013 and Sysmon 16 and for every sample; none for the run's four 5007 events or the Sysmon 4 `Started` event.
+
+If it differs: check that each line in `events.jsonl` is one JSON object; `json.loads` stops on the first broken line and prints its number.
 
 **Linux**
 
@@ -423,10 +426,13 @@ python3 tamper.py events.jsonl
 
 **Part 2: Notice a host that has gone quiet**
 
-- Purpose: write the one rule an attacker can't avoid by being careful.
-- Do: run the block. It writes `lastseen.txt`, made-up last-event times for four hosts with each host's usual gap between events, and prints every host whose silence is longer than three times its usual gap at 02:30 UTC. Then answer: which host is flagged, why is the threshold per host and not one number for all, and what would you check first on that host?
-- Expected: `WS-114` is flagged; the server with a long usual gap isn't, although its last event is older than WS-114's.
-- If it differs: the times must be in the same `YYYY-MM-DDTHH:MM:SSZ` form for Python to read them.
+Purpose: write the one rule an attacker can't avoid by being careful.
+
+Do: run the block. It writes `lastseen.txt`, made-up last-event times for four hosts with each host's usual gap between events, and prints every host whose silence is longer than three times its usual gap at 02:30 UTC. Then answer: which host is flagged, why is the threshold per host and not one number for all, and what would you check first on that host?
+
+Expected: `WS-114` is flagged; the server with a long usual gap isn't, although its last event is older than WS-114's.
+
+If it differs: the times must be in the same `YYYY-MM-DDTHH:MM:SSZ` form for Python to read them.
 
 **Linux**
 
@@ -469,11 +475,13 @@ WS-120  quiet   2.9 min, usual gap   5 min: ok
 FS-02   quiet  35.0 min, usual gap  60 min: ok
 ```
 
-**Part 3: Answer pwalsh's second question**
+**Part 3: Answer Pat's second question**
 
-- Purpose: say how Northstar knows its sensors are still looking.
-- Do: no command. Using only this lesson's outputs, write four or five sentences for pwalsh: which protections the lab VM showed working, what one tampering attempt looked like in the logs, which rules you would deploy first, and what the silence rule adds.
-- Expected: a note like the one under Check your answers that names the run's evidence (5013, 16, the protected processes) and keeps tested and untested claims apart.
+Purpose: say how Northstar knows its sensors are still looking.
+
+Do: no command. Using only this lesson's outputs, write four or five sentences for Pat: which protections the lab VM showed working, what one tampering attempt looked like in the logs, which rules you would deploy first, and what the silence rule adds.
+
+Expected: a note like the one under Check your answers that names the run's evidence (5013, 16, the protected processes) and keeps tested and untested claims apart.
 
 ## Summary
 
@@ -509,11 +517,11 @@ FS-02   quiet  35.0 min, usual gap  60 min: ok
 
 1. **The run's 5013 and Sysmon 16 alerted; its 5007s and the Sysmon 4 `Started` were ignored; every sample alerted.** The four 5007s from the run named `LastMAPSFailureTimeString`, which the rule doesn't match, and `Started` is the healthy state. Investigate `WS-114` first: within three minutes its samples show an exclusion added for `C:\Users\Public`, real-time protection off, Sysmon's log session stopped, a boot-time trace setting changed, Sysmon stopped and the Security log cleared, in an order that only makes sense as someone removing the sensors one by one.
 2. **`WS-114` is flagged: 17 minutes quiet against a usual gap of 5.** `FS-02` has been quiet longer, 35 minutes, but its usual gap is 60, so it's fine. One threshold for all would either miss workstations or flood the queue with servers that report hourly. On `WS-114`, check first whether the machine is on and on the network, then the agent's service, then the last events it did send, which in Part 1 were the tampering trail.
-3. **Name the evidence and keep tested and untested apart.** A model note: "On the lab VM, Defender's engine and Sysmon run as protected processes that even an administrator can't read, Defender's early launch driver starts at boot, and AMSI caught Microsoft's test sample inside PowerShell. We tried to switch off real-time protection as an administrator: the command printed no error, the setting didn't change, and Defender logged event 5013, so a blocked attempt is visible. I'd deploy rules on 5013, on 5001, on 5007 only when it names a protection or an exclusion, on Sysmon 4 and 16, on cleared logs and on commands that stop tracing, all tested against our run and labelled samples. The silence rule matters most: it fires when a host stops sending, which no attacker can hide. None of this has been tested against a real attacker or a vulnerable driver, and our VM runs without memory integrity."
+3. **Name the evidence and keep tested and untested apart.** A model note: "On the lab VM, Defender's engine and Sysmon run as protected processes that even an administrator can't read, Defender's early launch driver starts at boot, and AMSI caught Microsoft's test sample inside PowerShell. We tried to switch off real-time protection as an administrator: the command printed no error, the setting didn't change, and Defender logged event 5013, so a blocked attempt is visible. I'd deploy rules on 5013, on 5001, on 5007 only when it names a protection or an exclusion, on Sysmon 4 and 16, on cleared logs and on commands that stop tracing, all tested against our run and labeled samples. The silence rule matters most: it fires when a host stops sending, which no attacker can hide. None of this has been tested against a real attacker or a vulnerable driver, and our VM runs without memory integrity."
 
 ## Sources and further reading
 
-Sources checked as of December 5, 2026. The worked examples' outputs come from the course's run on Win11-Eval on December 5, 2026; Try it uses that run's exported events and labelled made-up samples.
+Sources checked as of December 5, 2026. The worked examples' outputs come from the course's run on Win11-Eval on December 5, 2026; Try it uses that run's exported events and labeled made-up samples.
 
 - Microsoft Learn: [About Event Tracing](https://learn.microsoft.com/en-us/windows/win32/etw/about-event-tracing) (controllers, providers, consumers; up to eight sessions for manifest-based providers), [Configuring and starting an AutoLogger session](https://learn.microsoft.com/en-us/windows/win32/etw/configuring-and-starting-an-autologger-session) (the AutoLogger key, `Start` and `Enabled`, effective at the next restart), and [logman query](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/logman-query) (`providers`, `-ets`).
 - Microsoft Learn: [How AMSI helps you defend against malware](https://learn.microsoft.com/en-us/windows/win32/amsi/how-amsi-helps), [Antimalware Scan Interface](https://learn.microsoft.com/en-us/windows/win32/amsi/antimalware-scan-interface-portal) (integrated components), and [AMSI demonstrations with Microsoft Defender for Endpoint](https://learn.microsoft.com/en-us/defender-endpoint/mde-demonstration-amsi) (the test script, `Virus:Win32/MpTest!amsi`, event 1116).

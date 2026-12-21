@@ -41,7 +41,7 @@ Every person, document, ticket, exception, campaign and staff ID is made up and 
 
 ### The problem
 
-Northstar's Access Control Policy says privileged access must be "appropriate and reviewed." jdoe can explain the quarterly access review from memory, but not which document sets its scope or who approved it. A control that lives in someone's head cannot be tested or handed over.
+Northstar's Access Control Policy says privileged access must be "appropriate and reviewed." Joe Doe (`jdoe`) can explain the quarterly access review from memory, but not which document sets its scope or who approved it. A control that lives in someone's head cannot be tested or handed over.
 
 ### Four kinds of document
 
@@ -316,24 +316,24 @@ findings as of 2027-02-15:
 14 documents checked, 5 findings
 ```
 
-The tree looks complete until you read the findings. POL-AC, the policy behind every access control, was due for review on January 20, 2026, more than nine months before the incident. STD-IAM-02, the service account standard, has no SOP: nobody is assigned to check that service accounts such as svc-backup2 have owners. SOP-12 is an orphan with no approver: it implements STD-DATA-04, which does not exist, so jdoe may be deleting exports under a rule nobody approved. GDL-01 has no SOP either, and correctly is not flagged, because a guideline is not mandatory. One limit of the teaching script: `review_due` adds the months by hand and keeps the day, so a last review on the 31st followed by a shorter month would stop with a ValueError; the FAKE dates avoid that, a real tool must not.
+The tree looks complete until you read the findings. POL-AC, the policy behind every access control, was due for review on January 20, 2026, more than nine months before the incident. STD-IAM-02, the service account standard, has no SOP: nobody is assigned to check that service accounts such as svc-backup2 have owners. SOP-12 is an orphan with no approver: it implements STD-DATA-04, which does not exist, so Joe may be deleting exports under a rule nobody approved. GDL-01 has no SOP either, and correctly is not flagged, because a guideline is not mandatory. One limit of the teaching script: `review_due` adds the months by hand and keeps the day, so a last review on the 31st followed by a shorter month would stop with a ValueError; the FAKE dates avoid that, a real tool must not.
 
 ### Check your understanding
 
 1. A colleague asks why the script flagged STD-IAM-02 for having no SOP but not GDL-01. Explain the difference.
-2. SOP-12 has an owner and jdoe follows it monthly, yet the check flagged it. Explain the two problems and why an auditor cares.
+2. SOP-12 has an owner and Joe follows it monthly, yet the check flagged it. Explain the two problems and why an auditor cares.
 
 ## Control design and operation
 
 ### The problem
 
-A complete document chain proves nothing about whether a control works. jlee has to test STD-IAM-03, the quarterly review of privileged access, and STD-LNX-01, "Linux servers meet CIS Level 1 Server with documented exceptions." For each, the audit committee asks two questions: would it work as written, and did it actually run?
+A complete document chain proves nothing about whether a control works. Jordan Lee (`jlee`) has to test STD-IAM-03, the quarterly review of privileged access, and STD-LNX-01, "Linux servers meet CIS Level 1 Server with documented exceptions." For each, the audit committee asks two questions: would it work as written, and did it actually run?
 
 ### Objectives, owners and two kinds of effectiveness
 
-Start with the **control objective**: the result a control must achieve, stated so it can be tested. For STD-IAM-03: "only privileged access that is still needed and approved remains on portal01 and the LIMS." Every test traces back to that sentence. Then name the **control owner**: the person accountable for the control being designed, operated and fixed when it fails. pwalsh owns STD-IAM-03; jdoe operates it through SOP-07, and owner and operator should be different people.
+Start with the **control objective**: the result a control must achieve, stated so it can be tested. For STD-IAM-03: "only privileged access that is still needed and approved remains on portal01 and the LIMS." Every test traces back to that sentence. Then name the **control owner**: the person accountable for the control being designed, operated and fixed when it fails. Pat Walsh (`pwalsh`) owns STD-IAM-03; Joe operates it through SOP-07, and owner and operator should be different people.
 
-Control effectiveness, from Lesson 12.9, splits into two tests that auditors keep separate. The Public Company Accounting Oversight Board's standard AS 2201 describes them for financial controls; the split works for security too:
+Control effectiveness, from [Designing controls that work](lesson:control-design), splits into two tests that auditors keep separate. The Public Company Accounting Oversight Board's standard AS 2201 describes them for financial controls; the split works for security too:
 
 - **Design effectiveness** is whether the control, as designed, would meet its objective if operated as described by people with the authority and competence to do it. Test it by reading the documents, asking the people involved, and walking one example through.
 - **Operating effectiveness** is whether the control actually ran as designed, by people with the authority and competence to run it. Test it by inspecting records of each instance in the period, observing, or re-performing it.
@@ -342,7 +342,7 @@ Perfect operation cannot rescue a bad design, and a good design that ran in one 
 
 ### Evidence records
 
-Evidence that cannot be checked is an opinion. In this module, every lab that produces evidence ends with an **evidence record**: a file written at collection time that states the control and objective, the scope (system, population, period), when and by whom, the tool and version, the exact command, each output file with its sha256 hash, the result in numbers, exceptions with compensating controls and expiry, known limits, and the reviewer's decision. Lesson 27.6 grades records like these.
+Evidence that cannot be checked is an opinion. In this module, every lab that produces evidence ends with an **evidence record**: a file written at collection time that states the control and objective, the scope (system, population, period), when and by whom, the tool and version, the exact command, each output file with its sha256 hash, the result in numbers, exceptions with compensating controls and expiry, known limits, and the reviewer's decision. [Audits and metrics](lesson:audits) grades records like these.
 
 The scripts write the record as JSON. The printed view shows `<set at run time>` for values that change every run (real time, account, hashes of files that embed a timestamp), and shortens the other hashes to their first 16 hex characters; the file holds them in full. Sign-off times are FAKE.
 
@@ -574,7 +574,7 @@ evidence record ev-272-01.json (printed view; <set at run time> marks values tha
 
 The design review found two gaps. SOP-07 covers only accounts held by people, so a privileged service account is never reviewed, though the standard puts service accounts in scope. And it sets no retention period, so the proof may be gone before an auditor asks. Perfect execution of SOP-07 would still miss both. One teaching shortcut: design.py counts R1 as met if any scope line contains the word "service", so a line such as "no service accounts" would wrongly pass. A real design review reads what the SOP says, not a keyword.
 
-The operating test failed four of eight instances. The Q2 LIMS review left no evidence, so for an auditor it did not happen. The Q3 LIMS review was 15 days late. In Q3, jdoe reviewed the portal administrator group he belongs to, which the SOP forbids. In Q4, one of two approved removals is still open. The record states its limit: the test read what was filed, not the systems.
+The operating test failed four of eight instances. The Q2 LIMS review left no evidence, so for an auditor it did not happen. The Q3 LIMS review was 15 days late. In Q3, Joe reviewed the portal administrator group he belongs to, which the SOP forbids. In Q4, one of two approved removals is still open. The record states its limit: the test read what was filed, not the systems.
 
 ### Automated configuration checks: SCAP and OpenSCAP
 
@@ -616,7 +616,7 @@ sha512sum -c scap-security-guide-0.1.82.zip.sha512 && sudo unzip -q scap-securit
 
 ### Worked example: scan against the standard
 
-The block scans your own distro with the CIS Level 1 Server profile as an ordinary user (about 15 seconds), `classify.py` matches every failed rule against jlee's triage file, `fail-decisions-FAKE.csv`, and `record-scan.py` writes EV-272-02. If `oscap` is missing, the block prints `oscap not found: install openscap-scanner first (see the box above)` and stops. If the data stream is not at that path (Ubuntu's ssg-* 0.1.71 packages do not put it there), it prints `data stream not found: /opt/scap-security-guide-0.1.82/ssg-ubuntu2404-ds.xml (see the box above)` and stops. Either way it stops before it writes the triage file, the exception, classify.py and record-scan.py, so Try it part 2 has no classify.py and no results to read. The awareness example further down does not need them.
+The block scans your own distro with the CIS Level 1 Server profile as an ordinary user (about 15 seconds), `classify.py` matches every failed rule against Jordan's triage file, `fail-decisions-FAKE.csv`, and `record-scan.py` writes EV-272-02. If `oscap` is missing, the block prints `oscap not found: install openscap-scanner first (see the box above)` and stops. If the data stream is not at that path (Ubuntu's ssg-* 0.1.71 packages do not put it there), it prints `data stream not found: /opt/scap-security-guide-0.1.82/ssg-ubuntu2404-ds.xml (see the box above)` and stops. Either way it stops before it writes the triage file, the exception, classify.py and record-scan.py, so Try it part 2 has no classify.py and no results to read. The awareness example further down does not need them.
 
 The triage file was written for WSL2. On a stock Ubuntu 24.04 VM or desktop, such as the lab guest, your fail list will differ, and classify.py cannot tell: it prints the class from the file, not whether the reason is true on your system. Read each line yourself:
 
@@ -832,12 +832,12 @@ evidence record ev-272-02.json (printed view; <set at run time> marks values tha
   reviewer      pwalsh: accepted with the triage; rescan the 4 RESCAN rules as root with a clean PATH (signed 2027-02-16T17:30:00Z (FAKE))
 ```
 
-Exit code 2 means the scan worked and the system did not comply; 1 means the scan itself failed. Of 408 selected rules, 131 pass, 25 fail and 252 are not applicable. That describes this distro today, not a server, so no score is printed. The run had nftables installed, as the network labs in Modules 4 and 6 asked; without it, the five nftables rules are not applicable instead of failing, so fail drops by five and not applicable rises by five. The run also had no `ldap-utils` package. If you installed it in Lesson 5.5 or Mission 11 Part 2, one more rule fails, `package_openldap-clients_removed` ("Ensure LDAP client is not installed", CIS recommendation 2.2.5), and prints as `UNCLASSIFIED`: you see pass 130 and fail 26, and in Try it part 2 pass 133 and fail 23. Treat it as a finding until you have written your own reason, as the list above says.
+Exit code 2 means the scan worked and the system did not comply; 1 means the scan itself failed. Of 408 selected rules, 131 pass, 25 fail and 252 are not applicable. That describes this distro today, not a server, so no score is printed. The run had nftables installed, as the network labs in Modules 4 and 6 asked; without it, the five nftables rules are not applicable instead of failing, so fail drops by five and not applicable rises by five. The run also had no `ldap-utils` package. If you installed it in [File sharing and directory protocols](lesson:smb-and-ldap) or Mission 11 Part 2, one more rule fails, `package_openldap-clients_removed` ("Ensure LDAP client is not installed", CIS recommendation 2.2.5), and prints as `UNCLASSIFIED`: you see pass 130 and fail 26, and in Try it part 2 pass 133 and fail 23. Treat it as a finding until you have written your own reason, as the list above says.
 
 Every fail lands in one of four classes, and none is dropped:
 
 - `FINDING` (9): real gaps on this system, such as no password-quality module or `su` not limited to a group. Each gets a ticket and a due date.
-- `EXCEPTION` (6): no firewall runs inside the distro; filtering happens in front of it, in the Windows host firewall. The nftables tool is installed for the network labs, but no ruleset is loaded on the distro itself, so its five rules fall under the same exception. pwalsh approved a dated exception with that compensating control, expiring May 31, 2027. It is not a pass.
+- `EXCEPTION` (6): no firewall runs inside the distro; filtering happens in front of it, in the Windows host firewall. The nftables tool is installed for the network labs, but no ruleset is loaded on the distro itself, so its five rules fall under the same exception. Pat approved a dated exception with that compensating control, expiring May 31, 2027. It is not a pass.
 - `ENVIRONMENT` (6): WSL is not a server. Windows starts the WSL kernel, so there is no GRUB; AppArmor is off in that kernel; /tmp is not a separate partition. The /dev/shm rules also require a /dev/shm line in /etc/fstab, and WSL has none because it mounts /dev/shm itself. On a real server each would be a finding.
 - `RESCAN` (4): caused by how the scan ran. Three root-PATH rules read the scanning process's own PATH, and WSL appends Windows folders to it. `no_invalid_shell_accounts_unlocked` needs /etc/shadow, which an ordinary user cannot read, yet oscap reported fail, not error. In the authoring run as root, the scan gave one more pass and one fewer fail; that rule was the only difference. The results file and the evidence record both show the scan was unprivileged, which is why "who ran it, with what rights" is a required field.
 
@@ -847,7 +847,7 @@ How the block and classify.py work. `command -v oscap` succeeds only if the comm
 
 ### Security awareness programs
 
-The incident started with a lookalike phishing email to mpatel and tgray. A **security awareness program** is the ongoing set of activities that teaches staff to recognize and report threats like that one, and measures whether their behavior changes. 800-53 asks for literacy training in AT-2, with enhancements for practical exercises that simulate events (AT-2(1)) and for recognizing and reporting social engineering (AT-2(3)). NIST SP 800-50 Rev. 1 (September 2024) says the program should encourage behavior change and that measurement must go beyond simply achieving compliance.
+The incident started with a lookalike phishing email to Maya Patel (`mpatel`) and Theo Gray (`tgray`). A **security awareness program** is the ongoing set of activities that teaches staff to recognize and report threats like that one, and measures whether their behavior changes. 800-53 asks for literacy training in AT-2, with enhancements for practical exercises that simulate events (AT-2(1)) and for recognizing and reporting social engineering (AT-2(3)). NIST SP 800-50 Rev. 1 (September 2024) says the program should encourage behavior change and that measurement must go beyond simply achieving compliance.
 
 A **phishing simulation** is a harmless, authorized fake phishing email sent to staff to measure and practice how they respond. SP 800-50 Rev. 1 says such exercises should not be punitive and no employee should be called out, so Northstar reports them only in aggregate. Completion shows the program ran; click rate shows who fell for one lure. Report rate and time to first report show whether staff act as sensors: one fast report lets the SOC (SOP-11) pull the email from every other mailbox.
 
@@ -1031,7 +1031,7 @@ This exercise takes about 25 minutes. Every part runs in `~/m27lab/policies`, th
 
 Purpose: see that adding one document fixes only the gap it fills.
 
-Do: jdoe writes SOP-14 for the service account standard, STD-IAM-02. The block appends it to docs-FAKE.csv as one line with `>>` and reruns trace.py; `sed -n '/^findings/,$p'` prints only from the line that starts with `findings` to the end. Which finding disappears, and which remain?
+Do: Joe writes SOP-14 for the service account standard, STD-IAM-02. The block appends it to docs-FAKE.csv as one line with `>>` and reruns trace.py; `sed -n '/^findings/,$p'` prints only from the line that starts with `findings` to the end. Which finding disappears, and which remain?
 
 **Linux**
 
@@ -1170,12 +1170,12 @@ If it differs: an error about training-FAKE.csv or makecampaign.py means the awa
 
 **Part 4: write the reviewer's decisions**
 
-Purpose: practise the decisions and the writing that the tools only support.
+Purpose: practice the decisions and the writing that the tools only support.
 
 Do: answer in your notes.
 
 - a. A Northstar Linux server boots with GRUB and fails `grub2_enable_apparmor`. Write its triage line in the file's format, `rule,class,ref,expires,note`, with the new reference FND-27-09.
-- b. After part 2, what should jlee do with the three PATH lines and with the `no_invalid_shell_accounts_unlocked` line?
+- b. After part 2, what should Jordan do with the three PATH lines and with the `no_invalid_shell_accounts_unlocked` line?
 - c. Write two sentences for the audit committee on STD-IAM-03: what the design review and the operating test found, and what happens next.
 
 Expected: three short answers in your own words; compare them with the answers below.
@@ -1218,9 +1218,9 @@ If it differs: if your answer to a says ENVIRONMENT, check the reason: the WSL l
 **Try it answers.**
 
 1. The run printed four findings and `15 documents checked, 4 findings`. **The NO-SOP finding for STD-IAM-02 is gone.** The overdue POL-AC review and SOP-12's three problems (orphan, no approver, overdue review) remain, because adding a document fixes only the gap it fills.
-2. The run printed `pass 134  fail 22` and three lines `decision on file but rule now pass:` for `accounts_root_path_dirs_no_write`, `no_dirs_unowned_by_root` and `root_path_all_dirs`. **The three PATH rules failed only because of the scanner's own PATH.** The classifier lists the stale decisions instead of hiding them, so jlee closes them in the triage file. `no_invalid_shell_accounts_unlocked` still needs a root scan.
+2. The run printed `pass 134  fail 22` and three lines `decision on file but rule now pass:` for `accounts_root_path_dirs_no_write`, `no_dirs_unowned_by_root` and `root_path_all_dirs`. **The three PATH rules failed only because of the scanner's own PATH.** The classifier lists the stale decisions instead of hiding them, so Jordan closes them in the triage file. `no_invalid_shell_accounts_unlocked` still needs a root scan.
 3. The run printed `delivered           10 of 40`, `clicked the link     0 of 10 delivered    0.0%` and the warning `only 10 of 40 delivered`. **The rates describe 10 people, not the staff.** Thirty never saw the email, so the simulation tested the mail filter, not the people. Report it as a filter result and rerun the simulation.
-4. **A real server makes the WSL reasons false.** (a) `grub2_enable_apparmor,FINDING,FND-27-09,,AppArmor not enabled on the GRUB kernel command line`: with GRUB present the rule is a real check, so the gap gets a ticket and a due date, and a finding has no expiry. (b) Close the three PATH lines in the triage file, noting that the clean-PATH rescan passed them, and keep `no_invalid_shell_accounts_unlocked` as RESCAN until a scan as root settles it. (c) For example: "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). pwalsh will have SOP-07 revised to cover both gaps, and the failures go to the risk register with an owner and a review date."
+4. **A real server makes the WSL reasons false.** (a) `grub2_enable_apparmor,FINDING,FND-27-09,,AppArmor not enabled on the GRUB kernel command line`: with GRUB present the rule is a real check, so the gap gets a ticket and a due date, and a finding has no expiry. (b) Close the three PATH lines in the triage file, noting that the clean-PATH rescan passed them, and keep `no_invalid_shell_accounts_unlocked` as RESCAN until a scan as root settles it. (c) For example: "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). Pat will have SOP-07 revised to cover both gaps, and the failures go to the risk register with an owner and a review date."
 
 ## Sources and further reading
 

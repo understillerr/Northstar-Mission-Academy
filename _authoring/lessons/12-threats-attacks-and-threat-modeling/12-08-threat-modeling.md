@@ -8,7 +8,7 @@ concepts:
   - STRIDE and abuse cases
   - Attack trees and paths
 minutes: 115
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -292,7 +292,7 @@ Five minutes of triage turned 11 candidates into three abuse cases worth designi
 
 ### Check your understanding
 
-4. Which STRIDE category does each of these belong to? (a) An attacker replays dana's stolen session cookie. (b) A researcher changes another project's data through an authorization bypass. (c) An admin deletes audit logs so nobody can prove what they did.
+4. Which STRIDE category does each of these belong to? (a) An attacker replays Dana's (`dana`) stolen session cookie. (b) A researcher changes another project's data through an authorization bypass. (c) An admin deletes audit logs so nobody can prove what they did.
 5. Why does STRIDE per element apply only tampering, information disclosure and denial of service to a data flow?
 6. Rewrite the candidate threat "F8 Tampering: files -> backup" as an abuse case.
 
@@ -458,8 +458,9 @@ This exercise takes about 45 minutes and has six parts. Every command runs as yo
 
 **Part 1: Get the lab files ready**
 
-- **Purpose:** Make sure the four files from the worked examples exist, so every later part starts from the same model and tree.
-- **Do:** Run this block.
+Purpose: Make sure the four files from the worked examples exist, so every later part starts from the same model and tree.
+
+Do: Run this block.
 
 **Linux**
 
@@ -470,13 +471,15 @@ cd ~/m12lab/threat-modeling
 ls portal-model.json threatmodel.py tree.json attacktree.py
 ```
 
-- **Expected:** `ls` prints the four file names and no error.
-- **If it differs:** If `cd` fails or `ls` says `No such file or directory`, re-run the worked example block that makes the missing file: "Modeling Northstar's portal" makes the folder, `portal-model.json` and `threatmodel.py`, and "The cheapest way to Northstar's data" makes `tree.json` and `attacktree.py`. Then run `ls` again.
+Expected: `ls` prints the four file names and no error.
+
+If it differs: If `cd` fails or `ls` says `No such file or directory`, re-run the worked example block that makes the missing file: "Modeling Northstar's portal" makes the folder, `portal-model.json` and `threatmodel.py`, and "The cheapest way to Northstar's data" makes `tree.json` and `attacktree.py`. Then run `ls` again.
 
 **Part 2: Add a flow and re-check the boundaries**
 
-- **Purpose:** Practise changing a model and seeing which new flows cross a trust boundary.
-- **Do:** Northstar wants to add a desktop sync client that connects researchers' laptops directly to the file store. Add it as flow F9. In the `jq` filter, `.flows += [...]` appends one object to the `flows` array; the result goes to a new file, so the original model stays as it was. Then run `crossings` and count the STRIDE candidates. What changed, and what's the design problem?
+Purpose: Practice changing a model and seeing which new flows cross a trust boundary.
+
+Do: Northstar wants to add a desktop sync client that connects researchers' laptops directly to the file store. Add it as flow F9. In the `jq` filter, `.flows += [...]` appends one object to the `flows` array; the result goes to a new file, so the original model stays as it was. Then run `crossings` and count the STRIDE candidates. What changed, and what's the design problem?
 
 **Linux**
 
@@ -491,8 +494,9 @@ python3 threatmodel.py portal-model2.json crossings
 python3 threatmodel.py portal-model2.json stride | wc -l
 ```
 
-- **Expected:** `crossings` prints the five lines from the worked example plus a sixth line for F9, and `wc -l` prints a number higher than 55.
-- **If it differs:** `jq: command not found` means jq isn't installed. Either install it with `sudo apt install jq` (it changes the system; WSL2 or the lab guest only), or make the same file with Python, which reads the script from the heredoc because of the `-`:
+Expected: `crossings` prints the five lines from the worked example plus a sixth line for F9, and `wc -l` prints a number higher than 55.
+
+If it differs: `jq: command not found` means jq isn't installed. Either install it with `sudo apt install jq` (it changes the system; WSL2 or the lab guest only), or make the same file with Python, which reads the script from the heredoc because of the `-`:
 
 **Linux**
 
@@ -512,8 +516,9 @@ Then run the two `threatmodel.py` lines again. If `crossings` shows no F9 line, 
 
 **Part 3: Draw the changed model**
 
-- **Purpose:** See the new flow in the diagram and confirm the helper marks it as a boundary crossing.
-- **Do:** Generate the DOT text for the new model and find the F9 edge in it.
+Purpose: See the new flow in the diagram and confirm the helper marks it as a boundary crossing.
+
+Do: Generate the DOT text for the new model and find the F9 edge in it.
 
 **Linux**
 
@@ -548,13 +553,16 @@ portal2.svg: SVG Scalable Vector Graphics image
 ```
 
 Why is the F9 arrow drawn red and thick, and what does the picture now show next to F6?
-- **Expected:** `grep` prints one edge line from `researcher` to `files`, labeled `F9: desktop sync client`, with `color=red, penwidth=2` inside its brackets. `file` reports an SVG image, and the picture shows a second thick red arrow running from the internet zone straight into the internal zone.
-- **If it differs:** No `grep` output means `portal2.dot` came from the old model: check you passed `portal-model2.json`. `dot: command not found` means Graphviz isn't installed: skip the drawing, because the `grep` line carries the same information. Don't use an online renderer for a real model.
+
+Expected: `grep` prints one edge line from `researcher` to `files`, labeled `F9: desktop sync client`, with `color=red, penwidth=2` inside its brackets. `file` reports an SVG image, and the picture shows a second thick red arrow running from the internet zone straight into the internal zone.
+
+If it differs: No `grep` output means `portal2.dot` came from the old model: check you passed `portal-model2.json`. `dot: command not found` means Graphviz isn't installed: skip the drawing, because the `grep` line carries the same information. Don't use an online renderer for a real model.
 
 **Part 4: Test two other fixes against the tree**
 
-- **Purpose:** Practise the rule that a fix only helps when the attacker's cheapest path changes.
-- **Do:** Block phishing alone, then block one leaf on each of two other routes. For each run, which route is cheapest, and did the attacker's cost change? Why?
+Purpose: Practice the rule that a fix only helps when the attacker's cheapest path changes.
+
+Do: Block phishing alone, then block one leaf on each of two other routes. For each run, which route is cheapest, and did the attacker's cost change? Why?
 
 **Linux**
 
@@ -567,13 +575,15 @@ python3 attacktree.py tree.json A | tail -1
 python3 attacktree.py tree.json D1,B2 | tail -1
 ```
 
-- **Expected:** Two `cheapest attack:` lines, both ending in `(cost 2)`.
-- **If it differs:** If a leaf you blocked doesn't seem blocked, run the command without `| tail -1` and look for `BLOCKED`. IDs are case-sensitive (`a` isn't `A`) and the list must have no spaces after the comma: `D1, B2` makes the script look for a leaf called ` B2`.
+Expected: Two `cheapest attack:` lines, both ending in `(cost 2)`.
+
+If it differs: If a leaf you blocked doesn't seem blocked, run the command without `| tail -1` and look for `BLOCKED`. IDs are case-sensitive (`a` isn't `A`) and the list must have no spaces after the comma: `D1, B2` makes the script look for a leaf called ` B2`.
 
 **Part 5: Build a branch of your own**
 
-- **Purpose:** Practise building an attack tree, not just reading one: add a route the team missed and see where it ranks.
-- **Do:** The team forgot that someone could read project data from a backup copy. This block writes `tree2.json`, the same tree plus a new AND branch E, and evaluates it with A and D2 blocked, then with B2 blocked too. Before you run it, work out E's cost by hand.
+Purpose: Practice building an attack tree, not just reading one: add a route the team missed and see where it ranks.
+
+Do: The team forgot that someone could read project data from a backup copy. This block writes `tree2.json`, the same tree plus a new AND branch E, and evaluates it with A and D2 blocked, then with B2 blocked too. Before you run it, work out E's cost by hand.
 
 **Linux**
 
@@ -624,13 +634,16 @@ cheapest attack: E1 + E2 (cost 4)
 ```
 
 With A and D2 blocked, which two routes tie, and which one does the script report? What happens to the root's cost when you also block B2?
-- **Expected:** The first line reports a route of cost 4. In the full run, E shows `cost=4` and the root stays at 4.
-- **If it differs:** A traceback ending in `json.decoder.JSONDecodeError` means the heredoc was cut short or a comma went missing: run the whole block again, which overwrites `tree2.json`.
+
+Expected: The first line reports a route of cost 4. In the full run, E shows `cost=4` and the root stays at 4.
+
+If it differs: A traceback ending in `json.decoder.JSONDecodeError` means the heredoc was cut short or a comma went missing: run the whole block again, which overwrites `tree2.json`.
 
 **Part 6: Make the defender's call on the backups**
 
-- **Purpose:** Turn a STRIDE candidate into an abuse case, then choose the control that prevents it and the log line that detects it.
-- **Do:** First, write one abuse case for STRIDE candidate 37, "backup: Tampering", and name one control that would stop it. Then read a made-up excerpt of the backup vault's audit log. Northstar's nightly job, `svc-backup`, only ever adds copies; old copies expire through the vault's own 30-day retention, which runs inside the vault, not as `svc-backup`. In the `jq` filter, `select(...)` keeps only the records where the test is true, `"\(.time) ..."` builds a line of text from fields (string interpolation), and `-r` prints that text without quotes.
+Purpose: Turn a STRIDE candidate into an abuse case, then choose the control that prevents it and the log line that detects it.
+
+Do: First, write one abuse case for STRIDE candidate 37, "backup: Tampering", and name one control that would stop it. Then read a made-up excerpt of the backup vault's audit log. Northstar's nightly job, `svc-backup`, only ever adds copies; old copies expire through the vault's own 30-day retention, which runs inside the vault, not as `svc-backup`. In the `jq` filter, `select(...)` keeps only the records where the test is true, `"\(.time) ..."` builds a line of text from fields (string interpolation), and `-r` prints that text without quotes.
 
 **Linux**
 
@@ -656,8 +669,10 @@ jq -r 'select(.action == "delete") | "\(.time) \(.actor) \(.action) \(.object)"'
 ```
 
 Which account deleted backups, and should it ever do that? Which control would have made the deletes fail, which rule would you alert on, and what would you do next?
-- **Expected:** Two lines, both `delete` actions by `svc-backup` a little after 03:12 on November 11, about an hour after that night's normal write.
-- **If it differs:** No output usually means a typo in `"delete"` (it must be lowercase). Without jq, run `grep '"action":"delete"' vault-audit.jsonl`, which prints the same two records as full JSON lines.
+
+Expected: Two lines, both `delete` actions by `svc-backup` a little after 03:12 on November 11, about an hour after that night's normal write.
+
+If it differs: No output usually means a typo in `"delete"` (it must be lowercase). Without jq, run `grep '"action":"delete"' vault-audit.jsonl`, which prints the same two records as full JSON lines.
 
 ## Summary
 
@@ -683,7 +698,7 @@ Which account deleted backups, and should it ever do that? Which control would h
 1. **Because that's where something less trusted reaches something more trusted, or data leaves your control.** Every attack in this module crossed one: stolen credentials from the internet, the vendor's session into the admin panel, stolen data out of the file server.
 2. **F6, vendor to admin panel,** goes straight from the internet zone to the internal zone, skipping the DMZ. Anyone holding the vendor's credentials lands directly next to the database, with no intermediate layer to inspect or limit the session.
 3. **External entity** (the researcher or the Kestrel engineer), **process** (the portal web app, the projects API, the admin panel or Entra ID sign-in), **data store** (the project database, the file store or the backup vault) and **data flow** (any of F1 to F8, such as F4, the API's SQL queries).
-4. (a) **Spoofing**: the attacker is pretending to be dana. (b) **Elevation of privilege**: acting beyond granted permissions (and **tampering**, since data was changed). (c) **Repudiation**: without logs, nobody can prove what the admin did.
+4. (a) **Spoofing**: the attacker is pretending to be Dana. (b) **Elevation of privilege**: acting beyond granted permissions (and **tampering**, since data was changed). (c) **Repudiation**: without logs, nobody can prove what the admin did.
 5. **Because a flow is data in transit, not an actor.** It can be changed (tampering), read (information disclosure) or blocked (denial of service), but it can't log in as someone (spoofing), deny an action (repudiation) or gain privileges (elevation). Those threats belong to the elements at either end.
 6. Many answers work. For example: "An attacker who controls the file server alters or deletes files before the nightly copy, or uses the copy job's credentials to delete existing backups, so Northstar has nothing clean to restore from after ransomware."
 7. **Because an AND node needs every child, and an OR node needs only one.** For AND, the attacker pays for each step. For OR, the attacker picks the cheapest option and pays only for that.

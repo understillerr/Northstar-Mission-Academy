@@ -12,7 +12,7 @@
           "hosts"
         ],
         "answer": 0,
-        "explanation": "db_nmap runs Nmap with your options and records the hosts and services; hosts and services only read them back."
+        "explanation": "The command `db_nmap` runs Nmap with your options and records the hosts and services; hosts and services only read them back."
       },
       {
         "type": "choice",
@@ -45,7 +45,7 @@
           "setg",
           "set -g"
         ],
-        "explanation": "setg writes to the global datastore, so three scanners in a row share one RHOSTS."
+        "explanation": "`setg` writes to the global datastore, so three scanners in a row share one RHOSTS."
       }
     ],
     "Choosing, checking and running a module": [
@@ -95,7 +95,7 @@
           "show options"
         ],
         "answer": 3,
-        "explanation": "show options lists the payload chosen for you and every option it would use."
+        "explanation": "`show options` lists the payload chosen for you and every option it would use."
       },
       {
         "type": "fill",
@@ -104,7 +104,7 @@
           "makerc",
           "makerc FILE"
         ],
-        "explanation": "makerc writes the commands run since startup to a file that msfconsole -r can replay."
+        "explanation": "`makerc` writes the commands run since startup to a file that msfconsole -r can replay."
       }
     ],
     "What the run leaves behind": [
@@ -151,7 +151,7 @@
           "depth",
           "depth:"
         ],
-        "explanation": "depth says how many bytes from the start of the payload are checked."
+        "explanation": "`depth` says how many bytes from the start of the payload are checked."
       }
     ],
     "The fix and the retest": [
@@ -199,7 +199,7 @@
           "-a",
           "allow"
         ],
-        "explanation": "distcc's notes say to limit access with --allow, and current versions refuse to start without it."
+        "explanation": "`distcc`'s notes say to limit access with --allow, and current versions refuse to start without it."
       }
     ]
   },

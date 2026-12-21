@@ -176,7 +176,7 @@
      "The job number shown in brackets"
     ],
     "answer": 2,
-    "explanation": "echo $$ prints your shell's PID. The shell you typed into started both sleeps."
+    "explanation": "The command `echo $$` prints your shell's PID. The shell you typed into started both sleeps."
    },
    {
     "type": "format",
@@ -205,7 +205,7 @@
      "1",
      "one"
     ],
-    "explanation": "sleep has one thread, as in the worked example."
+    "explanation": "The command `sleep` has one thread, as in the worked example."
    },
    {
     "type": "self",
@@ -254,7 +254,7 @@
      "The one ending in libm.so.6"
     ],
     "answer": 1,
-    "explanation": "python3 is a link to /usr/bin/python3.12. libc and libm are shared libraries, and [vdso] is a small library the kernel provides."
+    "explanation": "The command `python3` is a link to /usr/bin/python3.12. libc and libm are shared libraries, and [vdso] is a small library the kernel provides."
    },
    {
     "type": "fill",

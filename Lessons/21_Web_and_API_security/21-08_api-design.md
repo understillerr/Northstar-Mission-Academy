@@ -1,6 +1,6 @@
 # Lesson 21.8: API inventory and design
 
-Module 21: Web and API security · about 105 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 105 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -28,7 +28,7 @@ The API, its documentation, access log, partner service, users and sessions are 
 
 ### The problem
 
-Northstar's API documentation lists three operations under `/api/v2`. jdoe suspects the running service answers more than that. A version 1 endpoint was kept "for the old mobile app", and someone remembers a debug route.
+Northstar's API documentation lists three operations under `/api/v2`. Joe Doe (`jdoe`) suspects the running service answers more than that. A version 1 endpoint was kept "for the old mobile app", and someone remembers a debug route.
 
 ### Three views of one API
 
@@ -169,9 +169,9 @@ Three of the six don't match. `/api/v1/records/{id}` is in the code and being ca
 
 ### Worked example: what the shadow routes do
 
-The block runs the API as found on port 21801 and as fixed on 21802, and asks each, as mpatel, for dana's record through both versions and for the debug route. Then it shows the fixed service's headers for version 1.
+The block runs the API as found on port 21801 and as fixed on 21802, and asks each, as `mpatel`, for Dana's (`dana`) record through both versions and for the debug route. Then it shows the fixed service's headers for version 1.
 
-`lab.sh` holds two shell functions that later blocks load again with `. ./lab.sh`. `wait_port` tries to open a connection to the port up to 50 times, 0.2 seconds apart, through bash's `/dev/tcp` path, and prints `port N not ready` if the app never answers. `as_mpatel` runs curl with mpatel's fake session cookie, `--noproxy '*'` so a proxy set in your environment is skipped, `-s` to hide the progress meter and `-m 5` to give up after 5 seconds; `"$@"` passes on any extra options and the URL. The `&` after each app starts it in the background, `$!` saves its process ID, and `kill` then `wait` stop both apps at the end. In the last curl line, `-D -` prints the response headers, `-o /dev/null` throws the body away, and `tr -d '\r'` removes the carriage return at the end of each header line.
+`lab.sh` holds two shell functions that later blocks load again with `. ./lab.sh`. `wait_port` tries to open a connection to the port up to 50 times, 0.2 seconds apart, through bash's `/dev/tcp` path, and prints `port N not ready` if the app never answers. `as_mpatel` runs curl with Maya Patel's (`mpatel`) fake session cookie, `--noproxy '*'` so a proxy set in your environment is skipped, `-s` to hide the progress meter and `-m 5` to give up after 5 seconds; `"$@"` passes on any extra options and the URL. The `&` after each app starts it in the background, `$!` saves its process ID, and `kill` then `wait` stop both apps at the end. In the last curl line, `-D -` prints the response headers, `-o /dev/null` throws the body away, and `tr -d '\r'` removes the carriage return at the end of each header line.
 
 **Linux**
 
@@ -220,7 +220,7 @@ HTTP/1.0 410 Gone
 Sunset: Wed, 18 Nov 2026 00:00:00 GMT
 ```
 
-Version 2 checks the record's owner and returns `not found`. Version 1 never did, and returns dana's record: Lesson 21.3's IDOR, alive in a version nobody reviewed. The debug route hands out the database name and an export token. In the fixed service, the debug route is gone and version 1 answers `410 Gone` with a message pointing to version 2 and a `Sunset` header. RFC 8594 defines that header to say a resource is likely to stop responding at a given time. Sunset does most of its work before that date, on responses that still succeed, so client developers see the warning while they can still act; RFC 8594 notes that requests after the Sunset time may get `410 Gone`, which is what the fixed service shows, with the header recording when version 1 stopped. Announce the change early: RFC 9745 (March 2025) defines a `Deprecation` header for responses from a deprecated resource, and says the `Sunset` time must not be earlier than the `Deprecation` time. The two headers write dates differently: `Sunset` uses the ordinary HTTP date shown above, while `Deprecation` uses `@` followed by seconds since January 1, 1970 UTC, as in the RFC's example `Deprecation: @1688169599`. A status code of 410 tells clients the resource is intentionally gone, and the message tells their developers what to do. That's a retirement, not a silent deletion that leaves old clients failing in strange ways.
+Version 2 checks the record's owner and returns `not found`. Version 1 never did, and returns Dana's record: [Broken access control](21-03_broken-access-control.md) (Lesson 21.3)'s IDOR, alive in a version nobody reviewed. The debug route hands out the database name and an export token. In the fixed service, the debug route is gone and version 1 answers `410 Gone` with a message pointing to version 2 and a `Sunset` header. RFC 8594 defines that header to say a resource is likely to stop responding at a given time. Sunset does most of its work before that date, on responses that still succeed, so client developers see the warning while they can still act; RFC 8594 notes that requests after the Sunset time may get `410 Gone`, which is what the fixed service shows, with the header recording when version 1 stopped. Announce the change early: RFC 9745 (March 2025) defines a `Deprecation` header for responses from a deprecated resource, and says the `Sunset` time must not be earlier than the `Deprecation` time. The two headers write dates differently: `Sunset` uses the ordinary HTTP date shown above, while `Deprecation` uses `@` followed by seconds since January 1, 1970 UTC, as in the RFC's example `Deprecation: @1688169599`. A status code of 410 tells clients the resource is intentionally gone, and the message tells their developers what to do. That's a retirement, not a silent deletion that leaves old clients failing in strange ways.
 
 ### Check your understanding
 
@@ -231,15 +231,15 @@ Version 2 checks the record's owner and returns `not found`. Version 1 never did
 
 ### The problem
 
-The profile endpoint returns whatever the profile object holds, and the update endpoint copies whatever JSON it receives into the profile. Northstar is also considering a GraphQL interface for the dashboard, and the import feature from Lesson 21.5 now consumes a partner's JSON API.
+The profile endpoint returns whatever the profile object holds, and the update endpoint copies whatever JSON it receives into the profile. Northstar is also considering a GraphQL interface for the dashboard, and the import feature from [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5) now consumes a partner's JSON API.
 
 ### Which properties go out and come in
 
-REST APIs, which you met in Lesson 8.4, usually return objects as JSON. The easy implementation serializes the whole stored object and accepts a whole object back. OWASP's API3:2023 Broken Object Property Level Authorization merges the two resulting problems: exposing properties the user shouldn't see, and letting the user change properties they shouldn't control. **Mass assignment** is a flaw where an API copies client-supplied fields into a stored object without restricting which fields may be set, so a client can change properties such as roles, owners or prices. OWASP's advice is to avoid generic "serialize everything" methods, return only the properties you choose, and accept changes only to properties the client should update.
+REST APIs, which you met in [Talking to APIs](../08_Scripting_automation_and_version_control/08-04_apis.md) (Lesson 8.4), usually return objects as JSON. The easy implementation serializes the whole stored object and accepts a whole object back. OWASP's API3:2023 Broken Object Property Level Authorization merges the two resulting problems: exposing properties the user shouldn't see, and letting the user change properties they shouldn't control. **Mass assignment** is a flaw where an API copies client-supplied fields into a stored object without restricting which fields may be set, so a client can change properties such as roles, owners or prices. OWASP's advice is to avoid generic "serialize everything" methods, return only the properties you choose, and accept changes only to properties the client should update.
 
 ### Worked example: profile out and in
 
-The block reads mpatel's profile from both services, then sends an update that changes her display name and also sets `role` to `admin`.
+The block reads Maya's profile from both services, then sends an update that changes her display name and also sets `role` to `admin`.
 
 **Linux**
 
@@ -273,7 +273,7 @@ kill $FOUND $FIXED; wait 2>/dev/null
 {"error": "fields not writable: role"}
 ```
 
-The service as found returned the password hash, a fake value here, and accepted the role change: mpatel is now an administrator because she asked. The fixed service returned only `display_name` and `email`, and refused the update with the names of the fields that aren't writable. Refusing, rather than silently dropping unknown fields, tells an honest client its request didn't do what it expected, and makes the attempt visible as a 400 in a real server's access log (this teaching app turns its own request logging off). The fix checks only which fields arrive, not their values: it would still store a `display_name` that is a number or a megabyte long, it accepts a body whatever its `Content-Type` says (curl's `--data` labels it as a form), and a body that isn't valid JSON makes the handler fail with a traceback in the app's terminal. A real handler also checks each value's type and length, as the careful consumer later in this lesson does, and refuses a body that isn't labeled `application/json` with `415 Unsupported Media Type`.
+The service as found returned the password hash, a fake value here, and accepted the role change: Maya is now an administrator because she asked. The fixed service returned only `display_name` and `email`, and refused the update with the names of the fields that aren't writable. Refusing, rather than silently dropping unknown fields, tells an honest client its request didn't do what it expected, and makes the attempt visible as a 400 in a real server's access log (this teaching app turns its own request logging off). The fix checks only which fields arrive, not their values: it would still store a `display_name` that is a number or a megabyte long, it accepts a body whatever its `Content-Type` says (curl's `--data` labels it as a form), and a body that isn't valid JSON makes the handler fail with a traceback in the app's terminal. A real handler also checks each value's type and length, as the careful consumer later in this lesson does, and refuses a body that isn't labeled `application/json` with `415 Unsupported Media Type`.
 
 The picture lines up every request the two worked examples sent, as found and as fixed.
 
@@ -458,7 +458,7 @@ The naive consumer accepted everything: a negative row count, an `admin` field i
 
 ### The problem
 
-pwalsh asks the same question as in Lesson 21.1, for APIs: what has the review covered, and what's left?
+Pat Walsh (`pwalsh`) asks the same question as in [The browser security model](21-01_browser-security.md) (Lesson 21.1), for APIs: what has the review covered, and what's left?
 
 ### The API list
 
@@ -513,11 +513,11 @@ API10 Unsafe Consumption of APIs                       21.8 partner data
 categories with a Module 21 lab finding: 8 of 10
 ```
 
-Eight of ten categories have a finding from this module's labs, and API1 has two. The two gaps are as useful as the hits. API2 Broken Authentication belongs to Module 10's material, and this module's apps used fixed fake sessions, so it didn't test sign-in at all. API4 Unrestricted Resource Consumption is only partly covered, and the map doesn't show it yet: Lesson 21.2 showed 1.4.0 refusing more than 100 rows per export, which is one of the limits OWASP lists under API4, but no lab tested request rates, upload sizes or the cost of a query. The careful consumer protected Northstar from a partner's large response; little yet protects Northstar's API from a client's large requests. Those go on the review's list of open items rather than being assumed covered.
+Eight of ten categories have a finding from this module's labs, and API1 has two. The two gaps are as useful as the hits. API2 Broken Authentication belongs to Module 10's material, and this module's apps used fixed fake sessions, so it didn't test sign-in at all. API4 Unrestricted Resource Consumption is only partly covered, and the map doesn't show it yet: [Using an intercepting proxy](21-02_intercepting-proxy.md) (Lesson 21.2) showed 1.4.0 refusing more than 100 rows per export, which is one of the limits OWASP lists under API4, but no lab tested request rates, upload sizes or the cost of a query. The careful consumer protected Northstar from a partner's large response; little yet protects Northstar's API from a client's large requests. Those go on the review's list of open items rather than being assumed covered.
 
 ### Check your understanding
 
-6. Explain to a colleague, using findings from Lesson 21.3, how API1 and API5 differ though both are authorization failures.
+6. Explain to a colleague, using findings from [Broken access control](21-03_broken-access-control.md) (Lesson 21.3), how API1 and API5 differ though both are authorization failures.
 7. Why is it useful that the map shows categories with no lab finding?
 
 ## Common mistakes
@@ -540,7 +540,7 @@ This exercise takes about 35 minutes. Stand in `~/m21lab/api`. The parts reuse f
 
 Purpose: see that the writable-fields allowlist accepts a permitted change and refuses a field that is readable but not writable.
 
-Do: start the fixed service and send two updates as mpatel, the first changing only her display name, the second also changing her email address.
+Do: start the fixed service and send two updates as `mpatel`, the first changing only her display name, the second also changing her email address.
 
 **Linux**
 
@@ -597,7 +597,7 @@ If it differs: without the venv you see the one `graphql-core not found` line; r
 
 **Part 3: Updating the coverage map**
 
-Purpose: record Lesson 21.2's export row limit as partial API4 coverage, on a labeled copy so the original map stays as it was.
+Purpose: record [Using an intercepting proxy](21-02_intercepting-proxy.md) (Lesson 21.2)'s export row limit as partial API4 coverage, on a labeled copy so the original map stays as it was.
 
 Do: make `api_top10_v2.py` with `sed`, show API4, then count the categories again.
 
@@ -713,9 +713,9 @@ If it differs: if the first two commands print nothing, `inventory.py` or `acces
 ## Summary
 
 - Build an API inventory from three views: code, documentation and traffic. Each catches what the others miss.
-- Shadow APIs and old versions keep old flaws. Version 1 still served Lesson 21.3's IDOR; the debug route leaked a token.
+- Shadow APIs and old versions keep old flaws. Version 1 still served [Broken access control](21-03_broken-access-control.md) (Lesson 21.3)'s IDOR; the debug route leaked a token.
 - Retire versions clearly, with `410 Gone`, a pointer to the replacement and a `Sunset` date.
-- Return and accept only chosen properties. Mass assignment let mpatel make herself an administrator.
+- Return and accept only chosen properties. Mass assignment let Maya make herself an administrator.
 - GraphQL needs depth and cost limits, field-level authorization, limited batching and no introspection in production.
 - Consume other APIs like user input: timeouts, size limits and validation.
 - The OWASP API Security Top 10 (2023) maps findings and gaps; it isn't a test plan.
@@ -735,7 +735,7 @@ If it differs: if the first two commands print nothing, `inventory.py` or `acces
 3. **The response is the exposure.** Anyone calling the API, with a proxy or a script, sees every property returned. A password hash can be attacked offline. The UI hiding it doesn't matter.
 4. **Depth isn't permission.** A shallow query for someone else's record is still an IDOR. Depth limits control cost; authorization in each resolver controls access.
 5. **To know the limit was exceeded.** Reading exactly 65,536 bytes can't tell a response of that size from a bigger one. If the 65,537th byte arrives, the response is too large.
-6. **Object versus function.** API1 is about which objects: mpatel reading dana's record. API5 is about which operations: a researcher calling the admin users function.
+6. **Object versus function.** API1 is about which objects: Maya reading Dana's record. API5 is about which operations: a researcher calling the admin users function.
 7. **It shows what wasn't tested.** A map with only hits suggests full coverage. The gaps, here authentication and most of resource consumption, become the next items to test.
 
 **Try it answers.**
@@ -744,7 +744,7 @@ If it differs: if the first two commands print nothing, `inventory.py` or `acces
 2. The real run printed `yours          depth 4: run`. **At the limit is allowed.** `depth.py` refuses only depths above 4. A real server's limit would be set from the deepest query its own clients need.
 3. The real run printed `API4  Unrestricted Resource Consumption                21.2 export row limit (NS-412)` and `categories with a Module 21 lab finding: 9 of 10`. **One test is partial coverage.** The row limit is one API4 limit; request rates, upload sizes and query cost are still untested, so API4 stays on the open list even with an entry. API2 is still the one category with nothing.
 4. **A bool is an int in Python.** The real run showed `consume.py` accepting `/bad` with `rows=True` and `consume_v2.py` refusing it with `rows out of range: True`. A partner sending `true` where a count belongs is exactly the kind of bad data API10 warns about; checking the exact type closes the gap.
-5. **A sample entry.** Owner: the records API team, with a named person confirmed with jdoe; an entry with no owner is a finding in itself. Consumers: `mobile-1.2`, two calls on November 18; `mobile-1.0` calls `/api/v0/export`, a different path. Data: whole records, including other users' records. Risk and evidence: version 1 never checks the record's owner (API1), and it's undocumented (API9); the found service returned dana's record to mpatel. Dates: a `Deprecation` header from the day it's announced and a `Sunset` date no earlier than that. Retirement plan: because version 1 leaks other users' records, don't wait out a long notice period; add the owner check now or retire it at once, tell the `mobile-1.2` owners, answer `410 Gone` with a pointer to version 2 after the Sunset date, and watch the access log for further version 1 calls.
+5. **A sample entry.** Owner: the records API team, with a named person confirmed with Joe; an entry with no owner is a finding in itself. Consumers: `mobile-1.2`, two calls on November 18; `mobile-1.0` calls `/api/v0/export`, a different path. Data: whole records, including other users' records. Risk and evidence: version 1 never checks the record's owner (API1), and it's undocumented (API9); the found service returned Dana's record to Maya. Dates: a `Deprecation` header from the day it's announced and a `Sunset` date no earlier than that. Retirement plan: because version 1 leaks other users' records, don't wait out a long notice period; add the owner check now or retire it at once, tell the `mobile-1.2` owners, answer `410 Gone` with a pointer to version 2 after the Sunset date, and watch the access log for further version 1 calls.
 
 ## Sources and further reading
 

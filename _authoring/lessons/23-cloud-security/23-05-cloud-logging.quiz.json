@@ -12,7 +12,7 @@
           "Which resources were recorded at all"
         ],
         "answer": 1,
-        "explanation": "Configuration history answers what the setting was; only the audit record named jdoe and the exact time."
+        "explanation": "Configuration history answers what the setting was; only the audit record named `jdoe` and the exact time."
       },
       {
         "type": "choice",
@@ -90,12 +90,12 @@
     "Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator": [
       {
         "type": "choice",
-        "prompt": "In the CloudTrail sample, which record should worry jlee most?",
+        "prompt": "In the CloudTrail sample, which record should worry `jlee` most?",
         "options": [
           "The vendor's denied DeletePublicAccessBlock",
-          "jdoe's RevokeSecurityGroupIngress",
-          "jdoe's CreateSecurityGroup for sg-db",
-          "jlee's own DescribeSecurityGroups"
+          "Joe's RevokeSecurityGroupIngress",
+          "Joe's CreateSecurityGroup for sg-db",
+          "Jordan's own DescribeSecurityGroups"
         ],
         "answer": 0,
         "explanation": "It failed, but shows an outside role trying to make research data public."
@@ -110,7 +110,7 @@
           "moto stores trail settings but records no events"
         ],
         "answer": 3,
-        "explanation": "lookup_events is not implemented and the bucket stayed empty."
+        "explanation": "`lookup_events` is not implemented and the bucket stayed empty."
       },
       {
         "type": "choice",
@@ -122,7 +122,7 @@
           "userIdentity"
         ],
         "answer": 1,
-        "explanation": "errorCode, with errorMessage, appears only when the call failed."
+        "explanation": "`errorCode`, with errorMessage, appears only when the call failed."
       }
     ]
   },
@@ -171,7 +171,7 @@
           "The check is silenced so the finding stops",
           "The exception is changed to cover the group",
           "The 443 rule is removed without asking",
-          "pwalsh renews it with a new expiry if still public"
+          "Pat renews it with a new expiry if still public"
         ],
         "answer": 3,
         "explanation": "The check should not be silenced."
@@ -208,7 +208,7 @@
         "type": "choice",
         "prompt": "What does the check print for sg-web on June 30, 2027?",
         "options": [
-          "EXCEPTION (pwalsh until 2027-06-30)",
+          "EXCEPTION (`pwalsh` until 2027-06-30)",
           "FAIL port 443 open to 0.0.0.0/0",
           "PASS port 443 closed to internet",
           "EXCEPTION expired on 2027-06-30"
@@ -240,7 +240,7 @@
           "7 of 9"
         ],
         "answer": 0,
-        "explanation": "One more than Part 2; sg-web shows EXCEPTION (pwalsh until 2027-12-31)."
+        "explanation": "One more than Part 2; sg-web shows EXCEPTION (`pwalsh` until 2027-12-31)."
       },
       {
         "type": "choice",
@@ -265,7 +265,7 @@
       {
         "type": "self",
         "prompt": "Write the renewal record.",
-        "expected": "Renewal: NS-NET-1, sg-web, port 443, owner pwalsh, reason public portal over HTTPS, new expiry 2027-12-31; before then, confirm the portal is still public and only 443 is open.",
+        "expected": "Renewal: NS-NET-1, sg-web, port 443, owner `pwalsh`, reason public portal over HTTPS, new expiry 2027-12-31; before then, confirm the portal is still public and only 443 is open.",
         "explanation": "Rule, resource, port, owner, reason, expiry and what to confirm."
       },
       {
@@ -281,8 +281,8 @@
         "prompt": "Which record made version 1 fail?",
         "options": [
           "The vendor's DeletePublicAccessBlock",
-          "jdoe's RevokeSecurityGroupIngress",
-          "jdoe's AuthorizeSecurityGroupIngress",
+          "Joe's RevokeSecurityGroupIngress",
+          "Joe's AuthorizeSecurityGroupIngress",
           "A record with an IPv6 range"
         ],
         "answer": 1,

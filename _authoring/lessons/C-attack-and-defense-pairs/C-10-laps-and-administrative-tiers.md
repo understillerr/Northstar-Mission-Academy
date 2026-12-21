@@ -20,9 +20,9 @@ verified: 2026-12-07
 
 ## Why this matters
 
-Pass-the-hash, which you met in Lesson 11.7, needs two things. The attacker needs an NT hash, and the hash has to open something. Lesson 11.7 said where the hash usually comes from: the memory of a machine where the account had signed in, which is what Lesson C.3 dumped. This lesson takes away the two conditions that make a stolen hash worth having. First, if every workstation's local administrator has the same password, one hash taken from one machine opens all of them. **Windows LAPS** (the Local Administrator Password Solution) gives every machine its own random local administrator password, stores it in Active Directory where only chosen accounts can read it, and changes it on a schedule. Second, if a domain admin ever signs in to a workstation, that workstation holds a credential that opens the whole domain. The administrative tier model from Lesson 11.4 says that must never happen, and Windows has user rights that enforce it.
+Pass-the-hash, which you met in [Attacking and defending Active Directory](lesson:ad-attacks), needs two things. The attacker needs an NT hash, and the hash has to open something. [Attacking and defending Active Directory](lesson:ad-attacks) said where the hash usually comes from: the memory of a machine where the account had signed in, which is what [Credential dumping from LSASS](lesson:credential-dumping-from-lsass) dumped. This lesson takes away the two conditions that make a stolen hash worth having. First, if every workstation's local administrator has the same password, one hash taken from one machine opens all of them. **Windows LAPS** (the Local Administrator Password Solution) gives every machine its own random local administrator password, stores it in Active Directory where only chosen accounts can read it, and changes it on a schedule. Second, if a domain admin ever signs in to a workstation, that workstation holds a credential that opens the whole domain. The administrative tier model from [Service accounts and administrative tiers](lesson:service-accounts) says that must never happen, and Windows has user rights that enforce it.
 
-Like Lesson C.9, this pair runs no attack tool. Pass-the-hash itself stays in words, as in Lessons 11.3, 11.7 and C.7. Everything below is a measurement a defender can make: which local passwords are shared, who can read the LAPS passwords, and which logon types still let a Tier 0 account land on a workstation.
+Like [Closing name fallback and NTLM relay](lesson:closing-name-fallback-and-ntlm-relay), this pair runs no attack tool. Pass-the-hash itself stays in words, as in [Kerberos and NTLM](lesson:kerberos), [Attacking and defending Active Directory](lesson:ad-attacks) and [Lateral movement with remote services](lesson:lateral-movement-with-remote-services). Everything below is a measurement a defender can make: which local passwords are shared, who can read the LAPS passwords, and which logon types still let a Tier 0 account land on a workstation.
 
 ## Before you start
 
@@ -34,9 +34,9 @@ This lesson builds on these:
 - The tier model, reusable credentials and the Protected Users group, from [Service accounts and administrative tiers](lesson:service-accounts).
 - Pass-the-hash described as an attack, and LAPS and tiering named as its controls, from [Attacking and defending Active Directory](lesson:ad-attacks).
 
-To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it) and the member server from Lesson C.7 (`NSLAB-SRV01`, Windows Server 2025, joined to the domain). Take powered-off snapshots of all three VMs before you start; restoring them is the undo for everything here, including the schema change, which can't be undone any other way. Every command runs in a PowerShell window opened as Administrator on the machine its block names. On the domain controller and the member server, sign in as a domain administrator. On the workstation, sign in as a domain administrator for Part 1; Part 2 tells you when to switch to the workstation's own administrator, because the policy you build there stops domain admins signing in to it. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
+To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it) and the member server from [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (`NSLAB-SRV01`, Windows Server 2025, joined to the domain). Take powered-off snapshots of all three VMs before you start; restoring them is the undo for everything here, including the schema change, which can't be undone any other way. Every command runs in a PowerShell window opened as Administrator on the machine its block names. On the domain controller and the member server, sign in as a domain administrator. On the workstation, sign in as a domain administrator for Part 1; Part 2 tells you when to switch to the workstation's own administrator, because the policy you build there stops domain admins signing in to it. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
-The domain controller's one-hour limit from Lesson C.4 applies. The whole run below took about 3 minutes once the three VMs were up.
+The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies. The whole run below took about 3 minutes once the three VMs were up.
 
 ## What you'll be able to do
 
@@ -50,7 +50,7 @@ The domain controller's one-hour limit from Lesson C.4 applies. The whole run be
 
 ### The problem
 
-Northstar's workstations were built from one image. The image's local administrator password was set once, by hand, years ago. An incident responder's question after Lesson C.3's credential dump was blunt: if that dump had been the local administrator's hash, how many other machines would it have opened? With one shared password, the answer is every machine built from the image. The security lead wants each machine's local administrator password to be different, unknown to anyone who doesn't need it, and changed regularly, without a help desk spreadsheet.
+Northstar's workstations were built from one image. The image's local administrator password was set once, by hand, years ago. An incident responder's question after [Credential dumping from LSASS](lesson:credential-dumping-from-lsass)'s credential dump was blunt: if that dump had been the local administrator's hash, how many other machines would it have opened? With one shared password, the answer is every machine built from the image. The security lead wants each machine's local administrator password to be different, unknown to anyone who doesn't need it, and changed regularly, without a help desk spreadsheet.
 
 ### What Windows LAPS does
 
@@ -162,7 +162,7 @@ The server's built-in `Administrator` is enabled and its password was last set o
 
 ### Worked example: schema, OUs and permissions
 
-Both computers sat in the default `Computers` container, which can't have a GPO linked to it (Lesson C.9 met the same limit). This block gives each tier below Tier 0 its own OU first, which the tier model needs anyway, then extends the schema and sets the self-write permission on both OUs.
+Both computers sat in the default `Computers` container, which can't have a GPO linked to it ([Closing name fallback and NTLM relay](lesson:closing-name-fallback-and-ntlm-relay) met the same limit). This block gives each tier below Tier 0 its own OU first, which the tier model needs anyway, then extends the schema and sets the self-write permission on both OUs.
 
 On the domain controller:
 
@@ -516,11 +516,11 @@ Get-LapsADPassword -Identity STUDENT -AsPlainText | Format-List Account, Passwor
 
 ### The problem
 
-LAPS removes the shared local password. The bigger prize on a workstation is a domain admin's credential, and Lesson 11.4's rule is that a higher-tier account must never sign in to a lower-tier machine in a way that leaves reusable credentials. Northstar's tier model is written down. Nobody has checked whether Windows enforces it, and "our admins know not to" is not a control.
+LAPS removes the shared local password. The bigger prize on a workstation is a domain admin's credential, and [Service accounts and administrative tiers](lesson:service-accounts)'s rule is that a higher-tier account must never sign in to a lower-tier machine in a way that leaves reusable credentials. Northstar's tier model is written down. Nobody has checked whether Windows enforces it, and "our admins know not to" is not a control.
 
 ### Logon types and the deny rights
 
-Every sign-in has a logon type, recorded in events 4624 (success) and 4625 (failure). Lesson 11.4 listed the types that leave reusable credentials on the target: 2 (Interactive), 4 (Batch, a scheduled task), 5 (Service), 8 (NetworkCleartext), 9 (NewCredentials) and 10 (RemoteInteractive), but not 3 (Network).
+Every sign-in has a logon type, recorded in events 4624 (success) and 4625 (failure). [Service accounts and administrative tiers](lesson:service-accounts) listed the types that leave reusable credentials on the target: 2 (Interactive), 4 (Batch, a scheduled task), 5 (Service), 8 (NetworkCleartext), 9 (NewCredentials) and 10 (RemoteInteractive), but not 3 (Network).
 
 Windows decides each logon type separately, with a pair of user rights. "Allow log on locally" grants type 2; "Deny log on locally" refuses it, and Microsoft's documentation says a deny right supersedes the allow right when an account is subject to both. There are five of these **deny logon rights**, each a constant in a GPO's security template:
 
@@ -534,7 +534,7 @@ Windows decides each logon type separately, with a pair of user rights. "Allow l
 
 Microsoft's guide to securing the Domain Admins group (Appendix F) and CISA's countermeasure CM0094 both put the Domain Admins group in all five on workstations and member servers. The worked example starts with only the two that people remember, the console and Remote Desktop, because that is the policy most organizations write first, and then looks for what it misses.
 
-**Protected Users** is a different kind of control. Lesson 11.4 listed what membership does: no NTLM, no delegation, no DES or RC4 in Kerberos pre-authentication, a 4-hour ticket-granting ticket, and no cached credentials on the machines its members use. It does not refuse a logon. It changes what the logon can use and what it leaves behind.
+**Protected Users** is a different kind of control. [Service accounts and administrative tiers](lesson:service-accounts) listed what membership does: no NTLM, no delegation, no DES or RC4 in Kerberos pre-authentication, a 4-hour ticket-granting ticket, and no cached credentials on the machines its members use. It does not refuse a logon. It changes what the logon can use and what it leaves behind.
 
 ### Worked example: a Tier 0 account and a logon tester
 
@@ -627,7 +627,7 @@ type 3 (Network, NTLM) for NSLAB\t0-admin: allowed
   event 4624: logon type 3, package MICROSOFT_AUTHENTICATION_PACKAGE_V1_0, elevated token Yes
 ```
 
-The workstation audits logon successes and failures, so the record is there. The interactive logon was allowed and logged as type 2, twice: one 4624 with an elevated token and one without. Microsoft's description of event 4624 says an `Elevated Token` of Yes means the session has administrator privileges; an administrator's interactive sign-in produced both kinds here. That pair of events, on a Tier 2 machine, for a Tier 0 account, is the finding: the logon type that leaves the account's credentials in the workstation's memory, where Lesson C.3's dump would find them. The NTLM network logon was allowed too, logged with the NTLM package (`MICROSOFT_AUTHENTICATION_PACKAGE_V1_0`).
+The workstation audits logon successes and failures, so the record is there. The interactive logon was allowed and logged as type 2, twice: one 4624 with an elevated token and one without. Microsoft's description of event 4624 says an `Elevated Token` of Yes means the session has administrator privileges; an administrator's interactive sign-in produced both kinds here. That pair of events, on a Tier 2 machine, for a Tier 0 account, is the finding: the logon type that leaves the account's credentials in the workstation's memory, where [Credential dumping from LSASS](lesson:credential-dumping-from-lsass)'s dump would find them. The NTLM network logon was allowed too, logged with the NTLM package (`MICROSOFT_AUTHENTICATION_PACKAGE_V1_0`).
 
 ### Worked example: the deny rights, tested before they are trusted
 
@@ -899,7 +899,7 @@ This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn logon events into tier verdicts, the way a weekly review would.
 
-Do: the rows are this run's events for `t0-admin` on the workstation, plus four made-up ones. A short script applies Lesson 11.4's rule to each.
+Do: the rows are this run's events for `t0-admin` on the workstation, plus four made-up ones. A short script applies [Service accounts and administrative tiers](lesson:service-accounts)'s rule to each.
 
 **Linux**
 
@@ -1055,7 +1055,7 @@ If it differs: if `Update-LapsADSchema` fails, your account isn't in Schema Admi
 3. **The cycle started by `gpupdate`.** Windows LAPS responds to Group Policy change notifications, so applying the new GPO started a cycle that changed the password before the block's own `Invoke-LapsPolicyProcessing` ran.
 4. **Because a console sign-in as a Tier 0 account on a workstation is the very thing being prevented, and a real one would leave the credential there.** `LogonUser` asks for exactly one logon of one type, gets Windows' answer and the matching 4624 or 4625, and closes the token at once, so nothing runs as the account. It also tests types a console can't, such as batch and service.
 5. **Type 4, Batch.** The console and Remote Desktop rights refuse types 2 and 10 only; each logon type has its own right. Batch logons were allowed through the workstation's Administrators group, which contains Domain Admins, until `SeDenyBatchLogonRight` was added.
-6. **Because pass-the-hash works with NTLM.** Lesson 11.3 showed that an NTLM response can be made from the NT hash alone. Kerberos still needs a ticket, and Protected Users also stops the machine caching the account's NT hash, so a member's hash is neither left behind nor accepted by NTLM.
+6. **Because pass-the-hash works with NTLM.** [Kerberos and NTLM](lesson:kerberos) showed that an NTLM response can be made from the NT hash alone. Kerberos still needs a ticket, and Protected Users also stops the machine caching the account's NT hash, so a member's hash is neither left behind nor accepted by NTLM.
 
 **Try it answers.**
 

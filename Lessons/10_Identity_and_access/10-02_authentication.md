@@ -6,7 +6,7 @@ Module 10: Identity and access · about 115 minutes · status: reviewed · facts
 
 In 2023 attackers logged into accounts at the genetic-testing company 23andMe with usernames and passwords that customers had reused from other sites' earlier breaches. The company's SEC filing says they reached about 0.1% of its user accounts that way, and through those accounts a significant number of other customers' shared ancestry profiles. Taking leaked username-and-password pairs from one breach and trying them everywhere else is called **credential stuffing**, and it works because people reuse passwords. Stolen and reused credentials remain one of the leading ways attackers get in: in Verizon's 2025 Data Breach Investigations Report (DBIR) credential abuse was the top initial access vector (22%), and in the 2026 report exploitation of vulnerabilities overtook it, 31% against 13% (phishing, at 16%, also came ahead of it).
 
-The whole point of authentication (Lesson 10.1) is to make impersonating someone hard. A password alone fails at that, not because the idea is stupid but because a password is a shared secret that can be guessed, phished, reused and leaked, and the user has to keep it secret forever across every service. The industry's answer has been to add factors, and then to replace the shared secret entirely with a key that can't be phished.
+The whole point of authentication ([Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1)) is to make impersonating someone hard. A password alone fails at that, not because the idea is stupid but because a password is a shared secret that can be guessed, phished, reused and leaked, and the user has to keep it secret forever across every service. The industry's answer has been to add factors, and then to replace the shared secret entirely with a key that can't be phished.
 
 This lesson walks that progression: why passwords fail and how to make them fail less, what multi-factor authentication adds and which forms resist phishing, and how passkeys use the public-key cryptography you already know to remove the shared secret from authentication altogether. For a defender this is the single highest-leverage change in identity: most account takeovers die the moment a phishing-resistant second factor is in the way.
 
@@ -150,9 +150,9 @@ Here is what each part of `totp.py` does:
 - `int.from_bytes(..., "big")` reads those four bytes as one big-endian number, and `& 0x7FFFFFFF` clears its top bit so every implementation, in any language, treats it as the same positive number.
 - `% (10 ** digits)` keeps the last six (or eight) decimal digits, and `str(code).zfill(digits)` adds leading zeros, so a code of 42 becomes `000042`.
 - `totp(secret, now, step=30)` turns a time into a counter with `now // step` (`//` is integer division): the number of whole 30-second steps since the Unix epoch, 00:00:00 UTC on January 1, 1970, which is how computers count time. A real app passes `time.time()`, the current epoch time in seconds; the script passes fixed times so its output never changes.
-- `base64.b32decode("JBSWY3DPEHPK3PXP")` turns jlee's secret from Base32 into bytes. Base32 is like Base64 from [How computers represent data](../02_How_computers_work/02-01_data-representation.md) (Lesson 2.1) but uses only the letters A to Z and the digits 2 to 7, so a person can type it; authenticator apps take the secret in this form, usually inside a QR code you scan at enrollment. Base32 text must be a multiple of 8 characters, padded with `=` if needed, or `b32decode` raises an error; this one is 16.
+- `base64.b32decode("JBSWY3DPEHPK3PXP")` turns Jordan Lee's (`jlee`) secret from Base32 into bytes. Base32 is like Base64 from [How computers represent data](../02_How_computers_work/02-01_data-representation.md) (Lesson 2.1) but uses only the letters A to Z and the digits 2 to 7, so a person can type it; authenticator apps take the secret in this form, usually inside a QR code you scan at enrollment. Base32 text must be a multiple of 8 characters, padded with `=` if needed, or `b32decode` raises an error; this one is 16.
 
-The test-vector line proves the implementation matches the standard: RFC 6238 Appendix B uses the ASCII secret `12345678901234567890`, time 59 seconds (counter 1, because 59 // 30 is 1) and 8 digits, and lists `94287082`. Then jlee's app and Northstar's server both compute `545464` for the current window, and a different code for the previous one. Windows start at whole multiples of 30 seconds since the epoch, not when you look: `1793360000` is 20 seconds into its window (1793360000 divided by 30 leaves 20), so `545464` stays valid for only 10 more seconds. jlee's lab secret is only 10 bytes (80 bits) to keep it short; RFC 4226 requires real shared secrets to be at least 128 bits and recommends 160.
+The test-vector line proves the implementation matches the standard: RFC 6238 Appendix B uses the ASCII secret `12345678901234567890`, time 59 seconds (counter 1, because 59 // 30 is 1) and 8 digits, and lists `94287082`. Then Jordan's app and Northstar's server both compute `545464` for the current window, and a different code for the previous one. Windows start at whole multiples of 30 seconds since the epoch, not when you look: `1793360000` is 20 seconds into its window (1793360000 divided by 30 leaves 20), so `545464` stays valid for only 10 more seconds. Jordan's lab secret is only 10 bytes (80 bits) to keep it short; RFC 4226 requires real shared secrets to be at least 128 bits and recommends 160.
 
 Your script agreeing with itself proves little, so check it against an independent implementation. `oathtool`, from the OATH Toolkit, computes the same codes from the command line. It is an ordinary Ubuntu package, but it isn't installed by default.
 
@@ -164,7 +164,7 @@ sudo apt install oathtool
 
 If you can't use sudo, skip the install and the next block, and compare your `totp.py` output with the captured oathtool output below instead.
 
-Then ask it for the same three codes. `-N @59` fixes the time (seconds since 1970, UTC), so the output is the same on every run; leave `-N` out to get the code for this moment. `--totp` asks for a time-based code and `-d 8` for 8 digits instead of the usual 6. The RFC secret goes in as hex (the ASCII string `12345678901234567890`: `31` is the hex code of the character `1`, and `30` of `0`), jlee's as Base32 with `-b`. Each `$( )` is command substitution from [Bash scripting](../08_Scripting_automation_and_version_control/08-02_bash-scripting.md) (Lesson 8.2): the shell runs the command inside and pastes its output into the `echo` line:
+Then ask it for the same three codes. `-N @59` fixes the time (seconds since 1970, UTC), so the output is the same on every run; leave `-N` out to get the code for this moment. `--totp` asks for a time-based code and `-d 8` for 8 digits instead of the usual 6. The RFC secret goes in as hex (the ASCII string `12345678901234567890`: `31` is the hex code of the character `1`, and `30` of `0`), Jordan's as Base32 with `-b`. Each `$( )` is command substitution from [Bash scripting](../08_Scripting_automation_and_version_control/08-02_bash-scripting.md) (Lesson 8.2): the shell runs the command inside and pastes its output into the `echo` line:
 
 **Linux**
 
@@ -233,7 +233,7 @@ ls -l jlee-passkey.key | awk '{print $1}'
 
 `openssl genpkey -algorithm ed25519` makes a new Ed25519 private key (the lower-case name works in OpenSSL 3.0), and `openssl pkey -pubout` writes out only its public half. The last line lists the key file and uses `awk '{print $1}'` to print just the first column, the permission bits from [Users, groups and permissions](../03_Linux_fundamentals/03-02_linux-permissions.md) (Lesson 3.2): `-rw-------` means only you can read or write it. `genpkey` writes private key files that way itself, even with the common umask 022. A real authenticator keeps the private key in protected hardware or the passkey provider's encrypted store, not in a file.
 
-To log in, the server issues a fresh random challenge, the device signs it, and the server verifies against jlee's stored public key:
+To log in, the server issues a fresh random challenge, the device signs it, and the server verifies against Jordan's stored public key:
 
 **Linux**
 
@@ -275,7 +275,7 @@ exit 1
 
 In this demo a fresh challenge is enough because you made each one by hand. A real WebAuthn server has to do the bookkeeping: remember which challenge it issued for which login attempt, accept a signature over it only once, and expire it after a short time. And the authenticator doesn't sign the bare challenge: it signs a structure that also holds the origin the browser saw and a hash of the site's domain, which is how the origin binding above is enforced. You don't write that yourself; a maintained WebAuthn library does it.
 
-The server stored only a public key, so a database breach leaks no login secret at all: the public key is useless to an attacker, because only the private key on jlee's device can sign. There's no password to crack, no seed to steal, no code to phish. This is why major providers now push passkeys as the strongest common factor, and why "phishing-resistant MFA" in guidance from CISA and others means FIDO/WebAuthn (passkeys, security keys) or PKI-based smart cards, not TOTP.
+The server stored only a public key, so a database breach leaks no login secret at all: the public key is useless to an attacker, because only the private key on Jordan's device can sign. There's no password to crack, no seed to steal, no code to phish. This is why major providers now push passkeys as the strongest common factor, and why "phishing-resistant MFA" in guidance from CISA and others means FIDO/WebAuthn (passkeys, security keys) or PKI-based smart cards, not TOTP.
 
 You'll go deeper into what a logged-in session is, and how to end one, in [Sessions and logout](10-03_sessions.md) (Lesson 10.3).
 
@@ -367,7 +367,7 @@ If it differs: `ModuleNotFoundError: No module named 'totp'` means you're not in
 
 **Part 3: Build a verifier with drift and replay rules**
 
-Purpose: practise the server's side from "How a server checks a TOTP code": one step of drift, each code only once, constant-time comparison.
+Purpose: practice the server's side from "How a server checks a TOTP code": one step of drift, each code only once, constant-time comparison.
 
 Do: the dictionary `last_used` remembers, per user, the last time step accepted; `last_used.get(user, -1)` returns -1 for a user with no accepted code yet. The test list tries, at fixed times, the previous window's code, the current code, the current code again, the current code a minute later, and a wrong code:
 
@@ -450,7 +450,7 @@ If it differs: `oathtool: command not found` means it isn't installed. Codes tha
 
 **Part 5: A second passkey, and a signature from the wrong key**
 
-Purpose: run enrollment and login yourself, and see that a signature verifies only with the matching public key. The `try-` file names keep jlee's files from the worked example untouched.
+Purpose: run enrollment and login yourself, and see that a signature verifies only with the matching public key. The `try-` file names keep Jordan's files from the worked example untouched.
 
 Do:
 
@@ -500,7 +500,7 @@ If it differs: an error about opening `jlee-passkey.pub` means the worked exampl
 
 **Part 6: Rank the methods**
 
-Purpose: practise naming factor types, the attacks each method still falls to, and the ranking by phishing resistance.
+Purpose: practice naming factor types, the attacks each method still falls to, and the ranking by phishing resistance.
 
 Do: write a short note for Northstar, five to eight sentences or a small table, ranking these from least to most phishing-resistant: password only; password plus SMS code; password plus TOTP; password plus push approval with number matching; synced passkey; passkey on a hardware security key. For each, give the factor types, what a real-time fake login page gets, and one attack it still falls to.
 
@@ -541,11 +541,11 @@ If it differs: compare your note with the answer under "Check your answers" and 
 
 **Try it answers.**
 
-- Part 1: the first line reads `RFC 6238 check (T=59, 8 digits): 94287082 expected 94287082`, followed by `545464` and `248066` for jlee.
+- Part 1: the first line reads `RFC 6238 check (T=59, 8 digits): 94287082 expected 94287082`, followed by `545464` and `248066` for Jordan.
 - Part 2: the counter changes between offsets 9 and 10. 1793360000 // 30 is 59778666, and that window runs from 1793359980 to 1793360009, so `now` is 20 seconds in. Offsets 0 and 9 give `545464`, offset -30 gives `248066`, and offsets 10, 15 and 30 all fall in the next window and share one code. So `now + 15` is not in the same window as `now`: windows are fixed by the epoch, not by when you look. A server also accepts the immediately previous code, to tolerate clock drift and a user who types slowly, but RFC 6238 recommends no more than one step back.
 - Part 3: `248066` is accepted one step back because it matches `current - 1`; `545464` is accepted because its step is newer than the last one used; the repeat is rejected because its step is not newer than the last accepted step; a minute later `545464` is two steps old, outside the window; `000000` matches nothing. What the teaching verifier still lacks: an attempt limit, `last_used` kept somewhere that survives a restart, and secrets stored protected rather than in the script.
 - Part 4: the two codes are the same as Part 2's offsets 9 and 10, so an independent tool puts the window edge in the same place.
-- Part 5: the first verify prints `Signature Verified Successfully` (exit 0). The new challenge fails (`Signature Verification Failure`, exit 1) because the signature was over a different message, and jlee's public key fails (exit 1) because it can only verify signatures made by jlee's private key. That's why the server must look up the public key stored for the account that's logging in.
+- Part 5: the first verify prints `Signature Verified Successfully` (exit 0). The new challenge fails (`Signature Verification Failure`, exit 1) because the signature was over a different message, and Jordan's public key fails (exit 1) because it can only verify signatures made by Jordan's private key. That's why the server must look up the public key stored for the account that's logging in.
 - Part 6: password only (know) gives a fake page the whole reusable secret and still falls to stuffing and guessing. Password plus SMS code (know plus have) gives it the password and a relayable code, and SMS also falls to SIM swap, which is why NIST restricts it. Password plus TOTP (know plus have) gives it the password and a code usable for its window. Push with number matching (know plus have) stops blind approvals, but a real-time page can still show the user the number and relay the login. A synced passkey (have, usually unlocked by something you are or know) gives a fake page nothing, because the browser won't use it on the wrong domain; its risk moves to the passkey provider account. A passkey on a hardware security key also gives nothing, and the key can't be copied off the device, which is why only device-bound keys reach AAL3.
 
 ## Sources and further reading

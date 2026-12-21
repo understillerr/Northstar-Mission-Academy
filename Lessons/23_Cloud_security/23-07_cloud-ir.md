@@ -1,6 +1,6 @@
 # Lesson 23.7: Cloud incident response and cleanup
 
-Module 23: Cloud security · about 130 minutes · status: published · facts checked 2026-12-19
+Module 23: Cloud security · about 130 minutes · status: reviewed · facts checked 2026-12-19
 
 ## Why this matters
 
@@ -13,7 +13,7 @@ One long-lived key, found in the wrong place, was enough. Cloud incidents often 
 - Recall preparation, roles and the response life cycle from [Preparing for incidents](../16_Incident_response/16-01_ir-preparation.md) (Lesson 16.1), and containment trade-offs from [Containment decisions](../16_Incident_response/16-03_containment.md) (Lesson 16.3).
 - Recall evidence preservation and chain of custody from [Handling evidence you can defend](../17_Digital_forensics/17-01_evidence-handling.md) (Lesson 17.1).
 - Complete [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5); this lesson reads CloudTrail-format records the same way.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and the venv from Lesson 23.3's Before you start (moto 5.2.5 and boto3 1.43.126). The outputs were confirmed on November 13, 2026 in WSL2 Ubuntu 24.04.5 LTS with Python 3.12.3, moto 5.2.5 and boto3 1.43.126 (boto3 is pinned, not the newest: it releases almost daily). The lesson was first tested on Kali Rolling with Python 3.13.12. The Azure triage block was added on November 28, 2026 and run as printed on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and the venv from [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3)'s Before you start (moto 5.2.5 and boto3 1.43.126). The outputs were confirmed on November 13, 2026 in WSL2 Ubuntu 24.04.5 LTS with Python 3.12.3, moto 5.2.5 and boto3 1.43.126 (boto3 is pinned, not the newest: it releases almost daily). The lesson was first tested on Kali Rolling with Python 3.13.12. The Azure triage block was added on November 28, 2026 and run as printed on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`.
 
 The scenario runs December 10 to 11, 2026 (UTC) and is made up. 203.0.113.77 is the lab's attacker address from earlier modules; nothing here claims a link to the portal incident of November 3 to 4. Key IDs in the sample records are fake and deliberately the wrong length; moto's generated keys are never printed. No provider is contacted.
 
@@ -29,7 +29,7 @@ The scenario runs December 10 to 11, 2026 (UTC) and is made up. 203.0.113.77 is 
 
 ### The problem
 
-On December 11 at 07:40 UTC, jdoe gets a billing alert and finds unfamiliar instances in a region Northstar does not use. The CI system's upload key, `ci-uploader`, is the suspect. jdoe's first instinct is to delete the key and terminate everything. pwalsh, who owns incident decisions, asks for a plan first.
+On December 11 at 07:40 UTC, Joe Doe (`jdoe`) gets a billing alert and finds unfamiliar instances in a region Northstar does not use. The CI system's upload key, `ci-uploader`, is the suspect. Joe's first instinct is to delete the key and terminate everything. Pat Walsh (`pwalsh`), who owns incident decisions, asks for a plan first.
 
 ### What changes in the cloud
 
@@ -39,15 +39,15 @@ That makes containment an API operation, and it brings choices Module 16 did not
 
 - Deactivate or delete. AWS's key-rotation guidance recommends deactivating a key rather than deleting it, because a deactivated key can be reactivated if something legitimate breaks, while deletion is permanent. AWS's customer playbook for compromised IAM credentials says to disable but not delete the key during containment, and to keep a record of deleted keys so CloudTrail searches can continue. The key ID is your search term for the whole investigation, together with the IDs of any temporary credentials made from it.
 - Revoke sessions made from the key. Deactivation stops the long-term key, not temporary credentials already issued from it. The AWS Security Incident Response Guide gives two ways to end those for an IAM user: attach an inline policy that denies everything with a condition on `aws:TokenIssueTime` (the time a temporary credential was issued), set to the time you apply it, or delete and recreate the user. AWS documents that this condition key exists only on requests signed with temporary credentials, so the policy does not touch the user's long-term keys. For a role, the IAM console's Revoke active sessions option attaches the same kind of deny policy, named `AWSRevokeOlderSessions`, and the playbook has you revoke the active sessions of any role involved.
-- Preserve before you destroy. CloudTrail event history keeps 90 days, as Lesson 23.5 showed; export the relevant window before anyone makes destructive changes. Snapshot an attacker's instance before terminating it if its disk may matter, because termination can destroy it.
+- Preserve before you destroy. CloudTrail event history keeps 90 days, as [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5) showed; export the relevant window before anyone makes destructive changes. Snapshot an attacker's instance before terminating it if its disk may matter, because termination can destroy it.
 - Check every region. The playbook says to check all AWS regions, including ones you never launch resources in. Attackers like them precisely because nobody looks.
 - Look for persistence. A careful attacker creates a second way in, such as a new IAM user with its own key, before the first one is cut off. Other ways in include a new role, a changed role trust policy that lets an outside account assume a role, a console password (a login profile) added to an existing user, and temporary credentials made from the stolen key. The playbook's list of CloudTrail events to search includes `CreateUser`, `CreateRole`, `UpdateLoginProfile` and `GetFederationToken`.
 
-Recovery follows Lesson 16.5: remove what the attacker created, rotate anything the key could reach, restore from clean backups where data changed, and replace the long-term key with a safer mechanism, such as a role assumed by the CI system. AWS's IAM best practices list ways for workloads outside AWS to get temporary credentials instead, among them web identity federation, where the CI system's OpenID Connect token is exchanged for a role session, and IAM Roles Anywhere, which uses an X.509 certificate.
+Recovery follows [Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5): remove what the attacker created, rotate anything the key could reach, restore from clean backups where data changed, and replace the long-term key with a safer mechanism, such as a role assumed by the CI system. AWS's IAM best practices list ways for workloads outside AWS to get temporary credentials instead, among them web identity federation, where the CI system's OpenID Connect token is exchanged for a role session, and IAM Roles Anywhere, which uses an X.509 certificate.
 
 ### Worked example: check the containment plan's order
 
-`plan_check.py` applies Northstar's response rules, made up for this exercise and based on the AWS playbook, to a plan file. `plan-draft.txt` is jdoe's first instinct; `plan-v2.txt` is the revised plan. Block 1 checks the venv for the next example.
+`plan_check.py` applies Northstar's response rules, made up for this exercise and based on the AWS playbook, to a plan file. `plan-draft.txt` is Joe's first instinct; `plan-v2.txt` is the revised plan. Block 1 checks the venv for the next example.
 
 **Linux**
 
@@ -68,7 +68,7 @@ venv/bin/python -c 'import moto, boto3; print("moto", moto.__version__, "boto3",
 moto 5.2.5 boto3 1.43.126
 ```
 
-If block 1 printed `No venv yet: ...` instead, it stopped inside its subshell, so your terminal is still open. Every other block in this lesson runs without the venv except `key_contain.py` in the next example, which stops with `bash: ../venv/bin/python: No such file or directory`; read its captured output instead, or build the venv from Lesson 23.3 and rerun that block.
+If block 1 printed `No venv yet: ...` instead, it stopped inside its subshell, so your terminal is still open. Every other block in this lesson runs without the venv except `key_contain.py` in the next example, which stops with `bash: ../venv/bin/python: No such file or directory`; read its captured output instead, or build the venv from [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3) and rerun that block.
 
 **Linux**
 
@@ -137,7 +137,7 @@ plan check: 5 problem(s)
 plan check: OK
 ```
 
-The draft fails five ways. It deletes the key, losing reactivation and making the record harder to follow; it never deactivates; it terminates the instance before exporting logs and without a snapshot; and it never looks in other regions. The revised plan exports first, deactivates the key, checks every region, snapshots and only then terminates. The tool only checks order and presence. It cannot tell whether the export actually succeeded, which is pwalsh's sign-off question. It also has no rule for revoking sessions made from the key, so `plan check: OK` does not mean the attacker's access has ended; Try it Part 4 adds that step.
+The draft fails five ways. It deletes the key, losing reactivation and making the record harder to follow; it never deactivates; it terminates the instance before exporting logs and without a snapshot; and it never looks in other regions. The revised plan exports first, deactivates the key, checks every region, snapshots and only then terminates. The tool only checks order and presence. It cannot tell whether the export actually succeeded, which is Pat's sign-off question. It also has no rule for revoking sessions made from the key, so `plan check: OK` does not mean the attacker's access has ended; Try it Part 4 adds that step.
 
 ### Worked example: deactivate a key in the emulator
 
@@ -200,20 +200,20 @@ The key is still on record and its status is `Inactive`, which is what a reviewe
 
 ### The same leak in Azure
 
-Northstar's partner sync job reaches Azure as a **service principal**: the identity an application signs in with in Microsoft Entra ID, the kind Lesson 23.5's Activity Log showed by its application ID. Like an IAM user, it can hold credentials of its own, client secrets and certificates, which Microsoft's playbook for compromised applications lists as `passwordCredentials` and `keyCredentials`, each with a `keyId`. The playbook's investigation starts with the service principal sign-in log (addresses you wouldn't expect, odd times, failures, frequency) and asks whether any application credentials were hard coded and published somewhere public, such as GitHub. Suppose the sync job's secret was. The response follows the same logic as the AWS key, with Microsoft's own steps:
+Northstar's partner sync job reaches Azure as a **service principal**: the identity an application signs in with in Microsoft Entra ID, the kind [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5)'s Activity Log showed by its application ID. Like an IAM user, it can hold credentials of its own, client secrets and certificates, which Microsoft's playbook for compromised applications lists as `passwordCredentials` and `keyCredentials`, each with a `keyId`. The playbook's investigation starts with the service principal sign-in log (addresses you wouldn't expect, odd times, failures, frequency) and asks whether any application credentials were hard coded and published somewhere public, such as GitHub. Suppose the sync job's secret was. The response follows the same logic as the AWS key, with Microsoft's own steps:
 
-- Disable, don't delete. The playbook says you may not want to roll the credentials or delete the application at once. The typical containment is to disable sign-in to the application, which gives the team time to weigh deletion or key rolling against the business impact. Disabling sets the service principal's `accountEnabled` property to false, and Microsoft documents that this prevents tokens being issued for the application. Deleting is the wrong first move for the same reason as deleting an AWS key: deleting the application object also deletes its service principal in its home tenant, and restoring the application doesn't restore that service principal. If administrator credentials may be compromised too, Microsoft says to coordinate the disable with an eviction event so every route in is cut at once, the coordinated containment of Lesson 16.3.
-- Disabling stops new tokens. An access token the attacker already holds is the question Lesson 16.3 raised for user accounts, so plan for it to keep working until it expires, and watch the service principal sign-in log for new sign-ins.
+- Disable, don't delete. The playbook says you may not want to roll the credentials or delete the application at once. The typical containment is to disable sign-in to the application, which gives the team time to weigh deletion or key rolling against the business impact. Disabling sets the service principal's `accountEnabled` property to false, and Microsoft documents that this prevents tokens being issued for the application. Deleting is the wrong first move for the same reason as deleting an AWS key: deleting the application object also deletes its service principal in its home tenant, and restoring the application doesn't restore that service principal. If administrator credentials may be compromised too, Microsoft says to coordinate the disable with an eviction event so every route in is cut at once, the coordinated containment of [Containment decisions](../16_Incident_response/16-03_containment.md) (Lesson 16.3).
+- Disabling stops new tokens. An access token the attacker already holds is the question [Containment decisions](../16_Incident_response/16-03_containment.md) (Lesson 16.3) raised for user accounts, so plan for it to keep working until it expires, and watch the service principal sign-in log for new sign-ins.
 - Record, then roll. The playbook's recovery lists every credential on the application and its service principals, records each `keyId`, adds a new certificate credential and immediately removes all the old secrets and keys. Recording first keeps the IDs you will search for, as the AWS key ID was.
-- Follow what the identity could reach. Disabling the app doesn't take back what the attacker already has. If the records show `listKeys` on a storage account, the attacker may hold that account's keys, which keep working with Shared Key whatever happens to the app, so they are regenerated; that also revokes every account and service SAS signed with them (Lesson 23.4). The playbook also has you rotate Key Vault secrets the service principal could read, starting with any it read directly with `GetSecret`. A new role assignment, or a new credential on any application, is persistence, and each one is investigated.
+- Follow what the identity could reach. Disabling the app doesn't take back what the attacker already has. If the records show `listKeys` on a storage account, the attacker may hold that account's keys, which keep working with Shared Key whatever happens to the app, so they are regenerated; that also revokes every account and service SAS signed with them ([Cloud storage and databases](23-04_cloud-storage.md) (Lesson 23.4)). The playbook also has you rotate Key Vault secrets the service principal could read, starting with any it read directly with `GetSecret`. A new role assignment, or a new credential on any application, is persistence, and each one is investigated.
 
-A **managed identity** changes the picture. It is a special kind of service principal that Azure creates for a resource's identity. Microsoft documents that you don't manage its credentials and can't even reach them, and that a system-assigned identity can be used to request tokens only by its own resource (Lesson 10.8 introduced the idea). There is no secret to leak. Microsoft warns instead that anyone who can run code on the resource has every permission the resource's identities hold, so the thing to contain is the compromised resource, with Module 16's methods, as well as the identity's permissions. Microsoft also documents a delay: managed identity tokens are cached for around 24 hours and can't be forced to refresh, so a change to a managed identity's group or role membership can take several hours to take effect. Where changes must apply quickly, Microsoft recommends assigning permissions directly to a user-assigned managed identity.
+A **managed identity** changes the picture. It is a special kind of service principal that Azure creates for a resource's identity. Microsoft documents that you don't manage its credentials and can't even reach them, and that a system-assigned identity can be used to request tokens only by its own resource ([Identity lifecycle and workload identities](../10_Identity_and_access/10-08_identity-lifecycle.md) (Lesson 10.8) introduced the idea). There is no secret to leak. Microsoft warns instead that anyone who can run code on the resource has every permission the resource's identities hold, so the thing to contain is the compromised resource, with Module 16's methods, as well as the identity's permissions. Microsoft also documents a delay: managed identity tokens are cached for around 24 hours and can't be forced to refresh, so a change to a managed identity's group or role membership can take several hours to take effect. Where changes must apply quickly, Microsoft recommends assigning permissions directly to a user-assigned managed identity.
 
 The Azure records also live for different lengths of time. The Activity Log keeps events for 90 days. Its entries typically come from create, update and delete operations and from actions being started, such as `listKeys`; it typically doesn't capture reads, and Microsoft notes that it isn't an authentication or authorization audit log: a request refused before an operation starts leaves no entry. The Microsoft Entra sign-in logs (with separate logs for service principal and managed identity sign-ins) and the audit logs, where credential changes on applications appear, are kept 7 days on Microsoft Entra ID Free and 30 days on P1 and P2. A storage account's resource logs, where data access would show, aren't collected until someone creates a diagnostic setting. So the sign-in logs are the first export, not the last.
 
 ### Worked example: let the Azure evidence decide the plan
 
-`az-signins.jsonl` and `az-activity.jsonl` hold made-up records for December 10 to 11: three service principal sign-ins for the partner sync app `partner-sync-EXAMPLE`, with the fields simplified, and two Activity Log records in the style of Lesson 23.5's sample. `az_triage.py` lists the app's sign-ins from an unexpected address and the actions that create follow-up work, then checks a plan file against Northstar's made-up rules, which are based on Microsoft's playbook. `plan-az-draft.txt` is jdoe's first instinct again; `plan-az-v2.txt` is the revised plan.
+`az-signins.jsonl` and `az-activity.jsonl` hold made-up records for December 10 to 11: three service principal sign-ins for the partner sync app `partner-sync-EXAMPLE`, with the fields simplified, and two Activity Log records in the style of [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5)'s sample. `az_triage.py` lists the app's sign-ins from an unexpected address and the actions that create follow-up work, then checks a plan file against Northstar's made-up rules, which are based on Microsoft's playbook. `plan-az-draft.txt` is Joe's first instinct again; `plan-az-v2.txt` is the revised plan.
 
 **Linux**
 
@@ -308,7 +308,7 @@ plan plan-az-draft.txt: 5 problem(s)
 plan plan-az-v2.txt: OK
 ```
 
-The sync job's usual address is 198.51.100.40. At 22:40 the app signed in from 203.0.113.77, the lab's attacker address, and within four minutes it listed the research storage account's keys and created a role assignment in the research resource group. jdoe's draft deletes the app, which loses the service principal and doesn't touch the two things the attacker already has: the storage account keys and whatever the role assignment grants. The revised plan exports both logs, disables the service principal, records its credentials before removing them, regenerates the storage keys and reviews the role assignments. The tool only checks what it was told to look for. It knows two operations, it can't see a token the attacker already holds, and it can't tell whether `EXAMPLE-RA1` gave access to the app itself or to another identity the attacker controls; pwalsh's team reads the assignment.
+The sync job's usual address is 198.51.100.40. At 22:40 the app signed in from 203.0.113.77, the lab's attacker address, and within four minutes it listed the research storage account's keys and created a role assignment in the research resource group. Joe's draft deletes the app, which loses the service principal and doesn't touch the two things the attacker already has: the storage account keys and whatever the role assignment grants. The revised plan exports both logs, disables the service principal, records its credentials before removing them, regenerates the storage keys and reviews the role assignments. The tool only checks what it was told to look for. It knows two operations, it can't see a token the attacker already holds, and it can't tell whether `EXAMPLE-RA1` gave access to the app itself or to another identity the attacker controls; Pat's team reads the assignment.
 
 ### Check your understanding
 
@@ -320,11 +320,11 @@ The sync job's usual address is 198.51.100.40. At 22:40 the app signed in from 2
 
 ### The problem
 
-The key is deactivated. pwalsh now needs the facts for her report and for the decision about notifying anyone: when did the attacker start, what did they do with the key, and did they leave another way in?
+The key is deactivated. Pat now needs the facts for her report and for the decision about notifying anyone: when did the attacker start, what did they do with the key, and did they leave another way in?
 
 ### Evidence in an identity-driven attack
 
-In the cloud, the attacker's actions are API calls, so the audit log is the primary evidence, and the credential is the thread that ties it together. Lesson 17.1's rules still apply: preserve the original records, work on copies, and record what you did. The AWS playbook's analysis steps search CloudTrail for the compromised key's activity and for events such as `CreateAccessKey`, then use IAM Access Advisor, the IAM console's record of which services a principal last used, to see what the key's user touched.
+In the cloud, the attacker's actions are API calls, so the audit log is the primary evidence, and the credential is the thread that ties it together. [Handling evidence you can defend](../17_Digital_forensics/17-01_evidence-handling.md) (Lesson 17.1)'s rules still apply: preserve the original records, work on copies, and record what you did. The AWS playbook's analysis steps search CloudTrail for the compromised key's activity and for events such as `CreateAccessKey`, then use IAM Access Advisor, the IAM console's record of which services a principal last used, to see what the key's user touched.
 
 For one key, the useful summary is short:
 
@@ -333,7 +333,7 @@ For one key, the useful summary is short:
 - Identity and logging actions: new users, new keys, policy changes, role trust changes, and any attempt to stop or change logging. These are persistence and cover-up, and each needs its own follow-up.
 - Failed calls. A denied `StopLogging` means the attacker tried; something, such as a service control policy protecting the trail, stopped it.
 
-The records only show what the key did through logged APIs. If data events were not enabled, as Lesson 23.5 explained, `GetObject` reads of bucket contents will not appear, and "no evidence of data access" must be reported as "data access was not logged," not as "no data was accessed."
+The records only show what the key did through logged APIs. If data events were not enabled, as [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5) explained, `GetObject` reads of bucket contents will not appear, and "no evidence of data access" must be reported as "data access was not logged," not as "no data was accessed."
 
 ### Worked example: summarize one key's activity
 
@@ -409,7 +409,7 @@ key AKIAFAKEEXAMPLE0042: 6 calls, first 2026-12-10T09:12:00Z, last 2026-12-10T23
   ! 2026-12-10T23:02:14Z StopLogging      203.0.113.77    identity/logging action; failed: AccessDenied
 ```
 
-The key's legitimate use was the CI system's `PutObject` from 198.51.100.30 with its usual client. At 22:41 it was used from 203.0.113.77 with the AWS CLI, starting with `GetCallerIdentity`, the classic "whose key is this?" call. Within about three minutes the attacker created a user named `backup-svc` and gave it an access key: persistence that survives the original key's deactivation. Then came instances in `ap-southeast-2`, a region Northstar does not use, and a denied attempt to stop the trail. The report should say all of that, plus that `backup-svc`'s key must be deactivated and investigated the same way, and the user removed once its records are kept. The tool's watch list is short on purpose: it does not include `GetSessionToken`, `GetFederationToken` or `UpdateLoginProfile`, so a real search adds those and any other identity call the playbook lists. jdoe's 08:05 deactivation on December 11 is in the file too, under a different key, and is not part of the attacker's activity. The report also needs the root cause: an upload key that could create IAM users, access keys and instances. Its policy should have allowed only `PutObject` on the uploads bucket (Lesson 23.3).
+The key's legitimate use was the CI system's `PutObject` from 198.51.100.30 with its usual client. At 22:41 it was used from 203.0.113.77 with the AWS CLI, starting with `GetCallerIdentity`, the classic "whose key is this?" call. Within about three minutes the attacker created a user named `backup-svc` and gave it an access key: persistence that survives the original key's deactivation. Then came instances in `ap-southeast-2`, a region Northstar does not use, and a denied attempt to stop the trail. The report should say all of that, plus that `backup-svc`'s key must be deactivated and investigated the same way, and the user removed once its records are kept. The tool's watch list is short on purpose: it does not include `GetSessionToken`, `GetFederationToken` or `UpdateLoginProfile`, so a real search adds those and any other identity call the playbook lists. Joe's 08:05 deactivation on December 11 is in the file too, under a different key, and is not part of the attacker's activity. The report also needs the root cause: an upload key that could create IAM users, access keys and instances. Its policy should have allowed only `PutObject` on the uploads bucket ([Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3)).
 
 The picture lays the leaked key's records from the worked example on one timeline, ending with the billing alert that started the response.
 
@@ -425,11 +425,11 @@ The picture lays the leaked key's records from the worked example on one timelin
 
 ### The problem
 
-The billing alert started this incident. pwalsh wants to know why it took until the next morning, what stopped the attacker launching more, and how Northstar will prove that nothing the attacker made, and nothing from the cleanup itself, is still running.
+The billing alert started this incident. Pat wants to know why it took until the next morning, what stopped the attacker launching more, and how Northstar will prove that nothing the attacker made, and nothing from the cleanup itself, is still running.
 
 ### Spend and quotas as security signals
 
-A **cost anomaly** is spending that departs sharply from a resource's normal pattern, used as a signal of misuse or misconfiguration. The AWS playbook lists billing spikes as a detection source for compromised credentials. AWS Cost Anomaly Detection documents its own limits: it runs about three times a day, can lag usage by up to 24 hours, and needs 10 days of history for a new service before it can flag anomalies there. A billing alert is a late signal. It should back up, not replace, the audit-log and posture checks from Lesson 23.5.
+A **cost anomaly** is spending that departs sharply from a resource's normal pattern, used as a signal of misuse or misconfiguration. The AWS playbook lists billing spikes as a detection source for compromised credentials. AWS Cost Anomaly Detection documents its own limits: it runs about three times a day, can lag usage by up to 24 hours, and needs 10 days of history for a new service before it can flag anomalies there. A billing alert is a late signal. It should back up, not replace, the audit-log and posture checks from [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5).
 
 A **service quota** is a provider-set maximum on resources or operations per account or per region. AWS documents that quotas are the maximum values for resources, actions and items in an account, some account-wide and some per region, and that many can be raised on request. Quotas are an accidental security control: they cap how much an attacker can launch with one stolen key, which is why raising them should go through the same approval as any other access change.
 
@@ -714,7 +714,7 @@ If it differs: `No such file or directory` for `plan_check.py` means you are not
 
 Purpose: practice telling a responder's actions apart from the attacker's in the same records.
 
-Do: summarize the activity of jdoe's key (an `ASIA...` ID, a temporary credential from jdoe's console sign-in) from the same records. Is it part of the attacker's activity?
+Do: summarize the activity of `jdoe`'s key (an `ASIA...` ID, a temporary credential from Joe's console sign-in) from the same records. Is it part of the attacker's activity?
 
 **Linux**
 
@@ -773,9 +773,9 @@ If it differs: a 2026-12-12 line means the amount you appended is not 118.00. Th
 
 **Part 4: Decide the containment order and write it down**
 
-Purpose: add the session step the checker does not know about, and write the decision for pwalsh.
+Purpose: add the session step the checker does not know about, and write the decision for Pat.
 
-Do: run the block, which checks a plan with a `revoke-sessions` step placed right after the key is deactivated, set to the time the deny policy is applied. Then write three or four sentences for pwalsh: the order, why `revoke-sessions` comes right after `deactivate-key`, and what the tool's verdict does and does not prove.
+Do: run the block, which checks a plan with a `revoke-sessions` step placed right after the key is deactivated, set to the time the deny policy is applied. Then write three or four sentences for Pat: the order, why `revoke-sessions` comes right after `deactivate-key`, and what the tool's verdict does and does not prove.
 
 **Linux**
 
@@ -817,7 +817,7 @@ If it differs: a `missing` line means a step name was mistyped; the tool reads o
 
 Purpose: check a second cleanup pass against the expected list and write the sign-off.
 
-Do: the block writes `inventory-final.json`, a labeled copy of the inventory without the four resources marked REMOVE, and runs the teardown check on it. Then write a two- or three-sentence teardown sign-off for pwalsh.
+Do: the block writes `inventory-final.json`, a labeled copy of the inventory without the four resources marked REMOVE, and runs the teardown check on it. Then write a two- or three-sentence teardown sign-off for Pat.
 
 **Linux**
 
@@ -891,7 +891,7 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 **Try it answers.**
 
 1. The run printed two problems: export-logs and snapshot-instance must both come before terminate-instance. **Order matters as much as presence.** Every step was there, but in that order the evidence would be gone before anyone kept it.
-2. The run printed one call from 198.51.100.10 with the console client, in us-east-1, and no flagged lines; the records file shows that call is jdoe's `UpdateAccessKey` that deactivated the leaked key. **It is the response, not the attack.** Separating responders' actions from the attacker's keeps the timeline honest.
+2. The run printed one call from 198.51.100.10 with the console client, in us-east-1, and no flagged lines; the records file shows that call is Joe's `UpdateAccessKey` that deactivated the leaked key. **It is the response, not the attack.** Separating responders' actions from the attacker's keeps the timeline honest.
 3. The run printed `no flag for 2026-12-12`. **$118.00 is under three times the seven-day average.** Spend nearly tripled and the rule stayed silent; any threshold trades missed cases against false alarms, which is why billing is a backup signal.
 4. **The checker's OK is not proof that access ended.** A good note: "Export the CloudTrail window, deactivate AKIAFAKEEXAMPLE0042, then deny every session issued to ci-uploader before 08:10 UTC, because temporary credentials made from the key keep working after deactivation. Then check every region, snapshot i-EXAMPLE0007 and only then terminate it. The plan check has no rule about sessions, so its verdict shows the order of the steps it knows, not that the attacker is out; CloudTrail showing no calls from the key or its sessions after the policy time is the evidence."
 5. **Done means only expected resources and labeled evidence remain.** If your run shows only KEEP lines, a good sign-off is: "Teardown checked against a new all-region inventory: only i-EXAMPLE0001 and ci-uploader remain as expected, and snap-EXAMPLE0007 is kept as evidence for NS-IR-2026-12, to be deleted when the case closes." In this lab you built the second inventory yourself, so the check proves only that your list is clean; in a real response the list must come from a fresh all-region search.

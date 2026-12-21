@@ -20,9 +20,9 @@ verified: 2026-12-19
 
 ## Why this matters
 
-In Lesson 15.4 you tested one Sigma rule by hand: a folder of samples, a script, and your own eyes on the PASS and FAIL lines. That works for one rule on one afternoon. A SOC keeps dozens of rules for years, and several people edit them. Someone tightens a rule to stop a noisy alert, someone else adds a value to a list, a third person "tidies" the samples, and nobody re-runs the tests because the change looked small. Lesson 15.4 showed that a one-character change can turn a rule's recall to zero. Without automation, that's found during an incident.
+In [Writing rules: Sigma and YARA](lesson:sigma-and-yara) you tested one Sigma rule by hand: a folder of samples, a script, and your own eyes on the PASS and FAIL lines. That works for one rule on one afternoon. A SOC keeps dozens of rules for years, and several people edit them. Someone tightens a rule to stop a noisy alert, someone else adds a value to a list, a third person "tidies" the samples, and nobody re-runs the tests because the change looked small. [Writing rules: Sigma and YARA](lesson:sigma-and-yara) showed that a one-character change can turn a rule's recall to zero. Without automation, that's found during an incident.
 
-Detection-as-code is the answer Lesson 15.4 named: rules kept like software, in version control, with tests that run on every change and a review before anything reaches the SIEM. This lesson builds it for real, with free tools only. You'll turn Northstar's rules into a git repository where every rule has its own samples, write one test runner that checks, converts and grades every rule, make git refuse a commit that breaks a test, and, optionally, run the same tests on GitHub's free servers on every push. Then you'll work a false positive the way a detection engineer does: test first, narrow fix, reviewed change, built output.
+Detection-as-code is the answer [Writing rules: Sigma and YARA](lesson:sigma-and-yara) named: rules kept like software, in version control, with tests that run on every change and a review before anything reaches the SIEM. This lesson builds it for real, with free tools only. You'll turn Northstar's rules into a git repository where every rule has its own samples, write one test runner that checks, converts and grades every rule, make git refuse a commit that breaks a test, and, optionally, run the same tests on GitHub's free servers on every push. Then you'll work a false positive the way a detection engineer does: test first, narrow fix, reviewed change, built output.
 
 ## Before you start
 
@@ -46,24 +46,24 @@ Work in WSL2 Ubuntu 24.04 or a Linux VM, as an ordinary user: nothing in the wor
 
 ### The problem
 
-After Lesson 15.4, Northstar's rule lives in `~/m15lab/rules` next to four versions of itself, three sample files and two test scripts. Which file is the rule in production? Which samples belong to which rule? When the SOC adds a second rule, does it get tests too, or does someone forget? A folder of files has no rules of its own. A repository can.
+After [Writing rules: Sigma and YARA](lesson:sigma-and-yara), Northstar's rule lives in `~/m15lab/rules` next to four versions of itself, three sample files and two test scripts. Which file is the rule in production? Which samples belong to which rule? When the SOC adds a second rule, does it get tests too, or does someone forget? A folder of files has no rules of its own. A repository can.
 
 ### One rule, one folder of samples
 
 A detection repository works by convention: a few fixed rules about where things live, which a script can then rely on. Northstar's are:
 
 - `rules/` holds one Sigma rule per file, named after what it detects: `rules/office-encoded-powershell.yml`. There's one version of each rule: git keeps the history, so `-v2` and `-v3` files go away.
-- `tests/<rule name>/` holds that rule's samples: `match.jsonl`, the events it must match (Lesson 15.4's positive samples), and `nomatch.jsonl`, the events it must not match (its negative samples). The folder name is the rule's file name without `.yml`, so a script can find a rule's tests from its name alone.
+- `tests/<rule name>/` holds that rule's samples: `match.jsonl`, the events it must match ([Writing rules: Sigma and YARA](lesson:sigma-and-yara)'s positive samples), and `nomatch.jsonl`, the events it must not match (its negative samples). The folder name is the rule's file name without `.yml`, so a script can find a rule's tests from its name alone.
 - `tools/` holds the scripts that test and build the rules.
 - `README.md` writes the conventions down for the next person.
 
 The repository's central rule is that **a rule without both sample files isn't finished**. Positives alone can't tell you about false positives; negatives alone can't tell you the rule catches anything. The test runner in the next section treats a missing or empty sample file as a failure, so nobody can add a rule and promise to write its tests later.
 
-Samples are also how the repository remembers. Every false positive from production becomes a new line in `nomatch.jsonl`, and every missed attack becomes a new line in `match.jsonl`. A test written for a problem that was fixed, kept so the problem can't quietly come back, is a regression test (Lesson 8.6). Each line in a sample file is one, and the file only grows. Deleting a sample is the one change that should always make a reviewer stop.
+Samples are also how the repository remembers. Every false positive from production becomes a new line in `nomatch.jsonl`, and every missed attack becomes a new line in `match.jsonl`. A test written for a problem that was fixed, kept so the problem can't quietly come back, is a regression test ([Writing reliable tools](lesson:reliable-tools)). Each line in a sample file is one, and the file only grows. Deleting a sample is the one change that should always make a reviewer stop.
 
 ### Worked example: building the repository
 
-This block makes the repository, moves in version 4 of the Office rule from Lesson 15.4 (the one that passed every test there, with `pwsh.exe` and `windash`), and splits Lesson 15.4's samples into the two files: the three original positives plus the two from its Try it 4, and the four negatives. The events are made-up Sysmon process-creation events, as in that lesson:
+This block makes the repository, moves in version 4 of the Office rule from [Writing rules: Sigma and YARA](lesson:sigma-and-yara) (the one that passed every test there, with `pwsh.exe` and `windash`), and splits [Writing rules: Sigma and YARA](lesson:sigma-and-yara)'s samples into the two files: the three original positives plus the two from its Try it 4, and the four negatives. The events are made-up Sysmon process-creation events, as in that lesson:
 
 **Linux**
 
@@ -147,7 +147,7 @@ find . -path ./.git -prune -o -type f -print | sort
 ./tests/office-encoded-powershell/nomatch.jsonl
 ```
 
-`git init -b main` names the first branch `main`. The listing is the whole convention in four lines: one rule, its two sample files, and the README. The `id` stays the one Lesson 15.4 generated: it identifies the rule across versions, so a converted search in the SIEM can always be traced back to this file.
+`git init -b main` names the first branch `main`. The listing is the whole convention in four lines: one rule, its two sample files, and the README. The `id` stays the one [Writing rules: Sigma and YARA](lesson:sigma-and-yara) generated: it identifies the rule across versions, so a converted search in the SIEM can always be traced back to this file.
 
 ### Check your understanding
 
@@ -159,17 +159,17 @@ find . -path ./.git -prune -o -type f -print | sort
 
 ### The problem
 
-Conventions only help if something checks them. In Lesson 15.4 you ran `sigmatest.py` and `sigmasql.py` by hand, one rule at a time, and read the output yourself. With ten rules that's ten commands, and the day someone is in a hurry is the day they're skipped. The tests need to run all at once, give one clear answer, and run without anyone remembering to run them.
+Conventions only help if something checks them. In [Writing rules: Sigma and YARA](lesson:sigma-and-yara) you ran `sigmatest.py` and `sigmasql.py` by hand, one rule at a time, and read the output yourself. With ten rules that's ten commands, and the day someone is in a hurry is the day they're skipped. The tests need to run all at once, give one clear answer, and run without anyone remembering to run them.
 
 ### A test runner and its exit status
 
-A **test runner** is a program that finds every test in a project, runs it, reports which passed and which failed, and ends with an exit status that a script, a hook or a pipeline can act on. Lesson 8.2 showed the convention: exit status 0 means success, anything else means failure. Northstar's runner, `tools/test_rules.py`, does three things for every rule in `rules/`:
+A **test runner** is a program that finds every test in a project, runs it, reports which passed and which failed, and ends with an exit status that a script, a hook or a pipeline can act on. [Bash scripting](lesson:bash-scripting) showed the convention: exit status 0 means success, anything else means failure. Northstar's runner, `tools/test_rules.py`, does three things for every rule in `rules/`:
 
 1. **Check:** it runs `sigma check --fail-on-issues rules/` once for the whole folder. sigma-cli 4.0.1's own help says `check` fails on rule parsing errors by default but passes on validation issues, such as two rules sharing one `id`, unless you add `--fail-on-issues`. In a repository, a shared `id` or an unknown tag is a mistake to stop, so the runner adds it.
-2. **Convert:** it converts the rule with the SQLite backend, exactly as Lesson 15.4 did by hand.
+2. **Convert:** it converts the rule with the SQLite backend, exactly as [Writing rules: Sigma and YARA](lesson:sigma-and-yara) did by hand.
 3. **Grade:** it loads that rule's `match.jsonl` and `nomatch.jsonl` into an SQLite table in memory, runs the converted query, and checks every event: a `match` event the query didn't return, or a `nomatch` event it did, is a failure.
 
-The runner reuses Lesson 15.4's `sigmasql.py` idea, generalized. Lesson 15.4 graded through both a teaching evaluator and the real converter, and found that only the real converter understood `windash`. The runner keeps only the real converter, so what it grades is the same pySigma translation that will produce the SIEM's searches.
+The runner reuses [Writing rules: Sigma and YARA](lesson:sigma-and-yara)'s `sigmasql.py` idea, generalized. [Writing rules: Sigma and YARA](lesson:sigma-and-yara) graded through both a teaching evaluator and the real converter, and found that only the real converter understood `windash`. The runner keeps only the real converter, so what it grades is the same pySigma translation that will produce the SIEM's searches.
 
 ### Worked example: the test runner
 
@@ -252,14 +252,14 @@ Every sample graded right, so the summary is `0 failed` and the exit status is 0
 - `SIGMA` is the path of the `sigma` command. It defaults to your virtual environment, and the environment variable `SIGMA` can replace it, which Try it 3 uses on GitHub's servers. `os.environ.get(name, default)` returns the variable's value, or the default when it isn't set.
 - `fail` counts one failure and prints it. `global failed` lets the function change the counter defined outside it.
 - `load` reads a `.jsonl` file into `(line number, event)` pairs. `enumerate(..., 1)` counts from 1, so a FAIL line names the same line number your editor shows, and the `if line.strip()` skips blank lines.
-- `subprocess.run([...], capture_output=True, text=True)` runs a command without a shell, as a list of arguments, and keeps what it printed as text in `.stdout` and `.stderr`. Its `returncode` is the command's exit status. Lesson 8.5 explained why a list beats one string passed to a shell: no file name can turn into an extra command.
+- `subprocess.run([...], capture_output=True, text=True)` runs a command without a shell, as a list of arguments, and keeps what it printed as text in `.stdout` and `.stderr`. Its `returncode` is the command's exit status. [Injection: when data becomes code](lesson:injection) explained why a list beats one string passed to a shell: no file name can turn into an extra command.
 - For each rule, `os.path.basename(rule)[:-4]` turns `rules/office-encoded-powershell.yml` into `office-encoded-powershell`, which finds its test folder. A missing or empty sample file is a failure, and `continue` moves to the next file.
-- The converted query is the one line that starts with `SELECT`. The table gets one column per field that appears in any sample, plus `row_id`, so the script knows which events the query returned. `?` placeholders put each value into the table as data, never as SQL, as Lesson 8.5 taught.
+- The converted query is the one line that starts with `SELECT`. The table gets one column per field that appears in any sample, plus `row_id`, so the script knows which events the query returned. `?` placeholders put each value into the table as data, never as SQL, as [Injection: when data becomes code](lesson:injection) taught.
 - `(i in hits) != want` is the whole test: an event's result is wrong when "the query returned it" differs from "it's a match sample". The last line exits with 1 if anything failed.
 
 ### Worked example: a hook that refuses a bad commit
 
-The runner still has to be remembered. Git can run it for you: a **git hook** is a program Git runs at a fixed point in its work, and Git's documentation says that when the `pre-commit` hook exits with a non-zero status, `git commit` aborts before creating a commit. Hooks normally live in `.git/hooks`, which isn't part of the repository's history. Git's `core.hooksPath` setting points Git at another folder instead, so Northstar keeps its hook in a versioned `.githooks` folder, reviewed like everything else. Git ignores a hook without the executable bit. You'll meet hooks again, used to stop secrets, in Lesson 20.5.
+The runner still has to be remembered. Git can run it for you: a **git hook** is a program Git runs at a fixed point in its work, and Git's documentation says that when the `pre-commit` hook exits with a non-zero status, `git commit` aborts before creating a commit. Hooks normally live in `.git/hooks`, which isn't part of the repository's history. Git's `core.hooksPath` setting points Git at another folder instead, so Northstar keeps its hook in a versioned `.githooks` folder, reviewed like everything else. Git ignores a hook without the executable bit. You'll meet hooks again, used to stop secrets, in [Secrets in code and pipelines](lesson:secrets-in-code).
 
 **Linux**
 
@@ -491,7 +491,7 @@ index 6cc8b2a..b1558ef 100644
  level: high
 ```
 
-`git diff --stat main` lists each changed file with a count of added (`+`) and removed (`-`) lines. A reviewer looks at that list first: here the tests file only gained a line, so no sample was removed. Then the rule's diff shows the whole change in context: a new filter, a new condition, an updated `modified` date and a new `falsepositives` entry. In a team, this is where a pull request page would collect the reviewer's comments (Lesson 8.7).
+`git diff --stat main` lists each changed file with a count of added (`+`) and removed (`-`) lines. A reviewer looks at that list first: here the tests file only gained a line, so no sample was removed. Then the rule's diff shows the whole change in context: a new filter, a new condition, an updated `modified` date and a new `falsepositives` entry. In a team, this is where a pull request page would collect the reviewer's comments ([Git fundamentals](lesson:git)).
 
 Once approved, the branch goes into `main` and the SIEM's searches are built from what's there:
 
@@ -640,7 +640,7 @@ Data value:
 Coverage for a mailbox takeover: 2 of 5 techniques; missing T1566.002, T1114.003, T1528
 ```
 
-**Roles.** jlee has Contributor, which can change every rule and workbook, yet still can't run the phishing playbook. Responder plus Playbook Operator, which dana has, is the analyst's fit. jdoe, the engineer, has the right Sentinel role but can't edit playbooks without Logic App Contributor.
+**Roles.** Jordan Lee (`jlee`) has Contributor, which can change every rule and workbook, yet still can't run the phishing playbook. Responder plus Playbook Operator, which Dana (`dana`) has, is the analyst's fit. Joe Doe (`jdoe`), the engineer, has the right Sentinel role but can't edit playbooks without Logic App Contributor.
 
 **Workbook.** `workbook.json` holds the query and the chart type and nothing else, which is why a workbook can be reviewed and versioned like a rule. The 11 on January 5 is the day a phishing campaign arrived, which a chart shows at a glance and a list of alerts doesn't.
 
@@ -648,7 +648,7 @@ Coverage for a mailbox takeover: 2 of 5 techniques; missing T1566.002, T1114.003
 
 ### Check your understanding
 
-10. jlee asks for Global Administrator "to stop permission errors". What does the review suggest instead, and why is Contributor not the answer either?
+10. Jordan asks for Global Administrator "to stop permission errors". What does the review suggest instead, and why is Contributor not the answer either?
 11. A manager wants to drop the table no rule uses, to save money. What two questions should be answered before that, and what does the coverage result add?
 
 ## Common mistakes
@@ -669,9 +669,9 @@ This exercise takes about 45 minutes, plus 20 for the optional Part 3. Stand in 
 
 **Part 1: Add a rule the repository will accept**
 
-*Purpose:* add a second rule, see the runner refuse it without both sample files, then finish it.
+Purpose: add a second rule, see the runner refuse it without both sample files, then finish it.
 
-*Do:* add the "New scheduled task created with schtasks.exe" rule from Lesson 15.5's coverage list, with one positive sample: the command Atomic Red Team's T1053.005 test 2 runs. Don't write the negatives yet:
+Do: add the "New scheduled task created with schtasks.exe" rule from [Testing detections with adversary emulation](lesson:adversary-emulation)'s coverage list, with one positive sample: the command Atomic Red Team's T1053.005 test 2 runs. Don't write the negatives yet:
 
 **Linux**
 
@@ -723,7 +723,7 @@ schtasks-create
 1 failed
 ```
 
-*Expected:* the new rule converts and its one positive passes, but the runner fails with `nomatch.jsonl is missing or empty` and `1 failed`. Now write the negatives: other `schtasks.exe` command lines that create nothing. Then commit the rule and both files together:
+Expected: the new rule converts and its one positive passes, but the runner fails with `nomatch.jsonl is missing or empty` and `1 failed`. Now write the negatives: other `schtasks.exe` command lines that create nothing. Then commit the rule and both files together:
 
 **Linux**
 
@@ -756,15 +756,15 @@ fb83787 Filter CRM sync script false positive from Outlook rule
 3cf697a Add Office encoded PowerShell rule, its samples and the test runner
 ```
 
-*Expected:* the hook passes with `0 failed` and the commit is made. Why is `schtasks /query` a better negative than, say, Notepad starting? Would the rule match `schtasks -create`, written with a dash? Check with the converted query (`~/sigma-venv/bin/sigma convert -t sqlite rules/schtasks-create.yml`) before you answer.
+Expected: the hook passes with `0 failed` and the commit is made. Why is `schtasks /query` a better negative than, say, Notepad starting? Would the rule match `schtasks -create`, written with a dash? Check with the converted query (`~/sigma-venv/bin/sigma convert -t sqlite rules/schtasks-create.yml`) before you answer.
 
-*If it differs:* `sigma check: FAILED` with `InvalidATTACKTagIssue` means a tag is misspelled; with `Failed to load MITRE ATT&CK data`, connect to the internet once (Before you start). If `git commit` prints nothing and makes no commit, `git status` shows what's staged.
+If it differs: `sigma check: FAILED` with `InvalidATTACKTagIssue` means a tag is misspelled; with `Failed to load MITRE ATT&CK data`, connect to the internet once (Before you start). If `git commit` prints nothing and makes no commit, `git status` shows what's staged.
 
 **Part 2: Skip the hook and catch it anyway**
 
-*Purpose:* see the hook's limits for yourself, and how a broken commit gets undone.
+Purpose: see the hook's limits for yourself, and how a broken commit gets undone.
 
-*Do:* make the same `windash` tweak as the worked example, but commit with `--no-verify`, then run the tests on what's now committed:
+Do: make the same `windash` tweak as the worked example, but commit with `--no-verify`, then run the tests on what's now committed:
 
 **Linux**
 
@@ -786,7 +786,7 @@ python3 tools/test_rules.py | tail -1
 1 failed
 ```
 
-*Expected:* the commit is made, though the tests fail. Undo it with `git revert`, which makes a new commit that reverses the old one, then check whether a fresh clone would even run the hook:
+Expected: the commit is made, though the tests fail. Undo it with `git revert`, which makes a new commit that reverses the old one, then check whether a fresh clone would even run the hook:
 
 **Linux**
 
@@ -819,15 +819,15 @@ echo "core.hooksPath status in the clone: $?"
 core.hooksPath status in the clone: 1
 ```
 
-*Expected:* after the revert the tests pass again, and both commits stay in the history. The clone prints nothing for `core.hooksPath` and status 1: a new teammate's clone runs no hook at all until they run `git config core.hooksPath .githooks` themselves. Did the hook run when `git revert` made its commit? Look at the output. What would have to exist for this mistake to be caught without anyone choosing to run the tests?
+Expected: after the revert the tests pass again, and both commits stay in the history. The clone prints nothing for `core.hooksPath` and status 1: a new teammate's clone runs no hook at all until they run `git config core.hooksPath .githooks` themselves. Did the hook run when `git revert` made its commit? Look at the output. What would have to exist for this mistake to be caught without anyone choosing to run the tests?
 
-*If it differs:* if `git revert` stops with a conflict, you changed the rule again after the bad commit; run `git revert --abort`, then `git status`, and restore the file with `git restore` before you try again.
+If it differs: if `git revert` stops with a conflict, you changed the rule again after the bad commit; run `git revert --abort`, then `git status`, and restore the file with `git restore` before you try again.
 
 **Part 3: Run the same tests on GitHub Actions (optional, online)**
 
-*Purpose:* run the tests where nobody can skip them: on a server, for every push.
+Purpose: run the tests where nobody can skip them: on a server, for every push.
 
-*Do:* this part needs a free GitHub account and internet. **GitHub Actions** is GitHub's automation service: a **workflow** is a YAML file in a repository's `.github/workflows` folder that runs one or more jobs, each on a fresh virtual machine called a runner, when an event such as a push or a pull request happens. Running the build and tests automatically on a shared server for every push or pull request is **continuous integration (CI)**. GitHub's billing documentation says standard GitHub-hosted runners are free in public repositories, and a private repository on GitHub Free draws on an included monthly amount (about 15 seconds per run here). First write the workflow and commit it:
+Do: this part needs a free GitHub account and internet. **GitHub Actions** is GitHub's automation service: a **workflow** is a YAML file in a repository's `.github/workflows` folder that runs one or more jobs, each on a fresh virtual machine called a runner, when an event such as a push or a pull request happens. Running the build and tests automatically on a shared server for every push or pull request is **continuous integration (CI)**. GitHub's billing documentation says standard GitHub-hosted runners are free in public repositories, and a private repository on GitHub Free draws on an included monthly amount (about 15 seconds per run here). First write the workflow and commit it:
 
 **Linux**
 
@@ -921,7 +921,7 @@ git push -u origin try-ci
 
 After a minute, run `gh run list --limit 2` again, then `gh run view --log-failed` and pick the failed run.
 
-*Expected:* two runs of the `detections` workflow: the push to `main` succeeded and the push to `try-ci` failed. The failed run's log ends with the runner's own lines, the same ones the hook would have printed. This excerpt leaves out the line with the rule's name, `schtasks-create`, before the second count:
+Expected: two runs of the `detections` workflow: the push to `main` succeeded and the push to `try-ci` failed. The failed run's log ends with the runner's own lines, the same ones the hook would have printed. This excerpt leaves out the line with the rule's name, `schtasks-create`, before the second count:
 
 ```text
   FAIL tests/office-encoded-powershell/match.jsonl line 5 not matched
@@ -933,13 +933,13 @@ After a minute, run `gh run list --limit 2` again, then `gh run view --log-faile
 
 How many seconds did each run take? What would a repository setting have to require before a branch with a failed run could be merged into `main`?
 
-*If it differs:* if `gh repo create` says the name already exists, pick another name. A run stuck at `Install sigma-cli` with a version error means a typo in a pinned version. If the run fails at `sigma check` with `Failed to load MITRE ATT&CK data`, re-run it from the run's page: the runner downloads that data afresh each time. When you're done, switch back with `git switch main` and delete the branch with `git branch -D try-ci`; delete the repository on GitHub if you don't want to keep it.
+If it differs: if `gh repo create` says the name already exists, pick another name. A run stuck at `Install sigma-cli` with a version error means a typo in a pinned version. If the run fails at `sigma check` with `Failed to load MITRE ATT&CK data`, re-run it from the run's page: the runner downloads that data afresh each time. When you're done, switch back with `git switch main` and delete the branch with `git branch -D try-ci`; delete the repository on GitHub if you don't want to keep it.
 
 **Part 4: Review a pull request that passes its tests**
 
-*Purpose:* catch the change that green tests can't: one that removes a test.
+Purpose: catch the change that green tests can't: one that removes a test.
 
-*Do:* a teammate pushes a branch called `tidy-samples` that "tidies" the Office rule. This block plays the teammate, then shows you the branch the way a reviewer first sees it:
+Do: a teammate pushes a branch called `tidy-samples` that "tidies" the Office rule. This block plays the teammate, then shows you the branch the way a reviewer first sees it:
 
 **Linux**
 
@@ -972,9 +972,9 @@ schtasks-create
  2 files changed, 1 insertion(+), 2 deletions(-)
 ```
 
-*Expected:* the hook passed and the branch was committed. Now read the full diff with `git diff main tidy-samples`, and write the review comment you'd leave: approve, or request changes, and why, in two or three sentences. Which line of the stat output should have stopped you first?
+Expected: the hook passed and the branch was committed. Now read the full diff with `git diff main tidy-samples`, and write the review comment you'd leave: approve, or request changes, and why, in two or three sentences. Which line of the stat output should have stopped you first?
 
-*If it differs:* if `git switch -q -c tidy-samples` says the branch already exists, you've run the block before; delete the branch with `git branch -D tidy-samples` and run the block again.
+If it differs: if `git switch -q -c tidy-samples` says the branch already exists, you've run the block before; delete the branch with `git branch -D tidy-samples` and run the block again.
 
 ## Summary
 
@@ -1006,12 +1006,12 @@ schtasks-create
 8. **Anything whose command line contains `sync.ps1` anywhere.** An attacker's encoded command started from Word, Excel or Outlook only has to mention that name, for example in a file path of their own, to be filtered out. Northstar's filter needs the Outlook parent and a command line that starts with the exact script in `C:\Program Files`, where ordinary users can't write.
 9. **Because it's output, rebuilt from `rules/` on every build.** Committing it would invite edits that the next build overwrites, or searches that drift from the reviewed rules. The SIEM's searches come from converting the rules in `main` with sigma-cli.
 
-10. **The role that fits the job, not a bigger one.** jlee needs to view data, manage incidents and run playbooks: Microsoft Sentinel Responder plus Playbook Operator, assigned on the workspace's resource group. Contributor gives rights to change every rule and workbook and still doesn't run playbooks; Global Administrator is for emergencies only.
+10. **The role that fits the job, not a bigger one.** Jordan needs to view data, manage incidents and run playbooks: Microsoft Sentinel Responder plus Playbook Operator, assigned on the workspace's resource group. Contributor gives rights to change every rule and workbook and still doesn't run playbooks; Global Administrator is for emergencies only.
 11. **Is any rule, hunt or investigation going to need it, and is it required to be kept?** Unused today may mean the rules were never written. The coverage result adds the other side: a mailbox takeover is only two-fifths covered, so the decision is about which data the missing rules would read, not only about cost.
 
 **Try it answers.**
 
-1. The real run printed `FAIL tests/schtasks-create/nomatch.jsonl is missing or empty`, `1 of 1 samples graded right` and `1 failed`; after the second block, `3 of 3 samples graded right`, `0 failed` and the new commit on top of the history. **`schtasks /query` is a hard negative:** the same program, run the way administrators run it every day, so it tests that the rule depends on `/create` and not just on `schtasks.exe`. Notepad tests nothing the rule could get wrong. **No, the rule doesn't match `-create`:** the converted query is `Image LIKE '%\\schtasks.exe' ... AND CommandLine LIKE '%/create%'`, which needs the slash. `schtasks.exe` documents its options with `/`; if you find it accepting a dash in your lab, add that as a positive and use `windash`, as Lesson 15.4 did for PowerShell.
+1. The real run printed `FAIL tests/schtasks-create/nomatch.jsonl is missing or empty`, `1 of 1 samples graded right` and `1 failed`; after the second block, `3 of 3 samples graded right`, `0 failed` and the new commit on top of the history. **`schtasks /query` is a hard negative:** the same program, run the way administrators run it every day, so it tests that the rule depends on `/create` and not just on `schtasks.exe`. Notepad tests nothing the rule could get wrong. **No, the rule doesn't match `-create`:** the converted query is `Image LIKE '%\\schtasks.exe' ... AND CommandLine LIKE '%/create%'`, which needs the slash. `schtasks.exe` documents its options with `/`; if you find it accepting a dash in your lab, add that as a positive and use `windash`, as [Writing rules: Sigma and YARA](lesson:sigma-and-yara) did for PowerShell.
 2. The real run made the commit (`Simplify CommandLine match`) and the tests then printed `1 failed`. After the revert, `git log --oneline -2` showed `Revert "Simplify CommandLine match"` above the bad commit, the tests printed `0 failed`, and the clone printed `core.hooksPath status in the clone: 1`. **The hook didn't run during `git revert`:** no test output appeared. Git's documentation describes the `pre-commit` hook as invoked by `git commit`, and the revert made its commit without it, which is one more reason not to treat the hook as a control. **What's needed is a check on a shared server** that runs on every push and that a branch must pass before it can be merged: continuous integration, Try it 3.
 3. The real runs, on December 18, 2026, took 17 seconds (`main`, success) and 15 seconds (`try-ci`, failure) on an `ubuntu-24.04` runner, which set up CPython 3.12.16. The failed log ended with the lines shown. **A branch protection rule** (GitHub calls them rulesets or protected branches) that requires the `detections` check to pass before merging would stop the branch; without one, the red X is only a warning.
 4. **Request changes.** The stat line `tests/office-encoded-powershell/match.jsonl | 1 -` should stop you first: a positive sample was deleted. The full diff shows it was the `/enc` sample, the one that fails once `windash` is removed, so the tests pass only because the test that would catch the change is gone. A review comment such as: "This removes windash and deletes the /enc positive that proves we need it. Attackers can write the flag with a slash, so please keep windash and the sample. If windash is noisy, show me the false positive as a new nomatch sample and we'll filter it narrowly."
@@ -1027,8 +1027,8 @@ Sources read and every command run on December 18, 2026.
 - GitHub, [actions/checkout](https://github.com/actions/checkout) (v7) and [actions/setup-python](https://github.com/actions/setup-python) (v7, `python-version`, recommended `permissions: contents: read`).
 - GitHub CLI 2.45.0 from Ubuntu 24.04's archive (`apt-cache policy gh`): `gh auth login --help` (browser sign-in; the token goes to the system credential store or, without one, a plain text file), `gh auth setup-git --help`, `gh repo create --help` (`--private`, `--source`, `--remote`, `--push`). Manual: [cli.github.com/manual](https://cli.github.com/manual).
 - sigma-cli 4.0.1 `sigma check --help` (`--fail-on-issues`; parsing errors fail by default, validation issues pass by default) and `sigma convert --help` (`-o`), with pySigma 2.1.0; pySigma's `sigma/data/mitre_attack.py` and `mitre_d3fend.py` (the ATT&CK and D3FEND downloads and the `~/.cache/pysigma` cache), read in the installed package.
-- SigmaHQ, [Sigma rule repository](https://github.com/SigmaHQ/sigma): community rules name their exclusions `filter_...`, as in [Suspicious Execution of Powershell with Base64](https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_encode.yml), read in Lesson 15.4.
-- Red Canary, [Atomic Red Team T1053.005](https://github.com/redcanaryco/atomic-red-team/blob/7107ec4e200d5a337487dbaee5a379586206586d/atomics/T1053.005/T1053.005.yaml), test 2, "Scheduled task Local", pinned as in Lesson 15.5: the `SCHTASKS /Create` command used as Try it 1's positive sample.
+- SigmaHQ, [Sigma rule repository](https://github.com/SigmaHQ/sigma): community rules name their exclusions `filter_...`, as in [Suspicious Execution of Powershell with Base64](https://github.com/SigmaHQ/sigma/blob/master/rules/windows/process_creation/proc_creation_win_powershell_encode.yml), read in [Writing rules: Sigma and YARA](lesson:sigma-and-yara).
+- Red Canary, [Atomic Red Team T1053.005](https://github.com/redcanaryco/atomic-red-team/blob/7107ec4e200d5a337487dbaee5a379586206586d/atomics/T1053.005/T1053.005.yaml), test 2, "Scheduled task Local", pinned as in [Testing detections with adversary emulation](lesson:adversary-emulation): the `SCHTASKS /Create` command used as Try it 1's positive sample.
 - Microsoft Learn, [Roles and permissions in Microsoft Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/roles) (updated May 10, 2026; read December 19, 2026): the built-in roles, Logic App Contributor, Workbook Contributor, assigning at the resource group, the recommended assignments by job and the data lake roles.
 - Microsoft Learn, [Visualize and monitor your data by using workbooks in Microsoft Sentinel](https://learn.microsoft.com/en-us/azure/sentinel/monitor-your-data) (updated July 1, 2026; read December 19, 2026): Azure Monitor workbooks, templates from the Content hub, saved JSON with no data, creating and editing, and Workbook Reader and Contributor.
 - Microsoft Learn, [Optimize your security operations](https://learn.microsoft.com/en-us/azure/sentinel/soc-optimization/soc-optimization-access) (updated July 1, 2026; read December 19, 2026): data value and coverage recommendations, threat-based, AI MITRE ATT&CK and risk-based, the statuses and the 24-hour recalculation.

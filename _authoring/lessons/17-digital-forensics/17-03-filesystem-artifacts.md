@@ -51,11 +51,11 @@ If you can't install software, skip it. The teaching timeline tool in the first 
 
 ### The problem
 
-Northstar's portal saves each data export as a CSV file on files02, a Linux file server, before the user downloads it. On November 4, jdoe imaged files02's export volume before it was rebuilt. Two questions for jlee, the examiner: did anything happen on files02 beyond the two exports already known from Lesson 16.2 (arctic-seq at 09:19 UTC and lims-samples at 11:44 UTC on November 3)? And can the timestamps on the volume be trusted? A file listing alone can't answer either: it shows one timestamp per file, and that's the one anybody can change.
+Northstar's portal saves each data export as a CSV file on files02, a Linux file server, before the user downloads it. On November 4, Joe Doe (`jdoe`) imaged files02's export volume before it was rebuilt. Two questions for Jordan Lee (`jlee`), the examiner: did anything happen on files02 beyond the two exports already known from [Scoping and building a timeline](lesson:incident-scoping) (arctic-seq at 09:19 UTC and lims-samples at 11:44 UTC on November 3)? And can the timestamps on the volume be trusted? A file listing alone can't answer either: it shows one timestamp per file, and that's the one anybody can change.
 
 ### Four clocks, and who sets them
 
-Lesson 2.5 introduced the inode's timestamps. Forensic tools usually print them as **MACB timestamps**: the four times a filesystem keeps for each file, written in a fixed order as M (modified: content last changed), A (accessed: content last read), C (changed: the inode's metadata last changed) and B (born: the file was created). A timeline entry marked `m.cb` means that at that moment the content was written, the inode changed and the file was created, but it wasn't read.
+[Files and filesystems](lesson:filesystems) introduced the inode's timestamps. Forensic tools usually print them as **MACB timestamps**: the four times a filesystem keeps for each file, written in a fixed order as M (modified: content last changed), A (accessed: content last read), C (changed: the inode's metadata last changed) and B (born: the file was created). A timeline entry marked `m.cb` means that at that moment the content was written, the inode changed and the file was created, but it wasn't read.
 
 On ext4, two details matter for evidence:
 
@@ -70,7 +70,7 @@ Even so, no single timestamp pattern proves tampering. A file born after its mod
 
 ### Worked example: files02's timestamps
 
-The script below builds a small ext4 image that stands in for files02's export volume. You don't need to follow every line: it plays the part of the server's history, writing the files and setting each one's times to what the scenario needs. Everything in it is made up. It runs as an ordinary user with `mkfs.ext4` and `debugfs`, and it produces the same bytes every time, so your hash should match the one below. Then, following Lesson 17.1, it records the acquisition hash and makes a working copy:
+The script below builds a small ext4 image that stands in for files02's export volume. You don't need to follow every line: it plays the part of the server's history, writing the files and setting each one's times to what the scenario needs. Everything in it is made up. It runs as an ordinary user with `mkfs.ext4` and `debugfs`, and it produces the same bytes every time, so your hash should match the one below. Then, following [Handling evidence you can defend](lesson:evidence-handling), it records the acquisition hash and makes a working copy:
 
 **Linux**
 
@@ -315,7 +315,7 @@ Read it from the bottom. The last line is the `exports` folder, changed and modi
 
 Now the sequence makes sense as observations and inferences:
 
-- 11:44:10 the lims-samples export was written (observation; matches the portal log from Lesson 16.2).
+- 11:44:10 the lims-samples export was written (observation; matches the portal log from [Scoping and building a timeline](lesson:incident-scoping)).
 - 11:51:40 `cleanup.sh` was created in `tools`; the `tools` folder changed at the same instant (observation).
 - 11:52:07 `cleanup.sh`'s inode changed; with the copied mtime, this suggests its times were set then (inference).
 - 11:53:02 `cleanup.sh` was read and, 21 ms later, an entry in `exports` was removed (observation); `cleanup.sh` probably ran and deleted a staging archive (inference, testable in the next section).
@@ -367,7 +367,7 @@ It agrees with the teaching tool to the second (`mactime` drops the fractions) a
 
 ### The problem
 
-The timeline suggests something in `exports` was deleted at 11:53:02, and `cleanup.sh` names the likely target: a `stage-*.tar` archive. An archive in an export folder, created by an attacker and then deleted, could show exactly what was taken. jlee needs to know whether it can be recovered, how, and how far the answer can be trusted.
+The timeline suggests something in `exports` was deleted at 11:53:02, and `cleanup.sh` names the likely target: a `stage-*.tar` archive. An archive in an export folder, created by an attacker and then deleted, could show exactly what was taken. Jordan needs to know whether it can be recovered, how, and how far the answer can be trusted.
 
 ### What deletion actually removes
 
@@ -381,7 +381,7 @@ Carving can only find what's still there:
 
 - **Overwriting.** Once the filesystem reuses a freed block for new data, the old contents are gone. A busy volume reuses space quickly, which is one reason to image early and never to write to the original.
 - **TRIM.** On solid-state drives, the operating system tells the drive which blocks are no longer in use, so the drive can erase them in the background. **TRIM** is that command (NVMe drives call it Deallocate), and Linux's `fstrim` tool sends it for a whole filesystem. When it's sent matters: ext4 sends it as blocks are freed only when mounted with the `discard` option, which is off by default, so many Linux systems run `fstrim` on a schedule instead, often weekly. Data deleted since the last run may still be readable. After TRIM, many drives return zeros for those blocks immediately, whether or not the flash has been physically erased yet. Elcomsoft's 2025 guide to SSD forensics explains the modes: some drives return undefined data after TRIM, some return the same value every time, and some guarantee zeros. For deleted data on a modern SSD, the honest default expectation is that carving finds nothing.
-- **Encryption.** On an encrypted volume (Lesson 9.7), unallocated space holds ciphertext. Without the key, carving finds nothing recognizable.
+- **Encryption.** On an encrypted volume ([Encryption at rest and in transit](lesson:data-encryption)), unallocated space holds ciphertext. Without the key, carving finds nothing recognizable.
 
 ### Worked example: finding the staging archive
 
@@ -480,7 +480,7 @@ files02-exports.img: OK
 
 The carver found one valid tar header in block 1297, which the filesystem says is not in use: it's in unallocated space, left over from a deleted file. Its member is a file named `arctic-seq-20261103.csv`, 207 bytes long, and its SHA-256 digest is identical to the live export file's. The original image still verifies, so nothing in the examination changed it.
 
-What can jlee now say, and with what confidence?
+What can Jordan now say, and with what confidence?
 
 - **Observation:** unallocated space on files02's export volume holds a tar archive whose only member is byte-for-byte identical to the arctic-seq export.
 - **Observation:** `exports` contains a deleted entry named `stage-0311.tar`, inode 18, deleted at 11:53:02 UTC, matching the folder's change in the timeline.
@@ -489,7 +489,7 @@ What can jlee now say, and with what confidence?
 
 ### Check your understanding
 
-4. Inode 18 still exists and has a deletion time. Why can't jlee recover the archive by following it, and what tool might still help without carving?
+4. Inode 18 still exists and has a deletion time. Why can't Jordan recover the archive by following it, and what tool might still help without carving?
 5. The carved file has no name, owner or timestamps of its own beyond what's inside the tar header. Why does that matter when you write up the finding?
 6. A colleague says, "If files02 had been on an SSD, we'd have recovered it the same way." What would you tell them?
 
@@ -603,7 +603,7 @@ If it differs: if `carve.py` or `work.img` is missing, rerun the worked examples
 
 **Part 4: Narrow the timeline and write evidence notes**
 
-Purpose: practise turning timeline lines into an observation and an inference, each with its UTC time.
+Purpose: practice turning timeline lines into an observation and an inference, each with its UTC time.
 
 Do: keep only the timeline lines from 11:50 to 11:59 UTC on November 3. `grep` keeps the lines that contain the text you give it:
 
@@ -624,13 +624,13 @@ python3 fstimeline.py work.img | grep '2026-11-03 11:5'
 2026-11-03 11:53:02.611  mac.  /exports                             inode 12  4096 bytes
 ```
 
-Expected: the five lines from 11:51:40.218 to 11:53:02.611 that you saw in the worked example's timeline. Then write two lines for jlee's evidence notes from them: one observation and one inference, each with its UTC time, and a confidence level for the inference.
+Expected: the five lines from 11:51:40.218 to 11:53:02.611 that you saw in the worked example's timeline. Then write two lines for Jordan's evidence notes from them: one observation and one inference, each with its UTC time, and a confidence level for the inference.
 
 If it differs: if nothing prints, check that `work.img` is there; if it isn't, rerun the worked examples' blocks. `fstimeline.py` always prints UTC, whatever your shell's time zone.
 
 **Part 5: Decide what to report and what to ask for next**
 
-Purpose: practise the examiner's decision: what the carved archive does and doesn't show, and which evidence to request next.
+Purpose: practice the examiner's decision: what the carved archive does and doesn't show, and which evidence to request next.
 
 Do: confirm the evidence image still verifies and recompute the carved file's digest, since a finding is only as good as the evidence behind it:
 

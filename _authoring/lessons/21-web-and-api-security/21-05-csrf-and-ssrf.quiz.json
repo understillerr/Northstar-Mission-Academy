@@ -80,7 +80,7 @@
       },
       {
         "type": "choice",
-        "prompt": "sign in HTTP 401 appears. What's wrong?",
+        "prompt": "A sign-in HTTP 401 appears. What's wrong?",
         "options": [
           "The Cookie header didn't match",
           "The token was sent twice",
@@ -102,7 +102,7 @@
           "Imports the marker file's text"
         ],
         "answer": 3,
-        "explanation": "urllib opens file:// URLs by default."
+        "explanation": "`urllib` opens file:// URLs by default."
       },
       {
         "type": "choice",

@@ -12,7 +12,7 @@
      "/home/tmp"
     ],
     "answer": 2,
-    "explanation": ".. goes up from /var/log to /var, and tmp is inside it. It is not /tmp, which is a different directory."
+    "explanation": "`..` goes up from /var/log to /var, and tmp is inside it. It is not /tmp, which is a different directory."
    },
    {
     "type": "choice",
@@ -24,7 +24,7 @@
      "/root and /dev"
     ],
     "answer": 0,
-    "explanation": "/etc holds the machine's configuration, so changed settings, new users and new services appear there. /var/log holds the logs, the main record of activity."
+    "explanation": "`/etc` holds the machine's configuration, so changed settings, new users and new services appear there. /var/log holds the logs, the main record of activity."
    },
    {
     "type": "choice",
@@ -63,7 +63,7 @@
    },
    {
     "type": "choice",
-    "prompt": "grep -c \"10.20.0.1\" portal.log prints 3, but no line in the log has that address. What did grep count?",
+    "prompt": "The command `grep -c \"10.20.0.1\" portal.log` prints 3, but no line in the log has that address. What did grep count?",
     "options": [
      "The three lines from 10.20.0.15, which start with 10.20.0.1",
      "Every line in the file that contains a digit 1",
@@ -71,11 +71,11 @@
      "The total number of addresses in the whole file"
     ],
     "answer": 0,
-    "explanation": "grep matches anywhere in a line, and 10.20.0.1 is the start of 10.20.0.15. Print the matching lines and read them before switching to -c."
+    "explanation": "The command `grep` matches anywhere in a line, and 10.20.0.1 is the start of 10.20.0.15. Print the matching lines and read them before switching to -c."
    },
    {
     "type": "choice",
-    "prompt": "grep \"failed\" portal.log prints nothing, but the file has failed logins. Why, and what fixes it?",
+    "prompt": "The command `grep \"failed\" portal.log` prints nothing, but the file has failed logins. Why, and what fixes it?",
     "options": [
      "grep needs -r to read one file; add -r",
      "grep is case-sensitive; add -i",
@@ -95,7 +95,7 @@
      "Any single character"
     ],
     "answer": 3,
-    "explanation": "grep reads its pattern as a regular expression, so 10.20.0.15 also matches 10x20y0z15. Add -F to take every character literally."
+    "explanation": "The command `grep` reads its pattern as a regular expression, so 10.20.0.15 also matches 10x20y0z15. Add -F to take every character literally."
    }
   ],
   "Pipes, quoting and exit status": [
@@ -137,7 +137,7 @@
    },
    {
     "type": "choice",
-    "prompt": "grep \"Failed\" nosuchfile.log | wc -l; echo $? prints an error, then 0, then 0. Why is the status 0?",
+    "prompt": "`grep \"Failed\" nosuchfile.log | wc -l; echo $?` prints an error, then 0, then 0. Why is the status 0?",
     "options": [
      "grep returns 0 for a missing file unless -q is used",
      "echo $? reports the status of echo itself, not the pipe",
@@ -145,7 +145,7 @@
      "wc -l passes grep's status through when it counts 0 lines"
     ],
     "answer": 2,
-    "explanation": "wc -l counted the empty input and succeeded. With set -o pipefail the status becomes grep's failure, 2."
+    "explanation": "The command `wc -l` counted the empty input and succeeded. With set -o pipefail the status becomes grep's failure, 2."
    }
   ]
  },
@@ -190,7 +190,7 @@
      "/etc",
      "etc"
     ],
-    "explanation": "/etc holds the machine's configuration files."
+    "explanation": "`/etc` holds the machine's configuration files."
    },
    {
     "type": "fill",
@@ -199,7 +199,7 @@
      "/var/log",
      "var/log"
     ],
-    "explanation": "/var/log holds the log files, the first place to look for evidence."
+    "explanation": "The file `/var/log` holds the log files, the first place to look for evidence."
    },
    {
     "type": "self",
@@ -228,7 +228,7 @@
      "11:31:09",
      "2026-10-28T11:31:09Z"
     ],
-    "explanation": "tail prints the entries stamped 10:47:12 and 11:31:09."
+    "explanation": "The command `tail` prints the entries stamped 10:47:12 and 11:31:09."
    }
   ],
   "Part 5: Search the log": [
@@ -239,7 +239,7 @@
      "3",
      "three"
     ],
-    "explanation": "grep -c \"maria\" portal.log prints 3."
+    "explanation": "The command `grep -c \"maria\" portal.log` prints 3."
    },
    {
     "type": "fill",
@@ -248,7 +248,7 @@
      "1",
      "one"
     ],
-    "explanation": "grep \"maria\" portal.log | grep -c \"Failed\" prints 1."
+    "explanation": "The command `grep \"maria\" portal.log | grep -c \"Failed\"` prints 1."
    },
    {
     "type": "choice",
@@ -285,7 +285,7 @@
      "1 devon and 1 maria"
     ],
     "answer": 0,
-    "explanation": "grep \"Accepted\" portal.log | cut -d \" \" -f 7 | sort | uniq -c prints a count in front of each user: 1 devon, 2 maria."
+    "explanation": "`grep \"Accepted\" portal.log | cut -d \" \" -f 7 | sort | uniq -c` prints a count in front of each user: 1 devon, 2 maria."
    },
    {
     "type": "fill",
@@ -294,7 +294,7 @@
      "5",
      "five"
     ],
-    "explanation": "grep -c \"Failed\" portal.log adds 5. A single > would have replaced the two user lines with it."
+    "explanation": "The command `grep -c \"Failed\" portal.log` adds 5. A single > would have replaced the two user lines with it."
    }
   ],
   "Part 8: Quoting": [
@@ -337,7 +337,7 @@
      "Zero failed logins, from a log it never read"
     ],
     "answer": 3,
-    "explanation": "wc counts no lines and succeeds, so both the count and the pipeline status hide grep's failure."
+    "explanation": "The command `wc` counts no lines and succeeds, so both the count and the pipeline status hide grep's failure."
    }
   ],
   "Part 10: Play OverTheWire Bandit levels 0 to 5": [

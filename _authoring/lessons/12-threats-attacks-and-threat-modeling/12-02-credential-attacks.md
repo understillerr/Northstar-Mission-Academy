@@ -7,7 +7,7 @@ concepts:
   - Guessing, spraying and credential stuffing
   - MFA fatigue and recovery abuse
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -21,7 +21,7 @@ A year earlier, in September 2022, an attacker who had most likely bought an Ube
 
 Neither attack broke any cryptography. The first guessed; the second wore a person down. Stolen and guessed credentials are one of the most common ways in, although Verizon's 2026 Data Breach Investigations Report says exploited software vulnerabilities have now overtaken them as the top way attackers get in. This lesson shows the main ways attackers get through it, what each looks like in your logs, and what stops it.
 
-This lesson explains attack techniques so you can recognize and stop them. Its hands-on parts use only supplied logs, written for this lesson, and scripts you run yourself. Whatever you practice later, use only your own lab or supplied data, never a system you don't own; authorization is taught in Lesson 22.1.
+This lesson explains attack techniques so you can recognize and stop them. Its hands-on parts use only supplied logs, written for this lesson, and scripts you run yourself. Whatever you practice later, use only your own lab or supplied data, never a system you don't own; authorization is taught in [Rules of engagement and safety](lesson:rules-of-engagement).
 
 ## Before you start
 
@@ -132,7 +132,7 @@ How the pipeline works: `awk` splits each line into fields at spaces, and `NF` i
 
 Two sources stand out by volume. But volume alone can't tell brute force from spraying.
 
-**Step 2: how many different users each source tried.** The username is the sixth field from the end, `$(NF-5)`, which works for both "for dana" and "for invalid user admin":
+**Step 2: how many different users each source tried.** The username is the sixth field from the end, `$(NF-5)`, which works for both "for Dana (`dana`)" and "for invalid user admin":
 
 **Linux**
 
@@ -153,9 +153,9 @@ grep 'Failed password' auth.log | awk '{ip=$(NF-3); user=$(NF-5); n[ip]++; if (!
 192.0.2.14      failures=1  distinct_users=1
 ```
 
-How the `awk` program works: `ip=$(NF-3); user=$(NF-5)` saves two fields in variables. `n[ip]++` uses an associative array, a table indexed by any string (here the IP address), and adds 1 to that address's count; a new entry starts at 0. `seen[ip" "user]` is indexed by the address and the username joined with a space, and `!seen[...]++` is true only the first time a pair appears, because the value is still 0 (false) when it's tested and is increased afterwards. So `u[ip]++` counts each different user once per address. The `END {...}` block runs after the last line: `for (ip in n)` visits every address in the array, in no fixed order, and `printf` prints in columns, where `%-15s` is a string left-aligned and padded to 15 characters and `%d` a whole number. Because the loop has no order, the final `sort -k2 -t= -rn` splits each output line at its `=` signs (`-t=`) and sorts on the second piece, which starts with the failure count, as a number, largest first.
+How the `awk` program works: `ip=$(NF-3); user=$(NF-5)` saves two fields in variables. `n[ip]++` uses an associative array, a table indexed by any string (here the IP address), and adds 1 to that address's count; a new entry starts at 0. `seen[ip" "user]` is indexed by the address and the username joined with a space, and `!seen[...]++` is true only the first time a pair appears, because the value is still 0 (false) when it's tested and is increased afterward. So `u[ip]++` counts each different user once per address. The `END {...}` block runs after the last line: `for (ip in n)` visits every address in the array, in no fixed order, and `printf` prints in columns, where `%-15s` is a string left-aligned and padded to 15 characters and `%d` a whole number. Because the loop has no order, the final `sort -k2 -t= -rn` splits each output line at its `=` signs (`-t=`) and sorts on the second piece, which starts with the failure count, as a number, largest first.
 
-- `203.0.113.50`: 8 failures, 1 user, all within 18 seconds. **Brute force** against dana.
+- `203.0.113.50`: 8 failures, 1 user, all within 18 seconds. **Brute force** against Dana.
 - `198.51.100.23`: 7 failures, 7 users, one each, two seconds apart. **Password spraying.** It even tried `admin` and `backup`, which don't exist: sprayers work from guessed username lists.
 - The five `192.0.2.x` sources each made one attempt. Per source, they look harmless.
 
@@ -178,9 +178,9 @@ grep -E 'Failed password|Accepted password' auth.log | awk '{split($(NF-3),o,"."
 
 New pieces in this program: `split($(NF-3),o,".")` cuts the IP address at each dot and stores the four octets in the array `o`, as `o[1]` to `o[4]`; joining the first three with `.0/24` gives the address's /24 network. `$0` is the whole line, and `$0 ~ /Accepted/` is true when the line contains `Accepted`. `ok[n]+0` prints 0 for a network with no successes instead of an empty value.
 
-The `192.0.2.0/24` line is the dangerous one: six addresses, six different usernames, one attempt each over eight minutes, and **one success**, for jlee at 09:37:45. That's the shape of credential stuffing: real pairs, so few attempts are needed, and one hit. Two of the usernames (`k.ito`, `r.diaz`) aren't Northstar accounts at all, which fits a list leaked from somewhere else.
+The `192.0.2.0/24` line is the dangerous one: six addresses, six different usernames, one attempt each over eight minutes, and **one success**, for Jordan Lee (`jlee`) at 09:37:45. That's the shape of credential stuffing: real pairs, so few attempts are needed, and one hit. Two of the usernames (`k.ito`, `r.diaz`) aren't Northstar accounts at all, which fits a list leaked from somewhere else.
 
-What to do: treat jlee's password as compromised, reset it, end jlee's sessions, check what that SSH session did, and turn off password logins for SSH so keys are required. The brute force and the spray failed, but they tell you dana's and everyone's accounts are being targeted. Be careful with one shortcut in this sample. Grouping by /24 worked here only because the made-up stuffing addresses were all written in one documentation range. Real stuffing usually comes through residential proxies (home internet connections, often on infected or rented devices, that relay the attacker's traffic), so its sources are spread across many unrelated networks and providers, and a /24 grouping would show nothing. Don't learn "stuffing comes from one /24" as a rule. The signals that hold at scale are organization-wide: many different usernames failing at a low, steady rate; a high share of usernames that don't exist; and a success from a source that never tried before, on its first attempt. Part 2 of Try it gives you a log where the /24 view fails. Real attackers also use far more sources than this sample, and a SIEM (security information and event management system: the central tool that collects logs from many systems and runs searches and alerts over them; Module 14 covers it) runs these groupings for you.
+What to do: treat Jordan's password as compromised, reset it, end Jordan's sessions, check what that SSH session did, and turn off password logins for SSH so keys are required. The brute force and the spray failed, but they tell you Dana's and everyone's accounts are being targeted. Be careful with one shortcut in this sample. Grouping by /24 worked here only because the made-up stuffing addresses were all written in one documentation range. Real stuffing usually comes through residential proxies (home internet connections, often on infected or rented devices, that relay the attacker's traffic), so its sources are spread across many unrelated networks and providers, and a /24 grouping would show nothing. Don't learn "stuffing comes from one /24" as a rule. The signals that hold at scale are organization-wide: many different usernames failing at a low, steady rate; a high share of usernames that don't exist; and a success from a source that never tried before, on its first attempt. Part 2 of Try it gives you a log where the /24 view fails. Real attackers also use far more sources than this sample, and a SIEM (security information and event management system: the central tool that collects logs from many systems and runs searches and alerts over them; Module 14 covers it) runs these groupings for you.
 
 ### Worked example: a breached-password check that keeps the password private
 
@@ -348,7 +348,7 @@ Read the filter left to right; each `|` passes the result on, as in the shell:
 - `select(.refused>=3 and .approved>0)` keeps only users with at least three refused prompts and at least one approval.
 - The final string uses interpolation: `\(.user)` inserts a value into the text, and `jq -r` prints the string raw, without quotes.
 
-So the filter counts refused prompts (denied or timed out) and approvals, and reports users with at least three refusals and an approval. A timeout isn't a deliberate no; the filter counts it because an unanswered prompt in a burst like this is part of the bombing. jlee refused or ignored six prompts (four denials, two timeouts) over about nine minutes at night, then approved the seventh, 12 minutes after the first. The source, `192.0.2.77`, is the same address that logged in to SSH with jlee's password that morning in the first worked example. Stuffing gave the attacker the password; fatigue gave them the second factor. pwalsh's single mistyped denial followed by an approval in the office isn't reported, because the threshold is three.
+So the filter counts refused prompts (denied or timed out) and approvals, and reports users with at least three refusals and an approval. A timeout isn't a deliberate no; the filter counts it because an unanswered prompt in a burst like this is part of the bombing. Jordan refused or ignored six prompts (four denials, two timeouts) over about nine minutes at night, then approved the seventh, 12 minutes after the first. The source, `192.0.2.77`, is the same address that logged in to SSH with Jordan's password that morning in the first worked example. Stuffing gave the attacker the password; fatigue gave them the second factor. Pat Walsh's (`pwalsh`) single mistyped denial followed by an approval in the office isn't reported, because the threshold is three.
 
 Now the help-desk path: an MFA reset, followed soon by a new method registered from somewhere new.
 
@@ -365,13 +365,13 @@ jq -r 'group_by(.user)[] | (map(select(.event=="helpdesk_mfa_reset"))[0]) as $r 
 mchen: MFA reset by helpdesk2 at 2026-11-04T14:05:00Z; authenticator_app added at 2026-11-04T14:09:27Z from 203.0.113.80
 ```
 
-For each user with a help-desk reset, the filter keeps any new MFA method added within 30 minutes (1,800 seconds) after it. Piece by piece: `group_by(.user)[]` sends each user's records on as one array, as before. `(map(select(.event=="helpdesk_mfa_reset"))[0]) as $r` finds that user's first reset and saves it in the variable `$r` without changing what flows on; a user with no reset gets `null`, and `select($r != null)` drops that user. The next `map(select(...))` keeps the `method_added` records, and the one after keeps those whose time minus the reset time is from 0 up to, but not including, 1,800 seconds. `fromdateiso8601` turns a timestamp such as `2026-11-04T14:05:00Z` into seconds since 1970, so two times can be subtracted. The final `[]` sends each matching record on to the output string. Only each user's first reset is checked, a shortcut a real detection rule shouldn't take. mchen's MFA was reset at 14:05, and four and a half minutes later a new authenticator app was registered from an outside address, followed by a sign-in from the same address. mchen is the scientist who left Northstar in Mission 10; even if he were still employed, a reset followed by registration from an unfamiliar address calls for a check with the real person. dana's new passkey, added from the office with no reset before it, isn't reported.
+For each user with a help-desk reset, the filter keeps any new MFA method added within 30 minutes (1,800 seconds) after it. Piece by piece: `group_by(.user)[]` sends each user's records on as one array, as before. `(map(select(.event=="helpdesk_mfa_reset"))[0]) as $r` finds that user's first reset and saves it in the variable `$r` without changing what flows on; a user with no reset gets `null`, and `select($r != null)` drops that user. The next `map(select(...))` keeps the `method_added` records, and the one after keeps those whose time minus the reset time is from 0 up to, but not including, 1,800 seconds. `fromdateiso8601` turns a timestamp such as `2026-11-04T14:05:00Z` into seconds since 1970, so two times can be subtracted. The final `[]` sends each matching record on to the output string. Only each user's first reset is checked, a shortcut a real detection rule shouldn't take. Mei Chen's (`mchen`) MFA was reset at 14:05, and four and a half minutes later a new authenticator app was registered from an outside address, followed by a sign-in from the same address. Mei is the scientist who left Northstar in Mission 10; even if she were still employed, a reset followed by registration from an unfamiliar address calls for a check with the real person. Dana's new passkey, added from the office with no reset before it, isn't reported.
 
-Response: disable the account's sessions and new method, confirm with mchen (or his former manager) through a known channel, and review which help-desk agent handled the call and what identity check was done. The finding is about the process, not the agent. And because mchen has left Northstar, his account should already have been disabled at the leaver step from [Identity lifecycle and workload identities](lesson:identity-lifecycle): disable it now, and find out why it was still active and why the help desk reset MFA for a leaver.
+Response: disable the account's sessions and new method, confirm with Mei (or her former manager) through a known channel, and review which help-desk agent handled the call and what identity check was done. The finding is about the process, not the agent. And because Mei has left Northstar, her account should already have been disabled at the leaver step from [Identity lifecycle and workload identities](lesson:identity-lifecycle): disable it now, and find out why it was still active and why the help desk reset MFA for a leaver.
 
 ### Check your understanding
 
-4. jlee gets a push prompt with number matching while asleep at home. Why can't they approve it by accident, even half awake?
+4. Jordan gets a push prompt with number matching while asleep at home. Why can't they approve it by accident, even half awake?
 5. An attacker has a user's password, and the user's account is protected by text-message codes. Name two ways in this lesson the attacker could get past the second factor without touching the user's phone.
 6. A colleague wants to alert on any MFA approval from a new IP address. Explain why "several refused prompts, then an approval" is the stronger signal.
 
@@ -389,12 +389,13 @@ Response: disable the account's sessions and new method, confirm with mchen (or 
 
 ## Try it
 
-This exercise takes about 40 minutes. Stand in `~/m12lab/credential-attacks` for every part. Parts 1, 3, 4 and 5 reuse files from the worked examples: `auth.log` (first worked example), `checkpw.sh` and the two `range-*.txt` files (second), and `signins.json` (third). Check they're there with `ls`; if one is missing, re-run the first block of the worked example that makes it. Parts 2 and 7 write their own new supplied files. Every command runs as your ordinary user; nothing needs `sudo` except installing `jq` if you skipped Lesson 8.3 (see Before you start). Write your answers down as you go, because Part 7 builds on Part 2.
+This exercise takes about 40 minutes. Stand in `~/m12lab/credential-attacks` for every part. Parts 1, 3, 4 and 5 reuse files from the worked examples: `auth.log` (first worked example), `checkpw.sh` and the two `range-*.txt` files (second), and `signins.json` (third). Check they're there with `ls`; if one is missing, re-run the first block of the worked example that makes it. Parts 2 and 7 write their own new supplied files. Every command runs as your ordinary user; nothing needs `sudo` except installing `jq` if you skipped [Working with data: CSV, JSON, regex and SQL](lesson:data-formats) (see Before you start). Write your answers down as you go, because Part 7 builds on Part 2.
 
 **Part 1: Which account is the target?**
 
-- **Purpose:** Add the per-account view to the per-source view from Step 1.
-- **Do:** Count failed attempts per username instead of per source:
+Purpose: Add the per-account view to the per-source view from Step 1.
+
+Do: Count failed attempts per username instead of per source:
 
 **Linux**
 
@@ -405,13 +406,15 @@ cd ~/m12lab/credential-attacks
 grep 'Failed password' auth.log | awk '{print $(NF-5)}' | sort | uniq -c | sort -rn
 ```
 
-- **Expected:** One line per username, a count in front, largest first. Which account was targeted most, and by how many of the three attack patterns?
-- **If it differs:** If `invalid` or `user` shows up as a name, the field number is wrong: check you typed `$(NF-5)`. If `grep` says `No such file`, you're in the wrong folder or `auth.log` is missing: re-run the first block of the first worked example.
+Expected: One line per username, a count in front, largest first. Which account was targeted most, and by how many of the three attack patterns?
+
+If it differs: If `invalid` or `user` shows up as a name, the field number is wrong: check you typed `$(NF-5)`. If `grep` says `No such file`, you're in the wrong folder or `auth.log` is missing: re-run the first block of the first worked example.
 
 **Part 2: Stuffing that the /24 view misses**
 
-- **Purpose:** Practice the warning after Step 3. Real stuffing is spread over many networks, so you need signals that hold across the whole organization.
-- **Do:** Write a second made-up log from a later night and run Step 3's grouping on it (the command is Step 3's, with the new file name):
+Purpose: Practice the warning after Step 3. Real stuffing is spread over many networks, so you need signals that hold across the whole organization.
+
+Do: Write a second made-up log from a later night and run Step 3's grouping on it (the command is Step 3's, with the new file name):
 
 **Linux**
 
@@ -468,13 +471,15 @@ Nov 10 02:31:40 portal sshd[3337]: Accepted password for dana from 198.51.100.23
 1
 ```
 
-- **Expected:** Does any /24 stand out by volume the way the first log's did? Using the four checks, write down what still tells you this is stuffing, and which account you'd treat as compromised.
-- **If it differs:** If the grouping prints the first log's counts (attempts=8 and so on), the command still reads `auth.log`: check it names `auth-stuffing.log`. If `grep -c` prints `0` for everything, the heredoc wasn't saved: run the first block again and check `cat auth-stuffing.log` shows seven lines.
+Expected: Does any /24 stand out by volume the way the first log's did? Using the four checks, write down what still tells you this is stuffing, and which account you'd treat as compromised.
+
+If it differs: If the grouping prints the first log's counts (attempts=8 and so on), the command still reads `auth.log`: check it names `auth-stuffing.log`. If `grep -c` prints `0` for everything, the heredoc wasn't saved: run the first block again and check `cat auth-stuffing.log` shows seven lines.
 
 **Part 3: Tune the fatigue threshold**
 
-- **Purpose:** See what a lower threshold does to the number of alerts.
-- **Do:** Run the push-bombing query again with `.refused>=1` in place of `.refused>=3`; nothing else changes:
+Purpose: See what a lower threshold does to the number of alerts.
+
+Do: Run the push-bombing query again with `.refused>=1` in place of `.refused>=3`; nothing else changes:
 
 **Linux**
 
@@ -485,13 +490,15 @@ cd ~/m12lab/credential-attacks
 jq -r 'map(select(.event|startswith("push"))) | group_by(.user)[] | {user: .[0].user, refused: map(select(.event!="push_approved"))|length, approved: map(select(.event=="push_approved"))|length, first: .[0].time, last: .[-1].time} | select(.refused>=1 and .approved>0) | "\(.user): \(.refused) refused prompts then approved, \(.first) to \(.last)"' signins.json
 ```
 
-- **Expected:** jlee's line as before, plus one new line. What new line appears, and what does it tell you about choosing a threshold?
-- **If it differs:** `jq: command not found` means jq isn't installed: see Before you start. A `jq: error` usually means a quote was lost in copying: copy the whole line again. If you see only jlee's line, check the command says `>=1`.
+Expected: Jordan's line as before, plus one new line. What new line appears, and what does it tell you about choosing a threshold?
+
+If it differs: `jq: command not found` means jq isn't installed: see Before you start. A `jq: error` usually means a quote was lost in copying: copy the whole line again. If you see only `jlee`'s line, check the command says `>=1`.
 
 **Part 4: Tune the reset window**
 
-- **Purpose:** See how the time window decides what a rule catches.
-- **Do:** Run the reset query with a three-minute window, `180` seconds instead of `1800`:
+Purpose: See how the time window decides what a rule catches.
+
+Do: Run the reset query with a three-minute window, `180` seconds instead of `1800`:
 
 **Linux**
 
@@ -502,13 +509,15 @@ cd ~/m12lab/credential-attacks
 jq -r 'group_by(.user)[] | (map(select(.event=="helpdesk_mfa_reset"))[0]) as $r | select($r != null) | map(select(.event=="method_added")) | map(select(((.time|fromdateiso8601) - ($r.time|fromdateiso8601)) | . >= 0 and . < 180))[] | "\(.user): MFA reset by \($r.agent) at \($r.time); \(.method) added at \(.time) from \(.ip)"' signins.json
 ```
 
-- **Expected:** What happens to the mchen finding, and what does that teach about tuning time windows?
-- **If it differs:** If the mchen line still appears, check the command says `< 180`, not `< 1800`.
+Expected: What happens to the Mei finding, and what does that teach about tuning time windows?
+
+If it differs: If the `mchen` line still appears, check the command says `< 180`, not `< 1800`.
 
 **Part 5: Check a password the lesson hasn't used**
 
-- **Purpose:** See how the checker reports a password it can't check, and practice explaining why the check is private.
-- **Do:**
+Purpose: See how the checker reports a password it can't check, and practice explaining why the check is private.
+
+Do:
 
 **Linux**
 
@@ -519,13 +528,15 @@ cd ~/m12lab/credential-attacks
 ./checkpw.sh 'Winter2026!'; echo "exit=$?"
 ```
 
-- **Expected:** What does the script print, which exit code does it return, and why? Then write one sentence explaining to a privacy-worried colleague what left the machine and why this check is safe to run.
-- **If it differs:** `Permission denied` means the script lost its execute permission: run `chmod +x checkpw.sh`. `No such file` means it's missing: re-run the first block of the second worked example. If you already did Part 6, a range file for this prefix now exists and the script uses it.
+Expected: What does the script print, which exit code does it return, and why? Then write one sentence explaining to a privacy-worried colleague what left the machine and why this check is safe to run.
+
+If it differs: `Permission denied` means the script lost its execute permission: run `chmod +x checkpw.sh`. `No such file` means it's missing: re-run the first block of the second worked example. If you already did Part 6, a range file for this prefix now exists and the script uses it.
 
 **Part 6: Ask the real service about the same password (optional, needs internet)**
 
-- **Purpose:** Finish the check from Part 5 with a real range, sending only the five-character prefix.
-- **Do:** The first line computes the prefix the same way `checkpw.sh` does; `substr($1,1,5)` in `awk` takes 5 characters starting at character 1. The block saves the real range as `range-<prefix>.txt` only if the download isn't empty, then runs the checker:
+Purpose: Finish the check from Part 5 with a real range, sending only the five-character prefix.
+
+Do: The first line computes the prefix the same way `checkpw.sh` does; `substr($1,1,5)` in `awk` takes 5 characters starting at character 1. The block saves the real range as `range-<prefix>.txt` only if the download isn't empty, then runs the checker:
 
 **Linux**
 
@@ -559,13 +570,15 @@ FOUND in breach data, seen 32 times: reject this password
 exit=1
 ```
 
-- **Expected:** The prefix, printed twice (once by `echo`, once by the script), then a FOUND or not-found line and an exit code. The count, and even the result, can change as breaches are added. What should a password-change system do on each exit code: 1, 0 and 2?
-- **If it differs:** `no response` means you're offline or the service didn't answer: skip this part, because Part 5 is the offline route. The block never saves an empty range file on purpose: an empty file would make the script say "not found" and allow the password, and a check that failed must never count as a pass.
+Expected: The prefix, printed twice (once by `echo`, once by the script), then a FOUND or not-found line and an exit code. The count, and even the result, can change as breaches are added. What should a password-change system do on each exit code: 1, 0 and 2?
+
+If it differs: `no response` means you're offline or the service didn't answer: skip this part, because Part 5 is the offline route. The block never saves an empty range file on purpose: an empty file would make the script say "not found" and allow the password, and a check that failed must never count as a pass.
 
 **Part 7: Make the defender's call**
 
-- **Purpose:** Decide from the logs which finding is an incident, what to do first, and which control would have stopped it.
-- **Do:** Save a second batch of made-up sign-in records from the same week as Part 2, then run both detection queries from the worked example on it (only the file name changes):
+Purpose: Decide from the logs which finding is an incident, what to do first, and which control would have stopped it.
+
+Do: Save a second batch of made-up sign-in records from the same week as Part 2, then run both detection queries from the worked example on it (only the file name changes):
 
 **Linux**
 
@@ -597,8 +610,9 @@ dana: 4 refused prompts then approved, 2026-11-10T23:02:11Z to 2026-11-10T23:08:
 jdoe: MFA reset by helpdesk1 at 2026-11-11T09:12:00Z; passkey added at 2026-11-11T09:20:45Z from 10.20.30.15
 ```
 
-- **Expected:** One line from each query. Using those lines, `auth-stuffing.log` from Part 2 and `auth.log`, answer: (a) Which finding is an incident and which is probably routine? Name the evidence for each. (b) What are your first three actions for the incident? (c) Which control from this lesson would have stopped the SSH password login in Part 2, and which would have stopped the approved push? (d) What do you still do about the other finding before you close it?
-- **If it differs:** If a query prints nothing, check the command ends with `signins-week2.json`. If you see jlee or mchen, you ran it on `signins.json`. If you skipped Part 2, run its first block now: part (a) needs `auth-stuffing.log`.
+Expected: One line from each query. Using those lines, `auth-stuffing.log` from Part 2 and `auth.log`, answer: (a) Which finding is an incident and which is probably routine? Name the evidence for each. (b) What are your first three actions for the incident? (c) Which control from this lesson would have stopped the SSH password login in Part 2, and which would have stopped the approved push? (d) What do you still do about the other finding before you close it?
+
+If it differs: If a query prints nothing, check the command ends with `signins-week2.json`. If you see Jordan or Mei, you ran it on `signins.json`. If you skipped Part 2, run its first block now: part (a) needs `auth-stuffing.log`.
 
 ## Summary
 
@@ -625,19 +639,19 @@ jdoe: MFA reset by helpdesk1 at 2026-11-11T09:12:00Z; passkey added at 2026-11-1
 1. **Password spraying.** Each account sees only one or two failures, so a lockout that triggers at five failures per account never fires. Detection has to group by source (one IP, many users) or by password-failure rate across the whole organization.
 2. **Because the pairs are real.** Stuffing replays passwords people actually used, so wherever someone reused a password, the first try succeeds. Spraying has to guess, and only users who happened to pick that common password fall.
 3. **Only the first five hexadecimal characters of the password's SHA-1 hash.** Huge numbers of different passwords share any five-character prefix, and the service sends back the whole range of matching suffixes, so it can't tell which one, if any, the client was looking for.
-4. **They have no number to type.** Approval requires the number shown on the login screen where the attacker is signing in. jlee isn't looking at that screen, so they can't complete the approval, and the prompt itself is a warning sign.
+4. **They have no number to type.** Approval requires the number shown on the login screen where the attacker is signing in. Jordan isn't looking at that screen, so they can't complete the approval, and the prompt itself is a warning sign.
 5. **SIM swapping** (moving the user's number to the attacker's SIM so codes arrive there) and **recovery abuse** (calling the help desk and getting MFA reset to the attacker's device). Push bombing doesn't apply to text-message codes.
 6. **Because it shows refusal followed by giving in, which is the signature of fatigue.** A new IP alone has many innocent causes, such as travel or a new phone network, and would fire constantly. A run of refusals means the user was trying to say no.
 
 **Try it answers.**
 
-1. **dana, with 10 failures**, and she was hit by all three patterns: eight brute-force attempts, one from the spray and one from the stuffing run. The real run printed `10 dana`, then `2 pwalsh` and `2 mchen`, then single attempts for the rest.
-2. **No network stands out by volume, but the organization-wide signals still show stuffing.** From the file as written, each /24 gets only two or three attempts from two or three different addresses, and every address appears once. Three of the seven attempts name users that don't exist at Northstar (`x.user17`, `y.user42`, `z.user08`), which fits a list leaked from somewhere else. The one success is dana's password login from `198.51.100.233` at 02:31, and that address appears on only one line: it got in on its first and only try. dana normally signs in with a key from `10.20.30.22` (see `auth.log`), so treat dana's password as compromised.
+1. **Dana, with 10 failures**, and she was hit by all three patterns: eight brute-force attempts, one from the spray and one from the stuffing run. The real run printed `10 dana`, then `2 pwalsh` and `2 mchen`, then single attempts for the rest.
+2. **No network stands out by volume, but the organization-wide signals still show stuffing.** From the file as written, each /24 gets only two or three attempts from two or three different addresses, and every address appears once. Three of the seven attempts name users that don't exist at Northstar (`x.user17`, `y.user42`, `z.user08`), which fits a list leaked from somewhere else. The one success is Dana's password login from `198.51.100.233` at 02:31, and that address appears on only one line: it got in on its first and only try. Dana normally signs in with a key from `10.20.30.22` (see `auth.log`), so treat Dana's password as compromised.
 3. A second line appears: `pwalsh: 1 refused prompts then approved, 2026-11-04T08:15:10Z to 2026-11-04T08:15:52Z`. That's one mistyped prompt in the office, an innocent pattern. A threshold of one would flood analysts with alerts like this; three or more refusals is a much better signal.
-4. **The mchen finding disappears**, and the query prints nothing, because the new method was added 4 minutes 27 seconds after the reset. Windows that are too tight miss real attacks; windows that are too wide catch normal re-enrollment. Pick the window from how fast your real users re-enroll.
+4. **The Mei finding disappears**, and the query prints nothing, because the new method was added 4 minutes 27 seconds after the reset. Windows that are too tight miss real attacks; windows that are too wide catch normal re-enrollment. Pick the window from how fast your real users re-enroll.
 5. **The script prints the prefix it would send, then says there is no range file for it, and returns exit code 2.** `Winter2026!` hashes to a different prefix from both worked-example passwords, and the lesson only wrote range files for `F1DF7` and `A8728`, so the script stops before matching; the real service would return a range for any prefix. Exit code 2 means "couldn't check", which a password-change system must not treat as "allowed". For the colleague, many answers work. For example: "Only the first five characters of the password's hash leave the machine; that matches a large range of different passwords, and the comparison with our own hash happens on our side."
 6. **The prefix is `FA8ED` (the hash of `Winter2026!` starts that way), then the script says FOUND with a count and exit code 1, or not found and exit code 0, depending on the breach data on the day you run it.** A password-change system rejects the password on exit 1 and allows it on exit 0. On exit 2 (no range, for example because the service was unreachable) it must not treat the password as checked: it asks the user to try again later or falls back to a check it can run locally. Only `FA8ED` left your machine.
-7. **(a)** dana's push bombing is the incident: four refused prompts (three denials and a timeout) late at night, then an approval, all from `198.51.100.233`, the address that logged in to SSH with dana's password in Part 2 on its only attempt. jdoe's reset is probably routine: the new method is a passkey, registered under nine minutes after the reset from `10.20.30.15`, the office address jdoe uses for key logins in `auth.log`. **(b)** Reset dana's password and treat it as compromised; revoke dana's sessions, including the one the approved push opened, and remove any MFA method added since; then contact dana through a known channel and review what the SSH session and the sign-in did. Blocking `198.51.100.233` helps briefly, but attackers change addresses. **(c)** Turning off password logins for SSH (keys only) stops the Part 2 login whatever the password; a breached-password check would also have helped if dana's password was in breach data. Number matching would have stopped the push approval, because dana had no number to type; phishing-resistant MFA such as a passkey removes the push altogether. **(d)** Confirm with jdoe through a known channel, such as a callback to the number in the HR record, that they asked for the reset and registered the passkey, and record which identity check the help desk did. Close it only after that.
+7. **(a)** Dana's push bombing is the incident: four refused prompts (three denials and a timeout) late at night, then an approval, all from `198.51.100.233`, the address that logged in to SSH with Dana's password in Part 2 on its only attempt. Joe Doe's (`jdoe`) reset is probably routine: the new method is a passkey, registered under nine minutes after the reset from `10.20.30.15`, the office address Joe uses for key logins in `auth.log`. **(b)** Reset Dana's password and treat it as compromised; revoke Dana's sessions, including the one the approved push opened, and remove any MFA method added since; then contact Dana through a known channel and review what the SSH session and the sign-in did. Blocking `198.51.100.233` helps briefly, but attackers change addresses. **(c)** Turning off password logins for SSH (keys only) stops the Part 2 login whatever the password; a breached-password check would also have helped if Dana's password was in breach data. Number matching would have stopped the push approval, because Dana had no number to type; phishing-resistant MFA such as a passkey removes the push altogether. **(d)** Confirm with Joe through a known channel, such as a callback to the number in the HR record, that he asked for the reset and registered the passkey, and record which identity check the help desk did. Close it only after that.
 
 ## Sources and further reading
 

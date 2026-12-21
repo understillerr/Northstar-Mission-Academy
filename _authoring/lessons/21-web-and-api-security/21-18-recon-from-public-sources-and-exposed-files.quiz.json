@@ -140,7 +140,7 @@
           "Running git gc first"
         ],
         "answer": 0,
-        "explanation": "git archive writes the committed tree only: no .git folder and no untracked leftovers."
+        "explanation": "The command `git archive` writes the committed tree only: no .git folder and no untracked leftovers."
       }
     ],
     "A recon script with a dated report": [
@@ -175,7 +175,7 @@
           "getopts",
           "the getopts builtin"
         ],
-        "explanation": "Lesson 8.2 taught it; the script refuses to run without -u."
+        "explanation": "The lesson \"Bash scripting\" taught it; the script refuses to run without -u."
       }
     ]
   },

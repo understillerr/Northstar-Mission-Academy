@@ -8,7 +8,7 @@ concepts:
   - Events and incidents
   - The incident response lifecycle (NIST SP 800-61)
 minutes: 155
-status: published
+status: reviewed
 verified: 2026-12-17
 ---
 
@@ -57,8 +57,8 @@ During an incident, many people work at once under pressure: analysts, system ad
 An **incident response plan** is a documented, approved description of how an organization prepares for, detects, responds to and recovers from security incidents: who is involved, who decides what, how incidents are classified, how people communicate, and which playbooks apply. It's written, approved by leadership and tested before it's needed. Typical roles in it:
 
 - An **incident commander** is the person who leads the response to an incident: coordinating the work, making or obtaining decisions, and owning the overall status. The incident commander doesn't need to be the best technician; often they shouldn't be, because hands-on work and coordination compete for the same attention. The title comes from the Incident Command System (ICS) that FEMA teaches U.S. emergency responders, in which the Incident Commander is responsible for the overall management of the incident; NIST SP 800-61 Revision 3 calls the same role an incident lead.
-- A technical lead directs the investigation and containment work (often a senior analyst or incident responder, the role from Lesson 1.2).
-- A communications lead handles messages to staff, leadership, customers and partners (Lesson 16.4).
+- A technical lead directs the investigation and containment work (often a senior analyst or incident responder, the role from [Security roles and career paths](lesson:careers)).
+- A communications lead handles messages to staff, leadership, customers and partners ([Incident communication](lesson:incident-communication)).
 - Legal, privacy and HR contacts advise on obligations, evidence and people issues.
 - An executive sponsor holds authority for decisions with major business impact, such as shutting down a critical service.
 
@@ -132,9 +132,9 @@ Five problems, and two of them would hurt badly at 02:40:
 
 - **"Contact law enforcement" belongs to a role nobody holds.** The decision exists on paper, with no one to make it.
 - **"Notify research partners" has no owner at all.** Under pressure it will be made by whoever feels responsible, or by nobody.
-- **Three roles have no backup.** If jlee is on holiday, nobody leads the technical work; if dana is unreachable, nobody can speak to the partners.
+- **Three roles have no backup.** If Jordan Lee (`jlee`) is on holiday, nobody leads the technical work; if Dana (`dana`) is unreachable, nobody can speak to the partners.
 
-The fixes are organizational: name an outside legal contact, give partner notification to a role (with the executive sponsor's approval for anything sensitive), and name deputies. Notice the incident commander role is fine: pwalsh with jdoe as deputy.
+The fixes are organizational: name an outside legal contact, give partner notification to a role (with the executive sponsor's approval for anything sensitive), and name deputies. Notice the incident commander role is fine: Pat Walsh (`pwalsh`) with Joe Doe (`jdoe`) as deputy.
 
 How the checker works, line by line:
 
@@ -162,7 +162,7 @@ NIST's guidance uses two definitions that most organizations adopt or adapt:
 - A **security event** is any observable occurrence involving computing assets that may be relevant to security, such as a sign-in, a blocked connection or an alert. NIST's wording is "any observable occurrence that involves computing assets", and its guide focuses on the adverse ones.
 - A **security incident** is an occurrence that actually or imminently jeopardizes, without lawful authority, the confidentiality, integrity or availability of information or a system, or that violates or imminently threatens to violate law, security policy or acceptable use policy. That's NIST's definition, which it takes from the Federal Information Security Modernization Act of 2014 (FISMA), the U.S. law on federal agencies' information security.
 
-Every incident starts as events, but most events never become incidents. An alert is an event; Lesson 14.4's triage decides whether it's part of an incident. Two parts of the definition are easy to miss: a policy violation can be an incident with no attacker at all (a researcher copying restricted data to a personal drive), and an imminent threat counts before anything has happened.
+Every incident starts as events, but most events never become incidents. An alert is an event; [Alert triage and the SOC workflow](lesson:alert-triage)'s triage decides whether it's part of an incident. Two parts of the definition are easy to miss: a policy violation can be an incident with no attacker at all (a researcher copying restricted data to a personal drive), and an imminent threat counts before anything has happened.
 
 **Incident severity** is a rating that sets how urgently and at what level an incident is handled, based on its actual or potential impact, such as SEV1 to SEV3. In this course SEV1 is the most severe. That's a common industry convention, not a NIST rule: Revision 3 asks responders to estimate each incident's severity and how urgently to respond, but it doesn't prescribe a scale, and organizations choose their own labels and number of levels. Severity decides who is woken up, how fast, who must be informed, and how often updates go out. The criteria must be written down in advance, because during an incident everyone's sense of severity is distorted, in both directions.
 
@@ -225,7 +225,7 @@ The rules sorted the obvious cases: the printer scan is only an event, and the w
 - **E3, the failed spray, is only an event:** nothing reached a system. Many organizations would still open an incident to check whether any guessed password worked elsewhere. The criteria could say so.
 - **E4, the restricted dataset copy, is a SEV1 incident with no attacker:** a policy violation with data exposed. It goes to HR and legal as much as to the SOC.
 - **E5, the vendor's critical flaw, is an incident only because "imminent" is in the definition.** Some organizations handle that through vulnerability management instead; either is defensible if the plan says which.
-- **E2, dana's compromised account, comes out as SEV3**, because the model counts systems and critical assets, and the attacker had reached only one system and nothing marked critical. An analyst would almost certainly raise it: a confirmed account takeover with an attacker's phone registered for MFA is serious even before the next step. A severity model is a starting point, and the plan should say who can override it.
+- **E2, Dana's compromised account, comes out as SEV3**, because the model counts systems and critical assets, and the attacker had reached only one system and nothing marked critical. An analyst would almost certainly raise it: a confirmed account takeover with an attacker's phone registered for MFA is serious even before the next step. A severity model is a starting point, and the plan should say who can override it.
 
 ### Check your understanding
 
@@ -244,9 +244,9 @@ Incidents feel chaotic, but the work has a recognizable shape: get ready, notice
 The **incident response lifecycle** is the sequence of stages an organization's incident handling moves through, from preparation to lessons learned. For almost thirteen years the standard description was NIST SP 800-61 Revision 2 (August 2012), with four phases that you'll still see in job interviews, certifications and many organizations' plans:
 
 1. **Preparation:** plans, roles, tools, training.
-2. **Detection and analysis:** noticing, triaging, scoping (Lesson 16.2).
-3. **Containment, eradication and recovery:** stopping the damage, removing the attacker, restoring service (Lessons 16.3 and 16.5).
-4. **Post-incident activity:** learning and improving (Lesson 16.6).
+2. **Detection and analysis:** noticing, triaging, scoping ([Scoping and building a timeline](lesson:incident-scoping)).
+3. **Containment, eradication and recovery:** stopping the damage, removing the attacker, restoring service ([Containment decisions](lesson:containment) and *Eradication and recovery*).
+4. **Post-incident activity:** learning and improving (*Learning from incidents*).
 
 In April 2025 NIST replaced it with SP 800-61 Revision 3, which describes incident response as part of the organization's whole cybersecurity risk management, organized around the six functions of the NIST Cybersecurity Framework (CSF) 2.0. NIST's reasons: the old model fitted an era when incidents were rare and narrow and response usually finished within a day or two, whereas incidents are now frequent and recovery can take weeks or months. In Revision 3:
 
@@ -283,7 +283,7 @@ Look at the ninth row. In the classic model, that note waits for the post-incide
 
 ### Recording incidents the same way: VERIS
 
-Lessons learned only add up if incidents are recorded in a form you can count and compare. "Phishing thing in March" and "the dana account issue" can't be compared across years, or with another organization's incidents. **VERIS**, the Vocabulary for Event Recording and Incident Sharing, is a common language for that: a schema, published on GitHub, with fixed fields and fixed choices. Verizon's Data Breach Investigations Reports give statistics from thousands of incidents classified with VERIS, and the VERIS Community Database (VCDB) is an open, free collection of publicly reported incidents in the same format.
+Lessons learned only add up if incidents are recorded in a form you can count and compare. "Phishing thing in March" and "the `dana` account issue" can't be compared across years, or with another organization's incidents. **VERIS**, the Vocabulary for Event Recording and Incident Sharing, is a common language for that: a schema, published on GitHub, with fixed fields and fixed choices. Verizon's Data Breach Investigations Reports give statistics from thousands of incidents classified with VERIS, and the VERIS Community Database (VCDB) is an open, free collection of publicly reported incidents in the same format.
 
 VERIS describes every incident with four A's, which VERIS calls the minimum information necessary to describe an incident:
 
@@ -292,7 +292,7 @@ VERIS describes every incident with four A's, which VERIS calls the minimum info
 - **Asset:** which systems, people or data were affected.
 - **Attribute:** how each asset was affected. VERIS pairs six attributes: confidentiality and possession, integrity and authenticity, availability and utility. Its own site notes they're commonly called the Parkerian hexad, from [What security protects](lesson:cia-and-risk). The pairs separate what you know from what you fear: confidentiality is lost when data was actually observed or disclosed to someone unauthorized, while possession is lost when the organization no longer has exclusive control of it, or can't prove it does, even if nobody is known to have read it.
 
-Take E2 from the classifying events example. The actor is External: whoever used 203.0.113.77. The action is Hacking: a guessed password used to sign in. The asset is dana's account in the identity provider. The attribute is integrity: the attacker changed the account by registering their own phone for MFA. Written that way, E2 can be counted with every other external credential attack Northstar records, and shared in the same terms with partners who use VERIS.
+Take E2 from the classifying events example. The actor is External: whoever used 203.0.113.77. The action is Hacking: a guessed password used to sign in. The asset is `dana`'s account in the identity provider. The attribute is integrity: the attacker changed the account by registering their own phone for MFA. Written that way, E2 can be counted with every other external credential attack Northstar records, and shared in the same terms with partners who use VERIS.
 
 VERIS doesn't replace the severity model or the plan. It's the record kept at the end, and during the incident when lessons are shared early, so that next year's preparation rests on counts instead of memories.
 
@@ -320,9 +320,9 @@ This exercise takes about 35 minutes. Work in `~/m16lab/preparation`. Parts 1 to
 
 **Part 1: Fix two roster gaps**
 
-**Purpose:** Practise fixing a roster with a precise, repeatable change, then checking it again.
+Purpose: Practice fixing a roster with a precise, repeatable change, then checking it again.
 
-**Do:** The jq filter `.roles["legal contact"] = ["counsel"]` sets that key's value; `|` hands the changed document to the next assignment, which gives "notify research partners" an owner. jq prints the result, and `>` saves it as a new file.
+Do: The jq filter `.roles["legal contact"] = ["counsel"]` sets that key's value; `|` hands the changed document to the next assignment, which gives "notify research partners" an owner. jq prints the result, and `>` saves it as a new file.
 
 **Linux**
 
@@ -364,15 +364,15 @@ python3 rostercheck.py roster-v2.json
   - executive sponsor has no backup (cfo only)
 ```
 
-**Expected:** The first line ends in `4 problems`, and every problem left is a role without a backup.
+Expected: The first line ends in `4 problems`, and every problem left is a role without a backup.
 
-**If it differs:** `jq: command not found` means jq isn't installed: use the `python3` command. `No such file or directory` means you're in the wrong folder or `roster.json` is missing: rerun the worked example. Still 5 problems? Check that the last command reads `roster-v2.json`, not `roster.json`.
+If it differs: `jq: command not found` means jq isn't installed: use the `python3` command. `No such file or directory` means you're in the wrong folder or `roster.json` is missing: rerun the worked example. Still 5 problems? Check that the last command reads `roster-v2.json`, not `roster.json`.
 
 **Part 2: Approve or reject a deputy**
 
-**Purpose:** Practise an approval decision. Someone proposes jdoe, already the incident commander's deputy, as the technical lead's deputy too.
+Purpose: Practice an approval decision. Someone proposes Joe, already the incident commander's deputy, as the technical lead's deputy too.
 
-**Do:** `.append("jdoe")` adds jdoe to the end of the technical lead's list. The command reads `roster-v2.json` from Part 1 and writes `roster-v3.json`.
+Do: `.append("jdoe")` adds Joe to the end of the technical lead's list. The command reads `roster-v2.json` from Part 1 and writes `roster-v3.json`.
 
 **Linux**
 
@@ -395,15 +395,15 @@ python3 rostercheck.py roster-v3.json
 
 Then decide: would you approve this change? Write two sentences to the executive sponsor saying yes or no and why.
 
-**Expected:** The technical lead's "no backup" line is gone, but a new line reports that jdoe holds 2 roles, so the count stays at 4.
+Expected: The technical lead's "no backup" line is gone, but a new line reports that Joe holds 2 roles, so the count stays at 4.
 
-**If it differs:** `No such file or directory` for `roster-v2.json` means Part 1 didn't run: do Part 1 first.
+If it differs: `No such file or directory` for `roster-v2.json` means Part 1 didn't run: do Part 1 first.
 
 **Part 3: Change one event and reclassify it**
 
-**Purpose:** See how one changed fact moves an event across the incident line, and judge whether the model got it right.
+Purpose: See how one changed fact moves an event across the incident line, and judge whether the model got it right.
 
-**Do:** Suppose the spray (E3) had touched one Northstar system, the identity provider. `sed 's/old/new/'` replaces the first match of `old` on each line. Here `\(.*\)` captures everything between `"id": "E3", ` and `"systems": 0`, and `\1` puts that captured text back unchanged, so only E3's `systems` value changes; lines without `"id": "E3"` pass through untouched. `grep E3` then keeps only output lines that contain `E3`.
+Do: Suppose the spray (E3) had touched one Northstar system, the identity provider. `sed 's/old/new/'` replaces the first match of `old` on each line. Here `\(.*\)` captures everything between `"id": "E3", ` and `"systems": 0`, and `\1` puts that captured text back unchanged, so only E3's `systems` value changes; lines without `"id": "E3"` pass through untouched. `grep E3` then keeps only output lines that contain `E3`.
 
 **Linux**
 
@@ -422,15 +422,15 @@ E3  incident SEV3  Password spray from 198.51.100.40 against 8 accounts, no succ
 
 How does E3's classification change? Do you agree with the result?
 
-**Expected:** One line for E3, now an incident rather than an event only.
+Expected: One line for E3, now an incident rather than an event only.
 
-**If it differs:** Still `event only`? The `sed` pattern didn't match: run `grep E3 events-v2.jsonl` and check that the line shows `"systems": 1`. If you typed the command rather than pasting it, check the straight quotes and the spaces after each colon.
+If it differs: Still `event only`? The `sed` pattern didn't match: run `grep E3 events-v2.jsonl` and check that the line shows `"systems": 1`. If you typed the command rather than pasting it, check the straight quotes and the spaces after each colon.
 
 **Part 4: Tell the incident commander**
 
-**Purpose:** Practise the writing a responder does when the model's answer is wrong. You think E2 should be raised above SEV3.
+Purpose: Practice the writing a responder does when the model's answer is wrong. You think E2 should be raised above SEV3.
 
-**Do:** Show the model's verdict on E2 again:
+Do: Show the model's verdict on E2 again:
 
 **Linux**
 
@@ -447,27 +447,27 @@ E2  incident SEV3  dana's password guessed from 203.0.113.77; attacker registere
 
 Then write a note of three to five sentences to the incident commander. Say the current severity, the severity you recommend, the evidence for it, and what you're asking them to approve.
 
-**Expected:** The command prints the same E2 line as the worked example. Your note fits on a phone screen and could be acted on by someone who hasn't read the logs.
+Expected: The command prints the same E2 line as the worked example. Your note fits on a phone screen and could be acted on by someone who hasn't read the logs.
 
-**If it differs:** No line printed means `events.jsonl` is missing: rerun the worked example.
+If it differs: No line printed means `events.jsonl` is missing: rerun the worked example.
 
 **Part 5: Write the severity criteria**
 
-**Purpose:** Practise the preparation work itself: criteria written calmly, before they're needed.
+Purpose: Practice the preparation work itself: criteria written calmly, before they're needed.
 
-**Do:** Write Northstar's severity criteria in your own words as a short table (SEV1 to SEV3), in a text file or on paper. For each level, give the criteria, who must be informed and how quickly, and how often updates go out. Include your fix from question 5, and name the role that may override the model.
+Do: Write Northstar's severity criteria in your own words as a short table (SEV1 to SEV3), in a text file or on paper. For each level, give the criteria, who must be informed and how quickly, and how often updates go out. Include your fix from question 5, and name the role that may override the model.
 
-**Expected:** Every level has criteria someone else could apply without asking you, and E2 and E4 from the worked example land where you think they belong.
+Expected: Every level has criteria someone else could apply without asking you, and E2 and E4 from the worked example land where you think they belong.
 
-**If it differs:** If two people would put the same event at different levels, the criteria are too vague: name the systems, the data and the people involved instead.
+If it differs: If two people would put the same event at different levels, the criteria are too vague: name the systems, the data and the people involved instead.
 
 **Part 6: Run CISA's ransomware tabletop for Northstar (optional, online)**
 
-**Purpose:** a plan nobody has rehearsed fails at the first surprise. A tabletop exercise is a rehearsal in a meeting room: people talk through a made-up incident, step by step, and find the gaps before a real one does. CISA, the US Cybersecurity and Infrastructure Security Agency, publishes free Tabletop Exercise Packages (CTEPs) so organizations can run their own.
+Purpose: a plan nobody has rehearsed fails at the first surprise. A tabletop exercise is a rehearsal in a meeting room: people talk through a made-up incident, step by step, and find the gaps before a real one does. CISA, the US Cybersecurity and Infrastructure Security Agency, publishes free Tabletop Exercise Packages (CTEPs) so organizations can run their own.
 
 **Before you do it:** no account and no payment: the package is a Word document on cisa.gov, marked TLP:CLEAR, which means it may be shared freely. CISA's CTEP fact sheet says each package includes a Situation Manual and handbooks for planners and facilitators. Word, LibreOffice Writer or a browser preview can open it. Work alone or with two or three others playing roles.
 
-**Do:**
+Do:
 
 1. Download the ransomware Situation Manual: `https://www.cisa.gov/sites/default/files/2023-02/ransomware-ctep-situation-manual-ncep-072022-508_0.docx`.
 2. Replace `<Organization>` in your head with Northstar, and read the scenario: a threat actor targets the system administrator with a phishing email.
@@ -475,9 +475,9 @@ Then write a note of three to five sentences to the incident commander. Say the 
 4. Work through Module 2 (data exfiltration, website changes and the ransomware).
 5. Write a one-page after-action note: three things Northstar's plan covered, three gaps the questions exposed, and one owner and date for fixing each gap.
 
-**Expected:** written answers to both modules' questions and the one-page note.
+Expected: written answers to both modules' questions and the one-page note.
 
-**If it differs:** if the link no longer works, search cisa.gov for "CISA Tabletop Exercise Packages": CISA keeps the packages on that page and updates them. If a question asks about something Northstar doesn't have (a public information officer, for example), that's a gap: write it down rather than inventing an answer.
+If it differs: if the link no longer works, search cisa.gov for "CISA Tabletop Exercise Packages": CISA keeps the packages on that page and updates them. If a question asks about something Northstar doesn't have (a public information officer, for example), that's a gap: write it down rather than inventing an answer.
 
 ## Summary
 
@@ -503,7 +503,7 @@ Then write a note of three to five sentences to the incident commander. Say the 
 1. **Because coordination and hands-on work both need full attention.** A commander deep in a log investigation stops tracking the overall picture, decisions wait, and nobody keeps leadership informed. The commander should be free to coordinate.
 2. **Because their business impact differs enormously.** Isolating one workstation affects one person for a few hours and is easy to reverse; shutting down the portal stops research and partner work, so it needs someone with authority over that business trade-off.
 3. **E4: a researcher copying a restricted dataset to a personal cloud drive.** It violates security policy and exposes data, which meets the definition whether or not anyone meant harm.
-4. **Because judgement under pressure is unreliable in both directions:** a frightening alert feels worse than it is, and a slow-burning compromise feels minor. Criteria agreed calmly make the response consistent and defensible.
+4. **Because judgment under pressure is unreliable in both directions:** a frightening alert feels worse than it is, and a slow-burning compromise feels minor. Criteria agreed calmly make the response consistent and defensible.
 5. For example: **"a confirmed compromise of an account (an attacker signed in) is at least SEV2"**, or more strongly, "SEV1 if the account has access to restricted data or administrative rights".
 6. **Because it reflected an era when incidents were rare and narrow, and response usually finished within a day or two.** Incidents are now frequent and recovery can take weeks or months, so NIST integrated incident response into overall cybersecurity risk management.
 7. **Detect, Respond and Recover** are incident response; **Govern, Identify and Protect** are preparation. Identify's Improvement category is the odd one out: Revision 3's figure draws it as its own layer that every function feeds, and its table of the old phases lists Improvement under detection, containment and post-incident activity alike.
@@ -512,9 +512,9 @@ Then write a note of three to five sentences to the incident commander. Say the 
 **Try it answers.**
 
 1. The first line ends in `4 problems`: the technical lead, communications lead, legal contact (now `counsel` alone) and executive sponsor each have no backup. Both decisions now have an owner. The jq and `python3` routes print the same thing, and in the real run they wrote byte-identical files. Fix what's left by naming a deputy for each role, and confirm the deputies have rehearsed it.
-2. The count stays at 4: the technical lead's gap closes, but the checker now reports that jdoe holds 2 roles. Reject it. If pwalsh and jlee are both out, jdoe must coordinate and do hands-on work at once, the conflict from question 1. For example: "I don't recommend jdoe as deputy technical lead, because jdoe is already the incident commander's deputy and can't do both jobs in the same incident. Please name another senior analyst."
+2. The count stays at 4: the technical lead's gap closes, but the checker now reports that Joe holds 2 roles. Reject it. If Pat and Jordan are both out, Joe must coordinate and do hands-on work at once, the conflict from question 1. For example: "I don't recommend Joe as deputy technical lead, because Joe is already the incident commander's deputy and can't do both jobs in the same incident. Please name another senior analyst."
 3. E3 becomes `incident SEV3`. Touching the identity provider makes the spray "malicious activity that reached our systems", so the model calls it an incident; it stays SEV3 because it's one system, not critical, with no data exposed. That's defensible if any account might have been compromised; many teams would keep a failed, blocked spray as an event but check every targeted account's sign-ins before closing it.
-4. Answers vary. For example: "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to dana's account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Please approve raising it to SEV2 so the technical lead can disable the account and remove that phone now." A good note leads with the decision you need and keeps the evidence to one sentence.
+4. Answers vary. For example: "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to `dana`'s account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Please approve raising it to SEV2 so the technical lead can disable the account and remove that phone now." A good note leads with the decision you need and keeps the evidence to one sentence.
 5. Answers vary. A good table names the criteria (critical systems, restricted data, confirmed account takeover, number of systems), who is informed (for example, SEV1: executive sponsor and legal within an hour; SEV3: SOC lead), the update cadence (for example, SEV1 every two hours, SEV3 daily), and who may override the model (for example, the incident commander, with the reason recorded).
 
 **Part 6.** Answers vary; the note is the deliverable. Strong notes tie each gap to this lesson: a question such as "How would you be able to distinguish between normal and abnormal traffic?" exposes a missing baseline; a question about who decides to take systems offline exposes unclear authority in the plan. A gap with no owner and date isn't a finding yet.

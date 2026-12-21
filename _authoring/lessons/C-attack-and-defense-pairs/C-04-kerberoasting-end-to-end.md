@@ -19,11 +19,11 @@ verified: 2026-11-27
 
 ## Why this matters
 
-Lesson 11.7 explained Kerberoasting on made-up events: any domain user may ask the domain controller for a service ticket for any account that has a service principal name (SPN), the ticket is sealed with a key derived from that account's password, and the attacker guesses the password offline where no lockout can stop them. MITRE ATT&CK lists it as technique T1558.003. Microsoft's own guidance on it, from October 2024, says that any Active Directory account with a registered SPN can be targeted and that the most vulnerable accounts are those with weak passwords or weaker encryption, especially RC4.
+[Attacking and defending Active Directory](lesson:ad-attacks) explained Kerberoasting on made-up events: any domain user may ask the domain controller for a service ticket for any account that has a service principal name (SPN), the ticket is sealed with a key derived from that account's password, and the attacker guesses the password offline where no lockout can stop them. MITRE ATT&CK lists it as technique T1558.003. Microsoft's own guidance on it, from October 2024, says that any Active Directory account with a registered SPN can be targeted and that the most vulnerable accounts are those with weak passwords or weaker encryption, especially RC4.
 
-This lesson runs it for real on the course's lab domain, as a pair. An ordinary domain user requests the tickets with an Atomic Red Team test; you read what the domain controller recorded in event 4769; you write a detection; you apply the control Microsoft recommends and show the request failing; and then you look for what the detection misses. The domain controller is Windows Server 2025 with the 2026 RC4 changes from Lesson 11.3, which turned out to matter more than anything else in the run.
+This lesson runs it for real on the course's lab domain, as a pair. An ordinary domain user requests the tickets with an Atomic Red Team test; you read what the domain controller recorded in event 4769; you write a detection; you apply the control Microsoft recommends and show the request failing; and then you look for what the detection misses. The domain controller is Windows Server 2025 with the 2026 RC4 changes from [Kerberos and NTLM](lesson:kerberos), which turned out to matter more than anything else in the run.
 
-The same scope rule as Lesson C.3 applies. Module 11's Mission keeps credential attacks off the lab domain; this elective runs one public emulation test against your own snapshotted lab, and stops at the ticket. Nothing in this lesson cracks a ticket or guesses a password, and nothing here would help you do that.
+The same scope rule as [Credential dumping from LSASS](lesson:credential-dumping-from-lsass) applies. Module 11's Mission keeps credential attacks off the lab domain; this elective runs one public emulation test against your own snapshotted lab, and stops at the ticket. Nothing in this lesson cracks a ticket or guesses a password, and nothing here would help you do that.
 
 ## Before you start
 
@@ -34,18 +34,18 @@ This lesson builds on these:
 - Kerberoasting, event 4769 and the burst-and-RC4 detection on sample data, from [Active Directory attacks and attack paths](lesson:ad-attacks).
 - Atomic Red Team and the rules for running tests safely, from [Testing detections with adversary emulation](lesson:adversary-emulation).
 
-To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it, with an ordinary user such as `jlee`), Invoke-AtomicRedTeam installed in the Windows 11 VM as Lesson 15.5 shows, and a snapshot of both VMs taken while they are powered off. If you can't run the domain, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
+To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it, with an ordinary user such as `jlee`), Invoke-AtomicRedTeam installed in the Windows 11 VM as [Testing detections with adversary emulation](lesson:adversary-emulation) shows, and a snapshot of both VMs taken while they are powered off. If you can't run the domain, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
 
 One warning from this run. A Windows Server evaluation must be activated over the internet within its first 10 days, Microsoft's download page says, to avoid automatic shutdown, and the course's domain controller sits on a host-only network with no internet. Eleven days after it was built, it shut itself down after exactly one hour of running. Plan each session on it to fit inside an hour.
 
-If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Lesson C.7, Before you start) has the command and what it costs.
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
 - List the domain's SPNs and request a service ticket for each as an ordinary user, and read each ticket's encryption type with `klist`.
 - Read event 4769 on the domain controller and name the fields that matter: requester, service account, ticket encryption type and client address.
 - Write a detection on 4769 that flags one requester asking for tickets for several user service accounts, or any RC4 ticket, and run it on the attack and on quiet time.
-- Remove an unneeded SPN and an RC4 exception, show the request failing, and explain why the detection goes quiet against a careful attacker afterwards.
+- Remove an unneeded SPN and an RC4 exception, show the request failing, and explain why the detection goes quiet against a careful attacker afterward.
 
 ## Requesting service tickets as an attacker and the trail on the domain controller
 
@@ -55,9 +55,9 @@ Northstar's directory has an old SQL service account that a vendor once said "ne
 
 ### What a Kerberoaster asks for
 
-A Kerberoaster doesn't attack the domain controller; they use it exactly as designed. With the user's own ticket-granting ticket, they ask for a service ticket for an SPN. The domain controller finds the account that owns the SPN, encrypts part of the ticket with a key derived from that account's password, and hands it over. Lesson 11.3 showed which key: the one for the **Kerberos encryption type** that the client, the KDC and the account all support. For RC4-HMAC that key is simply the account's NT hash, which Lesson 11.7 called fast to compute. AES keys are derived from the password too, so either kind of ticket can be guessed offline, but Microsoft's guidance singles out RC4 as the weaker encryption.
+A Kerberoaster doesn't attack the domain controller; they use it exactly as designed. With the user's own ticket-granting ticket, they ask for a service ticket for an SPN. The domain controller finds the account that owns the SPN, encrypts part of the ticket with a key derived from that account's password, and hands it over. [Kerberos and NTLM](lesson:kerberos) showed which key: the one for the **Kerberos encryption type** that the client, the KDC and the account all support. For RC4-HMAC that key is simply the account's NT hash, which [Attacking and defending Active Directory](lesson:ad-attacks) called fast to compute. AES keys are derived from the password too, so either kind of ticket can be guessed offline, but Microsoft's guidance singles out RC4 as the weaker encryption.
 
-Lesson 11.3 also described what changed in 2026: domain controllers with July 2026 or later updates assume AES only for accounts with no explicit setting, and an account that still needs RC4 can be given a **per-account RC4 exception** in its `msDS-SupportedEncryptionTypes` attribute, for which Microsoft recommends `0x24` (RC4 tickets with AES session keys). That exception is what the security lead is asking about.
+[Kerberos and NTLM](lesson:kerberos) also described what changed in 2026: domain controllers with July 2026 or later updates assume AES only for accounts with no explicit setting, and an account that still needs RC4 can be given a **per-account RC4 exception** in its `msDS-SupportedEncryptionTypes` attribute, for which Microsoft recommends `0x24` (RC4 tickets with AES session keys). That exception is what the security lead is asking about.
 
 ![Kerberoasting uses the domain controller as designed: an ordinary user with a TGT asks for a service ticket for an SPN, and part of the ticket is encrypted with a key from the owning account's password. With RC4 that key is the NT hash, fast to compute; AES keys can still be guessed offline.](assets/c-04-kerberoast-ask.svg)
 
@@ -121,7 +121,7 @@ Test 3 printed the domain's SPNs account by account (the workstation's `HOST/...
         KerbTicket Encryption Type: AES-256-CTS-HMAC-SHA1-96
 ```
 
-Every ticket came back, with no prompt and no error, to an ordinary user. Every one is AES-256 except one: the legacy SQL account's, which is RC4-HMAC, the key Lesson 11.3 called simply the NT hash. The answer to the security lead's first question is yes, and the RC4 exception is the reason that ticket is the one worth taking away. The tickets now sit in jlee's ticket cache, which is where a real tool would export them from; the lab went no further.
+Every ticket came back, with no prompt and no error, to an ordinary user. Every one is AES-256 except one: the legacy SQL account's, which is RC4-HMAC, the key [Kerberos and NTLM](lesson:kerberos) called simply the NT hash. The answer to the security lead's first question is yes, and the RC4 exception is the reason that ticket is the one worth taking away. The tickets now sit in Jordan Lee's (`jlee`) ticket cache, which is where a real tool would export them from; the lab went no further.
 
 ### Worked example: the trail on the domain controller
 
@@ -149,13 +149,13 @@ Time     Requester        Service      Enc  From           Status SessionEnc
 14:23:32 jlee@AD.LAB.TEST DC01$        0x12 192.168.56.109 0x0    0x12
 ```
 
-(DC01's clock is the real time; the workstation's ran an hour behind.) In the event, the requester is `TargetUserName` and the service is `ServiceName`, which holds the service's account, not the SPN: `svc-legacy`, not `MSSQLSvc/...`, exactly as Lesson 11.7 warned. `-replace '^::ffff:',''` strips the IPv6 prefix Windows puts in front of an IPv4 address. The two rows at 14:23:32 are jlee's ordinary sign-in traffic to the domain controller. At 14:25:02 comes a **service ticket burst**: six tickets in one second, from one user and one address: the computers, `krbtgt`, and the two user service accounts. One is `0x17`, and its session key (`SessionEnc`, a field of the newer 4769 format that Microsoft's page mentions after the January 2025 update) is still `0x12`, which is exactly what the `0x24` exception promises: RC4 for the ticket, AES for the session.
+(DC01's clock is the real time; the workstation's ran an hour behind.) In the event, the requester is `TargetUserName` and the service is `ServiceName`, which holds the service's account, not the SPN: `svc-legacy`, not `MSSQLSvc/...`, exactly as [Attacking and defending Active Directory](lesson:ad-attacks) warned. `-replace '^::ffff:',''` strips the IPv6 prefix Windows puts in front of an IPv4 address. The two rows at 14:23:32 are Jordan's ordinary sign-in traffic to the domain controller. At 14:25:02 comes a **service ticket burst**: six tickets in one second, from one user and one address: the computers, `krbtgt`, and the two user service accounts. One is `0x17`, and its session key (`SessionEnc`, a field of the newer 4769 format that Microsoft's page mentions after the January 2025 update) is still `0x12`, which is exactly what the `0x24` exception promises: RC4 for the ticket, AES for the session.
 
 That is the trail, and it answers the security lead's second question: the domain controller recorded everything, if someone reads it.
 
 ### Check your understanding
 
-1. jlee is an ordinary user. Why did the domain controller issue a ticket for `svc-legacy` at all?
+1. Jordan is an ordinary user. Why did the domain controller issue a ticket for `svc-legacy` at all?
 2. Six tickets were requested; only one was RC4. What made that one different?
 3. 4769's `ServiceName` for the SQL ticket says `svc-legacy`, not `MSSQLSvc/sql01.ad.lab.test:1433`. Why does that matter when you count "different services" in a detection?
 
@@ -167,7 +167,7 @@ The SOC needs a rule on 4769 that fires on a Kerberoast and stays quiet on a nor
 
 ### A detection on 4769
 
-Lesson 11.7's rule counted RC4 tickets per account and address. With AES as the default, an RC4-only rule would see nothing on most of the directory, so this one fires on either signal: a requester whose successful tickets name at least `Threshold` different user service accounts in the window, or any RC4 ticket at all. It drops `krbtgt` and computer accounts (names ending in `$`), whose tickets every sign-in produces and whose passwords are long and random:
+[Attacking and defending Active Directory](lesson:ad-attacks)'s rule counted RC4 tickets per account and address. With AES as the default, an RC4-only rule would see nothing on most of the directory, so this one fires on either signal: a requester whose successful tickets name at least `Threshold` different user service accounts in the window, or any RC4 ticket at all. It drops `krbtgt` and computer accounts (names ending in `$`), whose tickets every sign-in produces and whose passwords are long and random:
 
 **Windows PowerShell**
 
@@ -234,7 +234,7 @@ The SPN is gone. The encryption value reads 56 rather than the 24 that the same 
 
 ### Worked example: the attack again, and the gap
 
-jlee runs test 5 again, and then asks directly for the SPN that used to exist:
+Jordan runs test 5 again, and then asks directly for the SPN that used to exist:
 
 **Windows PowerShell**
 
@@ -310,7 +310,7 @@ The cleanup deleted `svc-legacy` (`Remove-ADUser svc-legacy`), DC01 was shut dow
 ### Check your understanding
 
 4. Why does the detection count user service accounts per requester rather than counting tickets?
-5. After the control, jlee's direct request for the removed SPN failed. What did DC01's Security log hold for it, before and after failure auditing was turned on?
+5. After the control, Jordan's direct request for the removed SPN failed. What did DC01's Security log hold for it, before and after failure auditing was turned on?
 6. Why did the rule as written stay quiet for the single `svc-web` request, and what actually protects `svc-web` from that attacker?
 
 ## Common mistakes
@@ -327,13 +327,13 @@ The cleanup deleted `svc-legacy` (`Remove-ADUser svc-legacy`), DC01 was shut dow
 
 ## Try it
 
-This exercise takes about 45 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from Lesson 12.5) in `~/mClab/roast`, on events and account records copied from this lesson's run plus a few made-up ones labeled `sample`. Part 3 is optional and needs the lab domain.
+This exercise takes about 45 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from [Malware types](lesson:malware-types)) in `~/mClab/roast`, on events and account records copied from this lesson's run plus a few made-up ones labeled `sample`. Part 3 is optional and needs the lab domain.
 
 **Part 1: Count accounts, not tickets**
 
 Purpose: rebuild the 4769 detection on supplied data and see where it stops.
 
-Do: the run's 4769 rows for jlee, plus a made-up day of ordinary use, as JSON lines:
+Do: the run's 4769 rows for Jordan, plus a made-up day of ordinary use, as JSON lines:
 
 **Linux**
 
@@ -361,7 +361,7 @@ jq -s -r 'map(select(.service != "krbtgt" and (.service | endswith("$") | not)))
 jlee 192.168.56.109 accounts=svc-legacy,svc-web rc4=1
 ```
 
-`-s` reads every line into one array so the rows can be grouped; `group_by([.requester, .from])` makes one group per user and address; `unique` keeps each account once; `"\( ... )"` builds the output line from the fields. This version has no time window: it looks at the whole file, so jlee's three runs are one group here. Expected: one line, jlee, as in the lesson. Now remove the four jlee rows from 14:25:02 (the sweep) and run it again. What does it print, and what does that tell you about the careful attacker in the lesson?
+`-s` reads every line into one array so the rows can be grouped; `group_by([.requester, .from])` makes one group per user and address; `unique` keeps each account once; `"\( ... )"` builds the output line from the fields. This version has no time window: it looks at the whole file, so Jordan's three runs are one group here. Expected: one line, `jlee`, as in the lesson. Now remove the four `jlee` rows from 14:25:02 (the sweep) and run it again. What does it print, and what does that tell you about the careful attacker in the lesson?
 
 If it differs: no output usually means a quote changed while pasting; `jq . t4769.jsonl` shows whether each line parses.
 
@@ -396,7 +396,7 @@ svc-report  RC4-allowed  2024-02-11  2026-11-26  HTTP/reports.ad.lab.test
 jdoe  default  2025-08-19  none in 90 days  HTTP/jdoe-test.ad.lab.test
 ```
 
-`jq` has no bit operators, so `(.enc / 4 | floor) % 2` reads bit 4 (RC4) by dividing and taking the remainder: 36 gives 9, odd, so RC4 is allowed; 24 gives 6, even. `default` means the attribute is unset, which on a domain controller with the 2026 updates means AES only (Lesson 11.3). Expected: the five lines above. Then decide, for each account, one of: remove the SPN, convert to a gMSA, remove RC4 and reset the password, or leave it, and say what you'd check first.
+`jq` has no bit operators, so `(.enc / 4 | floor) % 2` reads bit 4 (RC4) by dividing and taking the remainder: 36 gives 9, odd, so RC4 is allowed; 24 gives 6, even. `default` means the attribute is unset, which on a domain controller with the 2026 updates means AES only ([Kerberos and NTLM](lesson:kerberos)). Expected: the five lines above. Then decide, for each account, one of: remove the SPN, convert to a gMSA, remove RC4 and reset the password, or leave it, and say what you'd check first.
 
 If it differs: if `svc-report` shows `AES-only`, check the number: 28 is `0x1C`, AES plus RC4.
 
@@ -408,11 +408,11 @@ Do: take powered-off snapshots of both VMs. Start the domain controller (it may 
 
 Expected: the same shape: one RC4 ticket among AES ones, one alert, a failed request after the control with no 4769 for it, and silence for the single AES request. Your times, addresses and the workstation's name will differ.
 
-If it differs: if every ticket is RC4, your domain controller may be missing the 2026 updates (Lesson 11.3). If `Get-TicketRequests` returns nothing, check `auditpol /get /subcategory:"Kerberos Service Ticket Operations"` on the domain controller.
+If it differs: if every ticket is RC4, your domain controller may be missing the 2026 updates ([Kerberos and NTLM](lesson:kerberos)). If `Get-TicketRequests` returns nothing, check `auditpol /get /subcategory:"Kerberos Service Ticket Operations"` on the domain controller.
 
 ## Summary
 
-- Any domain user can request a service ticket for any account with an SPN: jlee's ticket cache held seven tickets after two Atomic Red Team tests, with no administrator rights.
+- Any domain user can request a service ticket for any account with an SPN: Jordan's ticket cache held seven tickets after two Atomic Red Team tests, with no administrator rights.
 - On a 2026 domain controller every ticket was AES-256 except the one for the account with a per-account RC4 exception (`0x24`), which came back RC4-HMAC.
 - Event 4769 on the domain controller recorded each request: requester, service account (not SPN), encryption type, client address, and since 2025 the session key type.
 - A detection that counts distinct user service accounts per requester, or any RC4 ticket, raised one alert for the sweep.
@@ -428,7 +428,7 @@ If it differs: if every ticket is RC4, your domain controller may be missing the
 
 ## Check your answers
 
-1. **Because Kerberos lets any user with a TGT request a service ticket for any registered SPN;** that is how users reach services. The domain controller doesn't check whether jlee will actually use SQL Server.
+1. **Because Kerberos lets any user with a TGT request a service ticket for any registered SPN;** that is how users reach services. The domain controller doesn't check whether Jordan will actually use SQL Server.
 2. **`svc-legacy`'s `msDS-SupportedEncryptionTypes` was `0x24`, the per-account RC4 exception.** Accounts with AES settings, or with no setting on a 2026 domain controller, got AES-256.
 3. **Because one service account can hold several SPNs.** Counting `ServiceName` values counts accounts, which is what an attacker is collecting; counting SPNs would overcount, and the event doesn't carry the SPN anyway.
 4. **A Kerberoast wants one ticket per account, and normal users touch few service accounts.** Counting tickets would also count repeats of the same service and the computer-account tickets every sign-in produces.
@@ -437,7 +437,7 @@ If it differs: if every ticket is RC4, your domain controller may be missing the
 
 **Try it answers.**
 
-1. Part 1: one line for jlee (`svc-legacy,svc-web`, `rc4=1`); kpatel and tnguyen touch only `svc-web` and a computer account. With the 14:25:02 rows removed, nothing prints: jlee's remaining requests name only `svc-web`, with no RC4, which is exactly the careful attacker the lesson's last run showed.
+1. Part 1: one line for Jordan (`svc-legacy,svc-web`, `rc4=1`); kpatel and tnguyen touch only `svc-web` and a computer account. With the 14:25:02 rows removed, nothing prints: Jordan's remaining requests name only `svc-web`, with no RC4, which is exactly the careful attacker the lesson's last run showed.
 2. Part 2: five lines. A sensible plan: `svc-legacy`, no tickets in 90 days and RC4 allowed: confirm with its owner, then remove the SPN (or the account). `svc-report`, in use and RC4 allowed (28): remove RC4, reset the password to a long random one, then move it to a gMSA. `svc-backup`, in use, AES by default but a seven-year-old password: reset it to a long random one or convert to a gMSA, and check its rights. `jdoe`, a person's account with a test SPN and no recent tickets: remove the SPN, because a person's password is the easiest kind to guess. `svc-web`: leave it, and keep it on the list for a gMSA.
 3. Part 3: the shape should match: RC4 only for the account with the exception, one alert for the sweep, a silent failure after the control, and no alert for the single AES request.
 
@@ -449,5 +449,5 @@ Sources and facts checked as of November 27, 2026. The lab run was on November 2
 - Red Canary, [Atomic Red Team T1558.003](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1558.003/T1558.003.yaml) (checked November 26, 2026): test 3 "Extract all accounts in use as SPN using setspn" and test 5 "Request All Tickets via PowerShell", their commands and the default domain `%USERDNSDOMAIN%`.
 - Microsoft Security, [Microsoft's guidance to help mitigate Kerberoasting](https://www.microsoft.com/security/blog/2024/10/11/microsofts-guidance-to-help-mitigate-kerberoasting) (October 11, 2024): targetable accounts, gMSA passwords of 120 characters, at least 14 characters for manually set passwords, AES and RC4, removing unneeded SPNs, and the detection advice.
 - Microsoft Learn, [4769(S, F): A Kerberos service ticket was requested](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769): domain controllers only, the subcategory, the fields, encryption types `0x11`, `0x12` and `0x17`, failure code `0x7`, and the updated event format after the January 2025 update.
-- Microsoft Support, KB5073381, as read for [Kerberos and NTLM](lesson:kerberos) (Lesson 11.3): the 2026 phases and the per-account `0x24` exception.
+- Microsoft Support, KB5073381, as read for [Kerberos and NTLM](lesson:kerberos): the 2026 phases and the per-account `0x24` exception.
 - Microsoft, [Windows Server 2025 evaluation download](https://www.microsoft.com/en-us/evalcenter/download-windows-server-2025): evaluation versions must be activated over the internet in the first 10 days to avoid automatic shutdown.

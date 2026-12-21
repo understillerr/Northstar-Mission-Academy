@@ -30,7 +30,7 @@
         "type": "choice",
         "prompt": "A vendor says their XDR \"replaces your SIEM.\" What do you ask about the firewall, portal export log and backup server?",
         "options": [
-          "How many endpoints can one XDR licence cover?",
+          "How many endpoints can one XDR license cover?",
           "How will it collect, store and alert on sources outside its product family, and for how long?",
           "Does it remove the need for MFA on the portal?",
           "Can it run on the same server as the backups?"
@@ -62,7 +62,7 @@
           "Sign-in events weren't loaded into the engine"
         ],
         "answer": 0,
-        "explanation": "Failures, then a success, from one outside address: a correlation rule (Lesson 15.1)."
+        "explanation": "Failures, then a success, from one outside address: a correlation rule (the lesson \"Searching and correlating events\")."
       },
       {
         "type": "choice",
@@ -137,7 +137,7 @@
       },
       {
         "type": "choice",
-        "prompt": "mdicheck.ps1 printed PART for Credential Validation. What does PART mean?",
+        "prompt": "The script `mdicheck.ps1` printed PART for Credential Validation. What does PART mean?",
         "options": [
           "The subcategory is not audited at all",
           "The event is collected by a standalone sensor",
@@ -216,7 +216,7 @@
         "type": "choice",
         "prompt": "What do you lose by setting rule 100140 to level 0?",
         "options": [
-          "The failed sign-in alert for jlee",
+          "The failed sign-in alert for `jlee`",
           "The 09:15:40 hint that ws07 talked to a new destination",
           "The 1.9 GB upload alert entirely",
           "Nothing, since the rule never fired"
@@ -245,10 +245,10 @@
           "Hand it on now; waiting let the files leave at 09:52",
           "Wait for a second alert to confirm it first",
           "Isolate ws07 yourself before telling anyone",
-          "Close it and add jlee to a watch list"
+          "Close it and add `jlee` to a watch list"
         ],
         "answer": 0,
-        "explanation": "Isolating ws07 is the responder's call under the organization's procedure (Lesson 14.4)."
+        "explanation": "Isolating ws07 is the responder's call under the organization's procedure (the lesson \"Alert triage and the SOC workflow\")."
       },
       {
         "type": "choice",
@@ -265,7 +265,7 @@
       {
         "type": "self",
         "prompt": "(c) Name three things you'd collect next.",
-        "expected": "Any three of: the decoded PowerShell command and process tree from EDR; proxy and DNS logs for cdn-update.example and 198.51.100.77, and whether other machines talk to it; jlee's recent sign-ins and sessions at the identity provider; the email that carried the attachment and who else received it.",
+        "expected": "Any three of: the decoded PowerShell command and process tree from EDR; proxy and DNS logs for cdn-update.example and 198.51.100.77, and whether other machines talk to it; `jlee`'s recent sign-ins and sessions at the identity provider; the email that carried the attachment and who else received it.",
         "explanation": "Not scored."
       }
     ],
@@ -362,7 +362,7 @@
           "The agent's local clock at enrollment"
         ],
         "answer": 1,
-        "explanation": "Ingestion time and event time, from Lesson 14.2."
+        "explanation": "Ingestion time and event time, from the lesson \"The collection pipeline\"."
       },
       {
         "type": "choice",
@@ -383,7 +383,7 @@
           "12",
           "twelve"
         ],
-        "explanation": "payload.exe setting the Event Log service's start type."
+        "explanation": "`payload.exe` setting the Event Log service's start type."
       }
     ],
     "Part 8: Tune one noisy rule": [
@@ -482,7 +482,7 @@
           "Can't tell without the parent process"
         ],
         "answer": 1,
-        "explanation": "Lesson 14.4 gives true-positive-benign and false positive their own names."
+        "explanation": "The lesson \"Alert triage and the SOC workflow\" gives true-positive-benign and false positive their own names."
       }
     ]
   }

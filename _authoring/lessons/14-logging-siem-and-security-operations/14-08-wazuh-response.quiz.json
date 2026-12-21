@@ -12,7 +12,7 @@
           "On the attacker's host"
         ],
         "answer": 0,
-        "explanation": "local means the agent whose event raised the alert, which isn't always the host under attack."
+        "explanation": "`local` means the agent whose event raised the alert, which isn't always the host under attack."
       },
       {
         "type": "choice",
@@ -34,7 +34,7 @@
           "<white_list>",
           "white list"
         ],
-        "explanation": "It sits in the <global> section and is the protected-targets list from Lesson 14.6."
+        "explanation": "It sits in the <global> section and is the protected-targets list from the lesson \"Automation and SOAR\"."
       },
       {
         "type": "choice",
@@ -107,7 +107,7 @@
           "json"
         ],
         "answer": 0,
-        "explanation": "command makes every output line its own event; full_command keeps the output together, which is what a diff needs."
+        "explanation": "`command` makes every output line its own event; full_command keeps the output together, which is what a diff needs."
       },
       {
         "type": "choice",
@@ -196,7 +196,7 @@
         "type": "self",
         "prompt": "Give each response its blast radius, undo and production setting.",
         "expected": "Address block: one outside address, undone by the timeout, automatic with a white list. Host isolation: one person can't work, undone by the timeout or a release, approval or automatic only for very high confidence and never on servers. File removal: a deleted file, not undone at all, approval or quarantine instead of deletion outside a lab.",
-        "explanation": "Compare with the table in Lesson 14.6."
+        "explanation": "Compare with the table in the lesson \"Automation and SOAR\"."
       }
     ]
   }

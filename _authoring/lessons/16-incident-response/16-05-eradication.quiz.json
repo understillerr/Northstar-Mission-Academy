@@ -4,15 +4,15 @@
     "Credential and session recovery": [
       {
         "type": "choice",
-        "prompt": "tgray's password was reset at 14:00. How could the attacker still be signed in as tgray at 16:00?",
+        "prompt": "Theo's (`tgray`) password was reset at 14:00. How could the attacker still be signed in as `tgray` at 16:00?",
         "options": [
           "The reset only applies on the next working day after it's made",
-          "A reset often doesn't end existing sessions, and tgray's were never revoked",
+          "A reset often doesn't end existing sessions, and `tgray`'s were never revoked",
           "The attacker guessed the new password from the old one",
           "The portal caches passwords for 24 hours after a reset"
         ],
         "answer": 1,
-        "explanation": "The portal honours the session until it expires or is revoked."
+        "explanation": "The portal honors the session until it expires or is revoked."
       },
       {
         "type": "choice",
@@ -80,12 +80,12 @@
     "Root cause and contributing factors": [
       {
         "type": "choice",
-        "prompt": "Why is \"mpatel clicking the link\" not a useful root cause?",
+        "prompt": "Why is \"`mpatel` clicking the link\" not a useful root cause?",
         "options": [
           "People will always sometimes click; the question is why one click was enough",
-          "mpatel denied clicking the link, so it can't be proven",
+          "Maya denied clicking the link, so it can't be proven",
           "Clicking links is allowed by Northstar's acceptable use policy",
-          "The link was clicked on ws21, not on mpatel's own workstation"
+          "The link was clicked on ws21, not on `mpatel`'s own workstation"
         ],
         "answer": 0,
         "explanation": "The portal accepted a password alone."
@@ -108,7 +108,7 @@
         "options": [
           "The export alert was missing",
           "The portal accepted a password alone",
-          "mpatel opened the email",
+          "Maya opened the email",
           "The backup ran on November 5"
         ],
         "answer": 1,
@@ -130,7 +130,7 @@
       },
       {
         "type": "choice",
-        "prompt": "portal01 is restored from the November 4 backup. Why rotate its stored credentials again?",
+        "prompt": "The host `portal01` is restored from the November 4 backup. Why rotate its stored credentials again?",
         "options": [
           "Restoring a backup always resets every password to a default",
           "The backup predates the rotation, so it brings back the old, exposed ones",
@@ -207,8 +207,8 @@
         "type": "choice",
         "prompt": "Which one?",
         "options": [
-          "tgray",
-          "mpatel",
+          "`tgray`",
+          "`mpatel`",
           "svc-report-old",
           "svc-backup2"
         ],
@@ -272,7 +272,7 @@
       {
         "type": "self",
         "prompt": "Write at least four acceptance criteria for ws21, each with its evidence.",
-        "expected": "ws21 reimaged from the standard image (build record or ticket); mpatel's password and sessions reset and sign-in factors reviewed (identity provider log); EDR installed and reporting (console shows it online); no connection to the attacker's server since the rebuild (proxy or EDR search for the indicators); mpatel confirms they can work normally (their sign-off).",
+        "expected": "ws21 reimaged from the standard image (build record or ticket); `mpatel`'s password and sessions reset and sign-in factors reviewed (identity provider log); EDR installed and reporting (console shows it online); no connection to the attacker's server since the rebuild (proxy or EDR search for the indicators); `mpatel` confirms she can work normally (her sign-off).",
         "explanation": "If a criterion's evidence is \"someone says so\", rewrite it until it names a record."
       }
     ],
@@ -293,18 +293,18 @@
         "type": "choice",
         "prompt": "Who should disable svc-report-old today?",
         "options": [
-          "dana, the data owner",
-          "tgray, whose sessions were revoked",
+          "Dana, the data owner",
+          "Theo, whose sessions were revoked",
           "The incident commander",
-          "jdoe, its owner"
+          "Joe, its owner"
         ],
         "answer": 3,
-        "explanation": "The portal's system owner should give a date for MFA; dana confirms the restored data."
+        "explanation": "The portal's system owner should give a date for MFA; `dana` confirms the restored data."
       },
       {
         "type": "self",
         "prompt": "Write the three to five sentences for the situation report.",
-        "expected": "The portal stays closed today; three acceptance criteria are open. Credentials: tgray's sessions are now revoked, but svc-report-old is still usable and should be disabled today by its owner, jdoe. Root cause: phishing-resistant MFA isn't enforced on portal sign-in; the portal's system owner should give a date. Data: dana hasn't confirmed the restored data. We'll ask you to sign off with the system and data owners when all three show evidence.",
+        "expected": "The portal stays closed today; three acceptance criteria are open. Credentials: `tgray`'s sessions are now revoked, but svc-report-old is still usable and should be disabled today by its owner, `jdoe`. Root cause: phishing-resistant MFA isn't enforced on portal sign-in; the portal's system owner should give a date. Data: `dana` hasn't confirmed the restored data. We'll ask you to sign off with the system and data owners when all three show evidence.",
         "explanation": "A clear no, with each open item, an owner and a next step."
       }
     ],

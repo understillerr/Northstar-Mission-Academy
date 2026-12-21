@@ -42,21 +42,21 @@ All files are made up and labeled. The handler runs locally in Python; it imitat
 
 ### The problem
 
-jdoe's upload indexer runs whenever a file lands in the uploads bucket. It counts lines in the new file and records the result. It was written quickly, it builds a shell command from the object key, and its execution role was copied from a tutorial. jlee wants to know what an uploader can make it do, and what the function could do if someone controlled it.
+Joe Doe's (`jdoe`) upload indexer runs whenever a file lands in the uploads bucket. It counts lines in the new file and records the result. It was written quickly, it builds a shell command from the object key, and its execution role was copied from a tutorial. Jordan Lee (`jlee`) wants to know what an uploader can make it do, and what the function could do if someone controlled it.
 
 ### Functions, events and execution roles
 
-A **serverless function** is code that a cloud provider runs on demand in response to events, without you managing the servers underneath. AWS Lambda, Azure Functions and Google Cloud Run functions are examples. Under the shared responsibility model from Lesson 23.1, the provider runs the operating system and runtime; the code, its configuration and its permissions are yours.
+A **serverless function** is code that a cloud provider runs on demand in response to events, without you managing the servers underneath. AWS Lambda, Azure Functions and Google Cloud Run functions are examples. Under the shared responsibility model from [The shared responsibility model](lesson:shared-responsibility), the provider runs the operating system and runtime; the code, its configuration and its permissions are yours.
 
 A function runs when an event arrives. AWS documents that some services invoke a function with each new event, which it calls a trigger, and that a Python handler receives two arguments: the event, converted from JSON to a dictionary, and a context object describing the invocation. For an S3 upload, the event's `Records` contain the bucket name and object key. AWS also documents that the key in an S3 notification is URL-encoded, so a space arrives as `+`.
 
-Every field in an event is input. The person who chose the file name chose part of the event. Other sources, such as an API gateway request or a direct `Invoke` call, pass whatever the caller sent. The function must treat event data exactly like a web form field: decode it, validate it against what is allowed, and never paste it into a command or query. Lesson 8.5 covered the injection side; the only new thing here is that the input arrives as an event instead of an HTTP request.
+Every field in an event is input. The person who chose the file name chose part of the event. Other sources, such as an API gateway request or a direct `Invoke` call, pass whatever the caller sent. The function must treat event data exactly like a web form field: decode it, validate it against what is allowed, and never paste it into a command or query. [Injection: when data becomes code](lesson:injection) covered the injection side; the only new thing here is that the input arrives as an event instead of an HTTP request.
 
 An **execution role** is the IAM role a function runs as. AWS documents that Lambda assumes it automatically when the function is invoked, and recommends cutting it down to only the needed permissions before production. Whatever the role allows, any code running in the function can do, including code an attacker injected. SCARLETEEL showed the other half: function configuration, such as environment variables, is readable by anyone with the right API permission, so it is the wrong place for long-lived credentials.
 
 ### Where a function's secrets belong
 
-The upload indexer will eventually need a database password. The tempting place is an environment variable, because the function can read it with one line. It is also readable by anyone with permission to read the function's configuration through the provider's API, which is how SCARLETEEL found its credentials. Lambda does encrypt environment variables at rest with a KMS key, but that doesn't hide them: AWS's own example shows `get-function-configuration` returning the values in plain text. With the default AWS managed key, anyone allowed to read the function's configuration sees them; only with a customer managed key does AWS limit viewing to users who have access to that key. AWS recommends Secrets Manager instead of environment variables for database credentials, API keys and tokens. A better pattern is to keep the secret in the provider's secrets service and let the execution role read only that one secret at run time. Then reading the function's configuration reveals a name, not a password, access to the secret shows up in the audit log, and the secret can be rotated without redeploying the function. Lesson 9.6 covered why rotation and narrow access matter.
+The upload indexer will eventually need a database password. The tempting place is an environment variable, because the function can read it with one line. It is also readable by anyone with permission to read the function's configuration through the provider's API, which is how SCARLETEEL found its credentials. Lambda does encrypt environment variables at rest with a KMS key, but that doesn't hide them: AWS's own example shows `get-function-configuration` returning the values in plain text. With the default AWS managed key, anyone allowed to read the function's configuration sees them; only with a customer managed key does AWS limit viewing to users who have access to that key. AWS recommends Secrets Manager instead of environment variables for database credentials, API keys and tokens. A better pattern is to keep the secret in the provider's secrets service and let the execution role read only that one secret at run time. Then reading the function's configuration reveals a name, not a password, access to the secret shows up in the audit log, and the secret can be rotated without redeploying the function. [Managing keys and secrets](lesson:key-management) covered why rotation and narrow access matter.
 
 ### Worked example: event data in a shell command
 
@@ -227,7 +227,7 @@ With `role-v1`, the injected command above would have had `s3:*` on every bucket
 
 ### The problem
 
-Northstar will build its cloud resources from configuration files instead of console clicks. On December 10, someone adds a database rule in the console during an outage. The next day, jlee also finds that the tool's state file is readable by every engineer. What does the code-based approach catch, and what new risk does it add?
+Northstar will build its cloud resources from configuration files instead of console clicks. On December 10, someone adds a database rule in the console during an outage. The next day, Jordan also finds that the tool's state file is readable by every engineer. What does the code-based approach catch, and what new risk does it add?
 
 ### Desired state, actual state and the state file
 
@@ -235,11 +235,11 @@ Northstar will build its cloud resources from configuration files instead of con
 
 A **state file** is the tool's record of the resources it manages and their last known attributes, used to map configuration to real objects between runs. The tool rewrites it each time it applies a change, that is, carries out what a plan proposed. HashiCorp documents that when you put secret values in Terraform configuration, Terraform stores them in its state and plan files, and that local state is plain text. Its recommendations are to use a remote backend (the backend is where the tool keeps state; a remote one is shared storage such as an S3 bucket instead of a file on one laptop), encrypt state at rest, limit who can read it and log access to it. Terraform also offers ephemeral values and write-only arguments that keep a secret out of state entirely, and HashiCorp notes that marking a value `sensitive` only hides it in output, not in state.
 
-Drift is the gap between the desired configuration and what actually exists, usually from changes made outside the tool. HashiCorp documents that `terraform plan` reads the current state of remote objects, compares the configuration and proposes the actions needed to make them match, and that `-detailed-exitcode` returns 2 when changes are present. That makes drift detection a scheduled plan that alerts on exit code 2. Drift is configuration drift from Lesson 7.7, now measured against the code.
+Drift is the gap between the desired configuration and what actually exists, usually from changes made outside the tool. HashiCorp documents that `terraform plan` reads the current state of remote objects, compares the configuration and proposes the actions needed to make them match, and that `-detailed-exitcode` returns 2 when changes are present. That makes drift detection a scheduled plan that alerts on exit code 2. Drift is configuration drift from [Baselines, updates and server roles](lesson:windows-baselines), now measured against the code.
 
 ### Reviewing infrastructure code before it runs
 
-IaC moves part of the security review earlier. A change to a security group is a change to a file, so it can go through the same pull request and second reviewer as application code, with the plan output attached. HashiCorp documents that a plan shows the actions Terraform proposes before anything is applied, which gives the reviewer the effect, not just the text. The scanning tools from Lesson 20.3 have IaC equivalents that flag patterns such as `0.0.0.0/0` on a database port before deployment; this lesson uses a hand-written check first and then runs Checkov, one of those tools. The review is only as good as its coverage, though. A console change made during an outage never passes through the pull request, which is why the scheduled drift check below still matters.
+IaC moves part of the security review earlier. A change to a security group is a change to a file, so it can go through the same pull request and second reviewer as application code, with the plan output attached. HashiCorp documents that a plan shows the actions Terraform proposes before anything is applied, which gives the reviewer the effect, not just the text. The scanning tools from [Security testing tools: SAST, DAST and SCA](lesson:sast-dast-sca) have IaC equivalents that flag patterns such as `0.0.0.0/0` on a database port before deployment; this lesson uses a hand-written check first and then runs Checkov, one of those tools. The review is only as good as its coverage, though. A console change made during an outage never passes through the pull request, which is why the scheduled drift check below still matters.
 
 ### Worked example: find drift and secrets in state
 
@@ -322,7 +322,7 @@ drift items: 1
 SECRET IN STATE: research-db.master_password (25 characters, value not shown)
 ```
 
-The console change shows up as one drift item: an extra rule from `0.0.0.0/0` that a plan would remove. Whether to remove it, or adopt it into the code because the outage needed it, is a decision for pwalsh, but it can no longer go unnoticed. The state file holds the database master password. Anyone who can read state can read the password, which is exactly what happened with the access key in SCARLETEEL.
+The console change shows up as one drift item: an extra rule from `0.0.0.0/0` that a plan would remove. Whether to remove it, or adopt it into the code because the outage needed it, is a decision for Pat Walsh (`pwalsh`), but it can no longer go unnoticed. The state file holds the database master password. Anyone who can read state can read the password, which is exactly what happened with the access key in SCARLETEEL.
 
 ### Worked example: the same drift with OpenTofu
 
@@ -472,7 +472,7 @@ Read it in order. `init` fetched one signed provider and `validate` accepted the
 
 Then the hand-added rule. OpenTofu re-read the file, found that it is no longer what it wrote, and planned to create it again; the exit code went back to 2. Nothing in that plan shows the `0.0.0.0/0` line. This provider only knows the file stopped matching, while providers for cloud services usually list the attribute that changed, as `drift.py` did. Either way the alert is the exit code, and the reading is done by a person.
 
-The state file is the second finding, now from a real tool. The plan hid the password, and `terraform.tfstate` holds it twice in plain text. `sensitive = true` changed what was printed, not what was stored. The final apply puts the reviewed rule back because this is a lab; at Northstar pwalsh decides first whether to revert the change or adopt it.
+The state file is the second finding, now from a real tool. The plan hid the password, and `terraform.tfstate` holds it twice in plain text. `sensitive = true` changed what was printed, not what was stored. The final apply puts the reviewed rule back because this is a lab; at Northstar Pat decides first whether to revert the change or adopt it.
 
 The picture follows the OpenTofu worked example from the configuration to the drift alert.
 
@@ -1088,13 +1088,13 @@ Expected: the lines above. Then answer three questions in your notes: which of t
 
 If it differs: the reminder line means checkov isn't installed in `~/checkov-venv`; read the captured output instead. If the counts differ, check `checkov 3.4.3` with `~/checkov-venv/bin/checkov --version`: another release ships different checks, so its counts and IDs differ. `No such file or directory` for `policies` means the block was cut short: run it again, since it starts from an empty folder.
 
-**Part 8: Write the drift decision note for pwalsh**
+**Part 8: Write the drift decision note for Pat**
 
-Purpose: practise the part no tool does: turning a drift alert into a decision someone else can make.
+Purpose: practice the part no tool does: turning a drift alert into a decision someone else can make.
 
 Do: in a text file or on paper, write five short lines about the December 10 console rule: what changed (the drift item from `drift.py`), the evidence (that line, and exit code 2 from the OpenTofu plan), the risk if it stays, the two options (revert, or adopt a narrower rule into the code through review), and the question that must be answered first and who answers it. No command is needed.
 
-Expected: five lines that a reader who never saw your terminal can act on, ending with a decision for pwalsh, not for you.
+Expected: five lines that a reader who never saw your terminal can act on, ending with a decision for Pat, not for you.
 
 If it differs: if your note only says "remove the rule", add why it was added (the outage) and who must confirm the database still works without it; re-applying without asking is one of the common mistakes above.
 
@@ -1121,7 +1121,7 @@ If it differs: if your note only says "remove the rule", add why it was added (t
 2. **Allowlist validation and running without a shell.** Either one blocks the `;` payload; together they cover each other's mistakes.
 3. **Other flaws may still let code run.** The role limits what any injected or buggy code can reach.
 4. **`sensitive` only hides the value in output.** HashiCorp documents that it still goes into state; ephemeral values or write-only arguments keep it out.
-5. **The real resources no longer match the code.** pwalsh, as the owner of risk decisions, decides whether to revert the change or adopt it into the code.
+5. **The real resources no longer match the code.** Pat, as the owner of risk decisions, decides whether to revert the change or adopt it into the code.
 
 **Try it answers.**
 
@@ -1132,7 +1132,7 @@ If it differs: if your note only says "remove the rule", add why it was added (t
 5. **Statement 0 grants almost everything.** An `Allow` with `NotAction` for `iam:*` allows every action in every other service, on every resource, so it is broader than `s3:*`. The checker skips the `Deny` because it removes permission; a real review still reads it, since an explicit deny wins over any allow, as [Cloud IAM policies](lesson:cloud-iam) showed.
 6. **Real state nests its secrets, and a name-based check also finds look-alikes.** OpenTofu keeps resources in lists, so the password sits several levels down. The run printed four lines. The two of 25 characters, under `input.value` and `output.value`, are the password itself, which matches the `2` from `grep -c`. The two of 6 characters, under `input.type` and `output.type`, are the word `string`: OpenTofu also stores each value's type under the same key name. Because the checker reads key names only, it flags those too, so a person still reads each hit. A checker that walked only objects would have printed nothing, which looks exactly like a clean result.
 7. The run printed 23 failed checks on `bad/`, 24 with Northstar's check, and 5 failed, 28 passed and 1 skipped on `fixed/`. **The scan found the three mistakes, missed one rule, and the last five are a policy decision.** The public bucket is CKV_AWS_53 to CKV_AWS_56 on the public access block and CKV_AWS_70 on the bucket policy's `Principal "*"`; the open port is CKV_AWS_24, for port 22 only; the wildcard policy is CKV_AWS_62 and CKV_AWS_63 and the other seven IAM checks on `aws_iam_policy.deployer`. Port 5432 open to `0.0.0.0/0` showed up only once Northstar's own check, CKV2_NS_1, was added, because checkov's built-in ingress checks name particular ports, as the checkov worked example found. On `fixed/` the exposure is gone. The five left are lifecycle rules, event notifications, a KMS key instead of S3's default encryption, access logging and the group not yet attached to a database, and the suppressed one is replication to a second region. Checkov still exits 1, so a pipeline that blocks on any failure would stop this merge. Each of the five needs the same treatment as CKV_AWS_144: fix it, or record the reason and who accepted it, in the code, where the next reviewer sees it. A suppression with no reason, or one a person never agreed to, hides a finding instead of deciding it.
-8. **Example note.** "Drift: sg-db allows 5432 from 0.0.0.0/0 (drift.py: extra rule, plan: remove; OpenTofu plan exit code 2). Added in the console during the December 10 outage, outside review. Risk: the research database port is open to the internet. Options: revert to the reviewed rule, or adopt a rule limited to what needed access, through a pull request. Question for the person who made the change, before pwalsh decides: what needed access during the outage, and does it still?" The decision belongs to pwalsh; your note makes it an informed one.
+8. **Example note.** "Drift: sg-db allows 5432 from 0.0.0.0/0 (drift.py: extra rule, plan: remove; OpenTofu plan exit code 2). Added in the console during the December 10 outage, outside review. Risk: the research database port is open to the internet. Options: revert to the reviewed rule, or adopt a rule limited to what needed access, through a pull request. Question for the person who made the change, before Pat decides: what needed access during the outage, and does it still?" The decision belongs to Pat; your note makes it an informed one.
 
 ## Sources and further reading
 

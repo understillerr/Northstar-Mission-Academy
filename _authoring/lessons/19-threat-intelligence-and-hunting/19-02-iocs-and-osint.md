@@ -57,7 +57,7 @@ The indicators, passive DNS counts and records, sharing plan and lifetime policy
 
 ### The problem
 
-RSX-2026-114 gave Northstar addresses and a domain, and Northstar's own incident added a file path and a script. jlee could add every value to the firewall and the SIEM today. Some of them would block the attacker. Others would block nobody, or block the wrong people, and a month from now nobody would remember why they were there.
+RSX-2026-114 gave Northstar addresses and a domain, and Northstar's own incident added a file path and a script. Jordan Lee (`jlee`) could add every value to the firewall and the SIEM today. Some of them would block the attacker. Others would block nobody, or block the wrong people, and a month from now nobody would remember why they were there.
 
 ### What an indicator is, and how it ages
 
@@ -147,7 +147,7 @@ The lifetimes are a judgment call, not a standard. Choose them by asking how lon
 
 ### The problem
 
-Before acting on 203.0.113.77, jlee wants to know who it belongs to. And Northstar now holds a report marked TLP:AMBER plus its own sighting of the address. Some people should get them, and some must not.
+Before acting on 203.0.113.77, Jordan wants to know who it belongs to. And Northstar now holds a report marked TLP:AMBER plus its own sighting of the address. Some people should get them, and some must not.
 
 ### Open sources, used carefully
 
@@ -272,12 +272,12 @@ The sharing check found three problems. RSX's report can go to Northstar's SOC a
 
 RDAP says who registered an address. It doesn't say what anyone has seen that address do. For that, analysts ask a **Reputation service**: a service that collects reports, scan results and verdicts about addresses, domains, URLs and file hashes from many contributors, and answers lookups about them. Four names come up in almost every SOC:
 
-- **VirusTotal** runs a file, URL, domain or address past dozens of security vendors' engines and blocklists and shows each verdict, with community votes beside them. Lesson 14.8 used it from Wazuh for a file hash: [Wazuh in depth: response and integrations](lesson:wazuh-response). Here you ask it about an address yourself.
+- **VirusTotal** runs a file, URL, domain or address past dozens of security vendors' engines and blocklists and shows each verdict, with community votes beside them. [Wazuh in depth: response and integrations](lesson:wazuh-response) used it from Wazuh for a file hash: [Wazuh in depth: response and integrations](lesson:wazuh-response). Here you ask it about an address yourself.
 - **AbuseIPDB** is a database of abuse reports about IP addresses, sent in by its users. It turns the reports into an abuse confidence score from 0 to 100.
 - **urlscan.io** loads a web page in its own browser and keeps what happened: the address it ended up at, the requests it made, a screenshot. You can search past scans without scanning anything.
 - **IBM X-Force Exchange** is IBM's portal for the same kinds of lookup. IBM's support pages say free accounts no longer get access to its API, so this course doesn't call it; in a browser it answers the same questions.
 
-Three rules apply to all of them. First, a lookup tells the service what you're looking at. VirusTotal's documentation says anything queried through its API is added to its dataset, and warns against querying indicators that hold sensitive or personal data. A hash or a public address is fine. A URL with a user's name or a session token in it is not, and submitting a page for a new scan can make it public, as Lesson 14.5 warned. Second, free keys have quotas and terms: VirusTotal's public API allows 4 lookups a minute and 500 a day and no commercial use, and AbuseIPDB's standard plan allows 1,000 address checks a day. Third, a key is a secret. Keep it in a file only you can read, and never in a script, a ticket or a screenshot.
+Three rules apply to all of them. First, a lookup tells the service what you're looking at. VirusTotal's documentation says anything queried through its API is added to its dataset, and warns against querying indicators that hold sensitive or personal data. A hash or a public address is fine. A URL with a user's name or a session token in it is not, and submitting a page for a new scan can make it public, as [Analyzing a phishing report](lesson:phishing-analysis) warned. Second, free keys have quotas and terms: VirusTotal's public API allows 4 lookups a minute and 500 a day and no commercial use, and AbuseIPDB's standard plan allows 1,000 address checks a day. Third, a key is a secret. Keep it in a file only you can read, and never in a script, a ticket or a screenshot.
 
 To run the example you need a free account at virustotal.com and one at abuseipdb.com. Each gives you an API key on its account page. Save each key as the only line of its own file, `~/m19lab/keys/vt.key` and `~/m19lab/keys/abuseipdb.key`, with a text editor, then run `chmod 600 ~/m19lab/keys/*.key` so only your account can read them. Without keys, read the captured output. The urlscan.io search needs no key; without one it is limited to a small quota per IP address.
 
@@ -362,7 +362,7 @@ These are live answers from December 3, 2026, and yours will differ. Read them t
 
 **A scan shows where a page ended up.** Every urlscan.io result ended on `example.com`, but where the last column says NO, the address someone submitted was on a different domain and the browser was sent on. That gap between the submitted address and the final page is the redirect chain of a phishing link, seen without your visiting anything.
 
-So a lookup is enrichment, in the sense of Lesson 14.6: context to weigh, with a date on it. It can't prove an address is safe, and a bad score can't say what the address did to you. Record which service said what and when, and let your own logs decide what happened on your network.
+So a lookup is enrichment, in the sense of [Automation and SOAR](lesson:soar): context to weigh, with a date on it. It can't prove an address is safe, and a bad score can't say what the address did to you. Record which service said what and when, and let your own logs decide what happened on your network.
 
 ### Passive DNS
 
@@ -426,7 +426,7 @@ Three names appeared on 203.0.113.77 within four days, one of them I3's lookalik
 ### Check your understanding
 
 3. A colleague reads the 404 from the RDAP lookup for 203.0.113.77 as a clue about the attacker. Explain what you can and can't conclude.
-4. Northstar pays a managed SOC vendor to watch its alerts. Why does the check stop the AMBER report from going to them, and what should jlee do?
+4. Northstar pays a managed SOC vendor to watch its alerts. Why does the check stop the AMBER report from going to them, and what should Jordan do?
 5. Passive DNS shows a domain from a report resolving to an address since January, together with thousands of other names. What does that suggest, and what does an empty passive DNS answer for a name prove?
 
 ## STIX and TAXII
@@ -654,7 +654,7 @@ The picture stacks the report's items on Bianco's six levels, where `pyramid.py`
 
 ![David Bianco's Pyramid of Pain with RSX-2026-114's items placed by pyramid.py, from the bottom: hash values, I5, the SHA-256 of the lab stand-in script; IP addresses, I1, I2 and I4; domain names, I3, the lookalike portal domain; network and host artifacts, I6, the path /portal/img/thumb.aspx; tools, nothing in this report; and at the top, TTPs, R3, ATT&CK T1053.005 Scheduled Task, which ATT&CK v20.0 records 193 groups, software and campaigns using. The higher the level, the more it costs the attacker to change](assets/19-02-pyramid.svg)
 
-Everything except R3 sits in the bottom four levels. R3, a scheduled task that runs PowerShell every 30 minutes, is T1053.005, and ATT&CK records 193 groups, software and campaigns using it. That number cuts both ways. The technique is common, so a detection for it will see legitimate scheduled tasks and needs care. And because it's common, a good detection protects against far more than one campaign. jlee's best use of the report is to hunt for the behavior in Northstar's own data, which is [Hypothesis-driven hunting](lesson:threat-hunting).
+Everything except R3 sits in the bottom four levels. R3, a scheduled task that runs PowerShell every 30 minutes, is T1053.005, and ATT&CK records 193 groups, software and campaigns using it. That number cuts both ways. The technique is common, so a detection for it will see legitimate scheduled tasks and needs care. And because it's common, a good detection protects against far more than one campaign. Jordan's best use of the report is to hunt for the behavior in Northstar's own data, which is [Hypothesis-driven hunting](lesson:threat-hunting).
 
 The report has nothing at the Tools level. That's a gap in the report, not evidence that no tools were used.
 
@@ -740,7 +740,7 @@ If it differs: `FileNotFoundError` for `tlp.json` means the download block didn'
 
 **Part 3: Catch a broken pattern**
 
-Purpose: practise validating a STIX pattern before you publish it.
+Purpose: practice validating a STIX pattern before you publish it.
 
 Do: a colleague wrote I1's STIX pattern without quotes. Validate the broken version and the fixed one.
 
@@ -765,7 +765,7 @@ If it differs: "No such file or directory" for `~/stix2-venv/bin/python3` means 
 
 **Part 4: Read the RDAP log**
 
-Purpose: practise reading which registry answered each lookup, without querying anything again.
+Purpose: practice reading which registry answered each lookup, without querying anything again.
 
 Do: print the log the download block saved, and for each line name the registry that answered and say whether the answer tells you anything about an attacker.
 
@@ -790,7 +790,7 @@ If it differs: eight lines mean an older copy of the download block ran twice; r
 
 **Part 5: Write the sharing decision**
 
-Purpose: practise the analyst's decision, not just the check. Northstar's managed SOC vendor needs to watch for this campaign, but RSX's report is TLP:AMBER.
+Purpose: practice the analyst's decision, not just the check. Northstar's managed SOC vendor needs to watch for this campaign, but RSX's report is TLP:AMBER.
 
 Do: write a note of five to eight lines to the vendor in `~/m19lab/iocs/osint/vendor-note.txt`, using any text editor. Give the note its own TLP label, say what the vendor receives now, what it doesn't receive and why, what Northstar has asked RSX, and a date when Northstar will follow up.
 
@@ -1062,7 +1062,7 @@ If it differs: `Unknown server host 'db'` in `podman logs misp-docker_misp-core_
 1. **The past doesn't expire.** I2 is too old to block, but if Northstar's September logs contain it, that's evidence of earlier activity. Keeping it for searches is free; blocking it isn't.
 2. **The address is shared.** 4,211 domains resolve to it, so a block would break unrelated sites for Northstar's users. It stays an alert, and an analyst reviews each hit with that context.
 3. **Nothing.** The 404 says APNIC has no record, which here is because the address is reserved for documentation. For a real address, a missing record could mean a lookup error, a registry gap or a privacy policy, and none of those is evidence about the attacker.
-4. **A provider isn't the organization or its client.** TLP:AMBER allows Northstar and Northstar's clients; the vendor is neither. jlee should ask RSX for permission to share with the vendor, or give the vendor only Northstar's own detections without the report's content.
+4. **A provider isn't the organization or its client.** TLP:AMBER allows Northstar and Northstar's clients; the vendor is neither. Jordan should ask RSX for permission to share with the vendor, or give the vendor only Northstar's own detections without the report's content.
 5. **A shared host, so alert rather than block the address.** Thousands of names on one address over months look like shared hosting, as with I4. An empty answer proves only that the service's sensors saw no answer for the name; it may still exist.
 6. **So receivers can resolve it.** A reference to a marking the receiver doesn't have tells them nothing. Including the object makes the TLP rule part of the data rather than something they must look up.
 7. **A collection they're allowed to write to.** Sharing needs a server that accepts posts from members, with its own access control. MITRE's server is read-only because it only publishes ATT&CK.
@@ -1075,7 +1075,7 @@ If it differs: `Unknown server host 'db'` in `podman logs misp-docker_misp-core_
 2. The real run printed `OK   TLP:AMBER+STRICT RSX-2026-114 items           -> Northstar SOC and IT` and `STOP TLP:AMBER+STRICT RSX-2026-114 items           -> Northstar's research clients    (ask the source first)`. **STRICT removes clients.** Plain AMBER would have allowed the second share.
 3. The real run printed `["FAIL: Error found at line 1:24. mismatched input '.113' expecting ']'"]` and then `[]`. **String values need quotes.** An empty list means no errors. A broken pattern in a shared bundle fails on every receiver's side, so validate before you publish.
 4. In the captured run, the answers came from rdap.apnic.net (203.0.113.77, 404), rdap.arin.net (198.51.100.20, 200), rdap.org itself (the `.example` domain, 404) and rdap.verisign.com (example.com, 200). **None of them says anything about an attacker.** Two are documentation addresses and two are reserved domains; the 404s describe the registries, not the attacker.
-5. A model note: "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: jlee, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. jlee will follow up with RSX on November 16, 2026." **Own data out, RSX data held, a request with a date.** AMBER on Northstar's own note lets the vendor share it inside its company and with its clients, only with people who need to know, so that they can protect themselves. If Northstar wants the note to stay inside the vendor, the right label is AMBER+STRICT.
+5. A model note: "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: Jordan, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. Jordan will follow up with RSX on November 16, 2026." **Own data out, RSX data held, a request with a date.** AMBER on Northstar's own note lets the vendor share it inside its company and with its clients, only with people who need to know, so that they can protect themselves. If Northstar wants the note to stay inside the vendor, the right label is AMBER+STRICT.
 
 6. The real run printed `correlates with: RSX-2026-087 (made up) (2026-09-28)`, `feed before publishing: []`, then four values once the event was published, and, with the warning lists on, `feed with warning lists enforced: ['/portal/img/thumb.aspx', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086']`. **MISP did three jobs the earlier parts did by hand.** It found on its own that I2 and I4 also came from RSX-2026-087, which is how an analyst learns that today's incident and an old report share infrastructure. Its feed carried only what `iocage.py` said to act on: I2 and I4 stayed in MISP for searches of older logs, with `to_ids` off, and never reached the feed or a STIX indicator (they became observed-data only, so the bundle has 6 observed-data objects and 4 indicators). And nothing left at all while the event was a draft: publishing is the step that releases an event to the tools that consume it, so a half-finished event can't leak into a blocklist. The warning lists flagged every lab address and the `.example` domain, which is right, because they're documentation values that should never be blocked; on a real server the same lists catch the common mistake of sharing a public DNS resolver or a cloud provider's range as an indicator. Two mapping details are worth knowing before you rely on an export: the path I6, stored as a MISP `uri`, became a STIX `url` object with just the path in it, and the published event became a STIX `report` (in a trial run before publishing, the same export used a `grouping` object instead).
 

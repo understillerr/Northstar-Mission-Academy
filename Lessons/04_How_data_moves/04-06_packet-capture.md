@@ -153,12 +153,10 @@ SH
 
 Each `veth` pair is a virtual cable: whatever goes in one end comes out the other.
 
-The shell syntax in these blocks, which Module 8 covers properly:
+The shell syntax is from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Two lines matter most here:
 
-- `cat > file <<'SH'` up to the line `SH` is a here-document: every line in between is copied into `file`. The quotes around `SH` stop the shell from expanding `$` while it writes, so the script keeps `$PORTAL_BIND` and `"$@"` exactly as written.
-- `${PORTAL_BIND:-10.20.40.10}` uses the variable `PORTAL_BIND` if you set one, and 10.20.40.10 if you didn't.
-- `"$@"` stands for every argument given after the script's name. So `bash m4-capture-lab.sh bash get.sh` builds the lab, then runs `bash get.sh` at that line.
-- `&` at the end of a line runs it in the background so the script carries on. `kill $(jobs -p)` stops the background jobs (`$( )` puts a command's output in its place), and `wait` waits until they have ended.
+- `"$@"` stands for every argument given after the script's name, so `bash m4-capture-lab.sh bash get.sh` builds the lab, then runs `bash get.sh` at that line.
+- `kill $(jobs -p)` stops the script's background jobs, and `wait` waits until they have ended.
 
 Next, the capture. This block creates `get.sh`, which starts `tcpdump` on the workstation's interface in the background, saving to `portal-get.pcap`, makes one request to the portal, then stops the capture. Its status messages go to `tcpdump.log` (`2>` sends a program's error stream, where tcpdump writes them, to a file). `sleep 2` gives tcpdump two seconds to start, `kill %1` stops background job 1, the capture, and `wait` lets it finish writing the file. `-Z root` matters. Ubuntu's tcpdump gives up root by default and switches to a `tcpdump` user after it opens the interface and before it opens the file it writes. Inside the lab, only your own user ID is mapped (to root), and a user namespace lets a program switch only to mapped IDs, so that switch would fail. `-Z root` tells tcpdump to stay as the lab's root, which outside the lab is just you.
 
@@ -650,7 +648,7 @@ If it differs: "No such file or directory" means you're in another folder or the
 
 1. Purpose: find who opened the connection and to which service. Do: read the addresses, ports and flags on the first packet line. Expected: one host and one port. If it differs: if you named two ports, look again at which side has the low, well-known number.
 2. Purpose: check a handshake for completeness. Do: name each packet's role from its flags. Expected: three roles, in order. If it differs: reread the flag legend in "Reading one line, field by field."
-3. Purpose: practise relative sequence numbers. Do: explain why the third packet says `ack 1` when the server's sequence number was 200, and say what `-S` would show instead. Expected: one subtraction and one number. If it differs: reread "Worked example: the handshake in the capture."
+3. Purpose: practice relative sequence numbers. Do: explain why the third packet says `ack 1` when the server's sequence number was 200, and say what `-S` would show instead. Expected: one subtraction and one number. If it differs: reread "Worked example: the handshake in the capture."
 4. Purpose: judge where data came from. Do: find one clue in the output that this capture was generated for the course, not recorded on a real network. Expected: at least one clue; there are several. If it differs: compare these packets with your own `portal-get.pcap` listing: times, sequence numbers, options and hardware addresses.
 
 **Part B: in the lab.** Work in `~/m4lab/packet-capture`, where `m4-capture-lab.sh`, `get.sh` and `refused.sh` from the worked examples must exist (`ls *.sh` lists them). If one is missing, run its block from the worked example again.
@@ -951,7 +949,7 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 
 
 - The Tcpdump Group, [tcpdump(1) manual page](https://www.tcpdump.org/manpages/tcpdump.1.html): options, privileges, flag legend and relative sequence numbers. Accessed October 30, 2026.
-- Debian, [tcpdump package NEWS](https://metadata.ftp-master.debian.org/changelogs/main/t/tcpdump/stable_NEWS): "tcpdump now drops root privileges by default and runs as user 'tcpdump'", and `-Z root` restores the old behaviour. Ubuntu builds from this package. Accessed November 12, 2026.
+- Debian, [tcpdump package NEWS](https://metadata.ftp-master.debian.org/changelogs/main/t/tcpdump/stable_NEWS): "tcpdump now drops root privileges by default and runs as user 'tcpdump'", and `-Z root` restores the old behavior. Ubuntu builds from this package. Accessed November 12, 2026.
 - man7.org, [user_namespaces(7)](https://man7.org/linux/man-pages/man7/user_namespaces.7.html): only mapped user and group IDs may be used in calls that change IDs. Accessed November 12, 2026.
 - The Tcpdump Group, [pcap_snapshot(3PCAP)](https://www.tcpdump.org/manpages/pcap_snapshot.3pcap.html): for a saved file, the snapshot length is the one stored in the file. Accessed November 12, 2026.
 - The Tcpdump Group, [tcpdump 4.99.4 source, util-print.c](https://github.com/the-tcpdump-group/tcpdump/blob/tcpdump-4.99.4/util-print.c): default and `-tttt` timestamps are printed in local time. Accessed November 12, 2026.

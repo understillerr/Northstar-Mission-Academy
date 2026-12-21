@@ -1,6 +1,6 @@
 # Lesson 22.3: Manual and automated testing
 
-Module 22: Authorized security testing · about 95 minutes · status: published · facts checked 2026-11-06
+Module 22: Authorized security testing · about 95 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -28,7 +28,7 @@ All records, accounts and tokens are fake. The app uses only `127.0.0.1:22300`. 
 
 ### The problem
 
-jlee receives a checklist with three green checks: health responds, anonymous report access is denied, and an administrator can read the report. It looks reassuring. None of those cases asks whether an ordinary authenticated analyst can read the same administrative report. The checklist is accurate about its observations and incomplete about the policy.
+Jordan Lee (`jlee`) receives a checklist with three green checks: health responds, anonymous report access is denied, and an administrator can read the report. It looks reassuring. None of those cases asks whether an ordinary authenticated analyst can read the same administrative report. The checklist is accurate about its observations and incomplete about the policy.
 
 ### Use automation for repetition and people for questions
 
@@ -48,7 +48,7 @@ Review the state in which the test runs. A request sent without a valid session 
 
 ### Worked example: run a deliberately incomplete checklist
 
-This block writes the teaching server, client and startup helper. The app's documented rule is simple: only jdoe's admin role may read `/report`. jlee's analyst role may log in but must receive 403 for that route. The initial implementation checks login yet omits the role check. The automated checklist deliberately does not exercise jlee's report request.
+This block writes the teaching server, client and startup helper. The app's documented rule is simple: only Joe Doe's (`jdoe`) admin role may read `/report`. Jordan's analyst role may log in but must receive 403 for that route. The initial implementation checks login yet omits the role check. The automated checklist deliberately does not exercise Jordan's report request.
 
 The block writes three files. `methods_app.py` is the server: Python's `http.server.BaseHTTPRequestHandler` calls `do_GET` or `do_POST` for each request, and `reply` sends a status code with a small JSON body. `methods_client.py` sends requests; `ProxyHandler({})` tells urllib to ignore any proxy settings, the same job as curl's `--noproxy '*'`. `start-methods.sh` is a helper you load with `source`, which runs its lines inside the block's own subshell, so what it sets up belongs to that block. It reruns the scope check (that's the second IN-SCOPE line), starts the app in the background and saves its PID in `labpid`, and sets an EXIT trap that stops the app when the block ends. Then it checks up to 50 times, 0.1 seconds apart, that the process still exists (`kill -0` sends no signal; it only tests the PID), that `methods.log` holds the whole line READY (`grep -qx`), and that the port accepts a connection (bash opens a TCP connection when you write to the path `/dev/tcp/127.0.0.1/22300`). If the app isn't ready after about five seconds, `test "$ready" = 1` fails and `set -e` ends the block. The helper's `exit 1` ends only the block's subshell, not your terminal, because every block is wrapped in `( ... )`.
 
@@ -172,7 +172,7 @@ The first three checks pass, while the debug-header check fails. The last line n
 
 ### The problem
 
-The application recognizes jlee correctly and then makes the wrong access decision. Authentication tells it which fake account is making a request. The authorization policy decides whether that account may obtain the administrative report. Testing only the login mechanism cannot establish that the second decision is correct.
+The application recognizes Jordan correctly and then makes the wrong access decision. Authentication tells it which fake account is making a request. The authorization policy decides whether that account may obtain the administrative report. Testing only the login mechanism cannot establish that the second decision is correct.
 
 ### Test a policy in both directions
 
@@ -180,15 +180,15 @@ The application recognizes jlee correctly and then makes the wrong access decisi
 
 Write the expected matrix before looking at the app's answers. Here the policy supplied by the exercise says analyst denied, admin allowed. If you infer the policy from current behavior, the flaw can become its own definition of correctness. In a real review, resolve ambiguous sharing rules with the data owner before assigning a failure.
 
-Test both refusal and permission. A change that returns 403 to everybody blocks the unauthorized read but also breaks the intended admin function. A correct fix must preserve legitimate behavior. This is why the matrix includes jdoe after the fix rather than stopping after jlee is denied. Overly strict controls can be operational defects even when they reduce access.
+Test both refusal and permission. A change that returns 403 to everybody blocks the unauthorized read but also breaks the intended admin function. A correct fix must preserve legitimate behavior. This is why the matrix includes Joe after the fix rather than stopping after Jordan is denied. Overly strict controls can be operational defects even when they reduce access.
 
-Separate route, object, action and identity dimensions as systems grow. An administrator allowed to manage users may not be entitled to read research data. A researcher allowed to read a record may not be allowed to export or delete it. Lesson 21.3 owns those authorization concepts; here the focus is choosing representative tests and documenting their evidence.
+Separate route, object, action and identity dimensions as systems grow. An administrator allowed to manage users may not be entitled to read research data. A researcher allowed to read a record may not be allowed to export or delete it. [Broken access control](../21_Web_and_API_security/21-03_broken-access-control.md) (Lesson 21.3) owns those authorization concepts; here the focus is choosing representative tests and documenting their evidence.
 
 ### Reproduce, fix and retest the same boundary
 
 The next block runs the same two requests with a false and then true `fixed` setting. That setting is an explicit teaching convenience: the program reads a local policy file on each request so we can compare the two implementations without changing ports. This is not a recommendation to expose a remote switch that disables access checks.
 
-The found version gives jlee 200 where the matrix expects 403. The fixed version gives jlee 403 and still gives jdoe 200. The response contains only a fake marker. We need no bulk dataset to demonstrate the role-boundary failure. Save the command, expected policy and status comparison as the evidence; avoid saving even fake tokens when they are unnecessary to explain the result.
+The found version gives Jordan 200 where the matrix expects 403. The fixed version gives Jordan 403 and still gives Joe 200. The response contains only a fake marker. We need no bulk dataset to demonstrate the role-boundary failure. Save the command, expected policy and status comparison as the evidence; avoid saving even fake tokens when they are unnecessary to explain the result.
 
 ### Worked example: complete the missing matrix row
 
@@ -256,7 +256,7 @@ The example creates one file with mode 666. The last write bit makes it world-wr
 
 The fake inline secret shows why content review belongs beside mode review. The script prints a Boolean presence check, never the value. Its fixed configuration names a separate protected store rather than embedding the fake secret. That is only a configuration pattern: no secret-management product is installed or tested here. A real implementation would need to verify how the service authenticates to that store and which identities can read or change it.
 
-The example changes the mode to 600, which permits owner read and write and no group or other permissions. This is appropriate for this one-file teaching policy because the creator also performs the review. It is not a universal mode for every service. Mode bits are also only part of the answer: who owns the file matters, and so does its folder, because anyone who can write to the parent directory can delete the file and put a new one in its place. Lesson 22.4 returns to ownership and parent directories. A real daemon may run under a dedicated account and need a carefully chosen group or ACL. Removing required access can break the application without achieving the intended ownership model.
+The example changes the mode to 600, which permits owner read and write and no group or other permissions. This is appropriate for this one-file teaching policy because the creator also performs the review. It is not a universal mode for every service. Mode bits are also only part of the answer: who owns the file matters, and so does its folder, because anyone who can write to the parent directory can delete the file and put a new one in its place. [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4) returns to ownership and parent directories. A real daemon may run under a dedicated account and need a carefully chosen group or ACL. Removing required access can break the application without achieving the intended ownership model.
 
 ### Bound the filesystem evidence
 
@@ -332,7 +332,7 @@ inline fake secret: False
 
 ## Try it
 
-This takes about twenty minutes. Run every part in `~/m22lab` after both worked examples, in order. Parts 1, 2 and 4 need `methods_app.py`, `methods_client.py`, `start-methods.sh` and `methods-policy.json` in its fixed state (the second worked example leaves it at `{"fixed": true}`). If any of them is missing, or you reran only the first worked example (it resets the policy to false), rerun the first worked example's block and then the second. If `scopecheck.py` or `authorization.json` is missing, rerun Lesson 22.1's first block first. Each block starts and stops its own copy of the app, so running a part twice gives the same output.
+This takes about twenty minutes. Run every part in `~/m22lab` after both worked examples, in order. Parts 1, 2 and 4 need `methods_app.py`, `methods_client.py`, `start-methods.sh` and `methods-policy.json` in its fixed state (the second worked example leaves it at `{"fixed": true}`). If any of them is missing, or you reran only the first worked example (it resets the policy to false), rerun the first worked example's block and then the second. If `scopecheck.py` or `authorization.json` is missing, rerun [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1)'s first block first. Each block starts and stops its own copy of the app, so running a part twice gives the same output.
 
 **Part 1: Anonymous request after the fix**
 
@@ -367,7 +367,7 @@ No session after fix: 401
 
 Expected: `No session after fix: 401`. The app refuses before it reaches the role check, so the fix didn't change this row.
 
-If it differs: `Service failed to start` means something else holds 127.0.0.1:22300 or the app crashed; read `methods.log` in `~/m22lab` for the Python error, stop the other program (or close a terminal where an earlier block was interrupted) and rerun. A traceback that names `scopecheck` or `authorization.json` means 22.1's files are missing: rerun Lesson 22.1's first block. A missing `start-methods.sh` means the worked examples haven't run in this folder: rerun them. A 200 here would mean `methods_app.py` was changed: rerun the first worked example's block to rewrite it, then the second.
+If it differs: `Service failed to start` means something else holds 127.0.0.1:22300 or the app crashed; read `methods.log` in `~/m22lab` for the Python error, stop the other program (or close a terminal where an earlier block was interrupted) and rerun. A traceback that names `scopecheck` or `authorization.json` means 22.1's files are missing: rerun [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1)'s first block. A missing `start-methods.sh` means the worked examples haven't run in this folder: rerun them. A 200 here would mean `methods_app.py` was changed: rerun the first worked example's block to rewrite it, then the second.
 
 **Part 2: One wrong fake password**
 
@@ -449,13 +449,13 @@ group-writable: True
 
 Expected: no `world-writable:` line, then `mode: 664 app.conf` and `group-writable: True`.
 
-If it differs: a `world-writable:` line or a mode of 777 means the folder isn't keeping Unix modes, which shouldn't happen in `/tmp` under WSL2 or in an Ubuntu VM; check that you ran the block as shown. For missing 22.1 files, rerun Lesson 22.1's first block.
+If it differs: a `world-writable:` line or a mode of 777 means the folder isn't keeping Unix modes, which shouldn't happen in `/tmp` under WSL2 or in an Ubuntu VM; check that you ran the block as shown. For missing 22.1 files, rerun [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1)'s first block.
 
 **Part 4: Write up what was and wasn't shown**
 
-Purpose: practise the tester's writing. You turn the matrix results into two separate findings and a coverage statement for Northstar's owner.
+Purpose: practice the tester's writing. You turn the matrix results into two separate findings and a coverage statement for Northstar's owner.
 
-Do: run this block. It sends the three report requests (no session, jlee, jdoe) against the fixed policy and prints one row per request, including whether that response carried the `X-Debug` header.
+Do: run this block. It sends the three report requests (no session, Jordan, Joe) against the fixed policy and prints one row per request, including whether that response carried the `X-Debug` header.
 
 **Linux**
 
@@ -523,7 +523,7 @@ If it differs: a `jlee` row showing observed 200 and FAIL means `methods-policy.
 1. The request returned 401: authentication is still required.
 2. The wrong fake password returned 401. This was one controlled negative case, not a guessing attack.
 3. The `find` command printed nothing, `stat` printed `mode: 664 app.conf` and the script printed `group-writable: True`. **The world-writable check tests only the other-write bit.** Mode 664 lets the owner and the file's group write, not everyone, so `-perm -0002` correctly misses it. Whether group write is a risk depends on who is in that group and whether each member should control this configuration. The run did not inspect group membership or show that anyone changed the file.
-4. A model write-up. **Finding A: an analyst can read the administrative report.** Expected: jlee (analyst) gets 403 on `/report`. Observed in the found version: 200 (second worked example, `jlee expected 403 observed 200 FAIL`). Retest: with the role check on, jlee got 403 and jdoe still got 200 (`jlee expected 403 observed 403 PASS`, `jdoe expected 200 observed 200 PASS`), and Part 4 repeats the check with the no-session row. Status: fixed in the lab, retest passed. **Finding B: an internal build label in the `X-Debug` response header.** Expected: no `X-Debug` header. Observed: present on `/health` (first worked example, `no debug header: FAIL`) and on every Part 4 row your output marks present. Status: open; retest after the owner removes it. **Coverage:** tested `/health`, `/login` with one right and one wrong fake password, and `/report` with no session, the analyst and the admin, in the found and fixed states. Not tested: session expiry, revocation and rotation, other routes and methods, malformed requests, password guessing (not authorized) and any real deployment. A PASS covers only these rows.
+4. A model write-up. **Finding A: an analyst can read the administrative report.** Expected: Jordan (analyst) gets 403 on `/report`. Observed in the found version: 200 (second worked example, `jlee expected 403 observed 200 FAIL`). Retest: with the role check on, Jordan got 403 and Joe still got 200 (`jlee expected 403 observed 403 PASS`, `jdoe expected 200 observed 200 PASS`), and Part 4 repeats the check with the no-session row. Status: fixed in the lab, retest passed. **Finding B: an internal build label in the `X-Debug` response header.** Expected: no `X-Debug` header. Observed: present on `/health` (first worked example, `no debug header: FAIL`) and on every Part 4 row your output marks present. Status: open; retest after the owner removes it. **Coverage:** tested `/health`, `/login` with one right and one wrong fake password, and `/report` with no session, the analyst and the admin, in the found and fixed states. Not tested: session expiry, revocation and rotation, other routes and methods, malformed requests, password guessing (not authorized) and any real deployment. A PASS covers only these rows.
 
 ## Sources and further reading
 

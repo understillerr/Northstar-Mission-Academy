@@ -4,7 +4,7 @@
     "Live and offline acquisition": [
       {
         "type": "choice",
-        "prompt": "ws21 is running and will be reimaged. Why capture its memory before shutting it down?",
+        "prompt": "The host `ws21` is running and will be reimaged. Why capture its memory before shutting it down?",
         "options": [
           "Reimaging needs a memory image to start from",
           "Shutdown would change the disk's SHA-256",
@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which record must jdoe make about ws21's live capture?",
+        "prompt": "Which record must `jdoe` make about ws21's live capture?",
         "options": [
           "Only the final SHA-256, since that proves the capture is complete",
           "Its time window, tool and version, and the changes collection caused",
@@ -28,11 +28,11 @@
       },
       {
         "type": "choice",
-        "prompt": "files02 is already off. Should jdoe boot it to make its disk easier to copy?",
+        "prompt": "The host `files02` is already off. Should `jdoe` boot it to make its disk easier to copy?",
         "options": [
           "No: booting changes the disk and can't recover the lost memory",
           "Yes: a running system is always easier to image completely",
-          "Yes, as long as jlee records the boot time afterwards",
+          "Yes, as long as `jlee` records the boot time afterward",
           "No: files02 must stay off until legal counsel approves"
         ],
         "answer": 0,
@@ -40,7 +40,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What should jlee record about files02's missing memory?",
+        "prompt": "What should `jlee` record about files02's missing memory?",
         "options": [
           "That it ran no malware, since nothing was captured",
           "That none exists, drawing no conclusion about its running state",
@@ -78,7 +78,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why must jdoe document a live capture's timing and changes even when it succeeds?",
+        "prompt": "Why must `jdoe` document a live capture's timing and changes even when it succeeds?",
         "options": [
           "A successful capture still needs a second capture to confirm it",
           "Memory images have no hash, so notes are the only integrity check",
@@ -86,7 +86,7 @@
           "Courts only accept captures that list every running process"
         ],
         "answer": 2,
-        "explanation": "Timing and notes let jlee tell collection activity from incident activity."
+        "explanation": "Timing and notes let `jlee` tell collection activity from incident activity."
       }
     ],
     "Disk images and write protection": [
@@ -128,7 +128,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What should jlee keep and record after the forced check?",
+        "prompt": "What should `jlee` keep and record after the forced check?",
         "options": [
           "Only the working copy, since it now has the newest filesystem state",
           "Only the source's digest, since the copy is no longer evidence",
@@ -220,7 +220,7 @@
           "1",
           "one"
         ],
-        "explanation": "diff exits 1 when its inputs differ."
+        "explanation": "The command `diff` exits 1 when its inputs differ."
       }
     ],
     "Part 3: Show that a file name doesn't make an E01": [
@@ -255,7 +255,7 @@
           "0000"
         ],
         "answer": 0,
-        "explanation": "ext4's magic number 0xEF53, stored least significant byte first."
+        "explanation": "`ext4`'s magic number 0xEF53, stored least significant byte first."
       },
       {
         "type": "choice",
@@ -293,11 +293,11 @@
           "Nothing: it says nothing about ws21's or portal01's real acquisitions"
         ],
         "answer": 3,
-        "explanation": "working.img is a modified lab derivative, not a repair of incident evidence."
+        "explanation": "The file `working.img` is a modified lab derivative, not a repair of incident evidence."
       },
       {
         "type": "self",
-        "prompt": "Write your note for jlee (150 words or fewer) and your two requests to jdoe.",
+        "prompt": "Write your note for `jlee` (150 words or fewer) and your two requests to `jdoe`.",
         "expected": "Observations: source.img, a 64 MiB lab ext4 image built from seed/, still verifies against the SHA-256 recorded at creation. dd conv=excl copied it to working.img; the digests matched. e2fsck -f -y ran on working.img only: exit 0, no errors. working.img now fails against its pre-check digest. Inference, high confidence: the check changed working.img, because it was the only command that wrote to it between the two digests. working.img is a modified lab derivative, not a repair of incident evidence. Requests: For ws21's memory capture, what tool and version ran, from what media, between what times in what time zone, with what errors, and what digest was recorded? For files02, what was its power state on arrival, was a memory capture considered, and what method, scope and digest does the export volume's acquisition record show?",
         "explanation": "Check: each observation tied to a command, one inference with confidence, nothing claimed about Northstar, two questions."
       }

@@ -57,7 +57,7 @@ Invalid SSH identification string.
 - `OpenSSH_9.6p1` is the software version, and `Ubuntu-3ubuntu13.20`, after the space, is the optional comment, where Ubuntu puts its exact package build. Anyone who can reach port 22 learns both, which tells them roughly how up to date the server is. On Debian and Ubuntu, the `sshd_config` setting `DebianBanner no` drops the build suffix, but the OpenSSH version is still sent.
 - `Invalid SSH identification string.` is the server rejecting `nc`, which sent an empty line instead of a banner of its own.
 
-A capture of that same connection on the guest's loopback interface, read back with `tcpdump -nn -r`, shows the banner travelling as plain text before encryption starts. Both addresses are 127.0.0.1 because the client and the server were the same host:
+A capture of that same connection on the guest's loopback interface, read back with `tcpdump -nn -r`, shows the banner traveling as plain text before encryption starts. Both addresses are 127.0.0.1 because the client and the server were the same host:
 
 ```
 19:27:05.543397 IP 127.0.0.1.22 > 127.0.0.1.59930: Flags [P.], seq 4114470973:4114471016, ack 3402504621, win 128, options [nop,nop,TS val 382370644 ecr 4113720022], length 43: SSH: SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20
@@ -84,7 +84,7 @@ SH
 
 Line by line, here is what the block and `banner.sh` do:
 
-- `cat > banner.sh <<'SH'` starts a here-document: every line up to the closing `SH` goes into the file `banner.sh`. The quotes around the first `SH` stop the shell from expanding anything, such as `$!`, while it writes the file, so the script keeps those characters as typed.
+- A here-document writes `banner.sh`, as in [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9).
 - `ip link set lo up` switches on the loopback interface, which starts switched off in a new network namespace.
 - `nc -d -l 127.0.0.1 2222 > client-banner.txt &` starts `nc` listening (`-l`) on port 2222 of the loopback address. `-d` tells it not to read from the keyboard, `>` saves whatever it receives in `client-banner.txt`, and the final `&` runs it in the background so the script can carry on.
 - `NC_PID=$!` stores the process ID of that background `nc` in a variable named `NC_PID`, so the script can stop it later. `sleep 1` gives it a second to start listening.
@@ -505,7 +505,7 @@ If it differs: if the wrong passphrase still prints a key, the file has no passp
 
 **Part 4: Spot a changed host key.**
 
-Purpose: practise the comparison behind trust on first use and the changed host key warning, with no server needed.
+Purpose: practice the comparison behind trust on first use and the changed host key warning, with no server needed.
 
 Do: the first two lines quietly make two stand-in host keys, one for the real practice server and one for an impostor. The third line saves the real one in a lab `known_hosts` file, the same way as in the lesson. The fourth looks the host up and, with `-l`, prints the fingerprint of the saved key instead of the whole key. The fifth prints the impostor key's fingerprint:
 
@@ -681,7 +681,7 @@ If it differs: if nothing prints, `sshd -T` stopped before printing; run Part 7'
 
 **Part 10: Review two RDP exposures.**
 
-Purpose: practise the RDP risk reasoning from the worked example. There are no commands.
+Purpose: practice the RDP risk reasoning from the worked example. There are no commands.
 
 Do: Northstar has two Windows machines with RDP turned on. Machine A runs Windows Server 2008 R2, has port 3389 forwarded from the internet, has NLA off and has had no updates since 2018. Machine B runs Windows 11, is reachable on 3389 only from inside the VPN, has NLA on, and the VPN requires MFA. For each machine, write down the main risks. Then rank the two and list the defenses you'd recommend for the worse one.
 

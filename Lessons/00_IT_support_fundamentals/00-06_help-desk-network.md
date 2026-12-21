@@ -1,6 +1,6 @@
 # Lesson 0.6: Network problems from the help desk chair
 
-Module 0: IT support fundamentals · about 75 minutes · status: published · facts checked 2026-11-28
+Module 0: IT support fundamentals · about 75 minutes · status: reviewed · facts checked 2026-11-28
 
 ## Why this matters
 
@@ -8,7 +8,7 @@ Module 0: IT support fundamentals · about 75 minutes · status: published · fa
 
 CompTIA's A+ Core 1 exam (220-1201) puts network troubleshooting in its largest domain, Hardware and Network Troubleshooting, at 28 percent. Objective 5.5 lists the symptoms: intermittent wireless connectivity, slow network speeds, limited connectivity, jitter, poor Voice over IP quality, port flapping, high latency, external interference, authentication failures and intermittent internet connectivity. Objective 2.6 lists the addressing facts behind them: IPv4 private and public addresses, IPv6, Automatic Private IP Addressing (APIPA), static and dynamic addresses, subnet mask and gateway. The Core 2 exam (220-1202) objective 1.5 lists the Windows commands for the job: ipconfig, ping, netstat, nslookup, net use, tracert and pathping.
 
-Module 4 teaches how networks work, and Lesson 4.6 teaches troubleshooting a connection layer by layer with Linux tools. This lesson applies that order from a Windows help desk, with the Windows commands and the questions to ask the user.
+Module 4 teaches how networks work, and [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6) teaches troubleshooting a connection layer by layer with Linux tools. This lesson applies that order from a Windows help desk, with the Windows commands and the questions to ask the user.
 
 ## Before you start
 
@@ -33,11 +33,11 @@ Northstar's escalation rules for network tickets are made up for this course.
 
 ### Scope first
 
-Ask, or look at the queue: is anyone else on the same floor, the same Wi-Fi or the same application reporting it? Lesson 0.1's severity rule decides the rest. Many people blocked is S1 and goes to level 2 at once (Northstar's rule, made up: the network team gets any network ticket that affects more than one desk). One person is usually S2 or S3 and stays with level 1 while the checks below run.
+Ask, or look at the queue: is anyone else on the same floor, the same Wi-Fi or the same application reporting it? [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1)'s severity rule decides the rest. Many people blocked is S1 and goes to level 2 at once (Northstar's rule, made up: the network team gets any network ticket that affects more than one desk). One person is usually S2 or S3 and stays with level 1 while the checks below run.
 
 ### The order of checks
 
-Lesson 4.6 calls it layered troubleshooting: prove each layer before trusting the one above it. From a Windows help desk the order is:
+[Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6) calls it layered troubleshooting: prove each layer before trusting the one above it. From a Windows help desk the order is:
 
 | Step | Question | Windows check |
 |---|---|---|
@@ -83,7 +83,7 @@ Read it adapter by adapter:
 - **Ethernet** says Media disconnected: no link at all. On a real PC that is an unplugged or broken cable, a dock that isn't connected, or a switch port that is off. (In the lab, that adapter's virtual cable was switched off on purpose.)
 - **Ethernet 2** has an address from DHCP (DHCP Enabled Yes, and a DHCP Server line), a mask of 255.255.255.0, and a DNS server. Its Default Gateway is blank, so it can reach only its own network: right for the lab, wrong for an office PC that needs the internet.
 
-Two addresses mean trouble on sight. An IPv4 address in 169.254.0.0/16 is an **APIPA** address: RFC 3927 sets aside that block for link-local addresses a device gives itself, and on Windows it usually means the PC asked for an address by DHCP and nobody answered. The PC can talk only to its own segment. Lesson 4.2 covers link-local addresses. And an address, mask or gateway that doesn't match the neighbours' (ask a colleague at the next desk to run the same command) points at a wrong static setting.
+Two addresses mean trouble on sight. An IPv4 address in 169.254.0.0/16 is an **APIPA** address: RFC 3927 sets aside that block for link-local addresses a device gives itself, and on Windows it usually means the PC asked for an address by DHCP and nobody answered. The PC can talk only to its own segment. *IP addressing and subnets* covers link-local addresses. And an address, mask or gateway that doesn't match the neighbours' (ask a colleague at the next desk to run the same command) points at a wrong static setting.
 
 ### Reach by address: ping and tracert
 
@@ -113,7 +113,7 @@ Tracing route to 192.168.56.10 over a maximum of 4 hops
 Trace complete.
 ```
 
-Replies with no loss mean the address layer works. One hop means the target is on the PC's own network. On an office network, ping the default gateway first (the router's address from ipconfig): if the gateway answers and an outside address doesn't, the problem is beyond the building, which is level 2 or the provider. A ping that times out doesn't prove the target is down, because many devices are set not to answer ping (Lesson 5.2 explains why ICMP is often filtered); that is why step 5 tests the service's own port. `pathping` combines both: Microsoft's reference says it sends 100 queries to each router on the path by default, which shows where packets are lost. Use it when the symptom is "slow" or "drops", A+ objective 5.5's latency and intermittent connectivity.
+Replies with no loss mean the address layer works. One hop means the target is on the PC's own network. On an office network, ping the default gateway first (the router's address from ipconfig): if the gateway answers and an outside address doesn't, the problem is beyond the building, which is level 2 or the provider. A ping that times out doesn't prove the target is down, because many devices are set not to answer ping (*DHCP, ICMP and NTP* explains why ICMP is often filtered); that is why step 5 tests the service's own port. `pathping` combines both: Microsoft's reference says it sends 100 queries to each router on the path by default, which shows where packets are lost. Use it when the symptom is "slow" or "drops", A+ objective 5.5's latency and intermittent connectivity.
 
 ### Worked example: "Teams says offline, the drive is gone"
 
@@ -142,7 +142,7 @@ In the lab run, the PC could ping the domain controller's address, yet every att
 
 ### Names: DNS and the resolver cache
 
-People and programs use names; the network uses addresses. A PC asks its DNS server (the DNS Servers line in ipconfig) to turn a name into an address, and keeps answers for a while in its **DNS resolver cache**, including failed lookups. Microsoft's ipconfig reference says `/flushdns` flushes and resets that cache, and that during DNS troubleshooting it discards negative cache entries, the remembered failures. Lesson 5.1 teaches DNS itself.
+People and programs use names; the network uses addresses. A PC asks its DNS server (the DNS Servers line in ipconfig) to turn a name into an address, and keeps answers for a while in its **DNS resolver cache**, including failed lookups. Microsoft's ipconfig reference says `/flushdns` flushes and resets that cache, and that during DNS troubleshooting it discards negative cache entries, the remembered failures. *DNS* teaches DNS itself.
 
 Two tools ask DNS directly. `nslookup` is the classic one, on every Windows version. `Resolve-DnsName` is the PowerShell one. Microsoft's nslookup page lists its error messages, among them "timed out" (the server didn't respond after a certain time and number of retries) and "Nonexistent domain" (the name doesn't exist).
 
@@ -235,7 +235,7 @@ The command completed successfully.
 Z: was deleted successfully.
 ```
 
-Used without parameters, Microsoft's page says, `net use` retrieves a list of network connections; in the lab the mapping's Status was OK. `netstat -an` lists connections with numeric addresses and ports; Microsoft's reference says `-a` shows active connections and listening ports, and `-n` shows addresses and ports as numbers. The ESTABLISHED lines to 192.168.56.10:445 are the PC's file-sharing connections to the server; port 445 is SMB, which Lesson 5.5 teaches.
+Used without parameters, Microsoft's page says, `net use` retrieves a list of network connections; in the lab the mapping's Status was OK. `netstat -an` lists connections with numeric addresses and ports; Microsoft's reference says `-a` shows active connections and listening ports, and `-n` shows addresses and ports as numbers. The ESTABLISHED lines to 192.168.56.10:445 are the PC's file-sharing connections to the server; port 445 is SMB, which *File sharing and directory protocols* teaches.
 
 The error number tells you which layer failed. `net helpmsg` prints the text: 67 "The network name cannot be found." (the name, or the share name, is wrong or doesn't resolve), 1326 "The user name or password is incorrect." (the network worked; the credentials didn't), 1909 "The referenced account is currently locked out and may not be logged on to." (an account problem: [Accounts, passwords and access requests](00-04_account-support.md) (Lesson 0.4)).
 

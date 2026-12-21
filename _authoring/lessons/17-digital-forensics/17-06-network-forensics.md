@@ -7,7 +7,7 @@ uses:
 concepts:
   - Reconstructing activity from PCAP and Zeek logs
 minutes: 65
-status: published
+status: reviewed
 verified: 2026-11-08
 ---
 
@@ -17,7 +17,7 @@ verified: 2026-11-08
 
 In a web-defacement investigation described by Eoghan Casey in *Error, Uncertainty, and Loss in Digital Evidence* (Summer 2002), a Unix login record seemed to implicate the only person logged into the server. Records of an FTP connection and the web requests that followed led investigators to a shared apartment instead. Interviews identified the vandal; the original suspect wasn't involved. The damaged page and the login record alone couldn't show who changed the page. The network-service records pointed the investigation the right way. They didn't prove anyone's identity on their own.
 
-Northstar has the same kind of boundary. Lesson 17.3 established that `stage-0311.tar` was created on files02 at 11:46:05 UTC on November 3 and deleted at 11:53:02. Those facts don't tell you whether the archive left files02. This lesson asks what preserved network records can add, and where the answer has to stay unknown.
+Northstar has the same kind of boundary. [Filesystem artifacts and timelines](lesson:filesystem-artifacts) established that `stage-0311.tar` was created on files02 at 11:46:05 UTC on November 3 and deleted at 11:53:02. Those facts don't tell you whether the archive left files02. This lesson asks what preserved network records can add, and where the answer has to stay unknown.
 
 ## Before you start
 
@@ -65,22 +65,22 @@ tcpdump's banner and formatting can differ by version. Generating a new capture 
 
 ### The problem
 
-jlee has records from different systems and dates. The first job is to keep them apart.
+Jordan Lee (`jlee`) has records from different systems and dates. The first job is to keep them apart.
 
 | UTC date and time | Supplied Northstar evidence | What it establishes |
 | --- | --- | --- |
 | November 3, 08:43:51 | Proxy GET from ws21, `10.20.30.41`, to `portal.lab.test.account-verify.example` | The proxy recorded this request to the lookalike host. |
 | November 3, 08:44:19 | Proxy POST from ws21 to the same lookalike | The proxy recorded a POST, not necessarily its body or who was typing. |
-| November 3, 09:19:02 | `arctic-seq` export under mpatel, from `203.0.113.77` | The portal recorded that export and account context. |
-| November 3, 11:44:10 | `lims-samples` export under tgray, from `203.0.113.77` | A separate export event, before the files02 archive was created. |
+| November 3, 09:19:02 | `arctic-seq` export under `mpatel`, from `203.0.113.77` | The portal recorded that export and account context. |
+| November 3, 11:44:10 | `lims-samples` export under `tgray`, from `203.0.113.77` | A separate export event, before the files02 archive was created. |
 | November 3, 11:46:05 to 11:53:02 | Creation and deletion of files02's `stage-0311.tar` | A staging interval to investigate, not proof of network transfer. |
 | November 4, 13:20:41 | portal01 netstat: `10.20.40.15:51544` to `203.0.113.77:443`, `SYN_SENT` | An attempted TCP connection at that moment. |
 
-Lesson 17.4 tied the PortalUpdater service to `updater.exe`, PID 4412. That link comes from host evidence: a packet header carries no Windows PID or service name.
+[Windows and application artifacts](lesson:windows-artifacts) tied the PortalUpdater service to `updater.exe`, PID 4412. That link comes from host evidence: a packet header carries no Windows PID or service name.
 
 ### Read packets and summaries as different records
 
-A packet capture, introduced in Lesson 4.6, is a saved sequence of observed packets, with a capture timestamp and the retained bytes for each one. If the capture length was limited, the file may hold only part of a packet. Reading a saved PCAP can't recover traffic that was missed earlier.
+A packet capture, introduced in [Capturing and reading packets](lesson:packet-capture), is a saved sequence of observed packets, with a capture timestamp and the retained bytes for each one. If the capture length was limited, the file may hold only part of a packet. Reading a saved PCAP can't recover traffic that was missed earlier.
 
 A **flow** groups related network traffic, usually by source address, destination address, source port, destination port and transport protocol. A **connection log** summarizes that activity instead of keeping every packet. Zeek is an open-source network monitor that turns the traffic it sees into structured logs. Its `conn.log` records endpoints, timing and other attributes for each connection, and Zeek can produce it from a saved capture. Zeek isn't installed in this lab, so this lesson describes its logs rather than running it.
 

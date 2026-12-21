@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "dig shows status: NOERROR, flags: qr rd ra and an empty ANSWER SECTION. What does that tell you?",
+        "prompt": "The command `dig` shows status: NOERROR, flags: qr rd ra and an empty ANSWER SECTION. What does that tell you?",
         "options": [
           "The name does not exist anywhere in the zone",
           "The server refused to answer because recursion is off",
@@ -36,7 +36,7 @@
           "The DNSSEC signatures on the lab.test zone"
         ],
         "answer": 1,
-        "explanation": "dig ignores the hosts file, but the browser's lookups go through the stub resolver, which on Ubuntu checks files before dns. getent hosts portal.lab.test shows what programs receive."
+        "explanation": "The command `dig` ignores the hosts file, but the browser's lookups go through the stub resolver, which on Ubuntu checks files before dns. getent hosts portal.lab.test shows what programs receive."
       },
       {
         "type": "fill",
@@ -45,7 +45,7 @@
           "aa",
           "flag aa"
         ],
-        "explanation": "aa is authoritative answer. The lab server shows aa for lab.test because it is the authority for that zone; ra would show it offers recursion."
+        "explanation": "`aa` is authoritative answer. The lab server shows aa for lab.test because it is the authority for that zone; ra would show it offers recursion."
       }
     ],
     "DNS security basics": [
@@ -108,7 +108,7 @@
           "JSON OK",
           "prints JSON OK"
         ],
-        "explanation": "python3 -m json.tool exits cleanly and echo prints JSON OK."
+        "explanation": "The command `python3 -m json.tool` exits cleanly and echo prints JSON OK."
       },
       {
         "type": "choice",
@@ -152,13 +152,13 @@
           "0",
           "rcode=0"
         ],
-        "explanation": "rcode=0 is no error. The line ends query docs.lab.test. A from 10.20.30.70 rcode=0."
+        "explanation": "`rcode=0` is no error. The line ends query docs.lab.test. A from 10.20.30.70 rcode=0."
       }
     ],
     "Part 3: Tell NXDOMAIN from NODATA": [
       {
         "type": "choice",
-        "prompt": "portal.lab.test MX returns status: NOERROR with ANSWER: 0. What is that?",
+        "prompt": "`portal.lab.test MX` returns status: NOERROR with ANSWER: 0. What is that?",
         "options": [
           "NXDOMAIN: the name portal.lab.test doesn't exist",
           "A refused query because recursion is not available",
@@ -178,7 +178,7 @@
           "It is the root server for the whole lab.test tree"
         ],
         "answer": 0,
-        "explanation": "aa means authoritative answer; no ra means recursion is not available."
+        "explanation": "`aa` means authoritative answer; no ra means recursion is not available."
       },
       {
         "type": "choice",

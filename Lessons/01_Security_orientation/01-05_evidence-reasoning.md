@@ -1,6 +1,6 @@
 # Lesson 1.5: Reasoning from evidence
 
-Module 1: Security orientation · about 75 minutes · status: published · facts checked 2026-10-29
+Module 1: Security orientation · about 75 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -332,7 +332,7 @@ To finish, write three things: one sentence from your test that is an observatio
 4. **It predicts nothing you can check.** A testable version: "The office Wi-Fi is dropping connections, so a computer in the same room that is plugged in with a network cable should work normally." That predicts a specific comparison you can go and make.
 5. **You can conclude one of the three changes, or something else, fixed it. You can't say which.** Because three variables changed at once, the cause is unknown, so the problem may return and you won't know what to do.
 6. **When an attack is a possible explanation and the test would destroy evidence.** Restarting or reinstalling can erase what investigators need. Preserve the evidence first.
-7. **(a) Observation**, if read directly from a log. **(b) Inference**: a login from abroad could be a compromise, the user travelling, or a remote-access service (VPN) that makes the login appear to come from somewhere else. **(c) Observation**, if read from the account's audit log.
+7. **(a) Observation**, if read directly from a log. **(b) Inference**: a login from abroad could be a compromise, the user traveling, or a remote-access service (VPN) that makes the login appear to come from somewhere else. **(c) Observation**, if read from the account's audit log.
 8. **So others don't repeat the work, and can reopen it if new evidence appears.** It also shows readers you considered alternatives, which makes the finding more trustworthy.
 9. **It mixes a likelihood word and a confidence level in one sentence.** Readers can't tell whether "likely" or "high confidence" is the claim. Use one: "The account was likely compromised," or "We have high confidence the account was compromised," and explain the basis.
 

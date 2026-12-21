@@ -24,7 +24,7 @@ Notice what was lost: the whole database, not one login. [Injection: when data b
 
 - Recall SQL injection, parameter binding and least privilege from [Injection: when data becomes code](lesson:injection), verbose errors and the web application firewall from [Errors, headers and verification](lesson:web-hardening), and blind command injection from [File inclusion, command and code injection](lesson:inclusion-and-code-injection).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. Nothing is installed: the database is SQLite, through Python's standard `sqlite3` module. The course's run used Python 3.12.3, SQLite 3.45.1 and curl 8.5.0 on Ubuntu 24.04 under WSL2 on December 3, 2026.
-- For the firewall example only: ModSecurity and the Core Rule Set from Lesson 21.9. Without them, skip that one block.
+- For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](lesson:web-hardening). Without them, skip that one block.
 
 The datasets, users and tokens are made up, and every secret is labeled `FAKE`. Each service listens on `127.0.0.1` only and stops at the end of its block. Run these techniques only against this lab: against anyone else's system they are attacks, whatever your intent. Work in `~/m21lab/sqli`.
 
@@ -39,7 +39,7 @@ The datasets, users and tokens are made up, and every secret is labeled `FAKE`. 
 
 ### The problem
 
-Northstar's dataset catalog has a small API. `/api/datasets?owner=jlee` lists one person's datasets. The same database holds a `users` table with every account's API token. jdoe wrote the catalog, knows about the classic `' OR '1'='1` test, and argues that the worst it can do here is list other people's dataset names, which aren't secret. mpatel asks you to check that claim before the catalog goes live.
+Northstar's dataset catalog has a small API. `/api/datasets?owner=jlee` lists one person's datasets. The same database holds a `users` table with every account's API token. Joe Doe (`jdoe`) wrote the catalog, knows about the classic `' OR '1'='1` test, and argues that the worst it can do here is list other people's dataset names, which aren't secret. Maya Patel (`mpatel`) asks you to check that claim before the catalog goes live.
 
 ### One query, two tables
 
@@ -261,9 +261,9 @@ kill $FOUND $FIXED; wait 2>/dev/null
 {"datasets": []} [200]
 ```
 
-Read the found catalog's answers in order. The lone quote produced a database error, shown to the client: the verbose error flaw from Lesson 21.9, and proof that input reaches the SQL text. `ORDER BY 3` worked and `ORDER BY 4` failed with a message that says the answer outright: between 1 and 3. The test `UNION` came back as a "dataset" with id 1, name 2 and owner 3, so all three columns are displayed. The schema table then listed every table with its columns, and the last request put each user's name and API token where a dataset's name and owner belong.
+Read the found catalog's answers in order. The lone quote produced a database error, shown to the client: the verbose error flaw from [Errors, headers and verification](lesson:web-hardening), and proof that input reaches the SQL text. `ORDER BY 3` worked and `ORDER BY 4` failed with a message that says the answer outright: between 1 and 3. The test `UNION` came back as a "dataset" with id 1, name 2 and owner 3, so all three columns are displayed. The schema table then listed every table with its columns, and the last request put each user's name and API token where a dataset's name and owner belong.
 
-jdoe's claim is wrong. The flaw's reach is the database account's reach, not the page's purpose. The fixed catalog answered the same `UNION` text with an empty list: it looked for an owner whose name is that whole string, and there isn't one.
+Joe's claim is wrong. The flaw's reach is the database account's reach, not the page's purpose. The fixed catalog answered the same `UNION` text with an empty list: it looked for an owner whose name is that whole string, and there isn't one.
 
 ### When rows don't come back: errors
 
@@ -305,7 +305,7 @@ kill $FOUND $FIXED; wait 2>/dev/null
 
 The `UNION` ran, but the route showed only its first number, 0. The `json_extract` request failed, as intended, and the error message is the admin's token. The fixed catalog counted the datasets owned by someone with that odd name: none.
 
-Two flaws combined here, and each has its own fix. Binding the value ends the injection. Sending the client a generic error and logging the detail, as Lesson 21.9 taught, ends the leak through messages even where some other bug remains.
+Two flaws combined here, and each has its own fix. Binding the value ends the injection. Sending the client a generic error and logging the detail, as [Errors, headers and verification](lesson:web-hardening) taught, ends the leak through messages even where some other bug remains.
 
 ### Check your understanding
 
@@ -317,7 +317,7 @@ Two flaws combined here, and each has its own fix. Binding the value ends the in
 
 ### The problem
 
-After your report, jdoe points at two routes that return no rows and no errors. `/api/exists?name=soil-2026` answers only `true` or `false`, and on any database error it says `server error` and nothing more. `/api/track?ref=soil-2026` counts a visit and answers `{"ok": true}` whatever happens. "Nothing comes back," jdoe says, "so there's nothing to steal."
+After your report, Joe points at two routes that return no rows and no errors. `/api/exists?name=soil-2026` answers only `true` or `false`, and on any database error it says `server error` and nothing more. `/api/track?ref=soil-2026` counts a visit and answers `{"ok": true}` whatever happens. "Nothing comes back," `jdoe` says, "so there's nothing to steal."
 
 ### One bit at a time
 
@@ -475,7 +475,7 @@ The log's `ms` column shows the same thing from the server's side. A route that 
 
 ### The problem
 
-jdoe fixes the four routes you tested and adds a new feature. A user can save a team name with `POST /api/profile`, and `/api/report?user=jlee` lists the datasets owned by that user's team. The save uses parameter binding, and jdoe is sure of it. The report reads the team name back out of the database and pastes it into its query, because "it's our own data by then."
+Joe fixes the four routes you tested and adds a new feature. A user can save a team name with `POST /api/profile`, and `/api/report?user=jlee` lists the datasets owned by that user's team. The save uses parameter binding, and Joe is sure of it. The report reads the team name back out of the database and pastes it into its query, because "it's our own data by then."
 
 ### Input that waits
 
@@ -485,7 +485,7 @@ It breaks the habit of sorting data into "from the user" and "ours." A value doe
 
 ### Worked example: a team name that fires later
 
-The block writes the request body to a file, `team.json`, so the quote inside it needs no shell escaping. It saves that team name as jlee on both catalogs, then asks each for jlee's report and for mpatel's. Then it shows the found catalog's log for both routes.
+The block writes the request body to a file, `team.json`, so the quote inside it needs no shell escaping. It saves that team name as `jlee` on both catalogs, then asks each for Jordan Lee's (`jlee`) report and for Maya's. Then it shows the found catalog's log for both routes.
 
 **Linux**
 
@@ -525,7 +525,7 @@ python3 catlog.py found-catalog.log /api/profile; python3 catlog.py found-catalo
     0 ms  200  /api/report  {"user": "mpatel"}
 ```
 
-Both catalogs saved the team name without complaint, and saving it harmed nothing: the bound `INSERT` stored the text as text. On the found catalog, jlee's report then returned the users table. mpatel's report was normal. On the fixed catalog, jlee's report is empty, because nobody owns a dataset under that team name.
+Both catalogs saved the team name without complaint, and saving it harmed nothing: the bound `INSERT` stored the text as text. On the found catalog, Jordan's report then returned the users table. Maya's report was normal. On the fixed catalog, Jordan's report is empty, because nobody owns a dataset under that team name.
 
 Look at the log. The request that returned every token is `{"user": "jlee"}`: nothing in it looks like an attack. The payload is in the profile line, which may be weeks older. It arrived in a request body, and a web server's access log records the request line, not the body: this catalog's own log kept it only because the catalog was written to. To investigate a second-order attack you need the stored value and the time it was written, not only the request that set it off.
 
@@ -817,7 +817,7 @@ If it differs: if the first answer is an empty list, the semicolon didn't reach 
 
 Purpose: turn test results into something a developer can act on.
 
-Do: write a short finding for jdoe about the found catalog, in a text file of your own. No commands. Cover: which routes are affected and one piece of evidence for each, what an attacker gains, the fix, what to do about data already stored and tokens already exposed, and how you'll retest.
+Do: write a short finding for Joe about the found catalog, in a text file of your own. No commands. Cover: which routes are affected and one piece of evidence for each, what an attacker gains, the fix, what to do about data already stored and tokens already exposed, and how you'll retest.
 
 Expected: a note of 8 to 12 lines that someone who missed this lesson could act on.
 
@@ -825,20 +825,20 @@ If it differs: if your note's fix is a list of blocked characters or "add a fire
 
 **Part 5: PortSwigger's hidden-data SQL injection lab (optional, online)**
 
-**Purpose:** try the attack from the worked examples on a site you're allowed to attack that you didn't build: PortSwigger's free Web Security Academy runs a fresh vulnerable shop just for you.
+Purpose: try the attack from the worked examples on a site you're allowed to attack that you didn't build: PortSwigger's free Web Security Academy runs a fresh vulnerable shop just for you.
 
 **Before you do it:** the Academy says it is "100% free"; create a free account to track progress. Each lab is an instance PortSwigger runs for you, and attacking it is the point, so this is the one place outside your own lab where this lesson's techniques are allowed. Burp Suite Community from [Intercepting proxies](lesson:intercepting-proxy) helps but isn't needed: the browser's address bar is enough.
 
-**Do:**
+Do:
 
 1. Open `https://portswigger.net/web-security/sql-injection/lab-retrieve-hidden-data`, read the description, and click **Access the lab**.
 2. In the shop, choose a product category and look at the address bar: the category is a parameter in the URL.
 3. Change that parameter so the query's `WHERE` clause is always true and the rest is commented out, as the worked examples did with `' OR '1'='1`, here in the form `' OR 1=1--`.
 4. Write down the URL that worked and the SQL you think the shop ran, in the form `SELECT * FROM products WHERE category = '...' AND released = 1`.
 
-**Expected:** the page lists unreleased products and the Academy marks the lab **Solved**.
+Expected: the page lists unreleased products and the Academy marks the lab **Solved**.
 
-**If it differs:** if the page shows an error, your quote broke the SQL without commenting out the rest: check that `--` comes at the end. If the lab has expired, access it again for a fresh one.
+If it differs: if the page shows an error, your quote broke the SQL without commenting out the rest: check that `--` comes at the end. If the lab has expired, access it again for a fresh one.
 
 ## Summary
 

@@ -102,7 +102,7 @@ cf141903e9fc4634d85cf9cdf26426cdaee228e8e3cdafff272000e570fff6fb  notes.txt
 
 The digest is 64 hex digits, which is 256 bits, whatever the size of `notes.txt`. Nothing in it can be decoded back to the notes.
 
-Finally, encrypt and decrypt the same file with a lab passphrase stored in a file. `openssl enc` turns the passphrase into a key, then encrypts with AES-256 (the Advanced Encryption Standard with a 256-bit key; Lesson 9.2 covers it). Turning a passphrase into a key is called key derivation. The `-pbkdf2` option picks PBKDF2 for that step: a function that deliberately repeats its work many times (10,000 rounds by default in OpenSSL 3.0), so every guess at the passphrase costs an attacker time. Lesson 9.3 explains why slow, salted processing of passwords matters.
+Finally, encrypt and decrypt the same file with a lab passphrase stored in a file. `openssl enc` turns the passphrase into a key, then encrypts with AES-256 (the Advanced Encryption Standard with a 256-bit key; [Symmetric and asymmetric encryption](lesson:encryption) covers it). Turning a passphrase into a key is called key derivation. The `-pbkdf2` option picks PBKDF2 for that step: a function that deliberately repeats its work many times (10,000 rounds by default in OpenSSL 3.0), so every guess at the passphrase costs an attacker time. *Signatures, key exchange and randomness* explains why slow, salted processing of passwords matters.
 
 **Linux**
 
@@ -124,7 +124,7 @@ openssl enc -d -aes-256-cbc -pbkdf2 -in notes.enc -pass file:pass.txt
 logtriage 1.0 release notes
 ```
 
-What each piece does: `-aes-256-cbc` names the algorithm and its mode (CBC is one way of applying AES to data longer than one 16-byte block; Lesson 9.2 covers modes). `-salt` mixes a random value into the key derivation; it's already the default, and the command spells it out so you can see it. `-in` and `-out` name the input and output files. `-pass file:pass.txt` reads the passphrase from the first line of `pass.txt`, which keeps it off the command line. `-d` means decrypt, and with no `-out` the result prints on the screen. Decryption needs the same options, including `-pbkdf2`, or it derives a different key and fails. Leave out `-pbkdf2` and OpenSSL 3.0 falls back to an older, fast derivation and prints `*** WARNING : deprecated key derivation used.` `xxd` prints a hex dump like the ones in Lesson 2.1: the offset, then the file's bytes in hex (two bytes per group, 16 bytes per line), then the same bytes as text. `cut -c1-49` keeps the first 49 characters of each line, which is the offset and the hex.
+What each piece does: `-aes-256-cbc` names the algorithm and its mode (CBC is one way of applying AES to data longer than one 16-byte block; *Symmetric and asymmetric encryption* covers modes). `-salt` mixes a random value into the key derivation; it's already the default, and the command spells it out so you can see it. `-in` and `-out` name the input and output files. `-pass file:pass.txt` reads the passphrase from the first line of `pass.txt`, which keeps it off the command line. `-d` means decrypt, and with no `-out` the result prints on the screen. Decryption needs the same options, including `-pbkdf2`, or it derives a different key and fails. Leave out `-pbkdf2` and OpenSSL 3.0 falls back to an older, fast derivation and prints `*** WARNING : deprecated key derivation used.` `xxd` prints a hex dump like the ones in [How computers represent data](lesson:data-representation): the offset, then the file's bytes in hex (two bytes per group, 16 bytes per line), then the same bytes as text. `cut -c1-49` keeps the first 49 characters of each line, which is the offset and the hex.
 
 Read the hex dump: the file starts with the bytes `5361 6c74 6564 5f5f`, which is the ASCII text `Salted__` (`cut` keeps only the hex columns, because random bytes in xxd's text column can print as stray symbols), then 8 random bytes (the salt, which makes the derived key different every time you encrypt), then the ciphertext. Your bytes after `Salted__` will differ from the ones shown, because the salt is random; the pattern is what to look for. The 28-byte plaintext became 32 bytes of ciphertext, because this mode works in 16-byte blocks: OpenSSL fills the last block with 1 to 16 bytes of padding, each holding the number of padding bytes (here, four bytes of value 4). With the 16-byte header (`Salted__` plus salt), that's 48 bytes, the three 16-byte lines of the dump. Decryption with the right passphrase gives back the exact text. With the wrong one:
 
@@ -145,7 +145,7 @@ bad decrypt
 exit status: 1
 ```
 
-The wrong key produced garbage that failed a padding check, so OpenSSL reported `bad decrypt` and exited 1. The long error line's first field and file details vary by run and OpenSSL version; `bad decrypt` and the exit status are what matter. `openssl` still created `out.txt` (here it's empty), so a file being there doesn't mean decryption worked: check the exit status before you use any output file. Don't rely on that check to detect tampering: it's a side effect of this mode, not a security feature. Roughly one time in 256, the garbage happens to end in valid-looking padding, and OpenSSL "succeeds" and writes nonsense. Lesson 9.2 covers encryption properly, including modes that do detect tampering.
+The wrong key produced garbage that failed a padding check, so OpenSSL reported `bad decrypt` and exited 1. The long error line's first field and file details vary by run and OpenSSL version; `bad decrypt` and the exit status are what matter. `openssl` still created `out.txt` (here it's empty), so a file being there doesn't mean decryption worked: check the exit status before you use any output file. Don't rely on that check to detect tampering: it's a side effect of this mode, not a security feature. Roughly one time in 256, the garbage happens to end in valid-looking padding, and OpenSSL "succeeds" and writes nonsense. *Symmetric and asymmetric encryption* covers encryption properly, including modes that do detect tampering.
 
 So: the contractor's value is encoded, not encrypted. The difference matters in an incident report, because "the password was encrypted" tells a reader it was safe, and it wasn't.
 
@@ -167,7 +167,7 @@ A partner lab downloads `logtriage-1.0.tar.gz` from Northstar's portal. The down
 
 A hash used for security must have three properties, each defined by what an attacker can't do:
 
-- **Preimage resistance**: given a digest, the attacker can't find any input that produces it. This is why a digest doesn't leak the input (unless the input is guessable, which Lesson 9.3 covers).
+- **Preimage resistance**: given a digest, the attacker can't find any input that produces it. This is why a digest doesn't leak the input (unless the input is guessable, which *Signatures, key exchange and randomness* covers).
 - **Second-preimage resistance**: given one input, the attacker can't find a different input with the same digest. This is what stops them swapping a release file for a backdoored one with the same hash.
 - **Collision resistance**: the attacker can't find *any* two different inputs with the same digest. Two inputs with the same digest are called a **collision**. Collisions must exist, since there are far more possible inputs than the 2^256 (2 to the power 256) possible SHA-256 digests, but for a good hash nobody can find one.
 
@@ -323,7 +323,7 @@ logtriage-1.0.tar.gz: OK
 
 Everything matches again. A hash proves that a file is identical to whatever the reference digest was computed from. It says nothing about *who* computed the reference. If the attacker can change the file and the digest in the same place, as on a compromised website, the check passes. This is why, in the Linux Mint case, *signed* checksums on a separate mirror were the stronger check: an attacker who can change a website's download links can usually change the checksums printed beside them too. It's also why Mission 9 asks you to explain exactly this limit.
 
-Two things restore trust: get the reference digest through a channel the attacker doesn't control, or have it signed with a key only the publisher holds. The first is how you verified SSH fingerprints out of band in Module 5. The second is a digital signature, taught in Lesson 9.3.
+Two things restore trust: get the reference digest through a channel the attacker doesn't control, or have it signed with a key only the publisher holds. The first is how you verified SSH fingerprints out of band in Module 5. The second is a digital signature, taught in *Signatures, key exchange and randomness*.
 
 ### HMAC: a hash with a key
 
@@ -348,9 +348,9 @@ openssl dgst -sha256 -hmac "$(cat hmac.key)" notes.txt
 HMAC-SHA2-256(notes.txt)= 7999563c1f6368da1772225ed46e0ce74c0dfa63d2d9bf4ae48dab53fa20d6c5
 ```
 
-`openssl dgst -sha256` computes a SHA-256 digest; adding `-hmac` followed by a key turns it into HMAC-SHA256 with that key. `$(cat hmac.key)` is command substitution from Lesson 8.2: the shell replaces it with the file's contents. OpenSSL 3.0 labels the result `HMAC-SHA2-256`, its name for HMAC with SHA-256.
+`openssl dgst -sha256` computes a SHA-256 digest; adding `-hmac` followed by a key turns it into HMAC-SHA256 with that key. `$(cat hmac.key)` is command substitution from [Bash scripting](lesson:bash-scripting): the shell replaces it with the file's contents. OpenSSL 3.0 labels the result `HMAC-SHA2-256`, its name for HMAC with SHA-256.
 
-(Putting a key on the command line exposes it to other users through the process list, as Lesson 8.6 showed. It's acceptable here only because this is a throwaway lab key.) Scripts should use Python's `hmac` module and read the key from a file, as `tag.py` does. This block creates it:
+(Putting a key on the command line exposes it to other users through the process list, as [Writing reliable tools](lesson:reliable-tools) showed. It's acceptable here only because this is a throwaway lab key.) Scripts should use Python's `hmac` module and read the key from a file, as `tag.py` does. This block creates it:
 
 **Linux**
 
@@ -403,7 +403,7 @@ Python and OpenSSL produced the same tag, because HMAC-SHA256 is a standard. The
 
 Notice `hmac.compare_digest` instead of `==`. A normal string comparison stops at the first differing character, so it takes slightly longer when more leading characters match. An attacker who can submit many guesses and time the answers can use that difference to recover a valid tag one character at a time. A **constant-time comparison** takes the same time however many characters match; Python's documentation says `compare_digest` is designed to prevent exactly this kind of timing analysis. It doesn't hide everything: the documentation notes that if the two values have different lengths, timing could reveal the lengths, though not the values. Valid tags here are always 64 hex characters, so that gives nothing away.
 
-HMAC has one limit that sets up Lesson 9.3: everyone who can verify a tag holds the key, so everyone who can verify can also forge. HMAC can't prove to an outsider *which* key holder made a message. That needs a signature, made with a private key that only one party holds.
+HMAC has one limit that sets up *Signatures, key exchange and randomness*: everyone who can verify a tag holds the key, so everyone who can verify can also forge. HMAC can't prove to an outsider *which* key holder made a message. That needs a signature, made with a private key that only one party holds.
 
 ### Check your understanding
 
@@ -630,7 +630,7 @@ If it differs: if the first check says `OK`, Part 6's edit didn't happen; run Pa
 
 ## Check your answers
 
-1. **They're wrong: Base64 is an encoding, not protection.** Anyone can decode it with `base64 -d` and no key, so the passwords are effectively stored in plain text. Passwords should be stored with a slow, salted password hash, which Lesson 9.3 teaches.
+1. **They're wrong: Base64 is an encoding, not protection.** Anyone can decode it with `base64 -d` and no key, so the passwords are effectively stored in plain text. Passwords should be stored with a slow, salted password hash, which *Signatures, key exchange and randomness* teaches.
 2. **Both digests are 256 bits (64 hex digits).** A hash's output length is fixed by the algorithm, whatever the input size.
 3. **(a) Encoding, (b) encryption, (c) hashing.** Base64 makes binary data safe for a text format; encryption with a key provides secrecy; a hash compared with a trusted reference shows whether the bytes are identical.
 4. **MD5's collision resistance is broken.** Someone who prepares two files in advance (one harmless, one malicious) can give them the same MD5, get the harmless one listed, and swap in the other later. Ask for SHA-256 or a signature.

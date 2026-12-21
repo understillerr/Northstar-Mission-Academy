@@ -9,7 +9,7 @@ concepts:
   - Dependencies, secrets and interfaces
   - Language choices
 minutes: 185
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -807,7 +807,7 @@ If it differs: `ModuleNotFoundError: No module named 'failcount'` means you're i
 
 **Part 2: Inspect a match with pdb.**
 
-Purpose: practise `break`, `continue` and `p` on the fixed code.
+Purpose: practice `break`, `continue` and `p` on the fixed code.
 
 Do: the full `failcount.py` is longer than the first version, so `if match:` is now line 19. Print both captured groups for the "invalid user" line in `debug_one.py`:
 
@@ -973,7 +973,7 @@ If it differs: `.venv/bin/python: No such file or directory` means the environme
 
 **Part 10: Choose a language.**
 
-Purpose: practise the three questions from "Matching the language to the job".
+Purpose: practice the three questions from "Matching the language to the job".
 
 Do: for each request, pick Bash, Python or PowerShell and give a reason using where it runs, what it mostly does and who maintains it. Write your answers down before you check them.
 
@@ -1073,7 +1073,7 @@ cd ~/m8lab/reliable-tools
 python3 -m unittest test_flagcount
 ```
 
-Expected: the first run ends with `FAILED (failures=8)`. When your code is right, the last line is `OK`. Note how many runs it took you and which case held out longest; that case is what to practise.
+Expected: the first run ends with `FAILED (failures=8)`. When your code is right, the last line is `OK`. Note how many runs it took you and which case held out longest; that case is what to practice.
 
 If it differs: Run with `-v` to see each test by name. If the missing-file test shows a traceback in its message, catch `OSError` around the `open` and return 2. If the threshold-under-1 test fails, `type=int` accepts 0 and negative numbers: check the value yourself and call `parser.error(...)`, which prints a usage message and exits with status 2. If the order test fails, your sort has no tie-breaker.
 

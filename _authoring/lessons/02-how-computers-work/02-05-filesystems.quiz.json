@@ -54,7 +54,7 @@
   "Partitions, filesystems and mounts": [
    {
     "type": "choice",
-    "prompt": "lsblk shows a brand-new, blank partition, sdb1, with no mount point. What must happen before it can hold files?",
+    "prompt": "The command `lsblk` shows a brand-new, blank partition, sdb1, with no mount point. What must happen before it can hold files?",
     "options": [
      "Format it with a filesystem, then mount it",
      "Mount it, then mark it read-only with ro",
@@ -95,7 +95,7 @@
      "nosuid",
      "-o nosuid"
     ],
-    "explanation": "nosuid. Don't put it on a normal root filesystem: sudo and passwd live there and need their set-user-ID bit."
+    "explanation": "`nosuid`. Don't put it on a normal root filesystem: sudo and passwd live there and need their set-user-ID bit."
    }
   ]
  },
@@ -108,7 +108,7 @@
      "copy.txt",
      "copy"
     ],
-    "explanation": "copy.txt was made with plain ln, so it is a second name for the same inode."
+    "explanation": "The file `copy.txt` was made with plain ln, so it is a second name for the same inode."
    },
    {
     "type": "fill",

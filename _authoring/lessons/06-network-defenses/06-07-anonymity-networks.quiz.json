@@ -82,11 +82,11 @@
      "socks5-hostname",
      "the --socks5-hostname option"
     ],
-    "explanation": "--socks5 resolves the name locally first, which can leak the lookup to your DNS server."
+    "explanation": "The option `--socks5` resolves the name locally first, which can leak the lookup to your DNS server."
    },
    {
     "type": "choice",
-    "prompt": "proxychains has proxy_dns on, but its SOCKS request for portal.lab.test carried an IPv4 address. Why?",
+    "prompt": "The command `proxychains` has proxy_dns on, but its SOCKS request for portal.lab.test carried an IPv4 address. Why?",
     "options": [
      "proxy_dns works only for SOCKS4",
      "The name is in the client's /etc/hosts",
@@ -94,7 +94,7 @@
      "The proxy rewrote the request"
     ],
     "answer": 1,
-    "explanation": "proxychains answers names in /etc/hosts locally, as its configuration file notes."
+    "explanation": "The command `proxychains` answers names in /etc/hosts locally, as its configuration file notes."
    }
   ],
   "Finding anonymity traffic and choosing a policy": [
@@ -199,7 +199,7 @@
      "SOCKS proxy outside"
     ],
     "answer": 1,
-    "explanation": "/etc/services lists 1194 as openvpn; the port check comes before the long-UDP rule."
+    "explanation": "The file `/etc/services` lists 1194 as openvpn; the port check comes before the long-UDP rule."
    },
    {
     "type": "self",

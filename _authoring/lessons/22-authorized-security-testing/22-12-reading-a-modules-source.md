@@ -16,9 +16,9 @@ verified: 2026-12-06
 
 ## Why this matters
 
-Lesson 22.4 gave you a rule before you had ever run Metasploit: for any module you are about to use, record the files it may create, the processes it may start and what cleanup it needs, and resolve anything unclear before execution. Lessons 22.7 to 22.9 then ran the vsftpd backdoor module three times and learned what it did mostly by watching. The module's own metadata wasn't much help: its notes give its reliability, its stability and its side effects all as unknown.
+[Exploitation fundamentals](lesson:exploitation) gave you a rule before you had ever run Metasploit: for any module you are about to use, record the files it may create, the processes it may start and what cleanup it needs, and resolve anything unclear before execution. The lessons from [Metasploit in the lab](lesson:metasploit-in-the-lab) to [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter) then ran the vsftpd backdoor module three times and learned what it did mostly by watching. The module's own metadata wasn't much help: its notes give its reliability, its stability and its side effects all as unknown.
 
-The module itself is a text file. Every connection it opens, every byte it sends and every message it prints is written in it, in about two hundred lines of Ruby. Reading that file before a run turns "let's see what happens" into a list of predictions you can check, and a defender can do the same reading to know what a tool will leave behind before anyone points it at their network. In this lesson you read the module the course already ran, write down what it should put on the wire, and test every line of that against the capture Lesson 22.7 recorded and the one Lesson 22.9 read. You write no module and run no attack. You also find out what the file can't tell you, and where that knowledge lives instead.
+The module itself is a text file. Every connection it opens, every byte it sends and every message it prints is written in it, in about two hundred lines of Ruby. Reading that file before a run turns "let's see what happens" into a list of predictions you can check, and a defender can do the same reading to know what a tool will leave behind before anyone points it at their network. In this lesson you read the module the course already ran, write down what it should put on the wire, and test every line of that against the capture [Metasploit in the lab](lesson:metasploit-in-the-lab) recorded and the one [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter) read. You write no module and run no attack. You also find out what the file can't tell you, and where that knowledge lives instead.
 
 ## Before you start
 
@@ -29,7 +29,7 @@ The module itself is a text file. Every connection it opens, every byte it sends
 - Recall the evidence of the December 5 runs and the seven seconds between the target's callback and the console's session line, from [Running an authorized test end to end](lesson:running-an-authorized-test-end-to-end).
 - Recall `tshark -r`, display filters and following a TCP stream from [Capturing and reading packets](lesson:packet-capture).
 
-Everything in this lesson runs in your WSL2 Ubuntu 24.04 terminal as an ordinary user. Nothing needs sudo or the lab VMs, and nothing is run against any machine. The first block downloads two text files from GitHub; every other block works offline. You need the two captures: `~/m22lab/msf/msf-run.pcap` from Lesson 22.7 and `~/m22lab/mtr/mtr-run.pcap` from Lesson 22.9. If either is missing, run the block in that lesson that rebuilds it from text.
+Everything in this lesson runs in your WSL2 Ubuntu 24.04 terminal as an ordinary user. Nothing needs sudo or the lab VMs, and nothing is run against any machine. The first block downloads two text files from GitHub; every other block works offline. You need the two captures: `~/m22lab/msf/msf-run.pcap` from [Metasploit in the lab](lesson:metasploit-in-the-lab) and `~/m22lab/mtr/mtr-run.pcap` from [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter). If either is missing, run the block in that lesson that rebuilds it from text.
 
 The course ran every block on December 6, 2026, in WSL2 Ubuntu 24.04 from a fresh home folder, with curl 8.5.0, TShark 4.2.2 and GNU grep 3.11. Ruby isn't needed: you read the source, you don't run it.
 
@@ -137,7 +137,7 @@ Four names cover everything this module does to the network:
 
 Two more lines in each connection call carry meaning. Each of the three side connections to port 6200 ends in `rescue nil`: if the connection fails, the module carries on with an empty `nsock` instead of stopping, and the next line, `if nsock`, decides what to do. The comment above the first one says why it tries at all: "Check for backdoor first, else exploit will fail".
 
-Messages come in two kinds. The framework's file for them defines each `vprint_` method as the matching `print_` method that prints only when the `VERBOSE` setting is on, which makes its text a **verbose message**. Lesson 22.7 never turned it on. That splits the module's messages into the ones a default run prints and the ones it keeps to itself, which you will test at the end of this lesson.
+Messages come in two kinds. The framework's file for them defines each `vprint_` method as the matching `print_` method that prints only when the `VERBOSE` setting is on, which makes its text a **verbose message**. [Metasploit in the lab](lesson:metasploit-in-the-lab) never turned it on. That splits the module's messages into the ones a default run prints and the ones it keeps to itself, which you will test at the end of this lesson.
 
 ![Read the source, predict, then test: four names in the module (connect, put, get_once, rand_text_alphanumeric) feed a prediction table written before looking at any evidence, and a tshark and awk test for each row prints HOLDS or FAILS with the evidence.](assets/22-12-predict-then-test.svg)
 
@@ -292,9 +292,9 @@ You have eight rows written from the source and a capture that was recorded long
 
 ### A test for each row
 
-The script below uses only `tshark` and `awk`. For each row it pulls out the packets the row talks about and prints HOLDS or FAILS with the evidence after it. The display filters are the ones you know from Lesson 4.6: `tcp.flags.syn==1 && tcp.flags.ack==0` is a connection opening, a packet from port 6200 with the reset flag is a refusal, and one with both SYN and ACK is an acceptance. Each `awk` line is short: read the fields, compare, count.
+The script below uses only `tshark` and `awk`. For each row it pulls out the packets the row talks about and prints HOLDS or FAILS with the evidence after it. The display filters are the ones you know from [Capturing and reading packets](lesson:packet-capture): `tcp.flags.syn==1 && tcp.flags.ack==0` is a connection opening, a packet from port 6200 with the reset flag is a refusal, and one with both SYN and ACK is an acceptance. Each `awk` line is short: read the fields, compare, count.
 
-### Worked example: test the predictions on Lesson 22.7's capture
+### Worked example: test the predictions on the Metasploit capture
 
 **Linux**
 
@@ -395,14 +395,14 @@ All eight rows hold. Read the evidence, not only the verdicts.
 - **P3 and P4:** the checks logged in as `58yv` and `T8NP` and never sent a password; the exploit sent `W2R:)` and then `ED8lsM`, all on stream 5. Three, four and six characters, inside the 1 to 6 the source allows.
 - **P5:** the exploit tried port 6200 0.0018 seconds after sending the password. The FTP server's only reply after the password came 26.8007 seconds later. The stream printed below the tests shows what it was: `500 OOPS:` and `priv_sock_get_result`, an error from vsftpd, long after the module had stopped listening on that connection. Line 177's comment is borne out: the answer to `PASS` was never needed.
 - **P6:** the first bytes on the accepted connection were 3, hex `69640a`: `i`, `d` and a newline.
-- **P7:** the next were 94 bytes ending in a newline, well under 2,000. Lesson 22.7 printed that line in full: the `mkfifo` and `nc` command of `cmd/unix/reverse_netcat`.
+- **P7:** the next were 94 bytes ending in a newline, well under 2,000. [Metasploit in the lab](lesson:metasploit-in-the-lab) printed that line in full: the `mkfifo` and `nc` command of `cmd/unix/reverse_netcat`.
 - **P8:** the only FTP commands were `USER`, three times, and `PASS`, once.
 
 A row that holds is evidence that you read the source correctly for this run. It isn't proof that the module always behaves this way: P1 only holds while nothing is listening on port 6200, as Try it shows.
 
 ### What the console should print
 
-The same reading predicts the console. With `VERBOSE` off, only the `print_` messages on the path the run took should appear, and none of the `vprint_` ones. The next block takes the lines Lesson 22.7's run printed from `run -z` to the session, and checks every message the module can print against them. Because most messages end in a value, `#{...}`, the block searches only for the fixed text in front of it.
+The same reading predicts the console. With `VERBOSE` off, only the `print_` messages on the path the run took should appear, and none of the `vprint_` ones. The next block takes the lines [Metasploit in the lab](lesson:metasploit-in-the-lab)'s run printed from `run -z` to the session, and checks every message the module can print against them. Because most messages end in a value, `#{...}`, the block searches only for the fixed text in front of it.
 
 **Linux**
 
@@ -460,15 +460,15 @@ The other console lines come from elsewhere too. `Started reverse TCP handler` a
 
 ### What the source can't tell you
 
-Go back to the target's side of Lesson 22.7. The `ps` output showed `nc 10.66.6.101 4444` running as root, and `netstat` showed a program named `sh` listening on port 6200. None of that is in this file. The listener on port 6200 is the backdoor itself, code inside the altered vsftpd that this module only knocks on; that it runs as root comes from how the target starts vsftpd. The `nc` process and the named pipe in `/tmp` come from the payload, whose text is written in the payload's own module, not here; Lesson 22.9's capture shows a different payload going down the same `s.put(c)` as a `curl` command. So a review that reads only the exploit module can predict the traffic, and still has to read the payload and know the target to predict what is left behind on it.
+Go back to the target's side of [Metasploit in the lab](lesson:metasploit-in-the-lab). The `ps` output showed `nc 10.66.6.101 4444` running as root, and `netstat` showed a program named `sh` listening on port 6200. None of that is in this file. The listener on port 6200 is the backdoor itself, code inside the altered vsftpd that this module only knocks on; that it runs as root comes from how the target starts vsftpd. The `nc` process and the named pipe in `/tmp` come from the payload, whose text is written in the payload's own module, not here; [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter)'s capture shows a different payload going down the same `s.put(c)` as a `curl` command. So a review that reads only the exploit module can predict the traffic, and still has to read the payload and know the target to predict what is left behind on it.
 
-The same goes for time. Lesson 22.11 found that the target's callback reached Kali at 20:54:07 and the console announced the session at 20:54:14 (15:54:14 Kali's time), and called the gap "most likely" the console testing the shell first. This file can't settle that. Once it has sent the payload, the only line left in `handle_backdoor` is `handler(s)`, which hands the connection on. The callback comes after the payload, so the seven seconds are spent in code that this file calls but doesn't contain. The honest answer stays "most likely", and the place to look next is named.
+The same goes for time. [Running an authorized test end to end](lesson:running-an-authorized-test-end-to-end) found that the target's callback reached Kali at 20:54:07 and the console announced the session at 20:54:14 (15:54:14 Kali's time), and called the gap "most likely" the console testing the shell first. This file can't settle that. Once it has sent the payload, the only line left in `handle_backdoor` is `handler(s)`, which hands the connection on. The callback comes after the payload, so the seven seconds are spent in code that this file calls but doesn't contain. The honest answer stays "most likely", and the place to look next is named.
 
 ### Check your understanding
 
 7. P2 printed `RRR` before the password and `A` after it. What would a reader conclude if the first letter had been `A`?
 8. Why was the `seen` next to `Session ` wrong, and how would you change the test so it couldn't happen?
-9. Name two things Lesson 22.7 found on the target that this module's source can't predict, and say where each one comes from.
+9. Name two things [Metasploit in the lab](lesson:metasploit-in-the-lab) found on the target that this module's source can't predict, and say where each one comes from.
 
 ## Common mistakes
 
@@ -490,7 +490,7 @@ This exercise takes about 30 minutes. Everything runs in WSL2 Ubuntu in `~/m22la
 
 Purpose: see which parts of a reading depend on the module and which depend on how it was run.
 
-Do: before you run anything, write down what you expect from Lesson 22.9's capture. That run had no separate `check` line, used the module's default payload, and the capture was cut by connection. Then run the block.
+Do: before you run anything, write down what you expect from [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter)'s capture. That run had no separate `check` line, used the module's default payload, and the capture was cut by connection. Then run the block.
 
 **Linux**
 
@@ -566,7 +566,7 @@ Expected: three lines, each naming a place to read and a question to answer ther
 - Read the version you ran: a URL pinned to the release tag, proved by a hash, and the license that lets you quote it.
 - Search for the few names that touch the network (`connect`, `put`, `get_once`, `rand_text_alphanumeric`), then read each hit in place.
 - Write a prediction table, with the source lines for each row, before you look at any evidence.
-- Test each row with a program that prints its evidence: all eight rows held on Lesson 22.7's capture and on Lesson 22.9's.
+- Test each row with a program that prints its evidence: all eight rows held on [Metasploit in the lab](lesson:metasploit-in-the-lab)'s capture and on [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter)'s.
 - The exploit module predicts the traffic; what is left on the target comes from the backdoor, the payload and how the target runs its services, and those need reading too.
 
 ### Key terms
@@ -589,9 +589,9 @@ Expected: three lines, each naming a place to read and a question to answer ther
 
 **Try it answers.**
 
-1. The real run printed eight `HOLDS`. **The opening order is `6200 21 6200 21 6200` and `RR` before the password, one knock and one FTP connection fewer, because there was no separate check; there are two `USER` lines instead of three for the same reason. P7's size is 105 bytes instead of 94 because the payload was the `curl` fetch command, not `nc`. There is no reply after the password because none had been sent when the capture ended (Lesson 22.9's cut keeps every FTP packet); P5 still holds, since the attempt at port 6200 came 0.0033 seconds after the password.**
+1. The real run printed eight `HOLDS`. **The opening order is `6200 21 6200 21 6200` and `RR` before the password, one knock and one FTP connection fewer, because there was no separate check; there are two `USER` lines instead of three for the same reason. P7's size is 105 bytes instead of 94 because the payload was the `curl` fetch command, not `nc`. There is no reply after the password because none had been sent when the capture ended ([Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter)'s cut keeps every FTP packet); P5 still holds, since the attempt at port 6200 came 0.0033 seconds after the password.**
 2. The real run printed lines 88 to 96 and 136 to 143. **Check: the first knock on port 6200 is accepted (SYN and ACK), the module prints that the port used by the backdoor bind listener is already open and returns Unknown, and no FTP connection follows. Run: with the default AutoCheck on, the check answers Unknown and the AutoCheck file stops the run before `exploit` (with it off, the run prints the warning on line 138, sends `id` on the open connection, and fails with "Backdoor already in-use" if the answer has no `uid=`). Either way, no `USER` with a smiley is sent.**
-3. **For example: "Port 6200 and root: read the backdoor's code in the altered vsftpd 2.3.4 source, and how the target starts its FTP service (Lesson 22.7 found it started as root)." "Payload leftovers: read the payload module `cmd/unix/reverse_netcat` and its command text, which names the pipe in `/tmp`." "Seven seconds: read the handler and session code the module calls in `handler(s)`, and look for a wait or a test before the session is announced."**
+3. **For example: "Port 6200 and root: read the backdoor's code in the altered vsftpd 2.3.4 source, and how the target starts its FTP service ([Metasploit in the lab](lesson:metasploit-in-the-lab) found it started as root)." "Payload leftovers: read the payload module `cmd/unix/reverse_netcat` and its command text, which names the pipe in `/tmp`." "Seven seconds: read the handler and session code the module calls in `handler(s)`, and look for a wait or a test before the session is announced."**
 
 ## Sources and further reading
 
@@ -600,7 +600,7 @@ Sources and facts checked as of December 6, 2026. Every source file below was re
 - Rapid7, Metasploit Framework release 6.4.135: [`modules/exploits/unix/ftp/vsftpd_234_backdoor.rb`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/modules/exploits/unix/ftp/vsftpd_234_backdoor.rb), SHA-256 `b1e32c513fe544b9398687b89919a6052f5cb2417768327e16c47245faad9e40`; [`LICENSE`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/LICENSE) and [`COPYING`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/COPYING); [`lib/msf/core/exploit/remote/tcp.rb`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/lib/msf/core/exploit/remote/tcp.rb) for `connect`; [`lib/msf/core/exploit/remote/auto_check.rb`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/lib/msf/core/exploit/remote/auto_check.rb) for the automatic check; [`lib/msf/core/module/ui/message/verbose.rb`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/lib/msf/core/module/ui/message/verbose.rb) for `vprint_`; [`Gemfile.lock`](https://github.com/rapid7/metasploit-framework/blob/6.4.135/Gemfile.lock) for the library versions.
 - Rapid7, rex-core 0.1.36: [`lib/rex/io/stream.rb`](https://github.com/rapid7/rex-core/blob/v0.1.36/lib/rex/io/stream.rb) for `get_once`. Rapid7, rex-text 0.2.63: [`lib/rex/text/rand.rb`](https://github.com/rapid7/rex-text/blob/v0.2.63/lib/rex/text/rand.rb) for `rand_text_alphanumeric`.
 - Ruby 3.3 documentation (read December 21, 2026): [Kernel#rand](https://docs.ruby-lang.org/en/3.3/Kernel.html) for the range of `rand(6)`; [Literals](https://docs.ruby-lang.org/en/3.3/syntax/literals_rdoc.html) for `#{...}` in double quotes and none in single quotes; [Control Expressions](https://docs.ruby-lang.org/en/3.3/syntax/control_expressions_rdoc.html) for `unless`; [Comments](https://docs.ruby-lang.org/en/3.3/syntax/comments_rdoc.html) and [Methods](https://docs.ruby-lang.org/en/3.3/syntax/methods_rdoc.html).
-- Lessons 22.7, 22.9 and 22.11 of this course: the two captures and their hashes, the console lines, the target's `ps` and `netstat` output, and the timeline.
+- [Metasploit in the lab](lesson:metasploit-in-the-lab), [Detecting and removing Meterpreter](lesson:detecting-and-removing-meterpreter) and [Running an authorized test end to end](lesson:running-an-authorized-test-end-to-end) of this course: the two captures and their hashes, the console lines, the target's `ps` and `netstat` output, and the timeline.
 - WSL2 Ubuntu 24.04, read on December 6, 2026: the manual pages of `curl` (`-f`, `-s`, `-S`, `-o`), `sha256sum`, `sed` (`-n`), `grep` (`-c`, `-e`, `-n`, `-E`, `-o`, `-A`, `-B`), `wc` (`-l`), `column` (`-t`, `-s`), `awk` (`match`, `RSTART`, `RLENGTH`, `substr`, `sub`, `index`) and `tshark` (`-r`, `-Y`, `-T fields`, `-e`, `-q`, `-z follow`).
 
 The module's lines printed in this lesson are from the Metasploit Framework and are redistributed under its license, whose notice, conditions and disclaimer follow as the framework's `COPYING` file gives them:

@@ -65,13 +65,13 @@ No tool is needed here; the skill is reasoning about where an action happens. No
 
 | What happens | Who answers | How |
 | --- | --- | --- |
-| jlee signs in to their hybrid-joined laptop at the office | AD DS (a domain controller) | Kerberos AS exchange, as in [Kerberos and NTLM](lesson:kerberos); the laptop also gets a cloud token from Entra ID for single sign-on |
-| jlee opens `\\fs01.ad.lab.test\research` | AD DS | Kerberos service ticket for `cifs/fs01.ad.lab.test` |
-| jlee opens Outlook on the web | Entra ID | OpenID Connect sign-in and OAuth access tokens, with conditional access evaluated |
+| `jlee` signs in to their hybrid-joined laptop at the office | AD DS (a domain controller) | Kerberos AS exchange, as in [Kerberos and NTLM](lesson:kerberos); the laptop also gets a cloud token from Entra ID for single sign-on |
+| `jlee` opens `\\fs01.ad.lab.test\research` | AD DS | Kerberos service ticket for `cifs/fs01.ad.lab.test` |
+| `jlee` opens Outlook on the web | Entra ID | OpenID Connect sign-in and OAuth access tokens, with conditional access evaluated |
 | A new screen-lock setting must reach every laptop | Both, depending on the setting's home | Group Policy for domain-joined settings; Intune for cloud-managed devices |
 | A reporting script lists every user who hasn't signed in for 90 days | Both, separately | `Get-ADUser` over LDAP for the domain; Microsoft Graph for cloud sign-in activity |
 
-Two conclusions follow. First, in a hybrid company you can't answer "is jlee's access revoked?" by checking one system; a session in either can stay alive. Second, the protocols are different enough that their weaknesses differ too: Kerberoasting and pass-the-hash target the domain (Lesson 11.7 covers both), while token theft (stealing a valid token and replaying it) and consent phishing (tricking a user into granting a malicious app access to their data through OAuth) target the cloud. A defender needs both pictures.
+Two conclusions follow. First, in a hybrid company you can't answer "is Jordan Lee's (`jlee`) access revoked?" by checking one system; a session in either can stay alive. Second, the protocols are different enough that their weaknesses differ too: Kerberoasting and pass-the-hash target the domain ([Attacking and defending Active Directory](lesson:ad-attacks) covers both), while token theft (stealing a valid token and replaying it) and consent phishing (tricking a user into granting a malicious app access to their data through OAuth) target the cloud. A defender needs both pictures.
 
 On a Windows device you can see which world it belongs to with `dsregcmd /status`, whose `AzureAdJoined` and `DomainJoined` lines show Entra join and domain join (the older "AzureAd" name is still in the output). On a standalone Windows 11 PC that isn't joined to anything, the top of the output looks like this (`NSLAB-PC` stands in for the device name):
 
@@ -126,7 +126,7 @@ Sync puts accounts in the cloud; a separate choice decides how a cloud sign-in c
 - **Pass-through authentication (PTA)** keeps passwords on-premises: Entra ID hands each sign-in to agents installed on-premises, which validate it against AD DS. Cloud sign-in depends on those agents being reachable.
 - **Federation** sends cloud sign-ins to an on-premises identity provider such as AD FS, which issues SAML or WS-Federation tokens that Entra ID trusts, as in [Single sign-on and federation](lesson:sso). It's the most complex option and the one the SolarWinds attackers abused.
 
-Active Directory's own permission list shows these two as *Replicating Directory Changes* and *Replicating Directory Changes All*. They are the same rights that let one domain controller copy password hashes from another during replication ([Trusts and certificate services](lesson:ad-trusts-and-adcs)), and an attacker who gets them can pull every hash in the domain the same way (Lesson 11.7 covers that attack). That's why Microsoft's tier model places the Entra Connect server in Tier 0: whoever controls it can read every hash in the domain, and can change what appears in the cloud. The server also has to be kept current. Microsoft retires each Entra Connect Sync version 12 months after a newer one ships and warns that a retired version might unexpectedly stop working. It has also set April 7, 2027 as the date by which servers must run version 2.6.84.0 or later with application-based authentication configured; servers that don't meet both requirements stop synchronizing after that date.
+Active Directory's own permission list shows these two as *Replicating Directory Changes* and *Replicating Directory Changes All*. They are the same rights that let one domain controller copy password hashes from another during replication ([Trusts and certificate services](lesson:ad-trusts-and-adcs)), and an attacker who gets them can pull every hash in the domain the same way ([Attacking and defending Active Directory](lesson:ad-attacks) covers that attack). That's why Microsoft's tier model places the Entra Connect server in Tier 0: whoever controls it can read every hash in the domain, and can change what appears in the cloud. The server also has to be kept current. Microsoft retires each Entra Connect Sync version 12 months after a newer one ships and warns that a retired version might unexpectedly stop working. It has also set April 7, 2027 as the date by which servers must run version 2.6.84.0 or later with application-based authentication configured; servers that don't meet both requirements stop synchronizing after that date.
 
 Microsoft's guidance on protecting Microsoft 365 from on-premises attacks adds a rule that follows directly: accounts that hold privileged roles in Entra ID should be cloud-only, not synchronized, so a compromised domain can't take over the cloud tenant through them, and they should sign in with phishing-resistant methods such as passkeys (FIDO2) or Windows Hello for Business. Every tenant should also have cloud-only emergency (break-glass) accounts, as in [Authorization models](lesson:authorization). Since July 1, 2026 Microsoft enforces part of this itself. When a sync engine sends a new on-premises account, Entra ID first looks for an existing cloud user to link it to. A hard match compares the source anchor; a soft match compares the userPrincipalName or the primary email address in proxyAddresses. A successful match makes AD the source of authority for that cloud user, which is how an attacker who controls the domain could take over a cloud admin. Entra ID now blocks a hard match when the target cloud user is assigned, or eligible for, a privileged Entra role.
 
@@ -212,9 +212,9 @@ block sign-in for jlee in the cloud -> ok
 set breakglass1's department       -> ok
 ```
 
-Northstar's sync scope is `OU=Staff` only. jlee and pwalsh are synced; the Tier 0 admin `jdoe-t0` and the service account `svc-sql` stay on-premises, which keeps the domain's most powerful accounts out of the cloud. The script works out the out-of-scope list from `SCOPE`, so it stays right when you change the scope. `breakglass1` is a cloud-only emergency admin. Editing a synced user's department in the cloud is refused because AD is its source of authority. Two cloud-side actions are still allowed on synced users because they're needed in an emergency: blocking sign-in and revoking sessions.
+Northstar's sync scope is `OU=Staff` only. Jordan and Pat Walsh (`pwalsh`) are synced; the Tier 0 admin `jdoe-t0` and the service account `svc-sql` stay on-premises, which keeps the domain's most powerful accounts out of the cloud. The script works out the out-of-scope list from `SCOPE`, so it stays right when you change the scope. `breakglass1` is a cloud-only emergency admin. Editing a synced user's department in the cloud is refused because AD is its source of authority. Two cloud-side actions are still allowed on synced users because they're needed in an emergency: blocking sign-in and revoking sessions.
 
-Now the leaver. pwalsh leaves at 09:05. Her laptop requests a fresh access token every 15 minutes in this model. IT disables her in AD and resets her password twice, as Microsoft's revocation guidance recommends. The last three lines of the same script compare doing only that with also acting directly in the cloud:
+Now the leaver. Pat leaves at 09:05. Her laptop requests a fresh access token every 15 minutes in this model. IT disables her in AD and resets her password twice, as Microsoft's revocation guidance recommends. The last three lines of the same script compare doing only that with also acting directly in the cloud:
 
 **Linux**
 
@@ -229,7 +229,7 @@ AD only, wait for sync                          : new tokens stop 09:30; last to
 AD + block sign-in and revoke sessions in Entra : new tokens stop 09:06; last token issued 09:00 works until 10:00
 ```
 
-Read the first line carefully. The AD disable doesn't reach the cloud until the next object sync at 09:30. Until then Entra ID still thinks pwalsh is enabled, so her laptop's refresh token keeps minting access tokens; the last one, at 09:15, stays valid for its full hour, until 10:15. Disabling in AD alone left cloud access open for over an hour.
+Read the first line carefully. The AD disable doesn't reach the cloud until the next object sync at 09:30. Until then Entra ID still thinks Pat is enabled, so her laptop's refresh token keeps minting access tokens; the last one, at 09:15, stays valid for its full hour, until 10:15. Disabling in AD alone left cloud access open for over an hour.
 
 The second line follows Microsoft's procedure: also block sign-in and revoke sessions in Entra ID right away. New tokens stop at 09:06. The token she already holds, issued at 09:00, still works until 10:00, because access tokens aren't checked against the directory until they expire. That residual window is why Microsoft points to continuous access evaluation (CAE). Services that support it, at first Exchange Online, SharePoint Online and Teams, subscribe to critical events such as an account being disabled or its password being reset, and reject the token in near real time, though Microsoft says delays of up to 15 minutes can occur. CAE also changes the arithmetic: in CAE sessions access tokens can live up to 28 hours, because revocation relies on those events instead of on expiry. Real lifetimes differ from the model in a second way: by default Entra ID gives each access token a random lifetime between 60 and 90 minutes, not exactly 60, so a real window can run longer than the model shows. The 15-minute refresh timer is the model's own simplification. The point is the same one Mission 10 made: disabling an account isn't the same as ending its access, and in a hybrid organization you have to act in both directories.
 
@@ -239,13 +239,13 @@ On a real system those steps are `Disable-ADAccount` and `Set-ADAccountPassword`
 
 4. Why does Microsoft treat the Entra Connect server as Tier 0, even though it isn't a domain controller?
 5. Northstar wants cloud sign-in to keep working if its on-premises network is down. Which sign-in method does that, and what does it require the sync account to be able to read?
-6. A manager is surprised pwalsh kept access until 10:00 though sign-in was blocked and sessions were revoked at 09:06. Explain why.
+6. A manager is surprised Pat kept access until 10:00 though sign-in was blocked and sessions were revoked at 09:06. Explain why.
 
 ## Reading Entra sign-in and audit logs
 
 ### The problem
 
-On Tuesday, December 8, 2026, the service desk sees a run of lockouts across Northstar's accounts from overnight, and one complaint: mchen, who joined last week, says she got an email at 03:30 saying a new contact address was added to her account, and she didn't add one. The security lead asks two questions. Did anyone get in? And if they did, how, when the tenant has a Conditional Access policy called "Require MFA for all users"? Both answers are in two logs every Entra tenant keeps: the sign-in log and the audit log.
+On Tuesday, December 8, 2026, the service desk sees a run of lockouts across Northstar's accounts from overnight, and one complaint: Mei Chen (`mchen`), who came back last week on a new contract, says she got an email at 03:30 saying a new contact address was added to her account, and she didn't add one. The security lead asks two questions. Did anyone get in? And if they did, how, when the tenant has a Conditional Access policy called "Require MFA for all users"? Both answers are in two logs every Entra tenant keeps: the sign-in log and the audit log.
 
 ### The sign-in log and the audit log
 
@@ -261,13 +261,13 @@ The **Microsoft Entra audit log** records changes to the directory: users, group
 
 Neither log is enough on its own. The sign-in log says someone got in; the audit log says what made it possible and what they did once inside. Joining them on the account and the time is the investigation.
 
-**A spray in the sign-in log.** Password spraying, which Lesson 12.2 covers as an attack, tries one or two common passwords against many accounts, so each account sees few failures and no single account trips a lockout. Microsoft's password spray playbook says what that looks like in the sign-in log: many failures from one address or a small set of addresses, across many accounts. It separates two outcomes. A password compromise is a guessed password that MFA then stopped, which the log shows as 50074 or 50076. An account compromise is a guessed password that got in. The playbook says to sort the attacker address's sign-ins in that order of priority: successes first, then sign-ins interrupted at MFA, then failures. It also says to record every success with the password but not MFA, because the attacker has that password.
+**A spray in the sign-in log.** Password spraying, which [Credential attacks](lesson:credential-attacks) covers as an attack, tries one or two common passwords against many accounts, so each account sees few failures and no single account trips a lockout. Microsoft's password spray playbook says what that looks like in the sign-in log: many failures from one address or a small set of addresses, across many accounts. It separates two outcomes. A password compromise is a guessed password that MFA then stopped, which the log shows as 50074 or 50076. An account compromise is a guessed password that got in. The playbook says to sort the attacker address's sign-ins in that order of priority: successes first, then sign-ins interrupted at MFA, then failures. It also says to record every success with the password but not MFA, because the attacker has that password.
 
 **Why MFA didn't stop it.** Conditional Access decides after the first factor: Microsoft's page on blocking legacy authentication says the policies are enforced after first-factor authentication is completed. So a policy that requires MFA still lets a correct password through to the MFA step, and a user the policy doesn't apply to gets in on the password alone. When the sign-in log shows `ConditionalAccessStatus` notApplied for an account that should be covered, the next place to look is the audit log for a change to the policy.
 
 ### Worked example: a spray, one success and the change that allowed it
 
-The block writes twelve made-up sign-in records and four audit records for December 3 to 8, 2026, with the column names above, and `signlog.py`, which does what the playbook says: find addresses that failed on many accounts with only a few tries each, sort everything those addresses did by outcome, and for each account they got into, read the audit log for the week before and for what the account did afterwards. The addresses are from ranges reserved for documentation.
+The block writes twelve made-up sign-in records and four audit records for December 3 to 8, 2026, with the column names above, and `signlog.py`, which does what the playbook says: find addresses that failed on many accounts with only a few tries each, sort everything those addresses did by outcome, and for each account they got into, read the audit log for the week before and for what the account did afterward. The addresses are from ranges reserved for documentation.
 
 **Linux**
 
@@ -381,17 +381,17 @@ Audit records initiated by mchen@northstar.test after the sign-in:
 Read it as the playbook does, most serious first.
 
 - **One address, many accounts.** `203.0.113.50` failed on five accounts between 02:51 and 03:14, never more than twice each. rsingh was locked (50053) on the second try. That is a spray, not one user mistyping a password.
-- **One account compromise.** mchen signed in with the right password at 03:12, interactively, with `singleFactorAuthentication` and Conditional Access `notApplied`. Eight minutes later the same address signed in to another app as mchen non-interactively, with no factor typed: the session from the first sign-in, at work.
-- **One password compromise.** jlee's password was also right, but the policy applied (`failure`, `multiFactorAuthentication`) and the attempt stopped at 50074. jlee's password is known to the attacker and must be reset, even though nobody got in.
-- **The cause.** On December 4, it-ops excluded mchen from "Require MFA for all users", with a ticket: a new phone, and no authenticator app yet. Four days later nobody had removed the exclusion, so the policy didn't apply to her, and her password was the only factor.
-- **What the attacker did.** At 03:24 mchen's account added an outside address, `mchen.files@mailbox-sync.example`, to her own contact addresses. That is the change she was notified about, and the response has to undo it along with resetting her password and ending her sessions.
+- **One account compromise.** Mei signed in with the right password at 03:12, interactively, with `singleFactorAuthentication` and Conditional Access `notApplied`. Eight minutes later the same address signed in to another app as `mchen` non-interactively, with no factor typed: the session from the first sign-in, at work.
+- **One password compromise.** Jordan's password was also right, but the policy applied (`failure`, `multiFactorAuthentication`) and the attempt stopped at 50074. Jordan's password is known to the attacker and must be reset, even though nobody got in.
+- **The cause.** On December 4, it-ops excluded Mei from "Require MFA for all users", with a ticket: a new phone, and no authenticator app yet. Four days later nobody had removed the exclusion, so the policy didn't apply to her, and her password was the only factor.
+- **What the attacker did.** At 03:24 `mchen`'s account added an outside address, `mchen.files@mailbox-sync.example`, to her own contact addresses. That is the change she was notified about, and the response has to undo it along with resetting her password and ending her sessions.
 
-The office sign-ins from `192.0.2.10` are not in the report, because that address failed on no account. mchen's own sign-in at 09:05 from the office is there in the file; the attacker's was six hours earlier, from another country.
+The office sign-ins from `192.0.2.10` are not in the report, because that address failed on no account. Mei's own sign-in at 09:05 from the office is there in the file; the attacker's was six hours earlier, from another country.
 
 ### Check your understanding
 
-7. Why does jlee need a password reset even though the attacker's attempt on her account failed?
-8. mchen's 03:12 sign-in shows Conditional Access `notApplied`. Which record explains why, and what should have happened to it?
+7. Why does Jordan need a password reset even though the attacker's attempt on that account failed?
+8. Mei's 03:12 sign-in shows Conditional Access `notApplied`. Which record explains why, and what should have happened to it?
 
 ## Common mistakes
 
@@ -407,12 +407,13 @@ The office sign-ins from `192.0.2.10` are not in the report, because that addres
 
 ## Try it
 
-This takes about 30 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 or the Ubuntu lab guest; both behave the same here. You need `python3` only: no extra packages, and the script uses only Python's standard library. Parts 1 to 5 run in `~/m11lab/entra-id` and change `hybridsync.py` with `sed -i`, which edits a file in place: `s/old/new/` replaces the text `old` with `new`. Part 5 puts the script back as the worked example made it. Parts 6 and 7 practise the real Windows and Entra side by reasoning; the course lab has no domain or tenant, so they have no commands. Part 8 runs in `~/m11lab/entra-logs` on the made-up log records from the last worked example, and Part 9 is reasoning again.
+This takes about 30 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 or the Ubuntu lab guest; both behave the same here. You need `python3` only: no extra packages, and the script uses only Python's standard library. Parts 1 to 5 run in `~/m11lab/entra-id` and change `hybridsync.py` with `sed -i`, which edits a file in place: `s/old/new/` replaces the text `old` with `new`. Part 5 puts the script back as the worked example made it. Parts 6 and 7 practice the real Windows and Entra side by reasoning; the course lab has no domain or tenant, so they have no commands. Part 8 runs in `~/m11lab/entra-logs` on the made-up log records from the last worked example, and Part 9 is reasoning again.
 
 **Part 1: Get the model running**
 
-- Purpose: make sure you have the script and that it prints what the worked example showed.
-- Do: stand in the lesson folder and run the whole script. If `cd` fails or `hybridsync.py` is missing, run the worked example's first **Linux** block again; it creates the folder and the file.
+Purpose: make sure you have the script and that it prints what the worked example showed.
+
+Do: stand in the lesson folder and run the whole script. If `cd` fails or `hybridsync.py` is missing, run the worked example's first **Linux** block again; it creates the folder and the file.
 
 **Linux**
 
@@ -421,13 +422,15 @@ This takes about 30 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 or t
 cd ~/m11lab/entra-id && python3 hybridsync.py
 ```
 
-- Expected: eight lines: the four lines of the first output in the worked example, a blank line, then the three lines of the second output.
-- If it differs: a `SyntaxError` or `IndentationError` usually means the heredoc was only partly pasted, and different times mean a change from an earlier attempt is still in the file. In both cases run the worked example's first **Linux** block again; it overwrites `hybridsync.py` with a fresh copy.
+Expected: eight lines: the four lines of the first output in the worked example, a blank line, then the three lines of the second output.
+
+If it differs: a `SyntaxError` or `IndentationError` usually means the heredoc was only partly pasted, and different times mean a change from an earlier attempt is still in the file. In both cases run the worked example's first **Linux** block again; it overwrites `hybridsync.py` with a fresh copy.
 
 **Part 2: Force a sync right after the AD disable**
 
-- Purpose: see how much a forced sync helps, and what it still depends on.
-- Do: Northstar's admin runs a sync right after disabling pwalsh in AD. Model it by moving the next sync from 09:30 to 09:07, check the change with `grep -n` (which prints the matching line with its line number), and rerun the leaver lines.
+Purpose: see how much a forced sync helps, and what it still depends on.
+
+Do: Northstar's admin runs a sync right after disabling Pat in AD. Model it by moving the next sync from 09:30 to 09:07, check the change with `grep -n` (which prints the matching line with its line number), and rerun the leaver lines.
 
 **Linux**
 
@@ -447,13 +450,15 @@ AD only, wait for sync                          : new tokens stop 09:07; last to
 AD + block sign-in and revoke sessions in Entra : new tokens stop 09:06; last token issued 09:00 works until 10:00
 ```
 
-- Expected: the `grep` line now ends `5, 7`. Read the "AD only" line: when do new tokens stop, which token is the last one issued, and when does it stop working? Is that as good as acting in the cloud directly?
-- If it differs: if `grep` still shows `5, 30`, the `sed` pattern didn't match, usually because of a typo. Recreate the script as in Part 1 and run this part's commands again exactly as shown.
+Expected: the `grep` line now ends `5, 7`. Read the "AD only" line: when do new tokens stop, which token is the last one issued, and when does it stop working? Is that as good as acting in the cloud directly?
+
+If it differs: if `grep` still shows `5, 30`, the `sed` pattern didn't match, usually because of a typo. Recreate the script as in Part 1 and run this part's commands again exactly as shown.
 
 **Part 3: Put Tier 0 in scope**
 
-- Purpose: see what a too-wide sync scope puts in the cloud.
-- Do: put `next_sync` back to 30, add `"OU=Tier0"` to `SCOPE`, and print the first line.
+Purpose: see what a too-wide sync scope puts in the cloud.
+
+Do: put `next_sync` back to 30, add `"OU=Tier0"` to `SCOPE`, and print the first line.
 
 **Linux**
 
@@ -470,13 +475,15 @@ python3 hybridsync.py | head -1
 in Entra ID: ['breakglass1', 'jdoe-t0', 'jlee', 'pwalsh'] (out of scope: svc-sql)
 ```
 
-- Expected: one line starting `in Entra ID:`. Which name has joined the cloud list that shouldn't be there, what does the out-of-scope label say now, and why does Microsoft advise against this?
-- If it differs: run `grep -n "SCOPE = " hybridsync.py`; if the line still shows only `"OU=Staff"`, recreate the script as in Part 1 and run this part again.
+Expected: one line starting `in Entra ID:`. Which name has joined the cloud list that shouldn't be there, what does the out-of-scope label say now, and why does Microsoft advise against this?
+
+If it differs: run `grep -n "SCOPE = " hybridsync.py`; if the line still shows only `"OU=Staff"`, recreate the script as in Part 1 and run this part again.
 
 **Part 4: Test what the model ignores**
 
-- Purpose: practise checking a model's code instead of trusting its variable names.
-- Do: restore the scope, then make IT disable pwalsh at 09:20 instead of 09:05 by setting `ad_disabled_at` to 20, and rerun the leaver lines.
+Purpose: practice checking a model's code instead of trusting its variable names.
+
+Do: restore the scope, then make IT disable Pat at 09:20 instead of 09:05 by setting `ad_disabled_at` to 20, and rerun the leaver lines.
 
 **Linux**
 
@@ -495,13 +502,15 @@ AD only, wait for sync                          : new tokens stop 09:30; last to
 AD + block sign-in and revoke sessions in Entra : new tokens stop 09:06; last token issued 09:00 works until 10:00
 ```
 
-- Expected: compare the three lines with the worked example's second output. What changed, and why? Use the "How the script works" notes to explain it.
-- If it differs: if the times did change, your `hybridsync.py` isn't the lesson's version; recreate it as in Part 1 and rerun Parts 3 and 4.
+Expected: compare the three lines with the worked example's second output. What changed, and why? Use the "How the script works" notes to explain it.
+
+If it differs: if the times did change, your `hybridsync.py` isn't the lesson's version; recreate it as in Part 1 and rerun Parts 3 and 4.
 
 **Part 5: Ask the model about single edits, then reset**
 
-- Purpose: call one function from the script directly, and leave the file as the worked example made it.
-- Do: put `ad_disabled_at` back to 5, then use `python3 -c`, which runs the quoted Python code. `import hybridsync as h` loads your file as a module under the short name `h`. Importing runs the script's top-level lines too, so its normal output comes first and `tail -2` keeps only the two new lines. Last, run the whole script once more.
+Purpose: call one function from the script directly, and leave the file as the worked example made it.
+
+Do: put `ad_disabled_at` back to 5, then use `python3 -c`, which runs the quoted Python code. `import hybridsync as h` loads your file as a module under the short name `h`. Importing runs the script's top-level lines too, so its normal output comes first and `tail -2` keeps only the two new lines. Last, run the whole script once more.
 
 **Linux**
 
@@ -527,30 +536,39 @@ AD only, wait for sync                          : new tokens stop 09:30; last to
 AD + block sign-in and revoke sessions in Entra : new tokens stop 09:06; last token issued 09:00 works until 10:00
 ```
 
-- Expected: two answers from `cloud_edit`, one for each change, followed by the same eight lines as Part 1. A `__pycache__` folder appears in the lesson folder; it's Python's cache of the imported module and safe to delete.
-- If it differs: `ModuleNotFoundError: No module named 'hybridsync'` means you aren't in `~/m11lab/entra-id`; `cd` there and rerun. If the final run doesn't match Part 1, recreate the script as in Part 1.
+Expected: two answers from `cloud_edit`, one for each change, followed by the same eight lines as Part 1. A `__pycache__` folder appears in the lesson folder; it's Python's cache of the imported module and safe to delete.
+
+If it differs: `ModuleNotFoundError: No module named 'hybridsync'` means you aren't in `~/m11lab/entra-id`; `cd` there and rerun. If the final run doesn't match Part 1, recreate the script as in Part 1.
 
 **Part 6: Read the Windows side**
 
-- Purpose: practise reading `dsregcmd /status` as you would on a real Northstar device. These are descriptions of what three devices report, not captured output.
-- Do: for each device, name its state and say what manages its settings.
-  - Device A: Device State shows `AzureAdJoined : YES`, `EnterpriseJoined : NO`, `DomainJoined : YES`.
-  - Device B: Device State shows `AzureAdJoined : YES`, `EnterpriseJoined : NO`, `DomainJoined : NO`.
-  - Device C: all three joins are `NO`, but the User State section shows `WorkplaceJoined : YES`.
-- Expected: three short answers, one state name each.
+Purpose: practice reading `dsregcmd /status` as you would on a real Northstar device. These are descriptions of what three devices report, not captured output.
+
+Do: for each device, name its state and say what manages its settings.
+
+- Device A: Device State shows `AzureAdJoined : YES`, `EnterpriseJoined : NO`, `DomainJoined : YES`.
+- Device B: Device State shows `AzureAdJoined : YES`, `EnterpriseJoined : NO`, `DomainJoined : NO`.
+- Device C: all three joins are `NO`, but the User State section shows `WorkplaceJoined : YES`.
+
+Expected: three short answers, one state name each.
+
 - If it differs from the answers below: reread the paragraphs around the `dsregcmd /status` output in "Entra ID versus AD DS".
 
 **Part 7: Write the real hybrid leaver steps**
 
-- Purpose: turn the model's result into the steps IT runs on real systems, and connect the sign-in method to an outage.
-- Do: list, in order, the real commands IT would run for pwalsh, using only the cmdlets named after the leaver output, and say which system each one acts on. Then answer: Northstar's on-premises network goes down at 09:10, and at 09:15 a colleague signs in to Outlook on the web with her password. Does that work under password hash sync? Under pass-through authentication? Under federation?
-- Expected: a four-step list and three answers.
+Purpose: turn the model's result into the steps IT runs on real systems, and connect the sign-in method to an outage.
+
+Do: list, in order, the real commands IT would run for Pat, using only the cmdlets named after the leaver output, and say which system each one acts on. Then answer: Northstar's on-premises network goes down at 09:10, and at 09:15 a colleague signs in to Outlook on the web with her password. Does that work under password hash sync? Under pass-through authentication? Under federation?
+
+Expected: a four-step list and three answers.
+
 - If it differs from the answers below: reread "How hybrid users sign in" and the paragraph after the leaver output.
 
 **Part 8: Catch a slower spray**
 
-- Purpose: see how a spray built to stay under `signlog.py`'s thresholds gets past it, and what lowering a threshold costs.
-- Do: in `~/m11lab/entra-logs`, add three failures from a second address, one per account, hours apart, then rerun before and after lowering `MIN_ACCOUNTS` from 5 to 3. If the folder is missing, run the worked example's block in "Reading Entra sign-in and audit logs" first.
+Purpose: see how a spray built to stay under `signlog.py`'s thresholds gets past it, and what lowering a threshold costs.
+
+Do: in `~/m11lab/entra-logs`, add three failures from a second address, one per account, hours apart, then rerun before and after lowering `MIN_ACCOUNTS` from 5 to 3. If the folder is missing, run the worked example's block in "Reading Entra sign-in and audit logs" first.
 
 **Linux**
 
@@ -579,14 +597,18 @@ Addresses that failed on 3 or more accounts, at most 2 times each:
   198.51.100.7: 3 accounts, 3 failures
 ```
 
-- Expected: the first report names only `203.0.113.50`. After the change it names `198.51.100.7` too, with 3 accounts and 3 failures. Is 3 a safe threshold for a company of Northstar's size?
-- If it differs: if `198.51.100.7` never appears, check that the three new lines went into `signins.jsonl` with `tail -3 signins.jsonl`, and that `grep -n MIN_ACCOUNTS signlog.py` shows 3.
+Expected: the first report names only `203.0.113.50`. After the change it names `198.51.100.7` too, with 3 accounts and 3 failures. Is 3 a safe threshold for a company of Northstar's size?
 
-**Part 9: Plan the response for mchen and jlee**
+If it differs: if `198.51.100.7` never appears, check that the three new lines went into `signins.jsonl` with `tail -3 signins.jsonl`, and that `grep -n MIN_ACCOUNTS signlog.py` shows 3.
 
-- Purpose: turn the two logs into the steps that close what the attacker opened.
-- Do: list, in order, what Northstar should do for mchen and for jlee, and which log record would confirm each step worked. Then say what would have caught the exclusion before December 8.
-- Expected: a short ordered list for each user and one sentence on the exclusion.
+**Part 9: Plan the response for Mei and Jordan**
+
+Purpose: turn the two logs into the steps that close what the attacker opened.
+
+Do: list, in order, what Northstar should do for Mei and for Jordan, and which log record would confirm each step worked. Then say what would have caught the exclusion before December 8.
+
+Expected: a short ordered list for each user and one sentence on the exclusion.
+
 - If it differs from the answers below: reread the bullets after the worked example's output.
 
 ## Summary
@@ -598,7 +620,7 @@ Addresses that failed on 3 or more accounts, at most 2 times each:
 - Password hash sync, pass-through authentication and federation are the three ways hybrid users sign in; PHS needs directory replication rights.
 - The sync server can read every hash and change the cloud, so it's Tier 0; privileged cloud roles should use cloud-only accounts.
 - A hybrid leaver needs action in both directories: disable and reset in AD, then block sign-in and revoke sessions in Entra ID.
-- The Entra sign-in log shows who signed in, from where, with which result code; the audit log shows what changed. A spray's success, a policy exclusion four days earlier, and the account's own change afterwards were only one story when read together.
+- The Entra sign-in log shows who signed in, from where, with which result code; the audit log shows what changed. A spray's success, a policy exclusion four days earlier, and the account's own change afterward were only one story when read together.
 
 ### Key terms
 
@@ -625,8 +647,8 @@ Addresses that failed on 3 or more accounts, at most 2 times each:
 4. **Because it holds directory replication rights that let it read every password hash, and it controls what's written to the cloud tenant.** Either power alone is enough to take over identities, which is what Tier 0 means.
 5. **Password hash synchronization**, because Entra ID checks passwords itself. It requires the sync account to have the *Replicate Directory Changes* and *Replicate Directory Changes All* permissions so it can read password hashes from AD.
 6. **Because the access token issued at 09:00 is valid for its full hour and isn't checked against the directory until it expires.** Blocking sign-in and revoking sessions stops new tokens, not tokens already issued. Continuous access evaluation, in apps that support it, narrows that gap to near real time (Microsoft allows for delays of up to 15 minutes).
-7. **Because the 50074 means her password was right and only MFA stopped the attacker.** Microsoft's playbook calls that a password compromise: the attacker has the password and can try it elsewhere, or wait for MFA to lapse.
-8. **The December 4 "Update Conditional Access policy" record that excluded mchen from "Require MFA for all users".** The exclusion was for a phone that wasn't set up yet; it should have had an end date and been removed as soon as she had the app, instead of being left open with nothing checking it.
+7. **Because the 50074 means Jordan's password was right and only MFA stopped the attacker.** Microsoft's playbook calls that a password compromise: the attacker has the password and can try it elsewhere, or wait for MFA to lapse.
+8. **The December 4 "Update Conditional Access policy" record that excluded Mei from "Require MFA for all users".** The exclusion was for a phone that wasn't set up yet; it should have had an end date and been removed as soon as she had the app, instead of being left open with nothing checking it.
 
 **Try it answers.**
 
@@ -634,11 +656,11 @@ Addresses that failed on 3 or more accounts, at most 2 times each:
 - Part 2: `grep` shows the line ending `5, 7`. The "AD only" line now says new tokens stop at 09:07, and the last token, issued at 09:00, works until 10:00, the same end time as acting in the cloud. Forcing a sync narrows the gap to almost the same as acting in the cloud, but it depends on someone remembering to run it and on the sync succeeding; blocking sign-in in Entra ID directly doesn't.
 - Part 3: `jdoe-t0` now appears in the cloud list, and the out-of-scope label names only `svc-sql`. A Tier 0 on-premises account now exists in the cloud, so its credentials can be phished or sprayed against internet-facing sign-in, and if it held a cloud admin role, compromising the domain would hand over the tenant. Microsoft advises keeping privileged cloud roles on cloud-only accounts and leaving on-premises admins out of sync.
 - Part 4: nothing changes: the two leaver lines are the same as in the worked example and the heading still says 09:05. `ad_disabled_at` is never used, the heading is fixed text and the cloud block time 6 is fixed too, so the model now claims the cloud was blocked at 09:06, before IT acted at 09:20. That's impossible, which is the point: check what a model's code actually uses before you trust its output.
-- Part 5: `revoke sessions` returns `ok`, because it's one of the two emergency actions allowed on synced users, and `department` returns a refusal saying pwalsh is synced and AD is the source of authority. The final run matches Part 1, so the script is back to the worked example's version.
+- Part 5: `revoke sessions` returns `ok`, because it's one of the two emergency actions allowed on synced users, and `department` returns a refusal saying Pat is synced and AD is the source of authority. The final run matches Part 1, so the script is back to the worked example's version.
 - Part 6: Device A is Microsoft Entra hybrid joined: Group Policy from the domain, plus a device identity in Entra ID that conditional access can check. Device B is Microsoft Entra joined: managed from the cloud with Intune and evaluated by conditional access. Device C is a personal device with Microsoft Entra registration: the organization knows it exists but doesn't manage it.
 - Part 7: (1) `Disable-ADAccount` on AD DS; (2) `Set-ADAccountPassword` with `-Reset`, twice, on AD DS; (3) `Update-MgUser -AccountEnabled:$false` on Entra ID through Microsoft Graph; (4) `Revoke-MgUserSignInSession` on Entra ID. `Start-ADSyncSyncCycle -PolicyType Delta` on the Entra Connect server is an optional extra, not a replacement for steps 3 and 4. In the outage, password hash sync still works because Entra ID checks the password itself. Pass-through authentication fails because Entra ID can't reach the on-premises agents, and federation fails because the on-premises identity provider (AD FS) is down.
 - Part 8: one address before the change, two after. A threshold of 3 accounts catches this spray but will also fire on ordinary days, for example when a few users at one office mistype after a password change; the playbook's other signs (the same app, user agent or address block, failures at regular intervals) help tell a slow spray from that.
-- Part 9: for mchen, reset the password (an audit "Reset password" record), revoke her sessions, remove the outside contact address (an audit "Update user" record), get her an authenticator method and remove the exclusion (an audit "Update Conditional Access policy" record), then check that her later sign-ins show `multiFactorAuthentication` and `success`. For jlee, reset the password. An alert on any Conditional Access policy change, and an end date or review on every exclusion, would have caught it before December 8.
+- Part 9: for Mei, reset the password (an audit "Reset password" record), revoke her sessions, remove the outside contact address (an audit "Update user" record), get her an authenticator method and remove the exclusion (an audit "Update Conditional Access policy" record), then check that her later sign-ins show `multiFactorAuthentication` and `success`. For Jordan, reset the password. An alert on any Conditional Access policy change, and an end date or review on every exclusion, would have caught it before December 8.
 
 ## Sources and further reading
 

@@ -68,13 +68,13 @@
         "type": "choice",
         "prompt": "Who approves a new postdoc's read access to every project in the portal database?",
         "options": [
-          "jdoe, the system owner",
+          "Joe, the system owner",
           "The new postdoc's manager",
           "The help desk on duty",
           "Dana, the data owner"
         ],
         "answer": 3,
-        "explanation": "jdoe carries out the change once she approves it."
+        "explanation": "Joe (`jdoe`) carries out the change once she approves it."
       },
       {
         "type": "choice",
@@ -194,7 +194,7 @@
           "Hand ADR 0001 to the data owner to close it"
         ],
         "answer": 0,
-        "explanation": "jdoe owns it; the single-point-of-failure consequence is the thing to recheck."
+        "explanation": "Joe (`jdoe`) owns it; the single-point-of-failure consequence is the thing to recheck."
       }
     ],
     "Part 3: Break an ADR on purpose": [
@@ -220,7 +220,7 @@
           "3 files changed, 3 deletions(-)"
         ],
         "answer": 1,
-        "explanation": "docs/adr/0003-vendor-access-through-jump-host.md | 1 -"
+        "explanation": "`docs/adr/0003-vendor-access-through-jump-host.md | 1 -`"
       },
       {
         "type": "choice",
@@ -322,7 +322,7 @@
           "fileshare-old, portal-db and vpn-profile-legacy"
         ],
         "answer": 0,
-        "explanation": "// turns the null into \"\"."
+        "explanation": "`//` turns the null into \"\"."
       }
     ],
     "Part 7: Make the architect's call": [
@@ -343,17 +343,17 @@
         "prompt": "Who must accept the remaining risk?",
         "options": [
           "Nobody: the ADR's end date is enough on its own",
-          "jdoe, the system owner, together with Dana",
+          "Joe, the system owner, together with Dana",
           "The Kestrel vendor, who uses the account",
           "Any analyst who reviews the inventory"
         ],
         "answer": 1,
-        "explanation": "jdoe owns the remote-access systems; the account can reach the server that holds Dana's data, and the business owns that risk."
+        "explanation": "Joe (`jdoe`) owns the remote-access systems; the account can reach the server that holds Dana's data, and the business owns that risk."
       },
       {
         "type": "self",
         "prompt": "Write your (a), (b) and (c) answers.",
-        "expected": "(a) vpn-profile-legacy first: unused, unowned, quick and reversible to disable (or kestrel-shared first, as a live exposure). (b) kestrel-shared stays in use until named jump-host accounts work: change its password, limit it to the instrument network, review every use. (c) jdoe and Dana accept in writing (her data, the business's risk); the record names the risk, who accepted it, the reason, conditions and an end date.",
+        "expected": "(a) vpn-profile-legacy first: unused, unowned, quick and reversible to disable (or kestrel-shared first, as a live exposure). (b) kestrel-shared stays in use until named jump-host accounts work: change its password, limit it to the instrument network, review every use. (c) Joe (`jdoe`) and Dana accept in writing (her data, the business's risk); the record names the risk, who accepted it, the reason, conditions and an end date.",
         "explanation": "Not scored. Either order can be right if you can defend it."
       }
     ]

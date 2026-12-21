@@ -20,7 +20,7 @@ verified: 2026-12-10
 
 ## Why this matters
 
-Lessons C.11 to C.15 read settings that live in the directory: access lists, replication rights, templates, Group Policy rights and delegation. This lesson reads two settings that live on the domain controller itself, in one registry key, `HKLM\SYSTEM\CurrentControlSet\Control\Lsa`. Neither shows up in a review of the directory, and both are on attackers' lists of ways to keep a hold on a domain after they've had administrator rights once.
+The lessons from [Attack paths in directory ACLs](lesson:attack-paths-in-directory-acls) to [Delegation settings and the tickets they leave](lesson:delegation-settings-and-the-tickets-they-leave) read settings that live in the directory: access lists, replication rights, templates, Group Policy rights and delegation. This lesson reads two settings that live on the domain controller itself, in one registry key, `HKLM\SYSTEM\CurrentControlSet\Control\Lsa`. Neither shows up in a review of the directory, and both are on attackers' lists of ways to keep a hold on a domain after they've had administrator rights once.
 
 The first decides when the domain controller's **DSRM administrator**, a local account with a password set when the server was promoted, may log on. By default it can't, unless the server is started in a special repair mode. One registry value lets it log on at any time. The second is the list of packages the Local Security Authority (LSA) loads at boot, each **security support provider (SSP)** among them. A DLL on that list runs inside LSASS, where ATT&CK says it can see the passwords of users who sign in. A third technique, **Skeleton Key**, patches LSASS's memory on a domain controller so that one extra password works for every account.
 
@@ -31,14 +31,14 @@ This lesson installs none of them. It plants two inert settings inside a snapsho
 This lesson builds on these:
 
 - The Security log, audit subcategories and reading events with `Get-WinEvent`, from [Windows logging and Sysmon](lesson:windows-logging), and Sysmon's process access and image load events.
-- LSA protection and the `RunAsPPL` value, which you read in [Baselines, updates and server roles](lesson:windows-baselines), and Lesson C.3, which tested what it refuses on the Windows 11 VM.
+- LSA protection and the `RunAsPPL` value, which you read in [Baselines, updates and server roles](lesson:windows-baselines), and [Credential dumping from LSASS](lesson:credential-dumping-from-lsass), which tested what it refuses on the Windows 11 VM.
 - Domain controllers, and why owning one means owning the domain, from [Active Directory structure](lesson:active-directory).
 - Negotiate, Kerberos and NTLM as the packages Windows signs users in with, from [Kerberos and NTLM](lesson:kerberos).
 - Tier 0 and the attacks that end a domain, from [Attacking and defending Active Directory](lesson:ad-attacks).
 
 To run the lab you need the lab domain controller from Mission 11 Part 2. Take a powered-off snapshot of it before you start; restoring it is the undo for everything here. Every block runs on the domain controller in a PowerShell window opened as Administrator, signed in as a domain administrator. The lesson restarts the domain controller twice. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
-The domain controller's one-hour limit from Lesson C.4 applies.
+The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies.
 
 ## What you'll be able to do
 
@@ -101,7 +101,7 @@ OSConfig Security Packages:
   Registry                                No Auditing
 ```
 
-`DsrmAdminLogonBehavior` isn't set, which means the default, 0. `RunAsPPL` is 0: LSA protection is off on this domain controller, unlike the Windows 11 VM in Lesson C.3. The `Security Packages` list holds one entry made of two double-quote characters, which names no DLL. Neither audit subcategory is on, so a change to these values right now would leave no event at all.
+`DsrmAdminLogonBehavior` isn't set, which means the default, 0. `RunAsPPL` is 0: LSA protection is off on this domain controller, unlike the Windows 11 VM in [Credential dumping from LSASS](lesson:credential-dumping-from-lsass). The `Security Packages` list holds one entry made of two double-quote characters, which names no DLL. Neither audit subcategory is on, so a change to these values right now would leave no event at all.
 
 ### Worked example: auditing on, then two plants
 
@@ -218,7 +218,7 @@ The LSA loads its packages into LSASS at boot. The `Lsa` key holds the lists: `S
 
 Microsoft's page for event 4622 says it is logged each time the LSA loads a security package, and recommends checking the names it reports against an allow list. That is the record of what actually loaded, as opposed to what the registry lists.
 
-**Skeleton Key** is the in-memory version. ATT&CK's T1556.001 describes it as a patch to LSASS on a domain controller that lets an injected password authenticate as any domain user, until a reboot clears it from memory. It changes no registry value and survives no restart, so the sweep won't find it. ATT&CK's detection for it looks for unusual access to LSASS on domain controllers, unusual authentication DLLs loaded into it, and registry or file changes, correlated with odd logons afterwards. Its mitigations include multi-factor authentication, privileged account management and privileged process integrity, which T1547.005 describes as running the LSA as a protected process with `RunAsPPL`.
+**Skeleton Key** is the in-memory version. ATT&CK's T1556.001 describes it as a patch to LSASS on a domain controller that lets an injected password authenticate as any domain user, until a reboot clears it from memory. It changes no registry value and survives no restart, so the sweep won't find it. ATT&CK's detection for it looks for unusual access to LSASS on domain controllers, unusual authentication DLLs loaded into it, and registry or file changes, correlated with odd logons afterward. Its mitigations include multi-factor authentication, privileged account management and privileged process integrity, which T1547.005 describes as running the LSA as a protected process with `RunAsPPL`.
 
 ### Worked example: the restart with the plant in place
 
@@ -359,7 +359,7 @@ Three kinds of signal.
 
 - **Changes to the `Lsa` key.** With Audit Registry on and a "Set Value" audit entry on the key, 4657 names the value, old and new contents, the account and the process. The values that matter here are the three package lists, `DsrmAdminLogonBehavior` and `RunAsPPL`. Each change should match a change ticket. Add 4794 for the DSRM password.
 - **What LSASS actually loads.** 4622 at each boot, compared with the allow list. With Sysmon's image load events (Event ID 7, off by default) on domain controllers, a DLL loaded into `lsass.exe` that isn't signed by Microsoft is worth an alert; Microsoft's Sysmon page says the event includes the signature information.
-- **Handles that can change LSASS.** A Skeleton Key needs to write LSASS's memory. Sysmon's process access event (Event ID 10) records who opened LSASS and with which rights. Lesson C.3 filtered on `PROCESS_VM_READ` (0x10) for dumps; a patch needs `PROCESS_VM_OPERATION` (0x8) and `PROCESS_VM_WRITE` (0x20), which Microsoft's access rights page says are what an operation on, or a write to, another process's memory requires. With LSA protection on, such a handle is refused, as Lesson C.3 showed for reads.
+- **Handles that can change LSASS.** A Skeleton Key needs to write LSASS's memory. Sysmon's process access event (Event ID 10) records who opened LSASS and with which rights. [Credential dumping from LSASS](lesson:credential-dumping-from-lsass) filtered on `PROCESS_VM_READ` (0x10) for dumps; a patch needs `PROCESS_VM_OPERATION` (0x8) and `PROCESS_VM_WRITE` (0x20), which Microsoft's access rights page says are what an operation on, or a write to, another process's memory requires. With LSA protection on, such a handle is refused, as [Credential dumping from LSASS](lesson:credential-dumping-from-lsass) showed for reads.
 
 ### Check your understanding
 
@@ -524,7 +524,7 @@ sample  09:20:12 7    quiet
 sample  09:21:40 7    ALERT: LSASS loaded C:\Users\Public\x64\auth.dll (unsigned)
 ```
 
-Success check: every run row raises an alert, the fixes included, and of the samples only the handle with write rights (0x1438) and the unsigned DLL do. The `VBoxService.exe` handle (0x1410) reads memory, which is Lesson C.3's filter, not this one.
+Success check: every run row raises an alert, the fixes included, and of the samples only the handle with write rights (0x1438) and the unsigned DLL do. The `VBoxService.exe` handle (0x1410) reads memory, which is [Credential dumping from LSASS](lesson:credential-dumping-from-lsass)'s filter, not this one.
 
 What to try next: an alert on the fixes is correct, not noise: each must still match a change ticket. Add a column for the ticket and make the filter quiet only for changes that have one.
 

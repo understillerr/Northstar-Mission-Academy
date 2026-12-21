@@ -16,7 +16,7 @@ verified: 2026-12-06
 
 ## Why this matters
 
-Most ways an ordinary account becomes root on a Linux server aren't clever. Someone gave a program the setuid bit, wrote a sudo rule for a script anyone could edit, or pointed a root cron job at a file in a folder another account owns. Lesson 22.4 named the pattern, misconfiguration-based escalation, and reviewed one modeled helper on paper. A tester lists these settings in the first minutes on a host, and so does an attacker. A defender should get there first, with the same list, and fix what it shows.
+Most ways an ordinary account becomes root on a Linux server aren't clever. Someone gave a program the setuid bit, wrote a sudo rule for a script anyone could edit, or pointed a root cron job at a file in a folder another account owns. [Exploitation fundamentals](lesson:exploitation) named the pattern, misconfiguration-based escalation, and reviewed one modeled helper on paper. A tester lists these settings in the first minutes on a host, and so does an attacker. A defender should get there first, with the same list, and fix what it shows.
 
 In this lesson you write a small audit script and run it as root in WSL2 to record what your system looks like now. Then you plant five weak settings by hand for a lab account that can't log in, find all five with the same script, fix them, and prove each fix by running the script again. A first fix that looks complete leaves three findings, and you find out why. Nothing in this lesson runs a planted program or acts as the lab account: the risk of each setting is explained in words. At the end everything you planted is removed, and the last audit matches the first byte for byte.
 
@@ -53,8 +53,8 @@ Root's power reaches other accounts only through things root runs or trusts: a p
 
 The audit in this lesson looks at five kinds of setting:
 
-1. **Setuid and setgid files.** Lesson 3.2's bits: the program runs with its file owner's user ID, or its group, whoever starts it.
-2. **File capabilities.** Lesson 3.6's slices of root's power, stored on a program file and granted when it runs. The `capabilities(7)` manual describes `CAP_DAC_READ_SEARCH` as bypassing file read permission checks and directory read and execute permission checks.
+1. **Setuid and setgid files.** [Users, groups and permissions](lesson:linux-permissions)'s bits: the program runs with its file owner's user ID, or its group, whoever starts it.
+2. **File capabilities.** [Hardening Linux](lesson:linux-hardening)'s slices of root's power, stored on a program file and granted when it runs. The `capabilities(7)` manual describes `CAP_DAC_READ_SEARCH` as bypassing file read permission checks and directory read and execute permission checks.
 3. **sudo rules.** A rule names who may run what, as whom. Ubuntu's `/etc/sudoers` ends with `@includedir /etc/sudoers.d`, and the `sudoers(5)` manual says sudo then reads each file in that folder, skipping names that end in `~` or contain a dot. A file there is a **sudoers drop-in**: a file that sudo reads as part of its policy, so a package or an administrator can add a rule without editing the main file. The manual adds a `NOPASSWD` tag that drops the password prompt for the commands after it.
 4. **System cron jobs.** `/etc/crontab` and the files in `/etc/cron.d` name the account each job runs as. The `cron(8)` manual says Debian's cron reads the files in `/etc/cron.d` in the same format as `/etc/crontab`, user field included, and watches them for changes.
 5. **Service units.** A unit in `/etc/systemd/system` names a program in `ExecStart=`. The `systemd.exec(5)` manual says a system service runs as root unless `User=` names another account.
@@ -293,7 +293,7 @@ UNIT FINDING writable: /etc/systemd/system/m22audit.service (root 666) | /etc/sy
 Five new lines, all FINDING, and the count after them says no baseline line went missing: the audit saw exactly what you changed. Read each as a report would, in words:
 
 - **SETID** `/opt/m22audit/m22-id`: a root-owned setuid program that no package installed. A copy of `id` does nothing harmful, but whoever made it could as easily have copied a program that does. The finding is that nobody can account for it.
-- **CAP** `/opt/m22audit/m22-cat`: every account can run this copy of `cat`, and with `cap_dac_read_search` it reads any file, the password hashes in `/etc/shadow` included, the file Lesson 22.13 never touched. Nobody needs to become root to copy them.
+- **CAP** `/opt/m22audit/m22-cat`: every account can run this copy of `cat`, and with `cap_dac_read_search` it reads any file, the password hashes in `/etc/shadow` included, the file [Password strength on your own hashes](lesson:password-strength-on-your-own-hashes) never touched. Nobody needs to become root to copy them.
 - **SUDO** `/etc/sudoers.d/m22audit`: `m22user` may run the backup script as root with no password, and `m22user` owns the script. Whatever that account writes into it, root runs.
 - **CRON** `/etc/cron.d/m22audit`: root runs the cleanup script at 03:17 every day, and every account may write the script (mode 777). Anyone on the system chooses what root does at 03:17.
 - **UNIT** `/etc/systemd/system/m22audit.service`: every account may edit the unit (mode 666), so anyone can change the program it starts, which runs as root because the unit names no `User=`.
@@ -374,7 +374,7 @@ UNIT OK | /etc/systemd/system/m22audit.service user=root exec=/opt/m22audit/m22-
 0
 ```
 
-`namei -l` shows the chain the finder walked: `/` and `opt` are root's, `m22audit` is `m22user`'s, the script is root's. Write permission on a folder is what lets an account rename or delete the names in it and create new ones (it's why Lesson 3.2 needed the sticky bit to stop that in shared folders), so `m22user` could still have moved the root-owned script aside and put its own file under the same name. After `chown root:root /opt/m22audit` the audit has no FINDING line at all. Three lines are still new since the baseline, now OK: the sudo rule, the cron job and the unit. That's the right result. A sudo rule that lets one account run one root-owned script, in a root-owned folder, is a sound way to hand out one admin task. The problem was never the rule; it was who could change what the rule runs.
+`namei -l` shows the chain the finder walked: `/` and `opt` are root's, `m22audit` is `m22user`'s, the script is root's. Write permission on a folder is what lets an account rename or delete the names in it and create new ones (it's why [Users, groups and permissions](lesson:linux-permissions) needed the sticky bit to stop that in shared folders), so `m22user` could still have moved the root-owned script aside and put its own file under the same name. After `chown root:root /opt/m22audit` the audit has no FINDING line at all. Three lines are still new since the baseline, now OK: the sudo rule, the cron job and the unit. That's the right result. A sudo rule that lets one account run one root-owned script, in a root-owned folder, is a sound way to hand out one admin task. The problem was never the rule; it was who could change what the rule runs.
 
 ### Worked example: remove it all and compare
 
@@ -473,7 +473,7 @@ Expected: a loop like section 4 of `audit.sh`, reading that one file if it exist
 
 Purpose: turn the lesson into what a test report says.
 
-Do: write the CRON finding in the fields of Lesson 22.5's report: a title, the evidence, the impact, and the fix with how you proved it.
+Do: write the CRON finding in the fields of [Proving impact and reporting](lesson:pentest-reporting)'s report: a title, the evidence, the impact, and the fix with how you proved it.
 
 Expected: one finding whose evidence is the FINDING line and the write chain, whose impact says what another account could make root do, and whose proof is the same finder after the fix.
 
@@ -519,4 +519,4 @@ Sources and facts checked as of December 6, 2026.
 - WSL2 Ubuntu 24.04, read on December 6, 2026: the manual pages of `find` (`-xdev`, `-type`, `-perm`, `-printf`, `-print0`), `xargs` (`-0`), `getcap`, `setcap` (`-r`), `capabilities(7)`, `sudo`, `sudoers(5)` (`@includedir`, `NOPASSWD`, shell escapes), `visudo` (`-c`, `-f`), `cron(8)`, `crontab(1)` and `crontab(5)`, `systemd.exec(5)` (`User=`), `systemd.service(5)` (`ExecStart=`), `useradd` (`-M`, `-s`), `passwd` (`-S`, `-l`), `userdel` (`USERGROUPS_ENAB`), `namei` (`-l`), `dpkg-query` (`-S`), `stat` (`-L`, `-c`), `install` (`-d`, `-o`, `-g`, `-m`), `comm` (`-1`, `-2`, `-3`), `cmp`, `getent`, `chmod`, `uniq` (`-c`), `tr` (`-s`), `cut`, `grep` (`-E`, `-o`, `-v`), `sed` (`-E`), `dirname` and `awk`.
 - The Linux man-pages project, [capabilities(7)](https://www.man7.org/linux/man-pages/man7/capabilities.7.html) (man-pages 6.20, read December 21, 2026): `CAP_DAC_READ_SEARCH` and the `security.capability` extended attribute, in the same words as the page installed in WSL2.
 - Ubuntu's `/etc/sudoers` on the course's system (its `@includedir /etc/sudoers.d` line) and `/etc/login.defs` (`USERGROUPS_ENAB yes`), read as root.
-- Lessons 3.2, 3.6 and 22.4 of this course.
+- [Users, groups and permissions](lesson:linux-permissions), [Hardening Linux](lesson:linux-hardening) and [Exploitation fundamentals](lesson:exploitation) of this course.

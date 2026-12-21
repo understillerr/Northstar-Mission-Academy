@@ -92,7 +92,7 @@
         "type": "choice",
         "prompt": "Which handoff line is good enough?",
         "options": [
-          "A-301: ws07 isolated 09:31; Tier 2 (pwalsh) scoping fs01; next check 14:00",
+          "A-301: ws07 isolated 09:31; Tier 2 (`pwalsh`) scoping fs01; next check 14:00",
           "A-301: escalated to Tier 2, see the ticket",
           "A-301: still open, someone is looking at it",
           "A-301: ws07 issue, handled earlier today"
@@ -303,7 +303,7 @@
           "Nobody: disable the task and close the alert"
         ],
         "answer": 0,
-        "explanation": "And preserve the task definition (Lesson 13.2)."
+        "explanation": "And preserve the task definition (the lesson \"Trust zones and management paths\")."
       },
       {
         "type": "self",

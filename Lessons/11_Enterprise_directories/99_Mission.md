@@ -292,7 +292,7 @@ Record each command and its output in your notes as you go, with the time and yo
 
     - With 2 virtual CPUs the VM hung in its firmware before Setup started; VirtualBox's log stopped at a line ending `DXE_AP`. The same log said `HM: HMR3Init: Attempting fall back to NEM: VT-x is not available`: on that computer VirtualBox runs on top of Windows' own hypervisor (WSL2 needs it). Win11-Eval already used 1 CPU there. With 1 CPU the install ran normally.
     - An unattended install writes the password into an answer file. VirtualBox keeps its copy in the VM's folder, and Windows Setup keeps two copies under `C:\Windows\Panther`. On the test server `unattend.xml` there had the password replaced by Setup, but `unattend-original.xml` still held it in plain text. Delete VirtualBox's `Unattended-*` files from the VM folder and that `unattend-original.xml` as soon as Setup finishes. A left-over answer file is a classic place to find a password, and now you know why.
-    - The server's clock fell 7 minutes behind the host within an hour (`Get-Date` printed `12:18:05` when the host read `12:25:26`). Kerberos refuses clocks more than 5 minutes apart by default (Lesson 11.3). Check it before task 12 and after any long pause, and set it with `Set-Date` if needed.
+    - The server's clock fell 7 minutes behind the host within an hour (`Get-Date` printed `12:18:05` when the host read `12:25:26`). Kerberos refuses clocks more than 5 minutes apart by default ([Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3)). Check it before task 12 and after any long pause, and set it with `Set-Date` if needed.
 
     Take a snapshot of the finished, empty server.
 
@@ -398,7 +398,7 @@ Record each command and its output in your notes as you go, with the time and yo
     svc-web           True CN=svc-web,OU=Lab,DC=ad,DC=lab,DC=test
     ```
 
-    Now take the inventory that defenders run first: every account with a service principal name (SPN), because those are the accounts anyone in the domain can request service tickets for (Lesson 11.7). Then require AES for the one you own, and check that the domain controller audits the events you need:
+    Now take the inventory that defenders run first: every account with a service principal name (SPN), because those are the accounts anyone in the domain can request service tickets for ([Attacking and defending Active Directory](11-07_ad-attacks.md) (Lesson 11.7)). Then require AES for the one you own, and check that the domain controller audits the events you need:
 
     **Windows PowerShell**
 
@@ -470,7 +470,7 @@ Record each command and its output in your notes as you go, with the time and yo
     The changes will take effect after you restart the computer NSLAB-WIN11.
     ```
 
-    The SRV record is how a Windows client finds a domain controller (Lesson 11.3); if that query fails, stop and fix DNS, because the join will fail too. On the test run the workstation got `192.168.56.109` from DHCP, and its NAT adapter kept its own public DNS servers. Its computer name is shown as `NSLAB-WIN11` here (the test VM's real name was replaced, as the course does for Windows names), so in the domain it is `NSLAB-WIN11$`. Restart it.
+    The SRV record is how a Windows client finds a domain controller ([Kerberos and NTLM](11-03_kerberos.md) (Lesson 11.3)); if that query fails, stop and fix DNS, because the join will fail too. On the test run the workstation got `192.168.56.109` from DHCP, and its NAT adapter kept its own public DNS servers. Its computer name is shown as `NSLAB-WIN11` here (the test VM's real name was replaced, as the course does for Windows names), so in the domain it is `NSLAB-WIN11$`. Restart it.
 
 13. **Sign in once, then find what it left.** Note the time, then at Win11-Eval's sign-in screen choose **Other user** and sign in as `NSLAB\jlee`. When the desktop appears, run this on the domain controller (elevated) to list the Kerberos events for `jlee`:
 
@@ -501,7 +501,7 @@ Record each command and its output in your notes as you go, with the time and yo
     12:34:18 4769 jlee@AD.LAB.TEST DC01$        192.168.56.109 0x12 0x0
     ```
 
-    One sign-in, seven events. `4768` is the ticket-granting ticket (TGT) request, the password step. Each `4769` is a service ticket bought with that TGT: one for the workstation itself (`NSLAB-WIN11$`), several for services on the domain controller (`DC01$`; the event names the account that runs the service, not which service it was), and one `krbtgt` renewal. `Enc 0x12` is AES256 on every line; Microsoft's 4769 page lists `0x17` as RC4, which is what Lesson 11.7 tells you to hunt for. Rows that share a second can appear in a different order on each run.
+    One sign-in, seven events. `4768` is the ticket-granting ticket (TGT) request, the password step. Each `4769` is a service ticket bought with that TGT: one for the workstation itself (`NSLAB-WIN11$`), several for services on the domain controller (`DC01$`; the event names the account that runs the service, not which service it was), and one `krbtgt` renewal. `Enc 0x12` is AES256 on every line; Microsoft's 4769 page lists `0x17` as RC4, which is what [Attacking and defending Active Directory](11-07_ad-attacks.md) (Lesson 11.7) tells you to hunt for. Rows that share a second can appear in a different order on each run.
 
     Then read the logons. Run the next block elevated on Win11-Eval (the test run used `NSLAB\Administrator`, which is in the workstation's Administrators group after the join), then on the domain controller:
 
@@ -540,7 +540,7 @@ Record each command and its output in your notes as you go, with the time and yo
     12:34:58 AD.LAB.TEST\jlee 3    Kerberos                              -         192.168.56.109
     ```
 
-    Logon type `2` on the workstation is the interactive sign-in at its screen. Type `3` on the domain controller is a network logon: the workstation using jlee's tickets to reach the domain controller's services in the minutes after sign-in. Look at the clocks: the workstation wrote `11:34:20` and the domain controller `12:34:17`. Win11-Eval was set to Pacific time and the domain controller to Arizona. Same moment, two local times; put both in UTC before you build a timeline (Lesson 5.2).
+    Logon type `2` on the workstation is the interactive sign-in at its screen. Type `3` on the domain controller is a network logon: the workstation using Jordan Lee's (`jlee`) tickets to reach the domain controller's services in the minutes after sign-in. Look at the clocks: the workstation wrote `11:34:20` and the domain controller `12:34:17`. Win11-Eval was set to Pacific time and the domain controller to Arizona. Same moment, two local times; put both in UTC before you build a timeline ([DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2)).
 
 14. **Query the directory from Linux, and watch the domain controller refuse the easy way.** In WSL2, install the LDAP and Kerberos clients and give WSL2 a name for the domain controller (WSL2 rewrites `/etc/hosts` when it restarts, so the line may need adding again later). If installing `krb5-user` asks for a default realm, any answer will do: the next block uses its own configuration file. (The test run installed it non-interactively, so the course didn't see those questions.)
 
@@ -551,7 +551,7 @@ Record each command and its output in your notes as you go, with the time and yo
     echo '192.168.56.10 dc01.ad.lab.test dc01' | sudo tee -a /etc/hosts
     ```
 
-    First an anonymous read of the server's root entry, then a simple bind as `jlee` over plain LDAP on port 389. `-W` asks for jlee's password:
+    First an anonymous read of the server's root entry, then a simple bind as `jlee` over plain LDAP on port 389. `-W` asks for Jordan's password:
 
     **Linux**
 
@@ -634,7 +634,7 @@ Record each command and its output in your notes as you go, with the time and yo
     	Ticket server: ldap/dc01.ad.lab.test@AD.LAB.TEST
     ```
 
-    Back on the domain controller, run task 13's two blocks again. These are the new lines for jlee from WSL2. WSL2's traffic reaches the host-only network through Windows, so its address is the host's, `192.168.56.1`:
+    Back on the domain controller, run task 13's two blocks again. These are the new lines for Jordan from WSL2. WSL2's traffic reaches the host-only network through Windows, so its address is the host's, `192.168.56.1`:
 
     ```text
     Time       Id Account          Service      Client         Enc  Status
@@ -676,7 +676,7 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 
 - For Part 2: the server's build notes with the three traps from task 8 and what you did about each; the inventory and audit-policy output from task 11 with your sentence on what the AES change does and doesn't do; the join output from task 12; your own event tables from tasks 13 and 14; and a one-page note for Northstar's security lead that answers: which events prove `jlee` signed in at the workstation and when (in UTC), and what the refused LDAP bind exposed.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-11` in your portfolio repository (a public repository of your own work, described in Lesson 28.3, Building a portfolio). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as Lesson 8.7 taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-11` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 

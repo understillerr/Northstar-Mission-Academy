@@ -92,7 +92,7 @@ ip -n rtr link set rtr1 up; ip -n portal link set portal0 up
 SH
 ```
 
-How the block works: `cat > lab.sh <<'SH'` is a here-document. Every line up to the line `SH` is written into `lab.sh` instead of being run, and the quotes around `SH` stop the shell from changing anything in those lines. Inside the script, `;` separates commands on one line, and `for n in ws rtr portal; do ...; done` repeats the commands once for each name, with `$n` standing for the current one. `ip link add ws0 type veth peer name rtr0` makes a veth pair, two interfaces joined like the ends of a cable, and `ip link set ... netns` moves one end into a host. `ip -n ws` runs an `ip` command inside the `ws` namespace; `ip netns exec ws` runs any program there.
+How the block works: a here-document writes `lab.sh`, and the `for` loop repeats its commands once for each host name. `ip link add ws0 type veth peer name rtr0` makes a veth pair, two interfaces joined like the ends of a cable, and `ip link set ... netns` moves one end into a host. `ip -n ws` runs an `ip` command inside the `ws` namespace; `ip netns exec ws` runs any program there.
 
 Network namespaces normally need root. Every run line below starts with `unshare -rnm`: `-r` gives you a private user namespace where you're "root" only inside it (outside, it's still just you), and `-n` and `-m` give it its own network and its own mounts. The empty tmpfs on `/run` gives `ip netns` a throwaway place to keep the names `ws`, `rtr` and `portal` without touching your real `/run`. `bash -c '...'` runs the quoted commands in a new shell inside the namespace, and `&&` runs each command only if the one before it succeeded. When the command ends, the hosts, links and routes all disappear, so there's nothing to tear down and you can rerun any step. That also means each step rebuilds the lab and repeats any route an earlier step added that it still needs. Rebuilding takes well under a second.
 
@@ -170,7 +170,7 @@ default via 10.20.30.1 dev ws0
 
 10.20.40.0/26 covers 10.20.40.0 to 10.20.40.63, so the portal at .10 now goes to 10.20.30.2. The address .100 is outside that /26, so only the default route matches it. One added line silently redirected traffic for the portal. That's exactly why route changes are a security event: whoever controls the routing table controls the path. The test route vanished with the lab when the command ended.
 
-**Step 4: forwarding and the return path.** Turn forwarding off on the router, then on, and ping the portal each time. `ping` sends a small test message, an ICMP echo request, and waits for an echo reply. ICMP, the Internet Control Message Protocol, carries IP's tests and error reports; Module 5 covers it. `sysctl -w` changes a kernel setting, here `net.ipv4.ip_forward` (0 is off, 1 is on), and prints the new value; `-qw`, used later, does the same quietly. While each ping runs, `tcpdump` records what crosses the router's portal-side link into a file. The next lesson, Capturing and reading packets, teaches capture properly; for now, just read the result. Inside the namespace tcpdump needs `-Z root` to write its file, and the file still ends up owned by you. The `&` after a tcpdump line starts it in the background so the script can go on, `$!` is the process ID of that background job, `kill` stops it and `wait` waits until it has finished writing. `2>/dev/null` throws away tcpdump's status messages. The `grep` keeps only ping's result line, because the timing on the rest changes every run.
+**Step 4: forwarding and the return path.** Turn forwarding off on the router, then on, and ping the portal each time. `ping` sends a small test message, an ICMP echo request, and waits for an echo reply. ICMP, the Internet Control Message Protocol, carries IP's tests and error reports; Module 5 covers it. `sysctl -w` changes a kernel setting, here `net.ipv4.ip_forward` (0 is off, 1 is on), and prints the new value; `-qw`, used later, does the same quietly. While each ping runs, `tcpdump` records what crosses the router's portal-side link into a file. The next lesson, Capturing and reading packets, teaches capture properly; for now, just read the result. Inside the namespace tcpdump needs `-Z root` to write its file, and the file still ends up owned by you. Each capture runs in the background; `kill $!` stops it and `wait` waits until it has finished writing. The `grep` keeps only ping's result line, because the timing on the rest changes every run.
 
 **Linux**
 
@@ -769,7 +769,7 @@ If it differs: if a file is missing or empty, rerun the `nat.sh` line from the N
 
 **Part 4: size a ping for a 1,420-byte link, then hide the answer.**
 
-Purpose: practise the MTU arithmetic, then see a black hole's symptom from the sender's side.
+Purpose: practice the MTU arithmetic, then see a black hole's symptom from the sender's side.
 
 Do: first work out the largest `ping -M do -s` payload that crosses a link with an MTU of 1,420. Then make a copy of the MTU setup with that MTU. `sed 's/mtu 1400/mtu 1420/'` replaces the text `mtu 1400` with `mtu 1420` on each line, and `>` writes the result to a new file. `try4.sh` pings at 1,392 and 1,393 bytes; check that 1,392 is your answer. The first `unshare` line runs it on the plain path, and the second loads the black hole rule from `bh-rules.sh` first.
 

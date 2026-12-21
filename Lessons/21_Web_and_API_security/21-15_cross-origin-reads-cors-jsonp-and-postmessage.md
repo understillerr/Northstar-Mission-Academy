@@ -6,7 +6,7 @@ Module 21: Web and API security · about 140 minutes · status: reviewed · fact
 
 On May 21, 2026, CISA added CVE-2025-34291 to its catalog of vulnerabilities exploited in real attacks. NVD's description of the flaw in Langflow, a platform for building AI workflows, reads like a summary of this lesson's first section: an overly permissive CORS configuration, `allow_origins='*'` with `allow_credentials=True`, combined with a refresh token cookie set to `SameSite=None`, let a malicious web page make cross-origin requests that included the user's credentials. The page could obtain fresh tokens for the victim's session, and Langflow's authenticated endpoints include built-in code execution. NVD scored it 8.8.
 
-[The browser security model](21-01_browser-security.md) (Lesson 21.1) showed the rule that keeps one site from reading another, and the two worst ways to switch it off. Real applications get there by subtler routes: an allowlist that matches too much, an old JSONP endpoint nobody removed, a widget that listens for messages from anyone. This lesson builds each one in Northstar's record service, reads dana's record through it from another page in a real browser, fixes it, and checks what the server and the firewall can see. For two of the three, the honest answer is very little.
+[The browser security model](21-01_browser-security.md) (Lesson 21.1) showed the rule that keeps one site from reading another, and the two worst ways to switch it off. Real applications get there by subtler routes: an allowlist that matches too much, an old JSONP endpoint nobody removed, a widget that listens for messages from anyone. This lesson builds each one in Northstar's record service, reads Dana's (`dana`) record through it from another page in a real browser, fixes it, and checks what the server and the firewall can see. For two of the three, the honest answer is very little.
 
 ## Before you start
 
@@ -14,7 +14,7 @@ On May 21, 2026, CISA added CVE-2025-34291 to its catalog of vulnerabilities exp
 - Recall cross-site scripting, output encoding and Content Security Policy from [Cross-site scripting](21-04_xss.md) (Lesson 21.4).
 - Recall the ModSecurity firewall with the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9).
 - Recall same-site versus cross-site pages, fetch metadata headers and what `SameSite=Lax` withholds from [Redirects, framing and CSRF bypasses](21-14_redirects-framing-and-csrf-bypasses.md) (Lesson 21.14).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from Lesson 21.1. Nothing new is installed. Check them with the fence below; if a command reports `not found` or `No module named`, run Lesson 21.1's install fences first.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1). Nothing new is installed. Check them with the fence below; if a command reports `not found` or `No module named`, run [The browser security model](21-01_browser-security.md) (Lesson 21.1)'s install fences first.
 
 **Linux**
 
@@ -29,7 +29,7 @@ geckodriver 0.37.1 (300705c65d1b 2026-07-17 09:25 +0000)
 Selenium 4.52.0
 ```
 
-- For the firewall example only: ModSecurity and the Core Rule Set from Lesson 21.9. Without them, skip that one block.
+- For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). Without them, skip that one block.
 
 The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3 and the versions above. Session IDs and times differ on every run. The users, records and keys are made up and labeled `FAKE`. Every service listens on `127.0.0.1` only and stops at the end of its block.
 
@@ -44,7 +44,7 @@ The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 
 
 ### The problem
 
-The record service on port 21151 serves dana's record at `/api/records/7` and an internal inventory at `/api/internal`. Its new dashboard runs on port 21152, a different origin, so the service sends CORS headers. jdoe didn't want to list every port while the dashboard moved around, so the code trusts any origin on its own host, and `null` too, "for testing from files". mpatel asks who else that lets in.
+The record service on port 21151 serves Dana's record at `/api/records/7` and an internal inventory at `/api/internal`. Its new dashboard runs on port 21152, a different origin, so the service sends CORS headers. Joe Doe (`jdoe`) didn't want to list every port while the dashboard moved around, so the code trusts any origin on its own host, and `null` too, "for testing from files". Maya Patel (`mpatel`) asks who else that lets in.
 
 ### Two ways to trust too much
 
@@ -53,13 +53,13 @@ The found service's `cors_allowed` does two things that each sound reasonable.
 - **It matches by prefix.** Any origin that starts with `http://127.0.0.1` is allowed. That's every port on the host, and in real deployments it's every page an attacker can host on any of them. A prefix or suffix test on an origin is the same mistake as the redirect checks of the last lesson. OWASP's HTML5 cheat sheet gives its own example: a check for `.owasp.org` that also accepts `owasp.org.attacker.com`.
 - **It allows `null`.** The origin of a sandboxed document, and of `data:` and `file:` documents, is serialized as `null`, and MDN's `Access-Control-Allow-Origin` reference warns that any origin can create a hostile document with a `null` origin, so the value should be avoided. That kind of origin, which the browser won't equate with any other, is an opaque origin, and the request carries `Origin: null`. A **null origin** is that serialized value. A page makes one by putting an `<iframe sandbox="allow-scripts">` around its own script.
 
-The inventory route has no sign-in: jdoe reasoned that only machines on the lab network can reach it. A browser on that network can, though, and a CORS header that lets a page read the answer turns "only on the network" into "anyone whose page a lab user opens".
+The inventory route has no sign-in: Joe reasoned that only machines on the lab network can reach it. A browser on that network can, though, and a CORS header that lets a page read the answer turns "only on the network" into "anyone whose page a lab user opens".
 
 ![A page a lab user opens asks the inventory route, and cors_allowed trusts too much in two ways: a prefix match on http://127.0.0.1 that allows every port on the host, and allowing the null origin that any page can make with a sandboxed iframe. Only on the network becomes anyone whose page a lab user opens.](assets/21-15-trust-too-much.svg)
 
 ### Worked example: who may read
 
-The block makes the lab folder and writes five files. `records_app.py` is the service, `found` or `fixed`. `pages.py` serves three other origins: the dashboard on 21152, a wiki on the same site on 21158, and an attacker's site, opened as `localhost:21159`. `browse.py` signs dana in to the service in a fresh headless Firefox, opens each page it's given, clicks its button if it has one, and prints what the page shows. `reclog.py` prints the service's log with the CORS decision for each request, in the column `allowed`.
+The block makes the lab folder and writes five files. `records_app.py` is the service, `found` or `fixed`. `pages.py` serves three other origins: the dashboard on 21152, a wiki on the same site on 21158, and an attacker's site, opened as `localhost:21159`. `browse.py` signs Dana in to the service in a fresh headless Firefox, opens each page it's given, clicks its button if it has one, and prints what the page shows. `reclog.py` prints the service's log with the CORS decision for each request, in the column `allowed`.
 
 **Linux**
 
@@ -294,7 +294,7 @@ localhost:21159/null                     READ {"hosts": ["build01.lab.test", "ba
 /api/internal                                  -     200  site=cross-site dest=empty origin=null  allowed=null
 ```
 
-The dashboard read the record, as intended. So did the wiki, with dana's `api_key`: the prefix allowed its origin, and because it's on the same site, the `Lax` cookie went with the request. From the attacker's site the read failed for two reasons at once. The origin `http://localhost:21159` doesn't start with `http://127.0.0.1`, and the service saw no session at all (`401`, user `-`). In this Firefox profile, a cross-site `fetch` carried no cookie, and MDN's state partitioning guide explains why: from Firefox 103, cookies in a third-party context are kept in a separate store for each top-level site. The Langflow attack needed a browser that sends the cookie; don't build a defense on any one browser not sending it.
+The dashboard read the record, as intended. So did the wiki, with Dana's `api_key`: the prefix allowed its origin, and because it's on the same site, the `Lax` cookie went with the request. From the attacker's site the read failed for two reasons at once. The origin `http://localhost:21159` doesn't start with `http://127.0.0.1`, and the service saw no session at all (`401`, user `-`). In this Firefox profile, a cross-site `fetch` carried no cookie, and MDN's state partitioning guide explains why: from Firefox 103, cookies in a third-party context are kept in a separate store for each top-level site. The Langflow attack needed a browser that sends the cookie; don't build a defense on any one browser not sending it.
 
 The `null` route needed no cookie. The sandboxed frame on the attacker's site read the internal inventory, because the service answered `null` with `Access-Control-Allow-Origin: null`. The log shows it plainly: origin `null`, `allowed=null`.
 
@@ -330,19 +330,19 @@ localhost:21159/null                     BLOCKED TypeError: NetworkError when at
 /api/internal                                  -     200  site=cross-site dest=empty origin=null  allowed=-
 ```
 
-Only the dashboard read. Notice what the log still shows: the wiki's request reached the service and got a `200` with dana's record in it, and the sandboxed frame got the inventory. The browser threw both answers away because no `Access-Control-Allow-Origin` came back. CORS decides which pages may read; it never decides who may ask. That's why the inventory still needs a sign-in of its own, the subject of [Broken access control](21-03_broken-access-control.md) (Lesson 21.3).
+Only the dashboard read. Notice what the log still shows: the wiki's request reached the service and got a `200` with `dana`'s record in it, and the sandboxed frame got the inventory. The browser threw both answers away because no `Access-Control-Allow-Origin` came back. CORS decides which pages may read; it never decides who may ask. That's why the inventory still needs a sign-in of its own, the subject of [Broken access control](21-03_broken-access-control.md) (Lesson 21.3).
 
 ### Check your understanding
 
-1. The found service trusted every origin that started with `http://127.0.0.1`. Which page read dana's record because of that, and why did her cookie go with the request?
+1. The found service trusted every origin that started with `http://127.0.0.1`. Which page read Dana's record because of that, and why did her cookie go with the request?
 2. Why is allowing `null` worse than it sounds?
-3. After the fix, the service still sent dana's record to the wiki. Why didn't the wiki get to read it?
+3. After the fix, the service still sent Dana's record to the wiki. Why didn't the wiki get to read it?
 
 ## JSONP and a filter that misses
 
 ### The problem
 
-Before the API had CORS, an older version of the dashboard got dana's profile from `/api/me.js?callback=show`. The route is still there, because nothing in the service's own pages uses it any more and nobody remembered it. The service's help page has its own history: it echoes the search term back, so jdoe added a filter that removes `<script>` and a Content Security Policy of `script-src 'self'`, which lets the page run scripts from the service itself and nothing else.
+Before the API had CORS, an older version of the dashboard got Dana's profile from `/api/me.js?callback=show`. The route is still there, because nothing in the service's own pages uses it any more and nobody remembered it. The service's help page has its own history: it echoes the search term back, so Joe added a filter that removes `<script>` and a Content Security Policy of `script-src 'self'`, which lets the page run scripts from the service itself and nothing else.
 
 ### A script that carries data
 
@@ -378,11 +378,11 @@ localhost:21159/jsonp                    STOLE {"signed_in":false}
 /api/me.js?callback=steal                      -     200  site=cross-site dest=script origin=-  allowed=-
 ```
 
-The wiki got dana's whole record, `api_key` included, with no CORS header at all: `allowed=-` in the log. The attacker's site got `{"signed_in":false}`, because the script request was cross-site and carried no cookie. The log marks each request `dest=script`, which is the tell: an API route fetched as a script by a page on another origin.
+The wiki got Dana's whole record, `api_key` included, with no CORS header at all: `allowed=-` in the log. The attacker's site got `{"signed_in":false}`, because the script request was cross-site and carried no cookie. The log marks each request `dest=script`, which is the tell: an API route fetched as a script by a page on another origin.
 
 ### Worked example: past the filter and the policy
 
-The block sends dana's browser to the help page three times, each with a different search term. The first is a plain `<script>` element. The second is the same in capitals. The third is `<SCRIPT src="/api/me.js?callback=document.title=JSON.stringify"></SCRIPT>`: the JSONP route, called with a "function name" that is really an assignment, so the service answers `document.title=JSON.stringify({...})`.
+The block sends Dana's browser to the help page three times, each with a different search term. The first is a plain `<script>` element. The second is the same in capitals. The third is `<SCRIPT src="/api/me.js?callback=document.title=JSON.stringify"></SCRIPT>`: the JSONP route, called with a "function name" that is really an assignment, so the service answers `document.title=JSON.stringify({...})`.
 
 **Linux**
 
@@ -405,7 +405,7 @@ kill $APP; wait 2>/dev/null
 127.0.0.1:21151/help?q=%3CSCRIPT%20src%3 No help found for:  | title: {"record":7,"owner":"dana","title":"soil survey plan (made up)","api_key":"nsk-FAKE-dana-7731"}
 ```
 
-The filter removed the lowercase tag and left its text on the page. It missed the uppercase tag entirely, because HTML tag names don't care about case and the filter does. That one was stopped by the next layer: Content Security Policy blocked the inline script, and the page shows nothing after the colon. The third got past both. The filter didn't see a lowercase tag, and the policy allowed the script because it came from the service's own origin. The title now holds dana's record, written by code the attacker chose, running in the service's origin.
+The filter removed the lowercase tag and left its text on the page. It missed the uppercase tag entirely, because HTML tag names don't care about case and the filter does. That one was stopped by the next layer: Content Security Policy blocked the inline script, and the page shows nothing after the colon. The third got past both. The filter didn't see a lowercase tag, and the policy allowed the script because it came from the service's own origin. The title now holds Dana's record, written by code the attacker chose, running in the service's origin.
 
 ### Worked example: encoding, and no JSONP
 
@@ -437,7 +437,7 @@ The wiki received nothing, and the help page shows the attacker's markup as harm
 
 ### Check your understanding
 
-4. The JSONP route sent no CORS headers. How did the wiki read dana's record anyway?
+4. The JSONP route sent no CORS headers. How did the wiki read Dana's record anyway?
 5. The uppercase inline script got past the filter. What stopped it, and why didn't that layer stop the third search?
 6. Why is removing the JSONP route better than validating the callback name?
 
@@ -445,13 +445,13 @@ The wiki received nothing, and the help page shows the attacker's markup as harm
 
 ### The problem
 
-The service has an inbox widget at `/widget`. The dashboard opens it and sends it text to show with `postMessage`, the browser's way for one window to send a message to another, even across origins. The widget writes each message into the page with `innerHTML`, and jdoe's comment in the code says the risk is handled: any message containing `<script` is ignored.
+The service has an inbox widget at `/widget`. The dashboard opens it and sends it text to show with `postMessage`, the browser's way for one window to send a message to another, even across origins. The widget writes each message into the page with `innerHTML`, and Joe's comment in the code says the risk is handled: any message containing `<script` is ignored.
 
 ### Messages are input
 
 **postMessage** is a browser method that lets a script in one window send data to another window it has a reference to (a frame, a pop-up, or the window that opened it), even when the two have different origins; the receiving window gets a `message` event with the data and the sender's origin. The message never touches a server. MDN's `postMessage` reference is blunt about the receiving side: any window can send a message to any window it can reach, so a listener must check the sender's `origin` first, and failing to do so enables cross-site scripting attacks. On the sending side it warns to name an exact target origin, never `*`, because a malicious site can change the location of the window without your knowledge.
 
-When a message is written into the page as HTML, the result is **DOM-based XSS**: cross-site scripting where the attacker's input reaches a dangerous sink in the page's own JavaScript (here `innerHTML`) without the server ever putting it in a response. jdoe's filter is aimed at the wrong thing. MDN's `innerHTML` reference notes that script elements inserted this way don't run at all, while other markup, such as an `<img>` with an `onerror` handler, does.
+When a message is written into the page as HTML, the result is **DOM-based XSS**: cross-site scripting where the attacker's input reaches a dangerous sink in the page's own JavaScript (here `innerHTML`) without the server ever putting it in a response. Joe's filter is aimed at the wrong thing. MDN's `innerHTML` reference notes that script elements inserted this way don't run at all, while other markup, such as an `<img>` with an `onerror` handler, does.
 
 ### Worked example: a message that reads the record
 
@@ -482,9 +482,9 @@ localhost:21159/popup                    GOT {"record": 7, "owner": "dana", "tit
 /api/records/7                                 dana  200  site=same-origin dest=empty origin=-  allowed=-
 ```
 
-The attacker's page, on another site, now holds dana's record and `api_key`. A new window is a top-level navigation, so dana's `Lax` cookie went with it, and the injected code's `fetch` was same-origin.
+The attacker's page, on another site, now holds Dana's record and `api_key`. A new window is a top-level navigation, so Dana's `Lax` cookie went with it, and the injected code's `fetch` was same-origin.
 
-Read the log from the service's side. The widget was opened from `cross-site`, which is normal for a link from anywhere. Then comes `GET /x`, an image that doesn't exist, from the widget's own page: the injected `<img src=x>` asking for its source. Then `/api/records/7`, `same-origin`, with dana's session, exactly what the dashboard's own request looks like. The message itself, the attack, appears nowhere: it went from one window to another inside the browser. On the server, the only trace of the injection is a stray request for `/x`.
+Read the log from the service's side. The widget was opened from `cross-site`, which is normal for a link from anywhere. Then comes `GET /x`, an image that doesn't exist, from the widget's own page: the injected `<img src=x>` asking for its source. Then `/api/records/7`, `same-origin`, with Dana's session, exactly what the dashboard's own request looks like. The message itself, the attack, appears nowhere: it went from one window to another inside the browser. On the server, the only trace of the injection is a stray request for `/x`.
 
 ### Worked example: check the sender, show text
 
@@ -647,7 +647,7 @@ This exercise takes about 25 minutes. Stand in `~/m21lab/xorigin` for every part
 
 Purpose: see the CORS decision without a browser, and what else the prefix lets in.
 
-Do: ask the found and fixed services for dana's record with three made-up `Origin` values and print the header each sends back. `curl` ignores CORS, so this shows only the service's decision.
+Do: ask the found and fixed services for Dana's record with three made-up `Origin` values and print the header each sends back. `curl` ignores CORS, so this shows only the service's decision.
 
 **Linux**
 
@@ -722,12 +722,12 @@ Do: make a table with one row per attack (the wiki reading record 7, the `null` 
 
 ## Check your answers
 
-1. **The wiki on port 21158.** Its origin starts with `http://127.0.0.1`, so the service named it in `Access-Control-Allow-Origin`. The wiki is on the same site as the service, so `SameSite=Lax` sent dana's cookie with its `fetch`, and the answer was her real record.
+1. **The wiki on port 21158.** Its origin starts with `http://127.0.0.1`, so the service named it in `Access-Control-Allow-Origin`. The wiki is on the same site as the service, so `SameSite=Lax` sent Dana's cookie with its `fetch`, and the answer was her real record.
 2. **Because any page can make one.** A sandboxed frame, a `data:` document or a `file:` document has an opaque origin that is sent as `null`. Allowing `null` doesn't mean "only local testing"; it means any page that puts its script in a sandboxed frame.
 3. **The browser refused it.** The service answered without `Access-Control-Allow-Origin`, so Firefox withheld the response from the wiki's script. The request still reached the service and was answered, which is why the data also needs access control.
-4. **Through a script element, which CORS doesn't govern.** The wiki included `/api/me.js?callback=steal` as a script. The browser ran it with dana's cookie, and the script called the wiki's own `steal` function with the data.
+4. **Through a script element, which CORS doesn't govern.** The wiki included `/api/me.js?callback=steal` as a script. The browser ran it with Dana's cookie, and the script called the wiki's own `steal` function with the data.
 5. **Content Security Policy.** `script-src 'self'` blocks inline script. The third search loaded a script from the service's own origin, which `'self'` allows, and the JSONP route let the attacker write that script's text.
-6. **Removing it closes the route completely.** A callback check has to be right forever, and the route would still hand dana's data to any page that names a valid function. The dashboard no longer needs it, so there's nothing to keep.
+6. **Removing it closes the route completely.** A callback check has to be right forever, and the route would still hand Dana's data to any page that names a valid function. The dashboard no longer needs it, so there's nothing to keep.
 7. **Script elements weren't the danger.** `innerHTML` doesn't run them, and markup such as `<img onerror>` runs code without the word `script`. Filtering one word blocked nothing that mattered.
 8. **The side effects.** The widget opened from `cross-site`, a `GET` for `/x`, a path no page links to, from the widget itself, and then a same-origin API read. The stray image request is the trace of the injected markup.
 9. **The firewall saw only the help page's markup.** The JSONP requests, the CORS reads with an `Origin` header and the widget's page load look ordinary, and the message was never sent over the network at all.
@@ -735,7 +735,7 @@ Do: make a table with one row per attack (the wiki reading record 7, the `null` 
 **Try it answers.**
 
 1. The real run printed the three origins allowed by the found service and only `http://127.0.0.1:21152` by the fixed one. **`http://127.0.0.1.attacker.example` starts with the text `http://127.0.0.1`, and a prefix test reads only text.** It's a different host, in a domain an attacker can register, and the exact match refuses it.
-2. The real run printed two lines: `/api/records/7` for `http://127.0.0.1:21158` and `/api/internal` for `null`. **Both are urgent and both point to the same fix, an exact allowlist.** The first gave dana's record and key to another page with her session. The second gave the internal inventory to any page at all, which also says the inventory needs a sign-in of its own.
+2. The real run printed two lines: `/api/records/7` for `http://127.0.0.1:21158` and `/api/internal` for `null`. **Both are urgent and both point to the same fix, an exact allowlist.** The first gave Dana's record and key to another page with her session. The second gave the internal inventory to any page at all, which also says the inventory needs a sign-in of its own.
 3. **A model table.** The wiki's CORS read: yes; fixed by the exact allowlist; log shows `allowed=http://127.0.0.1:21158`; firewall passed it. The `null` read: yes, with no cookie needed; fixed by the exact allowlist; log shows `origin=null allowed=null`; firewall passed it. The wiki's JSONP page: yes; fixed by removing the route; log shows `dest=script` from `same-site`; firewall passed it. The JSONP search: yes; fixed by output encoding and the removed route; log shows the markup in `q` and a same-origin script request for the route; firewall blocked it. The `postMessage`: yes, from another site; fixed by the origin check and `textContent`; log shows the widget opened from `cross-site`, `GET /x` and a same-origin API read; the firewall never saw the message.
 
 ## Sources and further reading

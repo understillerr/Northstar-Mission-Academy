@@ -7,7 +7,7 @@ concepts:
   - SAST, DAST and SCA
   - Fast code review
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-06
 ---
 
@@ -59,7 +59,7 @@ All code, the Northstar export service, the report viewer and the package invent
 
 ### The problem
 
-jlee's change to Northstar's export service, which is meant to enforce that 1 to 100 limit, is ready for review. The ticket says "tested". Northstar's security gate asks a harder question: tested how, and what would that testing have missed? Three families of tools answer different parts of it.
+Jordan Lee's (`jlee`) change to Northstar's export service, which is meant to enforce that 1 to 100 limit, is ready for review. The ticket says "tested". Northstar's security gate asks a harder question: tested how, and what would that testing have missed? Three families of tools answer different parts of it.
 
 ### Three ways to look at a program
 
@@ -320,11 +320,11 @@ The picture sets the three families side by side, with what each found in this l
 
 ### The problem
 
-jlee's export change came as a diff: a short list of changed lines that a reviewer could read in one sitting. The next request is different. Another team wrote a small report viewer for the portal, and Northstar wants it reviewed before it goes live. There's no diff, the code is new to the reviewer, and there's one day. Reading every file top to bottom spends most of that day on code that can't hurt anyone.
+Jordan's export change came as a diff: a short list of changed lines that a reviewer could read in one sitting. The next request is different. Another team wrote a small report viewer for the portal, and Northstar wants it reviewed before it goes live. There's no diff, the code is new to the reviewer, and there's one day. Reading every file top to bottom spends most of that day on code that can't hurt anyone.
 
 ### White-box review in two passes
 
-**White-box testing** means testing with the source code in hand, so you can see why a program does what it does. Black-box testing works only from outside, through inputs and outputs, as the dynamic test above did. OWASP's Secure Code Review Cheat Sheet calls a review of a whole codebase a baseline review, and a review of one change, like jlee's in [The secure development lifecycle](lesson:secure-sdlc), a diff-based review. A baseline review of unfamiliar code goes faster in two passes.
+**White-box testing** means testing with the source code in hand, so you can see why a program does what it does. Black-box testing works only from outside, through inputs and outputs, as the dynamic test above did. OWASP's Secure Code Review Cheat Sheet calls a review of a whole codebase a baseline review, and a review of one change, like Jordan's in [The secure development lifecycle](lesson:secure-sdlc), a diff-based review. A baseline review of unfamiliar code goes faster in two passes.
 
 The fast pass searches the whole tree for a short list of things that are risky wherever they appear, and keeps every hit. The cheat sheet's own command-line examples use `grep` to look for hard-coded secrets and unsafe functions. Four searches cover what a fast pass is for:
 
@@ -668,7 +668,7 @@ If it differs: an `AssertionError` means `dynamic.py` isn't the worked example's
 
 **Part 4: Write the triage note for `requests 2.31.0`**
 
-Purpose: practise the analyst's decision. The matcher put Northstar's `requests 2.31.0` in the affected range. Your note says what that proves and what it doesn't, what must be checked in the code, and what the fix is.
+Purpose: practice the analyst's decision. The matcher put Northstar's `requests 2.31.0` in the affected range. Your note says what that proves and what it doesn't, what must be checked in the code, and what the fix is.
 
 Do: print the facts you need from the advisory record.
 

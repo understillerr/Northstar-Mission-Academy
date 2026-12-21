@@ -15,15 +15,15 @@
       },
       {
         "type": "choice",
-        "prompt": "jlee is denied manage_users even though the system knows exactly who jlee is. What's doing the denying?",
+        "prompt": "Jordan (`jlee`) is denied manage_users even though the system knows exactly who `jlee` is. What's doing the denying?",
         "options": [
-          "Authentication: jlee's login was not strong enough",
+          "Authentication: `jlee`'s login was not strong enough",
           "Accounting: the audit log blocked the request",
-          "Enrollment: jlee's account was never proofed",
+          "Enrollment: `jlee`'s account was never proofed",
           "Authorization: the identity isn't permitted that action"
         ],
         "answer": 3,
-        "explanation": "Who jlee is was settled already; what an analyst may do is a separate decision."
+        "explanation": "Who `jlee` is was settled already; what an analyst may do is a separate decision."
       },
       {
         "type": "choice",
@@ -47,7 +47,7 @@
           "Only the timestamp, since it shows when"
         ],
         "answer": 0,
-        "explanation": "user comes from authentication and decision from authorization; the full record of who, what, when and outcome is accounting."
+        "explanation": "`user` comes from authentication and decision from authorization; the full record of who, what, when and outcome is accounting."
       },
       {
         "type": "choice",
@@ -101,7 +101,7 @@
       },
       {
         "type": "choice",
-        "prompt": "jlee has a long password and an authenticator app. Why might an attacker go after the password-reset flow instead?",
+        "prompt": "Jordan (`jlee`) has a long password and an authenticator app. Why might an attacker go after the password-reset flow instead?",
         "options": [
           "Reset flows never write anything to the audit log",
           "Resets always disable the authenticator app first",
@@ -165,7 +165,7 @@
       },
       {
         "type": "choice",
-        "prompt": "python3 says can't open file. What's the cause?",
+        "prompt": "The command `python3` says can't open file. What's the cause?",
         "options": [
           "You're in the wrong folder or access.py is missing",
           "The heredoc was only partly pasted into the file",
@@ -179,12 +179,12 @@
     "Part 2: Predict, then test, two new requests": [
       {
         "type": "fill",
-        "prompt": "What decision does the record for jdoe attempting manage_users show?",
+        "prompt": "What decision does the record for `jdoe` attempting manage_users show?",
         "accepted": [
           "allow",
           "allowed"
         ],
-        "explanation": "admin has manage_users."
+        "explanation": "`admin` has manage_users."
       },
       {
         "type": "fill",
@@ -228,7 +228,7 @@
           "2",
           "2 lines"
         ],
-        "explanation": "audit01 reading logs and jlee reading reports."
+        "explanation": "`audit01` reading logs and `jlee` reading reports."
       },
       {
         "type": "fill",
@@ -237,7 +237,7 @@
           "3",
           "3 lines"
         ],
-        "explanation": "audit01 reading reports, mchen managing users, attacker reading reports."
+        "explanation": "`audit01` reading reports, `mchen` managing users, attacker reading reports."
       },
       {
         "type": "choice",
@@ -261,7 +261,7 @@
           "The wc -l count"
         ],
         "answer": 1,
-        "explanation": "print(..., file=sys.stderr) needs the sys module imported."
+        "explanation": "`print(..., file=sys.stderr)` needs the sys module imported."
       }
     ],
     "Part 4: Read the accounting records like an investigator": [
@@ -270,8 +270,8 @@
         "prompt": "Which denied user has null as their role?",
         "options": [
           "audit01",
-          "mchen",
-          "jlee",
+          "`mchen`",
+          "`jlee`",
           "attacker"
         ],
         "answer": 3,
@@ -293,17 +293,17 @@
         "type": "choice",
         "prompt": "Which denied users are real accounts asking for something outside their role?",
         "options": [
-          "attacker and mchen",
+          "attacker and `mchen`",
           "attacker and audit01",
-          "audit01 and mchen",
-          "jlee and audit01"
+          "audit01 and `mchen`",
+          "`jlee` and audit01"
         ],
         "answer": 2,
         "explanation": "Worth a question to them or their manager; a pattern of it is a sign of probing."
       },
       {
         "type": "choice",
-        "prompt": "read_audit.py raises FileNotFoundError. What do you do?",
+        "prompt": "The script `read_audit.py` raises FileNotFoundError. What do you do?",
         "options": [
           "Run Part 3 in this folder first",
           "Rerun the worked example's first block",
@@ -331,10 +331,10 @@
         "type": "choice",
         "prompt": "Which recovery method is strongest?",
         "options": [
-          "C: a saved recovery code plus a code sent to her manager",
-          "B: a reset link sent to her personal email address",
-          "D: calling the help desk with her name, ID and manager",
-          "A: answering her enrollment security question"
+          "C: a saved recovery code plus a code sent to their manager",
+          "B: a reset link sent to their personal email address",
+          "D: calling the help desk with their name, ID and manager",
+          "A: answering their enrollment security question"
         ],
         "answer": 0,
         "explanation": "It needs two random codes obtained by different methods."
@@ -355,10 +355,10 @@
         "type": "choice",
         "prompt": "What must happen after any successful recovery?",
         "options": [
-          "Disable her account until her manager signs off",
-          "Notify jlee through existing contact details and log it",
+          "Disable their account until their manager signs off",
+          "Notify `jlee` through existing contact details and log it",
           "Reset every other user's password as a precaution",
-          "Send her a new security question to set up"
+          "Send them a new security question to set up"
         ],
         "answer": 1,
         "explanation": "So a fraudulent recovery is noticed."

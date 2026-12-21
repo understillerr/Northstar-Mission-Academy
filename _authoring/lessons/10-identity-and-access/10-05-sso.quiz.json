@@ -160,7 +160,7 @@
           "It's registered for a different client"
         ],
         "answer": 3,
-        "explanation": "authorize compares with this client's registered redirect as an exact string."
+        "explanation": "`authorize` compares with this client's registered redirect as an exact string."
       },
       {
         "type": "choice",
@@ -302,7 +302,7 @@
           "SHA-256's preimage resistance"
         ],
         "answer": 3,
-        "explanation": "From Lesson 9.1."
+        "explanation": "From the lesson \"Encoding, hashing and encryption\"."
       },
       {
         "type": "choice",

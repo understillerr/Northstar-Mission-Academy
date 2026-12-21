@@ -1,6 +1,6 @@
 # Lesson 12.1: Social engineering and phishing
 
-Module 12: Threats, attacks and threat modeling · about 95 minutes · status: published · facts checked 2026-11-05
+Module 12: Threats, attacks and threat modeling · about 95 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -81,13 +81,13 @@ On Monday morning, Northstar's help desk (helpdesk@lab.test) receives three repo
 - Levers: familiarity (real vendor, real invoice) and mild urgency.
 - What fails it: a rule that any change of payment details is confirmed by phone, using the number already on file, never one from the email. That is **out-of-band verification**: confirming a request through a separate, already-trusted channel the attacker doesn't control. Email filtering would not have caught this message; the process does.
 
-**Report 2.** jlee receives a text: "Northstar IT: your MFA expires today. Scan the code in the email we sent to keep access." The email contains only a QR code.
+**Report 2.** Jordan Lee (`jlee`) receives a text: "Northstar IT: your MFA expires today. Scan the code in the email we sent to keep access." The email contains only a QR code.
 
 - Channel and type: smishing plus **quishing**. The text adds urgency and points at the email, and the QR code moves the link to a phone.
 - Levers: authority (IT), urgency (today), fear (losing access).
 - What fails it: IT never asks users to renew MFA by link, and staff know that. A passkey-based login would make any captured password useless, and reporting the message lets IT block the destination for everyone.
 
-**Report 3.** The help desk itself gets a call from someone who says he is jdoe from IT, traveling, with a broken phone, and needs his MFA reset right now for a production outage.
+**Report 3.** The help desk itself gets a call from someone who says he is Joe Doe (`jdoe`) from IT, traveling, with a broken phone, and needs his MFA reset right now for a production outage.
 
 - Channel and type: **vishing** with a strong **pretext**.
 - Levers: authority (a colleague in IT), urgency (outage), helpfulness.
@@ -336,7 +336,7 @@ Read it row by row:
 - **R1** looked and sounded like the CFO on video, the Arup pattern, and nobody checked. It's held: a new payment needs a call-back on the number on file.
 - **R2** asks for gift cards, which Northstar never buys on anyone's word. No check fixes that, so the verdict is refuse and report.
 - **R3** was checked, but by calling the number the caller gave (`callback-given`). That number reaches the attacker, so the check doesn't count.
-- **R4** sounded wrong (`looked_real` is `no`), yet it goes ahead: the help desk called jdoe back on the number in the directory, and he really had asked for the reset.
+- **R4** sounded wrong (`looked_real` is `no`), yet it goes ahead: the help desk called Joe back on the number in the directory, and he really had asked for the reset.
 - **R5** is R1 done properly: called back on the number on file and approved by a second person.
 - **R6** asks for a meeting, a low-risk request that needs no check.
 
@@ -375,8 +375,9 @@ This exercise takes about 50 minutes. Every part runs as an ordinary user and ne
 
 **Part 1: Names the skeleton doesn't fix**
 
-- **Purpose:** see which rule handles a name that isn't a skeleton match.
-- **Do:**
+Purpose: see which rule handles a name that isn't a skeleton match.
+
+Do:
 
 **Linux**
 
@@ -393,13 +394,15 @@ lab.tset               lab.tset               SUSPICIOUS (contains the brand)
 l4b.test               l4b.test               SUSPICIOUS (0.88 similar)
 ```
 
-- **Expected:** three lines, one per name, each with a verdict in column 3. For each, write down the verdict and which rule in the script produced it.
-- **If it differs:** `No such file or directory` means you're in the wrong folder or the script is missing; see the start of this section. If a verdict differs from answer 1, compare your `elif` rules with the worked example, including their order.
+Expected: three lines, one per name, each with a verdict in column 3. For each, write down the verdict and which rule in the script produced it.
+
+If it differs: `No such file or directory` means you're in the wrong folder or the script is missing; see the start of this section. If a verdict differs from answer 1, compare your `elif` rules with the worked example, including their order.
 
 **Part 2: A different trusted domain**
 
-- **Purpose:** check that the swaps work for any trusted name, not just `lab.test`.
-- **Do:**
+Purpose: check that the swaps work for any trusted name, not just `lab.test`.
+
+Do:
 
 **Linux**
 
@@ -415,13 +418,15 @@ rnail.test             rnail.test             LOOKALIKE (same skeleton)
 mai1.test              mai1.test              LOOKALIKE (same skeleton)
 ```
 
-- **Expected:** two lines. Explain both verdicts.
-- **If it differs:** if either line says `unrelated` or `SUSPICIOUS`, check the `SWAPS` line in your script against the worked example.
+Expected: two lines. Explain both verdicts.
+
+If it differs: if either line says `unrelated` or `SUSPICIOUS`, check the `SWAPS` line in your script against the worked example.
 
 **Part 3: Decode a new punycode name**
 
-- **Purpose:** find the hidden letter in a name you haven't seen, then confirm the checker catches it.
-- **Do:**
+Purpose: find the hidden letter in a name you haven't seen, then confirm the checker catches it.
+
+Do:
 
 **Linux**
 
@@ -439,13 +444,15 @@ printf 'xn--prtal-jye.test\n' | python3 lookalike.py portal.test
 xn--prtal-jye.test     p\u043ertal.test       LOOKALIKE (same skeleton)
 ```
 
-- **Expected:** a list of code points, then one checker line. Say which character isn't Latin, its code point, which real-looking name it imitates, and which rule flags it.
-- **If it differs:** a `UnicodeError` from the first command means the name was mistyped; copy it again exactly.
+Expected: a list of code points, then one checker line. Say which character isn't Latin, its code point, which real-looking name it imitates, and which rule flags it.
+
+If it differs: a `UnicodeError` from the first command means the name was mistyped; copy it again exactly.
 
 **Part 4: Why both names need a skeleton, and a broken label**
 
-- **Purpose:** see why the script compares the skeleton of the name with the skeleton of the trusted domain, and what happens with a label that isn't valid punycode.
-- **Do:**
+Purpose: see why the script compares the skeleton of the name with the skeleton of the trusted domain, and what happens with a label that isn't valid punycode.
+
+Do:
 
 **Linux**
 
@@ -462,13 +469,15 @@ com.test               com.test               LOOKALIKE (same skeleton)
 xn--zz.test            ?                      SUSPICIOUS (bad punycode)
 ```
 
-- **Expected:** three lines. Explain each verdict, and say what `c0rn.test` would get if the script compared its skeleton with the plain trusted name `corn.test` instead.
-- **If it differs:** a traceback that ends in `UnicodeDecodeError` means your script lacks the `try` and `except UnicodeError` lines; re-run the worked example's first block to recreate it.
+Expected: three lines. Explain each verdict, and say what `c0rn.test` would get if the script compared its skeleton with the plain trusted name `corn.test` instead.
+
+If it differs: a traceback that ends in `UnicodeDecodeError` means your script lacks the `try` and `except UnicodeError` lines; re-run the worked example's first block to recreate it.
 
 **Part 5: Where the name shortcut fails**
 
-- **Purpose:** find a homograph the teaching skeleton misses, and see what still warns you.
-- **Do:**
+Purpose: find a homograph the teaching skeleton misses, and see what still warns you.
+
+Do:
 
 **Linux**
 
@@ -486,13 +495,15 @@ xn--hlp-rdd.test       h\u0435lp.test         SUSPICIOUS (non-ASCII letters)
 CYRILLIC SMALL LETTER IE
 ```
 
-- **Expected:** one checker line, then the Unicode name of the second character. Explain why the verdict isn't `LOOKALIKE`, and what a real tool does differently.
-- **If it differs:** if the second command prints a different name, check that you typed `xn--hlp-rdd` exactly.
+Expected: one checker line, then the Unicode name of the second character. Explain why the verdict isn't `LOOKALIKE`, and what a real tool does differently.
+
+If it differs: if the second command prints a different name, check that you typed `xn--hlp-rdd` exactly.
 
 **Part 6: The defender's decision**
 
-- **Purpose:** turn checker verdicts into actions, the way a mail or security team would.
-- **Do:** these are the sender domains of five messages that reached Northstar staff this week (made-up data). Kestrel Lab Services is Northstar's real vendor, and `kestrel-labservices.example` is the domain in its vendor record. Save and check them:
+Purpose: turn checker verdicts into actions, the way a mail or security team would.
+
+Do: these are the sender domains of five messages that reached Northstar staff this week (made-up data). Kestrel Lab Services is Northstar's real vendor, and `kestrel-labservices.example` is the domain in its vendor record. Save and check them:
 
 **Linux**
 
@@ -519,20 +530,25 @@ lab.test.billing.example lab.test.billing.example SUSPICIOUS (contains the brand
 labtest.example        labtest.example        SUSPICIOUS (contains the brand)
 ```
 
-- **Expected:** five lines; the two long names push their columns out of line, which is normal. For each domain, decide: allow, block at the mail gateway, or investigate first. For each one you block, say what you'd do next, and which verdict is a false positive.
-- **If it differs:** if you get fewer than five lines, check that `week2.txt` has five lines with `cat week2.txt`.
+Expected: five lines; the two long names push their columns out of line, which is normal. For each domain, decide: allow, block at the mail gateway, or investigate first. For each one you block, say what you'd do next, and which verdict is a false positive.
+
+If it differs: if you get fewer than five lines, check that `week2.txt` has five lines with `cat week2.txt`.
 
 **Part 7: Classify a call**
 
-- **Purpose:** practise naming the type, the levers and the control without any tool.
-- **Do:** a caller says he's from Kestrel Lab Services' support team and needs a staff member to read out the code just sent to her phone "to finish the remote maintenance." Name the type, the levers, and one control that would stop it.
-- **Expected:** a type, two or three levers and at least one process or authentication control.
-- **If it differs:** compare with answer 7, and check your control works even if the caller is convincing.
+Purpose: practice naming the type, the levers and the control without any tool.
+
+Do: a caller says he's from Kestrel Lab Services' support team and needs a staff member to read out the code just sent to her phone "to finish the remote maintenance." Name the type, the levers, and one control that would stop it.
+
+Expected: a type, two or three levers and at least one process or authentication control.
+
+If it differs: compare with answer 7, and check your control works even if the caller is convincing.
 
 **Part 8: Two more requests**
 
-- **Purpose:** apply the policy to requests that look checked but aren't checked enough.
-- **Do:** this uses `callcheck.py` and `requests.csv` from the worked example in the deepfake section.
+Purpose: apply the policy to requests that look checked but aren't checked enough.
+
+Do: this uses `callcheck.py` and `requests.csv` from the worked example in the deepfake section.
 
 **Linux**
 
@@ -552,8 +568,9 @@ R7  phone         Kestrel   payment-change HOLD: verify by callback-on-file
 R8  text          CFO       new-payment    HOLD: verified, now needs a second approver
 ```
 
-- **Expected:** two lines. Explain why each request is held, even though R7's caller said the right code word and R8 was called back on the number on file.
-- **If it differs:** `No such file or directory` means `callcheck.py` or `requests.csv` is missing: re-run the first block of the deepfake worked example. A `KeyError` means a row is missing a column; compare `more.csv` with `requests.csv` using `cat`.
+Expected: two lines. Explain why each request is held, even though R7's caller said the right code word and R8 was called back on the number on file.
+
+If it differs: `No such file or directory` means `callcheck.py` or `requests.csv` is missing: re-run the first block of the deepfake worked example. A `KeyError` means a row is missing a column; compare `more.csv` with `requests.csv` using `cat`.
 
 ## Summary
 

@@ -4,7 +4,7 @@
     "Database roles and auditing": [
       {
         "type": "choice",
-        "prompt": "portal_export's SELECT * was refused, but SELECT study, participant, score worked. Which grant explains both?",
+        "prompt": "`portal_export`'s SELECT * was refused, but SELECT study, participant, score worked. Which grant explains both?",
         "options": [
           "SELECT on the whole table, minus email",
           "Membership in the research_read group",
@@ -40,7 +40,7 @@
       },
       {
         "type": "choice",
-        "prompt": "jlee built the table name from two strings inside a DO block. Why did only pgAudit's line name study.responses?",
+        "prompt": "Jordan (`jlee`) built the table name from two strings inside a DO block. Why did only pgAudit's line name study.responses?",
         "options": [
           "pgAudit records what the server read, not the text sent",
           "The statement log drops DO blocks entirely",
@@ -54,12 +54,12 @@
     "Exports and tenant isolation": [
       {
         "type": "choice",
-        "prompt": "After ENABLE ROW LEVEL SECURITY with no policies, jlee saw no rows but dana saw five. Why?",
+        "prompt": "After ENABLE ROW LEVEL SECURITY with no policies, `jlee` saw no rows but `dana` saw five. Why?",
         "options": [
-          "jlee lacks SELECT; dana holds BYPASSRLS",
-          "jlee's group was dropped; dana is a superuser",
-          "Default deny for jlee; dana owns the table and bypasses it",
-          "Row security applies only to group roles, not to dana"
+          "Jordan lacks SELECT; `dana` holds BYPASSRLS",
+          "Jordan's group was dropped; `dana` is a superuser",
+          "Default deny for `jlee`; `dana` owns the table and bypasses it",
+          "Row security applies only to group roles, not to `dana`"
         ],
         "answer": 2,
         "explanation": "Owners bypass row security unless it is forced."
@@ -92,7 +92,7 @@
     "DLP and movement": [
       {
         "type": "choice",
-        "prompt": "m3 removed one row from the export. Which detector missed it and which caught it?",
+        "prompt": "`m3` removed one row from the export. Which detector missed it and which caught it?",
         "options": [
           "Exact data match missed; fingerprint caught it",
           "Fingerprint missed; exact data match caught it",
@@ -104,7 +104,7 @@
       },
       {
         "type": "choice",
-        "prompt": "m5 passed as ALLOW. Which control would still have limited the damage?",
+        "prompt": "`m5` passed as ALLOW. Which control would still have limited the damage?",
         "options": [
           "The column grant and row security on the export",
           "The DLP pattern detector's keyword list",
@@ -116,7 +116,7 @@
       },
       {
         "type": "choice",
-        "prompt": "m6 tripped the pattern detector but not exact data match. Why?",
+        "prompt": "`m6` tripped the pattern detector but not exact data match. Why?",
         "options": [
           "Its IDs were encoded in base64 before sending",
           "Its dummy IDs look right but are not in the hashed list",
@@ -210,7 +210,7 @@
     "Part 4: Decide on a requested grant": [
       {
         "type": "choice",
-        "prompt": "What should dana answer to GRANT SELECT ON study.responses TO portal_export?",
+        "prompt": "What should `dana` answer to GRANT SELECT ON study.responses TO portal_export?",
         "options": [
           "Yes: a table grant is what pg_dump needs",
           "Yes, if email is revoked right after it",
@@ -222,8 +222,8 @@
       },
       {
         "type": "self",
-        "prompt": "Write dana's reply in three to five sentences.",
-        "expected": "No. A table-wide SELECT would add the email column, and a later column revoke could not take it back, because a column-level revoke leaves a table-level grant in place. It would not fix pg_dump either: portal_export does not bypass row security, and pg_dump turns row security off by default, so it would still stop with the row-level security error dana got. Keep the three-column grant and export with the approved \\copy query and its manifest, as the S1 export did.",
+        "prompt": "Write `dana`'s reply in three to five sentences.",
+        "expected": "No. A table-wide SELECT would add the email column, and a later column revoke could not take it back, because a column-level revoke leaves a table-level grant in place. It would not fix pg_dump either: portal_export does not bypass row security, and pg_dump turns row security off by default, so it would still stop with the row-level security error `dana` got. Keep the three-column grant and export with the approved \\copy query and its manifest, as the S1 export did.",
         "explanation": "Refuses, names the email column and the row security error, and offers the controlled export."
       }
     ]

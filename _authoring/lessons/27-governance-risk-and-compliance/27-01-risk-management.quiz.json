@@ -24,7 +24,7 @@
           "It is above the line: the owner must add mitigation or get a documented, time-limited acceptance"
         ],
         "answer": 3,
-        "explanation": "Above tolerance means action or a decision is required. dana, as risk owner, chooses."
+        "explanation": "Above tolerance means action or a decision is required. Dana (`dana`), as risk owner, chooses."
       },
       {
         "type": "choice",
@@ -109,7 +109,7 @@
           "Service accounts cannot hold exceptions under Northstar's standard"
         ],
         "answer": 2,
-        "explanation": "Fix it by rotating the password and restricting the account, or by making a new, dated exception decision with pwalsh's approval."
+        "explanation": "Fix it by rotating the password and restricting the account, or by making a new, dated exception decision with `pwalsh`'s approval."
       },
       {
         "type": "choice",
@@ -121,7 +121,7 @@
           "Two systems: the BIA rated arctic-seq, the register rated lims-samples"
         ],
         "answer": 0,
-        "explanation": "The board should see 4 for impact, backed by dana's BIA, which puts R-04's residual score at 12."
+        "explanation": "The board should see 4 for impact, backed by `dana`'s BIA, which puts R-04's residual score at 12."
       },
       {
         "type": "choice",
@@ -129,7 +129,7 @@
         "options": [
           "It expired before it was approved, so its dates are reversed",
           "It links to a risk that has no owner in the register",
-          "jdoe both requested and approved it, and it names no compensating control",
+          "Joe both requested and approved it, and it names no compensating control",
           "It covers more than one asset, which the rules do not allow"
         ],
         "answer": 2,
@@ -167,7 +167,7 @@
         "type": "choice",
         "prompt": "PE-2026-11 has also passed its date. Why is it not counted as a new expiry?",
         "options": [
-          "It was renewed on February 28 by jdoe",
+          "It was renewed on February 28 by `jdoe`",
           "It was never valid, so it stays INVALID",
           "Expired exceptions for apps are not counted",
           "Its date is after March 1, so it is still valid"
@@ -199,7 +199,7 @@
           "No: it costs more per year than accepting"
         ],
         "answer": 1,
-        "explanation": "$5,000 more premium for the $14,000 policy takes about $89,000 off the middle year."
+        "explanation": "Spending $5,000 more premium for the $14,000 policy takes about $89,000 off the middle year."
       },
       {
         "type": "choice",
@@ -243,8 +243,8 @@
     "Part 4: Renew or refuse the portal admin exception": [
       {
         "type": "self",
-        "prompt": "As pwalsh on February 15, write three or four sentences that renew or refuse PE-2027-01.",
-        "expected": "I approve PE-2027-02 for the portal01 admin accounts until April 30, 2027. SMS codes are not phishing-resistant, so the real protection is that admin logins come only from the IT VLAN. It links to R-01, owned by pwalsh, whose residual score of 16 stays above tolerance until the hardware keys are in use. If the keys are not in use by April 30, the exception ends and the decision goes to the audit committee. (Refusing is also sound if you say what replaces it.)",
+        "prompt": "As `pwalsh` on February 15, write three or four sentences that renew or refuse PE-2027-01.",
+        "expected": "I approve PE-2027-02 for the portal01 admin accounts until April 30, 2027. SMS codes are not phishing-resistant, so the real protection is that admin logins come only from the IT VLAN. It links to R-01, owned by `pwalsh`, whose residual score of 16 stays above tolerance until the hardware keys are in use. If the keys are not in use by April 30, the exception ends and the decision goes to the audit committee. (Refusing is also sound if you say what replaces it.)",
         "explanation": "Name the decision, the compensating control, the new expiry and the linked risk with its owner."
       },
       {
@@ -276,7 +276,7 @@
       {
         "type": "self",
         "prompt": "Write three sentences about R-04 for the audit committee.",
-        "expected": "R-04, research data exported without approval, is rated 12 after dana's impact review, above the board's tolerance of 8 for research data. dana estimates a disclosure from lims-samples would likely cost $120,000 and could cost $300,000. As risk owner she asks the committee to choose between funding more mitigation and a documented, time-limited acceptance; whether any notification duty would apply is a question for rmorales, Northstar's counsel.",
+        "expected": "R-04, research data exported without approval, is rated 12 after `dana`'s impact review, above the board's tolerance of 8 for research data. Dana (`dana`) estimates a disclosure from lims-samples would likely cost $120,000 and could cost $300,000. As risk owner she asks the committee to choose between funding more mitigation and a documented, time-limited acceptance; whether any notification duty would apply is a question for `rmorales`, Northstar's counsel.",
         "explanation": "Every number traces to an output in the lesson."
       },
       {
@@ -289,7 +289,7 @@
           "8, at the tolerance of 8"
         ],
         "answer": 0,
-        "explanation": "Impact 4 from dana's BIA replaces the register's 3."
+        "explanation": "Impact 4 from `dana`'s BIA replaces the register's 3."
       },
       {
         "type": "choice",
@@ -297,8 +297,8 @@
         "options": [
           "That a notification duty applies to every research data disclosure",
           "That no law applies because the data is FAKE scenario data",
-          "That dana, as risk owner, decides which laws apply",
-          "Nothing itself; say the question is for rmorales, Northstar's counsel"
+          "That `dana`, as risk owner, decides which laws apply",
+          "Nothing itself; say the question is for `rmorales`, Northstar's counsel"
         ],
         "answer": 3,
         "explanation": "Name who answers the legal question rather than answering it."

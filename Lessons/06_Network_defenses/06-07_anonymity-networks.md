@@ -141,7 +141,7 @@ ExitAddress 171.25.193.25 2026-12-03 01:19:16
 
 That's the size of the network on the day this lesson was prepared, and it already holds the lesson's main point. `most_common(6)` stops before the `Exit` flag; counting it in the same file gave 2,835 relays, fewer than a third of those running, and about 1,300 addresses are on the exit list, while about half the relays can serve as a guard. A list of exits tells you about connections coming *in* from Tor. It says almost nothing about a Tor client *inside* your network, because that client connects to a guard.
 
-Now look at a Tor client from the outside. This block starts `tor` as your account with a private configuration: its data stays in the lesson folder, it accepts local programs only on 127.0.0.1 port 9250, and it logs to a file. It waits until Tor reports that it has bootstrapped (downloaded the consensus and built a circuit), lists the TCP connections that belong to the `tor` process with `ss` (Lesson 3.6), looks each remote address up, and stops Tor. Nothing is sent through the circuit. Skip it on a network where you don't have permission.
+Now look at a Tor client from the outside. This block starts `tor` as your account with a private configuration: its data stays in the lesson folder, it accepts local programs only on 127.0.0.1 port 9250, and it logs to a file. It waits until Tor reports that it has bootstrapped (downloaded the consensus and built a circuit), lists the TCP connections that belong to the `tor` process with `ss` ([Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6)), looks each remote address up, and stops Tor. Nothing is sent through the circuit. Skip it on a network where you don't have permission.
 
 **Linux**
 
@@ -190,7 +190,7 @@ Read it the way a firewall would. In this run the client held four TLS connectio
 
 ### The problem
 
-The forward proxy in Lesson 6.2 speaks HTTP: the client sends it a URL or a `CONNECT` request. Plenty of programs don't speak HTTP at all, such as SSH clients, database clients and mail clients. They need a proxy that relays any TCP connection without caring what's inside. That's SOCKS, and it's also how local programs hand their connections to a Tor client. A defender meets SOCKS in three places: a sanctioned proxy, a Tor client on a workstation, and an attacker relaying tools through a machine they've taken over.
+The forward proxy in [Proxies and load balancers](06-02_proxies.md) (Lesson 6.2) speaks HTTP: the client sends it a URL or a `CONNECT` request. Plenty of programs don't speak HTTP at all, such as SSH clients, database clients and mail clients. They need a proxy that relays any TCP connection without caring what's inside. That's SOCKS, and it's also how local programs hand their connections to a Tor client. A defender meets SOCKS in three places: a sanctioned proxy, a Tor client on a workstation, and an attacker relaying tools through a machine they've taken over.
 
 ### SOCKS5 on the wire
 
@@ -209,7 +209,7 @@ After that the proxy copies bytes. SOCKS5 adds no encryption of its own: whateve
 
 To see every byte, you'll run a small teaching proxy, `socks5.py`, written for this lesson. It does only the no-authentication method and CONNECT, logs one line per request, and makes its outgoing connections from a second loopback address, 127.0.0.5, so the web server's log can tell the proxy apart from a direct client. It isn't for production use.
 
-The lab needs two names. `portal.lab.test` is in the hosts file the client uses, so the client can look it up. `files.lab.test` is only in the proxy's own hosts file, standing in for a name that only the far side can resolve, such as an internal name behind a company proxy or a `.onion` address behind a Tor client. `lab.sh` runs inside a private network and mount namespace (`unshare`, from Lesson 3.8), starts the website and the proxy (the proxy in a second mount namespace with its own hosts file), captures the proxy's port on the loopback interface, runs the command you give it, and stops everything. `fetch4.sh` fetches the page four ways.
+The lab needs two names. `portal.lab.test` is in the hosts file the client uses, so the client can look it up. `files.lab.test` is only in the proxy's own hosts file, standing in for a name that only the far side can resolve, such as an internal name behind a company proxy or a `.onion` address behind a Tor client. `lab.sh` runs inside a private network and mount namespace (`unshare`, from [Storage, kernel, network and services](../03_Linux_fundamentals/03-08_linux-system.md) (Lesson 3.8)), starts the website and the proxy (the proxy in a second mount namespace with its own hosts file), captures the proxy's port on the loopback interface, runs the command you give it, and stops everything. `fetch4.sh` fetches the page four ways.
 
 **Linux**
 
@@ -333,7 +333,7 @@ website, proxy and capture stopped
 127.0.0.5 - - [02/Dec/2026 19:30:36] "GET / HTTP/1.1" 200 -
 ```
 
-Three things to notice. The website logged the direct request from 127.0.0.1 and both proxied requests from 127.0.0.5: the destination of a proxied connection sees only the proxy, exactly as with the HTTP proxy in Lesson 6.2. The proxy's log, though, knows the real client, the destination and the time, which is why a sanctioned proxy's logs are evidence and an attacker's proxy is something to find. And the proxied requests differ. With `--socks5`, `curl` looked the name up itself first: for `portal.lab.test` it sent the address 127.0.0.1 (`type=ipv4`), and for `files.lab.test`, a name only the proxy knows, it failed before the proxy was ever asked. With `--socks5-hostname` it sent the name (`type=name`), and the proxy did the lookup.
+Three things to notice. The website logged the direct request from 127.0.0.1 and both proxied requests from 127.0.0.5: the destination of a proxied connection sees only the proxy, exactly as with the HTTP proxy in [Proxies and load balancers](06-02_proxies.md) (Lesson 6.2). The proxy's log, though, knows the real client, the destination and the time, which is why a sanctioned proxy's logs are evidence and an attacker's proxy is something to find. And the proxied requests differ. With `--socks5`, `curl` looked the name up itself first: for `portal.lab.test` it sent the address 127.0.0.1 (`type=ipv4`), and for `files.lab.test`, a name only the proxy knows, it failed before the proxy was ever asked. With `--socks5-hostname` it sent the name (`type=name`), and the proxy did the lookup.
 
 Now read the same exchange from the capture, the way a sensor would. `tshark` decodes SOCKS on port 1080 by default:
 
@@ -397,7 +397,7 @@ website, proxy and capture stopped
 127.0.0.5 - - [02/Dec/2026 19:30:39] "GET / HTTP/1.1" 200 -
 ```
 
-`curl` had no proxy option, yet both requests went through the proxy, and the website again saw only 127.0.0.5. `files.lab.test` reached the proxy as a name, as `proxy_dns` promises. `portal.lab.test` didn't: it's in the client's `/etc/hosts`, so proxychains looked it up locally and sent the address. A tool configured "not to leak" still made a local lookup, and only the capture or the proxy's log shows which happened. Now give both captures to Zeek, as Lesson 6.6 did with your home capture. Zeek's SOCKS analyzer is registered for port 1080, so it writes a `socks.log` alongside `conn.log`, and because it follows the bytes after the handshake, it decodes the HTTP inside as well:
+`curl` had no proxy option, yet both requests went through the proxy, and the website again saw only 127.0.0.5. `files.lab.test` reached the proxy as a name, as `proxy_dns` promises. `portal.lab.test` didn't: it's in the client's `/etc/hosts`, so proxychains looked it up locally and sent the address. A tool configured "not to leak" still made a local lookup, and only the capture or the proxy's log shows which happened. Now give both captures to Zeek, as [Intrusion detection and prevention](06-06_ids-ips.md) (Lesson 6.6) did with your home capture. Zeek's SOCKS analyzer is registered for port 1080, so it writes a `socks.log` alongside `conn.log`, and because it follows the bytes after the handshake, it decodes the HTTP inside as well:
 
 **Linux**
 
@@ -450,7 +450,7 @@ Dana now knows what Tor and SOCKS look like up close. The firewall, Zeek and the
 | A SOCKS proxy | `conn.log`, Zeek `socks.log`, a capture on the client's side | The SOCKS handshake; port 1080 by convention | Nothing on the client's side unless the payload is encrypted |
 | A VPN tunnel | `conn.log`, flow records | UDP 500 and 4500 (IPsec key exchange and NAT traversal) or 1194 (OpenVPN) in `/etc/services`; WireGuard on a UDP port the admin picks (51820 in WireGuard's own quickstart); one long flow carrying most of a host's bytes | Everything inside the tunnel |
 
-Ports are hints, not proof: anything can run on any port. In the relay list you downloaded, 443, the port most networks allow out for HTTPS, was the commonest relay port, just ahead of 9001. Durations and volumes come from connection logs and flow records; Lesson 17.8 builds flow records from a capture and shows what they keep.
+Ports are hints, not proof: anything can run on any port. In the relay list you downloaded, 443, the port most networks allow out for HTTPS, was the commonest relay port, just ahead of 9001. Durations and volumes come from connection logs and flow records; [Security in captures](../17_Digital_forensics/17-08_capture-security.md) (Lesson 17.8) builds flow records from a capture and shows what they keep.
 
 ### What the lists can and can't tell you
 
@@ -458,7 +458,7 @@ The exit list answers one question well: did this connection to my service come 
 
 The relay list answers a different question: is this internal host talking to the Tor network? Most relays aren't exits, so you need the full relay list for this, and it still misses Tor bridges, which aren't published.
 
-Both lists go stale. The consensus is rebuilt every hour, relays join and leave, and the Tor Project's own advice to services is that exit policies and the relay list change, so any block has to be kept up to date. Download them on a schedule (Lesson 3.7's cron), not once.
+Both lists go stale. The consensus is rebuilt every hour, relays join and leave, and the Tor Project's own advice to services is that exit policies and the relay list change, so any block has to be kept up to date. Download them on a schedule ([Shell environment, scheduling and archives](../03_Linux_fundamentals/03-07_linux-ops.md) (Lesson 3.7)'s cron), not once.
 
 ### Worked example: labeling a night of connections
 
@@ -548,9 +548,9 @@ There's no single right answer, but there is a right way to decide: separate the
 
 **Inbound: people reaching your services through Tor.** The Tor Project's guidance for services is worth reading before blocking: many Tor users are ordinary people protecting their privacy or getting past a restrictive local network, a ban loses all of them, and you usually notice only the abusive few. It suggests alternatives: allow reading but require a sign-in for actions, or treat Tor users as anonymous. If you do block, block only exits whose policies allow your port, and keep the list current. For Northstar's portal, a sensible policy is to alert on sign-in failures from exit addresses, rate-limit failures per account, and require multi-factor authentication on every sign-in anyway, so that sprayed passwords are useless whatever network they come from. A full block makes sense for a service with no legitimate anonymous users, such as an administrative interface, and that interface shouldn't be reachable from the internet at all.
 
-**Outbound: Tor clients and personal proxies inside your network.** This is a question of acceptable use, which the organization decides, not the analyst. Detection is the relay list plus a check of the host. Blocking public relay addresses at the egress firewall stops ordinary Tor clients, but Tor bridges and pluggable transports get past it, so a block on its own is weak. The stronger controls are the ones from earlier lessons: default-deny egress (Lesson 6.1), web traffic only through the forward proxy with an allowlist where possible (Lesson 6.2), and control over what software can run on managed machines. A common, defensible policy is: alert on connections to relays, ask the host's owner, and treat an unexplained Tor client on a server as an incident.
+**Outbound: Tor clients and personal proxies inside your network.** This is a question of acceptable use, which the organization decides, not the analyst. Detection is the relay list plus a check of the host. Blocking public relay addresses at the egress firewall stops ordinary Tor clients, but Tor bridges and pluggable transports get past it, so a block on its own is weak. The stronger controls are the ones from earlier lessons: default-deny egress ([Firewalls](06-01_firewalls.md) (Lesson 6.1)), web traffic only through the forward proxy with an allowlist where possible ([Proxies and load balancers](06-02_proxies.md) (Lesson 6.2)), and control over what software can run on managed machines. A common, defensible policy is: alert on connections to relays, ask the host's owner, and treat an unexplained Tor client on a server as an incident.
 
-**VPNs.** Your own remote-access VPN is allowed by definition (Lesson 6.3). A personal VPN on a work laptop is the same decision as an outbound proxy: everything inside the tunnel bypasses your proxy, your DNS logs and your sensors, so many organizations forbid it on managed machines and alert on the long UDP flows it leaves.
+**VPNs.** Your own remote-access VPN is allowed by definition ([VPNs and tunnels](06-03_vpns.md) (Lesson 6.3)). A personal VPN on a work laptop is the same decision as an outbound proxy: everything inside the tunnel bypasses your proxy, your DNS logs and your sensors, so many organizations forbid it on managed machines and alert on the long UDP flows it leaves.
 
 ### Check your understanding
 
@@ -620,7 +620,7 @@ If it differs: if the last command prints nothing, run it without `-T fields` an
 
 **Part 3: Label one more night.**
 
-Purpose: practise the decision, not just the label.
+Purpose: practice the decision, not just the label.
 
 Do: add three lines to `gen.py`'s `rows` list before rerunning `python3 gen.py && python3 check.py`: a connection from `exits[3]` to the portal at 03:00, one from `10.20.30.76` to `guard('9001')` at 23:00 lasting 20000 seconds, and one from `10.20.30.77` to `198.51.100.50` on UDP 1194 at 10:00 lasting 9000 seconds. Copy one of the existing lines and change the values.
 

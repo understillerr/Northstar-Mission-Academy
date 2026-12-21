@@ -301,12 +301,12 @@
     "Part 7: Rotate the pseudonymization key": [
       {
         "type": "fill",
-        "prompt": "Under either key, how many times does jlee's pseudonym appear?",
+        "prompt": "Under either key, how many times does `jlee`'s pseudonym appear?",
         "accepted": [
           "2",
           "two"
         ],
-        "explanation": "jlee appears twice either way."
+        "explanation": "Jordan (`jlee`) appears twice either way."
       },
       {
         "type": "choice",
@@ -318,7 +318,7 @@
           "Pseudonyms change completely; within one key they stay consistent"
         ],
         "answer": 3,
-        "explanation": "other.key gave u_5914045916 and u_b2d1fbf539; pseudo.key gave u_86bb369577 and u_912a962ef9."
+        "explanation": "The file `other.key` gave u_5914045916 and u_b2d1fbf539; pseudo.key gave u_86bb369577 and u_912a962ef9."
       },
       {
         "type": "choice",
@@ -344,7 +344,7 @@
           "The full client IP address"
         ],
         "answer": 0,
-        "explanation": "scrub.py didn't know the name api_key."
+        "explanation": "The script `scrub.py` didn't know the name api_key."
       },
       {
         "type": "choice",
@@ -408,7 +408,7 @@
         "type": "choice",
         "prompt": "(a) Pass it on for investigation, or close it?",
         "options": [
-          "Pass it on: export then upload of arctic.zip is the Lesson 12.4 pattern",
+          "Pass it on: export then upload of arctic.zip is the the lesson \"Insiders and third parties\" pattern",
           "Close it: uploads to share.example are routine",
           "Close it: a /24 address can't identify a host",
           "Pass it on only if Sysmon shows a malicious process"
@@ -455,7 +455,7 @@
           "3",
           "three"
         ],
-        "explanation": "payload.exe, cmd.exe and the registry event."
+        "explanation": "The file `payload.exe`, cmd.exe and the registry event."
       },
       {
         "type": "choice",
@@ -558,7 +558,7 @@
           "At PING.EXE, the last child"
         ],
         "answer": 2,
-        "explanation": "pid 4228 C:\\Windows\\explorer.exe."
+        "explanation": "`pid 4228 C:\\Windows\\explorer.exe`."
       },
       {
         "type": "self",

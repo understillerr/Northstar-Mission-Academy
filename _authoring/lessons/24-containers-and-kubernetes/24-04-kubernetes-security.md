@@ -9,7 +9,7 @@ concepts:
   - Secrets, images and provenance
   - Auditing, runtime visibility and upgrades
 minutes: 100
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -21,7 +21,7 @@ On February 20, 2018, BleepingComputer reported what the cloud security firm Red
 
 Look at how many separate controls would each have changed that story. Authentication on the console. A credential that should never have been sitting in a pod. Network rules about what the cluster could reach. Logs that someone reviewed. Each is ordinary cluster operations, not exotic defense. This lesson covers the controls that sit around running workloads: what traffic is allowed, what is allowed to start, how secrets and images are trusted, and how you find out what happened and keep the cluster supported.
 
-portal-export has a reviewed image, hardened run settings and a scoped service account. Before it joins the shared cluster, pwalsh wants the cluster-level answers too.
+portal-export has a reviewed image, hardened run settings and a scoped service account. Before it joins the shared cluster, Pat Walsh (`pwalsh`) wants the cluster-level answers too.
 
 ## Before you start
 
@@ -56,7 +56,7 @@ Everything here is made up and labeled FAKE, including the audit events, which a
 
 ### The problem
 
-After the Lesson 24.3 review, portal-export's service account can no longer read dana's secrets. But a compromised portal-export Pod can still open a network connection to `research-db` on port 5432 and try the password it found somewhere else. RBAC controls the Kubernetes API. It says nothing about traffic between Pods. And nothing yet stops the next deployment from coming back with `runAsUser: 0`.
+After the [Kubernetes objects and access](lesson:kubernetes-basics) review, portal-export's service account can no longer read Dana's (`dana`) secrets. But a compromised portal-export Pod can still open a network connection to `research-db` on port 5432 and try the password it found somewhere else. RBAC controls the Kubernetes API. It says nothing about traffic between Pods. And nothing yet stops the next deployment from coming back with `runAsUser: 0`.
 
 ### Network policies
 
@@ -66,7 +66,7 @@ There is an operational catch: a NetworkPolicy does nothing unless the cluster's
 
 ### Worked example: default deny for research
 
-dana wrote two policies for the `research` namespace. `default-deny-ingress` selects every Pod (an empty selector) and allows nothing, which isolates them all. `api-from-portal` then allows Pods in namespaces labeled `team: portal` to reach `research-api` on 8443. `netpol.py` evaluates a stated subset of the rules over every pod pair, first without policies and then with them. `itertools.permutations(pods, 2)` gives every ordered pair of two different Pods, and a connection counts as allowed only if the source may send it (egress) and the destination may receive it (ingress), as in a real cluster. Two shortcuts differ from Kubernetes. When a policy leaves out `policyTypes`, the script assumes Ingress only, while Kubernetes also adds Egress if the policy has egress rules; dana's policies set `policyTypes`, so this run is not affected. And it checks only the Pod pairs in `cluster.yaml`, so traffic from outside the cluster and DNS are not modeled.
+Dana wrote two policies for the `research` namespace. `default-deny-ingress` selects every Pod (an empty selector) and allows nothing, which isolates them all. `api-from-portal` then allows Pods in namespaces labeled `team: portal` to reach `research-api` on 8443. `netpol.py` evaluates a stated subset of the rules over every pod pair, first without policies and then with them. `itertools.permutations(pods, 2)` gives every ordered pair of two different Pods, and a connection counts as allowed only if the source may send it (egress) and the destination may receive it (ingress), as in a real cluster. Two shortcuts differ from Kubernetes. When a policy leaves out `policyTypes`, the script assumes Ingress only, while Kubernetes also adds Egress if the policy has egress rules; Dana's policies set `policyTypes`, so this run is not affected. And it checks only the Pod pairs in `cluster.yaml`, so traffic from outside the cluster and DNS are not modeled.
 
 **Linux**
 
@@ -166,7 +166,7 @@ research/research-api  -> research/research-db 5432  blocked
 research/research-db   -> research/research-api 8443  blocked
 ```
 
-Without policies every connection was allowed, including portal Pods straight to the research database. With dana's policies, the portal Pods can reach only the API, which is the point. The last two lines are a lesson of their own: default deny also blocked `research-api` from its own database. That is correct behavior and a common rollout surprise. Default deny means writing every allowed path, including the ones inside your own namespace. You will write that rule in Try it.
+Without policies every connection was allowed, including portal Pods straight to the research database. With Dana's policies, the portal Pods can reach only the API, which is the point. The last two lines are a lesson of their own: default deny also blocked `research-api` from its own database. That is correct behavior and a common rollout surprise. Default deny means writing every allowed path, including the ones inside your own namespace. You will write that rule in Try it.
 
 ### Admission control and Pod Security Standards
 
@@ -278,7 +278,7 @@ portal-export-plain: pods admitted (enforce=baseline)
 portal-export-fixed: pods admitted (enforce=baseline)
 ```
 
-jdoe's version violated baseline itself, through the NET_ADMIN capability and the Unconfined seccomp profile, so its Pods are rejected; the warning also lists everything restricted would add. The plain version, with no security settings at all, passes baseline and is admitted, with a warning that it would fail restricted. The fixed version passes both silently. Once every workload in the namespace is clean, the namespace can move to `enforce: restricted`.
+Joe Doe's (`jdoe`) version violated baseline itself, through the NET_ADMIN capability and the Unconfined seccomp profile, so its Pods are rejected; the warning also lists everything restricted would add. The plain version, with no security settings at all, passes baseline and is admitted, with a warning that it would fail restricted. The fixed version passes both silently. Once every workload in the namespace is clean, the namespace can move to `enforce: restricted`.
 
 The picture puts the two worked examples' results side by side: what admission lets start, and what the network policies let connect.
 
@@ -286,7 +286,7 @@ The picture puts the two worked examples' results side by side: what admission l
 
 ### Check your understanding
 
-1. dana's policies blocked `research-api` from `research-db`. Explain why, using the documented rule for when a Pod becomes isolated.
+1. Dana's policies blocked `research-api` from `research-db`. Explain why, using the documented rule for when a Pod becomes isolated.
 2. Your teammate wrote network policies for every namespace and is baffled that blocked traffic still flows. Explain what is most likely missing from the cluster.
 3. A colleague expected the plain Deployment to be rejected, but it was admitted with a warning. Explain why.
 
@@ -294,7 +294,7 @@ The picture puts the two worked examples' results side by side: what admission l
 
 ### The problem
 
-portal-export needs its database password and must run exactly the image jlee reviewed. jdoe's manifests put the password in a Kubernetes Secret and say "it's encrypted, it's a Secret." The image reference is pinned by digest now, but nothing checks who produced that digest.
+portal-export needs its database password and must run exactly the image Jordan Lee (`jlee`) reviewed. Joe's manifests put the password in a Kubernetes Secret and say "it's encrypted, it's a Secret." The image reference is pinned by digest now, but nothing checks who produced that digest.
 
 ### Kubernetes Secrets are not encrypted by default
 
@@ -574,7 +574,7 @@ python3 auditq.py audit.jsonl
 2026-12-16T09:12:30Z system:anonymous                           list   research/secrets           403 203.0.113.77  SECRET UNAUTHENTICATED
 ```
 
-jdoe's deployment and dana's config read are normal. The anonymous `/version` request from 203.0.113.77, the address from the November portal incident, succeeded: a default role lets unauthenticated clients read the version, which is what Shadowserver measured. It is not a breach, but it shows the API server is reachable from that address. The two flagged lines at 02:31 are what 24.3's attack would look like from the API server's side: portal-export's service account, from a Pod address, listing and then reading secrets in the research namespace, and succeeding. A detection rule for "service account reads secrets outside its namespace" catches it in minutes. At 09:12 the same outside address came back as `system:anonymous` and tried to list the secrets in `research`; authorization refused it with 403. That is why `auditq.py` flags anonymous requests by their group, not by a 401: one probe succeeded and one was refused, and a rule that looked only for 401 would have missed both.
+Joe's deployment and Dana's config read are normal. The anonymous `/version` request from 203.0.113.77, the address from the November portal incident, succeeded: a default role lets unauthenticated clients read the version, which is what Shadowserver measured. It is not a breach, but it shows the API server is reachable from that address. The two flagged lines at 02:31 are what 24.3's attack would look like from the API server's side: portal-export's service account, from a Pod address, listing and then reading secrets in the research namespace, and succeeding. A detection rule for "service account reads secrets outside its namespace" catches it in minutes. At 09:12 the same outside address came back as `system:anonymous` and tried to list the secrets in `research`; authorization refused it with 403. That is why `auditq.py` flags anonymous requests by their group, not by a 401: one probe succeeded and one was refused, and a rule that looked only for 401 would have missed both.
 
 ### Runtime visibility
 
@@ -665,7 +665,7 @@ This exercise takes about 40 minutes in six parts. Work in `~/m24lab/policy`, th
 
 Purpose: write the exception that default deny needs, and prove it opens only that path.
 
-Do: the block writes `netpol-db.yaml`, a policy that selects `research-db` and allows ingress from `research-api` on 5432, then evaluates dana's policies with yours and keeps only the lines that end at the database.
+Do: the block writes `netpol-db.yaml`, a policy that selects `research-db` and allows ingress from `research-api` on 5432, then evaluates Dana's policies with yours and keeps only the lines that end at the database.
 
 **Linux**
 
@@ -821,7 +821,7 @@ If it differs: `No such file or directory` for `auditq.py` means you need the au
 
 Purpose: make and write the reviewer's decision on a version plan.
 
-Do: someone proposes this plan for January: the API server and `kubectl` to 1.36.6, node-a's kubelet already moved to 1.37.2, node-b and node-c to 1.35.10. The block writes it to `inventory-plan.json` and checks it with `skew.py`. Then write three sentences for pwalsh: approve or reject the plan, the line and rule that decide it, the corrected order, and what `skew.py`'s verdict does not prove about the real cluster.
+Do: someone proposes this plan for January: the API server and `kubectl` to 1.36.6, node-a's kubelet already moved to 1.37.2, node-b and node-c to 1.35.10. The block writes it to `inventory-plan.json` and checks it with `skew.py`. Then write three sentences for Pat: approve or reject the plan, the line and rule that decide it, the corrected order, and what `skew.py`'s verdict does not prove about the real cluster.
 
 **Linux**
 
@@ -863,10 +863,10 @@ Purpose: turn the audit finding into a detection rule, test it against events th
 Do: the audit worked example said a rule for "service account reads secrets outside its namespace" would catch 24.3's attack. The block writes one in Sigma and tests it the way [Writing rules: Sigma and YARA](lesson:sigma-and-yara) did: sigma-cli's SQLite backend converts the rule into a query, and `sigmasql.py` loads the sample events into a table in memory, runs the query and grades each event. Three things are new here:
 
 - The log source. `product: kubernetes` with `service: audit` is what the public SigmaHQ rule repository uses for audit log rules, and its rules name nested fields with dots, as `objectRef.resource` and `user.username` do here.
-- Nested fields. An audit event is nested JSON and a SQL table is flat. This `sigmasql.py` is Lesson 15.4's loader with two changes, both stated in its docstring. It flattens each event, so the value at `objectRef` then `resource` goes into a column named `objectRef.resource` (a list such as `sourceIPs` is stored as its JSON text), and it prints the columns you name on the command line. The backend does not flatten anything: it only writes the dotted name into the query, inside backquotes. In a real SIEM the log pipeline does this job, and the field names it produces decide whether a rule can match.
+- Nested fields. An audit event is nested JSON and a SQL table is flat. This `sigmasql.py` is [Writing rules: Sigma and YARA](lesson:sigma-and-yara)'s loader with two changes, both stated in its docstring. It flattens each event, so the value at `objectRef` then `resource` goes into a column named `objectRef.resource` (a list such as `sourceIPs` is stored as its JSON text), and it prints the columns you name on the command line. The backend does not flatten anything: it only writes the dotted name into the query, inside backquotes. In a real SIEM the log pipeline does this job, and the field names it produces decide whether a rule can match.
 - The samples. `sa-pos.jsonl` holds the two events that must alert, FAKE-0003 and FAKE-0004 from `audit.jsonl`. `sa-neg.jsonl` holds the other four events of that night and the three from Part 4's `audit-night2.jsonl`, which must not.
 
-Version 1 alerts when any service account gets or lists Secrets. Before you read the output, predict which of the seven negative events it gets wrong. Version 2 adds a filter. Then write a note of three or four sentences for pwalsh: whether version 2 is ready for the shared cluster, the evidence, and what this test does not prove.
+Version 1 alerts when any service account gets or lists Secrets. Before you read the output, predict which of the seven negative events it gets wrong. Version 2 adds a filter. Then write a note of three or four sentences for Pat: whether version 2 is ready for the shared cluster, the evidence, and what this test does not prove.
 
 **Linux**
 
@@ -1054,7 +1054,7 @@ If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive t
 3. The run printed `REJECT ... no valid signature from a trusted key`. **No.** Anyone can sign anything; what matters is whose key. The attacker's signature verifies against the attacker's key, which is not in `trusted.json`, so the check fails.
 4. **One expected, two worth a ticket.** By the script's rules, portal-export reading its own `portal/portal-db` is flagged only SECRET: its own namespace and its own Secret, which is expected, so that pair needs a documented exception, not an alert. research-sync's request into `portal` is flagged CROSS-NAMESPACE and was refused with 403: nothing was read, but find out why a research service account reached into another team's namespace. The anonymous `/version` request from 198.51.100.23 is flagged UNAUTHENTICATED and succeeded: not a breach, but a second outside address can reach the API server, which is an exposure finding.
 5. **Reject the plan as written.** node-a's kubelet (1.37.2) would be newer than the API server (1.36.6), and the skew policy says a kubelet must never be newer, so that line is outside the policy. A sample note: "Reject the January plan: node-a's kubelet 1.37.2 would be newer than the 1.36.6 API server, which the Kubernetes skew policy does not allow. Upgrade the API server first, then the kubelets, with `kubectl` within one minor of the API server. `skew.py` compared version numbers from an inventory; it cannot show that the inventory matches the real nodes, that the nodes have the newest patch, or that the workloads keep running after the upgrade."
-6. **Version 1 alerted on a workload reading its own Secret.** The run printed `FAIL  negative FAKE-0101  system:serviceaccount:portal:portal-export  get  portal  200` and `1 failed`: portal-export reading `portal/portal-db`, which Part 4 called expected. Version 2 filters out a `portal` service account reading in `portal` and printed `0 failed`. A sample note: "sa-secrets-v2 passes its two positives and seven negatives, so its logic is right for these nine events. It is not ready for the shared cluster, because its filter covers one namespace. Next step: generate one filter per namespace from the namespace list, then backtest on a day of the real audit log." The pass does not prove four things. First, nine hand-written events test the rule's logic, not its fit to a real cluster's log; the loader did the flattening, and your SIEM's pipeline may name the fields differently. Second, the filter names one namespace. A Sigma rule compares a field with values written in the rule; it cannot cut the namespace out of `user.username` and compare it with `objectRef.namespace`, which `auditq.py` does in one line of Python. No sample tests it, but by the rule's logic research-sync reading a Secret in its own `research` namespace would alert. Use one filter per namespace, or make that comparison in the SIEM's own query language. Third, the rule tests neither `stage` nor `responseStatus.code`: on a log that holds more than one stage per request it may alert more than once, and it would alert on a refused read as well as a successful one. No sample here tests either. Fourth, `get` and `list` are not the only verbs that return Secrets: Lesson 24.3 named `watch` among the verbs that read Secrets (the RBAC good practices page says list and watch reveal their contents), and neither version looks for it.
+6. **Version 1 alerted on a workload reading its own Secret.** The run printed `FAIL  negative FAKE-0101  system:serviceaccount:portal:portal-export  get  portal  200` and `1 failed`: portal-export reading `portal/portal-db`, which Part 4 called expected. Version 2 filters out a `portal` service account reading in `portal` and printed `0 failed`. A sample note: "sa-secrets-v2 passes its two positives and seven negatives, so its logic is right for these nine events. It is not ready for the shared cluster, because its filter covers one namespace. Next step: generate one filter per namespace from the namespace list, then backtest on a day of the real audit log." The pass does not prove four things. First, nine hand-written events test the rule's logic, not its fit to a real cluster's log; the loader did the flattening, and your SIEM's pipeline may name the fields differently. Second, the filter names one namespace. A Sigma rule compares a field with values written in the rule; it cannot cut the namespace out of `user.username` and compare it with `objectRef.namespace`, which `auditq.py` does in one line of Python. No sample tests it, but by the rule's logic research-sync reading a Secret in its own `research` namespace would alert. Use one filter per namespace, or make that comparison in the SIEM's own query language. Third, the rule tests neither `stage` nor `responseStatus.code`: on a log that holds more than one stage per request it may alert more than once, and it would alert on a refused read as well as a successful one. No sample here tests either. Fourth, `get` and `list` are not the only verbs that return Secrets: [Kubernetes objects and access](lesson:kubernetes-basics) named `watch` among the verbs that read Secrets (the RBAC good practices page says list and watch reveal their contents), and neither version looks for it.
 
 ## Sources and further reading
 

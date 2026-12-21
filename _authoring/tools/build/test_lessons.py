@@ -898,6 +898,162 @@ class Emphasis(unittest.TestCase):
         self.assertEqual(bad, [])
 
 
+class HouseStyle(unittest.TestCase):
+    """Editorial review, December 21, 2026: the style slips that review found by the hundred, checked so they stay fixed.
+    Each rule reads prose only (fenced code, inline code, URLs and link targets are left out) unless it says otherwise."""
+    BRITISH = re.compile(r"\b(?:practis(?:e|es|ed|ing)|afterwards|onwards|towards|labell(?:ed|ing)|licences?|judgements?|"
+                         r"(?:un)?authoris(?:e|ed|es|ing)|recognis(?:e|ed|es|ing)|organisations?|analys(?:e|ed|ing)|summaris(?:e|ed|es|ing)|"
+                         r"behaviours?|colours?|favourites?|defences?|cancell(?:ed|ing)|travell(?:ed|ing|ers?)|modell(?:ed|ing)|signall(?:ed|ing)|"
+                         r"tunnell(?:ed|ing)|artefacts?|whilst|learnt|centres?|grey)\b", re.I)
+    # official names and one direct quotation keep their own spelling
+    NAMES = re.compile(r"(?:Cyber|Security|Technology|Computer|Canadian) (?:Crime )?Centre\b|Centre for the Protection|Favourite [Bb]yte|grey IT|not authorised")
+    CAST = 'dana|jlee|jdoe|pwalsh|mpatel|tgray|avega|mchen|kokafor|rmorales'
+    LOGIN = re.compile(r"(?<![\w@./\\=:'-])(?:%s)(?![\w@/\\=-]|\.\w|'(?!s))" % CAST)
+    NUMBERED = re.compile(r'\bLessons? (?:\d+|[ABC])\.\d+')
+    # a Mission's "Complete Lessons 24.1 to 24.4" line sets what its track needs (tracklib.mission_needs)
+    MISSION_RANGE = re.compile(r'\bLessons (?:\d+|[ABC])\.\d+ to (?:\d+|[ABC])\.\d+')
+    LABEL = re.compile(r'^(?:[-*] )?(?:\*\*|\*|_)(?:Purpose|Do|Expected|If it differs)[:.]?(?:\*\*|\*|_)')
+    HOMES = {'learner', 'kali', 'remnux', 'analyst', 'Public', 'Administrator', 'IT01', 'jlee', 'jdoe', 'dana', 'mpatel', 'tgray', 'sdiaz', 'you'}
+    SCRATCH = re.compile(r'/home/\w+/p\d+s\d+')
+
+    @staticmethod
+    def prose(raw):
+        """(line number, line with inline code, URLs, link targets and image text blanked) outside fences and front matter."""
+        fence, front = None, raw.startswith('---')
+        for i, line in enumerate(raw.split('\n'), 1):
+            line = line.rstrip('\r')
+            if front:
+                front = not (i > 1 and line == '---')
+                continue
+            m = re.match(r'\s*(`{3,})', line)
+            if m:
+                fence = None if fence else m.group(1)
+                continue
+            if fence:
+                continue
+            yield i, re.sub(r'`[^`]*`|!\[[^\]]*\]\([^)]*\)|\[[^\]]*\]\(https?:[^)]*\)|\]\([^)]*\)|https?://\S+', ' ` ', line)
+
+    @classmethod
+    def problems(cls, raw, mission=False):
+        out = []
+        for i, line in cls.prose(raw):
+            plain = cls.NAMES.sub(' ', line)
+            for m in cls.BRITISH.finditer(plain):
+                out.append('line %d: British spelling "%s"' % (i, m.group()))
+            for m in cls.LOGIN.finditer(line):
+                out.append('line %d: login "%s" in prose: use the name, or put the login in code (README, The Northstar cast)' % (i, m.group()))
+            if cls.NUMBERED.search(cls.MISSION_RANGE.sub(' ', line) if mission else line):
+                out.append('line %d: a numbered lesson reference: link the title instead' % i)
+            if cls.LABEL.match(line):
+                out.append('line %d: write Purpose:, Do:, Expected: and If it differs: as plain labels' % i)
+            if re.search(r'summari[sz]ing fetch|pass \d review', line, re.I):
+                out.append('line %d: an author note in learner text' % i)
+        fence, prev = None, ''
+        for i, line in enumerate(raw.split('\n'), 1):
+            line = line.rstrip('\r')
+            m = re.match(r'\s*(`{3,})(.*)$', line)
+            if m and fence is None:
+                fence = m.group(1)
+            elif m and len(m.group(1)) >= len(fence):
+                if m.group(2).strip():
+                    out.append('line %d: text after a closing fence keeps the code block open' % i)
+                else:
+                    fence = None
+            elif fence is None and re.match(r'> *[^\s>|]', line) and re.match(r'> *[^\s>]', prev) and not prev.endswith('  ') \
+                    and not re.match(r'> *(?:\d+\.|[-*]) ', line):
+                out.append('line %d: quoted lines join into one paragraph: put a line holding only > between them' % i)
+            if cls.SCRATCH.search(line) and 'scratch home folder' not in raw:   # a page may say why a captured path is longer
+                out.append('line %d: an author scratch folder' % i)
+            for m in re.finditer(r'(?:/home/|C:\\Users\\)([A-Za-z]\w*)(?=[/\\])', line):
+                if '~' not in line and m.group(1) not in cls.HOMES and not m.group(1).startswith(('ADMI', 'svc', 'klog', 'service', 'testuser')):
+                    out.append('line %d: home folder of "%s", not a course account' % (i, m.group(1)))
+            prev = line
+        if fence:
+            out.append('a code block is never closed')
+        return out
+
+    @staticmethod
+    def quiz_items(x):
+        if isinstance(x, dict):
+            if 'explanation' in x:
+                yield x
+            for v in x.values():
+                yield from HouseStyle.quiz_items(v)
+        elif isinstance(x, list):
+            for v in x:
+                yield from HouseStyle.quiz_items(v)
+
+    @classmethod
+    def quiz_problems(cls, data):
+        out = []
+        for q in cls.quiz_items(data):
+            for k in ('prompt', 'explanation'):
+                s = q.get(k) or ''
+                if re.match(r'[a-z$/.-]', s):
+                    out.append('%s starts with a bare lowercase word: name it and put it in code: %s' % (k, s[:70]))
+            text = ' '.join([q.get('prompt') or '', q.get('explanation') or '', q.get('expected') or ''] + list(q.get('options') or []))
+            text = re.sub(r'`[^`]*`|https?://\S+', ' ', text)
+            for m in cls.LOGIN.finditer(text):
+                out.append('login "%s" outside code: %s' % (m.group(), (q.get('prompt') or '')[:70]))
+            for m in cls.BRITISH.finditer(cls.NAMES.sub(' ', text)):
+                out.append('British spelling "%s": %s' % (m.group(), (q.get('prompt') or '')[:70]))
+            if cls.NUMBERED.search(text):
+                out.append('a numbered lesson reference: %s' % (q.get('prompt') or '')[:70])
+        return out
+
+    @staticmethod
+    def answer_bias(questions):
+        """The share of the most common right-answer position (the app shuffles options; the printed file should not lean either)."""
+        at = [q['answer'] for q in questions if q.get('type') == 'choice']
+        return max(at.count(p) for p in set(at)) / len(at) if len(at) >= 10 else 0
+
+    def sources(self, end):
+        for d, _dirs, names in os.walk(L.LESSONS_DIR):
+            for n in sorted(names):
+                if n.endswith(end):
+                    yield os.path.relpath(os.path.join(d, n), L.LESSONS_DIR).replace('\\', '/'), os.path.join(d, n)
+
+    def test_real_pages(self):
+        seen = 0
+        for rel, path in self.sources('.md'):
+            with open(path, encoding='utf-8', newline='') as f:
+                raw = f.read()
+            with self.subTest(page=rel):
+                self.assertEqual(self.problems(raw, mission=rel.endswith('mission.md')), [])
+            seen += 1
+        self.assertGreaterEqual(seen, len(FILES))
+
+    def test_real_quizzes(self):
+        for rel, path in self.sources('.json'):
+            with open(path, encoding='utf-8') as f:
+                data = json.load(f)
+            with self.subTest(quiz=rel):
+                self.assertEqual(self.quiz_problems(data), [])
+                if rel.endswith('module-test.json'):
+                    self.assertLessEqual(self.answer_bias(data['questions']), 0.6, 'the right answer sits in one position too often')
+
+    def test_each_rule_rejects(self):
+        good = 'Dana (`dana`) asks. See [Hashing](lesson:hashing).\n\nPurpose: practice.\n\n> a\n>\n> b\n\n```bash\nls /home/learner/x\n```\n'
+        self.assertEqual(self.problems(good), [])
+        self.assertEqual(self.problems('Complete Lessons 24.1 to 24.4 first.', mission=True), [])
+        self.assertEqual(self.problems('The Canadian Cyber Centre and the National Cyber Security Centre.'), [])
+        for name, bad in {
+            'spelling': 'Time to practise.', 'login': 'Then jlee signs in.', 'number': 'As Lesson 3.4 said.',
+            'label': '**Purpose:** practice.', 'note': 'Read through a summarizing fetch tool.',
+            'fence': '```bash\nls\n``` Then go on.\n', 'open block': '```bash\nls\n', 'quote': '> User: a\n> Device: b',
+            'scratch': '```text\n/home/learner/p6s8/x\n```', 'home': '```text\n/home/someone/x\n```',
+        }.items():
+            with self.subTest(case=name):
+                self.assertNotEqual(self.problems(bad), [])
+        ok = {'type': 'choice', 'prompt': 'What is it?', 'options': ['a', 'b', 'c'], 'answer': 0, 'explanation': 'The command `ls` lists.'}
+        self.assertEqual(self.quiz_problems([ok]), [])
+        for k, v in (('explanation', 'ls lists.'), ('prompt', 'Why did jlee sign in?'), ('explanation', 'See Lesson 3.4.'),
+                     ('explanation', 'A question of behaviour.')):
+            with self.subTest(quiz=v):
+                self.assertNotEqual(self.quiz_problems([dict(ok, **{k: v})]), [])
+        self.assertEqual(self.answer_bias([ok] * 12), 1)
+
+
 class ListNumbers(unittest.TestCase):
     """November 17, 2026 (Module 2 review): every ordered list restarted at 1, so "Check your understanding" 4 to 6
     showed as 1 to 3 and steps after a code block restarted (335 lists on 173 pages)."""

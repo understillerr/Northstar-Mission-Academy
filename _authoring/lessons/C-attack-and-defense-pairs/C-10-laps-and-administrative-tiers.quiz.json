@@ -155,7 +155,7 @@
      "3",
      "three"
     ],
-    "explanation": "ws-0177 has no password, ws-0201 expired and ws-0230 stores it in clear text."
+    "explanation": "The host `ws-0177` has no password, ws-0201 expired and ws-0230 stores it in clear text."
    }
   ],
   "Part 3: Run the pair yourself": [

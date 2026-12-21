@@ -1,10 +1,10 @@
 # Lesson 27.8: Security awareness programs
 
-Module 27: Governance, risk and compliance · about 85 minutes · status: published · facts checked 2026-11-28
+Module 27: Governance, risk and compliance · about 85 minutes · status: reviewed · facts checked 2026-11-28
 
 ## Why this matters
 
-In [Policies and controls](27-02_policies.md) (Lesson 27.2), Northstar's awareness program (FAKE) earned an evidence record: completion stayed at 95.0% while the phishing report rate went from 12.5% to 37.5%. The audit committee liked the result and asked pwalsh the next questions. Who gets which training, and when? How is it delivered to 40 people on three shifts? Finance is about to take over supplier payments: what do they need that the rest don't? And the managers want a report per department, plus a list of "the risky people", which pwalsh has to answer without turning the program into a blame list.
+In [Policies and controls](27-02_policies.md) (Lesson 27.2), Northstar's awareness program (FAKE) earned an evidence record: completion stayed at 95.0% while the phishing report rate went from 12.5% to 37.5%. The audit committee liked the result and asked Pat Walsh (`pwalsh`) the next questions. Who gets which training, and when? How is it delivered to 40 people on three shifts? Finance is about to take over supplier payments: what do they need that the rest don't? And the managers want a report per department, plus a list of "the risky people", which Pat has to answer without turning the program into a blame list.
 
 Those are design questions, and they're what most of an awareness manager's year is spent on. NIST SP 800-50 Rev. 1 (September 2024) calls the whole effort a cybersecurity and privacy learning program and expects it to change behavior, not just record attendance. Regulators and prosecutors look at training too: US banks must train appropriate personnel as part of their anti-money laundering programs, and the Department of Justice asks whether a company's compliance training is risk-based and whether it has measured its effect.
 
@@ -49,8 +49,8 @@ CompTIA's Security+ SY0-801 objectives name four types, and NIST's controls and 
 
 CompTIA lists the common topics: social engineering, emerging security topics, password and credential management, remote work and hybrid work, bring your own device (BYOD), business email compromise (BEC), removable media and cables, situational awareness and operational security. Most map onto attacks this course teaches, so the training can point at real examples:
 
-- Social engineering and BEC: Lesson 12.1, and the email analysis in Lesson 14.5.
-- Passwords, MFA and password managers: Lesson 10.2. Remote work and BYOD: Lesson 25.5.
+- Social engineering and BEC: [Social engineering and phishing](../12_Threats_attacks_and_threat_modeling/12-01_phishing.md) (Lesson 12.1), and the email analysis in [Analyzing a phishing report](../14_Logging_SIEM_and_security_operations/14-05_phishing-analysis.md) (Lesson 14.5).
+- Passwords, MFA and password managers: [Passwords, MFA and passkeys](../10_Identity_and_access/10-02_authentication.md) (Lesson 10.2). Remote work and BYOD: [Endpoint management and remote work](../25_Data_email_and_endpoint_security/25-05_endpoint-management.md) (Lesson 25.5).
 - Removable media and cables: the malicious USB devices in [Threat actors and vectors](../12_Threats_attacks_and_threat_modeling/12-10_threat-actors-and-vectors.md) (Lesson 12.10), which can act as keyboards.
 - **Situational awareness** means noticing what's around you: someone following you through a badge door, a stranger looking at your screen on a train, a phone call that's oddly urgent.
 - **Operational security** (OPSEC) means not giving away information an attacker can use: travel plans, org charts, project names or screenshots of internal tools posted online. AT-2(3) covers training on social engineering and social mining, which SP 800-53 describes as an attempt to gather information about the organization that may be used to support future attacks.
@@ -79,7 +79,7 @@ Compliance training lives or dies on records. NIST SP 800-53's AT-4 asks organiz
 
 ### Worked example: a training plan from the roster
 
-pwalsh writes the rules down first, so anyone can check them, then lets a script apply them to the HR roster. The rules, as of March 1, 2027:
+Pat writes the rules down first, so anyone can check them, then lets a script apply them to the HR roster. The rules, as of March 1, 2027:
 
 - **Onboarding:** started in the last 30 days with no awareness course on record: the LMS course before access.
 - **Ongoing:** last awareness course more than 365 days ago: the LMS refresher.
@@ -188,13 +188,13 @@ Completion tells you the course was clicked through. It doesn't tell you whether
 
 ### Functional and behavioral testing
 
-CompTIA's audit and assessment objective lists both. **Functional testing** checks whether a control does what it's designed to do: the access review happened, the account lockout fires after the set number of failures. Lesson 27.2's operating test is functional testing. **Behavioral testing** checks what people actually do in a realistic situation: whether they click, report, hold the door or hand over a password.
+CompTIA's audit and assessment objective lists both. **Functional testing** checks whether a control does what it's designed to do: the access review happened, the account lockout fires after the set number of failures. [Policies and controls](27-02_policies.md) (Lesson 27.2)'s operating test is functional testing. **Behavioral testing** checks what people actually do in a realistic situation: whether they click, report, hold the door or hand over a password.
 
 NIST SP 800-115, NIST's guide to security testing, describes social engineering testing this way. It tests the human element and user awareness, and can reveal weaknesses in behavior, such as failing to follow standard procedures. It can be done in person or by phone (posing as a help desk agent and calling a user to ask for a password reset is its example) or digitally, by email or instant messaging. It can target specific high-value people or a broad group. It says the results must be used to improve the organization's security and not to single out individuals, and the final report should list both the tactics that worked and the ones that didn't, so the awareness program can be tailored.
 
 Common behavioral tests:
 
-- **Phishing, smishing and vishing simulations:** the practical exercises of AT-2(1), measured as in Lesson 27.2.
+- **Phishing, smishing and vishing simulations:** the practical exercises of AT-2(1), measured as in [Policies and controls](27-02_policies.md) (Lesson 27.2).
 - **Physical tests:** a tester tries to follow staff through a badge door or walks the office without a visitor badge to see who asks.
 - **Help desk tests:** a caller impersonates an employee and asks for a password reset, SP 800-115's own example; ATT&CK describes Scattered Spider using help-desk impersonation to get administrator access.
 
@@ -204,7 +204,7 @@ Every behavioral test needs written authorization, a defined scope and someone w
 
 Results go to different audiences at different levels of detail:
 
-- **Metrics** are the numbers the program tracks over time: SP 800-50 Rev. 1's examples include completion rates, simulated-attack response tracking, incident-reporting metrics showing staff can recognize and report events, and **performance data by department**. Lesson 27.6's rules for good metrics apply.
+- **Metrics** are the numbers the program tracks over time: SP 800-50 Rev. 1's examples include completion rates, simulated-attack response tracking, incident-reporting metrics showing staff can recognize and report events, and **performance data by department**. [Audits and metrics](27-06_audits.md) (Lesson 27.6)'s rules for good metrics apply.
 - **Managerial reports** give each manager their department's numbers and trend, aggregated so no individual stands out. A department of three people can't be reported separately: one person's click is a third of the result, and everyone knows who it was.
 - **Personnel behavior risk scoring** combines each person's recent behavior with the risk of their role into a score that decides who gets extra help first. SP 800-50 Rev. 1 says organizations may be able to identify people who pose greater human risk because of their role, the applications they use or because they haven't adopted good practices yet, and that the program should consider ways to encourage behavior change in positive, non-punitive ways. A score like this is sensitive personal data about employees, and the learning team uses it to decide who gets help first, not to rank people for discipline.
 
@@ -435,7 +435,7 @@ If it differs: if the list is unchanged, check that you typed `0` after `risk.py
 
 **Part 4: Plan a help desk test**
 
-Purpose: practise what a behavioral test needs before anyone picks up the phone.
+Purpose: practice what a behavioral test needs before anyone picks up the phone.
 
 Do: Northstar wants to test whether its help desk verifies callers before resetting passwords, after the technique described in [Threat actors and vectors](../12_Threats_attacks_and_threat_modeling/12-10_threat-actors-and-vectors.md) (Lesson 12.10). List what must be in place before the test and how the results will be reported.
 

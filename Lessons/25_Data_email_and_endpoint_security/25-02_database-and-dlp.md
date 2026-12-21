@@ -8,7 +8,7 @@ In June 2024, Mandiant (part of Google Cloud) reported on UNC5537, a financially
 
 None of those steps needed an exploit. A valid login with broad read access, no limit on what one account could export, and nobody watching the queries was enough. That is what this lesson is about: what a database account can reach, how exports leave, and how to notice data moving where it should not.
 
-On January 5, 2027, portal-export runs its nightly export from the research database. dana wants to know which accounts can read her study data, what the export may contain, and whether anything would stop a copy from leaving by email.
+On January 5, 2027, portal-export runs its nightly export from the research database. Dana (`dana`) wants to know which accounts can read her study data, what the export may contain, and whether anything would stop a copy from leaving by email.
 
 ## Before you start
 
@@ -37,7 +37,7 @@ The people, participants, emails and scores are made up and labeled FAKE. The DL
 
 ### The problem
 
-Four accounts touch the research database: dana, who owns the data; jlee and a second study's analyst, who read it; and portal-export, the service that writes the nightly export. If they all share one login with full rights, the database cannot tell them apart, cannot limit any of them, and cannot say afterwards who read what.
+Four accounts touch the research database: Dana, who owns the data; Jordan Lee (`jlee`) and a second study's analyst, who read it; and portal-export, the service that writes the nightly export. If they all share one login with full rights, the database cannot tell them apart, cannot limit any of them, and cannot say afterward who read what.
 
 ### Roles, grants and columns
 
@@ -51,7 +51,7 @@ The block first writes `pg.sh`, a small helper that later blocks load with `. ./
 
 pg.sh uses trust authentication, a teaching shortcut. The PostgreSQL documentation says that with trust the server assumes anyone who can connect may use whatever database user name they specify, even a superuser name. Here only your own account can reach the socket folder. On a shared machine the same setting would let any local user act as any role, so real servers use scram-sha-256 passwords or peer authentication.
 
-The SQL creates a group `research_read` (`NOLOGIN`), puts jlee and the S2 analyst in it (`IN ROLE`), gives portal_export three columns only, and makes dana the owner of the `study` schema and the table. A schema here is a named namespace inside one database, so `study.responses` is the table `responses` in schema `study` (not the Active Directory schema from Module 11). `USAGE` on a schema lets a role look up objects in it; the table grants decide what it may read. A superuser, like root, skips every permission check. This block runs once: a second run stops with an error that the database research already exists. To start over, use the last block under **Only if something went wrong**, at the end of Try it.
+The SQL creates a group `research_read` (`NOLOGIN`), puts Jordan and the S2 analyst in it (`IN ROLE`), gives portal_export three columns only, and makes Dana the owner of the `study` schema and the table. A schema here is a named namespace inside one database, so `study.responses` is the table `responses` in schema `study` (not the Active Directory schema from Module 11). `USAGE` on a schema lets a role look up objects in it; the table grants decide what it may read. A superuser, like root, skips every permission check. This block runs once: a second run stops with an error that the database research already exists. To start over, use the last block under **Only if something went wrong**, at the end of Try it.
 
 **Linux**
 
@@ -139,7 +139,7 @@ ERROR:  permission denied for table responses
 ERROR:  permission denied for table responses
 ```
 
-Only `labadmin`, the setup account, is a superuser and bypasses row security; nobody uses it day to day. jlee reads all five rows through their group. portal_export reads the approved columns, but asking for `email` is refused with "permission denied for table responses": the error names the table even though only one column was denied. jlee cannot delete anything, because nobody granted `DELETE`.
+Only `labadmin`, the setup account, is a superuser and bypasses row security; nobody uses it day to day. Jordan reads all five rows through their group. portal_export reads the approved columns, but asking for `email` is refused with "permission denied for table responses": the error names the table even though only one column was denied. Jordan cannot delete anything, because nobody granted `DELETE`.
 
 ### Auditing who did what
 
@@ -184,13 +184,13 @@ labadmin@research connection authorized: user=labadmin database=research
 labadmin@research statement: ALTER ROLE jlee PASSWORD 'FAKE-Passw0rd-m25'
 ```
 
-The log line prefix `%u@%d` puts the role and database in front of every entry. Each connection shows the role name the client logged in with (under this lab's trust authentication nobody proved that name; on a real server the line means the password or peer check passed), and each statement shows what they asked for, including portal_export's refused `SELECT *`. A refused query is worth an alert on its own: a service whose code never asks for `email` should not suddenly try. The last line shows the warning in PostgreSQL's documentation in action: logged statements can contain plaintext passwords, here jlee's new FAKE one. A statement log is sensitive data; protect and retain it like the database.
+The log line prefix `%u@%d` puts the role and database in front of every entry. Each connection shows the role name the client logged in with (under this lab's trust authentication nobody proved that name; on a real server the line means the password or peer check passed), and each statement shows what they asked for, including portal_export's refused `SELECT *`. A refused query is worth an alert on its own: a service whose code never asks for `email` should not suddenly try. The last line shows the warning in PostgreSQL's documentation in action: logged statements can contain plaintext passwords, here Jordan's new FAKE one. A statement log is sensitive data; protect and retain it like the database.
 
 ### Worked example: what pgAudit adds
 
 The statement log records what a client sent. pgAudit records what the server actually read or changed. It is a separate Ubuntu package built for PostgreSQL 16, `postgresql-16-pgaudit`, which the install command in Before you start already includes, and it has to be loaded when the server starts. Without that package this block stops: pg_ctl prints `pg_ctl: could not start server` and `Examine the log output.`, and the last lines of `pg.log` include a FATAL line saying it could not access file "pgaudit". Read the captured output instead.
 
-This block starts the same throwaway server with pgAudit loaded (`shared_preload_libraries=pgaudit`), logging every read (`pgaudit.log=read`) with one line per table touched (`pgaudit.log_relation=on`). jlee then runs a statement that builds the table name from two strings at run time. `DO` runs a small anonymous PL/pgSQL program on the server, `EXECUTE` runs a string as SQL, and `||` joins two strings; the `\$\$` quotes are escaped so bash passes them on unchanged:
+This block starts the same throwaway server with pgAudit loaded (`shared_preload_libraries=pgaudit`), logging every read (`pgaudit.log=read`) with one line per table touched (`pgaudit.log_relation=on`). Jordan then runs a statement that builds the table name from two strings at run time. `DO` runs a small anonymous PL/pgSQL program on the server, `EXECUTE` runs a string as SQL, and `||` joins two strings; the `\$\$` quotes are escaped so bash passes them on unchanged:
 
 **Linux**
 
@@ -220,7 +220,7 @@ jlee@research statement: DO $$ BEGIN EXECUTE 'SELECT count(*) FROM study.' || 'r
 jlee@research AUDIT: SESSION,1,1,READ,SELECT,TABLE,study.responses,SELECT count(*) FROM study.responses,<not logged>
 ```
 
-The statement log holds only the `DO` text jlee sent, so a search of it for `study.responses` finds nothing: the table name exists only once the block runs. pgAudit's line is a comma-separated record: `SESSION` (session audit logging, which records statements by class for every user; the other type, object audit logging, records only statements that touch tables you choose), the statement and substatement numbers, the class `READ`, the command `SELECT`, the object type and full name (`TABLE`, `study.responses`) and the statement the server actually ran; `<not logged>` means parameter logging is off. That per-object record is the detail an audit needs. Only this block started the server with pgAudit; the other blocks run without it. The lab also skips `CREATE EXTENSION pgaudit`, which the pgAudit README says must run before `pgaudit.log` is set for full functionality (without it, DDL records lack object names). That is enough for this read-only test, not for a real deployment. pgAudit writes into the same server log, so the log needs the same protection as before. Output from pgAudit 16.0 on PostgreSQL 16.15.
+The statement log holds only the `DO` text Jordan sent, so a search of it for `study.responses` finds nothing: the table name exists only once the block runs. pgAudit's line is a comma-separated record: `SESSION` (session audit logging, which records statements by class for every user; the other type, object audit logging, records only statements that touch tables you choose), the statement and substatement numbers, the class `READ`, the command `SELECT`, the object type and full name (`TABLE`, `study.responses`) and the statement the server actually ran; `<not logged>` means parameter logging is off. That per-object record is the detail an audit needs. Only this block started the server with pgAudit; the other blocks run without it. The lab also skips `CREATE EXTENSION pgaudit`, which the pgAudit README says must run before `pgaudit.log` is set for full functionality (without it, DDL records lack object names). That is enough for this read-only test, not for a real deployment. pgAudit writes into the same server log, so the log needs the same protection as before. Output from pgAudit 16.0 on PostgreSQL 16.15.
 
 ### Check your understanding
 
@@ -231,7 +231,7 @@ The statement log holds only the `DO` text jlee sent, so a search of it for `stu
 
 ### The problem
 
-Two studies share one table. jlee should see only S1, the S2 analyst only S2, and portal-export only what dana approved for the nightly export. Column grants cannot express "only these rows".
+Two studies share one table. Jordan should see only S1, the S2 analyst only S2, and portal-export only what Dana approved for the nightly export. Column grants cannot express "only these rows".
 
 ### Row-level security
 
@@ -312,13 +312,13 @@ app.study=S1 sees 3
 app.study=S2 sees 2
 ```
 
-Turning row security on without policies emptied the table for jlee and portal_export, while dana, the owner, still saw everything. With one policy each, jlee and portal_export see S1 and the S2 analyst sees S2. `labadmin` sees both, being a superuser. After `FORCE`, the owner is filtered too, and dana has no policy, so she sees nothing; real owners would get their own policy.
+Turning row security on without policies emptied the table for Jordan and portal_export, while Dana, the owner, still saw everything. With one policy each, Jordan and portal_export see S1 and the S2 analyst sees S2. `labadmin` sees both, being a superuser. After `FORCE`, the owner is filtered too, and Dana has no policy, so she sees nothing; real owners would get their own policy.
 
 The last two lines show a common shortcut that fails. `portal_app`'s policy trusts a session setting, `app.study`, and the client sets it. `current_setting('app.study', true)` returns NULL if the client never set it, so such a session sees no rows, but nothing stops the client from setting any value. Change one word and the same account reads the other study. A policy keyed to a setting is only as trustworthy as the code that sets it.
 
 ### Exports with a record
 
-An export is the point where data leaves the database's controls: from then on nothing filters it. So record it: the exact query, the role, the time, the row count and a SHA-256 of the file. That manifest lets dana answer later what left, and lets anyone check that a copy is unchanged. The hash proves that only if the manifest is kept where whoever holds the file cannot rewrite it, or is signed ([Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3)). In the lab, `manifest.py` simply writes down the role and time it is given; a real pipeline takes them from the database session and the clock, and the server log confirms them. pg_dump has its own safety rule worth seeing: by default it turns row security off so a backup never silently skips rows, and if the role cannot bypass row security it stops with an error instead.
+An export is the point where data leaves the database's controls: from then on nothing filters it. So record it: the exact query, the role, the time, the row count and a SHA-256 of the file. That manifest lets Dana answer later what left, and lets anyone check that a copy is unchanged. The hash proves that only if the manifest is kept where whoever holds the file cannot rewrite it, or is signed ([Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3)). In the lab, `manifest.py` simply writes down the role and time it is given; a real pipeline takes them from the database session and the clock, and the server log confirms them. pg_dump has its own safety rule worth seeing: by default it turns row security off so a backup never silently skips rows, and if the role cannot bypass row security it stops with an error instead.
 
 ### Worked example: export with a manifest
 
@@ -381,11 +381,11 @@ pg_dump: error: query failed: ERROR:  permission denied for table responses
 pg_dump: error: query failed: ERROR:  query would be affected by row-level security policy for table "responses"
 ```
 
-The `\copy` ran as portal_export, so row security limited it to the three S1 rows; the manifest records that and the file's hash. pg_dump refused both accounts for different reasons. portal_export lacks the `email` column, and a dump copies whole tables. dana now faces the forced policy, and pg_dump refused to write a partial table rather than silently drop rows. Exports should go through the controlled query, not a dump.
+The `\copy` ran as portal_export, so row security limited it to the three S1 rows; the manifest records that and the file's hash. pg_dump refused both accounts for different reasons. portal_export lacks the `email` column, and a dump copies whole tables. Dana now faces the forced policy, and pg_dump refused to write a partial table rather than silently drop rows. Exports should go through the controlled query, not a dump.
 
 ### Check your understanding
 
-3. After `ENABLE ROW LEVEL SECURITY` with no policies, jlee saw no rows but dana saw five. Explain to a colleague the documented rule behind each result.
+3. After `ENABLE ROW LEVEL SECURITY` with no policies, Jordan saw no rows but Dana saw five. Explain to a colleague the documented rule behind each result.
 4. Explain to a developer why a policy comparing `study` with `current_setting('app.study')` is weaker than one written `TO portal_export`.
 
 ## DLP and movement
@@ -496,10 +496,10 @@ ALLOW  m5 jdoe -> partner@example.net  -
 NOTIFY m6 jlee -> vendor@example.net  pattern
 ```
 
-- m1, jlee's pseudonymized file to an internal address, passes: it holds no real IDs, and the model allows every internal message anyway.
+- m1, Jordan's pseudonymized file to an internal address, passes: it holds no real IDs, and the model allows every internal message anyway.
 - m2, the nightly export to a partner, trips all three detectors and is blocked.
 - m3 changes the file, so the fingerprint misses, but exact data match still finds two real IDs.
-- m4 is dana writing to the ethics board about one participant: a notification, which is the right call for a legitimate message someone should review.
+- m4 is Dana writing to the ethics board about one participant: a notification, which is the right call for a legitimate message someone should review.
 - m5 is the same export in base64, and this model catches nothing because it decodes nothing. Some real products would decode it and some would not, so whether it passes depends on the product; strong encryption would get past all of them.
 - m6 is a false positive: dummy IDs match the pattern and the keyword "subjects" but are not in the hashed list, so the stronger detector stays silent.
 
@@ -610,7 +610,7 @@ If it differs: a Python traceback ending in FileNotFoundError means `s1-export.c
 
 Purpose: see how normalization lets exact data match recognize IDs typed in unusual formats, and that the pattern detector needs a keyword.
 
-Do: jdoe types participant IDs in odd formats into an email to a partner. The block writes that one message, m7, to `outbound2.json` (it overwrites the file, so it is safe to repeat) and runs the DLP engine on it.
+Do: Joe Doe (`jdoe`) types participant IDs in odd formats into an email to a partner. The block writes that one message, m7, to `outbound2.json` (it overwrites the file, so it is safe to repeat) and runs the DLP engine on it.
 
 **Linux**
 
@@ -642,9 +642,9 @@ If it differs: a traceback ending in FileNotFoundError for `edm.txt` means the D
 
 **Part 4: Decide on a requested grant**
 
-Purpose: practise the reviewer's decision and the note that explains it, not only running tools.
+Purpose: practice the reviewer's decision and the note that explains it, not only running tools.
 
-Do: the portal team writes to dana: "pg_dump failed for portal_export last night. Please run GRANT SELECT ON study.responses TO portal_export so the nightly job can dump the table." Write dana's reply in three to five sentences: yes or no, the reason, using what this lesson's outputs showed, and a narrower way to get the nightly export done. No command is needed; do not run the grant.
+Do: the portal team writes to Dana: "pg_dump failed for portal_export last night. Please run GRANT SELECT ON study.responses TO portal_export so the nightly job can dump the table." Write Dana's reply in three to five sentences: yes or no, the reason, using what this lesson's outputs showed, and a narrower way to get the nightly export done. No command is needed; do not run the grant.
 
 Expected: a decision, at least two reasons tied to outputs you saw (the column grant, the pg_dump errors, row security), and an alternative the team can act on tonight.
 
@@ -721,17 +721,17 @@ removed ~/m25lab/db
 
 1. **The column grant.** portal_export holds `SELECT` on `study`, `participant` and `score` only, so `SELECT *` asked for `email` and failed. A column revoke does not narrow a table-wide `SELECT`: the documentation says the table-level grant is unaffected, so the role keeps every column.
 2. **Who and what.** It showed which role made each connection and which statement each role ran, including the refused attempt by portal_export. With one shared login every line would carry the same name.
-3. **Default deny and owner bypass.** With row security on and no policy for jlee, they see no rows. dana owns the table, and owners bypass row security unless it is forced.
+3. **Default deny and owner bypass.** With row security on and no policy for Jordan, they see no rows. Dana owns the table, and owners bypass row security unless it is forced.
 4. **The client controls the setting.** Any session of `portal_app` can set `app.study` to any value, as the S2 run showed. A `TO portal_export` policy is tied to the authenticated role, which the client cannot change after logging in.
 5. **The fingerprint missed; exact data match caught it.** Removing a row changed the file's hash, so it no longer matched the registered file. The two remaining participant IDs were still in the hashed list, which was enough to block an external message.
 6. **The column grant, row security and the manifest.** The export held only S1 rows without emails because of the grants and the policy, so less left; the manifest records exactly what portal_export exported. 25.1's minimization would have removed even more.
 
 **Try it answers.**
 
-1. The run listed FAKE-P-0101 and FAKE-P-0102 for `s2_analyst` and the three S1 IDs for jlee and portal_export, then `(0 rows)` for the S1 query. **Row security hides rows instead of raising an error.** To the S2 analyst, S1 data simply does not exist, which is good isolation and also means a policy mistake shows up as missing data, not as an alert.
+1. The run listed FAKE-P-0101 and FAKE-P-0102 for `s2_analyst` and the three S1 IDs for Jordan and portal_export, then `(0 rows)` for the S1 query. **Row security hides rows instead of raising an error.** To the S2 analyst, S1 data simply does not exist, which is good isolation and also means a policy mistake shows up as missing data, not as an alert.
 2. The run printed `s1-export.csv: OK` and `s1-export-copy.csv: CHANGED (manifest ed6e29ff1483..., file 83587fe8f7b8...)`. **One changed score changes the whole hash.** The manifest proves which copy is the original; it cannot say what changed.
 3. The run printed `BLOCK  m7 jdoe -> partner@example.net  edm=3`. **Normalization turned `fake p 0001`, `Fake_P_0002` and `FAKE P 0101` into the canonical form before hashing, so exact data match found all three.** No keyword appears anywhere in the message, so the pattern detector stayed silent; without normalization, exact data match would have missed them too.
-4. **No, and the grant would not even fix the dump.** A sample reply: "No. A table-wide SELECT would add the email column, and a later column revoke could not take it back, because a column-level revoke leaves a table-level grant in place. It would not fix pg_dump either: portal_export does not bypass row security, and pg_dump turns row security off by default, so it would still stop with the row-level security error dana got. Keep the three-column grant and export with the approved `\copy` query and its manifest, as the S1 export did." Any reply that refuses, names the email column and the row security error, and offers the controlled export is right.
+4. **No, and the grant would not even fix the dump.** A sample reply: "No. A table-wide SELECT would add the email column, and a later column revoke could not take it back, because a column-level revoke leaves a table-level grant in place. It would not fix pg_dump either: portal_export does not bypass row security, and pg_dump turns row security off by default, so it would still stop with the row-level security error Dana got. Keep the three-column grant and export with the approved `\copy` query and its manifest, as the S1 export did." Any reply that refuses, names the email column and the row security error, and offers the controlled export is right.
 
 ## Sources and further reading
 

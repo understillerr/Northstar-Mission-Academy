@@ -18,7 +18,7 @@
     "type": "choice",
     "prompt": "Why did Sysmon write no Event 11 for stage.zip?",
     "options": [
-     "jlee cannot create Sysmon events",
+     "Jordan cannot create Sysmon events",
      "Event 11 only covers system folders",
      "The config's FileCreate list has no .zip",
      "Zip files are written by the kernel"

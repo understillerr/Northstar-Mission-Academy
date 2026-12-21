@@ -21,7 +21,7 @@ verified: 2026-12-10
 
 ## Why this matters
 
-Lesson C.11 read the access lists on Tier 0 accounts, groups and domain controllers. Two kinds of path don't show up there, because the right sits on a different object. A Group Policy Object (GPO) is code every domain controller runs. Whoever can edit a GPO that applies to the domain controllers, or link a GPO they control to the place where the domain controllers live, can make Tier 0 run their settings. A group managed service account (gMSA) has a password nobody types, but the domain controller hands it to every principal on the account's reader list. Whoever is on that list, or can write it, holds the service's password.
+[Attack paths in directory ACLs](lesson:attack-paths-in-directory-acls) read the access lists on Tier 0 accounts, groups and domain controllers. Two kinds of path don't show up there, because the right sits on a different object. A Group Policy Object (GPO) is code every domain controller runs. Whoever can edit a GPO that applies to the domain controllers, or link a GPO they control to the place where the domain controllers live, can make Tier 0 run their settings. A group managed service account (gMSA) has a password nobody types, but the domain controller hands it to every principal on the account's reader list. Whoever is on that list, or can write it, holds the service's password.
 
 BloodHound draws both kinds of edge. This lesson doesn't run it or any other attack tool. It plants two GPO rights and two gMSA rights inside a snapshot, finds them with two short sweeps written with the tools a domain controller already has, looks at each one from the help desk user's seat, removes them, and proves each path is gone. The help desk user reads the gMSA's password attribute once, the way a gMSA host does, so you can see the exposure and the event it leaves; the lesson prints only the length and header of what came back, never the password.
 
@@ -29,7 +29,7 @@ BloodHound draws both kinds of edge. This lesson doesn't run it or any other att
 
 This lesson builds on these:
 
-- Security descriptors, DACLs and SACLs, from [Windows permissions](lesson:windows-permissions), and Lesson C.11's sweep of the access lists on Tier 0 objects.
+- Security descriptors, DACLs and SACLs, from [Windows permissions](lesson:windows-permissions), and [Attack paths in directory ACLs](lesson:attack-paths-in-directory-acls)'s sweep of the access lists on Tier 0 objects.
 - The Security log, audit subcategories and reading events with `Get-WinEvent`, from [Windows logging and Sysmon](lesson:windows-logging).
 - OUs, distinguished names and the privileged groups at the top of a domain, from [Active Directory structure](lesson:active-directory).
 - GPOs, links, scope and the order policy applies in, from [Group Policy](lesson:group-policy).
@@ -38,7 +38,7 @@ This lesson builds on these:
 
 To run the lab you need the lab domain from Mission 11 Part 2: the domain controller and the Windows 11 VM joined to it. Take powered-off snapshots of both before you start; restoring them is the undo for everything here, including the KDS root key Part 2 adds. Blocks marked for the domain controller run in a PowerShell window opened as Administrator, signed in as a domain administrator. Blocks marked for the workstation run in an ordinary PowerShell window, signed in as `hd-ana`, the help desk user the first block makes: no admin rights and no extra tools installed. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
-The domain controller's one-hour limit from Lesson C.4 applies.
+The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies.
 
 ## What you'll be able to do
 
@@ -405,7 +405,7 @@ gmsa-web$ can-grant BUILTIN\Account Operators GenericAll inherited=False
 gmsa-web$ can-grant NSLAB\HelpDesk            WriteProperty inherited=False
 ```
 
-C shows as a reader row that names the person behind the group, and D as a can-grant row. Account Operators' GenericAll is the same schema default Lesson C.11 found on users, groups and computers, given to every new gMSA as well; as there, the control is keeping Account Operators empty.
+C shows as a reader row that names the person behind the group, and D as a can-grant row. Account Operators' GenericAll is the same schema default [Attack paths in directory ACLs](lesson:attack-paths-in-directory-acls) found on users, groups and computers, given to every new gMSA as well; as there, the control is keeping Account Operators empty.
 
 ### Worked example: from her seat
 
@@ -522,7 +522,7 @@ msDS-ManagedPassword: not returned to this caller
 
 Nothing writable, and the domain controller returned no password to this caller.
 
-LAPS passwords have the same shape: an attribute the domain controller hands only to the principals its access list names. Lesson C.10 read who can read them; add that check to the same scheduled sweep.
+LAPS passwords have the same shape: an attribute the domain controller hands only to the principals its access list names. [LAPS and administrative tiers](lesson:laps-and-administrative-tiers) read who can read them; add that check to the same scheduled sweep.
 
 ### Check your understanding
 
@@ -618,7 +618,7 @@ What to try next: the script's fix for the `SQL-Hosts` row is too blunt. Decide 
 
 **Part 2: Paths before and after each fix**
 
-Purpose: see the run's four fixes as edges removed from Lesson 11.7's graph.
+Purpose: see the run's four fixes as edges removed from [Attacking and defending Active Directory](lesson:ad-attacks)'s graph.
 
 Do: the graph holds the membership, the intended `Workstation Baseline` right, where the domain controllers' GPO applies, and the four planted rights. Breadth-first search runs from `hd-ana` to `DC01` and to `gmsa-web$` as found, after A and B, and after C and D.
 

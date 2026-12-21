@@ -2,7 +2,7 @@
 
 ## Briefing
 
-Dana, Northstar's research lead, owns the portal and everything it depends on. After reading Lesson 13.5's catalog example (12 hours of uploads lost, a restore that would have blown the 4-hour target), she wants a straight answer before she signs the next year's budget: if ransomware hit tomorrow, which services would come back, in what order, how much data would each lose, how long would each take, and what's the cheapest set of fixes that makes every critical service recoverable within its targets?
+Dana, Northstar's research lead, owns the portal and everything it depends on. After reading [Backups, RTO and RPO](lesson:backups)'s catalog example (12 hours of uploads lost, a restore that would have blown the 4-hour target), she wants a straight answer before she signs the next year's budget: if ransomware hit tomorrow, which services would come back, in what order, how much data would each lose, how long would each take, and what's the cheapest set of fixes that makes every critical service recoverable within its targets?
 
 Your job is to answer her with numbers, not reassurance. You'll work from Northstar's service catalog: every service, what it depends on, its RTO and RPO targets, its backup copies and its last restore test. You'll work out the restore order, the RPO and RTO each service would actually achieve, which services have no protected backup at all, and then choose fixes from a priced list so that every critical service is ready, within budget.
 
@@ -32,7 +32,7 @@ sudo apt install jq
 
 A snapshot is optional: Mission 13 changes nothing outside `~/mission-13`, so deleting that folder resets it. To start again from the same catalog, rerun `make` with the same seed: on the same Python version it writes the same files every time. The samples here came from Python 3.12. Python only promises that `random()` itself repeats across versions; `choice()`, `sample()` and `randrange()` may change, so another Python version can give a different catalog for the same seed.
 
-**The rules.** `mission13.py` uses exactly the rules from Lesson 13.5, made precise:
+**The rules.** `mission13.py` uses exactly the rules from [Backups, RTO and RPO](lesson:backups), made precise:
 
 - Ransomware hits at the incident time in `state/scenario.json`. Copies of kind `same-host` and `domain-nas` are destroyed (the attacker has domain admin). Copies of kind `offline` and `immutable` survive; those are the protected copies.
 - A service's **achieved RPO** is the number of hours between its newest protected copy and the incident. A service with no protected copy has no RPO: its data is gone.
@@ -412,7 +412,7 @@ Run every command below from `~/mission-13`; if you open a new terminal, run `cd
     ```
 
     `rpo_hours` and `rto_hours` are the values *before* your fixes; `fixes` is your chosen set. If `answer.json` isn't valid JSON, or isn't one JSON object, `check` says so in one line (for invalid JSON it names the line and column of the mistake). If it has the wrong shape (a missing key, text where a number belongs, a name listed twice), `check` prints what's wrong on lines starting `FAIL answer.json:`. Either way it stops before grading: fix the file and run it again. Keep going until `check` prints `PASS`.
-8. **Write Dana a recovery note.** One page, `recovery-plan.md`: the restore order; a table of each critical service's targets and achieved RPO and RTO before and after your fixes; the fixes, their total cost and what each buys; anything still at risk (for example, a non-critical service you left unprotected, or a target you meet with no margin); and two checks you'd add to a monthly control-validation job like Lesson 13.6's so these numbers can't quietly decay.
+8. **Write Dana a recovery note.** One page, `recovery-plan.md`: the restore order; a table of each critical service's targets and achieved RPO and RTO before and after your fixes; the fixes, their total cost and what each buys; anything still at risk (for example, a non-critical service you left unprotected, or a target you meet with no margin); and two checks you'd add to a monthly control-validation job like [Change control and control validation](lesson:change-control)'s so these numbers can't quietly decay.
 
 ## What to hand in
 
@@ -422,7 +422,7 @@ Run every command below from `~/mission-13`; if you open a new terminal, run `cd
 - `recovery-plan.md`, written for Dana: she owns the risk, not the servers, so lead with what she has to decide.
 - One paragraph on the trap that nearly caught you, or that you think would catch most people, and how you spotted it.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-13` in your portfolio repository (a public repository of your own work, described in Lesson 28.3, Building a portfolio). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as Lesson 8.7 taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-13` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 

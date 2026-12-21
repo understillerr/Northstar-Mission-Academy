@@ -1,6 +1,6 @@
 # Lesson 1.1: What security protects
 
-Module 1: Security orientation · about 90 minutes · status: published · facts checked 2026-10-29
+Module 1: Security orientation · about 90 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -229,7 +229,7 @@ A confident-looking number that hides uncertainty is worse than an honest range.
 
 This exercise takes about 35 minutes and uses only what this lesson taught. It has five parts: one for each of the four skills in "What you'll be able to do," and a last part that puts them together. Write your answers in your notebook before you look at the answers at the end. Getting an item wrong and then working out why teaches more than reading the answer first.
 
-**Part 1: name the property (about 5 minutes).** The purpose is to practise the seen, changed or unreachable test from the first worked example. For each event, name every CIA property affected and write a few words saying why.
+**Part 1: name the property (about 5 minutes).** The purpose is to practice the seen, changed or unreachable test from the first worked example. For each event, name every CIA property affected and write a few words saying why.
 
 1. A ransomware gang encrypts a clinic's patient files and threatens to publish copies.
 2. A storm knocks out power to a small business with no backup generator, and its website goes down.
@@ -253,7 +253,7 @@ There is no single right answer here. Check each example yourself with the same 
 
 If your answer differs, test it against these three sentences: the threat is who or what could cause the harm, the vulnerability is the weakness you could have fixed in advance, and the exploit is the deliberate action that used the weakness. If you wrote an attacker as a vulnerability, reread the third common mistake.
 
-**Part 4: score and rank (about 10 minutes).** The purpose is to practise ranking risks and stating what you don't know. Fill in this table on the page, one row for each risk (type straight into its empty cells; it saves as you type), using the 1-to-5 table from the lesson. Where you're unsure, write a range such as "3 to 4" instead of forcing a single number.
+**Part 4: score and rank (about 10 minutes).** The purpose is to practice ranking risks and stating what you don't know. Fill in this table on the page, one row for each risk (type straight into its empty cells; it saves as you type), using the 1-to-5 table from the lesson. Where you're unsure, write a range such as "3 to 4" instead of forcing a single number.
 
 | Risk | Likelihood | Why | Impact | Why | Score | One thing I don't know |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -269,7 +269,7 @@ Then write the three risks in order, highest first.
 
 If your scores are a point away from the answer key but your ranking and your reasons match, that's a good result. If your ranking differs, compare the "Why" columns, not the numbers. Find the one assumption you made differently and decide whether the lesson's facts support it.
 
-**Part 5: update when facts change (about 7 minutes).** The purpose is to practise treating scores as estimates. Three new facts arrive. For each, say which score changes, in which direction, and give the new score or range.
+**Part 5: update when facts change (about 7 minutes).** The purpose is to practice treating scores as estimates. Three new facts arrive. For each, say which score changes, in which direction, and give the new score or range.
 
 13. The storage drive in risk 10 is eight years old and logged read errors last month.
 14. Northstar's staff logins turn out to require a second check after the password: a code from the staff member's phone.

@@ -111,7 +111,7 @@
           "5",
           "five"
         ],
-        "explanation": "bullets checked: 5, OK: 5, with problems: 0."
+        "explanation": "`bullets checked: 5, OK: 5, with problems: 0`."
       },
       {
         "type": "choice",
@@ -185,7 +185,7 @@
           "5/10",
           "5"
         ],
-        "explanation": "total: 5 of 10."
+        "explanation": "`total: 5 of 10`."
       },
       {
         "type": "choice",

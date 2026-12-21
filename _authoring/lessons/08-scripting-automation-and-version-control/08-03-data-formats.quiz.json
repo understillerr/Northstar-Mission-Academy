@@ -24,7 +24,7 @@
           "It drops the last field of every row it splits"
         ],
         "answer": 0,
-        "explanation": "csv.DictReader follows the quoting rules and keys each record by column name."
+        "explanation": "`csv.DictReader` follows the quoting rules and keys each record by column name."
       },
       {
         "type": "choice",
@@ -104,7 +104,7 @@
     "Errors and deterministic output": [
       {
         "type": "choice",
-        "prompt": "failed_v1.py crashed on one bad line. Why is \"skip bad lines silently\" not a good fix?",
+        "prompt": "The script `failed_v1.py` crashed on one bad line. Why is \"skip bad lines silently\" not a good fix?",
         "options": [
           "Silence hides the lines you most need: attacks, format changes, tampering",
           "Skipping lines makes the script run far too slowly",
@@ -267,7 +267,7 @@
         "options": [
           "admin 2",
           "root 2",
-          "jlee 1",
+          "Jordan 1",
           "test 1"
         ],
         "answer": 0,
@@ -330,7 +330,7 @@
           "Standard error was sent to the counts file"
         ],
         "answer": 1,
-        "explanation": "exit=1 with No such file or directory means a wrong file name."
+        "explanation": "`exit=1` with No such file or directory means a wrong file name."
       }
     ],
     "Part 7: prove the output is deterministic": [
@@ -344,7 +344,7 @@
           "identical"
         ],
         "answer": 3,
-        "explanation": "diff would show the lines that moved."
+        "explanation": "The command `diff` would show the lines that moved."
       },
       {
         "type": "choice",
@@ -362,7 +362,7 @@
     "Part 8: write it from blank": [
       {
         "type": "choice",
-        "prompt": "The jdoe from 10.20.30.70 case fails. Why?",
+        "prompt": "The `jdoe` from 10.20.30.70 case fails. Why?",
         "options": [
           "Your CSV has the wrong line endings",
           "You returned the port as text",
@@ -387,7 +387,7 @@
       {
         "type": "self",
         "prompt": "How many runs did it take, and which case held out longest?",
-        "expected": "Per learner. The last line should read 6 of 6 passed. The case that held out longest is the one to practise.",
+        "expected": "Per learner. The last line should read 6 of 6 passed. The case that held out longest is the one to practice.",
         "explanation": "The sample anchors the pattern at both ends and sorts on a tuple key."
       }
     ]

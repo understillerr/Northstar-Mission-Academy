@@ -1,6 +1,6 @@
 # Lesson 2.4: The kernel boundary
 
-Module 2: How computers work · about 70 minutes · status: published · facts checked 2026-10-29
+Module 2: How computers work · about 70 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -383,7 +383,7 @@ If it differs: if the real date prints both times, the fake file wasn't created 
 
 **Part 5: Read a system call that succeeded**
 
-Purpose: practise finding one request and its answer in a real trace.
+Purpose: practice finding one request and its answer in a real trace.
 
 Do:
 

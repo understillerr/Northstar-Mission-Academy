@@ -221,8 +221,8 @@
     "Part 4: Write the receiving decision": [
       {
         "type": "self",
-        "prompt": "In four or five sentences, write jdoe's note to pwalsh on cs-sw-02, using the outputs of the replacement-switch worked example and Part 2. State the decision first (accept or quarantine), list each failed check with the value that failed, say what happens to the switch now and what you ask polar-vendor.",
-        "expected": "**Quarantine cs-sw-02.** A good note: \"cs-sw-02, the replacement shipped on May 12, is quarantined. It failed four of seven receiving checks: it was bought from QuickParts Broker (FAKE), not an authorized reseller; the device reports serial FKS2019X9921 while its label and the purchase order say FKS2027A0177; seal S-4427 shows the VOID pattern; and its running image is not in the vendor's signed manifest (the emailed manifest that lists it fails the signature check). kokafor's team will pull it and install a spare bought from an authorized reseller, and I have asked polar-vendor, under our contract, where this unit came from.\" Decision first, evidence for each failed check, an owner for the next step.",
+        "prompt": "In four or five sentences, write `jdoe`'s note to `pwalsh` on cs-sw-02, using the outputs of the replacement-switch worked example and Part 2. State the decision first (accept or quarantine), list each failed check with the value that failed, say what happens to the switch now and what you ask polar-vendor.",
+        "expected": "**Quarantine cs-sw-02.** A good note: \"cs-sw-02, the replacement shipped on May 12, is quarantined. It failed four of seven receiving checks: it was bought from QuickParts Broker (FAKE), not an authorized reseller; the device reports serial FKS2019X9921 while its label and the purchase order say FKS2027A0177; seal S-4427 shows the VOID pattern; and its running image is not in the vendor's signed manifest (the emailed manifest that lists it fails the signature check). Kofi's (`kokafor`) team will pull it and install a spare bought from an authorized reseller, and I have asked polar-vendor, under our contract, where this unit came from.\" Decision first, evidence for each failed check, an owner for the next step.",
         "explanation": "Decision first, evidence for each failed check, an owner for the next step."
       },
       {
@@ -238,8 +238,8 @@
     "Part 5: Answer a question about the door controller": [
       {
         "type": "self",
-        "prompt": "pwalsh writes: \"The vendor switched the token check to hmac.compare_digest. Is cs-door-01 safe to keep in service now?\" Reply in three or four sentences, citing the audit output.",
-        "expected": "**No.** The constant-time check stops only an attacker who times guesses. The audit failed cs-door-01 three ways: JTAG open, a root shell on the UART console with no password, and flash readout protection off, so anyone who opens the cover can copy the firmware and the token in it. Before the answer is yes, the vendor must disable or lock JTAG and the console and turn readout protection on, and jdoe must confirm that on the bench.",
+        "prompt": "Pat (`pwalsh`) writes: \"The vendor switched the token check to hmac.compare_digest. Is cs-door-01 safe to keep in service now?\" Reply in three or four sentences, citing the audit output.",
+        "expected": "**No.** The constant-time check stops only an attacker who times guesses. The audit failed cs-door-01 three ways: JTAG open, a root shell on the UART console with no password, and flash readout protection off, so anyone who opens the cover can copy the firmware and the token in it. Before the answer is yes, the vendor must disable or lock JTAG and the console and turn readout protection on, and `jdoe` must confirm that on the bench.",
         "explanation": "A direct answer, the three FAIL lines for cs-door-01, and what must change before the answer is yes."
       },
       {

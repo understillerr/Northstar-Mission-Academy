@@ -4,9 +4,9 @@ Module 14: Logging, SIEM and security operations · about 200 minutes · status:
 
 ## Why this matters
 
-Lesson 14.7 ended with detections that work: the portal's password-guessing rule fires, Defender's verdicts arrive, a changed file is reported in seconds. All of them end the same way, as a line in a queue, waiting for a person. While the analyst reads the alert, the guessing goes on and the infected PC stays on the network.
+[Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7) ended with detections that work: the portal's password-guessing rule fires, Defender's verdicts arrive, a changed file is reported in seconds. All of them end the same way, as a line in a queue, waiting for a person. While the analyst reads the alert, the guessing goes on and the infected PC stays on the network.
 
-This lesson covers what Wazuh can do after an alert, in three parts. Active response runs a command on an endpoint when a rule fires: you'll block the address behind a password-guessing run and cut a Windows PC off from the network when Defender finds malware. Integrations send alerts out of Wazuh: to VirusTotal for a file's reputation, and to the webhooks that SOAR and case tools listen on. The last part turns the agent into something you can ask questions: a command it runs on a schedule, and osquery, which answers SQL about a host's processes and ports. Lesson 14.6 gave you the rules for deciding which actions are safe to automate. Here they meet a real tool, and each response is judged by them.
+This lesson covers what Wazuh can do after an alert, in three parts. Active response runs a command on an endpoint when a rule fires: you'll block the address behind a password-guessing run and cut a Windows PC off from the network when Defender finds malware. Integrations send alerts out of Wazuh: to VirusTotal for a file's reputation, and to the webhooks that SOAR and case tools listen on. The last part turns the agent into something you can ask questions: a command it runs on a schedule, and osquery, which answers SQL about a host's processes and ports. [Automation and SOAR](14-06_soar.md) (Lesson 14.6) gave you the rules for deciding which actions are safe to automate. Here they meet a real tool, and each response is judged by them.
 
 ## Before you start
 
@@ -19,14 +19,14 @@ This lesson builds on:
 
 Linux blocks run in the WSL2 terminal as your ordinary account, and commands for the Wazuh server go over SSH as `wazuh-user`, as before. Six blocks need `sudo` in WSL2, because the firewall and the agent's folders belong to root; each says so. Two blocks run in an Administrator PowerShell on the Windows VM.
 
-Two things are new. The lesson installs **osquery 5.24.1** in WSL2 from the osquery project's own package repository (concept 3 has the command). And the VirusTotal part needs a free VirusTotal account, its API key, and a Wazuh server that can reach the internet. A host-only server can't, so the course's run gave the VM a second, temporary network adapter (VirtualBox: Settings > Network > Adapter 2 > NAT, with the VM powered off), as Lesson 14.7 did for the vulnerability feed, and removed it afterward. If you'd rather not, read that worked example without running it; everything else works host-only.
+Two things are new. The lesson installs **osquery 5.24.1** in WSL2 from the osquery project's own package repository (concept 3 has the command). And the VirusTotal part needs a free VirusTotal account, its API key, and a Wazuh server that can reach the internet. A host-only server can't, so the course's run gave the VM a second, temporary network adapter (VirtualBox: Settings > Network > Adapter 2 > NAT, with the VM powered off), as [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7) did for the vulnerability feed, and removed it afterward. If you'd rather not, read that worked example without running it; everything else works host-only.
 
 The course's run was on December 3, 2026 (the server's clock, in UTC, had passed midnight, so its times start with 00): Wazuh 4.14.10 on its prebuilt VM (2 CPU cores, 8 GB of RAM), the WSL2 agent 4.14.10 on Ubuntu 24.04, the Windows 11 VM's agent 4.14.5 and osquery 5.24.1. Times, alert IDs and VirusTotal's engine counts differ on every run; the rule IDs and the order of events don't.
 
 ## What you'll be able to do
 
 - Bind a Wazuh active response to a rule, read its trail on the agent and the server, and say exactly what it blocked and how the block is undone.
-- Write, test and log a custom response that isolates a Windows host, and judge it against the guardrails from Lesson 14.6.
+- Write, test and log a custom response that isolates a Windows host, and judge it against the guardrails from [Automation and SOAR](14-06_soar.md) (Lesson 14.6).
 - Send chosen alerts to VirusTotal and to a webhook, read what each integration returns, and explain where SOAR, case and threat intelligence platforms connect.
 - Use command monitoring and osquery to ask endpoints about their current state, and turn an answer into an alert.
 
@@ -34,7 +34,7 @@ The course's run was on December 3, 2026 (the server's clock, in UTC, had passed
 
 ### The problem
 
-Rule 100303 fires on the sixth failed portal sign-in from one address. An attacker's script makes hundreds of attempts a minute, so by the time a person opens the alert the run may be over. The response everyone would choose, blocking that address for a while, is mechanical, low-risk and easy to undo. In Lesson 14.6's terms it belongs in the automatic rows of the table. The harder case is the other end of that table: an infected workstation, where the useful response (taking it off the network) stops a person from working.
+Rule 100303 fires on the sixth failed portal sign-in from one address. An attacker's script makes hundreds of attempts a minute, so by the time a person opens the alert the run may be over. The response everyone would choose, blocking that address for a while, is mechanical, low-risk and easy to undo. In [Automation and SOAR](14-06_soar.md) (Lesson 14.6)'s terms it belongs in the automatic rows of the table. The harder case is the other end of that table: an infected workstation, where the useful response (taking it off the network) stops a person from working.
 
 ### How active response works
 
@@ -50,7 +50,7 @@ Every script writes what it did to the agent's `active-responses.log`, which the
 
 Wazuh ships a small set of scripts. On Linux, `firewall-drop` adds a DROP rule for the alert's source address to the host's iptables `INPUT` and `FORWARD` chains; `host-deny` writes to `/etc/hosts.deny`; `route-null` sends the address to a null route; `disable-account` locks a user. On Windows, `netsh.exe` and `route-null.exe` block one address. Nothing in the set isolates a whole host; the second worked example writes that script.
 
-One guardrail is built in. The `<global>` section's `<white_list>` entries are addresses no response will ever act on. This is Lesson 14.6's protected-targets list, and it's the first thing to fill in before you turn any response on: your own gateways, scanners, monitoring servers and the Wazuh server itself.
+One guardrail is built in. The `<global>` section's `<white_list>` entries are addresses no response will ever act on. This is [Automation and SOAR](14-06_soar.md) (Lesson 14.6)'s protected-targets list, and it's the first thing to fill in before you turn any response on: your own gateways, scanners, monitoring servers and the Wazuh server itself.
 
 ![Wazuh active response: a rule fires on the server, its command and active-response blocks say which script, where and when, and the server sends the command and alert to the agent, whose wazuh-execd runs the script as root. A stateful response runs add, then delete after the timeout; every run is logged and raises an alert. White-listed addresses are never acted on.](assets/14-08-active-response.svg)
 
@@ -81,7 +81,7 @@ ssh wazuh-user@192.168.56.106 "sudo grep white_list /var/ossec/etc/ossec.conf"
     <white_list>fd17:625c:f037:2::3</white_list>
 ```
 
-The command exists but nothing calls it: the prebuilt server has no `<active-response>` block at all. The white list holds the four entries the prebuilt VM came with. Now bind `firewall-drop` to rule 100303 for 180 seconds. The block is appended as its own `<ossec_config>` section, the way Lesson 14.7 added to the agent's file.
+The command exists but nothing calls it: the prebuilt server has no `<active-response>` block at all. The white list holds the four entries the prebuilt VM came with. Now bind `firewall-drop` to rule 100303 for 180 seconds. The block is appended as its own `<ossec_config>` section, the way [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7) added to the agent's file.
 
 **Linux**
 
@@ -193,7 +193,7 @@ Before you'd run this in production, say precisely what it does. It acts on the 
 
 ### Worked example: isolating a Windows host
 
-Lesson 14.6's table set isolating a workstation to "approval, or automatic for very high confidence". Wazuh has no stock script for it, so this example writes one, which shows how every response script works.
+[Automation and SOAR](14-06_soar.md) (Lesson 14.6)'s table set isolating a workstation to "approval, or automatic for very high confidence". Wazuh has no stock script for it, so this example writes one, which shows how every response script works.
 
 A response script reads one line of JSON from standard input. It finds `command` (`add` or `delete`) and, under `parameters.alert`, the alert that caused it. A stateful script has one more duty before it acts on `add`: it prints a `check_keys` message naming what it is about to act on, and reads the agent's answer, `continue` or `abort`. That is how the agent avoids running the same action twice while the first is still in force. Finally it writes a line to `active-responses.log` in the form `date time active-response/bin/name: text`, which Wazuh's decoder for that log expects.
 
@@ -263,7 +263,7 @@ Private    True        NotConfigured         NotConfigured
 Public     True        NotConfigured         NotConfigured
 ```
 
-The `$others` line is written for a server at 192.168.56.106; change both ends of the gap for your address. On the server, define the command, bind it to rule 62123 (Defender detected malware, from Lesson 14.7) for 120 seconds, and add two rules so that isolation and release are alerts of their own and not two more lines of rule 657.
+The `$others` line is written for a server at 192.168.56.106; change both ends of the gap for your address. On the server, define the command, bind it to rule 62123 (Defender detected malware, from [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7)) for 120 seconds, and add two rules so that isolation and release are alerts of their own and not two more lines of rule 657.
 
 **Linux**
 
@@ -384,7 +384,7 @@ jq -r 'select(.agent.name == "nslab-win" and (.rule.id | IN("62123", "100350", "
 
 The isolation followed Defender's detection by three seconds, and the release came two minutes after it. Four things from this run belong in any design review.
 
-The cost is what the test shows: with the domain controller unreachable, anything that needs it (a new sign-in, a file share, a management tool) fails while the host is isolated. That is the point of isolating, and it's also why Lesson 14.6 wouldn't make it automatic for most alerts.
+The cost is what the test shows: with the domain controller unreachable, anything that needs it (a new sign-in, a file share, a management tool) fails while the host is isolated. That is the point of isolating, and it's also why [Automation and SOAR](14-06_soar.md) (Lesson 14.6) wouldn't make it automatic for most alerts.
 
 The log is part of the response. The first version of this script wrote its line with `Add-Content`, which failed because the agent keeps `active-responses.log` open. The host was isolated and released correctly, and the server never heard about it. The version above opens the file shared.
 
@@ -406,7 +406,7 @@ An alert that stays inside Wazuh can only use what Wazuh knows. Whether a new fi
 
 ### How integrations work
 
-One more daemon does this: `wazuh-integratord`, which Lesson 14.7's status list showed as "not running" because nothing was configured. An `<integration>` block in the server's `ossec.conf` names a script and a filter:
+One more daemon does this: `wazuh-integratord`, which [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7)'s status list showed as "not running" because nothing was configured. An `<integration>` block in the server's `ossec.conf` names a script and a filter:
 
 - `<name>` is one of the scripts Wazuh ships (`slack`, `pagerduty`, `virustotal`, `shuffle`, `maltiverse`) or one of your own, whose name must begin with `custom-`.
 - `<hook_url>` or `<api_key>` is the address or the credential the script needs.
@@ -757,13 +757,13 @@ jq 'select(.path == "/case") | .body' hook.log
 
 The Shuffle message is small: a severity from 1 to 3 that the script derives from the rule level, the rule's description as the title, the log line as text, the rule ID, the time and the alert's ID. Under `all_fields` it carries the whole alert, so a workflow can read any field. The case record is the same kind of event cut down to what an analyst needs first, with its observables ready for lookups.
 
-Two things went wrong in development, and both are worth knowing. The first filter on the Shuffle hook was `<level>10</level>`. In about twenty minutes the receiver logged 17 copies of "Sysmon - Suspicious Process - svchost.exe", the false positive Lesson 14.3 met on an idle Windows VM, and 13 of another Sysmon rule. A playbook that acts on its input would have acted on every one. And for a while the receiver wasn't running at all. Alerts kept flowing and nothing in the queue showed a problem; the only trace was ERROR lines from `wazuh-integratord` in the server's `ossec.log`, saying the connection was refused.
+Two things went wrong in development, and both are worth knowing. The first filter on the Shuffle hook was `<level>10</level>`. In about twenty minutes the receiver logged 17 copies of "Sysmon - Suspicious Process - svchost.exe", the false positive [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3) met on an idle Windows VM, and 13 of another Sysmon rule. A playbook that acts on its input would have acted on every one. And for a while the receiver wasn't running at all. Alerts kept flowing and nothing in the queue showed a problem; the only trace was ERROR lines from `wazuh-integratord` in the server's `ossec.log`, saying the connection was refused.
 
 ### The tools on the other end
 
 None of these four was installed for this lesson. Each needs several services and gigabytes of memory of its own, and what matters at this stage is where each connects.
 
-**Shuffle** is an open-source SOAR platform. Its unit of work is a workflow, built in a visual editor out of apps that each talk to one tool. Wazuh's documentation starts a workflow with a Webhook trigger, and the `shuffle` integration posts to that trigger's URL exactly what `hook.log` showed. Everything Lesson 14.6 said about playbooks applies inside the workflow: enrichment first, approval gates before anything disruptive.
+**Shuffle** is an open-source SOAR platform. Its unit of work is a workflow, built in a visual editor out of apps that each talk to one tool. Wazuh's documentation starts a workflow with a Webhook trigger, and the `shuffle` integration posts to that trigger's URL exactly what `hook.log` showed. Everything [Automation and SOAR](14-06_soar.md) (Lesson 14.6) said about playbooks applies inside the workflow: enrichment first, approval gates before anything disruptive.
 
 **TheHive** is a **case management platform**: a tool in which alerts from many sources arrive in one queue and are turned into cases, each holding its tasks, observables, evidence and decisions. It is made by StrangeBee; its free Community Edition is licensed for non-commercial use and has to be requested, and it runs on Apache Cassandra and Elasticsearch. A custom integration like `custom-nscase` is how Wazuh alerts get there: the script would post to TheHive's API with an API key in place of this lab's receiver.
 
@@ -1087,7 +1087,7 @@ If it differs: a "no such table" error means a typing mistake in the table name;
 
 **Part 4: Three responses, judged.**
 
-Purpose: apply Lesson 14.6's table to the automation you just built.
+Purpose: apply [Automation and SOAR](14-06_soar.md) (Lesson 14.6)'s table to the automation you just built.
 
 Do: for each of this lesson's three automatic responses (the address block, the host isolation and the file removal), write its blast radius if it fires wrongly, how it is undone, and the setting you would give it in production (automatic, approval, or never automatic), with one sentence of reasoning each.
 

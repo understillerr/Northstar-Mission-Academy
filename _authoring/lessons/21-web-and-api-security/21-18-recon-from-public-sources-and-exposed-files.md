@@ -52,7 +52,7 @@ Northstar's web team is about to publish a research news site, and the security 
 Four sources do most of the work.
 
 - **Search engines.** A **search operator** is a keyword with a colon that narrows a search engine's results, such as `site:`. Google documents `site:` as limiting results to a domain, URL or URL prefix, so `site:example.com` covers `example.com` and its subdomains. Testers call a query built from operators a dork. Google also says `site:` doesn't necessarily return every URL under a prefix, so an empty result proves nothing. Run dorks by hand, only against domains you're authorized to assess, and only through the search engine's own page; this lesson shows them as text and never runs one.
-- **Certificate Transparency.** RFC 6962 (June 2013) describes append-only, publicly auditable logs of TLS certificates, so that domain holders can watch for certificates they didn't expect. The same openness means every certificate a company gets for `dev.` or `vpn.` publishes that name. Intruder's search above started from exactly that. You met the logs in Lesson 9.4; reading them for your own domain is how you find names you forgot you had.
+- **Certificate Transparency.** RFC 6962 (June 2013) describes append-only, publicly auditable logs of TLS certificates, so that domain holders can watch for certificates they didn't expect. The same openness means every certificate a company gets for `dev.` or `vpn.` publishes that name. Intruder's search above started from exactly that. You met the logs in [Certificates and PKI](lesson:pki); reading them for your own domain is how you find names you forgot you had.
 - **Web archives.** The Internet Archive's Wayback Machine has a CDX API at `web.archive.org/cdx/search/cdx` that lists captures of a URL. `url=` is required, a trailing `/*` means every URL under that prefix, `output=json` returns rows with a header row first, `fl=` picks fields and `collapse=urlkey` keeps one row per URL. Old captures show pages, scripts and parameters a site has since removed, which may still answer.
 - **Code hosting.** GitHub's REST API answers without signing in for public resources, at a primary rate limit of 60 requests an hour per IP address, reported in the `x-ratelimit-remaining` header. A public repository shows its commit history, author names and email addresses, and every file name in its tree.
 
@@ -139,11 +139,11 @@ Five requests, none of them to a server the account's owner runs. Each public re
 
 ### The problem
 
-The news site is ready on a lab port. jlee, who runs Northstar's web hardening, wants to know which product and version it announces before an attacker matches the version against a vulnerability list.
+The news site is ready on a lab port. Jordan Lee (`jlee`), who runs Northstar's web hardening, wants to know which product and version it announces before an attacker matches the version against a vulnerability list.
 
 ### Every response describes the server
 
-Lesson 5.7 read banners from mail and SSH servers. A web application gives away more, because every response carries headers and many pages carry the product's own markup. OWASP's Web Security Testing Guide, test WSTG-INFO-02, lists the main techniques: read the `Server` header, compare the order of headers with known servers, send malformed requests or unusual methods and read the error pages, and let scanners compare all of it with databases of known responses. Its remediation is to hide or change the server details in headers, put a hardened reverse proxy in front, and keep patching.
+[Monitoring and service identification](lesson:service-identification) read banners from mail and SSH servers. A web application gives away more, because every response carries headers and many pages carry the product's own markup. OWASP's Web Security Testing Guide, test WSTG-INFO-02, lists the main techniques: read the `Server` header, compare the order of headers with known servers, send malformed requests or unusual methods and read the error pages, and let scanners compare all of it with databases of known responses. Its remediation is to hide or change the server details in headers, put a hardened reverse proxy in front, and keep patching.
 
 Five places to look on any app:
 
@@ -498,7 +498,7 @@ REPORTS_TOKEN=nsr_lab_9b2e71c04d
 requests by client: {'curl': 8, 'Python-urllib': 18}
 ```
 
-From two files anyone could guess, the remote URL in `config` handed over a deploy token, and the walk rebuilt both commits. The password and API token removed in "Move settings out of the repo" were in the first commit all along, and the editor's backup served the current copy directly. The log shows the defender's view: a burst of requests for `/.git/` paths from `Python-urllib`, the default user agent of Python's URL library. Lesson 20.5's rule applies: anything that was in history is exposed, so the password and both tokens must be rotated, not just deleted.
+From two files anyone could guess, the remote URL in `config` handed over a deploy token, and the walk rebuilt both commits. The password and API token removed in "Move settings out of the repo" were in the first commit all along, and the editor's backup served the current copy directly. The log shows the defender's view: a burst of requests for `/.git/` paths from `Python-urllib`, the default user agent of Python's URL library. [Secrets in code and pipelines](lesson:secrets-in-code)'s rule applies: anything that was in history is exposed, so the password and both tokens must be rotated, not just deleted.
 
 ### Worked example: the fixed deploy
 
@@ -537,7 +537,7 @@ All four requests got 404, and the release has no `.git` folder or backup to ser
 
 ### The problem
 
-jlee wants the same checks every week, on every new site, with a record of what changed. Typing the commands each time loses that record.
+Jordan wants the same checks every week, on every new site, with a record of what changed. Typing the commands each time loses that record.
 
 ### What the script does
 

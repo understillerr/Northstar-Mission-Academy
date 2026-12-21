@@ -33,7 +33,7 @@ You've written a rule for password guessing. It caught the attack in your test. 
 
 ### The confusion matrix
 
-To measure a detection you need **labeled** data: past events or time windows where you know the truth, either because they were investigated or because you planted the attacks yourself (Lesson 15.5 covers planting them). Lesson 14.4's dispositions label the alerts that fired, so they give you true positives and false positives. They can't show the attacks a rule never alerted on, so to measure recall you also need attacks found another way, such as an incident investigation, a hunt through old logs or a planted test. Run the rule over the labeled data and sort every case into one of four cells, the outcomes you met in Lesson 6.6:
+To measure a detection you need **labeled** data: past events or time windows where you know the truth, either because they were investigated or because you planted the attacks yourself ([Testing detections with adversary emulation](15-05_adversary-emulation.md) (Lesson 15.5) covers planting them). [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4)'s dispositions label the alerts that fired, so they give you true positives and false positives. They can't show the attacks a rule never alerted on, so to measure recall you also need attacks found another way, such as an incident investigation, a hunt through old logs or a planted test. Run the rule over the labeled data and sort every case into one of four cells, the outcomes you met in [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6):
 
 | | Rule fired | Rule silent |
 | --- | --- | --- |
@@ -42,7 +42,7 @@ To measure a detection you need **labeled** data: past events or time windows wh
 
 That table is a **confusion matrix**: a table that counts a detection's true positives, false positives, false negatives and true negatives against labeled data. Every measure below is built from its four numbers.
 
-A benign true positive from Lesson 14.4 needs a decision. The rule fired on real activity that matched its logic, but the activity was authorized, such as an approved penetration test. In this lesson the label asks one question: is this an attack someone has to respond to? A benign true positive isn't, so it goes in the **Really benign** row and counts as a false positive. Keep a separate count of them too, because the fix is different: an exclusion for the authorized source, not a higher threshold.
+A benign true positive from [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4) needs a decision. The rule fired on real activity that matched its logic, but the activity was authorized, such as an approved penetration test. In this lesson the label asks one question: is this an attack someone has to respond to? A benign true positive isn't, so it goes in the **Really benign** row and counts as a false positive. Keep a separate count of them too, because the fix is different: an exclusion for the authorized source, not a higher threshold.
 
 ### Precision, recall and F1
 
@@ -54,7 +54,7 @@ Notice that true negatives appear in neither precision nor recall. In security t
 
 ### The trade-off
 
-For a threshold rule, the threshold is a dial between the two. Lower it and the rule catches more attacks (recall rises) but also more innocent activity (precision falls). Raise it and the opposite happens. There's no setting that's right in general; the right setting depends on what a miss costs compared with what an analyst's wasted time costs. A rule on domain admin accounts may justify low precision, because missing one attack is catastrophic. A rule across 5,000 laptops at the same precision would bury the SOC. Lesson 14.6's automation changes the balance too: a false positive that a playbook closes in seconds with enrichment costs less than one an analyst works by hand.
+For a threshold rule, the threshold is a dial between the two. Lower it and the rule catches more attacks (recall rises) but also more innocent activity (precision falls). Raise it and the opposite happens. There's no setting that's right in general; the right setting depends on what a miss costs compared with what an analyst's wasted time costs. A rule on domain admin accounts may justify low precision, because missing one attack is catastrophic. A rule across 5,000 laptops at the same precision would bury the SOC. [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6)'s automation changes the balance too: a false positive that a playbook closes in seconds with enrichment costs less than one an analyst works by hand.
 
 A practical way to choose is to start from capacity. If two analysts can properly investigate about 20 alerts a day across all rules, and this rule is one of 15, its fair share is about 1.3 alerts a day (20 divided by 15), true and false together. Work out the alerts per day (true plus false) at each threshold, pick the lowest threshold that fits the budget, and write down the recall you're accepting. That written trade-off is what you revisit when the environment changes.
 
@@ -124,7 +124,7 @@ threshold  TP  FP  FN    TN  precision  recall    F1  false alerts/day
        12   5   6   9  3993      0.455   0.357 0.400               0.2
 ```
 
-How measure.py works: `csv.DictReader` (Lesson 8.3) reads each line of windows.csv as a dictionary keyed by the header row, and the dictionary comprehension `{k: int(v) for k, v in r.items()}` builds a new dictionary with every value turned from text into an integer, so the counts can be added. `map(int, sys.argv[3:])` turns each threshold you typed after the number of days into an integer. Each `sum(... for r in rows if ...)` adds up one column over the rows that meet a condition: TP adds the attack counts of every row with at least t failures. A line such as `tp / (tp + fp) if tp + fp else 0.0` is a conditional expression: it divides only when the bottom isn't zero (a threshold above every count raises no alerts at all) and gives 0.0 otherwise, instead of crashing. In the format string, `%9.3f` prints a float 9 characters wide with 3 decimals and `%5d` prints an integer 5 characters wide, which keeps the columns lined up.
+How measure.py works: `csv.DictReader` ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) reads each line of windows.csv as a dictionary keyed by the header row, and the dictionary comprehension `{k: int(v) for k, v in r.items()}` builds a new dictionary with every value turned from text into an integer, so the counts can be added. `map(int, sys.argv[3:])` turns each threshold you typed after the number of days into an integer. Each `sum(... for r in rows if ...)` adds up one column over the rows that meet a condition: TP adds the attack counts of every row with at least t failures. A line such as `tp / (tp + fp) if tp + fp else 0.0` is a conditional expression: it divides only when the bottom isn't zero (a threshold above every count raises no alerts at all) and gives 0.0 otherwise, instead of crashing. In the format string, `%9.3f` prints a float 9 characters wide with 3 decimals and `%5d` prints an integer 5 characters wide, which keeps the columns lined up.
 
 Two teaching shortcuts to know about. The tool treats every window that meets the threshold as exactly one alert, so false alerts per day is simply FP divided by the number of days. A real SIEM rule over a sliding window can fire several times for one burst unless you group or suppress repeats, so count alerts the way your SIEM actually raises them. And these labels are made up and complete; real labels come from investigations and are never perfect.
 
@@ -139,7 +139,7 @@ Read it as a set of choices, not a right answer:
 - **Threshold 8** cuts false alerts to under one a day, at the cost of missing 5 of 14 attacks.
 - **Threshold 12** is the most precise, and the F1 score barely changes from threshold 8, but it misses most attacks. The F1 score alone would hide that.
 
-No threshold gives both high precision and high recall, because failure counts alone can't separate attacks from people who mistype their password. Changing the threshold only slides along the trade-off. To get better on both at once you need a better signal, such as Lesson 15.1's failures followed by a success from the same source. That's what Mission 15 asks you to build and measure.
+No threshold gives both high precision and high recall, because failure counts alone can't separate attacks from people who mistype their password. Changing the threshold only slides along the trade-off. To get better on both at once you need a better signal, such as [Searching and correlating events](15-01_event-search.md) (Lesson 15.1)'s failures followed by a success from the same source. That's what Mission 15 asks you to build and measure.
 
 ### Worked example: the base rate
 
@@ -196,7 +196,7 @@ Close to zero is not zero. Microsoft's alert list includes "Honeytoken was queri
 
 **Testing only on attacks.** A rule that catches your test attack has shown recall on one case and nothing about precision. Run it over benign data too, ideally a full week or month of real events.
 
-**Tuning only for fewer alerts.** Raising a threshold always reduces alerts. Check what it does to recall before you celebrate. Lesson 6.6 defined tuning as reducing false positives without creating false negatives, and only measurement shows whether you did.
+**Tuning only for fewer alerts.** Raising a threshold always reduces alerts. Check what it does to recall before you celebrate. [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) defined tuning as reducing false positives without creating false negatives, and only measurement shows whether you did.
 
 **Trusting unlabeled data.** Precision and recall are only as good as the labels. If past alerts were closed without investigation, your "benign" column may hide attacks. Use investigated dispositions, or planted attacks with known answers.
 
@@ -221,7 +221,7 @@ cd ~/m15lab/precision
 python3 measure.py windows.csv 30 4 6 7 10
 ```
 
-Expected: the same columns as the worked example, one row each for thresholds 4, 6, 7 and 10. Precision rises and recall falls as the threshold goes up. Then answer: which threshold would you choose for Northstar's two-person SOC, and what would you tell pwalsh you're giving up?
+Expected: the same columns as the worked example, one row each for thresholds 4, 6, 7 and 10. Precision rises and recall falls as the threshold goes up. Then answer: which threshold would you choose for Northstar's two-person SOC, and what would you tell Pat Walsh (`pwalsh`), the security lead, you're giving up?
 
 If it differs: `No such file or directory` means you're in the wrong folder or the files are missing; recreate them as described above. `ValueError: invalid literal for int` means windows.csv was changed by hand (a stray space or a blank line); recreate it.
 
@@ -279,7 +279,7 @@ If it differs: `IndentationError` means the Python lines were pasted with spaces
 
 **Part 4: Make the call: which threshold ships**
 
-Purpose: practise the decision a detection engineer actually makes, using the capacity budget from the trade-off section: about 1.3 alerts a day for this rule (20 a day shared by 15 rules), true and false together.
+Purpose: practice the decision a detection engineer actually makes, using the capacity budget from the trade-off section: about 1.3 alerts a day for this rule (20 a day shared by 15 rules), true and false together.
 
 Do: this short script prints the total alerts per day at every threshold from 4 to 12, whether that fits the budget, and how many of the 14 attacks each threshold misses. `range(4, 13)` gives the whole numbers 4 to 12, `'yes' if per_day <= budget else 'no'` is a conditional expression like the ones in measure.py, and `%11s` prints text 11 characters wide.
 
@@ -383,11 +383,11 @@ If it differs: if `grep` still shows `15,2,1`, the pattern didn't match, usually
 
 **Try it answers.**
 
-1. The real run printed: threshold 4, precision 0.066 and recall 1.000 with 6.6 false alerts a day; 6, 0.167 and 0.857 with 2.0 a day; 7, 0.222 and 0.714 with 1.2 a day; 10, 0.375 and 0.429 with 0.3 a day. Against the budget from the trade-off section (about 1.3 alerts a day for this rule, true and false together), 6 is well over and 7 is just over: 1.2 false alerts plus about 0.3 true ones (10 true positives over 30 days). Part 4 finishes the choice. The honest message to pwalsh: **"the lowest threshold that fits our analysts' time, 8, would have missed 5 of the 14 attacks we saw last month, so we also need a better signal (failures then success) rather than only a threshold."**
+1. The real run printed: threshold 4, precision 0.066 and recall 1.000 with 6.6 false alerts a day; 6, 0.167 and 0.857 with 2.0 a day; 7, 0.222 and 0.714 with 1.2 a day; 10, 0.375 and 0.429 with 0.3 a day. Against the budget from the trade-off section (about 1.3 alerts a day for this rule, true and false together), 6 is well over and 7 is just over: 1.2 false alerts plus about 0.3 true ones (10 true positives over 30 days). Part 4 finishes the choice. The honest message to Pat: **"the lowest threshold that fits our analysts' time, 8, would have missed 5 of the 14 attacks we saw last month, so we also need a better signal (failures then success) rather than only a threshold."**
 2. The real run printed: threshold 5, precision 0.012 with 34.7 false alerts a day; 8, 0.038 with 7.7; 12, 0.077 with 2.0. **Recall is unchanged (same attacks), false alerts per day rise exactly tenfold, and precision falls sharply: about ninefold at threshold 5 (0.111 to 0.012), sevenfold at 8 and sixfold at 12.** Precision falls by less than ten because only the false positives grew; the true positives stayed the same. The same rule that was tolerable at Northstar's size would be unusable at ten times the size: the base rate fell.
 3. The real run printed `13.3 true alerts, 20.0 false alerts, precision 0.399, accuracy 0.995, 0.67 false alerts/day`. **The vendor's rates really are "99% accurate" here (0.995), yet three of every five alerts would be false,** about one every day and a half on top of the existing load, because 14 attacks hide among 3,999 benign windows. A good two-sentence answer: "Almost everything a detection looks at is harmless, so a rule that never fires is already 99% 'accurate'. What we need is how many real attacks it catches (recall) and how many of its alerts would be real in our environment (precision), tested on our own data and converted into alerts per day."
 4. Working it by hand from windows.csv: threshold 7 gives 45 alerts in 30 days (1.50 a day), over the budget of about 1.33; threshold 8 gives 32 (1.07 a day) and is the lowest that fits, missing 5 attacks; 9 gives 0.73 a day and misses 7; 10 gives 0.53 and misses 8; 11 and 12 both give 0.37 and miss 9 (no window has exactly 11 failures). The real run printed the same table. **Ship threshold 8 and write down the recall you're accepting: 9 of 14, 0.643.** A good note: "We're shipping the password-guessing rule at 8 failures in 10 minutes, about one alert a day. Last month it would have missed 5 of 14 attacks, so we're building the failures-then-success correlation next. We'll measure it again if sign-in volume or the number of analysts changes."
-5. Working it by hand: at threshold 8, TP 9 and FP 25 (23 plus the 2 test windows), precision 9 / 34 = 0.265; at threshold 12, TP 5 and FP 8, precision 5 / 13 = 0.385. Recall doesn't change, because no attack was added. The real run printed the same numbers. **The two windows are benign true positives: the rule did its job, but nobody has to respond, so they go in the Really benign row and count as false positives.** The fix isn't a higher threshold, which would cost recall; it's an exclusion for the authorized test's source while the test runs, recorded so that it's removed afterwards.
+5. Working it by hand: at threshold 8, TP 9 and FP 25 (23 plus the 2 test windows), precision 9 / 34 = 0.265; at threshold 12, TP 5 and FP 8, precision 5 / 13 = 0.385. Recall doesn't change, because no attack was added. The real run printed the same numbers. **The two windows are benign true positives: the rule did its job, but nobody has to respond, so they go in the Really benign row and count as false positives.** The fix isn't a higher threshold, which would cost recall; it's an exclusion for the authorized test's source while the test runs, recorded so that it's removed afterward.
 
 ## Sources and further reading
 

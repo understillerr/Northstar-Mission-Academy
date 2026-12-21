@@ -22,7 +22,7 @@ verified: 2026-11-27
 
 When someone signs in to Windows, the Local Security Authority Subsystem Service, `lsass.exe`, keeps credential material for that session in its memory so that the user isn't asked for a password every time they open a share. MITRE ATT&CK lists stealing that material as technique T1003.001, LSASS Memory, and notes that it can be harvested by an administrative user or SYSTEM and then used for lateral movement. One of the procedures it quotes needs no attack tool at all: a DLL that ships with Windows, `comsvcs.dll`, can write a full memory dump of a process through `rundll32.exe`.
 
-This lesson runs that procedure as a pair, the way Lesson C.1 did for scheduled tasks. The attack runs first, as an ordinary user and then as an administrator, in an isolated lab VM. Then you find what it left behind, write a detection, check the control that stops it, and look for the route the control doesn't cover. In this lab the attack never reached LSASS's memory while the defaults were on, and the interesting work was finding out which layer refused it each time. That is a skill in itself: a blocked attack that you can't explain is a gap you haven't found yet.
+This lesson runs that procedure as a pair, the way [Persistence with scheduled tasks](lesson:persistence-with-scheduled-tasks) did for scheduled tasks. The attack runs first, as an ordinary user and then as an administrator, in an isolated lab VM. Then you find what it left behind, write a detection, check the control that stops it, and look for the route the control doesn't cover. In this lab the attack never reached LSASS's memory while the defaults were on, and the interesting work was finding out which layer refused it each time. That is a skill in itself: a blocked attack that you can't explain is a gap you haven't found yet.
 
 A word on scope. Module 11's Mission sends credential attacks to practice platforms, and this lesson doesn't change that rule for anything outside your own lab. Here you run one public emulation test, against a snapshotted VM you own, with its network cable unplugged. You never open the dump file, never extract a password from it, and delete it as soon as its size is recorded.
 
@@ -36,9 +36,9 @@ This lesson builds on these:
 - Sysmon Event ID 10 and the Wazuh rule that brings LSASS access back into the alert queue, from [SIEM and EDR](lesson:siem-and-edr).
 - Atomic Red Team, Invoke-AtomicRedTeam and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](lesson:adversary-emulation).
 
-To run the lab yourself you need the Windows 11 lab VM from Lesson 1.7, joined to the lab domain or with one ordinary and one administrator account, Sysmon installed, Invoke-AtomicRedTeam installed as Lesson 15.5 shows, a snapshot taken, and the network cable disconnected after the install. Every output in the worked examples was copied from such a run. If you have no Windows VM, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
+To run the lab yourself you need the Windows 11 lab VM from [Building a safe practice lab](lesson:practice-lab), joined to the lab domain or with one ordinary and one administrator account, Sysmon installed, Invoke-AtomicRedTeam installed as [Testing detections with adversary emulation](lesson:adversary-emulation) shows, a snapshot taken, and the network cable disconnected after the install. Every output in the worked examples was copied from such a run. If you have no Windows VM, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
 
-If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Lesson C.7, Before you start) has the command and what it costs.
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
@@ -59,7 +59,7 @@ To dump a process's memory, a program must first open the process and ask for ri
 
 An ordinary user can't open `lsass.exe` for reading at all. An administrator normally can, which is why ATT&CK says the material can be harvested by an administrative user or SYSTEM. **LSA protection** changes that. It runs LSASS as a protected process, and Microsoft's page on it says this prevents nonprotected processes from reading its memory and injecting code. The process access rights page lists what a protected process refuses to any ordinary process, administrator or not: `PROCESS_ALL_ACCESS`, `PROCESS_VM_READ` and the other rights that touch memory, threads or handles. What it still allows is `PROCESS_QUERY_LIMITED_INFORMATION`, which Microsoft added precisely so that basic queries keep working.
 
-Lesson 7.7 had you read `RunAsPPL` on your own VM. The lab VM in this run, Win11-Eval, reported this before anything ran:
+[Baselines, updates and server roles](lesson:windows-baselines) had you read `RunAsPPL` on your own VM. The lab VM in this run, Win11-Eval, reported this before anything ran:
 
 **Windows PowerShell**
 
@@ -78,17 +78,17 @@ TimeCreated : 11/26/2026 12:41:12 PM
 Message     : LSASS.exe was started as a protected process with level: 4.
 ```
 
-Microsoft's page names that exact WinInit event 12 message as the check that LSA protection is on. The value 2 means it was turned on without a UEFI variable, so it can be switched off with a registry change and a restart; the value 1 would also lock it into the firmware. Nobody on the course set this value on Win11-Eval. Microsoft turns LSA protection on automatically only for a new installation of Windows 11 22H2 or later that is enterprise joined and capable of HVCI, and a later read of this VM showed what can be read: the Lsa key also holds `IsPplAutoEnabled` set to 1, the VM was installed on November 9, 2026 and is joined to the lab domain, and virtualization-based security was not running. That says Windows switched the protection on by itself; it doesn't separate the three conditions, so the honest conclusion is the same as Lesson 7.7's: read the value on every machine rather than assume it.
+Microsoft's page names that exact WinInit event 12 message as the check that LSA protection is on. The value 2 means it was turned on without a UEFI variable, so it can be switched off with a registry change and a restart; the value 1 would also lock it into the firmware. Nobody on the course set this value on Win11-Eval. Microsoft turns LSA protection on automatically only for a new installation of Windows 11 22H2 or later that is enterprise joined and capable of HVCI, and a later read of this VM showed what can be read: the Lsa key also holds `IsPplAutoEnabled` set to 1, the VM was installed on November 9, 2026 and is joined to the lab domain, and virtualization-based security was not running. That says Windows switched the protection on by itself; it doesn't separate the three conditions, so the honest conclusion is the same as [Baselines, updates and server roles](lesson:windows-baselines)'s: read the value on every machine rather than assume it.
 
 Two more facts about the starting state matter. Microsoft Defender's real-time protection, behavior monitoring and tamper protection were all on (`Get-MpComputerStatus` showed `True` for each). And **Credential Guard**, the other Microsoft protection for these secrets, wasn't running: the Device Guard status showed virtualization-based security off. Credential Guard needs virtualization-based security, and Microsoft lists it for the Enterprise and Education editions, so this lesson doesn't test it.
 
 ### Worked example: four attempts, four different refusals
 
-The run was on November 26, 2026, in Win11-Eval joined to the course's NSLAB lab domain, with Sysmon (Lesson 7.5's install, with the configuration Module 14 used) and the Wazuh agent. The VM's clock reads one hour behind real time, and the times below are the VM's. Invoke-AtomicRedTeam and the atomics folder were installed in both windows with the NAT network on, then the network cable was disconnected. One PowerShell window ran as the ordinary user `NSLAB\jlee`, the other as `NSLAB\Administrator`.
+The run was on November 26, 2026, in Win11-Eval joined to the course's NSLAB lab domain, with Sysmon ([Windows logging and Sysmon](lesson:windows-logging)'s install, with the configuration Module 14 used) and the Wazuh agent. The VM's clock reads one hour behind real time, and the times below are the VM's. Invoke-AtomicRedTeam and the atomics folder were installed in both windows with the NAT network on, then the network cable was disconnected. One PowerShell window ran as the ordinary user `NSLAB\jlee`, the other as `NSLAB\Administrator`.
 
 The test is Atomic Red Team T1003.001 test 2, "Dump LSASS.exe Memory using comsvcs.dll". Its definition says it needs elevation, and its command is the procedure ATT&CK quotes: `rundll32.exe` loads `comsvcs.dll` and calls its `MiniDump` function with the process ID of `lsass.exe`, a file name, and the word `full`. Its cleanup deletes the file.
 
-**Attempt 1: ordinary user, through PowerShell.** In jlee's window, one line: who am I, the test, a direct copy of its command, then a check for the file:
+**Attempt 1: ordinary user, through PowerShell.** In Jordan Lee's (`jlee`) window, one line: who am I, the test, a direct copy of its command, then a check for the file:
 
 **Windows PowerShell**
 
@@ -139,7 +139,7 @@ rundll32 exit 5
 File Not Found
 ```
 
-A different failure: "Access is denied." and exit code 5. That looks like LSA protection at work, but it wasn't. Sysmon's process-creation log (Event ID 1) held no `rundll32.exe` at all for the two administrator attempts made with Defender on, so `rundll32` never started; the refusal came from Defender's behavior monitoring stopping the process launch. Defender's detection list agreed. Filtering `Get-MpThreatDetection` to the attempts' time showed `HackTool:PowerShell/Lsassdump.A` twice for jlee (the AMSI blocks), `Trojan:Win32/RundllLolBin.AF` once (jlee's `cmd.exe` attempt), and `HackTool:Win32/DumpLsass.H` twice (the administrator attempts).
+A different failure: "Access is denied." and exit code 5. That looks like LSA protection at work, but it wasn't. Sysmon's process-creation log (Event ID 1) held no `rundll32.exe` at all for the two administrator attempts made with Defender on, so `rundll32` never started; the refusal came from Defender's behavior monitoring stopping the process launch. Defender's detection list agreed. Filtering `Get-MpThreatDetection` to the attempts' time showed `HackTool:PowerShell/Lsassdump.A` twice for Jordan (the AMSI blocks), `Trojan:Win32/RundllLolBin.AF` once (`jlee`'s `cmd.exe` attempt), and `HackTool:Win32/DumpLsass.H` twice (the administrator attempts).
 
 **Attempt 4: administrator, Defender's real-time protection off.** To see what the operating system does on its own, real-time protection was switched off in the Windows Security app. Tamper protection stops scripts from changing that setting, so a person has to click it, and the snapshot revert puts it back. `Get-MpComputerStatus` then showed `RealTimeProtectionEnabled : False` and `BehaviorMonitorEnabled : False`. The same two lines:
 
@@ -166,7 +166,7 @@ Four attempts, three different protective layers, plus plain Windows permissions
 
 ### The problem
 
-Defender and LSA protection both held, but the SOC can't rely on seeing a blocked attempt in Defender's console alone: Defender can be switched off by an administrator (as this lab did), and an attacker who gets past both leaves no antivirus alert at all. Lesson 14.3 gave the SOC a second signal: Sysmon **Event ID 10**, ProcessAccess, which Microsoft's Sysmon page describes as the event that reports when one process opens another and that enables detection of hacking tools reading LSASS's memory. Lesson 14.3 built a Wazuh rule on it from a recording. Does the lab VM actually produce it?
+Defender and LSA protection both held, but the SOC can't rely on seeing a blocked attempt in Defender's console alone: Defender can be switched off by an administrator (as this lab did), and an attacker who gets past both leaves no antivirus alert at all. [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) gave the SOC a second signal: Sysmon **Event ID 10**, ProcessAccess, which Microsoft's Sysmon page describes as the event that reports when one process opens another and that enables detection of hacking tools reading LSASS's memory. [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) built a Wazuh rule on it from a recording. Does the lab VM actually produce it?
 
 ### Is the signal there at all?
 
@@ -208,7 +208,7 @@ Not one. The VM's configuration file, `C:\NorthstarLab\sysmonconfig-export.xml`,
 </ProcessAccess>
 ```
 
-Microsoft's Sysmon page explains why a configuration might leave it empty: Event ID 10 can generate significant amounts of logging when diagnostic tools repeatedly open processes, so it should only be enabled with filters. So the detection that Lesson 14.3 wrote can never fire on this VM as built. This is the most common detection failure there is: a rule that is correct and a log source that never sends the event. The fix is one include rule: record process access only when the target is `lsass.exe`. The lab added it to a copy of the file and loaded the copy:
+Microsoft's Sysmon page explains why a configuration might leave it empty: Event ID 10 can generate significant amounts of logging when diagnostic tools repeatedly open processes, so it should only be enabled with filters. So the detection that [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) wrote can never fire on this VM as built. This is the most common detection failure there is: a rule that is correct and a log source that never sends the event. The fix is one include rule: record process access only when the target is `lsass.exe`. The lab added it to a copy of the file and loaded the copy:
 
 **Windows PowerShell**
 
@@ -357,7 +357,7 @@ system   13389824
 security    32768
 ```
 
-Three files, no prompt, no refusal: the control that stopped the LSASS dump was never in this path. Defender was, once it was switched back on. In a later session with real-time protection on, one `reg save HKLM\SAM` to a file in the administrator window was stopped: `reg.exe` printed an invalid-argument error, no file was written, and Defender recorded the command line under the name `Trojan:Win32/Commando.B!ml`. That is one observation of a detection Microsoft can change, so don't plan around it. The trail is in Sysmon Event ID 1. This uses Lesson C.1's `Get-Sysmon1` function (typed again in this window) with a pattern for `reg save` of any of the three hives:
+Three files, no prompt, no refusal: the control that stopped the LSASS dump was never in this path. Defender was, once it was switched back on. In a later session with real-time protection on, one `reg save HKLM\SAM` to a file in the administrator window was stopped: `reg.exe` printed an invalid-argument error, no file was written, and Defender recorded the command line under the name `Trojan:Win32/Commando.B!ml`. That is one observation of a detection Microsoft can change, so don't plan around it. The trail is in Sysmon Event ID 1. This uses [Persistence with scheduled tasks](lesson:persistence-with-scheduled-tasks)'s `Get-Sysmon1` function (typed again in this window) with a pattern for `reg save` of any of the three hives:
 
 **Windows PowerShell**
 
@@ -393,7 +393,7 @@ So the pair ends where C.1's did. The control (LSA protection) closed the route 
 
 **Calling the attack blocked without knowing what blocked it.** Attempt 3's "Access is denied" was Defender, not LSA protection. If you had switched Defender off for a maintenance window believing LSA protection covered you, you'd have been right this time, but only by luck. Check which layer acted.
 
-**Trusting a detection whose event isn't collected.** The Event ID 10 rule from Lesson 14.3 is correct, and on this VM's configuration it could never fire. Read the configuration, or better, run the attack and look for the event.
+**Trusting a detection whose event isn't collected.** The Event ID 10 rule from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) is correct, and on this VM's configuration it could never fire. Read the configuration, or better, run the attack and look for the event.
 
 **Allowlisting by program name only.** `wmiprvse.exe` and `svchost.exe` host other code. An attacker who gets code into one of them inherits its name. Prefer the full path plus the account, and keep the rights test in front of any allowlist.
 
@@ -403,7 +403,7 @@ So the pair ends where C.1's did. The control (LSA protection) closed the route 
 
 ## Try it
 
-This exercise takes about 45 minutes. Parts 1 and 2 run as your ordinary user in WSL in `~/mClab/lsass`, on events copied from this lesson's run plus a few made-up ones labeled `sample`. Part 1 uses `python3`, Part 2 uses `jq` (from Lesson 12.5). Part 3 is optional and needs a Windows lab VM.
+This exercise takes about 45 minutes. Parts 1 and 2 run as your ordinary user in WSL in `~/mClab/lsass`, on events copied from this lesson's run plus a few made-up ones labeled `sample`. Part 1 uses `python3`, Part 2 uses `jq` (from [Malware types](lesson:malware-types)). Part 3 is optional and needs a Windows lab VM.
 
 **Part 1: Alert on the right to read, not on the name**
 
@@ -490,11 +490,11 @@ If it differs: no output usually means a quote changed while pasting; `jq . proc
 
 Purpose: reproduce the refusals and the gap in your own isolated VM.
 
-Do: in a snapshotted Windows 11 lab VM with Sysmon and Invoke-AtomicRedTeam installed as in Lesson 15.5, network disconnected, first read `RunAsPPL` and WinInit event 12. Then run attempts 1 to 4 as in the worked examples, check Sysmon for Event ID 10 and add the `lsass.exe` include rule if it's missing, run the SAM test and the `reg save` search, and clean up both tests. Switching LSA protection off is optional; if you do it, delete the dump file as soon as you've noted its size. Revert the snapshot at the end.
+Do: in a snapshotted Windows 11 lab VM with Sysmon and Invoke-AtomicRedTeam installed as in [Testing detections with adversary emulation](lesson:adversary-emulation), network disconnected, first read `RunAsPPL` and WinInit event 12. Then run attempts 1 to 4 as in the worked examples, check Sysmon for Event ID 10 and add the `lsass.exe` include rule if it's missing, run the SAM test and the `reg save` search, and clean up both tests. Switching LSA protection off is optional; if you do it, delete the dump file as soon as you've noted its size. Revert the snapshot at the end.
 
 Expected: the same shape as the lesson. Your VM may differ: if `RunAsPPL` isn't set, attempt 4 will write a dump file, which tells you something important about that machine.
 
-If it differs: if `Invoke-AtomicTest` isn't found, run the execution-policy line from Lesson 15.5 in this window first. If Sysmon `-c` seems to hang, add `-accepteula`.
+If it differs: if `Invoke-AtomicTest` isn't found, run the execution-policy line from [Testing detections with adversary emulation](lesson:adversary-emulation) in this window first. If Sysmon `-c` seems to hang, add `-accepteula`.
 
 ## Summary
 
@@ -526,7 +526,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, run the execution-policy line
 **Try it answers.**
 
 1. Part 1: five lines print. To allow the Wazuh agent narrowly, change the test so a source is skipped only when it equals `c:\program files (x86)\ossec-agent\wazuh-agent.exe` (lowercased) and the user is `NT AUTHORITY\SYSTEM`, for example with `allowed_exact = {("c:\\program files (x86)\\ossec-agent\\wazuh-agent.exe", "NT AUTHORITY\\SYSTEM")}` and `(e["source"].lower(), e["user"]) not in allowed_exact` added to the `if`. For `wmiprvse.exe`, don't allowlist yet: it touched LSASS in the same second as the attack and the lab didn't establish why. Keep it as an alert of lower severity, or find which WMI query caused it, before deciding. The sample `upd.exe` (`0x1010`, read plus limited query) from a user folder is exactly what the rule exists for.
-2. Part 2: four lines print, and none of the four read anything. 11:54:52 was blocked by AMSI before `rundll32` ran (its command line is inside a PowerShell wrapper Sysmon recorded); 11:55:35 was jlee, who can't read LSASS; 12:09:42 was refused by LSA protection; 12:11:12 didn't touch LSASS at all, but it did copy the SAM hive, so it's the one that succeeded. The `HKLM\software` backup isn't matched because the pattern names only `sam`, `system` and `security`, the three hives the test's description says hold local account hashes, cached credentials and LSA secrets.
+2. Part 2: four lines print, and none of the four read anything. 11:54:52 was blocked by AMSI before `rundll32` ran (its command line is inside a PowerShell wrapper Sysmon recorded); 11:55:35 was Jordan, who can't read LSASS; 12:09:42 was refused by LSA protection; 12:11:12 didn't touch LSASS at all, but it did copy the SAM hive, so it's the one that succeeded. The `HKLM\software` backup isn't matched because the pattern names only `sam`, `system` and `security`, the three hives the test's description says hold local account hashes, cached credentials and LSA secrets.
 3. Part 3: the shape should match: antivirus message, "Access is denied", silent failure, a dump only with LSA protection off, and the SAM hives saved with it on. Times, process IDs and counts will be your own.
 
 ## Sources and further reading

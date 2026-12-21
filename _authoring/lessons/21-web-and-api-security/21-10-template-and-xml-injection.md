@@ -8,7 +8,7 @@ concepts:
   - XML external entities and XInclude
   - Deserialization formats and signatures
 minutes: 150
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 
@@ -25,7 +25,7 @@ On January 16, 2024, NVD published CVE-2023-22527, a template injection flaw in 
 - Recall injection from [Injection: when data becomes code](lesson:injection), SSRF from [CSRF and SSRF](lesson:csrf-and-ssrf), and `pickle` from [Uploads, traversal and deserialization](lesson:file-handling-flaws).
 - Recall the web application firewall from [Errors, headers and verification](lesson:web-hardening): the last example of this lesson puts the same firewall in front of the new app.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and the venv `~/m21-venv` from [The browser security model](lesson:browser-security). The course's run used Python 3.12.3 and curl 8.5.0 on Ubuntu 24.04 under WSL2 on December 3, 2026.
-- Four pinned Python packages in that venv: Jinja2, the template engine Flask uses; lxml, an XML library built on libxml2; defusedxml, a wrapper that refuses dangerous XML; and PyYAML. The next fence installs them. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped Lesson 21.1. Jinja2 3.1.6 is already there if you installed mitmproxy in 21.1.
+- Four pinned Python packages in that venv: Jinja2, the template engine Flask uses; lxml, an XML library built on libxml2; defusedxml, a wrapper that refuses dangerous XML; and PyYAML. The next fence installs them. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](lesson:browser-security). Jinja2 3.1.6 is already there if you installed mitmproxy in 21.1.
 
 **Linux**
 
@@ -42,7 +42,7 @@ python3 -m venv ~/m21-venv
 3.1.6 6.2.1 0.7.1 6.0.4
 ```
 
-- For the firewall example only: ModSecurity and the Core Rule Set, installed in Lesson 21.9 (`libapache2-mod-security2` and `modsecurity-crs`). Without them, skip that one block.
+- For the firewall example only: ModSecurity and the Core Rule Set, installed in [Errors, headers and verification](lesson:web-hardening) (`libapache2-mod-security2` and `modsecurity-crs`). Without them, skip that one block.
 
 The portal, its settings and its users are made up, and secrets are labeled `FAKE`. The "secrets" the attacks reach are files in your own lab folder, and every payload that runs code only prints a marker line or your user name. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/inject`.
 
@@ -57,7 +57,7 @@ The portal, its settings and its users are made up, and secrets are labeled `FAK
 
 ### The problem
 
-The portal lets each research group set a welcome banner above its dashboard, such as `Welcome back, polar team`. jdoe built the banner preview in an afternoon: it takes the text and renders it. jlee wants it checked before groups can edit their own banners.
+The portal lets each research group set a welcome banner above its dashboard, such as `Welcome back, polar team`. Joe Doe (`jdoe`) built the banner preview in an afternoon: it takes the text and renders it. Jordan Lee (`jlee`) wants it checked before groups can edit their own banners.
 
 ### Templates are code
 
@@ -320,7 +320,7 @@ The log is the defender's view. The found service recorded every banner text it 
 
 ### The problem
 
-Partner sites send dataset descriptions to the portal as XML: a name and a row count. The import route answers with what it imported. A second route, which partners use to check a file before they send it, answers only whether the file is valid. Both read the XML with lxml, using options jdoe copied from an old example.
+Partner sites send dataset descriptions to the portal as XML: a name and a row count. The import route answers with what it imported. A second route, which partners use to check a file before they send it, answers only whether the file is valid. Both read the XML with lxml, using options Joe copied from an old example.
 
 ### Entities, DTDs and XXE
 
@@ -388,7 +388,7 @@ The last two lines are the comparison. Python's built-in parser left `&cfg;` und
 
 ### XInclude: no DTD needed
 
-jdoe's first fix was the one-line change lxml's own FAQ recommends for untrusted input: `resolve_entities=False`. That is the `halfway` mode. It closes the entity route, but the found code also does something else with every document it receives: it calls `xinclude()`.
+Joe's first fix was the one-line change lxml's own FAQ recommends for untrusted input: `resolve_entities=False`. That is the `halfway` mode. It closes the entity route, but the found code also does something else with every document it receives: it calls `xinclude()`.
 
 **XInclude** is a W3C standard for assembling one XML document from others: an `xi:include` element names a resource with `href`, and the processor replaces the element with that resource, parsed as XML or, with `parse="text"`, inserted as plain text. It needs no DTD and no entity. OWASP's cheat sheet says to keep XInclude disabled unless it's explicitly required, because it can load resources independently of DTD settings. It also matters when the attacker controls only one field of a document the application builds itself: a DOCTYPE has to come first in a document, but an `xi:include` element can sit anywhere.
 
@@ -430,7 +430,7 @@ The halfway service's first answer shows the entity fix working: `&cfg;` stayed 
 
 The validate route never echoes the document, so an entity's contents never come back in the answer. That makes XXE blind, not safe. Attackers have two ways to get data out of a blind parser, and both use parameter entities, written `%name;`, which are entities that work inside DTDs. The out-of-band way is a DTD that makes the parser request a URL with the stolen text in it, so the data arrives at the attacker's server. CWE-611 describes this kind of crafted DTD forcing outgoing HTTP requests. The error-based way is a DTD that builds a file name out of the stolen text and asks the parser to open it, so the text comes back inside the error message.
 
-Both need a DTD the attacker controls: a URL the server will fetch, or a file already on the server, which in a real attack might arrive through an upload like the ones in Lesson 21.6. The lab's `shared.dtd` stands for such a file. The block tries the out-of-band way first, with a listener on 21009 standing for the attacker's server, then the error-based way.
+Both need a DTD the attacker controls: a URL the server will fetch, or a file already on the server, which in a real attack might arrive through an upload like the ones in [Uploads, traversal and deserialization](lesson:file-handling-flaws). The lab's `shared.dtd` stands for such a file. The block tries the out-of-band way first, with a listener on 21009 standing for the attacker's server, then the error-based way.
 
 **Linux**
 
@@ -482,7 +482,7 @@ echo '--- listener.log:'; cat listener.log
 libxml2 (2, 14, 6)
 ```
 
-The validate route returned no part of any document, only `valid` and the parser's warnings, which jdoe added so partners could debug their files. That list was enough. The parser tried to open `file:///nonexistent/FAKE-export-7f3a`, and the warning carried the token out.
+The validate route returned no part of any document, only `valid` and the parser's warnings, which Joe added so partners could debug their files. That list was enough. The parser tried to open `file:///nonexistent/FAKE-export-7f3a`, and the warning carried the token out.
 
 The out-of-band file failed here, and the output says how: the parser reported that it couldn't load `http://127.0.0.1:21009/oob.dtd` as if the URL were a missing file, and the listener's log is empty. This build of libxml2, 2.14.6, didn't fetch the URL. That is a fact about one build and not a defense: CWE-611 describes crafted DTDs forcing outgoing HTTP requests, and a parser that can fetch a DTD can be pointed at internal addresses too, which is SSRF through XML. Never count on a missing feature that the next update can bring back.
 
@@ -502,11 +502,11 @@ What the attacks left behind is worth a look. `found.log` holds the stolen setti
 
 ### The problem
 
-Two more features. Researchers upload their analysis settings as YAML, and the portal remembers each person's dashboard layout in a cookie: a pickled Python object, signed with a key so that users can't edit it. jdoe argues that Lesson 21.6's flaw doesn't apply to either. YAML isn't pickle, and the cookie is signed.
+Two more features. Researchers upload their analysis settings as YAML, and the portal remembers each person's dashboard layout in a cookie: a pickled Python object, signed with a key so that users can't edit it. Joe argues that [Uploads, traversal and deserialization](lesson:file-handling-flaws)'s flaw doesn't apply to either. YAML isn't pickle, and the cookie is signed.
 
 ### Formats that build objects
 
-Lesson 21.6 defined insecure deserialization with `pickle`. The same flaw lives in any format that can name a type or a function to build. YAML is the usual surprise: it's a data format, but PyYAML's full loader understands tags such as `!!python/object/apply:`, which mean "call this function with these arguments". PyYAML's own notes say `yaml.load` has been unsafe since the first release in 2006, and since version 5.1 a call without an explicit `Loader` warns. `yaml.Loader` is another name for `UnsafeLoader`. `safe_load` builds only plain data: strings, numbers, lists and mappings. `FullLoader` was meant to sit in between, but the same page says exploits kept turning up and tells you not to use it on untrusted data. OWASP's Deserialization Cheat Sheet gives the same advice for untrusted YAML: `safe_load`, and no custom constructors that create arbitrary objects.
+[Uploads, traversal and deserialization](lesson:file-handling-flaws) defined insecure deserialization with `pickle`. The same flaw lives in any format that can name a type or a function to build. YAML is the usual surprise: it's a data format, but PyYAML's full loader understands tags such as `!!python/object/apply:`, which mean "call this function with these arguments". PyYAML's own notes say `yaml.load` has been unsafe since the first release in 2006, and since version 5.1 a call without an explicit `Loader` warns. `yaml.Loader` is another name for `UnsafeLoader`. `safe_load` builds only plain data: strings, numbers, lists and mappings. `FullLoader` was meant to sit in between, but the same page says exploits kept turning up and tells you not to use it on untrusted data. OWASP's Deserialization Cheat Sheet gives the same advice for untrusted YAML: `safe_load`, and no custom constructors that create arbitrary objects.
 
 Java and PHP have the same flaw in their native formats. In Java, an attacker rarely gets to name one function. Instead they reuse classes already on the application's classpath. A **Gadget chain** is a sequence of classes already present in an application whose code runs automatically while an object is rebuilt, linked so that deserializing the attacker's data ends in an action such as running a command. Because the gadgets are the application's own libraries, CWE-502 calls a class allowlist alone insufficient, since new gadgets keep being found, and OWASP warns that filtering doesn't make arbitrary untrusted deserialization safe. Serialized objects are easy to spot in traffic: Java's begin with the bytes `AC ED 00 05`, `rO0` in Base64, and Base64 pickle data often starts with `gASV`.
 
@@ -553,7 +553,7 @@ The ordinary file saved the same way on both. With the hostile file, the found s
 
 ### A signature proves who wrote it, not what it does
 
-The layout cookie is `base64(pickle) . HMAC`. A forged or edited cookie fails the HMAC check, and jdoe is right that this stops tampering. CWE-502 lists signing, such as an HMAC, among its mitigations, and Python's `pickle` documentation suggests `hmac` when you need to know data hasn't been tampered with. Both are about who wrote the data. Neither says the data is safe to load. A signature holds only while the key is secret, and a signed format that can run code turns any leak of the key into code execution. The portal's key is in `config/settings.ini`, the file the classic XXE example just read.
+The layout cookie is `base64(pickle) . HMAC`. A forged or edited cookie fails the HMAC check, and Joe is right that this stops tampering. CWE-502 lists signing, such as an HMAC, among its mitigations, and Python's `pickle` documentation suggests `hmac` when you need to know data hasn't been tampered with. Both are about who wrote the data. Neither says the data is safe to load. A signature holds only while the key is secret, and a signed format that can run code turns any leak of the key into code execution. The portal's key is in `config/settings.ini`, the file the classic XXE example just read.
 
 ### Worked example: the stolen key
 
@@ -618,7 +618,7 @@ MARKER: the layout cookie ran code while loading
 {"mode": "fixed", "path": "/api/view", "event": "view", "loaded": "dict"}
 ```
 
-The guessed key failed on both services, which is the protection jdoe was counting on. With the stolen key, the found service accepted the marker pickle as genuine, loaded it and ran the marker. Its answer, `{"view": null}`, looks like an empty layout. The JSON cookie made the found service fail, because it reads only pickles. The fixed service refused the pickle even with a valid signature, because it isn't JSON, and accepted the JSON layout: with the stolen key, an attacker can still forge layout preferences.
+The guessed key failed on both services, which is the protection Joe was counting on. With the stolen key, the found service accepted the marker pickle as genuine, loaded it and ran the marker. Its answer, `{"view": null}`, looks like an empty layout. The JSON cookie made the found service fail, because it reads only pickles. The fixed service refused the pickle even with a valid signature, because it isn't JSON, and accepted the JSON layout: with the stolen key, an attacker can still forge layout preferences.
 
 Look at what a defender could see. In the found service's log, the attack is one ordinary `view` line, signature valid. Only the process's own output holds the marker, and in a real attack there's no marker, just a command that ran. Code execution through deserialization usually shows up as the web server's process doing something new: starting a shell, opening a connection, writing a file. That is the kind of change the osquery and command monitoring in [Wazuh in depth: response and integrations](lesson:wazuh-response) can catch.
 
@@ -630,7 +630,7 @@ When a format that builds objects can't be removed at once, restrict it. Python'
 
 ### Worked example: what the firewall sees
 
-[Errors, headers and verification](lesson:web-hardening) put ModSecurity and the Core Rule Set in front of an app. This block does the same for the found service, with the engine blocking (`SecRuleEngine On`), and replays this lesson's attacks through it on port 21003, with one ordinary request first. Then `waflog.py` summarizes the audit log as in Lesson 21.9: each request's status and the ID and message of every rule that matched.
+[Errors, headers and verification](lesson:web-hardening) put ModSecurity and the Core Rule Set in front of an app. This block does the same for the found service, with the engine blocking (`SecRuleEngine On`), and replays this lesson's attacks through it on port 21003, with one ordinary request first. Then `waflog.py` summarizes the audit log as in [Errors, headers and verification](lesson:web-hardening): each request's status and the ID and message of every rule that matched.
 
 **Linux**
 
@@ -749,7 +749,7 @@ The `os.popen` banner was stopped by rule 933160, "PHP Injection Attack: High-Ri
 
 The YAML file was stopped by rule 920420, "Request content type is not allowed by policy". CRS keeps a list of allowed request content types in `REQUEST-901-INITIALIZATION.conf`, and the installed list has XML, JSON and form types but no YAML. So the rule blocked the request because of its `Content-Type` header, not its contents: an ordinary settings file would be blocked the same way, and the natural fix for that false positive, adding YAML to the list, lets the attack through.
 
-Both XML attacks and the signed pickle passed with nothing but rule 920350, the numeric-host warning you met in Lesson 21.9. The recommended configuration hands XML bodies to ModSecurity's XML processor, so the firewall parsed them, but no rule at paranoia level 1 matched a DOCTYPE or an `xi:include`. The pickle sat in a cookie, Base64 encoded, where no rule recognized it. `found.log` and `found.out` show what reached the app: the stolen settings, the token and the marker from the cookie. A WAF knows common attack shapes. Your app's template engine, XML options and cookie format are your own, so these three flaws are fixed in the code or not at all.
+Both XML attacks and the signed pickle passed with nothing but rule 920350, the numeric-host warning you met in [Errors, headers and verification](lesson:web-hardening). The recommended configuration hands XML bodies to ModSecurity's XML processor, so the firewall parsed them, but no rule at paranoia level 1 matched a DOCTYPE or an `xi:include`. The pickle sat in a cookie, Base64 encoded, where no rule recognized it. `found.log` and `found.out` show what reached the app: the stolen settings, the token and the marker from the cookie. A WAF knows common attack shapes. Your app's template engine, XML options and cookie format are your own, so these three flaws are fixed in the code or not at all.
 
 ### Check your understanding
 
@@ -884,7 +884,7 @@ If it differs: if `full_load` prints the marker, check the version with `~/m21-v
 
 Purpose: write up a flaw so that its owner sees the whole risk, not just one request.
 
-Do: write a short finding note to jdoe about the import route as found. Say what you sent, what came back, what that file holds, and what the stolen key led to in the layout cookie. Give the fix you expect for both routes and how you'll retest. Use the outputs you got in this lesson as evidence.
+Do: write a short finding note to Joe about the import route as found. Say what you sent, what came back, what that file holds, and what the stolen key led to in the layout cookie. Give the fix you expect for both routes and how you'll retest. Use the outputs you got in this lesson as evidence.
 
 Expected: a note of about 150 words that names both routes and the chain between them. Compare it with the model in the answers.
 
@@ -925,7 +925,7 @@ If it differs: if your note only says "XXE on /api/import, disable entities", re
 1. The real run printed `<p class="banner">Hi again again again</p>` from port 21001 and the text as typed from port 21002. **A filter on `{{` catches nothing here.** Statements are template syntax too. The fix is the same as for expressions: input never becomes template source.
 2. The real run printed `name='arctic-seq'`, `name=''` for `xxe.xml` and `xinclude.xml`, and `name='x'` for both blind files. **Quiet versus loud.** Neither parser read anything from outside the document. defusedxml refuses, which tells the sender and your logs that something unusual arrived. The locked-down lxml parser accepts and ignores, which hides probes. For a partner import route, refusing is usually better: a partner's legitimate file never needs a DTD, and a refusal is evidence.
 3. The real run printed the marker first, then `yaml.Loader -> {'layout': None, 'rows_per_page': 50}`, then two refusals. **The function runs during loading.** `print` ran while the loader built the mapping, before `load` returned and the line about its result was printed. `full_load` refused this tag in PyYAML 6.0.4, but the project's page says exploits against FullLoader kept being found and that it may be removed, so `safe_load`, which only builds data, is the one to use.
-4. **A model note.** "To jdoe. Finding: XXE on `/api/import` in the found build, leading to code execution through `/api/view`. Evidence: posting `xxe.xml`, whose DTD defines `&cfg;` as `config/settings.ini`, returned that whole file in the `imported` field, including `export_token` and `view_signing_key` (answer saved as `stolen.json`, run at (date and time, UTC)). With that key, a signed pickle cookie made the found service run code while loading it. Fix expected: parse imports with defusedxml and `forbid_dtd=True`, remove the `xinclude()` call (turning entities off alone still let `xinclude.xml` read `config/export.token`), stop returning parser warnings from `/api/validate`, make the layout cookie signed JSON, and rotate the signing key and the export token now, because both were exposed. Retest: I'll rerun the five XML files and the three cookies against the fixed build and expect DTDs refused, empty names, and the pickle refused even with a valid signature." A good note follows the chain to its end and asks for the rotation as well as the code change.
+4. **A model note.** "To Joe. Finding: XXE on `/api/import` in the found build, leading to code execution through `/api/view`. Evidence: posting `xxe.xml`, whose DTD defines `&cfg;` as `config/settings.ini`, returned that whole file in the `imported` field, including `export_token` and `view_signing_key` (answer saved as `stolen.json`, run at (date and time, UTC)). With that key, a signed pickle cookie made the found service run code while loading it. Fix expected: parse imports with defusedxml and `forbid_dtd=True`, remove the `xinclude()` call (turning entities off alone still let `xinclude.xml` read `config/export.token`), stop returning parser warnings from `/api/validate`, make the layout cookie signed JSON, and rotate the signing key and the export token now, because both were exposed. Retest: I'll rerun the five XML files and the three cookies against the fixed build and expect DTDs refused, empty names, and the pickle refused even with a valid signature." A good note follows the chain to its end and asks for the rotation as well as the code change.
 
 ## Sources and further reading
 

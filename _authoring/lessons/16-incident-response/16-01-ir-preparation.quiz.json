@@ -46,7 +46,7 @@
         "options": [
           "E4: a researcher copying a restricted dataset to a personal cloud drive",
           "E3: a password spray that was blocked at the identity provider",
-          "E2: an attacker signing in to dana's account and adding a phone",
+          "E2: an attacker signing in to `dana`'s account and adding a phone",
           "None: an incident needs an attacker by definition"
         ],
         "answer": 0,
@@ -57,7 +57,7 @@
         "prompt": "Why agree severity criteria before an incident rather than during one?",
         "options": [
           "Regulators require them to be signed a year in advance",
-          "Judgement under pressure is unreliable in both directions",
+          "Judgment under pressure is unreliable in both directions",
           "Nobody has time to write anything during an incident",
           "Severity can't be changed once an incident is opened"
         ],
@@ -70,7 +70,7 @@
         "options": [
           "Any event on a Monday morning is at least SEV2",
           "Any MFA change at all is automatically SEV1",
-          "Events involving dana are always rated SEV2",
+          "Events involving `dana` are always rated SEV2",
           "A confirmed account compromise is at least SEV2"
         ],
         "answer": 3,
@@ -186,18 +186,18 @@
           "Only if jq runs with -c"
         ],
         "answer": 0,
-        "explanation": "json.dumps(r, indent=2) lays the JSON out the way jq does."
+        "explanation": "`json.dumps(r, indent=2)` lays the JSON out the way jq does."
       }
     ],
     "Part 2: Approve or reject a deputy": [
       {
         "type": "choice",
-        "prompt": "What does the checker report after jdoe is added as the technical lead's deputy?",
+        "prompt": "What does the checker report after `jdoe` is added as the technical lead's deputy?",
         "options": [
           "3 problems: the technical lead's gap is closed",
-          "5 problems: jdoe has no backup of their own",
+          "5 problems: `jdoe` has no backup of their own",
           "0 problems: every role now has a deputy",
-          "Still 4 problems: the gap closes, but jdoe holds 2 roles"
+          "Still 4 problems: the gap closes, but `jdoe` holds 2 roles"
         ],
         "answer": 3,
         "explanation": "One gap closed, one conflict opened."
@@ -207,8 +207,8 @@
         "prompt": "Do you approve it?",
         "options": [
           "Yes: any deputy is better than none for the technical lead",
-          "No: with pwalsh and jlee out, jdoe would coordinate and do hands-on work",
-          "Yes, as long as jdoe has rehearsed the technical lead role",
+          "No: with `pwalsh` and `jlee` out, `jdoe` would coordinate and do hands-on work",
+          "Yes, as long as `jdoe` has rehearsed the technical lead role",
           "No: deputies must come from outside the security team"
         ],
         "answer": 1,
@@ -245,7 +245,7 @@
       {
         "type": "self",
         "prompt": "Write your three-to-five-sentence note to the incident commander about E2.",
-        "expected": "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to dana's account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Please approve raising it to SEV2 so the technical lead can disable the account and remove that phone now.",
+        "expected": "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to `dana`'s account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Please approve raising it to SEV2 so the technical lead can disable the account and remove that phone now.",
         "explanation": "Lead with the decision you need; keep the evidence to one sentence."
       }
     ],

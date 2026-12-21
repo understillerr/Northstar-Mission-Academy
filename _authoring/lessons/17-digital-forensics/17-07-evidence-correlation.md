@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Correlation and reproducibility
 minutes: 70
-status: published
+status: reviewed
 verified: 2026-11-08
 ---
 
@@ -46,7 +46,7 @@ You don't need to rerun those earlier labs. This lesson builds clearly made-up, 
 
 ### The problem
 
-jlee needs to explain whether the portal activity, the files02 archive and portal01's persistence belong in one account of the incident. Several tempting shortcuts give an answer too fast. An external address appears in more than one source, but that doesn't prove one person controlled it. A file was deleted after an export, but later doesn't mean caused by. The successful exchange in 17.6 used the scenario's endpoint addresses, but it was generated on November 6 and has nothing to do with the incident.
+Jordan Lee (`jlee`) needs to explain whether the portal activity, the files02 archive and portal01's persistence belong in one account of the incident. Several tempting shortcuts give an answer too fast. An external address appears in more than one source, but that doesn't prove one person controlled it. A file was deleted after an export, but later doesn't mean caused by. The successful exchange in 17.6 used the scenario's endpoint addresses, but it was generated on November 6 and has nothing to do with the incident.
 
 Start with a question small enough to test: what does each source say happened, when, and what does that tell you about the archive? Preserve the sources before you decide how to display them. A timeline is a derived view. It doesn't replace the records it was built from.
 
@@ -64,11 +64,11 @@ Keep contradictory rows. The PortalSync definition's claimed registration date a
 
 A timezone offset describes how a timestamp is written. A clock error describes how far the clock was from reference time. Converting `02:19:02-07:00` to `09:19:02Z` changes how the same instant is written. Subtracting 120 seconds because a sensor ran two minutes fast changes the estimated instant. Record the two operations separately.
 
-The example adds a known 120-second error to a teaching copy of two proxy records, so the injection itself is the basis for the correction; the times in Lesson 16.2's scenario don't change. In an investigation, the basis has to be an independently measured offset or other documented timing evidence. Moving clocks until the story lines up is circular reasoning, the same failure as in the Mayfield case: the agreement comes from your adjustment.
+The example adds a known 120-second error to a teaching copy of two proxy records, so the injection itself is the basis for the correction; the times in [Scoping and building a timeline](lesson:incident-scoping)'s scenario don't change. In an investigation, the basis has to be an independently measured offset or other documented timing evidence. Moving clocks until the story lines up is circular reasoning, the same failure as in the Mayfield case: the agreement comes from your adjustment.
 
 RFC 3227, the IETF's guidelines for evidence collection, asks collectors to note the difference between the system clock and UTC, to record the extent of the clock's drift, and to say for each timestamp whether it is UTC or local time. Clock drift is a clock gaining or losing time gradually, so an offset measured at collection describes the clock near that moment, not across the whole incident. Time services change the error too. They either slew a clock, running it slightly fast or slow until the error is gone, or step it, setting the right time at once. chrony's `makestep` directive and the Windows Time service's `MaxAllowedPhaseOffset` setting each decide when a step replaces a slew. So if the clock drifted, was stepped or was set by hand between the events and your measurement, one constant correction can be wrong for part of the timeline. Look for time-change and time-sync records in that interval before you apply one offset across it. Record when the offset was measured, against what reference and by whom, and treat an event far from that moment as less certain. A source with no measured offset gets no correction, and that is a gap to state, not evidence that its clock was right.
 
-Keep precision and accuracy apart. The merger prints milliseconds, but adding `.000` to a whole-second record doesn't make it accurate to the millisecond. Here precision means how finely a time is written, not the detection measure from Lesson 15.3; accuracy means how close the time is to the true instant. The corrected proxy GET prints as `08:43:51.000Z` and the browser visit as `08:43:51.208Z`, so the table lists the proxy first. But the proxy records only whole seconds, and the correction is only as good as its basis, so the true order of those two events within that second is unresolved. The proxy and browser observations are close enough to investigate together. They aren't precise enough to prove every action in between. If uncertainty intervals overlap, report the order as unresolved instead of insisting the sorted table proves which came first. The fifth Try it runs that check on this timeline.
+Keep precision and accuracy apart. The merger prints milliseconds, but adding `.000` to a whole-second record doesn't make it accurate to the millisecond. Here precision means how finely a time is written, not the detection measure from [Measuring a detection: precision and recall](lesson:precision-and-recall); accuracy means how close the time is to the true instant. The corrected proxy GET prints as `08:43:51.000Z` and the browser visit as `08:43:51.208Z`, so the table lists the proxy first. But the proxy records only whole seconds, and the correction is only as good as its basis, so the true order of those two events within that second is unresolved. The proxy and browser observations are close enough to investigate together. They aren't precise enough to prove every action in between. If uncertainty intervals overlap, report the order as unresolved instead of insisting the sorted table proves which came first. The fifth Try it runs that check on this timeline.
 
 ### Worked example: normalize the Northstar findings
 
@@ -453,7 +453,7 @@ If it differs: if `cmp` reports `timeline.jsonl reordered-timeline.jsonl differ`
 
 **Part 4: Write the archive finding**
 
-Purpose: practise the examiner's decision: say what the records show, what you infer and how confident you are, what stays unresolved and what to request next, with the lab capture kept out.
+Purpose: practice the examiner's decision: say what the records show, what you infer and how confident you are, what stays unresolved and what to request next, with the lab capture kept out.
 
 Do: run the block. It counts the kept rows and any lab rows in the timeline, then lists the files02 rows and the analyst's inference. Then write a short finding in `finding.txt` with any text editor, in four labeled lines: Observation, Inference (with its confidence), Unresolved, Request next. Cite each row as source:ref.
 
@@ -484,7 +484,7 @@ Purpose: measure one clock's offset from an event that two sources both recorded
 
 Do: this part needs `timeline.jsonl`, `analysis-log.json` and `clocks.json` from the worked example's first block (the default `python3 merge.py` run). Parts 1 to 4 change none of them, so you can do this part before or after those. It changes none of them either, and each file it writes is replaced whole, so you can repeat it. The block does three things.
 
-First, `measure-offset.py` writes two made-up rows to `shared-event.jsonl`. They describe one event seen by two clocks: on November 4, during collection, jlee sends one test request through the proxy and reads the send time from a reference clock (R0), and the proxy logs that request (P0). The offset is P0's time minus R0's. The script compares it with the correction `clocks.json` applies, then writes `uncertainty.json`: the measured offset, when it was measured, against what reference, by whom, and a stated uncertainty in seconds. The uncertainty is 1.0 because the proxy writes whole seconds, so its reading can be up to a second away from the instant it logged. That figure is the examiner's stated judgment. No program computed it.
+First, `measure-offset.py` writes two made-up rows to `shared-event.jsonl`. They describe one event seen by two clocks: on November 4, during collection, Jordan sends one test request through the proxy and reads the send time from a reference clock (R0), and the proxy logs that request (P0). The offset is P0's time minus R0's. The script compares it with the correction `clocks.json` applies, then writes `uncertainty.json`: the measured offset, when it was measured, against what reference, by whom, and a stated uncertainty in seconds. The uncertainty is 1.0 because the proxy writes whole seconds, so its reading can be up to a second away from the instant it logged. That figure is the examiner's stated judgment. No program computed it.
 
 Second, `order-check.py` reads the timeline and `uncertainty.json`. It stops unless `timeline.jsonl` has the digest that `analysis-log.json` recorded, so it can't quietly run on the output of some other merge. It keeps the observations and leaves out the inference row, because I1's time is an anchor to the event it discusses, not a clock reading. `zip(rows, rows[1:])` pairs each row with the next one. A pair from one source is skipped, because both times carry the same clock's error. For a pair from two sources, each time becomes an interval: the time plus or minus its source's uncertainty. Two intervals overlap when the gap between the times is no larger than the two uncertainties added together, and then the script prints `order unresolved`. In the format strings, `%g` prints a number without trailing zeros.
 

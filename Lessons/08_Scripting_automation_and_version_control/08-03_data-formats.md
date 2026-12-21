@@ -345,7 +345,7 @@ ACCESS = re.compile(
 PY
 ```
 
-The picture lines up one SSH line with the groups in `AUTH`: each box is what a named group captures, and the grey words are text the pattern requires.
+The picture lines up one SSH line with the groups in `AUTH`: each box is what a named group captures, and the gray words are text the pattern requires.
 
 ![One SSH log line split by the AUTH pattern's named groups. Oct is month, 28 is day, 02:31:05 is time, ns-portal is host, 2210 is pid, Failed is result, password is method, the optional words invalid user fill the invalid group, admin is user, 203.0.113.45 is ip and 51122 is port. The literal text between them, such as the word sshd, the brackets around the process number, for, from and port, has to be there for the line to match.](assets/08-03-named-groups.svg)
 
@@ -406,7 +406,7 @@ ok   False Oct 28 02:33:52 ns-portal sshd[2291]: pam_unix(sshd:session)
 ok   False Oct 28 02:31:05 ns-portal sshd[2210]: Failed password for in
 ```
 
-Four for four. When you meet a new line shape in a real log, add it to this list before you change the pattern. Lesson 8.6 turns lists like this into proper unit tests.
+Four for four. When you meet a new line shape in a real log, add it to this list before you change the pattern. [Writing reliable tools](08-06_reliable-tools.md) (Lesson 8.6) turns lists like this into proper unit tests.
 
 ### Worked example: web logs, where splitting on spaces lies
 
@@ -672,7 +672,7 @@ GET /wp-login.php HTTP/1.1
 -
 ```
 
-Each `?` is a **placeholder**: a slot in the query that the database fills with a value you pass separately, as the second argument to `execute`. The Python documentation warns against using Python's string operations to assemble queries, because they are vulnerable to SQL injection attacks, and shows placeholders instead. Named placeholders such as `:ip`, filled from a dictionary, work the same way. You'll see exactly why in Lesson 8.5; for now, make it a habit.
+Each `?` is a **placeholder**: a slot in the query that the database fills with a value you pass separately, as the second argument to `execute`. The Python documentation warns against using Python's string operations to assemble queries, because they are vulnerable to SQL injection attacks, and shows placeholders instead. Named placeholders such as `:ip`, filled from a dictionary, work the same way. You'll see exactly why in [Injection: when data becomes code](08-05_injection.md) (Lesson 8.5); for now, make it a habit.
 
 A few Python pieces in the script: `db.execute` runs one statement and returns a cursor you can loop over, and each row comes back as a tuple. `for ip, count in ...` unpacks the two columns, and `for (request,) in ...` unpacks a one-column row (the comma makes it a one-item tuple). `executemany` runs the `INSERT` once per item of its list, and that list is built by a list comprehension: `[(r["ip"], ...) for r in rows]` evaluates the part before `for` once for each item in `rows` and collects the results.
 
@@ -993,11 +993,11 @@ identical
 
 **Sorting addresses and times as text.** As text, `10.20.30.100` sorts before `10.20.30.9`, and `28/Oct` times don't sort across months. Sort addresses with `sorted(addresses, key=ipaddress.ip_address)` after `import ipaddress`: the standard `ipaddress` module turns each string into an address object that compares by number. Convert times to UTC in ISO 8601 form first.
 
-**Building SQL with string formatting.** `f"... WHERE ip = '{ip}'"` works on clean input and fails dangerously on hostile input. Use `?` placeholders every time, even in quick scripts. Lesson 8.5 shows the attack.
+**Building SQL with string formatting.** `f"... WHERE ip = '{ip}'"` works on clean input and fails dangerously on hostile input. Use `?` placeholders every time, even in quick scripts. [Injection: when data becomes code](08-05_injection.md) (Lesson 8.5) shows the attack.
 
 ## Try it
 
-This takes about 40 minutes. Work in `~/m8lab/data-formats` with the files the lesson's blocks created: `auth.log`, `auth-rotated.log`, `logparse.py` and `failed_logins.py`. If any is missing, run the lesson's blocks again in order first. Each part says what it practises, what to do, what you should see and what to check if you see something else. Everything runs as your ordinary user, and the results are the same in WSL2 and in the Ubuntu lab guest.
+This takes about 40 minutes. Work in `~/m8lab/data-formats` with the files the lesson's blocks created: `auth.log`, `auth-rotated.log`, `logparse.py` and `failed_logins.py`. If any is missing, run the lesson's blocks again in order first. Each part says what it practices, what to do, what you should see and what to check if you see something else. Everything runs as your ordinary user, and the results are the same in WSL2 and in the Ubuntu lab guest.
 
 Parts 3 and 4 need `jq`. If `jq --version` says the command isn't found, install it. This command changes the system; run it only in WSL2 or the lab guest:
 
@@ -1158,7 +1158,7 @@ If it differs: equal counts in another order means the second sort key `user` is
 
 **Part 6: handle a bad line.**
 
-Purpose: see a malformed line counted, reported on standard error and signalled with an exit code.
+Purpose: see a malformed line counted, reported on standard error and signaled with an exit code.
 
 Do: copy `auth.log`, append the truncated last line of `auth-rotated.log`, and run `failed_logins.py` on the copy with the two output streams going to separate files.
 
@@ -1295,7 +1295,7 @@ cd ~/m8lab/data-formats
 python3 check_sshcsv.py
 ```
 
-Expected: the first run ends with `FAIL  there is no sshcsv.py in this folder yet`. When your code is right, the last line is `6 of 6 passed`. Note how many runs it took you and which case held out longest; that case is what to practise.
+Expected: the first run ends with `FAIL  there is no sshcsv.py in this folder yet`. When your code is right, the last line is `6 of 6 passed`. Note how many runs it took you and which case held out longest; that case is what to practice.
 
 If it differs: If the `jdoe from 10.20.30.70` case fails, your pattern stops at the first ` from `. A greedy `.+` for the user name runs up to the last ` from ` instead. If the CSV case fails on a file that looks right, the difference is invisible: the `csv` module writes `\r\n` line endings unless you pass `lineterminator="\n"`, and the file must be opened with `newline=""`. If the port case fails, you returned the text `"51122"` instead of the number.
 

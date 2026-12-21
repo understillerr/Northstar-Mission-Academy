@@ -4,19 +4,19 @@ Module 20: Secure development and supply chain · about 110 minutes · status: r
 
 ## Why this matters
 
-Lesson 20.2 found two memory errors by running a program on inputs someone chose. Somebody has to think of the input that breaks the program, and the bugs that matter are usually the ones nobody thought of. Fuzzing turns that around: a program generates inputs by the hundred thousand, runs the code on each one, and keeps the ones that crash it. Symbolic execution goes the other way: instead of trying inputs, it works out which input reaches a given line.
+[Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2) found two memory errors by running a program on inputs someone chose. Somebody has to think of the input that breaks the program, and the bugs that matter are usually the ones nobody thought of. Fuzzing turns that around: a program generates inputs by the hundred thousand, runs the code on each one, and keeps the ones that crash it. Symbolic execution goes the other way: instead of trying inputs, it works out which input reaches a given line.
 
 Both are everyday tools for the people who write and ship code, and for the people who check it. In April 2014 a missing bounds check in OpenSSL's heartbeat code, Heartbleed, let anyone on the internet read memory from servers that used it. This lesson builds that kind of bug into a small parser of the course's own, finds it with two fuzzers, fixes it and proves the fix by fuzzing again. Then it fuzzes a small network service the course writes, finds the requests that make it fail and reads what its log shows, and uses angr to pull a hidden code path out of a compiled program. Every tool ends with the fix it leads to or what a defender sees.
 
 ## Before you start
 
-- Recall stack, heap and process memory from [Processes, threads and memory](../02_How_computers_work/02-03_processes-and-memory.md) (Lesson 2.3), and bounds errors, AddressSanitizer and reading the C in Lesson 20.2 from [Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2). This lesson's C is no harder than that lesson's.
+- Recall stack, heap and process memory from [Processes, threads and memory](../02_How_computers_work/02-03_processes-and-memory.md) (Lesson 2.3), and bounds errors, AddressSanitizer and reading the C in [Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2) from [Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2). This lesson's C is no harder than that lesson's.
 - Recall static and dynamic testing, and why a tool finding nothing proves little, from [Security testing tools: SAST, DAST and SCA](20-03_sast-dast-sca.md) (Lesson 20.3).
 - Recall network namespaces from [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1), and sockets and ports from [TCP, UDP and ports](../04_How_data_moves/04-04_tcp-udp.md) (Lesson 4.4).
 - Recall functions, exceptions and writing a tool in Python from [Python in depth: building a tested tool](../08_Scripting_automation_and_version_control/08-09_python-depth.md) (Lesson 8.9).
 - Recall why you test only what you own or have written permission to test, from [Law, ethics and permission](../01_Security_orientation/01-04_law-and-ethics.md) (Lesson 1.4).
 
-Everything runs in your WSL2 Ubuntu 24.04 terminal. You need Clang and its sanitizer runtime from Lesson 20.2's install line; the same package holds libFuzzer, so nothing more is needed for it. Install AFL++ once. Ubuntu 24.04 calls the package `afl++`; it changes the system, needs internet, and `apt` asks for your sudo password:
+Everything runs in your WSL2 Ubuntu 24.04 terminal. You need Clang and its sanitizer runtime from [Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2)'s install line; the same package holds libFuzzer, so nothing more is needed for it. Install AFL++ once. Ubuntu 24.04 calls the package `afl++`; it changes the system, needs internet, and `apt` asks for your sudo password:
 
 **Linux**
 
@@ -125,7 +125,7 @@ Read it as the parser's developer:
 
 - **The input.** `01 00 99 02 68`: type 1 (ECHO), a declared length of `0x0099`, 153 bytes, and a payload of 2 bytes. The ECHO branch checked 153 against the reply's size, which is fine, and never against the 2 bytes that came.
 - **The report.** AddressSanitizer stopped a 153-byte read that ran past the end of the heap buffer holding the 5-byte input. Without the sanitizer, a read like that doesn't have to crash at all: the copy can simply return whatever lies after the input in memory, which is exactly what made Heartbleed dangerous.
-- **The exit status.** 1 is AddressSanitizer stopping the process, the same as in Lesson 20.2. libFuzzer ran no more inputs after the first crash.
+- **The exit status.** 1 is AddressSanitizer stopping the process, the same as in [Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2). libFuzzer ran no more inputs after the first crash.
 
 The crash file is now worth keeping. Running `./fuzz_nsr` with a file name instead of a folder runs that one input, so the file is a ready-made regression test: once the bug is fixed, it should pass forever.
 
@@ -686,7 +686,7 @@ input: NSDOOR26
 
 With the branch removed, no path prints `MAINTENANCE MODE`: the rerun is the check that the fix took. But `ACCEPTED` is still one solver call away. No change to the program fixes that, because the program has to hold what it compares against. A door code that matters belongs where the person at the door can't read it: on a server or a secure element that only answers yes or no, with a limit on tries.
 
-Symbolic execution has limits too. Every branch can split a state in two, so loops over input and long programs multiply the paths until the run never finishes; angr's models of library functions are simplifications; and "no path found" holds only within what angr modelled. On real software it is used on small pieces, often together with a fuzzer: the fuzzer covers the easy branches fast, and the solver gets past the comparisons a fuzzer can't guess.
+Symbolic execution has limits too. Every branch can split a state in two, so loops over input and long programs multiply the paths until the run never finishes; angr's models of library functions are simplifications; and "no path found" holds only within what angr modeled. On real software it is used on small pieces, often together with a fuzzer: the fuzzer covers the easy branches fast, and the solver gets past the comparisons a fuzzer can't guess.
 
 ### Check your understanding
 
@@ -841,7 +841,7 @@ Sources and facts checked as of December 8, 2026.
 - [OpenSSL commit 96db902, the heartbeat bounds check](https://github.com/openssl/openssl/commit/96db9023b881d7cd9f379b0c154650d6c108e9a3) (read December 21, 2026): the `1 + 2 + payload + 16` check and its comment citing RFC 6520 section 4.
 - [heartbleed.com](https://heartbleed.com/) (read December 21, 2026): affected and fixed versions, who found it, what could leak, no abnormal trace in logs, detection by comparing request and reply sizes, and what to do after patching.
 - The course's own runs, December 8, 2026: every output in this lesson, including the 153-byte read, the two kinds of crash, the clean reruns, the 65 failed requests and their exceptions, the refusals by reason, the door code and the maintenance input, is what the blocks showed, not a statement from the sources above.
-- Lessons 1.4, 2.3, 4.1, 4.4, 8.9, 20.2 and 20.3 of this course. Lesson 21.19 uses a fuzzer on web paths and parameters.
+- [Law, ethics and permission](../01_Security_orientation/01-04_law-and-ethics.md) (Lesson 1.4), [Processes, threads and memory](../02_How_computers_work/02-03_processes-and-memory.md) (Lesson 2.3), [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1), [TCP, UDP and ports](../04_How_data_moves/04-04_tcp-udp.md) (Lesson 4.4), [Python in depth: building a tested tool](../08_Scripting_automation_and_version_control/08-09_python-depth.md) (Lesson 8.9), [Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2) and [Security testing tools: SAST, DAST and SCA](20-03_sast-dast-sca.md) (Lesson 20.3) of this course. [Content discovery and fuzzing](../21_Web_and_API_security/21-19_content-discovery-and-fuzzing.md) (Lesson 21.19) uses a fuzzer on web paths and parameters.
 
 ---
 

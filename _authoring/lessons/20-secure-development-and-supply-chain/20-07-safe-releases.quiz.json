@@ -36,7 +36,7 @@
           "The data settings"
         ],
         "answer": 1,
-        "explanation": "mkhan still administers staging and production."
+        "explanation": "`mkhan` still administers staging and production."
       }
     ],
     "Release notes and change records": [
@@ -338,7 +338,7 @@
           "Rename max_rows back to count"
         ],
         "answer": 1,
-        "explanation": "count stays until a later contract release."
+        "explanation": "`count` stays until a later contract release."
       },
       {
         "type": "self",

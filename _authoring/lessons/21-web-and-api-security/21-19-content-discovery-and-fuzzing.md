@@ -9,7 +9,7 @@ concepts:
   - Login guessing, lockout and rate limits
   - Proxy extensions and what the firewall sees
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 
@@ -27,14 +27,14 @@ The method is old and simple: take a list of likely names, try each one, and kee
 - Recall brute force, password spraying, credential stuffing, account lockout and rate limits from [Credential attacks](lesson:credential-attacks). Here you run them against a lab login and watch the controls work.
 - Recall the ModSecurity firewall with the Core Rule Set from [Errors, headers and verification](lesson:web-hardening).
 - Recall robots.txt, leftover files and the dated recon report from [Recon from public sources and exposed files](lesson:recon-from-public-sources-and-exposed-files). This lesson replaces its short list of paths with wordlists.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl, and the venv `~/m21-venv` from Lesson 21.1, which includes mitmproxy.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl, and the venv `~/m21-venv` from [The browser security model](lesson:browser-security), which includes mitmproxy.
 - ffuf, Ubuntu's `ffuf` package. The course's run used 2.1.0-1ubuntu0.24.04.3, which reports itself as `2.1.0-dev`. This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet, installs one program and starts no service.
 
 ```
 sudo apt install ffuf
 ```
 
-- For the firewall example only: ModSecurity and the Core Rule Set from Lesson 21.9. Without them, skip that one block.
+- For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](lesson:web-hardening). Without them, skip that one block.
 
 The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3, ffuf 2.1.0 and mitmproxy 12.3.1. Times and counts differ per run. The shop, its users and its passwords are made up. Every service listens on `127.0.0.1` only and stops at the end of its block, and every ffuf run is held to 50 requests a second with 5 threads. Never point these commands at a system you aren't authorized to test.
 
@@ -49,7 +49,7 @@ The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 
 
 ### The problem
 
-Northstar's lab supply shop links to three pages. jlee wants to know what else answers, because anything that answers can be attacked whether or not a page links to it.
+Northstar's lab supply shop links to three pages. Jordan Lee (`jlee`) wants to know what else answers, because anything that answers can be attacked whether or not a page links to it.
 
 ### Wordlists and what counts as a hit
 
@@ -329,7 +329,7 @@ The paths are one dimension. The same server may answer differently for other ho
 ffuf's `FUZZ` keyword goes anywhere, so the same method covers three more questions.
 
 - **Virtual hosts.** One address can serve several sites, chosen by the `Host` header. Putting `FUZZ` in that header, as `-H "Host: FUZZ.northstar.localhost"`, asks the server for each name directly, whether or not DNS has it. The answer for an unknown name is the default site, which calibration filters.
-- **API versions.** An API that lists `v1` may still serve `v2`. Lesson 21.8 called an endpoint nobody documents a shadow API; fuzzing one level under `/api/` is how a tester finds one.
+- **API versions.** An API that lists `v1` may still serve `v2`. [API inventory and design](lesson:api-design) called an endpoint nobody documents a shadow API; fuzzing one level under `/api/` is how a tester finds one.
 - **Parameters.** ffuf's README shows parameter names fuzzed as `?FUZZ=value`, filtered by the size of the normal answer. Debug and test switches are the usual finds.
 
 ### Worked example: a host, a version and a switch
@@ -379,13 +379,13 @@ The API index admitted only `v1`; one level of fuzzing found `v2` as well, a bet
 
 ### The problem
 
-The shop's sign-in page posts a user name and a password. jlee wants evidence that nobody can guess their way in.
+The shop's sign-in page posts a user name and a password. Jordan wants evidence that nobody can guess their way in.
 
 ### From one request to many: Burp Intruder and ffuf modes
 
 Burp's Intruder automates exactly this: take one request, mark positions in it, and send it again and again with payloads from lists. PortSwigger documents four attack types. Sniper puts each payload into one position at a time from a single set. Battering ram puts the same payload into every position at once. Pitchfork gives each position its own list and steps through them together, first with first, second with second, so it sends as many requests as the shortest list. Cluster bomb tries every combination, the product of the list sizes. ffuf does the same from the command line: name each wordlist with its own keyword, `-w users.txt:USER -w passwords.txt:PASS`, and choose `-mode clusterbomb` (the default), `pitchfork` or `sniper`.
 
-Burp's Comparer puts two responses side by side, by words or by bytes, and PortSwigger names comparing login responses for username enumeration as a typical use; Lesson 21.2 did the same with `diff`. If "no such user" and "wrong password" differ, the login tells an attacker which user names exist, and guessing can focus on them.
+Burp's Comparer puts two responses side by side, by words or by bytes, and PortSwigger names comparing login responses for username enumeration as a typical use; [Using an intercepting proxy](lesson:intercepting-proxy) did the same with `diff`. If "no such user" and "wrong password" differ, the login tells an attacker which user names exist, and guessing can focus on them.
 
 OWASP's Authentication Cheat Sheet gives the defenses. Answer every failure the same way, in the body, the status and the timing. Count failures per account, not per address, so rotating addresses doesn't help; lock the account for a period after a threshold, and make sure lockout can't be turned into a way to lock other people out. Throttle attempts, and above all use multi-factor authentication, which it calls by far the best defense against most password attacks. MITRE files the weakness as CWE-307, Improper Restriction of Excessive Authentication Attempts.
 
@@ -426,7 +426,7 @@ diff exit 1
 23:28:40 302 signed in jlee
 ```
 
-The two answers differed by one line, so the login enumerated users: `admin` and `jlee` exist. The cluster bomb sent every combination, seven names by ten passwords, and one came back as a redirect with a session: jlee's password was on a ten-word list. Nothing slowed it down.
+The two answers differed by one line, so the login enumerated users: `admin` and `jlee` exist. The cluster bomb sent every combination, seven names by ten passwords, and one came back as a redirect with a session: Jordan's password was on a ten-word list. Nothing slowed it down.
 
 ### Worked example: the same guessing against the fixed shop
 
@@ -463,7 +463,7 @@ diff exit 0
      62 rate limited
 ```
 
-The two answers were identical, so the comparison learned nothing. Counting the comparison's two requests, the address made more than ten attempts in ten seconds after only eight guesses, so the other 62 got 429 Too Many Requests and no guess signed in, jlee's included. The notes show the rate limit doing all the work: no account reached five failures, so the lockout never fired. It's there for the attacker who slows down to stay under the rate limit, who then meets a locked account after five tries. One who spreads a few guesses over many accounts, password spraying, gets past both, and needs monitoring and above all multi-factor authentication to stop.
+The two answers were identical, so the comparison learned nothing. Counting the comparison's two requests, the address made more than ten attempts in ten seconds after only eight guesses, so the other 62 got 429 Too Many Requests and no guess signed in, Jordan's included. The notes show the rate limit doing all the work: no account reached five failures, so the lockout never fired. It's there for the attacker who slows down to stay under the rate limit, who then meets a locked account after five tries. One who spreads a few guesses over many accounts, password spraying, gets past both, and needs monitoring and above all multi-factor authentication to stop.
 
 ### Check your understanding
 
@@ -475,7 +475,7 @@ The two answers were identical, so the comparison learned nothing. Counting the 
 
 ### The problem
 
-The general wordlist missed anything named after Northstar's own business. And jlee asks whether the web application firewall in front of the shop would have stopped any of this.
+The general wordlist missed anything named after Northstar's own business. And Jordan asks whether the web application firewall in front of the shop would have stopped any of this.
 
 ### Extending the proxy
 
@@ -667,7 +667,7 @@ kill $S; wait 2>/dev/null
 3 results
 ```
 
-Expected: three answers, one of them a 302, because jlee reused a password. How many requests would cluster bomb have sent with the same two files, and which defense from the lesson stops reuse even when the password is right?
+Expected: three answers, one of them a 302, because Jordan reused a password. How many requests would cluster bomb have sent with the same two files, and which defense from the lesson stops reuse even when the password is right?
 
 **Part 2: An alert on the login log**
 
@@ -748,7 +748,7 @@ Expected: roughly four to five times longer at 10 requests a second. A real word
 
 **Try it answers.**
 
-1. The real run printed three answers: two 200s and one 302 for jlee. **Cluster bomb would have sent 3 times 3 = 9 requests. Multi-factor authentication stops reuse even with the right password**, and checking new passwords against known breached ones helps too.
+1. The real run printed three answers: two 200s and one 302 for Jordan. **Cluster bomb would have sent 3 times 3 = 9 requests. Multi-factor authentication stops reuse even with the right password**, and checking new passwords against known breached ones helps too.
 2. The real run printed one address, `127.0.0.1`, with all of the attempts of the fixed example, most of them rate limited. **A slow, distributed attack never crosses the per-address limit, so the check misses it; counting failures per account and across the whole site catches it.**
 3. The real run took between four and five times as long at 10 requests a second as at 50. **20,000 names at 10 a second take 2,000 seconds, about 33 minutes.**
 

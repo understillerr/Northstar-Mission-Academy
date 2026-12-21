@@ -32,7 +32,7 @@ Every site, asset, address and person in the labs is FAKE; the case, reports and
 
 ### The problem
 
-In May 2027 Northstar takes over Northstar Cold Store (FAKE), a small sample-storage site run until now by Polar Facilities (FAKE). Freezers hold research samples at -80.0 C. A chiller controller keeps them there, an operator screen shows the temperatures, a separate safety controller trips the chillers to a safe state, and Polar's vendor still supports the equipment remotely. pwalsh asks avega and jlee to adapt Northstar's office security plan to the site. kokafor, the Cold Store operations lead, answers their first question with a warning: "Nothing here reboots on a Tuesday because IT said so."
+In May 2027 Northstar takes over Northstar Cold Store (FAKE), a small sample-storage site run until now by Polar Facilities (FAKE). Freezers hold research samples at -80.0 C. A chiller controller keeps them there, an operator screen shows the temperatures, a separate safety controller trips the chillers to a safe state, and Polar's vendor still supports the equipment remotely. Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) and Jordan Lee (`jlee`) to adapt Northstar's office security plan to the site. Kofi Okafor (`kokafor`), the Cold Store operations lead, answers their first question with a warning: "Nothing here reboots on a Tuesday because IT said so."
 
 ### What OT is, and why the priorities flip
 
@@ -438,7 +438,7 @@ Three rows match a conduit. Two do not: office-ws read and then wrote register 0
 
 ### The problem
 
-avega turns Northstar's office plan into a site checklist: monthly patches, EDR everywhere, weekly scans, named accounts with MFA. kokafor marks almost every line. hmi-1 runs an operating system its vendor stopped patching, and the HMI software is certified only on that image. The PLC cannot reboot while samples are stored. The safety controller must never be scanned. Polar's support staff share one account. This is how many industrial sites look.
+Ana turns Northstar's office plan into a site checklist: monthly patches, EDR everywhere, weekly scans, named accounts with MFA. Kofi marks almost every line. hmi-1 runs an operating system its vendor stopped patching, and the HMI software is certified only on that image. The PLC cannot reboot while samples are stored. The safety controller must never be scanned. Polar's support staff share one account. This is how many industrial sites look.
 
 ### Why the office plan breaks
 
@@ -686,7 +686,7 @@ If it differs: no lines at all means cap1.pcapng is missing or holds no Modbus t
 
 **Part 2: Give LC-04 a verification step**
 
-Purpose: practise the rule that a compensating control without a check someone can run is a wish.
+Purpose: practice the rule that a compensating control without a check someone can run is a wish.
 
 Do: the Python step below sets LC-04's verify field in constraints-FAKE.json, then the block reruns `check.py` and shows its last four lines. Does every row pass now?
 
@@ -779,9 +779,9 @@ If it differs: `port 15021 never came up` means relay-1 did not start; read prox
 
 **Part 4: Write the conduit decision**
 
-Purpose: practise the reviewer's decision, not the tool. Part 3 and the relay worked example left two gaps: relay-1 passes every read code 1 to 4 while C4 and C5 list only code 3, and the office can still reach the PLC directly.
+Purpose: practice the reviewer's decision, not the tool. Part 3 and the relay worked example left two gaps: relay-1 passes every read code 1 to 4 while C4 and C5 list only code 3, and the office can still reach the PLC directly.
 
-Do: no command. Write five short lines for jdoe, who owns LC-05: (1) which function codes C4 and C5 should carry, and why; (2) the change to relay-1 or to the conduit list that makes them agree; (3) the finding about the direct office-to-control path, with the evidence from Part 3 (capture file, source, function code, what hmi-1 read afterwards); (4) who owns and who approves each change; (5) the verification step someone can run after the change.
+Do: no command. Write five short lines for Joe Doe (`jdoe`), who owns LC-05: (1) which function codes C4 and C5 should carry, and why; (2) the change to relay-1 or to the conduit list that makes them agree; (3) the finding about the direct office-to-control path, with the evidence from Part 3 (capture file, source, function code, what hmi-1 read afterward); (4) who owns and who approves each change; (5) the verification step someone can run after the change.
 
 Expected: a reviewer can act on every line without asking you a question. Compare yours with the model answer under Check your answers.
 
@@ -838,18 +838,18 @@ removed ~/mBlab/ot: rerun the worked examples in order
 ## Check your answers
 
 1. **A code survives only if every hop allows it.** C4 allows only code 3 from the office to the DMZ, and C5 allows only code 3 from the DMZ to the PLC. The intersection is {3}, so the office can read and nothing else.
-2. **Decline the scan and listen instead.** An active scan sends traffic that old controllers may not handle, and a stalled controller stops the process; the safety controller must never be scanned at all. Build the inventory from passive captures, the asset records and the vendor's documentation, and schedule any active check with kokafor in a maintenance window.
+2. **Decline the scan and listen instead.** An active scan sends traffic that old controllers may not handle, and a stalled controller stops the process; the safety controller must never be scanned at all. Build the inventory from passive captures, the asset records and the vendor's documentation, and schedule any active check with Kofi in a maintenance window.
 3. **At the zone boundary and on the conduit.** A firewall between office and control should have dropped it, since no conduit runs between those zones, and a conduit proxy should refuse writes from the office. The relay worked example built the second; the first is network configuration. Passive monitoring is the third layer: it does not stop the write, but it shows it.
 4. **It breaks the constraint the control depends on.** The vendor certifies the HMI software only on its image; an untested agent can change timing or crash the HMI, and the vendor may refuse support. Detection has to come from outside the host: passive monitoring of C1, the recorded image hash and the absence of any office path.
 5. **Blocking at the relay is not the same as the PLC staying safe.** The relay's log says what it refused; the PLC's port shows what actually arrived. Only the second proves no office-zone write reached the controller, which is what LC-05's verification step asks for.
-6. **It can leave you exposed for up to three months.** A serious vulnerability cannot simply be patched tomorrow, so the network has to carry the risk until the window: tighten the conduits, confirm the PLC is unreachable from the office, watch for the affected function codes, and, if the risk is high enough, ask kokafor and the vendor for an emergency change, which is a decision with owners, not a default.
+6. **It can leave you exposed for up to three months.** A serious vulnerability cannot simply be patched tomorrow, so the network has to carry the risk until the window: tighten the conduits, confirm the PLC is unreachable from the office, watch for the affected function codes, and, if the risk is high enough, ask Kofi and the vendor for an emergency change, which is a decision with owners, not a default.
 
 **Try it answers.**
 
 1. tshark printed two writes, both function code 6: one from 127.0.2.20 to register 1 and one from 127.0.4.21 to register 0. **Only the first is allowed.** 127.0.2.20 is ews-1, which may write over C2 in a maintenance window; 127.0.4.21 is office-ws, and no conduit runs from office to control. The raw tool gives you addresses; the asset list turns them into names and zones.
 2. `check.py` printed `rows that cannot be checked: none`. **Every row now has a verification step.** The new one, a monthly review of the session record against change tickets, is concrete enough that someone can do it and someone else can see it was done.
 3. relay-1 printed `BLOCK fc 16` and `BLOCK fc 5` for office-ws, and its port showed exceptions for both, so the office could not stop the compressor. But the PLC's report lists vendor-laptop, zone office, function code 5 (Write Single Coil) with `ALERT: no conduit allows this`, and hmi-1 then read `OFF ON ON ON`: compressor F1 was stopped. **The proxy protects only traffic that goes through it.** The laptop went around it because the office-to-control path is still open on the network; passive monitoring caught it, but the fix is the zone boundary itself (a firewall that drops office to control), plus a vendor-access process that does not involve plugging a laptop into the office network.
-4. **C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.** A model answer: (1) C4 and C5 carry Modbus function code 3, Read Holding Registers, because the office needs the setpoints and nothing else. (2) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing. (3) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus a vendor-access process that does not need a laptop on the office network. (4) jdoe owns both changes, as owner of LC-05; kokafor approves them as operations lead, because they touch the site. (5) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.
+4. **C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.** A model answer: (1) C4 and C5 carry Modbus function code 3, Read Holding Registers, because the office needs the setpoints and nothing else. (2) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing. (3) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus a vendor-access process that does not need a laptop on the office network. (4) Joe owns both changes, as owner of LC-05; Kofi approves them as operations lead, because they touch the site. (5) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.
 
 ## Sources and further reading
 

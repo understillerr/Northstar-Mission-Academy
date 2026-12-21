@@ -6,7 +6,7 @@
     "type": "choice",
     "prompt": "What did the attacker's machine send to get a login code from the identity provider?",
     "options": [
-     "jlee's password and a code",
+     "Jordan's password and a code",
      "A forged ID token",
      "The copied identity cookie",
      "A guessed session ID"
@@ -16,15 +16,15 @@
    },
    {
     "type": "choice",
-    "prompt": "After the replay, what did jlee's session list show?",
+    "prompt": "After the replay, what did `jlee`'s session list show?",
     "options": [
-     "Only jlee's own address",
+     "Only `jlee`'s own address",
      "Both addresses, in order",
      "Only the attacker's address",
      "No sessions at all"
     ],
     "answer": 0,
-    "explanation": "Both the administrator's view and jlee's own list showed one session from 192.168.56.109 with Edge. Only the saved events showed 192.168.56.20."
+    "explanation": "Both the administrator's view and `jlee`'s own list showed one session from 192.168.56.109 with Edge. Only the saved events showed 192.168.56.20."
    },
    {
     "type": "fill",
@@ -33,7 +33,7 @@
      "LOGIN",
      "a LOGIN event"
     ],
-    "explanation": "The replay produced LOGIN and then CODE_TO_TOKEN events with jlee's session ID and the attacker's address."
+    "explanation": "The replay produced LOGIN and then CODE_TO_TOKEN events with `jlee`'s session ID and the attacker's address."
    },
    {
     "type": "choice",
@@ -67,7 +67,7 @@
     "options": [
      "A new cookie was copied",
      "The server was restarted",
-     "jlee signed in again",
+     "Jordan signed in again",
      "The maximum was raised again"
     ],
     "answer": 3,
@@ -84,7 +84,7 @@
    },
    {
     "type": "choice",
-    "prompt": "At the lookalike name, what let jlee in after the security key was refused?",
+    "prompt": "At the lookalike name, what let `jlee` in after the security key was refused?",
     "options": [
      "The phone code fallback",
      "A second security key",

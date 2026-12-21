@@ -4,9 +4,9 @@ Elective C: Attack and defense pairs · about 80 minutes · status: reviewed · 
 
 ## Why this matters
 
-Lesson 11.3 described NTLM relay: an attacker who gets a victim's computer to authenticate to them passes that authentication on to a real server and is let in as the victim. Lesson 11.7 named the most common way the first half happens on a Windows network: a user mistypes a server name, DNS has no answer, and Windows asks the whole local network instead, using LLMNR, NetBIOS name service (NBT-NS) or mDNS. Anything on that network may answer "that's me". MITRE ATT&CK lists the pair as technique T1557.001, now titled Name Resolution Poisoning and SMB Relay, and its mitigations are the two this lesson applies: turn the three protocols off where they aren't needed, and require SMB signing. CISA lists turning LLMNR off as a countermeasure in its eviction guidance, and Microsoft has said since 2022 that it is moving Windows toward mDNS and away from NetBIOS name resolution and LLMNR.
+[Kerberos and NTLM](../11_Enterprise_directories/11-03_kerberos.md) (Lesson 11.3) described NTLM relay: an attacker who gets a victim's computer to authenticate to them passes that authentication on to a real server and is let in as the victim. [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7) named the most common way the first half happens on a Windows network: a user mistypes a server name, DNS has no answer, and Windows asks the whole local network instead, using LLMNR, NetBIOS name service (NBT-NS) or mDNS. Anything on that network may answer "that's me". MITRE ATT&CK lists the pair as technique T1557.001, now titled Name Resolution Poisoning and SMB Relay, and its mitigations are the two this lesson applies: turn the three protocols off where they aren't needed, and require SMB signing. CISA lists turning LLMNR off as a countermeasure in its eviction guidance, and Microsoft has said since 2022 that it is moving Windows toward mDNS and away from NetBIOS name resolution and LLMNR.
 
-The earlier pairs in this elective ran an attack and then blocked it. This one runs no attack tool. The attacker's tools for this technique answer other machines' broadcasts and pass on their sign-ins, and on a shared network that is not something to practise. You don't need to, because both halves of the attack depend on something you can measure from the defender's side. Poisoning needs a victim that asks the network. Relay to SMB needs a server that accepts an unsigned session. This lesson measures both on the course's lab domain, closes both with one Group Policy object tested on one workstation first, and then looks for what the policy left open.
+The earlier pairs in this elective ran an attack and then blocked it. This one runs no attack tool. The attacker's tools for this technique answer other machines' broadcasts and pass on their sign-ins, and on a shared network that is not something to practice. You don't need to, because both halves of the attack depend on something you can measure from the defender's side. Poisoning needs a victim that asks the network. Relay to SMB needs a server that accepts an unsigned session. This lesson measures both on the course's lab domain, closes both with one Group Policy object tested on one workstation first, and then looks for what the policy left open.
 
 ## Before you start
 
@@ -19,9 +19,9 @@ This lesson builds on these:
 - NTLM and why a relayed authentication works, from [Kerberos and NTLM](../11_Enterprise_directories/11-03_kerberos.md) (Lesson 11.3).
 - Poisoning and relay described as attacks, from [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7).
 
-To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it) and the member server from Lesson C.7 (`NSLAB-SRV01`, Windows Server 2025, joined to the domain, with the `Reports` share). Take powered-off snapshots of all three VMs before you start; restoring them is the undo for everything here. Every command runs in a PowerShell window opened as Administrator on the machine its block names, signed in as a domain administrator. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
+To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it) and the member server from [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (`NSLAB-SRV01`, Windows Server 2025, joined to the domain, with the `Reports` share). Take powered-off snapshots of all three VMs before you start; restoring them is the undo for everything here. Every command runs in a PowerShell window opened as Administrator on the machine its block names, signed in as a domain administrator. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
-The domain controller's one-hour limit from Lesson C.4 applies: an evaluation copy that was never activated shuts itself down after an hour. The whole run below took about 20 minutes once the three VMs were up.
+The domain controller's one-hour limit from [Kerberoasting end to end](C-04_kerberoasting-end-to-end.md) (Lesson C.4) applies: an evaluation copy that was never activated shuts itself down after an hour. The whole run below took about 20 minutes once the three VMs were up.
 
 ## What you'll be able to do
 
@@ -49,7 +49,7 @@ None of the three has a way to check who is answering. The first reply wins. A p
 
 ### What makes a relay possible
 
-The second half is the relay. The victim's computer signs in to the attacker with NTLM, and the attacker forwards each message to a real server, which lets the attacker in as the victim. Lesson 11.3 explained why signing stops this. In a signed SMB session every message carries a signature made with a key that comes out of the real authentication, and the attacker in the middle never learns that key, so they can't sign their own messages.
+The second half is the relay. The victim's computer signs in to the attacker with NTLM, and the attacker forwards each message to a real server, which lets the attacker in as the victim. [Kerberos and NTLM](../11_Enterprise_directories/11-03_kerberos.md) (Lesson 11.3) explained why signing stops this. In a signed SMB session every message carries a signature made with a key that comes out of the real authentication, and the attacker in the middle never learns that key, so they can't sign their own messages.
 
 Signing happens if either end requires it. Microsoft's table for SMB 2 and 3 has two settings that matter, `RequireSecuritySignature` on the client and on the server. The session is signed when either side has it set to 1, and unsigned only when both have 0. Windows 11 24H2 and Windows Server 2025 changed the defaults. Microsoft's SMB hardening page says that, starting with those versions, all outbound and inbound SMB connections must be signed by default, where before it was required only for the `SYSVOL` and `NETLOGON` shares and for clients of domain controllers. The detail matters: its signing-control page says Windows 11 24H2 Pro, Enterprise and Education require signing both ways, but Windows Server 2025 requires it on outbound connections only. A Server 2025 file server, by default, will accept an unsigned session from any client that doesn't insist.
 
@@ -190,7 +190,7 @@ The server's `RequireSecuritySignature` is `False`, Windows Server 2025's defaul
 
 ### The problem
 
-The security lead accepts the evidence and asks for the fix with two conditions from the change board: prove it on one machine before it touches the others, and show afterwards that it did what it says. They also want to know what a defender would watch for once it is in place.
+The security lead accepts the evidence and asks for the fix with two conditions from the change board: prove it on one machine before it touches the others, and show afterward that it did what it says. They also want to know what a defender would watch for once it is in place.
 
 ### The four settings
 
@@ -205,7 +205,7 @@ Turning mDNS off has a cost: devices that announce themselves with it, such as s
 
 ### The control, tested before it is applied
 
-A **test ring** is a first, small set of machines that gets a change before everyone else. Here it is one workstation. The GPO is linked at the top of the domain, but the right to apply it is taken away from Authenticated Users (they keep the right to read it, which every computer needs) and given to the workstation's computer account alone. This is security filtering, from Lesson 11.2, and it lets the link exist while only the test ring obeys it.
+A **test ring** is a first, small set of machines that gets a change before everyone else. Here it is one workstation. The GPO is linked at the top of the domain, but the right to apply it is taken away from Authenticated Users (they keep the right to read it, which every computer needs) and given to the workstation's computer account alone. This is security filtering, from [Group Policy](../11_Enterprise_directories/11-02_group-policy.md) (Lesson 11.2), and it lets the link exist while only the test ring obeys it.
 
 `Set-GPRegistryValue` writes the four values straight into the GPO. The fourth is a security option, so the Group Policy editor shows it under Administrative Templates as an "extra registry setting" rather than in its usual place; the computer reads the same value either way.
 

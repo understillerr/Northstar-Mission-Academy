@@ -233,7 +233,7 @@
         "/proc/PID/cmdline"
       ],
       "answer": 3,
-      "explanation": "environ is readable only by the process's owner.",
+      "explanation": "`environ` is readable only by the process's owner.",
       "lesson": "reliable-tools"
     },
     {
@@ -277,7 +277,7 @@
     },
     {
       "type": "choice",
-      "prompt": "sha256sum -c reports FAILED for the shipped sample. What can you conclude?",
+      "prompt": "The command `sha256sum -c` reports FAILED for the shipped sample. What can you conclude?",
       "options": [
         "The tool has a bug and must be fixed first",
         "The published copy is proven authentic",
@@ -364,7 +364,7 @@
         "A second login check"
       ],
       "answer": 0,
-      "explanation": "login_required only checks that someone is signed in; the query must also name owner=request.user.",
+      "explanation": "`login_required` only checks that someone is signed in; the query must also name owner=request.user.",
       "lesson": "django-app"
     },
     {
@@ -377,7 +377,7 @@
         "manage.py startapp"
       ],
       "answer": 0,
-      "explanation": "makemigrations writes the migration; migrate applies it.",
+      "explanation": "The command `makemigrations` writes the migration; migrate applies it.",
       "lesson": "django-app"
     }
   ]

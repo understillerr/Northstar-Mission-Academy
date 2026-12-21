@@ -12,7 +12,7 @@
           "allow_url_include was on"
         ],
         "answer": 0,
-        "explanation": "include parses any file as PHP; a file with no tags is simply printed."
+        "explanation": "`include` parses any file as PHP; a file with no tags is simply printed."
       },
       {
         "type": "choice",
@@ -37,7 +37,7 @@
       },
       {
         "type": "choice",
-        "prompt": "open_basedir was set to the site folder. Which attack still worked?",
+        "prompt": "`open_basedir` was set to the site folder. Which attack still worked?",
         "options": [
           "Including the uploaded note",
           "Reading ../config/settings.ini",
@@ -59,7 +59,7 @@
           "The status code"
         ],
         "answer": 0,
-        "explanation": "sleep 3 made the answer three seconds late, and curl carried the user name to the listener."
+        "explanation": "The command `sleep 3` made the answer three seconds late, and curl carried the user name to the listener."
       },
       {
         "type": "choice",
@@ -80,7 +80,7 @@
           "__import__",
           "__import__()"
         ],
-        "explanation": "eval() adds the built-ins when the globals dictionary lacks them."
+        "explanation": "`eval()` adds the built-ins when the globals dictionary lacks them."
       },
       {
         "type": "choice",
@@ -106,7 +106,7 @@
           "::1"
         ],
         "answer": 0,
-        "explanation": "is_loopback said no for the IPv4-mapped form; 0.0.0.0 also got through."
+        "explanation": "`is_loopback` said no for the IPv4-mapped form; 0.0.0.0 also got through."
       },
       {
         "type": "choice",
@@ -155,7 +155,7 @@
           "It printed its source"
         ],
         "answer": 0,
-        "explanation": "open_basedir stopped the settings file outside the tree, not code inside it."
+        "explanation": "`open_basedir` stopped the settings file outside the tree, not code inside it."
       },
       {
         "type": "self",

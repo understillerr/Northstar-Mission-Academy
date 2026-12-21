@@ -16,7 +16,7 @@ verified: 2026-12-03
 
 ## Why this matters
 
-Lesson 14.3 stood up a Wazuh server, enrolled two agents and worked the queue they produced. That queue was made entirely of decisions somebody else wrote: Wazuh's own decoders and rules, applied to the log sources an agent collects out of the box. A real SOC soon needs more. Northstar's staff portal writes a log format no vendor has ever seen. The auditors want proof that someone would notice a changed configuration file, and who changed it. A scanner shows up in the web logs, and the network sensor sees it too, but its alerts all arrive at the same low level, mixed in with a thousand others.
+[SIEM, EDR, NDR and XDR](lesson:siem-and-edr) stood up a Wazuh server, enrolled two agents and worked the queue they produced. That queue was made entirely of decisions somebody else wrote: Wazuh's own decoders and rules, applied to the log sources an agent collects out of the box. A real SOC soon needs more. Northstar's staff portal writes a log format no vendor has ever seen. The auditors want proof that someone would notice a changed configuration file, and who changed it. A scanner shows up in the web logs, and the network sensor sees it too, but its alerts all arrive at the same low level, mixed in with a thousand others.
 
 This lesson goes inside the detection half of Wazuh: how a log line becomes an alert, how to write a decoder and rules for a log of your own and test them before they go live, and how Wazuh watches hosts through file integrity, configuration checks and software inventory. It then brings in three outside sources, Suricata, a web server's access log and Windows Defender, and tests every detection with real traffic: a scripted web scan, injection strings and an antivirus test file. Response (blocking, isolating hosts, threat intelligence lookups) is the subject of the next lesson.
 
@@ -30,7 +30,7 @@ This lesson builds on:
 - Sysmon and the Windows event channels, from [Windows logging and Sysmon](lesson:windows-logging); Microsoft Defender and the harmless EICAR test file, from [Endpoint protection and application control](lesson:endpoint-protection); CIS Benchmarks, from [Security baselines and hardening](lesson:windows-baselines).
 - Running Apache as your own account, from [Storage, kernel, network and services](lesson:linux-system).
 
-Every Linux block runs in the WSL2 terminal as your ordinary account. Commands for the Wazuh server go over SSH as `wazuh-user`, the way Lesson 14.3's Try it did. Each `ssh` line asks for that account's password, as it did there. To type it less often, set up a key login the way Mission 5 did (`ssh-keygen`, then `ssh-copy-id`). Three blocks need `sudo` in WSL2 (changing the agent's configuration and capturing packets) and two run in an Administrator PowerShell on the Windows VM; each says so. Suricata, Apache and jq are already there from [Intrusion detection and prevention](lesson:ids-ips), [Storage, kernel, network and services](lesson:linux-system) and earlier lessons in this module. The web scan also needs **nmap**, a program that finds open ports and identifies the services behind them. WSL2 Ubuntu 24.04 doesn't include it, so install it once. The next block changes the system: it needs internet and your sudo password, and is for WSL2 only.
+Every Linux block runs in the WSL2 terminal as your ordinary account. Commands for the Wazuh server go over SSH as `wazuh-user`, the way [SIEM, EDR, NDR and XDR](lesson:siem-and-edr)'s Try it did. Each `ssh` line asks for that account's password, as it did there. To type it less often, set up a key login the way Mission 5 did (`ssh-keygen`, then `ssh-copy-id`). Three blocks need `sudo` in WSL2 (changing the agent's configuration and capturing packets) and two run in an Administrator PowerShell on the Windows VM; each says so. Suricata, Apache and jq are already there from [Intrusion detection and prevention](lesson:ids-ips), [Storage, kernel, network and services](lesson:linux-system) and earlier lessons in this module. The web scan also needs **nmap**, a program that finds open ports and identifies the services behind them. WSL2 Ubuntu 24.04 doesn't include it, so install it once. The next block changes the system: it needs internet and your sudo password, and is for WSL2 only.
 
 ```
 # Install nmap, used once in this lesson to scan your own web server on 127.0.0.1
@@ -311,7 +311,7 @@ Logs record what a program chose to write. Some of the most important evidence o
 
 ### File integrity: scheduled, real-time and who-data
 
-Lesson 8.9's fimcheck showed file integrity monitoring from the inside: hash a folder, keep a baseline, compare. Wazuh's agent does the same with its own database on the endpoint and sends differences to the server, which keeps a copy per agent. It has three modes. A scheduled scan runs every 43,200 seconds (12 hours) by default. **Real-time monitoring** (`realtime="yes"`, folders only) reports a change within seconds, using inotify on Linux. **Who-data** (`whodata="yes"`) adds who did it: on Windows the agent sets the folder's audit list (SACL) and the File System and Handle Manipulation audit policy itself and reads the resulting audit events; on Linux it uses the audit daemon (or eBPF, the other provider Wazuh documents). Real-time mode can't tell you the user, only who-data can. `report_changes="yes"` adds the lines that changed, for text files.
+[Python in depth: building a tested tool](lesson:python-depth)'s fimcheck showed file integrity monitoring from the inside: hash a folder, keep a baseline, compare. Wazuh's agent does the same with its own database on the endpoint and sends differences to the server, which keeps a copy per agent. It has three modes. A scheduled scan runs every 43,200 seconds (12 hours) by default. **Real-time monitoring** (`realtime="yes"`, folders only) reports a change within seconds, using inotify on Linux. **Who-data** (`whodata="yes"`) adds who did it: on Windows the agent sets the folder's audit list (SACL) and the File System and Handle Manipulation audit policy itself and reads the resulting audit events; on Linux it uses the audit daemon (or eBPF, the other provider Wazuh documents). Real-time mode can't tell you the user, only who-data can. `report_changes="yes"` adds the lines that changed, for text files.
 
 Wazuh's FIM rules are 554 (added, level 5), 550 (changed, level 7) and 553 (deleted, level 7). Their tags are worth reading: 550 carries ATT&CK T1565.001 (stored data manipulation) and every FIM rule carries PCI DSS 11.5, the requirement for change detection on critical files.
 
@@ -464,7 +464,7 @@ Every line names the account and the program. Who-data still has limits worth st
 
 ### Security configuration assessment
 
-**Security configuration assessment** is the agent module that checks a host against a policy file of hardening checks, usually a CIS Benchmark (Lesson 7.7), and reports each check as passed, failed or not applicable. Policies are YAML files: each check has an ID, a title, a rationale and a remediation, compliance mappings, and a `condition` (`all`, `any` or `none`) over `rules`. A rule names what to look at with a letter: `f:` a file, `d:` a directory, `p:` a process, `c:` a command's output, `r:` a Windows registry key. The agent scans at start and every 12 hours, sends only what changed, and the server raises an alert when a check changes status. Each agent loads the policy that matches its system; here the Windows agent's was `cis_win11_enterprise.yml`, CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0, and the WSL2 agent got CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0. This is the check the next example fixes, as written in that policy:
+**Security configuration assessment** is the agent module that checks a host against a policy file of hardening checks, usually a CIS Benchmark ([Baselines, updates and server roles](lesson:windows-baselines)), and reports each check as passed, failed or not applicable. Policies are YAML files: each check has an ID, a title, a rationale and a remediation, compliance mappings, and a `condition` (`all`, `any` or `none`) over `rules`. A rule names what to look at with a letter: `f:` a file, `d:` a directory, `p:` a process, `c:` a command's output, `r:` a Windows registry key. The agent scans at start and every 12 hours, sends only what changed, and the server raises an alert when a check changes status. Each agent loads the policy that matches its system; here the Windows agent's was `cis_win11_enterprise.yml`, CIS Microsoft Windows 11 Enterprise Benchmark v3.0.0, and the WSL2 agent got CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0. This is the check the next example fixes, as written in that policy:
 
 ```text
   - id: 26144
@@ -474,11 +474,11 @@ Every line names the account and the program. Who-data still has limits worth st
       - 'c:auditpol.exe /get /subcategory:"Process Creation" -> r:Success'
 ```
 
-The rule runs `auditpol` and passes if its output contains `Success`. Don't confuse this module with software composition analysis (Lesson 20.3), which also shortens to SCA: one checks a host's settings, the other a program's dependencies.
+The rule runs `auditpol` and passes if its output contains `Success`. Don't confuse this module with software composition analysis ([Security testing tools: SAST, DAST and SCA](lesson:sast-dast-sca)), which also shortens to SCA: one checks a host's settings, the other a program's dependencies.
 
 ### Worked example: a 26% score, and one check fixed
 
-The Wazuh server's API answers the same questions as the dashboard's Configuration Assessment page. The prebuilt VM ships with the API account `wazuh` (password `wazuh`), public like its other passwords, so this works only on the host-only network. In the block, `003` and `005` are the course's WSL2 and Windows agents. Yours probably have other numbers: list them on the VM with `sudo /var/ossec/bin/agent_control -l`, as in Lesson 14.3, and put your two IDs in the `for` list.
+The Wazuh server's API answers the same questions as the dashboard's Configuration Assessment page. The prebuilt VM ships with the API account `wazuh` (password `wazuh`), public like its other passwords, so this works only on the host-only network. In the block, `003` and `005` are the course's WSL2 and Windows agents. Yours probably have other numbers: list them on the VM with `sudo /var/ossec/bin/agent_control -l`, as in [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), and put your two IDs in the `for` list.
 
 **Linux**
 
@@ -496,7 +496,7 @@ cis_ubuntu24-04: pass 105, fail 109, not applicable 65, score 49%
 cis_win11_enterprise: pass 123, fail 347, not applicable 12, score 26%
 ```
 
-The score is passed divided by passed plus failed. This Windows 11 evaluation VM, with nothing but the lab's changes on it, scores about a quarter, which isn't a sign the lab is broken: CIS Level 1 is far stricter than Windows' defaults, and a real organization applies it through Group Policy (Lesson 7.7), then accepts a list of documented exceptions. The score is a starting point for that list, not a grade.
+The score is passed divided by passed plus failed. This Windows 11 evaluation VM, with nothing but the lab's changes on it, scores about a quarter, which isn't a sign the lab is broken: CIS Level 1 is far stricter than Windows' defaults, and a real organization applies it through Group Policy ([Baselines, updates and server roles](lesson:windows-baselines)), then accepts a list of documented exceptions. The score is a starting point for that list, not a grade.
 
 Check 26144 is a good one to fix because it matters to the SOC: Process Creation auditing is what makes Windows log event 4688, "a new process has been created", which Wazuh's rule 67027 alerts on. In the Administrator PowerShell:
 
@@ -543,7 +543,7 @@ jq -r 'select(.agent.name == "nslab-win" and .rule.id == "67027" and .timestamp 
 201
 ```
 
-Rule 19010 is the assessment noticing the fix. The 60112 alerts are a lesson in reading before concluding: both are Windows event 4719, "audit policy changed", but the account is `STUDENT$`, the computer itself, and the subcategories `%%12800` and `%%12807` are File System and Handle Manipulation, the two the who-data engine switched on at the minute it started. The change made with `auditpol` raised no 4719 alert at all in this run; an alert you'd expect and didn't get is something to investigate, not to assume. The last number is the side effect: a setting that was silent became a steady stream of new events in ten minutes on one idle VM. Fixing a configuration check can change your SIEM's volume, which is why hardening changes go through change control (Lesson 13.6). If you're comparing with your own run, put your own times in the last command.
+Rule 19010 is the assessment noticing the fix. The 60112 alerts are a lesson in reading before concluding: both are Windows event 4719, "audit policy changed", but the account is `STUDENT$`, the computer itself, and the subcategories `%%12800` and `%%12807` are File System and Handle Manipulation, the two the who-data engine switched on at the minute it started. The change made with `auditpol` raised no 4719 alert at all in this run; an alert you'd expect and didn't get is something to investigate, not to assume. The last number is the side effect: a setting that was silent became a steady stream of new events in ten minutes on one idle VM. Fixing a configuration check can change your SIEM's volume, which is why hardening changes go through change control ([Change control and control validation](lesson:change-control)). If you're comparing with your own run, put your own times in the last command.
 
 ### Vulnerability detection
 
@@ -609,7 +609,7 @@ Windows Defender writes its verdicts to the event channel you added in concept 2
 
 ### Worked example: a scan and three attack strings, seen twice
 
-The web half runs Apache as your account on 127.0.0.1:8080, as Lesson 3.8 did, but writing its access log where the agent now reads it, in the combined format so the user agent is logged. The block captures the loopback traffic with `tcpdump` at the same time, which needs `sudo`. `-i lo` matters: capturing on `-i any` writes a "Linux cooked v2" link type that Ubuntu's Suricata 7.0.3 refused to read in the course's run ("pcap file reader thread failed to initialize"). Then it sends three classic attack strings with `curl` and runs `nmap` with service detection and two web scripts, one of them `http-enum`, which requests hundreds of known paths. All of it goes to your own machine.
+The web half runs Apache as your account on 127.0.0.1:8080, as [Storage, kernel, network and services](lesson:linux-system) did, but writing its access log where the agent now reads it, in the combined format so the user agent is logged. The block captures the loopback traffic with `tcpdump` at the same time, which needs `sudo`. `-i lo` matters: capturing on `-i any` writes a "Linux cooked v2" link type that Ubuntu's Suricata 7.0.3 refused to read in the course's run ("pcap file reader thread failed to initialize"). Then it sends three classic attack strings with `curl` and runs `nmap` with service detection and two web scripts, one of them `http-enum`, which requests hundreds of known paths. All of it goes to your own machine.
 
 **Linux**
 
@@ -779,11 +779,11 @@ jq -r --arg t "$(cat T4)" 'select(.timestamp >= $t and ((.rule.groups // []) | i
       1 8 100310
 ```
 
-Before the rule, all 656 Suricata alerts arrived at level 3. After it, the first Nmap signature raised one alert at level 8 with an ATT&CK tag, which is what an analyst needs to notice the scan. The surprise is the other line: 655 alerts still arrived at level 3 under 86601. While rule 100310 is inside its 120-second `ignore` window, a matching event doesn't disappear; it falls back to the parent rule. `ignore` limits how often the stronger alert fires, not how many events reach the queue. Cutting the volume itself is a job for the sensor (Suricata's own `threshold` and `suppress` settings) or for deciding which event types the agent forwards. Tune by grading the signatures you've seen in your own traffic, one narrow child rule at a time, as Lesson 14.3 tuned rule 531, and check the queue after each change, not just the new rule.
+Before the rule, all 656 Suricata alerts arrived at level 3. After it, the first Nmap signature raised one alert at level 8 with an ATT&CK tag, which is what an analyst needs to notice the scan. The surprise is the other line: 655 alerts still arrived at level 3 under 86601. While rule 100310 is inside its 120-second `ignore` window, a matching event doesn't disappear; it falls back to the parent rule. `ignore` limits how often the stronger alert fires, not how many events reach the queue. Cutting the volume itself is a job for the sensor (Suricata's own `threshold` and `suppress` settings) or for deciding which event types the agent forwards. Tune by grading the signatures you've seen in your own traffic, one narrow child rule at a time, as [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) tuned rule 531, and check the queue after each change, not just the new rule.
 
 ### Worked example: Defender and the test file
 
-The EICAR test file (Lesson 7.6) is a harmless string every antivirus product agrees to detect. In the Administrator PowerShell on the Windows VM, the string is assembled from two halves so the script that writes it isn't itself detected.
+The EICAR test file ([Endpoint protection and application control](lesson:endpoint-protection)) is a harmless string every antivirus product agrees to detect. In the Administrator PowerShell on the Windows VM, the string is assembled from two halves so the script that writes it isn't itself detected.
 
 **Windows PowerShell**
 
@@ -835,7 +835,7 @@ jq -r 'select(.agent.name == "nslab-win" and .rule.id == "62123" and .timestamp 
 Virus:DOS/EICAR_Test_File | file:_C:\\NorthstarLab\\eicar-test.txt | Severe | NSLAB\\Administrator
 ```
 
-Rule 62123's description has empty slots, `detected  potentially unwanted software ()`. The rule fills them from `$(win.eventdata.severityName)` and `$(win.eventdata.processName)`, but this agent sent those fields as `severity Name` and `process Name`, with a space, so the slots stay empty. The evidence is still in the alert, in Defender's own fields: the threat name, the file and the severity. This is the triage habit from Lesson 14.4 in one line: read the event, not only the description.
+Rule 62123's description has empty slots, `detected  potentially unwanted software ()`. The rule fills them from `$(win.eventdata.severityName)` and `$(win.eventdata.processName)`, but this agent sent those fields as `severity Name` and `process Name`, with a space, so the slots stay empty. The evidence is still in the alert, in Defender's own fields: the threat name, the file and the severity. This is the triage habit from [Alert triage and the SOC workflow](lesson:alert-triage) in one line: read the event, not only the description.
 
 ### What the tests caught, and what they didn't
 
@@ -867,7 +867,7 @@ The last row is a gap, not a success. Windows Firewall can log dropped packets, 
 
 **Trusting a test made too early.** A new log file is read from when the agent opens it, and who-data starts only after the first FIM scan. In the course's run both swallowed a first test without a word. Check the agent's log for the line that says it's ready before you test.
 
-**Taking a source's default levels as a severity scale.** Every Suricata alert arrives at level 3 and an idle Windows VM produced level 15 false positives in Lesson 14.3. Grade a new source's alerts with narrow child rules after you've seen its traffic.
+**Taking a source's default levels as a severity scale.** Every Suricata alert arrives at level 3 and an idle Windows VM produced level 15 false positives in [SIEM, EDR, NDR and XDR](lesson:siem-and-edr). Grade a new source's alerts with narrow child rules after you've seen its traffic.
 
 **Reading a configuration score or a vulnerability count as a verdict.** 26% and 29 findings are where an investigation of settings and packages starts. Check what each failed check or finding means on that host before you raise it.
 
@@ -989,7 +989,7 @@ Expected: a test you could run in this lab, whose expected rule you've found in 
 1. Five alerts of 100301, one per user, then 100303 for 203.0.113.9 on the sixth line. That's the right result for spraying: the rule counts failures per address (`<same_srcip />`), not per account, so six accounts with one failure each still add up. A rule that counted per user would miss it.
 2. Checks 26121, 26128 and 26137 (Domain, Private and Public profiles). Passing them would have put the scan's dropped probes into Windows Firewall's log, and once the agent collects that file, the empty last row of the test table would have had a source. The cost is log volume on every host and in the SIEM, which is why it's a decision and not a default.
 3. In the lesson's run: `GET /cgi-bin/config.exp`, answered with 404, from the user agent `Mozilla/5.0 (compatible; Nmap Scripting Engine; ...)`. A triage note: "Probe for a Cisco RV320 configuration path by an Nmap script; the path doesn't exist on this server (404); recon, not an exploit. Closed as part of the scan from 127.0.0.1."
-4. A strong answer names a real action, a source that this lab collects, a rule ID found in the ruleset or this lesson (for example 60109 for a new Windows account, from Lesson 14.3, or 550 for a changed file in a watched folder), and what you'd check first if it doesn't fire: whether the agent collects that log or watches that path at all.
+4. A strong answer names a real action, a source that this lab collects, a rule ID found in the ruleset or this lesson (for example 60109 for a new Windows account, from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), or 550 for a changed file in a watched folder), and what you'd check first if it doesn't fire: whether the agent collects that log or watches that path at all.
 
 ## Sources and further reading
 

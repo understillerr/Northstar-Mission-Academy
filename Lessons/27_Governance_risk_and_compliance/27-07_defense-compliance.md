@@ -51,7 +51,7 @@ The Defense Federal Acquisition Regulation Supplement (DFARS) is the Department'
 
 ### The requirements: NIST SP 800-171
 
-NIST SP 800-171, "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations", is the list of security requirements the clause points to. It is derived from the SP 800-53 catalog you met in Lesson 27.4, cut down to what protects confidentiality on a contractor's system. Two revisions matter, and mixing them up is a common error. Revision 2 has 110 requirements, with IDs such as 3.3.1. Revision 3 was published on May 14, 2024, supersedes Revision 2 on NIST's site, and is organized into 17 families. The Department's CMMC page, read on November 15, 2026, still bases its Level 2 on the 110 requirements of Revision 2. When someone says "we're assessed against 800-171", the next question is "which revision, and who says so?".
+NIST SP 800-171, "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations", is the list of security requirements the clause points to. It is derived from the SP 800-53 catalog you met in [Security frameworks](27-04_security-frameworks.md) (Lesson 27.4), cut down to what protects confidentiality on a contractor's system. Two revisions matter, and mixing them up is a common error. Revision 2 has 110 requirements, with IDs such as 3.3.1. Revision 3 was published on May 14, 2024, supersedes Revision 2 on NIST's site, and is organized into 17 families. The Department's CMMC page, read on November 15, 2026, still bases its Level 2 on the 110 requirements of Revision 2. When someone says "we're assessed against 800-171", the next question is "which revision, and who says so?".
 
 ### The verification: CMMC
 
@@ -92,9 +92,9 @@ SP 800-171 says what must be true ("create and retain system audit logs"). It do
 
 ### STIGs
 
-A **Security Technical Implementation Guide (STIG)** is a configuration standard published by the Defense Information Systems Agency (DISA) for one product: one for Windows 11, one for Ubuntu 24.04, one for a database, and so on. Each rule has an ID (`WN11-AU-000050`), a check procedure, a fix procedure and a severity category: CAT I for the weaknesses that lead most directly to loss, CAT II, and CAT III for the least severe. A rule that fails its check is called a finding. STIGs are public, and DISA publishes a free STIG Viewer for reading them and recording results. They are stricter and more specific than the CIS Benchmarks from Lesson 27.2, and on defense systems they are usually the required baseline.
+A **Security Technical Implementation Guide (STIG)** is a configuration standard published by the Defense Information Systems Agency (DISA) for one product: one for Windows 11, one for Ubuntu 24.04, one for a database, and so on. Each rule has an ID (`WN11-AU-000050`), a check procedure, a fix procedure and a severity category: CAT I for the weaknesses that lead most directly to loss, CAT II, and CAT III for the least severe. A rule that fails its check is called a finding. STIGs are public, and DISA publishes a free STIG Viewer for reading them and recording results. They are stricter and more specific than the CIS Benchmarks from [Policies and controls](27-02_policies.md) (Lesson 27.2), and on defense systems they are usually the required baseline.
 
-A STIG is released on a schedule and changes several times a year. The Ubuntu 24.04 profile in the SCAP content you installed is labelled V1R5; on November 19, 2026 the same mirror listed V1R5 (April 7, 2026) as the newest Ubuntu 24.04 release. The Windows items below are from the Windows 11 STIG V2R8 (July 10, 2026 on the mirror's release list), read from a public mirror that itself notes a newer version exists; on November 19, 2026 the five rules read the same in V2R11 (October 5, 2026). In real work you record which release you checked against, because "compliant" means nothing without it.
+A STIG is released on a schedule and changes several times a year. The Ubuntu 24.04 profile in the SCAP content you installed is labeled V1R5; on November 19, 2026 the same mirror listed V1R5 (April 7, 2026) as the newest Ubuntu 24.04 release. The Windows items below are from the Windows 11 STIG V2R8 (July 10, 2026 on the mirror's release list), read from a public mirror that itself notes a newer version exists; on November 19, 2026 the five rules read the same in V2R11 (October 5, 2026). In real work you record which release you checked against, because "compliant" means nothing without it.
 
 ### Worked example: a STIG scan and five checks by hand
 
@@ -130,7 +130,7 @@ echo "oscap exit code: $rc"
 oscap exit code: 2
 ```
 
-Exit code 2 means the scan ran and at least one rule failed, as in Lesson 27.2. The screen output is 959 lines, so a small teaching tool summarizes the results file. This block writes it to `stigsum.py` in the same folder:
+Exit code 2 means the scan ran and at least one rule failed, as in [Policies and controls](27-02_policies.md) (Lesson 27.2). The screen output is 959 lines, so a small teaching tool summarizes the results file. This block writes it to `stigsum.py` in the same folder:
 
 **Linux**
 
@@ -201,7 +201,7 @@ CAT I failures:
   UBTU-24-600090  Encrypt Partitions
 ```
 
-Read all five result types, not only `fail`. The profile selected 239 rules. Twenty-six passed and nine failed. Two hundred and one are `notapplicable`: as Lesson 27.2 found, most of this content's rules apply only to a full machine, and a WSL2 distribution isn't one in the scanner's terms, so this run says almost nothing about kernel settings, the SSH server or auditing. Two are `notchecked`, which means the rule has no automated check and a person must do it ("Only Allow DoD PKI-established CAs" is one). One ended in `error`, which is a rule the scanner could not evaluate, and an unevaluated rule is unknown, not passed. A report that says "9 findings" and stops has hidden 204 rules nobody has an answer for.
+Read all five result types, not only `fail`. The profile selected 239 rules. Twenty-six passed and nine failed. Two hundred and one are `notapplicable`: as [Policies and controls](27-02_policies.md) (Lesson 27.2) found, most of this content's rules apply only to a full machine, and a WSL2 distribution isn't one in the scanner's terms, so this run says almost nothing about kernel settings, the SSH server or auditing. Two are `notchecked`, which means the rule has no automated check and a person must do it ("Only Allow DoD PKI-established CAs" is one). One ended in `error`, which is a rule the scanner could not evaluate, and an unevaluated rule is unknown, not passed. A report that says "9 findings" and stops has hidden 204 rules nobody has an answer for.
 
 The two CAT I findings need opposite treatment. The first is real and local: this system's `/etc/pam.d/common-auth` contains `pam_unix.so nullok`, which lets an account with an empty password sign in. The second is true and misplaced: WSL2's disk is a file on the Windows host, so encryption at rest is the host's job (BitLocker), and the honest record says where the control lives, not that it is missing. Telling those two apart is what a scanner cannot do for you.
 
@@ -297,11 +297,11 @@ Do: run the scan block from "Worked example: a STIG scan and five checks by hand
 
 Expected: `oscap exit code: 2` and a summary in the same shape as the worked example's. In WSL2 the course's run printed `results: error 1, fail 9, notapplicable 201, notchecked 2, pass 26`. Your numbers differ if your packages or settings do, and differ a great deal on the Ubuntu lab VM, where most rules apply.
 
-If it differs: `oscap not found` or `SCAP content not found` means Lesson 27.2's installs are missing. A `stig-stderr.txt` with a few warnings is expected on Ubuntu; the course's run had 11 lines: two about RPM's `rpmrc` file, a blank line, and eight about a filesystem tree cycle at `/bin/X11` and `/usr/bin/X11`. If `stigsum.py` prints `no STIG ID` for a rule, the content version differs from 0.1.82.
+If it differs: `oscap not found` or `SCAP content not found` means [Policies and controls](27-02_policies.md) (Lesson 27.2)'s installs are missing. A `stig-stderr.txt` with a few warnings is expected on Ubuntu; the course's run had 11 lines: two about RPM's `rpmrc` file, a blank line, and eight about a filesystem tree cycle at `/bin/X11` and `/usr/bin/X11`. If `stigsum.py` prints `no STIG ID` for a rule, the content version differs from 0.1.82.
 
 **Part 2: List the CAT II findings and sort them**
 
-Purpose: practise the judgment a scanner can't supply.
+Purpose: practice the judgment a scanner can't supply.
 
 Do: list another category, then decide for each finding whether you would fix it on this system, document it as handled elsewhere, or mark it as not applicable to how the system is used, with one line of reason each.
 
@@ -352,7 +352,7 @@ If it differs: if you can't name a verification command, you don't yet understan
 
 **Part 5: Date the status yourself**
 
-Purpose: practise the habit this topic demands.
+Purpose: practice the habit this topic demands.
 
 Do: open the Department's "About CMMC" page from this lesson's sources. Write three sentences, each beginning with today's date: which phase the program is in, what a contractor handling CUI must do today, and one thing that has changed since November 15, 2026 or the statement that nothing has. If the review's results have been published, read the announcement and add what changed for Level 2.
 
@@ -407,7 +407,7 @@ Sources and facts checked as of November 19, 2026 (Module 27 review; first check
 - National Archives, [About Controlled Unclassified Information](https://www.archives.gov/cui/about): the definition, Executive Order 13556, 32 CFR part 2002, NARA as executive agent.
 - Inside Government Contracts (a law-firm blog), [CMMC Reform Task Force Updates September 2026](https://www.insidegovernmentcontracts.com/2026/09/cmmc-reform-task-force-updates-september-2026/) (September 21, 2026): the July 13, 2026 memorandum, Phases 3 and 4 placed on hold, and the task force's report, due September 11, 2026 and not yet public. Read with two other law-firm summaries from July 2026; where they differed in detail, this lesson follows the official page.
 - DISA, Windows 11 STIG V2R8, rules WN11-AC-000035, WN11-AC-000010, WN11-AU-000050, WN11-CC-000326 and WN11-00-000160, read from the public mirror [stigaview.com](https://stigaview.com/products/win11/v2r8/WN11-AU-000050), which marks V2R8 as no longer the latest release; its [Windows 11 release list](https://stigaview.com/products/win11/) dates V2R8 July 10, 2026 and V2R11 October 5, 2026, and its [Ubuntu 24.04 list](https://stigaview.com/products/ubuntu2404/) shows V1R5 (April 7, 2026) as the newest. DISA's own copies and its STIG Viewer are on its Cyber Exchange site.
-- ComplianceAsCode, [content release 0.1.82](https://github.com/ComplianceAsCode/content/releases/tag/v0.1.82): the Ubuntu 24.04 datastream whose STIG profile is labelled V1R5, as `oscap info` reports.
+- ComplianceAsCode, [content release 0.1.82](https://github.com/ComplianceAsCode/content/releases/tag/v0.1.82): the Ubuntu 24.04 datastream whose STIG profile is labeled V1R5, as `oscap info` reports.
 
 ---
 

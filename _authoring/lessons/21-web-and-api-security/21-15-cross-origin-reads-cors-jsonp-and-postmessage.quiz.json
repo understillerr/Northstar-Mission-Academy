@@ -4,7 +4,7 @@
     "CORS allowlists that trust too much": [
       {
         "type": "choice",
-        "prompt": "The service allows any origin that starts with `http://127.0.0.1`. Which page read dana's record?",
+        "prompt": "The service allows any origin that starts with `http://127.0.0.1`. Which page read `dana`'s record?",
         "options": [
           "The wiki on the same site",
           "The attacker's localhost page",
@@ -12,7 +12,7 @@
           "Only the dashboard"
         ],
         "answer": 0,
-        "explanation": "Its origin matched the prefix, and being same-site, its fetch carried dana's Lax cookie."
+        "explanation": "Its origin matched the prefix, and being same-site, its fetch carried `dana`'s Lax cookie."
       },
       {
         "type": "choice",
@@ -51,7 +51,7 @@
     "JSONP and a filter that misses": [
       {
         "type": "choice",
-        "prompt": "How did the wiki read dana's record through the JSONP route without CORS?",
+        "prompt": "How did the wiki read `dana`'s record through the JSONP route without CORS?",
         "options": [
           "It loaded the route as a script",
           "It sent a preflight request",
@@ -92,7 +92,7 @@
           "html.escape",
           "escape"
         ],
-        "explanation": "Output encoding, as in Lesson 21.4."
+        "explanation": "Output encoding, as in the lesson \"Cross-site scripting\"."
       }
     ],
     "postMessage and DOM-based XSS": [
@@ -118,7 +118,7 @@
           "The check was server-side"
         ],
         "answer": 0,
-        "explanation": "innerHTML does not run script elements, and img onerror runs code without the word script."
+        "explanation": "`innerHTML` does not run script elements, and img onerror runs code without the word script."
       },
       {
         "type": "choice",

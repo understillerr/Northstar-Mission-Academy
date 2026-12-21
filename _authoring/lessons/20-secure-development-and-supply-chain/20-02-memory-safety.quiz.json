@@ -239,7 +239,7 @@
           "Two bytes"
         ],
         "answer": 0,
-        "explanation": "char label[8]."
+        "explanation": "`char label[8]`."
       },
       {
         "type": "choice",
@@ -276,7 +276,7 @@
           "2, a real diff error"
         ],
         "answer": 0,
-        "explanation": "diff exits 1 on differences."
+        "explanation": "The command `diff` exits 1 on differences."
       },
       {
         "type": "self",

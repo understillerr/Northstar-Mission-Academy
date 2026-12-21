@@ -26,8 +26,10 @@ PHASE-B FIXES 2026-12-18: Before you start says Lesson 3.9 covered reading scrip
 PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was published), status reviewed until a release ships it.
 PHASE-G FIXES 2026-12-19: Check your understanding questions 1, 6, 7, 8, 9 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
 PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 6, 7, 8, 9, 10, 11 (decision card in the Phase G thread); status reviewed until a release ships it.
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-19
+OWNER: yes 2026-12-21

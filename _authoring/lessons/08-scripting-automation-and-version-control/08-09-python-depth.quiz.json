@@ -4,7 +4,7 @@
   "Functions, classes and errors in depth": [
    {
     "type": "choice",
-    "prompt": "def flag(source, alerts=[]) is called twice without alerts. What does the second call return?",
+    "prompt": "`def flag(source, alerts=[])` is called twice without alerts. What does the second call return?",
     "options": [
      "Both calls' alerts",
      "Only the second alert",
@@ -24,7 +24,7 @@
      "isolate(\"ws-07\", False)"
     ],
     "answer": 3,
-    "explanation": "dry_run comes after a bare *, so it is keyword-only; passing it by position raises TypeError."
+    "explanation": "`dry_run` comes after a bare *, so it is keyword-only; passing it by position raises TypeError."
    },
    {
     "type": "choice",
@@ -36,7 +36,7 @@
      "Only when an exception wasn't handled"
     ],
     "answer": 1,
-    "explanation": "else runs only if the try block raised nothing, and its own errors aren't caught by the except clauses above it."
+    "explanation": "The `else` block runs only if the try block raised nothing, and its own errors aren't caught by the except clauses above it."
    },
    {
     "type": "fill",
@@ -45,7 +45,7 @@
      "EOFError",
      "EOF error"
     ],
-    "explanation": "confirm() catches EOFError and treats the end of input as no."
+    "explanation": "`confirm()` catches EOFError and treats the end of input as no."
    }
   ],
   "Packages, virtual environments and pytest": [
@@ -63,7 +63,7 @@
    },
    {
     "type": "choice",
-    "prompt": "pytest exits with status 5. What happened?",
+    "prompt": "The command `pytest` exits with status 5. What happened?",
     "options": [
      "Some tests failed",
      "No tests were collected",
@@ -95,13 +95,13 @@
      "It records exact versions to rebuild"
     ],
     "answer": 3,
-    "explanation": "pip freeze lists every installed package as name==version, so another environment can be built from the file."
+    "explanation": "The command `pip freeze` lists every installed package as name==version, so another environment can be built from the file."
    }
   ],
   "Building a file integrity checker": [
    {
     "type": "choice",
-    "prompt": "fimcheck check exits with status 2. What does that mean?",
+    "prompt": "`fimcheck check` exits with status 2. What does that mean?",
     "options": [
      "The folder matches the baseline",
      "Changes were found",

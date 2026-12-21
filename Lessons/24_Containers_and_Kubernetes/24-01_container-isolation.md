@@ -1,6 +1,6 @@
 # Lesson 24.1: How containers isolate
 
-Module 24: Containers and Kubernetes · about 90 minutes · status: published · facts checked 2026-11-07
+Module 24: Containers and Kubernetes · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -8,7 +8,7 @@ On February 11, 2019, runc maintainer Aleksa Sarai announced CVE-2019-5736 on th
 
 Two details from that announcement are the heart of this lesson. First, the attack went from inside a container to the host, which is only possible because a container is not a separate machine: it is an ordinary process on the host's kernel with some walls around it. Second, the maintainer wrote that the default AppArmor policy did not block it, nor did Fedora's default SELinux policy for its moby-engine package, but that it was blocked through "correct use of user namespaces (where the host root is not mapped into the container's user namespace)." Root inside such a container is not root on the host, so it cannot write the root-owned runc binary. Knowing which walls exist, and which were actually turned on, is the difference between "it runs in a container" and "it is contained."
 
-Northstar is about to rely on those walls. After the cloud design review in Module 23, the platform team offered a shared Kubernetes cluster, and jdoe has packaged portal-export 1.4.0 as a container image. pwalsh wants a review before it joins the cluster. This module is that review, and it starts with what a container really is.
+Northstar is about to rely on those walls. After the cloud design review in Module 23, the platform team offered a shared Kubernetes cluster, and Joe Doe (`jdoe`) has packaged portal-export 1.4.0 as a container image. Pat Walsh (`pwalsh`) wants a review before it joins the cluster. This module is that review, and it starts with what a container really is.
 
 ## Before you start
 
@@ -17,7 +17,7 @@ Northstar is about to rely on those walls. After the cloud design review in Modu
 - Work as an ordinary user in WSL2 Ubuntu 24.04, the course's test system. No container runtime is installed or needed: the labs use the same kernel features directly, plus Python 3.12 and its standard library (`unpack.py` needs a tarfile feature added in Python 3.12). Every output below was confirmed in WSL2 Ubuntu 24.04.5 on November 13, 2026, with kernel 6.18.58.1, Python 3.12.3, util-linux 2.39.3, systemd 255.4 and skopeo 1.13.3; the lesson was first run on Kali Rolling. One worked example also uses skopeo; its install line is in that example.
 - The labs need unprivileged user namespaces, which WSL2 allows. On an Ubuntu 24.04 VM or desktop (not WSL2), Ubuntu restricts them by default through AppArmor, and every `unshare -r` command (the labs always combine `-U` with `-r`) fails with `unshare: write failed /proc/self/uid_map: Operation not permitted`. To check, run `sysctl kernel.apparmor_restrict_unprivileged_userns`: `1` means restricted (in WSL2 the setting does not exist). It is a system-wide security setting, and this course does not ask you to change it: use WSL2, or read the captured outputs of those blocks. The cgroup blocks also need your systemd user manager (`systemctl --user` must work); without it, read their captured outputs.
 
-Everything here is made up and labeled. The image names point at `registry.lab.test`, which does not exist, and every secret is marked FAKE. The scenario runs December 14 to 18, 2026 (UTC). pwalsh owns scope and approvals, jlee reviews, jdoe operates the services and dana owns the research data.
+Everything here is made up and labeled. The image names point at `registry.lab.test`, which does not exist, and every secret is marked FAKE. The scenario runs December 14 to 18, 2026 (UTC). Pat owns scope and approvals, Jordan Lee (`jlee`) reviews, Joe operates the services and Dana (`dana`) owns the research data.
 
 ## What you'll be able to do
 
@@ -30,7 +30,7 @@ Everything here is made up and labeled. The image names point at `registry.lab.t
 
 ### The problem
 
-jdoe's description of portal-export says "it runs in its own container, so it can't touch anything else." That sentence hides several separate claims. Can the process see other processes? Can it reach the host's network interfaces? If it runs as root, is that root on the host? Can it use all the memory and starve the database next to it? Each question is answered by a different kernel feature, and each one can be on or off. You cannot review the claim until you can name the features.
+Joe's description of portal-export says "it runs in its own container, so it can't touch anything else." That sentence hides several separate claims. Can the process see other processes? Can it reach the host's network interfaces? If it runs as root, is that root on the host? Can it use all the memory and starve the database next to it? Each question is answered by a different kernel feature, and each one can be on or off. You cannot review the claim until you can name the features.
 
 ### A container is a process
 
@@ -281,7 +281,7 @@ Put together, these features look like a small machine, and that is the trap. Ev
 
 ### The problem
 
-jdoe's build script copies the app, copies a `.env` file with the database password so the tests can run, then deletes the `.env` file in a later step. "It's deleted, it's not in the image," he says. His deployment file also says `portal-export:1.4.0`. Both statements assume that an image is one fixed bundle of files. It is not, and both assumptions are wrong in ways a reviewer must catch.
+Joe's build script copies the app, copies a `.env` file with the database password so the tests can run, then deletes the `.env` file in a later step. "It's deleted, it's not in the image," he says. His deployment file also says `portal-export:1.4.0`. Both statements assume that an image is one fixed bundle of files. It is not, and both assumptions are wrong in ways a reviewer must catch.
 
 ### What an image is
 
@@ -293,7 +293,7 @@ The **image manifest** is a small JSON document that lists the image's config an
 
 ### Worked example: build an image by hand
 
-`build.py` writes an image in the OCI image layout: a folder with `oci-layout`, `index.json` and `blobs/sha256/<digest>` files. The tar files are made deterministic (fixed times and owners) so you get the same digests every time. It is a teaching tool, not a container build tool, and it runs nothing. The spec builds portal-export 1.4.0 the way jdoe's script did: base files, then the app plus `.env`, then a cleanup layer.
+`build.py` writes an image in the OCI image layout: a folder with `oci-layout`, `index.json` and `blobs/sha256/<digest>` files. The tar files are made deterministic (fixed times and owners) so you get the same digests every time. It is a teaching tool, not a container build tool, and it runs nothing. The spec builds portal-export 1.4.0 the way Joe's script did: base files, then the app plus `.env`, then a cleanup layer.
 
 **Linux**
 
@@ -574,7 +574,7 @@ The second half is the point of content addressing. After four bytes changed ins
 
 Images are stored and served by a registry, the container version of the artifact registry from Module 20. The OCI distribution specification lets a client fetch a manifest by one of two references. A digest is the hash of the manifest's content. An **image tag** is a human-readable name, such as `1.4.0` or `latest`, that points to a manifest. The specification describes a tag as a pointer, and nothing stops the pointer from moving: a push of a new manifest with the same tag replaces it.
 
-That is the second problem with jdoe's deployment file. `portal-export:1.4.0` means "whatever 1.4.0 points to when the node pulls it." A digest reference means one exact image, and the specification tells clients to check that the returned manifest really hashes to the digest they asked for.
+That is the second problem with Joe's deployment file. `portal-export:1.4.0` means "whatever 1.4.0 points to when the node pulls it." A digest reference means one exact image, and the specification tells clients to check that the returned manifest really hashes to the digest they asked for.
 
 ### Worked example: watch a tag move
 
@@ -693,7 +693,7 @@ If port 24100 is already in use, for example by a `registry.py` left running aft
 
 ### Check your understanding
 
-4. The root filesystem had no `app/.env`, yet `layers.py` printed the password. Explain why, and say what jdoe's build should do instead.
+4. The root filesystem had no `app/.env`, yet `layers.py` printed the password. Explain why, and say what Joe's build should do instead.
 5. After the second push the registry served `1.4.0` with a different manifest. Explain to a colleague which reference the deployment should record and what the digest guarantees.
 6. Explain to a colleague why `pull.py` can refuse a body fetched by digest but not one fetched by tag.
 
@@ -747,7 +747,7 @@ If it differs: if `unshare` fails with `write failed /proc/self/uid_map: Operati
 
 **Part 2: Predict a tighter pids limit**
 
-Purpose: practise predicting what `pids.max` allows, counting the parent process.
+Purpose: practice predicting what `pids.max` allows, counting the parent process.
 
 Do: write down how many children you expect `pids.py` to start under `TasksMax=4`, then run the block.
 
@@ -835,7 +835,7 @@ If it differs: if `build.py`, `unpack.py` or `layers.py` is missing, rerun the w
 
 **Part 4: Write the finding for portal-export 1.4.0**
 
-Purpose: practise the reviewer's writing: turn what the tools printed into a finding pwalsh can act on, and say what your evidence does not prove.
+Purpose: practice the reviewer's writing: turn what the tools printed into a finding Pat can act on, and say what your evidence does not prove.
 
 Do: run the block to collect the evidence. It prints the manifest digest recorded in `index.json`, recomputes the hash of the manifest file with `sha256sum` (`${D#sha256:}` is `D` without its `sha256:` prefix, which is the file's name), and repeats the `layers.py` line about `app/.env`.
 
@@ -866,7 +866,7 @@ recomputed:      sha256:736cdf5103d16db7df799ea4e64a4b4f718e51f9fb2cb15f6ae96e03
 app/.env is still inside layer 1: DB_PASSWORD=FAKE-portal-db-pass-0000
 ```
 
-Then write, in a text file or on paper: (a) a finding for pwalsh in four labeled lines, Rule, Evidence, Risk and Fix, using only evidence the lesson's blocks printed, and (b) two or three sentences on whether anything you ran proves jdoe's claim that portal-export "can't touch anything else," and what a reviewer still needs to know.
+Then write, in a text file or on paper: (a) a finding for Pat in four labeled lines, Rule, Evidence, Risk and Fix, using only evidence the lesson's blocks printed, and (b) two or three sentences on whether anything you ran proves Joe's claim that portal-export "can't touch anything else," and what a reviewer still needs to know.
 
 Expected: the two digest lines must show the same 64 hex digits, starting `736cdf5103d1` like the digest skopeo printed; if they do, you have verified the manifest against its digest by hand. The last line names layer 1. Your finding should cite that digest and that layer, not only the tag.
 
@@ -908,7 +908,7 @@ If it differs: if the two digest lines differ, the manifest file in `oci/portal-
 1. The run printed `inside:  m24-test` and `outside: hostname unchanged`. **The UTS namespace gave the shell its own hostname.** Root in the user namespace may change it because the UTS namespace is owned by that user namespace; the host's hostname is a different resource.
 2. The run printed `fork 4 failed` and `children started: 3`. **One parent plus three children is four tasks.** `pids.events` again shows `max 1`.
 3. The run printed `layer 2: opaque whiteout clears app/cache/`, and the root filesystem lists only `app/cache/README` in that folder. **The opaque whiteout hid both tokens, but `layers.py` still read `FAKE-token-bbbb` from layer 1.** Opaque or not, a whiteout never removes data from the layer below.
-4. **A finding pwalsh can act on names the rule, the evidence, the risk and the fix.** For example: Rule: no secret is written into any image layer, and deployments pin images by digest. Evidence: in portal-export 1.4.0 (manifest digest starting `sha256:736cdf5103d1`), `layers.py` read `DB_PASSWORD` from `app/.env` in layer 1, although the finished filesystem has no `app/.env`; the deployment file names the tag `1.4.0`, which the lab registry moved to a different manifest after one rebuild. Risk: anyone who can pull the image can read the database password, and a later push under the same tag changes what runs without a review. Fix: rotate the password now, pass it at run time from a secret store, rebuild with `.env` in no layer, and record the new image by digest. On jdoe's claim: nothing you ran shows how the cluster will run portal-export. The labs proved that namespaces and limits work when they are switched on, not which switches this container gets: whether it runs in a user namespace, as which user, and with which memory and pids limits are still open questions, which the next lessons cover.
+4. **A finding Pat can act on names the rule, the evidence, the risk and the fix.** For example: Rule: no secret is written into any image layer, and deployments pin images by digest. Evidence: in portal-export 1.4.0 (manifest digest starting `sha256:736cdf5103d1`), `layers.py` read `DB_PASSWORD` from `app/.env` in layer 1, although the finished filesystem has no `app/.env`; the deployment file names the tag `1.4.0`, which the lab registry moved to a different manifest after one rebuild. Risk: anyone who can pull the image can read the database password, and a later push under the same tag changes what runs without a review. Fix: rotate the password now, pass it at run time from a secret store, rebuild with `.env` in no layer, and record the new image by digest. On Joe's claim: nothing you ran shows how the cluster will run portal-export. The labs proved that namespaces and limits work when they are switched on, not which switches this container gets: whether it runs in a user namespace, as which user, and with which memory and pids limits are still open questions, which the next lessons cover.
 
 ## Sources and further reading
 

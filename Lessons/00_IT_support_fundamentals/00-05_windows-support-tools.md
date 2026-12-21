@@ -1,6 +1,6 @@
 # Lesson 0.5: Windows support tools
 
-Module 0: IT support fundamentals · about 75 minutes · status: published · facts checked 2026-11-28
+Module 0: IT support fundamentals · about 75 minutes · status: reviewed · facts checked 2026-11-28
 
 ## Why this matters
 
@@ -14,7 +14,7 @@ This lesson covers the tools a level 1 technician uses most: the ones that show 
 
 You need [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2): these tools are how you gather information (step 1) and test a theory (step 3), and its rules on changes and when to stop still apply.
 
-Every output in this lesson was captured on November 28, 2026 on the course's lab PC: a Windows 11 Pro virtual machine named STUDENT, signed in as the domain user jlee, with a separate Administrator window where the lesson says so. Your PC will show different names and numbers. The Try it uses only a normal (not Administrator) window, so it changes nothing.
+Every output in this lesson was captured on November 28, 2026 on the course's lab PC: a Windows 11 Pro virtual machine named STUDENT, signed in as the domain user `jlee`, with a separate Administrator window where the lesson says so. Your PC will show different names and numbers. The Try it uses only a normal (not Administrator) window, so it changes nothing.
 
 Northstar's rules on which repairs level 1 may run are made up for this course.
 
@@ -33,7 +33,7 @@ At 09:05 a user calls: "My mapped drives didn't come back this morning, and the 
 
 ### The device fields
 
-Lesson 0.1's ticket has a device field: the asset tag, the model, the operating system and its version. Windows answers most of it in one window. On the lab PC, in a normal PowerShell window:
+[The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1)'s ticket has a device field: the asset tag, the model, the operating system and its version. Windows answers most of it in one window. On the lab PC, in a normal PowerShell window:
 
 **Windows PowerShell**
 
@@ -73,9 +73,9 @@ Two windows give the same facts with less typing. `winver` opens About Windows, 
 | Details | Every process by name with its PID (process ID), status and user name |
 | Services | Every service with its PID, description, status and group, and Start, Stop and Restart |
 
-For a "slow" ticket, sort the Processes page by the column that is high. On the lab PC the Performance page showed memory at 2.1 of 4.0 GB (52%), and the largest memory figure in the visible part of the Processes list was the Microsoft Defender antimalware process at 187.3 MB, an expected cost of antivirus. For a "slow to start" ticket, the Startup apps page shows what runs at sign-in and how much each slows it. On the lab PC OneDrive was Enabled with High impact, and Copilot, Microsoft Teams and Terminal were Disabled. Disabling a startup app the user doesn't need is a change level 1 can usually make on one person's PC, with the user's agreement and a note in the ticket (Lesson 0.2's change rules).
+For a "slow" ticket, sort the Processes page by the column that is high. On the lab PC the Performance page showed memory at 2.1 of 4.0 GB (52%), and the largest memory figure in the visible part of the Processes list was the Microsoft Defender antimalware process at 187.3 MB, an expected cost of antivirus. For a "slow to start" ticket, the Startup apps page shows what runs at sign-in and how much each slows it. On the lab PC OneDrive was Enabled with High impact, and Copilot, Microsoft Teams and Terminal were Disabled. Disabling a startup app the user doesn't need is a change level 1 can usually make on one person's PC, with the user's agreement and a note in the ticket ([A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2)'s change rules).
 
-Two security habits matter here. Ending a task loses whatever the program hadn't saved, so ask first. And a process or startup item that nobody recognizes, or one with a name that looks like a Windows component but runs from an odd folder, isn't yours to end or remove: write down its name and PID, and hand the ticket to the security team, as Lesson 0.2's "when the method stops" says. Lesson 7.4 teaches how to judge a process by its parent and its path.
+Two security habits matter here. Ending a task loses whatever the program hadn't saved, so ask first. And a process or startup item that nobody recognizes, or one with a name that looks like a Windows component but runs from an odd folder, isn't yours to end or remove: write down its name and PID, and hand the ticket to the security team, as [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2)'s "when the method stops" says. [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4) teaches how to judge a process by its parent and its path.
 
 ### Event Viewer and the System log
 
@@ -130,7 +130,7 @@ Get-WinEvent -FilterHashtable @{LogName="System"; Level=1,2} -MaxEvents 6 | Form
 
 (Shortened: the list held more lines, including the two GroupPolicy 1129 errors from the first output and two BitLocker-Driver 24641 errors.)
 
-NETLOGON 5719 says the PC couldn't reach a domain controller for NSLAB at 11:14, and the GroupPolicy 1129 errors two minutes later point the same way. Drive mappings can be set by a sign-in script or by Group Policy (A+ objective 2.2 lists assigning log-in scripts and applying Group Policy among Active Directory tasks), so the symptom and the log agree: this isn't a broken PC, it's a PC that couldn't reach its domain controller. The user could still sign in (in the lab run, jlee signed in while the domain controller was off), which is why only the drives looked wrong. The next steps are network checks ([Network problems from the help desk chair](00-06_help-desk-network.md) (Lesson 0.6)) and, if several PCs report the same, an S1 to level 2. The ticket's progress note quotes the event ID, the source and the time; that line saves level 2 ten minutes.
+NETLOGON 5719 says the PC couldn't reach a domain controller for NSLAB at 11:14, and the GroupPolicy 1129 errors two minutes later point the same way. Drive mappings can be set by a sign-in script or by Group Policy (A+ objective 2.2 lists assigning log-in scripts and applying Group Policy among Active Directory tasks), so the symptom and the log agree: this isn't a broken PC, it's a PC that couldn't reach its domain controller. The user could still sign in (in the lab run, `jlee` signed in while the domain controller was off), which is why only the drives looked wrong. The next steps are network checks ([Network problems from the help desk chair](00-06_help-desk-network.md) (Lesson 0.6)) and, if several PCs report the same, an S1 to level 2. The ticket's progress note quotes the event ID, the source and the time; that line saves level 2 ten minutes.
 
 ### Check your understanding
 
@@ -146,7 +146,7 @@ NETLOGON 5719 says the PC couldn't reach a domain controller for NSLAB at 11:14,
 
 ### An Administrator window
 
-These tools change, or can change, Windows itself, so they need an elevated window: "Run as administrator", which A+ objective 2.2 contrasts with a standard user. On the lab PC, `Start-Process powershell -Verb RunAs` from the user's normal window brought up User Account Control (UAC), which asked for an admin user name and password because jlee is a standard user; a technician typed an administrator account's credentials, and the new window's title read "Administrator: Windows PowerShell". Lesson 7.3 explains UAC. Close an Administrator window when you are done with it.
+These tools change, or can change, Windows itself, so they need an elevated window: "Run as administrator", which A+ objective 2.2 contrasts with a standard user. On the lab PC, `Start-Process powershell -Verb RunAs` from the user's normal window brought up User Account Control (UAC), which asked for an admin user name and password because Jordan Lee (`jlee`) is a standard user; a technician typed an administrator account's credentials, and the new window's title read "Administrator: Windows PowerShell". *Windows permissions* explains UAC. Close an Administrator window when you are done with it.
 
 ### DISM and sfc: Windows checks its own files
 
@@ -220,11 +220,11 @@ Total duration: 9.27 seconds (9279 ms).
 
 (Shortened: stages 2 and 3, the USN journal check and the space summary are left out.)
 
-A disk check that reports bad sectors is a hardware finding, not a software one: Lesson 0.3's symptoms table and an escalation, and a reminder to make sure the user's files are backed up.
+A disk check that reports bad sectors is a hardware finding, not a software one: [Inside a PC: hardware and safe handling](00-03_pc-hardware-handling.md) (Lesson 0.3)'s symptoms table and an escalation, and a reminder to make sure the user's files are backed up.
 
 ### gpupdate and gpresult: the organization's settings
 
-On a domain, many of a PC's settings come from Group Policy (Lesson 11.2 teaches it). Microsoft's reference says `gpupdate` refreshes policy settings and `/force` reapplies all of them, not just the changed ones, while `gpresult /r` displays a summary of the resulting set of policy (RSoP), the settings that actually applied. On the lab PC, as the standard user jlee once the domain controller was reachable:
+On a domain, many of a PC's settings come from Group Policy (*Group Policy* teaches it). Microsoft's reference says `gpupdate` refreshes policy settings and `/force` reapplies all of them, not just the changed ones, while `gpresult /r` displays a summary of the resulting set of policy (RSoP), the settings that actually applied. On the lab PC, as the standard user `jlee` once the domain controller was reachable:
 
 **Windows PowerShell**
 
@@ -240,7 +240,7 @@ Computer Policy update has completed successfully.
 User Policy update has completed successfully.
 ```
 
-`gpresult /r /scope user` then listed, among other lines, "Group Policy was applied from: dc01.ad.lab.test", the user's distinguished name, and the security groups jlee belongs to. When a setting the user should have is missing, those lines answer "did policy apply, from where, and to whom".
+`gpresult /r /scope user` then listed, among other lines, "Group Policy was applied from: dc01.ad.lab.test", the user's distinguished name, and the security groups Jordan belongs to. When a setting the user should have is missing, those lines answer "did policy apply, from where, and to whom".
 
 ### What level 1 may run
 
@@ -254,7 +254,7 @@ Northstar's rules (made up for this course):
 | chkdsk /f or /r | Only after the user's files are backed up; it needs a restart |
 | Any of these on a server | No: level 2, through change control |
 
-And whatever the tool says, a PC showing signs of an attack (Lesson 0.2's list) isn't repaired at all: repairs can overwrite the evidence. It goes to the security team.
+And whatever the tool says, a PC showing signs of an attack ([A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2)'s list) isn't repaired at all: repairs can overwrite the evidence. It goes to the security team.
 
 ### Worked example: the self-closing settings page
 
@@ -353,7 +353,7 @@ If it differs: a PC that has just started often shows Startup impact "Not measur
 
 1. **`systeminfo` prints them (its OS Name and OS Version lines); `winver` opens About Windows**, which shows the version and full build, such as 26H2 and 26300.9711.
 2. **Startup apps.** Look at what is Enabled with High startup impact, and ask whether the user needs each one at sign-in.
-3. **Don't end it.** Write down its name and PID (from the Details page), and hand the ticket to the security team, as Lesson 0.2 says for possible security issues.
+3. **Don't end it.** Write down its name and PID (from the Details page), and hand the ticket to the security team, as [A troubleshooting method](00-02_troubleshooting-method.md) (Lesson 0.2) says for possible security issues.
 4. **`/scannow` repairs what it can; `/verifyonly` only checks.** Microsoft's reference: /scannow "scans the integrity of all protected system files and repairs files with problems when possible", /verifyonly scans "without performing repairs".
 5. **Because sfc's repairs need good copies, and DISM supplies them.** In Microsoft's words, "DISM provides the files required to repair your corrupted files."
 6. **`gpresult /r`** (for the user, `gpresult /r /scope user`). It shows the applied Group Policy Objects and the line "Group Policy was applied from:" with the domain controller's name.

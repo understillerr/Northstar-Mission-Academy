@@ -27,7 +27,7 @@ Part B, recovery ([Mission 13](../Lessons/13_Security_architecture_and_resilienc
 Part C, spend and teardown ([Lesson 23.7](../Lessons/23_Cloud_security/23-07_cloud-ir.md), Try it Parts 3 and 5):
 
 1. Part 3: run the cost check on the added December 12 day and explain what the fixed threshold misses.
-2. Part 5: run the teardown check on `inventory-final.json` and write the two- or three-sentence teardown sign-off for pwalsh.
+2. Part 5: run the teardown check on `inventory-final.json` and write the two- or three-sentence teardown sign-off for Pat Walsh (`pwalsh`).
 
 Label each part for what it is. Mission 23 is a static review of JSON descriptions: nothing is deployed, no cloud account is used and no network call is made. Mission 13's catalog and the Try it's billing and inventory files are made-up data. Nothing in this capstone is a live deployment.
 
@@ -35,7 +35,7 @@ No VM is needed. Mission 23, Mission 13 and the Try it all run in WSL2 Ubuntu wi
 
 ## Required evidence
 
-From Part A: the items Mission 23 lists under "What to hand in": `submission/probe.py`, the `checked-findings.json` and `checked-report.md` the checker writes after a pass, and the short note for pwalsh. Add the seeds you used and the check output for both the first and the fresh seed.
+From Part A: the items Mission 23 lists under "What to hand in": `submission/probe.py`, the `checked-findings.json` and `checked-report.md` the checker writes after a pass, and the short note for Pat. Add the seeds you used and the check output for both the first and the fresh seed.
 
 From Part B: the items Mission 13 lists under "What to hand in": `answer.json` and the `PASS` output; your own RTO working; your notes from tasks 1, 3, 5 and 6; `recovery-plan.md`; and the paragraph on the trap.
 

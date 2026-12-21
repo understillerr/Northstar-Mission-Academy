@@ -38,11 +38,11 @@ sudo apt install jq
 
 ### The problem
 
-No single vantage point sees everything. An endpoint agent sees processes but not other machines. A network sensor sees traffic but not which program sent it, and often can't read encrypted content. The identity provider sees sign-ins but nothing that happens afterwards. Each tool category exists because it sees something the others can't.
+No single vantage point sees everything. An endpoint agent sees processes but not other machines. A network sensor sees traffic but not which program sent it, and often can't read encrypted content. The identity provider sees sign-ins but nothing that happens afterward. Each tool category exists because it sees something the others can't.
 
 ### Four tool categories
 
-A **security information and event management (SIEM)** system is an application that collects security data from many sources, normalizes and stores it, and lets analysts search, correlate and alert on it in one place. NIST's glossary describes a SIEM tool as an application that gathers security data from information system components and presents it as actionable information through a single interface. Everything in Lessons 14.1 and 14.2 (sources, forwarders, normalization, hot storage, health) feeds a SIEM. Its strength is breadth: it can hold identity, endpoint, network, cloud and application logs side by side. Its weakness is that it only knows what it's sent, and what it's sent is often summarized.
+A **security information and event management (SIEM)** system is an application that collects security data from many sources, normalizes and stores it, and lets analysts search, correlate and alert on it in one place. NIST's glossary describes a SIEM tool as an application that gathers security data from information system components and presents it as actionable information through a single interface. Everything in [What to log and why](14-01_log-sources.md) (Lesson 14.1) and [The collection pipeline](14-02_log-pipeline.md) (Lesson 14.2) (sources, forwarders, normalization, hot storage, health) feeds a SIEM. Its strength is breadth: it can hold identity, endpoint, network, cloud and application logs side by side. Its weakness is that it only knows what it's sent, and what it's sent is often summarized.
 
 **Endpoint detection and response (EDR)** is security software on each endpoint that records detailed activity (processes, command lines, file, registry and network events), detects suspicious behavior, sends it to a central console, and lets responders act remotely, for example by isolating the device from the network or stopping a process. It goes further than the antivirus from [Endpoint protection and application control](../07_Windows/07-06_endpoint-protection.md) (Lesson 7.6), which mainly blocks known-bad files: EDR keeps a record and gives you remote hands. It only sees devices it's installed on, so unmanaged laptops, printers, appliances and many servers are blind spots, and an attacker with administrator rights may try to disable it.
 
@@ -54,7 +54,7 @@ None of these replaces the others. A typical mature design is EDR on every manag
 
 ### Worked example: one intrusion, three sensors
 
-Here is a made-up intrusion at Northstar, written as what each sensor recorded. The attacker phished jlee's password and triggered a push MFA prompt, which jlee approved. jlee then opened a malicious attachment on ws07, and later the attacker copied project files out. Each event has a `step` number so you can see which sensor recorded which part. Two names may be new: `powershell.exe -enc` runs a command passed in Base64, a common way to hide what it does, and `rclone.exe` is a legitimate tool for copying files to cloud storage that attackers often use to move stolen files out.
+Here is a made-up intrusion at Northstar, written as what each sensor recorded. The attacker phished Jordan Lee's (`jlee`) password and triggered a push MFA prompt, which Jordan approved. Jordan then opened a malicious attachment on ws07, and later the attacker copied project files out. Each event has a `step` number so you can see which sensor recorded which part. Two names may be new: `powershell.exe -enc` runs a command passed in Base64, a common way to hide what it does, and `rclone.exe` is a legitimate tool for copying files to cloud storage that attackers often use to move stolen files out.
 
 **Linux**
 
@@ -110,7 +110,7 @@ The first three lines show each sensor's view on its own (`IDE` is the first thr
 - **EDR** saw what ran on ws07 (steps 3, 4 and 6), including the program and the files. It didn't report the five-minute beacon pattern (step 5), which only shows up across many connections over time. Many EDR products, and Sysmon's network connection event (Event ID 3, off by default), can record every connection a process makes, so the raw material may be on the endpoint too; whether anything spots the rhythm depends on the product. In this example the EDR reported only the first connection, and NDR is the sensor built to analyze timing across all of them.
 - **NDR** saw the traffic (steps 4, 5 and 6), including the beacon and the 1.9 GB upload, but only as `10.20.30.71`, with no user and no program.
 
-The merged timeline, sorted by time, tells the whole story in eight lines: phished sign-in, malicious attachment, command channel, beacon, theft. Notice that step 4 appears twice, once from each side, which is how a SIEM joins the two views: the same destination at the same time. Real sensors' clocks rarely agree to the second (the clock offset from Lesson 5.2), so a real join allows a short window rather than demanding identical timestamps. Notice also the join an analyst still has to make by hand: NDR's `10.20.30.71` is EDR's `ws07`, which you'd confirm from the DHCP lease log from Lesson 5.2. Adding that mapping automatically is called enrichment, and good SIEMs do it at ingestion.
+The merged timeline, sorted by time, tells the whole story in eight lines: phished sign-in, malicious attachment, command channel, beacon, theft. Notice that step 4 appears twice, once from each side, which is how a SIEM joins the two views: the same destination at the same time. Real sensors' clocks rarely agree to the second (the clock offset from [DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2)), so a real join allows a short window rather than demanding identical timestamps. Notice also the join an analyst still has to make by hand: NDR's `10.20.30.71` is EDR's `ws07`, which you'd confirm from the DHCP lease log from [DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2). Adding that mapping automatically is called enrichment, and good SIEMs do it at ingestion.
 
 ### Check your understanding
 
@@ -128,13 +128,13 @@ You can't learn a SIEM from slides. Analysts spend their shifts in one: searchin
 
 Underneath the dashboards, every SIEM runs the same loop on each incoming event:
 
-1. **Decode** it: split the raw text into fields (the normalization from Lesson 14.2). The part of the SIEM that does this for one log format is called a decoder: it knows, for example, where the user name and source address sit in an SSH log line.
+1. **Decode** it: split the raw text into fields (the normalization from [The collection pipeline](14-02_log-pipeline.md) (Lesson 14.2)). The part of the SIEM that does this for one log format is called a decoder: it knows, for example, where the user name and source address sit in an SSH log line.
 2. **Match** it against rules: conditions on fields, sometimes across several events.
 3. **Assign a level** to each match: how important it is. Wazuh, for example, uses rule levels from 0 to 16, where level 0 means ignore.
 4. **Store and index** the event and any alert, so analysts can search them. An **indexer** is the component that stores events and builds the search indexes that make queries fast; in Wazuh it's the Wazuh indexer.
 5. **Show and notify:** dashboards, alert queues, and messages for the highest levels.
 
-Rules aren't the only way a SIEM finds trouble. A rule is fixed logic someone wrote in advance; a correlation rule is a rule that joins several events within a time window, such as "failed sign-ins, then a success, from the same address within five minutes". Analytics are the other family: the system learns what's normal for a user, host or network and flags what stands out, such as a destination never seen before or connections at a suspiciously regular interval. Rules are easy to explain and test but only catch what someone thought of; analytics can catch the unexpected but raise more false positives and are harder to explain to whoever has to act on them. Writing good rules is a skill of its own, taught in Module 15 with Sigma. Here the point is to see the loop work.
+Rules aren't the only way a SIEM finds trouble. A rule is fixed logic someone wrote in advance; a correlation rule is a rule that joins several events within a time window, such as "failed sign-ins, then a success, from the same address within five minutes". Analytics are the other family: the system learns what's normal for a user, host or network and flags what stands out, such as a destination never seen before or connections at a suspiciously regular interval. Rules are easy to explain and test but only catch what someone thought of; analytics can catch the unexpected but raise more false positives and are harder to explain to whoever has to act on them. Module 15 teaches rule writing with Sigma.
 
 ### Worked example: a teaching rule engine
 
@@ -188,13 +188,13 @@ below level 10: 3
 level 10 and above: 2
 ```
 
-Eight events produced five alerts. Two reached level 10 or higher, the kind a SOC usually pages someone for: Office starting PowerShell at 09:15, and the 1.9 GB upload at 09:52. Three things are worth noticing, because they're what Lesson 14.4 and Module 15 are about:
+Eight events produced five alerts. Two reached level 10 or higher, the kind a SOC usually pages someone for: Office starting PowerShell at 09:15, and the 1.9 GB upload at 09:52. Three things are worth noticing, because they're what [Alert triage and the SOC workflow](14-04_alert-triage.md) (Lesson 14.4) and Module 15 are about:
 
 - **The 09:15 alert was the moment to act.** It came 37 minutes before the upload. A SOC that triaged it promptly could have isolated ws07 with EDR before the project files left (the command channel was already open by 09:15:40).
-- **The successful sign-in after the failures raised no alert at all.** No rule looks at the *sequence* "failures, then success, from the same outside address." That's a correlation rule, and it's exactly what Lesson 15.1 teaches.
+- **The successful sign-in after the failures raised no alert at all.** No rule looks at the *sequence* "failures, then success, from the same outside address." That's a correlation rule, and it's exactly what [Searching and correlating events](../15_Detection_engineering/15-01_event-search.md) (Lesson 15.1) teaches.
 - **The alerts name `ws07` and `10.20.30.71` separately.** An analyst sees what looks like two hosts unless the SIEM enriches IP addresses with hostnames.
 
-How the code works. `sys.argv` is the list of command-line arguments, so `sys.argv[1]` is the rules file and `sys.argv[2:]` is every events file after it. `json.load(open(sys.argv[1]))` reads the whole rules file as one JSON array. The next line is a list comprehension with two `for` parts: for each events file, for each line in it, `json.loads` turns that one line into a dictionary (each line of a `.jsonl` file is one JSON object). `sorted(events, key=lambda e: e['time'])` orders the events by their `time` text, which works only because every time is written the same way, in UTC with a `Z`, so text order is time order. For each event, every rule is tried: `e.get(r['field'], '')` fetches the field (or an empty string if it's missing), and `re.search(pattern, text, re.I)` looks for the rule's regular expression anywhere in that text, ignoring case. Each match prints one alert with `json.dumps`. In `rules.json` the patterns have doubled backslashes (`\\.`, `\\d`) because JSON uses the backslash for its own escapes; after JSON is read, Python's `re` sees `\.` (a literal dot) and `\d` (a digit). In the first `jq` command, `(" " * (2 - length)) + .` pads one-digit levels with a space so the columns line up. The second uses `-s` to read all alerts into one array, `group_by(.level >= 10)` to split them into the group where that test is false and the group where it's true, and `length` to count each group.
+How the code works. `sys.argv` is the list of command-line arguments, so `sys.argv[1]` is the rules file and `sys.argv[2:]` is every events file after it. `json.load(open(sys.argv[1]))` reads the whole rules file as one JSON array. The next line is a list comprehension with two `for` parts: for each events file, for each line in it, `json.loads` turns that one line into a dictionary. `sorted(events, key=lambda e: e['time'])` orders the events by their `time` text, which works because every time is written the same way, in UTC. For each event, every rule is tried: `e.get(r['field'], '')` fetches the field, and `re.search(pattern, text, re.I)` looks for the rule's regular expression anywhere in that text, ignoring case. Each match prints one alert with `json.dumps`. In `rules.json` the patterns have doubled backslashes (`\\.`, `\\d`) because JSON uses the backslash for its own escapes; after JSON is read, Python's `re` sees `\.` (a literal dot) and `\d` (a digit). In the first `jq` command, `(" " * (2 - length)) + .` pads one-digit levels with a space so the columns line up. The second uses `-s` to read all alerts into one array, `group_by(.level >= 10)` to split them into the group where that test is false and the group where it's true, and `length` to count each group.
 
 Where this teaching engine differs from a real SIEM matters, so don't carry these shortcuts over:
 
@@ -206,18 +206,18 @@ Where this teaching engine differs from a real SIEM matters, so don't carry thes
 
 Wazuh is a free, open-source security platform with a SIEM and endpoint agents. It has three central components: the Wazuh indexer (storage and search), the Wazuh server (decoders, rules and agent management; its main service is called the manager) and the Wazuh dashboard (the web interface). Agents are installed separately on the machines you want to monitor, and each agent sends its host's logs to the server.
 
-Plan the VM honestly. Wazuh asks for 4 CPU cores, 8 GB of RAM and 50 GB of storage for the central components, whichever way you install them. If your computer can't give a VM that much, use the teaching engine above and read along. Security Onion (version 3) is the alternative if you're more interested in network monitoring: its Eval mode, the smallest install that watches live traffic, needs 4 CPU cores, 8 GB of RAM, 200 GB of storage and two network interfaces. Its Import mode, which only analyzes capture files you upload, needs 2 CPU cores, 4 GB of RAM, 100 GB and one interface, and Lesson 14.4 Try it Part 8 uses it.
+Plan the VM honestly. Wazuh asks for 4 CPU cores, 8 GB of RAM and 50 GB of storage for the central components, whichever way you install them. If your computer can't give a VM that much, use the teaching engine above and read along. Security Onion (version 3) is the alternative if you're more interested in network monitoring: its Eval mode, the smallest install that watches live traffic, needs 4 CPU cores, 8 GB of RAM, 200 GB of storage and two network interfaces. Its Import mode, which only analyzes capture files you upload, needs 2 CPU cores, 4 GB of RAM, 100 GB and one interface, and Try it Part 8 of [Alert triage and the SOC workflow](14-04_alert-triage.md) (Lesson 14.4) uses it.
 
 There are two ways to get the central components onto one lab machine. Neither belongs in your WSL2 terminal: Wazuh needs its 8 GB to itself and runs three long-lived services that other machines must reach, while WSL2 shares your PC's memory and sits behind its network.
 
-The first way is the prebuilt virtual machine, and it's the one this course ran. Wazuh publishes an OVA file, a packaged VM that VirtualBox imports with File > Import Appliance. It holds Amazon Linux 2023 with the indexer, server and dashboard already installed and sized at 4 CPU cores, 8 GB of RAM and a 50 GB disk. The course's run used version 4.14.5 in VirtualBox 7.2 on a Windows 11 host with 32 GB of RAM, on November 14, 2026. Wazuh's page offered 4.14.10 that day, so the lab was repeated the same evening on a fresh import of 4.14.10 (a 5.0 GB download): every count and rule ID in this lesson came out the same on both. Download whichever is current, and check the file against the SHA512 checksum published beside it before you import it.
+The first way is the prebuilt virtual machine, and it's the one this course ran. Wazuh publishes an OVA file, a packaged VM that VirtualBox imports with File > Import Appliance. It holds Amazon Linux 2023 with the indexer, server and dashboard already installed and sized at 4 CPU cores, 8 GB of RAM and a 50 GB disk. The course's run used version 4.14.5 in VirtualBox 7.2 on a Windows 11 host on November 14, 2026. A repeat that evening on a fresh import of 4.14.10 (a 5.0 GB download) gave the same counts and rule IDs. Download whichever is current, and check the file against the SHA512 checksum published beside it before you import it.
 
 Four facts about the prebuilt VM decide how you run it safely:
 
 - **Its passwords are public.** Every copy ships with the console account `wazuh-user` (password `wazuh`) and the dashboard account `admin` (password `admin`). Wazuh's own page warns about this. Anyone who can reach the VM can sign in.
 - **It ships with a bridged network adapter,** which puts it on your home network, where every phone and television can reach that sign-in page. Change it before the first start: in VirtualBox, Settings > Network > Adapter 1 > Attached to: Host-only Adapter. A host-only network exists only between your PC and its VMs. The course's VM sits on VirtualBox's default host-only network, 192.168.56.0/24, at 192.168.56.106, an address VirtualBox's own DHCP server handed the fresh 4.14.10 import, and every command below uses that address. (The lesson was first run against an older 4.14.5 VM at 192.168.56.30; the results were the same.) Yours may differ: sign in on the VM's console and run `ip -br a` to read it, then use your address wherever you see 192.168.56.106.
 - **A host-only VM has no internet access.** The lab doesn't need any. The server's log may complain that it can't download its vulnerability feed; nothing in this lesson uses the feed. It also can't reach a time server, which matters more: the fresh import's clock was 12 seconds behind the PC's within ten minutes of its first start. Every alert is stamped with the server's clock, so Try it reads the time from the server whenever it needs one.
-- **Wazuh's page asks for two VirtualBox settings:** set the Graphics Controller to VMSVGA (other controllers can freeze the VM's window; the fresh import arrived set to VBoxVGA), and enable "Hardware Clock in UTC Time" under Settings > System > Motherboard (the fresh import arrived with it on), because a drifting clock stamps your alerts with the wrong time (Lesson 14.2).
+- **Wazuh's page asks for two VirtualBox settings:** set the Graphics Controller to VMSVGA (other controllers can freeze the VM's window; the fresh import arrived set to VBoxVGA), and enable "Hardware Clock in UTC Time" under Settings > System > Motherboard (the fresh import arrived with it on), because a drifting clock stamps your alerts with the wrong time ([The collection pipeline](14-02_log-pipeline.md) (Lesson 14.2)).
 
 Take a VirtualBox snapshot as soon as the VM has started cleanly once, so that you can return to a working SIEM in a minute.
 
@@ -259,7 +259,7 @@ sudo /var/ossec/bin/agent_control -l | grep -E "server|nslab"
    ID: 003, Name: nslab-win, IP: any, Disconnected
 ```
 
-Agent 000 is the server watching itself. The Windows VM had been shut down by then, and the server says so. This is the silent-source check from Lesson 14.2 with a real tool: an agent that shows Disconnected sends you nothing, and no alert about its host means nothing at all.
+Agent 000 is the server watching itself. The Windows VM had been shut down by then, and the server says so. This is the silent-source check from [The collection pipeline](14-02_log-pipeline.md) (Lesson 14.2) with a real tool: an agent that shows Disconnected sends you nothing, and no alert about its host means nothing at all.
 
 **The queue from a clean Windows machine.** The Windows agent ran for about five minutes on a freshly installed, updated Windows 11 with nothing on it but Sysmon, the Wazuh agent and two harmless test actions. It produced 238 alerts. The server writes every alert as one JSON object per line to `/var/ossec/logs/alerts/alerts.json`; copied to the Linux terminal (Try it shows how), `jq` can count that file the same way the dashboard does. These are the rules at level 5 and above, highest level first:
 
@@ -289,9 +289,9 @@ jq -r 'select(.agent.name == "nslab-win") | "\(.rule.level) \(.rule.id) \(.rule.
 
 The columns are count, level, rule ID and description. Level 15 is one step from the top of Wazuh's scale, and Wazuh's own rules classification describes it as a severe attack with "No chances of false positives". There are eleven of them on a machine nobody attacked. Reading the events under the alerts settles it: all eleven are `powershell.exe` writing a file named like `__PSScriptPolicyTest_XXXXXXXX.XXX.ps1` into the signed-in user's `AppData\Local\Temp` folder. PowerShell creates and deletes such a file by itself when it starts, to test which application control policy applies to scripts. The rule matched "a script appeared in Temp", which malware also does, so the rule is reasonable and these eleven alerts are false positives. The 64 alerts for rule 92217 are the same story: 62 of them are `UpdatePlatform.exe`, Microsoft Defender's own updater, unpacking Defender's files under `C:\Windows\SystemTemp`.
 
-The two test actions are in the queue as well, lower down than the noise. Rule 92057 fired twice at level 12 for a PowerShell started with `-EncodedCommand` (the encoded text was `Write-Output 'northstar-seed'`), and rule 60109 fired at level 8 for a local account named `nslab-seed`, created and deleted two seconds later. An analyst who worked this queue strictly from the top would spend the first half hour on Defender and PowerShell housekeeping. A rule's level is its author's guess about how bad a match usually is. It isn't a verdict on your event. Lesson 14.4 turns that into a triage method.
+The two test actions are in the queue as well, lower down than the noise. Rule 92057 fired twice at level 12 for a PowerShell started with `-EncodedCommand` (the encoded text was `Write-Output 'northstar-seed'`), and rule 60109 fired at level 8 for a local account named `nslab-seed`, created and deleted two seconds later. An analyst who worked this queue strictly from the top would spend the first half hour on Defender and PowerShell housekeeping. A rule's level is its author's guess about how bad a match usually is. It isn't a verdict on your event. *Alert triage and the SOC workflow* turns that into a triage method.
 
-**Test a rule before you deploy it.** Wazuh's own rules live in `/var/ossec/ruleset/rules/` and are replaced on every upgrade, so your rules go in `/var/ossec/etc/rules/local_rules.xml`, with IDs from 100000 to 120000, the range Wazuh reserves for custom rules. The recordings from Lesson 14.1 are Sysmon events stored as JSON, and Wazuh's JSON decoder turns every key into a field, so a rule can test `Channel`, `EventID` or `TargetObject` directly. This rule looks for the registry change that Lesson 14.1's `tree.py` mapped to ATT&CK T1685.001, the Event Log service being set to Disabled:
+**Test a rule before you deploy it.** Wazuh's own rules live in `/var/ossec/ruleset/rules/` and are replaced on every upgrade, so your rules go in `/var/ossec/etc/rules/local_rules.xml`, with IDs from 100000 to 120000, the range Wazuh reserves for custom rules. The recordings from [What to log and why](14-01_log-sources.md) (Lesson 14.1) are Sysmon events stored as JSON, and Wazuh's JSON decoder turns every key into a field, so a rule can test `Channel`, `EventID` or `TargetObject` directly. This rule looks for the registry change that [What to log and why](14-01_log-sources.md) (Lesson 14.1)'s `tree.py` mapped to ATT&CK T1685.001, the Event Log service being set to Disabled:
 
 ```xml
 <group name="nslab,replay,sysmon,">
@@ -375,13 +375,13 @@ The noisy line now stops at level 0 and raises nothing, and a full root disk sti
 
 4. In the teaching rule engine, why wasn't the successful sign-in at 09:14:40 alerted, and what kind of rule would catch it?
 5. What do the Wazuh indexer, server and dashboard each do?
-6. A classmate with an 8 GB laptop wants to install a full SIEM stack this week. Explain the realistic way for them to practise.
+6. A classmate with an 8 GB laptop wants to install a full SIEM stack this week. Explain the realistic way for them to practice.
 
 ## Identity threat detection
 
 ### The problem
 
-The attacks on Active Directory from Lesson 11.7 (Kerberoasting, DCSync, golden tickets) travel as Kerberos, NTLM, LDAP and replication traffic to the domain controllers. An EDR sees the tool on a workstation, a SIEM sees whatever events the domain controllers write, and neither reads the domain controllers' traffic. **Identity threat detection** is the category of tool that does: a sensor on the identity servers that watches authentication and directory activity and alerts on attacks against the directory.
+The attacks on Active Directory from [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7) (Kerberoasting, DCSync, golden tickets) travel as Kerberos, NTLM, LDAP and replication traffic to the domain controllers. An EDR sees the tool on a workstation, a SIEM sees whatever events the domain controllers write, and neither reads the domain controllers' traffic. **Identity threat detection** is the category of tool that does: a sensor on the identity servers that watches authentication and directory activity and alerts on attacks against the directory.
 
 ### What Defender for Identity watches
 
@@ -389,7 +389,7 @@ Microsoft's product is **Microsoft Defender for Identity**, which replaced Advan
 
 ### What the sensor needs from the domain controller
 
-Microsoft's page "Configure audit policies for Windows event logs" asks for these advanced audit policy subcategories (Lesson 7.5) on domain controllers, Success and Failure:
+Microsoft's page "Configure audit policies for Windows event logs" asks for these advanced audit policy subcategories ([Windows logging and Sysmon](../07_Windows/07-05_windows-logging.md) (Lesson 7.5)) on domain controllers, Success and Failure:
 
 | Subcategory | Events the sensor uses |
 |---|---|
@@ -402,7 +402,7 @@ Microsoft's page "Configure audit policies for Windows event logs" asks for thes
 | Security System Extension | 4697 |
 | Directory Service Access | 4662 |
 
-Only Credential Validation, User Account Management and Directory Service Access have failure events. Event 4662 also needs the domain object's SACL to ask for it, Lesson 11.7's two-part rule: Everyone, Success, write access, one entry for each of six kinds of object below the domain (users, groups, computers, group managed, managed and, with a Windows Server 2025 domain controller, delegated managed service accounts). NTLM details (8004) need three "Restrict NTLM" audit settings. None of this is product-specific: 5136, "A directory service object was modified", and 4697, "A service was installed in the system", are what any SIEM rule needs too.
+Only Credential Validation, User Account Management and Directory Service Access have failure events. Event 4662 also needs the domain object's SACL to ask for it, [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7)'s two-part rule: Everyone, Success, write access, one entry for each of six kinds of object below the domain (users, groups, computers, group managed, managed and, with a Windows Server 2025 domain controller, delegated managed service accounts). NTLM details (8004) need three "Restrict NTLM" audit settings. None of this is product-specific: 5136, "A directory service object was modified", and 4697, "A service was installed in the system", are what any SIEM rule needs too.
 
 ### Worked example: is the lab domain controller ready?
 
@@ -525,7 +525,7 @@ msDS-ManagedServiceAccount           NOT covered
 msDS-DelegatedManagedServiceAccount  NOT covered
 ```
 
-Three entries apply only to the domain object, among them the extended-rights entries a DCSync detection needs (Lesson 11.7). Two reach down, but only to organizational units. Nothing audits writes to users, groups, computers or service accounts, so even with Directory Service Access on, changing an account writes no 4662. Fixing both is a Tier 0 change, not a read: an audit policy GPO on the Domain Controllers OU and six SACL entries, as Microsoft's page describes; then rerun the scripts.
+Three entries apply only to the domain object, among them the extended-rights entries a DCSync detection needs ([Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7)). Two reach down, but only to organizational units. Nothing audits writes to users, groups, computers or service accounts, so even with Directory Service Access on, changing an account writes no 4662. Fixing both is a Tier 0 change, not a read: an audit policy GPO on the Domain Controllers OU and six SACL entries, as Microsoft's page describes; then rerun the scripts.
 
 ### Check your understanding
 
@@ -535,7 +535,7 @@ Three entries apply only to the domain object, among them the extended-rights en
 
 ## Common mistakes
 
-**Buying by acronym instead of by visibility.** EDR, NDR, a SIEM and XDR each see different things. Map them against your coverage matrix from Lesson 14.1 and buy for the gaps.
+**Buying by acronym instead of by visibility.** EDR, NDR, a SIEM and XDR each see different things. Map them against your coverage matrix from [What to log and why](14-01_log-sources.md) (Lesson 14.1) and buy for the gaps.
 
 **Assuming EDR covers every machine.** EDR only sees devices it's installed on and running on. Track agent coverage and health, and use network and identity sources for what agents can't reach. Check that the domain controllers write the identity events too: the lab's wrote no 5136 or 4697.
 
@@ -547,7 +547,7 @@ Three entries apply only to the domain object, among them the extended-rights en
 
 ## Try it
 
-Parts 1 to 5 take about 45 minutes, run as your ordinary user in WSL2 or the lab guest and change nothing outside the lab folder. Parts 6 to 9 are the required Wazuh lab: three to four hours, a lab VM for the server, and `sudo` in WSL2 for the agent. Part 10 adds a Windows agent if you have the Windows lab VM from Lesson 14.1.
+Parts 1 to 5 take about 45 minutes, run as your ordinary user in WSL2 or the lab guest and change nothing outside the lab folder. Parts 6 to 9 are the required Wazuh lab: three to four hours, a lab VM for the server, and `sudo` in WSL2 for the agent. Part 10 adds a Windows agent if you have the Windows lab VM from [What to log and why](14-01_log-sources.md) (Lesson 14.1).
 
 **Before you start.** Stand in the lab folder and check that the worked-example files are there.
 
@@ -571,8 +571,9 @@ You need `identity.jsonl`, `edr.jsonl`, `ndr.jsonl`, `rules.json` and `minisiem.
 
 **Part 1: Only identity logs**
 
-- **Purpose:** see what a SOC misses when its SIEM holds one source.
-- **Do:**
+Purpose: see what a SOC misses when its SIEM holds one source.
+
+Do:
 
 **Linux**
 
@@ -581,13 +582,15 @@ You need `identity.jsonl`, `edr.jsonl`, `ndr.jsonl`, `rules.json` and `minisiem.
 python3 minisiem.py rules.json identity.jsonl | jq -r '.description'
 ```
 
-- **Expected:** one line per alert, each the description of a rule that matched. Write down which alerts the SOC would have seen and which steps of the intrusion it would have missed.
-- **If it differs:** `No such file or directory` means you aren't in the lab folder or a file is missing (see "Before you start" above). A `JSONDecodeError` traceback means an events file was damaged when you copied it: run the first worked-example block again.
+Expected: one line per alert, each the description of a rule that matched. Write down which alerts the SOC would have seen and which steps of the intrusion it would have missed.
+
+If it differs: `No such file or directory` means you aren't in the lab folder or a file is missing (see "Before you start" above). A `JSONDecodeError` traceback means an events file was damaged when you copied it: run the first worked-example block again.
 
 **Part 2: Identity and network, no EDR**
 
-- **Purpose:** see what an analyst can and can't name without an endpoint sensor.
-- **Do:** `map(.host) | unique | join(" ")` collects the `host` of every alert, drops repeats and joins them with spaces.
+Purpose: see what an analyst can and can't name without an endpoint sensor.
+
+Do: `map(.host) | unique | join(" ")` collects the `host` of every alert, drops repeats and joins them with spaces.
 
 **Linux**
 
@@ -596,13 +599,15 @@ python3 minisiem.py rules.json identity.jsonl | jq -r '.description'
 python3 minisiem.py rules.json identity.jsonl ndr.jsonl | jq -s -r 'map(.host) | unique | join(" ")'
 ```
 
-- **Expected:** one line of host names and addresses. Note which hosts appear, and what the analyst would need to name the machine and the program.
-- **If it differs:** if you see `ws07`, you included `edr.jsonl` by mistake; run the command exactly as shown.
+Expected: one line of host names and addresses. Note which hosts appear, and what the analyst would need to name the machine and the program.
+
+If it differs: if you see `ws07`, you included `edr.jsonl` by mistake; run the command exactly as shown.
 
 **Part 3: Tune a noisy rule**
 
-- **Purpose:** practise tuning and see what a quieter queue costs.
-- **Do:** the first command writes a copy of the rules, `rules-v2.json`, in which rule 100140 has level 0; your original `rules.json` stays as it was. The second keeps only alerts above level 0 and counts them. You need that filter because the teaching engine, unlike Wazuh, still prints matches of a level 0 rule.
+Purpose: practice tuning and see what a quieter queue costs.
+
+Do: the first command writes a copy of the rules, `rules-v2.json`, in which rule 100140 has level 0; your original `rules.json` stays as it was. The second keeps only alerts above level 0 and counts them. You need that filter because the teaching engine, unlike Wazuh, still prints matches of a level 0 rule.
 
 **Linux**
 
@@ -613,13 +618,15 @@ jq '(.[] | select(.id == 100140) | .level) = 0' rules.json > rules-v2.json
 python3 minisiem.py rules-v2.json identity.jsonl edr.jsonl ndr.jsonl | jq -s 'map(select(.level > 0)) | length'
 ```
 
-- **Expected:** a single number. Compare it with the five alerts from the worked example, and write one sentence on what you gain and one on what you lose.
-- **If it differs:** if you still get 5, show the changed rule with `jq '.[] | select(.id == 100140)' rules-v2.json`; its `level` should be 0. If it isn't, run the first command again from the lab folder.
+Expected: a single number. Compare it with the five alerts from the worked example, and write one sentence on what you gain and one on what you lose.
+
+If it differs: if you still get 5, show the changed rule with `jq '.[] | select(.id == 100140)' rules-v2.json`; its `level` should be 0. If it isn't, run the first command again from the lab folder.
 
 **Part 4: Make the analyst's decision**
 
-- **Purpose:** practise what an analyst does with an alert: decide whether it's real, how urgent it is, what to collect next and what to tune. Lesson 14.4 covers this workflow in depth.
-- **Do:** it's 09:16 on November 5, and the level 10 alert for ws07 (Office started PowerShell, 09:15:03) has just reached your queue. Pull everything known so far about jlee, ws07 and the address PowerShell connected to. `--arg now` passes a fixed "current time" into jq as `$now`; `select` keeps only events where its test is true; comparing the time strings works because they all have the same format; `contains` is true when the text includes the given piece.
+Purpose: practice what an analyst does with an alert: decide whether it's real, how urgent it is, what to collect next and what to tune. *Alert triage and the SOC workflow* covers this workflow in depth.
+
+Do: it's 09:16 on November 5, and the level 10 alert for ws07 (Office started PowerShell, 09:15:03) has just reached your queue. Pull everything known so far about Jordan, ws07 and the address PowerShell connected to. `--arg now` passes a fixed "current time" into jq as `$now`; `select` keeps only events where its test is true; comparing the time strings works because they all have the same format; `contains` is true when the text includes the given piece.
 
 **Linux**
 
@@ -637,13 +644,16 @@ jq -s -r --arg now "2026-11-05T09:16:00Z" 'sort_by(.time)[] | select(.time <= $n
 ```
 
 - Then write four short answers: (a) Is this a real problem or a false alarm, and how sure are you? (b) Do you hand it to a senior analyst or incident responder now, or keep watching? (c) Name three things you'd collect or check next. (d) Name one rule you'd add or change so this is caught sooner next time.
-- **Expected:** only events up to 09:16, in time order, followed by your four written answers.
-- **If it differs:** if events after 09:16 appear, check that `--arg now` and its value are typed as shown. If nothing prints, check the quoting: the whole filter is inside single quotes, and the strings inside it use double quotes.
+
+Expected: only events up to 09:16, in time order, followed by your four written answers.
+
+If it differs: if events after 09:16 appear, check that `--arg now` and its value are typed as shown. If nothing prints, check the quoting: the whole filter is inside single quotes, and the strings inside it use double quotes.
 
 **Part 5: Enrich addresses with host names**
 
-- **Purpose:** let the machine make the join you made by hand, and see its limit.
-- **Do:** `leases.json` is a made-up, simplified lease table: address to machine name. `--argjson leases "$(cat leases.json)"` hands the table to jq as the variable `$leases`. `$leases[.host]` looks up the event's host in it, and `//` means "if that gave nothing, use what's on the right", so an address with no entry stays as it was. `-c` writes each event back on one line, so the output is still one JSON object per line.
+Purpose: let the machine make the join you made by hand, and see its limit.
+
+Do: `leases.json` is a made-up, simplified lease table: address to machine name. `--argjson leases "$(cat leases.json)"` hands the table to jq as the variable `$leases`. `$leases[.host]` looks up the event's host in it, and `//` means "if that gave nothing, use what's on the right", so an address with no entry stays as it was. `-c` writes each event back on one line, so the output is still one JSON object per line.
 
 **Linux**
 
@@ -662,13 +672,15 @@ python3 minisiem.py rules.json identity.jsonl edr.jsonl ndr-enriched.jsonl | jq 
 dc01 ws07
 ```
 
-- **Expected:** one line of hosts. Compare it with the hosts in the worked example's alerts, and say what changed for the analyst.
-- **If it differs:** if `10.20.30.71` still appears, show the table with `jq . leases.json` and check the address is spelled the same in both files. This table is a teaching shortcut: a real DHCP lease ties an address to a machine only for the lease period (Lesson 5.2), so real enrichment must use the lease that was valid at the event's time.
+Expected: one line of hosts. Compare it with the hosts in the worked example's alerts, and say what changed for the analyst.
+
+If it differs: if `10.20.30.71` still appears, show the table with `jq . leases.json` and check the address is spelled the same in both files. This table is a teaching shortcut: a real DHCP lease ties an address to a machine only for the lease period ([DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2)), so real enrichment must use the lease that was valid at the event's time.
 
 **Part 6: Stand up Wazuh and enroll your Linux terminal as an agent**
 
-- **Purpose:** have a real SIEM running in your lab, with one machine reporting to it. Parts 6 to 9 are required; together they take three to four hours, most of it the first time through Part 6.
-- **Do:** first write your plan in five lines: your host machine's RAM, CPU cores and free disk; what you'll give the Wazuh VM (4 CPU cores, 8 GB, 50 GB); what else will be running at the same time; when you take the snapshot; and which machines get agents. Then follow "A real SIEM in your lab: Wazuh": download the OVA and check its SHA512, import it, change Adapter 1 to Host-only Adapter, set the two VirtualBox settings, start it, sign in on its console as `wazuh-user`, read its address with `ip -br a`, and take a snapshot. Everything below uses 192.168.56.106, the address of the course's VM; put your VM's address in its place. From your WSL2 terminal, check that the three ports answer:
+Purpose: have a real SIEM running in your lab, with one machine reporting to it. Parts 6 to 9 are required; together they take three to four hours, most of it the first time through Part 6.
+
+Do: first write your plan in five lines: your host machine's RAM, CPU cores and free disk; what you'll give the Wazuh VM (4 CPU cores, 8 GB, 50 GB); what else will be running at the same time; when you take the snapshot; and which machines get agents. Then follow "A real SIEM in your lab: Wazuh": download the OVA and check its SHA512, import it, change Adapter 1 to Host-only Adapter, set the two VirtualBox settings, start it, sign in on its console as `wazuh-user`, read its address with `ip -br a`, and take a snapshot. Everything below uses 192.168.56.106, the address of the course's VM; put your VM's address in its place. From your WSL2 terminal, check that the three ports answer:
 
 **Linux**
 
@@ -722,13 +734,16 @@ wazuh-agent |   4.14.3-1 | https://packages.wazuh.com/4.x/apt stable/main amd64 
 ```
 
   `WAZUH_MANAGER` tells the installer where the server is, and `WAZUH_AGENT_NAME` sets the name the server will list; without it the agent takes your computer's name, which you may not want in screenshots. The last command comments out the repository line so that an ordinary `apt upgrade` can't move the agent past your server's version. Then list the agents on the Wazuh VM, as the worked example did.
-- **Expected:** your plan; three open ports; and on the VM a line like `ID: 002, Name: nslab-wsl, IP: any, Active` (your ID may be 001). The course's run (as root in WSL2, with the server at 4.14.5) printed the outputs above.
-- **If it differs:** if a port shows closed, the VM isn't on a network your PC can reach: check Adapter 1 and the address. If the agent stays `Never connected`, read the agent's own log with `sudo tail /var/ossec/logs/ossec.log` in WSL2: a version message means the agent is newer than the server. If `systemctl` says systemd isn't running, your WSL2 distribution predates systemd support; start the agent with `sudo /var/ossec/bin/wazuh-control start` instead. If your computer can't give a VM 4 cores, 8 GB and 50 GB, stop at the plan, read the remaining parts and their answers, and say so in your notes: that's the realistic choice, not a failure.
+
+Expected: your plan; three open ports; and on the VM a line like `ID: 002, Name: nslab-wsl, IP: any, Active` (your ID may be 001). The course's run (as root in WSL2, with the server at 4.14.5) printed the outputs above.
+
+If it differs: if a port shows closed, the VM isn't on a network your PC can reach: check Adapter 1 and the address. If the agent stays `Never connected`, read the agent's own log with `sudo tail /var/ossec/logs/ossec.log` in WSL2: a version message means the agent is newer than the server. If `systemctl` says systemd isn't running, your WSL2 distribution predates systemd support; start the agent with `sudo /var/ossec/bin/wazuh-control start` instead. If your computer can't give a VM 4 cores, 8 GB and 50 GB, stop at the plan, read the remaining parts and their answers, and say so in your notes: that's the realistic choice, not a failure.
 
 **Part 7: Ingest, write two rules, plant five events and find them**
 
-- **Purpose:** take a SIEM from "installed" to "answering questions": give the agent sources, add your own detection, and find five planted events in a queue of thousands.
-- **Do:** first, tell the agent what to read. This creates a folder under `/opt`, backs up the agent's configuration and appends one block to it: two files the agent will follow (one for JSON events, one for syslog lines, which Mission 14 uses) and one folder whose files it will watch for changes.
+Purpose: take a SIEM from "installed" to "answering questions": give the agent sources, add your own detection, and find five planted events in a queue of thousands.
+
+Do: first, tell the agent what to read. This creates a folder under `/opt`, backs up the agent's configuration and appends one block to it: two files the agent will follow (one for JSON events, one for syslog lines, which Mission 14 uses) and one folder whose files it will watch for changes.
 
 **Linux**
 
@@ -896,13 +911,15 @@ jq -c --arg t "$T0" 'select(.timestamp >= $t and .agent.name == "nslab-wsl" and 
 {"time":"2026-11-15T05:06:17.548+0000","level":12,"id":"100201","image":"C:\\Users\\IT01-Pedro\\Downloads\\payload.exe","eventtime":"2022-08-04 14:51:04.726"}
 ```
 
-- **Expected:** the same five rule IDs and levels, with your own times. Your counts for rule 100200 match the course's exactly, because the recording is the same file. Your other lines differ: rules 19004 and 19011 come from the agent's configuration assessment of your system, and your own `sudo` commands add level 3 alerts (rule 5402).
-- **If it differs:** if rule 100200 is missing, the agent isn't reading the file (repeat the `grep nslab` check) or the manager wasn't restarted. If its count is short, look in the agent's `ossec.log` for a message about its buffer: the agent queues 5,000 events and sends 500 a second, and this recording was chosen to fit. If rule 5712 is missing but rule 5710 shows nine times, your journal lines arrived more than two minutes apart. If the replay and the file alerts are there but rules 5710, 5712 and 5902 are all missing, the agent had only just started: WSL2 shuts itself down when its last terminal closes, the agent starts again with it, and journal lines written in its first seconds are not read. This happened in one of the course's runs. Keep a terminal open, wait a minute after the agent starts, and run `seed.sh` again. If your counts are far too low and the alerts exist in the file with earlier times, your T0 came from your PC's clock, not the server's. If `ssh` is refused, check that you used the VM's console account, not the dashboard's.
+Expected: the same five rule IDs and levels, with your own times. Your counts for rule 100200 match the course's exactly, because the recording is the same file. Your other lines differ: rules 19004 and 19011 come from the agent's configuration assessment of your system, and your own `sudo` commands add level 3 alerts (rule 5402).
+
+If it differs: if rule 100200 is missing, the agent isn't reading the file (repeat the `grep nslab` check) or the manager wasn't restarted. If its count is short, look in the agent's `ossec.log` for a message about its buffer: the agent queues 5,000 events and sends 500 a second, and this recording was chosen to fit. If rule 5712 is missing but rule 5710 shows nine times, your journal lines arrived more than two minutes apart. If the replay and the file alerts are there but rules 5710, 5712 and 5902 are all missing, the agent had only just started: WSL2 shuts itself down when its last terminal closes, the agent starts again with it, and journal lines written in its first seconds are not read. This happened in one of the course's runs. Keep a terminal open, wait a minute after the agent starts, and run `seed.sh` again. If your counts are far too low and the alerts exist in the file with earlier times, your T0 came from your PC's clock, not the server's. If `ssh` is refused, check that you used the VM's console account, not the dashboard's.
 
 **Part 8: Tune one noisy rule**
 
-- **Purpose:** cut the noise your own rule made, prove what you kept, and say what you gave up.
-- **Do:** look at the last three lines of Part 7's output. Sysmon Event ID 10 is ProcessAccess, one event every time a process opens a handle to another, and it is 2,322 of your 3,687 replay alerts. On the Wazuh VM, add these two rules inside your `nslab,replay,sysmon` group, after rule 100201:
+Purpose: cut the noise your own rule made, prove what you kept, and say what you gave up.
+
+Do: look at the last three lines of Part 7's output. Sysmon Event ID 10 is ProcessAccess, one event every time a process opens a handle to another, and it is 2,322 of your 3,687 replay alerts. On the Wazuh VM, add these two rules inside your `nslab,replay,sysmon` group, after rule 100201:
 
 ```xml
   <rule id="100202" level="0">
@@ -918,7 +935,7 @@ jq -c --arg t "$T0" 'select(.timestamp >= $t and .agent.name == "nslab-wsl" and 
   </rule>
 ```
 
-  Rule 100202 sends every Event 10 to level 0. Rule 100203 is a child of that silenced rule and brings one case back: a handle opened to `lsass.exe`, the process that holds Windows sign-in secrets, which is the Event 10 an analyst most wants to see. On your own Windows VM this rule can only fire if Sysmon records Event ID 10 for LSASS at all: the published configuration from Lesson 14.1 records none until you add the one include rule shown there. Test both before the restart. In WSL2, cut out one Event 10 as you did for Event 13 (`.EventID == 10`, saved as `line10.json`), paste it into `wazuh-logtest` on the VM and read phase 3. Restart the manager, wait for the agent to show Active, and replay the same recording:
+  Rule 100202 sends every Event 10 to level 0. Rule 100203 is a child of that silenced rule and brings one case back: a handle opened to `lsass.exe`, the process that holds Windows sign-in secrets, which is the Event 10 an analyst most wants to see. On your own Windows VM this rule can only fire if Sysmon records Event ID 10 for LSASS at all: the published configuration from [What to log and why](14-01_log-sources.md) (Lesson 14.1) records none until you add the one include rule shown there. Test both before the restart. In WSL2, cut out one Event 10 as you did for Event 13 (`.EventID == 10`, saved as `line10.json`), paste it into `wazuh-logtest` on the VM and read phase 3. Restart the manager, wait for the agent to show Active, and replay the same recording:
 
 **Linux**
 
@@ -947,20 +964,26 @@ jq -r --arg t "$T1" 'select(.timestamp >= $t and .agent.name == "nslab-wsl") | "
 ```
 
   Write three lines for your notes: the replay's alert count before and after, what an analyst can no longer see in the queue, and whether rule 100203 is finished.
-- **Expected:** logtest shows your Event 10 line ending at rule 100202, level 0, with no "Alert to be generated" line (the first Event 10 in the recording is `svchost.exe` opening `Explorer.EXE`). After the replay: the same recording now raises 1,384 alerts instead of 3,687, and rule 100201 still fires once.
-- **If it differs:** if Event 10 still alerts at level 3, the manager wasn't restarted or the new rules sit outside the `<group>` element. If the manager won't start, your XML is broken: `sudo tail /var/ossec/logs/ossec.log` on the VM names the line, and your `.orig` backup gets you running again.
+
+Expected: logtest shows your Event 10 line ending at rule 100202, level 0, with no "Alert to be generated" line (the first Event 10 in the recording is `svchost.exe` opening `Explorer.EXE`). After the replay: the same recording now raises 1,384 alerts instead of 3,687, and rule 100201 still fires once.
+
+If it differs: if Event 10 still alerts at level 3, the manager wasn't restarted or the new rules sit outside the `<group>` element. If the manager won't start, your XML is broken: `sudo tail /var/ossec/logs/ossec.log` on the VM names the line, and your `.orig` backup gets you running again.
 
 **Part 9: Save the queries**
 
-- **Purpose:** leave the searches where the next analyst, or you next month, can run them again. A search that lives only in your head has to be reinvented during the next incident.
-- **Do:** in the dashboard, run each of the five searches from Part 7 again and save it under a name that says what it finds (the disk icon at the left end of the search bar opens a Saved Queries panel with a "Save current query" button). Add a sixth, `rule.groups:replay and data.EventID:10`, named for what it shows about your tuning. Then write the same six into a plain file, `queries.txt`, in `~/m14lab/wazuh`: one line of description, one line of query, and the count it returned for the fifteen minutes after your seed. Keep `queries.txt`, your two rule groups and your three lines from Part 8; Mission 14 asks for them.
-- **Expected:** six saved queries in the dashboard and six entries in `queries.txt`. On the course's run, between the seed and the tuned replay, the six returned 1, 1, 2, 1, 7 and 2,322 alerts; after tuning, the sixth returned 19 for the second replay.
-- **If it differs:** if a search returns nothing, widen the time picker first; it's the most common reason. When you type `rule.level >= 7`, the dashboard may pop up a "Lucene syntax warning"; the course's run got that warning and the search still worked in DQL, returning the right alerts, so dismiss it. If the search is rejected outright, the bar is set to Lucene instead of DQL; switch it, or write `rule.level:>=7`. Saved queries live in the dashboard's own storage on the VM, so restoring a snapshot from before you saved them removes them: that's the reason for the file.
+Purpose: leave the searches where the next analyst, or you next month, can run them again. A search that lives only in your head has to be reinvented during the next incident.
+
+Do: in the dashboard, run each of the five searches from Part 7 again and save it under a name that says what it finds (the disk icon at the left end of the search bar opens a Saved Queries panel with a "Save current query" button). Add a sixth, `rule.groups:replay and data.EventID:10`, named for what it shows about your tuning. Then write the same six into a plain file, `queries.txt`, in `~/m14lab/wazuh`: one line of description, one line of query, and the count it returned for the fifteen minutes after your seed. Keep `queries.txt`, your two rule groups and your three lines from Part 8; Mission 14 asks for them.
+
+Expected: six saved queries in the dashboard and six entries in `queries.txt`. On the course's run, between the seed and the tuned replay, the six returned 1, 1, 2, 1, 7 and 2,322 alerts; after tuning, the sixth returned 19 for the second replay.
+
+If it differs: if a search returns nothing, widen the time picker first; it's the most common reason. When you type `rule.level >= 7`, the dashboard may pop up a "Lucene syntax warning"; the course's run got that warning and the search still worked in DQL, returning the right alerts, so dismiss it. If the search is rejected outright, the bar is set to Lucene instead of DQL; switch it, or write `rule.level:>=7`. Saved queries live in the dashboard's own storage on the VM, so restoring a snapshot from before you saved them removes them: that's the reason for the file.
 
 **Part 10: Add the Windows lab VM (if you have one)**
 
-- **Purpose:** see what a SIEM receives from a Windows endpoint with Sysmon, and practise separating two planted events from a noisy queue.
-- **Do:** this part needs the Windows lab VM on which you installed Sysmon in Lesson 14.1, and enough memory to run it beside the Wazuh VM (give it 4 GB). Skip it otherwise and read its answer. In an Administrator PowerShell window on that VM, check that it can reach the server, download the agent that matches your server's version, check its signature, install it, add the Sysmon log to what it collects, and start it. This installs a service that runs as SYSTEM: run it only on the lab VM.
+Purpose: see what a SIEM receives from a Windows endpoint with Sysmon, and practice separating two planted events from a noisy queue.
+
+Do: this part needs the Windows lab VM on which you installed Sysmon in [What to log and why](14-01_log-sources.md) (Lesson 14.1), and enough memory to run it beside the Wazuh VM (give it 4 GB). Skip it otherwise and read its answer. In an Administrator PowerShell window on that VM, check that it can reach the server, download the agent that matches your server's version, check its signature, install it, add the Sysmon log to what it collects, and start it. This installs a service that runs as SYSTEM: run it only on the lab VM.
 
 **Windows PowerShell**
 
@@ -1011,8 +1034,10 @@ powershell.exe -NoProfile -EncodedCommand $enc
 ```
 
   Find both in the dashboard (choose the agent `nslab-win`), then pull `alerts.json` again in WSL2 and print your Windows queue with the command from the worked example. For the three rules at the top of your own list, open one alert each and decide: true positive, false positive, or can't tell yet, with the field that decided it.
-- **Expected:** `net user` answers `The command completed successfully.` twice and PowerShell prints `northstar-seed`. In the course's run the account raised rule 60109 at level 8 (Windows events 4720 and 4722) and the encoded command raised rule 92057 at level 12. Your noisy rules will resemble the worked example's, with different counts.
-- **If it differs:** if `Test-NetConnection` prints `False`, the Windows VM can't reach the host-only network; a VM on VirtualBox's NAT adapter reached it in the course's run, and one on an internal network won't. If no Sysmon rule fires, check the `<localfile>` block and that the Sysmon64 service is running. If `net user` asks whether to continue because the password is longer than 14 characters, answer N and shorten the password; the first version of this script hung on that question.
+
+Expected: `net user` answers `The command completed successfully.` twice and PowerShell prints `northstar-seed`. In the course's run the account raised rule 60109 at level 8 (Windows events 4720 and 4722) and the encoded command raised rule 92057 at level 12. Your noisy rules will resemble the worked example's, with different counts.
+
+If it differs: if `Test-NetConnection` prints `False`, the Windows VM can't reach the host-only network; a VM on VirtualBox's NAT adapter reached it in the course's run, and one on an internal network won't. If no Sysmon rule fires, check the `<localfile>` block and that the Sysmon64 service is running. If `net user` asks whether to continue because the password is longer than 14 characters, answer N and shorten the password; the first version of this script hung on that question.
 
 ## Summary
 
@@ -1040,7 +1065,7 @@ powershell.exe -NoProfile -EncodedCommand $enc
 1. **EDR on ws07**, because it runs on the machine the attacker controlled; an attacker with administrator rights may try to stop or tamper with it. **NDR** would still have recorded the 1.9 GB upload, because it watches the network, not the host.
 2. **"How will your XDR collect, store and alert on sources outside your product family, and for how long?"** Northstar's firewall, portal export log (requirement B5) and backup server aren't endpoint, email or identity data from that vendor; if XDR can't ingest and retain them, Northstar still needs a SIEM or a log store for them.
 3. **Because a beacon is a pattern across many connections over time,** not a single event. A network sensor sees every connection and can notice the regular 300-second rhythm; this EDR reported only the first connection, and a sign-in log doesn't see connections at all. An EDR that records every connection could hold the same pattern, but finding it means analyzing timing across many records, which is what NDR is built to do.
-4. **Because no rule matches a single successful sign-in, and the meaning is in the sequence:** failures, then a success, from the same outside address within a short window. That needs a correlation rule across several events, the subject of Lesson 15.1.
+4. **Because no rule matches a single successful sign-in, and the meaning is in the sequence:** failures, then a success, from the same outside address within a short window. That needs a correlation rule across several events, the subject of *Searching and correlating events*.
 5. **The indexer** stores events and alerts and makes them searchable; **the server** receives agent data, decodes it, applies rules and manages agents; **the dashboard** is the web interface for searching, viewing alerts and managing the deployment.
 6. **Use the teaching rule engine and supplied events,** or a hosted lab if one is available to you, rather than squeezing an 8 GiB SIEM into an 8 GB laptop. Return to Wazuh when you have a machine (or a spare PC) that meets the requirements.
 7. **Its network traffic.** The sensor reads the domain controller's own Kerberos, NTLM, LDAP and replication traffic with deep packet inspection, and ETW as well. Audit policies decide which events Windows writes; they don't copy network traffic into any log, so a SIEM fed only from event logs never sees it.
@@ -1052,13 +1077,13 @@ powershell.exe -NoProfile -EncodedCommand $enc
 1. The real run printed only `Failed sign-ins`. The SOC would have seen a level-5 alert about failed sign-ins and nothing about the malicious attachment, the beacon or the 1.9 GB upload.
 2. The real run printed `10.20.30.71 dc01`. The analyst sees an address, not `ws07`, and no program or user for the network activity; they'd need the DHCP lease log to name the machine and EDR (or host forensics) to find `powershell.exe` and `rclone.exe`.
 3. The real run printed `4` (down from 5). You gain a quieter queue; you lose the earliest network hint, at 09:15:40, that ws07 was talking to a new destination. In a busy network that rule may still be worth keeping at a low level for searching, rather than alerting. Remember the teaching engine still printed the level 0 match; your `jq` filter removed it, which Wazuh does for you.
-4. Up to 09:16 the events show failed sign-ins and then a push-approved sign-in for jlee from 203.0.113.50, Outlook starting an encoded PowerShell on ws07, and that PowerShell connecting to 198.51.100.77, which NDR also saw as a first-time TLS destination. (a) **A real problem, with high confidence:** Office starting encoded PowerShell that connects straight out to a new destination is rarely innocent, and it follows a suspicious sign-in for the same user a minute earlier. (b) **Hand it on now;** waiting is what let the files leave at 09:52. Isolating ws07 with EDR is the responder's call under the organization's procedure, which Lesson 14.4 covers. (c) Any three of: the decoded PowerShell command and the process tree from EDR; proxy and DNS logs for `cdn-update.example` and 198.51.100.77, including whether other machines talk to it; jlee's recent sign-ins and sessions at the identity provider; the email that carried the attachment and who else received it. (d) A correlation rule for failed sign-ins followed by a success from the same outside address within a short window, which would have flagged 09:14:40; or a rule that raises the level when an endpoint alert follows a suspicious sign-in by the same user.
+4. Up to 09:16 the events show failed sign-ins and then a push-approved sign-in for Jordan from 203.0.113.50, Outlook starting an encoded PowerShell on ws07, and that PowerShell connecting to 198.51.100.77, which NDR also saw as a first-time TLS destination. (a) **A real problem, with high confidence:** Office starting encoded PowerShell that connects straight out to a new destination is rarely innocent, and it follows a suspicious sign-in for the same user a minute earlier. (b) **Hand it on now;** waiting is what let the files leave at 09:52. Isolating ws07 with EDR is the responder's call under the organization's procedure, which *Alert triage and the SOC workflow* covers. (c) Any three of: the decoded PowerShell command and the process tree from EDR; proxy and DNS logs for `cdn-update.example` and 198.51.100.77, including whether other machines talk to it; Jordan's recent sign-ins and sessions at the identity provider; the email that carried the attachment and who else received it. (d) A correlation rule for failed sign-ins followed by a success from the same outside address within a short window, which would have flagged 09:14:40; or a rule that raises the level when an endpoint alert follows a suspicious sign-in by the same user.
 5. The alerts should now name `ws07` where they named `10.20.30.71`, so the endpoint and network alerts point at one machine and one search finds both; compare with your captured output. The limit: a static table ignores lease times, so after an address moves to another machine it would pin alerts on the wrong one.
 6. A sound plan gives the Wazuh VM 4 CPU cores, 8 GB of RAM and 50 GB, still leaves the host enough memory for itself and one small agent VM, never runs every VM at full size at once, and takes the snapshot after the first clean start. On the course's 32 GB host the Wazuh VM (8 GB), WSL2 and a 4 GB Windows VM ran together with about 7 GB to spare. The course's server listed the agent as `ID: 002, Name: nslab-wsl, IP: any, Active`. The version pin mattered: the repository offered 4.14.10 and the server was 4.14.5. On an 8 GB laptop the plan is where you stop, and Parts 1 to 5 are your practice.
-7. The five planted events, as the course's run found them: rule 554, level 5, file added, `/opt/nslab/watched/payroll-q4.txt`; rule 5712, level 10, source address 203.0.113.77; rule 5902, level 8, user `nslab-seed`; rule 550, level 7, the same file changed; rule 100201, level 12, `payload.exe` setting the Event Log service's start type. Three things are worth noticing. Rule 5712 is a counting rule: the first seven journal lines each raised rule 5710 at level 5, the eighth raised 5712 instead, and the ninth was a 5710 again, which is `frequency`, `timeframe` and same source address doing what the teaching engine couldn't. The alert for rule 100201 carries two times: Wazuh's `timestamp` is when the server received the event (November 2026), and `data.UtcTime` is when it happened on the recorded machine (August 4, 2022). That is ingestion time and event time from Lesson 14.2, and a search by the dashboard's time picker uses the first. And the nine sshd lines were never logins: any local user can write a line that looks like sshd's with `logger`, so a single log line is evidence that something wrote it, not proof of what happened.
+7. The five planted events, as the course's run found them: rule 554, level 5, file added, `/opt/nslab/watched/payroll-q4.txt`; rule 5712, level 10, source address 203.0.113.77; rule 5902, level 8, user `nslab-seed`; rule 550, level 7, the same file changed; rule 100201, level 12, `payload.exe` setting the Event Log service's start type. Three things are worth noticing. Rule 5712 is a counting rule: the first seven journal lines each raised rule 5710 at level 5, the eighth raised 5712 instead, and the ninth was a 5710 again, which is `frequency`, `timeframe` and same source address doing what the teaching engine couldn't. The alert for rule 100201 carries two times: Wazuh's `timestamp` is when the server received the event (November 2026), and `data.UtcTime` is when it happened on the recorded machine (August 4, 2022). That is ingestion time and event time from [The collection pipeline](14-02_log-pipeline.md) (Lesson 14.2), and a search by the dashboard's time picker uses the first. And the nine sshd lines were never logins: any local user can write a line that looks like sshd's with `logger`, so a single log line is evidence that something wrote it, not proof of what happened.
 8. Before: 3,687 alerts from the replay, 2,322 of them Event 10. After: 1,384, of which 19 are rule 100203 and 1 is rule 100201. What you gave up: process-access events no longer appear as alerts at all, so a handle opened to any process other than `lsass.exe` is invisible in the queue. That's acceptable for a queue; if you needed those events for an investigation you would keep them searchable some other way and still not alert on them. Rule 100203 is not finished: all 19 of its alerts are `VBoxService.exe` (18, rights `0x1400`) and `svchost.exe` (1, rights `0x1000`), both ordinary on this recorded VM, and both rights values only allow querying information about the process. A next version would exclude those sources or alert only on rights that allow reading memory. Tuning is a loop: each pass leaves a smaller, better question.
 9. Six queries, each with a name, the query and a count. The course's counts for the window between the seed and the tuned replay were 1, 1, 2, 1, 7 and 2,322. Good names say what the search finds ("Password guessing run, rule 5712"), not how it's written. Your `queries.txt` is the copy that survives a snapshot restore.
-10. The course's run: rule 60109, level 8, for events 4720 (account created) and 4722 (account enabled), user `nslab-seed`; rule 60111 for its deletion; rule 92057, level 12, for the encoded command, whose `commandLine` field ends in the Base64 text. Decoding that text is how you'd learn it only printed a word. For the top of the queue, sound verdicts on the course's VM were: rule 92213 (level 15) false positive, because every file was PowerShell's own `__PSScriptPolicyTest` file; rule 61618 (level 12) can't tell from the rule alone, because it fires on `svchost.exe` started with ordinary service arguments and needs the parent process and command line read each time; rule 92057 (level 12) true positive for the rule, benign in fact, because you ran it. A true positive that is benign is still a different thing from a false positive, and Lesson 14.4 gives the two their own names.
+10. The course's run: rule 60109, level 8, for events 4720 (account created) and 4722 (account enabled), user `nslab-seed`; rule 60111 for its deletion; rule 92057, level 12, for the encoded command, whose `commandLine` field ends in the Base64 text. Decoding that text is how you'd learn it only printed a word. For the top of the queue, sound verdicts on the course's VM were: rule 92213 (level 15) false positive, because every file was PowerShell's own `__PSScriptPolicyTest` file; rule 61618 (level 12) can't tell from the rule alone, because it fires on `svchost.exe` started with ordinary service arguments and needs the parent process and command line read each time; rule 92057 (level 12) true positive for the rule, benign in fact, because you ran it. A true positive that is benign is still a different thing from a false positive, and *Alert triage and the SOC workflow* gives the two their own names.
 
 ## Sources and further reading
 
@@ -1069,7 +1094,7 @@ Sources and facts checked as of November 14, 2026.
 - Wazuh, [Virtual Machine (OVA)](https://documentation.wazuh.com/4.14/deployment-options/virtual-machine/virtual-machine.html) (4.14.10 on November 14, 2026): Amazon Linux 2023 with 4 CPU cores, 8 GB of RAM and 50 GB; the SHA512 checksum; the default accounts `wazuh-user` and `admin` and the warning that every copy shares them; the bridged adapter; the VMSVGA and "Hardware Clock in UTC Time" settings.
 - Wazuh, [Installing Wazuh agents on Linux endpoints](https://documentation.wazuh.com/4.14/installation-guide/wazuh-agent/wazuh-agent-package-linux.html): the signing key and APT repository, `WAZUH_MANAGER`, the rule that the server must be the same version as the agent or newer, and disabling the repository after the install.
 - Wazuh, [Custom rules](https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/custom.html): `local_rules.xml`, IDs 100000 to 120000 for custom rules, rules in the ruleset folder being overwritten on upgrade, `wazuh-logtest`, and restarting the manager.
-- OTRF, [Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT license): the recording replayed in Try it, described in Lesson 14.1.
+- OTRF, [Security-Datasets](https://github.com/OTRF/Security-Datasets) (MIT license): the recording replayed in Try it, described in [What to log and why](14-01_log-sources.md) (Lesson 14.1).
 - Wazuh, [Wazuh agent installation](https://documentation.wazuh.com/4.14/installation-guide/wazuh-agent/index.html): in the dashboard, Agents management > Summary, then "Deploy new agent", walks you through installing and enrolling an agent.
 - Wazuh, [Rules classification](https://documentation.wazuh.com/4.14/user-manual/ruleset/rules/rules-classification.html): rule levels from 0 to 16; level 0 is ignored; level 15, "Severe attack", is described as having "No chances of false positives"; the default alert threshold is `log_alert_level` 3.
 - Wazuh, [Rules (ruleset XML syntax)](https://documentation.wazuh.com/4.14/user-manual/ruleset/ruleset-xml-syntax/rules.html): rules compare decoded fields; `frequency`, `timeframe` and `same_srcip` for rules that count matches over time.

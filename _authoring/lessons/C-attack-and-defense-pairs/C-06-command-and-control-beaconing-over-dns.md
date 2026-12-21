@@ -20,7 +20,7 @@ verified: 2026-11-27
 
 ## Why this matters
 
-Malware that has landed on a machine needs to hear from its operator. Lesson 6.6 named the regular check-in, beaconing, as an anomaly worth knowing: malware contacting its operator at regular intervals, each check-in harmless on its own. Lesson 26.3 measured a beacon and its jitter in a connection log. MITRE ATT&CK files the channel under Application Layer Protocol, T1071, with DNS as its own sub-technique, T1071.004. Its description gives the reasons DNS is attractive: the protocol is very common, it may be allowed even before network authentication, and commands and often their results can be embedded in the traffic between client and server.
+Malware that has landed on a machine needs to hear from its operator. [Intrusion detection and prevention](lesson:ids-ips) named the regular check-in, beaconing, as an anomaly worth knowing: malware contacting its operator at regular intervals, each check-in harmless on its own. [Malware behaviors](lesson:malware-behaviors) measured a beacon and its jitter in a connection log. MITRE ATT&CK files the channel under Application Layer Protocol, T1071, with DNS as its own sub-technique, T1071.004. Its description gives the reasons DNS is attractive: the protocol is very common, it may be allowed even before network authentication, and commands and often their results can be embedded in the traffic between client and server.
 
 This lesson runs a DNS beacon as a pair. An ordinary user starts an Atomic Red Team test that asks for a fresh random name under one domain every 30 seconds or so. The lab domain controller, which is every workstation's resolver, forwards those queries to a Kali VM standing in for the attacker's name server. You see what the attacker receives and what the defender's logs hold, measure how regular the beacon is on both the endpoint and the wire, write a detection, and add a policy on the resolver that refuses the domain. Then you check that the infected host is still visible after the channel is cut.
 
@@ -30,15 +30,15 @@ The domain is `northstar-c2.test`. RFC 6761 reserves names under `.test` for pri
 
 This lesson builds on these:
 
-- How an intrusion moves from foothold to impact and where command and control sits, from [From foothold to impact](lesson:attack-progression) (Lesson 12.6).
-- Beaconing as a malware behavior and what it looks like on the network, from [Malware behaviors](lesson:malware-behaviors) (Lesson 26.3).
-- Recursive resolvers, forwarders, record types and response codes such as `NXDOMAIN`, from [DNS](lesson:dns) (Lesson 5.1).
-- Zeek, its `dns.log`, and anomaly-based detection of regular beaconing, from [Intrusion detection and prevention](lesson:ids-ips) (Lesson 6.6).
-- Atomic Red Team and the rules for running tests safely, from [Testing detections with adversary emulation](lesson:adversary-emulation) (Lesson 15.5).
+- How an intrusion moves from foothold to impact and where command and control sits, from [From foothold to impact](lesson:attack-progression).
+- Beaconing as a malware behavior and what it looks like on the network, from [Malware behaviors](lesson:malware-behaviors).
+- Recursive resolvers, forwarders, record types and response codes such as `NXDOMAIN`, from [DNS](lesson:dns).
+- Zeek, its `dns.log`, and anomaly-based detection of regular beaconing, from [Intrusion detection and prevention](lesson:ids-ips).
+- Atomic Red Team and the rules for running tests safely, from [Testing detections with adversary emulation](lesson:adversary-emulation).
 
-To run the lab yourself you need the lab domain from Mission 11 (the domain controller and the Windows 11 VM joined to it, with an ordinary user), Sysmon in the Windows VM with the configuration from Lesson 14.1, Invoke-AtomicRedTeam installed as Lesson 15.5 shows, a Linux VM on the same host-only network to play the attacker's name server, Zeek in WSL from Lesson 6.6, and powered-off snapshots of all three. The domain controller is an unactivated evaluation that shuts itself down after an hour of running (Lesson C.4 explains why), so start it last and fit its part into the hour. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
+To run the lab yourself you need the lab domain from Mission 11 (the domain controller and the Windows 11 VM joined to it, with an ordinary user), Sysmon in the Windows VM with the configuration from [What to log and why](lesson:log-sources), Invoke-AtomicRedTeam installed as [Testing detections with adversary emulation](lesson:adversary-emulation) shows, a Linux VM on the same host-only network to play the attacker's name server, Zeek in WSL from [Intrusion detection and prevention](lesson:ids-ips), and powered-off snapshots of all three. The domain controller is an unactivated evaluation that shuts itself down after an hour of running ([Kerberoasting end to end](lesson:kerberoasting-end-to-end) explains why), so start it last and fit its part into the hour. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
 
-If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Lesson C.7, Before you start) has the command and what it costs.
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
@@ -51,11 +51,11 @@ If you switched the Windows hypervisor off to speed up VirtualBox, switch it bac
 
 ### The problem
 
-Northstar blocks most outbound traffic at the firewall, and after Lesson C.5 its laptops may only talk to the domain controllers. A threat report says a malware family the SOC has seen before talks to its operator over DNS. The security lead asks: would that get past our egress rules, and where would we see it?
+Northstar blocks most outbound traffic at the firewall, and after [Data staging and exfiltration](lesson:data-staging-and-exfiltration) its laptops may only talk to the domain controllers. A threat report says a malware family the SOC has seen before talks to its operator over DNS. The security lead asks: would that get past our egress rules, and where would we see it?
 
 ### How a DNS beacon reaches its operator
 
-A workstation never asks the internet directly. It sends every query to its resolver, here the domain controller, and the resolver either answers from a zone it holds or finds the server responsible for the name and asks it. Whoever controls a domain controls the name server that receives those questions. A beacon exploits exactly that: the implant asks for a name under the attacker's domain, every query travels through the company's resolver to the attacker's name server, and the answer can carry instructions back. Putting a random label in front of the domain each time stops the resolver from answering from its cache, so every check-in really reaches the attacker. Egress rules on the workstation, like Lesson C.5's, don't help: the workstation only ever talks to its own resolver.
+A workstation never asks the internet directly. It sends every query to its resolver, here the domain controller, and the resolver either answers from a zone it holds or finds the server responsible for the name and asks it. Whoever controls a domain controls the name server that receives those questions. A beacon exploits exactly that: the implant asks for a name under the attacker's domain, every query travels through the company's resolver to the attacker's name server, and the answer can carry instructions back. Putting a random label in front of the domain each time stops the resolver from answering from its cache, so every check-in really reaches the attacker. Egress rules on the workstation, like [Data staging and exfiltration](lesson:data-staging-and-exfiltration)'s, don't help: the workstation only ever talks to its own resolver.
 
 In the lab the internet's delegation is replaced with a **conditional forwarder**: a setting on a Windows DNS server that sends every query for one domain to a named server. Microsoft's `Add-DnsServerConditionalForwarderZone` creates one. Pointed at the Kali VM, it plays the part of the attacker's domain being registered on the internet.
 
@@ -79,7 +79,7 @@ MasterServers  : 192.168.56.20
 IsDsIntegrated : False
 ```
 
-On the Kali VM, the attacker only listens, with `sudo tcpdump -n -l -i any udp port 53`, and never answers. On the Windows VM, as `NSLAB\jlee` (medium integrity, no administrator groups), whose DNS server is `192.168.56.10`, with Lesson C.5's default-deny egress policy still in force:
+On the Kali VM, the attacker only listens, with `sudo tcpdump -n -l -i any udp port 53`, and never answers. On the Windows VM, as `NSLAB\jlee` (medium integrity, no administrator groups), whose DNS server is `192.168.56.10`, with [Data staging and exfiltration](lesson:data-staging-and-exfiltration)'s default-deny egress policy still in force:
 
 **Windows PowerShell**
 
@@ -144,7 +144,7 @@ So the defender has the client's address and the process on the endpoint, and th
 
 ### Check your understanding
 
-1. Lesson C.5's egress policy only lets the laptop reach the domain controller. Why didn't it stop this beacon?
+1. [Data staging and exfiltration](lesson:data-staging-and-exfiltration)'s egress policy only lets the laptop reach the domain controller. Why didn't it stop this beacon?
 2. Every query Kali received came from `192.168.56.10`. What does that mean for the attacker, and for a defender who only had the resolver's forwarding logs?
 3. The test was told 30 seconds with 20% jitter, yet the mean gap was 33.9 seconds and the CV 0.09. Explain both numbers.
 
@@ -220,7 +220,7 @@ On a real network this would be the threat-intelligence feed or the SOC's blockl
 
 ### Worked example: the beacon again, and what is still visible
 
-As jlee, one direct lookup and then a 2-minute beacon:
+As `jlee`, one direct lookup and then a 2-minute beacon:
 
 **Windows PowerShell**
 
@@ -268,7 +268,7 @@ The cleanup removed the policy and the forwarder (`Remove-DnsServerQueryResoluti
 
 ## Try it
 
-This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with Python 3, `jq` (from Lesson 12.5) and `awk` in `~/mClab/beacon`, on records copied from this lesson's run plus a few made-up ones. Part 3 is optional and needs the lab domain and a Linux VM.
+This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with Python 3, `jq` (from [Malware types](lesson:malware-types)) and `awk` in `~/mClab/beacon`, on records copied from this lesson's run plus a few made-up ones. Part 3 is optional and needs the lab domain and a Linux VM.
 
 **Part 1: Score a beacon among ordinary lookups**
 

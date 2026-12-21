@@ -1,6 +1,6 @@
 # Lesson 10.4: Authorization models
 
-Module 10: Identity and access · about 115 minutes · status: published · facts checked 2026-10-30
+Module 10: Identity and access · about 115 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -47,7 +47,7 @@ Roles hold permissions, users hold roles, and a request is allowed if any of the
 
 RBAC decides on identity and role alone. But often the decision should also depend on the situation. **Attribute-based access control (ABAC)** makes the decision from attributes of the user, the resource, the action and the context (time, network, device, data sensitivity), evaluated by a rule. ABAC can express things RBAC can't: "an admin may manage users, but only from the internal network and only during business hours."
 
-A third model is common inside large applications. Relationship-based access control (ReBAC) decides from the relationship between a user and one specific object, such as "jlee is an editor of this folder, and this report is in that folder." Google's Zanzibar system, described in a 2019 USENIX paper, is the best-known example: it stores access control lists for hundreds of Google services and answers millions of authorization requests per second.
+A third model is common inside large applications. Relationship-based access control (ReBAC) decides from the relationship between a user and one specific object, such as "`jlee` is an editor of this folder, and this report is in that folder." Google's Zanzibar system, described in a 2019 USENIX paper, is the best-known example: it stores access control lists for hundreds of Google services and answers millions of authorization requests per second.
 
 The picture shows both models with the users, roles and contexts of the worked example that follows.
 
@@ -93,7 +93,7 @@ mchen   user:manage   -> False
 
 How the code works: `ROLE_PERMS` is a dictionary whose values are sets of permission strings, and `USER_ROLES` is a dictionary whose values are lists of role names. `rbac_allows` walks the user's roles and asks of each one whether its set contains the permission; `any(...)` returns True as soon as one role says yes, and False if none does. The `.get(key, default)` calls return an empty list or an empty set when a user or role isn't in the table, so an unknown user or a misspelled role gets False instead of a crash. That's deny by default: access is refused unless a rule explicitly grants it. The OWASP Authorization Cheat Sheet lists it as a core rule, alongside checking permissions on every request. In the print line, `{u:7}` and `{p:13}` pad the user name to 7 characters and the permission to 13, so the arrows line up.
 
-Pure role logic: jdoe (admin) may manage users, the others may not. Now layer ABAC on top in `abac.py`, so the sensitive `user:manage` action also checks context. It reuses `rbac_allows` from `authz.py` and asks the same question for jdoe from three contexts:
+Pure role logic: Joe Doe (`jdoe`) (admin) may manage users, the others may not. Now layer ABAC on top in `abac.py`, so the sensitive `user:manage` action also checks context. It reuses `rbac_allows` from `authz.py` and asks the same question for Joe from three contexts:
 
 **Linux**
 
@@ -194,7 +194,7 @@ medium   low     write  deny           allow
 medium   high    write  allow          deny
 ```
 
-The first two groups print the same four grants, sliced differently, and each slice answers a different question easily. "Who can read q4-report?" is one lookup in its ACL; with capability lists you'd have to search every subject. "What can jlee reach?" is one lookup in jlee's capability list; with ACLs you'd have to search every object. That's why the choice matters for security work: an access review of a sensitive file wants ACLs, while revoking everything a departing user holds wants capabilities. Capabilities have one more catch. Because holding one is enough, a capability that's copied or stolen works for the thief, and taking one back means finding every copy, which is one reason access tokens are kept short-lived.
+The first two groups print the same four grants, sliced differently, and each slice answers a different question easily. "Who can read q4-report?" is one lookup in its ACL; with capability lists you'd have to search every subject. "What can Jordan Lee (`jlee`) reach?" is one lookup in Jordan's capability list; with ACLs you'd have to search every object. That's why the choice matters for security work: an access review of a sensitive file wants ACLs, while revoking everything a departing user holds wants capabilities. Capabilities have one more catch. Because holding one is enough, a capability that's copied or stolen works for the thief, and taking one back means finding every copy, which is one reason access tokens are kept short-lived.
 
 ### Multilevel models: Bell-LaPadula and Biba
 
@@ -215,7 +215,7 @@ The last four lines of the output put a medium-level subject against a high and 
 ### Check your understanding
 
 1. A team grants permissions to each user directly. Explain to them why granting to roles makes a growing system easier to manage and audit.
-2. In the worked example, jdoe is denied `user:manage` at 23:00 from the internal network. RBAC said yes; what overrode it, and what kind of model is that?
+2. In the worked example, Joe is denied `user:manage` at 23:00 from the internal network. RBAC said yes; what overrode it, and what kind of model is that?
 3. Give one access rule that RBAC alone cannot express but ABAC can, and name the attribute it depends on.
 
 ## Least privilege and emergency access
@@ -232,11 +232,11 @@ Its enemy is **privilege creep**: the slow accumulation of access as people chan
 
 ### Break-glass emergency access
 
-Least privilege means most people can't do most things most of the time, which is correct, and occasionally a problem. **Break-glass access** (emergency access) is a deliberate emergency path around normal access controls, named for the glass you break to reach a fire alarm. It takes two forms. One is a few sealed emergency accounts that exist permanently but are never used day to day: their credentials are locked away, and every sign-in alerts security. Microsoft, for example, recommends two or more such accounts for an organization's Entra ID tenant (Microsoft's cloud identity service). Its guidance says they should be cloud-only accounts, not synchronized from an on-premises directory, with the Global Administrator role assigned permanently. They're excluded from the conditional access policies that could block or restrict their sign-in (rules that judge each sign-in by its context; Lesson 10.7 covers them), and they use phishing-resistant sign-in, a FIDO2 passkey or certificate-based authentication, kept off any employee's personal phone. Every use raises an alert, and the accounts are tested at least every 90 days, so they work when everything else fails. The other form is time-boxed emergency elevation of a normal account, like the example below (Lesson 10.7 calls the general idea just-in-time access). Both must be rare, justified and loudly logged, so each use is visible and reviewable afterward.
+Least privilege means most people can't do most things most of the time, which is correct, and occasionally a problem. **Break-glass access** (emergency access) is a deliberate emergency path around normal access controls, named for the glass you break to reach a fire alarm. It takes two forms. One is a few sealed emergency accounts that exist permanently but are never used day to day: their credentials are locked away, and every sign-in alerts security. Microsoft, for example, recommends two or more such accounts for an organization's Entra ID tenant (Microsoft's cloud identity service). Its guidance says they should be cloud-only accounts, not synchronized from an on-premises directory, with the Global Administrator role assigned permanently. They're excluded from the conditional access policies that could block or restrict their sign-in (rules that judge each sign-in by its context; *Privileged and conditional access* covers them), and they use phishing-resistant sign-in, a FIDO2 passkey or certificate-based authentication, kept off any employee's personal phone. Every use raises an alert, and the accounts are tested at least every 90 days, so they work when everything else fails. The other form is time-boxed emergency elevation of a normal account, like the example below (*Privileged and conditional access* calls the general idea just-in-time access). Both must be rare, justified and loudly logged, so each use is visible and reviewable afterward.
 
 ### Worked example: a logged, time-boxed break-glass grant
 
-Here jlee is an analyst with no `user:manage` permission. During an incident, with the admin unreachable, jlee is granted emergency access tied to an incident ticket, for one hour, with a loud accounting record. `may` combines the normal role check with the emergency grant:
+Here Jordan is an analyst with no `user:manage` permission. During an incident, with the admin unreachable, Jordan is granted emergency access tied to an incident ticket, for one hour, with a loud accounting record. `may` combines the normal role check with the emergency grant:
 
 **Linux**
 
@@ -283,7 +283,7 @@ after TTL (1h+): jlee may user:manage? False
 
 How the code works: the times are plain integers on a lab clock, counted in seconds like Unix time (1793360000 is a moment on October 30, 2026), and they're passed in rather than read from the real clock, so every run prints the same thing. `ttl=3600` is a default argument: if the caller doesn't pass `ttl`, the grant lasts 3,600 seconds, one hour, so `expires` is 1793360000 + 3600 = 1793363600. `GRANTS` is a dictionary at module level that holds at most one grant per user; a second grant for the same user replaces the first. `emergency_allows` is True only if there's a grant, it's for this permission, and `now < g["expires"]`. The `g and ...` part stops at `g` when there's no grant (`None`), and `bool(...)` turns that into False. Because the check uses `<`, access is already gone at exactly the expiry second. `may` joins the two checks with `or`: the normal role check, or else the emergency grant. The three test times are the grant moment, 600 seconds (10 minutes) later and 3,700 seconds (1 hour 1 minute 40 seconds) later.
 
-Read the three results. Before the grant, least privilege holds: jlee can't manage users. The grant produces an immediate, detailed accounting record naming the user, the permission, the incident ticket and an alert to on-call and security, so nobody grants themselves quiet emergency power. During the window jlee can act. After the one-hour time-box, access lapses automatically with no cleanup step to forget. Notice what this script doesn't log: `may` prints nothing when jlee actually uses the grant, and nothing records the expiry. That's a teaching shortcut. A real system also logs every action taken under an emergency grant and alerts on each use of an emergency account, as Microsoft's guidance asks, so the grant and everything done with it can be reviewed afterward. That visibility plus the time limit is what keeps the emergency path from becoming a backdoor around least privilege.
+Read the three results. Before the grant, least privilege holds: Jordan can't manage users. The grant produces an immediate, detailed accounting record naming the user, the permission, the incident ticket and an alert to on-call and security, so nobody grants themselves quiet emergency power. During the window Jordan can act. After the one-hour time-box, access lapses automatically with no cleanup step to forget. Notice what this script doesn't log: `may` prints nothing when Jordan actually uses the grant, and nothing records the expiry. That's a teaching shortcut. A real system also logs every action taken under an emergency grant and alerts on each use of an emergency account, as Microsoft's guidance asks, so the grant and everything done with it can be reviewed afterward. That visibility plus the time limit is what keeps the emergency path from becoming a backdoor around least privilege.
 
 ### Check your understanding
 
@@ -311,7 +311,7 @@ This takes about 45 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab
 
 Purpose: see how one role change grants a permission, with no per-user grant.
 
-Do: add a permission `payment:approve` in a new role `finance`, and give jdoe that role too. Who can approve payments now? One way to do it:
+Do: add a permission `payment:approve` in a new role `finance`, and give Joe that role too. Who can approve payments now? One way to do it:
 
 **Linux**
 
@@ -337,13 +337,13 @@ jdoe    payment:approve -> True
 mchen   payment:approve -> False
 ```
 
-Expected: jdoe is `True`, jlee and mchen are `False`. The two assignment lines change the dictionaries imported from `authz.py` in memory: `ROLE_PERMS["finance"] = ...` adds a key, and `.append("finance")` adds to jdoe's existing list in place. Because `rbac_allows` reads those same dictionaries, it sees the change for the rest of this run. Nothing is written back to `authz.py`, so the next script starts from the original tables, which is why the later parts repeat the change.
+Expected: Joe is `True`, Jordan and Mei Chen (`mchen`) are `False`. The two assignment lines change the dictionaries imported from `authz.py` in memory: `ROLE_PERMS["finance"] = ...` adds a key, and `.append("finance")` adds to Joe's existing list in place. Because `rbac_allows` reads those same dictionaries, it sees the change for the rest of this run. Nothing is written back to `authz.py`, so the next script starts from the original tables, which is why the later parts repeat the change.
 
-If it differs: `ModuleNotFoundError: No module named 'authz'` means you're not in `~/m10lab/authorization` or `authz.py` is missing. If jdoe shows `False`, check that both assignment lines are in the file.
+If it differs: `ModuleNotFoundError: No module named 'authz'` means you're not in `~/m10lab/authorization` or `authz.py` is missing. If Joe shows `False`, check that both assignment lines are in the file.
 
 **Part 2: list effective permissions and catch a separation-of-duties conflict.**
 
-Purpose: practice least privilege and spot privilege creep. jdoe now holds admin and finance, so one person can both manage user accounts and approve payments. That's exactly what separation of duties forbids: whoever can create accounts could create one and then approve a payment to it.
+Purpose: practice least privilege and spot privilege creep. Joe now holds admin and finance, so one person can both manage user accounts and approve payments. That's exactly what separation of duties forbids: whoever can create accounts could create one and then approve a payment to it.
 
 Do: save and run `perms.py`, which prints each user's effective permissions (the union of all their roles' permissions) and flags anyone who holds both halves of the conflicting pair.
 
@@ -385,9 +385,9 @@ mchen   ['report:read'] ok
 
 `perms.update(...)` adds every item of one set to another, `CONFLICT.issubset(perms)` is True when every item of `CONFLICT` is in `perms`, and `sorted(...)` puts users and permissions in a fixed order so the output is the same on every run.
 
-Expected: one line per user, in alphabetical order. jdoe's line lists `payment:approve`, `report:read` and `user:manage` and ends in `SOD CONFLICT`; the other two end in `ok`. Then decide how you'd fix it: move one of the two duties to a different person, or give jdoe the finance role only while they no longer hold admin.
+Expected: one line per user, in alphabetical order. Joe's line lists `payment:approve`, `report:read` and `user:manage` and ends in `SOD CONFLICT`; the other two end in `ok`. Then decide how you'd fix it: move one of the two duties to a different person, or give Joe the finance role only while he no longer holds admin.
 
-If it differs: if nobody is flagged, check the two assignment lines at the top. If jdoe's line lacks `payment:approve`, the finance lines didn't run; if it lacks `user:manage`, your `authz.py` differs from the worked example, so rerun that block to restore it.
+If it differs: if nobody is flagged, check the two assignment lines at the top. If `jdoe`'s line lacks `payment:approve`, the finance lines didn't run; if it lacks `user:manage`, your `authz.py` differs from the worked example, so rerun that block to restore it.
 
 **Part 3: guard payments by network.**
 
@@ -435,7 +435,7 @@ If it differs: `ModuleNotFoundError: No module named 'abac'` means `abac.py` is 
 
 Purpose: know which second an emergency grant ends on, because an off-by-one in an expiry check either cuts access early or leaves it open a second too long.
 
-Do: grant jlee the usual one-hour emergency access, then ask one second before the expiry and at the expiry second itself.
+Do: grant Jordan the usual one-hour emergency access, then ask one second before the expiry and at the expiry second itself.
 
 **Linux**
 
@@ -520,7 +520,7 @@ during: jlee may user:manage? True
 after early revoke: jlee may user:manage? False
 ```
 
-Expected: a `break_glass_refused` record and `False` for the self-approval, then `break_glass_approved` and `break_glass_granted` records, `True` during the window, a `break_glass_ended` record at `1793360900` and `False` after the early revoke. `GRANTS.pop(user, None)` removes jlee's grant and returns it, or `None` if there wasn't one. This script has no `if __name__ == "__main__":` guard, so importing it from another file would run all of it; Part 6 doesn't import it for that reason.
+Expected: a `break_glass_refused` record and `False` for the self-approval, then `break_glass_approved` and `break_glass_granted` records, `True` during the window, a `break_glass_ended` record at `1793360900` and `False` after the early revoke. `GRANTS.pop(user, None)` removes Jordan's grant and returns it, or `None` if there wasn't one. This script has no `if __name__ == "__main__":` guard, so importing it from another file would run all of it; Part 6 doesn't import it for that reason.
 
 If it differs: `ImportError` naming `GRANTS`, `break_glass` or `may` means your `breakglass.py` differs from the worked example; rerun that block.
 
@@ -574,9 +574,9 @@ approver=nobody: jlee may user:manage? False
 approver=jdoe: jlee may user:manage? True
 ```
 
-Expected: refused records and `False` for jlee (self-approval), mchen (a contractor without `user:manage`) and nobody (an unknown user, denied by default), then approved and granted records and `True` for jdoe, the admin.
+Expected: refused records and `False` for Jordan (self-approval), Mei (a contractor without `user:manage`) and nobody (an unknown user, denied by default), then approved and granted records and `True` for Joe, the admin.
 
-If it differs: if mchen or nobody is approved, check the `not rbac_allows(approver, perm)` condition. If jdoe is refused, check that `authz.py` still gives jdoe the admin role.
+If it differs: if Mei or nobody is approved, check the `not rbac_allows(approver, perm)` condition. If Joe is refused, check that `authz.py` still gives Joe the admin role.
 
 **Part 7: think about the alert.**
 
@@ -623,12 +623,12 @@ If it differs: if you can't say what's wrong, reread the paragraph after the bre
 
 **Try it answers.**
 
-- Part 1: the run printed `jdoe    payment:approve -> True` and `False` for jlee and mchen. Adding the permission to a role, and the role to jdoe, was enough; no per-user grant was needed. The change lived only in memory for that run.
-- Part 2: jdoe is the only user flagged `SOD CONFLICT`, because admin plus finance gives one person both `user:manage` and `payment:approve`. That's privilege creep producing a separation-of-duties violation. Fix it by splitting the duties between two people, or by removing admin when jdoe takes on finance; a periodic review of effective permissions is how you'd catch it in a real organization.
+- Part 1: the run printed `jdoe    payment:approve -> True` and `False` for Jordan and Mei. Adding the permission to a role, and the role to Joe, was enough; no per-user grant was needed. The change lived only in memory for that run.
+- Part 2: Joe is the only user flagged `SOD CONFLICT`, because admin plus finance gives one person both `user:manage` and `payment:approve`. That's privilege creep producing a separation-of-duties violation. Fix it by splitting the duties between two people, or by removing admin when Joe takes on finance; a periodic review of effective permissions is how you'd catch it in a real organization.
 - Part 3: the run printed `True (allowed)` at hour 23 on the internal network and `False (payment:approve denied off the internal network)` off it. The new rule looks only at the network, so the hour no longer matters for payments.
 - Part 4: `now+3599` is `True` and `now+3600` is `False`. The check `now < expires` ends access at the expiry second; with `<=` it would last one second longer. Decide the boundary on purpose and test it.
-- Part 5: the run printed a `break_glass_refused` record and `self-approved: jlee may user:manage? False`, then a `break_glass_approved` record naming jdoe, `during: jlee may user:manage? True`, a `break_glass_ended` record at `1793360900` and `after early revoke: jlee may user:manage? False`. A second person and an early end shrink who can open the emergency path and how long it stays open, and each step leaves its own record.
-- Part 6: jlee, mchen and nobody are refused and only jdoe's approval opens the grant. The Part 5 rule checked only that the approver was a different name; requiring the approver to hold the permission (and, in a real system, to sign in and be logged as the approver) is what makes two-person approval mean something.
+- Part 5: the run printed a `break_glass_refused` record and `self-approved: jlee may user:manage? False`, then a `break_glass_approved` record naming Joe, `during: jlee may user:manage? True`, a `break_glass_ended` record at `1793360900` and `after early revoke: jlee may user:manage? False`. A second person and an early end shrink who can open the emergency path and how long it stays open, and each step leaves its own record.
+- Part 6: Jordan, Mei and nobody are refused and only Joe's approval opens the grant. The Part 5 rule checked only that the approver was a different name; requiring the approver to hold the permission (and, in a real system, to sign in and be logged as the approver) is what makes two-person approval mean something.
 - Part 7: an alert that only lands in a file nobody watches is no alert, so emergency access could be misused for the whole hour before anyone notices. Send it where people act on it in real time (a page to on-call, a ticket for security), review every grant afterward, and keep the second-person approval from Parts 5 and 6, so the exception is seen as it happens, not just after the fact.
 
 ## Sources and further reading

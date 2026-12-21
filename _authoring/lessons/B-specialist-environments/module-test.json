@@ -29,7 +29,7 @@
     },
     {
       "type": "choice",
-      "prompt": "relay-1 refused the office's write. What proves no office-zone write reached the PLC?",
+      "prompt": "The host `relay-1` refused the office's write. What proves no office-zone write reached the PLC?",
       "options": [
         "The HMI showing the setpoints unchanged",
         "The relay's own log of what it refused",
@@ -76,7 +76,7 @@
         "Check the key's documented default, and set it explicitly"
       ],
       "answer": 3,
-      "explanation": "allowUIAppInstallation is true unless set.",
+      "explanation": "`allowUIAppInstallation` is true unless set.",
       "lesson": "mobile-and-macos"
     },
     {
@@ -146,7 +146,7 @@
     },
     {
       "type": "choice",
-      "prompt": "v2 has zero SPOFs, but two channels share carrier-b. When does that matter?",
+      "prompt": "`v2` has zero SPOFs, but two channels share carrier-b. When does that matter?",
       "options": [
         "When carrier B fails together with carrier A or the duct",
         "When carrier B alone fails, which stops both channels",
@@ -232,7 +232,7 @@
         "Suricata drops an alert unless two different rules match the same write"
       ],
       "answer": 1,
-      "explanation": "ews-1's dangerous -50.0 in Part 2 got only an audit record.",
+      "explanation": "`ews-1`'s dangerous -50.0 in Part 2 got only an audit record.",
       "lesson": "fab-security"
     }
   ]

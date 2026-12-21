@@ -21,7 +21,9 @@ SOURCES:
 - run files in reviews\phase6-s26-backup\staged\run; GUI captures in reviews\phase6-s25-backup\gui
 FOR OWNER:
 none
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 M26-HASH 2026-12-17: this lesson changed after its sign-off (FIXES above); Owner's yes for Module 26 (2026-12-17); status reviewed until a release ships it.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
-OWNER: yes 2026-12-17
+OWNER: yes 2026-12-21

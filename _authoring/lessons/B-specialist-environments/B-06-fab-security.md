@@ -42,7 +42,7 @@ Every site, asset, address and setpoint in the labs is FAKE. The incident, the s
 
 ### The problem
 
-Lesson B.1 secured one small site with one controller that Northstar owned. A chip factory breaks three of that lesson's quiet assumptions. The owner doesn't control the software on most of its machines. Outsiders work on those machines every week. And the most valuable thing in the building is information, so confidentiality matters as much as keeping the process running.
+[OT and industrial control systems](lesson:ot-ics) secured one small site with one controller that Northstar owned. A chip factory breaks three of that lesson's quiet assumptions. The owner doesn't control the software on most of its machines. Outsiders work on those machines every week. And the most valuable thing in the building is information, so confidentiality matters as much as keeping the process running.
 
 ### What a fab is, and where its systems sit
 
@@ -50,9 +50,9 @@ A **fab** (short for fabrication plant) is a factory that builds integrated circ
 
 The exact settings a tool uses for one step, such as gas flows, pressures, temperatures, power and timing, are stored as a **recipe**. Recipes are years of engineering work, and a wrong value in one can ruin every wafer that passes through.
 
-The **manufacturing execution system (MES)** is the factory's central software for production: it tracks every lot of wafers, decides which tool each lot goes to next, and tells the tool which recipe to run. The MES and its related servers talk to tools in the industry's own protocol family, **SECS/GEM**: SECS-II (SEMI E5) defines the messages, GEM (SEMI E30) defines how a tool must behave, and HSMS (SEMI E37) carries the messages over TCP/IP. Those standards are sold by SEMI and this course hasn't read them. SEMI's own 2025 proposal for a Secure-HSMS standard (document 7428) says HSMS does not support authentication and has no features for secure communication, so plan as you did for Modbus in Lesson B.1: the network decides who may talk to a tool.
+The **manufacturing execution system (MES)** is the factory's central software for production: it tracks every lot of wafers, decides which tool each lot goes to next, and tells the tool which recipe to run. The MES and its related servers talk to tools in the industry's own protocol family, **SECS/GEM**: SECS-II (SEMI E5) defines the messages, GEM (SEMI E30) defines how a tool must behave, and HSMS (SEMI E37) carries the messages over TCP/IP. Those standards are sold by SEMI and this course hasn't read them. SEMI's own 2025 proposal for a Secure-HSMS standard (document 7428) says HSMS does not support authentication and has no features for secure communication, so plan as you did for Modbus in [OT and industrial control systems](lesson:ot-ics): the network decides who may talk to a tool.
 
-Here is one way to lay a fab on the Purdue levels from Lesson B.1. Real sites differ in detail.
+Here is one way to lay a fab on the Purdue levels from [OT and industrial control systems](lesson:ot-ics). Real sites differ in detail.
 
 | Level | In a fab | Who usually controls the software |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ Here is one way to lay a fab on the Purdue levels from Lesson B.1. Real sites di
 | 1 | Controllers inside the tool; PLCs for facility systems such as chillers, pumps, gas and exhaust | The tool vendor; facility contractors |
 | 0 | The process: chambers, valves, pumps, robots, sensors | The tool vendor; facility contractors |
 
-Two things in that table drive the rest of this lesson. First, from level 2 down, most of the software belongs to someone else. The fab can't patch a tool's operating system or install an agent on it without the vendor's agreement, because a change the vendor hasn't qualified can stop the tool or void its support. That is Lesson B.1's legacy and vendor constraint, multiplied by every tool on the floor. Second, a fab has two kinds of control network. Tools speak SECS/GEM upward to the factory's servers. The facility side, the plant that supplies cooling water, gases, clean air and exhaust, is classic industrial control, where PLCs and protocols such as Modbus are common. The lab in this lesson works on the facility side, because that is what the course's simulator speaks.
+Two things in that table drive the rest of this lesson. First, from level 2 down, most of the software belongs to someone else. The fab can't patch a tool's operating system or install an agent on it without the vendor's agreement, because a change the vendor hasn't qualified can stop the tool or void its support. That is [OT and industrial control systems](lesson:ot-ics)'s legacy and vendor constraint, multiplied by every tool on the floor. Second, a fab has two kinds of control network. Tools speak SECS/GEM upward to the factory's servers. The facility side, the plant that supplies cooling water, gases, clean air and exhaust, is classic industrial control, where PLCs and protocols such as Modbus are common. The lab in this lesson works on the facility side, because that is what the course's simulator speaks.
 
 ### What SEMI E187 and E188 ask
 
@@ -100,13 +100,13 @@ The controls are ordinary ones, applied without exceptions:
 
 ### Protecting recipes and designs
 
-Lesson B.1 put availability and integrity ahead of confidentiality. In a fab, confidentiality comes back. Recipes are the fab's own trade secrets. Design data, the files that describe a customer's chip, belong to customers who chose this fab partly because they trust it. Process data from tools can reveal both.
+[OT and industrial control systems](lesson:ot-ics) put availability and integrity ahead of confidentiality. In a fab, confidentiality comes back. Recipes are the fab's own trade secrets. Design data, the files that describe a customer's chip, belong to customers who chose this fab partly because they trust it. Process data from tools can reveal both.
 
 Protect them the way you protect any high-value data, with two fab-specific points. One: recipes should reach a tool only from the recipe management system, and a recipe edited at the tool's own screen should be logged and compared against the approved version, because a changed recipe is an integrity failure that shows up as scrapped wafers days later. Two: the tool network needs outbound rules as strict as its inbound ones. A tool or a service laptop that can open connections outward can carry recipes and process data with it.
 
 ### ATT&CK for ICS
 
-Lesson 12.7 used the Enterprise matrix of MITRE ATT&CK. **ATT&CK for ICS** is the matrix for industrial control systems. On November 15, 2026 the site showed version 20.1, and the ICS matrix had twelve tactics: Initial Access, Execution, Persistence, Privilege Escalation, Evasion, Discovery, Lateral Movement, Collection, Command and Control, Inhibit Response Function, Impair Process Control, and Impact. The two with no Enterprise counterpart are the ones that matter most in a plant: Inhibit Response Function covers attacks on safety and alarm functions, and Impair Process Control covers changing what the process does.
+[Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks) used the Enterprise matrix of MITRE ATT&CK. **ATT&CK for ICS** is the matrix for industrial control systems. On November 15, 2026 the site showed version 20.1, and the ICS matrix had twelve tactics: Initial Access, Execution, Persistence, Privilege Escalation, Evasion, Discovery, Lateral Movement, Collection, Command and Control, Inhibit Response Function, Impair Process Control, and Impact. The two with no Enterprise counterpart are the ones that matter most in a plant: Inhibit Response Function covers attacks on safety and alarm functions, and Impair Process Control covers changing what the process does.
 
 These are the techniques this lesson's subjects map to, with IDs as the matrix listed them that day:
 
@@ -145,17 +145,17 @@ Take only what TSMC's filing states and read it against this section.
 
 ### The problem
 
-In Lesson B.1 you listed Modbus writes by hand with tshark and built a relay that refused writes from the office. Both have limits. Nobody reads captures by hand every day, and a relay protects only the conduit it sits on. A service laptop plugged into the control zone itself never passes through the relay. You need a sensor that watches the control network continuously and raises an alert when a write command appears that shouldn't. Lesson 6.6 introduced the tool for that. This section makes it understand Modbus.
+In [OT and industrial control systems](lesson:ot-ics) you listed Modbus writes by hand with tshark and built a relay that refused writes from the office. Both have limits. Nobody reads captures by hand every day, and a relay protects only the conduit it sits on. A service laptop plugged into the control zone itself never passes through the relay. You need a sensor that watches the control network continuously and raises an alert when a write command appears that shouldn't. [Intrusion detection and prevention](lesson:ids-ips) introduced the tool for that. This section makes it understand Modbus.
 
 ### Suricata's Modbus keyword
 
-The rules in Lesson 6.6 matched text inside HTTP requests. A Modbus write has no text to match: it is a few binary bytes, and the function code is one of them. Suricata has a parser for Modbus that decodes each request, and a rule keyword, `modbus`, that tests the decoded fields. Suricata 7.0.3 accepted these forms in this lesson's lab:
+The rules in [Intrusion detection and prevention](lesson:ids-ips) matched text inside HTTP requests. A Modbus write has no text to match: it is a few binary bytes, and the function code is one of them. Suricata has a parser for Modbus that decodes each request, and a rule keyword, `modbus`, that tests the decoded fields. Suricata 7.0.3 accepted these forms in this lesson's lab:
 
 - `modbus: function 16;` matches one function code by number.
 - `modbus: access write;` matches every write function. `access write coils` and `access write holding` narrow it to coil writes or holding-register writes.
 - `modbus: access write holding, address 1, value >64936;` matches a write of a value in a range to one register.
 
-A rule that uses the keyword names the protocol in its header, where Lesson 6.6's rules said `http`:
+A rule that uses the keyword names the protocol in its header, where [Intrusion detection and prevention](lesson:ids-ips)'s rules said `http`:
 
 ```text
 alert modbus any any -> any any (msg:"NSFAB Modbus write"; modbus: access write; sid:1000601; rev:1;)
@@ -195,7 +195,7 @@ This is Suricata version 7.0.3 RELEASE
 
 ### Worked example: a rule that loads and sees nothing
 
-Start with a capture you already understand: `cap1.pcapng` from Lesson B.1, the morning in which ews-1 and office-ws each wrote one setpoint. The block copies that lesson's files into a new folder, saves the one-line rule, and writes `sur.sh`, a small script that runs Suricata on a capture file and lists the alerts. Then it runs the same rule on the same capture three times, changing only the configuration.
+Start with a capture you already understand: `cap1.pcapng` from [OT and industrial control systems](lesson:ot-ics), the morning in which ews-1 and office-ws each wrote one setpoint. The block copies that lesson's files into a new folder, saves the one-line rule, and writes `sur.sh`, a small script that runs Suricata on a capture file and lists the alerts. Then it runs the same rule on the same capture three times, changing only the configuration.
 
 **Linux**
 
@@ -255,13 +255,13 @@ exit code 0, rules that failed to load: 0, alerts:
       1 3	1000601	127.0.4.21	WrSingleReg	NSFAB Modbus write
 ```
 
-In `sur.sh`, `-r` reads a capture file, `-S` loads only the named rule file, `-l` sets the output folder and `-k none` skips checksum checks, all as in Lesson 6.6. Each `--set` overrides one line of `suricata.yaml` for this run only, so the lab never edits the system's configuration. The first `--set` stops Suricata trying to open a control socket that an ordinary user can't create. The `jq` line prints five fields from every alert in `eve.json`: severity, signature ID, source address, the Modbus function Suricata decoded, and the message.
+In `sur.sh`, `-r` reads a capture file, `-S` loads only the named rule file, `-l` sets the output folder and `-k none` skips checksum checks, all as in [Intrusion detection and prevention](lesson:ids-ips). Each `--set` overrides one line of `suricata.yaml` for this run only, so the lab never edits the system's configuration. The first `--set` stops Suricata trying to open a control socket that an ordinary user can't create. The `jq` line prints five fields from every alert in `eve.json`: severity, signature ID, source address, the Modbus function Suricata decoded, and the message.
 
 Read the three runs.
 
 - **Run 1** used Ubuntu's defaults. The rule failed to load, because the Modbus parser is off and Suricata won't accept a rule for a protocol it isn't parsing. The first line of the error in `run1/run.txt` begins `protocol "modbus" cannot be used in a signature`. And the exit code is still 0. A script that checks only the exit code would report success.
 - **Run 2** turned the parser on. The rule loaded. There are no alerts, because the parser was looking at port 502 and the lab's controller listens on 15020. Nothing in the output says so.
-- **Run 3** told the parser the port. Two alerts, one for each write in the capture, from the two addresses Lesson B.1 found with tshark.
+- **Run 3** told the parser the port. Two alerts, one for each write in the capture, from the two addresses [OT and industrial control systems](lesson:ot-ics) found with tshark.
 
 The picture sets the three runs side by side.
 
@@ -271,9 +271,9 @@ Zero alerts meant three different things here: the rule never loaded, the rule l
 
 ### Worked example: one morning on the facility network
 
-Now a new FAKE morning, May 18, 2027, at Northstar's Fab Annex. The simulator from Lesson B.1 stands in for the PLC of a facility chiller with four cooling loops, each with a setpoint of -80.0 C in holding registers 0 to 3 and a compressor on coils 0 to 3. The numbers are FAKE and describe no real fab. The cast is Lesson B.1's: the operator screen hmi-1 (127.0.2.10), the engineering workstation ews-1 (127.0.2.20), the historian hist-1 (127.0.3.30), and a vendor's field-service laptop (127.0.4.66) plugged straight into the control network. The site's rule is that only ews-1 writes to the PLC.
+Now a new FAKE morning, May 18, 2027, at Northstar's Fab Annex. The simulator from [OT and industrial control systems](lesson:ot-ics) stands in for the PLC of a facility chiller with four cooling loops, each with a setpoint of -80.0 C in holding registers 0 to 3 and a compressor on coils 0 to 3. The numbers are FAKE and describe no real fab. The cast is [OT and industrial control systems](lesson:ot-ics)'s: the operator screen hmi-1 (127.0.2.10), the engineering workstation ews-1 (127.0.2.20), the historian hist-1 (127.0.3.30), and a vendor's field-service laptop (127.0.4.66) plugged straight into the control network. The site's rule is that only ews-1 writes to the PLC.
 
-The block writes `fab.sh`, which is `sur.sh` with the two Modbus settings filled in, then makes the morning's traffic and captures it with Lesson B.1's `ns-run.sh`.
+The block writes `fab.sh`, which is `sur.sh` with the two Modbus settings filled in, then makes the morning's traffic and captures it with [OT and industrial control systems](lesson:ot-ics)'s `ns-run.sh`.
 
 **Linux**
 
@@ -312,7 +312,7 @@ hmi-1         read coil0-3             OFF ON ON ON
 hmi-1         read hr0-3               -25.0 -25.0 -80.0 -80.0 C
 ```
 
-ews-1 nudged loop 2 from -80.0 to -79.0. Then the vendor laptop wrote -25.0 to loops 1 and 2 in a single command and switched compressor 1 off. The last line shows the PLC accepted all of it. Lesson B.1 already taught you why: Modbus has no idea who is asking.
+ews-1 nudged loop 2 from -80.0 to -79.0. Then the vendor laptop wrote -25.0 to loops 1 and 2 in a single command and switched compressor 1 off. The last line shows the PLC accepted all of it. [OT and industrial control systems](lesson:ot-ics) already taught you why: Modbus has no idea who is asking.
 
 The rule file turns the site's rule, and some knowledge of the process, into five signatures.
 
@@ -347,7 +347,7 @@ Each output line is a count, the severity, the signature ID, the source, the dec
 - **1000611** records every write from ews-1 at the lowest severity used here, 3. It isn't an alarm. It is the audit trail: when a setpoint is found changed next week, this record says when the approved workstation changed it.
 - **1000612** is the allowlist rule. The `!` in the header means any source except ews-1. It fired twice, once for the vendor laptop's register write and once for its coil write. It needs no knowledge of what was written. A write from the wrong place is the finding.
 - **1000613** fires on any coil write, whatever the source, because at this site switching a compressor from the network is rare enough that someone should look every time.
-- **1000614** and **1000615** know about the process. A Modbus register holds a number from 0 to 65535, and this controller stores temperature in tenths of a degree with negative values counted down from 65536, as Lesson B.1 showed. So -60.0 C is 65536 minus 600, which is 64936, and any value above that is a negative setpoint warmer than -60.0. Values from 0 to 32767 are setpoints of zero or above. Two rules cover the two ranges. Rule 1000614 fired on the laptop's write of -25.0, which is 65286.
+- **1000614** and **1000615** know about the process. A Modbus register holds a number from 0 to 65535, and this controller stores temperature in tenths of a degree with negative values counted down from 65536, as [OT and industrial control systems](lesson:ot-ics) showed. So -60.0 C is 65536 minus 600, which is 64936, and any value above that is a negative setpoint warmer than -60.0. Values from 0 to 32767 are setpoints of zero or above. Two rules cover the two ranges. Rule 1000614 fired on the laptop's write of -25.0, which is 65286.
 
 Two details will cost you an afternoon if nobody tells you.
 
@@ -355,7 +355,7 @@ Two details will cost you an afternoon if nobody tells you.
 
 **A rule that names a register and a value covers only that register.** The laptop's command wrote two registers, 0 and 1. Rule 1000614 watches only the first. Suricata 7.0.3 refused a rule that combined an address range with a value, with the error `rule contains conflicting keywords (address range and value)`. Loops 2, 3 and 4 have no value rule yet. Try it has you write them.
 
-An alert is a claim to check, as in Lesson 6.6. The next block prints what Suricata recorded for alert 1000614, then asks tshark, a second tool, to list the write commands in the same capture.
+An alert is a claim to check, as in [Intrusion detection and prevention](lesson:ids-ips). The next block prints what Suricata recorded for alert 1000614, then asks tshark, a second tool, to list the write commands in the same capture.
 
 **Linux**
 
@@ -385,7 +385,7 @@ The triage note for this morning, in ATT&CK for ICS terms: a field-service lapto
 
 ### What this lab cannot show
 
-- **A live sensor.** You ran Suricata on capture files after the fact. In a plant it would watch a mirror port or a network tap continuously, as Lesson 6.6 described, and its alerts would go to a SIEM.
+- **A live sensor.** You ran Suricata on capture files after the fact. In a plant it would watch a mirror port or a network tap continuously, as [Intrusion detection and prevention](lesson:ids-ips) described, and its alerts would go to a SIEM.
 - **Blocking.** These rules only alert. Putting a device in the path of control traffic so that it can drop commands is a decision for the process owner, because a wrong block can stop the plant.
 - **Tool traffic.** Suricata 7.0.3's list of supported protocols has no entry for SECS/GEM. Watching tool-to-host traffic takes specialist products or the logs of the fab's own SECS/GEM servers.
 - **A real device.** The simulator accepts anything. Real controllers differ in what they accept and how they fail. If you own a microcontroller board such as an ESP32, running a Modbus server on it and capturing its traffic is a good next project on an isolated network of your own. This course hasn't tested that, so it gives no steps for it.
@@ -415,9 +415,9 @@ Parts 1 to 4 are required and take about two and a half hours. Part 5 is reading
 
 **Part 1: Predict, then run, on a capture you know**
 
-Purpose: practise reading rules before running them.
+Purpose: practice reading rules before running them.
 
-Do: `cap1.pcapng` is Lesson B.1's morning: ews-1 wrote -79.0 to register 1, and office-ws (127.0.4.21) wrote -25.0 to register 0. Before you run anything, write down which of the five rules in `fab.rules` will fire, for which source, and how many alerts you expect in total. Then run it.
+Do: `cap1.pcapng` is [OT and industrial control systems](lesson:ot-ics)'s morning: ews-1 wrote -79.0 to register 1, and office-ws (127.0.4.21) wrote -25.0 to register 0. Before you run anything, write down which of the five rules in `fab.rules` will fire, for which source, and how many alerts you expect in total. Then run it.
 
 **Linux**
 
@@ -479,7 +479,7 @@ exit code 0, rules that failed to load: 0, alerts:
       1 3	1000611	127.0.2.20	WrSingleReg	NSFAB audit: write from ews-1
 ```
 
-If it differs: `port 15020 never came up` or a tool-not-found message comes from `ns-run.sh`; see Lesson B.1's notes on `unshare` and on its installs. Your alert lines should match exactly, because the traffic is scripted.
+If it differs: `port 15020 never came up` or a tool-not-found message comes from `ns-run.sh`; see [OT and industrial control systems](lesson:ot-ics)'s notes on `unshare` and on its installs. Your alert lines should match exactly, because the traffic is scripted.
 
 **Part 3: Write the missing rules from blank**
 
@@ -543,7 +543,7 @@ If it differs: if both findings got the same technique and the same next step, r
 
 **Part 5: An acceptance checklist, and a date check**
 
-Purpose: turn the standards' public summaries into something you could use at a loading dock, and practise dating a moving source.
+Purpose: turn the standards' public summaries into something you could use at a loading dock, and practice dating a moving source.
 
 Do: a FAKE etch tool is arriving at the Fab Annex next month, and its vendor will install it and support it remotely. Write a checklist of eight to twelve items the fab should have evidence for before the tool is connected to the production network. Label each item E187, E188 or site rule, according to this lesson's summaries. Then open SEMI's cybersecurity standards page from this lesson's sources and write two dated sentences: which revision of E187 is current, and whether anything on the page contradicts this lesson.
 
@@ -620,5 +620,5 @@ Sources read and facts checked November 15, 2026, and rechecked November 20, 202
 - SEMI, [Critical SEMI Standards for Productivity](https://www.semi.org/en/industry-groups/smart-manufacturing/standards) (read December 21, 2026): SEMI E5 (SECS-II), E30 (GEM) and E37 (HSMS Generic Services) by name.
 - SEMI Standards, [SNARF for a Secure High-Speed SECS Message Service (Secure-HSMS)](https://downloads.semi.org/web/wstdsbal.nsf/18a679096dfd445188256d35007d447d/58b5d68f653deea988258d5b00014bbe!OpenDocument) (document 7428, prepared September 17, 2025; read December 21, 2026): HSMS does not support authentication and has no features for secure communication; the proposal would add TLS.
 - Zeek, [base/protocols/modbus/main.zeek](https://docs.zeek.org/en/master/scripts/base/protocols/modbus/main.zeek.html) (read November 20, 2026): Zeek's Modbus log record, with the function name, request or response and exception for each message.
-- NIST, [SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) (September 2023): background for OT remote access and monitoring; see Lesson B.1.
+- NIST, [SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) (September 2023): background for OT remote access and monitoring; see [OT and industrial control systems](lesson:ot-ics).
 - Open Information Security Foundation, Suricata 7.0.3 as packaged by Ubuntu 24.04 (1:7.0.3-1build3): every rule and option in this lesson was run in that version. Suricata's [7.0.3 user guide, Modbus Keyword](https://docs.suricata.io/en/suricata-7.0.3/rules/modbus-keyword.html) (read November 20, 2026) gives the `function` and `access` forms used here, with `address` and `value`; it does not describe the address numbering, so that rule comes from the lab's own test.

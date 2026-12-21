@@ -63,9 +63,9 @@ A **log source** is any system, device or application that produces records of e
 | What did each host connect to? | Firewall, DNS query logs, proxy, Sysmon network events |
 | What data left, and who took it? | Application audit logs (portal exports), proxy uploads, cloud storage access logs |
 
-EDR in the table is endpoint detection and response: software on each computer that records what runs there and can react to it. Lesson 14.3 covers it.
+EDR in the table is endpoint detection and response: software on each computer that records what runs there and can react to it. [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) covers it.
 
-A **coverage matrix** is a table that maps the questions or attack behaviors you need to detect and investigate against the log sources that would show them, so gaps are visible before an incident. The matrix also shows redundancy: if two sources answer the same question, losing one isn't fatal. Lesson 15.5 builds a more detailed version against MITRE ATT&CK techniques; here the point is the habit of asking "which source would show this?" before you need the answer.
+A **coverage matrix** is a table that maps the questions or attack behaviors you need to detect and investigate against the log sources that would show them, so gaps are visible before an incident. The matrix also shows redundancy: if two sources answer the same question, losing one isn't fatal. [Testing detections with adversary emulation](lesson:adversary-emulation) builds a more detailed version against MITRE ATT&CK techniques; here the point is the habit of asking "which source would show this?" before you need the answer.
 
 Three practical points decide whether a source is really covered. It must be *enabled* (several Windows channels are off by default). It must be *readable* by whatever collects it (the Windows Security log needs administrator rights or the Event Log Readers group). And it must *keep enough history*, which depends on how many events it writes and how big its file is allowed to grow, not on the calendar.
 
@@ -183,7 +183,7 @@ Read it as an investigator would:
 - **Sysmon** isn't installed, so "what ran, with what command line" has no answer here, and **Task Scheduler's operational log** is off by default, so new scheduled tasks (a classic persistence method from Module 7) leave less trace.
 - **Defender** keeps 320 days in 16 MB, because detections are rare.
 
-The lesson: days of history depend on volume, not size. The only reliable fix is to forward events off the machine quickly, to a central store sized for your retention requirement, which is Lesson 14.2's job.
+The lesson: days of history depend on volume, not size. The only reliable fix is to forward events off the machine quickly, to a central store sized for your retention requirement, which is *The collection pipeline*'s job.
 
 ### Worked example: a coverage matrix for Northstar
 
@@ -237,13 +237,13 @@ For each question, the filter finds every source that could answer it and splits
 
 ### Closing the "what ran?" gap: a published configuration and the process tree
 
-Lesson 7.5 installed Sysmon with a two-rule include-only configuration. That proves you can read and test rules; it is not what a team deploys. Real deployments start from a published configuration: a long, commented rule file that someone maintains in public, which records process creation except for a list of known-noisy Windows programs. The best-known one is SwiftOnSecurity's `sysmon-config`, a single file named `sysmonconfig-export.xml`. Treat any published configuration as a template to test and tune, and look at its age first: the file used here says `Source version: 74 | Date: 2021-07-08` in its header, and its repository's last commit was on October 16, 2021.
+[Windows logging and Sysmon](lesson:windows-logging) installed Sysmon with a two-rule include-only configuration. That proves you can read and test rules; it is not what a team deploys. Real deployments start from a published configuration: a long, commented rule file that someone maintains in public, which records process creation except for a list of known-noisy Windows programs. The best-known one is SwiftOnSecurity's `sysmon-config`, a single file named `sysmonconfig-export.xml`. Treat any published configuration as a template to test and tune, and look at its age first: the file used here says `Source version: 74 | Date: 2021-07-08` in its header, and its repository's last commit was on October 16, 2021.
 
-Recording every process is only half of answering "what ran?". The other half is order and parentage. A **process tree** is the set of processes on a host arranged by which process started which, so that each process hangs under its parent. Sysmon's Event ID 1 carries what you need to build one: every event has the new process's `ProcessGuid` and its parent's `ParentProcessGuid`. Match a child's `ParentProcessGuid` to another event's `ProcessGuid` and you have one link. Do that for every event and you have the tree. Use the GUIDs, not the process IDs: Windows reuses IDs, as Lesson 7.5 showed.
+Recording every process is only half of answering "what ran?". The other half is order and parentage. A **process tree** is the set of processes on a host arranged by which process started which, so that each process hangs under its parent. Sysmon's Event ID 1 carries what you need to build one: every event has the new process's `ProcessGuid` and its parent's `ParentProcessGuid`. Match a child's `ParentProcessGuid` to another event's `ProcessGuid` and you have one link. Do that for every event and you have the tree. Use the GUIDs, not the process IDs: Windows reuses IDs, as [Windows logging and Sysmon](lesson:windows-logging) showed.
 
 ### Worked example: a published Sysmon configuration on the test VM
 
-These commands were run on the course's Windows 11 Pro test VM (version 26H2, Sysmon 15.22) on November 14, 2026, in an Administrator PowerShell window, after the download and signature check from Lesson 7.5. If Sysmon is still installed from Lesson 7.5 with the include-only file, uninstall it first as that lesson shows. Download the configuration, record its hash so you can say later exactly which file you deployed, and install:
+These commands were run on the course's Windows 11 Pro test VM (version 26H2, Sysmon 15.22) on November 14, 2026, in an Administrator PowerShell window, after the download and signature check from [Windows logging and Sysmon](lesson:windows-logging). If Sysmon is still installed from [Windows logging and Sysmon](lesson:windows-logging) with the include-only file, uninstall it first as that lesson shows. Download the configuration, record its hash so you can say later exactly which file you deployed, and install:
 
 **Windows PowerShell**
 
@@ -298,7 +298,7 @@ Name Count
 13       1
 ```
 
-Within about ten seconds of the install, the log already held 16 process creations (ID 1), 4 file creations (ID 11), 3 DNS queries (ID 22) and 2 registry events (IDs 12 and 13), plus Sysmon's own start (ID 4) and configuration change (ID 16). The include-only file from Lesson 7.5 would have recorded 2 process creations. There is no ID 10 (process access) in the list: in this run the published file recorded none.
+Within about ten seconds of the install, the log already held 16 process creations (ID 1), 4 file creations (ID 11), 3 DNS queries (ID 22) and 2 registry events (IDs 12 and 13), plus Sysmon's own start (ID 4) and configuration change (ID 16). The include-only file from [Windows logging and Sysmon](lesson:windows-logging) would have recorded 2 process creations. There is no ID 10 (process access) in the list: in this run the published file recorded none.
 
 Counting isn't reading. This script reads every Event ID 1, indexes the events by `ProcessGuid`, finds the newest `ping.exe`, and walks upward one parent at a time. Save it as `C:\NorthstarLab\walkup.ps1`:
 
@@ -370,7 +370,7 @@ One gap to close before you rely on this file. Its process-access section is an 
 </ProcessAccess>
 ```
 
-So Sysmon records no Event ID 10 at all on this VM. Microsoft's Sysmon page warns that Event ID 10 can generate a lot of logging and should only be enabled with filters, and there is one target worth the cost: `lsass.exe`, the process that holds sign-in credentials (Lessons 14.3 and C.3 depend on it). Add one include rule to a copy of the file and load the copy, in an Administrator window with the published configuration still installed. The course ran this step separately, on November 26, 2026:
+So Sysmon records no Event ID 10 at all on this VM. Microsoft's Sysmon page warns that Event ID 10 can generate a lot of logging and should only be enabled with filters, and there is one target worth the cost: `lsass.exe`, the process that holds sign-in credentials (*SIEM, EDR, NDR and XDR* and *Credential dumping from LSASS* depend on it). Add one include rule to a copy of the file and load the copy, in an Administrator window with the published configuration still installed. The course ran this step separately, on November 26, 2026:
 
 **Windows PowerShell**
 
@@ -392,11 +392,11 @@ Configuration file validated.
 Configuration updated.
 ```
 
-(trimmed of the banner) From now on, every handle opened to LSASS is an Event ID 10. Expect a steady trickle from Windows' own programs, such as Defender and `svchost.exe`; Lesson C.3 shows what an attacker's access looks like next to them.
+(trimmed of the banner) From now on, every handle opened to LSASS is an Event ID 10. Expect a steady trickle from Windows' own programs, such as Defender and `svchost.exe`; *Credential dumping from LSASS* shows what an attacker's access looks like next to them.
 
 ### Worked example: rebuilding a process tree from recorded attack telemetry
 
-Your own VM only shows you harmless activity. To practise on an intrusion without running one, use recorded telemetry: logs that someone else captured in their own lab while they carried out a technique, published so defenders can study the traces. The Open Threat Research Forge's Security Datasets project publishes such recordings under the MIT license. This one, dataset `SDWIN-220708104215`, was recorded in August 2022. Its description says that after getting a shell with elevated privileges, the authors changed the EventLog service's start-up type to Disabled, so that after a restart Windows would stop writing event logs. Nothing in this example runs an attack: you download a zip of JSON text and read it.
+Your own VM only shows you harmless activity. To practice on an intrusion without running one, use recorded telemetry: logs that someone else captured in their own lab while they carried out a technique, published so defenders can study the traces. The Open Threat Research Forge's Security Datasets project publishes such recordings under the MIT license. This one, dataset `SDWIN-220708104215`, was recorded in August 2022. Its description says that after getting a shell with elevated privileges, the authors changed the EventLog service's start-up type to Disabled, so that after a restart Windows would stop writing event logs. Nothing in this example runs an attack: you download a zip of JSON text and read it.
 
 **Linux**
 
@@ -574,15 +574,15 @@ Retention periods come from requirements: investigation needs (breaches are ofte
 
 U.S. federal practice shows how these numbers are set and how they change. OMB memorandum M-21-31 (August 27, 2021) required agencies to keep most log types for 12 months in active (hot) storage plus 18 months in cold storage. On May 22, 2026, OMB memorandum M-26-14 rescinded M-21-31. It tells agencies to take a risk-based, prioritized approach to what they log, and its baseline keeps logs searchable for at least 6 months after creation and retrievable for a year, with timestamps synchronized by NTP or an equivalent. Whichever rule applies to you, the method is the same: estimate volume, choose periods per source from requirements, and check the cost.
 
-A **legal hold** is an instruction to preserve specific records, including logs, beyond their normal retention because they may be needed for litigation, an investigation or a regulator. A legal hold overrides deletion schedules for the data it covers, so your log store must be able to exempt data from expiry. Lesson 17.1 covers evidence handling in depth.
+A **legal hold** is an instruction to preserve specific records, including logs, beyond their normal retention because they may be needed for litigation, an investigation or a regulator. A legal hold overrides deletion schedules for the data it covers, so your log store must be able to exempt data from expiry. *Handling evidence you can defend* covers evidence handling in depth.
 
 ### Integrity
 
-Logs are evidence, so they need the protections from Lessons 13.3 and 13.5: copied off the host quickly, stored where the systems that produced them can't change them, with separate administrators, write-once or immutable storage where possible, a hash chain or similar integrity check, and an access log of who searched what. Integrity also covers completeness: a source that silently stops sending is as damaging as one that's edited, and Lesson 14.2 shows how to notice.
+Logs are evidence, so they need the protections from [Third-party integrations](lesson:third-party-integrations) and [Backups, RTO and RPO](lesson:backups): copied off the host quickly, stored where the systems that produced them can't change them, with separate administrators, write-once or immutable storage where possible, a hash chain or similar integrity check, and an access log of who searched what. Integrity also covers completeness: a source that silently stops sending is as damaging as one that's edited, and *The collection pipeline* shows how to notice.
 
 ### Privacy
 
-Security logs are full of personal data: names, IP addresses, the sites people visit, when they work. Keeping it is justified by security needs, but the same principles that limit any personal data apply, as Lesson 25.1 covers for data generally: collect what you need, keep it as long as you need, and protect it.
+Security logs are full of personal data: names, IP addresses, the sites people visit, when they work. Keeping it is justified by security needs, but the same principles that limit any personal data apply, as *The data lifecycle* covers for data generally: collect what you need, keep it as long as you need, and protect it.
 
 Two techniques let you keep logs useful while exposing less:
 
@@ -630,7 +630,7 @@ total hot (180 days): 319.1 GB; at 10:1 compression 31.9 GB
 
 How the `awk` line works: `-F,` splits each line at commas into `$1`, `$2` and `$3`. `NR > 1` skips the header row (`NR` is the line number). The main block multiplies events per day by bytes per event by 180 days, divides by `1e9` (1,000,000,000) to get gigabytes, and adds each result to `tot`. `printf` prints with fixed widths: `%-15s` is the name padded to 15 characters, `%9d` a whole number 9 characters wide, `%6.1f` a number with one decimal place. `END` runs once, after the last line. These are decimal gigabytes; the PowerShell inventory's `1MB` is 1,048,576 bytes (1024 x 1024). Tools and vendors mix the two, so say which you mean when you size storage.
 
-Sysmon alone is almost half the total, because it records every process and connection on every workstation. That's typical: endpoint telemetry is the most valuable and the most voluminous source. The firewall writes the most events but small ones. The portal's export log, the source behind requirement B5, is tiny, so keeping it for a full year (or longer) costs almost nothing. The 10:1 compression figure is an assumption for compressed archives, which is cold storage (text logs usually compress well); measure your own before buying storage. Don't apply it to hot storage: searchable storage keeps indexes beside the data. Splunk's capacity guide, for example, puts compressed raw data plus index files at about 50% of the incoming volume, and many teams keep a second copy for resilience, so plan hot storage near the raw total, not the 10:1 figure. The useful output isn't the total, it's the ranking: if the budget is tight, tune the biggest source (filter noisy Sysmon events, as Lesson 7.5's configuration did) before you cut retention on the small, critical ones.
+Sysmon alone is almost half the total, because it records every process and connection on every workstation. That's typical: endpoint telemetry is the most valuable and the most voluminous source. The firewall writes the most events but small ones. The portal's export log, the source behind requirement B5, is tiny, so keeping it for a full year (or longer) costs almost nothing. The 10:1 compression figure is an assumption for compressed archives, which is cold storage (text logs usually compress well); measure your own before buying storage. Don't apply it to hot storage: searchable storage keeps indexes beside the data. Splunk's capacity guide, for example, puts compressed raw data plus index files at about 50% of the incoming volume, and many teams keep a second copy for resilience, so plan hot storage near the raw total, not the 10:1 figure. The useful output isn't the total, it's the ranking: if the budget is tight, tune the biggest source (filter noisy Sysmon events, as [Windows logging and Sysmon](lesson:windows-logging)'s configuration did) before you cut retention on the small, critical ones.
 
 ### Worked example: pseudonymizing a proxy log
 
@@ -676,7 +676,7 @@ python3 scrub.py pseudo.key proxy.log
 2026-11-05T09:16:11Z 10.20.30.0/24 u_912a962ef9 GET https://share.example/upload?file=arctic.zip&session=REDACTED 200
 ```
 
-The token and session ID are gone, so the log store no longer holds working credentials for anyone who can search it. The user names are replaced, but consistently: `u_912a962ef9` appears twice, so an analyst can still see that the same person exported project data and then uploaded `arctic.zip` to an outside file-share two minutes later, which is exactly the pattern from Lesson 12.4 worth escalating. Confirming who `u_912a962ef9` is requires the key, which means asking the person who holds it, which creates a record. Because the key and the HMAC are fixed, you'll get the same pseudonyms.
+The token and session ID are gone, so the log store no longer holds working credentials for anyone who can search it. The user names are replaced, but consistently: `u_912a962ef9` appears twice, so an analyst can still see that the same person exported project data and then uploaded `arctic.zip` to an outside file-share two minutes later, which is exactly the pattern from [Insiders and third parties](lesson:insider-threats) worth escalating. Confirming who `u_912a962ef9` is requires the key, which means asking the person who holds it, which creates a record. Because the key and the HMAC are fixed, you'll get the same pseudonyms.
 
 How `scrub.py` works: it reads the key file as bytes (`'rb'`) and `.strip()` drops the trailing newline. `hmac.new(key, user.encode(), hashlib.sha256)` computes an HMAC with SHA-256 over the user name (`.encode()` turns text into bytes), `.hexdigest()` writes the result in hex, and `[:10]` keeps the first 10 characters to keep lines short. `line.split()` splits each log line at spaces into six fields. `ip.split('.')[:3]` keeps the first three octets and `'.'.join(...)` puts them back together. `re.sub` replaces the value after `token=`, `session=` or `password=`, up to the next `&` or space, with REDACTED; `\1` puts back whichever name matched.
 
@@ -708,15 +708,19 @@ Parts 1 to 10 take about 50 minutes; Parts 11 to 13, the process-tree work, take
 
 **Part 1: Run the inventory with administrator rights**
 
-- **Purpose:** See how a collector's rights change what a log source shows.
-- **Do:** Run the PowerShell inventory from the first worked example in Windows PowerShell on your own Windows PC (the one your WSL2 terminal runs on, or a Windows VM) as an ordinary user, then again in an administrator PowerShell window. Note which lines change.
-- **Expected:** The ordinary run shows the Security line as `ERROR ... Attempted to perform an unauthorized operation`, as in the captured output. Your other lines will differ from the printed ones, because they depend on your own PC.
-- **If it differs:** With no Windows machine, or no administrator rights on it (a work or school PC), skip this part and read its answer. If the Sysmon line shows a size and record count instead of `ERROR`, Sysmon is installed on your PC.
+Purpose: See how a collector's rights change what a log source shows.
+
+Do: Run the PowerShell inventory from the first worked example in Windows PowerShell on your own Windows PC (the one your WSL2 terminal runs on, or a Windows VM) as an ordinary user, then again in an administrator PowerShell window. Note which lines change.
+
+Expected: The ordinary run shows the Security line as `ERROR ... Attempted to perform an unauthorized operation`, as in the captured output. Your other lines will differ from the printed ones, because they depend on your own PC.
+
+If it differs: With no Windows machine, or no administrator rights on it (a work or school PC), skip this part and read its answer. If the Sysmon line shows a size and record count instead of `ERROR`, Sysmon is installed on your PC.
 
 **Part 2: Find the gaps on a server you haven't seen**
 
-- **Purpose:** Practise spotting sources that are missing, disabled, unreadable or short of history, and decide which to fix first.
-- **Do:** The lines below are a made-up inventory from a Northstar file server, taken on November 5, 2026 by a collector running without administrator rights. The first heredoc saves the worked example's loop as a small script, `history.sh`, which takes the inventory file and the capture date as arguments (`$1` and `$2`) and uses `date -u`, so your time zone can't shift the count. Run:
+Purpose: Practice spotting sources that are missing, disabled, unreadable or short of history, and decide which to fix first.
+
+Do: The lines below are a made-up inventory from a Northstar file server, taken on November 5, 2026 by a collector running without administrator rights. The first heredoc saves the worked example's loop as a small script, `history.sh`, which takes the inventory file and the capture date as arguments (`$1` and `$2`) and uses `date -u`, so your time zone can't shift the count. Run:
 
 **Linux**
 
@@ -765,13 +769,15 @@ Microsoft-Windows-TaskScheduler/Operational: 14 days of history in 10 MB  SHORT
 Microsoft-Windows-DNS-Client/Operational: DISABLED
 ```
 
-- **Expected:** One line per log, eight in all. Look for the four kinds of problem: `NOT READ`, `MISSING`, `DISABLED` and `SHORT` (under 30 days). Then decide which single gap you'd fix first on a file server, and how.
-- **If it differs:** `date: invalid date` means a line changed while you copied it: run the `cat > inventory-fs01.txt` heredoc again. To check the script, run `bash history.sh inventory.txt 2026-11-05`: it should print the same nine lines as the worked example.
+Expected: One line per log, eight in all. Look for the four kinds of problem: `NOT READ`, `MISSING`, `DISABLED` and `SHORT` (under 30 days). Then decide which single gap you'd fix first on a file server, and how.
+
+If it differs: `date: invalid date` means a line changed while you copied it: run the `cat > inventory-fs01.txt` heredoc again. To check the script, run `bash history.sh inventory.txt 2026-11-05`: it should print the same nine lines as the worked example.
 
 **Part 3: Save the coverage filter and deploy Sysmon**
 
-- **Purpose:** See how one change in collection closes a gap, and keep the filter in a file so you don't retype it.
-- **Do:** The first heredoc saves the worked example's filter as `coverage.jq`; `jq -r -f coverage.jq` reads the filter from that file. The second `jq` sets Sysmon's `collected` to true and writes a new file. `grep what-ran` keeps only lines containing that text.
+Purpose: See how one change in collection closes a gap, and keep the filter in a file so you don't retype it.
+
+Do: The first heredoc saves the worked example's filter as `coverage.jq`; `jq -r -f coverage.jq` reads the filter from that file. The second `jq` sets Sysmon's `collected` to true and writes a new file. `grep what-ran` keeps only lines containing that text.
 
 **Linux**
 
@@ -803,13 +809,15 @@ what-left: collected portal-exports,proxy-access
 what-ran: collected sysmon; not collected powershell-4104
 ```
 
-- **Expected:** The first five lines match the worked example's output exactly. The last line is the new `what-ran` line. What does it say now, and what gap remains?
-- **If it differs:** `jq: error` with `compile error` means `coverage.jq` was mistyped: run its heredoc again. `jq: command not found` means jq isn't installed: see "Before you start", or read the answer.
+Expected: The first five lines match the worked example's output exactly. The last line is the new `what-ran` line. What does it say now, and what gap remains?
+
+If it differs: `jq: error` with `compile error` means `coverage.jq` was mistyped: run its heredoc again. `jq: command not found` means jq isn't installed: see "Before you start", or read the answer.
 
 **Part 4: Add a question to the matrix**
 
-- **Purpose:** Practise the habit the matrix teaches: add a question, then see which sources answer it.
-- **Do:** This `jq` command makes three changes, joined by `|`: it adds a question, adds that question to the domain controller's `answers` list (`+=` appends to an array), and adds a privileged access management source that isn't collected yet ([Privileged and conditional access](lesson:privileged-access)).
+Purpose: Practice the habit the matrix teaches: add a question, then see which sources answer it.
+
+Do: This `jq` command makes three changes, joined by `|`: it adds a question, adds that question to the domain controller's `answers` list (`+=` appends to an array), and adds a privileged access management source that isn't collected yet ([Privileged and conditional access](lesson:privileged-access)).
 
 **Linux**
 
@@ -833,13 +841,15 @@ what-left: collected portal-exports,proxy-access
 who-used-admin: collected dc-security; not collected pam-sessions
 ```
 
-- **Expected:** Six lines; the new question is last. Is the domain controller's Security log enough to answer it?
-- **If it differs:** `sources-v2.json` or `coverage.jq` missing means part 3 wasn't run in this folder: run part 3 first.
+Expected: Six lines; the new question is last. Is the domain controller's Security log enough to answer it?
+
+If it differs: `sources-v2.json` or `coverage.jq` missing means part 3 wasn't run in this folder: run part 3 first.
 
 **Part 5: Price the "what ran?" source**
 
-- **Purpose:** Weigh storage cost against the question a source answers.
-- **Do:** Run the sizing again without Sysmon's line (`$1 != "sysmon"` skips it):
+Purpose: Weigh storage cost against the question a source answers.
+
+Do: Run the sizing again without Sysmon's line (`$1 != "sysmon"` skips it):
 
 **Linux**
 
@@ -850,13 +860,15 @@ cd ~/m14lab/log-sources
 awk -F, 'NR > 1 && $1 != "sysmon" { gb = $2 * $3 * 180 / 1e9; tot += gb } END { printf "without sysmon: %.1f GB\n", tot }' volumes.csv
 ```
 
-- **Expected:** One line giving the 180-day hot total without Sysmon. Compare it with the 319.1 GB total. Is that saving worth losing "what ran?"
-- **If it differs:** `awk: cannot open "volumes.csv"` means you're in another folder or skipped the sizing example: run that block again.
+Expected: One line giving the 180-day hot total without Sysmon. Compare it with the 319.1 GB total. Is that saving worth losing "what ran?"
+
+If it differs: `awk: cannot open "volumes.csv"` means you're in another folder or skipped the sizing example: run that block again.
 
 **Part 6: Plan a year of hot and cold storage**
 
-- **Purpose:** Choose hot and cold periods from a requirement, not from one setting for everything.
-- **Do:** Suppose Northstar keeps everything for a year: 90 days hot, uncompressed, then 275 days cold at the worked example's assumed 10:1 compression. `gb` is now one day's gigabytes for each source:
+Purpose: Choose hot and cold periods from a requirement, not from one setting for everything.
+
+Do: Suppose Northstar keeps everything for a year: 90 days hot, uncompressed, then 275 days cold at the worked example's assumed 10:1 compression. `gb` is now one day's gigabytes for each source:
 
 **Linux**
 
@@ -872,13 +884,15 @@ awk -F, 'NR > 1 { gb = $2 * $3 / 1e9; hot += gb * 90; cold += gb * 275 / 10 }
 hot (90 days): 159.6 GB; cold (next 275 days at 10:1): 48.8 GB
 ```
 
-- **Expected:** One line with the two totals. Now decide: requirement B5 needs a year of portal export history that auditors can search. Which source would you keep hot for all 365 days, and roughly what does that add? (Work it out from its line in `volumes.csv`.)
-- **If it differs:** Check the file with `head -n 3 volumes.csv`; it should start with the header `source,events_per_day,avg_bytes`.
+Expected: One line with the two totals. Now decide: requirement B5 needs a year of portal export history that auditors can search. Which source would you keep hot for all 365 days, and roughly what does that add? (Work it out from its line in `volumes.csv`.)
+
+If it differs: Check the file with `head -n 3 volumes.csv`; it should start with the header `source,events_per_day,avg_bytes`.
 
 **Part 7: Rotate the pseudonymization key**
 
-- **Purpose:** See what the key does, and what rotating it costs an investigation.
-- **Do:** Make a second (fake) key and count the pseudonyms each key produces. `awk '{print $3}'` prints the third field, the pseudonym; `sort | uniq -c` counts each distinct value.
+Purpose: See what the key does, and what rotating it costs an investigation.
+
+Do: Make a second (fake) key and count the pseudonyms each key produces. `awk '{print $3}'` prints the third field, the pseudonym; `sort | uniq -c` counts each distinct value.
 
 **Linux**
 
@@ -893,13 +907,15 @@ python3 scrub.py other.key proxy.log | awk '{print $3}' | sort | uniq -c
 python3 scrub.py pseudo.key proxy.log | awk '{print $3}' | sort | uniq -c
 ```
 
-- **Expected:** Two pseudonyms per key, one used twice and one once. What changes between the keys, what stays the same, and why does that matter if the key is rotated?
-- **If it differs:** `FileNotFoundError` names the missing file: run the pseudonymization example again.
+Expected: Two pseudonyms per key, one used twice and one once. What changes between the keys, what stays the same, and why does that matter if the key is rotated?
+
+If it differs: `FileNotFoundError` names the missing file: run the pseudonymization example again.
 
 **Part 8: Catch a secret the scrubber misses**
 
-- **Purpose:** Test redaction against new data, fix the pattern safely, and decide what to do about a secret that already leaked.
-- **Do:** Two new made-up proxy lines; the first carries an API key under a name `scrub.py` doesn't know. Run the scrubber, change its pattern with `sed -i` (which edits the file in place: here it adds `api_key` to the list of names), show the changed line with `grep -n`, and run it again:
+Purpose: Test redaction against new data, fix the pattern safely, and decide what to do about a secret that already leaked.
+
+Do: Two new made-up proxy lines; the first carries an API key under a name `scrub.py` doesn't know. Run the scrubber, change its pattern with `sed -i` (which edits the file in place: here it adds `api_key` to the list of names), show the changed line with `grep -n`, and run it again:
 
 **Linux**
 
@@ -929,13 +945,15 @@ python3 scrub.py pseudo.key proxy2.log
 2026-11-05T10:03:05Z 10.20.30.0/24 u_86bb369577 GET https://portal.lab.test/browse?project=arctic 200
 ```
 
-- **Expected:** In the first run, the user names are pseudonymized but `api_key=lab-demo-key-0000` passes through. `grep` shows the `re.sub` line with `api_key` added, and the second run shows `api_key=REDACTED`. The pseudonyms match the ones from the worked example, because the key is the same. Now decide: the first, unredacted line had already reached the log store. What do you do?
-- **If it differs:** If `grep` shows the old pattern, `scrub.py` didn't contain the exact text `sed` looks for: run the pseudonymization example again to recreate it, then this part. Running that example again later also undoes this change, which is fine.
+Expected: In the first run, the user names are pseudonymized but `api_key=lab-demo-key-0000` passes through. `grep` shows the `re.sub` line with `api_key` added, and the second run shows `api_key=REDACTED`. The pseudonyms match the ones from the worked example, because the key is the same. Now decide: the first, unredacted line had already reached the log store. What do you do?
+
+If it differs: If `grep` shows the old pattern, `scrub.py` didn't contain the exact text `sed` looks for: run the pseudonymization example again to recreate it, then this part. Running that example again later also undoes this change, which is fine.
 
 **Part 9: Measure your own Linux history and test a source**
 
-- **Purpose:** Measure real history in days, check your account can read the journal, and prove a new message arrives.
-- **Do:** In your Linux terminal, run these one at a time. `--disk-usage` reports the journal's size. `--list-boots` lists the boots it remembers; `tail -n +2` drops the header line and `wc -l` counts the rest. `-q` hides informational messages, `-o short-iso` prints dates in ISO form, `--no-pager` prints straight to the terminal, `head -n 1` keeps the oldest entry, and `cut -c1-25` keeps the time and drops the computer name that follows it. Then `logger -t m14-lab` writes a test line tagged `m14-lab`, and `journalctl -t m14-lab -o cat` shows only lines with that tag, message text only (no computer name).
+Purpose: Measure real history in days, check your account can read the journal, and prove a new message arrives.
+
+Do: In your Linux terminal, run these one at a time. `--disk-usage` reports the journal's size. `--list-boots` lists the boots it remembers; `tail -n +2` drops the header line and `wc -l` counts the rest. `-q` hides informational messages, `-o short-iso` prints dates in ISO form, `--no-pager` prints straight to the terminal, `head -n 1` keeps the oldest entry, and `cut -c1-25` keeps the time and drops the computer name that follows it. Then `logger -t m14-lab` writes a test line tagged `m14-lab`, and `journalctl -t m14-lab -o cat` shows only lines with that tag, message text only (no computer name).
 
 **Linux**
 
@@ -959,25 +977,31 @@ Archived and active journals take up 808.0M in the file system.
 log-sources test line
 ```
 
-- **Expected:** A size, a number of boots, the time of the oldest entry, and finally `log-sources test line`. How far back does your history go, and does its size tell you that?
-- **If it differs:** If `journalctl` warns that you're not seeing messages from other users and the system, your account isn't allowed to read the whole journal: the Linux version of the Security log line in the Windows inventory. In the lab guest, the journal usually survives reboots, so expect more boots and a longer history than in WSL2. If `journalctl` says no journal files were found, or `logger` reports that `/dev/log` doesn't exist, systemd isn't running in your WSL2; read the answer instead.
+Expected: A size, a number of boots, the time of the oldest entry, and finally `log-sources test line`. How far back does your history go, and does its size tell you that?
+
+If it differs: If `journalctl` warns that you're not seeing messages from other users and the system, your account isn't allowed to read the whole journal: the Linux version of the Security log line in the Windows inventory. In the lab guest, the journal usually survives reboots, so expect more boots and a longer history than in WSL2. If `journalctl` says no journal files were found, or `logger` reports that `/dev/log` doesn't exist, systemd isn't running in your WSL2; read the answer instead.
 
 **Part 10: Make the call**
 
-- **Purpose:** Practise the analyst's decision, not just the commands.
-- **Do:** The morning after the proxy lines above, a detection rule (Module 15 builds these) flags `u_912a962ef9`: a portal export of project arctic, then two minutes later an upload of `arctic.zip` to `share.example`, from `10.20.30.0/24`. Using only what this lesson's outputs show, write three short answers: (a) would you pass this on for investigation or close it, and why? (b) what do you collect next, from which sources, before anything expires? (c) what one logging change would have made this alert easier to work?
-- **Expected:** Three answers of a sentence or two each, each tied to a source or gap from this lesson.
-- **If it differs:** There's no single right answer; compare your reasoning with the answer, especially for (b).
+Purpose: Practice the analyst's decision, not just the commands.
+
+Do: The morning after the proxy lines above, a detection rule (Module 15 builds these) flags `u_912a962ef9`: a portal export of project arctic, then two minutes later an upload of `arctic.zip` to `share.example`, from `10.20.30.0/24`. Using only what this lesson's outputs show, write three short answers: (a) would you pass this on for investigation or close it, and why? (b) what do you collect next, from which sources, before anything expires? (c) what one logging change would have made this alert easier to work?
+
+Expected: Three answers of a sentence or two each, each tied to a source or gap from this lesson.
+
+If it differs: There's no single right answer; compare your reasoning with the answer, especially for (b).
 
 **Part 11: Tag three events with ATT&CK technique IDs**
 
-- **Purpose:** Turn what you read in the tree into rules a script can apply, and write the mapping yourself.
-- **Do:** Work in `~/m14lab/process-tree` with `tree.py` and `evt-cmd.json` from the worked example. Extend `tree.py` so that, after the tree, it prints a section headed `ATT&CK mapping`. Write three rules. Each rule is a technique ID, a technique name and a test on one Sysmon event:
-  1. `T1204.002`, User Execution: Malicious File. An Event ID 1 whose `Image` path contains `\Downloads\` and whose `ParentImage` file name is `explorer.exe`.
-  2. `T1059.003`, Command and Scripting Interpreter: Windows Command Shell. An Event ID 1 whose `Image` file name is `cmd.exe` and whose `ParentImage` path contains `\Users\`.
-  3. `T1685.001`, Disable or Modify Tools: Disable or Modify Windows Event Log. An Event ID 13 whose `TargetObject` ends with `\Services\EventLog\Start`.
+Purpose: Turn what you read in the tree into rules a script can apply, and write the mapping yourself.
 
-  Compare paths in lower case, because Windows paths aren't case-sensitive and these events mix cases (`C:\Windows\Explorer.EXE`, `System32` and `system32`). Go through every Sysmon event in time order, and for each rule that matches print the time, the event ID, the technique ID and name, then the evidence on a second line: the `CommandLine` for an Event ID 1, or `TargetObject = Details` and the process that set it for an Event ID 13. Write it before you look at the answer. Then run it.
+Do: Work in `~/m14lab/process-tree` with `tree.py` and `evt-cmd.json` from the worked example. Extend `tree.py` so that, after the tree, it prints a section headed `ATT&CK mapping`. Write three rules. Each rule is a technique ID, a technique name and a test on one Sysmon event:
+
+1. `T1204.002`, User Execution: Malicious File. An Event ID 1 whose `Image` path contains `\Downloads\` and whose `ParentImage` file name is `explorer.exe`.
+2. `T1059.003`, Command and Scripting Interpreter: Windows Command Shell. An Event ID 1 whose `Image` file name is `cmd.exe` and whose `ParentImage` path contains `\Users\`.
+3. `T1685.001`, Disable or Modify Tools: Disable or Modify Windows Event Log. An Event ID 13 whose `TargetObject` ends with `\Services\EventLog\Start`.
+
+Compare paths in lower case, because Windows paths aren't case-sensitive and these events mix cases (`C:\Windows\Explorer.EXE`, `System32` and `system32`). Go through every Sysmon event in time order, and for each rule that matches print the time, the event ID, the technique ID and name, then the evidence on a second line: the `CommandLine` for an Event ID 1, or `TargetObject = Details` and the process that set it for an Event ID 13. Write it before you look at the answer. Then run it.
 
 **Linux**
 
@@ -998,13 +1022,15 @@ ATT&CK mapping
           HKLM\System\CurrentControlSet\Services\EventLog\Start = DWORD (0x00000004)  (set by pid 2652, reg.exe)
 ```
 
-- **Expected:** Three matches, in that order. The `sed` command prints only from the `ATT&CK mapping` line to the end. Which of the three rules would you trust least on a busy company network, and why?
-- **If it differs:** No matches at all usually means a case problem (`Explorer.EXE` against `explorer.exe`) or a single backslash inside a Python string: write `"\\downloads\\"`. A `KeyError: 'Image'` means a rule looked for a field on an event type that doesn't have it; test `EventID` first in each rule.
+Expected: Three matches, in that order. The `sed` command prints only from the `ATT&CK mapping` line to the end. Which of the three rules would you trust least on a busy company network, and why?
+
+If it differs: No matches at all usually means a case problem (`Explorer.EXE` against `explorer.exe`) or a single backslash inside a Python string: write `"\\downloads\\"`. A `KeyError: 'Image'` means a rule looked for a field on an event type that doesn't have it; test `EventID` first in each rule.
 
 **Part 12: Two more recordings of the same technique**
 
-- **Purpose:** See what a process tree cannot show, and find the source that fills the gap.
-- **Do:** The same dataset has two more recordings in which the same registry value was changed another way. Download both, then run your finished `tree.py` on each.
+Purpose: See what a process tree cannot show, and find the source that fills the gap.
+
+Do: The same dataset has two more recordings in which the same registry value was changed another way. Download both, then run your finished `tree.py` on each.
 
 **Linux**
 
@@ -1063,13 +1089,15 @@ jq -r 'select(.EventID == 4104) | .Message' evt-psh.json | grep -i -m1 'set-serv
 Set-Service -Name EventLog -StartUpType Disabled
 ```
 
-- **Expected:** Two matches per file, not three, and in both trees `payload.exe` has no children. Answer three questions. (a) In `evt-psh.json` the value was set by `services.exe`. Did the Windows service manager attack this PC? What does the 4104 line tell you? (b) In `evt-reg.json`, which process set the value, and why is there no `cmd.exe` or `reg.exe`? (c) A detection that looks for `reg.exe` with `EventLog` on its command line would have caught how many of the three recordings? What would catch all three?
-- **If it differs:** If `curl` prints `404`, the dataset has moved: open the project's page (see Sources) and search for the dataset ID `SDWIN-220708104215`. If your mapping section is empty for these files but worked in Part 11, your third rule is probably tied to `reg.exe`; the rule is about the registry value, not the tool.
+Expected: Two matches per file, not three, and in both trees `payload.exe` has no children. Answer three questions. (a) In `evt-psh.json` the value was set by `services.exe`. Did the Windows service manager attack this PC? What does the 4104 line tell you? (b) In `evt-reg.json`, which process set the value, and why is there no `cmd.exe` or `reg.exe`? (c) A detection that looks for `reg.exe` with `EventLog` on its command line would have caught how many of the three recordings? What would catch all three?
+
+If it differs: If `curl` prints `404`, the dataset has moved: open the project's page (see Sources) and search for the dataset ID `SDWIN-220708104215`. If your mapping section is empty for these files but worked in Part 11, your third rule is probably tied to `reg.exe`; the rule is about the registry value, not the tool.
 
 **Part 13: Your own telemetry, with a published configuration**
 
-- **Purpose:** Collect process telemetry on a machine you control, rebuild a chain from it, and leave the sensor running for the lessons that follow.
-- **Do:** On your Windows lab VM (or your own Windows PC if that is where you did Module 7), in an Administrator PowerShell window, follow "Worked example: a published Sysmon configuration on the test VM": download the configuration, record its hash, install, run the chain command, count the events by ID, save `walkup.ps1` and run it, then load the one LSASS rule the worked example ends with (after the count, so it does not change your table; Lesson 14.3 Part 8 and Lesson C.3 need it). Then export your Event ID 1 records, one JSON object per line, in the same shape as the recordings:
+Purpose: Collect process telemetry on a machine you control, rebuild a chain from it, and leave the sensor running for the lessons that follow.
+
+Do: On your Windows lab VM (or your own Windows PC if that is where you did Module 7), in an Administrator PowerShell window, follow "Worked example: a published Sysmon configuration on the test VM": download the configuration, record its hash, install, run the chain command, count the events by ID, save `walkup.ps1` and run it, then load the one LSASS rule the worked example ends with (after the count, so it does not change your table; Part 8 of *SIEM, EDR, NDR and XDR* and *Credential dumping from LSASS* need it). Then export your Event ID 1 records, one JSON object per line, in the same shape as the recordings:
 
 **Windows PowerShell**
 
@@ -1101,8 +1129,9 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational'; 
       04:11:52  pid 992   "C:\Windows\system32\whoami.exe"  [NSLAB-PC\analyst, High]
 ```
 
-- **Expected:** `Configuration file validated.` and `Sysmon64 started.` from the install; a count table led by ID 1; a walk-up that ends at `(parent not recorded)`; and an export whose line count equals your number of Event ID 1 records (65 on the test VM, yours will differ). Your `ATT&CK mapping` section should be empty for your own file. On a lab VM, leave Sysmon installed: later lessons collect from it. On a PC you use every day, uninstall it as Lesson 7.5 shows unless you want it. Put `tree.py`, `walkup.ps1`, the configuration's hash and a short note of what each recording showed in your portfolio repository under this module, with your own computer and user names replaced.
-- **If it differs:** `Get-WinEvent : No events were found` means the window isn't elevated or Sysmon isn't running: check `Get-Service Sysmon64`. If `walkup.ps1` prints only the record count, no `ping.exe` was recorded: run the chain command again, then the script. If Python stops with `JSONDecodeError` on line 1 of your export, the file starts with a byte order mark and your `load` isn't opening it with `utf-8-sig`. If a third-party antivirus blocks Sysmon's driver, don't add an exclusion; use the captured outputs. With no Windows machine, read the worked example and the answer.
+Expected: `Configuration file validated.` and `Sysmon64 started.` from the install; a count table led by ID 1; a walk-up that ends at `(parent not recorded)`; and an export whose line count equals your number of Event ID 1 records (65 on the test VM, yours will differ). Your `ATT&CK mapping` section should be empty for your own file. On a lab VM, leave Sysmon installed: later lessons collect from it. On a PC you use every day, uninstall it as [Windows logging and Sysmon](lesson:windows-logging) shows unless you want it. Put `tree.py`, `walkup.ps1`, the configuration's hash and a short note of what each recording showed in your portfolio repository under this module, with your own computer and user names replaced.
+
+If it differs: `Get-WinEvent : No events were found` means the window isn't elevated or Sysmon isn't running: check `Get-Service Sysmon64`. If `walkup.ps1` prints only the record count, no `ping.exe` was recorded: run the chain command again, then the script. If Python stops with `JSONDecodeError` on line 1 of your export, the file starts with a byte order mark and your `load` isn't opening it with `utf-8-sig`. If a third-party antivirus blocks Sysmon's driver, don't add an exclusion; use the captured outputs. With no Windows machine, read the worked example and the answer.
 
 ## Summary
 
@@ -1127,7 +1156,7 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational'; 
 
 ## Check your answers
 
-1. Any two of: **forward PowerShell events to a central log store within minutes** (Lesson 14.2), so the local file's size no longer matters; **increase the log's maximum size** to cover your target period; **install EDR or Sysmon**, which record process activity independently; and **alert on suspicious script blocks** so someone looks while the record still exists. Forwarding is the real fix.
+1. Any two of: **forward PowerShell events to a central log store within minutes** (*The collection pipeline*), so the local file's size no longer matters; **increase the log's maximum size** to cover your target period; **install EDR or Sysmon**, which record process activity independently; and **alert on suspicious script blocks** so someone looks while the record still exists. Forwarding is the real fix.
 2. **Because investigations ask questions, not about devices.** A device list says what you own; it doesn't tell you whether you could answer "what ran on this laptop?" Starting from questions shows which answers are missing (here, "what ran?") and which sources matter most.
 3. **Redundancy means losing one source (an outage, a misconfiguration, an attacker disabling it) doesn't leave the question unanswered.** But DNS logs show lookups, including lookups that never became a connection through the firewall or proxy, such as malware checking whether its command server's name resolves, or DNS used to carry data out. They answer a related but different question.
 4. **Because it's tiny and critical.** Requirement B5 needs a year of export history, and at 0.1 GB per 180 days the cost is negligible. Retention should follow value and requirements, not one setting for everything; Sysmon's volume is what makes long retention expensive.
@@ -1142,10 +1171,10 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Sysmon/Operational'; 
 4. The last line should show `dc-security` as collected and `pam-sessions` as not collected. **The domain controller answers part of it**: group changes and special-privilege logons show that administrator rights were used and when, but not what the administrator did with them. Session records from a privileged access management tool fill that in, so this is a real but smaller gap than "what ran?".
 5. The real run printed `without sysmon: 165.2 GB`, about half. For most organizations that saving isn't worth it: "what ran?" is the first question in almost every endpoint investigation. A better saving is to tune Sysmon's configuration to drop high-volume, low-value events.
 6. Hot is much larger than cold even though it covers fewer days, because cold is compressed. **Keep `portal-exports` hot for all 365 days**: 900 events x 600 bytes x 365 days is about 197 million bytes, roughly 0.2 GB a year, so it adds almost nothing. Remember the worked example's warning: real hot storage also needs room for indexes.
-7. With `other.key`, the run printed `2 u_5914045916` and `1 u_b2d1fbf539`; with `pseudo.key`, `1 u_86bb369577` and `2 u_912a962ef9`. The pseudonyms change completely with the key, but within one key they stay consistent (jlee appears twice either way). If the key is rotated, old and new logs no longer link: an investigation spanning the rotation needs the old key, so rotate on a schedule and keep old keys under the same control.
-8. **Treat the API key as exposed**: anyone who can search the log store could have read it. Ask its owner to revoke and replace it (rotating, from Lesson 8.7), remove or re-scrub the stored copies through your normal change process, and search the store for other names secrets travel under (`key=`, `secret=`, `auth=`). Then add a test line for each new name, so the next change to the pattern can't quietly drop one.
+7. With `other.key`, the run printed `2 u_5914045916` and `1 u_b2d1fbf539`; with `pseudo.key`, `1 u_86bb369577` and `2 u_912a962ef9`. The pseudonyms change completely with the key, but within one key they stay consistent (`jlee` appears twice either way). If the key is rotated, old and new logs no longer link: an investigation spanning the rotation needs the old key, so rotate on a schedule and keep old keys under the same control.
+8. **Treat the API key as exposed**: anyone who can search the log store could have read it. Ask its owner to revoke and replace it (rotating, from [Git fundamentals](lesson:git)), remove or re-scrub the stored copies through your normal change process, and search the store for other names secrets travel under (`key=`, `secret=`, `auth=`). Then add a test line for each new name, so the next change to the pattern can't quietly drop one.
 9. In the course's WSL2 terminal (November 13, 2026), the journal took up 808.0M and remembered 34 boots, yet its oldest entry was from 02:15 UTC that same day: about 16 hours of history. **Size didn't tell you the history; volume did.** No warning appeared, because the first account WSL2 creates is in the `adm` group, which may read the whole journal. On a system where your account isn't, the warning is the Linux version of the Security log's `ERROR` line in part 1. The test line coming back proves that a message written now reaches the journal and that you can read it: the "enabled and readable" check for this source.
-10. (a) **Pass it on for investigation; don't close it.** An export followed minutes later by an upload of a file with the project's name to an outside file-share is the pattern from Lesson 12.4, and nothing here shows it's approved. (b) Ask the key holder to unmask `u_912a962ef9`, giving your reason (that request is recorded); pull the portal export log for that morning (what was exported, how much); pull the full proxy and firewall records for `share.example`; and ask whether a legal hold is needed before those logs expire. Note that "what ran?" can't be answered on that workstation, because Sysmon isn't collected. (c) Any one of: collect Sysmon; keep the full client address (pseudonymized with the HMAC, like the user name) instead of only the /24, so you can tell which workstation it was; or log upload sizes in the proxy.
+10. (a) **Pass it on for investigation; don't close it.** An export followed minutes later by an upload of a file with the project's name to an outside file-share is the pattern from [Insiders and third parties](lesson:insider-threats), and nothing here shows it's approved. (b) Ask the key holder to unmask `u_912a962ef9`, giving your reason (that request is recorded); pull the portal export log for that morning (what was exported, how much); pull the full proxy and firewall records for `share.example`; and ask whether a legal hold is needed before those logs expire. Note that "what ran?" can't be answered on that workstation, because Sysmon isn't collected. (c) Any one of: collect Sysmon; keep the full client address (pseudonymized with the HMAC, like the user name) instead of only the /24, so you can tell which workstation it was; or log upload sizes in the proxy.
 11. The real run printed three matches: `payload.exe` at 15:20:23 as `T1204.002`, `cmd.exe` at 15:20:54 as `T1059.003`, and the registry event at 15:21:16 as `T1685.001`, set by pid 2652, `reg.exe`. One way to write it is to add a helper and a rule list above `main`, and a loop at the end of `main`:
 
     ```python

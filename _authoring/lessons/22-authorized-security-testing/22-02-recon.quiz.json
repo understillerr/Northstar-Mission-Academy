@@ -134,7 +134,7 @@
       },
       {
         "type": "choice",
-        "prompt": "links.py put vpn-test.lab.test in the same group as the portal. Why?",
+        "prompt": "The script `links.py` put vpn-test.lab.test in the same group as the portal. Why?",
         "options": [
           "Both names appear on the same FAKE portal certificate",
           "It resolves to the portal's address, 198.51.100.10",
@@ -142,7 +142,7 @@
           "Its certificate was signed by the portal's own key"
         ],
         "answer": 1,
-        "explanation": "vpn-test.lab.test is on vpn.pem, but hosts.json resolves it to 198.51.100.10, the portal's address, which links the two groups."
+        "explanation": "The host `vpn-test.lab.test` is on vpn.pem, but hosts.json resolves it to 198.51.100.10, the portal's address, which links the two groups."
       }
     ]
   },
@@ -252,7 +252,7 @@
       },
       {
         "type": "self",
-        "prompt": "Write your coverage statement for jdoe.",
+        "prompt": "Write your coverage statement for `jdoe`.",
         "expected": "At 10:00 UTC on 2026-12-01 (scenario time) I ran a TCP connect scan and a light service-detection scan against 127.0.0.1, TCP ports 22200, 22201 and 22202 only, as approved. 22200 and 22201 were open and both answered as HTTP; 22202 was closed. I didn't test authentication, authorization, patch state, UDP, IPv6, external reachability or resilience, and an HTTP label is not a vulnerability finding.",
         "explanation": "What was tested, what was observed, what wasn't tested."
       }

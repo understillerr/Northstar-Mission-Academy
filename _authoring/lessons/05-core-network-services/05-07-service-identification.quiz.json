@@ -111,7 +111,7 @@
           "It names the person responsible for the device"
         ],
         "answer": 0,
-        "explanation": "sysUpTime is the time since the management software last restarted."
+        "explanation": "`sysUpTime` is the time since the management software last restarted."
       },
       {
         "type": "fill",
@@ -249,7 +249,7 @@
           "Python's built-in web server and the Python version"
         ],
         "answer": 3,
-        "explanation": "ss names the process python3, so the two agree. Your version number may differ."
+        "explanation": "The command `ss` names the process python3, so the two agree. Your version number may differ."
       },
       {
         "type": "self",

@@ -18,7 +18,7 @@ verified: 2026-10-30
 
 Every time someone at Northstar opens a file share, a database or an intranet page, Windows proves who they are without asking for their password again. Two protocols do that: Kerberos, the modern default, and NTLM, the older fallback. In June 2024 Microsoft formally deprecated every version of NTLM and told administrators to move to Negotiate, which tries Kerberos first. In 2026 it moved domain controllers' default away from the old RC4 cipher. Both answer attacks built into how these protocols work: hashes that work as passwords, tickets cracked offline, and authentication relayed to another server.
 
-You can't detect or prevent those attacks, which Lesson 11.7 covers, without knowing the normal flow they abuse. This lesson builds that picture: Kerberos tickets and what they depend on, NTLM's challenge-response and why its stored hash is as good as a password, and how a bad name quietly pushes a network back onto NTLM.
+You can't detect or prevent those attacks, which [Attacking and defending Active Directory](lesson:ad-attacks) covers, without knowing the normal flow they abuse. This lesson builds that picture: Kerberos tickets and what they depend on, NTLM's challenge-response and why its stored hash is as good as a password, and how a bad name quietly pushes a network back onto NTLM.
 
 ## Before you start
 
@@ -59,7 +59,7 @@ Services are named by a **service principal name (SPN)**, such as `MSSQLSvc/sql0
 
 Every TGS and AP request also carries a **Kerberos authenticator**: the client's name and the current time, encrypted with the ticket's session key. (The AS request has no ticket yet, so the encrypted pre-authentication timestamp plays that part.) The authenticator proves the client holds the session key, not just a copied ticket. Its timestamp lets the receiver reject old messages, and a service keeps a replay cache, a list of the authenticators it has recently accepted, to reject an exact repeat.
 
-The **krbtgt account**'s key seals every TGT in the domain. Anyone who learns it can make TGTs the KDC will believe, for any user and any group: a crown jewel you'll meet again in Lesson 11.7.
+The **krbtgt account**'s key seals every TGT in the domain. Anyone who learns it can make TGTs the KDC will believe, for any user and any group: a crown jewel you'll meet again in [Attacking and defending Active Directory](lesson:ad-attacks).
 
 ### Why time and DNS matter
 
@@ -215,9 +215,9 @@ SPN not registered       -> KDC_ERR_S_PRINCIPAL_UNKNOWN
 
 Line by line:
 
-- **Step 1.** jlee's pre-authentication timestamp decrypted correctly, so the KDC issued a TGT. jlee can read the session key (sealed with their key) but not the TGT: only the KDC holds the krbtgt key.
-- **Step 2.** The TGS used the SPN to find `svc-sql` and sealed the service ticket with svc-sql's password-derived key. The KDC didn't ask whether jlee may use SQL: any user with a TGT gets a service ticket for any SPN, and the service decides access.
-- **Step 3.** The SQL service opened the ticket with its own key and read jlee's groups straight from it, without talking to the KDC. In real AD the groups travel as SIDs in a signed structure inside the ticket called the Privilege Attribute Certificate (PAC, specified in MS-PAC); the model uses a plain list of names.
+- **Step 1.** Jordan Lee's (`jlee`) pre-authentication timestamp decrypted correctly, so the KDC issued a TGT. Jordan can read the session key (sealed with their key) but not the TGT: only the KDC holds the krbtgt key.
+- **Step 2.** The TGS used the SPN to find `svc-sql` and sealed the service ticket with svc-sql's password-derived key. The KDC didn't ask whether Jordan may use SQL: any user with a TGT gets a service ticket for any SPN, and the service decides access.
+- **Step 3.** The SQL service opened the ticket with its own key and read Jordan's groups straight from it, without talking to the KDC. In real AD the groups travel as SIDs in a signed structure inside the ticket called the Privilege Attribute Certificate (PAC, specified in MS-PAC); the model uses a plain list of names.
 - **Failures.** The service's replay cache caught the repeated authenticator. A clock 7 minutes fast exceeded the 5-minute tolerance. A wrong password failed pre-authentication. An SPN written with an IP address didn't exist, so no account's key could seal a ticket. A real KDC uses the same error names (RFC 4120 section 7.5.9). The model also skips checks a real KDC and service make, so don't copy its rules: it never compares a ticket's `end` time with the clock, so its tickets never expire, and it doesn't check that the name in an authenticator matches the name in the ticket.
 
 On a real domain member you'd see the cached tickets with:
@@ -243,9 +243,9 @@ With no domain there's no KDC, so no tickets. A domain member shows a `krbtgt/AD
 
 ### Check your understanding
 
-1. A classmate asks why jlee can't just edit their own TGT to add Domain Admins to the group list. Explain what stops it.
-2. A laptop has been off the network for weeks and its clock is now 9 minutes slow. jlee can log on to it with cached credentials (Windows keeps a verifier of their last successful domain logon so they can sign in offline) but can't open any share. Explain using what you learned.
-3. In the model, the KDC issued jlee a service ticket for SQL without checking whether they're allowed to use it. Where does the "is jlee allowed?" decision actually happen?
+1. A classmate asks why Jordan can't just edit their own TGT to add Domain Admins to the group list. Explain what stops it.
+2. A laptop has been off the network for weeks and its clock is now 9 minutes slow. Jordan can log on to it with cached credentials (Windows keeps a verifier of their last successful domain logon so they can sign in offline) but can't open any share. Explain using what you learned.
+3. In the model, the KDC issued Jordan a service ticket for SQL without checking whether they're allowed to use it. Where does the "is Jordan allowed?" decision actually happen?
 
 ## NTLM and legacy dependence
 
@@ -341,7 +341,7 @@ printf 'Password' | iconv -f ASCII -t UTF-16LE | openssl dgst -md4 -provider leg
 MD4(stdin)= a4f49c406510bdcab6824ee7c30fd852
 ```
 
-`printf 'Password'` prints the text with no newline (`echo` would add one, which would change the hash), `iconv -f ASCII -t UTF-16LE` converts it from ASCII to UTF-16LE, and `openssl dgst -md4` hashes what arrives on standard input. `-provider legacy` loads the provider that holds MD4, and `-provider default` keeps the normal one loaded too, because naming any provider replaces the default list. The hex after `MD4(stdin)=` is the same as `md4.py`'s last line, so the teaching code and OpenSSL agree. Now the important part. This block creates `ntlm.py`, a simplified NTLMv2 exchange for jlee with a fixed challenge (real NTLMv2 also packs a timestamp and target information into the client blob, and sends that blob after the 16-byte HMAC, which is all the model returns). In the code, `hmac.new(key, message, hashlib.md5).digest()` computes HMAC-MD5 and returns the raw bytes. `ntowf_v2` keys it with the NT hash over the upper-cased user name plus the domain, and `response` keys a second HMAC with that result over the challenge plus the client blob. `hmac.compare_digest` is the constant-time comparison from [Encoding, hashing and encryption](lesson:hashing), and `{who:9}` pads the label to 9 characters:
+`printf 'Password'` prints the text with no newline (`echo` would add one, which would change the hash), `iconv -f ASCII -t UTF-16LE` converts it from ASCII to UTF-16LE, and `openssl dgst -md4` hashes what arrives on standard input. `-provider legacy` loads the provider that holds MD4, and `-provider default` keeps the normal one loaded too, because naming any provider replaces the default list. The hex after `MD4(stdin)=` is the same as `md4.py`'s last line, so the teaching code and OpenSSL agree. Now the important part. This block creates `ntlm.py`, a simplified NTLMv2 exchange for Jordan with a fixed challenge (real NTLMv2 also packs a timestamp and target information into the client blob, and sends that blob after the 16-byte HMAC, which is all the model returns). In the code, `hmac.new(key, message, hashlib.md5).digest()` computes HMAC-MD5 and returns the raw bytes. `ntowf_v2` keys it with the NT hash over the upper-cased user name plus the domain, and `response` keys a second HMAC with that result over the challenge plus the client blob. `hmac.compare_digest` is the constant-time comparison from [Encoding, hashing and encryption](lesson:hashing), and `{who:9}` pads the label to 9 characters:
 
 **Linux**
 
@@ -390,7 +390,7 @@ DC verdict (password ): valid
 DC verdict (hash only): valid
 ```
 
-The response from the typed password and the response from the stored hash alone are byte-for-byte identical, and the domain controller accepts both. NTLM never needs the password, only the NT hash. Anyone who steals an NT hash, from memory or from the directory, can authenticate as that user without cracking it. That is the root of pass-the-hash, covered in Lesson 11.7.
+The response from the typed password and the response from the stored hash alone are byte-for-byte identical, and the domain controller accepts both. NTLM never needs the password, only the NT hash. Anyone who steals an NT hash, from memory or from the directory, can authenticate as that user without cracking it. That is the root of pass-the-hash, covered in [Attacking and defending Active Directory](lesson:ad-attacks).
 
 ### Relay and why Microsoft is retiring NTLM
 
@@ -401,7 +401,7 @@ That's Microsoft's direction. Its deprecated-features list says all versions of 
 ### Check your understanding
 
 4. Two Northstar users happen to choose the same password. What do their stored NT hashes look like, and why does that matter?
-5. A manager thinks stealing jlee's NT hash is less serious than stealing the password. Explain why it gives the same NTLM access.
+5. A manager thinks stealing Jordan's NT hash is less serious than stealing the password. Explain why it gives the same NTLM access.
 6. Explain to a colleague how SMB signing defeats an NTLM relay to a file server.
 
 ## Kerberos and dependencies
@@ -533,7 +533,7 @@ If it differs: `cd` failing means you haven't run the lesson's first block; run 
 
 Purpose: trace the AS and TGS exchanges and prove what each party can and can't decrypt.
 
-Do: this script imports the model, runs the AS and TGS exchanges for jlee, then tries to open the TGT and the service ticket with four keys. Because `kdc.py` keeps its demo under `if __name__ == "__main__":`, importing it runs nothing.
+Do: this script imports the model, runs the AS and TGS exchanges for Jordan, then tries to open the TGT and the service ticket with four keys. Because `kdc.py` keeps its demo under `if __name__ == "__main__":`, importing it runs nothing.
 
 **Linux**
 
@@ -700,12 +700,12 @@ If it differs: if `diff` prints nothing, the pattern didn't match; check that `n
 
 **Part 7: Read the real Windows side.**
 
-Purpose: practise what you'd run and look for on a real domain member, which the lab can't provide.
+Purpose: practice what you'd run and look for on a real domain member, which the lab can't provide.
 
 Do: no commands. Using only this lesson, answer in a few lines each:
 
 1. Which DNS SRV names does a member of `ad.lab.test` look up to find a domain controller and a KDC?
-2. jlee opens `\\fs01.ad.lab.test\research` and then `\\10.20.40.11\research`. Which tickets would `klist` then show, and why is there nothing for the second?
+2. Jordan opens `\\fs01.ad.lab.test\research` and then `\\10.20.40.11\research`. Which tickets would `klist` then show, and why is there nothing for the second?
 3. Before Part 6's fix, what would `setspn -Q http/intranet.ad.lab.test` and `setspn -X` report, and which `setspn` option should the next administrator use to register an SPN?
 4. Which Group Policy setting do you turn on before restricting NTLM, and why first?
 5. Which command shows a member's time source, and what must you do before running it?
@@ -747,9 +747,9 @@ If it differs: reread "Why time and DNS matter", the `klist` paragraph after the
 
 ## Check your answers
 
-1. **Because the TGT is sealed with the krbtgt key, which only the KDC has.** jlee can't decrypt it to edit it, and any change to the ciphertext fails the integrity check when the KDC opens it. Only someone who knows the krbtgt key could make a TGT with a different group list.
-2. **The clock skew is over the 5-minute default, so the KDC rejects its requests.** Cached credentials let jlee unlock the laptop locally, but getting tickets for shares needs Kerberos, which fails with a skew error until the clock is synced from a domain controller.
-3. **On the SQL service.** The ticket only says who jlee is and which groups they're in; SQL Server compares those against its own logins and permissions. The KDC hands out service tickets to any authenticated user.
+1. **Because the TGT is sealed with the krbtgt key, which only the KDC has.** Jordan can't decrypt it to edit it, and any change to the ciphertext fails the integrity check when the KDC opens it. Only someone who knows the krbtgt key could make a TGT with a different group list.
+2. **The clock skew is over the 5-minute default, so the KDC rejects its requests.** Cached credentials let Jordan unlock the laptop locally, but getting tickets for shares needs Kerberos, which fails with a skew error until the clock is synced from a domain controller.
+3. **On the SQL service.** The ticket only says who Jordan is and which groups they're in; SQL Server compares those against its own logins and permissions. The KDC hands out service tickets to any authenticated user.
 4. **Identical.** The NT hash has no salt, so the same password always gives the same hash. Anyone who sees two equal hashes knows the passwords are equal, and cracking one cracks both.
 5. **Because NTLM's response is computed from the NT hash, not the password.** As the demo showed, an answer made from the hash alone is byte-for-byte the same as one made from the typed password, so the domain controller can't tell them apart.
 6. **Signing ties every message in the session to a key derived from the real authentication.** A relaying attacker can pass the authentication through, but can't sign the following SMB messages correctly, so a server that requires signing rejects the attacker's session.
@@ -760,7 +760,7 @@ If it differs: reread "Why time and DNS matter", the `klist` paragraph after the
 **Try it answers.**
 
 - Part 1: the four names print with no error. A missing file means its creating block was skipped; rerun that block.
-- Part 2: the TGT opens only with the krbtgt key and the service ticket only with svc-sql's key; jlee's own key and the TGT session key open neither. jlee gets each session key from a reply sealed with a key jlee already has, while the tickets themselves are sealed for the KDC and for the service. That's why jlee can use tickets but can't read or edit them.
+- Part 2: the TGT opens only with the krbtgt key and the service ticket only with svc-sql's key; Jordan's own key and the TGT session key open neither. Jordan gets each session key from a reply sealed with a key Jordan already has, while the tickets themselves are sealed for the KDC and for the service. That's why Jordan can use tickets but can't read or edit them.
 - Part 3: with a 300-second tolerance, only the 4-minute clock gets a TGT; 7 minutes fast, 7 minutes slow and 11 minutes fast all give `KRB_AP_ERR_SKEW`, because the model compares the size of the difference (`abs`) with the tolerance. With 600 seconds, 4, 7 and -7 minutes get TGTs and 11 minutes (660 seconds) still fails. Raising the tolerance hides a broken time source and widens the window in which a captured message is still accepted; the right fix is to sync the clock from the domain hierarchy.
 - Part 4: `grep -c` prints `1`, and the verdicts become `DC verdict (password ): invalid` and `DC verdict (hash only): valid`. NTLM checks only that the answer was computed from the stored NT hash: a different password gives a different hash and fails, while the stolen hash still works.
 - Part 5: `e33b4ddc9c38f2199c3e7b164fcc0536`. The 80-byte message plus padding and the 8-byte length fills two blocks, so this checks the loop over blocks that the three short vectors never reach.

@@ -28,7 +28,7 @@
       },
       {
         "type": "choice",
-        "prompt": ".gitignore lists .env, but git log -p shows .env in last week's commit. How?",
+        "prompt": "The file `.gitignore` lists .env, but git log -p shows .env in last week's commit. How?",
         "options": [
           "It was committed before the rule existed, or added with force",
           ".gitignore only applies to files larger than a set size",
@@ -36,7 +36,7 @@
           "Someone removed .gitignore from the history itself"
         ],
         "answer": 0,
-        "explanation": ".gitignore only stops untracked files from being added."
+        "explanation": "The file `.gitignore` only stops untracked files from being added."
       },
       {
         "type": "choice",
@@ -62,7 +62,7 @@
           "A merge commit, because two commits need a parent"
         ],
         "answer": 0,
-        "explanation": "main is directly behind your branch; no new commit is needed."
+        "explanation": "`main` is directly behind your branch; no new commit is needed."
       },
       {
         "type": "choice",
@@ -202,7 +202,7 @@
           "After git add, the working tree and staging area match"
         ],
         "answer": 3,
-        "explanation": "git diff --staged shows the change you're about to commit."
+        "explanation": "The command `git diff --staged` shows the change you're about to commit."
       }
     ],
     "Part 3: Change the same line on main": [
@@ -216,7 +216,7 @@
           "Review the web logs every Monday as well."
         ],
         "answer": 1,
-        "explanation": "weekly has every Monday on the same line."
+        "explanation": "`weekly` has every Monday on the same line."
       }
     ],
     "Part 4: Merge and resolve the conflict": [
@@ -367,7 +367,7 @@
         "type": "self",
         "prompt": "Which commit gave _config.yml its collections: line, and why does git blame still point there?",
         "expected": "a88b4ea (January 17, 2020, \"Redo lectures as a collection\"); later commits changed the file but not that line, and blame works line by line.",
-        "explanation": "git log -- FILE answers per file; git blame answers per line."
+        "explanation": "The command `git log -- FILE` answers per file; git blame answers per line."
       }
     ]
   }

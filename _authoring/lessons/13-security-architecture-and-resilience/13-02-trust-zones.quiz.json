@@ -213,7 +213,7 @@
           "The PAW's firewall blocks outbound 443"
         ],
         "answer": 0,
-        "explanation": "expect deny got allow."
+        "explanation": "`expect deny got allow`."
       },
       {
         "type": "choice",
@@ -269,8 +269,8 @@
         "prompt": "Which privileged path has standing access?",
         "options": [
           "P6 kestrel-shared",
-          "P3 jdoe",
-          "P4 jdoe",
+          "P3 `jdoe`",
+          "P4 `jdoe`",
           "P5 kestrel engineers"
         ],
         "answer": 0,
@@ -278,7 +278,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which ADR from Lesson 13.1 says what to do about it?",
+        "prompt": "Which ADR from the lesson \"Architecture from requirements\" says what to do about it?",
         "options": [
           "ADR 0001",
           "ADR 0002",

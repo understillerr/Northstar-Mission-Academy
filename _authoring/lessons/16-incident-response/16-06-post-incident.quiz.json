@@ -4,11 +4,11 @@
     "Post-incident review and exercises": [
       {
         "type": "choice",
-        "prompt": "Which is a blameless version of \"tgray should have reported the email sooner\"?",
+        "prompt": "Which is a blameless version of \"`tgray` should have reported the email sooner\"?",
         "options": [
-          "tgray needs more training on phishing before being given portal access",
+          "Theo needs more training on phishing before being given portal access",
           "Staff should be reminded to report suspicious email within ten minutes",
-          "tgray's manager should have checked the mailbox more often",
+          "Theo's manager should have checked the mailbox more often",
           "The email looked routine, and staff had no quick way to report a suspicious one"
         ],
         "answer": 3,
@@ -134,7 +134,7 @@
         "type": "self",
         "prompt": "Answer inject 3's two questions for Northstar in two or three sentences.",
         "expected": "A short statement acknowledging an incident affecting some systems, saying the team is working to restore them and will share an update at a stated time, with no claims about cause or data. It's approved by whoever the plan names, for example the incident commander together with communications.",
-        "explanation": "Lesson 16.4."
+        "explanation": "The lesson \"Incident communication\"."
       }
     ],
     "Part 3: Fix the action list": [
@@ -160,7 +160,7 @@
           "Which registrar hosts the lookalike domain"
         ],
         "answer": 0,
-        "explanation": "Lesson 13.1."
+        "explanation": "The lesson \"Architecture from requirements\"."
       },
       {
         "type": "choice",
@@ -200,7 +200,7 @@
       {
         "type": "self",
         "prompt": "Write your three-sentence update to the manager who owns the corrective action list.",
-        "expected": "Three corrective actions are past due: the service account review (due December 1), the export alert (December 15) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking jlee and jdoe for new dates by Friday, and for what's blocking them.",
+        "expected": "Three corrective actions are past due: the service account review (due December 1), the export alert (December 15) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking `jlee` and `jdoe` for new dates by Friday, and for what's blocking them.",
         "explanation": "Which are overdue, which first and why, and what you're asking for."
       }
     ],

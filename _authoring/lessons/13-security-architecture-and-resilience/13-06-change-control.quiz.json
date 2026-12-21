@@ -78,11 +78,11 @@
       },
       {
         "type": "choice",
-        "prompt": "Why does validate.sh compare the live policy with main, not jdoe's working copy?",
+        "prompt": "Why does validate.sh compare the live policy with main, not `jdoe`'s working copy?",
         "options": [
-          "jdoe's copy is always newer than main",
+          "Joe's copy is always newer than main",
           "main is faster to read than a working copy",
-          "The live firewall is built from jdoe's copy",
+          "The live firewall is built from `jdoe`'s copy",
           "main holds the approved, reviewed version"
         ],
         "answer": 3,
@@ -90,7 +90,7 @@
       },
       {
         "type": "choice",
-        "prompt": "pwalsh asks for proof the backup control worked November 5 but not November 7. What makes the evidence stronger?",
+        "prompt": "Pat (`pwalsh`) asks for proof the backup control worked November 5 but not November 7. What makes the evidence stronger?",
         "options": [
           "Printing the evidence files and signing them by hand",
           "Sending evidence and hashes to a separate hash-chained log store at each run",
@@ -212,7 +212,7 @@
           "No output, exit 2"
         ],
         "answer": 2,
-        "explanation": "evidence: evidence/2026-11-08.txt (0 failed)."
+        "explanation": "`evidence: evidence/2026-11-08.txt (0 failed)`."
       },
       {
         "type": "fill",

@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "SOP-12 has an owner and jdoe follows it every month. Which two problems did the check find?",
+        "prompt": "SOP-12 has an owner and `jdoe` follows it every month. Which two problems did the check find?",
         "options": [
           "It has no owner and it implements two standards at once",
           "It is an orphan (STD-DATA-04 does not exist) and nobody approved it",
@@ -74,7 +74,7 @@
           "An exception for it is already on file until May 31, 2027"
         ],
         "answer": 0,
-        "explanation": "oscap reported fail, not error. The evidence record's limits say run without root, and the results file records privileged=false."
+        "explanation": "`oscap` reported fail, not error. The evidence record's limits say run without root, and the results file records privileged=false."
       },
       {
         "type": "choice",
@@ -147,7 +147,7 @@
         "prompt": "What does the classifier say about the three PATH rules in the triage file?",
         "options": [
           "It deletes their lines from the triage file itself",
-          "decision on file but rule now pass, so jlee closes those lines",
+          "decision on file but rule now pass, so `jlee` closes those lines",
           "It moves them from RESCAN to FINDING with new refs",
           "Nothing: rules that pass are not printed at all"
         ],
@@ -216,7 +216,7 @@
       {
         "type": "self",
         "prompt": "Write two sentences for the audit committee on STD-IAM-03: what the design review and the operating test found, and what happens next.",
-        "expected": "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). pwalsh will have SOP-07 revised to cover both gaps, and the failures go to the risk register with an owner and a review date.",
+        "expected": "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). Pat (`pwalsh`) will have SOP-07 revised to cover both gaps, and the failures go to the risk register with an owner and a review date.",
         "explanation": "Name both tests' results and a dated next step with an owner."
       }
     ]

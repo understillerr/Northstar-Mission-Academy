@@ -14,18 +14,18 @@ This lesson builds on these:
 
 - Scheduled tasks as persistence points, where Windows keeps them and how to list them, from [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4).
 - Sysmon process-creation events, the Security log and `auditpol`, from [Windows logging and Sysmon](../07_Windows/07-05_windows-logging.md) (Lesson 7.5).
-- Atomic Red Team, Invoke-AtomicRedTeam and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5). This lesson uses the same install and the same test 2 that Lesson 15.5 ran, and goes further.
+- Atomic Red Team, Invoke-AtomicRedTeam and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5). This lesson uses the same install and the same test 2 that [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) ran, and goes further.
 
 You also need what [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7) set up if you want to run the lab yourself: a Windows 11 Enterprise evaluation VM, joined to a lab domain or with an ordinary local user, Sysmon installed, a snapshot taken, and the network cable disconnected after the install. Everything in the worked examples was run in that kind of VM, and every output shown is copied from the run. If you have no Windows VM, Try it Parts 1 and 2 use the same events as supplied data in WSL.
 
-If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (Lesson C.7, Before you start) has the command and what it costs.
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
 - Run a scheduled-task atomic test as an ordinary user in a lab VM and say what the user could and couldn't do.
 - Find the task's trail in Sysmon (process creation and file creation) and in Security event 4698, and say which one needs an audit policy turned on.
 - Write a detection on event 4698 that names who created the task and what it runs, with an allowlist for administrators.
-- Block `schtasks.exe` for ordinary users with an AppLocker path exception, test the policy before enforcing it, and prove the attack fails afterwards.
+- Block `schtasks.exe` for ordinary users with an AppLocker path exception, test the policy before enforcing it, and prove the attack fails afterward.
 - Explain why blocking one program doesn't stop the technique, and what still catches the other routes.
 
 ## Creating a scheduled task as an attacker and the trail it leaves
@@ -36,15 +36,15 @@ Northstar's help desk issues workstations to staff with no local administrator r
 
 ### Who can create a task
 
-A scheduled task, as Lesson 7.4 put it, has triggers (a time, a logon, a system event) and actions (what runs). Lesson 7.4 inventoried the tasks already on a machine; the question here is who may add one. This lab answered it by trying: an ordinary user could create a task that runs as that same user, with no prompt, and the same user's request for a task that runs as the Administrators group was refused (test 4, later in this lesson). So a standard user's task can't do more than the user already can, but it runs again and again without the user lifting a finger, which is exactly what persistence means.
+A scheduled task, as [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4) put it, has triggers (a time, a logon, a system event) and actions (what runs). [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4) inventoried the tasks already on a machine; the question here is who may add one. This lab answered it by trying: an ordinary user could create a task that runs as that same user, with no prompt, and the same user's request for a task that runs as the Administrators group was refused (test 4, later in this lesson). So a standard user's task can't do more than the user already can, but it runs again and again without the user lifting a finger, which is exactly what persistence means.
 
-The atomic test for this is the one Lesson 15.5 read: T1053.005 test 2, "Scheduled task Local". Its command, from the test definition, is `SCHTASKS /Create /SC ONCE /TN spawn /TR C:\windows\system32\cmd.exe /ST 20:10`: create a task named `spawn` that runs `cmd.exe` once at 20:10. Its definition says no elevation is required, and its cleanup is `SCHTASKS /Delete /TN spawn /F`.
+The atomic test for this is the one [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) read: T1053.005 test 2, "Scheduled task Local". Its command, from the test definition, is `SCHTASKS /Create /SC ONCE /TN spawn /TR C:\windows\system32\cmd.exe /ST 20:10`: create a task named `spawn` that runs `cmd.exe` once at 20:10. Its definition says no elevation is required, and its cleanup is `SCHTASKS /Delete /TN spawn /F`.
 
 ### Worked example: the attack and the evidence
 
-The run was on November 26, 2026, in the Win11-Eval lab VM joined to the course's NSLAB lab domain, with Sysmon and the Module 14 Wazuh agent installed (the VM's clock reads one hour behind real time, and the times below are the VM's). Invoke-AtomicRedTeam 2.3.0 and the atomics folder were installed exactly as Lesson 15.5 shows, with the NAT network on; then the VM's network cable was disconnected. Two PowerShell windows were open: one as the ordinary user `NSLAB\jlee` (the attacker's foothold) and one as administrator (the defender).
+The run was on November 26, 2026, in the Win11-Eval lab VM joined to the course's NSLAB lab domain, with Sysmon and the Module 14 Wazuh agent installed (the VM's clock reads one hour behind real time, and the times below are the VM's). Invoke-AtomicRedTeam 2.3.0 and the atomics folder were installed exactly as [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) shows, with the NAT network on; then the VM's network cable was disconnected. Two PowerShell windows were open: one as the ordinary user `NSLAB\jlee` (the attacker's foothold) and one as administrator (the defender).
 
-First, the attacker's window confirms who it is. `whoami /groups` listed Everyone, BUILTIN\Users, Authenticated Users and the other default groups, no Administrators, and `Mandatory Label\Medium Mandatory Level`: an ordinary user at medium integrity. Then the attack, in jlee's window:
+First, the attacker's window confirms who it is. `whoami /groups` listed Everyone, BUILTIN\Users, Authenticated Users and the other default groups, no Administrators, and `Mandatory Label\Medium Mandatory Level`: an ordinary user at medium integrity. Then the attack, in Jordan Lee's (`jlee`) window:
 
 **Windows PowerShell**
 
@@ -110,7 +110,7 @@ Image  : C:\Windows\system32\svchost.exe
 Target : C:\Windows\System32\Tasks\spawn
 ```
 
-The file was written by `svchost.exe`, the host process of the Task Scheduler service, not by jlee's `schtasks.exe`. That's the useful part: the service writes the task file whichever program asked for the task.
+The file was written by `svchost.exe`, the host process of the Task Scheduler service, not by Jordan's `schtasks.exe`. That's the useful part: the service writes the task file whichever program asked for the task.
 
 Then the Security log. Windows Security **event 4698**, "A scheduled task was created", records the account that asked, the task's name and the task's full XML. Microsoft's page for it says it comes from the **Audit Other Object Access Events** subcategory. On this VM that subcategory was off:
 
@@ -131,11 +131,11 @@ Object Access
 0
 ```
 
-No auditing, no event. So with the default audit policy, the SOC's view of this attack is Sysmon or nothing. The defender turned the subcategory on with `auditpol /set /subcategory:"Other Object Access Events" /success:enable` ("The command was successfully executed", and the setting then read Success), jlee ran the test's cleanup and then test 2 again, and the second creation produced a 4698 event. The next section turns that event into a detection.
+No auditing, no event. So with the default audit policy, the SOC's view of this attack is Sysmon or nothing. The defender turned the subcategory on with `auditpol /set /subcategory:"Other Object Access Events" /success:enable` ("The command was successfully executed", and the setting then read Success), Jordan ran the test's cleanup and then test 2 again, and the second creation produced a 4698 event. The next section turns that event into a detection.
 
 ### Check your understanding
 
-1. Why could jlee, a standard user, create `spawn` without a UAC prompt, and what limits what the task can do?
+1. Why could Jordan, a standard user, create `spawn` without a UAC prompt, and what limits what the task can do?
 2. Which program wrote the task file `C:\Windows\System32\Tasks\spawn`, and why does that matter for detection?
 3. Why did the first query find no 4698 event even though the task was created?
 
@@ -143,7 +143,7 @@ No auditing, no event. So with the default audit policy, the SOC's view of this 
 
 ### The problem
 
-The Sysmon trail names `schtasks.exe`, so the obvious rule is "alert when `schtasks.exe /create` runs". Lesson 15.5 already warned that a rule like that misses tasks created any other way. The defender needs a detection that sees the task itself, whatever created it. The help desk also wants a control: something that stops an ordinary user's task from being created in the first place, not just reported.
+The Sysmon trail names `schtasks.exe`, so the obvious rule is "alert when `schtasks.exe /create` runs". [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) already warned that a rule like that misses tasks created any other way. The defender needs a detection that sees the task itself, whatever created it. The help desk also wants a control: something that stops an ordinary user's task from being created in the first place, not just reported.
 
 ### A detection on 4698, with an allowlist
 
@@ -243,15 +243,15 @@ User Policy update has completed successfully.
 
 That first run only started the service and never restarted the VM. A second run on November 27, 2026 filled the gaps, and found three things the first run had missed.
 
-**How fast it applies, and whether it survives a restart.** `Set-AppLockerPolicy` ran at 14:24:43 by the VM's clock, the compiled policy file `C:\Windows\System32\AppLocker\Exe.AppLocker` was rewritten at 14:24:44, and at 14:24:58 jlee's `schtasks.exe` was refused. That is 15 seconds after the cmdlet, and `gpupdate` had not been run, so on this VM the refresh line was not what switched enforcement on. The block was still there after a restart with the service left on Manual (after the restart the service was Running again, start type still Manual), and after a second restart with `sc.exe config appidsvc start=auto`, the setting Microsoft's page gives for Windows 10 and later. `Get-AppLockerPolicy -Effective` listed the Exe collection with 3 rules each time.
+**How fast it applies, and whether it survives a restart.** `Set-AppLockerPolicy` ran at 14:24:43 by the VM's clock, the compiled policy file `C:\Windows\System32\AppLocker\Exe.AppLocker` was rewritten at 14:24:44, and at 14:24:58 Jordan's `schtasks.exe` was refused. That is 15 seconds after the cmdlet, and `gpupdate` had not been run, so on this VM the refresh line was not what switched enforcement on. The block was still there after a restart with the service left on Manual (after the restart the service was Running again, start type still Manual), and after a second restart with `sc.exe config appidsvc start=auto`, the setting Microsoft's page gives for Windows 10 and later. `Get-AppLockerPolicy -Effective` listed the Exe collection with 3 rules each time.
 
-**A change needs the domain controller.** The VM is joined to a domain. With the domain controller switched off, a changed policy file was applied with the same cmdlet. The cmdlet reported success, but 85 seconds later the compiled file still carried its 14:24:44 time and jlee was still refused under the old rules. An earlier session that began with the domain controller off set the lesson's policy the same way, and it was never enforced at all, through two restarts. So on this domain-joined VM a local AppLocker change took effect only while the domain controller could be reached, and the policy already in force kept working without it. Microsoft's pages for the cmdlet don't mention this; it is reported here as observed, not explained.
+**A change needs the domain controller.** The VM is joined to a domain. With the domain controller switched off, a changed policy file was applied with the same cmdlet. The cmdlet reported success, but 85 seconds later the compiled file still carried its 14:24:44 time and Jordan was still refused under the old rules. An earlier session that began with the domain controller off set the lesson's policy the same way, and it was never enforced at all, through two restarts. So on this domain-joined VM a local AppLocker change took effect only while the domain controller could be reached, and the policy already in force kept working without it. Microsoft's pages for the cmdlet don't mention this; it is reported here as observed, not explained.
 
-**What else it blocked.** The policy is an allowlist, and an allowlist blocks everything it doesn't name. For jlee the AppLocker log held 8004 events for `OneDrive.exe` and `OneDriveStandaloneUpdater.exe` under `C:\Users\jlee\AppData`, and for `DefenderSessionHelper.exe` under `C:\ProgramData\Microsoft\Windows Defender\Platform`: none of them is under the Windows folder or Program Files. Windows Terminal would not open at all ("This app has been blocked by your system administrator"). The **Packaged app-Execution** log gave the reason as event **8027**: "No packaged apps can be executed while Exe rules are being enforced and no Packaged app rules have been configured." Terminal is a packaged app. PowerShell started from the Run box still worked. A policy written to stop one program had also taken away the user's terminal, OneDrive and a Defender helper, and the first run never noticed. A real policy needs packaged app rules and rules for whatever legitimately runs outside those two folders, and Microsoft's event page describes an audit mode that logs what a policy would block without blocking it. Use it first.
+**What else it blocked.** The policy is an allowlist, and an allowlist blocks everything it doesn't name. For Jordan the AppLocker log held 8004 events for `OneDrive.exe` and `OneDriveStandaloneUpdater.exe` under `C:\Users\jlee\AppData`, and for `DefenderSessionHelper.exe` under `C:\ProgramData\Microsoft\Windows Defender\Platform`: none of them is under the Windows folder or Program Files. Windows Terminal would not open at all ("This app has been blocked by your system administrator"). The **Packaged app-Execution** log gave the reason as event **8027**: "No packaged apps can be executed while Exe rules are being enforced and no Packaged app rules have been configured." Terminal is a packaged app. PowerShell started from the Run box still worked. A policy written to stop one program had also taken away the user's terminal, OneDrive and a Defender helper, and the first run never noticed. A real policy needs packaged app rules and rules for whatever legitimately runs outside those two folders, and Microsoft's event page describes an audit mode that logs what a policy would block without blocking it. Use it first.
 
 ### Worked example: prove it fails, then find the gap
 
-In jlee's window, after running the test's cleanup while it was still allowed (afterwards `schtasks /delete` would be blocked too), the same attack again:
+In Jordan's window, after running the test's cleanup while it was still allowed (afterward `schtasks /delete` would be blocked too), the same attack again:
 
 **Windows PowerShell**
 
@@ -272,7 +272,7 @@ Program 'schtasks.exe' failed to run: This program is blocked by group policy. F
 
 The second "failed to run" error appeared for the `SysWOW64` copy too. The **AppLocker - EXE and DLL** log records a block as event **8004**, "*file* was prevented from running". Grouping the last 20 minutes' 8004 events by message gave `7 %SYSTEM32%\SCHTASKS.EXE was prevented from running.`, and the user SID in them translated to `NSLAB\jlee`. The message names `%SYSTEM32%` even when the `SysWOW64` copy was the one refused. The November 27 run ran only the `SysWOW64` copy and read the event's fields: `FilePath` was `%SYSTEM32%\SCHTASKS.EXE` and `FullFilePath` was `C:\Windows\SysWOW64\schtasks.exe`, with three events for each refused attempt. `%SYSTEM32%` here is an AppLocker path variable, not the Windows environment variable: Microsoft's path-rule page lists it as standing for "System32 and sysWOW64". Read `FullFilePath` when you need to know which copy ran. (It also means the policy's first exception may cover both copies by itself; the lab didn't test the policy with only one exception.) The control works and leaves its own evidence.
 
-Now the part most write-ups stop before. ATT&CK lists more than one way to create a task, and Lesson 15.5 pointed at test 4, which uses PowerShell's `Register-ScheduledTask` instead of `schtasks.exe`. As jlee, test 4 printed `Register-ScheduledTask : Access is denied.` and then, misleadingly, `Exit code: 0`. Read the test's commands: it asks for a task that runs as the Administrators group at the highest run level, which a standard user may not create. So test 4 failing proves nothing about the control. The question is whether a standard user can register an ordinary task for themselves with the cmdlet. This isn't an atomic test; it's one line of built-in PowerShell, and it answers the question:
+Now the part most write-ups stop before. ATT&CK lists more than one way to create a task, and [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) pointed at test 4, which uses PowerShell's `Register-ScheduledTask` instead of `schtasks.exe`. As `jlee`, test 4 printed `Register-ScheduledTask : Access is denied.` and then, misleadingly, `Exit code: 0`. Read the test's commands: it asks for a task that runs as the Administrators group at the highest run level, which a standard user may not create. So test 4 failing proves nothing about the control. The question is whether a standard user can register an ordinary task for themselves with the cmdlet. This isn't an atomic test; it's one line of built-in PowerShell, and it answers the question:
 
 **Windows PowerShell**
 
@@ -300,13 +300,13 @@ The picture puts the two routes side by side: what the policy stopped, what it n
 
 ![Two routes to one service, from the lab run of November 26, 2026. NSLAB\jlee, an ordinary user at medium integrity, asks for a scheduled task in two ways. Route 1 is schtasks.exe /Create, Atomic Red Team test T1053.005-2: before the control it reaches the Task Scheduler service and creates the task spawn; after the AppLocker policy it is stopped, with the message This program is blocked by group policy and AppLocker event 8004. Route 2 is the PowerShell cmdlet Register-ScheduledTask: it never starts schtasks.exe, so the policy does not touch it, and the task Updater is created. Whatever asked, the Task Scheduler service, svchost.exe, writes the task file under C:\Windows\System32\Tasks, which Sysmon records as Event ID 11, and Windows writes Security event 4698 if Audit Other Object Access Events is on. The detection on 4698 listed both tasks, spawn and Updater, with jlee as the creator](assets/c-01-task-routes.svg)
 
-That's the shape of most real pairs: the **control** shrinks the attack surface and generates its own evidence, and the **detection** on the thing the attack must produce (here, a registered task) covers the routes the control missed. Both were cleaned up afterwards (`Unregister-ScheduledTask` for `Updater`, which the policy doesn't block), and the VM was reverted to its pre-run snapshot, which also removed the audit setting and the AppLocker policy.
+That's the shape of most real pairs: the **control** shrinks the attack surface and generates its own evidence, and the **detection** on the thing the attack must produce (here, a registered task) covers the routes the control missed. Both were cleaned up afterward (`Unregister-ScheduledTask` for `Updater`, which the policy doesn't block), and the VM was reverted to its pre-run snapshot, which also removed the audit setting and the AppLocker policy.
 
 ### Check your understanding
 
 4. Why does the detection read event 4698 instead of Sysmon's process creation for `schtasks.exe`?
 5. The policy blocks `schtasks.exe` with an exception on the Windows-folder allow rule. What would go wrong with a deny rule for Everyone instead?
-6. Test 4 failed as jlee. Why doesn't that show the AppLocker policy stopped the cmdlet route?
+6. Test 4 failed as `jlee`. Why doesn't that show the AppLocker policy stopped the cmdlet route?
 
 ## Common mistakes
 
@@ -322,7 +322,7 @@ That's the shape of most real pairs: the **control** shrinks the attack surface 
 
 ## Try it
 
-This exercise takes about 45 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from Lesson 12.5) in `~/mClab/tasks`, on events copied from this lesson's run. Part 3 is optional and needs a Windows lab VM.
+This exercise takes about 45 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5)) in `~/mClab/tasks`, on events copied from this lesson's run. Part 3 is optional and needs a Windows lab VM.
 
 **Part 1: Find the creation, not the query**
 
@@ -353,7 +353,7 @@ jq -r 'select(.cmd | test("schtasks.*/create"; "i")) | [.time, .user, .integrity
 03:15:00  NT AUTHORITY\SYSTEM  System  schtasks.exe /create /tn PatchCheck /xml C:\Deploy\patch.xml
 ```
 
-Expected: three lines: jlee's two create lines (the `cmd.exe` wrapper and `schtasks.exe` itself) and SYSTEM's `PatchCheck`, but neither query. Now change the filter so it also drops events at `System` integrity, run it, and decide: is one alert per attack better than two here, and how would you get one?
+Expected: three lines: Jordan's two create lines (the `cmd.exe` wrapper and `schtasks.exe` itself) and SYSTEM's `PatchCheck`, but neither query. Now change the filter so it also drops events at `System` integrity, run it, and decide: is one alert per attack better than two here, and how would you get one?
 
 If it differs: no output at all usually means the heredoc was pasted with changed quotes; `jq . proc.jsonl` shows whether each line parses.
 
@@ -384,7 +384,7 @@ jq -r 'select((.creator | test("^NSLAB\\\\Administrator$") | not) and (.creator 
 02:12:53  NSLAB\jlee  \Updater  cmd.exe /c whoami
 ```
 
-Expected: the two jlee tasks, nothing else. Then answer: an attacker who has stolen the `NSLAB\Administrator` password creates `\Updater2` as that account. What does this detection show, and what second rule from Microsoft's 4698 page (tasks at the root of the library, or a stored password in the task XML) would still flag it?
+Expected: the two Jordan tasks, nothing else. Then answer: an attacker who has stolen the `NSLAB\Administrator` password creates `\Updater2` as that account. What does this detection show, and what second rule from Microsoft's 4698 page (tasks at the root of the library, or a stored password in the task XML) would still flag it?
 
 If it differs: in `jq`, a regular expression inside a JSON string needs its backslashes doubled twice; compare your line with the one above character by character.
 
@@ -392,11 +392,11 @@ If it differs: in `jq`, a regular expression inside a JSON string needs its back
 
 Purpose: reproduce the whole pair in your own isolated VM.
 
-Do: in a snapshotted Windows 11 lab VM with Sysmon and Invoke-AtomicRedTeam installed as in Lesson 15.5, and its network disconnected, run the worked examples in order: the attack as an ordinary user; the Sysmon and 4698 checks as administrator (turning on Other Object Access Events first); the cleanup; the AppLocker test, policy and service; the attack again; the cmdlet route; the detection. Then run both cleanups and revert the snapshot.
+Do: in a snapshotted Windows 11 lab VM with Sysmon and Invoke-AtomicRedTeam installed as in [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5), and its network disconnected, run the worked examples in order: the attack as an ordinary user; the Sysmon and 4698 checks as administrator (turning on Other Object Access Events first); the cleanup; the AppLocker test, policy and service; the attack again; the cmdlet route; the detection. Then run both cleanups and revert the snapshot.
 
 Expected: the same shape as the lesson: success, then "blocked by group policy" with 8004 events, then `Updater` created anyway and both tasks in the detection's output. Your times, SIDs and counts will differ.
 
-If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line from Lesson 15.5 wasn't run in this window. If the block doesn't happen, check that `AppIDSvc` is Running and that `Test-AppLockerPolicy` says `DeniedByDefault` for your user. `Test-AppLockerPolicy -User` with a domain account needs the domain controller running: with it off, the cmdlet failed with `The specified domain either does not exist or could not be contacted`. On a domain-joined VM, apply the policy while the domain controller is running: with it off, the lab's policy was set and never enforced (see "A change needs the domain controller" above). If Windows Terminal stops opening once the policy is on, that is event 8027: start PowerShell from the Run box (Win+R, `powershell`) instead.
+If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line from [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) wasn't run in this window. If the block doesn't happen, check that `AppIDSvc` is Running and that `Test-AppLockerPolicy` says `DeniedByDefault` for your user. `Test-AppLockerPolicy -User` with a domain account needs the domain controller running: with it off, the cmdlet failed with `The specified domain either does not exist or could not be contacted`. On a domain-joined VM, apply the policy while the domain controller is running: with it off, the lab's policy was set and never enforced (see "A change needs the domain controller" above). If Windows Terminal stops opening once the policy is on, that is event 8027: start PowerShell from the Run box (Win+R, `powershell`) instead.
 
 ## Summary
 
@@ -419,22 +419,22 @@ If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line fro
 
 ## Check your answers
 
-1. **An ordinary user may create a task that runs as that same user,** so no elevation was needed. The task runs with jlee's own rights, so it can't do more than jlee can; it can only keep doing it, which is what makes it persistence.
+1. **An ordinary user may create a task that runs as that same user,** so no elevation was needed. The task runs with Jordan's own rights, so it can't do more than Jordan can; it can only keep doing it, which is what makes it persistence.
 2. **`svchost.exe`, the Task Scheduler service.** The service writes the task file no matter which program asked for the task, so a file-creation or task-creation signal covers routes a rule on `schtasks.exe` misses.
 3. **The Other Object Access Events subcategory was set to No Auditing,** and 4698 comes from that subcategory. No auditing, no event; the count was 0.
 4. **Because 4698 records the task itself,** whatever created it. The `schtasks.exe` process signal disappears when an attacker uses the cmdlets, .NET, WMI or the Task Scheduler window; the worked example's `Updater` task proved it.
 5. **A deny rule overrides allow rules for everyone it covers,** as Microsoft's exception page warns, so administrators would lose `schtasks.exe` too. The exception removes it from the Everyone rule only, and the Administrators rule still allows it.
-6. **Test 4 asks for a task that runs as the Administrators group at the highest run level,** which a standard user isn't allowed to create, so it failed with "Access is denied" whether or not AppLocker was on. The same cmdlet with jlee's own account as the principal succeeded under the policy.
+6. **Test 4 asks for a task that runs as the Administrators group at the highest run level,** which a standard user isn't allowed to create, so it failed with "Access is denied" whether or not AppLocker was on. The same cmdlet with Jordan's own account as the principal succeeded under the policy.
 
 **Try it answers.**
 
-1. Part 1: the filter printed jlee's two create lines and SYSTEM's `PatchCheck`. Adding `(.integrity != "System")` inside the `select` (joined with `and`) drops `PatchCheck`, leaving jlee's two lines. One alert per attack is easier to work: keep only the line whose command line starts with `schtasks` (or whose parent isn't `cmd.exe`), or group the two lines by user and time, because the `cmd.exe /c` wrapper is how the framework launched the command, not a second attack.
-2. Part 2: only the two jlee tasks print. An attacker using the stolen administrator account is hidden by this allowlist, because it trusts the account name, not the person. Microsoft's 4698 page suggests two more checks that don't depend on who created the task: alert on tasks created in the root of the Task Scheduler library (a task name like `\TASK_NAME`, which `\Updater2` is), and alert when the task XML contains `<LogonType>Password</LogonType>`, because the password is then stored on the machine.
+1. Part 1: the filter printed `jlee`'s two create lines and SYSTEM's `PatchCheck`. Adding `(.integrity != "System")` inside the `select` (joined with `and`) drops `PatchCheck`, leaving Jordan's two lines. One alert per attack is easier to work: keep only the line whose command line starts with `schtasks` (or whose parent isn't `cmd.exe`), or group the two lines by user and time, because the `cmd.exe /c` wrapper is how the framework launched the command, not a second attack.
+2. Part 2: only the two Jordan tasks print. An attacker using the stolen administrator account is hidden by this allowlist, because it trusts the account name, not the person. Microsoft's 4698 page suggests two more checks that don't depend on who created the task: alert on tasks created in the root of the Task Scheduler library (a task name like `\TASK_NAME`, which `\Updater2` is), and alert when the task XML contains `<LogonType>Password</LogonType>`, because the password is then stored on the machine.
 3. Part 3: the shape should match the worked examples; the counts, times and SIDs will be your own. If the attack still succeeds after the policy, check `AppIDSvc` first: Microsoft says stopping it prevents enforcement.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11; its registry read DisplayVersion 26H2, build 26300.9711; Windows PowerShell 5.1, domain NSLAB, Sysmon from Lesson 7.5's setup); every output above is copied from its screenshots. A second run on November 27, 2026 on the same VM, with the domain controller running, repeated the control: the timing, two restarts, the 8004 fields, the packaged app log, and a changed policy applied with the domain controller off.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11; its registry read DisplayVersion 26H2, build 26300.9711; Windows PowerShell 5.1, domain NSLAB, Sysmon from [Windows logging and Sysmon](../07_Windows/07-05_windows-logging.md) (Lesson 7.5)'s setup); every output above is copied from its screenshots. A second run on November 27, 2026 on the same VM, with the domain controller running, repeated the control: the timing, two restarts, the 8004 fields, the packaged app log, and a changed policy applied with the domain controller off.
 
 - MITRE ATT&CK, [Scheduled Task/Job: Scheduled Task, T1053.005](https://attack.mitre.org/techniques/T1053/005/) (Enterprise ATT&CK v20.1 data, version 1.8 of the technique): the ways to create a task (schtasks, the GUI, .NET wrappers, WMI, PowerShell's `Invoke-CimMethod`) and the listed mitigations.
 - Red Canary, [Atomic Red Team T1053.005](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1053.005/T1053.005.yaml) (checked November 22 and 26, 2026): test 2 "Scheduled task Local" (command, cleanup, `elevation_required: false`) and test 4 "Powershell Cmdlet Scheduled Task" (principal `BUILTIN\Administrators`, `RunLevel Highest`).

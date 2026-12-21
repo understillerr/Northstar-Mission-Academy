@@ -8,7 +8,7 @@
         "options": [
           "SEMI E187 forbids endpoint protection on tools, so only the vendor may watch what runs on the equipment",
           "Agents need internet access, which tools never have, so the fab should scan each tool weekly instead",
-          "The agent licence covers only the business levels, so the fab must buy a level 2 licence first",
+          "The agent license covers only the business levels, so the fab must buy a level 2 license first",
           "The software is the vendor's and the tool may not tolerate it; require it by purchase terms and use network controls"
         ],
         "answer": 3,
@@ -54,7 +54,7 @@
     "Detecting Modbus writes": [
       {
         "type": "choice",
-        "prompt": "fab.rules on a new sensor, last week's capture replayed, no alerts. Besides \"no unauthorized writes,\" what could explain it, and what tells them apart?",
+        "prompt": "`fab.rules` on a new sensor, last week's capture replayed, no alerts. Besides \"no unauthorized writes,\" what could explain it, and what tells them apart?",
         "options": [
           "The capture is too old for the rules; replay this week's capture through the sensor instead",
           "The sensor is too slow for the capture; run Suricata twice and compare the alert counts",
@@ -146,11 +146,11 @@
           "3",
           "three"
         ],
-        "explanation": "ews-1, ews-2 and the vendor laptop."
+        "explanation": "The host `ews-1`, ews-2 and the vendor laptop."
       },
       {
         "type": "choice",
-        "prompt": "ews-1 set loop 3 to -50.0. What did the rules do?",
+        "prompt": "The host `ews-1` set loop 3 to -50.0. What did the rules do?",
         "options": [
           "A priority 1 value alert, which is right",
           "A priority 1 source alert, for the wrong reason",
@@ -250,7 +250,7 @@
           "Whether it was an approved change: check the change record, ask the engineer"
         ],
         "answer": 3,
-        "explanation": "ews-1 is allowed to write; the question is whether this write was approved."
+        "explanation": "The host `ews-1` is allowed to write; the question is whether this write was approved."
       }
     ],
     "Part 5: An acceptance checklist, and a date check": [

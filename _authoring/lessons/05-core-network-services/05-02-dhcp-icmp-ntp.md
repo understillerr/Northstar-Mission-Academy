@@ -166,7 +166,7 @@ wait
 SH
 ```
 
-`-Z root` stops tcpdump from switching to a `tcpdump` user that doesn't exist inside the lab. `-r 10.20.30.120` asks for that address, as a laptop does when it remembers its last lease. The rest: `&` at the end of a line starts that program in the background so the script carries on, `$!` holds the process ID of the program just started, and `2>udhcpd.log` sends the program's messages to a file instead of the screen. `udhcpd -f` keeps the server in the foreground instead of detaching on its own, so `$!` really is its process ID. On the client, `-i ws0` names the interface, `-s ./show.sh` names the script to run, `-n` gives up if no lease arrives at once and `-q` quits after getting one. `wait` waits until the stopped programs have exited. Now run both scripts in a throwaway lab:
+`-Z root` stops tcpdump from switching to a `tcpdump` user that doesn't exist inside the lab. `-r 10.20.30.120` asks for that address, as a laptop does when it remembers its last lease. `&`, `$!` and `2>` work as in [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). `udhcpd -f` keeps the server in the foreground instead of detaching on its own, so `$!` really is its process ID. On the client, `-i ws0` names the interface, `-s ./show.sh` names the script to run, `-n` gives up if no lease arrives at once and `-q` quits after getting one. `wait` waits until the stopped programs have exited. Now run both scripts in a throwaway lab:
 
 **Linux**
 
@@ -599,7 +599,7 @@ print('delay    %.3f s' % delay)
 PY
 ```
 
-You don't need to read the Python yet; Module 8 teaches it, and the comments name each field.
+Read the Python the way [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) showed: the comments name each field.
 
 This block creates `sntp-run.sh`, which starts the server on the router with a skew, optionally captures, queries once from the workstation and stops what it started:
 
@@ -714,9 +714,9 @@ This exercise takes about 40 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
 1. **DHCP lease evidence.**
 
-    **Purpose:** Watch a second laptop get a lease with different settings, and turn the capture and the lease file into a dated evidence statement.
+    Purpose: Watch a second laptop get a lease with different settings, and turn the capture and the lease file into a dated evidence statement.
 
-    **Do:** A second laptop joins the staff network: MAC address 02:00:00:00:30:99, and this time the server hands out 20-minute leases. This block makes a copy of the server configuration with a 1,200-second lease and its own lease file, and a copy of the DHCP step that uses it. The laptop doesn't ask for any particular address, so the server picks one from its pool:
+    Do: A second laptop joins the staff network: MAC address 02:00:00:00:30:99, and this time the server hands out 20-minute leases. This block makes a copy of the server configuration with a 1,200-second lease and its own lease file, and a copy of the DHCP step that uses it. The laptop doesn't ask for any particular address, so the server picks one from its pool:
 
     **Linux**
 
@@ -784,15 +784,15 @@ This exercise takes about 40 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
     Write down the transaction ID, the offered address, the lease time and the time (in UTC) when the client will first try to renew. Then write a one-line evidence statement in the form "At [time and time zone], [IP] was leased to [MAC]."
 
-    **Expected:** The client's log ends with a `bound:` line that shows `lease=1200` and an address from 10.20.30.100 to 10.20.30.150. The capture shows four messages, Discover, Offer, Request and ACK, all with the same `xid`, and the Offer and ACK carry `Lease-Time (51)` with the value 1200. The `dumpleases` line pairs 02:00:00:00:30:99 with the same address, expiring in just under 20 minutes.
+    Expected: The client's log ends with a `bound:` line that shows `lease=1200` and an address from 10.20.30.100 to 10.20.30.150. The capture shows four messages, Discover, Offer, Request and ACK, all with the same `xid`, and the Offer and ACK carry `Lease-Time (51)` with the value 1200. The `dumpleases` line pairs 02:00:00:00:30:99 with the same address, expiring in just under 20 minutes.
 
-    **If it differs:** If there's no `bound:` line, read the server's messages with `cat udhcpd.log`, and check the copied configuration with `grep lease udhcpd-tryit.conf`: it must show `lease_file leases-tryit` and `option lease 1200`. If `Lease-Time` still says 3600, the first `sed` didn't match: compare your `udhcpd.conf` with the one in the worked example, letter for letter. If tcpdump can't open `tryit.pcap`, the second `sed` didn't match: `grep pcap tryit-dhcp.sh` should show `tryit.pcap`. If `ip` prints an error, check that you typed the whole `unshare ...` line; the lab only works inside it.
+    If it differs: If there's no `bound:` line, read the server's messages with `cat udhcpd.log`, and check the copied configuration with `grep lease udhcpd-tryit.conf`: it must show `lease_file leases-tryit` and `option lease 1200`. If `Lease-Time` still says 3600, the first `sed` didn't match: compare your `udhcpd.conf` with the one in the worked example, letter for letter. If tcpdump can't open `tryit.pcap`, the second `sed` didn't match: `grep pcap tryit-dhcp.sh` should show `tryit.pcap`. If `ip` prints an error, check that you typed the whole `unshare ...` line; the lab only works inside it.
 
 2. **Read the Offer the way an attacker would.**
 
-    **Purpose:** See which DHCP options a rogue server would change to redirect a victim, and confirm that nothing in the packet proves who sent it.
+    Purpose: See which DHCP options a rogue server would change to redirect a victim, and confirm that nothing in the packet proves who sent it.
 
-    **Do:** Print the Discover and the Offer from your capture in full, as in the worked example:
+    Do: Print the Discover and the Offer from your capture in full, as in the worked example:
 
     **Linux**
 
@@ -832,15 +832,15 @@ This exercise takes about 40 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
     In the Offer, find the two option lines a rogue server would change to send this laptop's traffic and its name lookups to the attacker's machine, and give their option numbers. Then look for any field that proves the Offer came from Northstar's real server.
 
-    **Expected:** The second packet is the Offer. It lists `Default-Gateway (3)` as 10.20.30.1 and `Domain-Name-Server (6)` as 10.20.30.65, and `Server-ID (54)` as 10.20.30.1. There's no password or signature anywhere in it.
+    Expected: The second packet is the Offer. It lists `Default-Gateway (3)` as 10.20.30.1 and `Domain-Name-Server (6)` as 10.20.30.65, and `Server-ID (54)` as 10.20.30.1. There's no password or signature anywhere in it.
 
-    **If it differs:** If tcpdump prints only its `reading from file` line, the capture is empty: run Part 1 again and read `tcpdump-dora.log`, where the copied script sends tcpdump's messages. If the second packet isn't the Offer, read the `DHCP-Message (53)` line of each packet to find it.
+    If it differs: If tcpdump prints only its `reading from file` line, the capture is empty: run Part 1 again and read `tcpdump-dora.log`, where the copied script sends tcpdump's messages. If the second packet isn't the Offer, read the `DHCP-Message (53)` line of each packet to find it.
 
 3. **Name the ICMPv6 messages IPv6 can't live without.**
 
-    **Purpose:** Identify ICMPv6 messages in a capture and decide which ones a firewall must let through.
+    Purpose: Identify ICMPv6 messages in a capture and decide which ones a firewall must let through.
 
-    **Do:** The worked example's filter hid the messages the workstation sent from its link-local address. Read every ICMPv6 message in `icmp.pcap`, with nothing left out:
+    Do: The worked example's filter hid the messages the workstation sent from its link-local address. Read every ICMPv6 message in `icmp.pcap`, with nothing left out:
 
     **Linux**
 
@@ -862,15 +862,15 @@ This exercise takes about 40 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
     For each line, write down the message name tcpdump prints. Mark the ones that are Neighbor Discovery and the ones RFC 4890 says a firewall must not drop. Then answer: if the router dropped every ICMPv6 message it received, which message in this capture would never get its answer, and what would happen to the IPv6 ping?
 
-    **Expected:** The four lines from the worked example (neighbor solicitation, neighbor advertisement, echo request and echo reply) plus a few more that the worked example's filter hid. The course took this output from a later run, so its times and `id` don't match the worked example's; in your own capture they do.
+    Expected: The four lines from the worked example (neighbor solicitation, neighbor advertisement, echo request and echo reply) plus a few more that the worked example's filter hid. The course took this output from a later run, so its times and `id` don't match the worked example's; in your own capture they do.
 
-    **If it differs:** If tcpdump can't open `icmp.pcap`, run the `icmp-tests.sh` block from the worked example again first. If a line names a message this lesson doesn't cover, write it down as "not covered here" rather than guessing; RFC 4443 in Sources lists the ICMPv6 types.
+    If it differs: If tcpdump can't open `icmp.pcap`, run the `icmp-tests.sh` block from the worked example again first. If a line names a message this lesson doesn't cover, write it down as "not covered here" rather than guessing; RFC 4443 in Sources lists the ICMPv6 types.
 
 4. **Traceroute to a network with no route.**
 
-    **Purpose:** Predict, then read, how traceroute reports a destination unreachable error.
+    Purpose: Predict, then read, how traceroute reports a destination unreachable error.
 
-    **Do:** Before you run the next block, predict what hop 1 will show for a network the router has no route to, given what the router did to pings for that network. In this command, `-w 1` waits one second for each answer instead of the default three, and `-m 4` stops after four hops. Then run it, compare, and name the ICMP message, with its type and code, that produced the result.
+    Do: Before you run the next block, predict what hop 1 will show for a network the router has no route to, given what the router did to pings for that network. In this command, `-w 1` waits one second for each answer instead of the default three, and `-m 4` stops after four hops. Then run it, compare, and name the ICMP message, with its type and code, that produced the result.
 
     **Linux**
 
@@ -884,15 +884,15 @@ This exercise takes about 40 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
      1  10.20.30.1  0.007 ms !N  0.002 ms !N  *
     ```
 
-    **Expected:** One hop only, the router 10.20.30.1, with `!N` after each probe that got an answer. A `*` in place of one of them is normal.
+    Expected: One hop only, the router 10.20.30.1, with `!N` after each probe that got an answer. A `*` in place of one of them is normal.
 
-    **If it differs:** If hop 1 shows `*  *  *` and traceroute carries on to hop 4, nothing answered. Run the line again. If it still happens, run the worked example's ping to 10.20.50.5, which should print `Destination Net Unreachable` from 10.20.30.1; if it doesn't, rebuild `three-lab.sh` from the worked example.
+    If it differs: If hop 1 shows `*  *  *` and traceroute carries on to hop 4, nothing answered. Run the line again. If it still happens, run the worked example's ping to 10.20.50.5, which should print `Destination Net Unreachable` from 10.20.30.1; if it doesn't, rebuild `three-lab.sh` from the worked example.
 
 5. **Measure a skewed clock and check it against Kerberos.**
 
-    **Purpose:** Calculate a clock offset from NTP timestamps yourself, then judge what that offset does to Kerberos logins.
+    Purpose: Calculate a clock offset from NTP timestamps yourself, then judge what that offset does to Kerberos logins.
 
-    **Do:** Run the SNTP server with a skew of 400 seconds and query it:
+    Do: Run the SNTP server with a skew of 400 seconds and query it:
 
     **Linux**
 
@@ -942,11 +942,11 @@ This exercise takes about 40 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
     From the reply's last two lines, take t2 minus t1 and t3 minus t1. In the lab the round trip is far shorter than a millisecond, so t4 is almost the same moment as t1, and t3 minus t4 is almost t3 minus t1. Put the two numbers into the offset formula and compare the result with the script's `offset` line. Then answer: which clock is ahead, and by how much? If a Windows domain controller used this server for its time while workstations used a correct source, would Kerberos logins with Windows' default Kerberos policy (5 minutes) still work? Explain using that clock skew.
 
-    **Expected:** The script prints `offset   +400.000 s` both times. In the capture, `Originator - Receive Timestamp` and `Originator - Transmit Timestamp` are both a fraction of a millisecond over +400.
+    Expected: The script prints `offset   +400.000 s` both times. In the capture, `Originator - Receive Timestamp` and `Originator - Transmit Timestamp` are both a fraction of a millisecond over +400.
 
-    **If it differs:** If `sntp_query.py` stops with a Python error that ends in `timed out`, the server didn't answer: check that the `sntp-run.sh` line has the number 400 after it, and read `tcpdump-ntp.log`. If the offset is near -400, you typed a minus sign: a negative skew puts the server behind. If tcpdump prints nothing, the second argument (the capture file name) is missing from the `sntp-run.sh` line.
+    If it differs: If `sntp_query.py` stops with a Python error that ends in `timed out`, the server didn't answer: check that the `sntp-run.sh` line has the number 400 after it, and read `tcpdump-ntp.log`. If the offset is near -400, you typed a minus sign: a negative skew puts the server behind. If tcpdump prints nothing, the second argument (the capture file name) is missing from the `sntp-run.sh` line.
 
-There's nothing to remove afterwards: each lab disappeared when its line ended. The scripts and captures stay in `~/m5lab/dhcp-icmp-ntp`.
+There's nothing to remove afterward: each lab disappeared when its line ended. The scripts and captures stay in `~/m5lab/dhcp-icmp-ntp`.
 
 ## Summary
 

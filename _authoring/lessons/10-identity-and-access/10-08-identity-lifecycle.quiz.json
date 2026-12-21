@@ -4,15 +4,15 @@
     "Lifecycle and external grants": [
       {
         "type": "choice",
-        "prompt": "mchen's account is disabled, but sessions and shared secrets are left alone. Which is still a way in?",
+        "prompt": "Mei's (`mchen`) account is disabled, but sessions and shared secrets are left alone. Which is still a way in?",
         "options": [
-          "A new login with mchen's old password",
-          "A password reset sent to mchen's work email",
-          "A live session in mchen's browser, until it expires",
+          "A new login with `mchen`'s old password",
+          "A password reset sent to `mchen`'s work email",
+          "A live session in `mchen`'s browser, until it expires",
           "A fresh MFA enrollment on a new phone"
         ],
         "answer": 2,
-        "explanation": "Refresh tokens and shared secrets mchen knew also keep working."
+        "explanation": "Refresh tokens and shared secrets `mchen` knew also keep working."
       },
       {
         "type": "choice",
@@ -161,7 +161,7 @@
           "Which grants belong to a workload"
         ],
         "answer": 2,
-        "explanation": "svc-backup shows ok every day."
+        "explanation": "`svc-backup` shows ok every day."
       },
       {
         "type": "choice",
@@ -193,9 +193,9 @@
         "prompt": "Whose session is sess-02 served as?",
         "options": [
           "None",
-          "jdoe",
+          "`jdoe`",
           "disabled",
-          "mchen"
+          "`mchen`"
         ],
         "answer": 3,
         "explanation": "The app trusts its session store, not the directory."
@@ -206,7 +206,7 @@
         "options": [
           "Disabling an account deletes every session the account had open",
           "A disabled account keeps working through a live session until it's revoked",
-          "Sessions are tied to the directory and fail once mchen is disabled",
+          "Sessions are tied to the directory and fail once `mchen` is disabled",
           "The app re-checks the password on every single request"
         ],
         "answer": 1,
@@ -218,7 +218,7 @@
         "options": [
           "sess-02 isn't in SESSIONS: the data in deprovision.py was edited",
           "You're in the wrong folder for deprovision.py",
-          "mchen was never disabled by the script",
+          "Mei was never disabled by the script",
           "The __main__ guard is missing"
         ],
         "answer": 0,
@@ -242,13 +242,13 @@
           "False",
           "No"
         ],
-        "explanation": "Only secrets whose known-by list includes mchen are flagged."
+        "explanation": "Only secrets whose known-by list includes `mchen` are flagged."
       },
       {
         "type": "choice",
         "prompt": "Why is Part 1's change gone in this run?",
         "options": [
-          "secrets2.py resets mchen to enabled first",
+          "secrets2.py resets `mchen` to enabled first",
           "Each python3 run imports deprovision.py from scratch",
           "Part 1 wrote its change to a different file",
           "The __main__ guard undoes the change"
@@ -258,12 +258,12 @@
       },
       {
         "type": "choice",
-        "prompt": "db-admin-pass is flagged, or the count is 3. Why?",
+        "prompt": "`db-admin-pass` is flagged, or the count is 3. Why?",
         "options": [
           "deprovision.py is missing from the folder",
-          "offboard was called for jdoe instead",
+          "offboard was called for `jdoe` instead",
           "Part 1's change is still in memory",
-          "The new secret's known-by list includes mchen"
+          "The new secret's known-by list includes `mchen`"
         ],
         "answer": 3,
         "explanation": "Check the list."
@@ -301,7 +301,7 @@
           "That svc-report is in GRANTS"
         ],
         "answer": 2,
-        "explanation": "last_used must be more than 90 days back."
+        "explanation": "`last_used` must be more than 90 days back."
       },
       {
         "type": "self",
@@ -315,10 +315,10 @@
         "type": "choice",
         "prompt": "Which lesson does revoking refresh tokens come from?",
         "options": [
-          "Lesson 10.6",
-          "Lesson 10.3",
-          "Lesson 9.6",
-          "Lesson 10.2"
+          "Tokens and JWTs",
+          "Sessions and logout",
+          "Managing keys and secrets",
+          "Passwords, MFA and passkeys"
         ],
         "answer": 0,
         "explanation": "Access tokens already issued work until they expire."
@@ -327,10 +327,10 @@
         "type": "choice",
         "prompt": "Which lesson does rotating the shared secrets the contractor knew come from?",
         "options": [
-          "Lesson 10.3",
-          "Lesson 10.6",
-          "Lesson 9.6",
-          "Lesson 10.4"
+          "Sessions and logout",
+          "Tokens and JWTs",
+          "Managing keys and secrets",
+          "Authorization models"
         ],
         "answer": 2,
         "explanation": "So do API keys, personal access tokens and SSH keys the contractor created."
@@ -365,7 +365,7 @@
           "Lists user accounts rather than system accounts"
         ],
         "answer": 3,
-        "explanation": "lslogins only reads."
+        "explanation": "The command `lslogins` only reads."
       },
       {
         "type": "choice",
@@ -397,7 +397,7 @@
           "Until revoked"
         ],
         "answer": 0,
-        "explanation": "-V +10m."
+        "explanation": "`-V +10m`."
       },
       {
         "type": "choice",
@@ -433,7 +433,7 @@
           "So ssh-keygen can sign without a CA key"
         ],
         "answer": 0,
-        "explanation": "ssh-keygen asks before it overwrites a key file. Removing the lab files first avoids the question."
+        "explanation": "The command `ssh-keygen` asks before it overwrites a key file. Removing the lab files first avoids the question."
       }
     ]
   }

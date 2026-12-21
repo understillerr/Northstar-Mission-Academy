@@ -71,7 +71,7 @@
           "Interception: it could issue trusted certificates for any site",
           "A slow tool that needs a root to read its own update files",
           "A harmless cache that only stores certificates locally",
-          "A licence check that needs a root to confirm your copy"
+          "A license check that needs a root to confirm your copy"
         ],
         "answer": 0,
         "explanation": "Speed is not a reason to trust a new CA; that's exactly the access an attacker wants."
@@ -189,7 +189,7 @@
       },
       {
         "type": "choice",
-        "prompt": "index.txt shows extra lines and higher serials. What does that mean?",
+        "prompt": "The file `index.txt` shows extra lines and higher serials. What does that mean?",
         "options": [
           "The CA database is corrupted",
           "Someone else used your lab CA",
@@ -220,7 +220,7 @@
           "The root's own notAfter date"
         ],
         "answer": 0,
-        "explanation": "-days 1 replaced the default 90."
+        "explanation": "The option `-days 1` replaced the default 90."
       },
       {
         "type": "choice",
@@ -236,7 +236,7 @@
       },
       {
         "type": "choice",
-        "prompt": "files.crt is empty. What do you do?",
+        "prompt": "The file `files.crt` is empty. What do you do?",
         "options": [
           "Rerun the openssl ca line without 2>/dev/null to see its error",
           "Rerun the CSR step with -days 90 in place of -days 1",
@@ -276,7 +276,7 @@
           "62",
           "error 62"
         ],
-        "explanation": "error 62 at 0 depth lookup: hostname mismatch."
+        "explanation": "`error 62 at 0 depth lookup: hostname mismatch`."
       },
       {
         "type": "choice",
@@ -299,7 +299,7 @@
           "20",
           "error 20"
         ],
-        "explanation": "unable to get local issuer certificate, at depth 1, exit 2."
+        "explanation": "`unable to get local issuer certificate, at depth 1, exit 2`."
       },
       {
         "type": "choice",
@@ -334,7 +334,7 @@
           "23",
           "error 23"
         ],
-        "explanation": "certificate revoked, exit 2."
+        "explanation": "`certificate revoked, exit 2`."
       },
       {
         "type": "choice",

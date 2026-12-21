@@ -9,7 +9,7 @@
           "The address was spoofed by the attacker from outside",
           "The proxy logs record host names, not addresses",
           "The alert named the wrong address by mistake",
-          "The address belonged to ws21 until 10:31 and to ws09 afterwards"
+          "The address belonged to ws21 until 10:31 and to ws09 afterward"
         ],
         "answer": 3,
         "explanation": "The DHCP leases showed it; the 08:43 and 11:20 proxy lines came from different machines."
@@ -42,7 +42,7 @@
           "Only the sources searched say so; earlier activity may sit in others",
           "The proxy clock is known to run eight minutes slow",
           "The DHCP lease for ws21 started after 08:43",
-          "mpatel denied clicking the link in an interview"
+          "Maya denied clicking the link in an interview"
         ],
         "answer": 0,
         "explanation": "Next: the mail logs for the lookalike link or sender, and other users' sign-ins from 203.0.113.77."
@@ -64,7 +64,7 @@
         "type": "choice",
         "prompt": "Does pivoting from the outside address reach the same scope?",
         "options": [
-          "No: it misses ws09 and tgray entirely",
+          "No: it misses ws09 and `tgray` entirely",
           "Yes, the same scope in a different order",
           "No: it adds bcole to the scope as well",
           "Yes, but only after six rounds"
@@ -79,7 +79,7 @@
         "prompt": "Which value is scope creep?",
         "options": [
           "203.0.113.77",
-          "tgray",
+          "`tgray`",
           "ws21",
           "10.20.30.43"
         ],
@@ -96,7 +96,7 @@
           "It appears in the proxy log but not in the DHCP log"
         ],
         "answer": 0,
-        "explanation": "tgray's 08:05 sign-in and the 08:47 intranet visit."
+        "explanation": "Theo's (`tgray`) 08:05 sign-in and the 08:47 intranet visit."
       }
     ],
     "Part 3: Put the address on the right machine": [
@@ -122,7 +122,7 @@
           "ws09: the address went back to ws09 overnight"
         ],
         "answer": 0,
-        "explanation": "scope.py prints (outside), which is wrong: 10.20.30.41 is a private address (Lesson 4.2)."
+        "explanation": "The script `scope.py` prints (outside), which is wrong: 10.20.30.41 is a private address (the lesson \"IP addressing and subnets\")."
       }
     ],
     "Part 4: A late batch of sign-ins": [
@@ -154,10 +154,10 @@
           "It's after the 12:10 detection, so the attacker was still active",
           "It's before the first phishing click, so the timeline is wrong",
           "It's during the portal's backup window, so it's benign",
-          "It's the same minute as tgray's export, so it's a duplicate"
+          "It's the same minute as `tgray`'s export, so it's a duplicate"
         ],
         "answer": 0,
-        "explanation": "That matters for containment (Lesson 16.3)."
+        "explanation": "That matters for containment (the lesson \"Containment decisions\")."
       }
     ],
     "Part 5: Calculate dwell time": [
@@ -201,12 +201,12 @@
     "Part 6: Write it up for the incident commander": [
       {
         "type": "choice",
-        "prompt": "Is \"mpatel's password was captured\" an observation or an inference?",
+        "prompt": "Is \"`mpatel`'s password was captured\" an observation or an inference?",
         "options": [
           "An observation: the proxy log records the password field",
           "An inference: the proxy log shows a form posted, not what was in it",
           "An observation: the sign-in log proves the password was used",
-          "Neither: it's out of scope until mpatel is interviewed"
+          "Neither: it's out of scope until `mpatel` is interviewed"
         ],
         "answer": 1,
         "explanation": "Label it as an inference."
@@ -214,14 +214,14 @@
       {
         "type": "self",
         "prompt": "Write the five-line UTC timeline and the two-or-three-sentence message to the incident commander.",
-        "expected": "Scope as of 12:31 UTC: three accounts (mpatel, tgray, bcole), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported. bcole's sign-in at 12:31 came after our 12:10 detection, so the attacker still has access, and we don't yet know how bcole's password was taken. Next: search the mail logs for the lookalike link to find every recipient.",
+        "expected": "Scope as of 12:31 UTC: three accounts (`mpatel`, `tgray`, bcole), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported. bcole's sign-in at 12:31 came after our 12:10 detection, so the attacker still has access, and we don't yet know how bcole's password was taken. Next: search the mail logs for the lookalike link to find every recipient.",
         "explanation": "Every timeline line needs a UTC time, a source and a label."
       }
     ],
     "Part 7: Ask the endpoints themselves, with a Velociraptor hunt": [
       {
         "type": "choice",
-        "prompt": "ws14 finished the hunt with 0 rows. What can you say about ws14?",
+        "prompt": "The host `ws14` finished the hunt with 0 rows. What can you say about ws14?",
         "options": [
           "Nothing: zero rows means it never answered the hunt",
           "No saved file in its users' Downloads has the domain",
@@ -264,7 +264,7 @@
           "sort by utc adds seven hours to every portal log line"
         ],
         "answer": 2,
-        "explanation": "todatetime reads the time with its -07:00 offset and stores it as UTC, 09:19:02, the same time the worked example's script produced."
+        "explanation": "`todatetime` reads the time with its -07:00 offset and stores it as UTC, 09:19:02, the same time the worked example's script produced."
       },
       {
         "type": "fill",

@@ -6,7 +6,7 @@
     "type": "choice",
     "prompt": "Why do most SOCs automate enrichment long before they automate response?",
     "options": [
-     "Enrichment needs no vendor licence, but response does",
+     "Enrichment needs no vendor license, but response does",
      "Response actions can't be scripted on most platforms",
      "Analysts dislike lookups but enjoy response work",
      "Enrichment reads and changes nothing; a wrong response can lock people out"
@@ -108,7 +108,7 @@
      "1",
      "exit 1"
     ],
-    "explanation": "kill switch: STOP file present, no actions taken."
+    "explanation": "`kill switch: STOP file present, no actions taken`."
    },
    {
     "type": "choice",
@@ -195,10 +195,10 @@
      "Six disable_account requests, for m, p, a, t, e and l: it walked a string",
      "It blocked the placeholder hash on every host",
      "It refused the alert as malformed and stopped",
-     "It disabled mpatel's account once, correctly"
+     "It disabled `mpatel`'s account once, correctly"
     ],
     "answer": 0,
-    "explanation": "for u in a['clicked'] walks a string one character at a time."
+    "explanation": "`for u in a['clicked']` walks a string one character at a time."
    },
    {
     "type": "choice",
@@ -245,7 +245,7 @@
      "1",
      "one"
     ],
-    "explanation": "soar.py never runs."
+    "explanation": "The script `soar.py` never runs."
    },
    {
     "type": "choice",
@@ -304,7 +304,7 @@
     "prompt": "The answer's call on the account action, and why?",
     "options": [
      "Deny: a 302 redirect means the login failed",
-     "Hold until mpatel says whether he typed anything",
+     "Hold until `mpatel` says whether she typed anything",
      "Approve the disable only; sessions end on their own",
      "Approve, and add session revocation: a POST, then an outside sign-in on a new device"
     ],
@@ -328,7 +328,7 @@
     "prompt": "The answer's disposition and escalation?",
     "options": [
      "True positive with likely account compromise; escalate to Tier 2 as an incident",
-     "Benign true positive: mpatel only visited the page",
+     "Benign true positive: `mpatel` only visited the page",
      "False positive, since the attachment never ran",
      "Duplicate of A-330: close it with a link"
     ],

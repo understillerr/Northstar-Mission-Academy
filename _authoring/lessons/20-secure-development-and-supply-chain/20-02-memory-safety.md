@@ -50,7 +50,7 @@ Work only in `~/m20lab/memory`. All programs are small, made-up training example
 
 ### The problem
 
-A native program can compile successfully and still access storage outside an object's valid lifetime or bounds. The operating system's process isolation from Lesson 2.3 does not automatically enforce every object boundary inside that process. A bad access can therefore damage the program's own data even when it cannot directly access another process's address space.
+A native program can compile successfully and still access storage outside an object's valid lifetime or bounds. The operating system's process isolation from [Processes, threads and memory](lesson:processes-and-memory) does not automatically enforce every object boundary inside that process. A bad access can therefore damage the program's own data even when it cannot directly access another process's address space.
 
 ### Bounds, lifetime and detection
 
@@ -118,7 +118,7 @@ The sanitizer reports a four-byte read from released heap storage and the proces
 
 Prefer language and API designs that enforce object bounds and lifetimes for new work. Existing native code still needs clear ownership, checked sizes, review and testing. A memory-safe application can call unsafe native libraries, so inspect those boundaries instead of assuming the top-level language protects every dependency.
 
-ASLR, already covered in Lesson 2.3, makes layouts less predictable; it does not make the released object valid again. Non-executable data pages and stack corruption checks can limit some consequences, but they do not correct the underlying bad access. This lab does not measure those mitigations or bypass them. Sanitizers are development evidence, not a substitute for production hardening or a guarantee of security. The Clang documentation says the AddressSanitizer runtime isn't meant to be linked into production programs, so ship a normal build and keep sanitizer builds for testing.
+ASLR, already covered in [Processes, threads and memory](lesson:processes-and-memory), makes layouts less predictable; it does not make the released object valid again. Non-executable data pages and stack corruption checks can limit some consequences, but they do not correct the underlying bad access. This lab does not measure those mitigations or bypass them. Sanitizers are development evidence, not a substitute for production hardening or a guarantee of security. The Clang documentation says the AddressSanitizer runtime isn't meant to be linked into production programs, so ship a normal build and keep sanitizer builds for testing.
 
 > **Case from 2026: a double free found by AI, then exploited.** On April 14, 2026, Microsoft fixed CVE-2026-33824, a double free (CWE-415) in the Windows IKE extension: the service could release the same allocation twice, a lifetime error like the one in this section. Microsoft rated it Critical, CVSS 9.8, reachable without a sign-in through crafted packets to any machine with IKEv2 enabled, and its post on MDASH, its AI-based discovery system, lists it among the bugs that system found. Microsoft's guide rated exploitation less likely, yet CISA added the CVE to its Known Exploited Vulnerabilities catalog on August 18, 2026, 126 days after the fix. Microsoft's stopgap for machines that can't update at once is a network rule (block UDP ports 500 and 4500 where IKE isn't used, allow them only from known peers where it is), and it says that reduces exposure without replacing the update. A mitigation around a memory error changes who can reach it; only the fix removes the error.
 
@@ -449,7 +449,7 @@ If it differs: `No such file or directory` for `eight.stderr.txt` means you have
 
 **Part 5: Write the review comment**
 
-Purpose: practise the reviewer's writing: turn the evidence into a comment a developer can act on.
+Purpose: practice the reviewer's writing: turn the evidence into a comment a developer can act on.
 
 Do: print the change as a unified diff. Lines starting with `-` were removed and lines starting with `+` were added; the two `--label` options put plain file names in the header instead of file dates. `diff` exits 1 when the files differ, which isn't an error here.
 
@@ -488,11 +488,11 @@ If it differs: compare yours with the model comment under Check your answers and
 
 **Part 6: SEED Labs' Set-UID buffer-overflow lab (optional, online)**
 
-**Purpose:** this lesson's parts found and fixed memory errors from the defender's side. The SEED Buffer-Overflow Attack Lab, from Syracuse University's free SEED project, has you exploit one on purpose, then turn the protections back on one by one and watch each stop you.
+Purpose: this lesson's parts found and fixed memory errors from the defender's side. The SEED Buffer-Overflow Attack Lab, from Syracuse University's free SEED project, has you exploit one on purpose, then turn the protections back on one by one and watch each stop you.
 
 **Before you do it:** everything is free: the lab handout is licensed CC BY-NC-SA 4.0, and the SEED VM, a pre-built 64-bit Ubuntu 20.04 image, runs in VirtualBox, the course's only hypervisor. The SEED VM manual asks for the "Ubuntu (64-bit)" type, at least 1 GB of memory (2 GB recommended), VMSVGA graphics and NAT networking. The lab turns off address randomization and other protections, but only inside the SEED VM; never do that on your PC or your lab guests. The lab page plans about 2 hours supervised, or a week as a take-home project.
 
-**Do:**
+Do:
 
 1. Set up the SEED VM by following the SEED VM manual linked from `https://seedsecuritylabs.org/labs.html`.
 2. Open `https://seedsecuritylabs.org/Labs_20.04/Software/Buffer_Overflow_Setuid/`. Inside the VM, download `Labsetup.zip` and the handout, `Buffer_Overflow_Setuid.pdf`.
@@ -500,9 +500,9 @@ If it differs: compare yours with the model comment under Check your answers and
 4. Then do Task 9.a (Turn on the StackGuard Protection) and 9.b (Turn on the Non-executable Stack Protection), and write what each one changed.
 5. Shut the SEED VM down. Keep it if you plan the later tasks; otherwise delete it in VirtualBox with **Remove** and **Delete all files**.
 
-**Expected:** Task 3 gives you a root shell inside the SEED VM (`id` shows `euid=0`), and Tasks 9.a and 9.b each stop the same attack.
+Expected: Task 3 gives you a root shell inside the SEED VM (`id` shows `euid=0`), and Tasks 9.a and 9.b each stop the same attack.
 
-**If it differs:** if the attack crashes instead of giving a shell, check the handout's advice on the buffer's address and the return address first: the handout explains how to find both with `gdb`. If the VM won't start, recheck the manual's VirtualBox settings.
+If it differs: if the attack crashes instead of giving a shell, check the handout's advice on the buffer's address and the return address first: the handout explains how to find both with `gdb`. If the VM won't start, recheck the manual's VirtualBox settings.
 
 ## Summary
 

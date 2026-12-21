@@ -102,7 +102,7 @@
     "NTP and time evidence": [
       {
         "type": "fill",
-        "prompt": "t1 = 100.000, t2 = 160.010, t3 = 160.012, t4 = 100.022 seconds. What is the clock offset, in seconds?",
+        "prompt": "Four times in seconds: t1 = 100.000, t2 = 160.010, t3 = 160.012, t4 = 100.022. What is the clock offset, in seconds?",
         "accepted": [
           "60",
           "+60",
@@ -287,7 +287,7 @@
           "+400",
           "+400.000"
         ],
-        "explanation": "t2 minus t1 and t3 minus t1 are both about +400.000; (400 plus 400) / 2 = 400, the same as the script."
+        "explanation": "The differences t2 minus t1 and t3 minus t1 are both about +400.000; (400 plus 400) / 2 = 400, the same as the script."
       },
       {
         "type": "choice",

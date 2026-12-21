@@ -195,7 +195,7 @@
           "A normal window can't read local accounts"
         ],
         "answer": 1,
-        "explanation": "Get-LocalUser lists only accounts stored on this PC. Lesson 7.2 explains the account types."
+        "explanation": "Get-LocalUser lists only accounts stored on this PC. The lesson \"Windows identity: users, SIDs and tokens\" explains the account types."
       }
     ],
     "Part 5: Filter, count and group services": [

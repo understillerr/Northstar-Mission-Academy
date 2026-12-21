@@ -4,7 +4,7 @@
   "Devices, storage and the kernel": [
    {
     "type": "choice",
-    "prompt": "ls -l shows brw-rw---- 1 root disk 8, 16 /dev/sdb. What do 8 and 16 mean?",
+    "prompt": "The command `ls -l` shows brw-rw---- 1 root disk 8, 16 /dev/sdb. What do 8 and 16 mean?",
     "options": [
      "The major and minor device numbers",
      "The owner and group IDs",
@@ -52,7 +52,7 @@
   "Network settings from the shell": [
    {
     "type": "choice",
-    "prompt": "eth0's MAC differs from the asset register. Which is NOT a likely explanation?",
+    "prompt": "`eth0`'s MAC differs from the asset register. Which is NOT a likely explanation?",
     "options": [
      "The network card or VM was replaced",
      "Someone set it with ip link set eth0 address",
@@ -64,7 +64,7 @@
    },
    {
     "type": "choice",
-    "prompt": "getent hosts portal.northstar.lab gives 203.0.113.66 but DNS gives the real address. Where do you look first?",
+    "prompt": "The command `getent hosts portal.northstar.lab` gives 203.0.113.66 but DNS gives the real address. Where do you look first?",
     "options": [
      "/etc/resolv.conf, the DNS server list",
      "/etc/hosts, checked before DNS",
@@ -72,11 +72,11 @@
      "/etc/sysctl.d/, the kernel settings"
     ],
     "answer": 1,
-    "explanation": "hosts: files dns means the static file answers before any DNS server is asked."
+    "explanation": "`hosts`: files dns means the static file answers before any DNS server is asked."
    },
    {
     "type": "choice",
-    "prompt": "Why practise interface changes in unshare -r -n rather than on eth0?",
+    "prompt": "Why practice interface changes in unshare -r -n rather than on eth0?",
     "options": [
      "Namespaces don't use the kernel at all",
      "unshare makes interface changes faster",
@@ -107,7 +107,7 @@
      "It listens on every interface"
     ],
     "answer": 3,
-    "explanation": "ss -ltn would show *:8721 or 0.0.0.0:8721 instead of 127.0.0.1:8721."
+    "explanation": "The command `ss -ltn` would show *:8721 or 0.0.0.0:8721 instead of 127.0.0.1:8721."
    },
    {
     "type": "choice",
@@ -123,7 +123,7 @@
    },
    {
     "type": "choice",
-    "prompt": "report got ERROR 1142 on INSERT. What does that mean?",
+    "prompt": "`report` got ERROR 1142 on INSERT. What does that mean?",
     "options": [
      "The SELECT-only grant worked as intended",
      "The table is corrupt",
@@ -150,7 +150,7 @@
     "type": "self",
     "prompt": "Which mounts carried noexec, and what's missing?",
     "expected": "Kernel filesystems such as /proc and /sys, /dev/pts, /run/lock and /run/user; /tmp and /dev/shm had no noexec.",
-    "explanation": "Lesson 2.5 recommends noexec where anyone can write."
+    "explanation": "The lesson \"Files and filesystems\" recommends noexec where anyone can write."
    }
   ],
   "Part 2: Kernel state in four numbers": [
@@ -178,7 +178,7 @@
      "2",
      "exit status 2"
     ],
-    "explanation": "getent exits 2 when it finds nothing."
+    "explanation": "The command `getent` exits 2 when it finds nothing."
    },
    {
     "type": "choice",

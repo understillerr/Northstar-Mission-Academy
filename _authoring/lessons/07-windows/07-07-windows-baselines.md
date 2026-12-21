@@ -506,7 +506,7 @@ If it differs: a row you can't fill because a command failed gets "Not checked" 
 
 **Part 6: Decide the next steps**
 
-Purpose: practise handling deviations the way the worked example does.
+Purpose: practice handling deviations the way the worked example does.
 
 Do: for each deviation, write one sentence: what you'd do next, who owns it, and whether you'd test it first.
 
@@ -516,7 +516,7 @@ If it differs: if you found no deviations, write the next step for the worked ex
 
 **Part 7: Plan a server**
 
-Purpose: practise choosing roles and an installation option.
+Purpose: practice choosing roles and an installation option.
 
 Do: Northstar wants a server with one job: hand out IP addresses to the lab network with DHCP. Administrators manage it from the admin workstation at 10.20.30.5. Write its baseline record the way Step 4 of the file server worked example does: the roles, the installation option, two roles you'd leave out and why, and the command next month's check runs.
 

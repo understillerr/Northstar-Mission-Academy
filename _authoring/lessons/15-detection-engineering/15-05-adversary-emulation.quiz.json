@@ -167,7 +167,7 @@
           "T1021 Remote Services: logons not from the jump host are high-value and low-noise"
         ],
         "answer": 3,
-        "explanation": "Administrators use RDP and SSH through the jump host (Lesson 13.2)."
+        "explanation": "Administrators use RDP and SSH through the jump host (the lesson \"Trust zones and management paths\")."
       },
       {
         "type": "choice",
@@ -214,7 +214,7 @@
           "Event 4699 in the Security log, which records only task deletions"
         ],
         "answer": 1,
-        "explanation": "Lesson 14.1's inventory found that log disabled. DET0441 also lists Sysmon file-creation and registry events."
+        "explanation": "The lesson \"What to log and why\"'s inventory found that log disabled. DET0441 also lists Sysmon file-creation and registry events."
       },
       {
         "type": "choice",
@@ -296,7 +296,7 @@
           "Stay on v20.0 forever so mappings can't break"
         ],
         "answer": 0,
-        "explanation": "In a detection-as-code pipeline (Lesson 15.4), before it reaches a report."
+        "explanation": "In a detection-as-code pipeline (the lesson \"Writing rules: Sigma and YARA\"), before it reaches a report."
       }
     ],
     "Part 5: Decide what to build next": [
@@ -310,7 +310,7 @@
           "lateral-movement and discovery go 0 to 1 in covered; validated doesn't move"
         ],
         "answer": 3,
-        "explanation": "covered rises without validated."
+        "explanation": "`covered` rises without validated."
       },
       {
         "type": "choice",
@@ -334,7 +334,7 @@
           "It's already deployed and never tested"
         ],
         "answer": 0,
-        "explanation": "Lesson 14.1. Defer discovery until there's an allowlist."
+        "explanation": "The lesson \"What to log and why\". Defer discovery until there's an allowlist."
       },
       {
         "type": "self",

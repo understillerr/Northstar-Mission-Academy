@@ -1,6 +1,6 @@
 # Lesson 16.4: Incident communication
 
-Module 16: Incident response · about 80 minutes · status: published · facts checked 2026-11-05
+Module 16: Incident response · about 80 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -31,13 +31,13 @@ This lesson builds on these:
 
 ### The problem
 
-Northstar's incident is four hours old. The incident commander, pwalsh, has a technical team working on containment, a research director asking whether participant data is involved, staff wondering why their colleagues' accounts were reset, and the next shift taking over at 14:00. Everyone needs information, nobody has time to ask for it twice, and the facts change every hour.
+Northstar's incident is four hours old. The incident commander, Pat Walsh (`pwalsh`), has a technical team working on containment, a research director asking whether participant data is involved, staff wondering why their colleagues' accounts were reset, and the next shift taking over at 14:00. Everyone needs information, nobody has time to ask for it twice, and the facts change every hour.
 
 ### The situation report
 
 The core document of an incident is the **situation report** (often called a sitrep): a short, regular update on an incident's current state, stating what's known, what's inferred, what's unknown, what's being done and by whom, what decisions are needed, and when the next update will come. A good one has these properties:
 
-- **It separates observation from inference.** The distinction from Lesson 1.5 matters more here than anywhere. "Both accounts signed in from the attacker's address" is observed. "Both passwords were captured" is inferred, and says so, with a confidence level.
+- **It separates observation from inference.** The distinction from [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5) matters more here than anywhere. "Both accounts signed in from the attacker's address" is observed. "Both passwords were captured" is inferred, and says so, with a confidence level.
 - **It says what isn't known.** Unknowns aren't an admission of failure. They're what the team is working on, and they stop readers from filling the gaps with assumptions.
 - **It gives every action an owner and a time.** An action without an owner is an action nobody is doing.
 - **It promises the next update.** That stops people interrupting responders to ask for news, because they know when it's coming.
@@ -46,7 +46,7 @@ The core document of an incident is the **situation report** (often called a sit
 
 Where the response team talks matters too. Northstar's attacker knows two staff passwords. With them, they may be able to read those people's email and chat. If the team discusses its containment plan in a chat channel the attacker can read, it has tipped them off without taking a single action.
 
-**Out-of-band communication** means coordinating an incident over channels that are separate from the systems that may be compromised, so the attacker can't read or interfere with the response. In practice that means a phone bridge, a separate messaging service, or accounts that aren't tied to the organization's normal sign-in. It's the same principle as the out-of-band verification in Lesson 12.1, applied to the whole response. The incident response plan from Lesson 16.1 should set those channels up in advance, because setting up a new channel in the middle of an incident is slow and easy to get wrong. Joint guidance from CISA and its partners in Australia, Canada, New Zealand and the UK lists communicating over the same network the response is being conducted on as a common incident-handling mistake, and says to ensure all communications are held out-of-band.
+**Out-of-band communication** means coordinating an incident over channels that are separate from the systems that may be compromised, so the attacker can't read or interfere with the response. In practice that means a phone bridge, a separate messaging service, or accounts that aren't tied to the organization's normal sign-in. It's the same principle as the out-of-band verification in [Social engineering and phishing](../12_Threats_attacks_and_threat_modeling/12-01_phishing.md) (Lesson 12.1), applied to the whole response. The incident response plan from [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) should set those channels up in advance, because setting up a new channel in the middle of an incident is slow and easy to get wrong. Joint guidance from CISA and its partners in Australia, Canada, New Zealand and the UK lists communicating over the same network the response is being conducted on as a common incident-handling mistake, and says to ensure all communications are held out-of-band.
 
 ### Worked example: building a situation report
 
@@ -142,11 +142,11 @@ WARNING action without an owner: Confirm what fields lims-samples contains
 
 Read it as the research director would. In under a minute they know two accounts were used from the attacker's address and two datasets were exported (where the data went is still listed as unknown), that the team thinks the passwords were phished, and that whether participant details are involved is a low-confidence possibility, not a fact. They also know there's a decision coming their way. The warning at the end is the tool catching a real problem: nobody owns the task of finding out what's in `lims-samples`, which is exactly the question leadership most needs answered.
 
-Here's how the tool gets there. `incident.json` is one JSON object (Lesson 8.3). Its `facts` key holds an array of smaller objects, one per fact: `kind` is observed, inferred or unknown, `text` is the sentence, `conf` is the confidence of an inference, and `for` lists the audiences allowed to see it (`topics` is used by a checker later in this lesson). `sitrep.py` reads the file with `json.load`, takes the file name and the audience from the command line (`sys.argv`), keeps only the facts whose `for` list contains that audience, and prints them under three headings in a fixed order. The `if aud == 'staff'` branch prints the requests for staff; every other audience name gets the actions and decisions. That's a teaching shortcut with a sharp edge: the tool doesn't check the name, so a typo such as `leadershp` prints no facts but still prints every action and decision, with no warning. Last, the tool collects problems (an action with an empty `owner`, or no `next_update`) and prints them with `file=sys.stderr`, so they go to standard error, not standard output (Lesson 8.3). So `python3 sitrep.py incident.json leadership > report.txt` would save the report in the file and still show the warning on your screen, because `>` only redirects standard output. In a real incident a person, usually the incident commander or a communications lead, writes each situation report from a template; no script decides what an audience is told.
+Here's how the tool gets there. `incident.json` is one JSON object ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)). Its `facts` key holds an array of smaller objects, one per fact: `kind` is observed, inferred or unknown, `text` is the sentence, `conf` is the confidence of an inference, and `for` lists the audiences allowed to see it (`topics` is used by a checker later in this lesson). `sitrep.py` reads the file with `json.load`, takes the file name and the audience from the command line (`sys.argv`), keeps only the facts whose `for` list contains that audience, and prints them under three headings in a fixed order. The `if aud == 'staff'` branch prints the requests for staff; every other audience name gets the actions and decisions. That's a teaching shortcut with a sharp edge: the tool doesn't check the name, so a typo such as `leadershp` prints no facts but still prints every action and decision, with no warning. Last, the tool collects problems (an action with an empty `owner`, or no `next_update`) and prints them with `file=sys.stderr`, so they go to standard error, not standard output ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)). So `python3 sitrep.py incident.json leadership > report.txt` would save the report in the file and still show the warning on your screen, because `>` only redirects standard output. In a real incident a person, usually the incident commander or a communications lead, writes each situation report from a template; no script decides what an audience is told.
 
 ### Worked example: checking a handoff
 
-At 13:30 jlee hands the work to amorgan on the next shift. Here's the note jlee writes in a hurry, and a simple checker that expects every line after the first to name an owner, written as `@name`, and a time, written as `HH:MM`:
+At 13:30 Jordan Lee (`jlee`) hands the work to amorgan on the next shift. Here's the note Jordan writes in a hurry, and a simple checker that expects every line after the first to name an owner, written as `@name`, and a time, written as `HH:MM`:
 
 **Linux**
 
@@ -190,9 +190,9 @@ note: no next update time
 4 of 4 lines need fixing
 ```
 
-Every line fails. "Waiting on someone re lims-samples fields" is the same unowned task from the situation report, and now it's passed to a person who doesn't know who "someone" is. "Talk to legal maybe" is a decision nobody made. A fixed version names each owner and time, for example "@jdoe mail search for other recipients, results by 15:00", and ends with the next update time. Lesson 1.6's test applies: can amorgan carry on without calling jlee? With this note, no.
+Every line fails. "Waiting on someone re lims-samples fields" is the same unowned task from the situation report, and now it's passed to a person who doesn't know who "someone" is. "Talk to legal maybe" is a decision nobody made. A fixed version names each owner and time, for example "@jdoe mail search for other recipients, results by 15:00", and ends with the next update time. [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6)'s test applies: can amorgan carry on without calling Jordan? With this note, no.
 
-The checker only checks the shape of each line. The pattern `@\w+` means an @ sign followed by letters, digits or underscores, and `\b\d{2}:\d{2}\b` means two digits, a colon and two digits. So line 2 fails as "no owner" even though it mentions jlee, because there's no @ sign; "@jdoe mail search for other recipients, results by 15:00" passes; and so would "@someone" or a time like 99:99. A time written as 9:30 fails, because it has one digit before the colon. The next-update check only looks for the words "next update" anywhere in the note, not for a time. A pass means the note has the right shape, not that the owners are real people who agreed to the work. Real teams usually get the shape from a handoff template in their ticketing or incident tool, and the person taking over still reads every line.
+The checker only checks the shape of each line. The pattern `@\w+` means an @ sign followed by letters, digits or underscores, and `\b\d{2}:\d{2}\b` means two digits, a colon and two digits. So line 2 fails as "no owner" even though it mentions Jordan, because there's no @ sign; "@jdoe mail search for other recipients, results by 15:00" passes; and so would "@someone" or a time like 99:99. A time written as 9:30 fails, because it has one digit before the colon. The next-update check only looks for the words "next update" anywhere in the note, not for a time. A pass means the note has the right shape, not that the owners are real people who agreed to the work. Real teams usually get the shape from a handoff template in their ticketing or incident tool, and the person taking over still reads every line.
 
 ### Check your understanding
 
@@ -204,11 +204,11 @@ The checker only checks the shape of each line. The pattern `@\w+` means an @ si
 
 ### The problem
 
-Not everyone should get the same report. Staff don't need the attacker's IP address or the scheduled task's name, and spreading those details widely makes leaks more likely and helps no one. Leadership needs decisions and business impact, not log lines. The public, customers and research participants need honesty without speculation. And some of them may need to be told by law, within deadlines; those rules are Lesson 27.5's subject. This lesson is about how to say things well to each audience.
+Not everyone should get the same report. Staff don't need the attacker's IP address or the scheduled task's name, and spreading those details widely makes leaks more likely and helps no one. Leadership needs decisions and business impact, not log lines. The public, customers and research participants need honesty without speculation. And some of them may need to be told by law, within deadlines; those rules are [Privacy and regulations](../27_Governance_risk_and_compliance/27-05_regulations.md) (Lesson 27.5)'s subject. This lesson is about how to say things well to each audience.
 
 ### Need-to-know
 
-**Need-to-know** means sharing incident information only with people whose role requires it, and only at the level of detail their role requires. It's least privilege, from earlier lessons, applied to information. Least privilege limits what an account can reach; need-to-know limits which incident details a person is told, so even someone with wide system access hears only what their part in the response needs. It protects the investigation (fewer people who might mention it in the wrong channel), protects the people involved (mpatel and tgray were phished, and that shouldn't become office gossip), and keeps each audience focused on what they can act on.
+**Need-to-know** means sharing incident information only with people whose role requires it, and only at the level of detail their role requires. It's least privilege, from earlier lessons, applied to information. Least privilege limits what an account can reach; need-to-know limits which incident details a person is told, so even someone with wide system access hears only what their part in the response needs. It protects the investigation (fewer people who might mention it in the wrong channel), protects the people involved (`mpatel` and `tgray` were phished, and that shouldn't become office gossip), and keeps each audience focused on what they can act on.
 
 Need-to-know isn't secrecy for its own sake. Staff do need to know some things: that a phishing page is circulating, what to do if they entered their password on it, and that they shouldn't discuss the incident in chat. Leaving that out would be a failure too.
 
@@ -319,7 +319,7 @@ ok      We are working to understand what information was involved, and we will 
 ok      We will share an update by 17:00 UTC.
 ```
 
-Nothing is flagged, and the statement still says something real: there's an incident, action has been taken, affected people will be contacted, and an update is coming at a stated time. It also doesn't promise anything the team can't keep. The checker is a crude aid: it catches risky words, not every risky meaning. A person still reads every sentence against the evidence before anything is published, and the plan from Lesson 16.1 says who approves it.
+Nothing is flagged, and the statement still says something real: there's an incident, action has been taken, affected people will be contacted, and an update is coming at a stated time. It also doesn't promise anything the team can't keep. The checker is a crude aid: it catches risky words, not every risky meaning. A person still reads every sentence against the evidence before anything is published, and the plan from [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) says who approves it.
 
 ### Check your understanding
 
@@ -345,9 +345,9 @@ This exercise takes about 40 minutes. Every part works in `~/m16lab/comms` and u
 
 **Part 1: The technical team's report**
 
-*Purpose:* see which facts the `for` tags give the technical team, and practise hiding standard error.
+Purpose: see which facts the `for` tags give the technical team, and practice hiding standard error.
 
-*Do:*
+Do:
 
 **Linux**
 
@@ -360,7 +360,7 @@ python3 sitrep.py incident.json tech 2>/dev/null | head -7
 
 `2>/dev/null` sends stream 2, standard error, to `/dev/null`, a special file that throws away whatever is written to it, so the owner warning disappears. Standard output still goes through the pipe to `head -7`, which prints only the first 7 lines.
 
-*Expected:*
+Expected:
 
 ```text
 SITUATION REPORT NS-2026-014, as of 13:30 UTC (for: tech)
@@ -374,13 +374,13 @@ What we think:
 
 Compare the "What we know" lines with the leadership report. Which fact appears for the technical team that leadership didn't see, and why is that a reasonable need-to-know choice?
 
-*If it differs:* if you see a `WARNING` line, check you typed `2>` with no space between the 2 and the `>`. If you get `No such file or directory`, you're in the wrong folder or the worked examples' files are missing: rerun them. If the report has no facts at all, check the audience is spelled `tech`: the tool doesn't reject unknown names.
+If it differs: if you see a `WARNING` line, check you typed `2>` with no space between the 2 and the `>`. If you get `No such file or directory`, you're in the wrong folder or the worked examples' files are missing: rerun them. If the report has no facts at all, check the audience is spelled `tech`: the tool doesn't reject unknown names.
 
 **Part 2: Find and fix the unowned task**
 
-*Purpose:* show only the warnings, give the unowned task an owner without hand-editing JSON, and confirm the warning goes away.
+Purpose: show only the warnings, give the unowned task an owner without hand-editing JSON, and confirm the warning goes away.
 
-*Do:*
+Do:
 
 **Linux**
 
@@ -401,7 +401,7 @@ echo "second check finished"
 
 Redirections are read left to right. `2>&1` points standard error at wherever standard output points at that moment, which is your screen; then `>/dev/null` sends standard output away. So only the warnings reach the screen. Written the other way round, `>/dev/null 2>&1`, both streams end up in `/dev/null` and you'd see nothing. `sed 's/old/new/'` replaces the first match on each line, and only one line of `incident.json` has an empty owner. Without `-i`, `sed` doesn't change `incident.json`: it prints the changed copy, and `>` saves it as `incident-fixed.json`. `grep -c` counts the matching lines in each file. amorgan is a sensible owner because they lead the next shift; in a real incident the incident commander assigns the owner and that person agrees.
 
-*Expected:*
+Expected:
 
 ```text
 WARNING action without an owner: Confirm what fields lims-samples contains
@@ -414,13 +414,13 @@ Look for one `WARNING` line from the first run, a count of 1 for `incident.json`
 
 *Undo:* there's nothing to undo, because `incident.json` is unchanged. To start again, run `rm incident-fixed.json`, or just rerun the block: `>` overwrites the copy.
 
-*If it differs:* if the count for `incident-fixed.json` is 1, the `sed` pattern didn't match: copy the block again exactly, including the space after each colon. If the first run prints no warning, `incident.json` was already edited: rerun the worked example's first block to recreate it.
+If it differs: if the count for `incident-fixed.json` is 1, the `sed` pattern didn't match: copy the block again exactly, including the space after each colon. If the first run prints no warning, `incident.json` was already edited: rerun the worked example's first block to recreate it.
 
 **Part 3: Check a reassuring line**
 
-*Purpose:* test a colleague's suggested sentence against what the team actually knows, and rewrite it so it's true today.
+Purpose: test a colleague's suggested sentence against what the team actually knows, and rewrite it so it's true today.
 
-*Do:*
+Do:
 
 **Linux**
 
@@ -433,7 +433,7 @@ echo 'Only two staff accounts were involved, and no other staff received the mes
 python3 stmtcheck.py incident.json draft3.txt
 ```
 
-*Expected:*
+Expected:
 
 ```text
 CHECK   Only two staff accounts were involved, and no other staff received the message.
@@ -443,14 +443,14 @@ CHECK   Only two staff accounts were involved, and no other staff received the m
 
 What does the checker say, and how would you rewrite the line so it's true today? Put your rewrite in a file the same way, `echo 'YOUR SENTENCE' > draft4.txt`, and run `python3 stmtcheck.py incident.json draft4.txt` on it. A pass only means it avoids the risky words; read it against the incident file too.
 
-*If it differs:* if the sentence shows as `ok`, check that `draft3.txt` holds the sentence (`cat draft3.txt`). If there's no `still unknown` line, `incident.json` has been changed: rerun the worked example's first block.
+If it differs: if the sentence shows as `ok`, check that `draft3.txt` holds the sentence (`cat draft3.txt`). If there's no `still unknown` line, `incident.json` has been changed: rerun the worked example's first block.
 
 
 **Part 4: Write a handoff that passes, then read it as amorgan**
 
-*Purpose:* practise the handoff outcome, and see what the checker can't tell you.
+Purpose: practice the handoff outcome, and see what the checker can't tell you.
 
-*Do:*
+Do:
 
 **Linux**
 
@@ -470,21 +470,21 @@ EOF
 python3 handoffcheck.py handoff2.txt
 ```
 
-*Expected:*
+Expected:
 
 ```text
 0 of 5 lines need fixing
 ```
 
-Does the note pass the checker? Which line would still fail Lesson 1.6's test, and how would you fix it?
+Does the note pass the checker? Which line would still fail [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6)'s test, and how would you fix it?
 
-*If it differs:* if a line is reported, compare it with the block: each line needs an @ sign before the name and a two-digit hour such as 14:15. If the shell waits for more input, the closing `EOF` wasn't alone on its line: press Ctrl+C and copy the block again.
+If it differs: if a line is reported, compare it with the block: each line needs an @ sign before the name and a two-digit hour such as 14:15. If the shell waits for more input, the closing `EOF` wasn't alone on its line: press Ctrl+C and copy the block again.
 
 **Part 5: Decide what to say, to whom, and when**
 
-*Purpose:* practise the responder's decision and writing, not just the tool. It's 15:00. jdoe phones the bridge: the mail search found the phishing message in three more staff mailboxes.
+Purpose: practice the responder's decision and writing, not just the tool. It's 15:00. Joe Doe (`jdoe`) phones the bridge: the mail search found the phishing message in three more staff mailboxes.
 
-*Do:* this small script makes a 15:00 copy of the incident file with that finding and a new, unowned action, then prints the leadership report. It reads `incident.json` and writes `incident-1500.json`, so it's safe to repeat.
+Do: this small script makes a 15:00 copy of the incident file with that finding and a new, unowned action, then prints the leadership report. It reads `incident.json` and writes `incident-1500.json`, so it's safe to repeat.
 
 **Linux**
 
@@ -512,7 +512,7 @@ python3 update1500.py
 python3 sitrep.py incident-1500.json leadership
 ```
 
-*Expected:*
+Expected:
 
 ```text
 wrote incident-1500.json
@@ -541,11 +541,11 @@ WARNING action without an owner: Check sign-ins for the three new recipients
 
 Now write your answers to three questions, as you would in the incident:
 
-- Do you tell pwalsh now or at the 15:30 update, and over which channel?
+- Do you tell Pat now or at the 15:30 update, and over which channel?
 - Who should own the new action? Write it as one handoff line with an @name and an HH:MM time.
 - Does the staff report or the 17:00 holding statement need to change? Write one sentence for the statement that will still be true at 17:00.
 
-*If it differs:* if the new fact still appears under "What we don't know yet", the text in `incident.json` doesn't match the script: rerun the worked example's first block, then this block. A `KeyError` or `No such file or directory` means `incident.json` is missing or changed in the same way.
+If it differs: if the new fact still appears under "What we don't know yet", the text in `incident.json` doesn't match the script: rerun the worked example's first block, then this block. A `KeyError` or `No such file or directory` means `incident.json` is missing or changed in the same way.
 
 ## Summary
 
@@ -554,7 +554,7 @@ Now write your answers to three questions, as you would in the incident:
 - Coordinate out-of-band when accounts may be compromised, so the response doesn't tip off the attacker.
 - Share on a need-to-know basis, giving each audience what they can act on.
 - A holding statement acknowledges the incident, says what's being done and when more will come, and claims nothing the evidence can't support.
-- Notification duties to regulators and affected people are covered in Lesson 27.5.
+- Notification duties to regulators and affected people are covered in [Privacy and regulations](../27_Governance_risk_and_compliance/27-05_regulations.md) (Lesson 27.5).
 
 ### Key terms
 
@@ -570,15 +570,15 @@ Now write your answers to three questions, as you would in the incident:
 3. Any two of: **an owner for each item, a time or deadline for each item, a clear status** (done, running, or blocked and on what), **who decides the open question** (legal), and **the next update time.**
 4. A good answer: staff **need** to know a fake portal sign-in page was collecting passwords, because they can act on it by reporting if they used it. They **don't need** the attacker's address or the scheduled task on portal01, because they can't act on it and spreading it widely adds risk without benefit.
 5. **Because the evidence contradicts it.** The portal log shows two datasets were exported. Saying no data was taken isn't just unproven; it's false, and it would have to be corrected publicly.
-6. Any of: **that every statement is still true at the time of publishing** (for example, "secured the affected accounts" depends on containment having happened), **that the update time is one the team can meet**, **that the person the plan names has approved it**, and **that any legal notification duties have been checked** (Lesson 27.5).
+6. Any of: **that every statement is still true at the time of publishing** (for example, "secured the affected accounts" depends on containment having happened), **that the update time is one the team can meet**, **that the person the plan names has approved it**, and **that any legal notification duties have been checked** (*Privacy and regulations*).
 
 **Try it answers.**
 
 1. The real run showed `A scheduled task was created on portal01 at 09:31` under "What we know". **It's a technical detail the responders need to act on**, removing it is part of containment, but it doesn't change any decision leadership has to make.
 2. The first run prints `WARNING action without an owner: Confirm what fields lims-samples contains`. After the `sed` copy, `grep` counts one empty owner in `incident.json` and none in `incident-fixed.json`, and the second run prints no warning before `second check finished`. **That task answers leadership's most important open question**, so leaving it unowned delays every decision about notification.
 3. The real run flagged the sentence for `no, only` and printed `still unknown: Whether other staff received the phishing link`. **The team doesn't know that yet.** A true version: "We are checking whether anyone else received the message, and we will contact anyone affected."
-4. The real run printed `0 of 5 lines need fixing`: every line has an @name and an HH:MM time, and the note mentions the next update. **But "@someone" passes and is still unowned:** amorgan would have to call jlee to find out who that is. The fix is a real owner who has agreed, for example "@amorgan confirm what fields lims-samples contains by 15:00". The checker can't tell a placeholder from a person.
-5. A good answer: **tell pwalsh now, on the phone bridge, not at 15:30.** The finding widens the scope: three more people may have entered their passwords, and any resets must be coordinated with the containment already done (Lesson 16.3). The next update time is the latest people hear news, not the earliest, and the news doesn't go in normal chat or email. **The incident commander assigns a named owner who agrees, with a time,** for example "- @jdoe check sign-ins for the three new recipients by 15:30"; until then the report shows the new action as NO OWNER. **Staff's request already fits** (phone the service desk if you entered your password), so the staff report needs no new detail, and the three people are contacted directly, not named to everyone. The 17:00 statement shouldn't put a number on the accounts; "We are contacting staff who may have received the message" stays true.
+4. The real run printed `0 of 5 lines need fixing`: every line has an @name and an HH:MM time, and the note mentions the next update. **But "@someone" passes and is still unowned:** amorgan would have to call Jordan to find out who that is. The fix is a real owner who has agreed, for example "@amorgan confirm what fields lims-samples contains by 15:00". The checker can't tell a placeholder from a person.
+5. A good answer: **tell Pat now, on the phone bridge, not at 15:30.** The finding widens the scope: three more people may have entered their passwords, and any resets must be coordinated with the containment already done ([Containment decisions](16-03_containment.md) (Lesson 16.3)). The next update time is the latest people hear news, not the earliest, and the news doesn't go in normal chat or email. **The incident commander assigns a named owner who agrees, with a time,** for example "- @jdoe check sign-ins for the three new recipients by 15:30"; until then the report shows the new action as NO OWNER. **Staff's request already fits** (phone the service desk if you entered your password), so the staff report needs no new detail, and the three people are contacted directly, not named to everyone. The 17:00 statement shouldn't put a number on the accounts; "We are contacting staff who may have received the message" stays true.
 
 ## Sources and further reading
 

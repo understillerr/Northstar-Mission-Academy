@@ -82,10 +82,10 @@
         "type": "choice",
         "prompt": "Who must decide on the fix, and why?",
         "options": [
-          "pwalsh: it also blocks scripts that use access keys",
-          "jdoe: only the policy owner may edit a deny",
+          "Pat: it also blocks scripts that use access keys",
+          "Joe: only the policy owner may edit a deny",
           "AWS: BoolIfExists needs a support request",
-          "jlee: reviewers approve every IAM change"
+          "Jordan: reviewers approve every IAM change"
         ],
         "answer": 0,
         "explanation": "AWS warns that the fix blocks access-key scripts."
@@ -94,7 +94,7 @@
     "Part 2: Check what Reader can and cannot see": [
       {
         "type": "choice",
-        "prompt": "What does rbac_eval.py print for jlee reading the storage account's settings?",
+        "prompt": "What does rbac_eval.py print for `jlee` reading the storage account's settings?",
         "options": [
           "DENY (no role assignment grants it)",
           "ALLOW (research-blob-reader, assigned at research)",
@@ -106,7 +106,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What does it print for jlee reading a blob?",
+        "prompt": "What does it print for `jlee` reading a blob?",
         "options": [
           "DENY (no role assignment grants it)",
           "ALLOW (Reader, inherited from northstar)",
@@ -171,7 +171,7 @@
       {
         "type": "self",
         "prompt": "Write your finding: Rule, Evidence, Risk, Fix, and a proof line.",
-        "expected": "Rule: a vendor deployer may act only on the portal bucket (least privilege). Evidence: statement EverythingButIAM in deployer-temp.json (Allow, NotAction iam:*, Resource *); iam_eval.py printed `ALLOW (deployer-temp/EverythingButIAM)` for s3:GetObject on the research bucket's cohort.csv. Risk: anyone holding the deployer's credentials can read, change or delete research data and every other bucket. Fix: replace it with deployer-scoped.json, owned by jdoe with the vendor, and confirm with AWS's own tools before go-live. Proof line: the evaluator shows the new policy has no allow for research data under the subset of IAM it models; it does not show what AWS would decide with resource-based policies, SCPs or other layers in place.",
+        "expected": "Rule: a vendor deployer may act only on the portal bucket (least privilege). Evidence: statement EverythingButIAM in deployer-temp.json (Allow, NotAction iam:*, Resource *); iam_eval.py printed `ALLOW (deployer-temp/EverythingButIAM)` for s3:GetObject on the research bucket's cohort.csv. Risk: anyone holding the deployer's credentials can read, change or delete research data and every other bucket. Fix: replace it with deployer-scoped.json, owned by `jdoe` with the vendor, and confirm with AWS's own tools before go-live. Proof line: the evaluator shows the new policy has no allow for research data under the subset of IAM it models; it does not show what AWS would decide with resource-based policies, SCPs or other layers in place.",
         "explanation": "Rule, quoted evidence, risk, fix with owner and confirmation, and the limit of the proof."
       }
     ]

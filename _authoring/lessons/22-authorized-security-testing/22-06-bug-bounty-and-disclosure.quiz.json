@@ -226,7 +226,7 @@
           "Hiring"
         ],
         "answer": 0,
-        "explanation": "Point it at an OpenPGP key, as Lesson 9.6 taught."
+        "explanation": "Point it at an OpenPGP key, as the lesson \"Managing keys and secrets\" taught."
       }
     ],
     "Part 3: A program that goes quiet": [

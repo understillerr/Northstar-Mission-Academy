@@ -20,7 +20,7 @@ verified: 2026-12-19
 
 ## Why this matters
 
-Lesson C.8 replayed a stolen session against a lab identity provider and stopped there: the attacker was in, and the lesson was about the session. In a Microsoft 365 tenant, getting in is only the start. Microsoft's guide to responding to a compromised email account lists what usually follows: inbox rules that forward mail to unknown addresses, rules that move messages into the Notes, Junk Email or RSS Subscriptions folders, mail sent that the user never wrote, and recently added external forwarding. MITRE ATT&CK names the same moves: hiding rules (T1564.008), forwarding rules (T1114.003), and stealing an application access token through a consent the user grants (T1528). ATT&CK's page on forwarding rules adds the part that makes them dangerous: they can keep giving the attacker the victim's mail after the password has been reset.
+[Session replay past MFA](lesson:session-replay-past-mfa) replayed a stolen session against a lab identity provider and stopped there: the attacker was in, and the lesson was about the session. In a Microsoft 365 tenant, getting in is only the start. Microsoft's guide to responding to a compromised email account lists what usually follows: inbox rules that forward mail to unknown addresses, rules that move messages into the Notes, Junk Email or RSS Subscriptions folders, mail sent that the user never wrote, and recently added external forwarding. MITRE ATT&CK names the same moves: hiding rules (T1564.008), forwarding rules (T1114.003), and stealing an application access token through a consent the user grants (T1528). ATT&CK's page on forwarding rules adds the part that makes them dangerous: they can keep giving the attacker the victim's mail after the password has been reset.
 
 Each of those steps lands in a different log. The sign-in is in the Microsoft Entra sign-in log, the consent in the Entra audit log, the rules and the mail reading in the Microsoft 365 unified audit log, and the forwarded mail in mail flow. A defender who reads one of them sees one piece. This lesson works a whole takeover, from the phishing proxy to the consent, across all four, writes a detection for each step, closes every door in the order Microsoft's guide gives, and tests what the controls do and do not stop.
 
@@ -31,9 +31,9 @@ Nothing here needs a Microsoft tenant, an account or a trial. The tenant is a sh
 This lesson builds on these:
 
 - Entra ID, hybrid identity, and the sign-in and audit logs you read in [Entra ID and hybrid identity](lesson:entra-id): `ResultType`, `IsInteractive`, `ConditionalAccessStatus`, and an audit record that changed a Conditional Access policy.
-- The adversary-in-the-middle proxy that relays a password and an MFA answer, the session ID used from two addresses, revocation, and why a passkey refuses a lookalike site, from [Session replay past MFA](lesson:session-replay-past-mfa) (Lesson C.8).
-- Inbox rules, forwarding, delegated apps and illicit consent grants, from [Mailbox and collaboration risks](lesson:mailbox-risks) (Lesson 25.4).
-- Correlating events from several sources on a shared key, such as a user or a session ID, from [Searching and correlating events](lesson:event-search) (Lesson 15.1).
+- The adversary-in-the-middle proxy that relays a password and an MFA answer, the session ID used from two addresses, revocation, and why a passkey refuses a lookalike site, from [Session replay past MFA](lesson:session-replay-past-mfa).
+- Inbox rules, forwarding, delegated apps and illicit consent grants, from [Mailbox and collaboration risks](lesson:mailbox-risks).
+- Correlating events from several sources on a shared key, such as a user or a session ID, from [Searching and correlating events](lesson:event-search).
 
 Everything runs as your ordinary user in WSL (Python 3, standard library only), in `~/mClab/m365`. No VM, no network, nothing to install. Run the blocks in order: each one uses the files the one before it left.
 
@@ -49,30 +49,30 @@ Everything runs as your ordinary user in WSL (Python 3, standard library only), 
 
 ### The problem
 
-On December 8, 2026 at 10:41 UTC, jlee in Northstar's finance team signs in to what looks like the Microsoft sign-in page, from a link in a message about a shared invoice. Her authenticator app asks her to approve, and she does. Nothing seems wrong. Two days later a supplier phones: the payment they were promised never arrived, and the new bank details "you sent last week" were not theirs. jlee never sent bank details, and the supplier's earlier emails about the payment are nowhere in her inbox. The security lead wants the whole story, from the logs, before anyone touches the account.
+On December 8, 2026 at 10:41 UTC, Jordan Lee (`jlee`) in Northstar's security team, who also handles the team's supplier invoices, signs in to what looks like the Microsoft sign-in page, from a link in a message about a shared invoice. Their authenticator app asks them to approve, and they do. Nothing seems wrong. Two days later a supplier phones: the payment they were promised never arrived, and the new bank details "you sent last week" were not theirs. Jordan never sent bank details, and the supplier's earlier emails about the payment are nowhere in their inbox. The security lead wants the whole story, from the logs, before anyone touches the account.
 
 ### Four logs, one account
 
-**The Microsoft Entra sign-in log.** Every sign-in, with the `SigninLogs` columns you met in Lesson 11.6: who, from which address and country, which app, `ResultType` (0 for success, an error code otherwise), and `IsInteractive`. Microsoft's table reference says an interactive sign-in is one where the user provides a factor, and a non-interactive one is where a client signs in on the user's behalf with a token or code the user already has. That is exactly what a replayed session looks like. The column that ties a replay to its theft is `SessionId`: the same session from two addresses is Lesson C.8's signal, in Microsoft's field name.
+**The Microsoft Entra sign-in log.** Every sign-in, with the `SigninLogs` columns you met in [Entra ID and hybrid identity](lesson:entra-id): who, from which address and country, which app, `ResultType` (0 for success, an error code otherwise), and `IsInteractive`. Microsoft's table reference says an interactive sign-in is one where the user provides a factor, and a non-interactive one is where a client signs in on the user's behalf with a token or code the user already has. That is exactly what a replayed session looks like. The column that ties a replay to its theft is `SessionId`: the same session from two addresses is [Session replay past MFA](lesson:session-replay-past-mfa)'s signal, in Microsoft's field name.
 
 **The Microsoft Entra audit log.** Changes to the directory: users, groups, roles, policies and applications. Microsoft's audit activity reference lists "Consent to application" and "Add delegated permission grant" under application management. A user who approves an app's request for access to their mailbox appears here, with the app's name and the permissions it got.
 
 **The unified audit log.** The **unified audit log** holds the Microsoft 365 services' own audit records, searched in Microsoft Purview or read through the Office 365 Management Activity API. Every record shares a common schema: `CreationTime` in UTC, `RecordType`, `Workload` (the service), `Operation`, `UserId`, `ClientIP` and `ResultStatus`. Two record types matter here:
 
 - `RecordType` 1, Exchange admin, records cmdlets run against Exchange. The schema says that for Exchange admin activity, `Operation` is the name of the cmdlet that was run, and `Parameters` holds the name and value of every parameter used with it. An inbox rule made in Outlook on the web is a `New-InboxRule` record, and its parameters show exactly what the rule does. Purview's activity list adds `Set-InboxRule` for a changed rule, and `UpdateInboxRules` for a rule made or changed from the Outlook client.
-- `RecordType` 50 holds `MailItemsAccessed`, the mailbox auditing action that records mail being read. Microsoft's investigation guide says it is part of Audit (Standard) and on by default for users with an Office 365 or Microsoft 365 E3 or E5 licence. It covers both protocols that sync whole folders and protocols that open single messages, which Microsoft calls bind. Binds within a two-minute interval are combined into one record with an `OperationCount`, and every record carries the `ClientIPAddress` and `SessionId` the reading came from.
+- `RecordType` 50 holds `MailItemsAccessed`, the mailbox auditing action that records mail being read. Microsoft's investigation guide says it is part of Audit (Standard) and on by default for users with an Office 365 or Microsoft 365 E3 or E5 license. It covers both protocols that sync whole folders and protocols that open single messages, which Microsoft calls bind. Binds within a two-minute interval are combined into one record with an `OperationCount`, and every record carries the `ClientIPAddress` and `SessionId` the reading came from.
 
 Microsoft's audit activity page says mailbox audit records are kept for 180 days by default, and that Exchange admin logging leaves out cmdlets that only read, such as `Get-` and `Search-` cmdlets. So an attacker who lists the rules learns what's there without leaving a record of it; only the change is logged.
 
 **Mail flow.** What happened to each message: delivered, forwarded, bounced. Microsoft's page on external forwarding gives the bounce text a blocked forward produces: "5.7.520 Access denied, Your organization does not allow external forwarding." The model writes one line per forwarded message into `mailflow.log`; it is the one file here that isn't shaped like a Microsoft schema.
 
-**The rules an attacker leaves.** An **email hiding rule** is an inbox rule an attacker makes to keep the user from seeing certain mail, ATT&CK's T1564.008: it moves messages to a folder nobody opens, marks them read, or deletes them, usually filtered on keywords. Here the keywords are about money, so the supplier's questions never reach jlee while the attacker answers them. `New-InboxRule`'s documentation gives the parameters such a rule uses: `-SubjectOrBodyContainsWords`, `-MoveToFolder`, `-MarkAsRead`, `-DeleteMessage` and `-StopProcessingRules`, which stops any later rule from acting on the message. A forwarding rule, T1114.003, uses `-ForwardTo`, `-RedirectTo` or `-ForwardAsAttachmentTo`. Whether a forward to an outside address actually leaves the tenant depends on the outbound spam policy's automatic forwarding setting: Automatic (system-controlled, which Microsoft says has meant Off for new organizations since 2021 but may still be On for older ones), On, or Off.
+**The rules an attacker leaves.** An **email hiding rule** is an inbox rule an attacker makes to keep the user from seeing certain mail, ATT&CK's T1564.008: it moves messages to a folder nobody opens, marks them read, or deletes them, usually filtered on keywords. Here the keywords are about money, so the supplier's questions never reach Jordan while the attacker answers them. `New-InboxRule`'s documentation gives the parameters such a rule uses: `-SubjectOrBodyContainsWords`, `-MoveToFolder`, `-MarkAsRead`, `-DeleteMessage` and `-StopProcessingRules`, which stops any later rule from acting on the message. A forwarding rule, T1114.003, uses `-ForwardTo`, `-RedirectTo` or `-ForwardAsAttachmentTo`. Whether a forward to an outside address actually leaves the tenant depends on the outbound spam policy's automatic forwarding setting: Automatic (system-controlled, which Microsoft says has meant Off for new organizations since 2021 but may still be On for older ones), On, or Off.
 
 ![Four logs for one account: the Entra sign-in log, where SessionId ties a replay to its theft, the Entra audit log of consents and grants, the unified audit log with inbox rule cmdlets and MailItemsAccessed, and mail flow. Read-only cmdlets aren't logged, so only changes leave a record.](assets/c-17-four-logs.svg)
 
 ### Worked example: the tenant and the attack
 
-`m365sim.py` keeps the tenant's settings in `tenant.json` and appends records to four files. `reset` writes an ordinary week for jlee, December 1 to 7: a sign-in each morning from the office (`192.0.2.10`, or `192.0.2.77` from home on Sunday the 6th), her own mail reading, one rule she made herself that files newsletters, and one app she consented to, the company's expenses app from a verified publisher. Northstar's forwarding setting starts at On, because someone set it years ago for a shared mailbox and nobody turned it off. `attack --day` then runs the six steps against whatever the settings are on that day.
+`m365sim.py` keeps the tenant's settings in `tenant.json` and appends records to four files. `reset` writes an ordinary week for Jordan, December 1 to 7: a sign-in each morning from the office (`192.0.2.10`, or `192.0.2.77` from home on Sunday the 6th), their own mail reading, one rule they made themselves that files newsletters, and one app they consented to, the company's expenses app from a verified publisher. Northstar's forwarding setting starts at On, because someone set it years ago for a shared mailbox and nobody turned it off. `attack --day` then runs the six steps against whatever the settings are on that day.
 
 **Linux**
 
@@ -263,7 +263,7 @@ Attack on 2026-12-08:
   23 total
 ```
 
-The addresses are from the ranges set aside for documentation (`192.0.2.0/24`, `198.51.100.0/24` and `203.0.113.0/24`), so nothing here can point at a real network. Step 1 is the proxy from Lesson C.8: jlee typed her password and approved the push on the attacker's page, which passed both to Microsoft and kept the session. Every step after it used that session.
+The addresses are from the ranges set aside for documentation (`192.0.2.0/24`, `198.51.100.0/24` and `203.0.113.0/24`), so nothing here can point at a real network. Step 1 is the proxy from [Session replay past MFA](lesson:session-replay-past-mfa): Jordan typed their password and approved the push on the attacker's page, which passed both to Microsoft and kept the session. Every step after it used that session.
 
 ### Worked example: one timeline
 
@@ -323,14 +323,14 @@ Expected result:
 
 Read December 8 line by line, and tie each record to the one before it.
 
-- **10:41:07, sign-in log.** An interactive success with MFA from `203.0.113.80`, an address jlee has never used. On its own it looks like jlee. `ConditionalAccessStatus` is success: the policy asked for MFA and got it, because the proxy relayed it.
+- **10:41:07, sign-in log.** An interactive success with MFA from `203.0.113.80`, an address Jordan has never used. On its own it looks like Jordan. `ConditionalAccessStatus` is success: the policy asked for MFA and got it, because the proxy relayed it.
 - **10:44:52, sign-in log.** The same session ID, `6f1c2d8e`, from `198.51.100.23`, non-interactive. Nobody typed anything; a client presented the session. One session from two addresses within four minutes is the replay.
 - **10:47:30 and 10:48:05, unified audit log, record type 1.** Two `New-InboxRule` records from `198.51.100.23`. The first is the hiding rule: anything about invoices, payments or wires goes to RSS Subscriptions, marked read, and no later rule touches it. The second forwards everything to an address outside the company. The rule names, `.` and `..`, are chosen to be easy to overlook in a list.
 - **10:52:00, record type 50.** `MailItemsAccessed`, 37 messages opened within two minutes, from the attacker's address, in the stolen session. Microsoft's guide says to assume that more mail was seen than the records show, and that a sync record means every item in the folder.
-- **10:58:12, Entra audit log.** jlee's account consented to "Mail Sync Helper", an app from an unverified publisher, for `Mail.Read`, `Mail.Send` and `offline_access`. Consent type Principal means it covers one user's data, not the tenant's. With `offline_access` the app can get refresh tokens, so it keeps reading mail without jlee, the session or her password; ATT&CK's T1528 says such a token can give long-term access.
-- **11:20:03, mail flow.** A supplier's invoice arrives, and the forwarding rule sends it out. The supplier's next message about the payment would go to RSS Subscriptions, unread, where jlee would never look.
+- **10:58:12, Entra audit log.** Jordan's account consented to "Mail Sync Helper", an app from an unverified publisher, for `Mail.Read`, `Mail.Send` and `offline_access`. Consent type Principal means it covers one user's data, not the tenant's. With `offline_access` the app can get refresh tokens, so it keeps reading mail without Jordan, the session or their password; ATT&CK's T1528 says such a token can give long-term access.
+- **11:20:03, mail flow.** A supplier's invoice arrives, and the forwarding rule sends it out. The supplier's next message about the payment would go to RSS Subscriptions, unread, where Jordan would never look.
 
-December 3 is what normal looks like on this account: a sign-in from the office, reading in the same session, and jlee's own newsletters rule, made from the office address, moving mail to a folder named after it, without marking it read.
+December 3 is what normal looks like on this account: a sign-in from the office, reading in the same session, and Jordan's own newsletters rule, made from the office address, moving mail to a folder named after it, without marking it read.
 
 The fields that tie the day together are the account, the session ID and the address. The sign-in log and `MailItemsAccessed` both carry the session ID; the rules carry the address. Microsoft's schema page says the mailbox `SessionId` helps tell an attacker's actions from day-to-day activity on the same account, which is what it did here: every record after 10:44 is in a session that started at the proxy.
 
@@ -338,7 +338,7 @@ The fields that tie the day together are the account, the session ID and the add
 
 1. Which two sign-in log records, and which field in them, show that the session was replayed?
 2. The hiding rule moved mail to RSS Subscriptions and marked it read. Why does it also set `StopProcessingRules`?
-3. Why does the consent to "Mail Sync Helper" matter even after jlee's password is changed and her sessions are revoked?
+3. Why does the consent to "Mail Sync Helper" matter even after Jordan's password is changed and their sessions are revoked?
 
 ## Detecting the takeover and closing every door it opened
 
@@ -355,7 +355,7 @@ One rule per step. Each uses only fields the logs above carry.
 - **Forwarding out.** Any rule whose `ForwardTo`, `RedirectTo` or `ForwardAsAttachmentTo` names an address outside the organization's domains.
 - **Risky consent.** "Consent to application" where the app's publisher is unverified, or where the permissions include one of the families Microsoft's consent investigation playbook says attackers misuse: `Mail.*`, `Files.*`, `Contacts.*`, `MailboxSettings.*`, `Notes.*` and `People.*`. The playbook says a combination of the first six root permissions it lists is used in 99% of consent phishing attacks.
 - **Mail read from a new address.** `MailItemsAccessed` from an address the user never signed in from interactively. A replayed session is made somewhere else, so its reading comes from an address the sign-in log only shows as non-interactive.
-- **The right password, then MFA not done.** `ResultType` 50074 or 50076 from an unfamiliar address, as in Lesson 11.6: someone has the password. After a reset, this is how you learn that it was phished again.
+- **The right password, then MFA not done.** `ResultType` 50074 or 50076 from an unfamiliar address, as in [Entra ID and hybrid identity](lesson:entra-id): someone has the password. After a reset, this is how you learn that it was phished again.
 
 Then the response. Microsoft's guide to a compromised email account gives the steps, and the order matters:
 
@@ -447,11 +447,11 @@ Expected result:
 5 alert(s)
 ```
 
-Five alerts, one per step, and nothing from December 1 to 7: jlee's own newsletters rule moves mail to a folder that isn't on the list and marks nothing read, and the expenses app is from a verified publisher with only `User.Read`. Rule 6 is quiet because nobody failed MFA. The rule list is the detection's weakness as much as its strength: an attacker who knows it can pick a folder that isn't there, which Try it Part 2 tests.
+Five alerts, one per step, and nothing from December 1 to 7: Jordan's own newsletters rule moves mail to a folder that isn't on the list and marks nothing read, and the expenses app is from a verified publisher with only `User.Read`. Rule 6 is quiet because nobody failed MFA. The rule list is the detection's weakness as much as its strength: an attacker who knows it can pick a folder that isn't there, which Try it Part 2 tests.
 
 ### Worked example: closing the doors, then a second attack
 
-The response in the guide's order, the two tenant settings, and then, on December 9, the attacker's next two moves: reuse the stolen session, and when that fails, phish jlee again through the same proxy.
+The response in the guide's order, the two tenant settings, and then, on December 9, the attacker's next two moves: reuse the stolen session, and when that fails, phish Jordan again through the same proxy.
 
 **Linux**
 
@@ -506,9 +506,9 @@ Attack on 2026-12-09:
 4 alert(s)
 ```
 
-The revocation ended the stolen session: the replay was refused. The forwarding setting turned the forward into a bounce, and the consent setting refused the app, so neither the forwarded invoices nor the app's tokens left the tenant this time. But the second phish worked exactly like the first. jlee approved the push on the proxy again, the session was replayed, the hiding rule was made again, and 37 messages were read again. Four alerts fire for December 9; the consent alert is gone because there was no consent. The controls took away the two things that would have outlived the response, and left everything that starts with a relayed sign-in.
+The revocation ended the stolen session: the replay was refused. The forwarding setting turned the forward into a bounce, and the consent setting refused the app, so neither the forwarded invoices nor the app's tokens left the tenant this time. But the second phish worked exactly like the first. Jordan approved the push on the proxy again, the session was replayed, the hiding rule was made again, and 37 messages were read again. Four alerts fire for December 9; the consent alert is gone because there was no consent. The controls took away the two things that would have outlived the response, and left everything that starts with a relayed sign-in.
 
-That start is what Lesson C.8 said a passkey stops: the browser only uses it on the site it was made for, so a proxy on another name can't get an answer to relay. The last block cleans up again and moves jlee to a passkey, with no method left that a proxy could relay, because C.8 showed that a phishable fallback beside the passkey keeps the account phishable.
+That start is what [Session replay past MFA](lesson:session-replay-past-mfa) said a passkey stops: the browser only uses it on the site it was made for, so a proxy on another name can't get an answer to relay. The last block cleans up again and moves Jordan to a passkey, with no method left that a proxy could relay, because C.8 showed that a phishable fallback beside the passkey keeps the account phishable.
 
 **Linux**
 
@@ -542,7 +542,7 @@ Attack on 2026-12-10:
 1 alert(s)
 ```
 
-The chain stopped at step 1. The model writes what such an attempt looks like to Entra: the proxy passed jlee's password, which was right, and then couldn't complete MFA, so the sign-in log records 50074 from the proxy's address and nothing else follows. Rule 6 fires on it, which is the signal to reset the password again: someone has it, even if it no longer gets them in.
+The chain stopped at step 1. The model writes what such an attempt looks like to Entra: the proxy passed Jordan's password, which was right, and then couldn't complete MFA, so the sign-in log records 50074 from the proxy's address and nothing else follows. Rule 6 fires on it, which is the signal to reset the password again: someone has it, even if it no longer gets them in.
 
 ### What a defender watches for
 
@@ -550,7 +550,7 @@ The chain stopped at step 1. The model writes what such an attempt looks like to
 - **Every rule change, not only new rules.** `New-InboxRule`, `Set-InboxRule` and `UpdateInboxRules`, with their parameters. Rules that move, delete or mark read on keywords about money or security, and any forward outside the organization.
 - **Consent as an event.** "Consent to application" for mail, file or contact permissions, or from an unverified publisher, reviewed the same day.
 - **Reading from where the user never signed in.** `MailItemsAccessed` from an address that only appears non-interactively in the sign-in log.
-- **The settings themselves.** The outbound spam policy's forwarding setting and the user consent setting are tenant-wide changes. Microsoft's audit activity reference lists Conditional Access policy changes in the Entra audit log; watch for any change that weakens these controls, the way Lesson 11.6 found a policy exclusion.
+- **The settings themselves.** The outbound spam policy's forwarding setting and the user consent setting are tenant-wide changes. Microsoft's audit activity reference lists Conditional Access policy changes in the Entra audit log; watch for any change that weakens these controls, the way [Entra ID and hybrid identity](lesson:entra-id) found a policy exclusion.
 
 ### Check your understanding
 
@@ -566,7 +566,7 @@ The response on the morning of December 9 ran in Microsoft's order: password at 
 
 ### One request, one record
 
-**Microsoft Graph activity logs** are, in Microsoft's words, an audit trail of all HTTP requests that the Microsoft Graph service receives and processes for a tenant: line-of-business apps, scripts and SDKs, and Microsoft's own apps such as Outlook and Teams. They are not on until an administrator turns them on. Microsoft's overview asks for a Microsoft Entra ID P1 or P2 licence and an administrator (Security Administrator is the least privileged role that can) who makes a diagnostic setting in Azure Monitor that sends them to a Log Analytics workspace, where they are the `MicrosoftGraphActivityLogs` table, to a storage account, or to an event hub for another SIEM. There is nothing to read for the time before that setting existed. The page's own estimate is about 15 GiB a month in Log Analytics for a tenant of 1,000 users, paid as Azure usage, and the diagnostic setting can't filter what is sent. Most events arrive within 30 minutes; some take up to 2 hours.
+**Microsoft Graph activity logs** are, in Microsoft's words, an audit trail of all HTTP requests that the Microsoft Graph service receives and processes for a tenant: line-of-business apps, scripts and SDKs, and Microsoft's own apps such as Outlook and Teams. They are not on until an administrator turns them on. Microsoft's overview asks for a Microsoft Entra ID P1 or P2 license and an administrator (Security Administrator is the least privileged role that can) who makes a diagnostic setting in Azure Monitor that sends them to a Log Analytics workspace, where they are the `MicrosoftGraphActivityLogs` table, to a storage account, or to an event hub for another SIEM. There is nothing to read for the time before that setting existed. The page's own estimate is about 15 GiB a month in Log Analytics for a tenant of 1,000 users, paid as Azure usage, and the diagnostic setting can't filter what is sent. Most events arrive within 30 minutes; some take up to 2 hours.
 
 The columns that matter for one app:
 
@@ -586,7 +586,7 @@ The columns that matter for one app:
 
 ### Worked example: one app's trail
 
-`graphsim.py` writes the app's side of December 8 and 9: `graph.jsonl` shaped like `MicrosoftGraphActivityLogs`, and `appsignins.jsonl`, the app's non-interactive sign-ins for jlee. The app polls jlee's inbox every 15 minutes and takes a new access token when the old one is an hour old. The response times above are written into the model; nothing here reads `tenant.json`.
+`graphsim.py` writes the app's side of December 8 and 9: `graph.jsonl` shaped like `MicrosoftGraphActivityLogs`, and `appsignins.jsonl`, the app's non-interactive sign-ins for Jordan. The app polls Jordan's inbox every 15 minutes and takes a new access token when the old one is an hour old. The response times above are written into the model; nothing here reads `tenant.json`.
 
 **Linux**
 
@@ -732,7 +732,7 @@ From 2026-12-09T08:29:00Z on:
 
 Read it as the lead's two answers.
 
-**What it did.** 91 requests, all from `203.0.113.145`, the app's own server: not the proxy, not the attacker's `198.51.100.23`, and not an address jlee ever used. The second request, six minutes after the first, searched her mail for "invoice". Then at 11:31, eleven minutes after "Invoice 4471" arrived, one `POST` to `/me/sendMail`, accepted with 202. That is the likeliest source of the new bank details the supplier received, but the Graph log can't prove it: the message itself should be in jlee's Sent Items unless the app asked Graph not to save it, and a mailbox content search, not this table, is how to find and keep it.
+**What it did.** 91 requests, all from `203.0.113.145`, the app's own server: not the proxy, not the attacker's `198.51.100.23`, and not an address Jordan ever used. The second request, six minutes after the first, searched their mail for "invoice". Then at 11:31, eleven minutes after "Invoice 4471" arrived, one `POST` to `/me/sendMail`, accepted with 202. That is the likeliest source of the new bank details the supplier received, but the Graph log can't prove it: the message itself should be in Jordan's Sent Items unless the app asked Graph not to save it, and a mailbox content search, not this table, is how to find and keep it.
 
 **Whether it stopped.** Two reads succeeded after the response began, at 08:29 and at 08:44, the second ten minutes after the grant was removed. Both used `tok022`, issued at 07:59 before anything was revoked. At 08:59 that token was an hour old, Graph answered 401, and the app's refresh came back 50173. That is the last record. The response worked; it just took the rest of the hour, which is why the lead's question "when did it stop?" has a time in it, 08:59, rather than "at 08:34".
 
@@ -757,7 +757,7 @@ MicrosoftGraphActivityLogs
 
 ### Check your understanding
 
-7. The grant was removed at 08:34, yet the app read jlee's inbox at 08:44. Explain what let it, and what finally ended its access.
+7. The grant was removed at 08:34, yet the app read Jordan's inbox at 08:44. Explain what let it, and what finally ended its access.
 8. A `POST` to `/me/sendMail` with status 202 sits in the Graph log at 11:31. What does that record establish, what is missing from it, and where would you go for the rest?
 
 ## Common mistakes
@@ -780,7 +780,7 @@ This exercise takes about 35 minutes. Everything runs in WSL in `~/mClab/m365`, 
 
 Purpose: check that `takeover.py` raises nothing on an ordinary week, and still catches a hiding rule made by editing an existing one.
 
-Do: start over, run the detection on the ordinary week alone, then run the attack with `--variant`, which changes jlee's own newsletters rule with `Set-InboxRule` instead of making a new rule.
+Do: start over, run the detection on the ordinary week alone, then run the attack with `--variant`, which changes Jordan's own newsletters rule with `Set-InboxRule` instead of making a new rule.
 
 **Linux**
 
@@ -814,7 +814,7 @@ Attack on 2026-12-08:
 
 Success check: 0 alerts before the attack. After it, a hiding rule alert for `Set-InboxRule` on `Newsletters`, with `-DeleteMessage True`, and the forwarding alert.
 
-What to try next: run `python3 m365sim.py remove-rules jlee@northstar.test` and then `status`. The model keeps the rule named `Newsletters`, because it was jlee's own. What would a real response have to do differently with that rule?
+What to try next: run `python3 m365sim.py remove-rules jlee@northstar.test` and then `status`. The model keeps the rule named `Newsletters`, because it was Jordan's own. What would a real response have to do differently with that rule?
 
 **Part 2: Find what the folder list misses**
 
@@ -848,13 +848,13 @@ Expected result:
 
 Success check: the count goes from 2 to 3 once Conversation History is on the list.
 
-What to try next: the list will always be one folder short. Write a second condition that flags any rule that moves or deletes mail on keywords about money (`invoice`, `payment`, `wire`, `bank`) or about security (`phish`, `hacked`, `password`), whatever the folder, and check that jlee's newsletters rule still doesn't fire.
+What to try next: the list will always be one folder short. Write a second condition that flags any rule that moves or deletes mail on keywords about money (`invoice`, `payment`, `wire`, `bank`) or about security (`phish`, `hacked`, `password`), whatever the folder, and check that Jordan's newsletters rule still doesn't fire.
 
 **Part 3: Write the response for a second account**
 
 Purpose: plan a response from the evidence, in the right order, without the model.
 
-Do: suppose `takeover.py` fires SESSION, FORWARD OUT and MAIL READ for another user, aokafor, on December 11, and no CONSENT. Write the steps you would take, in order, with what each one removes, and say which log you would read to confirm each step worked.
+Do: suppose `takeover.py` fires SESSION, FORWARD OUT and MAIL READ for another user, `aokafor`, on December 11, and no CONSENT. Write the steps you would take, in order, with what each one removes, and say which log you would read to confirm each step worked.
 
 Success check: your list starts with the sign-in (password, then sessions), checks the MFA methods, looks for consent grants even though no alert fired, removes the rules (hidden ones included) and any forwarding set on the mailbox, and names a log record for each step.
 
@@ -887,17 +887,17 @@ Success check: your query filters on `RequestMethod == "POST"` and a path that e
 
 1. **The 10:41:07 and 10:44:52 sign-ins, and their `SessionId`.** Both carry session `6f1c2d8e`, the first interactive from the proxy's address, the second non-interactive from `198.51.100.23`.
 2. **So that no later rule acts on the message.** `New-InboxRule`'s documentation says `-StopProcessingRules $true` stops processing more rules, so a rule further down, such as one that forwards a copy to the finance team, never sees the hidden mail.
-3. **Because the app has its own tokens.** The consent gave it `Mail.Read`, `Mail.Send` and `offline_access`, so it can get refresh tokens and keep reading and sending mail as jlee without her password or her session. A password reset doesn't touch those tokens. Revoking her sessions invalidates them, but the grant stays, so the app is one sign-in away from new ones; removing the grant closes that. The third section shows the app's last access token working for the rest of its hour either way.
+3. **Because the app has its own tokens.** The consent gave it `Mail.Read`, `Mail.Send` and `offline_access`, so it can get refresh tokens and keep reading and sending mail as `jlee` without their password or their session. A password reset doesn't touch those tokens. Revoking their sessions invalidates them, but the grant stays, so the app is one sign-in away from new ones; removing the grant closes that. The third section shows the app's last access token working for the rest of its hour either way.
 4. **Turning off external forwarding and limiting consent stopped neither the hiding rule nor the reading; the passkey stopped the next attack at step 1.** The two settings took away the forward and the consent. A passkey with no relayable fallback meant the proxy couldn't complete MFA, so there was no session to replay.
 5. **Because a reset doesn't end sessions that already exist.** The stolen session would keep working after the reset. `Revoke-MgUserSignInSession` ends the sessions and invalidates the refresh tokens, and the replay on December 9 was refused because of it.
 6. **Because the consent was refused, so no "Consent to application" record was written.** In a real tenant that only changed the setting, the first grant would still be there: Microsoft says consent settings affect only future consent, and existing grants remain until someone removes them. There would be no new alert, but the app would still be reading mail.
 
 7. **The access token it already held.** `tok022` was issued at 07:59, before anything was revoked, and an access token lasts an hour by default. Revoking the sessions at 08:30 stopped the app getting a new one, and removing the grant at 08:34 stopped any future one, but neither recalls a token already issued to an app that isn't CAE capable. At 08:59 the token expired, Graph answered 401, and the refresh failed with 50173.
-8. **That the app asked Graph to send mail as jlee, and Graph accepted it.** `202 Accepted`, from `203.0.113.145`, on a token with `Mail.Send`. The table has no request body, so recipients, subject and text are missing. The sent message should be in jlee's Sent Items unless the app asked otherwise; a content search of her mailbox, and the supplier's copy, give the rest.
+8. **That the app asked Graph to send mail as `jlee`, and Graph accepted it.** `202 Accepted`, from `203.0.113.145`, on a token with `Mail.Send`. The table has no request body, so recipients, subject and text are missing. The sent message should be in Jordan's Sent Items unless the app asked otherwise; a content search of their mailbox, and the supplier's copy, give the rest.
 
 **Try it answers.**
 
-1. Part 1: 0 alerts on the ordinary week; after the variant, the `Set-InboxRule` hiding alert on `Newsletters` and the forwarding alert. `remove-rules` keeps `Newsletters` because the model only removes rules jlee didn't make. A real response has to read every rule's actions, and restore or remove any rule the attacker changed, even one the user made.
+1. Part 1: 0 alerts on the ordinary week; after the variant, the `Set-InboxRule` hiding alert on `Newsletters` and the forwarding alert. `remove-rules` keeps `Newsletters` because the model only removes rules Jordan didn't make. A real response has to read every rule's actions, and restore or remove any rule the attacker changed, even one the user made.
 2. Part 2: 2 alerts before the change (the hiding rule and the forward), 3 after. A keyword condition catches rules in any folder. Keep it quiet for the newsletters rule by requiring a move, delete or mark-read action together with one of the listed keywords.
 3. Part 3: reset the password (confirm with an Entra audit "Reset password" record), revoke sessions (a replay of the old session fails, a 50074 or nothing after it), review MFA methods (Entra audit records for methods added), look for consent grants anyway ("Consent to application" in the Entra audit log), remove the rules and mailbox forwarding (`Remove-InboxRule` and `Set-InboxRule` records in the unified audit log, and no more forwarded messages in mail flow), then watch `MailItemsAccessed` for the account from any address it didn't sign in from.
 4. Part 4: for example `MicrosoftGraphActivityLogs | where TimeGenerated > ago(7d) | where RequestMethod == "POST" and RequestUri endswith "/sendMail" | join kind=leftouter (AADNonInteractiveUserSignInLogs | project UniqueTokenIdentifier, AppDisplayName) on $left.SignInActivityId == $right.UniqueTokenIdentifier | summarize Users = dcount(UserId), Requests = count() by AppId, AppDisplayName`. Read first an app that sends as many users, or one with no name: an empty `AppDisplayName` means no sign-in record joined, which is itself worth asking about.
@@ -919,7 +919,7 @@ Sources and facts checked as of December 12, 2026, read in a browser on the auth
 - Microsoft Learn, [App consent grant investigation](https://learn.microsoft.com/en-us/security/zero-trust/security-operations-playbook-app-consent): Principal and AllPrincipals consent, and the root delegated permissions misused in consent phishing.
 - MITRE ATT&CK, [T1564.008 Email Hiding Rules](https://attack.mitre.org/techniques/T1564/008/), [T1114.003 Email Forwarding Rule](https://attack.mitre.org/techniques/T1114/003/) and [T1528 Steal Application Access Token](https://attack.mitre.org/techniques/T1528/).
 - IETF, [RFC 5737: IPv4 Address Blocks Reserved for Documentation](https://www.rfc-editor.org/rfc/rfc5737): the three address ranges the records use.
-- Microsoft Learn, [Microsoft Graph activity logs](https://learn.microsoft.com/en-us/graph/microsoft-graph-activity-logs-overview): what is logged, the P1 or P2 licence, Security Administrator, the three destinations, the `MicrosoftGraphActivityLogs` columns, the 30-minute and 2-hour delivery times, the size estimate, no filtering in diagnostic settings, and the join on `SignInActivityId`.
+- Microsoft Learn, [Microsoft Graph activity logs](https://learn.microsoft.com/en-us/graph/microsoft-graph-activity-logs-overview): what is logged, the P1 or P2 license, Security Administrator, the three destinations, the `MicrosoftGraphActivityLogs` columns, the 30-minute and 2-hour delivery times, the size estimate, no filtering in diagnostic settings, and the join on `SignInActivityId`.
 - Microsoft Learn, [Revoke user access in Microsoft Entra ID](https://learn.microsoft.com/en-us/entra/identity/users/users-revoke-access): access tokens last 1 hour by default, access ends when the access token expires, and continuous access evaluation for CAE-capable apps.
 - Microsoft Learn, [user: revokeSignInSessions](https://learn.microsoft.com/en-us/graph/api/user-revokesigninsessions): invalidates all the refresh tokens issued to applications for a user, after a possible delay of a few minutes.
 - Microsoft Learn, [Refresh tokens in the Microsoft identity platform](https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens): the revocation table, including a confidential client's token surviving an admin password reset in the Entra admin center.

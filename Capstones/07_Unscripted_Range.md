@@ -114,7 +114,7 @@ powershell -ExecutionPolicy Bypass -File range-start.ps1 -Windows -PwFile C:\pat
 - If the pick is the Windows ticket, preparing takes about 6 minutes: DC01 goes back to that snapshot, starts in its own window, gets the range's audit baseline, then the problem. Sign in there as `NSLAB\Administrator`. The ticket names DC01, so for this one you know which problem you got.
 - DC01 is an expired evaluation: it shuts itself down about an hour after it starts. The launcher prints the minutes left. If DC01 shuts down before you are done, start it again in VirtualBox (Start, not a snapshot restore): your work is kept and the hour starts again. Hand-in starts it again itself if it is off.
 - At the end of hand-in DC01 is powered off and put back on the snapshot it was on before `range-start`, so your changes there are gone; the AD snapshot in your run folder keeps the record.
-- The audit baseline is a lab setting the range adds; Modules 7 and 11 did not configure it. It turns on Directory Service Changes auditing, adds audit entries on OU Lab, adds some groups and an account (each documented in its description and info fields), resets the passwords of jlee, kpatel and the new account, and makes a few minutes of normal Kerberos ticket traffic. Those events are in the Security log before you start, and they are the range's own.
+- The audit baseline is a lab setting the range adds; Modules 7 and 11 did not configure it. It turns on Directory Service Changes auditing, adds audit entries on OU Lab, adds some groups and an account (each documented in its description and info fields), resets the passwords of Jordan Lee (`jlee`), kpatel and the new account, and makes a few minutes of normal Kerberos ticket traffic. Those events are in the Security log before you start, and they are the range's own.
 - The domain's normal history is minutes, not weeks. DC01's log cannot be backdated: it still holds the lab's November 15 events, then a gap.
 - The normal ticket traffic is made on DC01 itself, so its events show the client address `::1`. There is no workstation in this story.
 
@@ -136,7 +136,7 @@ The state bundle shows the range as you left it. It judges nothing: it cannot te
 
 ## Hand-in template
 
-Copy this block into a file of your own (for example a folder you make in `My_Work`) and fill it in. Keep this page's copy blank. Hand in the report with the last three header lines empty: `range-handin.ps1` prints those three values after it has locked the report. Note them beside the report, not in it, because changing the file afterwards changes its SHA-256 (the run folder keeps the copy you handed in).
+Copy this block into a file of your own (for example a folder you make in `My_Work`) and fill it in. Keep this page's copy blank. Hand in the report with the last three header lines empty: `range-handin.ps1` prints those three values after it has locked the report. Note them beside the report, not in it, because changing the file afterward changes its SHA-256 (the run folder keeps the copy you handed in).
 
 ```
 # Northstar range hand-in

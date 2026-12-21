@@ -45,7 +45,7 @@
           "seed",
           "-seed"
         ],
-        "explanation": "-seed=1; 0, the default, makes a new seed each run."
+        "explanation": "`-seed=1`; 0, the default, makes a new seed each run."
       }
     ],
     "AFL++ and crash triage": [
@@ -209,7 +209,7 @@
           "Request and reply sizes on the wire"
         ],
         "answer": 3,
-        "explanation": "heartbleed.com: no abnormal trace in logs; IDS compared heartbeat sizes."
+        "explanation": "The site `heartbleed.com` reports no abnormal trace in logs; IDS compared heartbeat sizes."
       }
     ]
   },

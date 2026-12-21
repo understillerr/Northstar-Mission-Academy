@@ -16,12 +16,12 @@
     },
     {
       "type": "choice",
-      "prompt": "May jlee continue an approved test at the exact end of its window?",
+      "prompt": "May `jlee` continue an approved test at the exact end of its window?",
       "options": [
         "Yes: the end is inclusive",
         "Yes, if the test began earlier",
         "No: the end is exclusive",
-        "Only with jdoe's approval"
+        "Only with `jdoe`'s approval"
       ],
       "answer": 2,
       "explanation": "The request must be refused.",
@@ -44,13 +44,13 @@
       "type": "choice",
       "prompt": "Who decides whether testing resumes after degradation?",
       "options": [
-        "jdoe",
-        "jlee",
-        "pwalsh",
-        "dana"
+        "`jdoe`",
+        "`jlee`",
+        "`pwalsh`",
+        "`dana`"
       ],
       "answer": 2,
-      "explanation": "pwalsh holds restart authority.",
+      "explanation": "Pat (`pwalsh`) holds restart authority.",
       "lesson": "rules-of-engagement"
     },
     {
@@ -276,7 +276,7 @@
     },
     {
       "type": "choice",
-      "prompt": "hashdump read /etc/shadow through the vsftpd session. Why would it fail through Lesson 22.7's distcc access?",
+      "prompt": "`hashdump` read /etc/shadow through the vsftpd session. Why would it fail through the lesson \"Metasploit in the lab\"'s distcc access?",
       "options": [
         "That access ran as daemon, not root",
         "distcc blocks every post module",
@@ -484,7 +484,7 @@
     },
     {
       "type": "choice",
-      "prompt": "icacls shows (I) on an entry you want to remove. Where must you remove it?",
+      "prompt": "The command `icacls` shows (I) on an entry you want to remove. Where must you remove it?",
       "options": [
         "In the service settings",
         "In the local rights policy",
@@ -505,7 +505,7 @@
         "arpwatch's changed ethernet address"
       ],
       "answer": 3,
-      "explanation": "arpwatch reports the change of pair, not its reason.",
+      "explanation": "The command `arpwatch` reports the change of pair, not its reason.",
       "lesson": "arp-conflicts-and-what-a-defender-sees"
     },
     {
@@ -557,7 +557,7 @@
         "It runs as root or holds CAP_NET_RAW"
       ],
       "answer": 3,
-      "explanation": "raw(7): opening a raw socket needs CAP_NET_RAW.",
+      "explanation": "`raw(7)`: opening a raw socket needs CAP_NET_RAW.",
       "lesson": "raw-packets-and-scapy"
     },
     {

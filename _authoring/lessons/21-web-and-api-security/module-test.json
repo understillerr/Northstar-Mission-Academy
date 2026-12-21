@@ -159,7 +159,7 @@
     },
     {
       "type": "choice",
-      "prompt": "Why did tgray's stored total read 100 after ten 100-row exports?",
+      "prompt": "Why did `tgray`'s stored total read 100 after ten 100-row exports?",
       "options": [
         "Each request read 0 and wrote 0 + 100",
         "Nine of the exports failed",
@@ -193,7 +193,7 @@
         "Users versus guests"
       ],
       "answer": 0,
-      "explanation": "dana's record versus the admin users function.",
+      "explanation": "Dana's (`dana`) record versus the admin users function.",
       "lesson": "api-design"
     },
     {
@@ -219,7 +219,7 @@
         "One route can't return headers"
       ],
       "answer": 1,
-      "explanation": "/api/export/status showed it.",
+      "explanation": "`/api/export/status` showed it.",
       "lesson": "web-hardening"
     },
     {
@@ -252,12 +252,12 @@
       "type": "choice",
       "prompt": "A field returns `7777777` for `{{7*'7'}}`. What has a tester learned?",
       "options": [
-        "It's SSTI, and the engine behaves like Jinja",
         "It's reflected XSS",
+        "It's SSTI, and the engine behaves like Jinja",
         "The field is safe",
         "The database is vulnerable"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The server evaluated the expression, and Jinja repeats the string as Python does.",
       "lesson": "template-and-xml-injection"
     },
@@ -265,12 +265,12 @@
       "type": "choice",
       "prompt": "Which fix closes both XXE and XInclude in the portal's import route?",
       "options": [
-        "Refuse DTDs and never run XInclude",
         "Turn off entity resolution only",
+        "Refuse DTDs and never run XInclude",
         "Block SYSTEM at the WAF",
         "Escape angle brackets"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The halfway mode turned entities off and XInclude still read the token; the WAF passed both XML attacks.",
       "lesson": "template-and-xml-injection"
     },
@@ -278,12 +278,12 @@
       "type": "choice",
       "prompt": "Which control stops PHP remote file inclusion but not local inclusion?",
       "options": [
-        "allow_url_include off",
         "A page allowlist",
         "open_basedir",
+        "allow_url_include off",
         "Disabling display_errors"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "CWE-98 says keeping it off stops RFI, not LFI; the page list stops both.",
       "lesson": "inclusion-and-code-injection"
     },
@@ -291,13 +291,13 @@
       "type": "choice",
       "prompt": "An SSRF check resolves the name, then refuses loopback addresses. Which address still gets through?",
       "options": [
-        "::ffff:127.0.0.1",
         "127.0.0.1",
         "0x7f000001",
-        "::1"
+        "::1",
+        "::ffff:127.0.0.1"
       ],
-      "answer": 0,
-      "explanation": "is_loopback was False for the IPv4-mapped form; unwrap it and require is_global.",
+      "answer": 3,
+      "explanation": "`is_loopback` was False for the IPv4-mapped form; unwrap it and require is_global.",
       "lesson": "inclusion-and-code-injection"
     },
     {
@@ -317,25 +317,25 @@
       "type": "choice",
       "prompt": "A value was saved with parameter binding. A later query pastes it into SQL text. What is this flaw called?",
       "options": [
-        "Second-order SQL injection",
         "Stored cross-site scripting",
         "Insecure deserialization",
+        "Second-order SQL injection",
         "Time-based blind injection"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Stored data is still input: every query must bind its values, whatever their source.",
       "lesson": "sql-injection-in-depth"
     },
     {
       "type": "choice",
-      "prompt": "sqlmap reports no injectable parameters. Which situation makes that result weak evidence?",
+      "prompt": "The command `sqlmap` reports no injectable parameters. Which situation makes that result weak evidence?",
       "options": [
-        "The scan ran through a blocking WAF",
         "The same options found the old flaw",
+        "The scan ran through a blocking WAF",
         "The scan ran against a test copy",
         "The output was saved to a file"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Through the firewall every test was blocked, so the scan measured the firewall and not the application.",
       "lesson": "sqlmap-and-nosql-injection"
     },
@@ -343,12 +343,12 @@
       "type": "choice",
       "prompt": "A sign-in passes JSON fields straight into a MongoDB query. Which body signs in without knowing the code?",
       "options": [
-        "{\"user\": \"admin\", \"code\": {\"$ne\": \"\"}}",
         "{\"user\": \"admin\", \"code\": \"' OR 1=1\"}",
         "{\"user\": \"admin\", \"code\": \"\"}",
-        "{\"user\": \"admin--\", \"code\": \"x\"}"
+        "{\"user\": \"admin--\", \"code\": \"x\"}",
+        "{\"user\": \"admin\", \"code\": {\"$ne\": \"\"}}"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "An object with a query operator changes the logic of the query; the fix is to require strings.",
       "lesson": "sqlmap-and-nosql-injection"
     },
@@ -356,12 +356,12 @@
       "type": "choice",
       "prompt": "A sign-in link accepts `next` values that start with `/`. What does `//other.example/x` do?",
       "options": [
-        "Sends the user to other.example",
         "Stays on the same site",
         "Causes a server error",
+        "Sends the user to other.example",
         "Logs the user out"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "A leading // makes it a scheme-relative URL to another host.",
       "lesson": "redirects-framing-and-csrf-bypasses"
     },
@@ -382,12 +382,12 @@
       "type": "choice",
       "prompt": "An API allows any origin whose text starts with its own host. What is the flaw?",
       "options": [
-        "It trusts origins nobody listed",
         "It blocks the real dashboard",
+        "It trusts origins nobody listed",
         "It disables cookies",
         "It breaks preflight requests"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Prefix, suffix and substring tests match more than intended; compare the whole origin with an exact list.",
       "lesson": "cross-origin-reads-cors-jsonp-and-postmessage"
     },
@@ -395,12 +395,12 @@
       "type": "choice",
       "prompt": "A widget writes each `postMessage` into the page with `innerHTML` and never checks the sender. What is this?",
       "options": [
-        "DOM-based XSS",
         "Server-side request forgery",
+        "DOM-based XSS",
         "An open redirect",
         "SQL injection"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "The attacker's input reaches a dangerous sink in the page's own script without the server sending it.",
       "lesson": "cross-origin-reads-cors-jsonp-and-postmessage"
     },
@@ -408,12 +408,12 @@
       "type": "choice",
       "prompt": "An authorization server matches `redirect_uri` by prefix, and the client has an open redirect. What can an attacker get?",
       "options": [
-        "The victim's authorization code",
         "The client secret",
         "The IdP's signing key",
+        "The victim's authorization code",
         "The user's password"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "RFC 6749 10.15: a URI that passes partial validation can still deliver the code to the attacker.",
       "lesson": "oauth-flaws-and-subdomain-takeover"
     },
@@ -421,12 +421,12 @@
       "type": "choice",
       "prompt": "Which defense stops a stolen authorization code being redeemed with the attacker's own valid `state`?",
       "options": [
-        "PKCE with S256",
         "SameSite=Lax",
         "A longer state value",
-        "HTTPS alone"
+        "HTTPS alone",
+        "PKCE with S256"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "The verifier belongs to the attacker's sign-in, so it does not match the code's challenge.",
       "lesson": "oauth-flaws-and-subdomain-takeover"
     },
@@ -447,12 +447,12 @@
       "type": "choice",
       "prompt": "A JWT verifier runs whatever `alg` the token names, using the issuer's RSA public key. What can be forged?",
       "options": [
-        "An HS256 token keyed with that public key",
         "Only expired tokens",
         "Nothing without the private key",
+        "An HS256 token keyed with that public key",
         "Only the kid header"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Algorithm confusion: the public key acts as the HMAC secret.",
       "lesson": "saml-and-jwt-signature-flaws"
     },
@@ -460,12 +460,12 @@
       "type": "choice",
       "prompt": "A tester reads Certificate Transparency logs for a client's domain. What kind of reconnaissance is this?",
       "options": [
-        "Passive",
         "Active",
+        "Passive",
         "Credentialed",
         "Internal"
       ],
-      "answer": 0,
+      "answer": 1,
       "explanation": "Nothing is sent to the client's systems.",
       "lesson": "recon-from-public-sources-and-exposed-files"
     },
@@ -473,12 +473,12 @@
       "type": "choice",
       "prompt": "A web server serves the site's `.git` folder. A secret was removed in a later commit. What is exposed?",
       "options": [
-        "The secret, from history",
         "Only the latest files",
         "Nothing, it was removed",
-        "Only the commit messages"
+        "Only the commit messages",
+        "The secret, from history"
       ],
-      "answer": 0,
+      "answer": 3,
       "explanation": "Anyone can rebuild the history from HEAD; rotate the secret.",
       "lesson": "recon-from-public-sources-and-exposed-files"
     },
@@ -486,12 +486,12 @@
       "type": "choice",
       "prompt": "An app answers every unknown path with 200 \"page not found\". What is this, and what does it do to a fuzzer?",
       "options": [
-        "A soft 404; every guess looks like a hit",
         "A redirect; guesses are followed",
         "A rate limit; guesses are slowed",
+        "A soft 404; every guess looks like a hit",
         "A lockout; guesses are refused"
       ],
-      "answer": 0,
+      "answer": 2,
       "explanation": "Filter by size or calibrate, and make your own apps return real 404s.",
       "lesson": "content-discovery-and-fuzzing"
     },

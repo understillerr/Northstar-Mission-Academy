@@ -139,7 +139,7 @@
           "0",
           "zero"
         ],
-        "explanation": "orig_pkts is 4 and the observed span 7.0 seconds."
+        "explanation": "`orig_pkts` is 4 and the observed span 7.0 seconds."
       },
       {
         "type": "choice",

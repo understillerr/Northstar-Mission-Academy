@@ -12,7 +12,7 @@
           "The file name auth.log, which the shell ran as a command"
         ],
         "answer": 1,
-        "explanation": "grep -c 203.0.113.45 had no file, so it counted empty input and printed 0."
+        "explanation": "The command `grep -c 203.0.113.45` had no file, so it counted empty input and printed 0."
       },
       {
         "type": "choice",
@@ -109,8 +109,8 @@
         "prompt": "What does by_role.py return for researcher?",
         "options": [
           "4 rows: every staff member",
-          "2 rows: jlee and jdoe",
-          "1 row: jlee only",
+          "2 rows: `jlee` and `jdoe`",
+          "1 row: `jlee` only",
           "0 rows: an empty list"
         ],
         "answer": 1,
@@ -134,7 +134,7 @@
           "0",
           "zero"
         ],
-        "explanation": "researcher still returns 2."
+        "explanation": "`researcher` still returns 2."
       },
       {
         "type": "choice",
@@ -171,7 +171,7 @@
           "The running: line"
         ],
         "answer": 0,
-        "explanation": "echo ran after the semicolon."
+        "explanation": "The command `echo` ran after the semicolon."
       },
       {
         "type": "choice",
@@ -324,7 +324,7 @@
       {
         "type": "self",
         "prompt": "How many runs did it take, and which case held out longest?",
-        "expected": "Per learner. The last line should read 12 of 12 passed. The case that held out longest is the one to practise.",
+        "expected": "Per learner. The last line should read 12 of 12 passed. The case that held out longest is the one to practice.",
         "explanation": "Neither function in the sample contains a list of bad characters."
       }
     ]

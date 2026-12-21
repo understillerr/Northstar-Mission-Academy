@@ -66,7 +66,7 @@
      "Rights reach people through nested groups"
     ],
     "answer": 3,
-    "explanation": "labadmin could replicate secrets through Administrators; hd-ana could grant itself the rights through DirDelegates."
+    "explanation": "`labadmin` could replicate secrets through Administrators; hd-ana could grant itself the rights through DirDelegates."
    }
   ],
   "The krbtgt key: two resets, and what a forged ticket leaves in the logs": [

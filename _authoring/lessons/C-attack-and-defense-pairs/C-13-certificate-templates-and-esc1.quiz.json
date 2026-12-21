@@ -45,7 +45,7 @@
      "The CA does not publish it"
     ],
     "answer": 2,
-    "explanation": "broad-enroll was False: no broad group holds Enroll on SubCA."
+    "explanation": "`broad-enroll` was False: no broad group holds Enroll on SubCA."
    },
    {
     "type": "choice",

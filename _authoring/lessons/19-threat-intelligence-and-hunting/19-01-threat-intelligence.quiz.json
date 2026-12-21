@@ -4,7 +4,7 @@
     "Intelligence requirements": [
       {
         "type": "choice",
-        "prompt": "PIR-1's answer date is November 18, but pwalsh's decision is about November 20. Why the earlier date?",
+        "prompt": "PIR-1's answer date is November 18, but `pwalsh`'s decision is about November 20. Why the earlier date?",
         "options": [
           "The decision needs time to carry out before November 20",
           "Reports are only published on weekdays before a deadline",
@@ -42,15 +42,15 @@
     "Lifecycle and levels": [
       {
         "type": "choice",
-        "prompt": "R2 lists addresses that replayed stolen credentials. Why route it to SOC tools rather than pwalsh?",
+        "prompt": "R2 lists addresses that replayed stolen credentials. Why route it to SOC tools rather than `pwalsh`?",
         "options": [
           "As a list of addresses it's data for automated matching",
-          "pwalsh's requirement doesn't concern the VPN at all",
+          "Pat's requirement doesn't concern the VPN at all",
           "Addresses are classified and can't go to managers",
           "SOC tools are the only consumers allowed raw reports"
         ],
         "answer": 0,
-        "explanation": "pwalsh needs the conclusion drawn from it, which comes through analysis."
+        "explanation": "Pat (`pwalsh`) needs the conclusion drawn from it, which comes through analysis."
       },
       {
         "type": "choice",
@@ -62,7 +62,7 @@
           "Dissemination"
         ],
         "answer": 1,
-        "explanation": "pwalsh's feedback said the warning had no source."
+        "explanation": "Pat's (`pwalsh`) feedback said the warning had no source."
       },
       {
         "type": "choice",
@@ -70,7 +70,7 @@
         "options": [
           "The report would be graded A1 automatically",
           "RSX would stop sending reports to Northstar",
-          "C1 would expire before pwalsh saw any report",
+          "C1 would expire before `pwalsh` saw any report",
           "The next report would arrive with the same gap"
         ],
         "answer": 3,
@@ -134,8 +134,8 @@
         "type": "choice",
         "prompt": "What changed and what didn't?",
         "options": [
-          "PIR-3 now has a planned source, but dana still has no answer",
-          "PIR-3 is answered, so dana can decide right away",
+          "PIR-3 now has a planned source, but `dana` still has no answer",
+          "PIR-3 is answered, so `dana` can decide right away",
           "Nothing changed, since the report is the same",
           "The GAP moved from PIR-3 to PIR-1 instead"
         ],
@@ -230,13 +230,13 @@
         "type": "choice",
         "prompt": "The routing table sends R6, a ttp, to defenders as tactical intelligence. Why is that only a starting point?",
         "options": [
-          "The people who act on PIR-4 are pwalsh and the payroll staff",
+          "The people who act on PIR-4 are `pwalsh` and the payroll staff",
           "ttp items should always go to strategic readers",
           "Defenders can't use mail rules for phishing",
           "R6 answers no requirement, so it has no consumer"
         ],
         "answer": 0,
-        "explanation": "It's right for jlee's mail rules."
+        "explanation": "It's right for `jlee`'s mail rules."
       },
       {
         "type": "choice",
@@ -251,7 +251,7 @@
         "explanation": "It would sort the report without changing anything."
       }
     ],
-    "Part 5: Write the answer to pwalsh": [
+    "Part 5: Write the answer to Pat": [
       {
         "type": "choice",
         "prompt": "Which line would the lint flag?",

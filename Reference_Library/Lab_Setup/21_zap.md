@@ -4,7 +4,7 @@
 
 **Access and cost:** Free and open source (Apache 2.0 license), from the ZAP project. No account. The Windows installer is about 265 MB, and the Java runtime about 35 MB. Point ZAP only at the course's lab apps on `127.0.0.1`.
 
-**Where the course uses it:** [Using an intercepting proxy](../../Lessons/21_Web_and_API_security/21-02_intercepting-proxy.md), Try it Part 6, runs ZAP as the proxy between `curl.exe` and the lesson's lab portal in WSL2: a breakpoint holds an export and you change it to 5000 rows, the Requester replays mpatel's request for dana's record, and Diff compares the two exports.
+**Where the course uses it:** [Using an intercepting proxy](../../Lessons/21_Web_and_API_security/21-02_intercepting-proxy.md), Try it Part 6, runs ZAP as the proxy between `curl.exe` and the lesson's lab portal in WSL2: a breakpoint holds an export and you change it to 5000 rows, the Requester replays Maya Patel's (`mpatel`) request for Dana's (`dana`) record, and Diff compares the two exports.
 
 [Official download/resource route](https://www.zaproxy.org/download/) · [Official instructions](https://www.zaproxy.org/getting-started/)
 
@@ -14,7 +14,7 @@ Publisher pages and requirements can change. Review the current instructions bef
 
 The course installed ZAP 2.17.1 on Windows 11 in December 2026, with the Eclipse Temurin 21 Java runtime.
 
-- **Java first.** ZAP's download page says its Windows and Linux releases need Java 17 or later and don't include one. If PowerShell's `java -version` already prints version 17 or later, you can skip this. Otherwise take a free runtime: the course used Eclipse Temurin's JRE 21 MSI for Windows x64 from adoptium.net (`OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.msi`, 35,024,896 bytes). Adoptium's installation guide says the installer can add Java to your `PATH`; keep that feature selected. Open a new PowerShell window afterwards, so it sees the new `PATH`.
+- **Java first.** ZAP's download page says its Windows and Linux releases need Java 17 or later and don't include one. If PowerShell's `java -version` already prints version 17 or later, you can skip this. Otherwise take a free runtime: the course used Eclipse Temurin's JRE 21 MSI for Windows x64 from adoptium.net (`OpenJDK21U-jre_x64_windows_hotspot_21.0.13.1_2.msi`, 35,024,896 bytes). Adoptium's installation guide says the installer can add Java to your `PATH`; keep that feature selected. Open a new PowerShell window afterward, so it sees the new `PATH`.
 - **Which ZAP file.** On ZAP's download page, take the **Windows (64) Installer**. For 2.17.1 the file was `ZAP_2_17_1_windows.exe`, 265,084,224 bytes. The page's links lead to ZAP's GitHub release, which lists a `sha256:` digest beside each file.
 - **Check it.** In PowerShell, `Get-FileHash` with the file's path prints its SHA-256; it must match the release's digest. For 2.17.1 it was `4032b5ce37e660bc54319d940ba91135482746035601eafee3dc718a91b2a29a`.
 - **Install.** Run the installer and keep its default folder. On the course's PC, ZAP ended up in `C:\Program Files\ZAP\Zed Attack Proxy`, with `zap.bat` in that folder.

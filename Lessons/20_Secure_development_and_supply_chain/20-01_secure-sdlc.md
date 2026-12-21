@@ -14,7 +14,7 @@ That is why secure development extends beyond writing correct code. Someone must
 - Recall code review and diffs from [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7), and testing from [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. One block downloads the ASVS file; nothing needs root. Tested on Kali 2026.2 with Python 3.13.12 and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, with the same output, including the downloaded file's hash. If you can't run the blocks, the printed output supports reading and reasoning through each step.
 
-All Northstar data here is made up. After the portal incident and the RSX report, jlee proposes a bounded export-count change. It does not prove the incident used this bug. The example processes strings locally; it does not contact the portal, the attacker address 203.0.113.77, or the fictional RSX community.
+All Northstar data here is made up. After the portal incident and the RSX report, Jordan Lee (`jlee`) proposes a bounded export-count change. It does not prove the incident used this bug. The example processes strings locally; it does not contact the portal, the attacker address 203.0.113.77, or the fictional RSX community.
 
 ## What you'll be able to do
 
@@ -27,7 +27,7 @@ All Northstar data here is made up. After the portal incident and the RSX report
 
 ### The problem
 
-"Make exports secure" cannot tell a developer which change to make or a reviewer what result to expect. dana needs legitimate research exports to keep working. jlee needs to limit unexpected input without breaking that use. jdoe needs enough information to operate and recover the service. Their requirements overlap, but one passing function test cannot answer all three people.
+"Make exports secure" cannot tell a developer which change to make or a reviewer what result to expect. Dana (`dana`) needs legitimate research exports to keep working. Jordan needs to limit unexpected input without breaking that use. Joe Doe (`jdoe`) needs enough information to operate and recover the service. Their requirements overlap, but one passing function test cannot answer all three people.
 
 ### Security work throughout development
 
@@ -93,7 +93,7 @@ Python's `int` converts several representations that Northstar's proposed interf
 
 ### Review the contract and its callers
 
-Use code review from Lesson 8.7 to follow input from the interface to the operation that consumes it. Locate the decision that rejects invalid data and check that callers handle that rejection. Check boundary values, not just a typical middle value. Confirm the intended behavior with the requirement owner when representation rules are ambiguous.
+Use code review from [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) to follow input from the interface to the operation that consumes it. Locate the decision that rejects invalid data and check that callers handle that rejection. Check boundary values, not just a typical middle value. Confirm the intended behavior with the requirement owner when representation rules are ambiguous.
 
 This example first checks the input type and character set, then bounds the representation length, then converts, then checks the numeric range. Limiting length before conversion also avoids processing an unnecessarily large integer representation. The function raises `ValueError` for rejected strings; a web caller would still need to translate that into a safe response. No HTTP error handler is tested here.
 
@@ -186,7 +186,7 @@ Passing these tests does not prove authorization, confidentiality or performance
 
 ### The problem
 
-An RSX training partner reports unexpected export counts. jlee has a passing local fix, but the partner still uses the deployed service. Closing the report immediately would confuse code completion with risk reduction. A useful status must say what was tested and what has not yet reached users.
+An RSX training partner reports unexpected export counts. Jordan has a passing local fix, but the partner still uses the deployed service. Closing the report immediately would confuse code completion with risk reduction. A useful status must say what was tested and what has not yet reached users.
 
 ### Keep the report connected to the fix
 
@@ -225,7 +225,7 @@ RSX-DEV-20 | fix tested locally; release pending
 owner: jlee | next update: 2026-11-13
 ```
 
-The report says the fix was tested locally and release is pending. That wording matches the evidence. The old implementation exits 1 and the corrected implementation exits 0. jlee owns the next communication, while the date is a fictional Northstar commitment, not an OWASP deadline. If the release slips, update the reporter instead of silently moving the ticket to done.
+The report says the fix was tested locally and release is pending. That wording matches the evidence. The old implementation exits 1 and the corrected implementation exits 0. Jordan owns the next communication, while the date is a fictional Northstar commitment, not an OWASP deadline. If the release slips, update the reporter instead of silently moving the ticket to done.
 
 ### Check your understanding
 
@@ -240,7 +240,7 @@ The report says the fix was tested locally and release is pending. That wording 
 
 ### Make the scope explicit
 
-Reuse the acceptance criterion and traceability concepts from Lesson 13.1. Name the affected behavior, the permitted inputs, the expected rejection behavior, the responsible developer and reviewer, and the evidence needed to accept the change. Include exclusions when they prevent overclaiming. Excluding authorization from this ticket does not remove authorization from the release gate.
+Reuse the acceptance criterion and traceability concepts from [Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1). Name the affected behavior, the permitted inputs, the expected rejection behavior, the responsible developer and reviewer, and the evidence needed to accept the change. Include exclusions when they prevent overclaiming. Excluding authorization from this ticket does not remove authorization from the release gate.
 
 Keep a change small enough that its tests and review can be understood together. If a fix also rewrites the export service, updates dependencies and changes deployment permissions, reviewers have several independent risks to assess. Split unrelated work when practical and keep the dependency between necessary changes explicit. A ticket should help reviewers find evidence, not substitute a status field for judgment.
 
@@ -470,7 +470,7 @@ If it differs: `FileNotFoundError` for `requirements-reviewed.json` means the ti
 
 **Part 4: Map the bound to ASVS**
 
-Purpose: find which ASVS requirement jlee's 1 to 100 export bound speaks to, and what evidence would show it's met.
+Purpose: find which ASVS requirement Jordan's 1 to 100 export bound speaks to, and what evidence would show it's met.
 
 Do: run the block, read the five rows, then pick the one that fits and say what would show it's met.
 
@@ -503,7 +503,7 @@ If it differs: `FileNotFoundError` for `asvs.csv` means the download hasn't run 
 
 **Part 5: Rewrite REQ-1 as a testable requirement**
 
-Purpose: practise the writing a reviewer needs. REQ-1's one-line rule leaves the owner's decisions implicit.
+Purpose: practice the writing a reviewer needs. REQ-1's one-line rule leaves the owner's decisions implicit.
 
 Do: run the block. It creates `req1-testable.txt` only if the file doesn't exist yet, then checks which fields you've filled in. Open the file in any text editor (for example `nano req1-testable.txt`; Ctrl+O saves and Ctrl+X exits), replace each `TODO` with your text on the same line, save, and run the block again. Cover the owner, the accepted representation (including your leading-zero decision), the range, what happens on rejection, and the evidence a reviewer should inspect. To start over, run `rm req1-testable.txt` and rerun the block.
 
@@ -543,7 +543,7 @@ If it differs: the check only sees whether a line has text after its colon; it c
 
 **Part 6: Write the status update to the reporter**
 
-Purpose: practise telling a reporter what is and isn't done without overclaiming.
+Purpose: practice telling a reporter what is and isn't done without overclaiming.
 
 Do: using `report.json` and the output of "Worked example: preserve an honest report status", write four to six sentences to the RSX training partner in a file such as `status-update.txt` (any editor) or on paper. Say what was tested, what is still pending, who owns the case and when the next update comes. Keep reproduction detail out of it. Nothing is sent anywhere.
 
@@ -585,9 +585,9 @@ If it differs: if your draft says "fixed", "resolved" or "closed", reread the re
 1. `001` was accepted as 1, `0001` was rejected because the representation is too long, and `99` was accepted. This is the implementation's actual policy; clarify leading zeros with the owner instead of guessing the product intent.
 2. The old function accepts `'+5'` as 5, `'1_0'` as 10, `'00'` as 0 and `'1\n'` as 1. The corrected function rejects `'+5'`, `'1_0'` and `'1\n'` with `count must be ASCII decimal digits` and `'00'` with `count outside 1..100`. Add these cases to `test_counts.py` so the next change can't quietly widen the accepted forms.
 3. REQ-1 printed `BLOCK: owner` even with passing evidence. REQ-2 and REQ-3 remained blocked for missing passing evidence.
-4. The real run printed five requirements, `v5.0.0-2.3.1` to `v5.0.0-2.3.5`. **The bound is a business logic limit.** `v5.0.0-2.3.2` (level 2) asks that business logic limits be implemented as the application's documentation says. jlee's change meets it only with both halves: the documented limit, the ticket's 1 to 100, and the tests that show the export enforces it. The other four, step order, transactions, locking and multi-user approval, are separate design questions the count tests don't touch. Read each requirement's full wording before mapping evidence to it.
-5. **A model answer.** Owner: jlee, with dana as reviewer. Accepted representation: one to three ASCII digits 0 to 9, with no sign, spaces, separators or other characters; state the leading-zero decision (the current code accepts `001`, so rejecting leading zeros means a code change and a new test). Range: 1 to 100 inclusive. Rejection behavior: no export runs, and the caller returns a safe error message that doesn't echo internal details. Evidence: `test_counts.py` cases, including the Part 2 inputs, failing on `old_count` and passing on the exact revision proposed for release, with retained results.
-6. **A model answer.** "Thanks for your report on export counts (case RSX-DEV-20). We reproduced the behavior in a training copy and have a corrected check that passes our local tests, which also fail on the old code. The correction hasn't been released, so the service you use still behaves as before. jlee owns this case and will update you by November 13, 2026, or sooner when the release happens, including how you can confirm the fix." It names what was tested, what's pending, the owner and the date, and it doesn't call the issue fixed.
+4. The real run printed five requirements, `v5.0.0-2.3.1` to `v5.0.0-2.3.5`. **The bound is a business logic limit.** `v5.0.0-2.3.2` (level 2) asks that business logic limits be implemented as the application's documentation says. Jordan's change meets it only with both halves: the documented limit, the ticket's 1 to 100, and the tests that show the export enforces it. The other four, step order, transactions, locking and multi-user approval, are separate design questions the count tests don't touch. Read each requirement's full wording before mapping evidence to it.
+5. **A model answer.** Owner: Jordan, with Dana as reviewer. Accepted representation: one to three ASCII digits 0 to 9, with no sign, spaces, separators or other characters; state the leading-zero decision (the current code accepts `001`, so rejecting leading zeros means a code change and a new test). Range: 1 to 100 inclusive. Rejection behavior: no export runs, and the caller returns a safe error message that doesn't echo internal details. Evidence: `test_counts.py` cases, including the Part 2 inputs, failing on `old_count` and passing on the exact revision proposed for release, with retained results.
+6. **A model answer.** "Thanks for your report on export counts (case RSX-DEV-20). We reproduced the behavior in a training copy and have a corrected check that passes our local tests, which also fail on the old code. The correction hasn't been released, so the service you use still behaves as before. Jordan owns this case and will update you by November 13, 2026, or sooner when the release happens, including how you can confirm the fix." It names what was tested, what's pending, the owner and the date, and it doesn't call the issue fixed.
 
 ## Sources and further reading
 

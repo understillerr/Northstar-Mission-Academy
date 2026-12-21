@@ -28,7 +28,7 @@
       },
       {
         "type": "choice",
-        "prompt": "windows.psscan finds a process that windows.pslist doesn't, and its record has no exit time. What does that point to?",
+        "prompt": "`windows.psscan` finds a process that windows.pslist doesn't, and its record has no exit time. What does that point to?",
         "options": [
           "A running process unlinked from the list, if other plugins corroborate it",
           "A process that exited normally and whose record wasn't reused",
@@ -192,7 +192,7 @@
           "26100"
         ],
         "answer": 0,
-        "explanation": "windows.cmdline listed the same 104, with full paths."
+        "explanation": "`windows.cmdline` listed the same 104, with full paths."
       },
       {
         "type": "choice",
@@ -208,7 +208,7 @@
       },
       {
         "type": "choice",
-        "prompt": "windows.netscan printed nothing on the course's image. What did the course do?",
+        "prompt": "`windows.netscan` printed nothing on the course's image. What did the course do?",
         "options": [
           "Ran windows.netstat, which found 53 endpoints",
           "Concluded the VM had no network connections",

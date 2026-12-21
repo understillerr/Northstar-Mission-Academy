@@ -179,7 +179,7 @@
           "The word session in the name field"
         ],
         "answer": 1,
-        "explanation": "curl marks HttpOnly cookies with the #HttpOnly_ prefix on the domain field."
+        "explanation": "The command `curl` marks HttpOnly cookies with the #HttpOnly_ prefix on the domain field."
       },
       {
         "type": "fill",
@@ -214,7 +214,7 @@
           "In the HTTPS capture only, inside the TLS handshake"
         ],
         "answer": 1,
-        "explanation": "grep -a -c on the tcpdump -A output finds user=tester&password=blue-kettle-42 over HTTP and nothing over HTTPS."
+        "explanation": "The command `grep -a -c` on the tcpdump -A output finds user=tester&password=blue-kettle-42 over HTTP and nothing over HTTPS."
       },
       {
         "type": "choice",

@@ -43,7 +43,7 @@ For Try it Parts 6 and 7, Windows 10 or 11 with WSL2, and two free Windows progr
 
 ### The problem
 
-jlee wants evidence that 1.4.0's row limit holds no matter what a client sends. Clicking through the dashboard only ever sends what the dashboard allows.
+Jordan Lee (`jlee`) wants evidence that 1.4.0's row limit holds no matter what a client sends. Clicking through the dashboard only ever sends what the dashboard allows.
 
 ### What an intercepting proxy does
 
@@ -61,7 +61,7 @@ For HTTPS, the proxy has to decrypt traffic, which means it presents certificate
 
 ### Worked example: capture
 
-The block writes a small lab copy of the portal API (`portal_app.py`), a script that prints a capture file (`show.py`) and two shell helpers. It starts portal-export 1.3.0 on port 21201 and `mitmdump` on 21200, writing every flow to `capture.mitm`. curl, standing in for mpatel's dashboard, sends two requests through the proxy with mpatel's fake session cookie: her own record 8, and an export of 50 rows.
+The block writes a small lab copy of the portal API (`portal_app.py`), a script that prints a capture file (`show.py`) and two shell helpers. It starts portal-export 1.3.0 on port 21201 and `mitmdump` on 21200, writing every flow to `capture.mitm`. curl, standing in for Maya Patel's (`mpatel`) dashboard, sends two requests through the proxy with Maya's fake session cookie: her own record 8, and an export of 50 rows.
 
 **Linux**
 
@@ -157,7 +157,7 @@ kill $PROXY $APP; wait 2>/dev/null
 
 The first two lines are what curl received. The rest is `show.py` reading the capture with mitmproxy's own `FlowReader`: each flow keeps the full request, including the cookie, and the full response. That's the proxy's history, the equivalent of Burp's HTTP history tab. It's also a file full of session tokens, which matters later.
 
-The block uses a few shell pieces worth reading once. `lab.sh` holds two shell functions, and `. ./lab.sh` loads them into your current shell. `wait_port` tries to open a TCP connection to the port through bash's `/dev/tcp` up to 50 times, 0.2 seconds apart, and returns as soon as something answers. `via_proxy` runs curl silently (`-s`), gives up after 5 seconds (`-m 5`), sends the request through the proxy named by `-x http://127.0.0.1:21200`, and adds mpatel's cookie with `-H`. A trailing `&` starts a program in the background, `$!` holds that program's process ID, and `kill` then `wait` stop the programs and wait for them to exit. On the `mitmdump` line, `-q` keeps it quiet, `--listen-host 127.0.0.1` and `-p 21200` make it listen on loopback port 21200 only (without `--listen-host`, mitmproxy listens on every interface), and `-w capture.mitm` saves each flow to that file.
+The block uses a few shell pieces worth reading once. `lab.sh` holds two shell functions, and `. ./lab.sh` loads them into your current shell. `wait_port` tries to open a TCP connection to the port through bash's `/dev/tcp` up to 50 times, 0.2 seconds apart, and returns as soon as something answers. `via_proxy` runs curl silently (`-s`), gives up after 5 seconds (`-m 5`), sends the request through the proxy named by `-x http://127.0.0.1:21200`, and adds Maya's cookie with `-H`. A trailing `&` starts a program in the background, `$!` holds that program's process ID, and `kill` then `wait` stop the programs and wait for them to exit. On the `mitmdump` line, `-q` keeps it quiet, `--listen-host 127.0.0.1` and `-p 21200` make it listen on loopback port 21200 only (without `--listen-host`, mitmproxy listens on every interface), and `-w capture.mitm` saves each flow to that file.
 
 Other lessons in this module call curl with `--noproxy '*'`; this one uses `--noproxy ''`. `--noproxy` lists the hosts that skip the proxy. Those lessons want curl to go straight to the app, and `'*'` means every host. Here that would send everything past `mitmdump`, and the capture would be empty. An empty list makes curl use the `-x` proxy for every host, even if your environment's `NO_PROXY` variable lists `127.0.0.1` or `localhost`.
 
@@ -198,11 +198,11 @@ kill $PROXY $OLD $NEW; wait 2>/dev/null
 {"error": "rows must be 1 to 100"}
 ```
 
-curl asked for 50 rows. Version 1.3.0 received 5000 and exported 5000; it trusted the client. Version 1.4.0 refused with `rows must be 1 to 100`, because the check runs on the server. This is the test jlee needed: no dashboard setting could have sent 5000, and the server's answer is the only one that counts.
+curl asked for 50 rows. Version 1.3.0 received 5000 and exported 5000; it trusted the client. Version 1.4.0 refused with `rows must be 1 to 100`, because the check runs on the server. This is the test Jordan needed: no dashboard setting could have sent 5000, and the server's answer is the only one that counts.
 
 ### Worked example: repeat with one change
 
-**Request replay** is sending a recorded request to the server again, usually with a deliberate change, to see how the server handles it. Here `mitmdump -C` replays both captured requests against 1.3.0, and the `repeat.py` addon changes the record path from 8 to 7 on the way. The cookie is still mpatel's.
+**Request replay** is sending a recorded request to the server again, usually with a deliberate change, to see how the server handles it. Here `mitmdump -C` replays both captured requests against 1.3.0, and the `repeat.py` addon changes the record path from 8 to 7 on the way. The cookie is still Maya's.
 
 In the block, `-C capture.mitm` replays the saved requests, `-n` tells `mitmdump` not to start a proxy listener because nothing needs to connect to it, `-s repeat.py` loads the addon, and `-w replayed.mitm` saves the replayed flows. mitmproxy sets `flow.is_replay` to `request` on a request it replayed, so the addon edits only replayed requests. `FROM`, `TO` and `PORT` are environment variables the addon reads. With none set, it changes `/api/records/8` to `/api/records/7` and leaves the port alone. The Try it sets them for one command at a time.
 
@@ -243,7 +243,7 @@ kill $APP; wait 2>/dev/null
    200 {"version": "1.3.0", "user": "mpatel", "dataset": "arctic-seq", "rows": 50}
 ```
 
-Both replays succeeded. The second is the same 50-row export, which shows the capture replays faithfully. The first is the interesting one: mpatel's session asked for record 7 and got dana's sample plan. Nothing in the dashboard links to record 7, so a click-through test would never have found this. Note what the replay didn't need: no password, no new sign-in, just a captured cookie. That's also why replay and captured sessions matter in [Session theft and network interception](lesson:session-theft). This replay ran against 1.3.0 only. Before you report a finding, check which versions it affects; Try it Part 4 does that for 1.4.0.
+Both replays succeeded. The second is the same 50-row export, which shows the capture replays faithfully. The first is the interesting one: Maya's session asked for record 7 and got Dana's (`dana`) sample plan. Nothing in the dashboard links to record 7, so a click-through test would never have found this. Note what the replay didn't need: no password, no new sign-in, just a captured cookie. That's also why replay and captured sessions matter in [Session theft and network interception](lesson:session-theft). This replay ran against 1.3.0 only. Before you report a finding, check which versions it affects; Try it Part 4 does that for 1.4.0.
 
 ### Worked example: compare
 
@@ -370,7 +370,7 @@ for f in capture.mitm replayed.mitm try1.mitm; do ~/m21-venv/bin/python3 show.py
 6 cookie=session=sess-FAKE-mpatel-0002
 ```
 
-Expected: one line, a count followed by the cookie value. That count is the number of stored copies of mpatel's session.
+Expected: one line, a count followed by the cookie value. That count is the number of stored copies of Maya's session.
 
 If it differs: a `FileNotFoundError` traceback and a lower count mean one of the three files is missing: rerun the replay block or Part 1, then this part.
 
@@ -419,7 +419,7 @@ If it differs: `diff exit status: 0` with no lines means both replies were the s
 
 **Part 4: Decide which versions the record 7 finding covers**
 
-Purpose: before you write a finding, check which versions it affects. NS-412 changed the export; does 1.4.0 still give mpatel record 7?
+Purpose: before you write a finding, check which versions it affects. NS-412 changed the export; does 1.4.0 still give Maya record 7?
 
 Do: replay the original capture against 1.4.0 with `repeat.py`'s default change, record 8 to record 7, and print the result.
 
@@ -519,7 +519,7 @@ cd "C:\Program Files\ZAP\Zed Attack Proxy"
 
 The first time, ZAP asks **Do you want to persist the ZAP Session?** Choose **No, I do not want to persist this session at this moment in time** and click **Start**. Keep **Remember my choice and do not ask me again** ticked if you don't want the question again. When ZAP is ready, the status bar at the bottom says **Main Proxy: 127.0.0.1:21210**. Leave this PowerShell window open: closing it closes ZAP.
 
-3. Send mpatel's two requests through ZAP. In a second Windows PowerShell window:
+3. Send Maya's two requests through ZAP. In a second Windows PowerShell window:
 
 **Windows PowerShell**
 
@@ -542,7 +542,7 @@ Both requests appear in ZAP's **History** tab at the bottom, with **Source** `Pr
 6. Compare: in **History**, click the `rows=50` export, hold Ctrl and click the `rows=5000` export, then right-click and choose **Compare 2 Responses**. Read the lines the **Diff** window highlights, then click **Close**.
 7. Close ZAP with **File**, **Exit**. It asks whether to discard the unsaved session: click **OK**.
 
-Expected: in step 4, curl prints `{"version": "1.3.0", "user": "mpatel", "dataset": "arctic-seq", "rows": 5000}`, the same as the worked example's addon. In step 5, the Requester shows `HTTP/1.0 200 OK` and dana's record 7 for mpatel's session. In step 6, the **Diff** window highlights the lines that differ in yellow: the **Date**, **Content-Length** 76 against 78, and the body's `"rows": 50` against `"rows": 5000`. Write down which worked example each step repeats.
+Expected: in step 4, curl prints `{"version": "1.3.0", "user": "mpatel", "dataset": "arctic-seq", "rows": 5000}`, the same as the worked example's addon. In step 5, the Requester shows `HTTP/1.0 200 OK` and Dana's record 7 for Maya's session. In step 6, the **Diff** window highlights the lines that differ in yellow: the **Date**, **Content-Length** 76 against 78, and the body's `"rows": 50` against `"rows": 5000`. Write down which worked example each step repeats.
 
 If it differs: if PowerShell prints that `java` isn't recognized, or ZAP says its Java is too old, install the Java runtime as the setup page shows and open a new PowerShell window. If ZAP's status bar shows another port, or curl prints nothing at once, ZAP isn't listening on 21210: close it and start it again with step 2's command. If curl prints nothing after two minutes, the request was held in the **Break** tab and timed out: click the red circle, then repeat step 4 and continue sooner. If curl answers `{"error": "not found"}` or can't connect, the WSL2 terminal from step 1 was closed: run step 1 again.
 
@@ -569,7 +569,7 @@ curl.exe -s -m 120 -x http://127.0.0.1:21211 -H "Cookie: session=sess-FAKE-mpate
 
 4. Repeat: in the left sidebar, click **Proxy**, then the **HTTP history** tab. Right-click the export request and choose **Send to Repeater**. Click **Repeater** in the sidebar. In the request, change `rows=50` to `rows=100` and click **Send**. Right-click in the response and choose **Send to Comparer**. Change `rows=100` to `rows=101`, click **Send**, and send that response to Comparer too.
 5. Compare: click **Comparer** in the sidebar. The two responses are listed at the top; the left and right radio buttons pick which two to compare, and Burp has already picked both. Read the **Text** tab.
-6. Intercept: click **Proxy**, then the **Intercept** tab, and click **Intercept off** so it reads **Intercept on**. In PowerShell, request mpatel's record 8 from 1.4.0; curl waits:
+6. Intercept: click **Proxy**, then the **Intercept** tab, and click **Intercept off** so it reads **Intercept on**. In PowerShell, request Maya's record 8 from 1.4.0; curl waits:
 
 **Windows PowerShell**
 
@@ -600,7 +600,7 @@ If it differs: if curl prints nothing at once in step 3, the listener isn't on 2
 - An intercepting proxy sits between your client and the application so you can record, hold, edit and resend each request.
 - Intercept, repeat and compare cover most manual web testing: Burp's Proxy, Repeater and Comparer, ZAP's breakpoints, Requester and Diff, or mitmproxy's addons, replay and a diff. The results are the same whichever tool makes them.
 - Client-side validation has no security value. Version 1.3.0 exported 5000 rows when a proxy edited the request; 1.4.0 refused on the server.
-- Replaying a captured request with one change found that mpatel's session could read dana's record.
+- Replaying a captured request with one change found that Maya's session could read Dana's record.
 - Compare response bodies, not just status codes.
 - HTTPS interception needs the proxy's CA; install it only in a test profile. Capture files hold live sessions and need the same care as credentials.
 
@@ -613,16 +613,16 @@ If it differs: if curl prints nothing at once in step 3, the listener isn't on 2
 ## Check your answers
 
 1. **The server decided, not the form.** The proxy changed 50 to 5000 after the form, and 1.3.0 accepted it. The control is 1.4.0's server-side check, which refused the same request.
-2. **Success isn't the same as correct.** Both requests succeeded, but the bodies show the second returned dana's record to mpatel. Only the content shows the authorization failure.
+2. **Success isn't the same as correct.** Both requests succeeded, but the bodies show the second returned Dana's record to Maya. Only the content shows the authorization failure.
 3. **Proxy intercept, Repeater, Comparer; breakpoints, Requester, Diff.** Burp's Proxy with Intercept on holds requests, Repeater resends edited requests and Comparer highlights differences. In ZAP, breakpoints intercept, the Requester add-on resends and the Diff add-on compares.
 
 **Try it answers.**
 
-1. The real run printed `200` for record 8 and `400 {"error": "rows must be 1 to 100"}` for the export. **The lower bound holds too.** 1.4.0 refuses 0 as well as 5000, and record 8 is mpatel's own, so 200 is correct there.
+1. The real run printed `200` for record 8 and `400 {"error": "rows must be 1 to 100"}` for the export. **The lower bound holds too.** 1.4.0 refuses 0 as well as 5000, and record 8 is Maya's own, so 200 is correct there.
 2. The real run printed `6 cookie=session=sess-FAKE-mpatel-0002`. **Every flow stores the session.** Six flows, six copies of the same cookie. A real capture would hold a live token in each.
 3. The real run printed the 100-row export from 1.4.0 against `"error": "rows must be 1 to 100"` for 101, and `diff exit status: 1`. **The limit is exactly 100.** The server accepts the largest allowed value and refuses the next one, which is the edge a developer gets wrong by writing `<` instead of `<=`. Together with 0 in Part 1, that's a boundary test: just past each end of the range, and at the top end itself.
 4. The real run printed `200 {"owner": "dana", "title": "arctic-seq sample plan", "id": 7}` for flow 1 and the 50-row export from 1.4.0 for flow 2. **The finding covers both versions.** In `portal_app.py` the version check sits only in the export branch; the records handler has no owner check in either version. A finding that said "fixed in 1.4.0" would be wrong.
-5. **Request, evidence, impact, fix; contents, place, people, deletion.** A model finding: Request: `GET /api/records/7` with mpatel's session cookie, replayed from her own request for record 8. Evidence: status 200 both times; the diff of the bodies shows owner `dana`, title `arctic-seq sample plan` and ID 7 in place of mpatel's record; the same result on 1.3.0 and, from Part 4, on 1.4.0. Impact: any signed-in user can read any record by changing the number in the path. Fix: in the records handler on the server, check that the record belongs to the session's user (or that the user is allowed to read it) and refuse otherwise; retest with mpatel's session, dana's session and no session. A model handling note: the `.mitm` files hold mpatel's session cookie in every flow (fake here, a live token in a real test) and record contents, including dana's; the JSON files hold record contents. Keep them in the test folder on the test machine only, share only quoted lines with the cookie value removed, never attach them to a ticket, chat or email, and delete them with `rm` once the finding is written and retested, together with `~/.mitmproxy`.
+5. **Request, evidence, impact, fix; contents, place, people, deletion.** A model finding: Request: `GET /api/records/7` with `mpatel`'s session cookie, replayed from her own request for record 8. Evidence: status 200 both times; the diff of the bodies shows owner `dana`, title `arctic-seq sample plan` and ID 7 in place of Maya's record; the same result on 1.3.0 and, from Part 4, on 1.4.0. Impact: any signed-in user can read any record by changing the number in the path. Fix: in the records handler on the server, check that the record belongs to the session's user (or that the user is allowed to read it) and refuse otherwise; retest with Maya's session, Dana's session and no session. A model handling note: the `.mitm` files hold `mpatel`'s session cookie in every flow (fake here, a live token in a real test) and record contents, including Dana's; the JSON files hold record contents. Keep them in the test folder on the test machine only, share only quoted lines with the cookie value removed, never attach them to a ticket, chat or email, and delete them with `rm` once the finding is written and retested, together with `~/.mitmproxy`.
 6. The real run printed `{"version": "1.3.0", "user": "mpatel", "dataset": "arctic-seq", "rows": 5000}` after the edit in the **Break** tab, `HTTP/1.0 200 OK` with `{"owner": "dana", "title": "arctic-seq sample plan", "id": 7}` in the Requester, and a **Diff** with **Content-Length** 76 and 78 and the body's rows 50 and 5000 highlighted. **The same three results by hand.** Step 4 repeats the intercept-and-edit example, step 5 the replay with one change, and step 6 the compare. A tester usually works this way; the addon and scripts in the worked examples do the same thing in a form you can rerun.
 7. The real run printed `HTTP/1.0 200 OK` with `"rows": 100` and `HTTP/1.0 400 Bad Request` with `"error": "rows must be 1 to 100"` in Repeater, `5 differences` in Comparer, and `{"owner": "dana", "title": "arctic-seq sample plan", "id": 7}` from curl after the held request was edited and forwarded. **The limit sits at 100, and record 7 leaks on 1.4.0 too.** Repeater and Comparer gave Part 3's boundary result, and Intercept gave Part 4's: the NS-412 fix holds for the export but does nothing for the records handler.
 

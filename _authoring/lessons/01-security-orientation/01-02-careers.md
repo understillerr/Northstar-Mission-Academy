@@ -7,7 +7,7 @@ concepts:
   - Security job families
   - Entry routes and certifications
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -203,9 +203,9 @@ Put the BLS data, the certification recommendations and the job posting from the
 3. **Evidence you can do the work.** Lab write-ups, scripts, detection rules, a home lab, a portfolio. This is where you separate yourself from people who only passed an exam. Module 28 is about building this honestly.
 4. **Communication.** Every family writes: ticket notes, reports, risk entries. Clear writing is one of the most underrated hiring signals in security, and Writing up your work, later in this module, teaches it.
 
-### Worked example: a first-year plan for Dana
+### Worked example: a first-year plan for Renee
 
-Dana has worked for six years as a production supervisor at a manufacturer. She tracks quality metrics, writes corrective-action reports and has helped with an ISO 9001 audit. She has no IT job experience. She wants a security career within two years.
+Renee has worked for six years as a production supervisor at a manufacturer. She tracks quality metrics, writes corrective-action reports and has helped with an ISO 9001 audit. She has no IT job experience. She wants a security career within two years.
 
 **Step 1: Find the closest route.** Her audit and documentation experience points to GRC as a lateral move (route 3). Her lack of IT experience makes a direct SOC hire (route 2) harder, but not impossible.
 
@@ -246,7 +246,7 @@ This exercise takes about 45 minutes and uses only what this lesson taught. Writ
 
 Three terms appear in the postings that you have not met. A SIEM (security information and event management) is the tool that collects logs from many systems in one place and raises alerts. EDR (endpoint detection and response) is a tool that watches individual computers for suspicious activity. SOC 2 is a kind of audit report on a company's security controls; in that name SOC stands for System and Organization Controls and has nothing to do with a security operations center.
 
-**Part 1: classify five postings.** The purpose is to practise reading duties instead of titles, across all five families.
+**Part 1: classify five postings.** The purpose is to practice reading duties instead of titles, across all five families.
 
 **Posting A: Junior Security Analyst.** Review vulnerability scan results and track remediation with system owners. Maintain evidence for SOC 2 audits. Update the information security policy annually. Security+ preferred.
 
@@ -268,21 +268,21 @@ For each posting, write one row with these five columns:
 
 You should finish with five rows and five different families. If two of your rows have the same family, reread the verbs of both: one of them describes building, investigating or testing, not watching alerts.
 
-**Part 2: match the certification to the person.** The purpose is to practise using the certification table. Use only the table and the paragraphs under it.
+**Part 2: match the certification to the person.** The purpose is to practice using the certification table. Use only the table and the paragraphs under it.
 
 1. Priya has worked as a SOC analyst for three years and holds Security+. Which of the three exams fits her next, and which exam code should her study material match?
 2. Marcus has worked on a help desk for eight months and holds A+. He wants to understand networks properly. Which exam fits him?
 3. Lena has no IT experience. A posting she likes lists CySA+, so she plans to buy a CySA+ exam voucher this week. What do you tell her, and what does the table say that supports you?
 4. Before anyone buys a study book for any of these exams, which two facts should they check on the vendor's own page?
 
-**Part 3: match the entry route to the person.** The purpose is to practise choosing a route from someone's starting point. For each person, name the closest of the four entry routes and say which of the four things employers screen for (fundamentals, credential, evidence, communication) is their biggest gap.
+**Part 3: match the entry route to the person.** The purpose is to practice choosing a route from someone's starting point. For each person, name the closest of the four entry routes and say which of the four things employers screen for (fundamentals, credential, evidence, communication) is their biggest gap.
 
 1. Sam leads an inventory team in a warehouse. No degree, no IT experience, comfortable with computers.
 2. Aisha has been an internal auditor at a bank for five years.
 3. Tom is in the second year of a computing degree and has never had a technical job.
 4. Grace has two years on a help desk, holds Security+ and has written up four investigations from her home lab.
 
-**Part 4: build your own first-year plan.** The purpose is to produce a plan you can actually follow, using the same four steps as Dana's plan. Write one or two lines for each step.
+**Part 4: build your own first-year plan.** The purpose is to produce a plan you can actually follow, using the same four steps as Renee's plan. Write one or two lines for each step.
 
 1. **Closest route.** Which of the four entry routes starts nearest to where you are now, and what in your background makes it the nearest?
 2. **Target and backup.** One target family and one backup family that shares its fundamentals.
@@ -371,7 +371,7 @@ If you named a different route for Sam or Tom and can justify it from their star
 - U.S. Bureau of Labor Statistics, [Occupational Outlook Handbook: Information Security Analysts](https://www.bls.gov/ooh/computer-and-information-technology/information-security-analysts.htm) (pay data May 2025; projections 2025 to 2035), accessed October 29, 2026.
 - NIST, [SP 800-181 Rev. 1, Workforce Framework for Cybersecurity (NICE Framework)](https://csrc.nist.gov/pubs/sp/800/181/r1/final) (November 2020).
 - NIST, [NICE Releases NICE Framework Components v2.2.0](https://www.nist.gov/news-events/news/2026/04/nice-releases-nice-framework-components-v220) (April 28, 2026): the release date of Components v2.2.0.
-- NIST, [NICE Framework Current Versions](https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/nice-framework-current-versions): the current Components files; this page prints the release date as April 28, 2025, which disagrees with the news release (Lesson 28.2 looks at why).
+- NIST, [NICE Framework Current Versions](https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/nice-framework-current-versions): the current Components files; this page prints the release date as April 28, 2025, which disagrees with the news release ([Staying current and knowing your limits](lesson:continuous-learning) looks at why).
 - NIST, [NICE Framework Components v2.2.0 (JSON)](https://csrc.nist.gov/csrc/media/Projects/cprt/documents/nice/v2-2-0_nf_components.json) (role names, IDs and descriptions for PD-WRL-001, PD-WRL-003, PD-WRL-007, IO-WRL-006, DD-WRL-001 and OG-WRL-012), accessed November 20, 2026.
 - NIST, [IR 8596 (Initial Preliminary Draft), Cybersecurity Framework Profile for Artificial Intelligence (Cyber AI Profile)](https://csrc.nist.gov/pubs/ir/8596/iprd) (December 16, 2025; still the latest version listed), accessed November 14, 2026.
 - CompTIA, [Network+](https://www.comptia.org/en-us/certifications/network/), [Security+](https://www.comptia.org/en-us/certifications/security/), [Security+ V7](https://www.comptia.org/en-us/certifications/security/v7/), [Security+ V8](https://www.comptia.org/en-us/certifications/security/v8/), [CySA+](https://www.comptia.org/en-us/certifications/cybersecurity-analyst/) and [CySA+ V4](https://www.comptia.org/en-us/certifications/cybersecurity-analyst/v4/) certification pages, accessed October 29, 2026 (the three Security+ pages rechecked November 19, 2026).

@@ -7,7 +7,7 @@ concepts:
   - Sessions and revocation
   - Recovery, logout and sessions
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -15,7 +15,7 @@ verified: 2026-10-30
 
 ## Why this matters
 
-When jlee logs into Northstar's portal, they authenticate once and then click around for an hour without re-entering a password on every page. Something is remembering that this browser is jlee. That something is a session, and it is the thing an attacker most wants to steal, because holding a valid session is as good as being logged in, with no password or second factor required.
+When Jordan Lee (`jlee`) logs into Northstar's portal, they authenticate once and then click around for an hour without re-entering a password on every page. Something is remembering that this browser is Jordan. That something is a session, and it is the thing an attacker most wants to steal, because holding a valid session is as good as being logged in, with no password or second factor required.
 
 Attackers work hard to get past login. In 2022 an attacker reached Uber's internal systems with a contractor's password, which Uber said was likely bought after malware infected the contractor's personal device, and then kept sending MFA approval requests until the contractor accepted one. Stealing the session goes one step further: it skips the password and the MFA prompt entirely. Malware on a victim's computer can copy the browser's session cookies, and phishing kits that sit between the victim and the real site can capture the session cookie right after the victim completes MFA. Microsoft has documented attackers doing exactly this to get past MFA (Module 12 covers phishing kits). All the work Module 10 puts into strong authentication is wasted if the session that authentication creates can be lifted and reused, or if it can't be cut off the moment you need to.
 
@@ -42,11 +42,11 @@ This lesson builds on these:
 
 ### The problem
 
-HTTP is stateless: each request stands alone, and the server forgets you between clicks. So after jlee authenticates once, every later request has to re-prove it's still jlee, without asking for the password again. The usual answer is a **session**: the server remembers that one authenticated visit and gives the browser a token to present on each request. That solves the convenience problem and creates a new one. Whoever holds that token is treated as jlee, so the token has to be unguessable, protected in transit, and, when the time comes, killable.
+HTTP is stateless: each request stands alone, and the server forgets you between clicks. So after Jordan authenticates once, every later request has to re-prove it's still Jordan, without asking for the password again. The usual answer is a **session**: the server remembers that one authenticated visit and gives the browser a token to present on each request. That solves the convenience problem and creates a new one. Whoever holds that token is treated as `jlee`, so the token has to be unguessable, protected in transit, and, when the time comes, killable.
 
 ### Server-side sessions
 
-When jlee logs in, the server creates a record of the session and gives the browser a session ID in a cookie (the mechanism from [HTTP and the web](lesson:http)). The ID is a long random value; the real data about the session lives on the server in a **server-side session store**, keyed by that ID. The cookie is just the key; the server looks up who it belongs to on each request. How long is long enough? OWASP's Session Management Cheat Sheet asks for at least 64 bits of entropy (randomness an attacker would have to guess), and NIST SP 800-63B-4 also requires session secrets of at least 64 bits from an approved random generator. The lab below uses 144 bits.
+When Jordan logs in, the server creates a record of the session and gives the browser a session ID in a cookie (the mechanism from [HTTP and the web](lesson:http)). The ID is a long random value; the real data about the session lives on the server in a **server-side session store**, keyed by that ID. The cookie is just the key; the server looks up who it belongs to on each request. How long is long enough? OWASP's Session Management Cheat Sheet asks for at least 64 bits of entropy (randomness an attacker would have to guess), and NIST SP 800-63B-4 also requires session secrets of at least 64 bits from an approved random generator. The lab below uses 144 bits.
 
 This design has a property that matters enormously for security: because the server holds the session record, the server can delete it. Delete the record and the cookie the browser still has becomes worthless, because the lookup fails. That is **session revocation**, and it is the difference between "please log out" and "you are now out, immediately, whether you like it or not."
 
@@ -214,7 +214,7 @@ Here is the limit this sets up for later. All of this works because the session 
 
 ### Check your understanding
 
-1. jlee's browser still holds the session cookie after they click "log out." Explain to a colleague why the cookie no longer gets them in.
+1. Jordan's browser still holds the session cookie after they click "log out." Explain to a colleague why the cookie no longer gets them in.
 2. A site has a 15-minute idle timeout and no absolute timeout. Explain to its developer what risk the missing absolute timeout leaves.
 3. Explain to a developer why a stateless signed token is harder to revoke than a server-side session record.
 
@@ -222,7 +222,7 @@ Here is the limit this sets up for later. All of this works because the session 
 
 ### The problem
 
-Logout looks trivial: delete the session. But real situations are messier. jlee is logged in on a laptop, a phone and a tablet, and resets their password because they think an account was compromised. Ending the one session on the laptop they're holding does nothing about the other two, which may be exactly where the attacker is. And at the other end of the session's life, logging in has its own trap: if the attacker can set jlee's session ID *before* jlee authenticates, logout and timeouts won't save them. So logout, recovery and login all have to touch sessions correctly, or access doesn't actually get cut off.
+Logout looks trivial: delete the session. But real situations are messier. Jordan is logged in on a laptop, a phone and a tablet, and resets their password because they think an account was compromised. Ending the one session on the laptop they're holding does nothing about the other two, which may be exactly where the attacker is. And at the other end of the session's life, logging in has its own trap: if the attacker can set `jlee`'s session ID *before* Jordan authenticates, logout and timeouts won't save them. So logout, recovery and login all have to touch sessions correctly, or access doesn't actually get cut off.
 
 ### Local logout versus logging out everywhere
 
@@ -230,7 +230,7 @@ A normal **logout** ends the current session: delete this one record. That's rig
 
 ### Worked example: logging out everywhere
 
-`revoke_all` is already in `sessiondemo.py`: it deletes every session record whose stored user matches. It sits behind a `/logout-everywhere` route that first checks the caller's own session. Run it when jlee has three sessions (laptop, phone, tablet) and jdoe has one:
+`revoke_all` is already in `sessiondemo.py`: it deletes every session record whose stored user matches. It sits behind a `/logout-everywhere` route that first checks the caller's own session. Run it when Jordan has three sessions (laptop, phone, tablet) and Joe Doe (`jdoe`) has one:
 
 **Linux**
 
@@ -264,11 +264,11 @@ jlee sessions now: 0 | jdoe untouched: 1
 phone : (401, 'no valid session') | jdoe: (200, 'welcome jdoe')
 ```
 
-All three of jlee's sessions are gone, so the phone's cookie now gets a 401, and jdoe's session is untouched. This "log out everywhere" is why a password reset should always revoke existing sessions: otherwise the attacker's session survives the very reset meant to lock them out. It's the same mechanism Mission 10 uses to cut off a departed contractor.
+All three of Jordan's sessions are gone, so the phone's cookie now gets a 401, and Joe's session is untouched. This "log out everywhere" is why a password reset should always revoke existing sessions: otherwise the attacker's session survives the very reset meant to lock them out. It's the same mechanism Mission 10 uses to cut off a departed contractor.
 
 ### Session fixation
 
-The dangerous login trap is **session fixation**: the attacker gets a victim to use a session ID the attacker already knows, then waits for the victim to authenticate and rides the now-authenticated session. For example, the attacker visits the site, gets a session ID, and tricks jlee into using that same ID (through a crafted link or an injected cookie). If the server keeps the same session ID across the login, then once jlee authenticates, the attacker's known ID is now a logged-in jlee session.
+The dangerous login trap is **session fixation**: the attacker gets a victim to use a session ID the attacker already knows, then waits for the victim to authenticate and rides the now-authenticated session. For example, the attacker visits the site, gets a session ID, and tricks Jordan into using that same ID (through a crafted link or an injected cookie). If the server keeps the same session ID across the login, then once Jordan authenticates, the attacker's known ID is now a logged-in Jordan session.
 
 The fix is simple and standard: **rotate the session ID at login**. On successful authentication, issue a brand-new session ID and discard the pre-login one, so whatever ID the attacker planted is now worthless. `post_login` in `sessiondemo.py` does this with `SESSIONS.pop(cookie_sid, None)` before it creates the new session:
 
@@ -307,13 +307,13 @@ You'll build the authorization decisions these sessions carry in [Authorization 
 
 ### Check your understanding
 
-4. jlee resets their password on their laptop but the attacker is logged in on another device. Why does a plain local logout fail to help, and what should the reset do instead?
-5. An attacker plants a known session ID in jlee's browser and waits for jlee to log in. What is this attack called, and how does rotating the session ID at login defeat it?
+4. Jordan resets their password on their laptop but the attacker is logged in on another device. Why does a plain local logout fail to help, and what should the reset do instead?
+5. An attacker plants a known session ID in Jordan's browser and waits for Jordan to log in. What is this attack called, and how does rotating the session ID at login defeat it?
 6. A developer's account-recovery flow sets a new password and nothing else. Explain why it should also revoke every existing session.
 
 ## Common mistakes
 
-**Putting session data in the cookie instead of a server-side store.** If the cookie carries the real session state rather than a random key to a server record, the server can't revoke it by deleting a record, and tampering becomes a worry. Keep a random ID in the cookie and the state on the server (or use properly managed signed tokens, Lesson 10.6).
+**Putting session data in the cookie instead of a server-side store.** If the cookie carries the real session state rather than a random key to a server record, the server can't revoke it by deleting a record, and tampering becomes a worry. Keep a random ID in the cookie and the state on the server (or use properly managed signed tokens, *Tokens and JWTs*).
 
 **Reusing the session ID across login.** Keeping the pre-login ID after authentication enables session fixation. Issue a new session ID at every login and privilege change.
 
@@ -437,9 +437,9 @@ If it differs: `dropped for: None` with four 200s means the cap never fired; che
 
 **Part 4: Revoke one session, then all of them**
 
-Purpose: practise both kinds of revocation and see that a local logout leaves the user's other sessions alive.
+Purpose: practice both kinds of revocation and see that a local logout leaves the user's other sessions alive.
 
-Do: give jlee a laptop session and a phone session, log out on the laptop, check both, then log out everywhere from the phone.
+Do: give Jordan a laptop session and a phone session, log out on the laptop, check both, then log out everywhere from the phone.
 
 **Linux**
 
@@ -531,7 +531,7 @@ If it differs: if your plan only mentions the current device, reread "Local logo
 - Session revocation (deleting the server-side record) makes the browser's copy of the cookie useless immediately.
 - Logging out everywhere deletes all of a user's sessions, which a password reset or recovery must do so an attacker's session doesn't survive.
 - Session fixation lets an attacker ride a session ID the victim later authenticates; rotating the ID at login defeats it.
-- Stateless signed tokens don't live in a server store and are harder to revoke, which Lesson 10.6 addresses.
+- Stateless signed tokens don't live in a server store and are harder to revoke, which *Tokens and JWTs* addresses.
 
 ### Key terms
 
@@ -542,13 +542,13 @@ If it differs: if your plan only mentions the current device, reread "Local logo
 - **Session revocation:** Ending a session on demand by deleting its server-side record, making the browser's cookie useless.
 - **Logout:** Ending the current session by deleting its server-side record.
 - **Session fixation:** An attack where the victim authenticates a session ID the attacker already knows, letting the attacker ride the session.
-- **Stateless token:** A self-contained signed credential carrying the user's identity, so the server stores no session record (Lesson 10.6).
+- **Stateless token:** A self-contained signed credential carrying the user's identity, so the server stores no session record (*Tokens and JWTs*).
 
 ## Check your answers
 
 1. **Because logout deleted the session's server-side record.** The cookie is only a key into the store; with the record gone, the lookup fails and the request is unauthenticated, regardless of the browser still holding the cookie.
 2. **A stolen or still-open session can live indefinitely as long as it's used.** With no absolute cap, an attacker who holds an active session (or a browser that's refreshed often enough) never has to re-authenticate. The absolute timeout forces periodic re-authentication no matter how active the session is.
-3. **Because the stateless token isn't stored on the server, so there's no record to delete.** Validity is decided by checking the signature and the data the token carries about itself (such as who it is for and when it expires), so revoking it needs extra machinery (a short lifetime, a revocation list, or a server-side check), which Lesson 10.6 covers.
+3. **Because the stateless token isn't stored on the server, so there's no record to delete.** Validity is decided by checking the signature and the data the token carries about itself (such as who it is for and when it expires), so revoking it needs extra machinery (a short lifetime, a revocation list, or a server-side check), which *Tokens and JWTs* covers.
 4. **A plain local logout only ends the session on the laptop, leaving the attacker's session on the other device alive.** The reset should "log out everywhere," revoking all of the user's sessions, so the attacker is evicted along with the user's other legitimate sessions.
 5. **Session fixation.** Rotating the session ID at login discards whatever ID the attacker planted and issues a fresh one at the moment of authentication, so the attacker's known ID never becomes a logged-in session.
 6. **Because the account may have been in hostile hands, and a new password alone doesn't evict an already-logged-in attacker.** Revoking all sessions ends the attacker's access as part of recovery; otherwise their session survives the reset meant to lock them out.
@@ -558,8 +558,8 @@ If it differs: if your plan only mentions the current device, reread "Local logo
 - Part 1: the run printed `guessed cookie  : (401, 'no valid session')` and `24 chars, 144 random bits`. A guess hits nothing, because the server accepts only IDs it issued. 144 bits is more than twice OWASP's 64-bit minimum, and with that much CSPRNG output there is no realistic way to guess a live ID; a predictable ID (a counter, a user name, a timestamp) would turn that 401 into a 200.
 - Part 2: the run printed `3 s later        : (401, 'no valid session') | dropped for: idle timeout`. The idle timeout fired: three seconds passed with no request, more than the 2-second limit, while the 8-hour absolute cap was nowhere near.
 - Part 3: the absolute cap fired. At 12 seconds the session was only 4 seconds idle, well inside the 15-minute idle timeout, but 12 seconds after login, past the 10-second cap, so `valid` deleted it. The 16-second request failed because the record was already gone. Activity resets the idle clock, never the absolute one.
-- Part 4: the local logout ended only the laptop's session, so the phone kept working; that is exactly why a local logout is not enough after a compromise. Log out everywhere then removed the one session jlee had left, and the phone's cookie stopped working.
-- Part 5: the run printed `without rotation, attacker uses planted id: (200, 'welcome jlee')` and `with rotation, attacker uses planted id   : (401, 'no valid session')`. Without rotation the planted ID became jlee's logged-in session; with rotation it was deleted at login.
+- Part 4: the local logout ended only the laptop's session, so the phone kept working; that is exactly why a local logout is not enough after a compromise. Log out everywhere then removed the one session Jordan had left, and the phone's cookie stopped working.
+- Part 5: the run printed `without rotation, attacker uses planted id: (200, 'welcome jlee')` and `with rotation, attacker uses planted id   : (401, 'no valid session')`. Without rotation the planted ID became Jordan's logged-in session; with rotation it was deleted at login.
 - Part 6: the reset should end the current session (local logout) and tell the browser to drop its cookie (`Max-Age=0`), revoke all other sessions for the user (log out everywhere) so no device keeps access, cancel any outstanding reset links or codes, and make sure the post-reset login issues a fresh session ID (rotation); together these evict any attacker and prevent fixation.
 
 ## Sources and further reading

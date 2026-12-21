@@ -7,24 +7,24 @@
         "prompt": "In the first run, why did portal-web's guest-os layer show GAP while research-db's did not?",
         "options": [
           "portal-web is IaaS, so its guest OS is a customer duty",
-          "research-db's plan named jdoe as the guest-os owner",
+          "research-db's plan named `jdoe` as the guest-os owner",
           "The provider skipped patching portal-web's guest OS",
           "portal-web and research-db sit in different regions"
         ],
         "answer": 0,
-        "explanation": "research-db is PaaS, so the provider owns its guest OS; nobody was named for portal-web's."
+        "explanation": "`research-db` is PaaS, so the provider owns its guest OS; nobody was named for portal-web's."
       },
       {
         "type": "choice",
-        "prompt": "What does `jdoe + provider` on a shared layer mean for jdoe?",
+        "prompt": "What does `jdoe + provider` on a shared layer mean for `jdoe`?",
         "options": [
-          "The provider handles the whole layer for jdoe",
-          "jdoe only reads the provider's compliance report",
+          "The provider handles the whole layer for `jdoe`",
+          "Joe only reads the provider's compliance report",
           "The layer is a gap that has no named owner",
-          "jdoe must still decide and maintain the setting"
+          "Joe must still decide and maintain the setting"
         ],
         "answer": 3,
-        "explanation": "The provider supplies the feature; jdoe decides how it is set. Treating shared as provider creates a gap."
+        "explanation": "The provider supplies the feature; `jdoe` decides how it is set. Treating shared as provider creates a gap."
       },
       {
         "type": "choice",
@@ -84,9 +84,9 @@
         "type": "choice",
         "prompt": "Who configures research-db's network controls?",
         "options": [
-          "jdoe with the provider",
+          "Joe with the provider",
           "The provider alone",
-          "jdoe alone",
+          "Joe alone",
           "Nobody: GAP"
         ],
         "answer": 0,
@@ -96,10 +96,10 @@
         "type": "choice",
         "prompt": "Who configures research-db's other settings (the configuration layer)?",
         "options": [
-          "jdoe, with the provider",
+          "Joe, with the provider",
           "The provider, as PaaS",
           "Nobody: it shows GAP",
-          "dana, the data owner"
+          "Dana, the data owner"
         ],
         "answer": 2,
         "explanation": "The plan still has to name someone for research-db's configuration."
@@ -129,15 +129,15 @@
       },
       {
         "type": "choice",
-        "prompt": "Who should pwalsh ask whether ticket contents include research data?",
+        "prompt": "Who should `pwalsh` ask whether ticket contents include research data?",
         "options": [
-          "jdoe",
+          "`jdoe`",
           "the provider",
-          "dana",
+          "`dana`",
           "the SaaS vendor"
         ],
         "answer": 2,
-        "explanation": "dana owns Northstar's research data; name a data owner either way."
+        "explanation": "Dana (`dana`) owns Northstar's research data; name a data owner either way."
       }
     ],
     "Part 3: Fail a zone nothing uses": [
@@ -171,18 +171,18 @@
         "type": "choice",
         "prompt": "Who does your note name as the person to ask?",
         "options": [
-          "pwalsh",
-          "dana",
-          "jdoe",
+          "`pwalsh`",
+          "`dana`",
+          "`jdoe`",
           "the provider"
         ],
         "answer": 1,
-        "explanation": "pwalsh is the person who decides; dana is asked whether tickets hold research data."
+        "explanation": "Pat (`pwalsh`) is the person who decides; `dana` is asked whether tickets hold research data."
       },
       {
         "type": "self",
-        "prompt": "Write your gap note for pwalsh.",
-        "expected": "Gap note for pwalsh, December 7, 2026. The migration plan names no owner for the ticketing system's data (evidence: `GAP ticketing: data (customer duty, no named owner)` from responsibility.py on plan-ticketing.json). The provider runs the application, but it will not decide who may read, keep or delete ticket contents, so nobody would answer for a leak or a retention request. Please ask dana by December 9 whether tickets will hold research data: if they will, she owns this layer; if not, name another owner before the system is approved.",
+        "prompt": "Write your gap note for `pwalsh`.",
+        "expected": "Gap note for `pwalsh`, December 7, 2026. The migration plan names no owner for the ticketing system's data (evidence: `GAP ticketing: data (customer duty, no named owner)` from responsibility.py on plan-ticketing.json). The provider runs the application, but it will not decide who may read, keep or delete ticket contents, so nobody would answer for a leak or a retention request. Please ask `dana` by December 9 whether tickets will hold research data: if they will, she owns this layer; if not, name another owner before the system is approved.",
         "explanation": "Component and layer, the quoted evidence line, the risk, who to ask, the decision and a date."
       }
     ]

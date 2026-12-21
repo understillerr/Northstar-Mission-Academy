@@ -19,9 +19,9 @@ verified: 2026-11-27
 
 ## Why this matters
 
-Encryption is the loud part of a ransomware attack. The quiet part comes just before it: the attacker deletes the local copies Windows could restore from and turns off the automatic repair that would help a broken machine boot. MITRE ATT&CK calls this **Inhibit System Recovery**, T1490, and lists the native tools used for it: `vssadmin.exe` and WMI to delete volume shadow copies, `wbadmin.exe` to delete the backup catalog, `bcdedit.exe` to turn off recovery at boot, `REAgentC.exe` and `diskshadow.exe`. Lesson 12.5 showed why these commands are among the most reliable warnings a defender gets, and Lesson 12.9 built and measured a rule for them on hand-written test data.
+Encryption is the loud part of a ransomware attack. The quiet part comes just before it: the attacker deletes the local copies Windows could restore from and turns off the automatic repair that would help a broken machine boot. MITRE ATT&CK calls this **Inhibit System Recovery**, T1490, and lists the native tools used for it: `vssadmin.exe` and WMI to delete volume shadow copies, `wbadmin.exe` to delete the backup catalog, `bcdedit.exe` to turn off recovery at boot, `REAgentC.exe` and `diskshadow.exe`. [Malware types](lesson:malware-types) showed why these commands are among the most reliable warnings a defender gets, and [Designing controls that work](lesson:control-design) built and measured a rule for them on hand-written test data.
 
-This lesson runs the real thing. In a lab VM, an Atomic Red Team test deletes the shadow copies and turns off recovery as an administrator. You read what it left in Sysmon, run Lesson 12.9's rule against those real command lines, and then apply the control ATT&CK lists under User Account Management: take away the rights. The same test, run by an ordinary user, fails, and the detection still sees the attempt.
+This lesson runs the real thing. In a lab VM, an Atomic Red Team test deletes the shadow copies and turns off recovery as an administrator. You read what it left in Sysmon, run [Designing controls that work](lesson:control-design)'s rule against those real command lines, and then apply the control ATT&CK lists under User Account Management: take away the rights. The same test, run by an ordinary user, fails, and the detection still sees the attempt.
 
 ## Before you start
 
@@ -30,17 +30,17 @@ This lesson builds on these:
 - Standard users, administrators, UAC and integrity levels, from [Windows identity: users, SIDs and tokens](lesson:windows-identity).
 - How ransomware destroys recovery options before encrypting, and the first `vssadmin`/`wbadmin`/`bcdedit` filter, from [Malware types](lesson:malware-types).
 - RULE3, the extended recovery-interference rule, and how to test a rule on labeled data, from [Designing controls that work](lesson:control-design).
-- Atomic Red Team and the rules for safe runs (isolated, snapshotted VM; read every test; revert afterwards), from [Testing detections with adversary emulation](lesson:adversary-emulation).
+- Atomic Red Team and the rules for safe runs (isolated, snapshotted VM; read every test; revert afterward), from [Testing detections with adversary emulation](lesson:adversary-emulation).
 
-The tests in this lesson delete the VM's shadow copies and change its boot configuration. Run them only in a lab VM you've snapshotted, never on your own PC, and revert the snapshot afterwards. If you have no Windows VM, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
+The tests in this lesson delete the VM's shadow copies and change its boot configuration. Run them only in a lab VM you've snapshotted, never on your own PC, and revert the snapshot afterward. If you have no Windows VM, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
 
-If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Lesson C.7, Before you start) has the command and what it costs.
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
 - Read the T1490 atomic tests and plan a run, including a prerequisite that doesn't work on a Windows client.
 - Run shadow-copy deletion and the recovery change as an administrator in a lab VM and confirm the effect.
-- Find the trail in Sysmon process-creation events and run Lesson 12.9's RULE3 against the real command lines.
+- Find the trail in Sysmon process-creation events and run [Designing controls that work](lesson:control-design)'s RULE3 against the real command lines.
 - Show that the same tests fail for an ordinary user, and use the integrity level to tell a failed attempt from a successful one.
 - Name what a command-line rule can't see, such as a command passed to a program on its input.
 
@@ -52,7 +52,7 @@ Northstar's file server and a few workstations keep volume shadow copies so staf
 
 ### The tests, read before running
 
-Lesson 12.5 defined a volume shadow copy: a point-in-time snapshot Windows keeps for restoring earlier versions of files. This lesson uses two T1490 atomic tests:
+[Malware types](lesson:malware-types) defined a volume shadow copy: a point-in-time snapshot Windows keeps for restoring earlier versions of files. This lesson uses two T1490 atomic tests:
 
 - **Test 1, "Windows - Delete Volume Shadow Copies":** runs `vssadmin.exe delete shadows /all /quiet` from a command prompt. `elevation_required: true`. Its prerequisite is that a shadow copy exists, and its way of making one is `vssadmin.exe create shadow /for=c:`, which the test's own description says "only works on Windows Server or Windows 8".
 - **Test 4, "Windows - Disable Windows Recovery Console Repair":** runs `bcdedit.exe /set {default} bootstatuspolicy ignoreallfailures` and `bcdedit.exe /set {default} recoveryenabled no`, also elevated, with a cleanup that sets them back to `DisplayAllFailures` and `yes`.
@@ -61,7 +61,7 @@ Both tests need administrator rights, and that's the point of the pair: the firs
 
 ### Worked example: the attack as an administrator
 
-The run was on November 26, 2026 in the Win11-Eval lab VM (Windows 11, domain NSLAB, Sysmon installed, network cable disconnected, snapshot taken first; times are the VM's clock). The administrator window was opened with Run as administrator and the domain administrator's password at the UAC prompt; jlee's PowerShell window from the persistence lesson stayed open as the ordinary user. Invoke-AtomicRedTeam was installed for jlee, so the administrator window loaded it from jlee's module folder:
+The run was on November 26, 2026 in the Win11-Eval lab VM (Windows 11, domain NSLAB, Sysmon installed, network cable disconnected, snapshot taken first; times are the VM's clock). The administrator window was opened with Run as administrator and the domain administrator's password at the UAC prompt; Jordan Lee's (`jlee`) PowerShell window from the persistence lesson stayed open as the ordinary user. Invoke-AtomicRedTeam was installed for Jordan, so the administrator window loaded it from Jordan's module folder:
 
 **Windows PowerShell**
 
@@ -135,7 +135,7 @@ bootstatuspolicy        IgnoreAllFailures
 
 ### The trail
 
-The `Get-Sysmon1` function from the persistence lesson lists Sysmon **process creation** events (Event ID 1) whose text matches a pattern. Searching for `vssadmin|bcdedit|wbadmin` returned the attack, but also everything the framework ran around it: the prerequisite check (`powershell.exe` running `vssadmin.exe list shadows | findstr "No items found ..."`), `findstr.exe` itself, the failed `vssadmin.exe create shadow`, and the lesson's own `vssadmin list shadows`. All of them ran as `NSLAB\Administrator` at **High** integrity. Listing is harmless; deleting isn't. A useful rule has to tell them apart, and Lesson 12.9's RULE3 was built to do exactly that.
+The `Get-Sysmon1` function from the persistence lesson lists Sysmon **process creation** events (Event ID 1) whose text matches a pattern. Searching for `vssadmin|bcdedit|wbadmin` returned the attack, but also everything the framework ran around it: the prerequisite check (`powershell.exe` running `vssadmin.exe list shadows | findstr "No items found ..."`), `findstr.exe` itself, the failed `vssadmin.exe create shadow`, and the lesson's own `vssadmin list shadows`. All of them ran as `NSLAB\Administrator` at **High** integrity. Listing is harmless; deleting isn't. A useful rule has to tell them apart, and [Designing controls that work](lesson:control-design)'s RULE3 was built to do exactly that.
 
 ### Check your understanding
 
@@ -151,7 +151,7 @@ The SOC needs an alert that fires on the destructive commands and stays quiet fo
 
 ### RULE3 against the real command lines
 
-Lesson 12.9 measured RULE3 at 100 percent on its hand-written test set and warned that hand-written data isn't the world. Here it runs on the VM's own Sysmon events, as a PowerShell `-match` (case-insensitive, like the `"i"` flag in Lesson 12.9's `jq`):
+[Designing controls that work](lesson:control-design) measured RULE3 at 100 percent on its hand-written test set and warned that hand-written data isn't the world. Here it runs on the VM's own Sysmon events, as a PowerShell `-match` (case-insensitive, like the `"i"` flag in [Designing controls that work](lesson:control-design)'s `jq`):
 
 **Windows PowerShell**
 
@@ -173,19 +173,19 @@ Time                  User                Integrity CommandLine
 11/26/2026 2:18:55 AM NSLAB\Administrator High      "cmd.exe" /c vssadmin.exe delete shadows /all /quiet
 ```
 
-Five matches: each destructive command twice, once as the `cmd.exe /c` wrapper the framework used and once as the program itself (the two `bcdedit` settings share one wrapper). None of the noise matched: not the prerequisite check, not `findstr`, not `list shadows`, not the failed `create shadow`. On this run, RULE3 did on real events what Lesson 12.9 measured on test data.
+Five matches: each destructive command twice, once as the `cmd.exe /c` wrapper the framework used and once as the program itself (the two `bcdedit` settings share one wrapper). None of the noise matched: not the prerequisite check, not `findstr`, not `list shadows`, not the failed `create shadow`. On this run, RULE3 did on real events what [Designing controls that work](lesson:control-design) measured on test data.
 
 ### The control: least privilege
 
 ATT&CK's mitigations for T1490 include User Account Management (limit the accounts that can reach backups), Execution Prevention (application control for tools a system doesn't need, such as `diskshadow.exe`), Operating System Configuration (keep WinRE enabled) and Data Backup (keep backups off the system, protected from these methods). The first is the cheapest on a workstation: every one of these commands needs administrator rights, so an attacker who only has an ordinary user's session can't run them. That's least privilege, giving each account only the rights its work needs, applied to one technique: no standing local administrator rights for staff, as [Windows identity: users, SIDs and tokens](lesson:windows-identity) recommended for everyday accounts, and separate admin accounts used only when needed.
 
-First the administrator put things back: test 4's cleanup (it printed `recoveryenabled Yes` and `bootstatuspolicy DisplayAllFailures` afterwards) and a fresh WMI shadow copy (`ReturnValue 0`, ID `{2ef168ea-d77a-40be-a646-093dd58b63bf}`), so the next attempt had something to destroy.
+First the administrator put things back: test 4's cleanup (it printed `recoveryenabled Yes` and `bootstatuspolicy DisplayAllFailures` afterward) and a fresh WMI shadow copy (`ReturnValue 0`, ID `{2ef168ea-d77a-40be-a646-093dd58b63bf}`), so the next attempt had something to destroy.
 
 ![Inhibiting recovery: as an administrator, vssadmin deletes the shadow copies and bcdedit turns recovery off, leaving Sysmon event 1 records that RULE3 separates from harmless listing; as an ordinary user the same commands can't run, which is why least privilege is the cheapest control.](assets/c-02-two-accounts.svg)
 
 ### Worked example: the same attack as an ordinary user
 
-In jlee's window, not elevated:
+In Jordan's window, not elevated:
 
 **Windows PowerShell**
 
@@ -240,12 +240,12 @@ Time                  User                Integrity CommandLine
 
 ### What the rule can't see
 
-A rule on command lines sees only what's on the command line. ATT&CK's T1490 page gives `diskshadow delete shadows all` as one way to delete shadow copies, and the atomic for it (test 13 in the current file) runs `"delete shadows all" | diskshadow.exe`: the instruction goes to `diskshadow.exe` on its input, so the `diskshadow.exe` process's own command line carries nothing to match. The Windows 11 lab VM has no `diskshadow.exe` in `System32` or `SysWOW64`, so a second run on November 27, 2026 used the lab's Windows Server 2025 member server, as its administrator, with a shadow copy made first by the test's own prerequisite command (`vssadmin.exe create shadow /for=c:`). Test 13's command printed `Number of shadow copies deleted: 1`. Sysmon recorded the `diskshadow.exe` process with the command line `"C:\WINDOWS\system32\diskshadow.exe"` and nothing after it. RULE3 missed that line, and it missed the PowerShell line that sent the instruction too, because RULE3 has no `diskshadow` pattern at all. Test 5's command (`Get-WmiObject Win32_Shadowcopy | ForEach-Object {$_.Delete();}`) deleted a second shadow copy, and RULE3 matched its PowerShell line. Both commands were started as `powershell.exe -NoProfile -Command "& {...}"` from an administrator's PowerShell window, not through Invoke-AtomicTest, which isn't installed on the server. And least privilege only works while the attacker doesn't have an administrator account; in Lesson 12.5's ransomware pattern the attacker spends days gaining privileges, aiming for domain admin and the backup servers, before this step. So the control here buys time and the detection buys warning, and neither replaces backups kept off the machine, which is ATT&CK's Data Backup mitigation and the subject of [Backups, RTO and RPO](lesson:backups).
+A rule on command lines sees only what's on the command line. ATT&CK's T1490 page gives `diskshadow delete shadows all` as one way to delete shadow copies, and the atomic for it (test 13 in the current file) runs `"delete shadows all" | diskshadow.exe`: the instruction goes to `diskshadow.exe` on its input, so the `diskshadow.exe` process's own command line carries nothing to match. The Windows 11 lab VM has no `diskshadow.exe` in `System32` or `SysWOW64`, so a second run on November 27, 2026 used the lab's Windows Server 2025 member server, as its administrator, with a shadow copy made first by the test's own prerequisite command (`vssadmin.exe create shadow /for=c:`). Test 13's command printed `Number of shadow copies deleted: 1`. Sysmon recorded the `diskshadow.exe` process with the command line `"C:\WINDOWS\system32\diskshadow.exe"` and nothing after it. RULE3 missed that line, and it missed the PowerShell line that sent the instruction too, because RULE3 has no `diskshadow` pattern at all. Test 5's command (`Get-WmiObject Win32_Shadowcopy | ForEach-Object {$_.Delete();}`) deleted a second shadow copy, and RULE3 matched its PowerShell line. Both commands were started as `powershell.exe -NoProfile -Command "& {...}"` from an administrator's PowerShell window, not through Invoke-AtomicTest, which isn't installed on the server. And least privilege only works while the attacker doesn't have an administrator account; in [Malware types](lesson:malware-types)'s ransomware pattern the attacker spends days gaining privileges, aiming for domain admin and the backup servers, before this step. So the control here buys time and the detection buys warning, and neither replaces backups kept off the machine, which is ATT&CK's Data Backup mitigation and the subject of [Backups, RTO and RPO](lesson:backups).
 
 ### Check your understanding
 
 4. RULE3 matched five lines for two destructive actions. Where did the extra lines come from, and would you alert on all five?
-5. jlee's attempts failed, yet the detection fired on them. Why, and which column tells you they failed?
+5. Jordan's attempts failed, yet the detection fired on them. Why, and which column tells you they failed?
 6. Name one way to delete shadow copies that RULE3, applied to process command lines, would miss.
 
 ## Common mistakes
@@ -262,7 +262,7 @@ A rule on command lines sees only what's on the command line. ATT&CK's T1490 pag
 
 ## Try it
 
-This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from Lesson 12.5) in `~/mClab/recovery`. Part 3 is optional and needs a Windows lab VM.
+This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from [Malware types](lesson:malware-types)) in `~/mClab/recovery`. Part 3 is optional and needs a Windows lab VM.
 
 **Part 1: Run RULE3 on the lab's events**
 
@@ -341,7 +341,7 @@ If it differs: if `RULE3` is empty in this shell (a new terminal), every line pr
 
 Purpose: reproduce the pair in your own isolated VM.
 
-Do: in a snapshotted Windows 11 lab VM with Sysmon and Invoke-AtomicRedTeam (Lesson 15.5), network disconnected, run the worked examples in order: the administrator window's checks, the WMI shadow copy, tests 1 and 4, the RULE3 query, test 4's cleanup and a new shadow copy, then both tests in an ordinary user's window, then the final check. Revert the snapshot afterwards.
+Do: in a snapshotted Windows 11 lab VM with Sysmon and Invoke-AtomicRedTeam ([Testing detections with adversary emulation](lesson:adversary-emulation)), network disconnected, run the worked examples in order: the administrator window's checks, the WMI shadow copy, tests 1 and 4, the RULE3 query, test 4's cleanup and a new shadow copy, then both tests in an ordinary user's window, then the final check. Revert the snapshot afterward.
 
 Expected: the same shape as the lesson: the shadow copy deleted and recovery off as administrator; access errors as the ordinary user, with the shadow copy and recovery setting intact; RULE3 listing both sets, High and Medium. Your IDs and times will differ.
 
@@ -352,7 +352,7 @@ If it differs: if the administrator window can't find `Invoke-AtomicTest`, the m
 - T1490 deletes the local recovery options (shadow copies, backup catalog, boot recovery) before ransomware encrypts, using built-in tools.
 - The atomic T1490 test 1 prerequisite uses `vssadmin create shadow`, which Windows 11's `vssadmin` doesn't support; WMI's `Win32_ShadowCopy` Create works.
 - As an administrator, tests 1 and 4 deleted the shadow copy and turned boot recovery off, with no prompt and almost no output.
-- Lesson 12.9's RULE3 matched every destructive command line in the real Sysmon events and none of the listing and prerequisite noise.
+- [Designing controls that work](lesson:control-design)'s RULE3 matched every destructive command line in the real Sysmon events and none of the listing and prerequisite noise.
 - Run as an ordinary user, the same tests failed with permission errors, and the shadow copy and recovery setting survived: least privilege is the control.
 - Sysmon logs failed attempts too; the integrity level (Medium or High) tells a failed attempt from a likely success.
 - Command-line rules miss instructions passed on a program's input, such as `diskshadow`, and least privilege fails once admin credentials are stolen, so keep backups off the machine.
@@ -373,13 +373,13 @@ If it differs: if the administrator window can't find `Invoke-AtomicTest`, the m
 
 **Try it answers.**
 
-1. Part 1: seven lines print: the administrator's four (the `vssadmin` wrapper and three commands) and jlee's three attempts. The file leaves out the other `cmd.exe` wrapper lines a real host would add. Adding `and .integrity == "High"` inside the `select` prints only the four administrator lines. Page someone for those: they ran elevated and, as the worked example showed, deleted the shadow copy. jlee's Medium lines still deserve a ticket the same day, because someone in jlee's session is trying to destroy recovery.
+1. Part 1: seven lines print: the administrator's four (the `vssadmin` wrapper and three commands) and Jordan's three attempts. The file leaves out the other `cmd.exe` wrapper lines a real host would add. Adding `and .integrity == "High"` inside the `select` prints only the four administrator lines. Page someone for those: they ran elevated and, as the worked example showed, deleted the shadow copy. Jordan's Medium lines still deserve a ticket the same day, because someone in Jordan's session is trying to destroy recovery.
 2. Part 2: test 5 printed `MATCH` and test 13 `miss`. A pattern such as `diskshadow` (or `delete\s+shadows\s+all`) added to RULE3 with `|` catches the PowerShell line. The `diskshadow.exe` process itself showed only its own path with no arguments when the lab ran the test on its member server, because its instruction arrived on its input, so a rule on that process can only say "diskshadow ran", not what it did. Seeing the parent's command line, or using application control to stop `diskshadow.exe` where it isn't needed (ATT&CK's Execution Prevention mitigation), covers it better.
 3. Part 3: the shape should match the worked examples; IDs and times will be your own.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11; its registry read DisplayVersion 26H2, build 26300.9711; Windows PowerShell 5.1, domain NSLAB, Sysmon from Lesson 7.5's setup); every output above is copied from its screenshots. Tests 5 and 13 were run on November 27, 2026 on the lab's member server NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, build 26100, Sysmon v15.22), as its local administrator.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 in the course's Win11-Eval VM (Windows 11; its registry read DisplayVersion 26H2, build 26300.9711; Windows PowerShell 5.1, domain NSLAB, Sysmon from [Windows logging and Sysmon](lesson:windows-logging)'s setup); every output above is copied from its screenshots. Tests 5 and 13 were run on November 27, 2026 on the lab's member server NSLAB-SRV01 (Windows Server 2025 Standard Evaluation, build 26100, Sysmon v15.22), as its local administrator.
 
 - MITRE ATT&CK, [Inhibit System Recovery, T1490](https://attack.mitre.org/techniques/T1490/) (Enterprise ATT&CK v20.1 data, version 1.6 of the technique): the native tools (`vssadmin`, WMI, `wbadmin`, `bcdedit`, `REAgentC`, `diskshadow`) and the mitigations Execution Prevention, Operating System Configuration, User Account Management and Data Backup.
 - Red Canary, [Atomic Red Team T1490](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1490/T1490.yaml) (fetched November 22, 2026, SHA-256 6c9e94ae...cd7d): test 1 and its prerequisite note, test 4 and its cleanup, test 5 (WMI with PowerShell) and test 13 (Diskshadow).

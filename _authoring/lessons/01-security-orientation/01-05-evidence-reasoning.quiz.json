@@ -107,7 +107,7 @@
           "observation",
           "an observation"
         ],
-        "explanation": "Read directly from a log, it is something seen. \"The account was compromised\" would be an inference: the user might be travelling or using a VPN."
+        "explanation": "Read directly from a log, it is something seen. \"The account was compromised\" would be an inference: the user might be traveling or using a VPN."
       },
       {
         "type": "fill",
@@ -116,7 +116,7 @@
           "inference",
           "an inference"
         ],
-        "explanation": "A login from abroad could be a compromise, the user travelling, or a VPN that makes the login appear to come from elsewhere."
+        "explanation": "A login from abroad could be a compromise, the user traveling, or a VPN that makes the login appear to come from elsewhere."
       },
       {
         "type": "choice",

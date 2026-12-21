@@ -12,7 +12,7 @@
      "The AppDisplayName changed from Outlook to the proxy's app"
     ],
     "answer": 0,
-    "explanation": "One session from two addresses, the second presented by a client with no factor typed, is Lesson C.8's signal in Microsoft's field names."
+    "explanation": "One session from two addresses, the second presented by a client with no factor typed, is the lesson \"Session replay past MFA\"'s signal in Microsoft's field names."
    },
    {
     "type": "choice",
@@ -42,10 +42,10 @@
     "type": "choice",
     "prompt": "Why did the attacker's app ask for offline_access with Mail.Read and Mail.Send?",
     "options": [
-     "To read mail only while jlee's own session stays open",
-     "To get refresh tokens and keep access without jlee",
+     "To read mail only while `jlee`'s own session stays open",
+     "To get refresh tokens and keep access without `jlee`",
      "To let administrators approve the app for the tenant",
-     "To sign in interactively with jlee's MFA method"
+     "To sign in interactively with `jlee`'s MFA method"
     ],
     "answer": 1,
     "explanation": "Refresh tokens let the app get new access tokens without prompting; ATT&CK T1528 calls this potentially long-term access."
@@ -116,7 +116,7 @@
      "Only Set-InboxRule records carry a ClientIP field"
     ],
     "answer": 0,
-    "explanation": "The variant edited jlee's own newsletters rule to delete mail about invoices, payments and wires."
+    "explanation": "The variant edited `jlee`'s own newsletters rule to delete mail about invoices, payments and wires."
    },
    {
     "type": "fill",
@@ -203,7 +203,7 @@
      "0",
      "zero"
     ],
-    "explanation": "jlee's newsletters rule and the expenses app raise nothing."
+    "explanation": "Jordan's (`jlee`) newsletters rule and the expenses app raise nothing."
    }
   ],
   "Part 2: Find what the folder list misses": [
@@ -220,7 +220,7 @@
   "Part 3: Write the response for a second account": [
    {
     "type": "self",
-    "prompt": "List your response steps for aokafor, in order.",
+    "prompt": "List your response steps for `aokafor`, in order.",
     "expected": "Password, then sessions, then MFA methods, consent grants checked even with no alert, rules (hidden included) and mailbox forwarding removed, each with the log record that confirms it.",
     "explanation": "The order keeps the attacker from signing back in while you clean up."
    }

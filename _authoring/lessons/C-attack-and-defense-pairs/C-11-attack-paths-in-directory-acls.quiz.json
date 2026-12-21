@@ -54,7 +54,7 @@
      "/R",
      "R"
     ],
-    "explanation": "dsacls OBJECT /R NSLAB\\HelpDesk removed A and B in w4."
+    "explanation": "`dsacls OBJECT /R NSLAB\\HelpDesk` removed A and B in w4."
    },
    {
     "type": "choice",
@@ -101,7 +101,7 @@
      "Deleted t0-admin from Domain Admins"
     ],
     "answer": 1,
-    "explanation": "adminCount 1, inheritance off, entries 51 to 23, HelpDesk and Account Operators gone."
+    "explanation": "`adminCount 1`, inheritance off, entries 51 to 23, HelpDesk and Account Operators gone."
    },
    {
     "type": "choice",

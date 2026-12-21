@@ -63,7 +63,7 @@
    },
    {
     "type": "choice",
-    "prompt": "getcap shows cap_net_bind_service=ep on a web server's program file. What do e and p mean?",
+    "prompt": "The command `getcap` shows cap_net_bind_service=ep on a web server's program file. What do e and p mean?",
     "options": [
      "Enabled and protected",
      "Executable and privileged",
@@ -71,7 +71,7 @@
      "Elevated and persistent"
     ],
     "answer": 2,
-    "explanation": "p puts the capability in the permitted set when the program runs; e switches it on immediately. The server can claim a port below 1024, such as 443, as an ordinary account."
+    "explanation": "`p` puts the capability in the permitted set when the program runs; e switches it on immediately. The server can claim a port below 1024, such as 443, as an ordinary account."
    },
    {
     "type": "choice",
@@ -118,7 +118,7 @@
      "-s",
      "--simulate"
     ],
-    "explanation": "apt-get -s upgrade prints an Inst line for each package it would upgrade and does nothing."
+    "explanation": "The command `apt-get -s upgrade` prints an Inst line for each package it would upgrade and does nothing."
    }
   ],
   "Kernel modules and rootkits": [
@@ -136,7 +136,7 @@
    },
    {
     "type": "choice",
-    "prompt": "lsmod and the initstate folders in /sys/module list the same modules. What does that show?",
+    "prompt": "The command `lsmod` and the initstate folders in /sys/module list the same modules. What does that show?",
     "options": [
      "Nothing was hidden from only one of the two views",
      "The kernel has no rootkit loaded",
@@ -179,7 +179,7 @@
    },
    {
     "type": "choice",
-    "prompt": "aa-status lists profiles in unconfined mode. What do they restrict?",
+    "prompt": "The command `aa-status` lists profiles in unconfined mode. What do they restrict?",
     "options": [
      "Only network access",
      "Only writes to /etc",
@@ -256,7 +256,7 @@
   "Part 5: Is a reboot pending, and did the last run work?": [
    {
     "type": "choice",
-    "prompt": "ls /var/run/reboot-required prints the file's path back. What does that mean?",
+    "prompt": "The command `ls /var/run/reboot-required` prints the file's path back. What does that mean?",
     "options": [
      "No reboot is pending",
      "Automatic reboots are switched on",
@@ -301,7 +301,7 @@
     "type": "self",
     "prompt": "Record one path chkrootkit reported, its owner from dpkg -S (or no owner), and chkrootkit's exit status (or why you didn't run it).",
     "expected": "For example: /usr/lib/debug/.build-id, owned by libc6-dbg, explained. In the lesson's run chkrootkit exited 0 even though it printed a warning.",
-    "explanation": "chkrootkit's exit status doesn't reflect its warnings, so read the output and explain each path."
+    "explanation": "`chkrootkit`'s exit status doesn't reflect its warnings, so read the output and explain each path."
    }
   ],
   "Part 8: Run the same checks as a playbook": [
@@ -321,7 +321,7 @@
      "Ansible skipped the copy task because it is not supported"
     ],
     "answer": 2,
-    "explanation": "copy writes only when the content differs from the file already there. ok=6 with failed=0 shows every task ran; changed=0 means the evidence file already held the same five lines."
+    "explanation": "`copy` writes only when the content differs from the file already there. ok=6 with failed=0 shows every task ran; changed=0 means the evidence file already held the same five lines."
    }
   ],
   "Part 9: Write the evidence note": [

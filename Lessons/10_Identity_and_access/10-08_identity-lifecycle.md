@@ -38,8 +38,8 @@ Northstar's people join, change roles, and leave, and each event has to reach th
 
 The **identity lifecycle** is usually framed as **joiner-mover-leaver (JML)**:
 
-- **Joiner:** the account is created and given the access its role needs (enrollment, Lesson 10.1).
-- **Mover:** the person changes role, and access should change with them, adding what the new role needs and, crucially, removing what the old one did. Skipping the removal is how privilege creep (Lesson 10.4) happens.
+- **Joiner:** the account is created and given the access its role needs (enrollment, [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1)).
+- **Mover:** the person changes role, and access should change with them, adding what the new role needs and, crucially, removing what the old one did. Skipping the removal is how privilege creep ([Authorization models](10-04_authorization.md) (Lesson 10.4)) happens.
 - **Leaver:** the person departs and the account is fully **deprovisioned**: disabled, stripped of access, with every live credential revoked.
 
 **Deprovisioning** is the leaver step, and doing it cleanly is harder than "delete the account," because an identity sprawls into sessions, tokens, keys and shared secrets across many systems. Disabling the login alone leaves active sessions and valid tokens working, which is why this module built revocation into sessions and tokens.
@@ -52,7 +52,7 @@ The picture shows what each lifecycle step must change, and everything a leaver 
 
 ### Worked example: deprovisioning a departed contractor
 
-Here is a leaver run for the contractor mchen. It disables the account and removes roles, revokes active sessions, revokes refresh tokens, and flags the shared secrets mchen knew for rotation. The directory, sessions, refresh tokens and shared secrets are a small lab data set:
+Here is a leaver run for the contractor Mei Chen (`mchen`). It disables the account and removes roles, revokes active sessions, revokes refresh tokens, and flags the shared secrets Mei knew for rotation. The directory, sessions, refresh tokens and shared secrets are a small lab data set:
 
 **Linux**
 
@@ -111,19 +111,19 @@ python3 deprovision.py
 mchen enabled? False | mchen sessions left: 0 | mchen tokens left: 0
 ```
 
-How the script works, in case some of the Python is new. `DIRECTORY`, `SESSIONS`, `TOKENS` and `SHARED_SECRETS` are dictionaries standing in for the real stores, and `NOW` is a fixed lab clock: a Unix timestamp (seconds since 1 January 1970 UTC) that falls on October 30, 2026. `SESSIONS.items()` gives each key together with its value, so `[s for s, u in SESSIONS.items() if u == user]` is a list comprehension: a one-line loop that builds a list of every session id owned by `user`. The script collects that list first and only then deletes each entry with `del SESSIONS[s]`, because deleting from a dictionary while you loop over that same dictionary stops Python with `RuntimeError: dictionary changed size during iteration`. The `log()` helper turns a small dictionary into one line of JSON (Lesson 8.3) with `json.dumps`, and in `"revoked %d active session(s)" % len(killed)` the `%` operator puts the number where `%d` stands (`%s` takes any value as text). At the bottom, `sum(1 for u in SESSIONS.values() if u == "mchen")` counts mchen's remaining sessions by adding 1 for each match. The `if __name__ == "__main__":` line runs the leaver only when you run the file directly, not when another script imports it; the Try it relies on that.
+How the script works, in case some of the Python is new. `DIRECTORY`, `SESSIONS`, `TOKENS` and `SHARED_SECRETS` are dictionaries standing in for the real stores, and `NOW` is a fixed lab clock: a Unix timestamp (seconds since 1 January 1970 UTC) that falls on October 30, 2026. `SESSIONS.items()` gives each key together with its value, so `[s for s, u in SESSIONS.items() if u == user]` is a list comprehension: a one-line loop that builds a list of every session id owned by `user`. The script collects that list first and only then deletes each entry with `del SESSIONS[s]`, because deleting from a dictionary while you loop over that same dictionary stops Python with `RuntimeError: dictionary changed size during iteration`. The `log()` helper turns a small dictionary into one line of JSON ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) with `json.dumps`, and in `"revoked %d active session(s)" % len(killed)` the `%` operator puts the number where `%d` stands (`%s` takes any value as text). At the bottom, `sum(1 for u in SESSIONS.values() if u == "mchen")` counts Mei's remaining sessions by adding 1 for each match. The `if __name__ == "__main__":` line runs the leaver only when you run the file directly, not when another script imports it; the Try it relies on that.
 
-Read what this leaver run touches. Disabling the account stops new logins. Revoking sessions evicts any browser mchen (or an attacker) is currently logged in on, in this app. With single sign-on (Lesson 10.5) each connected app usually keeps its own sessions, and an identity provider such as Microsoft Entra ID can't end a session an app created itself, so each app has to end its own. Revoking refresh tokens stops new access tokens being minted after the password is gone. It doesn't recall access tokens already issued: a stateless access token (Lesson 10.6) keeps working until it expires, which is one reason access tokens are kept short. Microsoft Entra ID, for example, issues access tokens that last one hour by default. And rotating the shared secrets matters because a secret mchen knew, a Wi-Fi passphrase, a deploy key, stays valid for everyone else until it's changed, so mchen (or anyone they shared it with) keeps that access until rotation. A leaver process that disables the account but forgets the sessions, tokens or shared secrets leaves doors open, which is the exact failure Mission 10 asks you to prevent.
+Read what this leaver run touches. Disabling the account stops new logins. Revoking sessions evicts any browser Mei (or an attacker) is currently logged in on, in this app. With single sign-on ([Single sign-on and federation](10-05_sso.md) (Lesson 10.5)) each connected app usually keeps its own sessions, and an identity provider such as Microsoft Entra ID can't end a session an app created itself, so each app has to end its own. Revoking refresh tokens stops new access tokens being minted after the password is gone. It doesn't recall access tokens already issued: a stateless access token ([Tokens and JWTs](10-06_tokens.md) (Lesson 10.6)) keeps working until it expires, which is one reason access tokens are kept short. Microsoft Entra ID, for example, issues access tokens that last one hour by default. And rotating the shared secrets matters because a secret Mei knew, a Wi-Fi passphrase, a deploy key, stays valid for everyone else until it's changed, so Mei (or anyone they shared it with) keeps that access until rotation. A leaver process that disables the account but forgets the sessions, tokens or shared secrets leaves doors open, which is the exact failure Mission 10 asks you to prevent.
 
-This lab run is still a teaching subset. A real leaver also has to reach API keys, personal access tokens and SSH keys the person created (Lesson 9.6 and Lesson 5.4); group memberships in every connected app, not only roles in the directory; MFA methods and registered devices; guest access the person holds in partner systems; delegated access, such as rights to someone else's mailbox or calendar; and anything the person owns, such as files, shared mailboxes and service accounts, which needs a new owner before the account goes. NIST SP 800-53 Rev. 5 control PS-4 (Personnel Termination) asks for this: disable system access within a time the organization sets, terminate or revoke every authenticator and credential tied to the person, and keep the organization's access to information and systems the person controlled. Control AC-2(13) adds that the accounts of people judged high risk are disabled within a set time of that risk being found, which for a hostile departure means at once, not at the next scheduled run.
+This lab run is still a teaching subset. A real leaver also has to reach API keys, personal access tokens and SSH keys the person created ([Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6) and [Remote access: SSH and RDP](../05_Core_network_services/05-04_ssh-and-rdp.md) (Lesson 5.4)); group memberships in every connected app, not only roles in the directory; MFA methods and registered devices; guest access the person holds in partner systems; delegated access, such as rights to someone else's mailbox or calendar; and anything the person owns, such as files, shared mailboxes and service accounts, which needs a new owner before the account goes. NIST SP 800-53 Rev. 5 control PS-4 (Personnel Termination) asks for this: disable system access within a time the organization sets, terminate or revoke every authenticator and credential tied to the person, and keep the organization's access to information and systems the person controlled. Control AC-2(13) adds that the accounts of people judged high risk are disabled within a set time of that risk being found, which for a hostile departure means at once, not at the next scheduled run.
 
 ### External and guest grants
 
-Not everyone with access is an employee. Partners, auditors and contractors get access through an **external grant** (guest access), and these are the easiest to forget, because no HR leaver process covers an outside person. The defence is to make external grants expire by default: a guest account or a shared-with-partner resource gets an end date when it's created, so it lapses on its own if no one renews it. An external grant with no expiry is an orphaned account waiting to happen.
+Not everyone with access is an employee. Partners, auditors and contractors get access through an **external grant** (guest access), and these are the easiest to forget, because no HR leaver process covers an outside person. The defense is to make external grants expire by default: a guest account or a shared-with-partner resource gets an end date when it's created, so it lapses on its own if no one renews it. An external grant with no expiry is an orphaned account waiting to happen.
 
 ### Check your understanding
 
-1. Deprovisioning disables mchen's account but the team forgets to revoke sessions and rotate shared secrets. Name one way mchen (or an attacker) could still have access.
+1. Deprovisioning disables `mchen`'s account but the team forgets to revoke sessions and rotate shared secrets. Name one way Mei (or an attacker) could still have access.
 2. Explain to a manager which step of joiner-mover-leaver most often causes privilege creep, and how it happens.
 3. Why should external and guest grants expire by default, when employee accounts usually don't?
 
@@ -137,7 +137,7 @@ It isn't only people who log in. Northstar's backup service authenticates to sto
 
 A **workload identity** is an identity for a non-human actor: a service, script, container or cloud workload. You'll also see it called a non-human identity. Historically a workload authenticated with a service account (an account used by a program rather than a person, from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3)) and a static secret (an API key or password) stored in its config. That static secret is the weak point: it doesn't expire, it's copied into deployments, and a leaked copy works until someone notices and rotates it, which for a forgotten service account may be never.
 
-The modern approach applies the key-management lessons (Lesson 9.6) to workloads: issue short-lived credentials instead of static secrets. The platform gives the workload a credential valid for an hour, tied to its identity, and renews it automatically, so there's no permanent secret to steal and a leaked credential expires on its own. This is the dynamic-secret idea from key management, applied to every service.
+The modern approach applies the key-management lessons ([Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6)) to workloads: issue short-lived credentials instead of static secrets. The platform gives the workload a credential valid for an hour, tied to its identity, and renews it automatically, so there's no permanent secret to steal and a leaked credential expires on its own. This is the dynamic-secret idea from key management, applied to every service.
 
 Real platforms do this in a few ways. A cloud platform can give a workload it runs a managed identity: the platform holds and renews the credential, so no secret sits in your code or config. For a workload that runs somewhere else, workload identity federation lets it trade a short-lived OIDC token from its own platform (a GitHub Actions job, for example) for a short-lived access token, with no stored secret; Microsoft Entra accepts tokens this way from GitHub Actions, Kubernetes, Google Cloud and AWS, and Module 23 covers the cloud side in depth. Inside your own infrastructure, the open standard SPIFFE (Secure Production Identity Framework for Everyone) names each workload with an ID written as a URI, such as `spiffe://lab.test/backup`, and gives it short-lived identity documents called SVIDs, either an X.509 certificate or a JWT; SPIRE is open-source software that issues and rotates them. An hour is a typical lifetime, not a rule: the shorter the lifetime, the smaller the window a leaked copy is good for.
 
@@ -198,27 +198,27 @@ It's tempting to treat all identities the same, but human and non-human identiti
 
 A workload identity (a non-human identity) differs from a human one in ways that matter for security, on each point below:
 
-- **No interactive authentication.** A script can't be shown an MFA prompt or a passkey challenge, so the phishing-resistant factors from Lesson 10.2 don't apply; workloads authenticate with keys or platform-issued credentials instead.
+- **No interactive authentication.** A script can't be shown an MFA prompt or a passkey challenge, so the phishing-resistant factors from [Passwords, MFA and passkeys](10-02_authentication.md) (Lesson 10.2) don't apply; workloads authenticate with keys or platform-issued credentials instead.
 - **More numerous.** Most environments have more workload identities than people, so they can't all be watched by hand.
-- **Often over-privileged and forgotten.** A service account is frequently given broad access "to make it work" and then never revisited, so it accumulates exactly the standing privilege (Lesson 10.7) that humans are now steered away from.
+- **Often over-privileged and forgotten.** A service account is frequently given broad access "to make it work" and then never revisited, so it accumulates exactly the standing privilege ([Privileged and conditional access](10-07_privileged-access.md) (Lesson 10.7)) that humans are now steered away from.
 - **No lifecycle events.** Nobody onboards or offboards a script through HR, so the JML process that catches human changes doesn't catch workloads; they persist until someone deliberately reviews them. The fix is to record a named human owner for every workload identity, so the owner's own mover and leaver steps trigger a review of what they own. OWASP puts the failure to retire non-human identities, NHI1 Improper Offboarding, first in its Non-Human Identities Top 10 for 2025.
 
 The security consequence is that non-human identities are a large, powerful, under-watched attack surface. Attackers target them because a service account's key is often static, broadly privileged, and unmonitored, and compromising it draws no "impossible travel" alert because the script legitimately runs at 3 a.m. from a server.
 
 ### Worked example: contrasting a human and a workload identity
 
-No code here, just the contrast a defender draws. Take jlee (human) and svc-backup (workload):
+No code here, just the contrast a defender draws. Take Jordan Lee (`jlee`) (human) and svc-backup (workload):
 
-- jlee logs in interactively, so jlee can have MFA and a passkey; svc-backup runs unattended, so it authenticates with a credential and can't be prompted.
-- jlee's access changes through joiner-mover-leaver as their job changes; svc-backup has no HR events, so its access only changes if someone reviews it.
-- jlee's odd login (new country, new device) can raise a risk signal; svc-backup running from the same server every night looks identical whether it's legitimate or compromised, so behavioural signals are weaker.
-- There is one jlee; there may be hundreds of svc-backup-like accounts, so they must be governed by policy and automation, not by hand.
+- Jordan logs in interactively, so Jordan can have MFA and a passkey; svc-backup runs unattended, so it authenticates with a credential and can't be prompted.
+- Jordan's access changes through joiner-mover-leaver as their job changes; svc-backup has no HR events, so its access only changes if someone reviews it.
+- Jordan's odd login (new country, new device) can raise a risk signal; svc-backup running from the same server every night looks identical whether it's legitimate or compromised, so behavioural signals are weaker.
+- There is one Jordan; there may be hundreds of svc-backup-like accounts, so they must be governed by policy and automation, not by hand.
 
 The reasoning shows why workload identities need their own controls: short-lived credentials (since MFA doesn't apply), tight least privilege (since nobody's watching them closely), and deliberate inventory and review (since no lifecycle event will surface them). Treat them like humans and you get neither.
 
 ### Check your understanding
 
-7. Give two reasons the phishing-resistant MFA from Lesson 10.2 can't protect a service account, and what protects it instead.
+7. Give two reasons the phishing-resistant MFA from [Passwords, MFA and passkeys](10-02_authentication.md) (Lesson 10.2) can't protect a service account, and what protects it instead.
 8. Why does a compromised service account often evade the behavioural risk signals that would flag a compromised human account?
 
 ## Access reviews and recovery
@@ -229,7 +229,7 @@ Even a good lifecycle leaks. Movers keep old access, scripts outlive their purpo
 
 ### Access reviews
 
-An **access review** (access certification or recertification) is a periodic check in which someone responsible confirms that each person's and workload's access is still needed, and removes what isn't. It's the main defence against privilege creep (Lesson 10.4) and against orphaned accounts, because it re-checks access against current need rather than trusting that the lifecycle caught every change. Reviews focus on the highest-risk access first: privileged roles, access to sensitive data, external grants, and anything unused for a long time.
+An **access review** (access certification or recertification) is a periodic check in which someone responsible confirms that each person's and workload's access is still needed, and removes what isn't. It's the main defense against privilege creep ([Authorization models](10-04_authorization.md) (Lesson 10.4)) and against orphaned accounts, because it re-checks access against current need rather than trusting that the lifecycle caught every change. Reviews focus on the highest-risk access first: privileged roles, access to sensitive data, external grants, and anything unused for a long time.
 
 ### Worked example: a review pass flagging stale access
 
@@ -281,13 +281,13 @@ svc-backup backup-writer  granted=500d ago last_used=  1d ago -> ok
 mchen      contractor     granted=300d ago last_used= 95d ago -> REVIEW: unused >90d
 ```
 
-The review flags two grants. jlee's `finance-temp` role was a temporary grant to cover for a colleague that nobody removed, now 120 days old and unused for 119, a textbook privilege-creep leftover. And mchen's contractor access shows unused for 95 days, which is exactly the signal that would have caught the departed contractor before Mission 10 even started: a leaver the lifecycle missed surfaces here as stale access. The "last used" signal is powerful because access nobody exercises is access nobody needs, whether because a role changed or a person left. Disabling accounts after a set time without use is also a NIST control, SP 800-53 AC-2(3).
+The review flags two grants. Jordan's `finance-temp` role was a temporary grant to cover for a colleague that nobody removed, now 120 days old and unused for 119, a textbook privilege-creep leftover. And Mei's contractor access shows unused for 95 days, which is exactly the signal that would have caught the departed contractor before Mission 10 even started: a leaver the lifecycle missed surfaces here as stale access. The "last used" signal is powerful because access nobody exercises is access nobody needs, whether because a role changed or a person left. Disabling accounts after a set time without use is also a NIST control, SP 800-53 AC-2(3).
 
 In `review()`, `%-10s` and `%-14s` pad the user and role to 10 and 14 characters, left-aligned, and `%3d` right-aligns a number in 3 characters, which is why 2 days shows as `  2d`. `"REVIEW: " + ", ".join(r) if r else "ok"` picks the first text when the list of reasons isn't empty and `ok` when it is. Two teaching shortcuts to know. `"temp" in g["role"]` only checks whether the role name contains the letters temp, so a role called template-editor would be flagged too; a real system stores an end date on each temporary grant instead. And a usage check can't see over-privilege: svc-backup uses its role every day, so it shows ok even if the role allows far more than backups need. A real review asks the access owner whether each grant is still justified, not only whether it was used.
 
 ### Recovery
 
-Recovery here means two things. First, restoring access that a review or a leaver run removed by mistake: the legitimate user needs a clear, logged request path, approved by the access owner, or people route around reviews entirely. Second, recovering an identity after it was compromised. The account-recovery rule from Lesson 10.1 still applies: verify the person through a trusted channel before you restore anything. Then the steps look like a leaver run aimed at the attacker: revoke sessions and refresh tokens, reset the credentials, and check for anything the attacker added to keep access, such as a new MFA method, a new API key or app credential, or a new role, before you hand the account back. Incident response, a later module, covers this in depth.
+Recovery here means two things. First, restoring access that a review or a leaver run removed by mistake: the legitimate user needs a clear, logged request path, approved by the access owner, or people route around reviews entirely. Second, recovering an identity after it was compromised. The account-recovery rule from [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1) still applies: verify the person through a trusted channel before you restore anything. Then the steps look like a leaver run aimed at the attacker: revoke sessions and refresh tokens, reset the credentials, and check for anything the attacker added to keep access, such as a new MFA method, a new API key or app credential, or a new role, before you hand the account back. Incident response, a later module, covers this in depth.
 
 ### Check your understanding
 
@@ -312,10 +312,13 @@ This takes about 40 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab
 
 **Part 1: disable only, then reuse a session.**
 
-- **Purpose:** see why disabling the account alone leaves a way in.
-- **Do:** save and run `disable_only.py` below. It imports the lab data from `deprovision.py`, sets mchen to disabled and changes nothing else, then asks the app whose session `sess-02` is.
-- **Expected:** two lines: `mchen enabled? False`, then the request on `sess-02` still served as mchen.
-- **If it differs:** `ModuleNotFoundError: No module named 'deprovision'` means you're in the wrong folder or `deprovision.py` is missing; `cd ~/m10lab/identity-lifecycle` or rerun the first worked example. `None` on the second line means `sess-02` isn't in `SESSIONS`; check you didn't edit the data in `deprovision.py`.
+Purpose: see why disabling the account alone leaves a way in.
+
+Do: save and run `disable_only.py` below. It imports the lab data from `deprovision.py`, sets Mei to disabled and changes nothing else, then asks the app whose session `sess-02` is.
+
+Expected: two lines: `mchen enabled? False`, then the request on `sess-02` still served as `mchen`.
+
+If it differs: `ModuleNotFoundError: No module named 'deprovision'` means you're in the wrong folder or `deprovision.py` is missing; `cd ~/m10lab/identity-lifecycle` or rerun the first worked example. `None` on the second line means `sess-02` isn't in `SESSIONS`; check you didn't edit the data in `deprovision.py`.
 
 **Linux**
 
@@ -344,10 +347,13 @@ request with mchen's old session sess-02 is served as: mchen
 
 **Part 2: a secret the leaver never knew.**
 
-- **Purpose:** confirm the leaver run flags only the secrets the departing person knew, so you rotate what you must and nothing more.
-- **Do:** save and run `secrets2.py`. It adds `db-admin-pass`, known only to jdoe, then runs `offboard("mchen")`. The data is fresh because each `python3` run imports `deprovision.py` from scratch, so Part 1's change is gone, and the `if __name__ == "__main__":` line stops the worked example's own leaver run from happening on import.
-- **Expected:** the same four offboard lines as the worked example, still `rotate 2 shared secret(s)`, then `db-admin-pass flagged? False`.
-- **If it differs:** `True`, or a count of 3, means the new secret's list includes mchen; check the list. A missing-module error has the same fix as Part 1.
+Purpose: confirm the leaver run flags only the secrets the departing person knew, so you rotate what you must and nothing more.
+
+Do: save and run `secrets2.py`. It adds `db-admin-pass`, known only to Joe Doe (`jdoe`), then runs `offboard("mchen")`. The data is fresh because each `python3` run imports `deprovision.py` from scratch, so Part 1's change is gone, and the `if __name__ == "__main__":` line stops the worked example's own leaver run from happening on import.
+
+Expected: the same four offboard lines as the worked example, still `rotate 2 shared secret(s)`, then `db-admin-pass flagged? False`.
+
+If it differs: `True`, or a count of 3, means the new secret's list includes Mei; check the list. A missing-module error has the same fix as Part 1.
 
 **Linux**
 
@@ -376,10 +382,13 @@ db-admin-pass flagged? False
 
 **Part 3: a stale workload grant.**
 
-- **Purpose:** see a workload identity surface in an access review the same way a person does.
-- **Do:** save and run `review2.py`. It adds a grant for `svc-report`, given 400 days ago and last used 200 days ago, and reviews only that new grant (`GRANTS[-1:]` is a slice holding just the last item of the list). Then write one or two sentences on why "unused" is a strong signal, and one thing a usage check can't tell you.
-- **Expected:** one line ending `REVIEW: unused >90d`.
-- **If it differs:** a line ending `ok` means `last_used` isn't more than 90 days back; check `now - 200*DAY`. An `ImportError` that names `review` means `review.py` is missing or was edited; rerun its worked example.
+Purpose: see a workload identity surface in an access review the same way a person does.
+
+Do: save and run `review2.py`. It adds a grant for `svc-report`, given 400 days ago and last used 200 days ago, and reviews only that new grant (`GRANTS[-1:]` is a slice holding just the last item of the list). Then write one or two sentences on why "unused" is a strong signal, and one thing a usage check can't tell you.
+
+Expected: one line ending `REVIEW: unused >90d`.
+
+If it differs: a line ending `ok` means `last_used` isn't more than 90 days back; check `now - 200*DAY`. An `ImportError` that names `review` means `review.py` is missing or was edited; rerun its worked example.
 
 **Linux**
 
@@ -404,24 +413,33 @@ svc-report report-reader  granted=400d ago last_used=200d ago -> REVIEW: unused 
 
 **Part 4: the Mission 10 leaver checklist.**
 
-- **Purpose:** turn the lesson into the checklist Mission 10 asks for.
-- **Do:** no commands. Write five to eight short lines: the leaver checklist for the departed contractor, each action with the lesson it comes from. Cover the account and its roles, sessions in every app, refresh tokens, keys and tokens the contractor created, shared secrets, guest or delegated access, anything the contractor owned that needs a new owner, and a review to confirm nothing was missed.
-- **Expected:** every action in the lab's leaver run plus the ones the lab data leaves out (the paragraph after the first worked example lists them).
-- **If it differs:** compare your list with the answer; each item you missed is a door the contractor keeps.
+Purpose: turn the lesson into the checklist Mission 10 asks for.
+
+Do: no commands. Write five to eight short lines: the leaver checklist for the departed contractor, each action with the lesson it comes from. Cover the account and its roles, sessions in every app, refresh tokens, keys and tokens the contractor created, shared secrets, guest or delegated access, anything the contractor owned that needs a new owner, and a review to confirm nothing was missed.
+
+Expected: every action in the lab's leaver run plus the ones the lab data leaves out (the paragraph after the first worked example lists them).
+
+If it differs: compare your list with the answer; each item you missed is a door the contractor keeps.
 
 **Part 5: review the accounts on your own system.**
 
-- **Purpose:** practise an access review on real data, and see why one signal isn't enough.
-- **Do:** run `lslogins -u` in any folder. It only reads. `-u` limits the list to user accounts rather than system accounts, and the columns include PROC, how many processes each account is running, and LAST-LOGIN, when it last logged in. For each account, write whether it's still needed and what evidence you'd want before removing it.
-- **Expected:** a short table; the course's run listed `root` and the learner account. Your counts and dates are your own.
-- **If it differs:** an empty LAST-LOGIN column, as in the course's run, isn't an error; it's what this part is about. If `lslogins` isn't found, read the answer and reason from it instead.
+Purpose: practice an access review on real data, and see why one signal isn't enough.
+
+Do: run `lslogins -u` in any folder. It only reads. `-u` limits the list to user accounts rather than system accounts, and the columns include PROC, how many processes each account is running, and LAST-LOGIN, when it last logged in. For each account, write whether it's still needed and what evidence you'd want before removing it.
+
+Expected: a short table; the course's run listed `root` and the learner account. Your counts and dates are your own.
+
+If it differs: an empty LAST-LOGIN column, as in the course's run, isn't an error; it's what this part is about. If `lslogins` isn't found, read the answer and reason from it instead.
 
 **Part 6: a short-lived credential for a workload.**
 
-- **Purpose:** issue a workload credential that expires on its own, the short-lived pattern from the second concept section, with the SSH certificates from [Privileged and conditional access](10-07_privileged-access.md) (Lesson 10.7).
-- **Do:** run the block. It makes its own folder, `sshca`, inside the lab folder, so it needs no earlier files. It creates a lab certificate authority key `ca` and a key for the backup job, both with no passphrase because they're throwaway lab keys, signs the job's public key into a certificate for the principal `backup` valid for ten minutes (`-V +10m`), and prints only the validity line. Then answer: how long is it valid, and what has to happen for the job to work again tomorrow?
-- **Expected:** one line starting `Valid: from`, with a start one to two minutes before you ran it (`ssh-keygen` backdates the start a little, to allow for clocks that differ) and an end ten minutes after you ran it, in your own time zone. The sample below was made with the clock in UTC.
-- **If it differs:** if `ssh-keygen` asks whether to overwrite a file, the `rm` line at the top of the block didn't run: answer `n`, then run the whole block again. An error about the validity interval means a typo in `+10m`.
+Purpose: issue a workload credential that expires on its own, the short-lived pattern from the second concept section, with the SSH certificates from [Privileged and conditional access](10-07_privileged-access.md) (Lesson 10.7).
+
+Do: run the block. It makes its own folder, `sshca`, inside the lab folder, so it needs no earlier files. It creates a lab certificate authority key `ca` and a key for the backup job, both with no passphrase because they're throwaway lab keys, signs the job's public key into a certificate for the principal `backup` valid for ten minutes (`-V +10m`), and prints only the validity line. Then answer: how long is it valid, and what has to happen for the job to work again tomorrow?
+
+Expected: one line starting `Valid: from`, with a start one to two minutes before you ran it (`ssh-keygen` backdates the start a little, to allow for clocks that differ) and an end ten minutes after you ran it, in your own time zone. The sample below was made with the clock in UTC.
+
+If it differs: if `ssh-keygen` asks whether to overwrite a file, the `rm` line at the top of the block didn't run: answer `n`, then run the whole block again. An error about the validity interval means a typo in `+10m`.
 
 **Linux**
 
@@ -465,7 +483,7 @@ ssh-keygen -L -f backup-cert.pub | grep Valid
 
 ## Check your answers
 
-1. **Any of: an active session mchen's browser still holds works until it expires; a valid refresh token keeps minting access tokens; or a shared secret mchen knew (a Wi-Fi passphrase, a deploy key) still works for them until it's rotated.** Disabling the account only stops new logins with that account's password.
+1. **Any of: an active session Mei's browser still holds works until it expires; a valid refresh token keeps minting access tokens; or a shared secret Mei knew (a Wi-Fi passphrase, a deploy key) still works for them until it's rotated.** Disabling the account only stops new logins with that account's password.
 2. **The mover step.** When someone changes role, new access is added but the old access is often not removed, so access accumulates across roles over time, which is privilege creep.
 3. **Because no leaver process reliably covers outsiders, so an external grant with no end date becomes an orphaned account nobody disables.** A default expiry makes the grant lapse on its own if nobody renews it, closing the door automatically.
 4. **Because it's long-lived, numerous and unwatched.** A static key never expires, so a copy leaked at any time works indefinitely; service-account keys are often committed to code or config and rarely rotated, and while a person's password is usually backed by MFA and is disabled by the leaver process, a static key works on its own, with no second factor and no HR event to retire it. (Changing passwords on a schedule isn't the difference: NIST SP 800-63B-4 says verifiers shall not require periodic password changes.)
@@ -479,9 +497,9 @@ ssh-keygen -L -f backup-cert.pub | grep Valid
 **Try it answers.**
 
 - Part 1: the run printed `mchen enabled? False` and then `request with mchen's old session sess-02 is served as: mchen`. The app trusts its session store, not the directory, so a disabled account keeps working through any live session until the session is revoked. That is the first common mistake.
-- Part 2: the run printed the same four offboard records and `db-admin-pass flagged? False`. Only secrets whose known-by list includes mchen are flagged.
+- Part 2: the run printed the same four offboard records and `db-admin-pass flagged? False`. Only secrets whose known-by list includes Mei are flagged.
 - Part 3: the run printed `svc-report report-reader  granted=400d ago last_used=200d ago -> REVIEW: unused >90d`; "unused" is strong because access that's never exercised is access that isn't needed, whether from a role change, a finished project, or a departure. What it can't tell you is whether access that is used is too broad: svc-backup shows ok every day.
-- Part 4: a complete checklist: disable the account and remove roles and group memberships in every connected app, ideally pushed automatically by SCIM (joiner-mover-leaver, this lesson); revoke all active sessions, including each app's own sessions (Lesson 10.3); revoke refresh tokens and keep access-token lifetimes short, since access tokens already issued work until they expire (Lesson 10.6); revoke API keys, personal access tokens and SSH keys the contractor created (Lesson 9.6); rotate every shared secret the contractor knew (Lesson 9.6); end guest and delegated access (this lesson); give the contractor's files and any service accounts they owned a named new owner (this lesson); and run an access review to confirm no stale grant or external access was missed (this lesson).
+- Part 4: a complete checklist: disable the account and remove roles and group memberships in every connected app, ideally pushed automatically by SCIM (joiner-mover-leaver, this lesson); revoke all active sessions, including each app's own sessions ([Sessions and logout](10-03_sessions.md) (Lesson 10.3)); revoke refresh tokens and keep access-token lifetimes short, since access tokens already issued work until they expire ([Tokens and JWTs](10-06_tokens.md) (Lesson 10.6)); revoke API keys, personal access tokens and SSH keys the contractor created ([Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6)); rotate every shared secret the contractor knew ([Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6)); end guest and delegated access (this lesson); give the contractor's files and any service accounts they owned a named new owner (this lesson); and run an access review to confirm no stale grant or external access was missed (this lesson).
 - Part 5: in the course's WSL2 Ubuntu 24.04 terminal (November 2026) the list had two accounts, `root` and the learner account. LAST-LOGIN was empty for both, yet the learner account was plainly in use, with running processes (PROC showed 6 or 7 across two runs). **An empty last-login field isn't proof an account is unused.** Like Part 3, a review checks a second source before it removes anything.
 - Part 6: in the real run, signed at 11:03:03, `grep` printed `Valid: from 2026-11-09T11:02:00 to 2026-11-09T11:13:03`: ten minutes ahead, with the start set a little in the past so a server whose clock runs slightly behind still accepts it. Your times will be your own, in your time zone. **The job needs a fresh certificate every run.** That's the point of a short-lived credential: nothing long-lived sits in the job's files to be stolen, and the authority's private key is the one secret left to protect.
 

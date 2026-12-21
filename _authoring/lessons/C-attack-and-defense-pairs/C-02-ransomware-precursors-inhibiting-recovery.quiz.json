@@ -12,7 +12,7 @@
           "Defender blocked vssadmin.exe"
         ],
         "answer": 1,
-        "explanation": "vssadmin answered 'Error: Invalid command.'; the shadow copy was made through WMI's Win32_ShadowCopy Create."
+        "explanation": "`vssadmin` answered 'Error: Invalid command.'; the shadow copy was made through WMI's Win32_ShadowCopy Create."
       },
       {
         "type": "choice",
@@ -51,19 +51,19 @@
       },
       {
         "type": "choice",
-        "prompt": "What happened when jlee, not elevated, ran tests 1 and 4?",
+        "prompt": "What happened when `jlee`, not elevated, ran tests 1 and 4?",
         "options": [
           "Both tests succeeded as before",
           "Both failed: vssadmin lacked permission, bcdedit was denied",
           "Only the bcdedit test succeeded",
-          "UAC asked jlee for a password and both ran"
+          "UAC asked `jlee` for a password and both ran"
         ],
         "answer": 1,
         "explanation": "Both need administrator rights; the shadow copy and recoveryenabled Yes survived."
       },
       {
         "type": "fill",
-        "prompt": "Which Sysmon field tells jlee's failed attempts (Medium) apart from the administrator's runs (High)?",
+        "prompt": "Which Sysmon field tells `jlee`'s failed attempts (Medium) apart from the administrator's runs (High)?",
         "accepted": [
           "integrity level",
           "integritylevel",
@@ -94,7 +94,7 @@
           "7",
           "seven"
         ],
-        "explanation": "Four administrator lines and jlee's three attempts."
+        "explanation": "Four administrator lines and `jlee`'s three attempts."
       },
       {
         "type": "self",

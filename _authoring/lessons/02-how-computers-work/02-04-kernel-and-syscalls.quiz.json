@@ -45,7 +45,7 @@
      "file descriptor",
      "a file descriptor"
     ],
-    "explanation": "cat then read from descriptor 3 and wrote to descriptor 1, standard output."
+    "explanation": "The command `cat` then read from descriptor 3 and wrote to descriptor 1, standard output."
    }
   ],
   "PATH, environment and dependencies": [
@@ -68,7 +68,7 @@
      "type -a",
      "type -a backup"
     ],
-    "explanation": "type -a shows aliases, builtins and files; the first line is what runs."
+    "explanation": "`type -a` shows aliases, builtins and files; the first line is what runs."
    },
    {
     "type": "choice",
@@ -154,7 +154,7 @@
      "cd is a shell builtin",
      "shell builtin"
     ],
-    "explanation": "cd isn't a file at all: Bash runs it itself, so no PATH folder can replace it."
+    "explanation": "The command `cd` isn't a file at all: Bash runs it itself, so no PATH folder can replace it."
    },
    {
     "type": "self",

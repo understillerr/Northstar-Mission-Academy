@@ -74,7 +74,7 @@
           "The old check accepted forms REQ-1 doesn't allow"
         ],
         "answer": 3,
-        "explanation": "int() allows a sign, underscores between digits and surrounding whitespace."
+        "explanation": "`int()` allows a sign, underscores between digits and surrounding whitespace."
       }
     ],
     "Verification and disclosure": [
@@ -239,7 +239,7 @@
           "10",
           "ten"
         ],
-        "explanation": "int() allows underscores between digits."
+        "explanation": "`int()` allows underscores between digits."
       },
       {
         "type": "choice",
@@ -312,7 +312,7 @@
           "5",
           "five"
         ],
-        "explanation": "v5.0.0-2.3.1 to v5.0.0-2.3.5."
+        "explanation": "`v5.0.0-2.3.1` to v5.0.0-2.3.5."
       },
       {
         "type": "choice",
@@ -327,7 +327,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What evidence shows jlee's change meets v5.0.0-2.3.2?",
+        "prompt": "What evidence shows `jlee`'s change meets v5.0.0-2.3.2?",
         "options": [
           "The count tests alone, with no documented limit at all",
           "The documented 1 to 100 limit plus tests that show it's enforced",
@@ -366,7 +366,7 @@
       {
         "type": "self",
         "prompt": "Write your testable REQ-1.",
-        "expected": "Owner: jlee, with dana as reviewer. Accepted representation: one to three ASCII digits 0 to 9, no sign, spaces, separators or other characters; state the leading-zero decision (the current code accepts 001, so rejecting leading zeros means a code change and a new test). Range: 1 to 100 inclusive. Rejection: no export runs, and the caller returns a safe error that doesn't echo internal details. Evidence: test_counts.py cases, including the Part 2 inputs, failing on old_count and passing on the exact revision proposed for release, with retained results.",
+        "expected": "Owner: `jlee`, with `dana` as reviewer. Accepted representation: one to three ASCII digits 0 to 9, no sign, spaces, separators or other characters; state the leading-zero decision (the current code accepts 001, so rejecting leading zeros means a code change and a new test). Range: 1 to 100 inclusive. Rejection: no export runs, and the caller returns a safe error that doesn't echo internal details. Evidence: test_counts.py cases, including the Part 2 inputs, failing on old_count and passing on the exact revision proposed for release, with retained results.",
         "explanation": "Owner, representation, range, rejection and evidence."
       }
     ],
@@ -376,7 +376,7 @@
         "prompt": "What must the note not claim?",
         "options": [
           "That a correction passed local tests",
-          "That jlee owns the case",
+          "That `jlee` owns the case",
           "That the issue is fixed in the service they use",
           "That an update will follow"
         ],
@@ -386,7 +386,7 @@
       {
         "type": "self",
         "prompt": "Write your status update.",
-        "expected": "Thanks for your report on export counts (case RSX-DEV-20). We reproduced the behavior in a training copy and have a corrected check that passes our local tests, which also fail on the old code. The correction hasn't been released, so the service you use still behaves as before. jlee owns this case and will update you by November 13, 2026, or sooner when the release happens, including how you can confirm the fix.",
+        "expected": "Thanks for your report on export counts (case RSX-DEV-20). We reproduced the behavior in a training copy and have a corrected check that passes our local tests, which also fail on the old code. The correction hasn't been released, so the service you use still behaves as before. Jordan (`jlee`) owns this case and will update you by November 13, 2026, or sooner when the release happens, including how you can confirm the fix.",
         "explanation": "What was tested, what's pending, the owner and the date, and no claim that it's fixed."
       }
     ]

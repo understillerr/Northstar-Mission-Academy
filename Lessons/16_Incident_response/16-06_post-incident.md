@@ -1,6 +1,6 @@
 # Lesson 16.6: Learning from incidents
 
-Module 16: Incident response · about 70 minutes · status: published · facts checked 2026-11-05
+Module 16: Incident response · about 70 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -34,12 +34,12 @@ Northstar's portal is back, with phishing-resistant MFA. Everyone is tired, and 
 
 ### The post-incident review
 
-A **post-incident review** is a structured meeting and written report after an incident, examining what happened, why, what went well, and what should change, and producing corrective actions. It's sometimes called a postmortem, an after-action review or a lessons-learned meeting. Lesson 16.1 explained that NIST SP 800-61 Rev. 3 places lessons learned under the Improvement category (ID.IM) of the NIST Cybersecurity Framework (CSF) 2.0, part of its Identify function, and recommends sharing them as soon as they're identified, not saving them for one meeting at the end. Most organizations still hold a formal review as well. SP 800-61 Rev. 3 describes lessons-learned meetings held "when an incident's recovery efforts are concluding", and it sets no fixed deadline; hold yours soon after recovery, while memories are fresh.
+A **post-incident review** is a structured meeting and written report after an incident, examining what happened, why, what went well, and what should change, and producing corrective actions. It's sometimes called a postmortem, an after-action review or a lessons-learned meeting. [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) explained that NIST SP 800-61 Rev. 3 places lessons learned under the Improvement category (ID.IM) of the NIST Cybersecurity Framework (CSF) 2.0, part of its Identify function, and recommends sharing them as soon as they're identified, not saving them for one meeting at the end. Most organizations still hold a formal review as well. SP 800-61 Rev. 3 describes lessons-learned meetings held "when an incident's recovery efforts are concluding", and it sets no fixed deadline; hold yours soon after recovery, while memories are fresh.
 
 A useful review covers:
 
-- **The timeline**, from the incident timeline in Lesson 16.2, including detection and response, not just the attack.
-- **The root cause and contributing factors**, from Lesson 16.5.
+- **The timeline**, from the incident timeline in [Scoping and building a timeline](16-02_incident-scoping.md) (Lesson 16.2), including detection and response, not just the attack.
+- **The root cause and contributing factors**, from [Eradication and recovery](16-05_eradication.md) (Lesson 16.5).
 - **What went well.** The coordinated containment worked; the baseline comparison found the web shell. Things that worked should be kept deliberately, not left to luck next time.
 - **What was hard.** The unowned task, the hurried handoff, the draft statement that claimed too much.
 - **Changes to make**, each with an owner and a date.
@@ -48,11 +48,11 @@ A useful review covers:
 
 The most important rule is how people are discussed. A **blameless review** is a post-incident review that treats people's actions as the reasonable result of the information, tools and pressures they had at the time, and looks for the system conditions that made a mistake possible rather than for someone to punish. The idea comes from site reliability engineering: Google's SRE book calls blameless postmortems "a tenet of SRE culture", and says a blameless write-up "assumes that everyone involved in an incident had good intentions and did the right thing" with what they knew.
 
-Blameless doesn't mean nobody is responsible, or that negligence is ignored. It means the review assumes people did what made sense to them at the time, and asks why it made sense. The reason is practical: if people expect to be blamed, they hide mistakes, and the review loses the facts it needs. mpatel entering a password on a convincing lookalike page isn't the finding. The finding is that one password was enough to export research data, and that nothing alerted on a 48,000-row export.
+Blameless doesn't mean nobody is responsible, or that negligence is ignored. It means the review assumes people did what made sense to them at the time, and asks why it made sense. The reason is practical: if people expect to be blamed, they hide mistakes, and the review loses the facts it needs. Maya Patel (`mpatel`) entering a password on a convincing lookalike page isn't the finding. The finding is that one password was enough to export research data, and that nothing alerted on a 48,000-row export.
 
 Compare two sentences that could appear in Northstar's report:
 
-- "mpatel failed to notice the phishing page and gave away their password."
+- "Maya failed to notice the phishing page and gave away her password."
 - "The lookalike page copied the portal's sign-in screen closely, and a password alone was enough to sign in."
 
 The first ends the conversation. The second leads straight to the root cause.
@@ -71,7 +71,7 @@ A **corrective action** is a specific change, with an owner and a due date, that
 
 The review's factors and its first draft of corrective actions are below. A teaching tool checks each action for an owner, a due date and vague wording, flags overdue actions on a given date, and lists any factor without an action.
 
-Look at the two input files first. factors.txt has one factor per line: a kind (`root` for the root cause, `contrib` for a contributing factor, `detection` for a detection gap), some spaces, then the factor's text. actions.csv is a CSV file (Lesson 8.3) that uses `|` instead of a comma as the separator, because action text can contain commas, as in "5,000 rows". Its header row names five columns: `action`, `addresses` (the text of the factor the action deals with), `owner`, `due` (a date written YYYY-MM-DD) and `status` (`open` or `done`). In the second action, `|||` leaves the owner and due date empty.
+Look at the two input files first. factors.txt has one factor per line: a kind (`root` for the root cause, `contrib` for a contributing factor, `detection` for a detection gap), some spaces, then the factor's text. actions.csv is a CSV file ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) that uses `|` instead of a comma as the separator, because action text can contain commas, as in "5,000 rows". Its header row names five columns: `action`, `addresses` (the text of the factor the action deals with), `owner`, `due` (a date written YYYY-MM-DD) and `status` (`open` or `done`). In the second action, `|||` leaves the owner and due date empty.
 
 The last line of the block runs the checker as if today were December 5, 2026. The date is passed in rather than read from the clock, so everyone gets the same output:
 
@@ -141,11 +141,11 @@ It's a teaching model, and four of its shortcuts matter:
 - **Vague wording is a fixed list of five phrases.** "Educate users about phishing" passes, and "Send reminder emails before certificates expire" is flagged because it contains "remind". Deciding whether an action really changes something is the reviewer's job; the tool only catches the obvious phrases.
 - **Overdue compares the dates as text.** That works only because YYYY-MM-DD dates sort in date order; a date written 12/1/2026 would give wrong answers. An action due on the day you check isn't overdue yet, and a `done` action is never overdue.
 - **Coverage is an exact text match.** A factor counts as covered only when an action's `addresses` field matches its text character for character, so a typo gives a `NO ACTION` line. And any matching action counts, even a vague one with no owner: "Remind staff" covered the lookalike-page factor.
-- **`done` is taken on trust.** Real teams track corrective actions in a ticket system and check that a finished action actually works, as in Lesson 13.6's control validation, before closing it. A decision to accept a risk instead of fixing it needs someone with the authority to accept it (Lesson 13.1).
+- **`done` is taken on trust.** Real teams track corrective actions in a ticket system and check that a finished action actually works, as in [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6)'s control validation, before closing it. A decision to accept a risk instead of fixing it needs someone with the authority to accept it ([Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1)).
 
 ### Check your understanding
 
-1. Rewrite "tgray should have reported the email sooner" as a blameless finding that points at something the organization can change.
+1. Rewrite "`tgray` should have reported the email sooner" as a blameless finding that points at something the organization can change.
 2. A colleague's corrective action reads "Remind staff to be more careful with links," with an owner and a date. Explain why it's still weak.
 3. Name two things a post-incident review should record besides the root cause.
 
@@ -231,7 +231,7 @@ INJECT 4 (13:00): Restore testing shows the last clean backup is from 26 hours a
 
 The tool reads scenario.json with `json.load`, prints the title, objective and players, then numbers the injects from 1 with `enumerate(..., 1)`. Give it a number as a second argument and it prints only that inject, without the header; a number with no matching inject prints nothing.
 
-Look at how the injects are built. Each one adds pressure and forces a decision the plan should already answer. Inject 2 tests the objective directly: encryption is spreading, so who can take the servers offline, and does everyone in the room agree? Inject 3 tests communication under time pressure, and Lesson 16.4's holding statement. Inject 4 tests the recovery acceptance and restore-point questions from Lesson 16.5. The times matter too: 20 minutes between the first two injects, then 45 minutes, then almost three hours, tell players how fast the situation moves.
+Look at how the injects are built. Each one adds pressure and forces a decision the plan should already answer. Inject 2 tests the objective directly: encryption is spreading, so who can take the servers offline, and does everyone in the room agree? Inject 3 tests communication under time pressure, and [Incident communication](16-04_incident-communication.md) (Lesson 16.4)'s holding statement. Inject 4 tests the recovery acceptance and restore-point questions from [Eradication and recovery](16-05_eradication.md) (Lesson 16.5). The times matter too: 20 minutes between the first two injects, then 45 minutes, then almost three hours, tell players how fast the situation moves.
 
 During the exercise the facilitator should resist answering. If nobody knows who can authorize the shutdown, the right move is to let the silence happen and have the note-taker write it down. That silence is the finding.
 
@@ -266,12 +266,12 @@ open  Draft and pre-approve a holding statement template                 ok
 NO ACTION for detection factor: Nobody knew how old the last clean backup was until restore testing began
 ```
 
-Two findings have good actions. The third, nobody knowing how old the last clean backup was, has none. That's the kind of gap that's easy to discuss in the room and forget afterwards, which is why the after-action report and its tracker matter as much as the exercise itself. A sensible action would make the backup age visible on a dashboard, or schedule regular restore tests as in Lesson 13.5.
+Two findings have good actions. The third, nobody knowing how old the last clean backup was, has none. That's the kind of gap that's easy to discuss in the room and forget afterward, which is why the after-action report and its tracker matter as much as the exercise itself. A sensible action would make the backup age visible on a dashboard, or schedule regular restore tests as in [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5).
 
 ### Check your understanding
 
 4. What's the difference between a tabletop exercise and a real incident, in terms of what players actually do?
-5. Write one more inject for the ransomware scenario that would test out-of-band communication (Lesson 16.4), with one question for the players.
+5. Write one more inject for the ransomware scenario that would test out-of-band communication ([Incident communication](16-04_incident-communication.md) (Lesson 16.4)), with one question for the players.
 6. You're coaching a new tabletop facilitator. Explain how they should handle the moment in inject 2 when the room can't name who may approve taking the file servers offline, and why.
 
 ## Common mistakes
@@ -292,9 +292,9 @@ This exercise takes about 30 minutes. It reuses the files from both worked examp
 
 **Part 1: Check the actions two weeks later**
 
-*Purpose:* see how corrective actions slip when nobody chases them.
+Purpose: see how corrective actions slip when nobody chases them.
 
-*Do:* run the checker as if today were December 20. `| head -4` passes the output to `head`, which keeps only the first four lines: the four action lines, without the factor line below them.
+Do: run the checker as if today were December 20. `| head -4` passes the output to `head`, which keeps only the first four lines: the four action lines, without the factor line below them.
 
 **Linux**
 
@@ -312,15 +312,15 @@ open  Alert when one account exports more than 5,000 rows in an hour     overdue
 open  Review all service accounts and disable unused ones                overdue
 ```
 
-*Expected:* four lines, one per action, in the same order as on December 5. Compare each line's issues with the December 5 output. What has changed, and what should the team do about it?
+Expected: four lines, one per action, in the same order as on December 5. Compare each line's issues with the December 5 output. What has changed, and what should the team do about it?
 
-*If it differs:* `No such file or directory` means the review folder is missing; rerun the first worked example's block. If the lines don't match the four actions in the worked example, actions.csv was changed; rerun the block to rewrite it.
+If it differs: `No such file or directory` means the review folder is missing; rerun the first worked example's block. If the lines don't match the four actions in the worked example, actions.csv was changed; rerun the block to rewrite it.
 
 **Part 2: Facilitate one inject**
 
-*Purpose:* practise what a facilitator does before reading an inject aloud: look at it alone and know what the players must decide.
+Purpose: practice what a facilitator does before reading an inject aloud: look at it alone and know what the players must decide.
 
-*Do:* print inject 3 only.
+Do: print inject 3 only.
 
 **Linux**
 
@@ -337,17 +337,17 @@ INJECT 3 (10:05): A reporter emails communications: 'We hear Northstar has been 
    ? Who approves it?
 ```
 
-Then answer its two questions for Northstar in two or three sentences, using what you learned in Lesson 16.4.
+Then answer its two questions for Northstar in two or three sentences, using what you learned in [Incident communication](16-04_incident-communication.md) (Lesson 16.4).
 
-*Expected:* inject 3 and its two questions, with no EXERCISE header above them.
+Expected: inject 3 and its two questions, with no EXERCISE header above them.
 
-*If it differs:* a number with no inject, such as 5, prints nothing; use 1 to 4. A word instead of a number stops with a `ValueError` traceback. A `FileNotFoundError` means the tabletop folder is missing; rerun the second worked example's block.
+If it differs: a number with no inject, such as 5, prints nothing; use 1 to 4. A word instead of a number stops with a `ValueError` traceback. A `FileNotFoundError` means the tabletop folder is missing; rerun the second worked example's block.
 
 **Part 3: Fix the action list**
 
-*Purpose:* replace the vague action with a real change, and record the decision about the lookalike domain, so every factor is covered.
+Purpose: replace the vague action with a real change, and record the decision about the lookalike domain, so every factor is covered.
 
-*Do:* the block makes a fixed copy, actions-fixed.csv, and leaves actions.csv as it was. `sed 's/OLD/NEW/'` replaces the first match of OLD on each line with NEW. Here OLD is `^Remind staff to be more careful with links|.*$`: a line that starts (`^`) with the vague action, then anything (`.*`) up to the end of the line (`$`). In sed's basic patterns `|` is an ordinary character, so it matches the separator. `> actions-fixed.csv` writes sed's output to the new file. `cat >> actions-fixed.csv` then appends one line: the decision to accept the lookalike-domain risk. The last command checks the fixed copy on December 5.
+Do: the block makes a fixed copy, actions-fixed.csv, and leaves actions.csv as it was. `sed 's/OLD/NEW/'` replaces the first match of OLD on each line with NEW. Here OLD is `^Remind staff to be more careful with links|.*$`: a line that starts (`^`) with the vague action, then anything (`.*`) up to the end of the line (`$`). In sed's basic patterns `|` is an ordinary character, so it matches the separator. `> actions-fixed.csv` writes sed's output to the new file. `cat >> actions-fixed.csv` then appends one line: the decision to accept the lookalike-domain risk. The last command checks the fixed copy on December 5.
 
 **Linux**
 
@@ -372,15 +372,15 @@ open  Review all service accounts and disable unused ones                overdue
 done  Accept risk: lookalike domains change faster than blocklists; phishing-resistant MFA limits the impact ok
 ```
 
-*Expected:* five action lines and no `NO ACTION` line. The only issue left is `overdue` on the service account review.
+Expected: five action lines and no `NO ACTION` line. The only issue left is `overdue` on the service account review.
 
-*If it differs:* if "Remind staff" is still there, sed found no match; copy the whole sed line again. A `NO ACTION` line means an `addresses` value doesn't match its factor exactly; compare the spelling with factors.txt. The block is safe to repeat: `>` rewrites actions-fixed.csv from actions.csv every time, so the appended line appears only once. To start over, just run the block again; actions.csv is never changed.
+If it differs: if "Remind staff" is still there, sed found no match; copy the whole sed line again. A `NO ACTION` line means an `addresses` value doesn't match its factor exactly; compare the spelling with factors.txt. The block is safe to repeat: `>` rewrites actions-fixed.csv from actions.csv every time, so the appended line appears only once. To start over, just run the block again; actions.csv is never changed.
 
 **Part 4: Decide what to escalate**
 
-*Purpose:* practise the reviewer's decision and writing, not just running the tool.
+Purpose: practice the reviewer's decision and writing, not just running the tool.
 
-*Do:* check the fixed list on December 20. You need actions-fixed.csv from Part 3.
+Do: check the fixed list on December 20. You need actions-fixed.csv from Part 3.
 
 **Linux**
 
@@ -401,15 +401,15 @@ done  Accept risk: lookalike domains change faster than blocklists; phishing-res
 
 Then write a three-sentence update to the manager who owns Northstar's corrective action list: which actions are overdue, which one you'd chase first and why, and what you're asking for.
 
-*Expected:* every action that is past its due date and not `done` says `overdue`; the two `done` actions say `ok`.
+Expected: every action that is past its due date and not `done` says `overdue`; the two `done` actions say `ok`.
 
-*If it differs:* `No such file or directory` for actions-fixed.csv means Part 3 hasn't been run; run it first.
+If it differs: `No such file or directory` for actions-fixed.csv means Part 3 hasn't been run; run it first.
 
 **Part 5: Write an inject of your own**
 
-*Purpose:* practise planning a tabletop: an inject should force a decision the plan ought to answer.
+Purpose: practice planning a tabletop: an inject should force a decision the plan ought to answer.
 
-*Do:* the block runs a short Python program from a heredoc (`python3 -` reads the program from standard input). It loads scenario.json, appends one new inject to the list of injects, writes the result to scenario-plus.json with `json.dump`, and then prints only the new inject.
+Do: the block runs a short Python program from a heredoc (`python3 -` reads the program from standard input). It loads scenario.json, appends one new inject to the list of injects, writes the result to scenario-plus.json with `json.dump`, and then prints only the new inject.
 
 **Linux**
 
@@ -438,9 +438,9 @@ INJECT 5 (15:30): The research lead asks IT to bring the file share back now, be
 
 Now write an inject of your own: change the time, the event and the two questions inside the quotes, keeping every quote and bracket, and run the block again. Make it test one decision from the review, such as who approves an emergency change.
 
-*Expected:* INJECT 5 with your time, event and two questions. scenario.json itself is unchanged, and rerunning the block rebuilds scenario-plus.json from it, so the new inject is never added twice.
+Expected: INJECT 5 with your time, event and two questions. scenario.json itself is unchanged, and rerunning the block rebuilds scenario-plus.json from it, so the new inject is never added twice.
 
-*If it differs:* a `SyntaxError` or `JSONDecodeError` usually means a quote or bracket was lost while you edited; copy the block again and change only the text between quotes. If nothing prints, check the last line asks for inject 5.
+If it differs: a `SyntaxError` or `JSONDecodeError` usually means a quote or bracket was lost while you edited; copy the block again and change only the text between quotes. If nothing prints, check the last line asks for inject 5.
 
 ## Summary
 
@@ -461,7 +461,7 @@ Now write an inject of your own: change the time, the event and the two question
 
 ## Check your answers
 
-1. A good answer: **"The phishing email looked like a routine portal message, and staff had no quick way to report a suspicious one."** That points at changes like a report button or clearer guidance, instead of at tgray.
+1. A good answer: **"The phishing email looked like a routine portal message, and staff had no quick way to report a suspicious one."** That points at changes like a report button or clearer guidance, instead of at Theo Gray (`tgray`).
 2. **Because it doesn't change anything that would make the attack fail next time.** People will still be fooled sometimes. A strong action changes the system, for example MFA that a lookalike page can't capture, or automatic reporting of lookalike domains.
 3. Any two of: **the timeline** (including detection and response), **the contributing factors**, **what went well**, **what was hard**, and **corrective actions with owners and dates.**
 4. **In a tabletop exercise, players only discuss what they would do.** No systems are touched and no statements are published; the goal is to find gaps in the plan, roles and communication.
@@ -472,8 +472,8 @@ Now write an inject of your own: change the time, the event and the two question
 
 1. The real run now shows the export alert as `overdue` as well as the service account review. **Two actions have slipped.** The vague "Remind staff" action still has its problems too, and `head -4` hid the `NO ACTION` line, which hasn't gone away. The team should check whether the late actions are blocked, re-plan them with realistic dates, and raise them with whoever owns the corrective action list, rather than letting them fade.
 2. The real run printed inject 3, the reporter's email, with `What does the holding statement say?` and `Who approves it?`. A good answer: a short statement acknowledging an incident affecting some systems, saying the team is working to restore them and will share an update at a stated time, with no claims about cause or data; approved by whoever the plan names, for example the incident commander together with communications.
-3. **Every factor now has an action, and the only issue left is the overdue service account review.** The new action changes a tool and has an owner and a date. The risk decision is recorded with an owner; in a real review, note who has the authority to accept that risk (Lesson 13.1). Your own wording can differ, as long as it avoids the vague phrases and its `addresses` text matches the factor exactly.
-4. **Chase the action that closes the biggest gap first.** A good update: "Three corrective actions are past due: the service account review (due December 1), the export alert (December 15) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking jlee and jdoe for new dates by Friday, and for what's blocking them." The real run marks those three `overdue` and the two `done` actions `ok`.
+3. **Every factor now has an action, and the only issue left is the overdue service account review.** The new action changes a tool and has an owner and a date. The risk decision is recorded with an owner; in a real review, note who has the authority to accept that risk ([Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1)). Your own wording can differ, as long as it avoids the vague phrases and its `addresses` text matches the factor exactly.
+4. **Chase the action that closes the biggest gap first.** A good update: "Three corrective actions are past due: the service account review (due December 1), the export alert (December 15) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking Jordan Lee (`jlee`) and Joe Doe (`jdoe`) for new dates by Friday, and for what's blocking them." The real run marks those three `overdue` and the two `done` actions `ok`.
 5. A good inject adds pressure and forces a decision, for example "16:00: Finance asks whether the team can buy outside incident response help today", with the questions **"Who can approve the spending?"** and **"Who briefs the new team?"**. If nobody in the room can answer, that's a finding for the after-action report.
 
 ## Sources and further reading

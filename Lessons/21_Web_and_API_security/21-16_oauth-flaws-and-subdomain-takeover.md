@@ -8,7 +8,7 @@ OAuth's authors saw this lesson's first attack coming. RFC 6749, the OAuth 2.0 s
 
 The same RFC describes an attacker who takes over a subdomain the client trusts and so impersonates the client. OWASP's Subdomain Takeover Prevention Cheat Sheet lists sign-in flows that allow such a subdomain as a redirect target among the first things a takeover breaks, next to cookies scoped to the parent domain. [Releasing safely](../20_Secure_development_and_supply_chain/20-07_safe-releases.md) (Lesson 20.7) found a DNS name with no owner pointing at a deleted service and promised Module 21 would show what that costs.
 
-This lesson builds Northstar's sign-in the way a team in a hurry might: an identity provider that trusts any address on the portal, a portal with a "return to" link, no `state` and no PKCE, and one session cookie for every Northstar site. You'll steal dana's code from a real browser, sign her browser in to the attacker's account, take over a forgotten subdomain, and fix each one. Then you'll build the monitor that would have caught the dangling name before anyone claimed it.
+This lesson builds Northstar's sign-in the way a team in a hurry might: an identity provider that trusts any address on the portal, a portal with a "return to" link, no `state` and no PKCE, and one session cookie for every Northstar site. You'll steal Dana's (`dana`) code from a real browser, sign her browser in to the attacker's account, take over a forgotten subdomain, and fix each one. Then you'll build the monitor that would have caught the dangling name before anyone claimed it.
 
 ## Before you start
 
@@ -16,7 +16,7 @@ This lesson builds Northstar's sign-in the way a team in a hurry might: an ident
 - Recall open redirects, scheme-relative addresses and same-site versus cross-site pages from [Redirects, framing and CSRF bypasses](21-14_redirects-framing-and-csrf-bypasses.md) (Lesson 21.14). The first attack here chains one.
 - Recall the ownerless DNS name that [Releasing safely](../20_Secure_development_and_supply_chain/20-07_safe-releases.md) (Lesson 20.7) flagged during decommissioning, and Certificate Transparency's public logs from [Certificates and PKI](../09_Cryptography_and_PKI/09-04_pki.md) (Lesson 9.4).
 - Recall the ModSecurity firewall with the Core Rule Set and its paranoia levels from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from Lesson 21.1. Nothing new is installed. Check them with the fence below; if a command reports `not found` or `No module named`, run Lesson 21.1's install fences first.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1). Nothing new is installed. Check them with the fence below; if a command reports `not found` or `No module named`, run [The browser security model](21-01_browser-security.md) (Lesson 21.1)'s install fences first.
 
 **Linux**
 
@@ -32,7 +32,7 @@ Selenium 4.52.0
 curl 8.5.0
 ```
 
-- For the firewall example only: ModSecurity and the Core Rule Set from Lesson 21.9. Without them, skip that one block.
+- For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). Without them, skip that one block.
 
 Every name in this lesson ends in `.localhost`, a name reserved for the local machine. In the course's runs both Firefox and curl sent every such name, such as `idp.northstar.localhost`, to `127.0.0.1` with no DNS setup at all, so the identity provider, the portal and a hosting platform can each have a realistic name on one machine. The attacker's site is plain `localhost`. The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3 and the versions above. Codes, session IDs and times differ on every run. The users are made up. Every service listens on `127.0.0.1` only and stops at the end of its block.
 
@@ -47,25 +47,25 @@ Every name in this lesson ends in `.localhost`, a name reserved for the local ma
 
 ### The problem
 
-The research portal signs users in through Northstar's identity provider. The identity provider was meant to send codes only to `http://portal.northstar.localhost:21162/callback`, but jdoe registered the portal's whole address, `http://portal.northstar.localhost:21162/`, "so new pages don't need a ticket". The portal has a `/go?next=` link that returns users to the page they were on, and the identity provider also offers `response_mode=fragment`, which puts the code after a `#` instead of a `?`. mpatel asks whether any of that matters if the redirect still goes to the portal.
+The research portal signs users in through Northstar's identity provider. The identity provider was meant to send codes only to `http://portal.northstar.localhost:21162/callback`, but Joe Doe (`jdoe`) registered the portal's whole address, `http://portal.northstar.localhost:21162/`, "so new pages don't need a ticket". The portal has a `/go?next=` link that returns users to the page they were on, and the identity provider also offers `response_mode=fragment`, which puts the code after a `#` instead of a `?`. Maya Patel (`mpatel`) asks whether any of that matters if the redirect still goes to the portal.
 
 ### Three small permissions that add up
 
-Each of jdoe's choices is harmless alone. Together they hand dana's code to anyone who can get her to click a link.
+Each of Joe's choices is harmless alone. Together they hand Dana's code to anyone who can get her to click a link.
 
 - **A prefix check on `redirect_uri`.** Any address that starts with the registered text passes, so `http://portal.northstar.localhost:21162/go?next=...` is accepted as one of the portal's own. That is the partial registration RFC 6749 section 10.15 warns about.
 - **An open redirect on the client.** `/go` sends the browser wherever `next` says, as in [Redirects, framing and CSRF bypasses](21-14_redirects-framing-and-csrf-bypasses.md) (Lesson 21.14). RFC 9700 says clients must not expose one, because it can carry codes and tokens out.
 - **A code in the fragment.** The browser never sends the part after `#` to a server, so the portal's `/go` route never sees the code. But when a redirect's new address has no fragment of its own, the browser keeps the old one. RFC 9700 section 4.1.2 describes this fragment reattachment carrying tokens through an open redirector, and in the course's Firefox runs it carried the code straight to the attacker's page.
 
-Then the code has to be redeemed. The portal is a confidential client, so only its server, with its client secret, can exchange a code. The attacker doesn't need the secret. They open the portal's own callback with dana's code, and the portal exchanges it for them. The portal can't tell, because it never checks which browser started the sign-in. Feeding a stolen code into the client's callback like this is **authorization code injection**, and RFC 9700 section 4.5 names PKCE as the defense. One last check could still have stopped it here: RFC 6749 section 4.1.3 says the identity provider must refuse a token request whose `redirect_uri` differs from the one in the authorization request, and the found identity provider skips that check because "the portal has only one redirect".
+Then the code has to be redeemed. The portal is a confidential client, so only its server, with its client secret, can exchange a code. The attacker doesn't need the secret. They open the portal's own callback with Dana's code, and the portal exchanges it for them. The portal can't tell, because it never checks which browser started the sign-in. Feeding a stolen code into the client's callback like this is **authorization code injection**, and RFC 9700 section 4.5 names PKCE as the defense. One last check could still have stopped it here: RFC 6749 section 4.1.3 says the identity provider must refuse a token request whose `redirect_uri` differs from the one in the authorization request, and the found identity provider skips that check because "the portal has only one redirect".
 
 ![Six steps from a link to a stolen sign-in: a prefix check accepts the portal's /go address, the code arrives in the fragment, /go redirects to the attacker, the browser keeps the fragment, and the attacker feeds the code to the portal's callback. Exact redirect matching, no open redirect, PKCE or the token-request redirect check each stops it.](assets/21-16-code-theft-chain.svg)
 
-### Worked example: dana clicks a link
+### Worked example: Dana clicks a link
 
 The block makes the lab folder and writes six files. `idp_app.py` is the identity provider, `found` or `fixed`; for this lesson, `/login?user=NAME` signs a user in to it directly. `portal_app.py` is the portal, also `found` or `fixed`. `evil.py` is the attacker's site on `localhost:21169`: its `/catch` page shows whatever arrives in the address's fragment and saves it in `loot.log`. `browse.py` signs a user in to the identity provider in a fresh headless Firefox, opens each page it's given and prints where the browser ended up and what the page shows. `oalog.py` prints either app's log, and `lab.sh` holds the helpers and addresses.
 
-dana is signed in to the identity provider. She opens the attacker's link: a real `/authorize` address on the real identity provider, asking for a code for the real portal. Then the attacker, with curl and no browser session of their own, takes the code from `loot.log` and opens the portal's callback with it.
+Dana is signed in to the identity provider. She opens the attacker's link: a real `/authorize` address on the real identity provider, asking for a code for the real portal. Then the attacker, with curl and no browser session of their own, takes the code from `loot.log` and opens the portal's callback with it.
 
 **Linux**
 
@@ -417,13 +417,13 @@ ended at localhost:21169/catch#code=b2xq1HPUx6creHLc
 /me                                                            200 user=dana 
 ```
 
-dana's browser ended on the attacker's page with her code in the address. Her click went to the real identity provider, which saw her session and issued a code for the portal. The identity provider sent the browser to the portal's `/go` with the code after `#`, and the portal sent it on to `localhost:21169/catch` with the fragment still attached. Then the attacker, who never signed in anywhere, became dana on the portal.
+Dana's browser ended on the attacker's page with her code in the address. Her click went to the real identity provider, which saw her session and issued a code for the portal. The identity provider sent the browser to the portal's `/go` with the code after `#`, and the portal sent it on to `localhost:21169/catch` with the fragment still attached. Then the attacker, who never signed in anywhere, became Dana on the portal.
 
-Read the logs as a defender would. The identity provider's log has the clue: an authorization for the portal whose `redirect_uri` is `/go?next=http://localhost:21169...`, in `fragment` mode, with no `state` and no PKCE. The portal's log shows `/go` redirecting to `localhost`, and a moment later a `/callback` that signs in dana from a request with no portal session at all. Neither app saw the code travel to the attacker, because it moved inside the browser.
+Read the logs as a defender would. The identity provider's log has the clue: an authorization for the portal whose `redirect_uri` is `/go?next=http://localhost:21169...`, in `fragment` mode, with no `state` and no PKCE. The portal's log shows `/go` redirecting to `localhost`, and a moment later a `/callback` that signs in Dana from a request with no portal session at all. Neither app saw the code travel to the attacker, because it moved inside the browser.
 
 ### Worked example: an exact match
 
-The fixed identity provider compares `redirect_uri` with the one registered address as an exact string, accepts only `response_mode=query`, requires PKCE and checks at `/token` that the `redirect_uri` matches the authorization request. The fixed portal's `/go` accepts only a path on the portal itself. The block repeats dana's click, then lets her sign in normally through the portal's `/start`.
+The fixed identity provider compares `redirect_uri` with the one registered address as an exact string, accepts only `response_mode=query`, requires PKCE and checks at `/token` that the `redirect_uri` matches the authorization request. The fixed portal's `/go` accepts only a path on the portal itself. The block repeats Dana's click, then lets her sign in normally through the portal's `/start`.
 
 **Linux**
 
@@ -455,31 +455,31 @@ ended at portal.northstar.localhost:21162/me
 /token user=dana verifier=yes -> token issued
 ```
 
-The link stopped at the identity provider, which logged the refused `redirect_uri` with the attacker's address in it. dana's real sign-in went through with `state` and PKCE, and the portal gave her a session. Any one of the fixes would have broken the chain; the exact match stops it first and leaves a log line worth alerting on.
+The link stopped at the identity provider, which logged the refused `redirect_uri` with the attacker's address in it. Dana's real sign-in went through with `state` and PKCE, and the portal gave her a session. Any one of the fixes would have broken the chain; the exact match stops it first and leaves a log line worth alerting on.
 
 ### Check your understanding
 
 1. The found identity provider sent the code to the portal's own address. How did the code reach the attacker's site?
-2. The attacker never had the portal's client secret. How did they exchange dana's code anyway?
+2. The attacker never had the portal's client secret. How did they exchange Dana's code anyway?
 3. Name three checks, any one of which would have stopped this attack.
 
 ## Codes in the wrong session, state and PKCE
 
 ### The problem
 
-With the redirect fixed, mpatel moves on to the callback. The found portal takes any code it's handed at `/callback` and signs in whoever the code belongs to. jdoe argues that's harmless now: a code can only reach the real callback, and only the user who signed in can have one. mpatel asks two questions. What if the attacker hands the victim a code? And what if a victim's code leaks some other way before the portal uses it?
+With the redirect fixed, Maya moves on to the callback. The found portal takes any code it's handed at `/callback` and signs in whoever the code belongs to. Joe argues that's harmless now: a code can only reach the real callback, and only the user who signed in can have one. Maya asks two questions. What if the attacker hands the victim a code? And what if a victim's code leaks some other way before the portal uses it?
 
 ### Who started this sign-in?
 
 Both questions are about the same missing link: the portal never checks that the browser finishing a sign-in is the one that started it.
 
-The first case runs the attack backwards. mallory signs in to the identity provider as herself, gets a code for her own account, and doesn't use it. She puts it in a page that sends dana's browser to the portal's callback with that code. The portal exchanges it and signs dana in as mallory. dana sees the portal working normally; anything she uploads or types now lands in mallory's account. This is **login CSRF**: a forged request that signs the victim in to an account the attacker controls. RFC 6749 section 10.12 describes this injection of the attacker's own code and requires the client to protect its redirect address against it by binding each request to the browser, usually with the `state` parameter.
+The first case runs the attack backwards. Mallory (`mallory`) signs in to the identity provider as herself, gets a code for her own account, and doesn't use it. She puts it in a page that sends Dana's browser to the portal's callback with that code. The portal exchanges it and signs Dana in as `mallory`. Dana sees the portal working normally; anything she uploads or types now lands in `mallory`'s account. This is **login CSRF**: a forged request that signs the victim in to an account the attacker controls. RFC 6749 section 10.12 describes this injection of the attacker's own code and requires the client to protect its redirect address against it by binding each request to the browser, usually with the `state` parameter.
 
 The second case is the authorization code injection of the last section, with any leak at all as the starting point: a proxy log, browser history, a malicious extension. `state` doesn't stop it, because the attacker can start their own sign-in at the portal, get a valid `state` for their own browser, and put the victim's code next to it. PKCE does. The portal keeps a secret `code_verifier` for each sign-in and sends only its hash to the identity provider. At `/token` the identity provider checks that the verifier hashes to the challenge stored with the code. An injected code arrives in a session whose verifier belongs to a different sign-in, and RFC 9700 section 4.5.3.1 says that check then fails.
 
-### Worked example: dana is signed in as mallory
+### Worked example: Dana is signed in as Mallory
 
-mallory signs in to the found identity provider with curl and asks for a code for the portal. `loc` prints where the identity provider redirects, and the code is in that address. Then dana visits the attacker's page `/csrf`, which sends her browser to the portal's callback with mallory's code.
+Mallory signs in to the found identity provider with curl and asks for a code for the portal. `loc` prints where the identity provider redirects, and the code is in that address. Then Dana visits the attacker's page `/csrf`, which sends her browser to the portal's callback with Mallory's code.
 
 **Linux**
 
@@ -512,11 +512,11 @@ ended at portal.northstar.localhost:21162/me
 /me                                                            200 user=mallory 
 ```
 
-dana's browser is signed in to the portal as mallory. The portal's log shows a `/callback` with no `state` that signed in mallory, and nothing about it says that a different browser asked for the code. Only the identity provider's log could connect the two: mallory's code was requested by one client session and redeemed by another.
+Dana's browser is signed in to the portal as `mallory`. The portal's log shows a `/callback` with no `state` that signed in Mallory, and nothing about it says that a different browser asked for the code. Only the identity provider's log could connect the two: Mallory's code was requested by one client session and redeemed by another.
 
 ### Worked example: state and PKCE
 
-The fixed portal's `/start` makes three random values for each sign-in: an ID for the sign-in kept in a cookie only the callback receives, a `state`, and a PKCE `code_verifier`. It sends the `state` and the verifier's SHA-256 hash to the identity provider. At `/callback` it refuses any `state` that isn't the one it gave this browser, and it sends the verifier with the code. The block runs both attacks against it. mallory first prepares a valid code of her own through the portal's `/start`, `state` included, and sends dana to the callback with both. Then dana's code leaks: the block plays the leak with curl, starting dana's sign-in and stopping before her code is used. mallory starts her own sign-in, so her `state` is valid, and offers dana's code with it. Last, dana's own browser finishes her sign-in.
+The fixed portal's `/start` makes three random values for each sign-in: an ID for the sign-in kept in a cookie only the callback receives, a `state`, and a PKCE `code_verifier`. It sends the `state` and the verifier's SHA-256 hash to the identity provider. At `/callback` it refuses any `state` that isn't the one it gave this browser, and it sends the verifier with the code. The block runs both attacks against it. Mallory first prepares a valid code of her own through the portal's `/start`, `state` included, and sends Dana to the callback with both. Then Dana's code leaks: the block plays the leak with curl, starting Dana's sign-in and stopping before her code is used. Mallory starts her own sign-in, so her `state` is valid, and offers Dana's code with it. Last, Dana's own browser finishes her sign-in.
 
 **Linux**
 
@@ -578,12 +578,12 @@ ended at portal.northstar.localhost:21162/callback?code=Ipams7xSr0XLyx6C&state=J
 /me                                                            200 user=dana 
 ```
 
-The login CSRF failed at the portal: dana's browser carried no sign-in ID for mallory's `state`, so the callback refused it before it spent the code. The injected code got past the portal, because mallory's `state` was genuine. It failed at the identity provider, whose log has the line to alert on: `/token` for dana's code with a verifier that doesn't match. dana appears twice under `/login` because her browser and the curl that plays the leak each sign in. dana's sign-in then finished with the same code. The failed attempt didn't use it up, so the leak cost her nothing.
+The login CSRF failed at the portal: Dana's browser carried no sign-in ID for Mallory's `state`, so the callback refused it before it spent the code. The injected code got past the portal, because Mallory's `state` was genuine. It failed at the identity provider, whose log has the line to alert on: `/token` for Dana's code with a verifier that doesn't match. Dana appears twice under `/login` because her browser and the curl that plays the leak each sign in. Dana's sign-in then finished with the same code. The failed attempt didn't use it up, so the leak cost her nothing.
 
 ### Check your understanding
 
-4. In the login CSRF, whose account was dana's browser signed in to, and why is that dangerous for her?
-5. mallory's injection had a valid `state`. Why did it still fail?
+4. In the login CSRF, whose account was Dana's browser signed in to, and why is that dangerous for her?
+5. Mallory's injection had a valid `state`. Why did it still fail?
 6. Which log line in this lesson would you alert on for each attack, the theft, the login CSRF and the injection?
 
 ## Subdomain takeover and watching for it
@@ -604,7 +604,7 @@ Northstar's firewall and logs see none of the takeover: the claim happens on the
 
 The block writes three files. `northstar.zone` is the zone, in the usual zone-file layout of name, time to live, type and value. `platform_app.py` is the hosting platform on port 21165: any account can create a site and attach a custom domain no other site holds, and its `/api/domains/NAME` answers who holds a name. `dnswatch.py` is the monitor: for each CNAME that points at the platform, it asks who holds the name and fetches the page, and it prints `DANGLING` or `FOREIGN` when the answer isn't Northstar's own account.
 
-The block runs the monitor, lets mallory claim the name through the platform's API, has dana sign in to the found portal and then open the promo page, and runs the monitor again. In this lab the zone file stands in for DNS: every `.localhost` name reaches `127.0.0.1` anyway, and the platform answers by the name the browser sends.
+The block runs the monitor, lets Mallory claim the name through the platform's API, has Dana sign in to the found portal and then open the promo page, and runs the monitor again. In this lab the zone file stands in for DNS: every `.localhost` name reaches `127.0.0.1` anyway, and the platform answers by the name the browser sends.
 
 **Linux**
 
@@ -731,11 +731,11 @@ www.northstar.localhost    -> ns-www.pages.localhost.    page 200 Northstar Rese
 promo.northstar.localhost  -> ns-promo.pages.localhost.  page 200 wait                           FOREIGN: held by account 'mallory', not 'northstar'
 ```
 
-The first run flagged the promo record: the platform answered `404: No such site`, the same kind of error page OWASP tells you to watch for, and no site held the name. One API call later, mallory's site held it, and dana's browser showed her portal session cookie on a page mallory wrote. A script on that page could send it anywhere, and the session would work on the real portal. The second monitor run flagged the record again, now as held by an account that isn't Northstar's.
+The first run flagged the promo record: the platform answered `404: No such site`, the same kind of error page OWASP tells you to watch for, and no site held the name. One API call later, Mallory's site held it, and Dana's browser showed her portal session cookie on a page Mallory wrote. A script on that page could send it anywhere, and the session would work on the real portal. The second monitor run flagged the record again, now as held by an account that isn't Northstar's.
 
 ### Worked example: fix the record, then the cookie
 
-OWASP's cheat sheet gives the order for retiring a hosted name: point it somewhere safe or show a maintenance page, remove the DNS record, wait for its time to live to pass, and only then delete the hosted resource. Deleting the resource first opens the window this attack used. Here the site is already gone, so the fix is to delete the record now. The fixed portal also stops giving the session away: its cookie is host-only and `HttpOnly`, so other subdomains never receive it and scripts can't read it. The block checks the cookie first, with mallory's site still in place, then deletes the record and runs the monitor.
+OWASP's cheat sheet gives the order for retiring a hosted name: point it somewhere safe or show a maintenance page, remove the DNS record, wait for its time to live to pass, and only then delete the hosted resource. Deleting the resource first opens the window this attack used. Here the site is already gone, so the fix is to delete the record now. The fixed portal also stops giving the session away: its cookie is host-only and `HttpOnly`, so other subdomains never receive it and scripts can't read it. The block checks the cookie first, with Mallory's site still in place, then deletes the record and runs the monitor.
 
 **Linux**
 
@@ -862,8 +862,8 @@ At paranoia level 1 every request passed, and no attack rule matched any of them
 
 ### Check your understanding
 
-7. What made the promo record dangling, and what did mallory need to take it over?
-8. Why did the takeover give mallory dana's portal session, and which two cookie changes stopped that?
+7. What made the promo record dangling, and what did Mallory need to take it over?
+8. Why did the takeover give Mallory Dana's portal session, and which two cookie changes stopped that?
 9. In what order should a hosted name be retired, and why does the order matter?
 
 ## Common mistakes
@@ -886,7 +886,7 @@ This exercise takes about 25 minutes. Stand in `~/m21lab/oauth` for every part; 
 
 Purpose: compare the prefix check and the exact match on more than one address.
 
-Do: start the found identity provider on 21161 and the fixed one on 21163, sign dana in to each, and ask both for a code with four `redirect_uri` values. Print the status each returns: `302` means a code was issued, `400` means refused. The fixed identity provider gets the PKCE values it requires, so only the address decides.
+Do: start the found identity provider on 21161 and the fixed one on 21163, sign Dana in to each, and ask both for a code with four `redirect_uri` values. Print the status each returns: `302` means a code was issued, `400` means refused. The fixed identity provider gets the PKCE values it requires, so only the address decides.
 
 **Linux**
 
@@ -988,20 +988,20 @@ Expected: the main website is `ok` and `docs` is `DANGLING`. The record isn't se
 
 ## Check your answers
 
-1. **Through two redirects in dana's own browser.** The identity provider sent her to the portal's `/go` with the code after `#`. `/go` sent her on to the attacker's page, and Firefox kept the fragment when the new address had none, so the attacker's page read it and saved it.
-2. **The portal exchanged it for them.** The attacker opened the portal's own callback with dana's code. The portal sent the code with its secret to `/token`, and since it never checks which browser started the sign-in, it gave the attacker a session as dana.
+1. **Through two redirects in Dana's own browser.** The identity provider sent her to the portal's `/go` with the code after `#`. `/go` sent her on to the attacker's page, and Firefox kept the fragment when the new address had none, so the attacker's page read it and saved it.
+2. **The portal exchanged it for them.** The attacker opened the portal's own callback with Dana's code. The portal sent the code with its secret to `/token`, and since it never checks which browser started the sign-in, it gave the attacker a session as `dana`.
 3. **Any three of:** an exact match on `redirect_uri` at `/authorize`; no open redirect on the portal; the identity provider comparing `redirect_uri` at `/token` with the authorization request; PKCE; refusing `response_mode=fragment` for this client.
-4. **mallory's.** dana sees a working portal, so anything she uploads, types or connects goes into an account the attacker can read later.
-5. **PKCE.** The code was issued for dana's sign-in with the hash of dana's verifier. mallory's session sent her own verifier, which doesn't hash to that challenge, so the identity provider refused the exchange.
-6. **Theft:** the identity provider's `/authorize` line with a `redirect_uri` that isn't the registered callback, and the portal's `/go` to an outside host. **Login CSRF:** the fixed portal's `refused: state`. In the found run, only the identity provider can connect it: mallory's code, requested with no `state`, was redeemed by another browser. **Injection:** the identity provider's `/token` line `refused: code_verifier does not match the code_challenge`.
-7. **The site was deleted but the CNAME wasn't.** No site on the platform held `promo.northstar.localhost`, so mallory needed only a platform account to create a site and attach the name.
-8. **The cookie was scoped to `northstar.localhost` and readable by scripts.** The browser sent it to the promo subdomain, and mallory's script read it. Making it host-only stops the browser sending it there, and `HttpOnly` stops scripts reading it.
+4. **Mallory's.** Dana sees a working portal, so anything she uploads, types or connects goes into an account the attacker can read later.
+5. **PKCE.** The code was issued for Dana's sign-in with the hash of Dana's verifier. Mallory's session sent her own verifier, which doesn't hash to that challenge, so the identity provider refused the exchange.
+6. **Theft:** the identity provider's `/authorize` line with a `redirect_uri` that isn't the registered callback, and the portal's `/go` to an outside host. **Login CSRF:** the fixed portal's `refused: state`. In the found run, only the identity provider can connect it: Mallory's code, requested with no `state`, was redeemed by another browser. **Injection:** the identity provider's `/token` line `refused: code_verifier does not match the code_challenge`.
+7. **The site was deleted but the CNAME wasn't.** No site on the platform held `promo.northstar.localhost`, so Mallory needed only a platform account to create a site and attach the name.
+8. **The cookie was scoped to `northstar.localhost` and readable by scripts.** The browser sent it to the promo subdomain, and Mallory's script read it. Making it host-only stops the browser sending it there, and `HttpOnly` stops scripts reading it.
 9. **Point the name somewhere safe, remove the DNS record, wait for its time to live, then delete the resource.** Deleting the resource first leaves a record pointing at a name anyone can claim, for as long as the record lives.
 
 **Try it answers.**
 
 1. The real run printed `302` for all four addresses from the found identity provider and `302` only for `http://portal.northstar.localhost:21162/callback` from the fixed one. **An exact match compares the whole string, and a trailing `/` makes it a different string.** That's deliberate: RFC 9700 requires exact string matching precisely so nobody has to reason about which differences are safe.
-2. The real run printed two lines: from `theft-idp.log`, dana's authorization for `http://portal.northstar.localhost:21162/go?next=http://localhost:21169/catch`, and from `pkce-idp.log`, dana's refused token request. **Both point at dana.** The first says a code for her went to an outside address: treat her portal sessions as stolen, end them, and remove the open redirect. The second says someone held her code: find where it leaked, and check the source of that `/token` request.
+2. The real run printed two lines: from `theft-idp.log`, Dana's authorization for `http://portal.northstar.localhost:21162/go?next=http://localhost:21169/catch`, and from `pkce-idp.log`, Dana's refused token request. **Both point at Dana.** The first says a code for her went to an outside address: treat her portal sessions as stolen, end them, and remove the open redirect. The second says someone held her code: find where it leaked, and check the source of that `/token` request.
 3. The real run printed `ok` for `www` and `DANGLING` for `docs`. **The record already sends visitors to a name anyone can claim.** Create the site and attach the name first, then add the record, the reverse of retiring a name.
 
 ## Sources and further reading

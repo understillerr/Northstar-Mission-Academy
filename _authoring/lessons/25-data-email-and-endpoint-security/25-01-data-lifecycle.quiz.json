@@ -4,7 +4,7 @@
     "Discovery, ownership and classification": [
       {
         "type": "choice",
-        "prompt": "The scan labeled s1-summary.xlsx Internal and dana raised it to Confidential. What could the scanner not see?",
+        "prompt": "The scan labeled s1-summary.xlsx Internal and `dana` raised it to Confidential. What could the scanner not see?",
         "options": [
           "The file was encrypted, so the scanner read no text",
           "Group B has three people, so small counts can point to individuals",
@@ -12,7 +12,7 @@
           "The file had no owner recorded in owners.json"
         ],
         "answer": 1,
-        "explanation": "The file holds no identifier pattern, so the scanner had nothing to match; dana knows the study and is accountable."
+        "explanation": "The file holds no identifier pattern, so the scanner had nothing to match; `dana` knows the study and is accountable."
       },
       {
         "type": "choice",
@@ -40,19 +40,19 @@
       },
       {
         "type": "choice",
-        "prompt": "jdoe tried to lower the refund letter's label. Why was he refused?",
+        "prompt": "Joe (`jdoe`) tried to lower the refund letter's label. Why was he refused?",
         "options": [
           "Labels can be raised but never lowered",
           "The scan's proposed label cannot be changed",
-          "Only the folder's recorded owner, pwalsh, can change it",
+          "Only the folder's recorded owner, `pwalsh`, can change it",
           "He gave no reason in decisions.json"
         ],
         "answer": 2,
-        "explanation": "decide.py lets only the recorded owner change a label; finance is pwalsh's."
+        "explanation": "The script `decide.py` lets only the recorded owner change a label; finance is `pwalsh`'s."
       },
       {
         "type": "choice",
-        "prompt": "The IT desk runs the share, its permissions and its backups, following dana's classification. Which role is that?",
+        "prompt": "The IT desk runs the share, its permissions and its backups, following `dana`'s classification. Which role is that?",
         "options": [
           "Data steward",
           "Data controller",
@@ -93,7 +93,7 @@
         "prompt": "What must happen before that export can be deleted?",
         "options": [
           "The schedule is changed from 30 days to 90",
-          "dana pseudonymizes it with her HMAC key",
+          "Dana pseudonymizes it with her HMAC key",
           "Counsel releases the hold and an owner approves",
           "The security team approves the deletion"
         ],
@@ -102,9 +102,9 @@
       },
       {
         "type": "choice",
-        "prompt": "jlee's file has no email addresses or participant IDs. Why is it still data about people?",
+        "prompt": "Jordan's (`jlee`) file has no email addresses or participant IDs. Why is it still data about people?",
         "options": [
-          "Rows link by pseudonym, and dana's key links them back",
+          "Rows link by pseudonym, and `dana`'s key links them back",
           "The survey answers include each person's name",
           "The file keeps every date of birth from the source",
           "A pseudonym is the participant ID in another format"
@@ -208,7 +208,7 @@
         "options": [
           "Confidential UNOWNED email=1",
           "Internal UNOWNED email=1",
-          "Confidential owned by pwalsh",
+          "Confidential owned by `pwalsh`",
           "Public UNOWNED no findings"
         ],
         "answer": 0,
@@ -265,7 +265,7 @@
         "explanation": "Not the schedule: nobody can approve deleting it."
       }
     ],
-    "Part 3: A second request from jlee": [
+    "Part 3: A second request from Jordan": [
       {
         "type": "choice",
         "prompt": "How do the PSN- values compare with the first file's?",
@@ -280,19 +280,19 @@
       },
       {
         "type": "choice",
-        "prompt": "What does that mean for dana when she approves the second file?",
+        "prompt": "What does that mean for `dana` when she approves the second file?",
         "options": [
           "Approve it alone: no IDs or emails are left",
-          "Judge it against what jlee already has, since the files join",
+          "Judge it against what `jlee` already has, since the files join",
           "Refuse it: pseudonyms may never be shared twice",
-          "Approve it once jlee deletes the first file"
+          "Approve it once `jlee` deletes the first file"
         ],
         "answer": 1,
-        "explanation": "Together they give jlee site, q1 and q2 for each pseudonym."
+        "explanation": "Together they give `jlee` site, q1 and q2 for each pseudonym."
       },
       {
         "type": "choice",
-        "prompt": "How could dana keep two releases from joining?",
+        "prompt": "How could `dana` keep two releases from joining?",
         "options": [
           "Use a different key for each release",
           "Drop the site column from both files",
@@ -356,7 +356,7 @@
       },
       {
         "type": "self",
-        "prompt": "(3) The two-sentence note to dana on D-117.",
+        "prompt": "(3) The two-sentence note to `dana` on D-117.",
         "expected": "D-117 went to the recycler on January 5 with no sanitization, verification or certificate, after 46 days in the IT cage. We need the recycler to confirm what happened to it, and we need to find out what data it held so we can treat it as a possible exposure.",
         "explanation": "The missing record, the 46 days in the cage, and the next steps."
       }
@@ -369,7 +369,7 @@
           "License",
           "-License"
         ],
-        "explanation": "discover.py reads only Comment, Description and Artist, so it would miss License."
+        "explanation": "The script `discover.py` reads only Comment, Description and Artist, so it would miss License."
       }
     ]
   }

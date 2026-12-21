@@ -48,7 +48,7 @@
           "To stay off the Windows drive"
         ],
         "answer": 3,
-        "explanation": "-xdev keeps find on the root filesystem, so /mnt/c is not walked."
+        "explanation": "The option `-xdev` keeps find on the root filesystem, so /mnt/c is not walked."
       },
       {
         "type": "fill",
@@ -57,7 +57,7 @@
           "dpkg-query -S",
           "dpkg -S"
         ],
-        "explanation": "audit.sh calls dpkg-query -S for every setuid file and capability."
+        "explanation": "The script `audit.sh` calls dpkg-query -S for every setuid file and capability."
       }
     ],
     "Five weak settings, planted and found": [
@@ -71,7 +71,7 @@
           "E, for an expired account"
         ],
         "answer": 0,
-        "explanation": "useradd left the password locked; L means locked."
+        "explanation": "The command `useradd` left the password locked; L means locked."
       },
       {
         "type": "choice",
@@ -83,7 +83,7 @@
           "sudo refuses unchecked files"
         ],
         "answer": 1,
-        "explanation": "sudo reads every file in /etc/sudoers.d as one policy."
+        "explanation": "The command `sudo` reads every file in /etc/sudoers.d as one policy."
       },
       {
         "type": "choice",
@@ -107,7 +107,7 @@
           "root, the default"
         ],
         "answer": 3,
-        "explanation": "systemd.exec(5): a system service runs as root unless User= names another account."
+        "explanation": "`systemd.exec(5)`: a system service runs as root unless User= names another account."
       },
       {
         "type": "fill",
@@ -158,7 +158,7 @@
       },
       {
         "type": "choice",
-        "prompt": "cmp printed nothing for after.txt and baseline.txt. What does that mean?",
+        "prompt": "The command `cmp` printed nothing for after.txt and baseline.txt. What does that mean?",
         "options": [
           "The files could not be read",
           "after.txt is empty",
@@ -166,7 +166,7 @@
           "The two files are the same"
         ],
         "answer": 3,
-        "explanation": "cmp exits 0 only when two files are the same byte for byte."
+        "explanation": "The command `cmp` exits 0 only when two files are the same byte for byte."
       },
       {
         "type": "fill",
@@ -175,7 +175,7 @@
           "namei",
           "namei -l"
         ],
-        "explanation": "namei -l showed /opt/m22audit owned by m22user."
+        "explanation": "The command `namei -l` showed /opt/m22audit owned by m22user."
       }
     ]
   },
@@ -185,7 +185,7 @@
         "type": "self",
         "prompt": "Why is a root job that runs /var/tmp/report.sh a finding despite the sticky bit?",
         "expected": "Any account may create that file first; the sticky bit only stops deleting or renaming others' files.",
-        "explanation": "audit.sh flags /var/tmp because mode 1777 has the group and other write bits."
+        "explanation": "The script `audit.sh` flags /var/tmp because mode 1777 has the group and other write bits."
       }
     ],
     "Part 2: Close one gap": [
@@ -193,7 +193,7 @@
         "type": "self",
         "prompt": "How do lines in root's own crontab differ from those in /etc/cron.d?",
         "expected": "They have no user field: five time fields, then the command, and all run as root.",
-        "explanation": "crontab(5) gives the user field only to the system crontab."
+        "explanation": "`crontab(5)` gives the user field only to the system crontab."
       }
     ],
     "Part 3: Write the finding": [

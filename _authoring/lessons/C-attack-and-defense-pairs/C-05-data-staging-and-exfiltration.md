@@ -22,7 +22,7 @@ verified: 2026-11-27
 
 Most intrusions that end in a breach notice end the same way: the attacker gathers what they want in one place, packs it, and sends it somewhere they control. MITRE ATT&CK splits that into two techniques. Data Staged, T1074, is collecting data in a central location or directory before exfiltration, often in a temporary folder and often compressed or encrypted. Exfiltration Over Alternative Protocol, T1048, is sending it over a protocol other than the existing command and control channel, and Data Transfer Size Limits, T1030, is sending it in fixed-size chunks instead of whole files, to stay under data-transfer thresholds.
 
-This lesson runs that ending as a pair, the way Lessons C.1 to C.4 did for their techniques. An ordinary user stages a folder into a zip in their temp folder and posts it, chunk by chunk, to a receiver on another lab machine. You find what the endpoint and the network recorded, check whether the lab's Sysmon configuration saw the staging at all, write two detections, apply a default-deny outbound firewall policy, and show the same transfer failing. Then you look at what the control broke that you didn't intend to break.
+This lesson runs that ending as a pair, the way the lessons from [Persistence with scheduled tasks](lesson:persistence-with-scheduled-tasks) to [Kerberoasting end to end](lesson:kerberoasting-end-to-end) did for their techniques. An ordinary user stages a folder into a zip in their temp folder and posts it, chunk by chunk, to a receiver on another lab machine. You find what the endpoint and the network recorded, check whether the lab's Sysmon configuration saw the staging at all, write two detections, apply a default-deny outbound firewall policy, and show the same transfer failing. Then you look at what the control broke that you didn't intend to break.
 
 Scope is the same as the earlier pairs. The data is a folder of Windows' own PowerShell module files, the receiver is a lab VM on a host-only network, and nothing leaves your PC.
 
@@ -30,15 +30,15 @@ Scope is the same as the earlier pairs. The data is a folder of Windows' own Pow
 
 This lesson builds on these:
 
-- The stages from foothold to impact, including collection and exfiltration, from [From foothold to impact](lesson:attack-progression) (Lesson 12.6).
-- Stateful firewalls, egress rules and Windows Defender Firewall, from [Firewalls](lesson:firewalls) (Lesson 6.1).
-- Sysmon, its include and exclude rules and the process-creation event, from [Windows logging and Sysmon](lesson:windows-logging) (Lesson 7.5).
-- Reading Zeek's `conn.log` and following one connection across sources, from [Network forensics](lesson:network-forensics) (Lesson 17.6).
-- Atomic Red Team and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](lesson:adversary-emulation) (Lesson 15.5).
+- The stages from foothold to impact, including collection and exfiltration, from [From foothold to impact](lesson:attack-progression).
+- Stateful firewalls, egress rules and Windows Defender Firewall, from [Firewalls](lesson:firewalls).
+- Sysmon, its include and exclude rules and the process-creation event, from [Windows logging and Sysmon](lesson:windows-logging).
+- Reading Zeek's `conn.log` and following one connection across sources, from [Network forensics](lesson:network-forensics).
+- Atomic Red Team and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](lesson:adversary-emulation).
 
-To run the lab yourself you need the Windows 11 lab VM with an ordinary account and an administrator account, Sysmon installed with the configuration from Lesson 14.1, Invoke-AtomicRedTeam installed as Lesson 15.5 shows, and a second VM on the same host-only network to receive the data (the run used Kali Linux; any Linux VM with Python 3 works). Take powered-off snapshots of both first. For the network view you need Zeek, which Lesson 6.6 installed in WSL. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
+To run the lab yourself you need the Windows 11 lab VM with an ordinary account and an administrator account, Sysmon installed with the configuration from [What to log and why](lesson:log-sources), Invoke-AtomicRedTeam installed as [Testing detections with adversary emulation](lesson:adversary-emulation) shows, and a second VM on the same host-only network to receive the data (the run used Kali Linux; any Linux VM with Python 3 works). Take powered-off snapshots of both first. For the network view you need Zeek, which [Intrusion detection and prevention](lesson:ids-ips) installed in WSL. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
 
-If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Lesson C.7, Before you start) has the command and what it costs.
+If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (Before you start) has the command and what it costs.
 
 ## What you'll be able to do
 
@@ -51,11 +51,11 @@ If you switched the Windows hypervisor off to speed up VirtualBox, switch it bac
 
 ### The problem
 
-Northstar's finance team keeps reports on a file share that every employee's laptop can reach. The security lead asks two questions: if an attacker had an ordinary employee's account on one laptop, could they get a folder of those files off the network, and what would the SOC have to show for it afterwards?
+Northstar's finance team keeps reports on a file share that every employee's laptop can reach. The security lead asks two questions: if an attacker had an ordinary employee's account on one laptop, could they get a folder of those files off the network, and what would the SOC have to show for it afterward?
 
 ### Staging, then sending in pieces
 
-An attacker rarely sends files one at a time as they find them. **Data staging** is gathering the files into one place first, usually one archive in a temporary folder: one object to move, smaller once compressed, and a single name to delete afterwards. ATT&CK's T1074.001, Local Data Staging, is the version on the victim's own machine.
+An attacker rarely sends files one at a time as they find them. **Data staging** is gathering the files into one place first, usually one archive in a temporary folder: one object to move, smaller once compressed, and a single name to delete afterward. ATT&CK's T1074.001, Local Data Staging, is the version on the victim's own machine.
 
 The sending is a choice of channel. T1048 covers protocols other than the command channel: HTTP, FTP, DNS, mail. Many defenses watch for one large upload, so T1030 describes the countermeasure: **chunked exfiltration**, cutting the file into fixed-size pieces and sending each in its own request, so that no single transfer looks large. The two tests this lesson uses do exactly that. Atomic Red Team's T1074.001 test 3, "Zip a Folder with PowerShell for Staging in Temp", runs `Compress-Archive` on a folder and writes the zip to `$env:TEMP`. T1030 test 2, "Network-Based Data Transfer in Small Chunks", reads a file in blocks of a chosen size, converts each block to Base64 text and posts it with `Invoke-WebRequest`. Neither needs administrator rights.
 
@@ -115,7 +115,7 @@ Sixteen posts, fifteen of 1,368 bytes and one of 460, all within one second, fro
 
 ### Worked example: the trail on the endpoint and the wire
 
-The first attempt at this check ran as jlee and returned nothing at all, not even a count; `-ErrorAction SilentlyContinue` had hidden whatever stopped it. Run again without that option in a later session, the command failed for jlee with `Attempted to perform an unauthorized operation.`: an ordinary user may not read the Sysmon log. The same command as an administrator, over the 15 minutes around the run:
+The first attempt at this check ran as `jlee` and returned nothing at all, not even a count; `-ErrorAction SilentlyContinue` had hidden whatever stopped it. Run again without that option in a later session, the command failed for Jordan Lee (`jlee`) with `Attempted to perform an unauthorized operation.`: an ordinary user may not read the Sysmon log. The same command as an administrator, over the 15 minutes around the run:
 
 **Windows PowerShell**
 
@@ -140,7 +140,7 @@ Count Name
 Event 11 naming a zip: 0
 ```
 
-Hundreds of file-creation events, and not one for any of the three zips. The lab's configuration is the published one from Lesson 14.1, and its `FileCreate` section is an include list: start-menu and startup folders, downloads, and a list of extensions such as `.ps1`, `.bat`, `.dll` and `.exe`. `.zip` isn't on it, so Sysmon never wrote the event a staging detection would want first. The process that made the zip was still recorded, because process creation is collected:
+Hundreds of file-creation events, and not one for any of the three zips. The lab's configuration is the published one from [What to log and why](lesson:log-sources), and its `FileCreate` section is an include list: start-menu and startup folders, downloads, and a list of extensions such as `.ps1`, `.bat`, `.dll` and `.exe`. `.zip` isn't on it, so Sysmon never wrote the event a staging detection would want first. The process that made the zip was still recorded, because process creation is collected:
 
 **Windows PowerShell**
 
@@ -211,7 +211,7 @@ python3 outbound.py conn.log
 192.168.56.109 -> 192.168.56.20:8080  conns=16 out=25187 back=1520 ratio=16.6
 ```
 
-One line out of 133 connections: everything else in the capture was the VM's own background traffic, multicast name lookups and DHCP, none of it over 3,000 bytes. `max(back, 1)` avoids dividing by zero for one-way flows. The thresholds are lab numbers: 25 KB is nothing on a real network, where backups, software updates and video calls move gigabytes, so a real rule needs a baseline per host (Lesson 15.2) and usually an allowlist of known upload destinations. The endpoint gives a second signal that doesn't depend on volume: an `Invoke-WebRequest` user agent and Sysmon network events from `powershell.exe` to an address that isn't one of yours.
+One line out of 133 connections: everything else in the capture was the VM's own background traffic, multicast name lookups and DHCP, none of it over 3,000 bytes. `max(back, 1)` avoids dividing by zero for one-way flows. The thresholds are lab numbers: 25 KB is nothing on a real network, where backups, software updates and video calls move gigabytes, so a real rule needs a baseline per host ([Baselines, anomalies and measurement](lesson:baselines)) and usually an allowlist of known upload destinations. The endpoint gives a second signal that doesn't depend on volume: an `Invoke-WebRequest` user agent and Sysmon network events from `powershell.exe` to an address that isn't one of yours.
 
 ### The control: default-deny outbound
 
@@ -245,7 +245,7 @@ Before the change, all three profiles showed `DefaultOutboundAction` `NotConfigu
 
 ### Worked example: the transfer again, and what else it blocked
 
-jlee runs the same T1030 test against the same staged zip:
+Jordan runs the same T1030 test against the same staged zip:
 
 **Windows PowerShell**
 
@@ -287,7 +287,7 @@ The same log held one more drop, 30 seconds before the test:
 2026-11-26 18:13:15 DROP TCP 192.168.56.109 192.168.56.106 60685 1514 0 - 0 0 0 - - - SEND 3836
 ```
 
-`192.168.56.106` port 1514 is the Wazuh server from Lesson 14.3, and port 1514 is the one its agents send events on. The egress policy cut the VM's log feed to the SIEM the moment it was applied, and nothing on the screen said so. A default-deny outbound policy that is missing an allow rule for your own monitoring blinds the SOC it was meant to help. Build the allow list from what the machine really sends (the firewall log in allow mode, or a few days of `conn.log`), and test that the SIEM still receives events after the change.
+`192.168.56.106` port 1514 is the Wazuh server from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), and port 1514 is the one its agents send events on. The egress policy cut the VM's log feed to the SIEM the moment it was applied, and nothing on the screen said so. A default-deny outbound policy that is missing an allow rule for your own monitoring blinds the SOC it was meant to help. Build the allow list from what the machine really sends (the firewall log in allow mode, or a few days of `conn.log`), and test that the SIEM still receives events after the change.
 
 The picture sums up where each stage left a record, before and after the policy.
 
@@ -315,7 +315,7 @@ The cleanup ran the staging test's cleanup command and restored both VMs to thei
 
 ## Try it
 
-This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from Lesson 12.5) and `awk` in `~/mClab/exfil`, on records copied from this lesson's run plus a few made-up ones. Part 3 is optional and needs two lab VMs.
+This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from [Malware types](lesson:malware-types)) and `awk` in `~/mClab/exfil`, on records copied from this lesson's run plus a few made-up ones. Part 3 is optional and needs two lab VMs.
 
 **Part 1: Uploads per destination, with the user agent**
 

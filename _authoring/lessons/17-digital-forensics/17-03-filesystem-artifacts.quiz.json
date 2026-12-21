@@ -54,7 +54,7 @@
     "Deleted-file recovery limits": [
       {
         "type": "choice",
-        "prompt": "Inode 18 still exists with a deletion time. Why can't jlee follow it to the archive's data?",
+        "prompt": "Inode 18 still exists with a deletion time. Why can't `jlee` follow it to the archive's data?",
         "options": [
           "ext4 wiped the inode's block map when it finished the delete",
           "The inode was reused by the timeline tool when it ran",
@@ -123,7 +123,7 @@
           "380,000,000"
         ],
         "answer": 0,
-        "explanation": "e27f6600 is 3,800,000,000; divided by four, 950,000,000, the .950 in the timeline."
+        "explanation": "`e27f6600` is 3,800,000,000; divided by four, 950,000,000, the .950 in the timeline."
       },
       {
         "type": "choice",
@@ -149,7 +149,7 @@
           "All three files"
         ],
         "answer": 1,
-        "explanation": "touch -d without a fraction leaves zeros."
+        "explanation": "The command `touch -d` without a fraction leaves zeros."
       },
       {
         "type": "choice",
@@ -240,7 +240,7 @@
           "About a minute"
         ],
         "answer": 2,
-        "explanation": "cleanup.sh was read at 11:53:02.590; exports changed at 11:53:02.611."
+        "explanation": "The script `cleanup.sh` was read at 11:53:02.590; exports changed at 11:53:02.611."
       },
       {
         "type": "self",

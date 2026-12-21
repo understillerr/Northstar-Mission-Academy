@@ -12,7 +12,7 @@
           "Asks the user"
         ],
         "answer": 0,
-        "explanation": "paramiko's help: a policy for automatically rejecting the unknown hostname and key."
+        "explanation": "`paramiko`'s help: a policy for automatically rejecting the unknown hostname and key."
       },
       {
         "type": "choice",
@@ -24,7 +24,7 @@
           "To allow password logins"
         ],
         "answer": 1,
-        "explanation": "connect otherwise also tries an agent and every id_* key in ~/.ssh."
+        "explanation": "`connect` otherwise also tries an agent and every id_* key in ~/.ssh."
       },
       {
         "type": "choice",
@@ -40,7 +40,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What did the app log as the source of the tunnelled request?",
+        "prompt": "What did the app log as the source of the tunneled request?",
         "options": [
           "10.66.50.10",
           "10.66.50.20",
@@ -48,7 +48,7 @@
           "127.0.0.1"
         ],
         "answer": 3,
-        "explanation": "sshd made the last hop from the server itself."
+        "explanation": "The command `sshd` made the last hop from the server itself."
       },
       {
         "type": "fill",
@@ -104,7 +104,7 @@
           "python-requests/2.34.2",
           "python-requests"
         ],
-        "explanation": "requests.utils.default_user_agent() returned it, and the app logged it."
+        "explanation": "`requests.utils.default_user_agent()` returned it, and the app logged it."
       }
     ],
     "Testing folders and sign-ins": [
@@ -118,7 +118,7 @@
           "/backup/"
         ],
         "answer": 3,
-        "explanation": "/backup/ answered 200 and appears in no page."
+        "explanation": "`/backup/` answered 200 and appears in no page."
       },
       {
         "type": "choice",
@@ -163,7 +163,7 @@
           "1",
           "one"
         ],
-        "explanation": "time.sleep(1): one request a second."
+        "explanation": "`time.sleep(1)`: one request a second."
       }
     ],
     "A Volatility 3 plugin": [
@@ -210,7 +210,7 @@
           "-p",
           "--plugin-dirs"
         ],
-        "explanation": "vol -h: -p PLUGIN_DIRS, a semicolon-separated list of paths."
+        "explanation": "`vol -h`: -p PLUGIN_DIRS, a semicolon-separated list of paths."
       }
     ]
   },
@@ -220,7 +220,7 @@
         "type": "self",
         "prompt": "How many requests carried python-requests, and how many records did the plugin count, all and unlinked?",
         "expected": "19 python-requests and 7 from the crawler; 7 records, 2 unlinked.",
-        "explanation": "fetch.py twice, 10 folder tries, 6 sign-in tries and the owner."
+        "explanation": "The script `fetch.py` twice, 10 folder tries, 6 sign-in tries and the owner."
       }
     ],
     "Part 2: Spraying instead of guessing": [
@@ -236,7 +236,7 @@
         "type": "self",
         "prompt": "What could m22ssh still do after PermitOpen refused the forward?",
         "expected": "Run its own forwarder from its shell; take the shell away to close it.",
-        "explanation": "sshd_config(5): forwarding limits mean little while users have shell access."
+        "explanation": "`sshd_config(5)`: forwarding limits mean little while users have shell access."
       }
     ]
   }

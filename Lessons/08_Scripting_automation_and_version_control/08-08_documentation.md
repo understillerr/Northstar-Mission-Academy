@@ -1,6 +1,6 @@
 # Lesson 8.8: Documentation and reproducibility
 
-Module 8: Scripting, automation and version control · about 80 minutes · status: published · facts checked 2026-10-30
+Module 8: Scripting, automation and version control · about 80 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -34,7 +34,7 @@ This lesson builds on these:
 
 ### The problem
 
-The tool is Lesson 8.3's `failed_logins.py`, unchanged, with the `logparse.py` module it imports. This block makes the lesson folder, `~/m8lab/documentation`, and the tool's own folder, `failed-logins`, inside it, and creates both files there:
+The tool is [Working with data: CSV, JSON, regex and SQL](08-03_data-formats.md) (Lesson 8.3)'s `failed_logins.py`, unchanged, with the `logparse.py` module it imports. This block makes the lesson folder, `~/m8lab/documentation`, and the tool's own folder, `failed-logins`, inside it, and creates both files there:
 
 **Linux**
 
@@ -556,7 +556,7 @@ If it differs: Part 1 wrote a fixed file, so your two checksums should match the
 
 **Part 3: Write the README**
 
-Purpose: practise every section a security tool's README needs, including scope, data handling and limitations.
+Purpose: practice every section a security tool's README needs, including scope, data handling and limitations.
 
 Do: this block writes `README.md` in pieces. `cat > README.md` starts the file; `cat >> README.md` and `printf ... >> README.md` add to its end (`>>` appends, while `>` would wipe what's there). Each `printf '    %s\n\n' "$(...)"` runs the command inside `$( )` (command substitution, from [Bash scripting](08-02_bash-scripting.md) (Lesson 8.2)), puts its output where `%s` is, indents it four spaces and ends with a blank line (each `\n` ends a line), so Markdown shows it as code. That puts your real version line and your real example output into the README instead of something you retyped.
 

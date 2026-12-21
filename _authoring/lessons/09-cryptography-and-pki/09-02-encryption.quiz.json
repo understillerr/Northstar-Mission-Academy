@@ -240,7 +240,7 @@
       },
       {
         "type": "choice",
-        "prompt": "openssl prints an error instead of hex lines. What's the likely cause?",
+        "prompt": "The command `openssl` prints an error instead of hex lines. What's the likely cause?",
         "options": [
           "The key file holds 65 bytes, not 64",
           "An order isn't exactly 16 characters, trailing space included",
@@ -254,7 +254,7 @@
     "Part 3: Hybrid encryption for an imaginary partner": [
       {
         "type": "fill",
-        "prompt": "evidence.txt is 3,893 bytes. How many bytes is evidence.enc?",
+        "prompt": "The file `evidence.txt` is 3,893 bytes. How many bytes is evidence.enc?",
         "accepted": [
           "3920",
           "3,920"
@@ -277,11 +277,11 @@
           "identical",
           "It prints identical"
         ],
-        "explanation": "cmp printed nothing and exited 0: the decrypted file is byte for byte the original."
+        "explanation": "The command `cmp` printed nothing and exited 0: the decrypted file is byte for byte the original."
       },
       {
         "type": "choice",
-        "prompt": "pkeyutl says data too large for key size. What happened?",
+        "prompt": "The command `pkeyutl` says data too large for key size. What happened?",
         "options": [
           "You passed the big file, not sess.key, to pkeyutl",
           "The partner key is 2048 bits, not 3072 bits",
@@ -293,7 +293,7 @@
       },
       {
         "type": "choice",
-        "prompt": "openssl enc -d prints bad decrypt. What do you check?",
+        "prompt": "The command `openssl enc -d` prints bad decrypt. What do you check?",
         "options": [
           "That evidence.txt is still over 1 KB and holds the numbers 1 to 1000",
           "That you used partner.key and sess.key.enc, and both enc lines have -pbkdf2",
@@ -319,7 +319,7 @@
         "prompt": "What does nonce.py print when decrypting with the same nonce?",
         "options": [
           "InvalidTag, because nonces must differ",
-          "b'vault code for jlee is 4417-22'",
+          "b'vault code for `jlee` is 4417-22'",
           "Meaningless bytes, as in Part 5",
           "b'Q4 findings: 3 hosts flagged'"
         ],
@@ -365,7 +365,7 @@
         "type": "fill",
         "prompt": "What does the first xorpair.py run print?",
         "accepted": [
-          "b'vault code for jlee is 4417-22'",
+          "b'vault code for `jlee` is 4417-22'",
           "vault code for jlee is 4417-22"
         ],
         "explanation": "With the same key and IV, XORing the two ciphertexts cancels the keystream."
@@ -409,14 +409,14 @@
           "342",
           "342 bytes"
         ],
-        "explanation": "pkeyutl refuses anything larger."
+        "explanation": "The command `pkeyutl` refuses anything larger."
       }
     ],
     "Part 7: CryptoHack's XOR challenges": [
       {
         "type": "self",
         "prompt": "In Part 5, what played the part of the repeated key that XOR Properties cancels?",
-        "expected": "The reused keystream: XORing the two ciphertexts cancelled it and left the two plaintexts XORed together.",
+        "expected": "The reused keystream: XORing the two ciphertexts canceled it and left the two plaintexts XORed together.",
         "explanation": "A ^ A = 0, so anything used twice under XOR cancels."
       }
     ]

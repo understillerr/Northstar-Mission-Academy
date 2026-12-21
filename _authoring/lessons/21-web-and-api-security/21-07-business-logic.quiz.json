@@ -4,7 +4,7 @@
     "Business logic and races": [
       {
         "type": "choice",
-        "prompt": "mpatel's minus 300 gift passed version 1's check. Which assumption did the code never enforce?",
+        "prompt": "Maya's (`mpatel`) minus 300 gift passed version 1's check. Which assumption did the code never enforce?",
         "options": [
           "That the amount is positive",
           "That the giver is signed in",
@@ -28,7 +28,7 @@
       },
       {
         "type": "choice",
-        "prompt": "In the version 1 race, why did tgray's stored total end at 100?",
+        "prompt": "In the version 1 race, why did `tgray`'s stored total end at 100?",
         "options": [
           "The database rejected nine of the ten writes",
           "Each request read 0 and wrote its own 0 + 100",
@@ -56,10 +56,10 @@
     "Part 1: Scope and self-transfer on version 2": [
       {
         "type": "choice",
-        "prompt": "What happens to the gift to tgray?",
+        "prompt": "What happens to the gift to `tgray`?",
         "options": [
-          "Moved 50 rows to tgray",
-          "Refused: tgray is in another group",
+          "Moved 50 rows to `tgray`",
+          "Refused: `tgray` is in another group",
           "Refused: the amount is negative",
           "Moved, then reversed later"
         ],
@@ -73,7 +73,7 @@
           "Moved 50 rows to herself",
           "Allowed, but logged as a warning",
           "Ignored with no output at all",
-          "Refused, like the gift to tgray"
+          "Refused, like the gift to `tgray`"
         ],
         "answer": 3,
         "explanation": "Giving to yourself is meaningless."
@@ -83,7 +83,7 @@
         "prompt": "A moved 50 rows line appears. What's wrong?",
         "options": [
           "The app ran as v1",
-          "tgray joined polar",
+          "Theo joined polar",
           "The port was busy",
           "race.py was used"
         ],
@@ -102,7 +102,7 @@
           "20 exported, 0 refused, 25 rows"
         ],
         "answer": 2,
-        "explanation": "dana=500/500."
+        "explanation": "`dana=500/500`."
       },
       {
         "type": "choice",
@@ -171,7 +171,7 @@
         "options": [
           "The race didn't start",
           "The app ran as v2",
-          "tgray hit the limit early",
+          "Theo hit the limit early",
           "race.py timed out"
         ],
         "answer": 1,
@@ -206,14 +206,14 @@
       {
         "type": "self",
         "prompt": "Write your finding.",
-        "expected": "Title: Export allowance can be exceeded with simultaneous requests (CWE-367, time-of-check to time-of-use race). Affected request: POST /export?rows=100 on the allowance service, version 1. Steps: start version 1, send ten simultaneous 100-row export requests as tgray with race.py, then read the allowance. Evidence: the two lines of evidence-v1.txt: ten exports succeeded, 1,000 rows went out, and the stored total says 100 of 500. Impact: any researcher can export several times the daily allowance, and the record understates what left. Fix: reserve the rows with one atomic conditional update (UPDATE ... SET used = used + ? WHERE ... AND used + ? <= lim) and refuse when the row count is 0, before writing the export file. Retest: rerun the ten simultaneous exports; expect exactly five exported, five refused and a stored total of 500.",
+        "expected": "Title: Export allowance can be exceeded with simultaneous requests (CWE-367, time-of-check to time-of-use race). Affected request: POST /export?rows=100 on the allowance service, version 1. Steps: start version 1, send ten simultaneous 100-row export requests as `tgray` with race.py, then read the allowance. Evidence: the two lines of evidence-v1.txt: ten exports succeeded, 1,000 rows went out, and the stored total says 100 of 500. Impact: any researcher can export several times the daily allowance, and the record understates what left. Fix: reserve the rows with one atomic conditional update (UPDATE ... SET used = used + ? WHERE ... AND used + ? <= lim) and refuse when the row count is 0, before writing the export file. Retest: rerun the ten simultaneous exports; expect exactly five exported, five refused and a stored total of 500.",
         "explanation": "Title, request, steps, both evidence lines, impact, fix, retest."
       }
     ],
     "Part 6: Questions for the rule's owner": [
       {
         "type": "choice",
-        "prompt": "Which is a question for dana, not the developer?",
+        "prompt": "Which is a question for `dana`, not the developer?",
         "options": [
           "Should the check use a lock?",
           "Is SQLite fast enough here?",

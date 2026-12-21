@@ -45,7 +45,7 @@
           "Through the server log"
         ],
         "answer": 0,
-        "explanation": "json_extract quoted its bad path, the token, in an error the found catalog displayed."
+        "explanation": "`json_extract` quoted its bad path, the token, in an error the found catalog displayed."
       }
     ],
     "Blind injection by answers and by time": [

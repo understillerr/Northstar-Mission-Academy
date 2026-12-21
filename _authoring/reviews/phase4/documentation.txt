@@ -19,6 +19,8 @@ SOURCES:
 - coreutils 9.4 in Ubuntu 24.04: WSL image manifest and wc --version in WSL2; 8.32 in jammy: https://packages.ubuntu.com/jammy/coreutils; busybox 1.36.1 in noble: https://packages.ubuntu.com/noble/busybox
 - Mission: OpenSSH 9.8 split the server into sshd and sshd-session: https://www.openssh.org/txt/release-9.8; random module algorithms may change across Python versions, only random() is guaranteed: https://docs.python.org/3/library/random.html; Killercoda pricing: https://killercoda.com/pricing
 FOR OWNER: none
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-11-20
+OWNER: yes 2026-12-21

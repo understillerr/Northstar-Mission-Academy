@@ -12,7 +12,7 @@
      "manage.py makemigrations"
     ],
     "answer": 1,
-    "explanation": "startapp creates an app; startproject creates the project's settings and URL table."
+    "explanation": "The command `startapp` creates an app; startproject creates the project's settings and URL table."
    },
    {
     "type": "choice",
@@ -24,7 +24,7 @@
      "sqlmigrate on its own"
     ],
     "answer": 0,
-    "explanation": "makemigrations writes the migration file; migrate applies it."
+    "explanation": "The command `makemigrations` writes the migration file; migrate applies it."
    },
    {
     "type": "fill",
@@ -98,7 +98,7 @@
   "Per-user data, tested": [
    {
     "type": "choice",
-    "prompt": "Which query lets mpatel load only her own note 3?",
+    "prompt": "Which query lets `mpatel` load only her own note 3?",
     "options": [
      "get_object_or_404(Note, pk=3, owner=request.user)",
      "Note.objects.get(pk=3)",
@@ -110,10 +110,10 @@
    },
    {
     "type": "choice",
-    "prompt": "mpatel posts a new note with owner=1 added. Who owns it?",
+    "prompt": "Maya (`mpatel`) posts a new note with owner=1 added. Who owns it?",
     "options": [
-     "mpatel, from the session",
-     "dana, user 1",
+     "Maya, from the session",
+     "Dana, user 1",
      "Nobody: the post fails",
      "The first user created"
     ],
@@ -134,7 +134,7 @@
    },
    {
     "type": "fill",
-    "prompt": "What status does mpatel get for dana's note 1?",
+    "prompt": "What status does `mpatel` get for `dana`'s note 1?",
     "accepted": [
      "404",
      "404 Not Found"
@@ -179,7 +179,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Was tgray still signed in afterwards?",
+    "prompt": "Was `tgray` still signed in afterward?",
     "options": [
      "Yes, the list returned 200",
      "No, the list redirected",

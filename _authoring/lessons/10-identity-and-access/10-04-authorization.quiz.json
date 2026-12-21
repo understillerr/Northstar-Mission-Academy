@@ -16,11 +16,11 @@
       },
       {
         "type": "choice",
-        "prompt": "jdoe is denied user:manage at 23:00 from the internal network, though RBAC said yes. What overrode it?",
+        "prompt": "Joe (`jdoe`) is denied user:manage at 23:00 from the internal network, though RBAC said yes. What overrode it?",
         "options": [
           "A role that lacks user:manage (RBAC)",
           "An attribute-based rule on the hour (ABAC)",
-          "A separation-of-duties check on jdoe",
+          "A separation-of-duties check on `jdoe`",
           "An emergency grant that had expired"
         ],
         "answer": 1,
@@ -156,10 +156,10 @@
         "type": "choice",
         "prompt": "Who can approve payments after the change?",
         "options": [
-          "jdoe and jlee",
-          "jlee and mchen",
+          "`jdoe` and `jlee`",
+          "`jlee` and `mchen`",
           "Nobody yet",
-          "jdoe only"
+          "Joe only"
         ],
         "answer": 3,
         "explanation": "One role change, no per-user grant."
@@ -178,12 +178,12 @@
       },
       {
         "type": "choice",
-        "prompt": "jdoe shows False. What do you check?",
+        "prompt": "Joe (`jdoe`) shows False. What do you check?",
         "options": [
           "That both assignment lines are in the file",
           "That you're in ~/m10lab/authorization",
           "That abac.py is in the folder",
-          "That jdoe holds the admin role"
+          "That `jdoe` holds the admin role"
         ],
         "answer": 0,
         "explanation": "A missing authz.py gives ModuleNotFoundError instead."
@@ -194,10 +194,10 @@
         "type": "fill",
         "prompt": "Which user does perms.py flag with SOD CONFLICT?",
         "accepted": [
-          "jdoe",
-          "jdoe only"
+          "`jdoe`",
+          "Joe only"
         ],
-        "explanation": "admin plus finance gives one person both user:manage and payment:approve."
+        "explanation": "Admin plus finance gives one person both user:manage and payment:approve."
       },
       {
         "type": "choice",
@@ -225,7 +225,7 @@
       },
       {
         "type": "choice",
-        "prompt": "jdoe's line lacks payment:approve. Why?",
+        "prompt": "Joe's (`jdoe`) line lacks payment:approve. Why?",
         "options": [
           "The finance lines didn't run",
           "authz.py differs from the example",
@@ -321,7 +321,7 @@
     "Part 5: require a second person and end the grant early": [
       {
         "type": "choice",
-        "prompt": "What happens when jlee approves her own grant?",
+        "prompt": "What happens when `jlee` approves their own grant?",
         "options": [
           "A break_glass_granted record and True",
           "A break_glass_refused record and False",
@@ -344,7 +344,7 @@
         "type": "choice",
         "prompt": "What does GRANTS.pop(user, None) do?",
         "options": [
-          "Removes jlee's grant and returns it, or None",
+          "Removes `jlee`'s grant and returns it, or None",
           "Adds a new empty grant for the user",
           "Checks whether the grant has expired",
           "Raises KeyError if there's no grant"
@@ -370,29 +370,29 @@
         "type": "choice",
         "prompt": "What gap did the Part 5 rule leave?",
         "options": [
-          "It allowed jlee to approve herself",
+          "It allowed `jlee` to approve their own grant",
           "It never wrote an approval record",
           "It let grants last past one hour",
           "It never checked who the approver was"
         ],
         "answer": 3,
-        "explanation": "approver=\"mchen\" or \"nobody\" would pass."
+        "explanation": "`approver=\"mchen\"` or `approver=\"nobody\"` would pass."
       },
       {
         "type": "choice",
         "prompt": "Which approver opens the grant?",
         "options": [
-          "jdoe",
-          "mchen",
+          "`jdoe`",
+          "`mchen`",
           "nobody",
-          "jlee"
+          "`jlee`"
         ],
         "answer": 0,
         "explanation": "Only another user who holds the permission being granted."
       },
       {
         "type": "choice",
-        "prompt": "Why is mchen refused as an approver?",
+        "prompt": "Why is `mchen` refused as an approver?",
         "options": [
           "Not a provisioned user at all",
           "The same person as the requester",
@@ -400,19 +400,19 @@
           "Approved too late in the hour"
         ],
         "answer": 2,
-        "explanation": "nobody is refused as an unknown user, by deny by default."
+        "explanation": "`nobody` is refused as an unknown user, by deny by default."
       },
       {
         "type": "choice",
-        "prompt": "mchen is approved. What do you check?",
+        "prompt": "Mei (`mchen`) is approved. What do you check?",
         "options": [
           "The not rbac_allows(approver, perm) condition",
-          "That authz.py gives jdoe the admin role",
+          "That authz.py gives `jdoe` the admin role",
           "That the approver isn't None",
           "That the grant ends at the hour"
         ],
         "answer": 0,
-        "explanation": "A refused jdoe would point at authz.py."
+        "explanation": "A refused `jdoe` would point at authz.py."
       }
     ],
     "Part 7: think about the alert": [

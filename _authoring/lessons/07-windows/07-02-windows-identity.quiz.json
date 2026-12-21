@@ -4,7 +4,7 @@
     "Users, groups and SIDs": [
       {
         "type": "choice",
-        "prompt": "Two Northstar laptops each have a local account named dana. Do they have the same SID?",
+        "prompt": "Two Northstar laptops each have a local account named `dana`. Do they have the same SID?",
         "options": [
           "Yes; the same name on the same Windows build gives the same SID",
           "Yes, if both accounts happen to get the same RID",
@@ -63,7 +63,7 @@
       },
       {
         "type": "choice",
-        "prompt": "whoami /priv lists SeBackupPrivilege as Disabled. Can a program running with this token use it?",
+        "prompt": "The command `whoami /priv` lists SeBackupPrivilege as Disabled. Can a program running with this token use it?",
         "options": [
           "No; a Disabled privilege can never be used",
           "Only after the user signs out and back in",
@@ -93,7 +93,7 @@
           "type 3",
           "logon type 3"
         ],
-        "explanation": "Lesson 7.5 shows how sign-in types appear in the logs."
+        "explanation": "The lesson \"Windows logging and Sysmon\" shows how sign-in types appear in the logs."
       }
     ]
   },
@@ -249,7 +249,7 @@
       },
       {
         "type": "choice",
-        "prompt": "whoami /user shows a different name and SID in the elevated window. Why?",
+        "prompt": "The command `whoami /user` shows a different name and SID in the elevated window. Why?",
         "options": [
           "Administrator protection is on; a hidden system-managed account holds it",
           "You opened Command Prompt instead of PowerShell by mistake",

@@ -8,7 +8,7 @@ concepts:
   - The CPU, registers and instruction sets
   - Memory, storage and caches
 minutes: 65
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -281,52 +281,73 @@ This exercise takes about 30 minutes. Use your WSL2 terminal, your own Linux mac
 
 **Part 1: Identify the processor.**
 
-- **Purpose:** practise reading the instruction set, byte order and CPU counts from `lscpu`.
-- **Do:** run the long `lscpu | grep -E ...` command from the first worked example, copied exactly. Then run `lscpu | grep 'Model name'`. Write down Architecture, Byte Order, CPU(s), Thread(s) per core, Core(s) per socket, Socket(s) and Model name. Add one sentence saying why a program built for a different instruction set would not run on this machine.
-- **Expected:** Architecture reads `x86_64` on an Intel or AMD machine and `aarch64` on an ARM64 one. Sockets times cores per socket times threads per core equals CPU(s).
-- **If it differs:** if the multiplication doesn't match, look for a Hypervisor vendor line. Inside a VM the manual warns these counts can be wrong, so record what you see and say it came from a guest. If `lscpu` isn't available in a browser terminal, use the lesson's output.
+Purpose: practice reading the instruction set, byte order and CPU counts from `lscpu`.
+
+Do: run the long `lscpu | grep -E ...` command from the first worked example, copied exactly. Then run `lscpu | grep 'Model name'`. Write down Architecture, Byte Order, CPU(s), Thread(s) per core, Core(s) per socket, Socket(s) and Model name. Add one sentence saying why a program built for a different instruction set would not run on this machine.
+
+Expected: Architecture reads `x86_64` on an Intel or AMD machine and `aarch64` on an ARM64 one. Sockets times cores per socket times threads per core equals CPU(s).
+
+If it differs: if the multiplication doesn't match, look for a Hypervisor vendor line. Inside a VM the manual warns these counts can be wrong, so record what you see and say it came from a guest. If `lscpu` isn't available in a browser terminal, use the lesson's output.
 
 **Part 2: Decide whether you're looking at real hardware.**
 
-- **Purpose:** know whether your numbers describe a physical machine or a guest.
-- **Do:** in the part 1 output, look for the lines Hypervisor vendor and Virtualization type.
-- **Expected:** WSL2 shows `Hypervisor vendor: Microsoft`. Another kind of VM shows its own vendor name. A physical machine has no Hypervisor vendor line.
-- **If it differs:** a browser terminal may be a container, not a VM, and can show the provider's hardware with or without that line. Write down what kind of environment you ran in and treat the numbers as the provider's, not yours.
+Purpose: know whether your numbers describe a physical machine or a guest.
+
+Do: in the part 1 output, look for the lines Hypervisor vendor and Virtualization type.
+
+Expected: WSL2 shows `Hypervisor vendor: Microsoft`. Another kind of VM shows its own vendor name. A physical machine has no Hypervisor vendor line.
+
+If it differs: a browser terminal may be a container, not a VM, and can show the provider's hardware with or without that line. Write down what kind of environment you ran in and treat the numbers as the provider's, not yours.
 
 **Part 3: Work out your cache sizes per core.**
 
-- **Purpose:** practise the memory hierarchy and the totals that `lscpu` prints.
-- **Do:** take the L1d, L1i, L2 and L3 lines from part 1. Divide each size by its number of instances. Then run `getconf LEVEL1_DCACHE_LINESIZE`.
-- **Expected:** on the lab machine, 256 KiB over 8 instances is 32 KiB of L1d per core, 2 MiB over 8 is 256 KiB of L2 per core, and one 16 MiB L3. Each level is larger than the one before it. The lab machine's cache line size is 64 bytes.
-- **If it differs:** some VMs and browser terminals report no cache lines, or `getconf` prints 0 or nothing. Write "not reported". Don't guess a value.
+Purpose: practice the memory hierarchy and the totals that `lscpu` prints.
+
+Do: take the L1d, L1i, L2 and L3 lines from part 1. Divide each size by its number of instances. Then run `getconf LEVEL1_DCACHE_LINESIZE`.
+
+Expected: on the lab machine, 256 KiB over 8 instances is 32 KiB of L1d per core, 2 MiB over 8 is 256 KiB of L2 per core, and one 16 MiB L3. Each level is larger than the one before it. The lab machine's cache line size is 64 bytes.
+
+If it differs: some VMs and browser terminals report no cache lines, or `getconf` prints 0 or nothing. Write "not reported". Don't guess a value.
 
 **Part 4: Check the Meltdown and Spectre status.**
 
-- **Purpose:** find the kernel's status for the 2018 flaws on a machine and say what it means.
-- **Do:** run `lscpu | grep -E '^Vulnerability (Meltdown|Spectre)'`. Then run `cat /sys/devices/system/cpu/vulnerabilities/meltdown` (`cat` prints a file's contents). Last, read every Vulnerability line from part 1 and list any that contain "Vulnerable" or "Unknown".
-- **Expected:** three lines: Meltdown, Spectre v1 and Spectre v2. Each should read "Not affected" or start with "Mitigation". The file holds the same status as the Meltdown line, because `lscpu` reads these files. Where a file says "Mitigation:" with a colon, `lscpu` prints "Mitigation;".
-- **If it differs:** a line that says "Vulnerable" is a finding to record. In WSL2 or another VM, "Unknown" lines and a "Vulnerable ... SMT Host state unknown" line are common: record them and follow up on the host. If there are no Vulnerability lines or the folder is missing, write "status not reported". That is not the same as "not vulnerable".
+Purpose: find the kernel's status for the 2018 flaws on a machine and say what it means.
+
+Do: run `lscpu | grep -E '^Vulnerability (Meltdown|Spectre)'`. Then run `cat /sys/devices/system/cpu/vulnerabilities/meltdown` (`cat` prints a file's contents). Last, read every Vulnerability line from part 1 and list any that contain "Vulnerable" or "Unknown".
+
+Expected: three lines: Meltdown, Spectre v1 and Spectre v2. Each should read "Not affected" or start with "Mitigation". The file holds the same status as the Meltdown line, because `lscpu` reads these files. Where a file says "Mitigation:" with a colon, `lscpu` prints "Mitigation;".
+
+If it differs: a line that says "Vulnerable" is a finding to record. In WSL2 or another VM, "Unknown" lines and a "Vulnerable ... SMT Host state unknown" line are common: record them and follow up on the host. If there are no Vulnerability lines or the folder is missing, write "status not reported". That is not the same as "not vulnerable".
 
 **Part 5: Measure RAM and swap.**
 
-- **Purpose:** compare RAM with the cache layer above it in the hierarchy.
-- **Do:** run `free -h`. Write down the total on the Mem row and the total on the Swap row. Convert the RAM total to MiB (multiply GiB by 1,024) and divide it by your L3 size in MiB.
-- **Expected:** on the lab machine, 15 GiB is 15,360 MiB, and 15,360 divided by 16 is 960. Your ratio will usually be in the hundreds or thousands.
-- **If it differs:** a Swap total of `0B` means the system has no swap. A Mem total shown in Mi is already in MiB. In WSL2 the total is the VM's share, about half of the PC's RAM by default, so it won't match what Windows reports.
+Purpose: compare RAM with the cache layer above it in the hierarchy.
+
+Do: run `free -h`. Write down the total on the Mem row and the total on the Swap row. Convert the RAM total to MiB (multiply GiB by 1,024) and divide it by your L3 size in MiB.
+
+Expected: on the lab machine, 15 GiB is 15,360 MiB, and 15,360 divided by 16 is 960. Your ratio will usually be in the hundreds or thousands.
+
+If it differs: a Swap total of `0B` means the system has no swap. A Mem total shown in Mi is already in MiB. In WSL2 the total is the VM's share, about half of the PC's RAM by default, so it won't match what Windows reports.
 
 **Part 6: Find the storage behind `/`.**
 
-- **Purpose:** connect the storage layer to a real device and see the difference between a disk's size and the space in use.
-- **Do:** run `lsblk -i -o NAME,SIZE,RO,TYPE,MOUNTPOINTS` and find the row that has `/` alone under MOUNTPOINTS. Then run `df -h /`, which reports the space on the filesystem that holds `/`.
-- **Expected:** one `lsblk` row, a disk or a partition, with `/`. `df -h /` prints one row with the size, the space used, the space available and the percentage used. In WSL2 the `lsblk` size is the virtual disk's maximum, and the `df` used figure is what you have actually stored.
-- **If it differs:** in a container or browser terminal `lsblk` may show no row with `/`. Use the `df -h /` row and note that the device wasn't visible.
+Purpose: connect the storage layer to a real device and see the difference between a disk's size and the space in use.
+
+Do: run `lsblk -i -o NAME,SIZE,RO,TYPE,MOUNTPOINTS` and find the row that has `/` alone under MOUNTPOINTS. Then run `df -h /`, which reports the space on the filesystem that holds `/`.
+
+Expected: one `lsblk` row, a disk or a partition, with `/`. `df -h /` prints one row with the size, the space used, the space available and the percentage used. In WSL2 the `lsblk` size is the virtual disk's maximum, and the `df` used figure is what you have actually stored.
+
+If it differs: in a container or browser terminal `lsblk` may show no row with `/`. Use the `df -h /` row and note that the device wasn't visible.
 
 **Part 7: Trace a secret, then write the evidence note.**
 
-- **Purpose:** explain why RAM and caches matter for security, and record your findings the way a defender would.
-- **Do:** a Northstar researcher's laptop has an encrypted disk. For each state, write one sentence naming where the disk's key is and the main risk: (a) powered off since yesterday, (b) asleep with the lid closed, (c) running, with a `lscpu` line that says "Vulnerable". Then write a three-sentence evidence note: what you ran, where and when (with the time zone); what the Meltdown and Spectre lines said; and what you'd do next if any line said "Vulnerable".
-- **Expected:** your three sentences use the layer names from the memory hierarchy table. Your note states only what the output showed and keeps the next step separate.
-- **If it differs:** compare with the answers below. If your note says "the machine is safe", rewrite it: the output shows the kernel's reported status, which is an observation, not proof.
+Purpose: explain why RAM and caches matter for security, and record your findings the way a defender would.
+
+Do: a Northstar researcher's laptop has an encrypted disk. For each state, write one sentence naming where the disk's key is and the main risk: (a) powered off since yesterday, (b) asleep with the lid closed, (c) running, with a `lscpu` line that says "Vulnerable". Then write a three-sentence evidence note: what you ran, where and when (with the time zone); what the Meltdown and Spectre lines said; and what you'd do next if any line said "Vulnerable".
+
+Expected: your three sentences use the layer names from the memory hierarchy table. Your note states only what the output showed and keeps the next step separate.
+
+If it differs: compare with the answers below. If your note says "the machine is safe", rewrite it: the output shows the kernel's reported status, which is an observation, not proof.
 
 ## Summary
 

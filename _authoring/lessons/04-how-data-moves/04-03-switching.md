@@ -8,7 +8,7 @@ concepts:
   - Switching and VLANs
   - Loops and spanning tree
 minutes: 115
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -58,7 +58,7 @@ Two bits in the first byte change the meaning of the whole address:
 
 The address `ff:ff:ff:ff:ff:ff` is the **broadcast MAC address**: every device on the local network receives a frame sent to it.
 
-A MAC address only matters on the local network. When a router forwards a packet onward, it builds a new frame with new MAC addresses; the IP addresses stay the same. Lesson 4.5, Routing and translation, shows why.
+A MAC address only matters on the local network. When a router forwards a packet onward, it builds a new frame with new MAC addresses; the IP addresses stay the same. [Routing and translation](lesson:routing-and-nat), shows why.
 
 ### ARP
 
@@ -84,7 +84,7 @@ ND has the same weakness as ARP. RFC 4861 itself says securing Neighbor Discover
 
 You'll build a small Northstar office network: a virtual switch and three virtual hosts (a workstation, the DNS server and the router), each in its own **network namespace**, a separate copy of the Linux network stack that behaves like a separate machine. Here they're just a cheap way to get three hosts on one computer.
 
-This block makes the lesson folder and creates the lab script, `switch-lab.sh`. `mkdir -p` creates the folder, and `&&` runs `cd` only if `mkdir` succeeded. `cat > switch-lab.sh <<'SH'` is a here-document: every line up to the closing `SH` is written into the file, and the quotes around `SH` stop the shell changing anything on the way. Read the script before you run it:
+This block makes the lesson folder and creates the lab script, `switch-lab.sh`. Read the script before you run it; [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) covers the here-document, the `for` loops and the other shell syntax:
 
 **Linux**
 
@@ -120,7 +120,7 @@ ip -n rtr addr add 10.20.30.1/24 dev eth0
 SH
 ```
 
-Each host gets a virtual cable (a veth pair): one end is the host's `eth0`, the other plugs into the switch `br0`. Each MAC address is locally administered and ends in the host's IP address, so the output is easy to read. IPv6 stays off until the Neighbor Discovery step. Inside the script, `set -euo pipefail` stops it at the first error, each `for` loop repeats its lines once per item in its list, and `${h%%:*}` and `${h##*:}` split an item such as `ws:70` into the name before the colon and the number after it. Module 8 teaches Bash scripting properly.
+Each host gets a virtual cable (a veth pair): one end is the host's `eth0`, the other plugs into the switch `br0`. Each MAC address is locally administered and ends in the host's IP address, so the output is easy to read. IPv6 stays off until the Neighbor Discovery step. Inside the script, two pieces are new: `set -euo pipefail` stops it at the first error, and `${h%%:*}` and `${h##*:}` split an item such as `ws:70` into the name before the colon and the number after it.
 
 Network namespaces normally need root; the run line below avoids that. `unshare -r` starts a private user namespace where you're "root" only inside it (outside, the commands still run as you), `-n` and `-m` give it its own network and mounts, and the tmpfs on `/run` gives `ip netns` somewhere to keep the lab's names. When the command ends, the lab disappears: nothing to tear down, and you can run it again. So every step runs in the same command as `switch-lab.sh`, which rebuilds the lab in well under a second.
 
@@ -163,7 +163,7 @@ Reading it line by line:
 - The first `ip neigh show` printed nothing: the table started empty.
 - After the ping, the table has one entry: 10.20.30.1 lives at `02:00:00:00:30:01`. `lladdr` means link-layer address. `REACHABLE` means the kernel recently confirmed the router answers. While the kernel is still waiting for the first answer, the entry is `INCOMPLETE`. Entries move to `STALE` when they haven't been confirmed for a while; the next time one is used, it passes through `DELAY` and `PROBE` while the kernel checks it again. If nobody answers the checks, the entry becomes `FAILED`. The ip-neighbour(8) manual page lists these states.
 
-To see the conversation, read the capture (Lesson 4.6, Capturing and reading packets, teaches the tool properly). This needs no namespace or special rights. `-r` reads the file, `-e` prints MAC addresses, `-t` drops timestamps, `-nn` shows addresses and numbers instead of turning them into names, and `2>/dev/null` hides tcpdump's "reading from file" line. (`2>` sends error messages somewhere else, and `/dev/null` throws away whatever is sent to it. Later steps use `> /dev/null` the same way to hide ping's normal output, and `ping -q` keeps that output short.)
+To see the conversation, read the capture ([Capturing and reading packets](lesson:packet-capture), teaches the tool properly). This needs no namespace or special rights. `-r` reads the file, `-e` prints MAC addresses, `-t` drops timestamps, `-nn` shows addresses and numbers instead of turning them into names, and `2>/dev/null` hides tcpdump's "reading from file" line. (`2>` sends error messages somewhere else, and `/dev/null` throws away whatever is sent to it. Later steps use `> /dev/null` the same way to hide ping's normal output, and `ping -q` keeps that output short.)
 
 **Linux**
 
@@ -242,7 +242,7 @@ unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash swi
 10.20.30.1 dev eth0 lladdr 02:00:00:00:30:99 REACHABLE 
 ```
 
-The router's IP address now maps to a different MAC. Sometimes that's innocent. If nobody replaced the router, it's exactly what poisoning looks like. Defenders detect it by watching for these changes: `ip monitor neigh` prints every change to the table as it happens, and monitoring tools alert when the gateway's MAC changes. (The gateway is the router hosts send traffic to when it leaves the local network; Lesson 4.5 covers it.)
+The router's IP address now maps to a different MAC. Sometimes that's innocent. If nobody replaced the router, it's exactly what poisoning looks like. Defenders detect it by watching for these changes: `ip monitor neigh` prints every change to the table as it happens, and monitoring tools alert when the gateway's MAC changes. (The gateway is the router hosts send traffic to when it leaves the local network; [Routing and translation](lesson:routing-and-nat) covers it.)
 
 The prevention lives on the switch. **Dynamic ARP Inspection (DAI)**, as Cisco documents it, intercepts ARP packets on untrusted ports and drops any whose IP-to-MAC binding doesn't match a trusted database, usually the one the switch builds by watching DHCP, a feature called DHCP snooping. Other vendors use similar names, and DISA's switch guide requires both on user VLANs. You'll learn DHCP in Module 5.
 
@@ -451,7 +451,7 @@ Northstar's IT lead connects two switches with a second cable, so that if one ca
 
 Remember that switches flood broadcasts out of every port. With two cables between two switches, a single ARP request leaves switch A on both cables. Switch B floods each copy back out of every other port, including the other cable to switch A. Switch A does the same. The copies circle forever.
 
-Two things make this worse at the link layer. First, an Ethernet frame has no hop counter to make it expire. (IP packets do have one, the time to live, which Lesson 4.5 covers.) Second, each loop multiplies the copies, so the traffic grows until the links are full. This is a **broadcast storm**. The switches' forwarding tables also break: the same source MAC keeps arriving on different ports, so the table keeps rewriting where each host is. Availability fails for everyone.
+Two things make this worse at the link layer. First, an Ethernet frame has no hop counter to make it expire. (IP packets do have one, the time to live, which *Routing and translation* covers.) Second, each loop multiplies the copies, so the traffic grows until the links are full. This is a **broadcast storm**. The switches' forwarding tables also break: the same source MAC keeps arriving on different ports, so the table keeps rewriting where each host is. Availability fails for everyone.
 
 ### Spanning tree
 
@@ -584,7 +584,7 @@ If it differs: if a file is missing, check that you're in `~/m4lab/switching` (`
 
 **Part 2: Classify the frames.**
 
-Purpose: practise reading source and destination MACs and EtherTypes, and telling forwarding from flooding.
+Purpose: practice reading source and destination MACs and EtherTypes, and telling forwarding from flooding.
 
 Do: read the workstation's capture. For each frame, write the source MAC, the destination MAC and the EtherType, and say whether the switch forwarded it to one port or flooded it.
 
@@ -618,7 +618,7 @@ If it differs: if the router's capture holds all four frames, compare their dest
 
 **Part 4: Predict the forwarding table.**
 
-Purpose: practise how a switch learns from source addresses.
+Purpose: practice how a switch learns from source addresses.
 
 Do: before you open `try-fdb.txt`, write the entries you expect the switch's table to hold, using the port names `p-ws`, `p-dns` and `p-rtr`. Then compare:
 
@@ -635,7 +635,7 @@ If it differs: if an entry you predicted is missing, find a frame in Part 2 with
 
 **Part 5: Read the neighbor-table changes.**
 
-Purpose: practise reading neighbor states and linking them to frames.
+Purpose: practice reading neighbor states and linking them to frames.
 
 Do: read the monitor's file. What does it say happened to the workstation's neighbor entry for 10.20.30.65, and which frame in `try-ws.pcap` filled it in?
 
@@ -652,7 +652,7 @@ If it differs: if the file is empty, the monitor missed the change; run Part 1 a
 
 **Part 6: Decode two MAC addresses.**
 
-Purpose: practise reading the group and local bits.
+Purpose: practice reading the group and local bits.
 
 Do: a laptop's built-in card reports `a4:bb:6d:12:34:56`, and a frame arrives addressed to `01:00:5e:00:00:fb`. For each, is it locally administered, and is it multicast? Explain from the first byte.
 
@@ -686,7 +686,7 @@ If it differs: if nothing is printed, `trunk.pcap` is missing from this folder (
 
 **Part 8: Change the root bridge.**
 
-Purpose: practise predicting a spanning tree election from bridge IDs.
+Purpose: practice predicting a spanning tree election from bridge IDs.
 
 Do: this runs the spanning tree lab again, but sets `s2`'s bridge priority to 4096 before the ports settle. Before you run it, write down which bridge you expect to become root and which port you expect to block. Then run it and compare:
 
@@ -703,7 +703,7 @@ If it differs: if `b2` is still `blocking`, the bridges hadn't finished recalcul
 
 **Part 9: Match each attack to its defense.**
 
-Purpose: practise naming the switch defense for each layer 2 attack.
+Purpose: practice naming the switch defense for each layer 2 attack.
 
 Do: go back to the lobby laptop in "Why this matters". For each of its three tricks, name the attack, the switch feature or setting that stops it, and where it is configured (which ports or VLANs).
 
@@ -746,7 +746,7 @@ show vlan brief
 
 Write in your notes: why does the second ping to 192.168.10.13 fail although both PCs are still on the same subnet, and what would you need to add so the staff VLAN can reach the lab VLAN?
 
-Expected: the first ping to 192.168.10.13 gets four replies. `show vlan brief` lists VLAN 10, staff, with Fa0/1 and Fa0/2, and VLAN 20, lab, with Fa0/3 and Fa0/4. Afterwards PC0 still reaches 192.168.10.12, but the ping to 192.168.10.13 prints "Request timed out." four times. The MAC address table lists only VLAN 10 entries, on Fa0/1 and Fa0/2; your MAC addresses will differ.
+Expected: the first ping to 192.168.10.13 gets four replies. `show vlan brief` lists VLAN 10, staff, with Fa0/1 and Fa0/2, and VLAN 20, lab, with Fa0/3 and Fa0/4. Afterward PC0 still reaches 192.168.10.12, but the ping to 192.168.10.13 prints "Request timed out." four times. The MAC address table lists only VLAN 10 entries, on Fa0/1 and Fa0/2; your MAC addresses will differ.
 
 If it differs: if a ping fails before step 6, check that every link light is green and that the PC's address and mask are right (open IP Configuration again). If `show vlan brief` leaves a port in VLAN 1, select that port with `configure terminal` and `interface fastethernet0/3` (or the port you need) and type its two `switchport` lines again. Packet Tracer accepts typed commands; pasting with Ctrl+V into its CLI may do nothing.
 

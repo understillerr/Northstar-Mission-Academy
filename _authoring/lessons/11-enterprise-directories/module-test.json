@@ -81,11 +81,11 @@
     },
     {
       "type": "choice",
-      "prompt": "Why can't jlee edit the group list in their own TGT?",
+      "prompt": "Why can't `jlee` edit the group list in their own TGT?",
       "options": [
         "It's sealed with the krbtgt key, which only the KDC has",
-        "It's stored on the DC, never on jlee's machine",
-        "It's signed with jlee's password, which jlee forgot",
+        "It's stored on the DC, never on `jlee`'s machine",
+        "It's signed with `jlee`'s password, which `jlee` forgot",
         "Kerberos tickets carry no group list at all"
       ],
       "answer": 0,
@@ -146,7 +146,7 @@
     },
     {
       "type": "choice",
-      "prompt": "jdoe-t0 opens a share on fs01 (type 3) and Remote Desktops to ws-0142 (type 10). Which is the tier violation?",
+      "prompt": "`jdoe-t0` opens a share on fs01 (type 3) and Remote Desktops to ws-0142 (type 10). Which is the tier violation?",
       "options": [
         "Only the type 3 logon",
         "Only the type 10 logon",
@@ -224,7 +224,7 @@
     },
     {
       "type": "choice",
-      "prompt": "Sign-in is blocked and sessions revoked at 09:06. Why does pwalsh keep access until 10:00?",
+      "prompt": "Sign-in is blocked and sessions revoked at 09:06. Why does `pwalsh` keep access until 10:00?",
       "options": [
         "The block waits for the next Entra Connect sync",
         "Revocation only applies after the user signs out",
@@ -315,7 +315,7 @@
     },
     {
       "type": "choice",
-      "prompt": "In Lesson 11.6's sign-in log, the attacker's address got into mchen's account. Which record in the audit log explained how?",
+      "prompt": "In the lesson \"Entra ID and hybrid identity\"'s sign-in log, the attacker's address got into `mchen`'s account. Which record in the audit log explained how?",
       "options": [
         "A Reset password record for rsingh that morning",
         "An Add member to group record for tkhan",
@@ -323,7 +323,7 @@
         "An Update Conditional Access policy record that excluded her"
       ],
       "answer": 3,
-      "explanation": "Four days earlier it-ops had excluded mchen from Require MFA for all users; the Update user record was what the attacker did afterwards.",
+      "explanation": "Four days earlier it-ops had excluded `mchen` from Require MFA for all users; the Update user record was what the attacker did afterward.",
       "lesson": "entra-id"
     }
   ]

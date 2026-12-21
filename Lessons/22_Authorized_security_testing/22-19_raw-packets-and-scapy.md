@@ -4,9 +4,9 @@ Module 22: Authorized security testing · about 90 minutes · status: reviewed �
 
 ## Why this matters
 
-The tools in Lesson 22.18 let the operating system build every header: you handed `sendall` some bytes and the kernel wrapped them in TCP and IP. Some jobs need the headers themselves. A sniffer has to read them, a discovery tool has to recognize an answer by what it quotes, and a test of a firewall rule may need a packet no normal program would send. Python can do all of that, first with raw sockets and the `struct` and `ctypes` modules, then with Scapy, a library that builds, sends, sniffs and reads packets one field at a time.
+The tools in [Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18) let the operating system build every header: you handed `sendall` some bytes and the kernel wrapped them in TCP and IP. Some jobs need the headers themselves. A sniffer has to read them, a discovery tool has to recognize an answer by what it quotes, and a test of a firewall rule may need a packet no normal program would send. Python can do all of that, first with raw sockets and the `struct` and `ctypes` modules, then with Scapy, a library that builds, sends, sniffs and reads packets one field at a time.
 
-Defenders need the same skill for two reasons. The tools leave marks of their own: a raw socket on a host, a burst of ARP requests for addresses nobody has, packets that carry a library's default values. And the same libraries are how a defender reads captures in bulk. In this lesson you decode IPv4 and ICMP by hand, discover the lab's hosts with UDP, craft and sniff packets with Scapy, and finish by building an ARP conflict detector that reads a capture like the one Lesson 22.17 made, without sending anything.
+Defenders need the same skill for two reasons. The tools leave marks of their own: a raw socket on a host, a burst of ARP requests for addresses nobody has, packets that carry a library's default values. And the same libraries are how a defender reads captures in bulk. In this lesson you decode IPv4 and ICMP by hand, discover the lab's hosts with UDP, craft and sniff packets with Scapy, and finish by building an ARP conflict detector that reads a capture like the one [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17) made, without sending anything.
 
 ## Before you start
 
@@ -28,7 +28,7 @@ python3 -m venv ~/m22py-venv
 
 The blocks call Scapy as `~/m22py-venv/bin/python`. Building, sending and sniffing packets need root, so those lines run through sudo; reading a pcap file doesn't, so those lines run as you. sudo may ask for your password.
 
-**Work only on a system you administer, and in one sitting.** The blocks add four network namespaces and run sniffers in them. The namespaces have no route to your real network, and no block sends anything outside 10.66.50.0/24. Nothing in this lesson builds an ARP or Ethernet frame by hand: the ARP conflict at the end is made the way Lesson 22.17 made it, with `ip` commands, and Scapy only reads the capture. If you have to stop in between, run the cleanup block, the last one in the third section, first. Sweeping or crafting packets toward anything you don't own or have written permission to test is not a lab exercise.
+**Work only on a system you administer, and in one sitting.** The blocks add four network namespaces and run sniffers in them. The namespaces have no route to your real network, and no block sends anything outside 10.66.50.0/24. Nothing in this lesson builds an ARP or Ethernet frame by hand: the ARP conflict at the end is made the way [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17) made it, with `ip` commands, and Scapy only reads the capture. If you have to stop in between, run the cleanup block, the last one in the third section, first. Sweeping or crafting packets toward anything you don't own or have written permission to test is not a lab exercise.
 
 The course ran every block on December 8, 2026, in WSL2 Ubuntu 24.04 (kernel 6.18.58.1-microsoft-standard-WSL2) from a fresh home folder, with Python 3.12.3, Scapy 2.8.0, tcpdump 4.99.4 and iproute2 6.1.0. Your machine picks random port numbers, sequence numbers and process numbers, so the blocks print those as `<port>`, `<seq>`, `<ts>`, `<pid>` and `<fd>`; everything else should match.
 
@@ -55,7 +55,7 @@ Python's `struct.unpack` turns bytes into numbers from a format string. The firs
 
 ### Worked example: build the lab
 
-The first block takes a list of what the lab will add (network namespaces, and any Python program or tcpdump already running) before it adds anything. Then it builds the same network as Lesson 22.18: a switch, a Linux bridge called `br0` in its own namespace, with three hosts plugged in by veth cables: your workstation (`m22-ws`, 10.66.50.10), a middle machine (`m22-mid`, 10.66.50.30) and a server (`m22-srv`, 10.66.50.20). Each card's MAC is set by the block and ends in the host's address. IPv6 stays off, so the captures hold only this lesson's traffic.
+The first block takes a list of what the lab will add (network namespaces, and any Python program or tcpdump already running) before it adds anything. Then it builds the same network as [Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18): a switch, a Linux bridge called `br0` in its own namespace, with three hosts plugged in by veth cables: your workstation (`m22-ws`, 10.66.50.10), a middle machine (`m22-mid`, 10.66.50.30) and a server (`m22-srv`, 10.66.50.20). Each card's MAC is set by the block and ends in the host's address. IPv6 stays off, so the captures hold only this lesson's traffic.
 
 **Linux**
 
@@ -98,7 +98,7 @@ Both hosts answer, so the network works.
 
 ### Worked example: decode a ping with struct
 
-The next block writes `sniff_struct.py`, which reads a number of ICMP packets from a raw socket and prints each one's decoded headers. First it tries the script as `nobody`, an account with no privileges, feeding the script on standard input. Then it starts the sniffer on the server as root, in the background, and looks at the server the way a defender would, with `ss -Hwanp`: `-w` lists raw sockets, the rest are the same options as in Lesson 22.18. Then the workstation pings the server twice.
+The next block writes `sniff_struct.py`, which reads a number of ICMP packets from a raw socket and prints each one's decoded headers. First it tries the script as `nobody`, an account with no privileges, feeding the script on standard input. Then it starts the sniffer on the server as root, in the background, and looks at the server the way a defender would, with `ss -Hwanp`: `-w` lists raw sockets, the rest are the same options as in [Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18). Then the workstation pings the server twice.
 
 **Linux**
 
@@ -236,7 +236,7 @@ The two structures are 20 and 8 bytes, the sizes RFC 791 and RFC 792 give. Both 
 
 ### The problem
 
-Lesson 22.2 found live hosts with Nmap. A discovery tool you write yourself makes the idea plain: send something every live host must answer, and listen for the answers. Which answer does UDP draw, how does the tool know an answer is to its own probe, and what does the network see while it runs?
+[Reconnaissance and enumeration](22-02_recon.md) (Lesson 22.2) found live hosts with Nmap. A discovery tool you write yourself makes the idea plain: send something every live host must answer, and listen for the answers. Which answer does UDP draw, how does the tool know an answer is to its own probe, and what does the network see while it runs?
 
 ### Asking with a closed port
 
@@ -450,7 +450,7 @@ What Scapy did:
 
 - **Its defaults.** IP time to live 64 and identification 1; TCP source port 20, destination port 80, window 8192 and no options; UDP source and destination port 53. The block set only the destination address, the TCP port and flag, and the UDP port, so everything else in the three packets came from these defaults.
 - **The answers.** An echo reply; a reset, `RA`, because nothing listens on port 9; and an ICMP port unreachable quoting the datagram. Scapy prints ports by service name: 20 is `ftp_data`, 9 `discard` and 53 `domain`. It also decided what the UDP data was from the port: a datagram from port 53 was read as a DNS query, `DNS Qry`, although it held the marker. Probe 1 in this lesson's record built the same datagram from port 40000, and Scapy showed it as plain `Raw` data. A tool's reading of a packet is a guess from the ports, not a fact about the bytes.
-- **The kernel's attempt.** `connect_ex` returned 111, refused, the same reset as in Lesson 22.18.
+- **The kernel's attempt.** `connect_ex` returned 111, refused, the same reset as in [Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18).
 - **The sniffer.** Eight packets, the three exchanges and the kernel's SYN and reset, saved to `scapy.pcap`.
 
 Now the defender's reading, from the same file. The two SYNs to port 9 look nothing alike. Scapy's came from port 20 with a window of 8192 and no options, 0 bytes after a 20-byte header. The kernel's came from a random high port with a window of 64240 and four kinds of TCP options: the maximum segment size, permission for selective acknowledgment, a timestamp and a window scale. A normal operating system's SYN carries options; a SYN with none, or a fixed odd source port such as 20, points at a hand-made packet. The last filter catches it: byte 12 of the TCP header holds the data offset, the header length in 4-byte words, in its top 4 bits, so `tcp[12] & 0xf0 == 0x50` means a 20-byte header with no options. It matched 1 SYN, Scapy's.
@@ -513,9 +513,9 @@ The sweep's capture shows the workstation asking for 39 addresses, flagged as a 
 
 ### An ARP conflict detector
 
-Lesson 22.17 found a claimed gateway address with arpwatch and by reading tcpdump's lines by eye. Scapy can do the reading. Every ARP message, request or reply, states its sender's pair: `psrc`, the address, and `hwsrc`, the MAC. An **address conflict** is one address stated by more than one MAC. The detector collects every pair in a capture, in the order it first saw them, and reports any address with more than one MAC and any MAC with more than one address. It also counts frames whose Ethernet source differs from the MAC their ARP message states. In this lab the kernels sent their own messages, so the two always match; a hand-built message can state anything in both places, so a mismatch is worth a look, but a match proves nothing.
+[ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17) found a claimed gateway address with arpwatch and by reading tcpdump's lines by eye. Scapy can do the reading. Every ARP message, request or reply, states its sender's pair: `psrc`, the address, and `hwsrc`, the MAC. An **address conflict** is one address stated by more than one MAC. The detector collects every pair in a capture, in the order it first saw them, and reports any address with more than one MAC and any MAC with more than one address. It also counts frames whose Ethernet source differs from the MAC their ARP message states. In this lab the kernels sent their own messages, so the two always match; a hand-built message can state anything in both places, so a mismatch is worth a look, but a match proves nothing.
 
-The detector only reads files. To give it something to find, the block makes a fresh capture the way Lesson 22.17 made its conflict, with nothing but `ip` commands: the server gets a new card, then the middle machine takes the server's address as a second address and its kernel announces it. No frame is built by hand. If you still have Lesson 22.17's own capture, `~/m22lab/arp/arp.pcap`, the detector reads that too; Try it Part 3 asks what it would print.
+The detector only reads files. To give it something to find, the block makes a fresh capture the way [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17) made its conflict, with nothing but `ip` commands: the server gets a new card, then the middle machine takes the server's address as a second address and its kernel announces it. No frame is built by hand. If you still have [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17)'s own capture, `~/m22lab/arp/arp.pcap`, the detector reads that too; Try it Part 3 asks what it would print.
 
 **Linux**
 
@@ -596,7 +596,7 @@ conflicts: 1; frames whose Ethernet source differs from the ARP sender: 0
 conflicts: 0; frames whose Ethernet source differs from the ARP sender: 0
 ```
 
-One conflict: 10.66.50.20 was claimed by three MACs, in order the server's old card (`...50:20`), its new card (`...50:21`) and the middle machine (`...50:30`). And one MAC claimed two addresses: the middle machine's, which stated its own 10.66.50.30 and then the server's 10.66.50.20. As in Lesson 22.17, the first change was innocent and the second wasn't, and the detector can't tell them apart: it tells you which addresses to look at, not why they changed. No frame's Ethernet source differed from its ARP sender. The sweep's capture, where nothing changed hands, held no conflict.
+One conflict: 10.66.50.20 was claimed by three MACs, in order the server's old card (`...50:20`), its new card (`...50:21`) and the middle machine (`...50:30`). And one MAC claimed two addresses: the middle machine's, which stated its own 10.66.50.30 and then the server's 10.66.50.20. As in [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17), the first change was innocent and the second wasn't, and the detector can't tell them apart: it tells you which addresses to look at, not why they changed. No frame's Ethernet source differed from its ARP sender. The sweep's capture, where nothing changed hands, held no conflict.
 
 ### Worked example: remove it all and compare
 
@@ -637,7 +637,7 @@ The lists match: the lab left no namespace, no Python program and no tcpdump beh
 
 **Trusting a decoder's label.** Scapy called the marker datagram a DNS query because it came from port 53. Decoders guess from ports; check the bytes before you report what a packet was.
 
-**Sweeping a whole network without a pause or a scope.** Every address in a sweep costs up to three broadcast ARP requests that every host on the segment sees. Keep a delay between probes, and sweep only ranges written in your scope, as Lesson 22.1 requires.
+**Sweeping a whole network without a pause or a scope.** Every address in a sweep costs up to three broadcast ARP requests that every host on the segment sees. Keep a delay between probes, and sweep only ranges written in your scope, as [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1) requires.
 
 **Reading a conflict report as an attack.** The new card and the claimed address looked the same to the detector. A conflict says which address to check against your records of approved changes, not who is to blame.
 
@@ -675,11 +675,11 @@ Do: without a block, list the fields you would have to set in `craft.py`'s SYN s
 
 Expected: an answer that names the source port and the TCP options at least. Compare with the course's answer under Check your answers.
 
-**Part 3: Lesson 22.17's own capture**
+**Part 3: the ARP lesson's own capture**
 
 Purpose: read another lesson's capture with this lesson's tool, on paper first.
 
-Do: Lesson 22.17's capture held the gateway's first reply from `02:00:00:00:40:01`, then announcements and requests stating 10.66.40.1 from `02:00:00:00:40:02` and then from `02:00:00:00:40:66`, plus the other machine's own pair. Write what `arpconflict.py` would print for it. If you still have `~/m22lab/arp/arp.pcap`, run `~/m22py-venv/bin/python arpconflict.py ~/m22lab/arp/arp.pcap` in `~/m22lab/raw` and compare.
+Do: [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17)'s capture held the gateway's first reply from `02:00:00:00:40:01`, then announcements and requests stating 10.66.40.1 from `02:00:00:00:40:02` and then from `02:00:00:00:40:66`, plus the other machine's own pair. Write what `arpconflict.py` would print for it. If you still have `~/m22lab/arp/arp.pcap`, run `~/m22py-venv/bin/python arpconflict.py ~/m22lab/arp/arp.pcap` in `~/m22lab/raw` and compare.
 
 Expected: a conflict line for 10.66.40.1 with three MACs in order, and a line for the MAC that claimed two addresses.
 
@@ -714,7 +714,7 @@ Expected: a conflict line for 10.66.40.1 with three MACs in order, and a line fo
 
 1. The course's run printed the conflict line for 10.66.50.20 with its three MACs, so the conflict came from `arp.pcap`, and **2**: `sweep.pcap` and `arp.pcap` hold no SYN without options; the third capture, `scapy.pcap`, held Scapy's.
 2. **For example: a random high source port, a window and the four kinds of options the kernel sends, in the same order, and a time to live and identification like the kernel's. Even then, a defender can still see a raw socket on the sending host with `ss -w`, and the context: one host sending to ports or addresses it has no business with.**
-3. **For example: `CONFLICT 10.66.40.1 claimed by 3 MACs, in order: 02:00:00:00:40:01, 02:00:00:00:40:02, 02:00:00:00:40:66`, then `MAC 02:00:00:00:40:66 claimed 2 addresses: 10.66.40.66, 10.66.40.1` (its own address first, from its reply to the workstation's ping), and a last line with 1 conflict and 0 mismatched frames.** This answer is worked out from the lines Lesson 22.17 printed; the course ran the detector on this lesson's capture, not on that one.
+3. **For example: `CONFLICT 10.66.40.1 claimed by 3 MACs, in order: 02:00:00:00:40:01, 02:00:00:00:40:02, 02:00:00:00:40:66`, then `MAC 02:00:00:00:40:66 claimed 2 addresses: 10.66.40.66, 10.66.40.1` (its own address first, from its reply to the workstation's ping), and a last line with 1 conflict and 0 mismatched frames.** This answer is worked out from the lines [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17) printed; the course ran the detector on this lesson's capture, not on that one.
 
 ## Sources and further reading
 
@@ -725,7 +725,7 @@ Sources and facts checked as of December 8, 2026.
 - [RFC 792, Internet Control Message Protocol](https://www.rfc-editor.org/rfc/rfc792.html) (read December 21, 2026): destination unreachable (type 3) with codes 1 and 3, the internet header and first 64 bits of data it carries, and echo (8) and echo reply (0).
 - [Scapy documentation, Usage](https://scapy.readthedocs.io/en/latest/usage.html) (read December 21, 2026): `/` as a composition operator, `sr1`, `sniff` with BPF filters, `rdpcap` and `wrpcap`, and root privileges to send.
 - The course's own runs, December 8, 2026: every output in this lesson, including the 37 host unreachables, the 113 ARP requests, Scapy's DNS reading of port 53 and probe 1's plain reading of port 40000, the two SYNs and the conflict report, is what the blocks showed, not a statement from the sources above.
-- Lessons 2.1, 4.1, 4.3, 4.4, 4.6, 8.9, 17.8, 22.1, 22.2, 22.17 and 22.18 of this course.
+- [How computers represent data](../02_How_computers_work/02-01_data-representation.md) (Lesson 2.1), [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1), [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3), [TCP, UDP and ports](../04_How_data_moves/04-04_tcp-udp.md) (Lesson 4.4), [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6), [Python in depth: building a tested tool](../08_Scripting_automation_and_version_control/08-09_python-depth.md) (Lesson 8.9), [Security in captures](../17_Digital_forensics/17-08_capture-security.md) (Lesson 17.8), [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1), [Reconnaissance and enumeration](22-02_recon.md) (Lesson 22.2), [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17) and [Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18) of this course.
 
 ---
 

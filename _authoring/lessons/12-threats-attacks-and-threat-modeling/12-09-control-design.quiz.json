@@ -70,7 +70,7 @@
           "Whether anyone responds to a harmless test alert, and how fast",
           "Whether the EDR agent is installed on every machine",
           "Whether the mailbox has enough storage for alerts",
-          "Whether the EDR vendor's licence is still current"
+          "Whether the EDR vendor's license is still current"
         ],
         "answer": 0,
         "explanation": "As in the Target case."
@@ -86,11 +86,11 @@
       },
       {
         "type": "choice",
-        "prompt": "Why did the rule's measured effectiveness matter more than \"caught everything\" in Lesson 12.5?",
+        "prompt": "Why did the rule's measured effectiveness matter more than \"caught everything\" in the lesson \"Malware types\"?",
         "options": [
           "The rule was rewritten between the two lessons",
           "\"Everything\" was six events written alongside the rule; a labeled test set showed 75%",
-          "Lesson 12.5 used a different log format",
+          "The lesson \"Malware types\" used a different log format",
           "The test set had no normal commands in it"
         ],
         "answer": 1,
@@ -110,7 +110,7 @@
           "debug"
         ],
         "answer": 3,
-        "explanation": "debug now prints file=(missing) risky-default=True secure-default=False."
+        "explanation": "`debug` now prints file=(missing) risky-default=True secure-default=False."
       },
       {
         "type": "choice",
@@ -136,7 +136,7 @@
           "The good-answer rows"
         ],
         "answer": 2,
-        "explanation": "Fail-safe says True for both dana and jlee; strict says False."
+        "explanation": "Fail-safe says True for both `dana` and `jlee`; strict says False."
       },
       {
         "type": "choice",
@@ -148,16 +148,16 @@
           "Python converted the text to a set"
         ],
         "answer": 0,
-        "explanation": "jlee appears inside jlee-admin."
+        "explanation": "Jordan (`jlee`) appears inside jlee-admin."
       },
       {
         "type": "choice",
-        "prompt": "Is the strict check right to deny even dana?",
+        "prompt": "Is the strict check right to deny even `dana`?",
         "options": [
-          "No: dana is a member, so she should get access",
+          "No: `dana` is a member, so she should get access",
           "No: strict checks should only deny on timeouts",
           "Yes: a reply in the wrong shape can't be trusted for anyone",
-          "Yes, but only because dana isn't an admin"
+          "Yes, but only because `dana` isn't an admin"
         ],
         "answer": 2,
         "explanation": "Check type, status and fields before reading, and log and alert when refusing."

@@ -7,7 +7,7 @@ concepts:
   - Token validation
   - JWT and token claims
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -273,7 +273,7 @@ It's rejected only because the verifier pins the algorithm: it was told to expec
 
 ### Worked example: an asymmetric JWT
 
-With `HS256` the issuer and every verifier share the secret, so any verifier could also forge tokens. Asymmetric signing fixes that. Here an `EdDSA` token (Ed25519; RFC 9864 of October 2025 deprecates the general name `EdDSA` in favour of the specific `Ed25519`, but you'll still meet `EdDSA` in existing systems) is signed with the issuer's private key (Lesson 9.3) and verified with only the public key. Python's standard library has no Ed25519, so the program calls the same `openssl pkeyutl -rawin` commands you used for passkeys in [Passwords, MFA and passkeys](lesson:authentication); no extra package is needed:
+With `HS256` the issuer and every verifier share the secret, so any verifier could also forge tokens. Asymmetric signing fixes that. Here an `EdDSA` token (Ed25519; RFC 9864 of October 2025 deprecates the general name `EdDSA` in favor of the specific `Ed25519`, but you'll still meet `EdDSA` in existing systems) is signed with the issuer's private key ([Signatures, key exchange and randomness](lesson:signatures)) and verified with only the public key. Python's standard library has no Ed25519, so the program calls the same `openssl pkeyutl -rawin` commands you used for passkeys in [Passwords, MFA and passkeys](lesson:authentication); no extra package is needed:
 
 **Linux**
 
@@ -341,7 +341,7 @@ Many services can verify tokens with the public key, and none of them can mint t
 
 ### Revoking a JWT
 
-A validated JWT is trusted on its claims alone, with no call back to the issuer, which is what makes it stateless and scalable. It's also what makes it hard to revoke: there's no server-side record to delete, as there was for a session (Lesson 10.3). A JWT stays valid until its `exp`, even if the user logs out or is fired. The mitigations: keep lifetimes short (minutes, with a separate refresh token to get new ones), and for sensitive systems keep a server-side denylist of revoked token IDs or fall back to checking a store, which trades away some of the statelessness. There's a genuine tension here between scale and revocability, and it's central to Mission 10: cutting off a departed contractor means short token lifetimes and revoked refresh tokens, not just a disabled password.
+A validated JWT is trusted on its claims alone, with no call back to the issuer, which is what makes it stateless and scalable. It's also what makes it hard to revoke: there's no server-side record to delete, as there was for a session ([Sessions and logout](lesson:sessions)). A JWT stays valid until its `exp`, even if the user logs out or is fired. The mitigations: keep lifetimes short (minutes, with a separate refresh token to get new ones), and for sensitive systems keep a server-side denylist of revoked token IDs or fall back to checking a store, which trades away some of the statelessness. There's a genuine tension here between scale and revocability, and it's central to Mission 10: cutting off a departed contractor means short token lifetimes and revoked refresh tokens, not just a disabled password.
 
 ### Refresh tokens, opaque tokens and stolen tokens
 
@@ -501,7 +501,7 @@ Expected: `valid: jlee` with the issuer's public key and `bad signature` with th
 
 **Part 5: Enforce scope and find the exact expiry second.**
 
-Purpose: practise the two checks the worked examples didn't run: scope, which the endpoint checks after validation, and the `exp` boundary. Do: write an endpoint check that validates the token first and then requires a scope. Try it for a read and a write at `NOW`, and for a read one second before `exp` and exactly at `exp`. OAuth puts several scopes in one string separated by spaces, so `.split()` turns `scope` into a list of words and `not in` asks whether the needed one is missing.
+Purpose: practice the two checks the worked examples didn't run: scope, which the endpoint checks after validation, and the `exp` boundary. Do: write an endpoint check that validates the token first and then requires a scope. Try it for a read and a write at `NOW`, and for a read one second before `exp` and exactly at `exp`. OAuth puts several scopes in one string separated by spaces, so `.split()` turns `scope` into a list of words and `not in` asks whether the needed one is missing.
 
 **Linux**
 
@@ -541,7 +541,7 @@ Expected: the read at `NOW` is allowed; the write is denied for scope even thoug
 
 **Part 6: Revoke one token before it expires.**
 
-Purpose: practise the denylist mitigation for a token you can't call back. Do: mint two otherwise identical tokens with different `jti` values, put one `jti` on a denylist, and check both a minute after issue. The denylist is a Python set, written with braces, because `in` on a set is a fast lookup.
+Purpose: practice the denylist mitigation for a token you can't call back. Do: mint two otherwise identical tokens with different `jti` values, put one `jti` on a denylist, and check both a minute after issue. The denylist is a Python set, written with braces, because `in` on a set is a fast lookup.
 
 **Linux**
 
@@ -627,7 +627,7 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - Python documentation, [hmac](https://docs.python.org/3/library/hmac.html), and OpenSSL documentation, [openssl-pkeyutl](https://docs.openssl.org/3.0/man1/openssl-pkeyutl/): `-rawin` is required for EdDSA signing and verification.
 - IETF, [RFC 7516: JSON Web Encryption (JWE)](https://www.rfc-editor.org/rfc/rfc7516.html): the encrypted form of a JWT, five dot-separated parts, claims hidden.
 - IETF, [RFC 7518: JSON Web Algorithms (JWA)](https://www.rfc-editor.org/rfc/rfc7518.html): the `alg` names `HS256`, `RS256`, `ES256` and `none`, and the minimum `HS256` key size (section 3.2).
-- IETF, [RFC 9864: Fully-Specified Algorithms for JOSE and COSE](https://www.rfc-editor.org/rfc/rfc9864.html) (October 2025): deprecates the `EdDSA` algorithm name in favour of `Ed25519`.
+- IETF, [RFC 9864: Fully-Specified Algorithms for JOSE and COSE](https://www.rfc-editor.org/rfc/rfc9864.html) (October 2025): deprecates the `EdDSA` algorithm name in favor of `Ed25519`.
 - IETF, [RFC 9700: Best Current Practice for OAuth 2.0 Security](https://www.rfc-editor.org/rfc/rfc9700.html) (January 2025): refresh token rotation and reuse detection (section 4.14), sender-constrained tokens (section 2.2).
 - IETF, [RFC 7662: OAuth 2.0 Token Introspection](https://www.rfc-editor.org/rfc/rfc7662.html): how a service asks the issuer whether an opaque token is `active`.
 - IETF, [RFC 9449: OAuth 2.0 Demonstrating Proof of Possession (DPoP)](https://www.rfc-editor.org/rfc/rfc9449.html): binding tokens to a key the client holds, so a stolen token alone is not enough.

@@ -1,6 +1,6 @@
 # Lesson 21.13: sqlmap and NoSQL injection
 
-Module 21: Web and API security · about 150 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 150 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -13,7 +13,7 @@ Injection also didn't stop at SQL. On May 27, 2021, NVD published CVE-2021-22911
 - Recall parameter binding and input validation from [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5), the catalog, its routes and `blind.py` from [SQL injection in depth](21-12_sql-injection-in-depth.md) (Lesson 21.12), and the firewall from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9).
 - The lab folder `~/m21lab/sqli` from that lesson, with `catalog_app.py`, `lab.sh` and `catlog.py`. If `ls ~/m21lab/sqli/catalog_app.py` reports `No such file or directory`, run that lesson's first block again.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1). The course's run used Python 3.12.3 and curl 8.5.0 on Ubuntu 24.04 under WSL2 on December 3, 2026.
-- Two pinned Python packages in that venv. sqlmap is the SQL injection testing tool; its PyPI project names the tool's two authors. mongomock is a library that answers MongoDB queries in memory, written for testing code that uses MongoDB's Python driver, so this lesson needs no database server. The next fence installs both. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped Lesson 21.1.
+- Two pinned Python packages in that venv. sqlmap is the SQL injection testing tool; its PyPI project names the tool's two authors. mongomock is a library that answers MongoDB queries in memory, written for testing code that uses MongoDB's Python driver, so this lesson needs no database server. The next fence installs both. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](21-01_browser-security.md) (Lesson 21.1).
 
 **Linux**
 
@@ -31,7 +31,7 @@ python3 -m venv ~/m21-venv
 mongomock 4.3.0
 ```
 
-- For the firewall example only: ModSecurity and the Core Rule Set from Lesson 21.9. Without them, skip that one block.
+- For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). Without them, skip that one block.
 
 Run sqlmap only against this lab on `127.0.0.1`. Pointing it at a system you don't own or have written permission to test is an attack, and the tool's own notice says so. The accounts and codes are made up and labeled `FAKE`. Each service listens on `127.0.0.1` only and stops at the end of its block.
 
@@ -46,7 +46,7 @@ Run sqlmap only against this lab on `127.0.0.1`. Pointing it at a system you don
 
 ### The problem
 
-jdoe has fixed the catalog and wants proof for the release review. Rerunning yesterday's requests by hand shows that those requests fail, and no more. mpatel asks for a tool run against both builds: the same tests, the same way, every release. You also want to know what such a run looks like from the catalog's side, because the next one may not be yours.
+Joe Doe (`jdoe`) has fixed the catalog and wants proof for the release review. Rerunning yesterday's requests by hand shows that those requests fail, and no more. Maya Patel (`mpatel`) asks for a tool run against both builds: the same tests, the same way, every release. You also want to know what such a run looks like from the catalog's side, because the next one may not be yours.
 
 ### What the tool does
 
@@ -113,7 +113,7 @@ Table: users
      54 "agent": "sqlmap/1.10.12#pip (https://sqlmap.org)"
 ```
 
-In a few seconds sqlmap confirmed three techniques on `owner`, each the automated form of something you did by hand. Its error-based test is titled `JSON path`: the same `json_extract` trick, which it carries as a ready-made payload. It named the database as SQLite and printed the whole `users` table. Against the fixed catalog the same test ended with `all tested parameters do not appear to be injectable`. That pair of results, flawed build found and fixed build clean, is the retest mpatel asked for.
+In a few seconds sqlmap confirmed three techniques on `owner`, each the automated form of something you did by hand. Its error-based test is titled `JSON path`: the same `json_extract` trick, which it carries as a ready-made payload. It named the database as SQLite and printed the whole `users` table. Against the fixed catalog the same test ended with `all tested parameters do not appear to be injectable`. That pair of results, flawed build found and fixed build clean, is the retest Maya asked for.
 
 The last line is the catalog's view: a few dozen requests in seconds, every one announcing itself with a `User-Agent` that starts with `sqlmap/`. A default run is not quiet. An attacker can change that header with one option, as the firewall example shows, so treat the name as a gift when it appears and never as the test for whether you were scanned.
 
@@ -181,11 +181,11 @@ So the tool's "not injectable" means "not with these tests." It's good evidence 
 
 ### The problem
 
-Northstar's field stations sign in to a small service with a user name and an access code. It doesn't use SQL. Accounts are documents in a MongoDB-style collection, and the sign-in looks one up with a query built as a Python dictionary, with no string pasting anywhere. jdoe says injection is impossible by design: "there's no query text to inject into."
+Northstar's field stations sign in to a small service with a user name and an access code. It doesn't use SQL. Accounts are documents in a MongoDB-style collection, and the sign-in looks one up with a query built as a Python dictionary, with no string pasting anywhere. Joe says injection is impossible by design: "there's no query text to inject into."
 
 ### A query made of data
 
-A document database stores records as documents, much like JSON objects, and a query is a document too. `{"user": "jlee", "code": "abc"}` asks for accounts whose `user` is `jlee` and whose `code` is `abc`. MongoDB's own FAQ makes jdoe's point: a client "builds a BSON object, not a string", so "traditional SQL injection attacks are not a problem."
+A document database stores records as documents, much like JSON objects, and a query is a document too. `{"user": "jlee", "code": "abc"}` asks for accounts whose `user` is `jlee` and whose `code` is `abc`. MongoDB's own FAQ makes Joe's point: a client "builds a BSON object, not a string", so "traditional SQL injection attacks are not a problem."
 
 The catch is that a value in a query may itself be a document. A **Query operator** is a key starting with `$` inside a query that asks for a comparison other than equality: `$ne` matches values that are not equal to the one given, `$gt` values that are greater, `$regex` values that match a pattern. `{"code": {"$ne": ""}}` asks for accounts whose code is anything except the empty string.
 
@@ -299,7 +299,7 @@ The log shows what to look for. A sign-in body normally holds two strings. An ob
 
 ### Check your understanding
 
-4. jdoe's code never builds query text. Why was the sign-in injectable anyway?
+4. Joe's code never builds query text. Why was the sign-in injectable anyway?
 5. What exactly did the query ask the database when the code was `{"$ne": ""}`?
 6. Why does the fix check types, instead of removing `$` characters from the input?
 
@@ -307,7 +307,7 @@ The log shows what to look for. A sign-in body normally holds two strings. An ob
 
 ### The problem
 
-Signing in as admin is bad enough. jlee asks the next question: can an attacker also learn the admin's real access code, to use on other systems or after the bypass is fixed? The service only ever answers signed in or refused. And the firewall from Lesson 21.9 is in front of everything now, so mpatel wants to know what it does for this service and against a scanner.
+Signing in as admin is bad enough. Jordan Lee (`jlee`) asks the next question: can an attacker also learn the admin's real access code, to use on other systems or after the bypass is fixed? The service only ever answers signed in or refused. And the firewall from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9) is in front of everything now, so Maya wants to know what it does for this service and against a scanner.
 
 ### The same one-bit channel
 

@@ -7,7 +7,7 @@ concepts:
   - Trust zones and management paths
   - Identity, endpoint and remote-access architecture
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -19,7 +19,7 @@ On June 13, 2023, CISA issued Binding Operational Directive 23-02. It ordered U.
 
 The guidance hasn't softened since. In December 2024, CISA, NSA and partner agencies published hardening guidance for communications infrastructure telling network owners to use an out-of-band management network that is physically separate from the operational network, and to make sure devices can only be managed from it.
 
-Lesson 13.1 tied Northstar's design to business requirements and owners. This lesson draws the map: which parts of the network trust which others, how administrators reach servers without opening a path for everyone else, and how identity, device health and remote access fit together so that the map still means something when people work from anywhere.
+[Architecture from requirements](lesson:security-architecture) tied Northstar's design to business requirements and owners. This lesson draws the map: which parts of the network trust which others, how administrators reach servers without opening a path for everyone else, and how identity, device health and remote access fit together so that the map still means something when people work from anywhere.
 
 ## Before you start
 
@@ -61,7 +61,7 @@ In [Segmentation and zero trust](lesson:zero-trust) you split a flat network int
 
 ### Trust zones
 
-A **trust zone** is a part of a system in which all components are trusted to the same level and treated the same way by policy, separated from other zones by a boundary where traffic is checked. It's the architect's version of the security zone from Lesson 6.5: the security zone is the group of hosts on the network; the trust zone is the design decision about how much those hosts are trusted and what may cross into and out of them. Every trust boundary you drew on the portal's data-flow diagram in Module 12 sits between two trust zones.
+A **trust zone** is a part of a system in which all components are trusted to the same level and treated the same way by policy, separated from other zones by a boundary where traffic is checked. It's the architect's version of the security zone from [Segmentation and zero trust](lesson:zero-trust): the security zone is the group of hosts on the network; the trust zone is the design decision about how much those hosts are trusted and what may cross into and out of them. Every trust boundary you drew on the portal's data-flow diagram in Module 12 sits between two trust zones.
 
 Zones are usually defined by two things: what the systems do and how bad it would be if they were compromised. Northstar's design uses five:
 
@@ -77,7 +77,7 @@ The picture shows the five zones and the only flows the design allows between th
 
 ![Northstar's five trust zones and the flows the zone policy allows. The portal's web port, TCP 443, is open from outside and from staff. Administrators go from a PAW in the admin zone to the jump host in the management zone, then from the jump host to the servers, on SSH port 22, one way only. Staff SSH to the management zone and the PAW going straight to the servers are denied, and servers can't connect back into management.](assets/13-02-zones-mgmt-path.svg)
 
-Two design rules make the table work. First, connections are allowed *into* a more trusted zone only for a documented reason (a business requirement from Lesson 13.1), and the reason is written next to the rule. Second, a more trusted zone should never depend on a less trusted one: if the jump host must call a staff workstation to work, compromising that workstation compromises the jump host.
+Two design rules make the table work. First, connections are allowed *into* a more trusted zone only for a documented reason (a business requirement from [Architecture from requirements](lesson:security-architecture)), and the reason is written next to the rule. Second, a more trusted zone should never depend on a less trusted one: if the jump host must call a staff workstation to work, compromising that workstation compromises the jump host.
 
 ### The management path
 
@@ -90,7 +90,7 @@ The management plane is the most valuable target on any network, for the reason 
 3. Only the jump host can reach the servers' management ports. Sessions through it are logged or recorded.
 4. Nothing in the server zone can connect back into the management zone.
 
-**Out-of-band management** goes one step further: management traffic travels over a separate network (separate switches, cabling or even a cellular link) instead of sharing the network it manages. NSA's 2020 guidance on out-of-band network management says this isolation stops compromised user devices or malicious network traffic from affecting network operations. It describes two ways to build it: a physically separate management network, with a dedicated interface on every device (the most secure), or virtual separation that shares the operational network's physical links (less secure). It also keeps working when the production network is broken, which matters in Lesson 13.4. Many organizations can't afford fully separate hardware for everything; a dedicated management zone with its own firewall rules, like Northstar's, is the common middle ground ("in-band, but segmented"). It shares the production switches and links, so it's closer to NSA's weaker, virtual form than to a physically separate network.
+**Out-of-band management** goes one step further: management traffic travels over a separate network (separate switches, cabling or even a cellular link) instead of sharing the network it manages. NSA's 2020 guidance on out-of-band network management says this isolation stops compromised user devices or malicious network traffic from affecting network operations. It describes two ways to build it: a physically separate management network, with a dedicated interface on every device (the most secure), or virtual separation that shares the operational network's physical links (less secure). It also keeps working when the production network is broken, which matters in [Availability and graceful degradation](lesson:availability). Many organizations can't afford fully separate hardware for everything; a dedicated management zone with its own firewall rules, like Northstar's, is the common middle ground ("in-band, but segmented"). It shares the production switches and links, so it's closer to NSA's weaker, virtual form than to a physically separate network.
 
 ### Worked example: building and proving the zones
 
@@ -170,7 +170,7 @@ What the two scripts do:
 - `ip netns add rtr` creates a named network namespace for the router, and `sysctl -qw net.ipv4.ip_forward=1` turns on IP forwarding inside it (`-w` writes the setting, `-q` keeps it quiet), so it passes packets between zones.
 - The `while read` loop reads the five lines between `<<'EOF'` and `EOF`, one zone per line, into four variables. For each zone, `ip link add ... type veth peer name eth0` makes a veth pair: a virtual network cable with two ends. One end goes into the router as `r-` plus the zone name (`r-staff`, for example), the other into the zone's host as `eth0`. `ip -n NAME` runs `ip` inside that namespace; the next lines give each end its address, bring the links up and point the host's default route at the router.
 - `nc -lk ADDRESS PORT` listens on a port (`-l`) and keeps listening after each test connection closes (`-k`). `>/dev/null 2>&1` throws its output away and `&` runs it in the background. `sleep 1` gives the listeners a moment to start before any test.
-- `"$@"` runs the command you gave the script, with its arguments unchanged. Afterwards `kill $(jobs -p)` stops the background listeners.
+- `"$@"` runs the command you gave the script, with its arguments unchanged. Afterward `kill $(jobs -p)` stops the background listeners.
 - In `matrix.sh`, `read src dst port expect why` splits each line into five fields; the last, `why`, gets the rest of the line. The `case` line skips empty lines and comments. `nc -z -w 2` tries to open a TCP connection without sending data (`-z`) and gives up after two seconds (`-w 2`). It exits with status 0 if the connection opened and non-zero if it was refused or timed out, and `if` acts on that exit status, so `got` becomes `allow` or `deny`. `$((pass+1))` is Bash arithmetic, and `printf '%-4s ...'` pads each field to a fixed width so the columns line up.
 
 Network namespaces normally need root. This block gets around that safely. `unshare -r` starts a private user namespace where you're "root", but only inside it; outside, the commands still run as you, with no extra rights. `-n` and `-m` give it its own network and its own mounts, and `--propagation private` makes sure no mount made inside spreads back to your real system (it's `unshare`'s default with `-m`; the command spells it out). `bash -c '...'` runs the quoted commands in a shell inside all that: first `mount -t tmpfs none /run` puts an empty, memory-only filesystem (a tmpfs) over `/run`, which gives `ip netns` somewhere to keep the zone names without touching your real `/run`; then, only if the mount worked (`&&`), the lab. When the command ends, the zones, links and listeners all disappear, so there's nothing to clean up and you can run it again. That's also why the matrix runs inside the same command: a later command wouldn't find the lab.
@@ -293,13 +293,13 @@ Two limits of this lab policy matter for a real design. First, the portal rule n
 
 ### The problem
 
-Zones decide which *networks* can talk. But Northstar's researchers work from home and field sites, the vendor's engineers are in another company, and a laptop in the staff zone may be infected. The network address alone says little about who is asking or whether their device is safe. Zero trust, from Lesson 6.5, says to decide each request using identity, device and context. Architecture is where you decide *which components* provide those signals and *which path* every kind of user takes.
+Zones decide which *networks* can talk. But Northstar's researchers work from home and field sites, the vendor's engineers are in another company, and a laptop in the staff zone may be infected. The network address alone says little about who is asking or whether their device is safe. Zero trust, from [Segmentation and zero trust](lesson:zero-trust), says to decide each request using identity, device and context. Architecture is where you decide *which components* provide those signals and *which path* every kind of user takes.
 
 ### Three building blocks
 
 **Identity.** Every human and workload signs in through one central identity provider (IdP), as in [Single sign-on and federation](lesson:sso). Northstar's is the Entra tenant synced from Active Directory. Central identity is what makes the rest possible: one place to require phishing-resistant MFA, apply conditional access, disable a leaver, and log every sign-in. A path that signs in with a local account on some appliance is invisible to all of that.
 
-**Endpoint.** A **managed device** is one that is enrolled in the organization's device management, meets its configuration and patch policy, and reports its health so that access decisions can use it. Most managed devices also run endpoint detection and response (EDR) software, which records what happens on the device, reports suspicious behavior to a central console and lets responders isolate the device remotely; Lesson 14.3 covers EDR in depth. Microsoft Defender Antivirus from [Endpoint protection and application control](lesson:endpoint-protection) blocks known-bad files; EDR adds the recording and the remote response. A conditional access policy can then say "only managed devices with EDR reporting healthy may reach the portal," which turns device health into an access signal.
+**Endpoint.** A **managed device** is one that is enrolled in the organization's device management, meets its configuration and patch policy, and reports its health so that access decisions can use it. Most managed devices also run endpoint detection and response (EDR) software, which records what happens on the device, reports suspicious behavior to a central console and lets responders isolate the device remotely; [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) covers EDR in depth. Microsoft Defender Antivirus from [Endpoint protection and application control](lesson:endpoint-protection) blocks known-bad files; EDR adds the recording and the remote response. A conditional access policy can then say "only managed devices with EDR reporting healthy may reach the portal," which turns device health into an access signal.
 
 **Remote access.** There are two common patterns:
 
@@ -319,7 +319,7 @@ An architect documents each kind of access as an access path: who, from where, o
 5. An unmanaged device is allowed only for a vendor, through the jump host, with the session recorded.
 6. Vendor access is just-in-time, never standing.
 
-Rule 5 is a realistic compromise. Northstar can't install its EDR on Kestrel's laptops, so it doesn't trust them: the vendor sees only a recorded jump-host session to the instrument network, as ADR 0003 in Lesson 13.1 decided.
+Rule 5 is a realistic compromise. Northstar can't install its EDR on Kestrel's laptops, so it doesn't trust them: the vendor sees only a recorded jump-host session to the instrument network, as ADR 0003 in [Architecture from requirements](lesson:security-architecture) decided.
 
 ### Worked example: reviewing Northstar's access paths
 
@@ -390,8 +390,8 @@ How the script works: `problems()` checks one path against the six rules in orde
 Three paths break the rules, each in a different way:
 
 - **P2, field tablets:** push MFA from the internet. Module 12 showed how push approvals get phished and fatigued. The fix is passkeys on the tablets, which are managed devices, so they can hold one.
-- **P3, jdoe from his ordinary laptop:** everything else is right (jump host, JIT, recorded), but the device he administers from also reads email and browses the web. If it's compromised, the attacker rides his admin session. P4, the same work from his PAW, passes. The fix is a habit and a control: conditional access that only lets admin roles sign in to the jump host from PAWs.
-- **P6, the shared Kestrel account:** fails five rules at once. It's the account ADR 0003 said to delete, and the one the inventory in Lesson 13.1 showed was still used on October 28. P5 is the replacement, and it passes.
+- **P3, Joe Doe (`jdoe`) from his ordinary laptop:** everything else is right (jump host, JIT, recorded), but the device he administers from also reads email and browses the web. If it's compromised, the attacker rides his admin session. P4, the same work from his PAW, passes. The fix is a habit and a control: conditional access that only lets admin roles sign in to the jump host from PAWs.
+- **P6, the shared Kestrel account:** fails five rules at once. It's the account ADR 0003 said to delete, and the one the inventory in [Architecture from requirements](lesson:security-architecture) showed was still used on October 28. P5 is the replacement, and it passes.
 
 The script is a teaching tool: real reviews pull these facts from the IdP's sign-in logs, the device-management console and firewall configuration instead of a hand-written file. The reasoning is the same.
 
@@ -419,9 +419,9 @@ This exercise takes about 45 minutes. Stand in `~/m13lab/trust-zones` for every 
 
 **Part 1: Check the baseline.**
 
-**Purpose.** Prove the lab and the zone policy work before you change anything, so a later failure means your change, not a broken setup.
+Purpose: prove the lab and the zone policy work before you change anything, so a later failure means your change, not a broken setup.
 
-**Do.**
+Do:
 
 **Linux**
 
@@ -443,15 +443,15 @@ zones.nft
 passed 9, failed 0
 ```
 
-**Expected.** `ls` lists the five files without an error. The lab run pauses for about ten seconds, then prints no FAIL lines and the same count as the worked example's policy run.
+Expected: `ls` lists the five files without an error. The lab run pauses for about ten seconds, then prints no FAIL lines and the same count as the worked example's policy run.
 
-**If it differs.** `ls: cannot access` names a missing file: rerun the block that creates it. `unshare: write failed /proc/self/uid_map: Operation not permitted` means the desktop lab guest's restriction is on: see the note in the first worked example. `nft: command not found` means nftables isn't installed; `with-policy.sh` then stops before the matrix, so nothing else prints. Install it as Before you start shows, or use the worked example's captured output. FAIL lines here mean `zones.nft` or `flows.txt` has changed: rerun the block that creates it. If you stopped a lab run with Ctrl+C, its `nc` listeners may keep running in the background; `pkill -f "nc -lk 10.20"` stops them.
+If it differs: `ls: cannot access` names a missing file: rerun the block that creates it. `unshare: write failed /proc/self/uid_map: Operation not permitted` means the desktop lab guest's restriction is on: see the note in the first worked example. `nft: command not found` means nftables isn't installed; `with-policy.sh` then stops before the matrix, so nothing else prints. Install it as Before you start shows, or use the worked example's captured output. FAIL lines here mean `zones.nft` or `flows.txt` has changed: rerun the block that creates it. If you stopped a lab run with Ctrl+C, its `nc` listeners may keep running in the background; `pkill -f "nc -lk 10.20"` stops them.
 
 **Part 2: Test a "temporary" exception.**
 
-**Purpose.** See how one convenient rule undoes the management path, and practise predicting a test result before you run it.
+Purpose: see how one convenient rule undoes the management path, and practice predicting a test result before you run it.
 
-**Do.** Someone adds a rule at the top of the router's chain that lets the staff zone reach SSH anywhere: `ip saddr 10.20.30.0/24 tcp dport 22 counter accept comment "temporary: jdoe from his desk"`. Using `flows.txt` and the zone policy, work out which lines of the matrix would fail, and what each failure means for an attacker who phishes a staff member. Write your prediction down. Then test it. In the block below, `sed '/policy drop;/a\...'` appends the new rule as a line straight after the line containing `policy drop;` and writes the result to a copy, `zones-temp.nft`, so the real policy stays unchanged. The second command runs the copy in the lab and keeps only the FAIL lines and the count.
+Do: someone adds a rule at the top of the router's chain that lets the staff zone reach SSH anywhere: `ip saddr 10.20.30.0/24 tcp dport 22 counter accept comment "temporary: jdoe from his desk"`. Using `flows.txt` and the zone policy, work out which lines of the matrix would fail, and what each failure means for an attacker who phishes a staff member. Write your prediction down. Then test it. In the block below, `sed '/policy drop;/a\...'` appends the new rule as a line straight after the line containing `policy drop;` and writes the result to a copy, `zones-temp.nft`, so the real policy stays unchanged. The second command runs the copy in the lab and keeps only the FAIL lines and the count.
 
 **Linux**
 
@@ -464,15 +464,15 @@ sed '/policy drop;/a\        ip saddr 10.20.30.0/24 tcp dport 22 counter accept 
 unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash mgmt-lab.sh bash with-policy.sh zones-temp.nft flows.txt' | grep -E "FAIL|passed"
 ```
 
-**Expected.** Some FAIL lines and a count. Compare them with your prediction before you read the answer.
+Expected: some FAIL lines and a count. Compare them with your prediction before you read the answer.
 
-**If it differs.** If no line fails, check the copy with `grep temporary zones-temp.nft`: it should print the new rule. If it prints nothing, the `sed` line was mistyped; copy it again. If you see more FAIL lines than you predicted, check that you ran `zones-temp.nft` with `flows.txt`.
+If it differs: if no line fails, check the copy with `grep temporary zones-temp.nft`: it should print the new rule. If it prints nothing, the `sed` line was mistyped; copy it again. If you see more FAIL lines than you predicted, check that you ran `zones-temp.nft` with `flows.txt`.
 
 **Part 3: Close a gap in the matrix.**
 
-**Purpose.** A matrix proves only what it tests. Add a missing flow and see what it shows with and without the policy.
+Purpose: a matrix proves only what it tests. Add a missing flow and see what it shows with and without the policy.
 
-**Do.** The matrix doesn't test the internet trying to reach the jump host on port 22 yet. This block adds that line, with the expectation `deny`, to a copy of the matrix and runs the copy in the lab without the zone policy:
+Do: the matrix doesn't test the internet trying to reach the jump host on port 22 yet. This block adds that line, with the expectation `deny`, to a copy of the matrix and runs the copy in the lab without the zone policy:
 
 **Linux**
 
@@ -498,15 +498,15 @@ cd ~/m13lab/trust-zones
 unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash mgmt-lab.sh bash with-policy.sh zones.nft flows-v2.txt' | grep -E "internet to the jump host|passed"
 ```
 
-**Expected.** The first block prints the new line and the count; the second prints the new line and the count with the policy loaded. Write down what changed between them.
+Expected: the first block prints the new line and the count; the second prints the new line and the count with the policy loaded. Write down what changed between them.
 
-**If it differs.** If `flows-v2.txt` holds the new line twice (you ran `echo` twice), rerun the whole first block: `cp` starts the copy fresh from `flows.txt`. If the new line shows `got deny` even without the policy, the jump host's listener didn't start in time; run the block again.
+If it differs: if `flows-v2.txt` holds the new line twice (you ran `echo` twice), rerun the whole first block: `cp` starts the copy fresh from `flows.txt`. If the new line shows `got deny` even without the policy, the jump host's listener didn't start in time; run the block again.
 
 **Part 4: Make the portal rule say what its comment says.**
 
-**Purpose.** Find a rule that allows more than the design says, prove it with a test, then fix it and prove the fix.
+Purpose: find a rule that allows more than the design says, prove it with a test, then fix it and prove the fix.
 
-**Do.** First add a flow the design forbids: a PAW opening the portal's web pages. A PAW is for administration only, and the portal serves files that outside researchers upload, so the PAW has no business opening it. This block adds the line to a new copy of the matrix and runs it with the current policy:
+Do: first add a flow the design forbids: a PAW opening the portal's web pages. A PAW is for administration only, and the portal serves files that outside researchers upload, so the PAW has no business opening it. This block adds the line to a new copy of the matrix and runs it with the current policy:
 
 **Linux**
 
@@ -547,15 +547,15 @@ passed 10, failed 0
 		iifname { "r-staff", "r-outside" } ip daddr 10.20.40.10 tcp dport 443 counter packets 2 bytes 120 accept comment "portal web for staff and outside"
 ```
 
-**Expected.** Before the fix, the new PAW line should be the only FAIL. After it, the changed rule should list the two interface names, and no line should fail.
+Expected: before the fix, the new PAW line should be the only FAIL. After it, the changed rule should list the two interface names, and no line should fail.
 
-**If it differs.** If the staff or outside portal lines now fail, the names in the set don't match the router's links: they must be exactly `r-outside` and `r-staff`, in double quotes. If `nft` reports a syntax error, or `grep iifname` prints nothing, rerun the `sed` line exactly as shown.
+If it differs: if the staff or outside portal lines now fail, the names in the set don't match the router's links: they must be exactly `r-outside` and `r-staff`, in double quotes. If `nft` reports a syntax error, or `grep iifname` prints nothing, rerun the `sed` line exactly as shown.
 
 **Part 5: Fix an access path and review again.**
 
-**Purpose.** Practise changing a design input without hand-editing JSON, then rerun the review.
+Purpose: practice changing a design input without hand-editing JSON, then rerun the review.
 
-**Do.** `select(.id == "P2")` keeps only the object whose `id` is P2. Wrapping that path in parentheses and adding `= "phishing-resistant"` sets its `mfa` field, and `jq` prints the whole array with that one change, which the block saves as a new file:
+Do: `select(.id == "P2")` keeps only the object whose `id` is P2. Wrapping that path in parentheses and adding `= "phishing-resistant"` sets its `mfa` field, and `jq` prints the whole array with that one change, which the block saves as a new file:
 
 **Linux**
 
@@ -568,15 +568,15 @@ jq '(.[] | select(.id == "P2") | .mfa) = "phishing-resistant"' paths.json > path
 python3 pathcheck.py paths-v2.json | tail -1
 ```
 
-**Expected.** One line: how many paths still break the architecture. Which ones are they?
+Expected: one line: how many paths still break the architecture. Which ones are they?
 
-**If it differs.** `jq: command not found` means jq isn't installed: install it as Before you start shows, or read the answer. If the count hasn't changed, check the new file with `jq '.[1].mfa' paths-v2.json`; it should print `"phishing-resistant"`.
+If it differs: `jq: command not found` means jq isn't installed: install it as Before you start shows, or read the answer. If the count hasn't changed, check the new file with `jq '.[1].mfa' paths-v2.json`; it should print `"phishing-resistant"`.
 
 **Part 6: List the privileged paths.**
 
-**Purpose.** Pull one view out of the data for a review: who has privileged access, from what device, and whether it's standing or just in time.
+Purpose: pull one view out of the data for a review: who has privileged access, from what device, and whether it's standing or just in time.
 
-**Do.** `select(.role != "user")` keeps every path that isn't an ordinary user's. Inside the double-quoted string, `\(.id)` is replaced by the value of `.id` (string interpolation), and `-r` prints the result as plain text instead of a quoted JSON string:
+Do: `select(.role != "user")` keeps every path that isn't an ordinary user's. Inside the double-quoted string, `\(.id)` is replaced by the value of `.id` (string interpolation), and `-r` prints the result as plain text instead of a quoted JSON string:
 
 **Linux**
 
@@ -587,15 +587,15 @@ cd ~/m13lab/trust-zones
 jq -r '.[] | select(.role != "user") | "\(.id) \(.who) \(.device) \(.access)"' paths.json
 ```
 
-**Expected.** One line per privileged path. Which one has standing access, and which ADR from Lesson 13.1 already says what to do about it?
+Expected: one line per privileged path. Which one has standing access, and which ADR from [Architecture from requirements](lesson:security-architecture) already says what to do about it?
 
-**If it differs.** If every line is wrapped in double quotes, you left out `-r`.
+If it differs: if every line is wrapped in double quotes, you left out `-r`.
 
 **Part 7: Make the architect's decision.**
 
-**Purpose.** Practise the decision, not only the test: where a new management interface goes, which flows it gets, what to change first, and what risk you accept.
+Purpose: practice the decision, not only the test: where a new management interface goes, which flows it gets, what to change first, and what risk you accept.
 
-**Do.** An audit finds that the portal server's management controller (its iLO-style console, which can power the server off, reinstall it and watch its screen) sits in the server zone at 10.20.40.11, with its web console on port 443. The hardware vendor asks for one more rule, `ip daddr 10.20.40.0/24 tcp dport 443 counter accept`, "so the console works," and wants its engineer to reach the console during outages. This block writes a short decision template; fill it in with any text editor (for example `nano decision.txt`), one or two sentences per line:
+Do: an audit finds that the portal server's management controller (its iLO-style console, which can power the server off, reinstall it and watch its screen) sits in the server zone at 10.20.40.11, with its web console on port 443. The hardware vendor asks for one more rule, `ip daddr 10.20.40.0/24 tcp dport 443 counter accept`, "so the console works," and wants its engineer to reach the console during outages. This block writes a short decision template; fill it in with any text editor (for example `nano decision.txt`), one or two sentences per line:
 
 **Linux**
 
@@ -614,9 +614,9 @@ Decision: where the portal server's management controller lives
 EOF
 ```
 
-**Expected.** A note with six answers, each with a reason. Compare it with the answer: your wording will differ, but the reasoning (how much the controller is trusted, the one-way management path, BOD 23-02, named just-in-time vendor access, the risk that remains) should match.
+Expected: a note with six answers, each with a reason. Compare it with the answer: your wording will differ, but the reasoning (how much the controller is trusted, the one-way management path, BOD 23-02, named just-in-time vendor access, the risk that remains) should match.
 
-**If it differs.** If you left the controller in the server zone or accepted the vendor's rule, reread "The management path" and the two limits of the lab policy in the first worked example, then try again before you read the answer.
+If it differs: if you left the controller in the server zone or accepted the vendor's rule, reread "The management path" and the two limits of the lab policy in the first worked example, then try again before you read the answer.
 
 ## Summary
 

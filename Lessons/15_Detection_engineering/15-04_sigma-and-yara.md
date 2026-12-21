@@ -4,7 +4,7 @@ Module 15: Detection engineering · about 105 minutes · status: reviewed · fac
 
 ## Why this matters
 
-Every SIEM has its own query language: you met KQL and SPL in Lesson 15.1, and there are many more. A detection written for one is useless in another, so for years every team rewrote the same detections by hand, and good detections stayed locked inside the tool they were written for. Two open formats changed that. Sigma describes what to look for in logs in one vendor-neutral file that tools convert into each SIEM's query language; the public SigmaHQ repository holds thousands of community rules. YARA describes what to look for inside files and memory, and is used across malware analysis, email security and incident response.
+Every SIEM has its own query language: you met KQL and SPL in [Searching and correlating events](15-01_event-search.md) (Lesson 15.1), and there are many more. A detection written for one is useless in another, so for years every team rewrote the same detections by hand, and good detections stayed locked inside the tool they were written for. Two open formats changed that. Sigma describes what to look for in logs in one vendor-neutral file that tools convert into each SIEM's query language; the public SigmaHQ repository holds thousands of community rules. YARA describes what to look for inside files and memory, and is used across malware analysis, email security and incident response.
 
 Writing a rule in either format is easy. Writing one that catches the attack without also catching your own administrators, training documents and add-ins is the actual skill, and the only way to know is to test the rule against examples you know the answer for, both ones it should match and ones it must not. This lesson writes one rule of each kind, tests both, and shows each failing in a way you'd only discover by testing.
 
@@ -86,11 +86,11 @@ This lesson uses yara 4.5.0 from Ubuntu's archive. VirusTotal, which maintains Y
 
 ### Detection as code
 
-Both formats are text files, which makes **detection-as-code** possible: managing detection rules like software, kept in version control, reviewed through pull requests, tested automatically against known samples and deployed through a pipeline. It's Lesson 8.7's git workflow and Lesson 13.6's change control applied to detections. A rule change gets a review and a test run, and if a "small tweak" stops the rule catching anything, the tests say so before it reaches production.
+Both formats are text files, which makes **detection-as-code** possible: managing detection rules like software, kept in version control, reviewed through pull requests, tested automatically against known samples and deployed through a pipeline. It's [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7)'s git workflow and [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6)'s change control applied to detections. A rule change gets a review and a test run, and if a "small tweak" stops the rule catching anything, the tests say so before it reaches production.
 
 ### Worked example: reading a Sigma rule
 
-jlee writes Northstar's first Sigma rule for the alert you met in Lesson 14.3. The `id` is a random UUID generated for this lesson. The command after the rule loads it as YAML to confirm it parses and to show its main parts:
+Jordan Lee (`jlee`) writes Northstar's first Sigma rule for the alert you met in [SIEM, EDR, NDR and XDR](../14_Logging_SIEM_and_security_operations/14-03_siem-and-edr.md) (Lesson 14.3). The `id` is a random UUID generated for this lesson. The command after the rule loads it as YAML to confirm it parses and to show its main parts:
 
 **Linux**
 
@@ -273,7 +273,7 @@ for f in samples/bad/* samples/good/*; do yara macro-v2.yar "$f"; done
 Macro_Encoded_PowerShell_v2 samples/bad/invoice-macro.txt
 ```
 
-Now only the macro matches. The training document lacks `Sub AutoOpen` and `vbHide`; the admin script lacks the macro parts entirely. The cost is the other side of Lesson 15.3's trade-off: requiring four specific strings makes the rule easier to evade, as Try it 2 shows. A YARA rule always balances specific enough not to match goodware against general enough to catch variants.
+Now only the macro matches. The training document lacks `Sub AutoOpen` and `vbHide`; the admin script lacks the macro parts entirely. The cost is the other side of [Measuring a detection: precision and recall](15-03_precision-and-recall.md) (Lesson 15.3)'s trade-off: requiring four specific strings makes the rule easier to evade, as Try it 2 shows. A YARA rule always balances specific enough not to match goodware against general enough to catch variants.
 
 ### Check your understanding
 
@@ -399,7 +399,7 @@ Six passes and one failure. The rule matches all three positives, including the 
 
 `selection_match` handles one selection. `field, *mods = key.split('|')` splits a key such as `CommandLine|contains` at each `|`: the first piece goes into `field`, the rest into the list `mods`. A missing field means no match. Each value is checked with `value_match`, which lowercases both sides and applies `contains`, `startswith` or `endswith` (exact equality with none of them), and the selection needs any one value to hit, or all of them with `|all`.
 
-`matches` scores every named selection, then rewrites the condition. `re.sub` with a function replaces each `all of X` or `1 of X` with `True` or `False`: `fnmatch` matches selection names against the `*` pattern, and `them` leaves out names starting with `_`, as the specification says. Each remaining selection name is swapped for its `True` or `False`, and Python's `eval` works out the answer. Lesson 8.5 warned that `eval` turns data into code. Here only `True`, `False`, `and`, `or`, `not` and brackets can reach it (any other word is looked up as a selection name, and an unknown name stops the script with a `KeyError`), and `{'__builtins__': {}}` gives the expression no functions to call. It's a teaching shortcut: real tools parse the condition properly.
+`matches` scores every named selection, then rewrites the condition. `re.sub` with a function replaces each `all of X` or `1 of X` with `True` or `False`: `fnmatch` matches selection names against the `*` pattern, and `them` leaves out names starting with `_`, as the specification says. Each remaining selection name is swapped for its `True` or `False`, and Python's `eval` works out the answer. [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5) warned that `eval` turns data into code. Here only `True`, `False`, `and`, `or`, `not` and brackets can reach it (any other word is looked up as a selection name, and an unknown name stops the script with a `KeyError`), and `{'__builtins__': {}}` gives the expression no functions to call. It's a teaching shortcut: real tools parse the condition properly.
 
 **Where the teaching evaluator differs from real Sigma.** Don't carry these habits over to real rules:
 
@@ -556,13 +556,13 @@ Compare that with the community. SigmaHQ's public rule "Suspicious Execution of 
 
 ## Try it
 
-This exercise takes about 45 minutes. Stand in `~/m15lab/rules` for every part. The parts reuse files the worked examples made there: `office-encoded-powershell-v2.yml`, `positives.jsonl`, `negatives.jsonl`, `sigmatest.py`, `macro-v2.yar` and the `samples` folder. If any is missing, or you want a clean start after running a part twice, re-run the lesson's code blocks in order, from "Worked example: reading a Sigma rule" onwards: each block recreates its files. If `python3` stops with `ModuleNotFoundError: No module named 'yaml'`, use `~/sigma-venv/bin/python3` in its place (see Before you start).
+This exercise takes about 45 minutes. Stand in `~/m15lab/rules` for every part. The parts reuse files the worked examples made there: `office-encoded-powershell-v2.yml`, `positives.jsonl`, `negatives.jsonl`, `sigmatest.py`, `macro-v2.yar` and the `samples` folder. If any is missing, or you want a clean start after running a part twice, re-run the lesson's code blocks in order, from "Worked example: reading a Sigma rule" onward: each block recreates its files. If `python3` stops with `ModuleNotFoundError: No module named 'yaml'`, use `~/sigma-venv/bin/python3` in its place (see Before you start).
 
 **Part 1: Cover a flag variant the rule misses**
 
-*Purpose:* see a positive sample expose a gap, fix the rule, and prove the fix didn't break the negatives.
+Purpose: see a positive sample expose a gap, fix the rule, and prove the fix didn't break the negatives.
 
-*Do:* append one positive event with `>>` (two `>` characters add to the end of a file; one `>` would replace it), then re-run the tests on the second version of the rule:
+Do: append one positive event with `>>` (two `>` characters add to the end of a file; one `>` would replace it), then re-run the tests on the second version of the rule:
 
 **Linux**
 
@@ -575,9 +575,9 @@ echo '{"EventID": 1, "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\
 python3 sigmatest.py office-encoded-powershell-v2.yml positives.jsonl negatives.jsonl
 ```
 
-*Expected:* one FAIL line, for the new positive, and `1 failed`. Which value is missing from the rule?
+Expected: one FAIL line, for the new positive, and `1 failed`. Which value is missing from the rule?
 
-*Do:* make a third version of the rule with ` -en ` added to the `CommandLine|contains` list, without hand-editing the YAML. `sed "s/old/new/" file` prints the file with `old` replaced by `new` on each line where it appears. Here `&` stands for the matched text and `\n` starts a new line, so the ` -ec ` line is kept and an ` -en ` line with the same indentation is added under it. `grep` then shows the five values (`-e` tells `grep` that the pattern, which starts with `-`, is a pattern and not an option), and the tests run again:
+Do: make a third version of the rule with ` -en ` added to the `CommandLine|contains` list, without hand-editing the YAML. `sed "s/old/new/" file` prints the file with `old` replaced by `new` on each line where it appears. Here `&` stands for the matched text and `\n` starts a new line, so the ` -ec ` line is kept and an ` -en ` line with the same indentation is added under it. `grep` then shows the five values (`-e` tells `grep` that the pattern, which starts with `-`, is a pattern and not an option), and the tests run again:
 
 **Linux**
 
@@ -610,15 +610,15 @@ rule: Office application starts encoded PowerShell
 0 failed
 ```
 
-*Expected:* `grep` lists five values, the last one ` -en `, all at the same indentation. All eight tests PASS and the last line is `0 failed`.
+Expected: `grep` lists five values, the last one ` -en `, all at the same indentation. All eight tests PASS and the last line is `0 failed`.
 
-*If it differs:* two FAIL lines for the same event mean you appended it twice: re-run the "Worked example: running the tests" block to recreate `positives.jsonl`, then this part. If `grep` shows no ` -en ` line, or one indented differently, run the `sed` line again exactly as printed (the `>` overwrites the old copy); a YAML list item must line up with the items above it. If a negative now FAILs, the new value matches an innocent command line: find the negative whose command line contains it.
+If it differs: two FAIL lines for the same event mean you appended it twice: re-run the "Worked example: running the tests" block to recreate `positives.jsonl`, then this part. If `grep` shows no ` -en ` line, or one indented differently, run the `sed` line again exactly as printed (the `>` overwrites the old copy); a YAML list item must line up with the items above it. If a negative now FAILs, the new value matches an innocent command line: find the negative whose command line contains it.
 
 **Part 2: Tighten, then loosen, a YARA rule with evidence**
 
-*Purpose:* see a tight YARA rule miss a simple variant, loosen it, and check the looser rule against the goodware again.
+Purpose: see a tight YARA rule miss a simple variant, loosen it, and check the looser rule against the goodware again.
 
-*Do:* `sed 's/vbHide/0/'` writes a copy of the macro with `vbHide` replaced by `0` (both hide the window). Scan everything with the second rule:
+Do: `sed 's/vbHide/0/'` writes a copy of the macro with `vbHide` replaced by `0` (both hide the window). Scan everything with the second rule:
 
 **Linux**
 
@@ -631,9 +631,9 @@ sed 's/vbHide/0/' samples/bad/invoice-macro.txt > samples/bad/invoice-macro-2.tx
 for f in samples/bad/* samples/good/*; do yara macro-v2.yar "$f"; done
 ```
 
-*Expected:* the answers give what the real run printed. Is `invoice-macro-2.txt` in the list?
+Expected: the answers give what the real run printed. Is `invoice-macro-2.txt` in the list?
 
-*Do:* write a third version that needs any three of the four strings, and scan the same files:
+Do: write a third version that needs any three of the four strings, and scan the same files:
 
 **Linux**
 
@@ -665,15 +665,15 @@ Macro_Encoded_PowerShell_v3 samples/bad/invoice-macro-2.txt
 Macro_Encoded_PowerShell_v3 samples/bad/invoice-macro.txt
 ```
 
-*Expected:* both files in `samples/bad` match `Macro_Encoded_PowerShell_v3`, and no file in `samples/good` does.
+Expected: both files in `samples/bad` match `Macro_Encoded_PowerShell_v3`, and no file in `samples/good` does.
 
-*If it differs:* if a good file matches, run `yara -s macro-v3.yar` on that file to see which three strings it contains, and pick a more specific string. `yara: command not found` means yara isn't installed: install it (Before you start) or read the captured results in the answers.
+If it differs: if a good file matches, run `yara -s macro-v3.yar` on that file to see which three strings it contains, and pick a more specific string. `yara: command not found` means yara isn't installed: install it (Before you start) or read the captured results in the answers.
 
 **Part 3: Run the real tools**
 
-*Purpose:* confirm real YARA agrees with the worked example and see where each string sits, see what the Sigma converter does with the rule, and validate the rules the way a detection-as-code pipeline would.
+Purpose: confirm real YARA agrees with the worked example and see where each string sits, see what the Sigma converter does with the rule, and validate the rules the way a detection-as-code pipeline would.
 
-*Do:* `yara -s` also prints each matched string and its offset. `sigma convert` turns the Sigma rule into a Splunk search for Sysmon data, and `sigma check` reads rules and reports errors and validation issues without converting them:
+Do: `yara -s` also prints each matched string and its offset. `sigma convert` turns the Sigma rule into a Splunk search for Sysmon data, and `sigma check` reads rules and reports errors and validation issues without converting them:
 
 **Linux**
 
@@ -712,15 +712,15 @@ Validation issue summary:
 +-------+--------------------------+----------+----------------------------------------+
 ```
 
-*Expected:* `yara -s` prints the rule name and file, then one line per string in the form `offset:$name: matched text`. Offsets are hex: `0x1e` is 30, so that string starts 30 bytes into the file. The answers give what the real run printed for the first two commands. At which offsets did YARA find the four strings? In the Splunk search, what became of `logsource`, and how are the two selections combined? Did `sigma check` report any issue?
+Expected: `yara -s` prints the rule name and file, then one line per string in the form `offset:$name: matched text`. Offsets are hex: `0x1e` is 30, so that string starts 30 bytes into the file. The answers give what the real run printed for the first two commands. At which offsets did YARA find the four strings? In the Splunk search, what became of `logsource`, and how are the two selections combined? Did `sigma check` report any issue?
 
-*If it differs:* `No such file or directory` for `~/sigma-venv/bin/sigma` means sigma-cli isn't installed; install it (Before you start, needs internet) or read the captured results in the answers. `The pipeline 'sysmon' was not found` means the Sysmon plugin is missing: run `~/sigma-venv/bin/sigma plugin install sysmon`. A sigma-cli or pySigma newer than 4.0.1 and 2.1.0 may word its messages differently.
+If it differs: `No such file or directory` for `~/sigma-venv/bin/sigma` means sigma-cli isn't installed; install it (Before you start, needs internet) or read the captured results in the answers. `The pipeline 'sysmon' was not found` means the Sysmon plugin is missing: run `~/sigma-venv/bin/sigma plugin install sysmon`. A sigma-cli or pySigma newer than 4.0.1 and 2.1.0 may word its messages differently.
 
 **Part 4: Decide which gap to close first**
 
-*Purpose:* practise the detection engineer's decision: two gaps, time to close one before this week's rule release, and a note to the SOC lead.
+Purpose: practice the detection engineer's decision: two gaps, time to close one before this week's rule release, and a note to the SOC lead.
 
-*Do:* two new positives from threat reports: Word starting PowerShell 7 (`pwsh.exe`), and Excel starting PowerShell with the flag written `/enc`. Save them in their own file and test the third version of the rule:
+Do: two new positives from threat reports: Word starting PowerShell 7 (`pwsh.exe`), and Excel starting PowerShell with the flag written `/enc`. Save them in their own file and test the third version of the rule:
 
 **Linux**
 
@@ -747,9 +747,9 @@ rule: Office application starts encoded PowerShell
 2 failed
 ```
 
-*Expected:* both new positives FAIL and the four negatives PASS. Now decide: which gap would you close first, what exact change would you make to the rule, how would you prove it works, and what would you tell the SOC lead, in two or three sentences, about what the rule does and doesn't catch this week? Remember what the teaching evaluator does with modifiers it doesn't know.
+Expected: both new positives FAIL and the four negatives PASS. Now decide: which gap would you close first, what exact change would you make to the rule, how would you prove it works, and what would you tell the SOC lead, in two or three sentences, about what the rule does and doesn't catch this week? Remember what the teaching evaluator does with modifiers it doesn't know.
 
-*Do:* once you've written your note, test both fixes. The fourth version adds `\pwsh.exe` to the `Image` list and the `windash` modifier to `CommandLine`. Run it through the teaching evaluator, then convert it and run the real query; `grep -o` prints only the part of a line that matches, one match per line, and `wc -l` counts them: here, every form of the `enc` flag the converter wrote:
+Do: once you've written your note, test both fixes. The fourth version adds `\pwsh.exe` to the `Image` list and the `windash` modifier to `CommandLine`. Run it through the teaching evaluator, then convert it and run the real query; `grep -o` prints only the part of a line that matches, one match per line, and `wc -l` counts them: here, every form of the `enc` flag the converter wrote:
 
 **Linux**
 
@@ -811,9 +811,9 @@ Parsing Sigma rules
 0 failed
 ```
 
-*Expected:* the teaching evaluator still reports `1 failed`, and the real query `0 failed`. Which positive does the teaching evaluator still fail, and why? Open `office-encoded-powershell-v4.sql` and find the five forms of ` -enc `: what comes before `enc` in each?
+Expected: the teaching evaluator still reports `1 failed`, and the real query `0 failed`. Which positive does the teaching evaluator still fail, and why? Open `office-encoded-powershell-v4.sql` and find the five forms of ` -enc `: what comes before `enc` in each?
 
-*If it differs:* if `office-encoded-powershell-v3.yml` is missing, do Part 1 first, or test `office-encoded-powershell-v2.yml` instead: neither new event contains ` -en `, so both versions give the same result for them.
+If it differs: if `office-encoded-powershell-v3.yml` is missing, do Part 1 first, or test `office-encoded-powershell-v2.yml` instead: neither new event contains ` -en `, so both versions give the same result for them.
 
 ## Summary
 
@@ -840,7 +840,7 @@ Parsing Sigma rules
 5. **Because it checks only two bytes.** Any file can start with `MZ`, like the text file here. A real executable has a PE header at an offset given in the `MZ` header, and a better rule checks for that too.
 6. **Because Sigma string values are case-insensitive by default,** so `' -enc '` matches `-ENC`.
 7. **It tests that the rule depends on the Office parent,** not just on encoded PowerShell. Encoded PowerShell from Explorer is ordinary administration at Northstar. If the rule matched it, `selection_parent` would be broken (or missing from the condition), and the rule would fire on every administrator.
-8. For example: **attackers use a flag variant or parent process not in the samples,** or launch `pwsh.exe` or a renamed copy of `powershell.exe`, or the field names differ in the real logs. You find out by adding new positive samples from threat reports and adversary emulation (Lesson 15.5), and from investigations of misses.
+8. For example: **attackers use a flag variant or parent process not in the samples,** or launch `pwsh.exe` or a renamed copy of `powershell.exe`, or the field names differ in the real logs. You find out by adding new positive samples from threat reports and adversary emulation ([Testing detections with adversary emulation](15-05_adversary-emulation.md) (Lesson 15.5)), and from investigations of misses.
 
 **Try it answers.**
 

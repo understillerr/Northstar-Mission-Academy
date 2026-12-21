@@ -19,7 +19,7 @@ On March 3, 2022, Yuval Avrahami of Palo Alto Networks Unit 42 published an anal
 
 What makes the write-up worth reading is its list of conditions. A container could only escape if it ran as root (or without the no_new_privs flag), ran without AppArmor or SELinux, ran without seccomp, sat on a host that allows unprivileged user namespaces, and was in a root cgroup v1 group. Unit 42 put it plainly: containers running with AppArmor, SELinux or seccomp were protected, because seccomp blocks the `unshare` call the exploit needed and AppArmor and SELinux block the mount. It was the third kernel escape bug in a few months where those same settings were enough.
 
-The lesson for a reviewer is that a container's defaults and its runtime options decide whether a kernel bug becomes a host takeover. jdoe's run settings for portal-export switch several of those defaults off. This lesson teaches you to see that and to fix it.
+The lesson for a reviewer is that a container's defaults and its runtime options decide whether a kernel bug becomes a host takeover. Joe Doe's (`jdoe`) run settings for portal-export switch several of those defaults off. This lesson teaches you to see that and to fix it.
 
 ## Before you start
 
@@ -50,7 +50,7 @@ The run settings, images and names are made up and labeled FAKE. Where this less
 
 ### The problem
 
-jdoe's Compose-style run file for portal-export says `user: "0"`, adds the `NET_ADMIN` capability "so the export can fix its routes," and sets `seccomp:unconfined` because something failed once during testing. Each line made a problem go away. Each one also removes a wall that, in the CVE-2022-0492 case, decided whether an escape worked.
+Joe's Compose-style run file for portal-export says `user: "0"`, adds the `NET_ADMIN` capability "so the export can fix its routes," and sets `seccomp:unconfined` because something failed once during testing. Each line made a problem go away. Each one also removes a wall that, in the CVE-2022-0492 case, decided whether an escape worked.
 
 ### Root in a container
 
@@ -180,7 +180,7 @@ A **privileged container** is one started with every safety default removed. Doc
 
 ### Worked example: review run settings
 
-`runcheck.py` reviews a Compose-style file for the settings above. It covers a stated subset of Compose fields and runs nothing. Security options come in two spellings: Docker's command line writes `seccomp=unconfined`, and many Compose files write `seccomp:unconfined`. A checker that matches only one spelling silently passes the other, so `runcheck.py` treats `=` and `:` alike, and it reads the docker socket from both the short (`src:dst`) and long (`source:`) volume forms. It is run against jdoe's file and against jlee's fix.
+`runcheck.py` reviews a Compose-style file for the settings above. It covers a stated subset of Compose fields and runs nothing. Security options come in two spellings: Docker's command line writes `seccomp=unconfined`, and many Compose files write `seccomp:unconfined`. A checker that matches only one spelling silently passes the other, so `runcheck.py` treats `=` and `:` alike, and it reads the docker socket from both the short (`src:dst`) and long (`source:`) volume forms. It is run against Joe's file and against Jordan Lee's (`jlee`) fix.
 
 **Linux**
 
@@ -267,7 +267,7 @@ portal-export: no findings
 exit 0
 ```
 
-jdoe's file produced six findings and a failing exit code, so a pipeline could block it. jlee's version runs as user 10001, drops all capabilities, sets no new privileges, makes the root filesystem read-only with a small in-memory `/tmp`, and pins the image by digest (shortened and marked EXAMPLE here). It passes. Notice that NET_ADMIN is simply gone: jlee asked what route problem it was meant to fix, and the answer was a firewall rule on the host, not something the container should ever change.
+Joe's file produced six findings and a failing exit code, so a pipeline could block it. Jordan's version runs as user 10001, drops all capabilities, sets no new privileges, makes the root filesystem read-only with a small in-memory `/tmp`, and pins the image by digest (shortened and marked EXAMPLE here). It passes. Notice that NET_ADMIN is simply gone: Jordan asked what route problem it was meant to fix, and the answer was a firewall rule on the host, not something the container should ever change.
 
 ### Check your understanding
 
@@ -388,7 +388,7 @@ Writing `/app.conf` failed with "Read-only file system." A small tmpfs mounted o
 
 **Seccomp** is a Linux kernel feature that filters the system calls a process may make, returning an error or killing the process for calls the filter forbids. Docker's documentation describes its default profile as an allowlist that denies system calls by default and allows specific ones, disabling around 44 system calls out of more than 300; denied calls fail with "Permission denied." (The default profile returns the error EPERM, which Linux prints as "Operation not permitted", as in the block below.) Its examples include `add_key` (the kernel keyring is not namespaced), `bpf`, and `clone` for creating new namespaces. Docker's guidance is not to change the default profile. Seccomp complements capabilities: capabilities decide which privileged operations are allowed, seccomp decides which kernel entry points can be reached at all, including ones that need no privilege.
 
-The kernel only lets an unprivileged process install a seccomp filter when no new privileges is set, which is why the next block sets it. The block uses a systemd user unit as the runtime, first without a filter and then with a filter that denies `unshare`, the call the CVE-2022-0492 exploit needed. `systemd-run --user` asks your systemd user manager to run the command as a temporary unit, and the `export` line tells it where that manager is. `-p` sets a unit property: `SystemCallFilter=~unshare` denies the listed call (the `~` turns the list into a deny list), and `SystemCallErrorNumber=EPERM` makes a denied call fail with EPERM instead of killing the process. `--wait --pipe` keep the command's output in your terminal, `--same-dir` runs it in the current folder, and `--collect` removes the unit afterwards. `grep Seccomp: /proc/self/status` shows the mode: 0 is no seccomp, 2 is filter mode.
+The kernel only lets an unprivileged process install a seccomp filter when no new privileges is set, which is why the next block sets it. The block uses a systemd user unit as the runtime, first without a filter and then with a filter that denies `unshare`, the call the CVE-2022-0492 exploit needed. `systemd-run --user` asks your systemd user manager to run the command as a temporary unit, and the `export` line tells it where that manager is. `-p` sets a unit property: `SystemCallFilter=~unshare` denies the listed call (the `~` turns the list into a deny list), and `SystemCallErrorNumber=EPERM` makes a denied call fail with EPERM instead of killing the process. `--wait --pipe` keep the command's output in your terminal, `--same-dir` runs it in the current folder, and `--collect` removes the unit afterward. `grep Seccomp: /proc/self/status` shows the mode: 0 is no seccomp, 2 is filter mode.
 
 **Linux**
 
@@ -434,7 +434,7 @@ The picture lines up each setting from this lesson with what its worked example 
 
 4. A colleague thinks the minimal image with no shell is safe from everything. Explain one thing a minimal image doesn't protect against.
 5. Why does a read-only root filesystem usually come with a small writable `/tmp`, and why should that `/tmp` not be on disk?
-6. jdoe set `seccomp:unconfined` after a test failed. What should he have done instead, and what did the seccomp block in this lesson show about the risk?
+6. Joe set `seccomp:unconfined` after a test failed. What should he have done instead, and what did the seccomp block in this lesson show about the risk?
 
 ## Common mistakes
 
@@ -605,9 +605,9 @@ If it differs: if no `profile-disabled` line appears at all, your `runcheck.py` 
 
 **Part 5: Write the decision**
 
-Purpose: practise the reviewer's written answer, not just the tool run.
+Purpose: practice the reviewer's written answer, not just the tool run.
 
-Do: jdoe asks again for `NET_ADMIN` on portal-export "so the export can fix its routes." No command is needed. In your notes, write a review note of three to five sentences: your yes or no, the rule, the evidence (from Part 1 and the runcheck worked example), the risk, and the narrower alternative.
+Do: Joe asks again for `NET_ADMIN` on portal-export "so the export can fix its routes." No command is needed. In your notes, write a review note of three to five sentences: your yes or no, the rule, the evidence (from Part 1 and the runcheck worked example), the risk, and the narrower alternative.
 
 Expected: a short note with all five pieces. Compare it with the model note under Check your answers.
 
@@ -646,7 +646,7 @@ If it differs: if your note lacks evidence, quote the `cap-added: NET_ADMIN` fin
 2. The run printed `unshare: cannot change root filesystem propagation: Operation not permitted`. **The filter stopped the `unshare` program before the tmpfs mount was even tried.** The `unshare` system call is not in `@mount`, so the new namespaces were created; but after creating a mount namespace the `unshare` program calls `mount` to set propagation, and `@mount` (which also holds `chroot`, `pivot_root` and `umount`) denies that call. Filter groups are broad; test the real workload under the filter before shipping it.
 3. `runcheck.py` flags two things: the Docker socket and `host-namespace: pid`. **Both undo the hardening around them.** With the socket, the helper can ask the daemon to start a privileged container; with the host PID namespace it can see every process on the host. Read-only and dropped capabilities do not compensate.
 4. **Both `unconfined` entries are findings, whichever separator is used.** Docker's command line writes `seccomp=unconfined`; Compose files often write `seccomp:unconfined`. Both turn the profile off, so `runcheck.py` treats `=` and `:` alike and also accepts `no-new-privileges=true` and a lowercase `all` as set. A checker that matched only one spelling would pass this file with seccomp and AppArmor off.
-5. **Model note: No to NET_ADMIN.** Rule: drop all capabilities and add back only a named need. Evidence: `runcheck.py` flagged `cap-added: NET_ADMIN`, and the capabilities manual says CAP_NET_ADMIN covers interface configuration, firewall rules and routing tables. Risk: a compromised export process could reconfigure networking for everything in its network namespace. Alternative: fix the route on the host or in the network setup, as jlee found, keep `cap_drop: [ALL]`, and review again only if someone names the exact operation the container needs.
+5. **Model note: No to NET_ADMIN.** Rule: drop all capabilities and add back only a named need. Evidence: `runcheck.py` flagged `cap-added: NET_ADMIN`, and the capabilities manual says CAP_NET_ADMIN covers interface configuration, firewall rules and routing tables. Risk: a compromised export process could reconfigure networking for everything in its network namespace. Alternative: fix the route on the host or in the network setup, as `jlee` found, keep `cap_drop: [ALL]`, and review again only if someone names the exact operation the container needs.
 
 ## Sources and further reading
 

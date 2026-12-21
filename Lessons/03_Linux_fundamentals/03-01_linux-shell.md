@@ -375,7 +375,7 @@ grep "Failed" portal.log | cut -d " " -f 7 | sort | uniq -c
       1 root
 ```
 
-These field numbers belong to this practice log. A real `sshd` line carries more words: `port` and a number after the address, and `invalid user` in front of an account name that doesn't exist on the server. On such lines the address isn't the last field and the account isn't always field 7. Look at a few real lines and count again before you trust a field number. Lesson 3.5 works with real authentication logs.
+These field numbers belong to this practice log. A real `sshd` line carries more words: `port` and a number after the address, and `invalid user` in front of an account name that doesn't exist on the server. On such lines the address isn't the last field and the account isn't always field 7. Look at a few real lines and count again before you trust a field number. [Linux logging and auditing](03-05_linux-logging.md) (Lesson 3.5) works with real authentication logs.
 
 Now quoting. The folder has a file named `my notes.txt`, with a space in its name. Without quotes, the shell splits it into two arguments. (`echo` prints its arguments, so `echo $?` prints the exit status of the command just before it.)
 
@@ -499,7 +499,7 @@ This takes about 30 minutes and uses only this lesson. Work through the parts in
 
 **Part 1: Set up and move around**
 
-Purpose: practise absolute and relative paths, and build the folder the other parts use.
+Purpose: practice absolute and relative paths, and build the folder the other parts use.
 
 Do:
 
@@ -562,13 +562,13 @@ ls -ld /bin
 ls /root; echo $?
 ```
 
-Expected: `ls /` shows the top-level names, among them `etc`, `home`, `proc`, `root`, `tmp`, `usr` and `var`. The `ls -ld /bin` line ends with an arrow showing where the link `/bin` points. `ls /root` prints a permission error and then a status that isn't 0: you're an ordinary user and the superuser's home is closed to you. Lesson 3.2 explains why. Write down the directory you'd check for configuration, the one for logs, and what `/bin` is on this machine.
+Expected: `ls /` shows the top-level names, among them `etc`, `home`, `proc`, `root`, `tmp`, `usr` and `var`. The `ls -ld /bin` line ends with an arrow showing where the link `/bin` points. `ls /root` prints a permission error and then a status that isn't 0: you're an ordinary user and the superuser's home is closed to you. [Users, groups and permissions](03-02_linux-permissions.md) (Lesson 3.2) explains why. Write down the directory you'd check for configuration, the one for logs, and what `/bin` is on this machine.
 
 If it differs: if `ls /root` lists files and prints `0`, you're logged in as the superuser, which is normal in some browser labs. Note it and carry on, and take extra care with what you type.
 
 **Part 4: Read the file three ways**
 
-Purpose: practise `head`, `tail` and `less`.
+Purpose: practice `head`, `tail` and `less`.
 
 Do: run the three commands. Inside `less`, type `/root` and press Enter, then press `q`.
 
@@ -589,7 +589,7 @@ If it differs: if the terminal seems stuck, you're probably still inside `less`;
 
 **Part 5: Search the log**
 
-Purpose: practise `grep` with a count and with a pipe.
+Purpose: practice `grep` with a count and with a pipe.
 
 Do: work out the commands yourself, in `~/shellpractice`.
 
@@ -602,7 +602,7 @@ If it differs: if a count is 0, check your capital letters, because `grep` is ca
 
 **Part 6: Find files by name**
 
-Purpose: practise `find -name` with a quoted pattern.
+Purpose: practice `find -name` with a quoted pattern.
 
 Do: create two more files, then search.
 
@@ -621,7 +621,7 @@ If it differs: if `find` prints nothing, check the dot after `find` and the quot
 
 **Part 7: Build a pipeline and save the result**
 
-Purpose: practise pipes, `>` and `>>`.
+Purpose: practice pipes, `>` and `>>`.
 
 Do:
 
@@ -683,37 +683,37 @@ Leave both practice folders in place when you finish.
 
 **Part 10: Play OverTheWire Bandit levels 0 to 5 (optional, online)**
 
-**Purpose:** Bandit is a free wargame that runs on someone else's Linux server. Its first levels need exactly this lesson's commands: `ls`, `cd`, `cat`, `file`, `find`, and quoting names the shell would otherwise misread.
+Purpose: Bandit is a free wargame that runs on someone else's Linux server. Its first levels need exactly this lesson's commands: `ls`, `cd`, `cat`, `file`, `find`, and quoting names the shell would otherwise misread.
 
 **Before you do it:** no account, no payment and nothing to install: you connect with the `ssh` client your WSL2 Ubuntu already has. The Bandit pages, read December 14, 2026, mention no cost or sign-up. Each level page says what the next password is hidden in; it never gives the password. You are a guest on OverTheWire's server: stay inside the game.
 
-**Do:**
+Do:
 
 1. Read the Level 0 page at `https://overthewire.org/wargames/bandit/bandit0.html`. Connect with `ssh -p 2220 bandit0@bandit.labs.overthewire.org`; the password is `bandit0`, as that page says. Answer `yes` if ssh asks whether to trust the host key.
 2. Open the Level 0 to Level 1 page (`bandit1.html`). The password for the next level is in a file called `readme` in the home directory. Read it, type `exit`, and log in again as `bandit1` with that password.
 3. Repeat for Levels 2 to 5 (`bandit2.html` to `bandit5.html`): a file named `-`, a file named `--spaces in this filename--`, a hidden file in the `inhere` directory, and the only human-readable file in `inhere`.
 4. For each level, write the command that worked and one sentence on why the obvious command failed. Keep the passwords out of your notes: anyone could reuse them.
 
-**Expected:** you log in as `bandit5`. Your notes have five commands and five reasons.
+Expected: you log in as `bandit5`. Your notes have five commands and five reasons.
 
-**If it differs:** `Connection refused` or a timeout means you left out `-p 2220`, or your network blocks outgoing SSH: try another network, or read the levels only. If your terminal shows garbage after you read the wrong file, type `reset`, as the Level 5 page suggests. If `cat -` seems to hang, it's waiting for you to type: press Ctrl+C.
+If it differs: `Connection refused` or a timeout means you left out `-p 2220`, or your network blocks outgoing SSH: try another network, or read the levels only. If your terminal shows garbage after you read the wrong file, type `reset`, as the Level 5 page suggests. If `cat -` seems to hang, it's waiting for you to type: press Ctrl+C.
 
 **Part 11: TryHackMe Linux Fundamentals Part 1 (optional, online)**
 
-**Purpose:** practise the same commands on a fresh machine with a guided checklist, and compare how another course teaches them.
+Purpose: practice the same commands on a fresh machine with a guided checklist, and compare how another course teaches them.
 
 **Before you do it:** TryHackMe's free-rooms page, read December 14, 2026, says hundreds of rooms are free with no credit card and no Premium subscription; its free learning-path article lists Linux Fundamentals Part 1 among the free rooms. A free TryHackMe account is enough. The room gives you an Ubuntu machine in your browser, so nothing runs on your PC.
 
-**Do:**
+Do:
 
 1. Open `https://tryhackme.com/room/linuxfundamentalspart1` and sign in or create a free account.
 2. Work through Tasks 1 to 5 (Introduction, Talking to Linux, Finding Your Way Around, Let the Machine Do the Searching, Shell Operators), starting the room's machine when Task 1 asks you to.
 3. In Task 4, before using the room's command, find the flag in `access.log` with a pipeline from this lesson (`grep` with a pattern), and write down your command.
 4. When you finish, terminate the machine from the room page.
 
-**Expected:** the room marks Tasks 1 to 5 complete, and you have your own `grep` command for Task 4.
+Expected: the room marks Tasks 1 to 5 complete, and you have your own `grep` command for Task 4.
 
-**If it differs:** if the room shows a Premium label or asks for payment, stop: it has moved out of the free list, and Part 10 covers the same skills.
+If it differs: if the room shows a Premium label or asks for payment, stop: it has moved out of the free list, and Part 10 covers the same skills.
 
 ## Summary
 

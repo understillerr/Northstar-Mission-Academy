@@ -7,7 +7,7 @@ concepts:
   - SMB file sharing
   - LDAP directories
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -15,7 +15,7 @@ verified: 2026-10-30
 
 ## Why this matters
 
-On Friday, May 12, 2017, ransomware called WannaCry (malicious software that encrypts a victim's files and demands payment to unlock them) spread through hospitals, factories and offices around the world. In England alone, the National Audit Office found that at least 81 of 236 NHS hospital trusts were affected, along with 603 primary care and other NHS organizations, and thousands of patient appointments were cancelled. WannaCry didn't need anyone to click a link. It was a worm, a program that copies itself from computer to computer on its own. It moved from computer to computer through the file-sharing protocol Windows uses every day, exploiting a flaw Microsoft had fixed two months earlier.
+On Friday, May 12, 2017, ransomware called WannaCry (malicious software that encrypts a victim's files and demands payment to unlock them) spread through hospitals, factories and offices around the world. In England alone, the National Audit Office found that at least 81 of 236 NHS hospital trusts were affected, along with 603 primary care and other NHS organizations, and thousands of patient appointments were canceled. WannaCry didn't need anyone to click a link. It was a worm, a program that copies itself from computer to computer on its own. It moved from computer to computer through the file-sharing protocol Windows uses every day, exploiting a flaw Microsoft had fixed two months earlier.
 
 File sharing and directories are the plumbing of almost every organization. Staff open documents from shared folders, and applications ask a central directory "who is this user, and what groups are they in?" Because these services hold the files and the identities, attackers go after them early, and defenders spend a lot of time making sure they are patched, encrypted and never exposed where they shouldn't be.
 
@@ -163,13 +163,13 @@ Every entry has a **distinguished name (DN)**: its full, unique path from the en
 ```text
 dc=lab,dc=test
 +-- ou=People
-|   +-- uid=jdoe     (Jordan Doe, researcher)
+|   +-- uid=jdoe     (Joe Doe, IT administrator)
 |   +-- uid=akim     (Alex Kim, IT lead)
 +-- ou=Groups
     +-- cn=researchers
 ```
 
-Jordan's DN is:
+Joe's DN is:
 
 ```text
 uid=jdoe,ou=People,dc=lab,dc=test
@@ -210,7 +210,7 @@ A **search** is the question a client asks. RFC 4511 defines its main parts:
 
 - The **search base**: the DN where the search starts, such as `ou=People,dc=lab,dc=test`.
 - The **search scope**: how far down to look. `base` checks only the base entry, `one` (single level) checks its direct children, and `sub` (whole subtree) checks the base and everything below it.
-- The **filter**: the condition an entry must match, written in parentheses, as RFC 4515 defines. `(uid=jdoe)` matches the entry whose uid is jdoe. `(&(objectClass=person)(mail=*))` matches people who have any email address: `&` means AND, `|` means OR, `!` means NOT, and `*` is a wildcard. The operator comes first, right after an opening parenthesis, and every condition it joins sits in its own parentheses after it; the outer closing parenthesis ends the group. So `(|(uid=jdoe)(uid=akim))` matches either user, and `(!(mail=*))` matches entries with no email address. Strictly, a star on its own, as in `(mail=*)`, is a presence test (does the attribute exist at all?), while a star mixed with text, as in `(mail=*@lab.test)`, stands for any characters in that position.
+- The **filter**: the condition an entry must match, written in parentheses, as RFC 4515 defines. `(uid=jdoe)` matches the entry whose uid is `jdoe`. `(&(objectClass=person)(mail=*))` matches people who have any email address: `&` means AND, `|` means OR, `!` means NOT, and `*` is a wildcard. The operator comes first, right after an opening parenthesis, and every condition it joins sits in its own parentheses after it; the outer closing parenthesis ends the group. So `(|(uid=jdoe)(uid=akim))` matches either user, and `(!(mail=*))` matches entries with no email address. Strictly, a star on its own, as in `(mail=*)`, is a presence test (does the attribute exist at all?), while a star mixed with text, as in `(mail=*@lab.test)`, stands for any characters in that position.
 - The **attributes** to return, such as just `cn` and `mail`, instead of everything.
 
 When an application builds a filter from user input, the characters `*`, `(`, `)` and the backslash `\` have special meaning. RFC 4515 requires each of them, plus the NUL character (byte value 0), to be escaped: written as a backslash followed by the character's two-digit hexadecimal ASCII code. `*` is ASCII 0x2a, so it becomes `\2a`; `(` becomes `\28`, `)` becomes `\29` and `\` becomes `\5c`. An application that pastes raw input into a filter can be tricked into matching entries it shouldn't, a flaw called LDAP injection. A later module covers that family of flaws, injection, in depth.
@@ -228,7 +228,7 @@ filter:      (uid=USERNAME)
 attributes:  cn, mail, memberOf
 ```
 
-Reason through what happens when Jordan logs in as `jdoe`, and what's wrong.
+Reason through what happens when Joe logs in as `jdoe`, and what's wrong.
 
 **Step 1: the bind.** The portal connects to the directory at 10.20.40.35 on port 389, using the URL scheme `ldap://` rather than `ldaps://`, and there's no mention of StartTLS. It then performs a simple bind as its service account, `uid=portal-svc,ou=Services,dc=lab,dc=test`. Its password crosses the network unencrypted.
 
@@ -239,7 +239,7 @@ Reason through what happens when Jordan logs in as `jdoe`, and what's wrong.
 **Step 4: the findings.**
 
 1. Two passwords are exposed on every login: the service account's and the user's. Fix: switch to `ldaps://` on port 636, or require StartTLS before any bind.
-2. If Jordan submits an empty password, the second bind is an unauthenticated bind, which some servers report as success. Fix: the portal must reject empty passwords before binding.
+2. If Joe submits an empty password, the second bind is an unauthenticated bind, which some servers report as success. Fix: the portal must reject empty passwords before binding.
 3. If `USERNAME` is pasted in unescaped, someone could enter `*` and match every user. Fix: escape the input as RFC 4515 requires.
 4. The service account should be able to read only the attributes the portal needs, under `ou=People`. That's least privilege applied to a directory.
 
@@ -284,8 +284,9 @@ This exercise takes about 40 minutes. Parts 1 and 2 run short python3 commands i
 
 **Part 1: Walk down a DN.**
 
-- **Purpose:** practise reading a distinguished name from the top of the tree down, the way the DN section did for Jordan.
-- **Do:** run this one line. It hands Python Alex's DN as text, splits it at each comma, and prints the pieces in reverse order, one per line. You don't need to know Python yet (Module 8 teaches it). The single quotes stop the shell from changing anything inside them, as in [The shell and the filesystem](lesson:linux-shell).
+Purpose: practice reading a distinguished name from the top of the tree down, the way the DN section did for Joe.
+
+Do: run this one line. It hands Python Alex's DN as text, splits it at each comma, and prints the pieces in reverse order, one per line. You read Python like this in [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). The single quotes stop the shell from changing anything inside them, as in [The shell and the filesystem](lesson:linux-shell).
 
 **Linux**
 
@@ -301,13 +302,15 @@ ou=People
 uid=akim
 ```
 
-- **Expected:** four lines, starting with `dc=test` and ending with `uid=akim`. Read them top to bottom as a walk down the tree: the domain components, then the `People` branch, then Alex's own entry. Say in your notes which line is the entry's own name.
-- **If it differs:** `command not found` means you typed `python` instead of `python3`. A `SyntaxError` usually means a quote or bracket was lost; copy the line again. If `uid=akim` comes first, `reversed(` is missing.
+Expected: four lines, starting with `dc=test` and ending with `uid=akim`. Read them top to bottom as a walk down the tree: the domain components, then the `People` branch, then Alex's own entry. Say in your notes which line is the entry's own name.
+
+If it differs: `command not found` means you typed `python` instead of `python3`. A `SyntaxError` usually means a quote or bracket was lost; copy the line again. If `uid=akim` comes first, `reversed(` is missing.
 
 **Part 2: See why filter input must be escaped.**
 
-- **Purpose:** watch the LDAP injection from finding 3 of the worked example happen in plain text, and see the RFC 4515 escape stop it.
-- **Do:** the first line builds the portal's filter the careless way, by pasting the typed user name between `(uid=` and `)`. Inside the Python text, `sys.argv[1]` means the first argument after the program, here `'*'`, the "user name" an attacker types.
+Purpose: watch the LDAP injection from finding 3 of the worked example happen in plain text, and see the RFC 4515 escape stop it.
+
+Do: the first line builds the portal's filter the careless way, by pasting the typed user name between `(uid=` and `)`. Inside the Python text, `sys.argv[1]` means the first argument after the program, here `'*'`, the "user name" an attacker types.
 
 **Linux**
 
@@ -333,34 +336,43 @@ python3 -c 'import sys; print("(uid=" + "".join("\\%02x" % ord(c) if c in "\\*()
 (uid=\2a)
 ```
 
-- **Expected:** the first line prints `(uid=*)`, a presence filter that matches every entry that has a uid, which means every user. The second prints `(uid=\2a)`, which matches only a user whose uid is literally a star. Then, on paper, write what each line would build if the attacker typed `jdoe)(uid=*` instead.
-- **If it differs:** if the first line prints a file name from your current folder in place of the star, the `*` lost its single quotes and the shell expanded it as a pattern; put `'*'` back. A `SyntaxError` means a character was lost in copying, most often a backslash in the second line.
+Expected: the first line prints `(uid=*)`, a presence filter that matches every entry that has a uid, which means every user. The second prints `(uid=\2a)`, which matches only a user whose uid is literally a star. Then, on paper, write what each line would build if the attacker typed `jdoe)(uid=*` instead.
+
+If it differs: if the first line prints a file name from your current folder in place of the star, the `*` lost its single quotes and the shell expanded it as a pattern; put `'*'` back. A `SyntaxError` means a character was lost in copying, most often a backslash in the second line.
 
 **Part 3: Build a DN and filters (paper).**
 
-- **Purpose:** practise writing DNs and filters from a description, including AND, OR and a wildcard.
-- **Do:** for Alex Kim (`uid=akim`) in `ou=People` under `dc=lab,dc=test`: (a) write Alex's DN; (b) write a filter that finds all `person` entries whose `mail` attribute ends in `@lab.test`; (c) write a filter that matches the entry for `akim` or the entry for `jdoe`.
-- **Expected:** a DN with four comma-separated parts, most specific first; filters where each operator comes right after an opening parenthesis and each condition has its own parentheses.
-- **If it differs:** count your parentheses: every `(` needs a matching `)`. Re-read "Searching" for the operator order.
+Purpose: practice writing DNs and filters from a description, including AND, OR and a wildcard.
+
+Do: for Alex Kim (`uid=akim`) in `ou=People` under `dc=lab,dc=test`: (a) write Alex's DN; (b) write a filter that finds all `person` entries whose `mail` attribute ends in `@lab.test`; (c) write a filter that matches the entry for `akim` or the entry for `jdoe`.
+
+Expected: a DN with four comma-separated parts, most specific first; filters where each operator comes right after an opening parenthesis and each condition has its own parentheses.
+
+If it differs: count your parentheses: every `(` needs a matching `)`. Re-read "Searching" for the operator order.
 
 **Part 4: Review an SMB server (paper).**
 
-- **Purpose:** practise spotting risky SMB settings, ranking them and naming fixes, as in the worked example.
-- **Do:** Northstar's second office has this server. Name the server and the share in its UNC path. Then list every problem, rank them, and give one fix each. Finally, say whether you'd require signing, encryption or both for this share, and why.
+Purpose: practice spotting risky SMB settings, ranking them and naming fixes, as in the worked example.
+
+Do: Northstar's second office has this server. Name the server and the share in its UNC path. Then list every problem, rank them, and give one fix each. Finally, say whether you'd require signing, encryption or both for this share, and why.
 
 > `nas.lab.test` is a storage box at 10.20.40.31. It allows SMBv1 and SMB 2. Ports 139 and 445 are open. The share `\\nas.lab.test\backups` holds nightly copies of the research share and allows guest read access. Port 445 is reachable only from the staff network, 10.20.30.0/24.
 
-- **Expected:** at least three ranked problems with a fix each, a signing and encryption choice with a reason, and one thing the setup does right.
-- **If it differs:** walk through the worked example's five steps again (port exposure, SMBv1, guest access, least privilege, signing and encryption) and check each against this box.
+Expected: at least three ranked problems with a fix each, a signing and encryption choice with a reason, and one thing the setup does right.
+
+If it differs: walk through the worked example's five steps again (port exposure, SMBv1, guest access, least privilege, signing and encryption) and check each against this box.
 
 **Part 5: Spot the bind-order mistake (paper).**
 
-- **Purpose:** practise judging whether a bind protects the password.
-- **Do:** a helpdesk tool connects to `ldap://10.20.40.35:389`, sends its simple bind, and then issues StartTLS. Name the risk in one sentence and the fix in one sentence. Then say in one sentence what a domain controller in a new Windows Server 2025 Active Directory deployment would do with that bind.
-- **Expected:** a risk that names what crosses the network unencrypted and when, a fix that changes the order or the port, and a prediction about the domain controller.
-- **If it differs:** re-read "LDAP, LDAPS and StartTLS," especially what RFC 4513 says about the order of StartTLS and the bind.
+Purpose: practice judging whether a bind protects the password.
 
-**Part 6: Try your own Samba and OpenLDAP (optional, lab guest only).** If you've set up a Samba server and OpenLDAP yourself in your lab guest, run the two "Try this in your own lab later" commands against them. Record the commands and real output in your notes, and say whether anything was revealed without a password. If you only have WSL2, skip this part: Parts 1 to 5 practise every outcome of this lesson.
+Do: a helpdesk tool connects to `ldap://10.20.40.35:389`, sends its simple bind, and then issues StartTLS. Name the risk in one sentence and the fix in one sentence. Then say in one sentence what a domain controller in a new Windows Server 2025 Active Directory deployment would do with that bind.
+
+Expected: a risk that names what crosses the network unencrypted and when, a fix that changes the order or the port, and a prediction about the domain controller.
+
+If it differs: re-read "LDAP, LDAPS and StartTLS," especially what RFC 4513 says about the order of StartTLS and the bind.
+
+**Part 6: Try your own Samba and OpenLDAP (optional, lab guest only).** If you've set up a Samba server and OpenLDAP yourself in your lab guest, run the two "Try this in your own lab later" commands against them. Record the commands and real output in your notes, and say whether anything was revealed without a password. If you only have WSL2, skip this part: Parts 1 to 5 practice every outcome of this lesson.
 
 ## Summary
 
@@ -443,7 +455,7 @@ Part 5: **Risk:** the order is wrong. The simple bind happens before StartTLS, s
 Sources and facts checked as of October 30, 2026. Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
 
 - Microsoft, [Security Bulletin MS17-010: Security Update for Microsoft Windows SMB Server (4013389)](https://learn.microsoft.com/en-us/security-updates/securitybulletins/2017/ms17-010) (March 14, 2017): Critical rating, SMBv1, remote code execution.
-- UK National Audit Office, [Investigation: WannaCry cyber attack and the NHS](https://www.nao.org.uk/reports/investigation-wannacry-cyber-attack-and-the-nhs/) (October 2017): date, affected organizations, cancelled appointments, cause and prevention.
+- UK National Audit Office, [Investigation: WannaCry cyber attack and the NHS](https://www.nao.org.uk/reports/investigation-wannacry-cyber-attack-and-the-nhs/) (October 2017): date, affected organizations, canceled appointments, cause and prevention.
 - Microsoft Learn, [How to detect, enable and disable SMBv1, SMBv2, and SMBv3 in Windows](https://learn.microsoft.com/en-us/windows-server/storage/file-server/troubleshoot/detect-enable-and-disable-smbv1-v2-v3): SMBv1 risks and default installation status, accessed October 30, 2026.
 - Microsoft Learn, [SMB security enhancements](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-security): SMB encryption, signing algorithms and SMB 3.1.1, accessed October 30, 2026.
 - Microsoft Learn, [Control SMB signing behavior](https://learn.microsoft.com/en-us/windows-server/storage/file-server/smb-signing): default signing requirements in Windows 11 24H2 and Windows Server 2025, and why required signing disables guest access, accessed November 12, 2026.

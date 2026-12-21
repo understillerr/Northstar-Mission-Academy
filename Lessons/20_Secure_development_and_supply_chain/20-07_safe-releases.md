@@ -1,6 +1,6 @@
 # Lesson 20.7: Releasing safely
 
-Module 20: Secure development and supply chain · about 100 minutes · status: published · facts checked 2026-11-06
+Module 20: Secure development and supply chain · about 100 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -96,7 +96,7 @@ The checker is narrower than the rules above. It ignores the `admins` lists, so 
 
 ### The problem
 
-jlee needs approval to put 1.4.0 into production on November 17. Approvers will see two documents: what changed, and the plan for changing production.
+Jordan Lee (`jlee`) needs approval to put 1.4.0 into production on November 17. Approvers will see two documents: what changed, and the plan for changing production.
 
 ### Two records for two readers
 
@@ -106,7 +106,7 @@ A **Change record** is the entry in a change control process that describes one 
 
 ### Worked example: from commits to a change record
 
-The block builds a small repository with fixed dates, tags v1.3.0 and v1.4.0, and lists the commits between the tags. Then it checks jlee's change record for required fields.
+The block builds a small repository with fixed dates, tags v1.3.0 and v1.4.0, and lists the commits between the tags. Then it checks Jordan's change record for required fields.
 
 **Linux**
 
@@ -176,7 +176,7 @@ CHG-1042: missing rollback_plan; approver is the author
 
 The commit list is accurate and not enough. Release notes for operators must say what these lines mean: export requests are now capped at 100 rows (NS-412); the log field `export_count` is renamed `rows_requested`, so anything that reads it must change; the exports table column `count` is renamed `max_rows`. "Fix comment" doesn't need to be in them at all.
 
-The change record check found two problems. There is no rollback plan, and jlee is named as the approver of jlee's own change. The checker only tests that each required field is present and not empty, and it compares names exactly: a rollback plan that says "TBD" would pass, and so would `JLee` as the approver. Judging whether the plan would work is the approver's job. The record also mentions a schema change in its risk field, which is exactly the case where a rollback plan matters most.
+The change record check found two problems. There is no rollback plan, and Jordan is named as the approver of Jordan's own change. The checker only tests that each required field is present and not empty, and it compares names exactly: a rollback plan that says "TBD" would pass, and so would `JLee` as the approver. Judging whether the plan would work is the approver's job. The record also mentions a schema change in its risk field, which is exactly the case where a rollback plan matters most.
 
 ### Check your understanding
 
@@ -404,7 +404,7 @@ Each `python3 -c "..."` command runs the quoted Python: it loads a JSON file, `.
 
 **Part 1: Separate staging from production**
 
-Purpose: practise the environment check after a fix, and notice what it doesn't cover.
+Purpose: practice the environment check after a fix, and notice what it doesn't cover.
 
 Do: give staging its own database, its own token and masked data in a copy, then rerun the check on the copy.
 
@@ -430,7 +430,7 @@ If it differs: `No such file or directory` means `envs.json` or `envcheck.py` is
 
 **Part 2: Complete the change record**
 
-Purpose: practise fixing a change record so a second person can review it.
+Purpose: practice fixing a change record so a second person can review it.
 
 Do: add a different approver and a rollback plan in a copy of the record, then rerun the check.
 
@@ -454,7 +454,7 @@ If it differs: a missing file means rerunning the second block of the change rec
 
 **Part 3: Version the detection rule**
 
-Purpose: practise the detection side of a log field rename.
+Purpose: practice the detection side of a log field rename.
 
 Do: write version 2 of the rule that reads both field names, and rerun the test.
 
@@ -479,7 +479,7 @@ If it differs: `MISSED (no matching field)` on the 1.4.0 event means the field l
 
 **Part 4: Finish decommissioning export-v1**
 
-Purpose: practise closing out what a retired system left behind, and see what a clean report does and doesn't prove.
+Purpose: practice closing out what a retired system left behind, and see what a clean report does and doesn't prove.
 
 Do: in a copy of the inventory, give the ownerless export-v1 items an owner and mark every active export-v1 item removed, then rerun the check. `i['owner'] or 'research-eng'` keeps an existing owner and fills in research-eng only where the owner is empty.
 
@@ -517,7 +517,7 @@ If it differs: a line that still says `still active after retirement` or `no own
 
 **Part 5: Write the 1.4.0 release notes**
 
-Purpose: practise turning a commit list into notes for the people who run the release and the people who watch it.
+Purpose: practice turning a commit list into notes for the people who run the release and the people who watch it.
 
 Do: in a text editor, write `release-notes-1.4.0.txt` in at most ten lines, using only the commit list and the outputs in this lesson. Give operators and the SOC each a short section. Say what changed, what each reader must do and by when, and what might break. Leave out anything a reader doesn't need.
 
@@ -527,7 +527,7 @@ If it differs: if a line just repeats a commit subject, rewrite it as what chang
 
 **Part 6: Decide on CHG-1042**
 
-Purpose: practise the approver's decision, including the rollback plan.
+Purpose: practice the approver's decision, including the rollback plan.
 
 Do: as mkhan, the approver, write four to six lines on CHG-1042 as it stands after Part 2 (`change-fixed.json`): approve it, or send it back with what must change. Include a two-part rollback plan and what would trigger it.
 

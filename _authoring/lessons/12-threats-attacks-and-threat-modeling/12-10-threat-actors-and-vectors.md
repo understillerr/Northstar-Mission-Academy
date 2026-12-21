@@ -8,7 +8,7 @@ concepts:
   - Threat vectors and sources
   - Spyware, keyloggers, logic bombs and fileless malware
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-11-28
 ---
 
@@ -20,7 +20,7 @@ Two groups in MITRE ATT&CK show why "who is attacking, and why" changes a defend
 
 Both groups use ordinary entry techniques that earlier lessons in this module taught. What differs is the goal. Scattered Spider's goal is payment, and ransomware announces itself; Volt Typhoon's is to stay hidden until it's needed. The first calls for fast detection of ransomware precursors; the second calls for hunting for valid accounts doing odd things on systems nobody watches.
 
-This lesson fills in the parts of the threat picture the earlier lessons in Module 12 didn't name: the kinds of threat actors and what drives them, advanced persistent threats, the paths attacks take in (threat vectors), shadow IT, and four kinds of malware Lesson 12.5 left out. Every hands-on part uses published ATT&CK data or supplied, made-up files.
+This lesson fills in the parts of the threat picture the earlier lessons in Module 12 didn't name: the kinds of threat actors and what drives them, advanced persistent threats, the paths attacks take in (threat vectors), shadow IT, and four kinds of malware [Malware types](lesson:malware-types) left out. Every hands-on part uses published ATT&CK data or supplied, made-up files.
 
 ## Before you start
 
@@ -48,15 +48,15 @@ An alert says a login came from a new country and an admin account then created 
 
 ### Who attacks
 
-A threat actor, as Lesson 12.7 defined it, is a person or group behind an attack. Canada's Canadian Centre for Cyber Security describes cyber threat actors as groups or individuals who, with malicious intent, aim to exploit weaknesses in an information system or its operators. It sorts them by motivation and, to a degree, by sophistication, and notes that each category has a primary motivation. CompTIA's Security+ SY0-801 objectives use a similar list. Together they give these types:
+A threat actor, as [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks) defined it, is a person or group behind an attack. Canada's Canadian Centre for Cyber Security describes cyber threat actors as groups or individuals who, with malicious intent, aim to exploit weaknesses in an information system or its operators. It sorts them by motivation and, to a degree, by sophistication, and notes that each category has a primary motivation. CompTIA's Security+ SY0-801 objectives use a similar list. Together they give these types:
 
-- **Organized crime** (CompTIA also says crime syndicate): groups that attack for money. The Cyber Centre says cybercriminals are primarily financially motivated and vary widely in sophistication, and that organized groups often have planning and support functions as well as specialized technical skills. Ransomware crews and the loader sellers from Lesson 12.5 sit here.
+- **Organized crime** (CompTIA also says crime syndicate): groups that attack for money. The Cyber Centre says cybercriminals are primarily financially motivated and vary widely in sophistication, and that organized groups often have planning and support functions as well as specialized technical skills. Ransomware crews and the loader sellers from [Malware types](lesson:malware-types) sit here.
 - **State-sponsored** actors (nation-state actors): groups working on behalf of a government. The ATT&CK groups in the worked example below are attributed to intelligence and military services. The Cyber Centre lists espionage, pre-positioning on or disrupting critical systems, influencing public discourse and building networks of compromised devices among their goals, and adds that some also pursue financially motivated activity.
 - **Hacktivists**: people who attack for an ideological cause. The Cyber Centre rates them generally lower in sophistication than state actors or organized crime, relying on widely available tools.
 - **Terrorist groups**: motivated, in the Cyber Centre's words, by ideological violence. Like hacktivists, they mostly use widely available tools.
 - **Unskilled attackers**: individuals using widely available tools that need little skill. The Cyber Centre calls them thrill-seekers, motivated by satisfaction, and groups them with hacktivists and terrorist groups as relying on such tools.
 - **Insiders**, malicious or accidental (unintentional): taught in [Insiders and third parties](lesson:insider-threats). The Cyber Centre notes that insider threats may be associated with any of the other types, for example an employee recruited by a criminal group.
-- **Competitors**: rival organizations after intellectual property or business plans, sometimes through an insider, as Lesson 12.4's departing-engineer case showed.
+- **Competitors**: rival organizations after intellectual property or business plans, sometimes through an insider, as [Insiders and third parties](lesson:insider-threats)'s departing-engineer case showed.
 
 ### What drives them
 
@@ -82,7 +82,7 @@ CompTIA names three **attributes of actors**: internal or external, resources or
 
 ### Worked example: classifying groups from ATT&CK
 
-ATT&CK v20.0 describes 178 groups (intrusion sets, as you counted in Lesson 12.7). Each description opens with a sentence that usually says who the group is. Pull those first sentences for five groups, then classify each one.
+ATT&CK v20.0 describes 178 groups (intrusion sets, as you counted in [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks)). Each description opens with a sentence that usually says who the group is. Pull those first sentences for five groups, then classify each one.
 
 **Linux**
 
@@ -99,7 +99,7 @@ wc -c < enterprise-attack.json
 55271014
 ```
 
-If the number is much smaller, the download failed and the file holds an error page; run the `curl` line again. If you already have the file from Lesson 12.5 or 12.7, you can copy it here instead.
+If the number is much smaller, the download failed and the file holds an error page; run the `curl` line again. If you already have the file from [Malware types](lesson:malware-types) or 12.7, you can copy it here instead.
 
 **Linux**
 
@@ -167,18 +167,18 @@ Three words carry the meaning. *Advanced*: resources and skill to build or adapt
 CompTIA's SY0-801 objective 2.3 lists vector categories and examples. Most were taught earlier; this list says where, and explains the examples that are new here. Where ATT&CK has a matching technique, its ID is given, and the worked example looks them up.
 
 - **Message-based:** email and SMS are in [Social engineering and phishing](lesson:phishing). CompTIA adds Rich Communication Services (RCS), instant messaging and collaboration tools such as chat apps. ATT&CK's Spearphishing via Service (T1566.003) covers third-party services, and Internal Spearphishing (T1534) notes that attackers already inside may use internal chat apps such as Microsoft Teams, where a message from a colleague's real account is trusted.
-- **Image-based:** QR codes are in Lesson 12.1. *Embedded content* means an image file that carries more than a picture; an SVG image is text and can hold script, which ATT&CK tracks as SVG Smuggling (T1027.017). Fake *CAPTCHA* pages are a newer lure: ATT&CK's Malicious Copy and Paste (T1204.004) describes "ClickFix", where a page offering to fix an error or complete a CAPTCHA tells the user to paste a command into a terminal.
-- **Attachment-based:** macros and PDFs are in Lesson 14.5's phishing analysis. Rich Text Format (RTF) documents are a third carrier: Microsoft's guidance for CVE-2023-21716, a Word flaw, said an unauthenticated attacker could send an email containing an RTF payload, and its workaround was to block Office from opening RTF files from unknown sources.
-- **Browser-based:** JavaScript, cookies, session tokens and password managers are in Lessons 12.3 and 10.2. *Extensions* are the gap: ATT&CK's Browser Extensions (T1176.001) says an extension generally inherits the permissions already granted to the browser, can arrive through a malicious app-store download or social engineering, and can give an attacker persistent access.
-- **Network-based:** on-path attacks are in Lesson 12.3. *Infrastructure devices* (routers, firewalls, VPN appliances) are targets in their own right: ATT&CK v20.0 lists 100 techniques for its Network Devices platform, and Volt Typhoon's description above includes compromised small-office routers. *Virtualized devices* such as hypervisors are another: ATT&CK lists 117 techniques for VMware ESXi. *Session keys* encrypt one connection's traffic (Lesson 9.5); Lesson 4.6 showed that a capture of HTTPS can't be read without them, so an attacker who takes them from a device can read the traffic they protected.
-- **Remote access:** remote desktop and VPNs are in Lessons 5.4 and 6.3. *Virtual Network Computing (VNC)* is a third: a platform-independent screen-sharing system, which ATT&CK lists as T1021.005 when used with valid accounts.
-- **Endpoint-based:** mobile devices are in Lesson 25.5, and living off the land (attacking with tools already on the machine) is in Lesson 19.3. A *trusted device* is one the organization lets skip checks. Microsoft Entra ID's "remember multifactor authentication" setting, for example, lets users skip MFA on a device for a set number of days after one successful MFA sign-in, and Microsoft's guidance says to revoke sessions if a trusted device is lost or stolen: until then, the device's trust is the attacker's.
-- **Supply chain-based:** software suppliers, SaaS and managed service providers are in Lessons 12.7 and 27.3. ATT&CK's Trusted Relationship (T1199) is the technique for coming in through a provider's access. *Logistics providers* matter because ATT&CK's Supply Chain Compromise (T1195) covers manipulating products or product delivery before the customer receives them, including hardware (T1195.003).
+- **Image-based:** QR codes are in [Social engineering and phishing](lesson:phishing). *Embedded content* means an image file that carries more than a picture; an SVG image is text and can hold script, which ATT&CK tracks as SVG Smuggling (T1027.017). Fake *CAPTCHA* pages are a newer lure: ATT&CK's Malicious Copy and Paste (T1204.004) describes "ClickFix", where a page offering to fix an error or complete a CAPTCHA tells the user to paste a command into a terminal.
+- **Attachment-based:** macros and PDFs are in [Analyzing a phishing report](lesson:phishing-analysis)'s phishing analysis. Rich Text Format (RTF) documents are a third carrier: Microsoft's guidance for CVE-2023-21716, a Word flaw, said an unauthenticated attacker could send an email containing an RTF payload, and its workaround was to block Office from opening RTF files from unknown sources.
+- **Browser-based:** JavaScript, cookies, session tokens and password managers are in [Session theft and network interception](lesson:session-theft) and [Passwords, MFA and passkeys](lesson:authentication). *Extensions* are the gap: ATT&CK's Browser Extensions (T1176.001) says an extension generally inherits the permissions already granted to the browser, can arrive through a malicious app-store download or social engineering, and can give an attacker persistent access.
+- **Network-based:** on-path attacks are in [Session theft and network interception](lesson:session-theft). *Infrastructure devices* (routers, firewalls, VPN appliances) are targets in their own right: ATT&CK v20.0 lists 100 techniques for its Network Devices platform, and Volt Typhoon's description above includes compromised small-office routers. *Virtualized devices* such as hypervisors are another: ATT&CK lists 117 techniques for VMware ESXi. *Session keys* encrypt one connection's traffic ([TLS](lesson:tls)); [Capturing and reading packets](lesson:packet-capture) showed that a capture of HTTPS can't be read without them, so an attacker who takes them from a device can read the traffic they protected.
+- **Remote access:** remote desktop and VPNs are in [Remote access: SSH and RDP](lesson:ssh-and-rdp) and [VPNs and tunnels](lesson:vpns). *Virtual Network Computing (VNC)* is a third: a platform-independent screen-sharing system, which ATT&CK lists as T1021.005 when used with valid accounts.
+- **Endpoint-based:** mobile devices are in *Endpoint management and remote work*, and living off the land (attacking with tools already on the machine) is in *Hypothesis-driven hunting*. A *trusted device* is one the organization lets skip checks. Microsoft Entra ID's "remember multifactor authentication" setting, for example, lets users skip MFA on a device for a set number of days after one successful MFA sign-in, and Microsoft's guidance says to revoke sessions if a trusted device is lost or stolen: until then, the device's trust is the attacker's.
+- **Supply chain-based:** software suppliers, SaaS and managed service providers are in [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks) and *Vendors and contracts*. ATT&CK's Trusted Relationship (T1199) is the technique for coming in through a provider's access. *Logistics providers* matter because ATT&CK's Supply Chain Compromise (T1195) covers manipulating products or product delivery before the customer receives them, including hardware (T1195.003).
 - **External media-based:** a *malicious USB* device. ATT&CK has two techniques: Replication Through Removable Media (T1091), malware copied onto drives, and Hardware Additions (T1200), devices that act as something else entirely, including keystroke injection.
-- **Human-based:** impersonation, contractors and visitors are in Lessons 12.1 and 12.4. A *watering hole* compromises a website the targets already visit; ATT&CK's Drive-by Compromise (T1189) says this targeted form is often called a strategic web compromise or watering hole attack. *Biometric* means fooling a biometric check, which is one reason NIST, as [Passwords, MFA and passkeys](lesson:authentication) explained, accepts a biometric only together with a physical authenticator.
-- **Signal-based:** radio and Wi-Fi are in Lesson 6.4. *Bluetooth* is short-range radio for personal area networks (NIST SP 800-121 Rev. 2 covers its security), and *near-field communication (NFC)* is, in NIST's glossary, contactless, close-proximity radio communication based on RFID technology.
+- **Human-based:** impersonation, contractors and visitors are in [Social engineering and phishing](lesson:phishing) and [Insiders and third parties](lesson:insider-threats). A *watering hole* compromises a website the targets already visit; ATT&CK's Drive-by Compromise (T1189) says this targeted form is often called a strategic web compromise or watering hole attack. *Biometric* means fooling a biometric check, which is one reason NIST, as [Passwords, MFA and passkeys](lesson:authentication) explained, accepts a biometric only together with a physical authenticator.
+- **Signal-based:** radio and Wi-Fi are in [Wireless security](lesson:wireless-security). *Bluetooth* is short-range radio for personal area networks (NIST SP 800-121 Rev. 2 covers its security), and *near-field communication (NFC)* is, in NIST's glossary, contactless, close-proximity radio communication based on RFID technology.
 
-IoT, OT and physical vectors (cameras, sensors, printers, locks, access vestibules and passes) are taught in Elective B, Lessons B.1, B.2 and B.4.
+IoT, OT and physical vectors (cameras, sensors, printers, locks, access vestibules and passes) are taught in Elective B, *OT and industrial control systems*, *IoT and embedded devices* and *Physical security and telecom dependencies*.
 
 ### Shadow IT
 
@@ -280,7 +280,7 @@ pdfconvert.test         2     7.3  mpatel
 askbot.ai.test          3     2.9  dana,mpatel,tgray
 ```
 
-Read it as a list of conversations, not accusations. rortiz sent 550 MB to a personal file-sharing service: ask why. Maybe a partner can't reach the approved file share; then the fix is a sanctioned way to share. Three people paste text into an AI chatbot nobody approved, which is a data-handling question for the AI policy. mpatel converts PDFs on a free website, so the documents go to a stranger's server. jlee joins a meeting on an unapproved video service, probably because a customer sent the link. The 900 MB from `ops-backup` doesn't appear, because it went to an approved service; volume alone isn't the point here, the destination is.
+Read it as a list of conversations, not accusations. rortiz sent 550 MB to a personal file-sharing service: ask why. Maybe a partner can't reach the approved file share; then the fix is a sanctioned way to share. Three people paste text into an AI chatbot nobody approved, which is a data-handling question for the AI policy. Maya Patel (`mpatel`) converts PDFs on a free website, so the documents go to a stranger's server. Jordan Lee (`jlee`) joins a meeting on an unapproved video service, probably because a customer sent the link. The 900 MB from `ops-backup` doesn't appear, because it went to an approved service; volume alone isn't the point here, the destination is.
 
 ### Check your understanding
 
@@ -292,13 +292,13 @@ Read it as a list of conversations, not accusations. rortiz sent 550 MB to a per
 
 ### The problem
 
-Lesson 12.5 sorted malware by how it spreads and what it does. Four more names come up often enough that you need them: two describe what the malware does (spyware, keyloggers), one describes when it acts (logic bombs) and one describes where it lives (fileless malware). The last two are hard to find with tools that scan files, which is why defenders need to know them.
+[Malware types](lesson:malware-types) sorted malware by how it spreads and what it does. Four more names come up often enough that you need them: two describe what the malware does (spyware, keyloggers), one describes when it acts (logic bombs) and one describes where it lives (fileless malware). The last two are hard to find with tools that scan files, which is why defenders need to know them.
 
 ### What each one is
 
-- **Spyware**, in the definition NIST's glossary takes from CNSSI 4009, is software secretly installed into a system to gather information on individuals or organizations without their knowledge. An infostealer from Lesson 12.5 fits that definition. So does commercial spyware: the Cyber Centre notes that commercial providers sell tools that deliver malware, intercept communications and steal information from target devices, often advertised for law enforcement, and that not every provider is careful about who buys.
+- **Spyware**, in the definition NIST's glossary takes from CNSSI 4009, is software secretly installed into a system to gather information on individuals or organizations without their knowledge. An infostealer from [Malware types](lesson:malware-types) fits that definition. So does commercial spyware: the Cyber Centre notes that commercial providers sell tools that deliver malware, intercept communications and steal information from target devices, often advertised for law enforcement, and that not every provider is careful about who buys.
 - A **keylogger** records keystrokes. ATT&CK's Keylogging (T1056.001) says attackers use it to catch credentials as the user types them, often when dumping stored credentials hasn't worked, and lists ways it's done: hooking the operating system's keystroke functions, reading raw keystroke data from the hardware buffer, registry changes and custom drivers.
-- A **logic bomb**, in NIST's glossary (also from CNSSI 4009), is a piece of code intentionally inserted into a software system that will set off a malicious function when specified conditions are met. The condition can be a date or the absence of a person, such as "if my account is ever disabled." Someone with access to the code or the scheduler has to plant it, which is why it belongs next to Lesson 12.4.
+- A **logic bomb**, in NIST's glossary (also from CNSSI 4009), is a piece of code intentionally inserted into a software system that will set off a malicious function when specified conditions are met. The condition can be a date or the absence of a person, such as "if my account is ever disabled." Someone with access to the code or the scheduler has to plant it, which is why it belongs next to [Insiders and third parties](lesson:insider-threats).
 - **Fileless malware** keeps its code out of ordinary files. Microsoft's guidance says there's no single definition and sorts fileless threats into three types by how much trace they leave: Type I with no file activity at all (code only in memory, or hidden in firmware); Type II with indirect file use, such as a command stored in the WMI repository and run on a schedule; and Type III, which needs files to operate but keeps its payload in places like the registry. ATT&CK's Fileless Storage (T1027.011) adds that on Linux, shared memory directories such as `/dev/shm` count, because files there live in RAM rather than on disk.
 
 Fileless techniques lean on tools that are already on the machine (PowerShell, WMI, `mshta.exe`), which is called living off the land. Defenders find them through behavior rather than files: Microsoft says the Antimalware Scan Interface (AMSI, which lets security software scan scripts as they run), behavior monitoring and memory scanning let its endpoint product inspect fileless threats. You'll read encoded command lines in an EDR timeline in [SIEM, EDR, NDR and XDR](lesson:siem-and-edr).
@@ -399,7 +399,7 @@ line 24: if 'rjones' not in active_staff() or date.today() >= date(2027, 3, 1)
 - **Line 22** sends a summary on the first of the month. It only prints, and a monthly report is a normal reason to check the date. Benign.
 - **Line 24** calls `tidy` on the payroll archive if `rjones` is ever missing from the staff list, or on March 1, 2027, whichever comes first. `tidy` is the function that would delete. Nothing in a payroll sync needs to know whether one particular person still works there. That's the shape of a logic bomb: a destructive function behind a condition about a date or a person. It goes to the incident process (Module 16), with the file preserved as evidence, not quietly edited.
 
-A tool like this only finds candidates. A logic bomb can hide its condition in a configuration file, a database value or obfuscated code, which is why code review before deployment, separation of duties for who can change production scripts, and change control (Lesson 13.6) matter more than any scanner.
+A tool like this only finds candidates. A logic bomb can hide its condition in a configuration file, a database value or obfuscated code, which is why code review before deployment, separation of duties for who can change production scripts, and change control (*Change control and control validation*) matter more than any scanner.
 
 ### Check your understanding
 
@@ -424,7 +424,7 @@ This exercise takes about 35 minutes. Work in `~/m12lab/threat-actors`. Parts 1 
 
 **Part 1: Classify three more groups**
 
-Purpose: practise reading an ATT&CK group description for type, motivation and attributes.
+Purpose: practice reading an ATT&CK group description for type, motivation and attributes.
 
 Do: print the first sentences of three more groups:
 
@@ -479,7 +479,7 @@ If it differs: if `meetnow.test` still appears, run `tail -n 2 approved.txt` and
 
 **Part 3: Review a second script**
 
-Purpose: practise separating a normal date check from a logic bomb.
+Purpose: practice separating a normal date check from a logic bomb.
 
 Do: write a made-up month-end script and review it, without running it:
 
@@ -528,13 +528,13 @@ If it differs: if Python prints a `SyntaxError`, compare the indentation of `mon
 
 **Part 4: Name the vector**
 
-Purpose: practise placing attacks in CompTIA's vector categories.
+Purpose: practice placing attacks in CompTIA's vector categories.
 
 Do: for each, name the vector category and the specific example: (a) a USB cable left in a meeting room types commands when plugged in; (b) a site that a group of engineers visits daily is altered to serve them malware; (c) a pop-up asks the user to prove they're human by pasting a line into the Run box; (d) an attacker joins an employee's encrypted session using keys stolen from the employee's laptop.
 
 Expected: one category and one example for each.
 
-If it differs: check the vector catalog: the category is the path the attack takes, not what happens afterwards.
+If it differs: check the vector catalog: the category is the path the attack takes, not what happens afterward.
 
 ## Summary
 
@@ -564,15 +564,15 @@ If it differs: check the vector catalog: the category is the path the attack tak
 2. **Because it still works and it makes attribution harder.** The Cyber Centre notes that sophisticated actors sometimes use readily available tools for both reasons; a custom tool is a fingerprint.
 3. **Internal or external** (external), **resources and funding** (low: their own time and free tools) and **sophistication or capability** (low: they run tools other people wrote).
 4. **Advanced:** the skill and resources to build or adapt tools and use many vectors. **Persistent:** it keeps coming back and keeps access over a long period, adapting to defenses. **Threat:** a person or organization with intent behind it. The label usually goes to **nation-states or very proficient organized crime groups**.
-5. **Message-based (a collaboration tool), and ATT&CK's Internal Spearphishing (T1534)**: the attacker already controls a legitimate account inside the organization and uses an internal chat app. It's also a compromised insider in Lesson 12.4's terms.
+5. **Message-based (a collaboration tool), and ATT&CK's Internal Spearphishing (T1534)**: the attacker already controls a legitimate account inside the organization and uses an internal chat app. It's also a compromised insider in [Insiders and third parties](lesson:insider-threats)'s terms.
 6. **Because it's usually staff who can't do their job with the sanctioned tools.** So respond by finding out what they needed and offering a sanctioned way to do it, alongside finding and managing the assets, rather than only blocking and punishing.
 7. **Spyware and keyloggers** describe what it does, a **logic bomb** describes when it acts (when a condition is met), and **fileless malware** describes where it lives (outside ordinary files).
-8. **There's no ordinary file to scan**: the code sits in memory, the registry, the WMI repository or firmware. Look at behavior instead: any two of **script scanning as scripts run (AMSI)**, **behavior monitoring** and **memory scanning**, plus the command lines an EDR timeline records (Lesson 14.3).
+8. **There's no ordinary file to scan**: the code sits in memory, the registry, the WMI repository or firmware. Look at behavior instead: any two of **script scanning as scripts run (AMSI)**, **behavior monitoring** and **memory scanning**, plus the command lines an EDR timeline records (*SIEM, EDR, NDR and XDR*).
 
 **Try it answers.**
 
 1. **G0096 APT41: state-sponsored (China), espionage and financial gain**, the one with two motivations: its first sentence says it's assessed as a state-sponsored espionage group that also conducts financially motivated operations. **G0046 FIN7: organized crime, financial.** **G0034 Sandworm Team: state-sponsored (Russia's GRU), described as destructive**: its motive is political and military, through disruption rather than theft.
-2. **625.5 MB from 2 users** (rortiz and tgray; the real run printed `drop.cloudbox.test      3   625.5  rortiz,tgray`), and `meetnow.test` is gone from the report. Before blocking, ask what the two people are sharing and with whom, whether any of it is sensitive, and why the approved file service doesn't do the job (size limits, no external sharing?). Then offer a sanctioned way to share before or alongside the block.
+2. **625.5 MB from 2 users** (rortiz and `tgray`; the real run printed `drop.cloudbox.test      3   625.5  rortiz,tgray`), and `meetnow.test` is gone from the report. Before blocking, ask what the two people are sharing and with whom, whether any of it is sensitive, and why the approved file service doesn't do the job (size limits, no external sharing?). Then offer a sanctioned way to share before or alongside the block.
 3. **Line 17 is the logic bomb**: `drop_table('ledger')` runs whenever the script runs under any account other than `svc-finance`, so it fires if the service account is renamed, the job is moved, or someone else runs it. **Line 15 is benign**: archiving the year's ledger on December 31 is a normal reason to check the date, and `archive` copies rather than destroys.
 4. (a) **External media-based, a malicious USB device** (ATT&CK's Hardware Additions, T1200, includes keystroke injection). (b) **Human-based, a watering hole** (Drive-by Compromise, T1189). (c) **Image-based, a fake CAPTCHA** (Malicious Copy and Paste, T1204.004, the ClickFix lure). (d) **Network-based, session keys**.
 

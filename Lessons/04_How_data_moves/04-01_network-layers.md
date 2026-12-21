@@ -197,7 +197,7 @@ SH
 
 You met most of this syntax in [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9): the here-document that writes the file, the `for` loop, and `$n` standing for the current name. Two things are new. `set -e` makes the script stop at the first command that fails, so a typo can't leave you with half a network; and the quotes around `'SH'` stop the shell from filling in `$n` while it writes the file. `ip netns add` creates a namespace, and `ip -n NAME` runs one `ip` command inside namespace NAME; `link set lo up` switches on the namespace's loopback interface, its connection to itself. A veth pair is a virtual cable with a network card at each end: the first `ip link add` line makes the card `eth0` inside `ws` and puts its other end, `r30`, inside `rtr`. In the second loop each item holds two words, and `set -- $l` splits them into `$1` (the namespace) and `$2` (the card), so one line switches on all four cards. Last, `ip netns exec rtr` runs a command inside `rtr`, and `sysctl -qw net.ipv4.ip_forward=1` quietly (`-q`) writes (`-w`) a kernel setting that lets `rtr` pass packets between its two cards. That one setting is what makes it a router.
 
-Don't worry about the address and route lines yet; Lessons 4.2 and 4.5 explain them. What matters is the shape: `ws` connects to `rtr` on one link, and `rtr` connects to `portal` on another. The four `address` lines give each virtual network card a fixed hardware address, such as `02:00:00:00:30:70` for the workstation. A hardware address is a number that identifies one network card on its local link; you'll often hear it called a MAC address, and Lesson 4.3 covers them. Virtual cards normally get random ones; fixing them means the hex you read below matches this page.
+Don't worry about the address and route lines yet; [IP addressing and subnets](04-02_ip-addressing.md) (Lesson 4.2) and [Routing and translation](04-05_routing-and-nat.md) (Lesson 4.5) explain them. What matters is the shape: `ws` connects to `rtr` on one link, and `rtr` connects to `portal` on another. The four `address` lines give each virtual network card a fixed hardware address, such as `02:00:00:00:30:70` for the workstation. A hardware address is a number that identifies one network card on its local link; you'll often hear it called a MAC address, and *Local networks and switching* covers them. Virtual cards normally get random ones; fixing them means the hex you read below matches this page.
 
 Next, the step itself. This block creates `fetch.sh`, which starts a small web server on `portal`, starts a capture on each end, fetches the page from `ws`, then stops the captures and the server:
 
@@ -220,7 +220,7 @@ wait
 SH
 ```
 
-Paste this block whole too; it only writes `fetch.sh`. `ip netns exec portal` runs the command after it inside `portal`, and the same goes for `ws`. `python3 -m http.server 80` starts Python's built-in web server on port 80; `--bind 10.20.40.10` makes it answer only on the portal's address, and `--directory portal-www` serves only that folder. As in [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9), `&` starts a program in the background and `$!` is its process ID, saved here in `SRV`, `CAP1` and `CAP2`. In the tcpdump lines, `-i eth0` picks the network card to listen on and `-w ws.pcap` writes the raw frames to a file instead of printing them. `sleep 1` waits a second so the server and captures are ready, `curl -s` fetches the page without a progress meter, `kill` sends each saved process ID a signal to stop (Lesson 3.4), and `wait` pauses until all three have finished, so the capture files are complete when the script ends. `>server.log 2>&1` sends both normal output and error messages to `server.log`; `2>` on its own sends only the error messages.
+Paste this block whole too; it only writes `fetch.sh`. `ip netns exec portal` runs the command after it inside `portal`, and the same goes for `ws`. `python3 -m http.server 80` starts Python's built-in web server on port 80; `--bind 10.20.40.10` makes it answer only on the portal's address, and `--directory portal-www` serves only that folder. The process IDs of the three background programs are saved in `SRV`, `CAP1` and `CAP2`. In the tcpdump lines, `-i eth0` picks the network card to listen on and `-w ws.pcap` writes the raw frames to a file instead of printing them. `sleep 1` waits a second so the server and captures are ready, `curl -s` fetches the page without a progress meter, `kill` sends each saved process ID a signal to stop ([Processes and services](../03_Linux_fundamentals/03-04_linux-services.md) (Lesson 3.4)), and `wait` pauses until all three have finished, so the capture files are complete when the script ends. `>server.log 2>&1` sends both normal output and error messages to `server.log`.
 
 Two options need a word. `-Z root` stops tcpdump from switching to its own `tcpdump` user before it writes the file. That account exists, but its user ID has no mapping inside the lab's user namespace (only yours is mapped), so without `-Z root` the switch fails and so does the capture. `--local-port 50000` pins the workstation's source port so your hex matches the walk-through; normally the system picks a random one. The server's and the captures' status messages go to `.log` files, so the only thing printed is the page.
 
@@ -263,11 +263,11 @@ tcpdump -nn -e -XX -r ws.pcap -c 1 'tcp[tcpflags] & tcp-push != 0' 2>/dev/null
 	0x0080:  6570 743a 202a 2f2a 0d0a 0d0a            ept:.*/*....
 ```
 
-The filter `'tcp[tcpflags] & tcp-push != 0'` keeps only TCP frames with the push flag set, a flag a sender sets on segments carrying data it wants handed to the receiving program straight away; here the first such frame is the web request. Lesson 4.4 covers flags and Lesson 4.6 covers filters. Your timestamps, sequence numbers and a few header bytes (the IP identification and the checksums) change from run to run; the addresses, ports and lengths should match the walk-through. Read the frame from the outside in, the order decapsulation works:
+The filter `'tcp[tcpflags] & tcp-push != 0'` keeps only TCP frames with the push flag set, a flag a sender sets on segments carrying data it wants handed to the receiving program straight away; here the first such frame is the web request. *TCP, UDP and ports* covers flags and *Capturing and reading packets* covers filters. Your timestamps, sequence numbers and a few header bytes (the IP identification and the checksums) change from run to run; the addresses, ports and lengths should match the walk-through. Read the frame from the outside in, the order decapsulation works:
 
 1. **Link layer: the Ethernet header (14 bytes).** The first six bytes, `0200 0000 3001`, are the destination hardware address: the router's port on this link. The next six, `0200 0000 3070`, are the source: the workstation. The summary line shows the same two as `02:00:00:00:30:70 > 02:00:00:00:30:01`. Then `0800` is the type field, a code that tells the receiver which protocol the payload belongs to: `0800` means an IPv4 packet. The frame is 140 bytes long. (On a real network the Ethernet trailer, a 4-byte checksum, is checked and removed by the network card, so captures don't show it; a virtual cable doesn't add one at all.)
-2. **Internet layer: the IP header (20 bytes).** It starts at `4500`. The `4` means IP version 4 and the `5` means a header of five 4-byte words, so 20 bytes. Next, `007e` is the packet's total length: 126 bytes, which is the 140-byte frame minus the 14-byte Ethernet header. Skip the next four bytes, `b07a 4000` (an identification number, then flags and a fragment offset). In `4006`, `40` is the time-to-live (hex 40 is 64) and `06` says the payload is TCP. The time-to-live is a counter that each router lowers by one; a packet is thrown away when it reaches zero, so a packet caught in a loop can't circle forever. Lesson 4.5 covers it. After `2f88`, the header checksum (a number worked out from the header so the receiver can detect damage), the last eight header bytes are the addresses. An IPv4 address is four bytes written as four decimal numbers with dots between them, so convert each byte on its own: `0a 14 1e 46` is 10, 20, 30 and 70, so `0a14 1e46` is 10.20.30.70, and `0a14 280a` is 10.20.40.10. Lesson 4.2 covers addresses properly.
-3. **Transport layer: the TCP header (32 bytes here).** It starts at `c350`, the source port 50000, then `0050`, destination port 80, the usual web port. A port is a number that tells the receiving host which program should get the data; Lesson 4.4 covers ports. Next come two 4-byte numbers, `682a de62` and `3753 31c3`, the sequence and acknowledgment numbers (also Lesson 4.4). In `8018`, the first hex digit, `8`, is the data offset: the header is eight 4-byte words, so 32 bytes. The rest of `8018` holds reserved bits and the flags.
+2. **Internet layer: the IP header (20 bytes).** It starts at `4500`. The `4` means IP version 4 and the `5` means a header of five 4-byte words, so 20 bytes. Next, `007e` is the packet's total length: 126 bytes, which is the 140-byte frame minus the 14-byte Ethernet header. Skip the next four bytes, `b07a 4000` (an identification number, then flags and a fragment offset). In `4006`, `40` is the time-to-live (hex 40 is 64) and `06` says the payload is TCP. The time-to-live is a counter that each router lowers by one; a packet is thrown away when it reaches zero, so a packet caught in a loop can't circle forever. *Routing and translation* covers it. After `2f88`, the header checksum (a number worked out from the header so the receiver can detect damage), the last eight header bytes are the addresses. An IPv4 address is four bytes written as four decimal numbers with dots between them, so convert each byte on its own: `0a 14 1e 46` is 10, 20, 30 and 70, so `0a14 1e46` is 10.20.30.70, and `0a14 280a` is 10.20.40.10. *IP addressing and subnets* covers addresses properly.
+3. **Transport layer: the TCP header (32 bytes here).** It starts at `c350`, the source port 50000, then `0050`, destination port 80, the usual web port. A port is a number that tells the receiving host which program should get the data; *TCP, UDP and ports* covers ports. Next come two 4-byte numbers, `682a de62` and `3753 31c3`, the sequence and acknowledgment numbers (also *TCP, UDP and ports*). In `8018`, the first hex digit, `8`, is the data offset: the header is eight 4-byte words, so 32 bytes. The rest of `8018` holds reserved bits and the flags.
 4. **Application layer: the HTTP message (74 bytes).** At `4745 5420` the bytes become readable text: `GET / HTTP/1.1`, then a `Host:` line and more. Check the arithmetic: 126 bytes of packet minus 20 of IP header minus 32 of TCP header leaves 74, and tcpdump agrees: `length 74: HTTP: GET / HTTP/1.1`.
 
 Now compare the same request as it arrived at the portal, captured on the other link:
@@ -405,7 +405,7 @@ tcpdump -nn -e -XX -r portal.pcap -c 1 'tcp src port 80 and tcp[tcpflags] & tcp-
 	0x0040:  ed26 4854 5450 2f31 2e30 2032 3030 204f  .&HTTP/1.0.200.O
 ```
 
-Expected: one summary line ending `HTTP: HTTP/1.0 200 OK`, then five hex rows labelled `0x0000` to `0x0040`. Your timestamp and sequence numbers may differ from this page.
+Expected: one summary line ending `HTTP: HTTP/1.0 200 OK`, then five hex rows labeled `0x0000` to `0x0040`. Your timestamp and sequence numbers may differ from this page.
 
 If it differs: no output at all means the filter matched nothing, usually because `portal.pcap` is missing or from a failed run; go back to Part 1. If you see more than six lines, check that `| sed -n '1,6p'` is on the end of the command.
 
@@ -453,7 +453,7 @@ If it differs: if one command prints nothing, that capture is missing or empty; 
 
 **Part 5: Place things by layer.**
 
-Purpose: practise the two models and placing devices and attacks, with no commands.
+Purpose: practice the two models and placing devices and attacks, with no commands.
 
 Do: from memory, write the seven OSI layers from the bottom up, and next to each the TCP/IP layer it falls into. Then give the OSI layer number and name where each of these works: (a) a switch; (b) a flood of half-open TCP connections; (c) a rule that blocks all traffic to port 23; (d) a web filter that blocks a phishing page; (e) a router dropping packets from a forged source address range; (f) a jammed Wi-Fi radio. Finish with one sentence on why (e) can't do the job of (d).
 
@@ -463,20 +463,20 @@ If it differs: reread "Where devices, tools and attacks sit". The usual slip is 
 
 **Part 6: Hack The Box Academy's Network Foundations module (optional, online)**
 
-**Purpose:** a second, longer walk through the same layers with a skills assessment at the end, written by people who test networks for a living.
+Purpose: a second, longer walk through the same layers with a skills assessment at the end, written by people who test networks for a living.
 
 **Before you do it:** a free HTB Academy account. HTB's help article "Introduction to HTB Academy" (dated October 30, 2026) says Tier 0 modules cost no Cubes and that every new account starts with 200 free Cubes; Cubes are the Academy's own points, not money. The module's preview page shows it as Fundamental. If the module asks for Cubes, your free starting Cubes cover it; never buy Cubes for this course.
 
-**Do:**
+Do:
 
 1. Open `https://academy.hackthebox.com/course/preview/network-foundations`, sign up or log in, and unlock the module.
 2. Work through its sections from Introduction to Networks to Data Flow Example, answering each section's questions.
 3. Do the Skills Assessment.
 4. Pick one section the module explains differently from this lesson (for example, where it puts DNS or NAT) and write two sentences comparing the two.
 
-**Expected:** the module shows every section and the Skills Assessment complete, and you have your comparison.
+Expected: the module shows every section and the Skills Assessment complete, and you have your comparison.
 
-**If it differs:** if the module asks you to pay money, or more Cubes than your free balance, stop and tell the course maintainers through the course's repository; the free OSI and TCP/IP practice in this lesson's earlier Parts covers the same ground.
+If it differs: if the module asks you to pay money, or more Cubes than your free balance, stop and tell the course maintainers through the course's repository; the free OSI and TCP/IP practice in this lesson's earlier Parts covers the same ground.
 
 ## Summary
 
@@ -511,7 +511,7 @@ If it differs: reread "Where devices, tools and attacks sit". The usual slip is 
 2. **OSI layer 2, the data link layer.** In the TCP/IP model it sits inside the link layer, which covers OSI layers 1 and 2.
 3. **No.** The firewall rule works at the transport layer: it decides which ports may be reached. The phishing page is application-layer content inside an allowed connection, which the rule never examines. You need a control that works at the application layer, such as an email or web filter.
 4. **Ethernet first, then IP, then TCP.** Decapsulation is the reverse of encapsulation: the outermost header, added last by the sender, is read and removed first by the receiver.
-5. **The link-layer (Ethernet) addresses change at every router**, because each router builds a new frame for the next link. The IP addresses, ports and application data stay the same. (Address translation, covered in Lesson 4.5, is an exception you'll meet later.)
+5. **The link-layer (Ethernet) addresses change at every router**, because each router builds a new frame for the next link. The IP addresses, ports and application data stay the same. (Address translation, covered in *Routing and translation*, is an exception you'll meet later.)
 6. **Into headers: 14 bytes of Ethernet, 20 of IP and 32 of TCP**, which add up to 66. Each layer's header was wrapped around the HTTP request on the way down.
 
 **Try it answers.**

@@ -107,7 +107,7 @@
     },
     {
       "type": "choice",
-      "prompt": "db01 has Sysmon on all 8 days but no task-creation auditing. What can't it show?",
+      "prompt": "The host `db01` has Sysmon on all 8 days but no task-creation auditing. What can't it show?",
       "options": [
         "A task that ran PowerShell",
         "A task run by SYSTEM",

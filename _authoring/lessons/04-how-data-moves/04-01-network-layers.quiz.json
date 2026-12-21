@@ -74,7 +74,7 @@
      "The Ethernet addresses, because each router builds a new frame"
     ],
     "answer": 3,
-    "explanation": "Each router builds a new frame for the next link. The IP addresses, ports and application data stay the same (address translation, in Lesson 4.5, is the exception)."
+    "explanation": "Each router builds a new frame for the next link. The IP addresses, ports and application data stay the same (address translation, in the lesson \"Routing and translation\", is the exception)."
    },
    {
     "type": "fill",
@@ -116,7 +116,7 @@
      "HTTP/1.0 200 OK",
      "HTTP: HTTP/1.0 200 OK"
     ],
-    "explanation": "Then five hex rows labelled 0x0000 to 0x0040. Your timestamp and sequence numbers may differ."
+    "explanation": "Then five hex rows labeled 0x0000 to 0x0040. Your timestamp and sequence numbers may differ."
    }
   ],
   "Part 3: Decode the headers by hand": [
@@ -181,7 +181,7 @@
      "50000",
      "port 50000"
     ],
-    "explanation": "c350 is 50000; the source port 0050 is 80."
+    "explanation": "`c350` is 50000; the source port 0050 is 80."
    },
    {
     "type": "fill",
@@ -222,7 +222,7 @@
      "63",
      "ttl 63"
     ],
-    "explanation": "portal.pcap shows ttl 64; the router took one off."
+    "explanation": "The file `portal.pcap` shows ttl 64; the router took one off."
    }
   ],
   "Part 5: Place things by layer": [

@@ -42,6 +42,8 @@ PHASE-G FIXES 2026-12-19: Check your understanding questions 2, 5 copied the sec
 PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 12 to 19 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
 EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: the LSASS step's separate date, November 26, 2026, stated in the worked example.
 EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 10, 11, 13, 14, 15, 16, 18, 19 (decision card in the editorial review thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 1 refresh (Modules 1 to 28, A, B and C, 199 lessons) to Desktop\Northstar-release-1 on November 27, 2026; status published after Owner's OK in the P5-RELEASE chat.

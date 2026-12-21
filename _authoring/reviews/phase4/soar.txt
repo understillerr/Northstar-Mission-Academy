@@ -22,7 +22,9 @@ FOR OWNER:
 - DONE November 20, 2026 23:27 Phoenix (Assistant ran it from WSL2 and over SSH with a lab ECDSA key on the Wazuh VM (the OVA is in FIPS mode, which refuses Ed25519 keys); Owner typed his WSL sudo password and signed in on the VM console and the dashboard; Wazuh-4.14.10-fresh restored to its clean-first-start snapshot first and its stale nslab-wsl registrations 001 and 002 removed): seed 8 printed the page's six count lines exactly (5712 10 198.51.100.246, 5104 8, 5758 8, 5760 5 x2 192.0.2.143, 5710 5 x8, 5715 3) and lines 13 and 16 silent, live14.py check PASS; seed 20 (in place of the author's own seed): 5712 10 198.51.100.108, silent lines 18, 19, 20, check PASS. Tasks 1 to 8 were not rerun: live14.py check reads only the live object (out-m14t9.txt)
 PHASE-G FIXES 2026-12-19: Check your understanding question 1 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
 PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 12 to 19 (decision card in the Phase G thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-19
+OWNER: yes 2026-12-21

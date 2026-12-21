@@ -1,12 +1,12 @@
 # Lesson 3.4: Processes and services
 
-Module 3: Linux fundamentals · about 85 minutes · status: published · facts checked 2026-10-29
+Module 3: Linux fundamentals · about 85 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
 A Northstar Research server has been acting strangely: every night around 02:00, its disk activity spikes for a few minutes. The IT lead asks you to find out why.
 
-Nobody is logged in at 02:00, so a person isn't typing commands. Something on the server is starting a program on a schedule, by itself. On a modern Linux system that "something" is usually **systemd**, the program that starts and manages background services and scheduled jobs. Most of the time the scheduled job is harmless, such as log rotation (renaming and compressing old log files so they don't fill the disk, which Lesson 3.5 covers) or a backup. But the same mechanism is one of the first places defenders look after a compromise, because an attacker who can add a service or a timer gets their code started again after every reboot, often with full administrator rights. MITRE ATT&CK, the public catalog of attacker behavior, lists both systemd services and systemd timers as persistence techniques, meaning ways an attacker keeps access to a system across restarts and password changes.
+Nobody is logged in at 02:00, so a person isn't typing commands. Something on the server is starting a program on a schedule, by itself. On a modern Linux system that "something" is usually **systemd**, the program that starts and manages background services and scheduled jobs. Most of the time the scheduled job is harmless, such as log rotation (renaming and compressing old log files so they don't fill the disk, which [Linux logging and auditing](03-05_linux-logging.md) (Lesson 3.5) covers) or a backup. But the same mechanism is one of the first places defenders look after a compromise, because an attacker who can add a service or a timer gets their code started again after every reboot, often with full administrator rights. MITRE ATT&CK, the public catalog of attacker behavior, lists both systemd services and systemd timers as persistence techniques, meaning ways an attacker keeps access to a system across restarts and password changes.
 
 To answer the IT lead, and to check a server you suspect, you need two skills: controlling running processes safely, and reading what systemd has been told to run, when, and as whom. This lesson teaches both.
 
@@ -578,9 +578,9 @@ This exercise takes about 40 minutes. Do it in your WSL2 Ubuntu terminal or in y
 
 **Part 1: Pause, resume and stop a process.**
 
-*Purpose:* Practise sending the right signal and reading a process's state.
+Purpose: Practice sending the right signal and reading a process's state.
 
-*Do:* Paste the first block, read what it prints, then paste the second. `sleep 0.5` gives the new process half a second to start before you signal it.
+Do: Paste the first block, read what it prints, then paste the second. `sleep 0.5` gives the new process half a second to start before you signal it.
 
 **Linux**
 
@@ -612,15 +612,15 @@ wait $S
 echo "exit status: $?"
 ```
 
-*Expected:* The first `ps` shows `T` under `STAT` and the second shows `S`. The last line reads `exit status: 143`. Bash also prints its own job lines, starting with `[1]` or another job number in brackets.
+Expected: The first `ps` shows `T` under `STAT` and the second shows `S`. The last line reads `exit status: 143`. Bash also prints its own job lines, starting with `[1]` or another job number in brackets.
 
-*If it differs:* If `ps` prints only its header line, the process is gone, so start again from `sleep 600 &`. If the status is 127, `wait` ran in a different terminal from the one that started `sleep`; a shell can only wait for its own children. Do the whole part in one terminal.
+If it differs: If `ps` prints only its header line, the process is gone, so start again from `sleep 600 &`. If the status is 127, `wait` ran in a different terminal from the one that started `sleep`; a shell can only wait for its own children. Do the whole part in one terminal.
 
 **Part 2: Read two exit statuses.**
 
-*Purpose:* Tell a process that finished from one that a signal ended.
+Purpose: Tell a process that finished from one that a signal ended.
 
-*Do:* Run the first block and let it finish. Then run `sleep 300` on its own, press Ctrl+C after a few seconds, and run the `echo` line again straight away.
+Do: Run the first block and let it finish. Then run `sleep 300` on its own, press Ctrl+C after a few seconds, and run the `echo` line again straight away.
 
 **Linux**
 
@@ -645,15 +645,15 @@ sleep 300
 echo "exit status: $?"
 ```
 
-*Expected:* `exit status: 0` the first time and `exit status: 130` the second. Work out which signal 130 stands for before you read the answer.
+Expected: `exit status: 0` the first time and `exit status: 130` the second. Work out which signal 130 stands for before you read the answer.
 
-*If it differs:* `$?` holds the status of the most recent command only. If you ran anything between `sleep` and `echo`, you're reading that command's status. Repeat the pair.
+If it differs: `$?` holds the status of the most recent command only. If you ran anything between `sleep` and `echo`, you're reading that command's status. Repeat the pair.
 
 **Part 3: Read your limits.**
 
-*Purpose:* Check resource limits with `ulimit`, and see the difference between a soft and a hard limit.
+Purpose: Check resource limits with `ulimit`, and see the difference between a soft and a hard limit.
 
-*Do:* Run the block. The parentheses on the fourth line run the commands inside them in a subshell, a temporary copy of your shell, so the lowered limit can't affect your real one.
+Do: Run the block. The parentheses on the fourth line run the commands inside them in a subshell, a temporary copy of your shell, so the lowered limit can't affect your real one.
 
 **Linux**
 
@@ -670,17 +670,17 @@ ulimit -u
 ulimit -Sn
 ```
 
-*Expected:* Five lines. The first two are your soft and hard open-file limits, and the hard one is the same or larger. The third is your process limit. The fourth is `64`. The fifth repeats the first.
+Expected: Five lines. The first two are your soft and hard open-file limits, and the hard one is the same or larger. The third is your process limit. The fourth is `64`. The fifth repeats the first.
 
-*If it differs:* `unlimited` in place of a number is a valid answer; record it. If the fourth line is an error, check that you typed the parentheses and the semicolon exactly.
+If it differs: `unlimited` in place of a number is a valid answer; record it. If the fourth line is an error, check that you typed the parentheses and the semicolon exactly.
 
 Write one sentence on what each of `-n` and `-u` protects against, and one on why the fifth line isn't 64.
 
 **Part 4: Compare enabled timers with active timers.**
 
-*Purpose:* See what's set to run on its own, and tell enabled from active.
+Purpose: See what's set to run on its own, and tell enabled from active.
 
-*Do:*
+Do:
 
 **Linux**
 
@@ -693,15 +693,15 @@ systemctl list-timers --no-pager
 systemctl list-timers --all --no-pager
 ```
 
-*Expected:* A list of names ending in `.timer`, then a table that ends with a count such as `8 timers listed.`, then the same table with the inactive timers added. Count the names in the first list and compare with the count in the second. Then pick one timer that appears in both and isn't `logrotate.timer`. The rest of this exercise calls it NAME.
+Expected: A list of names ending in `.timer`, then a table that ends with a count such as `8 timers listed.`, then the same table with the inactive timers added. Count the names in the first list and compare with the count in the second. Then pick one timer that appears in both and isn't `logrotate.timer`. The rest of this exercise calls it NAME.
 
-*If it differs:* If `systemctl` answers with an error saying systemd isn't running, your WSL2 distribution isn't using systemd. Do Parts 4 to 6 in your lab guest, or read the unit files directly with `ls` and `cat` under `/usr/lib/systemd/system/`, which needs no running systemd.
+If it differs: If `systemctl` answers with an error saying systemd isn't running, your WSL2 distribution isn't using systemd. Do Parts 4 to 6 in your lab guest, or read the unit files directly with `ls` and `cat` under `/usr/lib/systemd/system/`, which needs no running systemd.
 
 **Part 5: Read the timer and the service it starts.**
 
-*Purpose:* Read unit files and say what runs, when, and as which user.
+Purpose: Read unit files and say what runs, when, and as which user.
 
-*Do:* Replace NAME with your timer's name, without the `.timer` ending.
+Do: Replace NAME with your timer's name, without the `.timer` ending.
 
 **Linux**
 
@@ -720,7 +720,7 @@ dpkg -S NAME.timer
 systemd-analyze security NAME.service --no-pager
 ```
 
-*Expected:* Each `systemctl cat` starts with a comment line giving the path of the file. `is-enabled` prints `enabled` or `static`, and `is-active` prints `active`. `dpkg -S` prints a package name, a colon and the path. `systemd-analyze security` prints a long table of hardening settings and ends with an overall exposure level from 0 to 10; lower means more tightly restricted. It rates only systemd's own restrictions, not how safe the program is.
+Expected: Each `systemctl cat` starts with a comment line giving the path of the file. `is-enabled` prints `enabled` or `static`, and `is-active` prints `active`. `dpkg -S` prints a package name, a colon and the path. `systemd-analyze security` prints a long table of hardening settings and ends with an overall exposure level from 0 to 10; lower means more tightly restricted. It rates only systemd's own restrictions, not how safe the program is.
 
 Record these in your notes:
 
@@ -730,13 +730,13 @@ Record these in your notes:
 - Every path that `systemctl cat` printed, and whether any is under `/etc/systemd/system/`.
 - The package name, and the exposure level.
 
-*If it differs:* If `systemctl cat` says it found no such unit, check the spelling against the Part 4 list. If `dpkg -S` finds no package for a timer that's really on your system, that's exactly the finding this lesson teaches you to notice. Write it down, with the path.
+If it differs: If `systemctl cat` says it found no such unit, check the spelling against the Part 4 list. If `dpkg -S` finds no package for a timer that's really on your system, that's exactly the finding this lesson teaches you to notice. Write it down, with the path.
 
 **Part 6: Find its logs.**
 
-*Purpose:* Find a service's logs with `journalctl`, and check them against the schedule you worked out.
+Purpose: Find a service's logs with `journalctl`, and check them against the schedule you worked out.
 
-*Do:*
+Do:
 
 **Linux**
 
@@ -747,11 +747,11 @@ journalctl -u NAME.service -n 20 --no-pager
 systemctl status NAME.service --no-pager
 ```
 
-*Expected:* Up to 20 log lines, each starting with a date and time, or a single line saying there are no entries if the job hasn't run since the journal began. `systemctl status` then shows lines beginning `Loaded:` and `Active:`, and one naming the timer that triggers the service.
+Expected: Up to 20 log lines, each starting with a date and time, or a single line saying there are no entries if the job hasn't run since the journal began. `systemctl status` then shows lines beginning `Loaded:` and `Active:`, and one naming the timer that triggers the service.
 
 Compare the time of the last run with the window from Part 5. If it falls outside, look for the reason before you call it suspicious: a different time zone, a `RandomizedDelaySec=` line, or a machine that was off and caught up later because of `Persistent=true`.
 
-*If it differs:* If `journalctl` prints a hint that you aren't seeing messages from other users, run `groups` and look for `adm` or `systemd-journal`. If neither is there, record that and move on. On your lab guest only, you can read the whole journal with `sudo`:
+If it differs: If `journalctl` prints a hint that you aren't seeing messages from other users, run `groups` and look for `adm` or `systemd-journal`. If neither is there, record that and move on. On your lab guest only, you can read the whole journal with `sudo`:
 
 ```
 sudo journalctl -u NAME.service -n 20 --no-pager
@@ -759,9 +759,9 @@ sudo journalctl -u NAME.service -n 20 --no-pager
 
 **Part 7: Sweep the other places.**
 
-*Purpose:* Practise the full list of places a defender checks for programs set to start on their own.
+Purpose: Practice the full list of places a defender checks for programs set to start on their own.
 
-*Do:*
+Do:
 
 **Linux**
 
@@ -778,9 +778,9 @@ crontab -l
 systemctl list-unit-files --type=timer --no-pager
 ```
 
-*Expected:* The first command lists the `.wants` folders and any units or links an administrator or a package's install step added. The second most likely says there's no such folder, and the fourth that you have no crontab: both mean you have no personal scheduled jobs. The third lists a few files that packages installed. The last lists every timer unit file with its state.
+Expected: The first command lists the `.wants` folders and any units or links an administrator or a package's install step added. The second most likely says there's no such folder, and the fourth that you have no crontab: both mean you have no personal scheduled jobs. The third lists a few files that packages installed. The last lists every timer unit file with its state.
 
-*If it differs:* An error for `/etc/cron.d/` means cron isn't installed, so that location is empty by definition; record it. If the second or fourth command does list something and you didn't put it there, read it with `cat` and record what it runs.
+If it differs: An error for `/etc/cron.d/` means cron isn't installed, so that location is empty by definition; record it. If the second or fourth command does list something and you didn't put it there, read it with `cat` and record what it runs.
 
 Write one evidence note for Parts 4 to 7. Name your timer, the earliest and latest time it can start, what it runs, as which user, which package owns it, when it last ran, and whether that fits the schedule. Finish with a "What I don't know" line.
 

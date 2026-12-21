@@ -1,6 +1,6 @@
 # Lesson 25.1: The data lifecycle
 
-Module 25: Data, email and endpoint security · about 125 minutes · status: published · facts checked 2026-12-17
+Module 25: Data, email and endpoint security · about 125 minutes · status: reviewed · facts checked 2026-12-17
 
 ## Why this matters
 
@@ -8,7 +8,7 @@ On September 20, 2022, the U.S. Securities and Exchange Commission announced tha
 
 No attacker had to break in. The firm's own vendor sold the devices, 42 servers went unaccounted for, and the data left with them because nobody tracked it to the end of its life. Data has a lifecycle: it is created or collected, stored, used and shared, kept for a while, and finally deleted, along with the media it lived on. Security work happens at every stage, and the last one is the easiest to forget.
 
-Northstar has the same problem on a smaller scale. Since January 4, 2027, dana has been asking what is actually on the research share that portal-export writes to, and the IT desk has three drives waiting for disposal. This lesson follows her research data from discovery to disposal.
+Northstar has the same problem on a smaller scale. Since January 4, 2027, Dana (`dana`) has been asking what is actually on the research share that portal-export writes to, and the IT desk has three drives waiting for disposal. This lesson follows her research data from discovery to disposal.
 
 ## Before you start
 
@@ -36,7 +36,7 @@ Every name, ID, card number, drive and certificate in this lesson is made up and
 
 ### The problem
 
-dana is the data owner for Northstar's research data: she decides who may see it, how it is classified and how long it is kept. She cannot do any of that for files she does not know about. The research share has grown for months. portal-export writes exports there, analysts save summaries, someone uploaded a site-visit photo, and finance stored a refund letter in the same tree. Ask anyone what is on the share and you get a guess.
+Dana is the data owner for Northstar's research data: she decides who may see it, how it is classified and how long it is kept. She cannot do any of that for files she does not know about. The research share has grown for months. portal-export writes exports there, analysts save summaries, someone uploaded a site-visit photo, and finance stored a refund letter in the same tree. Ask anyone what is on the share and you get a guess.
 
 ### Inventory first
 
@@ -202,7 +202,7 @@ studies/s2-consent-log.docx            Restricted   dana     participant_id=1 em
 
 Seven files, and two have no owner: nobody is recorded for `exports/`, the folder portal-export writes to. The refund PDF holds two 16-digit numbers; only one passed the Luhn check (`card=1 luhn_rejected=1`), so the order reference was not counted as a card. The photo's participant ID came from a comment stored in its metadata, not from the picture itself. The summary spreadsheet has no identifiers at all, so the scan calls it Internal.
 
-This scan is a teaching model, and real discovery tools go further. Microsoft Purview, for example, describes detectors that pair a pattern with optional checksum validation and supporting keywords found near the match, and report low, medium or high confidence; it can also match against values from your own records, and with optical character recognition turned on it reads text inside images, which this scan never does (it reads only image metadata). Lesson 25.2 covers those detectors. They share this scan's limit all the same: they find what someone described in advance, and an owner still decides.
+This scan is a teaching model, and real discovery tools go further. Microsoft Purview, for example, describes detectors that pair a pattern with optional checksum validation and supporting keywords found near the match, and report low, medium or high confidence; it can also match against values from your own records, and with optical character recognition turned on it reads text inside images, which this scan never does (it reads only image metadata). [Database access and data loss prevention](25-02_database-and-dlp.md) (Lesson 25.2) covers those detectors. They share this scan's limit all the same: they find what someone described in advance, and an owner still decides.
 
 ### Worked example: the owner decides
 
@@ -262,33 +262,33 @@ CHANGED   studies/s1-summary.xlsx        Internal -> Confidential by dana: group
 labels: Restricted=4, Confidential=1, Internal=0, None=2
 ```
 
-dana raised two labels for reasons no pattern could see: group B in the summary has three people, and small counts can point to individuals; the photo shows a face. jdoe tried to lower the refund letter's label and was refused, because finance is pwalsh's. The two exports stay unlabeled until someone owns them, which is the first finding of this review: the system that produces the most sensitive files on the share has no data owner. One shortcut to know about: `decide.py` takes the `by` field on trust, so anyone who can edit `decisions.json` could type dana's name. A real system records the decision under the owner's signed-in identity, so the record itself shows who made it.
+Dana raised two labels for reasons no pattern could see: group B in the summary has three people, and small counts can point to individuals; the photo shows a face. Joe Doe (`jdoe`) tried to lower the refund letter's label and was refused, because finance is Pat Walsh's (`pwalsh`). The two exports stay unlabeled until someone owns them, which is the first finding of this review: the system that produces the most sensitive files on the share has no data owner. One shortcut to know about: `decide.py` takes the `by` field on trust, so anyone who can edit `decisions.json` could type Dana's name. A real system records the decision under the owner's signed-in identity, so the record itself shows who made it.
 
 ### Roles, data types, labels and location
 
-The scan read two kinds of data. The survey CSV is **structured data**: fixed fields in rows and columns, so a tool can find the email column and count it. The Word document, the PDF letter and the photo are closer to **unstructured data**, which NIST describes as formats that often lack explicit structure relating the data to individuals, such as text, pictures, audio and video. Structured data is easier to find, minimize and mask field by field; unstructured data is where scans miss the most, which is why the photo needed dana's eyes.
+The scan read two kinds of data. The survey CSV is **structured data**: fixed fields in rows and columns, so a tool can find the email column and count it. The Word document, the PDF letter and the photo are closer to **unstructured data**, which NIST describes as formats that often lack explicit structure relating the data to individuals, such as text, pictures, audio and video. Structured data is easier to find, minimize and mask field by field; unstructured data is where scans miss the most, which is why the photo needed Dana's eyes.
 
-dana is the data owner, but other roles touch the same data, and the Security+ objectives name them. The UK government's data ownership model describes the first two:
+Dana is the data owner, but other roles touch the same data, and the Security+ objectives name them. The UK government's data ownership model describes the first two:
 
 - A **data custodian** captures, stores and disposes of data in line with the data owner's requirements. At Northstar that's the IT desk: it runs the share, its permissions and backups, and the drives in this lesson's last section. The custodian doesn't decide the classification; it carries out the owner's.
 - A **data steward** is an expert on what a data set holds and manages it day to day, keeping its definitions and quality in line with the owner's decisions. NIST's glossary, quoting the U.S. national security systems glossary (CNSSI 4009), adds that stewards enforce policies and regularly assess classification criteria.
-- A **data operator** appears in the Security+ list without a definition, and the governance models opened for this lesson don't use the title. Read it as the people and systems that work with the data day to day under the custodian's controls: jlee running an analysis, or portal-export writing files.
-- The data controller and data processor come from privacy law: the controller decides why and how personal data is processed, and the processor processes it on the controller's behalf. A subprocessor is an outside organization a vendor engages to process its customer's data as part of the service. Lessons 27.5 and 27.3 teach these three.
+- A **data operator** appears in the Security+ list without a definition, and the governance models opened for this lesson don't use the title. Read it as the people and systems that work with the data day to day under the custodian's controls: Jordan Lee (`jlee`) running an analysis, or portal-export writing files.
+- The data controller and data processor come from privacy law: the controller decides why and how personal data is processed, and the processor processes it on the controller's behalf. A subprocessor is an outside organization a vendor engages to process its customer's data as part of the service. [Privacy and regulations](../27_Governance_risk_and_compliance/27-05_regulations.md) (Lesson 27.5) and [Vendors and contracts](../27_Governance_risk_and_compliance/27-03_vendor-risk.md) (Lesson 27.3) teach these three.
 
-A label in `inventory-final.json` helps only if it travels with the file. **Marking** is the human-readable part: NIST's SP 800-53 defines security marking as human-readable security attributes, and its control MP-3 asks for media to be marked with distribution limits and handling caveats, like a "Confidential" footer on a page or a sticker on a drive. **Labeling** is the machine-readable part: control AC-16 asks for security attributes to be bound to information in storage, in process and in transmission and kept with it, so that systems can enforce access and flow rules from them. A DLP tool (Lesson 25.2) or an access check can act on a label without having to interpret the document's text.
+A label in `inventory-final.json` helps only if it travels with the file. **Marking** is the human-readable part: NIST's SP 800-53 defines security marking as human-readable security attributes, and its control MP-3 asks for media to be marked with distribution limits and handling caveats, like a "Confidential" footer on a page or a sticker on a drive. **Labeling** is the machine-readable part: control AC-16 asks for security attributes to be bound to information in storage, in process and in transmission and kept with it, so that systems can enforce access and flow rules from them. A DLP tool (*Database access and data loss prevention*) or an access check can act on a label without having to interpret the document's text.
 
 Where data sits is a control too. **Data location** is the geography of the systems that store and process it, and data placement is the choice of which systems, zones and regions hold it. SP 800-53's SA-9(5) lets an organization restrict where an outside provider processes and stores its data, because the laws where data lives can get in the way of incident response and forensics. **Geofencing** applies the same idea to devices: NIST's mobile device guide SP 800-124 describes a geofencing policy that grants a device in one geographic region different permissions from the same device in another, for example allowing an app that opens Restricted data only on site.
 
 ### Check your understanding
 
-1. The scan labeled `studies/s1-summary.xlsx` Internal and dana changed it to Confidential. What could the scanner not see, and why is the owner the right person to decide?
+1. The scan labeled `studies/s1-summary.xlsx` Internal and Dana changed it to Confidential. What could the scanner not see, and why is the owner the right person to decide?
 2. The refund PDF held two 16-digit numbers. Why did the scan count only one as a card, and what kind of sensitive content would it miss entirely?
 
 ## Minimization and retention
 
 ### The problem
 
-jlee needs survey answers for an analysis. The survey file also holds email addresses and dates of birth that their analysis does not use. Meanwhile, exports and raw responses accumulate, and nobody has said when any of them should go.
+Jordan needs survey answers for an analysis. The survey file also holds email addresses and dates of birth that their analysis does not use. Meanwhile, exports and raw responses accumulate, and nobody has said when any of them should go.
 
 ### Collect, keep and share less
 
@@ -368,11 +368,11 @@ KEEP     studies/s1-survey-2026-10.csv        raw survey responses, until 2027-0
 KEEP     studies/s2-consent-log.docx          consent records, until 2032-09-12
 ```
 
-The November 2 export would have been due on December 2, but the hold keeps it. The November 12 export is past due, but nobody owns it, so nobody can approve deleting it: the ownership gap from the scan now blocks retention too. The photo matches no rule, so the answer is a question for dana, not a guess. The raw survey file is kept until January 29. Like the scan, `retention.py` is a teaching model that only prints. A records-management tool such as Microsoft Purview can start a retention period when an event is recorded, such as a study closing, and can send items that reach the end of their period to a reviewer, who must approve disposal before anything is permanently deleted.
+The November 2 export would have been due on December 2, but the hold keeps it. The November 12 export is past due, but nobody owns it, so nobody can approve deleting it: the ownership gap from the scan now blocks retention too. The photo matches no rule, so the answer is a question for Dana, not a guess. The raw survey file is kept until January 29. Like the scan, `retention.py` is a teaching model that only prints. A records-management tool such as Microsoft Purview can start a retention period when an event is recorded, such as a study closing, and can send items that reach the end of their period to a reviewer, who must approve disposal before anything is permanently deleted.
 
 ### Worked example: minimize an export
 
-`minimize.py` keeps only the approved columns and replaces the participant ID with an HMAC pseudonym. The key is dana's; it never goes into the export. `hmac.new(key, id, hashlib.sha256).hexdigest()` computes the HMAC from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1) as hex text, and `[:12]` keeps its first 12 characters. Writing the key into the script is a teaching shortcut: anyone who has `minimize.py` can recompute every pseudonym. In real use the key comes from a secret manager ([Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6)), and the script never travels with the export.
+`minimize.py` keeps only the approved columns and replaces the participant ID with an HMAC pseudonym. The key is Dana's; it never goes into the export. `hmac.new(key, id, hashlib.sha256).hexdigest()` computes the HMAC from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1) as hex text, and `[:12]` keeps its first 12 characters. Writing the key into the script is a teaching shortcut: anyone who has `minimize.py` can recompute every pseudonym. In real use the key comes from a secret manager ([Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6)), and the script never travels with the export.
 
 **Linux**
 
@@ -420,7 +420,7 @@ PSN-b34b5d0ad0e9,3,5
 0
 ```
 
-Email, date of birth and site are gone, and no `FAKE-P-` ID or `@` remains (the last line counts them: 0). jlee can still follow each participant across rows. If they later need more columns, that is a new request to dana, not a quiet copy of the original.
+Email, date of birth and site are gone, and no `FAKE-P-` ID or `@` remains (the last line counts them: 0). Jordan can still follow each participant across rows. If they later need more columns, that is a new request to Dana, not a quiet copy of the original.
 
 ### Masking, tokenization and de-identification
 
@@ -493,7 +493,7 @@ Every email now reads the same, so the column is useless for analysis, as IR 805
 ### Check your understanding
 
 3. The November 2 export is 65 days old and the schedule says 30. Why is it still on the share, and what must happen before it can be deleted?
-4. jlee says their file holds no email addresses or participant IDs, so it isn't personal data. Explain why it still is and who could link it back.
+4. Jordan says their file holds no email addresses or participant IDs, so it isn't personal data. Explain why it still is and who could link it back.
 
 ## Deletion and sanitization
 
@@ -803,11 +803,11 @@ Expected: the `as of 2027-02-01` line, the hold line unchanged, the November 12 
 
 If it differs: if Python reports that `inventory-final.json` is missing, rerun the worked examples' blocks from the scan through the schedule. A different date on the first line means the date argument was typed differently; the script uses the date you pass, never today's clock. Running it again changes nothing, because it only prints.
 
-**Part 3: A second request from jlee**
+**Part 3: A second request from Jordan**
 
 Purpose: see what a keyed pseudonym does when the same people appear in two shared files.
 
-Do: jlee now asks for each participant's site with q1, in a separate file. Run the minimizer with that column list, then count the IDs and email addresses left in the result. Which columns were dropped, how do the `PSN-` values compare with the worked example's, and what does that mean for dana when she approves the second file?
+Do: Jordan now asks for each participant's site with q1, in a separate file. Run the minimizer with that column list, then count the IDs and email addresses left in the result. Which columns were dropped, how do the `PSN-` values compare with the worked example's, and what does that mean for Dana when she approves the second file?
 
 **Linux**
 
@@ -889,9 +889,9 @@ If it differs: if `debugfs` or `e2fsck` is missing, e2fsprogs is not installed (
 
 **Part 5: Write the disposal decision for S-009**
 
-Purpose: practise the reviewer's decision and the record that proves it, which no script makes for you.
+Purpose: practice the reviewer's decision and the record that proves it, which no script makes for you.
 
-Do: S-009, the server disk the media checker flagged, is leaving for recycling and will not be reused. Using the media log output and the Clear, Purge and Destroy section, write three short items; no command is needed. (1) The method you choose, and why crypto erase is not enough. (2) The certificate entry: list each field NIST names and fill in what the log tells you, writing "from the drive label" for what it does not. (3) A two-sentence note to dana on D-117, saying what went wrong and what must happen next.
+Do: S-009, the server disk the media checker flagged, is leaving for recycling and will not be reused. Using the media log output and the Clear, Purge and Destroy section, write three short items; no command is needed. (1) The method you choose, and why crypto erase is not enough. (2) The certificate entry: list each field NIST names and fill in what the log tells you, writing "from the drive label" for what it does not. (3) A two-sentence note to Dana on D-117, saying what went wrong and what must happen next.
 
 Expected: a method with its reason, a field list that matches the certificate of sanitization described above, and a note that names the missing record and the 46 days in the cage.
 
@@ -953,10 +953,10 @@ If it differs: if `wget` reports 403 or 404, download `cat.jpg` in your browser 
 
 ## Check your answers
 
-1. **Context.** Group B has three people, and small counts in a summary can point to individuals; the file contains no identifier pattern, so the scanner had nothing to match. dana is accountable for the data and knows the study, so the decision and its reason belong to her.
+1. **Context.** Group B has three people, and small counts in a summary can point to individuals; the file contains no identifier pattern, so the scanner had nothing to match. Dana is accountable for the data and knows the study, so the decision and its reason belong to her.
 2. **The Luhn check.** The second number fails the check digit, so it is an order reference, not a card number. The scan would miss anything without a pattern, such as a person's name in the consent log or a face in a photo.
 3. **A legal hold.** `HOLD-2026-11-PORTAL` covers exports from the incident period and overrides the schedule. It can be deleted only after counsel releases the hold and its owner approves the deletion, and the exports folder does not have an owner yet.
-4. **Pseudonyms still point to people.** Each row is still one participant's answers, linkable across rows by the pseudonym. dana holds the HMAC key and can recompute the pseudonym for any participant ID, so she can link it back.
+4. **Pseudonyms still point to people.** Each row is still one participant's answers, linkable across rows by the pseudonym. Dana holds the HMAC key and can recompute the pseudonym for any participant ID, so she can link it back.
 5. **Delete removes the name, not the blocks.** The data blocks were marked free but not overwritten, so the bytes were still in the image. Overwriting all 16 MiB of the image removed them.
 6. **Plaintext from before encryption.** S-009 went into service in May 2024 but was encrypted only from September 2026, so data written in between may sit unencrypted on the disk, out of reach of a key erase. Purge it by another technique, or Destroy it, and record that on its certificate.
 
@@ -964,9 +964,9 @@ If it differs: if `wget` reports 403 or 404, download `cat.jpg` in your browser 
 
 1. The run printed `hr/contacts.csv Confidential UNOWNED email=1`. **One identifier makes it Confidential under Northstar's scheme, and no owner is recorded for `hr`.** Until someone owns it, nobody can confirm the label or give it a retention period. The scan also did not flag the name in the file.
 2. The run printed `DELETE ... studies/s1-survey-2026-10.csv raw survey responses, 90 days, due since 2027-01-29`, the hold line unchanged, and `DELETE? ... no owner to approve it` for the November 12 export. **The raw survey responses became due on January 29.** The November 12 export is still blocked by the same missing owner, not by the schedule.
-3. Compare the `PSN-` values with jlee's first file: HMAC with the same key and the same participant ID always gives the same pseudonym. **The two files join row for row.** Together they give jlee `site`, `q1` and `q2` for each pseudonym, so dana must judge the second request against what jlee already has, not on its own. If she wants releases kept apart, she uses a different key for each one.
+3. Compare the `PSN-` values with Jordan's first file: HMAC with the same key and the same participant ID always gives the same pseudonym. **The two files join row for row.** Together they give Jordan `site`, `q1` and `q2` for each pseudonym, so Dana must judge the second request against what Jordan already has, not on its own. If she wants releases kept apart, she uses a different key for each one.
 4. The run printed `after rm: 1 line(s)`, then `after shred: 0 line(s)` and `e2fsck exit 8: no file system left either`. **The deleted note survived `rm`; one pass over the whole image removed it, and the filesystem with it.** That is the trade-off of overwriting a whole medium: nothing on it survives, which is the point when the drive leaves.
-5. **Destroy, or Purge by another technique, never crypto erase.** S-009 held plaintext from May 2024 until encryption started in September 2026, so erasing the keys leaves that data readable. Since it will not be reused, Destroy is the simplest choice; Purge with a technique for that drive type from IEEE 2883 is the alternative. The certificate names the manufacturer, model and serial number (from the drive label), property number S-009, media type and source (a server disk), optionally its confidentiality category before sanitization, the method, the technique, the tool and version, the verification method (for Destroy, inspecting what is left), and the name, title, date, location, contact details and signature of whoever verified and validated it. Certificate C-2027-002 recorded a technique that was not valid for this drive, so the new certificate replaces it. A note to dana on D-117 could read: "D-117 went to the recycler on January 5 with no sanitization, verification or certificate, after 46 days in the IT cage. We need the recycler to confirm what happened to it, and we need to find out what data it held so we can treat it as a possible exposure."
+5. **Destroy, or Purge by another technique, never crypto erase.** S-009 held plaintext from May 2024 until encryption started in September 2026, so erasing the keys leaves that data readable. Since it will not be reused, Destroy is the simplest choice; Purge with a technique for that drive type from IEEE 2883 is the alternative. The certificate names the manufacturer, model and serial number (from the drive label), property number S-009, media type and source (a server disk), optionally its confidentiality category before sanitization, the method, the technique, the tool and version, the verification method (for Destroy, inspecting what is left), and the name, title, date, location, contact details and signature of whoever verified and validated it. Certificate C-2027-002 recorded a technique that was not valid for this drive, so the new certificate replaces it. A note to Dana on D-117 could read: "D-117 went to the recycler on January 5 with no sanitization, verification or certificate, after 46 days in the IT cage. We need the recycler to confirm what happened to it, and we need to find out what data it held so we can treat it as a possible exposure."
 
 **Part 6.** The odd field is License. Its value is base64, and `base64 -d` turns it into the flag, which starts with `academy{`. CopyrightNotice and Rights only say `PicoCTF`. `discover.py` asks exiftool for Comment, Description and Artist only, so it would have reported nothing for this photo. A real discovery scan should read every metadata field (for example `exiftool -j` prints them all), or it will miss whatever someone put in a field nobody listed.
 
@@ -981,7 +981,7 @@ Sources checked as of November 19, 2026 (Module 25 review; first checked Novembe
 - GNU Coreutils manual, [shred invocation](https://www.gnu.org/software/coreutils/manual/html_node/shred-invocation.html): the in-place overwrite assumption, journaled and log-structured filesystems, flash, backups, and the `-n`, `-z` and `-u` options.
 - cryptsetup project, [cryptsetup-luksErase(8)](https://man7.org/linux/man-pages/man8/cryptsetup-luksErase.8.html) (upstream page, cryptsetup 2.9.0-git, August 9, 2025): erasing all key slots, the data area left untouched, and header backups.
 - Ubuntu 24.04 manual pages for cryptsetup-bin 2:2.7.0-1ubuntu4.2, the version this lesson ran: [cryptsetup-luksErase(8)](https://manpages.ubuntu.com/manpages/noble/man8/cryptsetup-luksErase.8.html) (erase all key slots, container permanently inaccessible), [cryptsetup-open(8)](https://manpages.ubuntu.com/manpages/noble/man8/cryptsetup-open.8.html) (`--test-passphrase` verifies without activating) and [cryptsetup-luksFormat(8)](https://manpages.ubuntu.com/manpages/noble/man8/cryptsetup-luksFormat.8.html) (`--pbkdf`, `--pbkdf-force-iterations`, `--batch-mode`).
-- Red Hat, [Solid-State Disk Deployment Guidelines](https://docs.redhat.com/en/documentation/Red_Hat_Enterprise_Linux/7/html/storage_administration_guide/ch-ssd) (RHEL 7 Storage Administration Guide, chapter 21): TRIM and discard, ext4 not discarding by default, and the three TRIM behaviours (non-deterministic, deterministic, and read zero after TRIM).
+- Red Hat, [Solid-State Disk Deployment Guidelines](https://docs.redhat.com/en/documentation/Red_Hat_Enterprise_Linux/7/html/storage_administration_guide/ch-ssd) (RHEL 7 Storage Administration Guide, chapter 21): TRIM and discard, ext4 not discarding by default, and the three TRIM behaviors (non-deterministic, deterministic, and read zero after TRIM).
 - Kevin D. Fairbanks, [An Analysis of Ext4 for Digital Forensics](https://dfrws.org/sites/default/files/session-files/2012_USA_pres-an_analysis_of_ext4_for_digital_forensics.pdf) (DFRWS 2012 USA presentation; the paper is in Digital Investigation 9, 2012): deletion zeroes extents held inside the inode, while extent-tree index nodes are not zeroed.
 - Microsoft Learn, [Learn about sensitive information types](https://learn.microsoft.com/en-us/purview/sit-sensitive-information-type-learn-about) and [Optical Character Recognition (OCR) in Microsoft Purview](https://learn.microsoft.com/en-us/purview/ocr-learn-about): patterns with checksum validation, supporting keywords within a proximity, confidence levels, matching against your own records, and optional scanning of text in images.
 - Microsoft Learn, [Start retention when an event occurs](https://learn.microsoft.com/en-us/purview/event-driven-retention) and [Disposition of content](https://learn.microsoft.com/en-us/purview/disposition): retention periods started by an event, and reviewer approval before permanent deletion.

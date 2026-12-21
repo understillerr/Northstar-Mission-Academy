@@ -8,7 +8,7 @@ concepts:
   - Reading a Python script
   - Run, change one value, predict, check
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-18
 ---
 
@@ -16,7 +16,7 @@ verified: 2026-12-18
 
 ## Why this matters
 
-From Module 4 on, almost every lab hands you a script before it asks you to run anything. Lesson 4.5 builds a router out of a ten-line shell script and starts a test web server written in Python. Lesson 5.3 gives you a small web portal in Python with a login form. Lesson 6.2 gives you a forward proxy whose whole security policy is one line of Python. You won't write programs until Module 8, but you will run these, and a security engineer never runs a script they can't explain.
+From Module 4 on, almost every lab hands you a script before it asks you to run anything. [Routing and translation](lesson:routing-and-nat) builds a router out of a ten-line shell script and starts a test web server written in Python. [HTTP and the web](lesson:http) gives you a small web portal in Python with a login form. [Proxies and load balancers](lesson:proxies) gives you a forward proxy whose whole security policy is one line of Python. You won't write programs until Module 8, but you will run these, and a security engineer never runs a script they can't explain.
 
 Northstar Research has the same rule for its staff. Tomas, the junior analyst, inherited two files from an engineer who left: `lab.sh`, which "starts the test site", and `gate.py`, which "decides which names get through". His lead asks three questions before either one runs again. What does each script take in? What does it change or send out? And which single line decides what happens? This lesson teaches you to answer those questions about a script you didn't write, using only the shell you already know and a careful way of reading.
 
@@ -470,7 +470,7 @@ The first traceback ends with `IndexError: list index out of range` at line 26, 
 
 This takes about 35 minutes, in `~/reading` after the worked examples. Each part uses a script that a later lesson really runs, or the gate from this lesson. Write your prediction in a notes file before every run. Nothing here needs `sudo`.
 
-**Part 1: Predict a script from Lesson 4.2.**
+**Part 1: Predict a Python script from Module 4.**
 
 Purpose: read a short Python script you'll meet again and predict its output before running it.
 
@@ -506,7 +506,7 @@ Expected: the count is 11, so the script prints 11 lines; then the two lines you
 
 If it differs: `SyntaxError` means a line was cut while pasting; paste the whole block again, from `cat` to the closing `PY`.
 
-**Part 2: Read the network script from Lesson 5.3.**
+**Part 2: Read a network script from Module 5.**
 
 Purpose: predict what a lab script builds, then check it, without needing to know networking yet.
 
@@ -534,7 +534,7 @@ SH
 bash -n m5lab.sh; echo "syntax check exit status: $?"
 ```
 
-Read it without worrying about the networking. `ip netns add` makes a pretend host, `ip link add ... peer name ...` joins two of them with a virtual cable, and `addr add ADDRESS dev NAME` gives a cable end an address. In your notes, write how many pretend hosts the `for` loop makes and their names, and which address each cable end gets. Then build it inside a private namespace, as Lesson 3.8 did, and list the addresses:
+Read it without worrying about the networking. `ip netns add` makes a pretend host, `ip link add ... peer name ...` joins two of them with a virtual cable, and `addr add ADDRESS dev NAME` gives a cable end an address. In your notes, write how many pretend hosts the `for` loop makes and their names, and which address each cable end gets. Then build it inside a private namespace, as in [Storage, kernel, network and services](lesson:linux-system), and list the addresses:
 
 **Linux**
 
@@ -547,11 +547,11 @@ unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash m5l
 
 Expected: `syntax check exit status: 0`, then three groups headed `== ws`, `== rtr` and `== portal`, each with a loopback line and the addresses the script gave that host. Mark each address in your notes as predicted correctly or not.
 
-If it differs: `Operation not permitted` from `unshare` means your system blocks unprivileged namespaces, as on a stock Ubuntu lab guest (Lesson 3.6); use WSL2, or check your prediction against the answers.
+If it differs: `Operation not permitted` from `unshare` means your system blocks unprivileged namespaces, as on a stock Ubuntu lab guest ([Hardening Linux](lesson:linux-hardening)); use WSL2, or check your prediction against the answers.
 
 **Part 3: Change one value in the allowlist.**
 
-Purpose: practise the one-change method on the gate.
+Purpose: practice the one-change method on the gate.
 
 Do: before running anything, write what you expect each of the three lines from `check.sh` and the startup line to say once `files.example.net` is added to `allow.txt`. Then run:
 
@@ -625,7 +625,7 @@ If it differs: no error means the first gate hadn't started yet; run the block a
 
 **Try it answers.**
 
-1. The count is 11, so `scope.py` prints 11 lines. In this run the two lines were `127.0.0.1 ... private=True global=False loopback=True ...` and `203.0.113.50 ... private=True global=False loopback=False ...`. Most people predict `loopback=True` for 127.0.0.1 correctly. The surprise is `private=True` for 203.0.113.50: it isn't a home or office address, but it is a documentation address, and Lesson 4.2 explains that Python's `is_private` means "not globally reachable". That's the point of predicting first: you notice the line where your model and the program disagree.
+1. The count is 11, so `scope.py` prints 11 lines. In this run the two lines were `127.0.0.1 ... private=True global=False loopback=True ...` and `203.0.113.50 ... private=True global=False loopback=False ...`. Most people predict `loopback=True` for 127.0.0.1 correctly. The surprise is `private=True` for 203.0.113.50: it isn't a home or office address, but it is a documentation address, and *IP addressing and subnets* in Module 4 explains that Python's `is_private` means "not globally reachable". That's the point of predicting first: you notice the line where your model and the program disagree.
 2. Syntax check exit status 0. The loop makes three hosts: `ws`, `rtr` and `portal`. In this run `ws` had `ws0` with 10.20.30.70/24; `rtr` had `r30` with 10.20.30.1/24 and `r40` with 10.20.40.1/24; `portal` had `p0` with 10.20.40.10/24; and each had `lo` with 127.0.0.1/8, from the `link set lo up` part of the loop. The `@if2` and `@if3` after a name show the other end of its virtual cable. The router is the only host with two addresses, one on each network, which is what makes it a router.
 3. All three names now say `allowed`, the startup line says `gate on 127.0.0.1:8741 with 3 allowed names`, and all three log lines end in `200`. Only the third line changed, and only because of the one line you added.
 4. The line is `OSError: [Errno 98] Address already in use`. The first gate already holds port 8741 on 127.0.0.1, so the second can't listen there. In this run the two `gate.py` lines were line 52 (`main()`, the entry point) and line 48 (the `HTTPServer(...)` line in `main`). Line 48 is where the script asks for the port, so that's the line to read; the frames below it are inside Python's `socketserver` library, which was doing what `gate.py` asked.

@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Privacy and data responsibilities
 minutes: 85
-status: published
+status: reviewed
 verified: 2026-11-07
 ---
 
@@ -18,7 +18,7 @@ On September 17, 2026, the U.S. Department of Health and Human Services' Office 
 
 Those are ordinary security controls. The law added a duty to have them, to prove it, and to report a breach on a clock.
 
-Northstar holds genetic research data too, and its portal incident began with lookalike phishing. The board's audit committee (FAKE) asks which privacy and security rules Northstar answers to, and how fast it would have to notify. rmorales, legal counsel, answers the first question. The security team brings her the facts and the clocks.
+Northstar holds genetic research data too, and its portal incident began with lookalike phishing. The board's audit committee (FAKE) asks which privacy and security rules Northstar answers to, and how fast it would have to notify. Rosa Morales (`rmorales`), legal counsel, answers the first question. The security team brings her the facts and the clocks.
 
 This lesson is educational, not legal advice. It states what each rule says, from the official text as checked in November 2026, and never whether it covers Northstar or your organization. That is a question for counsel.
 
@@ -48,7 +48,7 @@ All lab data is made up and labeled FAKE. The scripts compute dates from rules s
 
 ### The problem
 
-jdoe's first answer to the board was "We're not a hospital and we're not in Europe, so none of this applies." That is a legal conclusion built on guesses. Coverage depends on definitions, roles and contracts that counsel reads. Security owns the data map, the controls, the evidence and the incident times. For each regime, ask four questions: whom does it cover, in its own words? What security does it require? What clock starts, on what event? What evidence is asked for?
+Joe Doe's (`jdoe`) first answer to the board was "We're not a hospital and we're not in Europe, so none of this applies." That is a legal conclusion built on guesses. Coverage depends on definitions, roles and contracts that counsel reads. Security owns the data map, the controls, the evidence and the incident times. For each regime, ask four questions: whom does it cover, in its own words? What security does it require? What clock starts, on what event? What evidence is asked for?
 
 ### GDPR
 
@@ -252,7 +252,7 @@ This list asks. It does not decide whether any law covers Northstar.
 total questions: 15
 ```
 
-Fifteen questions, no answers. Question 6 asks the HIPAA role question instead of assuming one. One shortcut to know: the script asks that question only for rows tagged `health`. The rule is wider. Under 45 CFR 160.103, health information means "any information, including genetic information," that a health care provider, health plan or certain others create or receive and that relates to a person's health, health care or payment for it; Ambry, the opening case, is a genetic testing company and a covered entity. So arctic-seq deserves the HIPAA role question too, though the script raised none. Try it Part 5 has you write it. The donation page raises two PCI DSS questions for the acquirer agreement. finance-ledger raised none, and the script says to record why. Write the categories cell as words separated by `;` with no spaces, such as `genetic;health`: the script splits on `;` and compares exact words, so `genetic; health` would leave ` health` with a leading space, and the HIPAA question would be skipped without any warning. pwalsh's unverified "not an issuer" note still becomes a question.
+Fifteen questions, no answers. Question 6 asks the HIPAA role question instead of assuming one. One shortcut to know: the script asks that question only for rows tagged `health`. The rule is wider. Under 45 CFR 160.103, health information means "any information, including genetic information," that a health care provider, health plan or certain others create or receive and that relates to a person's health, health care or payment for it; Ambry, the opening case, is a genetic testing company and a covered entity. So arctic-seq deserves the HIPAA role question too, though the script raised none. Try it Part 5 has you write it. The donation page raises two PCI DSS questions for the acquirer agreement. finance-ledger raised none, and the script says to record why. Write the categories cell as words separated by `;` with no spaces, such as `genetic;health`: the script splits on `;` and compares exact words, so `genetic; health` would leave ` health` with a leading space, and the HIPAA question would be skipped without any warning. Pat Walsh's (`pwalsh`) unverified "not an issuer" note still becomes a question.
 
 ### Worked example: notification clocks
 
@@ -440,7 +440,7 @@ notes:
 conclusion phrases in outputs: 0
 ```
 
-The GDPR deadline lands on a Saturday, because hours run through weekends. The SEC count skips the weekend and Washington's Birthday, Monday, February 15, and lands on February 18. The HIPAA dates are ceilings, and with no state above 500 residents there is no media date. HIPAA and Arizona count from the trigger's UTC calendar date. HIPAA's clock starts on the first day the breach is known (164.404(a)(2)), and an evening discovery in Phoenix is already the next day in UTC, so which local date counts is a question for counsel; the script does not model it. The record file holds the real collection time; the printed view shows `<set at run time>`. rmorales's decision is pending, and the last line counts the lines of questions.txt and clocks.csv that contain any of four conclusion phrases (`grep -ciE` counts matching lines, ignoring case). 0 means none of those four phrases appears, not that no conclusion is worded another way. `|| true` keeps the line from failing, because grep exits with status 1 when nothing matches.
+The GDPR deadline lands on a Saturday, because hours run through weekends. The SEC count skips the weekend and Washington's Birthday, Monday, February 15, and lands on February 18. The HIPAA dates are ceilings, and with no state above 500 residents there is no media date. HIPAA and Arizona count from the trigger's UTC calendar date. HIPAA's clock starts on the first day the breach is known (164.404(a)(2)), and an evening discovery in Phoenix is already the next day in UTC, so which local date counts is a question for counsel; the script does not model it. The record file holds the real collection time; the printed view shows `<set at run time>`. Rosa's decision is pending, and the last line counts the lines of questions.txt and clocks.csv that contain any of four conclusion phrases (`grep -ciE` counts matching lines, ignoring case). 0 means none of those four phrases appears, not that no conclusion is worded another way. `|| true` keeps the line from failing, because grep exits with status 1 when nothing matches.
 
 The picture lines up the tabletop's five clocks from the worked example, each with the event that starts it.
 
@@ -448,9 +448,9 @@ The picture lines up the tabletop's five clocks from the worked example, each wi
 
 ### Check your understanding
 
-1. jdoe says HIPAA can't apply because Northstar isn't a hospital. Explain to them what 45 CFR 160.103 makes the question turn on and who should answer it.
+1. Joe says HIPAA can't apply because Northstar isn't a hospital. Explain to them what 45 CFR 160.103 makes the question turn on and who should answer it.
 2. In the tabletop, the GDPR deadline falls on a Saturday while the SEC deadline skips a holiday. Why do the two count differently, and why do the clocks start at different moments?
-3. Why does the evidence record list rmorales's decision as pending, and what would she need from it to rely on the dates?
+3. Why does the evidence record list Rosa's decision as pending, and what would she need from it to rely on the dates?
 
 ## Common mistakes
 
@@ -552,7 +552,7 @@ If it differs: if the HHS row still reads `164.408(b)` with 640 individuals, the
 
 **Part 3: A second tabletop and a time zone**
 
-Purpose: practise naming the event and the time zone that start each clock, with every HIPAA threshold crossed.
+Purpose: practice naming the event and the time zone that start each clock, with every HIPAA threshold crossed.
 
 Do: a second FAKE tabletop starts on Friday, February 26, 2027, with 2,100 people and 730 in one state, and the materiality decision is made late on February 25, New York time (03:00 UTC on February 26). The block writes the new scenario with a heredoc and runs clocks.py on it. When is each notice due, and which date would be wrong if you counted in UTC?
 
@@ -608,9 +608,9 @@ If it differs: an error ending in `ZoneInfoNotFoundError` means the system has n
 
 **Part 4: A note for counsel**
 
-Purpose: practise writing facts and questions for counsel, not conclusions.
+Purpose: practice writing facts and questions for counsel, not conclusions.
 
-Do: using only Part 3's output and scenario file, write three or four sentences to rmorales about the SEC row. State the trigger time in UTC and in New York time, the two candidate dates (counting from the New York date and from the UTC date), what the business-day count skipped, and end with one question for her. No sentence may say whether Item 1.05 or any other rule covers Northstar.
+Do: using only Part 3's output and scenario file, write three or four sentences to Rosa about the SEC row. State the trigger time in UTC and in New York time, the two candidate dates (counting from the New York date and from the UTC date), what the business-day count skipped, and end with one question for her. No sentence may say whether Item 1.05 or any other rule covers Northstar.
 
 Expected: a note a lawyer can check against the files: times with their zones, both dates, the empty holiday list, and a question about which date, time zone and filing cut-off apply. Compare yours with the model answer under Check your answers.
 
@@ -618,7 +618,7 @@ If it differs: if a sentence says "we must file by" or "this does not apply to u
 
 **Part 5: Find the shortcut in the rule set**
 
-Purpose: practise checking a teaching tool against the rule's text before relying on it.
+Purpose: practice checking a teaching tool against the rule's text before relying on it.
 
 Do: in the first worked example's output, arctic-seq got no HIPAA question, because questions.py asks it only for rows tagged `health`. Reread the HIPAA definition of health information quoted after that output. Write one question for counsel about arctic-seq in the script's style: the rule and citation, then a question that states the facts from the data map and asks about the role, with no conclusion.
 
@@ -655,7 +655,7 @@ If it differs: if your question answers itself ("HIPAA does not apply because ..
 
 ## Check your answers
 
-1. **The role, not the building.** HIPAA covers health plans, clearinghouses, providers that transmit health information electronically in covered transactions, and business associates acting for them. Whether Northstar holds lims-samples in one of those roles depends on its agreement with the clinic and what it does with the data. rmorales answers that; security supplies the data map and the contract.
+1. **The role, not the building.** HIPAA covers health plans, clearinghouses, providers that transmit health information electronically in covered transactions, and business associates acting for them. Whether Northstar holds lims-samples in one of those roles depends on its agreement with the clinic and what it does with the data. Rosa answers that; security supplies the data map and the contract.
 2. **Different rules, different units and triggers.** GDPR counts 72 hours from awareness, so weekends count. Item 1.05 counts four business days, so weekends and federal holidays do not. GDPR's clock starts when the controller becomes aware of a personal data breach; the SEC's starts when the company determines the incident is material.
 3. **Counsel has not decided anything yet.** The record shows what was computed, from which inputs, with which tool and limits. To rely on it she needs the exact command, the input files and the output hashes so she can reproduce the dates, plus the limits, such as the holiday list and the time zone used.
 

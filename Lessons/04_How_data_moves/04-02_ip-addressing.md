@@ -64,7 +64,7 @@ for o in str(a).split('.'): print(o, format(int(o),'08b'))
 70 01000110
 ```
 
-You read code like this in [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Here is what each piece does. `python3 -c "..."` runs the quoted text as a small Python program. `import ipaddress as ia` loads Python's built-in address module under the short name `ia`. `ia.ip_address('10.20.30.70')` turns the text into an address object, saved as `a`. `int(a)` is its value as one whole number, `format(..., '032b')` writes a number as 32 binary digits (`'08b'` means 8), and `a.packed.hex()` gives its bytes in hex. The `for` line cuts the text at every dot with `split('.')` and prints each piece next to its bits. Semicolons just put several statements on one line.
+`python3 -c "..."` runs the quoted text as a small Python program, and `import ipaddress as ia` loads Python's built-in address module under the short name `ia`. The rest is the kind of code you read in [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9), with a few new calls. `ia.ip_address('10.20.30.70')` turns the text into an address object, saved as `a`. `int(a)` is its value as one whole number, `format(..., '032b')` writes a number as 32 binary digits (`'08b'` means 8), and `a.packed.hex()` gives its bytes in hex. The `for` line cuts the text at every dot with `split('.')` and prints each piece next to its bits.
 
 Now the output, line by line: the first line is the whole address as one integer. The second is the same value as 32 bits. The third is the four bytes in hex (`0a 14 1e 46`), exactly what you'd see in a hex dump of a packet. The last four lines show each octet next to its 8 bits. Glue those four 8-bit groups together and you get line two. That's all dotted-decimal is.
 
@@ -111,9 +111,9 @@ Multicast is listed in IANA's separate multicast registries, not the special-pur
 
 The `/8`, `/12` and so on are prefix lengths, which the next section explains. For now, read "10.0.0.0/8" as "every address starting with 10."
 
-A **private address** (private-use, RFC 1918) can be used by any organization inside its own network, and internet routers don't carry traffic for it. Millions of homes and offices use 192.168.1.0 at the same time without conflict, because those addresses never meet on the internet. That's why Northstar can use 10.20.30.0 internally. A private host reaches the internet through translation at the network edge, which you'll learn in Lesson 4.5, Routing and translation.
+A **private address** (private-use, RFC 1918) can be used by any organization inside its own network, and internet routers don't carry traffic for it. Millions of homes and offices use 192.168.1.0 at the same time without conflict, because those addresses never meet on the internet. That's why Northstar can use 10.20.30.0 internally. A private host reaches the internet through translation at the network edge, which you'll learn in [Routing and translation](04-05_routing-and-nat.md) (Lesson 4.5).
 
-100.64.0.0/10 (100.64.0.0 to 100.127.255.255) is shared address space, RFC 6598. Internet providers use it inside their own networks for carrier-grade NAT, where many customers share a few public addresses through translation (Lesson 4.5 covers NAT). It isn't RFC 1918 space and it isn't global. If your home router's outside address falls in it, you're behind your provider's translation, and you can't be reached from the internet directly.
+100.64.0.0/10 (100.64.0.0 to 100.127.255.255) is shared address space, RFC 6598. Internet providers use it inside their own networks for carrier-grade NAT, where many customers share a few public addresses through translation ([Routing and translation](04-05_routing-and-nat.md) (Lesson 4.5) covers NAT). It isn't RFC 1918 space and it isn't global. If your home router's outside address falls in it, you're behind your provider's translation, and you can't be reached from the internet directly.
 
 **Loopback** addresses let a program on a machine talk to another program on the same machine. A service listening only on 127.0.0.1 can't be reached from any other host.
 
@@ -135,7 +135,7 @@ Scope answers the first question in almost every investigation: inside or outsid
 
 ### Worked example: classifying Northstar's addresses
 
-Northstar's IT lead hands you a list of addresses pulled from alerts, configuration files and an interface listing. You classify them with Python's `ipaddress` module, part of the standard library, so it needs no installation. This block creates `scope.py`. It writes the file with a here-document, `cat > scope.py <<'PY'`, as [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) showed. Later blocks create files the same way:
+Northstar's IT lead hands you a list of addresses pulled from alerts, configuration files and an interface listing. You classify them with Python's `ipaddress` module, part of the standard library, so it needs no installation. This block creates `scope.py` with a here-document, and later blocks create files the same way:
 
 **Linux**
 
@@ -219,7 +219,7 @@ lo               UNKNOWN        127.0.0.1/8 ::1/128
 eth0@if2         UP             10.20.30.70/24 2001:db8:30::70/64 fe80::ff:fe00:70/64 
 ```
 
-`ip -br addr` prints one line per interface: name, state and every address. `lo` is the loopback interface with both loopback addresses. `eth0` has a private IPv4 address, an IPv6 address from the documentation range (standing in for a global one), and an fe80:: link-local address that Linux created automatically. The `@if` part after `eth0` names the interface at the other end of the virtual cable. The fe80:: address is built from the interface's hardware (MAC) address, which Lesson 4.3 covers. A virtual cable normally gets a random one, but `ws-lab.sh` sets it to 02:00:00:00:00:70, so your fe80:: address should match the one shown here. Linux puts ff:fe in the middle of the hardware address and flips one bit, which turns 02:00:00:00:00:70 into fe80::ff:fe00:70. Each address carries a prefix length (`/24`, `/64`), which is where the next section starts. On Windows, `ipconfig` shows the same information.
+`ip -br addr` prints one line per interface: name, state and every address. `lo` is the loopback interface with both loopback addresses. `eth0` has a private IPv4 address, an IPv6 address from the documentation range (standing in for a global one), and an fe80:: link-local address that Linux created automatically. The `@if` part after `eth0` names the interface at the other end of the virtual cable. The fe80:: address is built from the interface's hardware (MAC) address, which *Local networks and switching* covers. A virtual cable normally gets a random one, but `ws-lab.sh` sets it to 02:00:00:00:00:70, so your fe80:: address should match the one shown here. Linux puts ff:fe in the middle of the hardware address and flips one bit, which turns 02:00:00:00:00:70 into fe80::ff:fe00:70. Each address carries a prefix length (`/24`, `/64`), which is where the next section starts. On Windows, `ipconfig` shows the same information.
 
 ### Check your understanding
 
@@ -314,7 +314,7 @@ For a quick sense of scale: a /16 has 65,536 addresses, a /8 over 16 million, an
 
 To decide whether two addresses are on the same subnet, find each one's network address and compare them. You find a network address with a bitwise AND of the address and its netmask: line the two up bit by bit, and each result bit is 1 only where both bits are 1. The mask is all ones over the network bits, so AND keeps those bits and turns every host bit into 0.
 
-Try it on 10.20.30.70/26. The mask is 255.255.255.192. Its first three octets are all ones, so 10.20.30 passes through unchanged and only the last octet needs work. 70 is 01000110 and 192 is 11000000. Only the second bit from the left is 1 in both, so the AND is 01000000, which is 64: the network address is 10.20.30.64. Set the six host bits to 1 instead (01111111, which is 127) and you get the broadcast address, 10.20.30.127. Do the same for the other address. If the network addresses match, the hosts can talk directly on the local network. If not, traffic must go through a router, which you'll study in Lesson 4.5, Routing and translation.
+Try it on 10.20.30.70/26. The mask is 255.255.255.192. Its first three octets are all ones, so 10.20.30 passes through unchanged and only the last octet needs work. 70 is 01000110 and 192 is 11000000. Only the second bit from the left is 1 in both, so the AND is 01000000, which is 64: the network address is 10.20.30.64. Set the six host bits to 1 instead (01111111, which is 127) and you get the broadcast address, 10.20.30.127. Do the same for the other address. If the network addresses match, the hosts can talk directly on the local network. If not, traffic must go through a router, which you'll study in *Routing and translation*.
 
 ### Worked example: splitting the server network and checking neighbors
 
@@ -436,43 +436,59 @@ This exercise takes about 35 minutes. Do every calculation by hand first and wri
 
 **Part 1: Shorten and expand IPv6 addresses.**
 
-- Purpose: normalize an address the way you would before searching a log.
-- Do: write the canonical short form of `2001:0db8:0000:0000:0001:0000:0000:0000` and of `FE80:0000:0000:0000:02AA:00FF:FE00:0070`. Then write `2001:db8:30::70` in full form.
-- Expected: each short form has at most one `::` and only lowercase letters; the full form has eight groups of four hex digits.
-- If it differs: redo the two steps from "What an IP address is": drop leading zeros, then replace the longest zero run (the first one on a tie) with `::`.
+Purpose: normalize an address the way you would before searching a log.
+
+Do: write the canonical short form of `2001:0db8:0000:0000:0001:0000:0000:0000` and of `FE80:0000:0000:0000:02AA:00FF:FE00:0070`. Then write `2001:db8:30::70` in full form.
+
+Expected: each short form has at most one `::` and only lowercase letters; the full form has eight groups of four hex digits.
+
+If it differs: redo the two steps from "What an IP address is": drop leading zeros, then replace the longest zero run (the first one on a tie) with `::`.
 
 **Part 2: Classify addresses by scope.**
 
-- Purpose: read scope from the range an address falls in.
-- Do: using the scope table, classify 100.64.12.5, 198.51.100.9, 172.31.255.1, 172.32.0.1, 224.0.0.251, fd00:ab::1 and 3fff:0:30::5, and say which one the internet is meant to reach.
-- Expected: seven labels, exactly one of them global.
-- If it differs: for a prefix that doesn't end on an octet, such as /12 or /10, work out where the range ends before you decide. 172.16.0.0/12 ends at 172.31.255.255.
+Purpose: read scope from the range an address falls in.
+
+Do: using the scope table, classify 100.64.12.5, 198.51.100.9, 172.31.255.1, 172.32.0.1, 224.0.0.251, fd00:ab::1 and 3fff:0:30::5, and say which one the internet is meant to reach.
+
+Expected: seven labels, exactly one of them global.
+
+If it differs: for a prefix that doesn't end on an octet, such as /12 or /10, work out where the range ends before you decide. 172.16.0.0/12 ends at 172.31.255.255.
 
 **Part 3: Calculate a subnet by hand.**
 
-- Purpose: practise the AND method from "Is this host on my subnet?"
-- Do: for 10.20.30.200/27, write the last octet of the address and of the mask in binary, AND them to get the network address, set the host bits to 1 to get the broadcast address, and write the usable range.
-- Expected: a network address whose last octet is a multiple of 32, a broadcast address 31 above it, and 30 usable addresses between.
-- If it differs: check the mask. A /27 is 27 ones, so its last octet is 11100000, which is 224.
+Purpose: practice the AND method from "Is this host on my subnet?"
+
+Do: for 10.20.30.200/27, write the last octet of the address and of the mask in binary, AND them to get the network address, set the host bits to 1 to get the broadcast address, and write the usable range.
+
+Expected: a network address whose last octet is a multiple of 32, a broadcast address 31 above it, and 30 usable addresses between.
+
+If it differs: check the mask. A /27 is 27 ones, so its last octet is 11100000, which is 224.
 
 **Part 4: Split a network.**
 
-- Purpose: plan subnets the way the worked example split the server network.
-- Do: Northstar wants 10.20.30.0/24 split into eight equal subnets. Find the prefix length, the usable hosts in each, and the first three subnets.
-- Expected: subnets that start a fixed block size apart, beginning at 10.20.30.0.
-- If it differs: count the borrowed bits again. 2 to the power of the borrowed bits must equal 8.
+Purpose: plan subnets the way the worked example split the server network.
+
+Do: Northstar wants 10.20.30.0/24 split into eight equal subnets. Find the prefix length, the usable hosts in each, and the first three subnets.
+
+Expected: subnets that start a fixed block size apart, beginning at 10.20.30.0.
+
+If it differs: count the borrowed bits again. 2 to the power of the borrowed bits must equal 8.
 
 **Part 5: Decide whether two hosts are neighbors.**
 
-- Purpose: answer the "same subnet?" question that comes up in every connectivity problem.
-- Do: by hand, decide whether 10.20.30.200 and 10.20.30.190 are on the same /27, and write both network addresses.
-- Expected: two network addresses and a yes or no that follows from comparing them.
-- If it differs: compare whole network addresses, not just the first three octets.
+Purpose: answer the "same subnet?" question that comes up in every connectivity problem.
+
+Do: by hand, decide whether 10.20.30.200 and 10.20.30.190 are on the same /27, and write both network addresses.
+
+Expected: two network addresses and a yes or no that follows from comparing them.
+
+If it differs: compare whole network addresses, not just the first three octets.
 
 **Part 6: Check Parts 1 to 5 with Python.**
 
-- Purpose: confirm your hand work, and see where tool flags and the registry part ways.
-- Do: create `tryit.py` and run it. It uses the same pieces as the worked examples, plus three new ones. `strict=False` lets `ip_network` accept an address with host bits set and round it down to its network; without it, Python refuses, as the scoping paragraph described. `[:3]` keeps the first three items of a list. `platform.python_version()` prints your Python version, because these flags have changed between versions.
+Purpose: confirm your hand work, and see where tool flags and the registry part ways.
+
+Do: create `tryit.py` and run it. It uses the same pieces as the worked examples, plus three new ones. `strict=False` lets `ip_network` accept an address with host bits set and round it down to its network; without it, Python refuses, as the scoping paragraph described. `[:3]` keeps the first three items of a list. `platform.python_version()` prints your Python version, because these flags have changed between versions.
 
 **Linux**
 
@@ -523,13 +539,15 @@ fd00:ab::1    private=True  global=False multicast=False
 10.20.30.190 in 10.20.30.192/27 False
 ```
 
-- Expected: your Python version, three lines for Part 1, seven flag lines for Part 2, then one line each for Part 3, three lines for Part 4 and a True or False line for Part 5.
-- If it differs: if a calculation line disagrees with your hand answer, find the bit you counted wrong; that's the useful part. If a flag disagrees with your Part 2 label, the IANA registry decides, not the flag.
+Expected: your Python version, three lines for Part 1, seven flag lines for Part 2, then one line each for Part 3, three lines for Part 4 and a True or False line for Part 5.
+
+If it differs: if a calculation line disagrees with your hand answer, find the bit you counted wrong; that's the useful part. If a flag disagrees with your Part 2 label, the IANA registry decides, not the flag.
 
 **Part 7: Read scope from an interface listing.**
 
-- Purpose: classify the addresses `ip -br addr` shows, the way you would on a real host.
-- Do: run the practice host from the worked example with two extra addresses. `ip -n ws addr add ADDRESS/PREFIX dev eth0` adds one more address to `ws`'s `eth0`, just as the lab script does.
+Purpose: classify the addresses `ip -br addr` shows, the way you would on a real host.
+
+Do: run the practice host from the worked example with two extra addresses. `ip -n ws addr add ADDRESS/PREFIX dev eth0` adds one more address to `ws`'s `eth0`, just as the lab script does.
 
 **Linux**
 
@@ -543,8 +561,9 @@ lo               UNKNOWN        127.0.0.1/8 ::1/128
 eth0@if2         UP             10.20.30.70/24 100.64.7.9/10 fd00:ab::70/64 2001:db8:30::70/64 fe80::ff:fe00:70/64
 ```
 
-- Expected: a `lo` line and an `eth0` line; `eth0` now lists two IPv4 addresses and three IPv6 addresses. Classify every address and say what its prefix length tells you.
-- If it differs: if Linux says it can't find `ws-lab.sh`, run `cd ~/m4lab/ip-addressing` and try again. If `eth0` is missing, compare your `ws-lab.sh` with the one in the worked example.
+Expected: a `lo` line and an `eth0` line; `eth0` now lists two IPv4 addresses and three IPv6 addresses. Classify every address and say what its prefix length tells you.
+
+If it differs: if Linux says it can't find `ws-lab.sh`, run `cd ~/m4lab/ip-addressing` and try again. If `eth0` is missing, compare your `ws-lab.sh` with the one in the worked example.
 
 ## Summary
 

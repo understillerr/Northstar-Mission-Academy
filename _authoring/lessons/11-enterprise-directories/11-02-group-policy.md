@@ -6,7 +6,7 @@ uses: []
 concepts:
   - GPO scope and effective policy
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -170,7 +170,7 @@ Here's how the script works, piece by piece:
 
 Where the model differs from real Group Policy, so you don't carry a wrong rule away:
 
-- Real security filtering is a permission check: a user or computer processes a GPO only if it has both Read and Apply group policy on it. The model just looks the computer's name up in `FILTER`. WMI filters, disabled links and the User Configuration half of a GPO aren't modelled.
+- Real security filtering is a permission check: a user or computer processes a GPO only if it has both Read and Apply group policy on it. The model just looks the computer's name up in `FILTER`. WMI filters, disabled links and the User Configuration half of a GPO aren't modeled.
 - Real kiosk GPOs often also turn on loopback processing, which applies the user settings of the GPOs that reach the computer to whoever logs on, in merge mode (added after the user's own GPOs, so they win) or replace mode (the user's own GPOs are ignored). The model has only computer settings.
 - The model keeps the Local GPO when Block Inheritance is set. Microsoft's "Group Policy processing" page words Block Inheritance as also stopping settings from the local level, while the same page and the Group Policy Management Console describe it as blocking GPOs linked to sites, domains and parent OUs. The course lab has no domain member to test this on, so treat the 30-minute fallback you'll see below as the model's choice and check it with `gpresult` on a real domain member before relying on it.
 - The model doesn't know the account-policy exception from "The order: LSDOU and link order": it would let an OU-linked GPO change a domain password rule, which real Active Directory doesn't.
@@ -296,9 +296,9 @@ USER SETTINGS
 
 ### Who can change policy is a security question
 
-Because a GPO's settings run on every machine in its scope, the right to edit a GPO is the right to control those machines. A GPO linked to the Domain Controllers OU can run a script on every domain controller, so whoever can edit it is effectively a domain administrator. When you review Group Policy, check three things alongside the settings: who has edit rights on each GPO, who can link GPOs to an OU, and whether any file in SYSVOL contains a secret. Microsoft's security bulletin gave a script to find old `cpassword` preference files; the modern replacement for setting local administrator passwords is Windows LAPS, which gives each machine its own random password. It shipped built into supported Windows versions with the April 11, 2023 updates. It backs the password up either to Active Directory, where access control lists restrict who can read it and the password can also be encrypted, or to Microsoft's cloud directory, Microsoft Entra ID, for devices joined to it (Lesson 11.6 covers Entra ID). The older add-on, legacy Microsoft LAPS, is deprecated as of Windows 11 23H2, and newer Windows versions block its installer.
+Because a GPO's settings run on every machine in its scope, the right to edit a GPO is the right to control those machines. A GPO linked to the Domain Controllers OU can run a script on every domain controller, so whoever can edit it is effectively a domain administrator. When you review Group Policy, check three things alongside the settings: who has edit rights on each GPO, who can link GPOs to an OU, and whether any file in SYSVOL contains a secret. Microsoft's security bulletin gave a script to find old `cpassword` preference files; the modern replacement for setting local administrator passwords is Windows LAPS, which gives each machine its own random password. It shipped built into supported Windows versions with the April 11, 2023 updates. It backs the password up either to Active Directory, where access control lists restrict who can read it and the password can also be encrypted, or to Microsoft's cloud directory, Microsoft Entra ID, for devices joined to it ([Entra ID and hybrid identity](lesson:entra-id) covers Entra ID). The older add-on, legacy Microsoft LAPS, is deprecated as of Windows 11 23H2, and newer Windows versions block its installer.
 
-You'll see in Lesson 11.7 how attack-path tools treat "can edit a GPO linked to an OU" as an edge that leads to every computer in that OU.
+You'll see in *Attacking and defending Active Directory* how attack-path tools treat "can edit a GPO linked to an OU" as an edge that leads to every computer in that OU.
 
 ### Check your understanding
 
@@ -324,8 +324,9 @@ This takes about 45 minutes, in your WSL2 Ubuntu 24.04 terminal from Module 1 (o
 
 **Part 1: Get the folder ready.**
 
-- **Purpose:** stand in the right folder with an unchanged script, and keep a clean copy to go back to.
-- **Do:** run this block.
+Purpose: stand in the right folder with an unchanged script, and keep a clean copy to go back to.
+
+Do: run this block.
 
 **Linux**
 
@@ -343,13 +344,15 @@ gporesolve.orig.py
 gporesolve.py
 ```
 
-- **Expected:** `ls` lists `gporesolve.py` and `gporesolve.orig.py`. You may also see a `__pycache__` folder: Python saves a compiled copy of your script there when another command imports it, and it's safe to ignore.
-- **If it differs:** if `cd` says there's no such folder, or `cp` can't find `gporesolve.py`, rerun the first **Linux** block of the worked example (the one that starts with `mkdir -p`). It recreates the folder and the script. Then run this part again.
+Expected: `ls` lists `gporesolve.py` and `gporesolve.orig.py`. You may also see a `__pycache__` folder: Python saves a compiled copy of your script there when another command imports it, and it's safe to ignore.
+
+If it differs: if `cd` says there's no such folder, or `cp` can't find `gporesolve.py`, rerun the first **Linux** block of the worked example (the one that starts with `mkdir -p`). It recreates the folder and the script. Then run this part again.
 
 **Part 2: Swap the link order at the domain.**
 
-- **Purpose:** see that link order only decides precedence inside one container and can't beat a GPO linked lower down.
-- **Do:** give `Default Domain Policy` link order 1 and `Northstar Baseline` link order 2 in both chains, check the change, and resolve `ws-0142`.
+Purpose: see that link order only decides precedence inside one container and can't beat a GPO linked lower down.
+
+Do: give `Default Domain Policy` link order 1 and `Northstar Baseline` link order 2 in both chains, check the change, and resolve `ws-0142`.
 
 **Linux**
 
@@ -380,13 +383,15 @@ python3 -c 'from gporesolve import resolve; resolve("ws-0142")'
   usb_storage          = blocked   from Northstar Baseline
 ```
 
-- **Expected:** `grep -c` counts the matching lines and should print `2`, one for each chain. In the `resolve()` output, `Northstar Baseline` is now applied before `Default Domain Policy`. Write down the screen-lock value and the GPO it comes from, and explain why it doesn't change.
-- **If it differs:** if `grep -c` prints `0`, the `sed` pattern didn't match, usually because of a typo; `sed` doesn't warn you. Rerun the whole block, which restores the clean copy first. `ModuleNotFoundError: No module named 'gporesolve'` means you aren't in `~/m11lab/group-policy`.
+Expected: `grep -c` counts the matching lines and should print `2`, one for each chain. In the `resolve()` output, `Northstar Baseline` is now applied before `Default Domain Policy`. Write down the screen-lock value and the GPO it comes from, and explain why it doesn't change.
+
+If it differs: if `grep -c` prints `0`, the `sed` pattern didn't match, usually because of a typo; `sed` doesn't warn you. Rerun the whole block, which restores the clean copy first. `ModuleNotFoundError: No module named 'gporesolve'` means you aren't in `~/m11lab/group-policy`.
 
 **Part 3: Remove Block Inheritance from OU=Lab.**
 
-- **Purpose:** see what `ws-lab07` gets when the lab OU inherits normally, and compare it with the worked example.
-- **Do:** change the last `True` on the `OU=Lab` line to `False`, check it, and resolve `ws-lab07` without enforcement.
+Purpose: see what `ws-lab07` gets when the lab OU inherits normally, and compare it with the worked example.
+
+Do: change the last `True` on the `OU=Lab` line to `False`, check it, and resolve `ws-lab07` without enforcement.
 
 **Linux**
 
@@ -419,13 +424,15 @@ python3 -c 'from gporesolve import resolve; resolve("ws-lab07")'
   usb_storage          = allowed   from Lab Exceptions
 ```
 
-- **Expected:** `grep -c` should print `1`. No GPO is skipped for inheritance any more; `Kiosk Only` is still skipped for security filtering. Write down each effective setting and the GPO it came from.
-- **If it differs:** if `grep -c` prints `0`, rerun the block. If you still see `blocked by inheritance block` lines, the change didn't happen: `grep -n 'OU=Lab' gporesolve.py` shows that line with its line number so you can compare it with the worked example.
+Expected: `grep -c` should print `1`. No GPO is skipped for inheritance any more; `Kiosk Only` is still skipped for security filtering. Write down each effective setting and the GPO it came from.
+
+If it differs: if `grep -c` prints `0`, rerun the block. If you still see `blocked by inheritance block` lines, the change didn't happen: `grep -n 'OU=Lab' gporesolve.py` shows that line with its line number so you can compare it with the worked example.
 
 **Part 4: Add a kiosk without editing the file.**
 
-- **Purpose:** check that security filtering lets the right computer through, and see how a script you import can be given new data for one run.
-- **Do:** give `kiosk01` the same chain as `ws-lab07` and resolve it.
+Purpose: check that security filtering lets the right computer through, and see how a script you import can be given new data for one run.
+
+Do: give `kiosk01` the same chain as `ws-lab07` and resolve it.
 
 **Linux**
 
@@ -453,13 +460,15 @@ python3 -c 'import gporesolve as g; g.CHAINS["kiosk01"] = g.CHAINS["ws-lab07"]; 
 
 `import gporesolve as g` loads your script under the short name `g`. `g.CHAINS["kiosk01"] = g.CHAINS["ws-lab07"]` adds a new key to the `CHAINS` dictionary, but only in memory for this one run; the file on disk doesn't change.
 
-- **Expected:** `Kiosk Only` is applied this time and the screen lock is `0`. Work out why `Kiosk Only` writes before `Lab Exceptions`, and which settings the kiosk lost to Block Inheritance.
-- **If it differs:** `KeyError: 'kiosk01'` means the assignment didn't run before `resolve()`: check that the three statements are separated by semicolons inside one pair of single quotes. If `Kiosk Only` is still skipped, check the name is exactly `kiosk01`, as in `FILTER`.
+Expected: `Kiosk Only` is applied this time and the screen lock is `0`. Work out why `Kiosk Only` writes before `Lab Exceptions`, and which settings the kiosk lost to Block Inheritance.
+
+If it differs: `KeyError: 'kiosk01'` means the assignment didn't run before `resolve()`: check that the three statements are separated by semicolons inside one pair of single quotes. If `Kiosk Only` is still skipped, check the name is exactly `kiosk01`, as in `FILTER`.
 
 **Part 5: Two enforced links.**
 
-- **Purpose:** test the two rules for several Enforced links: across containers the highest one wins, and inside one container link order 1 still wins.
-- **Do:** run two cases, each with two GPOs treated as enforced.
+Purpose: test the two rules for several Enforced links: across containers the highest one wins, and inside one container link order 1 still wins.
+
+Do: run two cases, each with two GPOs treated as enforced.
 
 **Linux**
 
@@ -498,25 +507,31 @@ python3 -c 'from gporesolve import resolve; resolve("ws-0142", enforce=("Default
   usb_storage          = blocked   from Northstar Baseline
 ```
 
-- **Expected:** both runs print their `ENFORCED` lines last. On `ws-lab07`, `Lab Exceptions` (enforced at `OU=Lab`) is applied before `Northstar Baseline` (enforced at the domain). On `ws-0142`, both enforced links sit at the domain, and `Northstar Baseline` (link order 1) is applied after `Default Domain Policy` (link order 2). Note where `usb_storage` comes from in the first run and `screen_lock_minutes` in the second.
-- **If it differs:** if the `ws-0142` run shows `screen_lock_minutes` from `Default Domain Policy`, your `gporesolve.py` is an older copy that reversed enforced links inside a container. Rerun the first block of the worked example, then Part 1, then this part.
+Expected: both runs print their `ENFORCED` lines last. On `ws-lab07`, `Lab Exceptions` (enforced at `OU=Lab`) is applied before `Northstar Baseline` (enforced at the domain). On `ws-0142`, both enforced links sit at the domain, and `Northstar Baseline` (link order 1) is applied after `Default Domain Policy` (link order 2). Note where `usb_storage` comes from in the first run and `screen_lock_minutes` in the second.
+
+If it differs: if the `ws-0142` run shows `screen_lock_minutes` from `Default Domain Policy`, your `gporesolve.py` is an older copy that reversed enforced links inside a container. Rerun the first block of the worked example, then Part 1, then this part.
 
 **Part 6: Read the Windows side.**
 
-- **Purpose:** practise turning what the model shows into what a real domain member would report, and reasoning about timing and control. There are no commands to run; write your answers in a notes file.
-- **Do:** use the third worked-example case (`ws-lab07` with `Northstar Baseline` enforced) and the sections above to answer these:
-  - (a) Which kind of prompt do you need on `ws-lab07` to run `gpresult /r /scope computer`, and which GPOs should it list as applied and which as filtered out?
-  - (b) At 9:00 AM the lab team changes a setting in `Lab Exceptions` and nobody runs a command. By what time at the latest does a running `ws-lab07` pick it up, and what would you run on `ws-lab07` to get it now?
-  - (c) If the change were a new software installation package instead, would `gpupdate /force` install it straight away?
-  - (d) Someone with local administrator rights on `ws-0142` switches off an audit policy setting that the baseline sets. If nobody touches the GPO, when does Group Policy put it back?
-  - (e) The help desk group is given edit rights on `Lab Exceptions`. Which computers can it now control, and what would change if that GPO were linked to the Domain Controllers OU instead?
-- **Expected:** five short answers you can check under Part 6 in "Check your answers".
-- **If it differs:** reread "When policy applies", the `gpresult` output after the worked example and "Who can change policy is a security question".
+Purpose: practice turning what the model shows into what a real domain member would report, and reasoning about timing and control. There are no commands to run; write your answers in a notes file.
+
+Do: use the third worked-example case (`ws-lab07` with `Northstar Baseline` enforced) and the sections above to answer these:
+
+- (a) Which kind of prompt do you need on `ws-lab07` to run `gpresult /r /scope computer`, and which GPOs should it list as applied and which as filtered out?
+- (b) At 9:00 AM the lab team changes a setting in `Lab Exceptions` and nobody runs a command. By what time at the latest does a running `ws-lab07` pick it up, and what would you run on `ws-lab07` to get it now?
+- (c) If the change were a new software installation package instead, would `gpupdate /force` install it straight away?
+- (d) Someone with local administrator rights on `ws-0142` switches off an audit policy setting that the baseline sets. If nobody touches the GPO, when does Group Policy put it back?
+- (e) The help desk group is given edit rights on `Lab Exceptions`. Which computers can it now control, and what would change if that GPO were linked to the Domain Controllers OU instead?
+
+Expected: five short answers you can check under Part 6 in "Check your answers".
+
+If it differs: reread "When policy applies", the `gpresult` output after the worked example and "Who can change policy is a security question".
 
 **Part 7: Hunt for a preference password in a sample SYSVOL.**
 
-- **Purpose:** practise the defender's check from MS14-025: find Group Policy Preferences files that still hold a `cpassword` value. You build a tiny fake SYSVOL-like folder inside the lab folder; nothing touches a real domain, and the value is an obvious placeholder, not a real encrypted password.
-- **Do:** create two sample preference files and search them.
+Purpose: practice the defender's check from MS14-025: find Group Policy Preferences files that still hold a `cpassword` value. You build a tiny fake SYSVOL-like folder inside the lab folder; nothing touches a real domain, and the value is an obvious placeholder, not a real encrypted password.
+
+Do: create two sample preference files and search them.
 
 **Linux**
 
@@ -545,8 +560,9 @@ sysvol-sample/Policies/LAB-GPO-1/Machine/Preferences/Groups/Groups.xml
 
 `grep -r` searches every file under the folder, `-l` prints only the names of files that match instead of the matching lines, and `sort` puts the names in a fixed order. Real preference files carry more attributes than these two simplified samples, and real GPO folders are named with GUIDs, not `LAB-GPO-1`.
 
-- **Expected:** one path, the `Groups.xml` file under `LAB-GPO-1`. `Drives.xml` holds no password, so it isn't listed.
-- **If it differs:** if nothing prints, check that both files exist with `ls -R sysvol-sample`; a heredoc ends only at a line that holds just `XML`. On a real domain this search runs over the domain's SYSVOL share with the script Microsoft published in KB2962486, and only with written authorization. Finding a file is half the job: MS14-025 doesn't delete existing files, so an administrator must remove the preference item and change the exposed password.
+Expected: one path, the `Groups.xml` file under `LAB-GPO-1`. `Drives.xml` holds no password, so it isn't listed.
+
+If it differs: if nothing prints, check that both files exist with `ls -R sysvol-sample`; a heredoc ends only at a line that holds just `XML`. On a real domain this search runs over the domain's SYSVOL share with the script Microsoft published in KB2962486, and only with written authorization. Finding a file is half the job: MS14-025 doesn't delete existing files, so an administrator must remove the preference item and change the exposed password.
 
 ## Summary
 

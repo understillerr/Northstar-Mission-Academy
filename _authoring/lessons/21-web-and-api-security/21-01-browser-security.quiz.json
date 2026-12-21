@@ -12,11 +12,11 @@
           "The cookie becomes part of the origin"
         ],
         "answer": 0,
-        "explanation": "http means port 80 and https means 443 without an explicit port."
+        "explanation": "`http` means port 80 and https means 443 without an explicit port."
       },
       {
         "type": "choice",
-        "prompt": "With no CORS headers, the API still processed the request with dana's cookie. What does that show?",
+        "prompt": "With no CORS headers, the API still processed the request with `dana`'s cookie. What does that show?",
         "options": [
           "The API was misconfigured to allow it",
           "The browser blocked the request entirely",
@@ -113,7 +113,7 @@
           "They are the same"
         ],
         "answer": 0,
-        "explanation": "localhost versus 127.0.0.1."
+        "explanation": "`localhost` versus 127.0.0.1."
       }
     ],
     "Part 2: Read the reflecting API's answer": [
@@ -127,7 +127,7 @@
           "Nothing: no CORS headers"
         ],
         "answer": 2,
-        "explanation": "https://portal.lab.test.account-verify.example."
+        "explanation": "`https://portal.lab.test.account-verify.example`."
       },
       {
         "type": "choice",
@@ -177,7 +177,7 @@
           "No headers at all"
         ],
         "answer": 0,
-        "explanation": "null isn't on the list."
+        "explanation": "`null` isn't on the list."
       },
       {
         "type": "choice",
@@ -257,7 +257,7 @@
       },
       {
         "type": "self",
-        "prompt": "Write your CORS note for jdoe.",
+        "prompt": "Write your CORS note for `jdoe`.",
         "expected": "The record API allows exactly one origin, the dashboard's, written out in full (http://127.0.0.1:21101 in the lab; in production the dashboard's own https origin and nothing else). Credentials are allowed, because the dashboard reads with the researcher's session cookie, so the API names the origin and never sends *. Vary: Origin goes on every response, allowed or not. The comparison is the whole string, because a prefix or suffix test accepts lookalikes such as http://127.0.0.1:21101.account-verify.example. null is refused, because any page can produce it from a sandboxed frame. And the API still checks the session and the user's right to each record, because CORS only limits what browsers let scripts read.",
         "explanation": "One exact origin, credentials, Vary, no prefix or null, server-side checks."
       }

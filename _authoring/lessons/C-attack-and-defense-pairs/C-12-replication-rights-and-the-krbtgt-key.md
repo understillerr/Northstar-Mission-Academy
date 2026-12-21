@@ -20,15 +20,15 @@ verified: 2026-12-07
 
 ## Why this matters
 
-Lesson 11.7 described the two moves that usually end a domain. **DCSync** uses the directory's replication rights from an account that isn't a domain controller to ask for password hashes, the krbtgt account's among them. A **golden ticket** is a TGT forged with that krbtgt key, which the KDC accepts for any user and any groups. Both start from something a defender can read and control: who holds the replication rights on the domain object, and when the krbtgt key last changed.
+[Attacking and defending Active Directory](lesson:ad-attacks) described the two moves that usually end a domain. **DCSync** uses the directory's replication rights from an account that isn't a domain controller to ask for password hashes, the krbtgt account's among them. A **golden ticket** is a TGT forged with that krbtgt key, which the KDC accepts for any user and any groups. Both start from something a defender can read and control: who holds the replication rights on the domain object, and when the krbtgt key last changed.
 
-This lesson works from that side only. It runs no attack tool and nothing that replicates or forges. It reads the replication rights with the same tools Lesson C.11 used (`Get-Acl` on the `AD:` drive, `dsacls`, `Get-ADObject`), plants two bad grants inside a snapshot, finds them, removes them and proves them gone. Then it reads the krbtgt account, resets its password twice the way Microsoft documents it, and watches what the domain controller's own log records while a real ticket sealed with the old key meets each reset. That record is the evidence a defender has when a forged ticket is the worry.
+This lesson works from that side only. It runs no attack tool and nothing that replicates or forges. It reads the replication rights with the same tools [Attack paths in directory ACLs](lesson:attack-paths-in-directory-acls) used (`Get-Acl` on the `AD:` drive, `dsacls`, `Get-ADObject`), plants two bad grants inside a snapshot, finds them, removes them and proves them gone. Then it reads the krbtgt account, resets its password twice the way Microsoft documents it, and watches what the domain controller's own log records while a real ticket sealed with the old key meets each reset. That record is the evidence a defender has when a forged ticket is the worry.
 
 ## Before you start
 
 This lesson builds on these:
 
-- Security descriptors, DACLs and SACLs, from [Windows permissions](lesson:windows-permissions), and Lesson C.11's sweep of the access lists on Tier 0 objects.
+- Security descriptors, DACLs and SACLs, from [Windows permissions](lesson:windows-permissions), and [Attack paths in directory ACLs](lesson:attack-paths-in-directory-acls)'s sweep of the access lists on Tier 0 objects.
 - The Security log, audit subcategories and reading events with `Get-WinEvent`, from [Windows logging and Sysmon](lesson:windows-logging).
 - TGTs, service tickets and the krbtgt account, from [Kerberos and NTLM](lesson:kerberos).
 - Replication and the rights that control it, from [Trusts and certificate services](lesson:ad-trusts-and-adcs).
@@ -38,7 +38,7 @@ To run the lab you need the lab domain from Mission 11 Part 2: the domain contro
 
 Part 2 resets the krbtgt password twice. That changes the key that seals every TGT in the domain. Do it only on this lab domain, inside the snapshot, and restore both VMs when you finish. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
-The domain controller's one-hour limit from Lesson C.4 applies.
+The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies.
 
 ## What you'll be able to do
 
@@ -55,7 +55,7 @@ Northstar once ran a directory sync project. It left behind a group with a name 
 
 ### Replication rights on the domain object
 
-Every writable domain controller holds a copy of the domain, and they keep their copies equal by replication (Lesson 11.5). Asking a domain controller for changes is guarded by **replication rights**: three extended rights granted on the **domain object**, the head of the domain's partition. The domain controller lists them in its configuration partition, and Microsoft's pages give the same names and GUIDs:
+Every writable domain controller holds a copy of the domain, and they keep their copies equal by replication ([Trusts and certificate services](lesson:ad-trusts-and-adcs)). Asking a domain controller for changes is guarded by **replication rights**: three extended rights granted on the **domain object**, the head of the domain's partition. The domain controller lists them in its configuration partition, and Microsoft's pages give the same names and GUIDs:
 
 - **Replicating Directory Changes** (`DS-Replication-Get-Changes`, `1131f6aa-9c07-11d1-f79f-00c04fc2dcd2`): replicate changes from the partition.
 - **Replicating Directory Changes All** (`DS-Replication-Get-Changes-All`, `1131f6ad-9c07-11d1-f79f-00c04fc2dcd2`): Microsoft describes it as the right that allows the replication of secret domain data, which is what DCSync needs.
@@ -185,7 +185,7 @@ NT AUTHORITY\ENTERPRISE DOMAIN CONTROLLERS    Replicating Directory Changes     
 NT AUTHORITY\ENTERPRISE DOMAIN CONTROLLERS    Replicating Directory Changes In Filtered Set expected
 ```
 
-2 findings, both `SyncOps`: plant A. Notice who isn't in the table. Domain Admins and Enterprise Admins hold no entry naming any of the three GUIDs, yet Lesson 11.7 and MITRE both list them among the groups that can run DCSync. Plant B isn't there either. Part of what this sweep can't see is coming in the second sweep.
+2 findings, both `SyncOps`: plant A. Notice who isn't in the table. Domain Admins and Enterprise Admins hold no entry naming any of the three GUIDs, yet [Attacking and defending Active Directory](lesson:ad-attacks) and MITRE both list them among the groups that can run DCSync. Plant B isn't there either. Part of what this sweep can't see is coming in the second sweep.
 
 ### Worked example: the help desk's view
 
@@ -391,7 +391,7 @@ The security lead's next question: if someone did pull the krbtgt key at some po
 
 ### The krbtgt key, its versions, and why twice
 
-Lesson 11.3 showed that the krbtgt account's key seals every TGT in the domain. The account is disabled; no one signs in as it. Each password change makes a new key and raises the account's key version number by one. Microsoft's forest recovery guide gives the procedure and the reasons for each step:
+[Kerberos and NTLM](lesson:kerberos) showed that the krbtgt account's key seals every TGT in the domain. The account is disabled; no one signs in as it. Each password change makes a new key and raises the account's key version number by one. Microsoft's forest recovery guide gives the procedure and the reasons for each step:
 
 - Reset the password in Active Directory Users and Computers (Reset Password on the krbtgt account). The password you type isn't significant: the system generates a strong password of its own. This lesson does the same reset with `Set-ADAccountPassword -Reset`.
 - Do it **twice**. The account's password history is 2: the two most recent passwords both still work, so after one reset a ticket sealed with the old key is still accepted. Only a **double reset** takes the old key out of the history.
@@ -604,7 +604,7 @@ A golden ticket is a TGT made outside the KDC with a stolen krbtgt key. Compare 
 ### What a defender watches for
 
 - Event 5136 on the domain object's `nTSecurityDescriptor`, from Directory Service Changes, which isn't configured by default. Every change to the access list that holds the replication rights shows up there.
-- Event 4662 with access mask `0x100` and the replication GUIDs from any account that isn't a domain controller (Lesson 11.7). This domain object's default audit list covers Administrators and Domain Users, and domain controllers replicate all the time, so this is a check on everyone else.
+- Event 4662 with access mask `0x100` and the replication GUIDs from any account that isn't a domain controller ([Attacking and defending Active Directory](lesson:ad-attacks)). This domain object's default audit list covers Administrators and Domain Users, and domain controllers replicate all the time, so this is a check on everyone else.
 - Event 4724 on krbtgt from anyone, outside a planned change.
 - 4769 and 4770 failures with result `0x1f` and no account name. Expect a burst right after a planned double reset; at any other time, follow the client address.
 - The sweeps from Part 1 on a schedule, compared with the last reviewed result, and krbtgt's `pwdLastSet`: Microsoft Defender for Identity flags a krbtgt password set more than 180 days ago.

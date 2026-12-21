@@ -25,7 +25,7 @@ The flaws in this lesson share that shape. None of them injects code into the se
 - Recall origins, same-site versus same-origin, and the lab's headless Firefox from [The browser security model](lesson:browser-security): two ports on `127.0.0.1` are different origins but the same site.
 - Recall the anti-CSRF token and the `SameSite` cookie attribute from [CSRF and SSRF](lesson:csrf-and-ssrf).
 - Recall security headers, including `frame-ancestors`, and the ModSecurity firewall with the Core Rule Set from [Errors, headers and verification](lesson:web-hardening).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from Lesson 21.1. Nothing new is installed. Check them with the fence below; if a command reports `not found` or `No module named`, run Lesson 21.1's install fences first.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from [The browser security model](lesson:browser-security). Nothing new is installed. Check them with the fence below; if a command reports `not found` or `No module named`, run [The browser security model](lesson:browser-security)'s install fences first.
 
 **Linux**
 
@@ -40,7 +40,7 @@ geckodriver 0.37.1 (300705c65d1b 2026-07-17 09:25 +0000)
 Selenium 4.52.0
 ```
 
-- For the firewall example only: ModSecurity and the Core Rule Set from Lesson 21.9. Without them, skip that one block.
+- For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](lesson:web-hardening). Without them, skip that one block.
 
 The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3, curl 8.5.0 and the versions above. Times, tokens and session IDs differ on every run. The users, records and pages are made up. Every service listens on `127.0.0.1` only and stops at the end of its block; the "attacker" pages are lab pages on your own machine.
 
@@ -55,7 +55,7 @@ The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 
 
 ### The problem
 
-The portal's sign-in link carries the page to return to: `/login?next=/datasets` signs dana in and sends her to `/datasets`. The developer knows that a `next` value pointing at another site would be a gift to phishers, so the portal accepts only values that start with `/`. mpatel asks whether that check is enough, and how you would know if someone were using the link against your users.
+The portal's sign-in link carries the page to return to: `/login?next=/datasets` signs Dana (`dana`) in and sends her to `/datasets`. The developer knows that a `next` value pointing at another site would be a gift to phishers, so the portal accepts only values that start with `/`. Maya Patel (`mpatel`) asks whether that check is enough, and how you would know if someone were using the link against your users.
 
 ### A trusted link that ends somewhere else
 
@@ -67,7 +67,7 @@ The checks that fail are the ones that compare text. "Starts with `/`" sounds li
 
 The block makes the lab folder and writes five files. `portal_app.py` is the portal, in a mode named on its command line: `found` (the developer's "starts with `/`" check), `prefix` (a different check, for Try it) or `fixed`. `pages.py` serves the other pages: port 21148 stands for a team wiki on the same site as the portal, and port 21149, opened as `localhost:21149`, stands for an attacker's site. Because `localhost` and `127.0.0.1` are different hosts, the browser treats `localhost:21149` as a different site from the portal. `browse.py` drives headless Firefox through one scenario with a fresh profile, and `portlog.py` prints the portal's log, one request per line.
 
-Read `safe_next` and `token_ok` in `portal_app.py` before you run anything: they hold this lesson's flaws and fixes. The `redirect` scenario signs dana in with each `next` value and prints where the tab ended up.
+Read `safe_next` and `token_ok` in `portal_app.py` before you run anything: they hold this lesson's flaws and fixes. The `redirect` scenario signs Dana in with each `next` value and prints where the tab ended up.
 
 **Linux**
 
@@ -409,7 +409,7 @@ The local path survived and all three ways out ended at `/home`. That is the ret
 
 ### The problem
 
-The portal's share page has one button, "Share record 7", and the request it sends carries an anti-CSRF token from the page itself. The developer's view: another site can't read the token, so it can't forge the share. That's true, and it misses a simpler attack. The other site doesn't have to forge the request if it can get dana to press the real button.
+The portal's share page has one button, "Share record 7", and the request it sends carries an anti-CSRF token from the page itself. The developer's view: another site can't read the token, so it can't forge the share. That's true, and it misses a simpler attack. The other site doesn't have to forge the request if it can get Dana to press the real button.
 
 ### A button the user can't see
 
@@ -419,7 +419,7 @@ The defense is a header that tells the browser who may frame the page. `Content-
 
 ### Worked example: the hidden share button
 
-`pages.py` serves a "Spin to win" page with a "Claim your prize" button. On top of it sits the portal's share page in a frame at `opacity:0.0001`, positioned so that the frame's real button covers the decoy exactly. The `clickjack` scenario signs dana in, opens the page, prints what the invisible frame shows, moves the mouse to the decoy and clicks, then opens dana's home page. It runs twice: from the attacker's site (`localhost:21149`) and from the wiki on the portal's own site (`127.0.0.1:21148`), which stands for any page on the same site that an attacker can write to.
+`pages.py` serves a "Spin to win" page with a "Claim your prize" button. On top of it sits the portal's share page in a frame at `opacity:0.0001`, positioned so that the frame's real button covers the decoy exactly. The `clickjack` scenario signs Dana in, opens the page, prints what the invisible frame shows, moves the mouse to the decoy and clicks, then opens Dana's home page. It runs twice: from the attacker's site (`localhost:21149`) and from the wiki on the portal's own site (`127.0.0.1:21148`), which stands for any page on the same site that an attacker can write to.
 
 **Linux**
 
@@ -495,17 +495,17 @@ Firefox fetched the share page, saw `frame-ancestors 'none'`, and refused to sho
 
 ### The problem
 
-[CSRF and SSRF](lesson:csrf-and-ssrf) gave two defenses: a token tied to the session and `SameSite` cookies. The portal has both, on paper. Its email setting takes a token, and its session cookie is `Lax`. A changed email is worth attacking: the next password reset goes to the new address. mpatel wants to know whether the portal's version of each defense holds.
+[CSRF and SSRF](lesson:csrf-and-ssrf) gave two defenses: a token tied to the session and `SameSite` cookies. The portal has both, on paper. Its email setting takes a token, and its session cookie is `Lax`. A changed email is worth attacking: the next password reset goes to the new address. Maya wants to know whether the portal's version of each defense holds.
 
 ### Three gaps in two defenses
 
 Each defense is only as strong as its least careful line of code. Read `token_ok` and the email route in `portal_app.py` and you'll find three gaps.
 
 - **The token is checked only when it's present.** A request without a `token` field skips the check. OWASP's CSRF cheat sheet says the request should be rejected if the token isn't found.
-- **The token isn't tied to the session.** The found portal keeps one list of every token it has handed out and accepts any of them. So any signed-in user can attack another. Here the attacker is `jdoe`, a portal user: he signs in with his own account, copies his own token and puts it in a forged form for dana. The cheat sheet's recommended token is bound to the session, and it says signing tokens without that binding gives minimal protection.
+- **The token isn't tied to the session.** The found portal keeps one list of every token it has handed out and accepts any of them. So any signed-in user can attack another. Here the lab plays the attacker with the `jdoe` account (only the account, not Joe): the attacker signs in with it, copies its token and puts it in a forged form for Dana. The cheat sheet's recommended token is bound to the session, and it says signing tokens without that binding gives minimal protection.
 - **The route also accepts `GET`.** `SameSite=Lax` lets a cookie travel on a cross-site request only when it's a top-level navigation with a safe method such as `GET`, as MDN's `Set-Cookie` reference puts it. A link that opens `/settings/email?email=...` is exactly that. The cheat sheet's words: if any state-changing operation is reachable by `GET`, `SameSite=Lax` won't stop it.
 
-`pages.py` has one page per gap. Each signs nothing and asks nothing: opening it sends the request. The `forge` scenario signs dana in, opens one such page, then prints dana's home page.
+`pages.py` has one page per gap. Each signs nothing and asks nothing: opening it sends the request. The `forge` scenario signs Dana in, opens one such page, then prints `dana`'s home page.
 
 ![Two CSRF defenses and three gaps: the token is checked only when present and isn't tied to the session, and the SameSite=Lax cookie still travels on a cross-site GET navigation because the email route accepts GET. The fixes: reject a missing token, bind it to the session, no state change on GET.](assets/21-14-three-gaps.svg)
 
@@ -549,9 +549,9 @@ GET  /settings                                      jdoe  200  site=- dest=- ori
 POST /settings/email                                dana  200  site=same-site dest=document origin=http://127.0.0.1:21148  EMAIL now jdoetoken@evil.example
 ```
 
-Three of the four forgeries changed dana's email. The `GET` worked from the attacker's site, because a top-level `GET` carries a `Lax` cookie. The token-less `POST` from the attacker's site failed with `no session`: `Lax` did its job on a cross-site `POST`. From the same-site wiki, `SameSite` wasn't in play at all, and the missing token and jdoe's token both passed.
+Three of the four forgeries changed Dana's email. The `GET` worked from the attacker's site, because a top-level `GET` carries a `Lax` cookie. The token-less `POST` from the attacker's site failed with `no session`: `Lax` did its job on a cross-site `POST`. From the same-site wiki, `SameSite` wasn't in play at all, and the missing token and `jdoe`'s token both passed.
 
-The two `jdoe` lines are `pages.py` signing in as jdoe to copy his own token, the step an attacker does once with his own account. The log shows the gaps from the inside: a state change by `GET`, and changes whose `site` is `cross-site` or `same-site` with a foreign `Origin`. The real settings form, used by dana herself, would send `site=same-origin`.
+The two `jdoe` lines are `pages.py` signing in as `jdoe` to copy that account's token, the step an attacker does once with their own account. The log shows the gaps from the inside: a state change by `GET`, and changes whose `site` is `cross-site` or `same-site` with a foreign `Origin`. The real settings form, used by Dana herself, would send `site=same-origin`.
 
 ### Worked example: all three closed
 
@@ -585,13 +585,13 @@ POST /settings/email                                dana  403  site=same-site de
 POST /settings/email                                dana  403  site=same-site dest=document origin=http://127.0.0.1:21148  refused: fetch metadata
 ```
 
-dana's email stayed `dana@lab.test` four times. The `GET` got 405, the attacker's `POST` still had no session, and the two same-site posts were refused by fetch metadata before their tokens were even read. With the token now bound to the session, jdoe's token would have failed next anyway. Two layers each stopping the same request is the point of defense in depth.
+Dana's email stayed `dana@lab.test` four times. The `GET` got 405, the attacker's `POST` still had no session, and the two same-site posts were refused by fetch metadata before their tokens were even read. With the token now bound to the session, `jdoe`'s token would have failed next anyway. Two layers each stopping the same request is the point of defense in depth.
 
 One caution from the same cheat sheet: cross-site scripting defeats every CSRF defense, because a script running in the portal's own origin sends genuine same-origin requests and can read the real token. These fixes assume the output encoding of [Cross-site scripting](lesson:xss).
 
 ### Worked example: what the firewall sees
 
-The block puts ModSecurity and the Core Rule Set, blocking, in front of the found portal on port 21140, as in Lesson 21.9, and sends this lesson's requests through it with `curl`, setting the headers a browser would send. It runs the test twice: at the default paranoia level 1, then at level 2. The clickjacking click itself isn't sent: it is the portal's own share request, and it reached the portal through the browser exactly as dana's real click would.
+The block puts ModSecurity and the Core Rule Set, blocking, in front of the found portal on port 21140, as in [Errors, headers and verification](lesson:web-hardening), and sends this lesson's requests through it with `curl`, setting the headers a browser would send. It runs the test twice: at the default paranoia level 1, then at level 2. The clickjacking click itself isn't sent: it is the portal's own share request, and it reached the portal through the browser exactly as `dana`'s real click would.
 
 **Linux**
 
@@ -806,7 +806,7 @@ Expected: Firefox refuses the frame and record 7 stays private. Why does `'self'
 
 Purpose: put the lesson's attacks against the fixes in one view.
 
-Do: make a table with one row per attack (the `//` redirect, the backslash redirect, the clickjacked share from the wiki, the `GET` email change, the token-less `POST` from the wiki, the `POST` with jdoe's token). Columns: worked against the found portal (yes or no); the fix that stopped it; what the portal's log shows; whether the firewall at paranoia level 2 blocked it.
+Do: make a table with one row per attack (the `//` redirect, the backslash redirect, the clickjacked share from the wiki, the `GET` email change, the token-less `POST` from the wiki, the `POST` with `jdoe`'s token). Columns: worked against the found portal (yes or no); the fix that stopped it; what the portal's log shows; whether the firewall at paranoia level 2 blocked it.
 
 ## Summary
 
@@ -829,7 +829,7 @@ Do: make a table with one row per attack (the `//` redirect, the backslash redir
 1. **Firefox reads `//` as "this scheme, another host".** A value starting with `//` is a scheme-relative URL: `//localhost:21149/landing` means `http://localhost:21149/landing` on an `http` page. The check saw a leading `/`; the browser saw a host.
 2. **A trusted-looking link.** The link starts with the real site's address, so a user, a mail filter or a browser warning sees a known name, and the landing page can ask for a password. OWASP and CWE-601 both name phishing as the main use.
 3. **Because the browser parses, and the check must agree with it.** Looking for `http` misses `//host` and the backslash form, which name a host without a scheme. Splitting the value into scheme, host and path and accepting only a path with no host matches what the browser will do.
-4. **The click was genuine.** The hidden frame was the real share page in dana's real session, holding its real token. Her click sent a same-origin `POST` with that token; nothing was forged for the token to catch.
+4. **The click was genuine.** The hidden frame was the real share page in Dana's real session, holding its real token. Her click sent a same-origin `POST` with that token; nothing was forged for the token to catch.
 5. **`SameSite=Lax` withheld the cookie from the cross-site frame.** From `localhost:21149` the frame had no session and showed `sign in first`. The wiki is on the same site, so `SameSite` didn't apply and the frame was signed in.
 6. **The browser must fetch the page to read its headers.** The `GET` with `dest=iframe` shows that some page tried to frame the share page. With the fix it failed, but repeated attempts, or attempts from an unknown origin, are worth an alert.
 7. **The `GET` route.** `Lax` sends the cookie with a cross-site top-level navigation that uses a safe method. Opening `/settings/email?email=...` is exactly that, and the found portal changed state on it.
@@ -838,10 +838,10 @@ Do: make a table with one row per attack (the `//` redirect, the backslash redir
 
 **Try it answers.**
 
-1. The real run ended at `http://127.0.0.1:21143/home` and then at `http://127.0.0.1:21143@localhost:21149/landing`, the attacker's landing page. **The text before `@` is read as user information, credentials for the host that follows, and the host is `localhost:21149`.** The URL Standard names it the `invalid-credentials` validation error, and the prefix check, comparing text, never saw it. The fixed check rejects any value with a scheme or a host, so it would have sent dana to `/home`.
+1. The real run ended at `http://127.0.0.1:21143/home` and then at `http://127.0.0.1:21143@localhost:21149/landing`, the attacker's landing page. **The text before `@` is read as user information, credentials for the host that follows, and the host is `localhost:21149`.** The URL Standard names it the `invalid-credentials` validation error, and the prefix check, comparing text, never saw it. The fixed check rejects any value with a scheme or a host, so it would have sent Dana to `/home`.
 2. The real run listed four lines: the `GET` change (`cross-site`, 200), the attacker's `POST` (`cross-site`, 403, `no session`) and the two wiki posts (`same-site`, 200). **The clickjacked share isn't there: it was a real `same-origin` click.** The share page's `GET` with `dest=iframe` from `same-site` is what catches it.
 3. The real run showed `frame-ancestors 'self'` and `the hidden frame shows: Firefox Can’t Open This Page`, and record 7 stayed private. **`'self'` means the page's own origin: scheme, host and port.** The wiki on 21148 is the same site but a different origin, so it may not frame the portal on 21144.
-4. **A model table.** `//` redirect: found yes; fixed by parsing in `safe_next`; log shows `next` with `//` and `redirect to //...`; firewall level 2 passed it. Backslash redirect: the same, firewall passed. Clickjacked share: yes from the wiki; fixed by `frame-ancestors`; log shows the `GET /share` with `dest=iframe`; firewall passed the click. `GET` email change: yes from anywhere; fixed by `POST` only (405); log shows a `GET` with `email=` and `cross-site`; firewall passed. Token-less `POST` from the wiki: yes; fixed by fetch metadata and the required token; log shows `same-site` and a foreign `Origin`; firewall passed. jdoe's token: yes; fixed by fetch metadata and the session-bound token; same log signs; firewall passed.
+4. **A model table.** `//` redirect: found yes; fixed by parsing in `safe_next`; log shows `next` with `//` and `redirect to //...`; firewall level 2 passed it. Backslash redirect: the same, firewall passed. Clickjacked share: yes from the wiki; fixed by `frame-ancestors`; log shows the `GET /share` with `dest=iframe`; firewall passed the click. `GET` email change: yes from anywhere; fixed by `POST` only (405); log shows a `GET` with `email=` and `cross-site`; firewall passed. Token-less `POST` from the wiki: yes; fixed by fetch metadata and the required token; log shows `same-site` and a foreign `Origin`; firewall passed. Joe Doe's (`jdoe`) token: yes; fixed by fetch metadata and the session-bound token; same log signs; firewall passed.
 
 ## Sources and further reading
 

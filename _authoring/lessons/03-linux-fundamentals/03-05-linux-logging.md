@@ -7,7 +7,7 @@ concepts:
   - Linux logs and the journal
   - Auditing with auditd
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-29
 ---
 
@@ -349,7 +349,7 @@ Two defenses don't depend on the server's own disk. Copy logs to another machine
 
 1. A colleague copies `awk '{print $1, $2, $3, $9, $11, $7}'` from the worked example and runs it on the `Accepted` lines of a current Ubuntu server's authentication log. The account names don't appear. Which file is that, what about it explains the result, and which fields hold the account, address and method there?
 2. A log line reads `Oct 28 02:33:52 ...`. What two pieces of information are missing for an evidence note, and how would you find them?
-3. A manager reads "jlee logged in at 02:33" and wants to ask jlee why they were working at night. Explain what the log line does and doesn't prove.
+3. A manager reads "`jlee` logged in at 02:33" and wants to ask Jordan Lee (`jlee`) why they were working at night. Explain what the log line does and doesn't prove.
 
 ## Auditing with auditd
 
@@ -489,7 +489,7 @@ Logs are evidence, and evidence has limits:
 
 **Trusting a timestamp without its time zone.** Classic log lines show local time with no year or zone. Write every time in your notes with a zone, preferably UTC, and confirm the server's zone before building a timeline.
 
-**Confusing an account with a person.** A successful login proves the right password or key was used, not who typed it. Write "the account jlee logged in," then verify the person separately.
+**Confusing an account with a person.** A successful login proves the right password or key was used, not who typed it. Write "the account `jlee` logged in," then verify the person separately.
 
 **Forgetting rotated logs.** Last week's events may be in `auth.log.1` or a compressed `.gz` file, which you can search with `zgrep`. Check the rotated files before concluding something didn't happen.
 
@@ -503,9 +503,9 @@ This exercise takes about 35 minutes and has eight parts. Parts 1 to 7 run as an
 
 **Part 1: Extend the sample log.**
 
-*Purpose:* give the questions new input, so the worked example's answers no longer fit.
+Purpose: give the questions new input, so the worked example's answers no longer fit.
 
-*Do:* work in the folder that holds `sample-auth.log` from the worked example and run this block once. The `>>` adds the four lines to the end of the file; a single `>` would replace the file. `wc -l` counts the lines.
+Do: work in the folder that holds `sample-auth.log` from the worked example and run this block once. The `>>` adds the four lines to the end of the file; a single `>` would replace the file. `wc -l` counts the lines.
 
 **Linux**
 
@@ -527,45 +527,45 @@ wc -l sample-auth.log
 16 sample-auth.log
 ```
 
-*Expected:* `16 sample-auth.log`, as shown: the twelve original lines plus four.
+Expected: `16 sample-auth.log`, as shown: the twelve original lines plus four.
 
-*If it differs:* `20` means you ran the block twice. A number below 16 means the file wasn't complete to begin with. Either way, run the block from the worked example again (its single `>` starts the file fresh), then run this block once.
+If it differs: `20` means you ran the block twice. A number below 16 means the file wasn't complete to begin with. Either way, run the block from the worked example again (its single `>` starts the file fresh), then run this block once.
 
 **Part 2: Count the failed logins for root.**
 
-*Purpose:* narrow a count to one account, the first thing you do when an administrator account is being guessed at.
+Purpose: narrow a count to one account, the first thing you do when an administrator account is being guessed at.
 
-*Do:* write one `grep -c` command that counts the failed password attempts for the account `root` in `sample-auth.log`.
+Do: write one `grep -c` command that counts the failed password attempts for the account `root` in `sample-auth.log`.
 
-*Expected:* one number, smaller than 7. The file now holds seven failed attempts in all.
+Expected: one number, smaller than 7. The file now holds seven failed attempts in all.
 
-*If it differs:* `0` means your pattern doesn't match the log's wording; the text must match exactly, capital `F` included. `7` means your pattern doesn't name the account.
+If it differs: `0` means your pattern doesn't match the log's wording; the text must match exactly, capital `F` included. `7` means your pattern doesn't name the account.
 
 **Part 3: Count the attempts on accounts that don't exist.**
 
-*Purpose:* separate guessing at made-up names from attempts on real accounts.
+Purpose: separate guessing at made-up names from attempts on real accounts.
 
-*Do:* look at the failure lines to find the words the SSH server uses when the account doesn't exist, then count the lines that have them.
+Do: look at the failure lines to find the words the SSH server uses when the account doesn't exist, then count the lines that have them.
 
-*Expected:* one number. Added to your Part 2 number it leaves exactly one of the seven failures over. Work out which account that failure was for.
+Expected: one number. Added to your Part 2 number it leaves exactly one of the seven failures over. Work out which account that failure was for.
 
-*If it differs:* print the failures with `grep "Failed password" sample-auth.log` and mark each line as root, made-up name or neither. The three groups must add up to seven.
+If it differs: print the failures with `grep "Failed password" sample-auth.log` and mark each line as root, made-up name or neither. The three groups must add up to seven.
 
 **Part 4: List every session that was opened.**
 
-*Purpose:* practise picking fields with `awk` from a kind of line the worked example didn't pick apart.
+Purpose: practice picking fields with `awk` from a kind of line the worked example didn't pick apart.
 
-*Do:* write a `grep` and `awk` pipeline that prints the date, the time and the account from every `session opened` line.
+Do: write a `grep` and `awk` pipeline that prints the date, the time and the account from every `session opened` line.
 
-*Expected:* three lines, each with a month, a day, a time and an account. The account has its user ID stuck to it in parentheses, and that's fine.
+Expected: three lines, each with a month, a day, a time and an account. The account has its user ID stuck to it in parentheses, and that's fine.
 
-*If it differs:* if the last column shows `user` or `for`, count the fields again on one `session opened` line. Its fields are not in the same places as in an `Accepted` line.
+If it differs: if the last column shows `user` or `for`, count the fields again on one `session opened` line. Its fields are not in the same places as in an `Accepted` line.
 
 **Part 5: Find out how long your machine keeps its authentication log.**
 
-*Purpose:* know where the text logs are set up and how far back they reach, before you promise anyone an answer about last month.
+Purpose: know where the text logs are set up and how far back they reach, before you promise anyone an answer about last month.
 
-*Do:* print the rotation rules for the text logs. This reads one settings file and changes nothing.
+Do: print the rotation rules for the text logs. This reads one settings file and changes nothing.
 
 **Linux**
 
@@ -595,15 +595,15 @@ cat /etc/logrotate.d/rsyslog
 }
 ```
 
-*Expected:* a list of log files that includes `/var/log/auth.log`, followed by settings between braces. Find the word that says how often the files are rotated and the `rotate` line that says how many old copies are kept, then work out roughly how many weeks of `auth.log` this machine keeps.
+Expected: a list of log files that includes `/var/log/auth.log`, followed by settings between braces. Find the word that says how often the files are rotated and the `rotate` line that says how many old copies are kept, then work out roughly how many weeks of `auth.log` this machine keeps.
 
-*If it differs:* `No such file or directory` means this system has no text-file logging service. Then its login messages are only in the journal: write that down as your answer and go on to Part 6.
+If it differs: `No such file or directory` means this system has no text-file logging service. Then its login messages are only in the journal: write that down as your answer and go on to Part 6.
 
 **Part 6: Query the journal by priority, unit and time.**
 
-*Purpose:* practise the `journalctl` filters without printing your machine's entries.
+Purpose: practice the `journalctl` filters without printing your machine's entries.
 
-*Do:* run these four commands. Each of the first three counts lines instead of showing them. The fourth prints only the end of one timestamp, its offset from UTC: `grep -o` prints just the part of a line that matches, and this pattern means a plus or minus sign followed by digits and colons at the end of the line.
+Do: run these four commands. Each of the first three counts lines instead of showing them. The fourth prints only the end of one timestamp, its offset from UTC: `grep -o` prints just the part of a line that matches, and this pattern means a plus or minus sign followed by digits and colons at the end of the line.
 
 **Linux**
 
@@ -625,25 +625,25 @@ journalctl -q -b -n 20 -o short-iso --utc --no-pager | head -n 1 | awk '{print $
 +00:00
 ```
 
-*Expected:* three counts and one offset. Your counts won't match the ones shown, but the second is never larger than the first, and the third is at least 1 because the journal service logs its own start. Before you read the answer, explain why the second count can't be larger than the first, and what the offset tells you.
+Expected: three counts and one offset. Your counts won't match the ones shown, but the second is never larger than the first, and the third is at least 1 because the journal service logs its own start. Before you read the answer, explain why the second count can't be larger than the first, and what the offset tells you.
 
-*If it differs:* if all three counts are 0, run the `adm` check from "Querying the journal". No output from that check means your account may not read the system journal; do this part in your lab guest instead.
+If it differs: if all three counts are 0, run the `adm` check from "Querying the journal". No output from that check means your account may not read the system journal; do this part in your lab guest instead.
 
 **Part 7: Write the evidence note.**
 
-*Purpose:* turn counts into something the IT lead can act on, keeping what you saw apart from what it means.
+Purpose: turn counts into something the IT lead can act on, keeping what you saw apart from what it means.
 
-*Do:* write a short evidence note about the 203.0.113.45 activity, with the seven headings from [Writing up your work](lesson:technical-writing): what I saw, when, where, how I found it, what it means, what I don't know, next step. Mark the time zone as unknown, because the sample doesn't say.
+Do: write a short evidence note about the 203.0.113.45 activity, with the seven headings from [Writing up your work](lesson:technical-writing): what I saw, when, where, how I found it, what it means, what I don't know, next step. Mark the time zone as unknown, because the sample doesn't say.
 
-*Expected:* seven short entries. Every time has "zone unknown" beside it, and "how I found it" names the file and the commands.
+Expected: seven short entries. Every time has "zone unknown" beside it, and "how I found it" names the file and the commands.
 
-*If it differs:* if "what I saw" holds a word like "attack" or "hacker", move it to "what it means". The log shows failed logins and where they came from. Who was behind them is an inference.
+If it differs: if "what I saw" holds a word like "attack" or "hacker", move it to "what it means". The log shows failed logins and where they came from. Who was behind them is an inference.
 
 **Part 8: Watch a file with an audit rule (lab guest only).**
 
-*Purpose:* write a watch rule, trigger it, and find the event by its search key.
+Purpose: write a watch rule, trigger it, and find the event by its search key.
 
-*Do:* these commands need `sudo` and change the running audit rules, so they are for your Ubuntu lab guest with the `auditd` package installed, not for WSL2. Take a snapshot first if you want an easy way back.
+Do: these commands need `sudo` and change the running audit rules, so they are for your Ubuntu lab guest with the `auditd` package installed, not for WSL2. Take a snapshot first if you want an easy way back.
 
 ```
 sudo auditctl -w /etc/hosts -p w -k hosts
@@ -664,9 +664,9 @@ type=SYSCALL msg=audit(11/12/2026 17:54:01.008:236) : arch=x86_64 syscall=openat
 
 `touch` opens the file for writing and sets its modification time to now. It doesn't change what the file says.
 
-*Expected:* the second command lists your rule. The fourth prints at least one event with `key=hosts`, a `type=PATH` record naming `/etc/hosts`, and a `type=SYSCALL` record whose `exe` is the `touch` program. The last command deletes the rule. Run `sudo auditctl -l` once more to see that it's gone.
+Expected: the second command lists your rule. The fourth prints at least one event with `key=hosts`, a `type=PATH` record naming `/etc/hosts`, and a `type=SYSCALL` record whose `exe` is the `touch` program. The last command deletes the rule. Run `sudo auditctl -l` once more to see that it's gone.
 
-*If it differs:* `<no matches>` means the rule wasn't loaded when you ran `touch`; check the output of the second command and repeat. `command not found` means the package isn't installed; the worked example shows the install command.
+If it differs: `<no matches>` means the rule wasn't loaded when you ran `touch`; check the output of the second command and repeat. `command not found` means the package isn't installed; the worked example shows the install command.
 
 *If you only have WSL2:* don't run the block. On paper, write the rule, the search command, and the record type and field where you would expect to find each of these: the program that touched the file, the file's name, and the person who logged in. Then compare with the answer.
 

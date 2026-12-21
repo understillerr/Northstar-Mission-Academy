@@ -144,9 +144,9 @@ The picture draws the checker's output as a trace from each business need to the
 Read it one business need at a time:
 
 - **B1** (remote access) is covered twice: phishing-resistant MFA (S1) and a single published port (S2). Both have an owner, a number in the acceptance criterion and a way to verify.
-- **B2** (only members export) has a good requirement, S3, which is the fail-safe check from Lesson 12.9, but nobody owns it. When the test breaks after a portal upgrade, whose job is it to notice?
+- **B2** (only members export) has a good requirement, S3, which is the fail-safe check from [Designing controls that work](../12_Threats_attacks_and_threat_modeling/12-09_control-design.md) (Lesson 12.9), but nobody owns it. When the test breaks after a portal upgrade, whose job is it to notice?
 - **B3** (vendor support) has a requirement with no acceptance criterion and no verification method. "Vendor access is named and time-limited" sounds right and could quietly stop being true.
-- **B4** (recovery) is covered by S5, with numbers you'll meet again in Lesson 13.5.
+- **B4** (recovery) is covered by S5, with numbers you'll meet again in [Backups, RTO and RPO](13-05_backups.md) (Lesson 13.5).
 - **B5** (audit) has no security requirement at all. Nobody asked for export logging, so nobody will build it, and the auditor's question will have no answer.
 
 Here's how the checker gets there. `json.load` reads the file into Python dictionaries and lists. For each business need, `[s for s in data["security"] if s["from"] == b["id"]]` is a list comprehension: a one-line loop that builds a list of the security requirements whose `from` matches this need. Each requirement starts with an empty `problems` list and gets one entry per missing piece, and `", ".join(problems)` joins them with commas for printing. `re.search(r"\d", ...)` looks for a digit (`\d` in a regular expression). `gaps += bool(problems)` adds 1 if the list has anything in it and 0 if it's empty, because Python counts `True` as 1. So `gaps` counts requirements with problems, not problems: S4 has two problems but adds one gap.
@@ -179,12 +179,12 @@ For security, an ADR does three jobs. It records the trade-off honestly (the Con
 
 Every system and every important set of data needs a named person who is accountable for it. Two roles matter most:
 
-- A **system owner** is the person accountable for a system's operation, maintenance and security across its whole life: making sure its controls are in place, its decisions are recorded and reviewed, and it's retired when no longer needed. At Northstar, jdoe (IT) owns the portal servers.
-- A **data owner** is the person accountable for a set of data: who may access it, how it's classified, how long it's kept. Usually a business leader, not IT. Dana owns the research data in the portal database, even though jdoe runs the database.
+- A **system owner** is the person accountable for a system's operation, maintenance and security across its whole life: making sure its controls are in place, its decisions are recorded and reviewed, and it's retired when no longer needed. At Northstar, Joe Doe (`jdoe`) (IT) owns the portal servers.
+- A **data owner** is the person accountable for a set of data: who may access it, how it's classified, how long it's kept. Usually a business leader, not IT. Dana owns the research data in the portal database, even though Joe runs the database.
 
 The split is deliberate. The system owner knows how the system works; the data owner knows what the data is worth and who should see it. NIST SP 800-37 Rev. 2, the Risk Management Framework, describes both roles (it calls the data owner the *information owner or steward*) and says the framework "establishes responsibility and accountability for the controls."
 
-Owners also make risk decisions. **Risk acceptance** is a documented decision, by someone with the authority to make it, to live with a specific risk above the organization's appetite instead of reducing it further, usually with a time limit and a review date. In Lesson 12.9 the budget of 5 left two portal risks above appetite; the honest next step was to put them in front of the portal's owner. Risk acceptance is a real, legitimate outcome. What's not legitimate is risk that nobody accepted, because nobody knew about it, or because nobody owned the system it lives in.
+Owners also make risk decisions. **Risk acceptance** is a documented decision, by someone with the authority to make it, to live with a specific risk above the organization's appetite instead of reducing it further, usually with a time limit and a review date. In [Designing controls that work](../12_Threats_attacks_and_threat_modeling/12-09_control-design.md) (Lesson 12.9) the budget of 5 left two portal risks above appetite; the honest next step was to put them in front of the portal's owner. Risk acceptance is a real, legitimate outcome. What's not legitimate is risk that nobody accepted, because nobody knew about it, or because nobody owned the system it lives in.
 
 ### Worked example: decision records in git
 
@@ -369,7 +369,7 @@ kestrel-shared  account  last used 2026-10-28
 portal-db: system owner jdoe, data owner dana
 ```
 
-Two remote-access assets have no owner. `vpn-profile-legacy` hasn't been used since February 2025: it's Northstar's version of Colonial's forgotten VPN profile, and the right fix is to find out why it exists, then disable it. `kestrel-shared` is the shared vendor account that ADR 0003 says should be deleted; it was still used on October 28, so the decision hasn't been carried out yet. A decision record without an owner who checks it is just a document. The last line shows the split from earlier: jdoe runs the database, Dana decides who may see the data in it.
+Two remote-access assets have no owner. `vpn-profile-legacy` hasn't been used since February 2025: it's Northstar's version of Colonial's forgotten VPN profile, and the right fix is to find out why it exists, then disable it. `kestrel-shared` is the shared vendor account that ADR 0003 says should be deleted; it was still used on October 28, so the decision hasn't been carried out yet. A decision record without an owner who checks it is just a document. The last line shows the split from earlier: Joe runs the database, Dana decides who may see the data in it.
 
 Two details in those `jq` filters matter if you reuse them. `select(.owner == "")` finds owners that are empty strings, but an asset with no `owner` field at all gives `null`, which isn't equal to `""`, so the filter misses it. A real inventory check must treat a missing owner and an empty one the same way; you'll fix the filter in Try it. And `select(.data_owner)` works because `jq` treats only `null` and `false` as false: assets without a `data_owner` field drop out. An asset with `"data_owner": ""` would be kept, though, because an empty string counts as true in `jq` (in Python it counts as false).
 
@@ -391,7 +391,7 @@ You don't need either framework to do what this lesson teaches: a business need,
 ### Check your understanding
 
 4. Why does Nygard say to mark a reversed decision as superseded instead of deleting its record? Give a security reason.
-5. jdoe wants to give a new postdoc read access to every project in the portal database. Who should approve it, the system owner or the data owner, and why?
+5. Joe wants to give a new postdoc read access to every project in the portal database. Who should approve it, the system owner or the data owner, and why?
 6. The portal's owner reads that two risks remain above appetite and replies "fine, whatever." Is that risk acceptance? What should a proper acceptance record contain?
 
 ## Common mistakes
@@ -402,7 +402,7 @@ You don't need either framework to do what this lesson teaches: a business need,
 
 **Deleting old decisions.** A deleted ADR erases the reasoning, so the next team repeats the mistake. Mark it superseded and link the replacement.
 
-**Treating IT as the owner of everything.** IT can own the system, but the business owns the data and the risk. When jdoe decides who can read Dana's research data, the wrong person is deciding.
+**Treating IT as the owner of everything.** IT can own the system, but the business owns the data and the risk. When Joe decides who can read Dana's research data, the wrong person is deciding.
 
 **Letting "nobody objected" stand in for risk acceptance.** Acceptance is a written decision by someone with authority, for a named risk, with an end date. Silence isn't acceptance; it's a risk nobody owns.
 
@@ -560,7 +560,7 @@ If it differs: if both lists are the same, check that the new asset has no `owne
 
 **Part 7: Make the architect's call.**
 
-Purpose: practise the decision itself: what to change first, why, what risk remains and who accepts it, and then record it.
+Purpose: practice the decision itself: what to change first, why, what risk remains and who accepts it, and then record it.
 
 Do: first write short answers in your notes. The inventory shows two unowned remote-access items: `vpn-profile-legacy` (last used 2025-02-11, purpose unknown) and `kestrel-shared` (last used 2026-10-28; the shared vendor account ADR 0003 said would be deleted). (a) Which do you deal with first, and why? (b) What risk remains until the other one is gone, and what would you do to reduce it meanwhile? (c) Who must accept that remaining risk, and what goes in the record? Then compare your answer with the sample ADR 0004 below, and commit it:
 
@@ -637,21 +637,21 @@ If it differs: if `git commit` asks who you are, run the two `git config` comman
 ## Check your answers
 
 1. **(a) is a business requirement** (what researchers need, no technology). **(b) is a security requirement** derived from it: it says what must be true to make tablet uploads safe.
-2. A good answer: "Vendor access uses named accounts with MFA, is approved for at most 8 hours at a time and reaches only the instrument network." Acceptance criterion: "the monthly access review finds 0 shared vendor accounts and 0 vendor sessions longer than 8 hours." Verification: "monthly access review by jdoe." Any version with a number or clear pass/fail condition, an owner and a check frequency is fine.
+2. A good answer: "Vendor access uses named accounts with MFA, is approved for at most 8 hours at a time and reaches only the instrument network." Acceptance criterion: "the monthly access review finds 0 shared vendor accounts and 0 vendor sessions longer than 8 hours." Verification: "monthly access review by Joe." Any version with a number or clear pass/fail condition, an owner and a check frequency is fine.
 3. **Backward traceability failed**: a control exists that traces to no requirement. Find out who created the rule and why. If no business need justifies it, remove it (least functionality); if one does, document the requirement and record the decision in an ADR with an owner.
 4. **So the reasoning survives.** A deleted record lets the next team repeat the mistake (for example, bring back a shared vendor account) without knowing it was rejected and why. A superseded record also shows auditors when a risky decision was replaced.
-5. **The data owner, Dana.** She's accountable for who may see the research data. jdoe, the system owner, carries out the change once she approves it.
+5. **The data owner, Dana.** She's accountable for who may see the research data. Joe, the system owner, carries out the change once she approves it.
 6. **No.** That's not a usable record. A proper acceptance names the specific risks and their scores, who accepted them and their authority to do so, the reason, the date, an expiry or review date, and any conditions (for example, "until the next budget cycle, with monthly monitoring").
 
 **Try it answers.**
 
 1. The real run printed `S6 ok` under B5 and `gaps: 2`. The two remaining gaps are **S3** (no owner) and **S4** (no acceptance criterion or verification method). Note that S6's criterion contains digits (365, 5); it passes the crude check and is also genuinely testable.
-2. **ADR 0001** is flagged: its line ends `review=2027-03-01 REVIEW-OVERDUE`. ADR 0003's review date (2027-05-05) hasn't passed yet, and ADR 0002 is superseded, so it isn't checked. ADR 0001's owner, jdoe, should review whether a single reverse proxy is still the right decision (for example, given the single-point-of-failure consequence), then either update the review date or write a new ADR that supersedes it.
+2. **ADR 0001** is flagged: its line ends `review=2027-03-01 REVIEW-OVERDUE`. ADR 0003's review date (2027-05-05) hasn't passed yet, and ADR 0002 is superseded, so it isn't checked. ADR 0001's owner, Joe, should review whether a single reverse proxy is still the right decision (for example, given the single-point-of-failure consequence), then either update the review date or write a new ADR that supersedes it.
 3. `adrs.sh` printed the ADR 0003 line with `owner=-` and the flag `NO-OWNER` at the end, and `git diff --stat` showed `docs/adr/0003-vendor-access-through-jump-host.md | 1 -` and `1 file changed, 1 deletion(-)`. Because the ADRs are in git, the change is visible and reversible: after `git checkout -- .` the last line was back to `owner=jdoe` with no flag.
 4. It returns **`vpn-profile-legacy`** only. Find who created it and why, check its logs for any recent sign-ins, disable it, and either delete it or give it an owner and a recorded decision. That's the Colonial lesson applied.
 5. The checker still prints `gaps: 3`, the worked example's count, so it doesn't include S7: `trace.py` loops over business needs, and there's no B9, so S7 is never printed. That's the forward-only blind spot. The backward check prints one line, for **S7**, the 8443 rule from question 3. Find who asked for it and why. If no business need justifies it, remove the rule (least functionality); if one does, write the business requirement, give S7 an owner, an acceptance criterion and a verification method, and record the decision in an ADR.
 6. Only the **second** filter finds `fileshare-old`. The asset has no `owner` field, so `.owner` is `null`, and `null == ""` is false: the first filter skips it. `.owner // ""` turns the `null` into `""`, so the second filter treats a missing owner like an empty one and lists `vpn-profile-legacy`, `kestrel-shared` and `fileshare-old`.
-7. Either order can be right if you can defend it. The sample deals with `vpn-profile-legacy` first: disabling an unused, unowned entry point is quick, cheap and reversible, and it's exactly Colonial's mistake. `kestrel-shared` is in active use, so removing it before the named jump host accounts work would stop instrument support (B3); it gets a firm date instead. Choosing `kestrel-shared` first is also defensible, because a shared account that reaches every server and was used nine days before the decision is a live exposure. Either way, the remaining risk must be named and reduced meanwhile (for example, change its password, limit it to the instrument network and review every use), and accepted in writing by people with the authority: jdoe as owner of the remote-access systems, together with Dana, because the account can reach the server that holds her data and, as Common mistakes says, the business owns the data and the risk. The record names the risk, who accepted it, the reason, the conditions and an end date, as in question 6.
+7. Either order can be right if you can defend it. The sample deals with `vpn-profile-legacy` first: disabling an unused, unowned entry point is quick, cheap and reversible, and it's exactly Colonial's mistake. `kestrel-shared` is in active use, so removing it before the named jump host accounts work would stop instrument support (B3); it gets a firm date instead. Choosing `kestrel-shared` first is also defensible, because a shared account that reaches every server and was used nine days before the decision is a live exposure. Either way, the remaining risk must be named and reduced meanwhile (for example, change its password, limit it to the instrument network and review every use), and accepted in writing by people with the authority: Joe as owner of the remote-access systems, together with Dana, because the account can reach the server that holds her data and, as Common mistakes says, the business owns the data and the risk. The record names the risk, who accepted it, the reason, the conditions and an end date, as in question 6.
 
 ## Sources and further reading
 

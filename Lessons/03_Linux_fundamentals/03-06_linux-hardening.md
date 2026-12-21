@@ -470,7 +470,7 @@ grep CONFIG_MODULE_SIG /boot/config-$(uname -r)
 cat /proc/cmdline
 ```
 
-Record what you find. `CONFIG_MODULE_SIG=y` without `CONFIG_MODULE_SIG_FORCE=y`, and no `module.sig_enforce=1`, means permissive: unsigned modules load and taint the kernel, and Lesson 3.8 shows you how to read the taint.
+Record what you find. `CONFIG_MODULE_SIG=y` without `CONFIG_MODULE_SIG_FORCE=y`, and no `module.sig_enforce=1`, means permissive: unsigned modules load and taint the kernel, and [Storage, kernel, network and services](03-08_linux-system.md) (Lesson 3.8) shows you how to read the taint.
 
 ### Scanning with rkhunter and chkrootkit
 
@@ -713,7 +713,7 @@ If it differs: a permission error on the second or third command means your acco
 
 **Part 6: Plan an update with a way back.**
 
-Purpose: practise planning an update so that you can undo it.
+Purpose: practice planning an update so that you can undo it.
 
 Do: first preview what an upgrade would change, without changing anything.
 
@@ -733,7 +733,7 @@ Then write a five-line rollback plan for updating Northstar Research's portal se
 1. What you'd check before the update (what's waiting, existing holds, a pending reboot).
 2. The snapshot you'd take: its name and when you'd take it.
 3. Where you'd install the update first.
-4. How you'd confirm the portal still works afterwards.
+4. How you'd confirm the portal still works afterward.
 5. What you'd do if it breaks, including who owns any package hold and the date it ends.
 
 The next commands need `sudo` and change package state, so they're for the lab guest only. Take a named snapshot first, as you did in [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7):
@@ -910,7 +910,7 @@ Purpose: turn what you saw into something a colleague can act on.
 
 Do: write six lines, one each for MAC, enabled services and listening sockets, capabilities, updates (including whether a reboot is pending) and kernel modules, and a last line naming one thing you couldn't check and why.
 
-Expected: each line states what you observed and, separately, what you conclude from it, as you practised in [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5).
+Expected: each line states what you observed and, separately, what you conclude from it, as you practiced in [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5).
 
 If it differs: if a line contains only a conclusion, such as "updates are fine", go back and add the observation it rests on.
 

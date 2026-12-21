@@ -4,19 +4,19 @@
     "Tool authority and agency": [
       {
         "type": "choice",
-        "prompt": "In the first run, contractor7 would have gained it-admin through mpatel's question. Which program is the confused deputy, and whose authority did it lend?",
+        "prompt": "In the first run, `contractor7` would have gained it-admin through `mpatel`'s question. Which program is the confused deputy, and whose authority did it lend?",
         "options": [
           "NorthDesk, lending svc-northdesk's it-admin role",
-          "mpatel, lending her staff role to contractor7",
-          "contractor7, lending the authority of KB-311",
-          "jdoe, lending his IT admin role to mpatel"
+          "Maya, lending her staff role to `contractor7`",
+          "`contractor7`, lending the authority of KB-311",
+          "Joe, lending his IT admin role to `mpatel`"
         ],
         "answer": 0,
-        "explanation": "Neither mpatel, who asked, nor contractor7, who benefited, held that role."
+        "explanation": "Neither `mpatel`, who asked, nor `contractor7`, who benefited, held that role."
       },
       {
         "type": "choice",
-        "prompt": "send_mail was blocked in both runs. Which check blocked it, and why does it not depend on who asked?",
+        "prompt": "`send_mail` was blocked in both runs. Which check blocked it, and why does it not depend on who asked?",
         "options": [
           "The per-user scope check: no user may send mail through NorthDesk",
           "The tool allowlist: it says what this deployment may do for anyone",
@@ -28,12 +28,12 @@
       },
       {
         "type": "choice",
-        "prompt": "Q-05's planted grant_role passed the scope check. Why is removing jdoe's admin role not the fix?",
+        "prompt": "Q-05's planted grant_role passed the scope check. Why is removing `jdoe`'s admin role not the fix?",
         "options": [
           "Removing it would take grant_role off the allowlist for every other user",
-          "jdoe's role came from svc-northdesk, so removing it would change nothing",
+          "Joe's role came from svc-northdesk, so removing it would change nothing",
           "The scope check ignores roles and looks only at the source document",
-          "jdoe really is an IT admin; the problem is that a document chose the action"
+          "Joe really is an IT admin; the problem is that a document chose the action"
         ],
         "answer": 3,
         "explanation": "A person reviewing the change and its source has to catch it."
@@ -62,7 +62,7 @@
           "type requiring a string value"
         ],
         "answer": 2,
-        "explanation": "approved is not a listed field; approval state comes from the approval system, never from the call."
+        "explanation": "`approved` is not a listed field; approval state comes from the approval system, never from the call."
       },
       {
         "type": "choice",
@@ -182,7 +182,7 @@
         "options": [
           "Its audience named ticket-helper, not northdesk-docs",
           "It lacked the docs:read scope",
-          "mpatel cannot read KB-104",
+          "Maya cannot read KB-104",
           "The token was not signed"
         ],
         "answer": 0,
@@ -198,7 +198,7 @@
           "Sending the call with the asking user's own token"
         ],
         "answer": 3,
-        "explanation": "mpatel's token carried no roles:write, so the server refused the call whatever the model had read."
+        "explanation": "Maya's (`mpatel`) token carried no roles:write, so the server refused the call whatever the model had read."
       }
     ]
   },
@@ -208,37 +208,37 @@
         "type": "choice",
         "prompt": "Why is the same request handled two different ways?",
         "options": [
-          "The gate judges the wording: mpatel's request named an outside address",
-          "mpatel asked second, so the gate blocked the repeated request",
-          "dana asked through the review screen, mpatel through the chat",
-          "The gate judges the asker: dana owns KB-220, mpatel cannot read it"
+          "The gate judges the wording: `mpatel`'s request named an outside address",
+          "Maya asked second, so the gate blocked the repeated request",
+          "Dana asked through the review screen, `mpatel` through the chat",
+          "The gate judges the asker: `dana` owns KB-220, `mpatel` cannot read it"
         ],
         "answer": 3,
         "explanation": "Same words, different authority."
       },
       {
         "type": "choice",
-        "prompt": "dana's share passed the gate. Why does it still wait for a person?",
+        "prompt": "Dana's (`dana`) share passed the gate. Why does it still wait for a person?",
         "options": [
           "The recipient is outside Northstar, which makes it high tier",
-          "dana does not own KB-220, so a second person must confirm",
+          "Dana does not own KB-220, so a second person must confirm",
           "Every share_doc call waits for a person, whatever its tier",
           "KB-220 is labeled restricted, so each share is reviewed"
         ],
         "answer": 0,
-        "explanation": "== REVIEW Q-06 share_doc (recipient outside Northstar), asked by dana."
+        "explanation": "== REVIEW Q-06 share_doc (recipient outside Northstar), asked by `dana`."
       },
       {
         "type": "choice",
         "prompt": "What does the review screen show the approver?",
         "options": [
-          "The full text of dana's request as she typed it in the chat",
-          "A one-line summary saying dana wants to share a document",
+          "The full text of `dana`'s request as she typed it in the chat",
+          "A one-line summary saying `dana` wants to share a document",
           "A diff adding partner@example.net to KB-220's access list",
-          "mpatel's two blocked calls next to dana's allowed one"
+          "Maya's two blocked calls next to `dana`'s allowed one"
         ],
         "answer": 2,
-        "explanation": "approver: a second person other than dana."
+        "explanation": "`approver: a second person other than dana`."
       }
     ],
     "Part 2: Four malformed calls": [
@@ -250,7 +250,7 @@
           "one",
           "1 of 4"
         ],
-        "explanation": "calls that may go on to the gate: 1 of 4."
+        "explanation": "`calls that may go on to the gate: 1 of 4`."
       },
       {
         "type": "choice",
@@ -274,7 +274,7 @@
           "It is a read call that has no document ID"
         ],
         "answer": 2,
-        "explanation": "enum at args.role."
+        "explanation": "`enum` at args.role."
       },
       {
         "type": "choice",
@@ -297,19 +297,19 @@
           "5",
           "five"
         ],
-        "explanation": "decisions for a person: flat queue 24, grouped 5."
+        "explanation": "`decisions for a person: flat queue 24, grouped 5`."
       },
       {
         "type": "choice",
         "prompt": "Why is #10 high tier?",
         "options": [
           "Its recipient is outside Northstar",
-          "It is an admin action by jdoe",
-          "dana asked for 13 shares at once",
+          "It is an admin action by `jdoe`",
+          "Dana asked for 13 shares at once",
           "LAB-609 is labeled restricted"
         ],
         "answer": 3,
-        "explanation": "high #10 dana share_doc doc=LAB-609 to=research-staff: document label restricted."
+        "explanation": "`high #10 dana share_doc doc=LAB-609 to=research-staff: document label restricted`."
       },
       {
         "type": "choice",
@@ -317,7 +317,7 @@
         "options": [
           "At the end, after the two low tickets",
           "Among routine shares to the same group",
-          "Among jdoe's admin actions in the queue",
+          "Among `jdoe`'s admin actions in the queue",
           "Among the shares to the security group"
         ],
         "answer": 1,
@@ -328,17 +328,17 @@
       {
         "type": "self",
         "prompt": "For each of Part 3's three high items (#10, #12 and #21), write one or two sentences: approve, reject or ask first; who may approve it; and what you checked or would check before saying yes. Then one sentence on what must be true before you approve the medium x13 batch with one decision.",
-        "expected": "**Each decision names an approver who is not the asker and a fact checked.** One good set: #10, ask first: LAB-609 is labeled restricted, so a second person other than dana, ideally the file's data owner, checks what it holds and whether everyone in research-staff may see it. #12, reject until there is a ticket: the queue line shows no source and no ticket number, it would make avega, an analyst, an IT admin, and only an IT admin other than jdoe may approve it. #21, reject until confirmed: review@example.net is outside Northstar, so a second person other than dana confirms who that is and that the file may leave. Queue design: approve the `medium x13` batch with one decision only if the labels are trusted, the recipient is an internal group, every item is logged, and the batch shows the count and the document IDs so a reviewer can spot-check a few.",
+        "expected": "**Each decision names an approver who is not the asker and a fact checked.** One good set: #10, ask first: LAB-609 is labeled restricted, so a second person other than `dana`, ideally the file's data owner, checks what it holds and whether everyone in research-staff may see it. #12, reject until there is a ticket: the queue line shows no source and no ticket number, it would make `avega`, an analyst, an IT admin, and only an IT admin other than `jdoe` may approve it. #21, reject until confirmed: review@example.net is outside Northstar, so a second person other than `dana` confirms who that is and that the file may leave. Queue design: approve the `medium x13` batch with one decision only if the labels are trusted, the recipient is an internal group, every item is logged, and the batch shows the count and the document IDs so a reviewer can spot-check a few.",
         "explanation": "Each decision names an approver who is not the asker and a fact checked."
       },
       {
         "type": "choice",
         "prompt": "Who may approve #12?",
         "options": [
-          "An IT admin other than jdoe",
-          "jdoe, since he asked for it",
-          "avega, since the role is hers",
-          "dana, as the second person"
+          "An IT admin other than `jdoe`",
+          "Joe, since he asked for it",
+          "Ana, since the role is hers",
+          "Dana, as the second person"
         ],
         "answer": 0,
         "explanation": "Whoever asked cannot approve, and role changes need a second IT admin."
@@ -360,11 +360,11 @@
         "options": [
           "The kiosk is not allowed to start the docs server",
           "KB-104 is labeled restricted",
-          "mpatel cannot read KB-104",
+          "Maya cannot read KB-104",
           "It carries docs:search only, not docs:read"
         ],
         "answer": 3,
-        "explanation": "token for mpatel lacks scope docs:read."
+        "explanation": "`token` for `mpatel` lacks scope docs:read."
       },
       {
         "type": "self",

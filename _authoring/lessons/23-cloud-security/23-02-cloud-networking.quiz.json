@@ -146,7 +146,7 @@
       },
       {
         "type": "choice",
-        "prompt": "How many snapshots does the list show afterwards?",
+        "prompt": "How many snapshots does the list show afterward?",
         "options": [
           "One",
           "Both",
@@ -185,11 +185,11 @@
       {
         "type": "self",
         "prompt": "Write your five-line finding.",
-        "expected": "Rule: a database port must not be open to 0.0.0.0/0, and a database subnet should not route to the internet gateway or carry a public IP. Evidence: `internet -> research-db-1:5432  REACHABLE via rule sg-db from 0.0.0.0/0`, the db subnet on rt-main with a 0.0.0.0/0 route to igw-EXAMPLE, and a public IP. Risk: anyone on the internet can try to log in to the research database or exploit its server software. Fix: keep only the sg-web source, move the subnet to rt-private and remove the public IP. Owner: jdoe, with a date by which the migration rule goes.",
+        "expected": "Rule: a database port must not be open to 0.0.0.0/0, and a database subnet should not route to the internet gateway or carry a public IP. Evidence: `internet -> research-db-1:5432  REACHABLE via rule sg-db from 0.0.0.0/0`, the db subnet on rt-main with a 0.0.0.0/0 route to igw-EXAMPLE, and a public IP. Risk: anyone on the internet can try to log in to the research database or exploit its server software. Fix: keep only the sg-web source, move the subnet to rt-private and remove the public IP. Owner: `jdoe`, with a date by which the migration rule goes.",
         "explanation": "Rule, quoted evidence, risk, fix and owner."
       }
     ],
-    "Part 5: Answer jdoe's claim that the database is safe": [
+    "Part 5: Answer Joe's claim that the database is safe": [
       {
         "type": "choice",
         "prompt": "What does the network fix leave unprotected?",
@@ -212,12 +212,12 @@
           "A new security group for the database"
         ],
         "answer": 0,
-        "explanation": "They stop the Code Spaces path; logging tells you afterwards but prevents nothing."
+        "explanation": "They stop the Code Spaces path; logging tells you afterward but prevents nothing."
       },
       {
         "type": "self",
-        "prompt": "Write your note back to jdoe.",
-        "expected": "The fix stops internet traffic to 5432, but snapshots can still be deleted through the management API, as the DELETE with the management token showed while the data service was blocked. Please require MFA on every identity that can change or delete the database and its snapshots, limit delete rights on backups to as few identities as possible, and log management calls. MFA and the delete limit come first because they stop the Code Spaces path; logging tells us afterwards but prevents nothing.",
+        "prompt": "Write your note back to `jdoe`.",
+        "expected": "The fix stops internet traffic to 5432, but snapshots can still be deleted through the management API, as the DELETE with the management token showed while the data service was blocked. Please require MFA on every identity that can change or delete the database and its snapshots, limit delete rights on backups to as few identities as possible, and log management calls. MFA and the delete limit come first because they stop the Code Spaces path; logging tells us afterward but prevents nothing.",
         "explanation": "Names the control plane as a separate path, asks for MFA and a delete limit, gives an order with a reason."
       }
     ]

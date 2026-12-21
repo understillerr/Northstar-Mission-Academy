@@ -21,7 +21,7 @@
      "The requests are malformed, shown by reading them with tcpdump -X"
     ],
     "answer": 1,
-    "explanation": "ip route get <workstation address> on the server shows \"Network is unreachable\" or an unexpected next hop."
+    "explanation": "The command `ip route get <workstation address>` on the server shows \"Network is unreachable\" or an unexpected next hop."
    },
    {
     "type": "choice",
@@ -288,7 +288,7 @@
      "Mgmt-intf",
      "vrf Mgmt-intf"
     ],
-    "explanation": "show ip route vrf Mgmt-intf lists it with its own default route; R1's main table has no route to 10.10.20.0/24."
+    "explanation": "`show ip route vrf Mgmt-intf` lists it with its own default route; R1's main table has no route to 10.10.20.0/24."
    },
    {
     "type": "choice",

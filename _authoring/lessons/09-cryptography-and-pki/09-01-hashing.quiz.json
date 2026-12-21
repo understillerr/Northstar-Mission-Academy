@@ -12,7 +12,7 @@
           "Base64 is safe as long as the database is never copied"
         ],
         "answer": 0,
-        "explanation": "base64 -d recovers the passwords with no key. Store them with a slow, salted password hash (Lesson 9.3)."
+        "explanation": "The command `base64 -d` recovers the passwords with no key. Store them with a slow, salted password hash (the lesson \"Signatures, key exchange and randomness\")."
       },
       {
         "type": "choice",
@@ -110,11 +110,11 @@
           "Northstar weekly report",
           "It prints Northstar weekly report"
         ],
-        "explanation": "ls prints both script paths, and cat prints that line."
+        "explanation": "The command `ls` prints both script paths, and cat prints that line."
       },
       {
         "type": "choice",
-        "prompt": "ls or cp says a file doesn't exist. What do you do?",
+        "prompt": "The command `ls` or cp says a file doesn't exist. What do you do?",
         "options": [
           "Run the lesson's first block and its bits.py and tag.py blocks, then repeat",
           "Install the missing scripts from Ubuntu's package archive with apt",
@@ -157,7 +157,7 @@
           "That openssl is version 3.0 or later"
         ],
         "answer": 0,
-        "explanation": "-d means decode."
+        "explanation": "The option `-d` means decode."
       }
     ],
     "Part 3: Encrypt, decrypt, and try the wrong passphrase": [
@@ -172,7 +172,7 @@
       },
       {
         "type": "fill",
-        "prompt": "report.txt holds 24 bytes. How many bytes does report.enc hold?",
+        "prompt": "The file `report.txt` holds 24 bytes. How many bytes does report.enc hold?",
         "accepted": [
           "48",
           "48 bytes"
@@ -293,7 +293,7 @@
       },
       {
         "type": "choice",
-        "prompt": "bits.py raises an IndexError. Why?",
+        "prompt": "The script `bits.py` raises an IndexError. Why?",
         "options": [
           "bits.py isn't in this folder",
           "The words were longer than 64 bytes",
@@ -345,7 +345,7 @@
           "The key file has the wrong permissions for Python"
         ],
         "answer": 2,
-        "explanation": "$(cat hmac.key) drops a trailing newline. Recreate the key with the printf line."
+        "explanation": "`$(cat hmac.key)` drops a trailing newline. Recreate the key with the printf line."
       }
     ],
     "Part 7: Play the attacker who controls the checksum file": [

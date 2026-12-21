@@ -16,9 +16,9 @@
       },
       {
         "type": "choice",
-        "prompt": "jlee authenticates correctly but is blocked from an unmanaged device. What principle is that?",
+        "prompt": "Jordan (`jlee`) authenticates correctly but is blocked from an unmanaged device. What principle is that?",
         "options": [
-          "Least privilege: jlee's role lacks the action",
+          "Least privilege: `jlee`'s role lacks the action",
           "Separation of duties: a second person must approve",
           "Zero trust: judge each request on current evidence",
           "Defense in depth: two firewalls blocked it"
@@ -74,7 +74,7 @@
           "Add member to role approval requested (PIM activation)"
         ],
         "answer": 0,
-        "explanation": "pimreview.py flagged svc-backup's Global Administrator assignment from this record."
+        "explanation": "The script `pimreview.py` flagged svc-backup's Global Administrator assignment from this record."
       },
       {
         "type": "choice",
@@ -103,7 +103,7 @@
     "Part 1: Check your starting files": [
       {
         "type": "choice",
-        "prompt": "ls reports a file doesn't exist. What do you do?",
+        "prompt": "The command `ls` reports a file doesn't exist. What do you do?",
         "options": [
           "Run the worked-example blocks again, in order",
           "Install the missing file with apt from Ubuntu",
@@ -220,7 +220,7 @@
     "Part 4: See rule order decide the reason": [
       {
         "type": "fill",
-        "prompt": "What decision does jdoe's admin action off the corporate network get?",
+        "prompt": "What decision does `jdoe`'s admin action off the corporate network get?",
         "accepted": [
           "MFA",
           "step up to MFA"
@@ -258,10 +258,10 @@
           "A signal is missing from the request you typed",
           "The network rule is above the admin rule",
           "condaccess.py is missing from the folder",
-          "jdoe has no recent MFA on record"
+          "Joe has no recent MFA on record"
         ],
         "answer": 0,
-        "explanation": "show needs all of them."
+        "explanation": "`show` needs all of them."
       }
     ],
     "Part 5: Harden the JIT request": [
@@ -270,7 +270,7 @@
         "prompt": "Which request is granted?",
         "options": [
           "The eight-hour request approved by someone else",
-          "jdoe's own request, approved by jdoe",
+          "Joe's own request, approved by `jdoe`",
           "The request with no approver at all",
           "The 30-minute request approved by security-oncall"
         ],
@@ -351,11 +351,11 @@
         "options": [
           "ca.pub in TrustedUserCAKeys, and the account among the principals",
           "jdoe.pub in authorized_keys, and a matching Key ID in its config",
-          "The CA's private key, and jdoe's password on file",
-          "A DNS record for jdoe, and an open port 2222"
+          "The CA's private key, and `jdoe`'s password on file",
+          "A DNS record for `jdoe`, and an open port 2222"
         ],
         "answer": 0,
-        "explanation": "Here the principal is jdoe."
+        "explanation": "Here the principal is `jdoe`."
       },
       {
         "type": "choice",

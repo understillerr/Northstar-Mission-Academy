@@ -33,7 +33,7 @@
      "-x",
      "bash -x"
     ],
-    "explanation": "bash -x traces a script; bash -n only checks its syntax."
+    "explanation": "The command `bash -x` traces a script; bash -n only checks its syntax."
    }
   ],
   "Reading a Python script": [
@@ -94,7 +94,7 @@
      "The list in the allowlist file is empty"
     ],
     "answer": 2,
-    "explanation": "sys.argv[1] is the first argument; with none given, the list has nothing at that position."
+    "explanation": "`sys.argv[1]` is the first argument; with none given, the list has nothing at that position."
    },
    {
     "type": "fill",
@@ -108,7 +108,7 @@
   ]
  },
  "tryit": {
-  "Part 1: Predict a script from Lesson 4.2": [
+  "Part 1: Predict a Python script from Module 4": [
    {
     "type": "format",
     "prompt": "How many addresses did the count report?",
@@ -120,10 +120,10 @@
     "type": "self",
     "prompt": "Which value for 203.0.113.50 differed from what you predicted, if any, and why?",
     "expected": "private=True for 203.0.113.50, a documentation address that isn't globally reachable.",
-    "explanation": "Lesson 4.2 explains that Python's is_private means not globally reachable."
+    "explanation": "The lesson \"IP addressing and subnets\" explains that Python's is_private means not globally reachable."
    }
   ],
-  "Part 2: Read the network script from Lesson 5.3": [
+  "Part 2: Read a network script from Module 5": [
    {
     "type": "fill",
     "prompt": "Which host ended up with two addresses, one on each network?",
@@ -131,7 +131,7 @@
      "rtr",
      "the router"
     ],
-    "explanation": "rtr has 10.20.30.1/24 on r30 and 10.20.40.1/24 on r40, which is what makes it a router."
+    "explanation": "The host `rtr` has 10.20.30.1/24 on r30 and 10.20.40.1/24 on r40, which is what makes it a router."
    },
    {
     "type": "self",

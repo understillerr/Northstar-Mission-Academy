@@ -144,21 +144,21 @@
       },
       {
         "type": "choice",
-        "prompt": "What should jlee do next about Larkspur?",
+        "prompt": "What should `jlee` do next about Larkspur?",
         "options": [
-          "Ask when its first Type 2 period ends and keep L-1 on jdoe's list",
+          "Ask when its first Type 2 period ends and keep L-1 on `jdoe`'s list",
           "Close Q7 and move Larkspur down to Tier 2",
           "Ask for a bridge letter covering the last 12 months",
           "Drop Larkspur, since a Type 1 report is a failure"
         ],
         "answer": 0,
-        "explanation": "Keep L-1 on jdoe's list like any CUEC."
+        "explanation": "Keep L-1 on `jdoe`'s list like any CUEC."
       }
     ],
     "Part 4: Write the decision for Quillfield": [
       {
         "type": "self",
-        "prompt": "Write three to five sentences for pwalsh on whether Quillfield (V-02) can be signed.",
+        "prompt": "Write three to five sentences for `pwalsh` on whether Quillfield (V-02) can be signed.",
         "expected": "Quillfield's draft gives incident notice in 120 hours against our 72, and returns data in 30 days but gives no written proof of deletion; both must change before signing. We accept reports-only audit rights as exception EX-273-01, expiring 2027-12-31, because Quillfield offers on-site audits to no customer; the compensating control is a current SOC 2 Type 2 each year, a bridge letter for any gap and a quarterly review of CUEC owners. Before signing, ask for a bridge letter from October 1, 2026 to today, because the report period ended 138 days before this review.",
         "explanation": "Name the clauses, the dated exception with its control, and the next evidence."
       },

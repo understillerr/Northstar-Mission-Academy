@@ -4,7 +4,7 @@
     "MDM and device compliance": [
       {
         "type": "choice",
-        "prompt": "jdoe's laptop failed checkin_days=34 though nothing on it may have changed. Why is an old report a failure?",
+        "prompt": "Joe's (`jdoe`) laptop failed checkin_days=34 though nothing on it may have changed. Why is an old report a failure?",
         "options": [
           "Old reports are signed with expired keys",
           "A report is only as current as its date",
@@ -54,7 +54,7 @@
     "Remote work and personal devices": [
       {
         "type": "choice",
-        "prompt": "Why is retire, not a full wipe, right for dana's personal phone?",
+        "prompt": "Why is retire, not a full wipe, right for `dana`'s personal phone?",
         "options": [
           "It removes the work profile and keeps her personal data",
           "It works without the phone checking in",
@@ -78,7 +78,7 @@
       },
       {
         "type": "choice",
-        "prompt": "jlee's Mac was set to wipe at 20:40. Why does the runbook open an incident at 19:40?",
+        "prompt": "Jordan's (`jlee`) Mac was set to wipe at 20:40. Why does the runbook open an incident at 19:40?",
         "options": [
           "The wipe may never run, and the disk is unencrypted",
           "Wipes always fail on corporate Macs",
@@ -90,7 +90,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why is jdoe's home PC browser blocked from research mail?",
+        "prompt": "Why is `jdoe`'s home PC browser blocked from research mail?",
         "options": [
           "Browsers can never reach Microsoft 365 mail",
           "His home network is shared with a smart TV",
@@ -120,9 +120,9 @@
         "type": "choice",
         "prompt": "Was an exception needed?",
         "options": [
-          "Yes: pwalsh approved the OS version",
+          "Yes: `pwalsh` approved the OS version",
           "Yes: the 30-day rule needs a waiver",
-          "No: compliance was turned off for jdoe",
+          "No: compliance was turned off for `jdoe`",
           "No: new facts cleared facts about the device"
         ],
         "answer": 3,
@@ -158,7 +158,7 @@
     "Part 3: run the runbook for a personal phone": [
       {
         "type": "choice",
-        "prompt": "What is the wipe decision for dana's phone?",
+        "prompt": "What is the wipe decision for `dana`'s phone?",
         "options": [
           "wipe: factory reset after 120 minutes",
           "retire: remove the work profile, keep personal data",
@@ -166,7 +166,7 @@
           "no action, since the phone was encrypted"
         ],
         "answer": 1,
-        "explanation": "Same timeline as jlee's, different actions."
+        "explanation": "Same timeline as `jlee`'s, different actions."
       },
       {
         "type": "choice",
@@ -174,7 +174,7 @@
         "options": [
           "last seen at the reported location",
           "pending the next check-in",
-          "visible to pwalsh only",
+          "visible to `pwalsh` only",
           "not visible for personal devices"
         ],
         "answer": 3,
@@ -182,18 +182,18 @@
       },
       {
         "type": "choice",
-        "prompt": "Why is no exposure assumed for dana's phone?",
+        "prompt": "Why is no exposure assumed for `dana`'s phone?",
         "options": [
           "It was encrypted at its last check-in",
           "It was retired within 15 minutes",
           "It has no managed apps",
-          "It was locked by dana herself"
+          "It was locked by `dana` herself"
         ],
         "answer": 0,
-        "explanation": "encrypted at last check-in: yes."
+        "explanation": "`encrypted at last check-in: yes`."
       }
     ],
-    "Part 4: write the wipe decision for jdoe's iPhone": [
+    "Part 4: write the wipe decision for Joe's iPhone": [
       {
         "type": "choice",
         "prompt": "Which action fits JDOE-IPHONE?",
@@ -220,8 +220,8 @@
       },
       {
         "type": "self",
-        "prompt": "Write the three to five sentences to pwalsh.",
-        "expected": "Request an app selective wipe of the managed mail app plus an immediate revoke of jdoe's sessions and refresh tokens. JDOE-IPHONE was never enrolled, so a full wipe and MDM selective wipe need an enrollment it does not have, and retire removes an enrollment he never had. The app wipe removes company data only when the app next opens, up to 30 minutes after the request, so it stays pending until then; the revoke works whatever the phone does. It leaves his photos and personal accounts alone, as it should. The lesson's models show the decision logic on FAKE data; they do not prove what a real tenant's policies, enrollment types or timings are.",
+        "prompt": "Write the three to five sentences to `pwalsh`.",
+        "expected": "Request an app selective wipe of the managed mail app plus an immediate revoke of `jdoe`'s sessions and refresh tokens. JDOE-IPHONE was never enrolled, so a full wipe and MDM selective wipe need an enrollment it does not have, and retire removes an enrollment he never had. The app wipe removes company data only when the app next opens, up to 30 minutes after the request, so it stays pending until then; the revoke works whatever the phone does. It leaves his photos and personal accounts alone, as it should. The lesson's models show the decision logic on FAKE data; they do not prove what a real tenant's policies, enrollment types or timings are.",
         "explanation": "App selective wipe plus revoke, why not retire or full wipe, pending until opened, and the models' limits."
       }
     ]

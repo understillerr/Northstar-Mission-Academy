@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "moto accepted a public bucket policy with BlockPublicPolicy on. What should a reviewer conclude?",
+        "prompt": "`moto` accepted a public bucket policy with BlockPublicPolicy on. What should a reviewer conclude?",
         "options": [
           "Real S3 would accept the same public policy",
           "moto doesn't enforce it; that says nothing about S3",
@@ -64,7 +64,7 @@
       },
       {
         "type": "choice",
-        "prompt": "allowSharedKeyAccess is null on a storage account. What does Microsoft document that means?",
+        "prompt": "`allowSharedKeyAccess` is null on a storage account. What does Microsoft document that means?",
         "options": [
           "Shared Key is refused, as with false",
           "Shared Key is allowed, as with true",
@@ -123,7 +123,7 @@
           "Nothing: one named account is safe to share"
         ],
         "answer": 2,
-        "explanation": "The tool cannot know; dana, as data owner, decides."
+        "explanation": "The tool cannot know; `dana`, as data owner, decides."
       }
     ],
     "Part 3: Check a policy that names one account": [
@@ -156,8 +156,8 @@
       {
         "type": "self",
         "prompt": "Write the snapshot finding: rule, evidence, risk, fix, person to ask.",
-        "expected": "Rule: manual snapshots are shared only with accounts the data owner has approved. Evidence: `INFO snapshot research-db-premigration shared with 111122223333`. Risk: anyone in that account can restore a full copy of the research data outside Northstar's network and logs. Fix: dana confirms the account, the reason and an end date, or the share is removed; once the database is encrypted, an approved share needs a customer managed key whose key policy lets that account use it. Ask: dana, the data owner.",
-        "explanation": "Approved accounts only; the INFO line; restore outside Northstar; confirm or remove; dana."
+        "expected": "Rule: manual snapshots are shared only with accounts the data owner has approved. Evidence: `INFO snapshot research-db-premigration shared with 111122223333`. Risk: anyone in that account can restore a full copy of the research data outside Northstar's network and logs. Fix: `dana` confirms the account, the reason and an end date, or the share is removed; once the database is encrypted, an approved share needs a customer managed key whose key policy lets that account use it. Ask: `dana`, the data owner.",
+        "explanation": "Approved accounts only; the INFO line; restore outside Northstar; confirm or remove; `dana`."
       },
       {
         "type": "self",

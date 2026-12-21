@@ -74,8 +74,8 @@ CISA's #StopRansomware Guide sums it up: "Maintain offline, encrypted backups" o
 
 Three more design points make a backup trustworthy:
 
-- **Separate credentials.** The backup system has its own administrators and accounts, not domain admin, and its console sits in the management zone from Lesson 13.2. Lesson 1.3 found the backup software's service account was a domain admin; that's exactly what an attacker hopes for.
-- **Encryption.** A backup holds everything, so a stolen backup is a breach. Encrypt it, and keep the key (or the KEK from Lesson 13.3) backed up separately, or the backup is unreadable when you need it.
+- **Separate credentials.** The backup system has its own administrators and accounts, not domain admin, and its console sits in the management zone from [Trust zones and management paths](lesson:trust-zones). [Controls and how defenders think](lesson:security-controls) found the backup software's service account was a domain admin; that's exactly what an attacker hopes for.
+- **Encryption.** A backup holds everything, so a stolen backup is a breach. Encrypt it, and keep the key (or the KEK from [Third-party integrations](lesson:third-party-integrations)) backed up separately, or the backup is unreadable when you need it.
 - **Integrity.** Record a checksum when the backup is made and check it before restoring, so corruption or tampering is caught before you rebuild from bad data.
 
 ### Worked example: building and checking a protected backup
@@ -175,7 +175,7 @@ The decrypted archive matches the checksum taken when the backup was made, so yo
 
 The **recovery point objective (RPO)** is the maximum amount of data, measured in time, that the business can afford to lose: the point in time to which data must be recovered after an outage. If Northstar's RPO is one hour, a failure at 14:37 must be recoverable to 13:37 or later. RPO drives backup *frequency*: you can't meet a one-hour RPO with nightly backups.
 
-The **recovery time objective (RTO)** is the maximum time a system's recovery may take before the outage harms the organization's mission: in NIST's words, how long a system's components "can be in the recovery phase" before the mission is hurt. NIST also defines the maximum tolerable downtime (MTD): how long the business process itself can be disrupted "without causing significant harm to the organization's mission." The RTO has to be shorter than the MTD. RTO drives recovery *speed*: restore throughput, spare hardware, rehearsed procedures. Requirement B4 from Lesson 13.1 is exactly these two numbers: an RTO of 4 business hours and an RPO of 1 hour for the portal. Both terms are defined in NIST SP 800-34 Rev. 1, the U.S. government's contingency planning guide. Deciding the numbers is a business decision. The business impact analysis in Lesson 27.1, which estimates how long each process can be down, is where they get their basis.
+The **recovery time objective (RTO)** is the maximum time a system's recovery may take before the outage harms the organization's mission: in NIST's words, how long a system's components "can be in the recovery phase" before the mission is hurt. NIST also defines the maximum tolerable downtime (MTD): how long the business process itself can be disrupted "without causing significant harm to the organization's mission." The RTO has to be shorter than the MTD. RTO drives recovery *speed*: restore throughput, spare hardware, rehearsed procedures. Requirement B4 from [Architecture from requirements](lesson:security-architecture) is exactly these two numbers: an RTO of 4 business hours and an RPO of 1 hour for the portal. Both terms are defined in NIST SP 800-34 Rev. 1, the U.S. government's contingency planning guide. Deciding the numbers is a business decision. The business impact analysis in [Risk registers and treatment](lesson:risk-management), which estimates how long each process can be down, is where they get their basis.
 
 The design lesson is that the objectives are only targets. What you'll *achieve* depends on two facts you can measure:
 
@@ -291,7 +291,7 @@ A **full backup** copies all the selected data every time. It's the simplest to 
 
 An **incremental backup** copies only what changed since the previous backup of any kind. It's small and fast, but a restore needs the last full backup *plus every incremental since*, applied in order; lose one link and everything after it is suspect. (A *differential* backup, a third kind, copies everything changed since the last *full* backup, so a restore needs only the full and the newest differential, at the cost of differentials growing each day.)
 
-A snapshot, as you saw in [Building a safe practice lab](lesson:practice-lab), is a point-in-time copy kept by the storage system or hypervisor itself, usually by recording only the blocks that change afterwards. Snapshots are excellent for fast rollback after a bad update. But they share the original's storage, its administrators and usually its failure domain: if the disk array fails, or an attacker gets the hypervisor or storage console, the snapshots go with the data. Windows volume shadow copies, deleted by ransomware in Lesson 12.5, are snapshots. Treat snapshots as a convenience layer on top of real backups, never instead of them. A snapshot can be the *source* of a backup (copying from a frozen point in time gives a consistent copy), and that's one of its best uses.
+A snapshot, as you saw in [Building a safe practice lab](lesson:practice-lab), is a point-in-time copy kept by the storage system or hypervisor itself, usually by recording only the blocks that change afterward. Snapshots are excellent for fast rollback after a bad update. But they share the original's storage, its administrators and usually its failure domain: if the disk array fails, or an attacker gets the hypervisor or storage console, the snapshots go with the data. Windows volume shadow copies, deleted by ransomware in [Malware types](lesson:malware-types), are snapshots. Treat snapshots as a convenience layer on top of real backups, never instead of them. A snapshot can be the *source* of a backup (copying from a frozen point in time gives a consistent copy), and that's one of its best uses.
 
 ### RAID and replication
 
@@ -428,12 +428,12 @@ A **restore order** is the documented sequence in which systems are recovered, s
 
 Two practical rules:
 
-- Foundations come first: power, network, storage, DNS, directory and identity, key management. They're also the systems most likely to be forgotten in backup plans, because they "never go down." Back them up as carefully as the data, and the KEK problem from Lesson 13.3 lands here: if the KMS can't be restored, nothing encrypted can be.
+- Foundations come first: power, network, storage, DNS, directory and identity, key management. They're also the systems most likely to be forgotten in backup plans, because they "never go down." Back them up as carefully as the data, and the KEK problem from [Third-party integrations](lesson:third-party-integrations) lands here: if the KMS can't be restored, nothing encrypted can be.
 - Watch for cycles. If A needs B to start and B needs A, no order works, and you need a documented bootstrap step that breaks the loop. Active Directory with DNS hosted on the domain controllers themselves is the classic case.
 
 ### Disaster recovery and business continuity
 
-**Disaster recovery** is the set of plans and technical procedures for restoring IT systems and data after a major disruption: the backups, restore order, rebuild steps and tested runbooks. **Business continuity** is broader: keeping the organization's essential functions running during and after the disruption, including manual workarounds while IT is down. For Northstar, disaster recovery is restoring the portal; business continuity is how field researchers keep collecting and labeling samples on paper or a standalone laptop for the hours it takes. Lesson 16.5 covers trusted restoration after an intrusion, where you must also be sure the restored systems are clean.
+**Disaster recovery** is the set of plans and technical procedures for restoring IT systems and data after a major disruption: the backups, restore order, rebuild steps and tested runbooks. **Business continuity** is broader: keeping the organization's essential functions running during and after the disruption, including manual workarounds while IT is down. For Northstar, disaster recovery is restoring the portal; business continuity is how field researchers keep collecting and labeling samples on paper or a standalone laptop for the hours it takes. [Eradication and recovery](lesson:eradication) covers trusted restoration after an intrusion, where you must also be sure the restored systems are clean.
 
 ### Recovery sites and how to test them
 
@@ -447,7 +447,7 @@ SP 800-34 also describes mirrored sites, fully redundant with automated real-tim
 
 The RTO picks the site. Northstar's B4 says back within 4 business hours: a cold site can't meet that, and a warm site that needs hours to load data is at best borderline. That points to a hot site, or a cloud region kept ready to receive the restore order above, and the hot site's synchronized data is replication, so the offline copies from earlier in this lesson are still needed behind it.
 
-A plan nobody has tried is a guess. SP 800-53's CP-4 lists the ways to test one: checklists, walk-throughs and tabletop exercises, simulations (parallel or full interrupt), and comprehensive exercises. A tabletop is discussion only, as you'll run in Lesson 16.6. A failover test switches a service to its standby on purpose, to prove that the health checks and switch-over from [Availability and graceful degradation](lesson:availability) really work. A **parallel test** (the Security+ objectives call it parallel processing) goes further: staff bring the critical systems up at the alternate site and run real processing there, to prove the systems can be recovered and the procedures work, while production stays where it is. A **full-interruption test** actually moves the work: it imitates a real emergency as closely as possible, with the recovery site processing the real data and transactions, so it needs careful planning to avoid hurting the business. For high-impact systems, SP 800-34 asks for a full-scale functional exercise that includes failing the system over to the alternate location.
+A plan nobody has tried is a guess. SP 800-53's CP-4 lists the ways to test one: checklists, walk-throughs and tabletop exercises, simulations (parallel or full interrupt), and comprehensive exercises. A tabletop is discussion only, as you'll run in [Learning from incidents](lesson:post-incident). A failover test switches a service to its standby on purpose, to prove that the health checks and switch-over from [Availability and graceful degradation](lesson:availability) really work. A **parallel test** (the Security+ objectives call it parallel processing) goes further: staff bring the critical systems up at the alternate site and run real processing there, to prove the systems can be recovered and the procedures work, while production stays where it is. A **full-interruption test** actually moves the work: it imitates a real emergency as closely as possible, with the recovery site processing the real data and transactions, so it needs careful planning to avoid hurting the business. For high-impact systems, SP 800-34 asks for a full-scale functional exercise that includes failing the system over to the alternate location.
 
 ### Worked example: Northstar's restore order
 
@@ -542,9 +542,9 @@ This exercise takes about 85 minutes, in eight parts: 45 for Parts 1 to 7 and 40
 
 **Part 1: Achieved RPO if the same-host copies had survived**
 
-**Purpose:** See how much of the RPO result depends on the attacker not reaching a copy.
+Purpose: See how much of the RPO result depends on the attacker not reaching a copy.
 
-**Do:** Save the catalog example's first filter in a file so you don't retype it (`jq -f` reads a filter from a file), check it on the original catalog, then make a version of the catalog where nothing was encrypted and run the filter on that:
+Do: Save the catalog example's first filter in a file so you don't retype it (`jq -f` reads a filter from a file), check it on the original catalog, then make a version of the catalog where nothing was encrypted and run the filter on that:
 
 **Linux**
 
@@ -574,15 +574,15 @@ last usable backup: 2026-11-05T14:00:00Z (same-host)
 data lost: 37 minutes (target 60)
 ```
 
-**Expected:** Four lines. The first two must match the catalog example exactly (the 02:00 offline copy, 757 minutes), which proves `rpo.jq` is the same filter. The last two are the result for `catalog-v2.json`: note the copy and the minutes lost.
+Expected: Four lines. The first two must match the catalog example exactly (the 02:00 offline copy, 757 minutes), which proves `rpo.jq` is the same filter. The last two are the result for `catalog-v2.json`: note the copy and the minutes lost.
 
-**If it differs:** A `jq: error` with `compile error` means a typing slip in `rpo.jq`: run the whole block again, which rewrites the file. `jq: command not found` means jq isn't installed; see "Before you start." If `catalog.json` is missing, rerun the catalog example.
+If it differs: A `jq: error` with `compile error` means a typing slip in `rpo.jq`: run the whole block again, which rewrites the file. `jq: command not found` means jq isn't installed; see "Before you start." If `catalog.json` is missing, rerun the catalog example.
 
 **Part 2: Achieved RPO if the second-site copy had worked**
 
-**Purpose:** Measure what the unnoticed failure of the 14:00 second-site job cost.
+Purpose: Measure what the unnoticed failure of the 14:00 second-site job cost.
 
-**Do:** Go back to the real scenario, but mark that job as successful. The left side of `=` picks the `status` field of every backup whose copy is `second-site`, and `=` sets it to `"ok"`; the rest of the file is copied unchanged:
+Do: Go back to the real scenario, but mark that job as successful. The left side of `=` picks the `status` field of every backup whose copy is `second-site`, and `=` sets it to `"ok"`; the rest of the file is copied unchanged:
 
 **Linux**
 
@@ -600,15 +600,15 @@ last usable backup: 2026-11-05T14:00:00Z (second-site)
 data lost: 37 minutes (target 60)
 ```
 
-**Expected:** Two lines, `last usable backup:` and `data lost:`. Write down which copy was used, the minutes lost, and which control would have made this the real outcome.
+Expected: Two lines, `last usable backup:` and `data lost:`. Write down which copy was used, the minutes lost, and which control would have made this the real outcome.
 
-**If it differs:** `Could not open rpo.jq` means you skipped part 1: do it first.
+If it differs: `Could not open rpo.jq` means you skipped part 1: do it first.
 
 **Part 3: A damaged backup is refused before you restore it**
 
-**Purpose:** See the integrity check in `gpg`'s encrypted format stop a restore from a tampered copy.
+Purpose: See the integrity check in `gpg`'s encrypted format stop a restore from a tampered copy.
 
-**Do:** Work on a copy, so the real off-site file stays good. Change one byte, try to decrypt, and look at the exit status:
+Do: Work on a copy, so the real off-site file stays good. Change one byte, try to decrypt, and look at the exit status:
 
 **Linux**
 
@@ -631,15 +631,15 @@ gpg: Fatal: zlib inflate problem: invalid code -- missing end-of-block
 exit 2
 ```
 
-**Expected:** A line starting `gpg: Fatal:` and an exit status other than 0. The real run printed `gpg: Fatal: zlib inflate problem: invalid code -- missing end-of-block` and `exit 2`: the changed byte garbled the compressed data inside the encrypted file, so `gpg` stopped while unpacking it. Each encryption uses a fresh random key, so the damaged byte turns into different garbage each time, and your line may name a different zlib problem, such as `invalid bit length repeat`. What matters is that it fails and the status isn't 0.
+Expected: A line starting `gpg: Fatal:` and an exit status other than 0. The real run printed `gpg: Fatal: zlib inflate problem: invalid code -- missing end-of-block` and `exit 2`: the changed byte garbled the compressed data inside the encrypted file, so `gpg` stopped while unpacking it. Each encryption uses a fresh random key, so the damaged byte turns into different garbage each time, and your line may name a different zlib problem, such as `invalid bit length repeat`. What matters is that it fails and the status isn't 0.
 
-**If it differs:** If you see `exit 0`, the `dd` line didn't change the file: check you typed `conv=notrunc` and run the block again. If a password window opens, `--batch` or `--pinentry-mode loopback` is missing. `backup.pass: No such file` means the first worked example wasn't run in this folder: rerun it.
+If it differs: If you see `exit 0`, the `dd` line didn't change the file: check you typed `conv=notrunc` and run the block again. If a password window opens, `--batch` or `--pinentry-mode loopback` is missing. `backup.pass: No such file` means the first worked example wasn't run in this folder: rerun it.
 
 **Part 4: Restore the incremental on its own**
 
-**Purpose:** See why an incremental backup is useless without its full backup.
+Purpose: See why an incremental backup is useless without its full backup.
 
-**Do:** Restore only `level1.tar` into an empty folder and list the files that came back:
+Do: Restore only `level1.tar` into an empty folder and list the files that came back:
 
 **Linux**
 
@@ -654,15 +654,15 @@ tar --listed-incremental=/dev/null -xf ../level1.tar
 find portal-data -type f | sort
 ```
 
-**Expected:** A short list of files. Compare it with the three files in the full backup's listing in the worked example: what's missing?
+Expected: A short list of files. Compare it with the three files in the full backup's listing in the worked example: what's missing?
 
-**If it differs:** `../level1.tar: Cannot open` means the incremental example wasn't run, or you're not in `inc/r2`: rerun both blocks of "Worked example: full and incremental backups with GNU tar."
+If it differs: `../level1.tar: Cannot open` means the incremental example wasn't run, or you're not in `inc/r2`: rerun both blocks of "Worked example: full and incremental backups with GNU tar."
 
 **Part 5: Restore in the wrong order**
 
-**Purpose:** See what happens when a tired engineer applies the archives newest first.
+Purpose: See what happens when a tired engineer applies the archives newest first.
 
-**Do:** Restore the incremental, then the full backup, into a new empty folder, then look at what you got and compare it with the live data (`wc -c` prints a file's size in bytes; `diff` exits with 0 when the folders match and 1 when they don't):
+Do: Restore the incremental, then the full backup, into a new empty folder, then look at what you got and compare it with the live data (`wc -c` prints a file's size in bytes; `diff` exits with 0 when the folders match and 1 when they don't):
 
 **Linux**
 
@@ -691,15 +691,15 @@ portal-data/uploads/arctic/samples.csv
 diff exit 1
 ```
 
-**Expected:** A file list, the size of `samples.csv`, and a `diff exit` line. Compare the list and the size with the two listings in the incremental example to decide which day's state you restored, and notice whether `tar` printed any warning.
+Expected: A file list, the size of `samples.csv`, and a `diff exit` line. Compare the list and the size with the two listings in the incremental example to decide which day's state you restored, and notice whether `tar` printed any warning.
 
-**If it differs:** Missing archives: do the same as in part 4.
+If it differs: Missing archives: do the same as in part 4.
 
 **Part 6: Where the KMS and the database fall in the restore order**
 
-**Purpose:** Read a dependency rule off the `tsort` output.
+Purpose: Read a dependency rule off the `tsort` output.
 
-**Do:** Number the lines of the restore order and keep only the two systems you care about (`grep -n` adds line numbers; `-E '^(kms|portal-db)$'` matches lines that are exactly one of the two names):
+Do: Number the lines of the restore order and keep only the two systems you care about (`grep -n` adds line numbers; `-E '^(kms|portal-db)$'` matches lines that are exactly one of the two names):
 
 **Linux**
 
@@ -710,15 +710,15 @@ cd ~/m13lab/backups
 grep -v '^#' deps.txt | tsort | grep -n -E '^(kms|portal-db)$'
 ```
 
-**Expected:** Two lines in the form `number:name`. Which line numbers do they get, and what would happen if a tired engineer restored the database first?
+Expected: Two lines in the form `number:name`. Which line numbers do they get, and what would happen if a tired engineer restored the database first?
 
-**If it differs:** If nothing prints, `deps.txt` is missing: rerun the first block of "Worked example: Northstar's restore order."
+If it differs: If nothing prints, `deps.txt` is missing: rerun the first block of "Worked example: Northstar's restore order."
 
 **Part 7: Decide what to fix first**
 
-**Purpose:** Make the architect's decision the catalog example sets up, not just measure it.
+Purpose: Make the architect's decision the catalog example sets up, not just measure it.
 
-**Do:** No commands. Northstar's budget covers two of these four changes this quarter:
+Do: No commands. Northstar's budget covers two of these four changes this quarter:
 
 - (a) Alert the on-call engineer on every failed or missed backup job, and review the alerts every day.
 - (b) Send the hourly backups to immutable storage at the second site, administered with accounts that aren't in the domain.
@@ -727,15 +727,15 @@ grep -v '^#' deps.txt | tsort | grep -n -E '^(kms|portal-db)$'
 
 Write a four-line decision note in your notes file: the two changes you'd fund, why (use your numbers from parts 1 and 2 and the catalog example), what you'd do about the other two meanwhile, and what risk remains.
 
-**Expected:** A note you can defend from the numbers. Compare it with the answer in "Check your answers."
+Expected: A note you can defend from the numbers. Compare it with the answer in "Check your answers."
 
-**If it differs:** If you picked (d), look at the catalog again: where are those copies kept, and what did the attacker do to them?
+If it differs: If you picked (d), look at the catalog again: where are those copies kept, and what did the attacker do to them?
 
 **Part 8: Snapshot, backup and restore in Proxmox VE**
 
-**Purpose:** Do the lesson's snapshot and backup lessons on a real hypervisor: see a snapshot undo damage, see it vanish with the guest, see a "protected" backup removed by anyone with root on the host, and restore from the one copy that wasn't on the host. Proxmox VE is a free, open-source virtualization platform (GNU AGPL v3) from Proxmox Server Solutions; it runs virtual machines and Linux containers and has its own backup tool, `vzdump`.
+Purpose: Do the lesson's snapshot and backup lessons on a real hypervisor: see a snapshot undo damage, see it vanish with the guest, see a "protected" backup removed by anyone with root on the host, and restore from the one copy that wasn't on the host. Proxmox VE is a free, open-source virtualization platform (GNU AGPL v3) from Proxmox Server Solutions; it runs virtual machines and Linux containers and has its own backup tool, `vzdump`.
 
-**Do:** First install Proxmox VE in a VirtualBox VM as the PC & lab setup page "Proxmox VE" shows. Its check ends with Proxmox reachable from Windows PowerShell as `ssh -p 2222 root@127.0.0.1`. Part 8 uses a small Linux container, not a virtual machine: a container needs no hardware virtualization inside the VM, so it works in VirtualBox on any PC that runs the setup page's VM. Then:
+Do: First install Proxmox VE in a VirtualBox VM as the PC & lab setup page "Proxmox VE" shows. Its check ends with Proxmox reachable from Windows PowerShell as `ssh -p 2222 root@127.0.0.1`. Part 8 uses a small Linux container, not a virtual machine: a container needs no hardware virtualization inside the VM, so it works in VirtualBox on any PC that runs the setup page's VM. Then:
 
 1. Open a shell on Proxmox from Windows PowerShell, and type the root password you chose at install when it asks. Every **Linux** block in steps 2 to 5 and 7 runs in that shell, as root on the Proxmox host:
 
@@ -855,9 +855,9 @@ pct listsnapshot 113
 
 8. Leave the Proxmox shell with `exit`, and shut the VM down as the setup page's Save and stop section shows.
 
-**Expected:** In step 2, `pveam download` ends with `checksum verified` and `finished`, `pct create` prints `Detected container architecture: amd64`, and the data's checksum is `8d44a3e7e6356ab403c2de75e3eab377b8540e9f8d1dbfb01ad1a18ae4183d58`. In step 3, `pct listsnapshot` shows `known-good` above `current  You are here!`, and `vzdump` ends with `INFO: Backup job finished successfully` after creating `/var/lib/vz/dump/vzdump-lxc-113-<date>_<time>.tar.zst` (about 4 MB). Its checksum is yours alone, because the archive records when it was made; write it down. In step 4, the overwritten file's checksum is `1e37fc0a21b5ebf6839611e7868bca068c13800405e9ba74febae938a5c6b31f`, and after the rollback it's `8d44a3e7...3d58` again. In step 5, `Get-FileHash` prints step 3's checksum in capitals. In step 6, `pct destroy` prints `Logical volume "snap_vm-113-disk-0_known-good" successfully removed`, `pct listsnapshot 113` says `Configuration file 'nodes/pve13/lxc/113.conf' does not exist`, `pvesm free` says `cannot remove protected volume`, `rm` removes three files (the archive, its `.log` and its `.protected` marker) and the last list has only its header line. In step 7, `sha256sum` prints step 3's checksum again, `pct restore` prints `restoring ... now..` and the data's checksum is `8d44a3e7...3d58`, but `pct listsnapshot 113` shows only `current`. Write down which copy saved you, and what the snapshot and the protection were each good for.
+Expected: In step 2, `pveam download` ends with `checksum verified` and `finished`, `pct create` prints `Detected container architecture: amd64`, and the data's checksum is `8d44a3e7e6356ab403c2de75e3eab377b8540e9f8d1dbfb01ad1a18ae4183d58`. In step 3, `pct listsnapshot` shows `known-good` above `current  You are here!`, and `vzdump` ends with `INFO: Backup job finished successfully` after creating `/var/lib/vz/dump/vzdump-lxc-113-<date>_<time>.tar.zst` (about 4 MB). Its checksum is yours alone, because the archive records when it was made; write it down. In step 4, the overwritten file's checksum is `1e37fc0a21b5ebf6839611e7868bca068c13800405e9ba74febae938a5c6b31f`, and after the rollback it's `8d44a3e7...3d58` again. In step 5, `Get-FileHash` prints step 3's checksum in capitals. In step 6, `pct destroy` prints `Logical volume "snap_vm-113-disk-0_known-good" successfully removed`, `pct listsnapshot 113` says `Configuration file 'nodes/pve13/lxc/113.conf' does not exist`, `pvesm free` says `cannot remove protected volume`, `rm` removes three files (the archive, its `.log` and its `.protected` marker) and the last list has only its header line. In step 7, `sha256sum` prints step 3's checksum again, `pct restore` prints `restoring ... now..` and the data's checksum is `8d44a3e7...3d58`, but `pct listsnapshot 113` shows only `current`. Write down which copy saved you, and what the snapshot and the protection were each good for.
 
-**If it differs:** If `pveam download` fails with a name error, the template has been replaced by a newer build: use the name `pveam available --section system` shows, in both commands of step 2. If `pct create` says `unable to create CT 113 - CT 113 already exists`, you're running the part a second time: run `pct destroy 113 --force 1 --purge 1` first. If `ssh` or `scp` times out, the VM isn't running or its port forward is missing: check the setup page. If `ssh` asks whether to continue connecting, type `yes`: that's SSH meeting this VM's key for the first time. If the checksums in steps 5 or 7 don't match step 3's, the copy is damaged: copy it again before you destroy anything.
+If it differs: If `pveam download` fails with a name error, the template has been replaced by a newer build: use the name `pveam available --section system` shows, in both commands of step 2. If `pct create` says `unable to create CT 113 - CT 113 already exists`, you're running the part a second time: run `pct destroy 113 --force 1 --purge 1` first. If `ssh` or `scp` times out, the VM isn't running or its port forward is missing: check the setup page. If `ssh` asks whether to continue connecting, type `yes`: that's SSH meeting this VM's key for the first time. If the checksums in steps 5 or 7 don't match step 3's, the copy is damaged: copy it again before you destroy anything.
 
 ## Summary
 
@@ -903,7 +903,7 @@ pct listsnapshot 113
 7. **Sunday's full backup, then Monday's, Tuesday's and Wednesday's incrementals, in that order**, plus Thursday's if a Thursday incremental ran before the failure. Skipping any one leaves the later ones incomplete.
 8. Any two of: **Are the snapshots stored on separate storage from the VMs, in a different failure domain? Can an attacker with hypervisor or storage admin rights delete them? Are they consistent for the database (application-consistent, not just crash-consistent)? Have they ever been restored and timed?**
 9. **Because it hadn't changed since level 0.** An incremental backup only needs what changed; `members.dump` comes from the full backup, which is always restored first. It's safe as long as the full backup is kept and restored before the incrementals.
-10. **Because the database's data is encrypted with keys the KMS holds.** Until the KMS is back and can unwrap the data keys, the restored database files can't be read, as Lesson 13.3's envelope encryption showed.
+10. **Because the database's data is encrypted with keys the KMS holds.** Until the KMS is back and can unwrap the data keys, the restored database files can't be read, as [Third-party integrations](lesson:third-party-integrations)'s envelope encryption showed.
 11. **Give the backup server a local break-glass operator account** (stored securely offline, with MFA if possible) so it can be used without AD, **or keep the domain controller's backup somewhere AD doesn't control**, such as an offline copy. Either way, write the bootstrap step into the plan and test it.
 12. **Disaster recovery:** restore the portal database from the offline copy onto standby hardware, following the restore order. **Business continuity:** field teams record samples on paper forms or a standalone laptop and upload them once the portal is back.
 

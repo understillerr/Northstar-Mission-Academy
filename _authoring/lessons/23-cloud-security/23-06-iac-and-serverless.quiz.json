@@ -68,10 +68,10 @@
         "type": "choice",
         "prompt": "Who decides whether to revert the drift or adopt it into the code?",
         "options": [
-          "pwalsh, the owner of risk decisions",
+          "Pat, the owner of risk decisions",
           "The engineer who ran the plan",
           "OpenTofu, at the next apply",
-          "jlee, who found the state file"
+          "Jordan, who found the state file"
         ],
         "answer": 0,
         "explanation": "The reviewer's note makes it an informed decision."
@@ -102,7 +102,7 @@
           "1 uploads/q4+report.csv"
         ],
         "answer": 1,
-        "explanation": "v1 never decoded the key."
+        "explanation": "`v1` never decoded the key."
       },
       {
         "type": "choice",
@@ -271,7 +271,7 @@
       },
       {
         "type": "choice",
-        "prompt": "fixed/ still had 5 failed checks and checkov exited 1. What does that mean for the merge?",
+        "prompt": "`fixed/` still had 5 failed checks and checkov exited 1. What does that mean for the merge?",
         "options": [
           "The fixes failed and the bucket is still public",
           "Nothing: exit code 1 is checkov's success code",
@@ -292,12 +292,12 @@
         "explanation": "The form is checkov:skip=<check_id>:<reason>, and checkov prints the reason as the Suppress comment."
       }
     ],
-    "Part 8: Write the drift decision note for pwalsh": [
+    "Part 8: Write the drift decision note for Pat": [
       {
         "type": "self",
         "prompt": "Write your five-line drift note.",
-        "expected": "Drift: sg-db allows 5432 from 0.0.0.0/0 (drift.py: extra rule, plan: remove; OpenTofu plan exit code 2). Added in the console during the December 10 outage, outside review. Risk: the research database port is open to the internet. Options: revert to the reviewed rule, or adopt a rule limited to what needed access, through a pull request. Question for the person who made the change, before pwalsh decides: what needed access during the outage, and does it still?",
-        "explanation": "What changed, evidence, risk, two options, the open question; the decision is pwalsh's."
+        "expected": "Drift: sg-db allows 5432 from 0.0.0.0/0 (drift.py: extra rule, plan: remove; OpenTofu plan exit code 2). Added in the console during the December 10 outage, outside review. Risk: the research database port is open to the internet. Options: revert to the reviewed rule, or adopt a rule limited to what needed access, through a pull request. Question for the person who made the change, before `pwalsh` decides: what needed access during the outage, and does it still?",
+        "explanation": "What changed, evidence, risk, two options, the open question; the decision is `pwalsh`'s."
       }
     ]
   }

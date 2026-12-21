@@ -64,7 +64,7 @@
           "2026-11-03T08:43:51.208Z"
         ],
         "answer": 1,
-        "explanation": "timeline.jsonl gives 08:43:51.000Z, 120 seconds earlier."
+        "explanation": "The file `timeline.jsonl` gives 08:43:51.000Z, 120 seconds earlier."
       },
       {
         "type": "choice",

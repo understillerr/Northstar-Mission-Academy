@@ -7,7 +7,7 @@
       "options": [
         "A known evidence ID and a closure note of at least six words",
         "A second reviewer's sign-off and a closure date in the queue",
-        "A link to the shift handoff note and pwalsh's approval",
+        "A link to the shift handoff note and `pwalsh`'s approval",
         "An SLA target and the priority it was first given"
       ],
       "answer": 0,
@@ -33,19 +33,19 @@
       "options": [
         "The receiver must be one of the two owners already listed",
         "A ticket with two owners is closed before any shift handoff",
-        "Two owners means it is past its SLA and only pwalsh may move it",
+        "Two owners means it is past its SLA and only `pwalsh` may move it",
         "Two owners means nobody owns it; one owner is named before it moves"
       ],
       "answer": 3,
-      "explanation": "pwalsh names one owner first.",
+      "explanation": "Pat (`pwalsh`) names one owner first.",
       "lesson": "runbooks"
     },
     {
       "type": "choice",
-      "prompt": "A request needs a skill avega has evidence for, but it changes production. What does the table give?",
+      "prompt": "A request needs a skill `avega` has evidence for, but it changes production. What does the table give?",
       "options": [
         "HANDLE: the skill is evidenced, so she goes ahead",
-        "ESCALATE: production changes always go to pwalsh",
+        "ESCALATE: production changes always go to `pwalsh`",
         "REVIEW: a second person checks before it is applied",
         "ESCALATE: evidence never covers production work"
       ],

@@ -2,7 +2,7 @@
 
 ## Briefing
 
-It's 12:00 UTC on Thursday, November 5, 2026 (05:00 in Phoenix), and you've just finished the night shift on Northstar's two-person SOC. jlee is out sick, so the whole shift was yours, and pwalsh takes over at 12:00. Before you hand over, you have to do what this module taught: make sure the logs you worked from were complete and trustworthy, triage every alert in the queue, and leave a handoff that leaves nothing unowned.
+It's 12:00 UTC on Thursday, November 5, 2026 (05:00 in Phoenix), and you've just finished the night shift on Northstar's two-person SOC. Jordan Lee (`jlee`) is out sick, so the whole shift was yours, and Pat Walsh (`pwalsh`) takes over at 12:00. Before you hand over, you have to do what this module taught: make sure the logs you worked from were complete and trustworthy, triage every alert in the queue, and leave a handoff that leaves nothing unowned.
 
 You have exactly what a real analyst would have: the collector's spool of everything it received during the shift, from six sources in five formats (the two domain controllers share one); the SIEM's alert queue; the asset list; and the change calendar. Nothing has been cleaned up for you.
 
@@ -10,7 +10,7 @@ Four traps are built in, all from this module. Delivery is at-least-once, so som
 
 Your shift is generated from a seed you choose, so your logs, users, times and answers differ from everyone else's, and so do the verdicts: depending on the seed, the change record may not cover the admin change, the printer may probe a port its discovery doesn't use, and the early web traffic may really come before the sign-in. The playbook decides each one; the rule name doesn't. It's a set of files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
 
-Plan for three to four hours for tasks 1 to 8, and one more for task 9, which uses the Wazuh lab you built in Lesson 14.3.
+Plan for three to four hours for tasks 1 to 8, and one more for task 9, which uses the Wazuh lab you built in [SIEM, EDR, NDR and XDR](lesson:siem-and-edr).
 
 ## Before you start
 
@@ -23,7 +23,7 @@ This Mission uses Lessons 14.1 to 14.8. Reread these if anything below is unfami
 - [Analyzing a phishing report](lesson:phishing-analysis): reading a credential phish in proxy and sign-in logs.
 - [Automation and SOAR](lesson:soar): which of today's actions a playbook could have taken, and which needed you.
 - Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3` and `jq`; nothing in tasks 1 to 8 needs `sudo`.
-- For task 9 only: the Wazuh server and the `nslab-wsl` agent from Try it Parts 6 and 7 of Lesson 14.3, running.
+- For task 9 only: the Wazuh server and the `nslab-wsl` agent from Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), running.
 
 If `jq --version` fails, install it once (it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats)). This install is the only step in tasks 1 to 8 that needs `sudo`; it changes the system, so run it only in WSL2 or the lab guest:
 
@@ -435,7 +435,7 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
 
     A healthy source's events arrive a few seconds after they happen, so its offset is small and negative. Which source is far outside that? Round its offset to whole minutes: that's how far its clock is behind (negative) or ahead (positive). Add a `fixed` time to your events that corrects it. Because that clock runs behind, some of its raw times can fall before 08:00 even though the collector received those events after 08:00, and on some seeds an alert's own event is one of them: don't drop events by their raw time, and compare times only after the correction.
 
-5. **Triage the queue.** Work each alert in `state/alerts.jsonl` with the playbook above, in priority order (Lesson 14.4). Start from the event each alert fired on, for example:
+5. **Triage the queue.** Work each alert in `state/alerts.jsonl` with the playbook above, in priority order ([Alert triage and the SOC workflow](lesson:alert-triage)). Start from the event each alert fired on, for example:
 
     **Linux**
 
@@ -464,11 +464,11 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
 
     Every value in that sample is a placeholder, not seed 8's answer. Give one entry for each alert in your queue (six), keyed by its ID: `escalate` needs `evidence`, a list of spool `seq` numbers; `close_btp` needs a `reason`, which must name the change record when one covers it; `close_fp` takes a short `reason`; `duplicate` needs `of`, the ID of the earlier alert. `check` reports an alert ID that isn't in the queue, and stops with a message if the file isn't valid JSON or repeats a key. Cite only the `seq` numbers that prove an escalation: `check` fails a list longer than 8. `silent_since` is the time of the silent source's last delivery. Keep going until `check` prints `PASS`.
 
-7. **Write the handoff.** One page, `handoff.md`, for pwalsh, in the style of Lesson 14.4: every open item with its priority, owner (pwalsh, or "Tier 2 on call", since no Tier 2 analyst is named here), state and next action with a time; what you closed and why; and the log-health problems. The silent source and the wrong clock are open items too: name who should fix each, and what the night shift can't see until they do. For each escalation, say what has been preserved and which containment actions are done or still waiting for approval, and whose approval. For the account case, remember from Lesson 14.5 that revoking sessions doesn't end every token at once, so ask pwalsh to keep watching that account's sign-ins. If an escalation involves pwalsh's own account or workstation, say so first and give it to Tier 2: nobody investigates their own account (separation of duties, from [Controls and how defenders think](lesson:security-controls)).
+7. **Write the handoff.** One page, `handoff.md`, for Pat, in the style of [Alert triage and the SOC workflow](lesson:alert-triage): every open item with its priority, owner (`pwalsh`, or "Tier 2 on call", since no Tier 2 analyst is named here), state and next action with a time; what you closed and why; and the log-health problems. The silent source and the wrong clock are open items too: name who should fix each, and what the night shift can't see until they do. For each escalation, say what has been preserved and which containment actions are done or still waiting for approval, and whose approval. For the account case, remember from [Analyzing a phishing report](lesson:phishing-analysis) that revoking sessions doesn't end every token at once, so ask Pat to keep watching that account's sign-ins. If an escalation involves Pat's own account or workstation, say so first and give it to Tier 2: nobody investigates their own account (separation of duties, from [Controls and how defenders think](lesson:security-controls)).
 
-8. **Automate one step.** Pick one action from today's escalations that Lesson 14.6's guardrails would let a playbook take automatically, and one that should stay behind an approval gate. Write two sentences on each.
+8. **Automate one step.** Pick one action from today's escalations that [Automation and SOAR](lesson:soar)'s guardrails would let a playbook take automatically, and one that should stay behind an approval gate. Write two sentences on each.
 
-9. **Ask the live SIEM.** Tasks 1 to 8 gave you a queue somebody else's SIEM produced. This task has you produce one: you replay a second seeded log through your own Wazuh server from Lesson 14.3 and answer two questions that the log file alone can't answer, because the answers are decisions Wazuh's rules make. It needs the lab you built in Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](lesson:siem-and-edr): the Wazuh VM running, the `nslab-wsl` agent Active, and the agent following `/opt/nslab/replay.log`. Save the script below as `live14.py` in `~/mission-14`, read it, and generate the log with the same seed as the rest of your Mission:
+9. **Ask the live SIEM.** Tasks 1 to 8 gave you a queue somebody else's SIEM produced. This task has you produce one: you replay a second seeded log through your own Wazuh server from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) and answer two questions that the log file alone can't answer, because the answers are decisions Wazuh's rules make. It needs the lab you built in Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](lesson:siem-and-edr): the Wazuh VM running, the `nslab-wsl` agent Active, and the agent following `/opt/nslab/replay.log`. Save the script below as `live14.py` in `~/mission-14`, read it, and generate the log with the same seed as the rest of your Mission:
 
     **Linux**
 
@@ -481,7 +481,7 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
     wrote state/live/bastion.log: 16 lines
     ```
 
-    `bastion.log` is a made-up extract from a Linux host, `bastion01`, in ordinary syslog format. Read it before you replay it and decide which line worries you most. Then append it to the file your agent follows, give Wazuh a minute, and copy the server's alerts to your terminal as you did in Lesson 14.3 (put your Wazuh VM's address in place of 192.168.56.106):
+    `bastion.log` is a made-up extract from a Linux host, `bastion01`, in ordinary syslog format. Read it before you replay it and decide which line worries you most. Then append it to the file your agent follows, give Wazuh a minute, and copy the server's alerts to your terminal as you did in [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) (put your Wazuh VM's address in place of 192.168.56.106):
 
     **Linux**
 
@@ -668,12 +668,12 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
 
 - `normalize.py` and `events.jsonl`.
 - Your seed, `answer.json`, and the output of `python3 mission14.py check state answer.json` showing `PASS`. Use a seed other than 8: seed 8's counts, times and offsets are printed in this Mission.
-- `handoff.md`, written for pwalsh: she's taking over the risk, so lead with what she has to act on and when.
+- `handoff.md`, written for Pat: she's taking over the risk, so lead with what she has to act on and when.
 - Your two automation choices from task 8.
-- From task 9: the output of `python3 live14.py check state/live answer.json` showing `PASS`, and your sentences on the silent line. From Lesson 14.3: `queries.txt`, your rule groups from `local_rules.xml` and your three tuning lines. These are the part of your hand-in that shows you have operated a SIEM, not only read one's output.
+- From task 9: the output of `python3 live14.py check state/live answer.json` showing `PASS`, and your sentences on the silent line. From [SIEM, EDR, NDR and XDR](lesson:siem-and-edr): `queries.txt`, your rule groups from `local_rules.xml` and your three tuning lines. These are the part of your hand-in that shows you have operated a SIEM, not only read one's output.
 - One paragraph on the trap that nearly caught you, or that you think would catch most analysts, and how you spotted it.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-14` in your portfolio repository (a public repository of your own work, described in Lesson 28.3, Building a portfolio). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as Lesson 8.7 taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-14` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 
@@ -721,10 +721,10 @@ FAIL no_alert_lines: [] is not the list of bastion.log line numbers that raised 
 problems found: 3
 ```
 
-`check` exits with status 1 whenever anything fails. When your own answer passes, read your handoff as pwalsh would at 12:01. Does she know which attack is live, whose account and which host are involved, what's already been done, what she must do first and by when, and what she can't see? If she'd have to call you, the handoff isn't finished.
+`check` exits with status 1 whenever anything fails. When your own answer passes, read your handoff as `pwalsh` would at 12:01. Does she know which attack is live, whose account and which host are involved, what's already been done, what she must do first and by when, and what she can't see? If she'd have to call you, the handoff isn't finished.
 
 ## If your computer can't run a VM
 
 On Windows, run it in the WSL2 Ubuntu 24.04 terminal from Module 1, which needs no VM; the commands above work there exactly as written. Everything in this Mission is plain Python 3 and `jq`, with no root and no network. If you can't install `jq`, do tasks 1 to 4 in Python: each is a few lines over the parsed spool.
 
-Task 9 is the exception: it needs the Wazuh VM from Lesson 14.3, which needs 8 GB of RAM to itself. If your computer can't run it, do tasks 1 to 8, leave the `live` object out of `answer.json`, and say so in your `NOTES.md`. Read task 9 and the seed 8 output anyway, and answer its last question on paper: which of the two silent lines would you write a rule for?
+Task 9 is the exception: it needs the Wazuh VM from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), which needs 8 GB of RAM to itself. If your computer can't run it, do tasks 1 to 8, leave the `live` object out of `answer.json`, and say so in your `NOTES.md`. Read task 9 and the seed 8 output anyway, and answer its last question on paper: which of the two silent lines would you write a rule for?

@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "sqlmap ends with \"all tested parameters do not appear to be injectable\". What is the careful reading?",
+        "prompt": "The command `sqlmap` ends with \"all tested parameters do not appear to be injectable\". What is the careful reading?",
         "options": [
           "No test that ran found a flaw",
           "The application is secure",
@@ -45,7 +45,7 @@
           "The errors it causes"
         ],
         "answer": 0,
-        "explanation": "--random-agent replaced it with a browser string; the payloads and the volume stayed."
+        "explanation": "The option `--random-agent` replaced it with a browser string; the payloads and the volume stayed."
       }
     ],
     "Operator injection in a document database": [

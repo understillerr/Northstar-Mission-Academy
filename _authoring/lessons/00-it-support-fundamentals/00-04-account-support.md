@@ -8,7 +8,7 @@ concepts:
   - "Lockouts and password resets: check the person, then the account"
   - "Access requests: approval, least privilege and end dates"
 minutes: 75
-status: published
+status: reviewed
 verified: 2026-11-28
 ---
 
@@ -45,12 +45,12 @@ Monday, 08:10. A caller says she is Sam Ortiz from Finance, she is locked out, t
 
 ### Check the person first
 
-The first rule of account work is that you act on the person, not the voice. Lesson 0.1 gave Northstar's rule: a password reset requested by phone is confirmed by calling back the number in the staff directory, never the number the caller gives. Northstar adds two more (made up for this course):
+The first rule of account work is that you act on the person, not the voice. [The help desk and the support ticket](lesson:help-desk-tickets) gave Northstar's rule: a password reset requested by phone is confirmed by calling back the number in the staff directory, never the number the caller gives. Northstar adds two more (made up for this course):
 
 - Never read a new password to someone you haven't verified, and never send it to an address or number the caller supplies.
 - Never ask a user for their own password, for any reason. You don't need it to fix their account, and asking teaches them that giving it out is normal.
 
-A request that tries to get around these rules (urgency, a senior name, "my phone is dead, use this number") is itself a sign of trouble. Record it, don't do it, and hand the ticket to the security team as Security, S1, as Lesson 0.1 showed. The same goes for a request to remove or reset someone's multifactor authentication (MFA), the second step such as an authenticator app code or a hardware token that A+ objective 2.1 lists: removing it is exactly what an attacker who already has the password needs, so Northstar treats it like a reset and verifies the person the same way. Module 10 explains why account recovery is the weakest point of most sign-in systems.
+A request that tries to get around these rules (urgency, a senior name, "my phone is dead, use this number") is itself a sign of trouble. Record it, don't do it, and hand the ticket to the security team as Security, S1, as [The help desk and the support ticket](lesson:help-desk-tickets) showed. The same goes for a request to remove or reset someone's multifactor authentication (MFA), the second step such as an authenticator app code or a hardware token that A+ objective 2.1 lists: removing it is exactly what an attacker who already has the password needs, so Northstar treats it like a reset and verifies the person the same way. Module 10 explains why account recovery is the weakest point of most sign-in systems.
 
 ### Then read the account
 
@@ -64,7 +64,7 @@ Once you know who you are talking to, look at the account before you change it. 
 | AccountExpirationDate in the past | The account was given an end date | Only the approver can extend it |
 | None of these | The password is simply wrong, or the problem is elsewhere | Check caps lock and keyboard layout, then the device and network |
 
-An account goes into lockout because of a **lockout threshold**: the number of failed sign-in attempts after which the account is locked. Microsoft's documentation for the Account lockout threshold setting says a locked account can't be used until an administrator resets it or until the Account lockout duration runs out, and that the setting can be 0 to 999, where 0 means accounts are never locked. The default domain policy's value is 0, so a domain where accounts lock out is one where someone chose a number. Microsoft's page notes that Windows security baselines suggest 10 as a starting point, and that any threshold lets an attacker lock users out on purpose. Lesson 12.2 covers that trade-off and the password-spraying attacks that stay under the threshold.
+An account goes into lockout because of a **lockout threshold**: the number of failed sign-in attempts after which the account is locked. Microsoft's documentation for the Account lockout threshold setting says a locked account can't be used until an administrator resets it or until the Account lockout duration runs out, and that the setting can be 0 to 999, where 0 means accounts are never locked. The default domain policy's value is 0, so a domain where accounts lock out is one where someone chose a number. Microsoft's page notes that Windows security baselines suggest 10 as a starting point, and that any threshold lets an attacker lock users out on purpose. [Credential attacks](lesson:credential-attacks) covers that trade-off and the password-spraying attacks that stay under the threshold.
 
 On a domain, the account lives on the domain controller, and the help desk reads it there (or through a tool that does). On the lab's domain controller, before the lab run, the domain's policy read like this:
 
@@ -86,7 +86,7 @@ MaxPasswordAge           : 42.00:00:00
 MinPasswordLength        : 0
 ```
 
-LockoutThreshold 0 means nothing locks. For the lab run the threshold was set to 5 (and the duration to 30 minutes), only so that a lockout could be shown; the change was undone afterwards. The minimum length of 0 is this lab's own setting, not a recommendation.
+LockoutThreshold 0 means nothing locks. For the lab run the threshold was set to 5 (and the duration to 30 minutes), only so that a lockout could be shown; the change was undone afterward. The minimum length of 0 is this lab's own setting, not a recommendation.
 
 ComplexityEnabled True matters to the help desk too. When the lab's administrator created a new account with a password that was too simple, the domain controller refused it with "The password does not meet the length, complexity, or history requirement of the domain", yet the account was still created, disabled. A half-finished account like that is easy to miss: check that a new account is enabled and has a password before you tell anyone it is ready.
 
@@ -220,7 +220,7 @@ PasswordExpired : True
 PasswordLastSet :
 ```
 
-PasswordExpired True with an empty PasswordLastSet is how the must-change flag shows up. When Sam signed in at STUDENT with the temporary password, Windows said "The user's password must be changed before signing in." and made Sam choose a new one. Afterwards the account showed PasswordExpired False, a new PasswordLastSet time, and LockedOut False. The ticket's resolution names the cause, the fix and how the person was verified, so nobody has to repeat the callback.
+PasswordExpired True with an empty PasswordLastSet is how the must-change flag shows up. When Sam signed in at STUDENT with the temporary password, Windows said "The user's password must be changed before signing in." and made Sam choose a new one. Afterward the account showed PasswordExpired False, a new PasswordLastSet time, and LockedOut False. The ticket's resolution names the cause, the fix and how the person was verified, so nobody has to repeat the callback.
 
 ### Local accounts on one PC
 
@@ -245,7 +245,7 @@ Computer role:                                        WORKSTATION
 The command completed successfully.
 ```
 
-`net user` with a name shows one local account. Signed in with a domain account, `net user $env:USERNAME` failed on the lab PC with "The user name could not be found.", because jlee is a domain account, not a local one; `net user jlee /domain` asked the domain controller instead and showed the account's details: whether it is active, when it expires, when the password was last set and expires, and its groups.
+`net user` with a name shows one local account. Signed in with a domain account, `net user $env:USERNAME` failed on the lab PC with "The user name could not be found.", because Jordan Lee (`jlee`) is a domain account, not a local one; `net user jlee /domain` asked the domain controller instead and showed the account's details: whether it is active, when it expires, when the password was last set and expires, and its groups.
 
 ### Check your understanding
 
@@ -261,7 +261,7 @@ The command completed successfully.
 
 ### Who decides
 
-An **access request** is a ticket asking for a permission someone doesn't have yet: a folder, an application, a shared mailbox, a system. The help desk carries it out; it doesn't decide it. Someone accountable for the data decides: Northstar's rule (made up) is that the person's manager and the owner of the resource both approve, in the ticket, before anything changes. Lesson 13.1 calls that person the data owner.
+An **access request** is a ticket asking for a permission someone doesn't have yet: a folder, an application, a shared mailbox, a system. The help desk carries it out; it doesn't decide it. Someone accountable for the data decides: Northstar's rule (made up) is that the person's manager and the owner of the resource both approve, in the ticket, before anything changes. [Architecture from requirements](lesson:security-architecture) calls that person the data owner.
 
 A request missing an approval isn't refused, it's paused: the technician asks for the approval in the ticket and waits. A request where the approver is the requester ("I approve my own access") goes back for a real approval.
 
@@ -272,7 +272,7 @@ A+ objective 2.7 lists "restrict user permissions", and objective 2.1 lists the 
 - **Grant through groups, not to the person.** A+ objective 2.2 lists selecting security groups in Active Directory. If the Finance folder allows a group named NS-Finance-Read to read it, adding Sam to that group grants exactly that access, and removing Sam later removes it. Granting Sam directly on the folder works too, but nobody will remember to take it away.
 - **Read, not change, unless change was approved.** The request said "access"; the approval says which kind. When it doesn't, ask.
 
-Lesson 10.4 teaches access models and least privilege in depth, and Lesson 7.3 shows how folder permissions work.
+*Authorization models* teaches access models and least privilege in depth, and *Windows permissions* shows how folder permissions work.
 
 ### End dates
 
@@ -280,11 +280,11 @@ Some access should end on a date: a contractor's account, a temporary project, s
 
 The lab run showed a trap. Setting an end date of "2027-03-31" produced AccountExpirationDate 3/31/2027 12:00:00 AM: the account stops working at the start of March 31, not at the end of it. If the contract's last working day is March 31, the date to set is April 1. On the lab PC, whose clock was an hour behind the domain controller's, `net user sortiz /domain` showed the same moment as 3/30/2027 11:00:00 PM, so read end dates on the domain controller.
 
-For group access with an end date, the ticket records the date and a follow-up removes the membership. Lesson 10.8 covers the joiner, mover and leaver process that cleans up access when people change roles or leave.
+For group access with an end date, the ticket records the date and a follow-up removes the membership. *Identity lifecycle and workload identities* covers the joiner, mover and leaver process that cleans up access when people change roles or leave.
 
 ### Why it doesn't work yet
 
-After the technician adds Sam to the group, Sam often calls back: "still can't open it". Windows builds a person's access token, the list of groups Windows checks, when they sign in, and Lesson 7.2 explains tokens. A group added after sign-in isn't in the token until the next sign-in. The first fix to try is signing out and back in, not adding more access.
+After the technician adds Sam to the group, Sam often calls back: "still can't open it". Windows builds a person's access token, the list of groups Windows checks, when they sign in, and *Windows identity: users, SIDs and tokens* explains tokens. A group added after sign-in isn't in the token until the next sign-in. The first fix to try is signing out and back in, not adding more access.
 
 ### Worked example: Sam's Finance access, with an end date
 
@@ -394,7 +394,7 @@ If it differs: on a PC set to a language other than English, the messages are in
 
 Purpose: apply the verify-then-read order and the access rules.
 
-Do: for each ticket, write the first thing you do, the fix if any, and the category and severity from Lesson 0.1.
+Do: for each ticket, write the first thing you do, the fix if any, and the category and severity from [The help desk and the support ticket](lesson:help-desk-tickets).
 
 1. 08:30, phone: "This is Dan from Sales, I'm locked out again, third time this week." The directory lists Dan's desk number. The domain controller's 4740 events for Dan all show Caller Computer Name NS-PH-0221, which is Dan's company phone.
 2. 09:10, email from tnguyen: "Please add me to the HR-Payroll group, I'm helping with year end." No approval is attached.

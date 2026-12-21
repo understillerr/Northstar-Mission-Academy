@@ -66,7 +66,7 @@
     "AD CS and certificates": [
       {
         "type": "choice",
-        "prompt": "bad.crt and good.crt both verify against the CA. Why isn't a valid signature enough to trust the UPN in a certificate?",
+        "prompt": "The file `bad.crt` and good.crt both verify against the CA. Why isn't a valid signature enough to trust the UPN in a certificate?",
         "options": [
           "The UPN is outside the signed part of the certificate",
           "Signatures from an enterprise CA expire after one day",
@@ -132,7 +132,7 @@
           "The old-svc line",
           "The partner user's line",
           "The eu.ad.lab.test line",
-          "The jlee line"
+          "The `jlee` line"
         ],
         "answer": 3,
         "explanation": "Instead of no trust path it shows partner.example trusts ad.lab.test."
@@ -272,7 +272,7 @@
           "('Senior Analyst', 2), dc01's value"
         ],
         "answer": 3,
-        "explanation": "dc01's edit at 200 is now the later edit."
+        "explanation": "`dc01`'s edit at 200 is now the later edit."
       },
       {
         "type": "choice",
@@ -296,7 +296,7 @@
           "Neither, so the USNs don't move"
         ],
         "answer": 0,
-        "explanation": "dc02's local USN ends one higher than dc01's."
+        "explanation": "`dc02`'s local USN ends one higher than dc01's."
       }
     ],
     "Part 6: An exact tie": [
@@ -348,7 +348,7 @@
           "Nothing: web.crt has no SAN"
         ],
         "answer": 2,
-        "explanation": "The subject still says CN = jlee."
+        "explanation": "The subject still says CN = `jlee`."
       },
       {
         "type": "choice",
@@ -383,13 +383,13 @@
           "administrator@ad.lab.test",
           "administrator"
         ],
-        "explanation": "Copied from jlee's request."
+        "explanation": "Copied from `jlee`'s request."
       },
       {
         "type": "choice",
         "prompt": "Where did the SAN come from, though eku-only.ext named none?",
         "options": [
-          "jlee's request, copied by -copy_extensions copy",
+          "Jordan's request, copied by -copy_extensions copy",
           "The CA's own configuration file",
           "The directory entry for administrator",
           "openssl's default extension set"
@@ -407,7 +407,7 @@
           "It ignores the request and builds it from the directory"
         ],
         "answer": 3,
-        "explanation": "As from-directory.ext modelled."
+        "explanation": "As from-directory.ext modeled."
       }
     ],
     "Part 9: Read the real Windows side": [

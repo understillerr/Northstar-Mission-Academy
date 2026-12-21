@@ -1,6 +1,6 @@
 # Lesson 21.1: The browser security model
 
-Module 21: Web and API security · about 85 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -12,7 +12,7 @@ Neither site had a bug in its login or its encryption. The browser had a rule th
 
 - Recall requests, responses, headers and cookies from [HTTP and the web](../05_Core_network_services/05-03_http.md) (Lesson 5.3), including the `HttpOnly` attribute and why a session ID is as good as a password while it lasts.
 - Recall sessions from [Sessions and logout](../10_Identity_and_access/10-03_sessions.md) (Lesson 10.3) and session hijacking from [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. The three `sop_lab.py` runs in the first concept section also need Firefox ESR (Mozilla's Extended Support Release), geckodriver and Selenium, and Lessons 21.2 and 21.8 use mitmproxy and graphql-core. Install them once with the fences below. Tested on Kali Rolling with Firefox ESR 140.11 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Firefox ESR 153.6.0esr, Selenium 4.52.0, geckodriver 0.37.1 and Python 3.12.3.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. The three `sop_lab.py` runs in the first concept section also need Firefox ESR (Mozilla's Extended Support Release), geckodriver and Selenium, and *Using an intercepting proxy* and *API inventory and design* use mitmproxy and graphql-core. Install them once with the fences below. Tested on Kali Rolling with Firefox ESR 140.11 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Firefox ESR 153.6.0esr, Selenium 4.52.0, geckodriver 0.37.1 and Python 3.12.3.
 
 A word on the tools. Headless means Firefox runs without a window. Selenium is a Python library that drives a real browser from a script, and geckodriver is the small program that passes Selenium's commands on to Firefox. geckodriver 0.37.1 supports Firefox 115 ESR and later.
 
@@ -85,7 +85,7 @@ The Northstar API, dashboard, record and session cookie in this lesson are made 
 
 ### The problem
 
-The dashboard lives at one address and the record API at another. A dashboard script has to read records from the API with the researcher's session cookie. jdoe's first configuration made that work by copying whatever `Origin` the request carried into the response and allowing credentials. It works for the dashboard. The question is who else it works for.
+The dashboard lives at one address and the record API at another. A dashboard script has to read records from the API with the researcher's session cookie. Joe Doe's (`jdoe`) first configuration made that work by copying whatever `Origin` the request carried into the response and allowing credentials. It works for the dashboard. The question is who else it works for.
 
 ### Origins
 
@@ -271,7 +271,7 @@ Both pages got Firefox's generic `NetworkError`; neither script could read the r
 
 ### Worked example: two dangerous CORS configurations
 
-Now the two misconfigurations. `reflect-credentials` copies the request's `Origin` into `Access-Control-Allow-Origin` and adds `Access-Control-Allow-Credentials: true`, which was jdoe's draft. `star-credentials` sends `Access-Control-Allow-Origin: *` with credentials.
+Now the two misconfigurations. `reflect-credentials` copies the request's `Origin` into `Access-Control-Allow-Origin` and adds `Access-Control-Allow-Credentials: true`, which was Joe's draft. `star-credentials` sends `Access-Control-Allow-Origin: *` with credentials.
 
 **Linux**
 
@@ -280,7 +280,7 @@ Now the two misconfigurations. `reflect-credentials` copies the request's `Origi
 cd ~/m21lab/browser
 # Run jdoe's draft: the API copies any Origin back and allows credentials
 ~/m21-venv/bin/python3 sop_lab.py reflect-credentials
-# Run the "*" with credentials policy, which browsers refuse to honour
+# Run the "*" with credentials policy, which browsers refuse to honor
 ~/m21-venv/bin/python3 sop_lab.py star-credentials
 ```
 ```text
@@ -294,11 +294,11 @@ policy star-credentials    page http://127.0.0.1:21103  BLOCKED TypeError: Netwo
   API answered /api/records/7 for Origin http://127.0.0.1:21103 (cookie sent: yes)
 ```
 
-With the reflected origin, the page on 21103 read dana's record with her session, exactly like the dashboard. Reflecting the origin means every website on the internet is allowed, and with credentials allowed, every website reads as the signed-in user. This is Kettle's bitcoin exchange.
+With the reflected origin, the page on 21103 read Dana's (`dana`) record with her session, exactly like the dashboard. Reflecting the origin means every website on the internet is allowed, and with credentials allowed, every website reads as the signed-in user. This is Kettle's bitcoin exchange.
 
 The wildcard result is the opposite, and the reason matters. MDN states that a response to a credentialed request must not use `*` for `Access-Control-Allow-Origin`; it must name an explicit origin. Firefox refused both reads. That's the browser protecting you from a contradictory setting, and it's why developers who hit this error often "fix" it by reflecting the origin, which is worse. A wildcard without credentials is a different case: it's acceptable for genuinely public data, because no cookies are sent. It isn't safe on an internal API that only the office network can reach, because any website a user there visits could then read it through the user's browser.
 
-One caution about this lab. The three ports are different origins but the same site, so the session cookie, set with `SameSite=Lax`, went with every fetch. A page on a genuinely different site, like the lookalike, reads as the user only if the browser sends the session cookie cross-site: `SameSite=None` (which browsers accept only together with `Secure`, so over HTTPS), or no attribute in a browser that doesn't default to `Lax`. Browsers differ on that default, and Lesson 21.5 looks at it. Any page on the same site always gets it. `SameSite` narrows who can exploit a reflected origin; it doesn't fix it.
+One caution about this lab. The three ports are different origins but the same site, so the session cookie, set with `SameSite=Lax`, went with every fetch. A page on a genuinely different site, like the lookalike, reads as the user only if the browser sends the session cookie cross-site: `SameSite=None` (which browsers accept only together with `Secure`, so over HTTPS), or no attribute in a browser that doesn't default to `Lax`. Browsers differ on that default, and *CSRF and SSRF* looks at it. Any page on the same site always gets it. `SameSite` narrows who can exploit a reflected origin; it doesn't fix it.
 
 ### Worked example: allow one origin
 
@@ -328,14 +328,14 @@ The picture puts the four runs side by side: what each page could read, and what
 ### Check your understanding
 
 1. `https://portal.lab.test/a` and `https://portal.lab.test:443/b` share an origin, but `http://portal.lab.test/a` doesn't. Why does changing only the scheme change two parts of the origin?
-2. With no CORS headers, the API still answered the request from port 21103 with dana's cookie. What does that tell you about using the same-origin policy as a defense for actions that change data?
+2. With no CORS headers, the API still answered the request from port 21103 with Dana's cookie. What does that tell you about using the same-origin policy as a defense for actions that change data?
 3. Explain to a developer why Firefox refused the wildcard CORS response but accepted the reflected one, and which of the two is more dangerous.
 
 ## OWASP Top 10 as a map of this module
 
 ### The problem
 
-pwalsh wants to know whether the portal review covers "the usual web risks". A list of the most common risk categories gives a quick way to see what the review covers and what it leaves to other work, as long as nobody mistakes the list for a complete test plan.
+Pat Walsh (`pwalsh`) wants to know whether the portal review covers "the usual web risks". A list of the most common risk categories gives a quick way to see what the review covers and what it leaves to other work, as long as nobody mistakes the list for a complete test plan.
 
 ### What the list is
 
@@ -445,7 +445,7 @@ If it differs: `ModuleNotFoundError: No module named 'origins'` means you aren't
 
 **Part 2: Read the reflecting API's answer**
 
-Purpose: see jdoe's draft allow a lookalike origin by name, without a browser. This needs only Python, not Selenium.
+Purpose: see Joe's draft allow a lookalike origin by name, without a browser. This needs only Python, not Selenium.
 
 Do: start the API with the `reflect-credentials` policy in `serve` mode and send it a request that claims to come from the lookalike. `&` runs the servers in the background so the same terminal can send requests; they stop by themselves after 60 seconds. The `for` loop tries the API up to 50 times, 0.2 seconds apart, and stops (`break`) as soon as `curl` gets an answer. In the second `curl`, `-s` hides progress, `-m 5` gives up after 5 seconds, `-D -` prints the response headers, `-o /dev/null` throws the body away, and `-H` adds the `Origin` header; `grep -i '^access-control'` keeps only the CORS headers, in any letter case. `kill %1` stops background job 1, the servers. Which headers come back?
 
@@ -468,7 +468,7 @@ Access-Control-Allow-Origin: https://portal.lab.test.account-verify.example
 Access-Control-Allow-Credentials: true
 ```
 
-Expected: the two CORS headers shown above. Your shell may also print a job number and process ID when the servers start, and a `Terminated` line afterwards.
+Expected: the two CORS headers shown above. Your shell may also print a job number and process ID when the servers start, and a `Terminated` line afterward.
 
 If it differs: if nothing prints, the servers didn't start. `can't open file` means `sop_lab.py` is missing; rerun the first `sop_lab.py` block. A traceback ending in `Address already in use` means an earlier `serve` run still holds the ports; wait a minute for it to stop by itself and run the part again. If `kill %1` says there's no such job, you ran the lines in another terminal; the servers stop by themselves after 60 seconds. `--noproxy '*'` keeps curl away from any proxy set in your environment.
 
@@ -538,9 +538,9 @@ If it differs: if all ten lines print, the argument is missing; if nothing but t
 
 **Part 5: Write the CORS decision for the dashboard**
 
-Purpose: practise the analyst's decision, not only the tool. jdoe needs a short note saying exactly what the record API should allow.
+Purpose: practice the analyst's decision, not only the tool. Joe needs a short note saying exactly what the record API should allow.
 
-Do: in a text editor, write five to eight lines for jdoe. Name the exact origin or origins allowed, written out in full; say whether credentials are allowed and why; say where `Vary: Origin` goes; say why prefix or suffix matching and the `null` origin are refused; and say what the API must still check on every request.
+Do: in a text editor, write five to eight lines for Joe. Name the exact origin or origins allowed, written out in full; say whether credentials are allowed and why; say where `Vary: Origin` goes; say why prefix or suffix matching and the `null` origin are refused; and say what the API must still check on every request.
 
 Expected: a note a developer could put into the configuration without asking you a question. Compare it with the model answer under "Check your answers".
 
@@ -576,7 +576,7 @@ If it differs: if your note allows `*`, reflects the request's origin, or lists 
 1. The real run printed `('http', '127.0.0.1', 21101)`, `('http', '127.0.0.1', 21103)` and `('http', 'localhost', 21101)`. **Port and host are both part of the origin.** The first two differ by port. `localhost` and `127.0.0.1` reach the same server, but the browser compares names, not addresses, so they're different hosts and different origins.
 2. The real run printed `Access-Control-Allow-Origin: https://portal.lab.test.account-verify.example` and `Access-Control-Allow-Credentials: true`. **The API trusts whoever asks.** It allowed the lookalike by name, with credentials. Any page that receives the session cookie could read records as the signed-in user, as the page on port 21103 did; with `SameSite=None` (and `Secure`, over HTTPS) that is every website.
 3. The real run printed `Access-Control-Allow-Origin: http://127.0.0.1:21101`, `Access-Control-Allow-Credentials: true` and `Vary: Origin` under the dashboard, and only `Vary: Origin` under the lookalike and under `null`. **An exact match refuses lookalikes.** The lookalike starts with the dashboard's origin but isn't equal to it, and `null` isn't on the list. `Vary: Origin` comes back on every response, so a cache keeps the answers apart.
-4. The real run printed the A01 and A08 lines. **Lesson 21.6 spans two categories in this map.** Path traversal is mapped to A01 Broken Access Control and deserialization to A08 Software or Data Integrity Failures. The map doesn't place uploads; like the rest of the map, that's the course's choice, not OWASP's.
+4. The real run printed the A01 and A08 lines. ***Uploads, traversal and deserialization* spans two categories in this map.** Path traversal is mapped to A01 Broken Access Control and deserialization to A08 Software or Data Integrity Failures. The map doesn't place uploads; like the rest of the map, that's the course's choice, not OWASP's.
 5. **One exact origin, credentials on, nothing else.** A good note says: the record API allows exactly one origin, the dashboard's, written out in full (`http://127.0.0.1:21101` in the lab; in production the dashboard's own `https` origin and nothing else). Credentials are allowed, because the dashboard reads with the researcher's session cookie, so the API names the origin and never sends `*`. `Vary: Origin` goes on every response, allowed or not. The comparison is the whole string, because a prefix or suffix test accepts lookalikes such as `http://127.0.0.1:21101.account-verify.example`. `null` is refused, because any page can produce it from a sandboxed frame. And the API still checks the session and the user's right to each record, because CORS only limits what browsers let scripts read.
 
 ## Sources and further reading

@@ -1,6 +1,6 @@
 # Lesson 2.3: Processes, threads and memory
 
-Module 2: How computers work · about 70 minutes · status: published · facts checked 2026-10-29
+Module 2: How computers work · about 70 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -311,8 +311,9 @@ This exercise takes about 30 minutes. Use your WSL2 terminal, a Linux terminal i
 
 **Part 1: One program, two processes**
 
-- **Purpose:** See the difference between a program and a process, and read a PID, a parent and a state from `ps`.
-- **Do:** Start two runs of the same program and save each PID (in `A` and `B`), then list both. `-p $A,$B` selects two PIDs at once. `echo $$` prints the PID of the shell you are typing into.
+Purpose: See the difference between a program and a process, and read a PID, a parent and a state from `ps`.
+
+Do: Start two runs of the same program and save each PID (in `A` and `B`), then list both. `-p $A,$B` selects two PIDs at once. `echo $$` prints the PID of the shell you are typing into.
 
 **Linux**
 
@@ -331,14 +332,17 @@ ps -o pid,ppid,stat,etime,cmd -p $A,$B
 echo $$
 ```
 
-- **Expected:** Two rows with different PIDs, the same PPID, a STAT that starts with `S` and the same CMD. The number `echo $$` prints is the same as the PPID.
-- **If it differs:** If `ps` prints only its header line, the PIDs weren't saved: run the whole block again in the same window. If the PPID isn't the `echo $$` number, check that you typed every line in one terminal window.
+Expected: Two rows with different PIDs, the same PPID, a STAT that starts with `S` and the same CMD. The number `echo $$` prints is the same as the PPID.
+
+If it differs: If `ps` prints only its header line, the PIDs weren't saved: run the whole block again in the same window. If the PPID isn't the `echo $$` number, check that you typed every line in one terminal window.
+
 - **Write down:** Both PIDs, the PPID, and one sentence answering: how many programs and how many processes are involved?
 
 **Part 2: The status file and the two memory numbers**
 
-- **Purpose:** Read state, parent, thread count and memory use from `/proc`, and explain VmSize and VmRSS.
-- **Do:** Read the status file of the first `sleep`.
+Purpose: Read state, parent, thread count and memory use from `/proc`, and explain VmSize and VmRSS.
+
+Do: Read the status file of the first `sleep`.
 
 **Linux**
 
@@ -347,14 +351,17 @@ echo $$
 grep -E "^(Name|State|PPid|Threads|VmSize|VmRSS)" /proc/$A/status
 ```
 
-- **Expected:** Six lines. Name is `sleep`, State is `S (sleeping)`, PPid matches Part 1, Threads is 1, and VmRSS is smaller than VmSize.
-- **If it differs:** An error saying the file doesn't exist means the process has ended (`sleep 900` lasts 15 minutes) or `$A` is empty. Run the Part 1 block again, then this command.
+Expected: Six lines. Name is `sleep`, State is `S (sleeping)`, PPid matches Part 1, Threads is 1, and VmRSS is smaller than VmSize.
+
+If it differs: An error saying the file doesn't exist means the process has ended (`sleep 900` lasts 15 minutes) or `$A` is empty. Run the Part 1 block again, then this command.
+
 - **Write down:** VmSize, VmRSS and one sentence explaining why they differ.
 
 **Part 3: Several threads in one process**
 
-- **Purpose:** See that threads live inside one process and share its PID.
-- **Do:** Start one Python process that creates three extra threads and then waits. `sleep 1` gives it a second to start before you look. In the `ps` command, the `nlwp` column is the number of threads and `comm` is the program's name.
+Purpose: See that threads live inside one process and share its PID.
+
+Do: Start one Python process that creates three extra threads and then waits. `sleep 1` gives it a second to start before you look. In the `ps` command, the `nlwp` column is the number of threads and `comm` is the program's name.
 
 **Linux**
 
@@ -374,14 +381,17 @@ grep -E "^(Pid|Threads)" /proc/$T/status
 ps -o pid,nlwp,stat,comm -p $T
 ```
 
-- **Expected:** One PID. The Threads line and the NLWP column show the same number, and it is more than 1. STAT starts with `S` and has an `l` after it.
-- **If it differs:** If Threads is 1, the process hadn't finished starting: run the `grep` and `ps` lines again. If you get an error saying the file doesn't exist, the Python command failed: check the quotes and the four-space indents, then run the block again.
+Expected: One PID. The Threads line and the NLWP column show the same number, and it is more than 1. STAT starts with `S` and has an `l` after it.
+
+If it differs: If Threads is 1, the process hadn't finished starting: run the `grep` and `ps` lines again. If you get an error saying the file doesn't exist, the Python command failed: check the quotes and the four-space indents, then run the block again.
+
 - **Write down:** The PID, the thread count, and one sentence on where that count comes from.
 
 **Part 4: A memory map**
 
-- **Purpose:** Read a memory map and pick out code, heap and stack.
-- **Do:** Start a plain Python process, save its PID in `M`, wait a second, then print the map lines that are executable or that name the heap or the stack.
+Purpose: Read a memory map and pick out code, heap and stack.
+
+Do: Start a plain Python process, save its PID in `M`, wait a second, then print the map lines that are executable or that name the heap or the stack.
 
 **Linux**
 
@@ -396,14 +406,17 @@ sleep 1
 grep -E 'heap|stack|r-xp' /proc/$M/maps
 ```
 
-- **Expected:** Several lines marked `r-xp`, one line ending in `[heap]` and one ending in `[stack]`.
-- **If it differs:** No output or an error means the process isn't running: run the block again. The number of `r-xp` lines can differ between systems; that is fine.
+Expected: Several lines marked `r-xp`, one line ending in `[heap]` and one ending in `[stack]`.
+
+If it differs: No output or an error means the process isn't running: run the block again. The number of `r-xp` lines can differ between systems; that is fine.
+
 - **Write down:** Which `r-xp` line is the Python program's own code, which belong to shared libraries, and how you can tell. Then the permissions of the heap and the stack, and what the missing `x` means.
 
 **Part 5: ASLR**
 
-- **Purpose:** See address space layout randomization and find the setting that controls it.
-- **Do:** Print the stack line of three separate `grep` processes, then the kernel's ASLR setting.
+Purpose: See address space layout randomization and find the setting that controls it.
+
+Do: Print the stack line of three separate `grep` processes, then the kernel's ASLR setting.
 
 **Linux**
 
@@ -418,24 +431,31 @@ grep "\[stack\]" /proc/self/maps
 cat /proc/sys/kernel/randomize_va_space
 ```
 
-- **Expected:** Three lines whose address ranges all differ, then the number `2`.
-- **If it differs:** If the three ranges are identical and the last line is `0`, ASLR is switched off on that system, which can happen in some browser terminals. Write that down and don't try to change it: the setting belongs to the administrator.
+Expected: Three lines whose address ranges all differ, then the number `2`.
+
+If it differs: If the three ranges are identical and the last line is `0`, ASLR is switched off on that system, which can happen in some browser terminals. Write that down and don't try to change it: the setting belongs to the administrator.
+
 - **Write down:** Whether the addresses matched, the setting's value, and one sentence on why this makes some attacks harder.
 
 **Part 6: Stack or heap?**
 
-- **Purpose:** Practise describing how the stack and the heap are used and what goes wrong when a program misuses them. There are no commands in this part.
-- **Do:** For each case, write which region is involved, what the bug is called, and what the danger is.
-  - Case A: a function has a local variable with room for 16 characters, and the program copies 40 characters of user input into it.
-  - Case B: a program asks for memory to hold a downloaded file, gives that memory back, and later writes to it again.
-  - Case C: a service's VmRSS climbs every hour for days and never falls.
-- **Expected:** Three short answers, each naming a region, a bug and a consequence.
-- **If it differs:** If you can't name a bug, reread "The stack" and "The heap" above, then try again before you look at the answers.
+Purpose: Practice describing how the stack and the heap are used and what goes wrong when a program misuses them. There are no commands in this part.
+
+Do: For each case, write which region is involved, what the bug is called, and what the danger is.
+
+- Case A: a function has a local variable with room for 16 characters, and the program copies 40 characters of user input into it.
+- Case B: a program asks for memory to hold a downloaded file, gives that memory back, and later writes to it again.
+- Case C: a service's VmRSS climbs every hour for days and never falls.
+
+Expected: Three short answers, each naming a region, a bug and a consequence.
+
+If it differs: If you can't name a bug, reread "The stack" and "The heap" above, then try again before you look at the answers.
 
 **Part 7: Clean up**
 
-- **Purpose:** Stop the four waiting processes you started and confirm they are gone.
-- **Do:** `kill` asks a process to stop. The second command lists whichever of the four still exist.
+Purpose: Stop the four waiting processes you started and confirm they are gone.
+
+Do: `kill` asks a process to stop. The second command lists whichever of the four still exist.
 
 **Linux**
 
@@ -446,8 +466,9 @@ kill $A $B $T $M
 ps -p $A,$B,$T,$M
 ```
 
-- **Expected:** The shell reports that each job has ended, and `ps` prints only its header line.
-- **If it differs:** If `ps` still shows a row, run `kill` followed by the PID in that row, then run `ps` again. A message that there is no such process just means that one had already finished.
+Expected: The shell reports that each job has ended, and `ps` prints only its header line.
+
+If it differs: If `ps` still shows a row, run `kill` followed by the PID in that row, then run `ps` again. A message that there is no such process just means that one had already finished.
 
 The files `demo.py` and `lazy.py` from the worked examples are small and harmless; Module 3 shows how to delete files.
 

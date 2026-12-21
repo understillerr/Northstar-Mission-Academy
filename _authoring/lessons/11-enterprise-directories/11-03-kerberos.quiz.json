@@ -4,9 +4,9 @@
     "DNS, time and Kerberos": [
       {
         "type": "choice",
-        "prompt": "jlee's TGT holds jlee's group list. Why can't jlee edit it to add Domain Admins?",
+        "prompt": "Jordan's (`jlee`) TGT holds `jlee`'s group list. Why can't `jlee` edit it to add Domain Admins?",
         "options": [
-          "It's signed with jlee's own key, which jlee can't use",
+          "It's signed with `jlee`'s own key, which `jlee` can't use",
           "It's sealed with the krbtgt key, which only the KDC has",
           "The group list is stored on the DC, not in the TGT",
           "The TGT is only ever kept in the KDC's memory"
@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "A laptop's clock is 9 minutes slow. jlee can log on with cached credentials but opens no share. Why?",
+        "prompt": "A laptop's clock is 9 minutes slow. Jordan (`jlee`) can log on with cached credentials but opens no share. Why?",
         "options": [
           "The skew is over the 5-minute default, so the KDC rejects its requests",
           "Cached credentials expire after 9 minutes off the network",
@@ -28,15 +28,15 @@
       },
       {
         "type": "choice",
-        "prompt": "The KDC issued jlee a SQL service ticket without checking jlee may use SQL. Where is that decided?",
+        "prompt": "The KDC issued `jlee` a SQL service ticket without checking `jlee` may use SQL. Where is that decided?",
         "options": [
-          "On the KDC, when jlee next asks for a TGT",
+          "On the KDC, when `jlee` next asks for a TGT",
           "On the SQL service, against its own logins and permissions",
           "On the domain controller's DNS server",
-          "On jlee's own workstation, before it connects"
+          "On `jlee`'s own workstation, before it connects"
         ],
         "answer": 1,
-        "explanation": "The ticket only says who jlee is and which groups they're in."
+        "explanation": "The ticket only says who `jlee` is and which groups they're in."
       },
       {
         "type": "fill",
@@ -63,7 +63,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why does stealing jlee's NT hash give the same NTLM access as stealing the password?",
+        "prompt": "Why does stealing `jlee`'s NT hash give the same NTLM access as stealing the password?",
         "options": [
           "NTLM's response is computed from the NT hash, not the password",
           "The NT hash can be reversed into the password in seconds",
@@ -133,7 +133,7 @@
           "NTLM audit logs, or klist showing no ticket for it"
         ],
         "answer": 3,
-        "explanation": "klist lists only Kerberos tickets."
+        "explanation": "The command `klist` lists only Kerberos tickets."
       }
     ]
   },
@@ -146,11 +146,11 @@
           "4",
           "four"
         ],
-        "explanation": "kdc.py, md4.py, ntlm.py and negotiate.py."
+        "explanation": "The script `kdc.py`, md4.py, ntlm.py and negotiate.py."
       },
       {
         "type": "choice",
-        "prompt": "ls: cannot access names a missing script. What do you do?",
+        "prompt": "`ls: cannot access` names a missing script. What do you do?",
         "options": [
           "Copy it from another lesson folder with cp",
           "Rerun the block from its worked example that creates it",
@@ -176,7 +176,7 @@
         "prompt": "Which key opens the TGT?",
         "options": [
           "The krbtgt key",
-          "jlee's own key",
+          "Jordan's own key",
           "The TGT session key",
           "svc-sql's key"
         ],
@@ -189,7 +189,7 @@
         "options": [
           "The krbtgt key",
           "svc-sql's key",
-          "jlee's own key",
+          "Jordan's own key",
           "The TGT session key"
         ],
         "answer": 1,
@@ -197,15 +197,15 @@
       },
       {
         "type": "choice",
-        "prompt": "How does jlee get each session key without opening any ticket?",
+        "prompt": "How does `jlee` get each session key without opening any ticket?",
         "options": [
           "By decrypting the TGT with its own password",
           "By asking svc-sql for it over the network",
           "It is printed in plain text inside the ticket",
-          "From a reply sealed with a key jlee already has"
+          "From a reply sealed with a key `jlee` already has"
         ],
         "answer": 3,
-        "explanation": "That is why jlee can use tickets but can't read or edit them."
+        "explanation": "That is why `jlee` can use tickets but can't read or edit them."
       },
       {
         "type": "choice",
@@ -214,7 +214,7 @@
           "You aren't in ~/m11lab/kerberos",
           "python3-cryptography is missing",
           "kdc.py has no __main__ block",
-          "The KDC model rejected jlee"
+          "The KDC model rejected `jlee`"
         ],
         "answer": 0,
         "explanation": "A missing cryptography package gives No module named 'cryptography' instead."
@@ -387,7 +387,7 @@
           "The intranet site"
         ],
         "answer": 0,
-        "explanation": "fs01, the intranet site and fs02 all use Kerberos now."
+        "explanation": "The host `fs01`, the intranet site and fs02 all use Kerberos now."
       },
       {
         "type": "choice",
@@ -411,7 +411,7 @@
           "svc-sql"
         ],
         "answer": 0,
-        "explanation": "svc-web-old was removed from it."
+        "explanation": "`svc-web-old` was removed from it."
       }
     ],
     "Part 7: Read the real Windows side": [
@@ -446,7 +446,7 @@
           "-S",
           "setspn -S"
         ],
-        "explanation": "setspn -X reports the duplicate."
+        "explanation": "The command `setspn -X` reports the duplicate."
       },
       {
         "type": "choice",

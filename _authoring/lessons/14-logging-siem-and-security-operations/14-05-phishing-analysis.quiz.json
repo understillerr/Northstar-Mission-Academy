@@ -40,7 +40,7 @@
       },
       {
         "type": "choice",
-        "prompt": "pwalsh's Kestrel invoice passes SPF, DKIM and DMARC. Does that make it safe?",
+        "prompt": "Pat's (`pwalsh`) Kestrel invoice passes SPF, DKIM and DMARC. Does that make it safe?",
         "options": [
           "Yes: all three passing means the sender is trusted",
           "Yes, as long as the attachment is a real PDF",
@@ -48,7 +48,7 @@
           "No: DMARC passing is a sign of a lookalike domain"
         ],
         "answer": 2,
-        "explanation": "Lesson 12.1's business email compromise used a real vendor relationship. Confirm through a known contact."
+        "explanation": "The lesson \"Social engineering and phishing\"'s business email compromise used a real vendor relationship. Confirm through a known contact."
       },
       {
         "type": "choice",
@@ -90,7 +90,7 @@
         "options": [
           "Confirm KLS-2291 with Kestrel through a contact on file, and the bank details",
           "Detonate the PDF in a sandbox before anything else",
-          "Ask pwalsh to forward the invoice to the SOC",
+          "Ask `pwalsh` to forward the invoice to the SOC",
           "Nothing: three passing checks prove it's genuine"
         ],
         "answer": 0,
@@ -106,7 +106,7 @@
           "Malicious, since it asks for a payment"
         ],
         "answer": 2,
-        "explanation": "And thank pwalsh for checking."
+        "explanation": "And thank `pwalsh` for checking."
       }
     ],
     "Part 2: Defang an address by hand": [
@@ -229,7 +229,7 @@
           "To defang its addresses a second time"
         ],
         "answer": 0,
-        "explanation": "Lesson 8.6. A real gateway uses a full URL parser, not a short regex."
+        "explanation": "The lesson \"Writing reliable tools\". A real gateway uses a full URL parser, not a short regex."
       }
     ],
     "Part 5: Scope a campaign whose Message-IDs differ": [
@@ -243,7 +243,7 @@
           "The sender used a new address each time"
         ],
         "answer": 2,
-        "explanation": "The Message-ID search finds only jdoe."
+        "explanation": "The Message-ID search finds only `jdoe`."
       },
       {
         "type": "fill",
@@ -252,11 +252,11 @@
           "4",
           "four"
         ],
-        "explanation": "jdoe, mpatel and pwalsh delivered; lab-bench quarantined."
+        "explanation": "Joe (`jdoe`), `mpatel` and `pwalsh` delivered; lab-bench quarantined."
       },
       {
         "type": "choice",
-        "prompt": "What do pwalsh's proxy lines show?",
+        "prompt": "What do `pwalsh`'s proxy lines show?",
         "options": [
           "A GET at 10:17:12 and no POST after it: no sign she submitted",
           "A POST of credentials at 10:17:12",
@@ -282,7 +282,7 @@
     "Part 6: Write the alert note and one tuning change": [
       {
         "type": "choice",
-        "prompt": "Which detail in the note makes mpatel's case urgent?",
+        "prompt": "Which detail in the note makes `mpatel`'s case urgent?",
         "options": [
           "A visit at 08:43:51 with no POST after it",
           "A POST at 08:44:19 after the visit: likely credential submission",
@@ -307,7 +307,7 @@
       {
         "type": "self",
         "prompt": "Write your alert note and tuning change.",
-        "expected": "Phish report from dana, 08:41. Malicious (true positive), P1. Spoofed Northstar IT, link to portal.lab.test[.]account-verify[.]example, macro attachment. Delivered to 5 mailboxes. mpatel visited 08:43:51 and POSTed 08:44:19. Actions: escalated to Tier 2 (owner named), mpatel's password reset and sessions revoked, message purged, domain, host and hash blocked. Next check: mpatel's sign-ins since 08:44. Tuning: DMARC toward p=reject, owned by the email team.",
+        "expected": "Phish report from `dana`, 08:41. Malicious (true positive), P1. Spoofed Northstar IT, link to portal.lab.test[.]account-verify[.]example, macro attachment. Delivered to 5 mailboxes. Maya (`mpatel`) visited 08:43:51 and POSTed 08:44:19. Actions: escalated to Tier 2 (owner named), `mpatel`'s password reset and sessions revoked, message purged, domain, host and hash blocked. Next check: `mpatel`'s sign-ins since 08:44. Tuning: DMARC toward p=reject, owned by the email team.",
         "explanation": "Not scored. Someone on the next shift should be able to act on it without asking you."
       }
     ],

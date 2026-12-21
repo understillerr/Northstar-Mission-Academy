@@ -12,7 +12,7 @@
           "No route to host"
         ],
         "answer": 0,
-        "explanation": "raw(7): a raw socket needs CAP_NET_RAW; without it the call fails with EPERM."
+        "explanation": "`raw(7)`: a raw socket needs CAP_NET_RAW; without it the call fails with EPERM."
       },
       {
         "type": "choice",
@@ -24,7 +24,7 @@
           "The Ethernet frame and header"
         ],
         "answer": 1,
-        "explanation": "raw(7): for receiving, the IP header is always included."
+        "explanation": "`raw(7)`: for receiving, the IP header is always included."
       },
       {
         "type": "choice",
@@ -48,7 +48,7 @@
           "-w"
         ],
         "answer": 3,
-        "explanation": "ss(8): -w, --raw, display RAW sockets."
+        "explanation": "`ss(8)`: -w, --raw, display RAW sockets."
       },
       {
         "type": "fill",
@@ -57,7 +57,7 @@
           "!",
           ">"
         ],
-        "explanation": "struct's help: '!' is the same as '>', big-endian."
+        "explanation": "`struct`'s help: '!' is the same as '>', big-endian."
       }
     ],
     "UDP host discovery": [
@@ -107,7 +107,7 @@
           "3"
         ],
         "answer": 3,
-        "explanation": "arp(7): mcast_solicit defaults to 3; 37 x 3 + 2 = 113."
+        "explanation": "`arp(7)`: mcast_solicit defaults to 3; 37 x 3 + 2 = 113."
       },
       {
         "type": "fill",
@@ -130,7 +130,7 @@
           "A random high port"
         ],
         "answer": 0,
-        "explanation": "ls(TCP): sport 20 (ftp_data), dport 80, window 8192."
+        "explanation": "`ls(TCP)`: sport 20 (ftp_data), dport 80, window 8192."
       },
       {
         "type": "choice",
@@ -166,7 +166,7 @@
           "rdpcap"
         ],
         "answer": 3,
-        "explanation": "rdpcap reads; wrpcap writes; sr1 sends and waits for one answer."
+        "explanation": "`rdpcap` reads; wrpcap writes; sr1 sends and waits for one answer."
       },
       {
         "type": "fill",
@@ -175,7 +175,7 @@
           "psrc",
           "ARP.psrc"
         ],
-        "explanation": "psrc is the sender address and hwsrc the sender MAC; the detector pairs them."
+        "explanation": "`psrc` is the sender address and hwsrc the sender MAC; the detector pairs them."
       }
     ]
   },
@@ -196,12 +196,12 @@
         "explanation": "Defaults are a fingerprint, not the only mark."
       }
     ],
-    "Part 3: Lesson 22.17's own capture": [
+    "Part 3: the ARP lesson's own capture": [
       {
         "type": "self",
-        "prompt": "What would arpconflict.py print for Lesson 22.17's capture?",
+        "prompt": "What would arpconflict.py print for the lesson \"ARP conflicts and what a defender sees\"'s capture?",
         "expected": "A conflict for 10.66.40.1 with 40:01, 40:02 and 40:66 in order, and 40:66 claiming 10.66.40.66 and 10.66.40.1.",
-        "explanation": "Worked out from the lines Lesson 22.17 printed."
+        "explanation": "Worked out from the lines the lesson \"ARP conflicts and what a defender sees\" printed."
       }
     ]
   }

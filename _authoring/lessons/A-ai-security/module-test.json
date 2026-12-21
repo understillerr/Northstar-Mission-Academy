@@ -141,7 +141,7 @@
         "It goes to a second person, who confirms the field"
       ],
       "answer": 0,
-      "explanation": "additionalProperties: false rejects any field the schema does not list.",
+      "explanation": "`additionalProperties`: false rejects any field the schema does not list.",
       "lesson": "ai-agents"
     },
     {
@@ -167,7 +167,7 @@
         "It is added to the kill switch's list of attacks"
       ],
       "answer": 0,
-      "explanation": "That is the regression test from Lesson 8.6.",
+      "explanation": "That is the regression test from the lesson \"Writing reliable tools\".",
       "lesson": "ai-evaluation"
     },
     {

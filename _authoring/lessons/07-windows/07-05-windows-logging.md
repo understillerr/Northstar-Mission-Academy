@@ -676,9 +676,9 @@ This exercise takes about 60 minutes if you do every part. Parts 1 and 2 run in 
 
 **Part 1: list your logs and their limits**
 
-**Purpose.** Name the main logs and see how much history each one can hold.
+Purpose: name the main logs and see how much history each one can hold.
 
-**Do.** In a normal PowerShell window, run:
+Do: in a normal PowerShell window, run:
 
 **Windows PowerShell**
 
@@ -695,15 +695,15 @@ Application                                        20971520       27943 Circular
 Microsoft-Windows-PowerShell/Operational           15728640       25388 Circular
 ```
 
-**Expected.** Three rows, one per log. Compare `MaximumSizeInBytes` and `LogMode` with the test machine's table in Logs, channels and providers (20971520 bytes for System and Application, 15728640 for the PowerShell log, all `Circular`). Write each size down in MB: divide by 1048576.
+Expected: three rows, one per log. Compare `MaximumSizeInBytes` and `LogMode` with the test machine's table in Logs, channels and providers (20971520 bytes for System and Application, 15728640 for the PowerShell log, all `Circular`). Write each size down in MB: divide by 1048576.
 
-**If it differs.** A bigger size or a different `LogMode` usually means someone configured the PC on purpose, often an employer. That's a real finding, not a mistake. An error that names one log usually means a typo in its name or a missing pair of quotes.
+If it differs: a bigger size or a different `LogMode` usually means someone configured the PC on purpose, often an employer. That's a real finding, not a mistake. An error that names one log usually means a typo in its name or a missing pair of quotes.
 
 **Part 2: find service installs with a filter**
 
-**Purpose.** Practise `-FilterHashtable`, `-MaxEvents` and reading one field of an event, on a log that a normal window can read.
+Purpose: practice `-FilterHashtable`, `-MaxEvents` and reading one field of an event, on a log that a normal window can read.
 
-**Do.** In the same normal window, run:
+Do: in the same normal window, run:
 
 **Windows PowerShell**
 
@@ -714,15 +714,15 @@ Get-WinEvent -FilterHashtable @{LogName="System"; Id=7045} -MaxEvents 5 | Select
 
 Every event carries its data fields in a list called `Properties`. `[0]` picks the first item (counting starts at 0) and `.Value` is its content. For 7045 the first field is the service name the event displays, so the calculated property `Service` shows just that, without printing account names. `-MaxEvents 5` keeps only the five newest matches.
 
-**Expected.** Up to five rows, newest first, each with a time and a service name. On the course's Windows 11 Pro 26H2 test VM, the System log held eleven 7045 events from the previous 30 days, because updates and drivers install services too. Most of what you see will be normal.
+Expected: up to five rows, newest first, each with a time and a service name. On the course's Windows 11 Pro 26H2 test VM, the System log held eleven 7045 events from the previous 30 days, because updates and drivers install services too. Most of what you see will be normal.
 
-**If it differs.** `No events were found that match the specified selection criteria.` is a real answer here, because a normal window can read the System log: no service installs are left in it. If a name means nothing to you, look it up before you call it suspicious, and remember that a search for a service's short name can miss it.
+If it differs: `No events were found that match the specified selection criteria.` is a real answer here, because a normal window can read the System log: no service installs are left in it. If a name means nothing to you, look it up before you call it suspicious, and remember that a search for a service's short name can miss it.
 
 **Part 3: check your audit policy and Security log**
 
-**Purpose.** Find out what your PC would record, and how far back it can look.
+Purpose: find out what your PC would record, and how far back it can look.
 
-**Do.** Open PowerShell with **Run as administrator**. These two commands only read:
+Do: open PowerShell with **Run as administrator**. These two commands only read:
 
 **Windows PowerShell**
 
@@ -771,29 +771,29 @@ Name Count
 
 The part in braces, `{ $_.Properties[8].Value }`, is a script block that runs once for each event. `$_` is the event being handled, and the ninth data field of a 4624 is its logon type, so `Group-Object` piles the events up by logon type. `Name` is the logon type number and `Count` is how many of the 50 had it.
 
-**Expected.** `Process Creation` shows `No Auditing` unless someone changed it. The Security log shows its size and `Circular`, as on the test machine, unless someone changed it. The logon-type table shows one or more rows whose numbers you can name from the logon-type table in this lesson. On the clean test VM, 42 of the 50 were type 5 (Service) and 8 were type 2 (Interactive). On a PC that has been running for a while, all 50 can be type 5: the course's own PC showed a single row, `5 50`, on November 20, 2026.
+Expected: `Process Creation` shows `No Auditing` unless someone changed it. The Security log shows its size and `Circular`, as on the test machine, unless someone changed it. The logon-type table shows one or more rows whose numbers you can name from the logon-type table in this lesson. On the clean test VM, 42 of the 50 were type 5 (Service) and 8 were type 2 (Interactive). On a PC that has been running for a while, all 50 can be type 5: the course's own PC showed a single row, `5 50`, on November 20, 2026.
 
-**If it differs.** If `auditpol` prints an error instead of a table, or the Security log query finds no events, your window isn't elevated. On a managed work PC, the employer may already audit process creation and use a bigger log, which is normal, and you may not be allowed an Administrator window at all: answer from the lesson's outputs instead. If Windows is set to a language other than English, the category names are translated, so `auditpol /get /category:*` (all categories) is the way to find the Detailed Tracking lines. Windows 11 Home has `auditpol` and `Get-WinEvent` too, but no Local Group Policy Editor, which is one reason this lesson uses `auditpol` and the registry.
+If it differs: if `auditpol` prints an error instead of a table, or the Security log query finds no events, your window isn't elevated. On a managed work PC, the employer may already audit process creation and use a bigger log, which is normal, and you may not be allowed an Administrator window at all: answer from the lesson's outputs instead. If Windows is set to a language other than English, the category names are translated, so `auditpol /get /category:*` (all categories) is the way to find the Detailed Tracking lines. Windows 11 Home has `auditpol` and `Get-WinEvent` too, but no Local Group Policy Editor, which is one reason this lesson uses `auditpol` and the registry.
 
 **Part 4: build the timeline (no computer needed)**
 
-**Purpose.** Turn separate events into one story, using logon IDs, accounts and time.
+Purpose: turn separate events into one story, using logon IDs, accounts and time.
 
-**Do.** Using only the events shown in this lesson, write a table with one row per event: time in UTC, event ID, log, account, and one sentence of meaning. Include the events in "Worked example: the mystery account's story" (their times are UTC-07:00, so add 7 hours), the 4688, and the Sysmon Event ID 1 for `whoami`. The lesson doesn't show the 4688's time, so write "not shown" and place it by its logon ID. Then answer:
+Do: using only the events shown in this lesson, write a table with one row per event: time in UTC, event ID, log, account, and one sentence of meaning. Include the events in "Worked example: the mystery account's story" (their times are UTC-07:00, so add 7 hours), the 4688, and the Sysmon Event ID 1 for `whoami`. The lesson doesn't show the 4688's time, so write "not shown" and place it by its logon ID. Then answer:
 
 1. Which single field links the 4720, 4732, 4688 and 4726 events to one administrator session?
 2. Which event in the timeline would you alert on first in a real environment, and why?
 3. The successful 4624 is logon type 3. Write one sentence that would mislead a manager about it, then rewrite it accurately.
 
-**Expected.** Eight rows (ten if you give each 4625 its own row), running from 18:31:14 UTC to 18:32:34 UTC, with the Sysmon row at 18:31:46 UTC.
+Expected: eight rows (ten if you give each 4625 its own row), running from 18:31:14 UTC to 18:32:34 UTC, with the Sysmon row at 18:31:46 UTC.
 
-**If it differs.** If your times aren't in the 18:00 hour, recheck the conversion: UTC-07:00 means local time is 7 hours behind UTC, so you add 7. If you put an account name on the 7045 row, look again: LocalSystem is the account the service would run as, and the event doesn't say who installed it.
+If it differs: if your times aren't in the 18:00 hour, recheck the conversion: UTC-07:00 means local time is 7 hours behind UTC, so you add 7. If you put an account name on the 7045 row, look again: LocalSystem is the account the service would run as, and the event doesn't say who installed it.
 
 **Part 5: turn on process auditing and prove it works (optional)**
 
-**Purpose.** Practise the whole change, test and restore cycle with `auditpol`.
+Purpose: practice the whole change, test and restore cycle with `auditpol`.
 
-**Do.** On your own PC or a Windows VM only, in an Administrator window, make and confirm a restore point, then run the three commands under "Before you change anything" in Event logs and auditing (make the folder, back up the policy, turn on Process Creation). Then, in the same window, save the time and start a harmless test process:
+Do: on your own PC or a Windows VM only, in an Administrator window, make and confirm a restore point, then run the three commands under "Before you change anything" in Event logs and auditing (make the folder, back up the policy, turn on Process Creation). Then, in the same window, save the time and start a harmless test process:
 
 **Windows PowerShell**
 
@@ -827,15 +827,15 @@ Property :
 
 The sixth data field of a 4688, `Properties[5]`, is the new process's full path. `-like` compares text with a pattern in which `*` matches anything, so this keeps only events for programs named `cmd.exe`. Finally, run the `auditpol /restore` command from the same section, then `auditpol /get /category:"Detailed Tracking"` again.
 
-**Expected.** A `Count` of at least 1. After the restore, the Process Creation line reads exactly as it did in Part 3.
+Expected: a `Count` of at least 1. After the restore, the Process Creation line reads exactly as it did in Part 3.
 
-**If it differs.** A count of 0 means either Process Creation isn't `Success` (run the `auditpol /get` command to check) or `$start` is empty because you used a different window; variables disappear when a window closes. If you don't have a PC or VM you're allowed to change, skip this part and read the lesson's 4688 instead.
+If it differs: a count of 0 means either Process Creation isn't `Success` (run the `auditpol /get` command to check) or `$start` is empty because you used a different window; variables disappear when a window closes. If you don't have a PC or VM you're allowed to change, skip this part and read the lesson's 4688 instead.
 
 **Part 6: test an include-only Sysmon configuration (optional)**
 
-**Purpose.** Prove a configuration records what it should and skips what it shouldn't.
+Purpose: prove a configuration records what it should and skips what it shouldn't.
 
-**Do.** On your own PC or a Windows VM only, follow the Sysmon section: download, check that the signature is `Valid` and the signer is Microsoft, save the XML file and install it. Then run three test commands in the same Administrator window:
+Do: on your own PC or a Windows VM only, follow the Sysmon section: download, check that the signature is `Valid` and the signer is Microsoft, save the XML file and install it. Then run three test commands in the same Administrator window:
 
 **Windows PowerShell**
 
@@ -855,9 +855,9 @@ unrelated command
 
 `| Out-Null` throws away what `whoami` prints, so your user name doesn't appear on screen; Sysmon still sees `whoami.exe` start. Now run the counting command from "Worked example: testing the configuration". It counts every event the Sysmon log holds, so on a machine that has run Sysmon before, older events are counted too: on the course's Windows 11 lab VM, which had run Sysmon in an earlier lab, it showed 2,117 Event ID 1s. In that case, count only this test's events with a start time, as in Part 5: run `$s6 = Get-Date` before the three test commands, then count with `Get-WinEvent -FilterHashtable @{LogName="Microsoft-Windows-Sysmon/Operational"; StartTime=$s6} | Group-Object Id | Select-Object Name, Count`. On that VM it printed two Event ID 1s and four Event ID 5s; the Event ID 4 and 16 come from the install, before `$s6`. Then uninstall Sysmon and delete the leftover file as that section shows.
 
-**Expected.** Two Event ID 1s (the marker command and `whoami`) and none for the unrelated command, plus an Event ID 4, an Event ID 16 and some Event ID 5s, as in the lab. After the uninstall, `Get-Service Sysmon64` finds nothing.
+Expected: two Event ID 1s (the marker command and `whoami`) and none for the unrelated command, plus an Event ID 4, an Event ID 16 and some Event ID 5s, as in the lab. After the uninstall, `Get-Service Sysmon64` finds nothing.
 
-**If it differs.** More than two Event ID 1s: something else matched a rule; `Sysmon64.exe -c` prints the rules Sysmon is really using. None: the install didn't finish or your XML differs from the lesson's, so read the install output again for `Configuration file validated.` If a third-party antivirus warns about or blocks Sysmon's driver, don't add an exclusion to get past it; use the lesson's captured outputs instead. If you'd rather use the built-in Sysmon, check `Get-Service sysmon*` first and never run both.
+If it differs: more than two Event ID 1s: something else matched a rule; `Sysmon64.exe -c` prints the rules Sysmon is really using. None: the install didn't finish or your XML differs from the lesson's, so read the install output again for `Configuration file validated.` If a third-party antivirus warns about or blocks Sysmon's driver, don't add an exclusion to get past it; use the lesson's captured outputs instead. If you'd rather use the built-in Sysmon, check `Get-Service sysmon*` first and never run both.
 
 ## Summary
 

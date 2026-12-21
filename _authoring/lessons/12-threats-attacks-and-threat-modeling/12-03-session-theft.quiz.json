@@ -4,7 +4,7 @@
     "Session and token theft": [
       {
         "type": "choice",
-        "prompt": "The portal requires a passkey at login. Why doesn't that protect dana once an infostealer copies her session cookie?",
+        "prompt": "The portal requires a passkey at login. Why doesn't that protect `dana` once an infostealer copies her session cookie?",
         "options": [
           "The infostealer also copies the passkey's private key from her browser",
           "The passkey protects only the login; the cookie proves she is logged in on every request",
@@ -119,7 +119,7 @@
         "options": [
           "It only presented the existing session: token replay",
           "It logged in with a stolen password and code",
-          "It was dana's phone on the hotspot",
+          "It was `dana`'s phone on the hotspot",
           "It was a second login with MFA turned off"
         ],
         "answer": 0,
@@ -172,17 +172,17 @@
         "type": "choice",
         "prompt": "Which session do you treat as stolen?",
         "options": [
-          "jlee's s-7e15",
-          "dana's s-52d0",
+          "Jordan's s-7e15",
+          "Dana's s-52d0",
           "Both of them",
           "Neither of them"
         ],
         "answer": 0,
-        "explanation": "dana's change matches her hotspot story; jlee's has sensitive actions from outside."
+        "explanation": "Dana's (`dana`) change matches her hotspot story; `jlee`'s has sensitive actions from outside."
       },
       {
         "type": "choice",
-        "prompt": "What gives jlee's session away?",
+        "prompt": "What gives `jlee`'s session away?",
         "options": [
           "A change of browser agent part-way through the session",
           "A new outside address together with an export and the admin page",
@@ -194,7 +194,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which outside address did jlee's session move to?",
+        "prompt": "Which outside address did `jlee`'s session move to?",
         "options": [
           "203.0.113.80",
           "10.20.30.31",
@@ -207,14 +207,14 @@
       {
         "type": "self",
         "prompt": "Write the first three things you'd do about it.",
-        "expected": "Revoke all of jlee's sessions and require sign-in again with phishing-resistant MFA; check their device for an infostealer; review what the export took and whether anything changed on the admin page.",
+        "expected": "Revoke all of `jlee`'s sessions and require sign-in again with phishing-resistant MFA; check their device for an infostealer; review what the export took and whether anything changed on the admin page.",
         "explanation": "Not scored. Compare with answer 3."
       }
     ],
     "Part 4: A sharper filter": [
       {
         "type": "choice",
-        "prompt": "Why isn't dana's 08:41 hotspot request flagged?",
+        "prompt": "Why isn't `dana`'s 08:41 hotspot request flagged?",
         "options": [
           "Its path isn't sensitive",
           "It came from the login address",

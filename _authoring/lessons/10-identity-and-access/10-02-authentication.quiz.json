@@ -110,7 +110,7 @@
       },
       {
         "type": "fill",
-        "prompt": "What is jlee's current code?",
+        "prompt": "What is `jlee`'s current code?",
         "accepted": [
           "545464",
           "jlee's current code: 545464"
@@ -123,7 +123,7 @@
         "options": [
           "At the totp.py file's name and its folder",
           "At your Python version, which must be 3.12",
-          "At jlee's secret, which needs to be longer",
+          "At `jlee`'s secret, which needs to be longer",
           "At hotp, especially >Q, 0x0F and 0x7FFFFFFF"
         ],
         "answer": 3,
@@ -141,7 +141,7 @@
           "10 and 15"
         ],
         "answer": 0,
-        "explanation": "now is 20 seconds into its window."
+        "explanation": "`now` is 20 seconds into its window."
       },
       {
         "type": "fill",
@@ -268,11 +268,11 @@
           "The secret JBSWY3DPEHPK3PXP is no longer valid"
         ],
         "answer": 1,
-        "explanation": "now+9 is 545464, the same as Part 2's offset 9."
+        "explanation": "`now+9` is 545464, the same as Part 2's offset 9."
       },
       {
         "type": "choice",
-        "prompt": "oathtool: command not found. What do you do?",
+        "prompt": "`oathtool`: command not found. What do you do?",
         "options": [
           "Run windows.py again with the -N option added",
           "Copy oathtool from the worked example's folder",
@@ -318,7 +318,7 @@
           "The challenge alone identifies the user"
         ],
         "answer": 0,
-        "explanation": "jlee's public key fails on the try passkey's signature."
+        "explanation": "Jordan's (`jlee`) public key fails on the try passkey's signature."
       },
       {
         "type": "choice",

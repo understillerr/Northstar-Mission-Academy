@@ -516,7 +516,7 @@ The proxy relayed 1679 bytes from the clients and printed none of them as `SECRE
 
 ### Check your understanding
 
-4. What does `shutdown(SHUT_WR)` tell the other end, and what can still happen on the connection afterwards?
+4. What does `shutdown(SHUT_WR)` tell the other end, and what can still happen on the connection afterward?
 5. The echo server's log named 10.66.50.30 for the proxied message. How would an investigator find the real client?
 6. A relay carried a TLS 1.3 conversation without its key. Name one thing it could read, and one it couldn't.
 
@@ -524,7 +524,7 @@ The proxy relayed 1679 bytes from the clients and printed none of them as `SECRE
 
 ### The problem
 
-Lesson 22.2 ran Nmap's connect scan. Underneath, a connect scanner is the TCP client from the first section in a loop. What does a scan look like on the target, in a capture and in the logs of the services it touches, and what can the target do about it?
+[Reconnaissance and enumeration](22-02_recon.md) (Lesson 22.2) ran Nmap's connect scan. Underneath, a connect scanner is the TCP client from the first section in a loop. What does a scan look like on the target, in a capture and in the logs of the services it touches, and what can the target do about it?
 
 ### Open, closed and filtered
 
@@ -762,7 +762,7 @@ Nothing the lab added is left.
 
 **Reading filtered as closed.** Closed means the host answered with a reset; filtered means nothing answered. After the table, the same ports went from closed to filtered: the service didn't change, the firewall did.
 
-**Scanning without a pause, or past the scope.** A scanner without a delay floods the target and every log on the way. Point it only at addresses written in your scope, as Lesson 22.1 requires.
+**Scanning without a pause, or past the scope.** A scanner without a delay floods the target and every log on the way. Point it only at addresses written in your scope, as [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1) requires.
 
 ## Try it
 
@@ -851,7 +851,7 @@ Sources and facts checked as of December 8, 2026.
 - [RFC 6066, TLS extensions](https://www.rfc-editor.org/rfc/rfc6066.html) (read December 21, 2026): the `server_name` extension in the ClientHello.
 - [RFC 9293, TCP](https://www.rfc-editor.org/rfc/rfc9293.html) (read December 21, 2026): a reset in reply to a segment for a connection that doesn't exist.
 - The course's own runs, December 8, 2026: every output in this lesson, including the TLS server's alert to the scanner, the 1,024 resets, the knockers set and the two detector limits, is what the blocks showed, not a statement from the sources above.
-- Lessons 4.4, 4.6, 6.1, 8.9, 9.4, 9.5, 22.1, 22.2, 22.15 and 22.17 of this course.
+- [TCP, UDP and ports](../04_How_data_moves/04-04_tcp-udp.md) (Lesson 4.4), [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6), [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1), [Python in depth: building a tested tool](../08_Scripting_automation_and_version_control/08-09_python-depth.md) (Lesson 8.9), [Certificates and PKI](../09_Cryptography_and_PKI/09-04_pki.md) (Lesson 9.4), [TLS](../09_Cryptography_and_PKI/09-05_tls.md) (Lesson 9.5), [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1), [Reconnaissance and enumeration](22-02_recon.md) (Lesson 22.2), [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15) and [ARP conflicts and what a defender sees](22-17_arp-conflicts-and-what-a-defender-sees.md) (Lesson 22.17) of this course.
 
 ---
 

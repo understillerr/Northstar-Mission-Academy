@@ -8,7 +8,7 @@ concepts:
   - TTPs, campaigns and ATT&CK
   - Injection, authorization and supply-chain attacks
 minutes: 105
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -20,7 +20,7 @@ In March 2023, security companies noticed that the desktop phone app from 3CX, u
 
 An incident like that involves dozens of steps across two companies and months of time. Responders, threat-intelligence teams and detection engineers all need to describe those steps in the same words, compare them with other incidents, and ask "where could we have seen this?" That's what attack frameworks are for. This lesson covers the two you'll use most: the Cyber Kill Chain, which describes an attack as a sequence of stages, and MITRE ATT&CK, the detailed, shared catalog of attacker behavior that much of the industry uses to label alerts, reports and detections. You'll query the real ATT&CK data yourself.
 
-This lesson discusses attack techniques only to classify and detect them. Its hands-on parts use MITRE's public data and the supplied Northstar timeline from earlier lessons. Whatever you practice later, use only your own lab or supplied data, never a system you don't own; authorization is taught in Lesson 22.1.
+This lesson discusses attack techniques only to classify and detect them. Its hands-on parts use MITRE's public data and the supplied Northstar timeline from earlier lessons. Whatever you practice later, use only your own lab or supplied data, never a system you don't own; authorization is taught in [Rules of engagement and safety](lesson:rules-of-engagement).
 
 ## Before you start
 
@@ -75,13 +75,13 @@ Lay out the Northstar intrusion from this module's earlier lessons against the s
 | --- | --- | --- | --- |
 | Reconnaissance | Usernames gathered; `k.ito` and `r.diaz` came from someone else's breach list | Not visible to Northstar | Nothing directly; reduce what's public |
 | Weaponization | A leaked username and password list | Not visible | Breached-password checks make the list useless |
-| Delivery | Stuffing attempts against portal SSH | `auth.log` (Lesson 12.2) | Key-only SSH; no password logins |
-| Exploitation | jlee's reused password works; push bombing gets MFA | `auth.log`, IdP sign-in log | Phishing-resistant MFA; number matching |
+| Delivery | Stuffing attempts against portal SSH | `auth.log` ([Credential attacks](lesson:credential-attacks)) | Key-only SSH; no password logins |
+| Exploitation | `jlee`'s reused password works; push bombing gets MFA | `auth.log`, IdP sign-in log | Phishing-resistant MFA; number matching |
 | Installation | Foothold on workstation `10.20.30.17` | EDR, process logs | Application control |
 | Command and control | `fs01` beacons to `203.0.113.15` | Firewall connection log (12.6) | Egress filtering |
 | Actions on objectives | Fan-out, 1.87 GB upload, shadow copies deleted, encryption | Connection log, process logs (12.5, 12.6) | Segmentation, offline backups, isolation |
 
-In the table, EDR is endpoint detection and response: software on each computer that records process, file and network activity and raises alerts; later modules cover it. Three things stand out. Two phases happened entirely outside Northstar's view, which is normal: you rarely see recon or weaponization. The first detection opportunity was at delivery, in an `auth.log` that already showed brute force and a spray 17 to 37 minutes before jlee's password worked, and more than 13 hours before the push-bombing approval. And the most effective break was cheap and early: turning off SSH password logins would have ended the whole chain at delivery. Notice also how badly "installation" fits a credential attack; ATT&CK will describe it better.
+In the table, EDR is endpoint detection and response: software on each computer that records process, file and network activity and raises alerts; later modules cover it. Three things stand out. Two phases happened entirely outside Northstar's view, which is normal: you rarely see recon or weaponization. The first detection opportunity was at delivery, in an `auth.log` that already showed brute force and a spray 17 to 37 minutes before Jordan Lee's (`jlee`) password worked, and more than 13 hours before the push-bombing approval. And the most effective break was cheap and early: turning off SSH password logins would have ended the whole chain at delivery. Notice also how badly "installation" fits a credential attack; ATT&CK will describe it better.
 
 ### Check your understanding
 
@@ -303,7 +303,7 @@ Three pieces of `campaign.jq` are new. `--arg id C0057` sets the jq variable `$i
 
 ### Check your understanding
 
-4. Classify each as tactic, technique, sub-technique or procedure: (a) Lateral Movement; (b) `T1021.006` Windows Remote Management; (c) "connected from 10.20.30.17 to 10.20.40.31 with WinRM using jlee's account at 02:41"; (d) Remote Services.
+4. Classify each as tactic, technique, sub-technique or procedure: (a) Lateral Movement; (b) `T1021.006` Windows Remote Management; (c) "connected from 10.20.30.17 to 10.20.40.31 with WinRM using `jlee`'s account at 02:41"; (d) Remote Services.
 5. Why are detections built on techniques more durable than detections built on attacker IP addresses?
 6. A colleague reads the mapped timeline's empty Discovery and Privilege Escalation rows as "those never happened." Explain what the analyst should conclude instead.
 
@@ -352,10 +352,10 @@ T1199 Trusted Relationship [initial-access]
 
 All three are Initial Access: they're ways in, not things done once inside. Supply Chain Compromise has three sub-techniques. The 3CX campaign used the second, twice: first the trading software's supply chain, then 3CX's.
 
-Now reason through a Northstar case. The portal's export page checks that a user is logged in, but not that they're a member of the project in the URL. Dana notices that jlee's account exported `tundra`, a project jlee isn't on.
+Now reason through a Northstar case. The portal's export page checks that a user is logged in, but not that they're a member of the project in the URL. Dana notices that `jlee`'s account exported `tundra`, a project Jordan isn't on.
 
 - **What it is:** an authorization bypass. Authentication worked perfectly; the missing check was authorization.
-- **Where it sits:** if the attacker was using jlee's stolen password, as earlier in this module, the login itself is Valid Accounts (T1078). The flaw is a weakness in an internet-facing application, so an outsider who used it to get in would be doing Exploit Public-Facing Application (T1190). The export is Collection, most specifically Data from Information Repositories (T1213). In the kill chain, it's exploitation followed directly by actions on objectives, with no installation or C2 needed.
+- **Where it sits:** if the attacker was using Jordan's stolen password, as earlier in this module, the login itself is Valid Accounts (T1078). The flaw is a weakness in an internet-facing application, so an outsider who used it to get in would be doing Exploit Public-Facing Application (T1190). The export is Collection, most specifically Data from Information Repositories (T1213). In the kill chain, it's exploitation followed directly by actions on objectives, with no installation or C2 needed.
 - **How it was seen:** in the portal's own application log, comparing who exported what with project membership, just like the insider review in [Insiders and third parties](lesson:insider-threats). No network or endpoint tool would have noticed.
 - **What fixes it:** an authorization check on every object request, written once in shared code and tested with a "wrong user" test case.
 
@@ -382,8 +382,9 @@ This exercise takes about 35 minutes and has five parts. Stand in `~/m12lab/atta
 
 **Part 1: Summarize a second campaign.**
 
-- **Purpose:** read a campaign summary you haven't seen before: what it was, when, who, and which tactics.
-- **Do:** run `campaign.jq` for campaign C0024.
+Purpose: read a campaign summary you haven't seen before: what it was, when, who, and which tactics.
+
+Do: run `campaign.jq` for campaign C0024.
 
 **Linux**
 
@@ -394,13 +395,15 @@ cd ~/m12lab/attack-frameworks
 jq -r --arg id C0024 -f campaign.jq enterprise-attack.json
 ```
 
-- **Expected:** the same kinds of line as for C0057: a one-sentence description, first and last seen months, the attributed group, a technique count and one line per tactic. What is it, when was it active, who is it attributed to, and which two tactics have the most techniques? The tactic lines are sorted by name, so read the numbers, not the order.
-- **If it differs:** no output means no campaign matched: check you typed `C0024` with a capital C and zeros. `Could not open campaign.jq` means you're in the wrong folder or skipped the third worked example. A data release newer than 20.0 may give slightly different counts.
+Expected: the same kinds of line as for C0057: a one-sentence description, first and last seen months, the attributed group, a technique count and one line per tactic. What is it, when was it active, who is it attributed to, and which two tactics have the most techniques? The tactic lines are sorted by name, so read the numbers, not the order.
+
+If it differs: no output means no campaign matched: check you typed `C0024` with a capital C and zeros. `Could not open campaign.jq` means you're in the wrong folder or skipped the third worked example. A data release newer than 20.0 may give slightly different counts.
 
 **Part 2: Map a new event.**
 
-- **Purpose:** add an event to the timeline and let ATT&CK name it, the way you'd extend a real incident timeline.
-- **Do:** the first command adds one event from [Credential attacks](lesson:credential-attacks), mchen's help-desk reset, to the end of the array (in jq, `+` joins two arrays) and saves the result as a new file. The second maps it and keeps the last two lines.
+Purpose: add an event to the timeline and let ATT&CK name it, the way you'd extend a real incident timeline.
+
+Do: the first command adds one event from [Credential attacks](lesson:credential-attacks), Mei Chen's (`mchen`) help-desk reset, to the end of the array (in jq, `+` joins two arrays) and saves the result as a new file. The second maps it and keeps the last two lines.
 
 **Linux**
 
@@ -413,13 +416,15 @@ jq '. + [{"time":"2026-11-04T14:09:27Z","what":"new authenticator added to mchen
 jq -r -f map.jq timeline2.json enterprise-attack.json | tail -2
 ```
 
-- **Expected:** two lines: the encryption event, then the new event with its technique name and tactics. What is the technique's name, and which tactics does it serve?
-- **If it differs:** `NOT FOUND` means the ID is mistyped (a dot, then three digits). If `jq` reports an error about `timeline.json`, re-run the timeline block from the second worked example.
+Expected: two lines: the encryption event, then the new event with its technique name and tactics. What is the technique's name, and which tactics does it serve?
+
+If it differs: `NOT FOUND` means the ID is mistyped (a dot, then three digits). If `jq` reports an error about `timeline.json`, re-run the timeline block from the second worked example.
 
 **Part 3: Look up Valid Accounts.**
 
-- **Purpose:** see one technique that serves several tactics, which changes where in an attack you look for it.
-- **Do:** this is the lookup from the third worked example, run for the single ID T1078.
+Purpose: see one technique that serves several tactics, which changes where in an attack you look for it.
+
+Do: this is the lookup from the third worked example, run for the single ID T1078.
 
 **Linux**
 
@@ -430,20 +435,25 @@ cd ~/m12lab/attack-frameworks
 jq -r --arg t T1078 '.objects[]|select(.type=="attack-pattern" and .external_references[0].external_id==$t and (.revoked|not))|"\($t) \(.name) [\(.kill_chain_phases|map(.phase_name)|join(", "))]"' enterprise-attack.json
 ```
 
-- **Expected:** one line starting `T1078 Valid Accounts`, with its tactics' short names in brackets. Which tactics does Valid Accounts serve, and why can one technique serve several?
-- **If it differs:** no line means no technique matched: check the ID. A different set of tactics means a different data release; compare with the T1078 page listed under Sources.
+Expected: one line starting `T1078 Valid Accounts`, with its tactics' short names in brackets. Which tactics does Valid Accounts serve, and why can one technique serve several?
+
+If it differs: no line means no technique matched: check the ID. A different set of tactics means a different data release; compare with the T1078 page listed under Sources.
 
 **Part 4: An insider on the kill chain.**
 
-- **Purpose:** test where the kill chain fits poorly.
-- **Do:** without running anything, place each Northstar event from [Insiders and third parties](lesson:insider-threats) on the kill chain: tkaur's mass downloads and her upload to personal storage. Which phases does an insider skip, and why?
-- **Expected:** a phase for each event and one sentence of reasoning.
-- **If it differs:** if you put an event under installation or command and control, ask what was installed and what outside channel an attacker controlled. For tkaur, nothing was.
+Purpose: test where the kill chain fits poorly.
+
+Do: without running anything, place each Northstar event from [Insiders and third parties](lesson:insider-threats) on the kill chain: tkaur's mass downloads and her upload to personal storage. Which phases does an insider skip, and why?
+
+Expected: a phase for each event and one sentence of reasoning.
+
+If it differs: if you put an event under installation or command and control, ask what was installed and what outside channel an attacker controlled. For tkaur, nothing was.
 
 **Part 5: Decide which detection to build first.**
 
-- **Purpose:** make the defender's decision: given what you already detect, which gap do you close first, from which log, and what do you do when it fires?
-- **Do:** the file below records the three detections Northstar had, as made-up notes keyed by technique ID. The command prints each timeline event with its detection, or `NO DETECTION`; as in `map.jq`, `input` reads the second file and `//` supplies the text when there's no match.
+Purpose: make the defender's decision: given what you already detect, which gap do you close first, from which log, and what do you do when it fires?
+
+Do: the file below records the three detections Northstar had, as made-up notes keyed by technique ID. The command prints each timeline event with its detection, or `NO DETECTION`; as in `map.jq`, `input` reads the second file and `//` supplies the text when there's no match.
 
 **Linux**
 
@@ -462,8 +472,9 @@ EOF
 jq -r '(input) as $cov | .[] | "\(.time[5:16])  \(.technique|.+" "*(10-length)) \($cov[.technique] // "NO DETECTION")"' timeline.json coverage.json
 ```
 
-- **Expected:** eight lines in timeline order: three with a detection note and five with `NO DETECTION`. Pick the one uncovered event you'd build a detection for first. Say which log would show it, what the rule would look for, and the first response step when it fires.
-- **If it differs:** keep `timeline.json` first on the command line; if the two files are swapped, `jq` stops with an error. If `timeline.json` is missing, re-run the second worked example's timeline block (it needs no internet).
+Expected: eight lines in timeline order: three with a detection note and five with `NO DETECTION`. Pick the one uncovered event you'd build a detection for first. Say which log would show it, what the rule would look for, and the first response step when it fires.
+
+If it differs: keep `timeline.json` first on the command line; if the two files are swapped, `jq` stops with an error. If `timeline.json` is missing, re-run the second worked example's timeline block (it needs no internet).
 
 ## Summary
 
@@ -519,7 +530,7 @@ jq -r '(input) as $cov | .[] | "\(.time[5:16])  \(.technique|.+" "*(10-length)) 
     11-04T03:03  T1486      EDR: one process rewriting many files in a short time
     ```
 
-    Several choices are defensible; the strongest is **T1621, the push approval at 22:53**. It's the earliest uncovered event and the last point before the attacker had working access. The IdP sign-in log shows it: a run of push prompts for one account, denied or ignored, then an approval (here, the seventh). A rule could fire when one user gets, say, five or more push prompts within an hour, especially when one is then approved; ATT&CK's detection strategy DET0160 collects analytics for this technique. First response: revoke jlee's sessions, reset the password and confirm with jlee out of band; longer term, number matching or phishing-resistant MFA. A reasonable second choice is T1048.002, one large upload to a new outside address in the firewall connection log, but by then the data has already left.
+    Several choices are defensible; the strongest is **T1621, the push approval at 22:53**. It's the earliest uncovered event and the last point before the attacker had working access. The IdP sign-in log shows it: a run of push prompts for one account, denied or ignored, then an approval (here, the seventh). A rule could fire when one user gets, say, five or more push prompts within an hour, especially when one is then approved; ATT&CK's detection strategy DET0160 collects analytics for this technique. First response: revoke Jordan's sessions, reset the password and confirm with Jordan out of band; longer term, number matching or phishing-resistant MFA. A reasonable second choice is T1048.002, one large upload to a new outside address in the firewall connection log, but by then the data has already left.
 
 ## Sources and further reading
 

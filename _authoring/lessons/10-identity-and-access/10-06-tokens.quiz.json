@@ -146,8 +146,8 @@
         "type": "choice",
         "prompt": "What does the decoded first part show?",
         "options": [
-          "{\"alg\": \"HS256\", \"typ\": \"JWT\"}",
-          "{\"sub\": \"jlee\", \"iss\": \"id.lab.test\"}",
+          "`{\"alg\": \"HS256\", \"typ\": \"JWT\"}`",
+          "`{\"sub\": \"jlee\", \"iss\": \"id.lab.test\"}`",
           "The signature bytes in hex",
           "An error: the part is encrypted"
         ],
@@ -177,7 +177,7 @@
       },
       {
         "type": "choice",
-        "prompt": "basenc reports invalid input. What do you check?",
+        "prompt": "The command `basenc` reports invalid input. What do you check?",
         "options": [
           "The padding loop's % 4 and -ne 0",
           "That jwt_demo.py matches the example",
@@ -237,9 +237,9 @@
         "type": "choice",
         "prompt": "What do the two verifications print?",
         "options": [
-          "bad signature, then valid: jlee",
-          "valid: jlee, then bad signature",
-          "valid: jlee on both lines",
+          "bad signature, then valid: `jlee`",
+          "valid: `jlee`, then bad signature",
+          "valid: `jlee` on both lines",
           "bad signature on both lines"
         ],
         "answer": 1,
@@ -271,7 +271,7 @@
       },
       {
         "type": "choice",
-        "prompt": "bad signature appears on both lines. What fixes it?",
+        "prompt": "`bad signature` appears on both lines. What fixes it?",
         "options": [
           "Add -rawin to every openssl pkeyutl line",
           "Generate other.key with RSA instead of Ed25519",
@@ -279,7 +279,7 @@
           "Rerun python3 eddsa_jwt.py so issuer.pub matches issuer.key"
         ],
         "answer": 3,
-        "explanation": "issuer.pub doesn't match issuer.key."
+        "explanation": "The file `issuer.pub` doesn't match issuer.key."
       },
       {
         "type": "self",
@@ -311,7 +311,7 @@
           "Denied both times"
         ],
         "answer": 2,
-        "explanation": "exp is the first second the token is dead, not the last it lives."
+        "explanation": "`exp` is the first second the token is dead, not the last it lives."
       },
       {
         "type": "choice",

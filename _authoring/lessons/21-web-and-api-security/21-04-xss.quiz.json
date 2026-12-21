@@ -24,7 +24,7 @@
           "The naive filter only runs on the notes page"
         ],
         "answer": 1,
-        "explanation": "onerror became a real attribute; no < or > was needed."
+        "explanation": "`onerror` became a real attribute; no < or > was needed."
       },
       {
         "type": "choice",
@@ -88,7 +88,7 @@
           "Only &"
         ],
         "answer": 2,
-        "explanation": "quote=True adds the quotes."
+        "explanation": "`quote=True` adds the quotes."
       }
     ],
     "Part 2: Read the CSP header yourself": [
@@ -137,7 +137,7 @@
           "The note was saved after encoding"
         ],
         "answer": 1,
-        "explanation": "pkill -f notes_app.py and rerun."
+        "explanation": "Run `pkill -f notes_app.py` and rerun."
       }
     ],
     "Part 4: Decide whether the naive filter is acceptable on the notes page": [

@@ -217,7 +217,7 @@ ip netns exec ws openssl s_client -connect 10.20.40.10:8443 < /dev/null 2>/dev/n
 SH
 ```
 
-A few lines in that block are new. `cat > svc-lab.sh <<'SH'` is a here-document: everything up to the line `SH` is written into the file, and the quotes around `SH` stop the shell from changing anything inside it. The `openssl req` line makes the certificate. `-x509` makes a finished, self-signed certificate instead of a request to a certificate authority, `-newkey ec` with `ec_paramgen_curve:P-256` makes a new elliptic-curve key, `-nodes` leaves that key without a passphrase, `-days 30` sets how long the certificate is valid, and `-subj` and `-addext` set the names it claims. Module 9 explains certificates properly.
+The here-document and the loops are from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). The `openssl req` line is new: it makes the certificate. `-x509` makes a finished, self-signed certificate instead of a request to a certificate authority, `-newkey ec` with `ec_paramgen_curve:P-256` makes a new elliptic-curve key, `-nodes` leaves that key without a passphrase, `-days 30` sets how long the certificate is valid, and `-subj` and `-addext` set the names it claims. Module 9 explains certificates properly.
 
 Inside the script, each listener line starts a program in `srv` and ends with `&`, which runs it in the background so the script can carry on:
 
@@ -407,7 +407,7 @@ If it differs: if you named an object outside `system`, go back to the decoding 
 
 **Part 2: judge three SNMP setups.**
 
-Purpose: practise why community strings are weak and what SNMPv3 changes.
+Purpose: practice why community strings are weak and what SNMPv3 changes.
 
 Do: for each device, write what an attacker who captures one SNMP request on the network learns, and one fix. Then rank the three from weakest to strongest.
 
@@ -421,7 +421,7 @@ If it differs: if (b) came out much stronger than (a), reread the last sentence 
 
 **Part 3: identify services from supplied evidence.**
 
-Purpose: practise default ports, and identifying a service from evidence instead of its port number.
+Purpose: practice default ports, and identifying a service from evidence instead of its port number.
 
 Do: for each item, write the most likely service, your confidence (high, medium or low), the service's default port and whether this port matches it, and one more piece of evidence you'd want.
 

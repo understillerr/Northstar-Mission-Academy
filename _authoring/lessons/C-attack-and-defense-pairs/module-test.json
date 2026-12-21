@@ -3,10 +3,10 @@
  "questions": [
   {
    "type": "choice",
-   "prompt": "In Lesson C.1's run, the AppLocker policy blocked schtasks.exe for jlee. What still created a scheduled task as jlee afterwards?",
+   "prompt": "In the lesson \"Persistence with scheduled tasks\"'s run, the AppLocker policy blocked schtasks.exe for `jlee`. What still created a scheduled task as `jlee` afterward?",
    "options": [
     "The SysWOW64 copy of schtasks.exe, which the policy had missed",
-    "Register-ScheduledTask, asking for a task under jlee's own account",
+    "Register-ScheduledTask, asking for a task under `jlee`'s own account",
     "Atomic test 4, which asks for the Administrators group",
     "The same atomic test 2, run a second time from cmd.exe"
    ],
@@ -16,7 +16,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.1's run, the first search for event 4698 after the task was created returned 0. Why?",
+   "prompt": "In the lesson \"Persistence with scheduled tasks\"'s run, the first search for event 4698 after the task was created returned 0. Why?",
    "options": [
     "Sysmon's configuration filtered the event out",
     "4698 is written only on domain controllers",
@@ -29,7 +29,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.2, jlee ran the T1490 tests without administrator rights and both failed. What did the RULE3 detection do with those attempts?",
+   "prompt": "In the lesson \"Ransomware precursors: inhibiting recovery\", `jlee` ran the T1490 tests without administrator rights and both failed. What did the RULE3 detection do with those attempts?",
    "options": [
     "It matched them: Sysmon logs a process when it starts, and the Medium integrity level marked them as unelevated",
     "It ignored them, because a command that fails writes no Sysmon event",
@@ -42,7 +42,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.2, why did the atomic test's own way of creating a shadow copy fail on the Windows 11 VM?",
+   "prompt": "In the lesson \"Ransomware precursors: inhibiting recovery\", why did the atomic test's own way of creating a shadow copy fail on the Windows 11 VM?",
    "options": [
     "Defender blocked vssadmin.exe before it could run",
     "Windows 11's vssadmin has no create command, so the lab used WMI instead",
@@ -55,7 +55,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.3, attempt 3 (administrator, cmd.exe, Defender on) printed Access is denied. What showed that Defender refused it, not LSA protection?",
+   "prompt": "In the lesson \"Credential dumping from LSASS\", attempt 3 (administrator, cmd.exe, Defender on) printed Access is denied. What showed that Defender refused it, not LSA protection?",
    "options": [
     "RunAsPPL read 0 at that moment, so LSA protection was off",
     "Sysmon held no Event ID 1 for rundll32.exe: the process never started",
@@ -63,12 +63,12 @@
     "Sysmon Event ID 10 showed rundll32.exe with mask 0x1fffff"
    ],
    "answer": 1,
-   "explanation": "rundll32 never started, so the refusal came before LSASS was asked for anything. With real-time protection off, rundll32 did start (Event ID 1) and LSA protection refused it silently.",
+   "explanation": "The command `rundll32` never started, so the refusal came before LSASS was asked for anything. With real-time protection off, rundll32 did start (Event ID 1) and LSA protection refused it silently.",
    "lesson": "credential-dumping-from-lsass"
   },
   {
    "type": "choice",
-   "prompt": "Lesson C.3's Find-LsassRead keeps a handle only if bit 0x10 of its access mask is set. Which of these masks from the run does it keep?",
+   "prompt": "The lesson \"Credential dumping from LSASS\"'s Find-LsassRead keeps a handle only if bit 0x10 of its access mask is set. Which of these masks from the run does it keep?",
    "options": [
     "0x1000",
     "0x1400",
@@ -81,7 +81,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.4, jlee's ticket cache held one RC4-HMAC ticket among AES-256 ones. Whose ticket was it, and why?",
+   "prompt": "In the lesson \"Kerberoasting end to end\", `jlee`'s ticket cache held one RC4-HMAC ticket among AES-256 ones. Whose ticket was it, and why?",
    "options": [
     "krbtgt's, because every domain's krbtgt account uses RC4",
     "svc-web's, because any account with an HTTP SPN gets RC4",
@@ -94,7 +94,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.4, after the SPN was removed, jlee's direct request for it failed. Failure auditing was then turned on and the request repeated. What did the lab find?",
+   "prompt": "In the lesson \"Kerberoasting end to end\", after the SPN was removed, `jlee`'s direct request for it failed. Failure auditing was then turned on and the request repeated. What did the lab find?",
    "options": [
     "A 4769 with failure code 0x7, once failure auditing was on",
     "No Security event either time; a capture showed error code 7",
@@ -107,7 +107,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.5 the staged zip was 15,703 bytes and the receiver saved 20,980 bytes. Where did the extra bytes come from?",
+   "prompt": "In the lesson \"Data staging and exfiltration\" the staged zip was 15,703 bytes and the receiver saved 20,980 bytes. Where did the extra bytes come from?",
    "options": [
     "Each block was sent as Base64 text: 4 characters for every 3 bytes",
     "The receiver also saved the HTTP headers of each request",
@@ -120,7 +120,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.5, after the default-deny outbound policy, where was the evidence of the second transfer attempt?",
+   "prompt": "In the lesson \"Data staging and exfiltration\", after the default-deny outbound policy, where was the evidence of the second transfer attempt?",
    "options": [
     "In Zeek's http.log, as 16 POSTs with an error status",
     "On the receiver, as 16 refused connections",
@@ -133,7 +133,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.6 every beacon query reached the attacker's name server from 192.168.56.10. What does the attacker learn about the infected workstation's address?",
+   "prompt": "In the lesson \"Command and control beaconing over DNS\" every beacon query reached the attacker's name server from 192.168.56.10. What does the attacker learn about the infected workstation's address?",
    "options": [
     "Nothing: every query arrives from the resolver's address",
     "That it is 192.168.56.10, the address in each packet",
@@ -146,7 +146,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.6, after the DENY policy on DC01, what did the workstation's queries get, and did the beacon detector still flag the client?",
+   "prompt": "In the lesson \"Command and control beaconing over DNS\", after the DENY policy on DC01, what did the workstation's queries get, and did the beacon detector still flag the client?",
    "options": [
     "No answer at all, and the detector went quiet",
     "SERVFAIL as before, and the detector went quiet",
@@ -159,7 +159,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.7 the first WinRM control returned no error and the attack still worked. Why?",
+   "prompt": "In the lesson \"Lateral movement with remote services\" the first WinRM control returned no error and the attack still worked. Why?",
    "options": [
     "The network was on the Public profile, where a second WinRM rule applied",
     "A firewall rule change needs a restart before it applies",
@@ -172,12 +172,12 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.7, which event on the workstation states the move most directly, and what does it record?",
+   "prompt": "In the lesson \"Lateral movement with remote services\", which event on the workstation states the move most directly, and what does it record?",
    "options": [
     "5140: the share name and the client's address",
     "4672: the sensitive privileges given to the new logon",
     "4624: a type 3 logon with an elevated token",
-    "4648: jlee's powershell.exe attempting a logon to NSLAB-SRV01 with srvadmin's credentials"
+    "4648: `jlee`'s powershell.exe attempting a logon to NSLAB-SRV01 with srvadmin's credentials"
    ],
    "answer": 3,
    "explanation": "4648 is written when a process logs on by explicitly naming another account's credentials. 4624, 4672 and 5140 were the server's side of the same minute.",
@@ -185,9 +185,9 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.8 the copied cookie was refused at 17:56:19 and accepted again at 17:59:11. What had changed?",
+   "prompt": "In the lesson \"Session replay past MFA\" the copied cookie was refused at 17:56:19 and accepted again at 17:59:11. What had changed?",
    "options": [
-    "jlee had signed in again and the cookie matched her new session",
+    "Jordan had signed in again and the cookie matched their new session",
     "The session maximum had been raised again: the session had not been deleted yet",
     "The attacker had refreshed the cookie before it ran out",
     "The identity provider had been restarted, which reset its limits"
@@ -198,7 +198,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.8, after the session was revoked, the attacker's access token got 401 from the identity provider and ACCEPT from the offline check. Why?",
+   "prompt": "In the lesson \"Session replay past MFA\", after the session was revoked, the attacker's access token got 401 from the identity provider and ACCEPT from the offline check. Why?",
    "options": [
     "The offline check ran on a machine with the wrong time",
     "The attacker had re-signed the token with a key of their own",
@@ -211,7 +211,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.9, what did one mistyped server name show before any policy was applied?",
+   "prompt": "In the lesson \"Closing name fallback and NTLM relay\", what did one mistyped server name show before any policy was applied?",
    "options": [
     "An answer from a poisoner on the lab network",
     "A failed sign-in on the member server",
@@ -224,7 +224,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.9, what did the GPO leave open on the workstation?",
+   "prompt": "In the lesson \"Closing name fallback and NTLM relay\", what did the GPO leave open on the workstation?",
    "options": [
     "Unsigned sessions to the domain controller",
     "mDNS questions for names ending .local",
@@ -237,7 +237,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.10, what did Windows LAPS give the workstation and the member server?",
+   "prompt": "In the lesson \"LAPS and administrative tiers\", what did Windows LAPS give the workstation and the member server?",
    "options": [
     "One shared password kept in SYSVOL",
     "A new domain account for each machine",
@@ -250,7 +250,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.10, what did the second procedure find after the first deny GPO?",
+   "prompt": "In the lesson \"LAPS and administrative tiers\", what did the second procedure find after the first deny GPO?",
    "options": [
     "Protected Users allowed NTLM again",
     "LAPS stopped rotating the password",
@@ -263,7 +263,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.11, why did the first ACL sweep miss the help desk's entry on DC01?",
+   "prompt": "In the lesson \"Attack paths in directory ACLs\", why did the first ACL sweep miss the help desk's entry on DC01?",
    "options": [
     "The entry was on AdminSDHolder",
     "dsacls had not finished writing it",
@@ -276,7 +276,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.11, what did running SDProp do to a planted entry on a domain admin?",
+   "prompt": "In the lesson \"Attack paths in directory ACLs\", what did running SDProp do to a planted entry on a domain admin?",
    "options": [
     "Spread it to every domain admin",
     "Nothing until the next reboot",
@@ -284,12 +284,12 @@
     "Copied it to AdminSDHolder"
    ],
    "answer": 2,
-   "explanation": "t0-admin went from 51 entries to 23, with HelpDesk and Account Operators gone.",
+   "explanation": "`t0-admin` went from 51 entries to 23, with HelpDesk and Account Operators gone.",
    "lesson": "attack-paths-in-directory-acls"
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.12, why did the first replication sweep miss DirDelegates?",
+   "prompt": "In the lesson \"Replication rights and the krbtgt key\", why did the first replication sweep miss DirDelegates?",
    "options": [
     "Its entry was inherited from an OU",
     "dsacls had not finished writing it",
@@ -302,7 +302,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.12, what did a TGT issued before both krbtgt resets get?",
+   "prompt": "In the lesson \"Replication rights and the krbtgt key\", what did a TGT issued before both krbtgt resets get?",
    "options": [
     "A 4724 password reset event",
     "A 5136 change on the domain",
@@ -315,7 +315,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.13, what did the template fix leave behind?",
+   "prompt": "In the lesson \"Certificate templates and ESC1\", what did the template fix leave behind?",
    "options": [
     "A pending request on the CA",
     "A second copy of the template",
@@ -328,7 +328,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.13, which three conditions did NSLabUser have besides being published?",
+   "prompt": "In the lesson \"Certificate templates and ESC1\", which three conditions did NSLabUser have besides being published?",
    "options": [
     "No EKU, authorized signatures, Enroll for admins",
     "Supplied subject, no EKU, GenericAll for Everyone",
@@ -341,7 +341,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.14, which right turned the help desk's intended edit right on its own GPO into a path to the domain controllers?",
+   "prompt": "In the lesson \"Group Policy rights and managed passwords\", which right turned the help desk's intended edit right on its own GPO into a path to the domain controllers?",
    "options": [
     "Read on Default Domain Policy",
     "The link right on the Domain Controllers OU",
@@ -354,7 +354,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.14, what showed that hd-ana had read gmsa-web's password?",
+   "prompt": "In the lesson \"Group Policy rights and managed passwords\", what showed that hd-ana had read gmsa-web's password?",
    "options": [
     "A 4625 for her account",
     "A 4662 naming the msDS-ManagedPassword GUID",
@@ -367,7 +367,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.15, which two settings together gave hd-ana a path to act as users on the member server?",
+   "prompt": "In the lesson \"Delegation settings and the tickets they leave\", which two settings together gave hd-ana a path to act as users on the member server?",
    "options": [
     "Membership in Protected Users and the sensitive flag on her",
     "HelpDesk's write on its resource-based list and the quota",
@@ -380,7 +380,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.15, what did the member server hold after the administrator opened its C$ share while U was set?",
+   "prompt": "In the lesson \"Delegation settings and the tickets they leave\", what did the member server hold after the administrator opened its C$ share while U was set?",
    "options": [
     "Only a cifs service ticket for its own share",
     "A forwarded TGT in a session logged as Delegation",
@@ -388,12 +388,12 @@
     "A copy of the krbtgt key from the domain controller"
    ],
    "answer": 1,
-   "explanation": "klist showed the session holding a forwarded TGT, and 4624 logged the logon's impersonation level as Delegation.",
+   "explanation": "The command `klist` showed the session holding a forwarded TGT, and 4624 logged the logon's impersonation level as Delegation.",
    "lesson": "delegation-settings-and-the-tickets-they-leave"
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.16, what did the planted security package nslabpkg leave after the domain controller restarted?",
+   "prompt": "In the lesson \"DSRM and LSA packages on a domain controller\", what did the planted security package nslabpkg leave after the domain controller restarted?",
    "options": [
     "A 4622 event naming nslabpkg as a loaded security package",
     "No event at all; only the registry sweep showed it",
@@ -406,7 +406,7 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.16, what did RunAsPPL set to 2 do on the Windows Server 2025 domain controller?",
+   "prompt": "In the lesson \"DSRM and LSA packages on a domain controller\", what did RunAsPPL set to 2 do on the Windows Server 2025 domain controller?",
    "options": [
     "Nothing, because 2 is enforced only on Windows 11",
     "LSASS started protected after a restart, logged as event 12",
@@ -419,25 +419,25 @@
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.17's run, which field tied the attacker's mailbox reading to the session stolen at the proxy?",
+   "prompt": "In the lesson \"Microsoft 365 mailbox takeover from the logs\"'s run, which field tied the attacker's mailbox reading to the session stolen at the proxy?",
    "options": [
-    "UserId, which named jlee in every record",
+    "UserId, which named `jlee` in every record",
     "SessionId, in the sign-in log and in MailItemsAccessed",
     "ResultStatus, which was True for every Exchange record",
     "RecordType, which was 50 for the reading"
    ],
    "answer": 1,
-   "explanation": "The same SessionId appeared at the proxy's interactive sign-in, the replay from 198.51.100.23 and the MailItemsAccessed record; UserId named jlee for her own activity too.",
+   "explanation": "The same SessionId appeared at the proxy's interactive sign-in, the replay from 198.51.100.23 and the MailItemsAccessed record; UserId named `jlee` for their own activity too.",
    "lesson": "microsoft-365-mailbox-takeover-from-the-logs"
   },
   {
    "type": "choice",
-   "prompt": "In Lesson C.17, after the response and the two tenant settings, what stopped the third attack at the sign-in?",
+   "prompt": "In the lesson \"Microsoft 365 mailbox takeover from the logs\", after the response and the two tenant settings, what stopped the third attack at the sign-in?",
    "options": [
     "Forwarding set to Off in the outbound spam policy",
     "User consent limited to verified publishers",
     "A passkey with no method left that a proxy could relay",
-    "Revoking jlee's sessions a second time"
+    "Revoking `jlee`'s sessions a second time"
    ],
    "answer": 2,
    "explanation": "The proxy could pass the password but not complete MFA, so the sign-in log recorded 50074 and nothing followed.",

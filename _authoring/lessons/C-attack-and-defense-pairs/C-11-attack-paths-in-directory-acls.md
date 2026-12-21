@@ -19,7 +19,7 @@ verified: 2026-12-07
 
 ## Why this matters
 
-Lesson 11.7 drew attack paths as a graph: accounts and groups as nodes, and an edge wherever one of them can control another. Its `attackpath.py` was a model with made-up edges. In a real domain most of those edges are entries in access lists on directory objects, the same kind of list Lesson 5.3 read on files. A help desk group that may reset one domain admin's password is a two-hop path to the whole domain, and nothing in a group membership report shows it.
+[Attacking and defending Active Directory](lesson:ad-attacks) drew attack paths as a graph: accounts and groups as nodes, and an edge wherever one of them can control another. Its `attackpath.py` was a model with made-up edges. In a real domain most of those edges are entries in access lists on directory objects, the same kind of list [HTTP and the web](lesson:http) read on files. A help desk group that may reset one domain admin's password is a two-hop path to the whole domain, and nothing in a group membership report shows it.
 
 BloodHound collects those entries for the whole domain and draws the paths. This lesson doesn't run it or any other attack tool. It reads the same entries with tools a domain controller already has (`Get-Acl` on the `AD:` drive, `dsacls`, `Get-ADObject`), plants three misconfigurations inside a snapshot, finds them, removes them and proves each path is gone. Then it looks for what that first look missed.
 
@@ -34,7 +34,7 @@ This lesson builds on these:
 
 To run the lab you need the lab domain from Mission 11 Part 2: the domain controller and the Windows 11 VM joined to it. Take powered-off snapshots of both before you start; restoring them is the undo for everything here. Blocks marked for the domain controller run in a PowerShell window opened as Administrator, signed in as a domain administrator. Blocks marked for the workstation run in an ordinary PowerShell window, signed in as `hd-ana`, the help desk user the first block makes: no admin rights and no extra tools installed. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
-The domain controller's one-hour limit from Lesson C.4 applies.
+The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies.
 
 ## What you'll be able to do
 
@@ -332,9 +332,9 @@ user: (A;;RPWPCRCCDCLCLORCWOWDSDDTSW;;;AO)
 group: (A;;RPWPCRCCDCLCLORCWOWDSDDTSW;;;AO)
 ```
 
-Plant C is found, and the `From` column names its home: `OU=Domain Controllers`. The Account Operators entry is explained too. All three classes (computer, user, group) give Account Operators `RPWPCRCCDCLCLORCWOWDSDDTSW`. [MS-ADTS] section 5.1.3.2 defines GenericAll as exactly those thirteen rights, including `WD` (rewrite the access list) and `WO` (take ownership). So every new user, group and computer starts with Account Operators in full control. Lesson C.10 found the same entry on a computer object; this is where it comes from.
+Plant C is found, and the `From` column names its home: `OU=Domain Controllers`. The Account Operators entry is explained too. All three classes (computer, user, group) give Account Operators `RPWPCRCCDCLCLORCWOWDSDDTSW`. [MS-ADTS] section 5.1.3.2 defines GenericAll as exactly those thirteen rights, including `WD` (rewrite the access list) and `WO` (take ownership). So every new user, group and computer starts with Account Operators in full control. [LAPS and administrative tiers](lesson:laps-and-administrative-tiers) found the same entry on a computer object; this is where it comes from.
 
-That entry isn't removed here. Changing a schema default changes every object created afterwards, and Account Operators is itself a protected group. The control is its membership: 0 in this lab. Keep it empty, treat any member as Tier 0, and check it in every sweep.
+That entry isn't removed here. Changing a schema default changes every object created afterward, and Account Operators is itself a protected group. The control is its membership: 0 in this lab. Keep it empty, treat any member as Tier 0, and check it in every sweep.
 
 ### Worked example: fixing C where it lives
 
@@ -557,7 +557,7 @@ What to try next: add a row for an entry you'd expect on a delegated OU, for exa
 
 **Part 2: Paths before and after each fix**
 
-Purpose: see the run's three fixes as edges removed from Lesson 11.7's graph.
+Purpose: see the run's three fixes as edges removed from [Attacking and defending Active Directory](lesson:ad-attacks)'s graph.
 
 Do: the graph holds the two memberships and the three planted entries. Breadth-first search runs from `hd-ana` to each Tier 0 target as found, after A and B, and after C.
 
@@ -650,7 +650,7 @@ Success check: the shape matches the run: A and B in the first sweep, C only in 
 3. **Because writing `member` lets HelpDesk add its own members, or itself, to Domain Admins.** Membership is decided by that attribute, so the right to write it is as good as membership.
 4. **Because the entry on `DC01` was a copy of the OU's inheritable entry.** Removing the source removes the copies. Removing the copy alone leaves the source, which applies it again and also reaches any domain controller added to the OU later.
 5. **Because SDProp only runs every 60 minutes by default and only restores what AdminSDHolder holds.** A new domain admin kept the schema default, Account Operators included, until the first run; and an entry on AdminSDHolder itself would be copied, not removed.
-6. **From the schema's `defaultSecurityDescriptor` for the user, group and computer classes**, which gives Account Operators every right on each new object. Changing it affects every object created afterwards and the group is itself protected, so the lesson controls who can use it instead: Account Operators stays empty and any member is treated as Tier 0.
+6. **From the schema's `defaultSecurityDescriptor` for the user, group and computer classes**, which gives Account Operators every right on each new object. Changing it affects every object created afterward and the group is itself protected, so the lesson controls who can use it instead: Account Operators stays empty and any member is treated as Tier 0.
 
 **Try it answers.**
 

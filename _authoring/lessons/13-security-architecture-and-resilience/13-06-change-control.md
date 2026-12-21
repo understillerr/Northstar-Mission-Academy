@@ -7,7 +7,7 @@ concepts:
   - Observability and change control
   - Control validation over time
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -19,7 +19,7 @@ On August 1, 2012, Knight Capital, a U.S. stock-trading firm, sent a flood of un
 
 Two details matter for this lesson. Before the market opened, an internal system had sent 97 automated emails that referenced the router and identified an error, and nobody acted on them. And the SEC found that Knight "failed to conduct adequate reviews of the effectiveness of its controls." The signals existed; nobody was watching them as signals. The controls existed; nobody checked that they still worked.
 
-This is the last lesson of the module, and it closes a loop. Lessons 13.1 to 13.5 designed controls: zones, integrations, availability, backups. Every one of them can be undone by a single careless change, and every one decays quietly unless someone keeps checking. This lesson is about seeing what your systems are doing, changing them deliberately, and proving, again and again, that the controls still hold.
+This is the last lesson of the module, and it closes a loop. The lessons from [Architecture from requirements](lesson:security-architecture) to [Backups, RTO and RPO](lesson:backups) designed controls: zones, integrations, availability, backups. Every one of them can be undone by a single careless change, and every one decays quietly unless someone keeps checking. This lesson is about seeing what your systems are doing, changing them deliberately, and proving, again and again, that the controls still hold.
 
 ## Before you start
 
@@ -65,7 +65,7 @@ Most outages and many security incidents start with a change: new code, a firewa
 - **Metrics:** numbers measured over time.
 - **Traces:** the path of a single request through several services, with timing for each step.
 
-A **metric** is a numeric measurement of a system recorded at regular intervals, such as requests per minute, the percentage that failed, or how many seconds a backup job took. Metrics are what alerts are built on: "page someone if more than 5 percent of portal requests fail for two minutes." Google's Site Reliability Engineering (SRE) book calls four of them the golden signals for a user-facing system: latency (how long requests take), traffic (how many arrive), errors (how many fail) and saturation (how full the most limited resource is). An SLO like Lesson 13.4's is usually set on errors and latency; traffic and saturation help explain why those moved.
+A **metric** is a numeric measurement of a system recorded at regular intervals, such as requests per minute, the percentage that failed, or how many seconds a backup job took. Metrics are what alerts are built on: "page someone if more than 5 percent of portal requests fail for two minutes." Google's Site Reliability Engineering (SRE) book calls four of them the golden signals for a user-facing system: latency (how long requests take), traffic (how many arrive), errors (how many fail) and saturation (how full the most limited resource is). An SLO like [Availability and graceful degradation](lesson:availability)'s is usually set on errors and latency; traffic and saturation help explain why those moved.
 
 Two design rules make observability useful for security as well as reliability. Measure what matters to users and to the requirements (B4's recovery targets, B5's export logging), not only what's easy. And make alerts rare and meaningful, because, as you saw with alert fatigue in [Intrusion detection and prevention](lesson:ids-ips), an alert that fires constantly is the same as no alert. Knight's 97 emails weren't designed as alerts, so nobody treated them as one.
 
@@ -87,11 +87,11 @@ Each step has a name you'll hear at work. The undo plan in step 1 is the rollbac
 
 An **emergency change** is a change made urgently, with shortened approval, to fix or prevent serious harm, such as blocking an actively exploited service. It still gets recorded, and it's reviewed after the fact. Emergency changes are where shortcuts hide: "temporary" rules that become permanent, unrecorded fixes that break the next deployment. A good process makes the emergency path fast but never invisible.
 
-Change control is also a security control. A change record turns "the firewall now allows SSH from the staff zone" from a mystery into a question with an owner. Lesson 20.7 covers release practice in depth: environments, release notes and rollback.
+Change control is also a security control. A change record turns "the firewall now allows SSH from the staff zone" from a mystery into a question with an owner. [Releasing safely](lesson:safe-releases) covers release practice in depth: environments, release notes and rollback.
 
 ### Worked example: a risky firewall change in review
 
-Northstar keeps the zone policy from Lesson 13.2 in git. jdoe makes a "quick fix" on a branch so he can SSH from his desk:
+Northstar keeps the zone policy from [Trust zones and management paths](lesson:trust-zones) in git. Joe Doe (`jdoe`) makes a "quick fix" on a branch so he can SSH from his desk:
 
 **Linux**
 
@@ -135,7 +135,7 @@ git diff main..chg-1042 --unified=0 | grep '^[-+][^-+]'
 
 A few commands here are new. `git init -q -b main` makes a repository quietly (`-q`) with a first branch called `main`. `git switch -c chg-1042` creates a branch and moves onto it, and `git commit -am` stages every changed tracked file and commits it in one step. The `sed -i '/admin PAWs to the jump host/a\ ...'` line edits the file in place: it finds the line containing that text and appends (`a`) a new line after it. `git diff main..chg-1042` shows what the branch changes compared with `main`. In a diff, a line starting with `+` was added and a line starting with `-` was removed. Lines starting with `@@` are hunk headers, which say where in the file a block of changes (a hunk) sits, and the `---` and `+++` lines name the old and new file. `--unified=0` drops the unchanged context lines normally shown around each change, and the `grep` keeps only real added or removed lines.
 
-The diff is one added line: SSH from the entire staff zone, to anywhere. A human reviewer might catch it. An automated check catches it every time. This pre-merge check enforces two of Northstar's rules: the newest commit on the branch names a change ticket, and any new SSH rule must start at the jump host (Lesson 13.2's management path).
+The diff is one added line: SSH from the entire staff zone, to anywhere. A human reviewer might catch it. An automated check catches it every time. This pre-merge check enforces two of Northstar's rules: the newest commit on the branch names a change ticket, and any new SSH rule must start at the jump host ([Trust zones and management paths](lesson:trust-zones)'s management path).
 
 **Linux**
 
@@ -175,7 +175,7 @@ exit 1
 
 Reading `review.sh`: `git log -1 --format=%s BRANCH` prints the subject line of the newest commit on the branch, and `%an` prints its author's name. `[[ $msg =~ ^CHG-[0-9]+: ]]` tests the message against a regular expression; with a quoted right side, as in `=~ "tcp dport 22"`, Bash looks for that exact text anywhere in the line. `done < <(git diff ...)` feeds the loop the diff's added lines one at a time. It's used instead of a pipe because a loop at the end of a pipe runs in a subshell, and the `problems` count would be lost when the loop ends. The last line, `[ $problems -eq 0 ]`, sets the script's exit status: 0 with no problems, 1 otherwise.
 
-Two failures and a non-zero exit, which is what a hosting service's pull-request checks use to block a merge. The check doesn't replace the reviewer; it makes sure the reviewer never has to notice this on a tired Friday. Notice it's a regression test for a security decision: the rule it encodes came from a design (ADR 0003 and Lesson 13.2), and it keeps that design from being undone.
+Two failures and a non-zero exit, which is what a hosting service's pull-request checks use to block a merge. The check doesn't replace the reviewer; it makes sure the reviewer never has to notice this on a tired Friday. Notice it's a regression test for a security decision: the rule it encodes came from a design (ADR 0003 and [Trust zones and management paths](lesson:trust-zones)), and it keeps that design from being undone.
 
 This check is a teaching model, and it matches text, not meaning. It misses the same hole written as `tcp dport ssh` (nftables accepts service names) or with the port inside a set. It waves through a source of `10.20.90.100`, because that text contains `10.20.90.10`. It ignores what a change removes or alters, so changing `policy drop` to `policy accept` passes, and it reads only the newest commit's message. And `main..chg-1042` compares the two branch tips; a pull request page compares the branch with the commit where it split from `main`, which `git diff main...chg-1042` (three dots) shows. A real pre-merge check reads the rules as data (`nft -j` prints a ruleset as JSON) or, better, loads the proposed ruleset into a test namespace and runs the 13.2 test matrix against it. Part 2 of Try it tests this.
 
@@ -243,7 +243,7 @@ Read the two outputs together. Errors are near zero until 10:03, the minute of t
 ### Check your understanding
 
 1. What's the difference between a log and a metric? Give one example of each for the portal's export feature.
-2. jdoe argues that `review.sh` is pointless because "a reviewer reads every pull request anyway." Give two reasons to keep it.
+2. Joe argues that `review.sh` is pointless because "a reviewer reads every pull request anyway." Give two reasons to keep it.
 3. During an active attack, the team blocks a port with an emergency change at 2 a.m. What must still happen to that change, and why?
 
 ## Control validation over time
@@ -261,9 +261,9 @@ A good validation job has four properties:
 - **It tests the control itself, not the paperwork.** "The firewall file matches the approved version" is better than "the change ticket was closed." Running the 13.2 test matrix is better still.
 - **It runs on a schedule, without anyone remembering to.** A systemd timer from [Processes and services](lesson:linux-services), or a cron entry, runs it daily.
 - **It fails loudly.** A non-zero exit and an alert, not a line in a file nobody opens.
-- **It writes evidence.** A dated, unchangeable record of what was checked and what was found, which is what an auditor (pwalsh) asks for, and what tells you *when* a control broke.
+- **It writes evidence.** A dated, unchangeable record of what was checked and what was found, which is what an auditor asks for, and what tells you *when* a control broke.
 
-Comparing against an approved baseline is the simplest strong check. Lesson 7.7 found configuration drift by comparing settings with a baseline; here the baseline is the approved commit in git, and the comparison is a hash. NIST SP 800-128 calls this discipline security-focused configuration management: an approved baseline, controlled changes to it, and monitoring for drift.
+Comparing against an approved baseline is the simplest strong check. [Baselines, updates and server roles](lesson:windows-baselines) found configuration drift by comparing settings with a baseline; here the baseline is the approved commit in git, and the comparison is a hash. NIST SP 800-128 calls this discipline security-focused configuration management: an approved baseline, controlled changes to it, and monitoring for drift.
 
 ### Worked example: a daily control validation
 
@@ -330,7 +330,7 @@ exit 0
 
 New pieces in `validate.sh`: `git -C portal-config show main:zones.nft` prints the file as it is in the newest commit on `main` without switching branches, and `sha256sum` hashes it. `${3:-...}` uses the third argument if you gave one and the current UTC time if you didn't. `${now%%T*}` cuts everything from the first `T`, leaving just the date for the file name. `printf '%-5s %s\n'` pads the first word to five characters so the columns line up, and `tee -a` prints the line and also appends it to the evidence file. `jq -e` exits with an error when the value is missing or `null`, and `date -d "$last" +%s` turns a timestamp into seconds since January 1, 1970, so two times can be subtracted. Bash arithmetic, `$(( ... ))`, divides whole numbers and drops the remainder.
 
-On November 5 every control holds: the live policy hashes the same as the approved commit on `main` (not jdoe's branch), the 02:04 backup is 3 hours 56 minutes old at 06:00, which the script rounds down to `3 h`, and no privileged path has standing access. Because hours are rounded down, the 26-hour limit really passes anything under 27 hours, which gives a nightly job up to three hours of slack before it counts as missed. A real job would compare in minutes or seconds.
+On November 5 every control holds: the live policy hashes the same as the approved commit on `main` (not Joe's branch), the 02:04 backup is 3 hours 56 minutes old at 06:00, which the script rounds down to `3 h`, and no privileged path has standing access. Because hours are rounded down, the 26-hour limit really passes anything under 27 hours, which gives a nightly job up to three hours of slack before it counts as missed. A real job would compare in minutes or seconds.
 
 In production the job would run every morning from a scheduler. As a cron entry it would look like `0 6 * * * cd /opt/validate && ./validate.sh /var/lib/validate/state /var/lib/validate/evidence || ./alert.sh` (shown, not run here; a systemd timer works the same way). Now two days pass. Someone adds a "temporary" rule directly on the firewall, outside git, and the backup job silently stops. Simulate it and run the check for November 7:
 
@@ -363,9 +363,9 @@ exit 1
 > FAIL  last good backup is 51 h old (limit 26 h)
 ```
 
-Both problems are caught on the first run after they happen, and the job exits with status 1 so the scheduler can raise an alert. The `diff` of the two evidence files is the audit trail. `1,3c1,3` means lines 1 to 3 of the first file were changed (`c`) into lines 1 to 3 of the second. Lines starting with `<` come from the first file and lines starting with `>` from the second; the line both files share, the access check, isn't shown. So on November 5 both controls held, and by November 7 both had failed. The drift check doesn't know *what* changed, only that something did; `diff` between the approved file and the live one tells you the rest. And the backup check is the detective control that Lesson 13.5's catalog example was missing: a nightly job that stopped working is now a morning alert, not a surprise during a ransomware recovery.
+Both problems are caught on the first run after they happen, and the job exits with status 1 so the scheduler can raise an alert. The `diff` of the two evidence files is the audit trail. `1,3c1,3` means lines 1 to 3 of the first file were changed (`c`) into lines 1 to 3 of the second. Lines starting with `<` come from the first file and lines starting with `>` from the second; the line both files share, the access check, isn't shown. So on November 5 both controls held, and by November 7 both had failed. The drift check doesn't know *what* changed, only that something did; `diff` between the approved file and the live one tells you the rest. And the backup check is the detective control that [Backups, RTO and RPO](lesson:backups)'s catalog example was missing: a nightly job that stopped working is now a morning alert, not a surprise during a ransomware recovery.
 
-Three honest limits. The checks are only as good as the state they read: a real job must collect the live firewall ruleset itself, not trust a copy. It can't simply hash `nft list ruleset` against the approved file, though. The listing includes counter values that change with every packet, and nft prints rules in its own layout rather than your file's. A real job lists with `nft -s list ruleset` (`-s` leaves out stateful information such as counters) and compares that with the approved policy loaded and listed the same way, for example in a test namespace. And the evidence files sit on the same machine as the script; for real assurance they'd go to the separate, hash-chained log store from Lesson 13.3, so nobody can rewrite history after a failed check. Third, the script can rewrite its own evidence: run it twice with the same date and `: > "$file"` empties that day's file before writing it again, while `index.txt` gains a second line. A real job writes a new file for every run and never rewrites an old one.
+Three honest limits. The checks are only as good as the state they read: a real job must collect the live firewall ruleset itself, not trust a copy. It can't simply hash `nft list ruleset` against the approved file, though. The listing includes counter values that change with every packet, and nft prints rules in its own layout rather than your file's. A real job lists with `nft -s list ruleset` (`-s` leaves out stateful information such as counters) and compares that with the approved policy loaded and listed the same way, for example in a test namespace. And the evidence files sit on the same machine as the script; for real assurance they'd go to the separate, hash-chained log store from [Third-party integrations](lesson:third-party-integrations), so nobody can rewrite history after a failed check. Third, the script can rewrite its own evidence: run it twice with the same date and `: > "$file"` empties that day's file before writing it again, while `index.txt` gains a second line. A real job writes a new file for every run and never rewrites an old one.
 
 A check that can't run must report FAIL, never PASS. The script refuses to start without `jq`, and treats a backup time or an access list it can't read as a failure. Test that by feeding it state it can't read:
 
@@ -393,8 +393,8 @@ All three checks fail and the job exits with status 1. A first version of this s
 ### Check your understanding
 
 4. The validation job passes every day for a year. Name one way it could be giving false comfort, and how to test the job itself.
-5. Why does `validate.sh` compare the live policy with the version on `main` rather than with whatever is in jdoe's working copy?
-6. pwalsh, the auditor, asks you to prove the backup control was working on November 5 but not on November 7. What do you show her, and what would make that evidence stronger?
+5. Why does `validate.sh` compare the live policy with the version on `main` rather than with whatever is in Joe's working copy?
+6. Pat Walsh (`pwalsh`), the security lead, asks you to prove the backup control was working on November 5 but not on November 7. What do you show her, and what would make that evidence stronger?
 
 ## Common mistakes
 
@@ -414,8 +414,9 @@ This exercise takes about 40 minutes. Stand in `~/m13lab/change-control` for eve
 
 **Part 1: Fix only the paperwork**
 
-- **Purpose:** See the difference between a process check and a design check.
-- **Do:** Give jdoe's commit a ticket number, then run the review again.
+Purpose: See the difference between a process check and a design check.
+
+Do: Give Joe's commit a ticket number, then run the review again.
 
 **Linux**
 
@@ -428,13 +429,15 @@ git commit -q --amend -m "CHG-1042: SSH from staff zone for jdoe"
 cd .. && ./review.sh portal-config chg-1042; echo "exit $?"
 ```
 
-- **Expected:** The ticket check now passes. One FAIL line remains, for the SSH rule, and the exit status is 1. How many problems remain, and what does that tell you?
-- **If it differs:** `--amend` rewrites the newest commit on the branch you're on. Check with `git -C portal-config branch --show-current`: it must print `chg-1042`. If it prints `main`, you've changed the approved baseline; rebuild `portal-config` by running the first worked-example block again, then repeat this part.
+Expected: The ticket check now passes. One FAIL line remains, for the SSH rule, and the exit status is 1. How many problems remain, and what does that tell you?
+
+If it differs: `--amend` rewrites the newest commit on the branch you're on. Check with `git -C portal-config branch --show-current`: it must print `chg-1042`. If it prints `main`, you've changed the approved baseline; rebuild `portal-config` by running the first worked-example block again, then repeat this part.
 
 **Part 2: Test the checker with a rule it should catch**
 
-- **Purpose:** Check the check itself, the way question 4 asks, before trusting it to guard a merge.
-- **Do:** Make a new branch from `main` that adds the same staff-zone SSH rule, written with the service name `ssh` instead of `22` and with a proper ticket, then review it.
+Purpose: Check the check itself, the way question 4 asks, before trusting it to guard a merge.
+
+Do: Make a new branch from `main` that adds the same staff-zone SSH rule, written with the service name `ssh` instead of `22` and with a proper ticket, then review it.
 
 **Linux**
 
@@ -458,13 +461,15 @@ author: jdoe, problems: 0
 exit 0
 ```
 
-- **Expected:** No FAIL line and exit status 0, even though the rule opens SSH from the whole staff zone, the same hole as `chg-1042`. `git switch -C` creates the branch, or resets it to `main` if it already exists, so you can run this part again.
-- **If it differs:** A FAIL line for the commit message means the `-m` text doesn't start with `CHG-1043:`. If `git switch` refuses because of uncommitted changes, run `git -C portal-config status`, then `git -C portal-config restore zones.nft` and repeat.
+Expected: No FAIL line and exit status 0, even though the rule opens SSH from the whole staff zone, the same hole as `chg-1042`. `git switch -C` creates the branch, or resets it to `main` if it already exists, so you can run this part again.
+
+If it differs: A FAIL line for the commit message means the `-m` text doesn't start with `CHG-1043:`. If `git switch` refuses because of uncommitted changes, run `git -C portal-config status`, then `git -C portal-config restore zones.nft` and repeat.
 
 **Part 3: Which pages failed?**
 
-- **Purpose:** Turn the same structured logs into a different metric: failures per page.
-- **Do:** Count every failed request, grouped by path.
+Purpose: Turn the same structured logs into a different metric: failures per page.
+
+Do: Count every failed request, grouped by path.
 
 **Linux**
 
@@ -475,13 +480,15 @@ cd ~/m13lab/change-control
 jq -rs '[.[] | select(.status >= 500)] | group_by(.path)[] | "\(.[0].path) \(length)"' requests.jsonl
 ```
 
-- **Expected:** Two lines, one per page, each with a count. The count covers all ten minutes, including the single errors at 10:01 and 10:08, not only the release. Was the problem limited to exports?
-- **If it differs:** If `jq` says it can't open `requests.jsonl`, run the metric worked example again; `gen-requests.py` always writes the same data.
+Expected: Two lines, one per page, each with a count. The count covers all ten minutes, including the single errors at 10:01 and 10:08, not only the release. Was the problem limited to exports?
+
+If it differs: If `jq` says it can't open `requests.jsonl`, run the metric worked example again; `gen-requests.py` always writes the same data.
 
 **Part 4: See what drifted**
 
-- **Purpose:** The drift check only says that the policy changed. Find what changed.
-- **Do:** Compare the approved policy on `main` with the copy that stands in for the live firewall. `diff -` reads the first file from the pipe.
+Purpose: The drift check only says that the policy changed. Find what changed.
+
+Do: Compare the approved policy on `main` with the copy that stands in for the live firewall. `diff -` reads the first file from the pipe.
 
 **Linux**
 
@@ -498,13 +505,15 @@ git -C portal-config show main:zones.nft | diff - state/zones.nft; echo "exit $?
 exit 1
 ```
 
-- **Expected:** One line marked `>`, the "temporary" SSH rule from the staff zone, which exists only in the live copy. `diff` exits with 1 when the files differ.
-- **If it differs:** No output and `exit 0` means the drift is gone, usually because you ran Part 5 already; run the `sed -i` line from the November 7 block again to recreate it. Two or more `>` lines mean you ran the November 7 block more than once; each run adds another copy.
+Expected: One line marked `>`, the "temporary" SSH rule from the staff zone, which exists only in the live copy. `diff` exits with 1 when the files differ.
+
+If it differs: No output and `exit 0` means the drift is gone, usually because you ran Part 5 already; run the `sed -i` line from the November 7 block again to recreate it. Two or more `>` lines mean you ran the November 7 block more than once; each run adds another copy.
 
 **Part 5: Fix both problems and run the check for November 8**
 
-- **Purpose:** Show in the evidence when the controls broke and when they were fixed.
-- **Do:** Restore the approved policy, record a new backup time, run the check for November 8 and count the evidence records.
+Purpose: Show in the evidence when the controls broke and when they were fixed.
+
+Do: Restore the approved policy, record a new backup time, run the check for November 8 and count the evidence records.
 
 **Linux**
 
@@ -521,25 +530,33 @@ jq '.last_success = "2026-11-08T02:10:00Z"' state/backup-status.json > state/b.j
 cat evidence/index.txt | wc -l
 ```
 
-- **Expected:** Three `PASS` lines and `exit 0`, then the number of records in the index. What's the result, and how many evidence records does the index hold?
-- **If it differs:** The index gets one line for every run, so a higher count means you ran a worked-example block more than once. If the backup check fails, run `cat state/backup-status.json`: it should show the November 8 time. If the firewall check fails, run Part 4 again to see what still differs.
+Expected: Three `PASS` lines and `exit 0`, then the number of records in the index. What's the result, and how many evidence records does the index hold?
+
+If it differs: The index gets one line for every run, so a higher count means you ran a worked-example block more than once. If the backup check fails, run `cat state/backup-status.json`: it should show the November 8 time. If the firewall check fails, run Part 4 again to see what still differs.
 
 **Part 6: Make the architect's decision**
 
-- **Purpose:** Practice choosing a control and naming what risk is left, not only running scripts.
-- **Do:** Write two or three sentences for each question.
-  1. Part 2 showed that `review.sh` can be fooled. Pick one fix and say why: add `ssh` to the text it looks for; read the rules as data with `nft -j` and allow only rules on an approved list; or load the proposed ruleset into a test namespace and run the 13.2 test matrix before merge.
-  2. At 06:00 on November 7 both checks fail at once. Which do you fix first, why, and how is the fix itself recorded?
-  3. After Part 5 every check passes. Name one risk that's still there and the control you'd add for it.
-- **Expected:** Each answer names a specific control and a reason; there's more than one defensible answer.
-- **If it differs:** Compare your reasoning, not your wording, with the answers below.
+Purpose: Practice choosing a control and naming what risk is left, not only running scripts.
+
+Do: Write two or three sentences for each question.
+
+1. Part 2 showed that `review.sh` can be fooled. Pick one fix and say why: add `ssh` to the text it looks for; read the rules as data with `nft -j` and allow only rules on an approved list; or load the proposed ruleset into a test namespace and run the 13.2 test matrix before merge.
+2. At 06:00 on November 7 both checks fail at once. Which do you fix first, why, and how is the fix itself recorded?
+3. After Part 5 every check passes. Name one risk that's still there and the control you'd add for it.
+
+Expected: Each answer names a specific control and a reason; there's more than one defensible answer.
+
+If it differs: Compare your reasoning, not your wording, with the answers below.
 
 **Part 7: Extend the job on paper**
 
-- **Purpose:** Connect the validation job to controls from earlier in the module.
-- **Do:** Write down, in one sentence each, how you'd extend `validate.sh` to check one control from Lesson 13.2 and one from Lesson 13.3. (No code needed; there's no single right answer.)
-- **Expected:** Each sentence names the control, what the job reads, and what makes it FAIL.
-- **If it differs:** If you can't name what makes it FAIL, the check can't fail loudly; rewrite it until it can.
+Purpose: Connect the validation job to controls from earlier in the module.
+
+Do: Write down, in one sentence each, how you'd extend `validate.sh` to check one control from [Trust zones and management paths](lesson:trust-zones) and one from [Third-party integrations](lesson:third-party-integrations). (No code needed; there's no single right answer.)
+
+Expected: Each sentence names the control, what the job reads, and what makes it FAIL.
+
+If it differs: If you can't name what makes it FAIL, the check can't fail loudly; rewrite it until it can.
 
 ## Summary
 
@@ -566,7 +583,7 @@ cat evidence/index.txt | wc -l
 2. Any two of: **it never gets tired or rushed; it checks every change, including emergency ones; it encodes the design rule so new reviewers don't need to know it; it blocks the merge automatically instead of relying on someone to object; and it documents the rule as code.**
 3. **It must be recorded (with a change ID, what was done and why) and reviewed afterward**, then either made permanent through the normal process or removed. Otherwise it becomes an unexplained rule that nobody owns, the "temporary" exception that undoes the design.
 4. **It could be checking the wrong thing**, such as a stale copy of the firewall file instead of the live ruleset, or a backup status file that stopped updating. Test the job itself by deliberately breaking each control in a test environment and confirming the job fails, the same way the November 7 run did, and feed it unreadable state or remove `jq` to confirm that a check that can't run reports FAIL.
-5. **Because `main` holds the approved, reviewed version.** jdoe's branch contains an unreviewed change that failed review. Comparing against it would approve exactly the drift the check exists to catch.
+5. **Because `main` holds the approved, reviewed version.** Joe's branch contains an unreviewed change that failed review. Comparing against it would approve exactly the drift the check exists to catch.
 6. **The two dated evidence files and the index of their hashes**: November 5 shows `PASS last good backup is 3 h old`, November 7 shows `FAIL last good backup is 51 h old`. It would be stronger if the evidence and hashes were sent to a separate, hash-chained log store at the time of each run, so nobody could have edited them later.
 
 **Try it answers.**
@@ -576,7 +593,7 @@ cat evidence/index.txt | wc -l
 3. The real run printed `/browse 76` and `/export 43`. These counts cover all ten minutes, so they include the single errors at 10:01 and 10:08; nearly all the rest came during the release. Both pages failed, so the problem was the release as a whole, not one feature; rolling back the release, not disabling exports, was the right response.
 4. The only difference is the line marked `>`, the rule with the comment "temporary" that allows SSH from the staff zone. It's in the live copy and not in the approved commit, so it was added outside git and never reviewed. The exit status 1 is `diff` saying the files differ.
 5. The real run printed three `PASS` lines, `evidence: evidence/2026-11-08.txt (0 failed)` and `exit 0`, and the index held `3` records, one for each run (November 5, 7 and 8). The controls are working again, and the evidence shows when they broke and when they were fixed.
-6. Example answers. **Fix:** the namespace test is strongest, because it tests behavior whatever the spelling, the same way the 13.2 matrix proves the zones. An approved list read with `nft -j` is a good second. Adding `ssh` to the text fixes only this spelling; a set of ports or a source like `10.20.90.100` still slips through. A fast text check can stay as a first filter. **First fix:** most teams close the unreviewed SSH path first, because it's an open exposure right now; a missed backup hurts only if you need to restore before the next good one, so restart the backup job straight after. Either order is defensible if you argue it. Putting back the approved policy is itself a change: record it as an emergency change with a `CHG-` number and review it afterward. **Remaining risk:** whoever added the rule outside git can still do it; limit who can change the firewall directly (Lesson 10.7's just-in-time access) and alert on any direct change. Others: the job runs once a day, so drift can live for up to 24 hours, and the backup check proves the job reported success, not that the backup restores (Lesson 13.5's restore test).
+6. Example answers. **Fix:** the namespace test is strongest, because it tests behavior whatever the spelling, the same way the 13.2 matrix proves the zones. An approved list read with `nft -j` is a good second. Adding `ssh` to the text fixes only this spelling; a set of ports or a source like `10.20.90.100` still slips through. A fast text check can stay as a first filter. **First fix:** most teams close the unreviewed SSH path first, because it's an open exposure right now; a missed backup hurts only if you need to restore before the next good one, so restart the backup job straight after. Either order is defensible if you argue it. Putting back the approved policy is itself a change: record it as an emergency change with a `CHG-` number and review it afterward. **Remaining risk:** whoever added the rule outside git can still do it; limit who can change the firewall directly ([Privileged and conditional access](lesson:privileged-access)'s just-in-time access) and alert on any direct change. Others: the job runs once a day, so drift can live for up to 24 hours, and the backup check proves the job reported success, not that the backup restores ([Backups, RTO and RPO](lesson:backups)'s restore test).
 7. Example answers: **13.2:** run the zone test matrix with `matrix.sh` and fail if any line fails. **13.3:** check that no integration in `integrations.json` has extra scopes or a credential older than a year, using the `jq` review from that lesson.
 
 ## Sources and further reading

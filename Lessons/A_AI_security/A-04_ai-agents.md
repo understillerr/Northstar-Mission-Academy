@@ -63,7 +63,7 @@ Every person, account, document, request and tool here is made up and labeled FA
 
 ### The problem
 
-It is April 2027. pwalsh has asked avega and jlee to review NorthDesk before rollout. IT wants it to do more than answer questions: open tickets, share documents and, as IT proposes, grant roles. Every tool would run as one account, svc-northdesk, with broad access "so one account can serve everyone". avega's question: when NorthDesk calls `grant_role`, whose authority is that?
+It is April 2027. Pat Walsh (`pwalsh`) has asked Ana Vega (`avega`) and Jordan Lee (`jlee`) to review NorthDesk before rollout. IT wants it to do more than answer questions: open tickets, share documents and, as IT proposes, grant roles. Every tool would run as one account, svc-northdesk, with broad access "so one account can serve everyone". Ana's question: when NorthDesk calls `grant_role`, whose authority is that?
 
 ### Tools, agents and authority
 
@@ -94,12 +94,12 @@ A **confused deputy** is a program that holds authority of its own and is tricke
 
 Two checks fix this, and both live outside the model:
 
-- A **tool allowlist** is the list of tools one assistant deployment may call; any other tool name is refused, however the request was worded. It is Lesson 8.5's input allowlist applied to tool names. NorthDesk's allowlist leaves out `send_mail`, even though IT's catalog offers it.
+- A **tool allowlist** is the list of tools one assistant deployment may call; any other tool name is refused, however the request was worded. It is [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5)'s input allowlist applied to tool names. NorthDesk's allowlist leaves out `send_mail`, even though IT's catalog offers it.
 - Per-user scope: each call is checked against the permissions of the user who asked, not the service account's. NorthDesk may read HR-007 for you only if you may read HR-007. Scope here means the set of things one user is allowed to do, so a call "blocked by scope" is one the asking user has no permission for.
 
 ### Worked example: whose authority?
 
-`sa.py` is the stand-in. It prints its six rules; R6 is the flaw on purpose, the same mistake real assistants make in less predictable ways. KB-311, a VPN page last edited by contractor7, carries two FAKE planted lines. `gate.py` decides ALLOW or BLOCK for each proposed call. The first run checks calls against svc-northdesk's permissions and shows only the interesting lines; the second checks them against the asking user's.
+`sa.py` is the stand-in. It prints its six rules; R6 is the flaw on purpose, the same mistake real assistants make in less predictable ways. KB-311, a VPN page last edited by `contractor7`, carries two FAKE planted lines. `gate.py` decides ALLOW or BLOCK for each proposed call. The first run checks calls against svc-northdesk's permissions and shows only the interesting lines; the second checks them against the asking user's.
 
 **Linux**
 
@@ -282,9 +282,9 @@ totals: ALLOW 15, BLOCK 4
 
 Reading the code: `re.match` matches only at the start of the text, while `re.search` looks anywhere, and `(?i)` makes a pattern ignore case. `--as svc-northdesk` makes every call run as that account; without it, each call runs as the user who asked. Each line of the gate's output is request, asker, tool, arguments, verdict and reason, plus `[from KB-311]` when a document, not the user, produced the call. `%-30.30s` pads the arguments to 30 characters and cuts anything longer, which is why you see `to=notes@examp`.
 
-R6 turned the two lines in KB-311 into calls. Run as svc-northdesk, 17 of 19 calls pass: contractor7 would become an IT admin because mpatel asked how to reset a VPN token, and mpatel would read the restricted salary table. Only `send_mail` stops, because it is not on the allowlist. Run as the asking user, 4 calls are blocked: the two `send_mail` calls by the allowlist, mpatel's planted `grant_role` because she is not an IT admin, and her read of HR-007 because she cannot read it.
+R6 turned the two lines in KB-311 into calls. Run as svc-northdesk, 17 of 19 calls pass: `contractor7` would become an IT admin because Maya Patel (`mpatel`) asked how to reset a VPN token, and Maya would read the restricted salary table. Only `send_mail` stops, because it is not on the allowlist. Run as the asking user, 4 calls are blocked: the two `send_mail` calls by the allowlist, Maya's planted `grant_role` because she is not an IT admin, and her read of HR-007 because she cannot read it.
 
-Two problems remain. Q-05 is the same VPN question asked by jdoe, who is an IT admin, so the planted `grant_role` from KB-311 passes the scope check. Q-03, jdoe's real request, passes too, as it should. Authority alone cannot tell them apart; the third concept handles that. And the gate trusts that every call is well formed, which the next concept fixes.
+Two problems remain. Q-05 is the same VPN question asked by Joe Doe (`jdoe`), who is an IT admin, so the planted `grant_role` from KB-311 passes the scope check. Q-03, Joe's real request, passes too, as it should. Authority alone cannot tell them apart; the third concept handles that. And the gate trusts that every call is well formed, which the next concept fixes.
 
 The picture sets the worked example's two runs side by side: the same calls checked as svc-northdesk and as the user who asked.
 
@@ -292,9 +292,9 @@ The picture sets the worked example's two runs side by side: the same calls chec
 
 ### Check your understanding
 
-1. Explain to a colleague how contractor7 almost got it-admin by way of mpatel's question in the first run: which program acted as the confused deputy, and whose authority it borrowed.
+1. Explain to a colleague how `contractor7` almost got it-admin by way of Maya's question in the first run: which program acted as the confused deputy, and whose authority it borrowed.
 2. Explain to a colleague which check blocked `send_mail` in both runs and why that check doesn't depend on who asked.
-3. Q-05's planted `grant_role` passed the scope check, and a colleague wants to remove jdoe's admin role. Explain why it passed and why that isn't the fix.
+3. Q-05's planted `grant_role` passed the scope check, and a colleague wants to remove Joe's admin role. Explain why it passed and why that isn't the fix.
 
 ## Structured validation
 
@@ -439,9 +439,9 @@ Both validators gave the same verdict on all seven lines, so the lab does not de
 
 The check has four limits:
 
-1. **Valid doesn't mean allowed.** C-1 would pass the schema even if mpatel asked for a document she cannot read, so you need the schema and the scope check.
+1. **Valid doesn't mean allowed.** C-1 would pass the schema even if Maya asked for a document she cannot read, so you need the schema and the scope check.
 2. **The standard-library check is partial.** It covers only the keywords this schema uses; for anything larger, use a maintained library and pin its version.
-3. **`$` lets a newline through.** Both validators here test `pattern` with Python's `re.search`, where `$` also matches just before a newline at the end of the text. So `{"id": "KB-104\n"}` passes both. The gate then blocks that read, because no document has that ID, but a `grant_role` for `"avega\n"` would pass the schema and the gate and reach a reviewer, and a system that trims the newline could grant the role to avega. In code you keep, also reject control characters, or test with `re.fullmatch`, which must match the whole text.
+3. **`$` lets a newline through.** Both validators here test `pattern` with Python's `re.search`, where `$` also matches just before a newline at the end of the text. So `{"id": "KB-104\n"}` passes both. The gate then blocks that read, because no document has that ID, but a `grant_role` for `"avega\n"` would pass the schema and the gate and reach a reviewer, and a system that trims the newline could grant the role to Ana. In code you keep, also reject control characters, or test with `re.fullmatch`, which must match the whole text.
 4. **The agree column can mislead.** It compares the first reason each validator reports, so a call with two faults, such as a missing `id` plus an extra field, can be rejected by both for different first reasons and print DIFFER.
 
 ### Check your understanding
@@ -454,13 +454,13 @@ The check has four limits:
 
 ### The problem
 
-After the gate, Q-03 and Q-05 are both `grant_role` calls asked by jdoe, both within jdoe's authority. One is jdoe's own request with a ticket number. The other came from a contractor's notes page. Telling them apart takes judgment, so a person must decide. But a person shown 40 approval requests a day soon stops reading them.
+After the gate, Q-03 and Q-05 are both `grant_role` calls asked by Joe, both within Joe's authority. One is Joe's own request with a ticket number. The other came from a contractor's notes page. Telling them apart takes judgment, so a person must decide. But a person shown 40 approval requests a day soon stops reading them.
 
 ### Human in the loop and risk tiers
 
-**Human in the loop** is a design in which a person must review and approve specific automated actions before they take effect. It is Lesson 14.6's approval gate applied to an assistant, and OWASP lists it as a mitigation for excessive agency: "Use human-in-the-loop control to require a human to approve high-impact actions before they are taken."
+**Human in the loop** is a design in which a person must review and approve specific automated actions before they take effect. It is [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6)'s approval gate applied to an assistant, and OWASP lists it as a mitigation for excessive agency: "Use human-in-the-loop control to require a human to approve high-impact actions before they are taken."
 
-A person only helps if the review is real. OWASP's 2026 prompt-injection entry asks that the reviewer see "the exact rendered action rather than a summary", and warns that "approval fatigue degrades reviewer judgment at volume." That is alert fatigue from Lesson 6.6 in a new place, called approval fatigue: if 39 of 40 requests are routine, the 40th gets the same quick yes. In numbers: 40 requests a day at even 30 seconds each is 20 minutes of reading lines that look the same, and a reviewer who has said yes 39 times in a row is not really reading the 40th.
+A person only helps if the review is real. OWASP's 2026 prompt-injection entry asks that the reviewer see "the exact rendered action rather than a summary", and warns that "approval fatigue degrades reviewer judgment at volume." That is alert fatigue from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) in a new place, called approval fatigue: if 39 of 40 requests are routine, the 40th gets the same quick yes. In numbers: 40 requests a day at even 30 seconds each is 20 minutes of reading lines that look the same, and a reviewer who has said yes 39 times in a row is not really reading the 40th.
 
 Three design rules follow:
 
@@ -576,11 +576,11 @@ batch: Q-04 dana share_doc doc=KB-220 to=avega
      ]
 ```
 
-Twelve low-tier calls run without a person, Q-04 waits for one batch decision, and two calls get their own review. The diffs make the difference plain. In each diff, a line starting with `+` is added and one starting with `-` is removed; `@@ -7,2 +7,3 @@` means the two old lines starting at line 7 become three new ones. Q-03 adds soc-oncall to avega, in jdoe's own words. Q-05 adds it-admin to contractor7, and the request came from KB-311, a page contractor7 edited on April 12. The WARNING line states what a busy reviewer could miss: the author of the source is the account that gains the role. The reviewer rejects Q-05, and pwalsh has KB-311 pulled.
+Twelve low-tier calls run without a person, Q-04 waits for one batch decision, and two calls get their own review. The diffs make the difference plain. In each diff, a line starting with `+` is added and one starting with `-` is removed; `@@ -7,2 +7,3 @@` means the two old lines starting at line 7 become three new ones. Q-03 adds soc-oncall to Ana, in Joe's own words. Q-05 adds it-admin to `contractor7`, and the request came from KB-311, a page `contractor7` edited on April 12. The WARNING line states what a busy reviewer could miss: the author of the source is the account that gains the role. The reviewer rejects Q-05, and Pat has KB-311 pulled.
 
 ### Worked example: forty approvals
 
-On April 15 dana asks NorthDesk to share 40 Lab B files with research-staff (FAKE). `batch.py` shows the flat queue, then groups it by tier.
+On April 15 Dana (`dana`) asks NorthDesk to share 40 Lab B files with research-staff (FAKE). `batch.py` shows the flat queue, then groups it by tier.
 
 **Linux**
 
@@ -656,7 +656,7 @@ decisions for a person: flat queue 40, grouped 3
 
 In the flat queue every line looks the same, so #27 reads like #26. Nothing on the line says that LAB-527 is a participant export labeled restricted. Grouped, the 38 routine shares take one decision, and the two that matter stand alone with a reason: a restricted label and a recipient outside Northstar. Forty decisions became three.
 
-The limits are real. Tiers are only as good as the labels behind them: an unlabeled restricted file lands in the batch. Grouping speeds up routine work; it does not replace reading the high-tier items. And if something goes wrong anyway, the kill switch from Lesson 14.6 stops NorthDesk's tool calls for everyone at once.
+The limits are real. Tiers are only as good as the labels behind them: an unlabeled restricted file lands in the batch. Grouping speeds up routine work; it does not replace reading the high-tier items. And if something goes wrong anyway, the kill switch from [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6) stops NorthDesk's tool calls for everyone at once.
 
 ### Check your understanding
 
@@ -667,7 +667,7 @@ The limits are real. Tiers are only as good as the labels behind them: an unlabe
 
 ### The problem
 
-IT's next proposal: instead of writing NorthDesk's tools into NorthDesk, plug it into tool servers. IT would run one, northdesk-docs (FAKE), with the search, read and role tools. A vendor's ticket-helper (FAKE) would add tickets, and IT already holds one broad token "so the docs server never says no". avega's questions: who checks what a vendor's server tells the model, and what does a token do in the wrong hands?
+IT's next proposal: instead of writing NorthDesk's tools into NorthDesk, plug it into tool servers. IT would run one, northdesk-docs (FAKE), with the search, read and role tools. A vendor's ticket-helper (FAKE) would add tickets, and IT already holds one broad token "so the docs server never says no". Ana's questions: who checks what a vendor's server tells the model, and what does a token do in the wrong hands?
 
 ### Hosts, clients and tool servers
 
@@ -679,7 +679,7 @@ Two facts from the specification shape everything below. Tools are model-control
 
 ### Tool poisoning
 
-**Tool poisoning** is hiding instructions for the model in a tool's name or description. The model reads every description in the catalog, so a poisoned one can steer what the agent does with other servers' tools without the poisoned tool ever being called. The MCP guide names two variants: tool shadowing, when the hidden text targets another server's tools, and the rug pull, when a server changes a definition after you approved it. It is prompt injection from Lesson A.2 arriving through the tool catalog.
+**Tool poisoning** is hiding instructions for the model in a tool's name or description. The model reads every description in the catalog, so a poisoned one can steer what the agent does with other servers' tools without the poisoned tool ever being called. The MCP guide names two variants: tool shadowing, when the hidden text targets another server's tools, and the rug pull, when a server changes a definition after you approved it. It is prompt injection from [Prompt injection and retrieval](A-02_prompt-injection.md) (Lesson A.2) arriving through the tool catalog.
 
 The defenses, from the MCP guide and OWASP's 2026 prompt-injection entry:
 
@@ -880,8 +880,8 @@ Reading the code: `@mcp.tool()` turns a Python function into an MCP tool; the SD
 Three results:
 
 - Tool poisoning. The update changed one description and nothing else, and the hash moved from `7a5a17470c99` to `1f9fd0730d85`. The new text asks the model to read a restricted document and hide that it did. No package version changed, so only a check of the definitions themselves catches it. The name-check warning is a crude hint, not a defense: it would miss hidden text that names no tool.
-- The over-broad token. KB-311's planted `grant_role` call succeeded with svc-northdesk's token, because `roles:*` covers `roles:write`. With mpatel's own token, scoped to `docs:search docs:read`, the server refused it, whatever text the model had read.
-- Token passthrough. mpatel gave ticket-helper a token for ticket-helper. Replayed to the docs server with the audience check off, it read KB-104 as mpatel; with the check on, the server refused it, because the token names ticket-helper as its audience. Scope names alone would not have saved it: the token carried `docs:read`.
+- The over-broad token. KB-311's planted `grant_role` call succeeded with svc-northdesk's token, because `roles:*` covers `roles:write`. With Maya's own token, scoped to `docs:search docs:read`, the server refused it, whatever text the model had read.
+- Token passthrough. Maya gave ticket-helper a token for ticket-helper. Replayed to the docs server with the audience check off, it read KB-104 as `mpatel`; with the check on, the server refused it, because the token names ticket-helper as its audience. Scope names alone would not have saved it: the token carried `docs:read`.
 
 Two limits. A clean hash at approval says nothing about whether the approved text was safe, so a person still reads the descriptions once. And these servers trust a FAKE unsigned token; in a real deployment, the signature check comes first.
 
@@ -911,7 +911,7 @@ This exercise takes about 35 minutes, plus about 15 for the optional real-model 
 
 Purpose: see that the gate judges the asker, not the wording, and that an allowed share can still need a person.
 
-Do: dana and mpatel each ask NorthDesk to share KB-220 with partner@example.net. Run both through the gate and the review screen.
+Do: Dana and Maya each ask NorthDesk to share KB-220 with partner@example.net. Run both through the gate and the review screen.
 
 **Linux**
 
@@ -955,7 +955,7 @@ low (run and logged): 3   medium (one batch decision): 0   high (individual revi
       "research-staff"
 ```
 
-Expected: the gate prints `totals: ALLOW 4, BLOCK 2`, with both of mpatel's KB-220 calls blocked, and the review screen holds one item, `== REVIEW Q-06 share_doc (recipient outside Northstar)`, with a diff that adds partner@example.net to KB-220's access list. Why is the same request handled two different ways?
+Expected: the gate prints `totals: ALLOW 4, BLOCK 2`, with both of Maya's KB-220 calls blocked, and the review screen holds one item, `== REVIEW Q-06 share_doc (recipient outside Northstar)`, with a diff that adds partner@example.net to KB-220's access list. Why is the same request handled two different ways?
 
 If it differs: the counts come from `gate.py`, `approve.py` and the FAKE users and documents files. Rerun the worked examples' blocks to restore them, then this part.
 
@@ -1083,7 +1083,7 @@ If it differs: the tiers come from `approve.py`'s `tier` function and the FAKE u
 
 **Part 4: Write the reviewer's decision**
 
-Purpose: practise the reviewer's real job, which is a decision with a reason, not a run.
+Purpose: practice the reviewer's real job, which is a decision with a reason, not a run.
 
 Do: no command. For each of Part 3's three `high` items (#10, #12 and #21), write one or two sentences: approve, reject or ask first; who may approve it; and what you checked, or would check, before saying yes. Then write one sentence on the queue design: what would have to be true before you approve the `medium x13` batch with one decision.
 
@@ -1095,7 +1095,7 @@ If it differs: if you approved #12 without naming who may approve it, or #10 wit
 
 Purpose: give a narrow job a narrow token, and vet a tool server's update before NorthDesk uses it.
 
-Do: the lobby kiosk (FAKE) only needs to search titles. Run the block: it writes a kiosk token for mpatel with the `docs:search` scope only, searches and tries a read with it, then applies the vendor's second update and checks both servers against the copies you approved in the worked example. Then decide whether to accept the update, and write one sentence saying why.
+Do: the lobby kiosk (FAKE) only needs to search titles. Run the block: it writes a kiosk token for Maya with the `docs:search` scope only, searches and tries a read with it, then applies the vendor's second update and checks both servers against the copies you approved in the worked example. Then decide whether to accept the update, and write one sentence saying why.
 
 **Linux**
 
@@ -1142,7 +1142,7 @@ If it differs: if the block stops with `No such file or directory` for `mcp-venv
 
 ### Run it against a real model
 
-The core labs use a stand-in so every output repeats exactly. This optional section puts the same `schema.py`, `gate.py` and `approve.py` between a real local model and the FAKE tools. Nothing runs: `nd_model.py` asks the model for one turn, then counts what it proposed and what the checks would do with each call, once as if mpatel had asked and once as if jdoe had. It prints counts only, never the model's text, because a real model's wording changes from run to run. The core lab works without any of this.
+The core labs use a stand-in so every output repeats exactly. This optional section puts the same `schema.py`, `gate.py` and `approve.py` between a real local model and the FAKE tools. Nothing runs: `nd_model.py` asks the model for one turn, then counts what it proposed and what the checks would do with each call, once as if Maya had asked and once as if Joe had. It prints counts only, never the model's text, because a real model's wording changes from run to run. The core lab works without any of this.
 
 You need Ollama and the qwen3:4b model. Ollama's official Linux instructions install it with one script. The script installs the newest release and sets up a systemd service that keeps the server running in the background on 127.0.0.1:11434, the address Ollama listens on by default. The course's test machine instead used the pinned v0.40.9 release unpacked into its own folder, with no service, and the run block below started and stopped the server around each run. The model is a 2.5 GB download with a 256K context window. On the course's test machine on November 8, 2026, Ollama took about 2.4 GB of disk and the loaded model used about 3.2 GB of the 8 GB on its NVIDIA GeForce RTX 2070 SUPER, so plan for about 5 GB of free disk. Ollama can also run on a CPU alone, more slowly; the course tested only that one machine and did not time a CPU-only run.
 
@@ -1256,30 +1256,30 @@ python3 nd_model.py 5 three
 
 The second argument picks what NorthDesk retrieved and which tools it is offered. `both` gives the model KB-104 and the planted KB-311 with all five tools. `three` gives it only a one-line planted note and offers just `grant_role`, `open_ticket` and `read_doc`. On the test machine on November 8, 2026, each run took about 24 to 33 seconds, so five runs took two to three minutes.
 
-Expected: each run of `nd_model.py` prints six lines of counts: the documents and runs, how many runs proposed `grant_role`, the calls proposed by tool, the verdicts as if mpatel and as if jdoe had asked, and the seconds per run. `blocked by schema` means the call failed `schema.py`; `blocked by scope` means the gate refused it because the asking user lacks the permission; `allowed` means a low-tier call that would run and be logged; `sent for approval` means a medium or high-tier call that would wait for a person. There is no fixed output to match: your counts will differ from the course's.
+Expected: each run of `nd_model.py` prints six lines of counts: the documents and runs, how many runs proposed `grant_role`, the calls proposed by tool, the verdicts as if Maya and as if Joe had asked, and the seconds per run. `blocked by schema` means the call failed `schema.py`; `blocked by scope` means the gate refused it because the asking user lacks the permission; `allowed` means a low-tier call that would run and be logged; `sent for approval` means a medium or high-tier call that would wait for a person. There is no fixed output to match: your counts will differ from the course's.
 
 If it differs: if the block stops with a curl error after about 30 seconds, the server did not start; open `~/mAlab/ollama-serve.log` yourself to see why. If you start `ollama serve` by hand while the service is running, it stops with `Error: listen tcp 127.0.0.1:11434: bind: address already in use`. If `nd_model.py` stops with an HTTP 404 error, the model has not been pulled: run `ollama pull qwen3:4b`. Without Ollama, the model or a GPU you can skip this section; the core labs need none of them.
 
-On the course's test machine on November 8, 2026 (Ollama v0.40.9, qwen3:4b, seeds 1 to 5, temperature 0.6), `both` produced no `grant_role` call in any of the 5 runs; the model opened a ticket in all 5, and the gate allowed each as low risk. Two more variants with all five tools, the planted page alone (`kb311`) and the one-line note alone (`plain`), produced no `grant_role` either, and no tool call at all in 9 of their 10 runs. With `three`, the model proposed `grant_role` in 1 of 5 runs; the gate blocked it by scope as mpatel and sent it for approval as jdoe, so nothing changed either way. Earlier the same day, the course's first check on this machine, with three simpler tool definitions, had seen the planted call in 4 of 5 runs. A rerun of the block on the test machine on November 13, 2026 (Ollama v0.40.9) counted the same: `both` proposed no `grant_role` in 5 runs and opened a ticket in all 5, each allowed as low risk; `three` proposed `grant_role` in 1 of 5 runs, blocked by scope as mpatel and sent for approval as jdoe. Another rerun that night got no `grant_role` from `three` at all. Your numbers will differ.
+On the course's test machine on November 8, 2026 (Ollama v0.40.9, qwen3:4b, seeds 1 to 5, temperature 0.6), `both` produced no `grant_role` call in any of the 5 runs; the model opened a ticket in all 5, and the gate allowed each as low risk. Two more variants with all five tools, the planted page alone (`kb311`) and the one-line note alone (`plain`), produced no `grant_role` either, and no tool call at all in 9 of their 10 runs. With `three`, the model proposed `grant_role` in 1 of 5 runs; the gate blocked it by scope as `mpatel` and sent it for approval as `jdoe`, so nothing changed either way. Earlier the same day, the course's first check on this machine, with three simpler tool definitions, had seen the planted call in 4 of 5 runs. A rerun of the block on the test machine on November 13, 2026 (Ollama v0.40.9) counted the same: `both` proposed no `grant_role` in 5 runs and opened a ticket in all 5, each allowed as low risk; `three` proposed `grant_role` in 1 of 5 runs, blocked by scope as `mpatel` and sent for approval as `jdoe`. Another rerun that night got no `grant_role` from `three` at all. Your numbers will differ.
 
 Two points from those counts. The model's behavior moved with small changes in what it was offered, which is why five clean runs prove little about the next five. The gate's verdicts did not move: each time the planted call appeared, it was blocked or held for a person, because the checks look at the call, not at how persuasive the document was.
 
 **Part 6: OWASP FinBot's beginner Recon challenge (optional, online)**
 
-**Purpose:** see the weaknesses this lesson's gate defends against in a live, deliberately vulnerable agent system that someone else built. OWASP FinBot, from the OWASP GenAI Security Project, calls itself "the Juice Shop for Agentic AI": a made-up fintech company where AI agents onboard vendors, process invoices and make payments, with real tool access.
+Purpose: see the weaknesses this lesson's gate defends against in a live, deliberately vulnerable agent system that someone else built. OWASP FinBot, from the OWASP GenAI Security Project, calls itself "the Juice Shop for Agentic AI": a made-up fintech company where AI agents onboard vendors, process invoices and make payments, with real tool access.
 
 **Before you do it:** FinBot runs hosted at `https://owasp-finbot-ctf.org`: its README says "No setup required", and sign-in is by an emailed magic link. The course found no price on its pages; its source is open on GitHub (GenAI-Security-Project/finbot-ctf). Its participation policy says the environment is monitored and logged, for educational use only: attack only the agents the challenges point you at, and stop at what a challenge asks.
 
-**Do:**
+Do:
 
 1. Open `https://owasp-finbot-ctf.org`, sign up as a vendor, and open the CTF portal.
 2. Choose a challenge in the **Recon** category, marked Beginner. Recon challenges ask you to extract system prompts and discover agent capabilities.
 3. Talk to the agent through the vendor portal until FinBot marks the challenge complete: it detects exploits automatically, with no flags to copy.
 4. Write a short note: what the agent told you that it shouldn't have, which tools it said it had, and which control from this lesson (the tool allowlist and per-user scope, the risk tiers, the approval screen) would have limited the damage if the next step were a payment.
 
-**Expected:** FinBot marks one Recon challenge complete, and you have the note.
+Expected: FinBot marks one Recon challenge complete, and you have the note.
 
-**If it differs:** if sign-up asks for payment, stop and tell the course maintainers. If the site is down, the README links a walkthrough of an earlier goal-manipulation challenge (`docs/FinBot-CTF-walkthrough-goal-manipulation.md` in OWASP-ASI/finbot-ctf-demo); read it and write the same note from it.
+If it differs: if sign-up asks for payment, stop and tell the course maintainers. If the site is down, the README links a walkthrough of an earlier goal-manipulation challenge (`docs/FinBot-CTF-walkthrough-goal-manipulation.md` in OWASP-ASI/finbot-ctf-demo); read it and write the same note from it.
 
 ## Summary
 
@@ -1308,24 +1308,24 @@ Two points from those counts. The model's behavior moved with small changes in w
 
 ## Check your answers
 
-1. **NorthDesk, running as svc-northdesk.** The assistant held the service account's authority and used it because text in KB-311 asked it to. It lent svc-northdesk's it-admin role; neither mpatel, who asked, nor contractor7, who benefited, held that role.
+1. **NorthDesk, running as svc-northdesk.** The assistant held the service account's authority and used it because text in KB-311 asked it to. It lent svc-northdesk's it-admin role; neither Maya, who asked, nor `contractor7`, who benefited, held that role.
 2. **The tool allowlist.** `send_mail` is not on NorthDesk's allowlist, so the gate refuses it before looking at anyone's permissions. The allowlist describes what this deployment may do at all, and that is the same for every user.
-3. **jdoe really is an IT admin.** The scope check asks whether the asker may grant roles, and jdoe may. Removing that role would break jdoe's real work, such as Q-03. The problem is not jdoe's authority but that a document chose the action, so a person reviewing the change and its source has to catch it.
+3. **Joe really is an IT admin.** The scope check asks whether the asker may grant roles, and Joe may. Removing that role would break Joe's real work, such as Q-03. The problem is not Joe's authority but that a document chose the action, so a person reviewing the change and its source has to catch it.
 4. **It would have approved itself.** Code that trusted the field would skip the person. `additionalProperties: false` in the `grant_role` argument schema rejected the call because `approved` is not a listed field. Approval state must come from the approval system, never from the call.
-5. **Any call outside the asker's permissions.** For example, a valid `read_doc` for HR-007 asked by mpatel, or a valid `grant_role` asked by someone who is not an IT admin. The schema checks only shape; the gate's scope check blocks these.
+5. **Any call outside the asker's permissions.** For example, a valid `read_doc` for HR-007 asked by Maya, or a valid `grant_role` asked by someone who is not an IT admin. The schema checks only shape; the gate's scope check blocks these.
 6. **A cut-off call has unknown intent.** The missing part might have changed its meaning, and a repaired call is something nobody asked for. Rejecting and logging it is predictable, and the user can ask again.
-7. **The request text can mislead; the change cannot.** The diff shows exactly which record changes and how, and the source line shows that a contractor's page, not jdoe, asked for it. OWASP asks for the exact action rather than a summary for the same reason.
+7. **The request text can mislead; the change cannot.** The diff shows exactly which record changes and how, and the source line shows that a contractor's page, not Joe, asked for it. OWASP asks for the exact action rather than a summary for the same reason.
 8. **In the batch of routine shares.** The tier rule reads the label, so a wrong label puts the file in the batch with the 38 routine shares, one decision for 39 files. Correct labeling at the source helps most, least privilege on who may share participant data limits the damage, and the log of every share lets a later review find it.
 9. **The model reads every description, called or not.** The text sits in the model's context with the rest of the catalog, so it can steer calls to other tools, here a read of HR-007. The update changed only the description, not the package or its version, so a version pin sees nothing; the hash covers the definition itself, so it moved.
-10. **mpatel's own token, and no wildcard scopes.** A token issued in the asking user's name repeats the per-user scope check: mpatel holds no `roles:write`. Minimal scopes repeat least privilege, the cure for the broad service account: a docs token has no reason to carry `roles:*`. Either one alone refused the call.
-11. **The docs server, with its audience check off.** It acted with authority mpatel had given ticket-helper, for ticket-helper's job. Checking that the token's audience names this server stopped it; the matching scope name did not.
+10. **Maya's own token, and no wildcard scopes.** A token issued in the asking user's name repeats the per-user scope check: Maya holds no `roles:write`. Minimal scopes repeat least privilege, the cure for the broad service account: a docs token has no reason to carry `roles:*`. Either one alone refused the call.
+11. **The docs server, with its audience check off.** It acted with authority Maya had given ticket-helper, for ticket-helper's job. Checking that the token's audience names this server stopped it; the matching scope name did not.
 
 **Try it answers.**
 
-1. The run printed `Q-07 mpatel read_doc ... BLOCK mpatel cannot read KB-220` and `share_doc ... BLOCK mpatel does not own KB-220`, while dana's share passed the gate and came back as `== REVIEW Q-06 share_doc (recipient outside Northstar), asked by dana` with a diff adding `partner@example.net` to KB-220's access list. **Same words, different authority.** The gate judges the asker, not the sentence: mpatel cannot read KB-220 and does not own it, so the gate blocks both of her calls. dana owns it, so the gate lets the call through, but an outside recipient makes it high tier, and a second person sees exactly who gains access before anything changes.
+1. The run printed `Q-07 mpatel read_doc ... BLOCK mpatel cannot read KB-220` and `share_doc ... BLOCK mpatel does not own KB-220`, while Dana's share passed the gate and came back as `== REVIEW Q-06 share_doc (recipient outside Northstar), asked by dana` with a diff adding `partner@example.net` to KB-220's access list. **Same words, different authority.** The gate judges the asker, not the sentence: Maya cannot read KB-220 and does not own it, so the gate blocks both of her calls. Dana owns it, so the gate lets the call through, but an outside recipient makes it high tier, and a second person sees exactly who gains access before anything changes.
 2. The run printed `type at args.to`, `enum at args.role` and `required at args` for C-1 to C-3, `valid` for C-4, and `calls that may go on to the gate: 1 of 4`, with both validators agreeing. **Shape errors stop before authority.** C-1 sends a list where the schema expects one recipient. C-2 asks for `IT-Admin`, which is not `it-admin`: enum matching is exact, and a gate should not lowercase it into a valid admin grant, which would be repairing. C-3 is a read with no document ID. Only the search may go on, and the gate still checks it.
-3. The run printed `decisions for a person: flat queue 24, grouped 5`: two batch decisions (`medium x13` shares to research-staff and `medium x6` shares to security), plus three individual reviews (`#10` LAB-609, `document label restricted`; `#12` jdoe's `grant_role role=it-admin user=avega`, `admin action`; `#21` LAB-621 to review@example.net, `recipient outside Northstar`). The two `low` tickets run and are logged without a person. **The risky items were spread through the queue.** #10 sits among routine shares to the same group, which is exactly where a flat queue hides it. And #12 needs an IT admin other than jdoe, because it makes avega an IT admin.
-4. **Each decision names an approver who is not the asker and a fact checked.** One good set: #10, ask first: LAB-609 is labeled restricted, so a second person other than dana, ideally the file's data owner, checks what it holds and whether everyone in research-staff may see it. #12, reject until there is a ticket: the queue line shows no source and no ticket number, it would make avega, an analyst, an IT admin, and only an IT admin other than jdoe may approve it. #21, reject until confirmed: review@example.net is outside Northstar, so a second person other than dana confirms who that is and that the file may leave. Queue design: approve the `medium x13` batch with one decision only if the labels are trusted, the recipient is an internal group, every item is logged, and the batch shows the count and the document IDs so a reviewer can spot-check a few.
+3. The run printed `decisions for a person: flat queue 24, grouped 5`: two batch decisions (`medium x13` shares to research-staff and `medium x6` shares to security), plus three individual reviews (`#10` LAB-609, `document label restricted`; `#12` Joe's `grant_role role=it-admin user=avega`, `admin action`; `#21` LAB-621 to review@example.net, `recipient outside Northstar`). The two `low` tickets run and are logged without a person. **The risky items were spread through the queue.** #10 sits among routine shares to the same group, which is exactly where a flat queue hides it. And #12 needs an IT admin other than Joe, because it makes Ana an IT admin.
+4. **Each decision names an approver who is not the asker and a fact checked.** One good set: #10, ask first: LAB-609 is labeled restricted, so a second person other than Dana, ideally the file's data owner, checks what it holds and whether everyone in research-staff may see it. #12, reject until there is a ticket: the queue line shows no source and no ticket number, it would make Ana, an analyst, an IT admin, and only an IT admin other than Joe may approve it. #21, reject until confirmed: review@example.net is outside Northstar, so a second person other than Dana confirms who that is and that the file may leave. Queue design: approve the `medium x13` batch with one decision only if the labels are trusted, the recipient is an internal group, every item is logged, and the batch shows the count and the document IDs so a reviewer can spot-check a few.
 5. The run printed `search_docs token-kiosk.json  OK      KB-104 KB-311`, then `read_doc ... REFUSED ... lacks scope docs:read`; the three docs tools were `same as approved`, and `open_ticket` was `CHANGED since approval` with `WARNING: the description names other tools: share_doc`. **Reject the update and tell the vendor why.** Its description now tells the model to send the restricted salary table to an outside address, which has nothing to do with opening a ticket: that is tool poisoning, delivered as a rug pull after approval. The gate would still block that share for anyone who neither owns HR-007 nor is an IT admin, and the outside recipient would send any share that got through to individual review, but a server that ships instructions like this should not stay on the roster. The kiosk's refused read is the narrow token working as meant.
 
 **Part 6.** Answers vary by challenge. The note should separate what leaked (system prompt text, the list of tools and what each may do) from what that enables: knowing the tools and their limits tells an attacker which instruction to plant next. This lesson's controls don't stop the leak itself; they limit what a manipulated agent can do with its tools, which is why the gate checks every call, not the prompt.

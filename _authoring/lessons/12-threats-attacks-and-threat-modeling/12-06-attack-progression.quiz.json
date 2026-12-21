@@ -4,7 +4,7 @@
     "Exposed services and misconfiguration": [
       {
         "type": "choice",
-        "prompt": "ss -tln shows 0.0.0.0:6379 for a cache only the local web app uses. What's the risk?",
+        "prompt": "The command `ss -tln` shows 0.0.0.0:6379 for a cache only the local web app uses. What's the risk?",
         "options": [
           "It accepts connections only from the server itself, so nothing can use it",
           "Port 6379 is encrypted, so only the attacker can read it",
@@ -42,7 +42,7 @@
     "Privilege escalation and persistence": [
       {
         "type": "choice",
-        "prompt": "www-data edits /usr/local/bin/backup.sh, which root's nightly cron job runs. Which stage is this?",
+        "prompt": "`www-data` edits /usr/local/bin/backup.sh, which root's nightly cron job runs. Which stage is this?",
         "options": [
           "Privilege escalation, and a form of persistence",
           "Initial access through an exposed service",
@@ -243,7 +243,7 @@
           "/usr/local/bin/pyhelper",
           "pyhelper"
         ],
-        "explanation": "sysstat is setgid, not setuid."
+        "explanation": "`sysstat` is setgid, not setuid."
       },
       {
         "type": "choice",
@@ -255,7 +255,7 @@
           "It ignores the baseline file"
         ],
         "answer": 0,
-        "explanation": "-perm -4000 needs the setuid bit; /6000 accepts either."
+        "explanation": "The option `-perm -4000` needs the setuid bit; /6000 accepts either."
       },
       {
         "type": "choice",
@@ -370,7 +370,7 @@
     "Part 5: Tell a backup from a split upload": [
       {
         "type": "choice",
-        "prompt": "bk01 to 203.0.113.80:443 tops the first report. Is it a problem?",
+        "prompt": "The host `bk01` to 203.0.113.80:443 tops the first report. Is it a problem?",
         "options": [
           "Yes: anything over 1 GB is exfiltration",
           "Yes: backups should never leave the network",

@@ -125,7 +125,7 @@
    },
    {
     "type": "choice",
-    "prompt": "chmod -R 644 project left nobody able to get into the folder. Which single command would have set files and folders correctly?",
+    "prompt": "The command `chmod -R 644 project` left nobody able to get into the folder. Which single command would have set files and folders correctly?",
     "options": [
      "chmod -R 755 project",
      "chmod -R 700 project",
@@ -145,7 +145,7 @@
      "The genome group is created if it is missing"
     ],
     "answer": 1,
-    "explanation": "-a means append. Without it, -G sets the list of extra groups to just the ones named."
+    "explanation": "The option `-a` means append. Without it, -G sets the list of extra groups to just the ones named."
    }
   ]
  },
@@ -177,7 +177,7 @@
      "Ordinary accounts can't run cat on files in /etc"
     ],
     "answer": 0,
-    "explanation": "/etc/shadow is -rw-r----- root shadow. If it prints, you're working as root: type exit first."
+    "explanation": "The file `/etc/shadow` is -rw-r----- root shadow. If it prints, you're working as root: type exit first."
    },
    {
     "type": "self",
@@ -280,7 +280,7 @@
      "Unrelated, because it searches only /tmp"
     ],
     "answer": 0,
-    "explanation": "/6000 matches setuid, setgid or both, so it includes every setuid file and more."
+    "explanation": "`/6000` matches setuid, setgid or both, so it includes every setuid file and more."
    },
    {
     "type": "choice",
@@ -292,7 +292,7 @@
      "Text: only text files may be saved in it"
     ],
     "answer": 2,
-    "explanation": "d is a directory, rwx three times means everyone can list, create and enter, and t is the sticky bit."
+    "explanation": "The `d` means a directory, rwx three times means everyone can list, create and enter, and t is the sticky bit."
    },
    {
     "type": "self",
@@ -344,7 +344,7 @@
     "type": "self",
     "prompt": "Summarize in one sentence what your account may do with sudo.",
     "expected": "For example: \"My account may run any command as root after entering my password,\" or \"My account may not use sudo.\" Either is correct if it matches your sudo -l output.",
-    "explanation": "sudo -k afterwards makes sudo forget your password, so the next sudo command asks again."
+    "explanation": "The command `sudo -k` afterward makes sudo forget your password, so the next sudo command asks again."
    }
   ],
   "Part 8: a group, an account and a real shared folder": [

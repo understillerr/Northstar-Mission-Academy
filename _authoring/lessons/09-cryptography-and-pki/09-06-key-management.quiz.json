@@ -232,7 +232,7 @@
           "OpenSSL refuses to load keys with that mode"
         ],
         "answer": 0,
-        "explanation": "chmod 600 fixes it."
+        "explanation": "The command `chmod 600` fixes it."
       },
       {
         "type": "choice",
@@ -314,7 +314,7 @@
           "The rm of try-secrets.env"
         ],
         "answer": 0,
-        "explanation": "gpg didn't use your --passphrase. gpg-agent may also have cached it."
+        "explanation": "The command `gpg` didn't use your --passphrase. gpg-agent may also have cached it."
       },
       {
         "type": "choice",
@@ -409,27 +409,27 @@
     "Part 6: Exchange public keys and see who can decrypt": [
       {
         "type": "choice",
-        "prompt": "Your keyring holds only jdoe's public key. What happens when you decrypt a message encrypted to jdoe?",
+        "prompt": "Your keyring holds only `jdoe`'s public key. What happens when you decrypt a message encrypted to `jdoe`?",
         "options": [
           "It fails with No secret key",
           "It prints the message",
-          "It asks for jdoe's passphrase",
+          "It asks for `jdoe`'s passphrase",
           "It succeeds after a warning"
         ],
         "answer": 0,
-        "explanation": "The message key was wrapped for jdoe's private encryption subkey, which never left jdoe's keyring."
+        "explanation": "The message key was wrapped for `jdoe`'s private encryption subkey, which never left `jdoe`'s keyring."
       },
       {
         "type": "choice",
         "prompt": "Before trusting jdoe-public.asc for real use, what should you check?",
         "options": [
-          "Its fingerprint, with jdoe over another channel",
+          "Its fingerprint, with `jdoe` over another channel",
           "That the file name ends in .asc",
           "That gpg imported it without errors",
           "That its user ID says jdoe@lab.test"
         ],
         "answer": 0,
-        "explanation": "Anyone can make a key with jdoe's name and address; only the fingerprint, confirmed with jdoe, ties it to jdoe."
+        "explanation": "Anyone can make a key with `jdoe`'s name and address; only the fingerprint, confirmed with `jdoe`, ties it to `jdoe`."
       }
     ]
   }

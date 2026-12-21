@@ -513,7 +513,7 @@ Remove-NetFirewallRule -DisplayName "Northstar lab test block"
 
 ### Check your understanding
 
-7. A traveller's laptop on a coffee shop's Wi-Fi shows `NetworkCategory : Private`. Explain to them why that's a problem and what it should be.
+7. A traveler's laptop on a coffee shop's Wi-Fi shows `NetworkCategory : Private`. Explain to them why that's a problem and what it should be.
 8. What does `LogBlocked : False` cost you during an investigation, and what would you change?
 
 ## Common mistakes
@@ -534,9 +534,9 @@ This takes about 45 minutes on your own Windows 11 PC or a Windows 11 VM. Parts 
 
 **Part 1: Read Defender's status.**
 
-**Purpose:** find out whether Defender is on, current and the active antivirus.
+Purpose: find out whether Defender is on, current and the active antivirus.
 
-**Do:** in a normal PowerShell window, run:
+Do: in a normal PowerShell window, run:
 
 **Windows PowerShell**
 
@@ -545,15 +545,15 @@ This takes about 45 minutes on your own Windows 11 PC or a Windows 11 VM. Parts 
 Get-MpComputerStatus | Select-Object AMServiceEnabled, AntivirusEnabled, RealTimeProtectionEnabled, BehaviorMonitorEnabled, IoavProtectionEnabled, IsTamperProtected, AMRunningMode, AntivirusSignatureLastUpdated, AntivirusSignatureVersion, AMProductVersion
 ```
 
-**Expected:** `True` for the first six fields, `AMRunningMode : Normal`, a security intelligence date from the last day or two, and an `AMProductVersion` starting with 4.18.
+Expected: `True` for the first six fields, `AMRunningMode : Normal`, a security intelligence date from the last day or two, and an `AMProductVersion` starting with 4.18.
 
-**If it differs:** Windows 11 Home shows the same fields. If another vendor's antivirus is installed, Defender is normally in disabled mode, so you may see `False` values or a running mode other than `Normal`; check that product's own status screen instead. On a managed work PC, `Passive` or `EDR Block Mode` can be the company's choice: note it and ask IT rather than changing anything. `RealTimeProtectionEnabled : False` on a PC with no other antivirus is a finding.
+If it differs: Windows 11 Home shows the same fields. If another vendor's antivirus is installed, Defender is normally in disabled mode, so you may see `False` values or a running mode other than `Normal`; check that product's own status screen instead. On a managed work PC, `Passive` or `EDR Block Mode` can be the company's choice: note it and ask IT rather than changing anything. `RealTimeProtectionEnabled : False` on a PC with no other antivirus is a finding.
 
 **Part 2: Check settings and count exclusions.**
 
-**Purpose:** see how much protection is switched on and how many blind spots exist.
+Purpose: see how much protection is switched on and how many blind spots exist.
 
-**Do:** open PowerShell as Administrator (this part only reads, but exclusions can be hidden from a normal window) and run:
+Do: open PowerShell as Administrator (this part only reads, but exclusions can be hidden from a normal window) and run:
 
 **Windows PowerShell**
 
@@ -582,15 +582,15 @@ ExclusionPath count: 0
 ExclusionProcess count: 0
 ```
 
-**Expected:** `DisableRealtimeMonitoring : False`, `MAPSReporting` of 2 and `SubmitSamplesConsent` of 1, and exclusion counts that are often 0 on a personal PC.
+Expected: `DisableRealtimeMonitoring : False`, `MAPSReporting` of 2 and `SubmitSamplesConsent` of 1, and exclusion counts that are often 0 on a personal PC.
 
-**If it differs:** if a count is above 0, run `$m.ExclusionPath` in the same window to see the paths, and for each one write down which program it belongs to and why it might be needed. Don't paste the paths into shared notes. If you ran the block in a normal window, rerun it as Administrator before trusting the counts. On a managed PC, exclusions can be hidden even from administrators, so 0 proves nothing there. With no Administrator access, use the lesson's counts (11 and 1).
+If it differs: if a count is above 0, run `$m.ExclusionPath` in the same window to see the paths, and for each one write down which program it belongs to and why it might be needed. Don't paste the paths into shared notes. If you ran the block in a normal window, rerun it as Administrator before trusting the counts. On a managed PC, exclusions can be hidden even from administrators, so 0 proves nothing there. With no Administrator access, use the lesson's counts (11 and 1).
 
 **Part 3: Look for evidence of tampering.**
 
-**Purpose:** practise finding the events that record Defender being switched off or reconfigured.
+Purpose: practice finding the events that record Defender being switched off or reconfigured.
 
-**Do:** run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -599,15 +599,15 @@ ExclusionProcess count: 0
 Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Operational'; Id=5001,5007,5013} -MaxEvents 200 -ErrorAction SilentlyContinue | Group-Object Id | Select-Object Name, Count
 ```
 
-**Expected:** a short table of event IDs (`Name`) and how many of each were found, or no output at all if there were none.
+Expected: a short table of event IDs (`Name`) and how many of each were found, or no output at all if there were none.
 
-**If it differs:** it ran in a normal window on the course's test machine; if you get an access error, run it in an Administrator window. With another vendor's antivirus installed, Defender may have logged very little. Write down any 5001 or 5013 and the date of the newest one.
+If it differs: it ran in a normal window on the course's test machine; if you get an access error, run it in an Administrator window. With another vendor's antivirus installed, Defender may have logged very little. Write down any 5001 or 5013 and the date of the newest one.
 
 **Part 4: Find out what application control is enforcing.**
 
-**Purpose:** decide whether your machine relies on antivirus alone, and practise the blocklist versus allowlist idea.
+Purpose: decide whether your machine relies on antivirus alone, and practice the blocklist versus allowlist idea.
 
-**Do:** run these four commands:
+Do: run these four commands:
 
 **Windows PowerShell**
 
@@ -624,15 +624,15 @@ $ExecutionContext.SessionState.LanguageMode
 
 Then write one sentence: would application control on your machine have stopped `grant-budget-final.xlsx.exe` if Defender had no signature for it, and which Windows tool would you use to change that?
 
-**Expected:** on a typical personal PC, `UsermodeCodeIntegrityPolicyEnforcementStatus : 0`, a Smart App Control value of 0, 1 or 2, an AppLocker policy with no rule collections, and `FullLanguage`.
+Expected: on a typical personal PC, `UsermodeCodeIntegrityPolicyEnforcementStatus : 0`, a Smart App Control value of 0, 1 or 2, an AppLocker policy with no rule collections, and `FullLanguage`.
 
-**If it differs:** if `Win32_DeviceGuard` gives an access error, run it in an Administrator window; Microsoft's example uses one. If the registry command says the property doesn't exist, record Smart App Control as "not present". On a managed work PC, a user-mode value of 1 means a policy in audit mode and 2 means one is enforced; `ConstrainedLanguage` and AppLocker rules are also normal there.
+If it differs: if `Win32_DeviceGuard` gives an access error, run it in an Administrator window; Microsoft's example uses one. If the registry command says the property doesn't exist, record Smart App Control as "not present". On a managed work PC, a user-mode value of 1 means a policy in audit mode and 2 means one is enforced; `ConstrainedLanguage` and AppLocker rules are also normal there.
 
 **Part 5: Check the firewall profile and logging.**
 
-**Purpose:** confirm which profile protects you right now and whether blocked connections are recorded.
+Purpose: confirm which profile protects you right now and whether blocked connections are recorded.
 
-**Do:** run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -645,15 +645,15 @@ Get-NetFirewallProfile | Select-Object Name, Enabled, DefaultInboundAction, Defa
 Get-NetFirewallProfile -PolicyStore ActiveStore | Select-Object Name, DefaultInboundAction, DefaultOutboundAction, LogBlocked
 ```
 
-**Expected:** a `Public` or `Private` category, `Enabled` True for all three profiles, and `LogBlocked` False unless someone turned logging on. The active store shows the actions in force rather than `NotConfigured`.
+Expected: a `Public` or `Private` category, `Enabled` True for all three profiles, and `LogBlocked` False unless someone turned logging on. The active store shows the actions in force rather than `NotConfigured`.
 
-**If it differs:** a work PC joined to a company domain shows `DomainAuthenticated`, and that's normal. Several rows mean several networks, such as a VPN or a VM's virtual adapter; each gets its own category. `Private` on your own home network is a choice you made, but on any network you don't control it's a finding.
+If it differs: a work PC joined to a company domain shows `DomainAuthenticated`, and that's normal. Several rows mean several networks, such as a VPN or a VM's virtual adapter; each gets its own category. `Private` on your own home network is a choice you made, but on any network you don't control it's a finding.
 
 **Part 6: Add and remove a test rule (optional, Administrator, changes your machine).**
 
-**Purpose:** practise adding a firewall rule, proving it exists, and removing it cleanly.
+Purpose: practice adding a firewall rule, proving it exists, and removing it cleanly.
 
-**Do:** on your own PC or a Windows VM only, in an Administrator window, run the `New-NetFirewallRule` and `Get-NetFirewallRule` block from "Worked example: profiles, logging and a test rule," then the `Remove-NetFirewallRule` command. Then prove the rule is gone:
+Do: on your own PC or a Windows VM only, in an Administrator window, run the `New-NetFirewallRule` and `Get-NetFirewallRule` block from "Worked example: profiles, logging and a test rule," then the `Remove-NetFirewallRule` command. Then prove the rule is gone:
 
 **Windows PowerShell**
 
@@ -668,15 +668,15 @@ Count
     0
 ```
 
-**Expected:** the rule shows `Outbound`, `Block`, `Enabled : True` and `RemoteAddress : 203.0.113.50`, and after removal the count is 0.
+Expected: the rule shows `Outbound`, `Block`, `Enabled : True` and `RemoteAddress : 203.0.113.50`, and after removal the count is 0.
 
-**If it differs:** "Access is denied" means the window isn't elevated. On a managed work PC, don't run this part; company policy may override local rules. Without a PC you're allowed to change, read the lesson's captured output and say what each of its two parts shows.
+If it differs: "Access is denied" means the window isn't elevated. On a managed work PC, don't run this part; company policy may override local rules. Without a PC you're allowed to change, read the lesson's captured output and say what each of its two parts shows.
 
 **Part 7: Record your findings.**
 
-**Purpose:** turn the values from Parts 1 to 5 into findings, the way you would on a real review.
+Purpose: turn the values from Parts 1 to 5 into findings, the way you would on a real review.
 
-**Do:** fill in this table on the page (type straight into its empty cells; it saves as you type):
+Do: fill in this table on the page (type straight into its empty cells; it saves as you type):
 
 | Check | Your value | Good, or a finding? |
 | --- | --- | --- |
@@ -694,15 +694,15 @@ Count
 
 Then write two sentences: the most serious finding on your machine, and what you'd change first.
 
-**Expected:** every row filled in, with each "finding" tied to a specific value.
+Expected: every row filled in, with each "finding" tied to a specific value.
 
-**If it differs:** if a row is empty because a command failed, write the error in the row. That is a result too.
+If it differs: if a row is empty because a command failed, write the error in the row. That is a result too.
 
 **Part 8: Prove detection with EICAR (optional, Administrator, changes your machine).**
 
-**Purpose:** prove real-time protection acts, and read the detection and action events.
+Purpose: prove real-time protection acts, and read the detection and action events.
 
-**Do:** on your own PC or a Windows VM only, create and confirm a restore point as described before the EICAR worked example, then run that example's blocks in order: the file creation, `Get-MpThreatDetection` and `Get-MpThreat`, and the 1116 event. For the 1117 event, run:
+Do: on your own PC or a Windows VM only, create and confirm a restore point as described before the EICAR worked example, then run that example's blocks in order: the file creation, `Get-MpThreatDetection` and `Get-MpThreat`, and the 1116 event. For the 1117 event, run:
 
 **Windows PowerShell**
 
@@ -713,9 +713,9 @@ Then write two sentences: the most serious finding on your machine, and what you
 
 Record the detection time, the 1116 and 1117 event times, the action taken and the process that wrote the file. Then run the cleanup command.
 
-**Expected:** a Windows Security "Threats found" notification, a threat named `Virus:DOS/EICAR_Test_File`, a 1116 event from real-time protection, a 1117 event with `Action: Quarantine`, and PowerShell as the process.
+Expected: a Windows Security "Threats found" notification, a threat named `Virus:DOS/EICAR_Test_File`, a 1116 event from real-time protection, a 1117 event with `Action: Quarantine`, and PowerShell as the process.
 
-**If it differs:** `Test-Path` may print `False` if Defender quarantined the file within five seconds, or `True`, as on a clean Windows 11 Pro 26H2 test VM (November 12, 2026), where the detection still followed within seconds; either is a pass. On that VM, no 1117 event had appeared 15 seconds after the detection, so if the 1117 command says `No events were found`, wait a minute and run it again. If `Set-Content` itself fails with an error, Defender blocked the write, which is also detection. No detection at all means real-time protection is off or another vendor's antivirus handled the file; look in that product's history. If `Checkpoint-Computer` fails because System Protection is off, take a VM snapshot instead or skip this part. On a work or school PC, don't run it: it raises a real alert for the security team.
+If it differs: `Test-Path` may print `False` if Defender quarantined the file within five seconds, or `True`, as on a clean Windows 11 Pro 26H2 test VM (November 12, 2026), where the detection still followed within seconds; either is a pass. On that VM, no 1117 event had appeared 15 seconds after the detection, so if the 1117 command says `No events were found`, wait a minute and run it again. If `Set-Content` itself fails with an error, Defender blocked the write, which is also detection. No detection at all means real-time protection is off or another vendor's antivirus handled the file; look in that product's history. If `Checkpoint-Computer` fails because System Protection is off, take a VM snapshot instead or skip this part. On a work or school PC, don't run it: it raises a real alert for the security team.
 
 ## Summary
 

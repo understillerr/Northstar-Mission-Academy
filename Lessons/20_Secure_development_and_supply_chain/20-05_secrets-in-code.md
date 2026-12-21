@@ -36,7 +36,7 @@ Every token in this lesson is the made-up value `NSFAKE-LAB-ONLY-7Q2W9E4R1T6Y`, 
 
 ### The problem
 
-jlee's first commit included `.env`, the file holding the export API token. A colleague noticed and suggested adding `.env` to `.gitignore`. jlee did, committed, and closed the review comment.
+Jordan Lee's (`jlee`) first commit included `.env`, the file holding the export API token. A colleague noticed and suggested adding `.env` to `.gitignore`. Jordan did, committed, and closed the review comment.
 
 ### What ignore rules do and don't do
 
@@ -46,7 +46,7 @@ Neither step touches history. Every commit is a snapshot, and the snapshots that
 
 ### Worked example: ignore it, untrack it, find it anyway
 
-The block reproduces jlee's three commits in a disposable repository and checks what Git tracks and ignores after each step. Then it searches every commit for the token. The `commit` function puts `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` in front of `git commit`, which gives each commit a fixed timestamp: with the same files, messages, name, email and dates, Git computes the same commit IDs on every machine. `git check-ignore -v` prints the ignore file, line number and pattern that match a path, then the path; it prints nothing and exits 1 when no rule applies, and it never reports a file that's tracked. `git rev-list --all` lists every commit ID, and `git grep -l NSFAKE <commits> -- .env` prints `commit:file` for each listed commit whose `.env` contains `NSFAKE`. Run the block once. A second run fails at `git add`, because `.env` is ignored by then; to start over, run `rm -rf ~/m20lab/secrets` and rerun the lesson's blocks from here.
+The block reproduces Jordan's three commits in a disposable repository and checks what Git tracks and ignores after each step. Then it searches every commit for the token. The `commit` function puts `GIT_AUTHOR_DATE` and `GIT_COMMITTER_DATE` in front of `git commit`, which gives each commit a fixed timestamp: with the same files, messages, name, email and dates, Git computes the same commit IDs on every machine. `git check-ignore -v` prints the ignore file, line number and pattern that match a path, then the path; it prints nothing and exits 1 when no rule applies, and it never reports a file that's tracked. `git rev-list --all` lists every commit ID, and `git grep -l NSFAKE <commits> -- .env` prints `commit:file` for each listed commit whose `.env` contains `NSFAKE`. Run the block once. A second run fails at `git add`, because `.env` is ignored by then; to start over, run `rm -rf ~/m20lab/secrets` and rerun the lesson's blocks from here.
 
 **Linux**
 
@@ -115,7 +115,7 @@ After the `.gitignore` commit, `.env` is still tracked, and `git check-ignore` r
 
 ### Check your understanding
 
-1. jlee added `.env` to `.gitignore` after committing it and thinks the secret is safe now. Explain what that changed and what it didn't.
+1. Jordan added `.env` to `.gitignore` after committing it and thinks the secret is safe now. Explain what that changed and what it didn't.
 2. A colleague ran `git rm --cached` on the file and says no rotation is needed. Explain why Northstar still has to rotate the token.
 
 ## Runner secrets and rollback
@@ -499,7 +499,7 @@ If it differs: a different commit ID means your history isn't exactly the worked
 
 **Part 4: write the rotation plan**
 
-Purpose: practise the decision that matters most after a leak, and write it down for the people who carry it out.
+Purpose: practice the decision that matters most after a leak, and write it down for the people who carry it out.
 
 Do: first list every commit and file that holds the full token. Searching for the whole token means the split copy in `client.py` doesn't count; `--abbrev-commit` prints short commit IDs.
 
@@ -563,7 +563,7 @@ If it differs: extra commits mean you added your own, and the plan has to cover 
 1. The real run printed `prod.env.bak is not ignored` and `pre-commit: possible secret in prod.env.bak; commit blocked`. **Ignore rules match names, not contents.** The rule `.env` doesn't cover `prod.env.bak`, so the hook was the only thing that stopped it.
 2. The real run printed reversed, spaced and lowercase forms, and the runner's last line still showed `"token": "NSFAKE-LAB", "rest": "-ONLY-7Q2W9E4R1T6Y"`. **Every transformation is a new string to match.** Registering forms one at a time can't keep up, which is why the safe rule is not to print secrets.
 3. The real run printed `git commit exit: 0` and `Add client` in the log. **The hook missed it.** Neither half matched the token pattern, so a split token passed. Pattern scanners have blind spots, which is another reason to rotate anything that reaches a repository.
-4. The real run listed four `commit:file` lines: `notes.txt` in `39a0ce9` and `f9c77d7`, and `.env` in `5fa107a` and `b296f5b`. **Rotate first, then clean up.** A model plan: today, the export API's owner issues a new token, stores it as the next version of `EXPORT_API_TOKEN` in the secret store and revokes the old one (in the rollback model, version 1, revoked 2026-11-12), and jlee confirms the export job works with the new version. The old token is in `.env` in `b296f5b` and `5fa107a`, in `notes.txt` from `f9c77d7` onward, in two pieces in `client.py` from `39a0ce9`, and in every clone, fork, backup and runner cache made since the first commit. After rotation, git filter-repo on a fresh clone removes the full token from the history you push, and everyone re-clones; it doesn't reach old clones, forks or backups, and a literal replacement misses the pieces in `client.py`, which needs its own fix (read the token from the environment). The runner gets the token only from the secret store, never prints it, and registers any encoded form the job uses. A rollback of 1.3.0 deploys its code with the current token version, never version 1. Review the export API's access logs for use of the old token from 2026-11-11 09:00 UTC, the first commit, until rotation is done.
+4. The real run listed four `commit:file` lines: `notes.txt` in `39a0ce9` and `f9c77d7`, and `.env` in `5fa107a` and `b296f5b`. **Rotate first, then clean up.** A model plan: today, the export API's owner issues a new token, stores it as the next version of `EXPORT_API_TOKEN` in the secret store and revokes the old one (in the rollback model, version 1, revoked 2026-11-12), and Jordan confirms the export job works with the new version. The old token is in `.env` in `b296f5b` and `5fa107a`, in `notes.txt` from `f9c77d7` onward, in two pieces in `client.py` from `39a0ce9`, and in every clone, fork, backup and runner cache made since the first commit. After rotation, git filter-repo on a fresh clone removes the full token from the history you push, and everyone re-clones; it doesn't reach old clones, forks or backups, and a literal replacement misses the pieces in `client.py`, which needs its own fix (read the token from the environment). The runner gets the token only from the secret store, never prints it, and registers any encoded form the job uses. A rollback of 1.3.0 deploys its code with the current token version, never version 1. Review the export API's access logs for use of the old token from 2026-11-11 09:00 UTC, the first commit, until rotation is done.
 
 ## Sources and further reading
 

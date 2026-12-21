@@ -4,7 +4,7 @@ Module 17: Digital forensics · about 120 minutes · status: reviewed · facts c
 
 ## Why this matters
 
-Lesson 17.6 asked what preserved network records could prove about one archive, and where the answer had to stay unknown. This lesson turns to captures that hold attacks: a port scan, a workstation tricked into sending its traffic through another machine, a session cookie used from a computer its owner never touched, and a program that checks in with an outside address every few seconds.
+[Network forensics](17-06_network-forensics.md) (Lesson 17.6) asked what preserved network records could prove about one archive, and where the answer had to stay unknown. This lesson turns to captures that hold attacks: a port scan, a workstation tricked into sending its traffic through another machine, a session cookie used from a computer its owner never touched, and a program that checks in with an outside address every few seconds.
 
 Each attack has a shape on the wire. Some shapes survive in every kind of record; others exist only in the full packets. Most networks keep connection logs and flow records for months but full packets for days, if at all. So the useful question isn't only "what happened?" but "which record still holds it?" You answer both here, with one capture and five tools that read it differently.
 
@@ -18,7 +18,7 @@ This lesson uses ideas from earlier lessons:
 - Session cookies, how they get stolen and the controls that limit a stolen one, from [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3).
 - Originator and responder, and what a capture can and can't settle, from [Network forensics](17-06_network-forensics.md) (Lesson 17.6).
 
-You need the WSL2 Ubuntu 24.04 terminal from Module 1 with Zeek installed as Lesson 6.6 did, or the Ubuntu lab guest (turn off its user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains). `tshark`, `tcpdump` and `capinfos` came with Module 4. Install the rest. This changes the system and needs sudo and the network; do it in WSL2 or the lab guest only:
+You need the WSL2 Ubuntu 24.04 terminal from Module 1 with Zeek installed as [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) did, or the Ubuntu lab guest (turn off its user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains). `tshark`, `tcpdump` and `capinfos` came with Module 4. Install the rest. This changes the system and needs sudo and the network; do it in WSL2 or the lab guest only:
 
 ```
 sudo apt install -y nmap p0f ngrep tcpreplay softflowd nfdump
@@ -46,7 +46,7 @@ Northstar's user LAN switch copies every frame to a sensor port. One afternoon t
 
 The lab is one switch (a bridge in namespace `sw`) with three ports: the workstation `ws` (10.20.30.70), a second machine `atk` (10.20.30.66) and the router's LAN port (10.20.30.1). Behind the router sit the portal server `srv` (10.20.40.10) and an address standing in for an outside command server, 198.51.100.20, from a range reserved for documentation. The capture runs on the bridge, so it sees every frame on the LAN, as a mirror port would. Each machine has a fixed MAC address ending in its host number, which makes the ARP evidence easy to read.
 
-First, the five small programs. `portal.py` hands out a session cookie at login and shows the account page to any request that presents it, and prints a line per account request. `c2.py` and the two programs on the workstation, `beacon.py` and `heartbeat.py`, play a command server and the software that talks to it: regular check-ins over HTTP, and one connection held open with a few bytes a second. Nothing here is malware; they're a dozen lines each and do nothing but talk. `arpspoof.py` sends forged ARP replies, the attack from Lesson 4.3.
+First, the five small programs. `portal.py` hands out a session cookie at login and shows the account page to any request that presents it, and prints a line per account request. `c2.py` and the two programs on the workstation, `beacon.py` and `heartbeat.py`, play a command server and the software that talks to it: regular check-ins over HTTP, and one connection held open with a few bytes a second. Nothing here is malware; they're a dozen lines each and do nothing but talk. `arpspoof.py` sends forged ARP replies, the attack from [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3).
 
 **Linux**
 
@@ -317,7 +317,7 @@ Read the OS label with care. These machines run a 6.x Linux kernel, yet p0f says
 
 ### ARP poisoning on the wire
 
-Lesson 4.3 explained ARP spoofing: forged replies make a host map someone else's IP address to the attacker's MAC. In a capture it has three marks. List every ARP reply and ask tshark's expert information about ARP:
+[Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3) explained ARP spoofing: forged replies make a host map someone else's IP address to the attacker's MAC. In a capture it has three marks. List every ARP reply and ask tshark's expert information about ARP:
 
 **Linux**
 
@@ -369,13 +369,13 @@ frame.number	eth.src	eth.dst	ip.src	ip.ttl	ip.id	http.cookie	http.user_agent
 75	02:00:00:00:30:66	02:00:00:00:30:01	10.20.30.66	64	0xfbf1	session=ca924f8f143f6da8	curl/8.5.0
 ```
 
-The first request went from the workstation's MAC straight to the router's. The second left the workstation addressed to `atk`'s MAC, and the next frame is the same packet (same IP ID) leaving `atk` for the router, with the TTL one lower. A host lowers the TTL only when it routes a packet on (Lesson 5.8), so `atk` was routing the workstation's traffic: an adversary-in-the-middle. tshark shows the second copy without its HTTP fields because it takes it for a retransmission.
+The first request went from the workstation's MAC straight to the router's. The second left the workstation addressed to `atk`'s MAC, and the next frame is the same packet (same IP ID) leaving `atk` for the router, with the TTL one lower. A host lowers the TTL only when it routes a packet on ([Reading protocols and troubleshooting with packets](../05_Core_network_services/05-08_packet-troubleshooting.md) (Lesson 5.8)), so `atk` was routing the workstation's traffic: an adversary-in-the-middle. tshark shows the second copy without its HTTP fields because it takes it for a retransmission.
 
 ### A stolen session
 
-Session hijacking, as Lesson 12.3 described, is taking over a session someone else authenticated by presenting their session token. The last row above is the hijack: rchen's cookie, from 10.20.30.66, sent by `curl`, seconds after her own browser used it from 10.20.30.70. The portal's log in the first output shows it accepted all three. Nothing about the cookie was wrong; the server simply couldn't tell who sent it.
+Session hijacking, as [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3) described, is taking over a session someone else authenticated by presenting their session token. The last row above is the hijack: rchen's cookie, from 10.20.30.66, sent by `curl`, seconds after her own browser used it from 10.20.30.70. The portal's log in the first output shows it accepted all three. Nothing about the cookie was wrong; the server simply couldn't tell who sent it.
 
-Three things gave it away, and each lives in a different record. The source address changed for one session: an application or proxy log can show that. The client software changed too, Firefox to curl: the same logs, if they keep the User-Agent. And the cookie crossed the LAN in plain HTTP, which is why `atk` could read it at all: only a full capture shows that. Lesson 12.3 covers the controls (TLS everywhere, Secure and HttpOnly cookies, binding sessions to devices), and Elective C's session replay pair runs the same attack against an identity provider.
+Three things gave it away, and each lives in a different record. The source address changed for one session: an application or proxy log can show that. The client software changed too, Firefox to curl: the same logs, if they keep the User-Agent. And the cookie crossed the LAN in plain HTTP, which is why `atk` could read it at all: only a full capture shows that. [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3) covers the controls (TLS everywhere, Secure and HttpOnly cookies, binding sessions to devices), and Elective C's session replay pair runs the same attack against an identity provider.
 
 ![The lab capture's ARP poisoning: the workstation first sends straight to the router's MAC, then atk's unrequested ARP replies claim the router's address, so the next request goes to atk's MAC and leaves atk for the router with the same IP ID and a TTL one lower. Frame 75 replays rchen's session cookie from atk with curl.](assets/17-08-arp-poisoning.svg)
 
@@ -393,7 +393,7 @@ A full capture of a busy LAN fills a disk in hours, so Northstar keeps it for tw
 
 ### Worked example: the capture through Zeek
 
-Lesson 6.6 ran Zeek on a home capture and read `conn.log` and `dns.log`. Run it on the incident and look at every connection `atk` started. Zeek's `conn_state` sums up how a connection went; `history` lists what happened, one letter per event, uppercase from the originator and lowercase from the responder: `S` SYN, `h` SYN and ACK, `A` ACK, `D` data, `F` FIN, `R` reset (the full tables are in Zeek's `base/protocols/conn/main.zeek`).
+[Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) ran Zeek on a home capture and read `conn.log` and `dns.log`. Run it on the incident and look at every connection `atk` started. Zeek's `conn_state` sums up how a connection went; `history` lists what happened, one letter per event, uppercase from the originator and lowercase from the responder: `S` SYN, `h` SYN and ACK, `A` ACK, `D` data, `F` FIN, `R` reset (the full tables are in Zeek's `base/protocols/conn/main.zeek`).
 
 **Linux**
 
@@ -449,7 +449,7 @@ cd ~/m17lab/capture-security/zeek
 
 ### Worked example: a beacon and a held-open connection
 
-The ten POSTs to `/api/v2/status` from one fixed User-Agent are the beacon. Beaconing, which Lesson 6.6 named, shows in `conn.log` as many short connections to one outside address at a steady rhythm; a remote-access tool that waits for commands shows as one long connection with little data each way. Measure both:
+The ten POSTs to `/api/v2/status` from one fixed User-Agent are the beacon. Beaconing, which [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) named, shows in `conn.log` as many short connections to one outside address at a steady rhythm; a remote-access tool that waits for commands shows as one long connection with little data each way. Measure both:
 
 **Linux**
 
@@ -478,7 +478,7 @@ gaps 1.92 1.43 1.65 2.15 2.03 1.62 1.90 2.12 2.03
 mean 1.87 s, stdev 0.25 s, CV 0.13
 ```
 
-The long connection lasted about 15 seconds and moved 45 bytes each way. The check-ins came about every 2 seconds. The coefficient of variation (standard deviation divided by mean) is small, as a program's timer produces; people browsing don't click that evenly. A single odd gap, such as a pause or a restart, moves a coefficient of variation a lot, which is why Elective C's DNS beacon pair builds its detector on gaps near the median instead. A real beacon may wait minutes or hours between check-ins (Lesson 6.6's example was every five minutes), so detection needs days of logs, which is exactly what `conn.log` keeps.
+The long connection lasted about 15 seconds and moved 45 bytes each way. The check-ins came about every 2 seconds. The coefficient of variation (standard deviation divided by mean) is small, as a program's timer produces; people browsing don't click that evenly. A single odd gap, such as a pause or a restart, moves a coefficient of variation a lot, which is why Elective C's DNS beacon pair builds its detector on gaps near the median instead. A real beacon may wait minutes or hours between check-ins ([Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6)'s example was every five minutes), so detection needs days of logs, which is exactly what `conn.log` keeps.
 
 ### Carving files: tshark, Zeek and NetworkMiner
 

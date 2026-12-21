@@ -1,6 +1,6 @@
 # Lesson 1.6: Writing up your work
 
-Module 1: Security orientation · about 75 minutes · status: published · facts checked 2026-10-29
+Module 1: Security orientation · about 75 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -222,9 +222,9 @@ Notice how the handoff repeats nothing the evidence notes already say. It links 
 
 ## Try it
 
-This exercise takes about 40 minutes. You need your notebook (or a text file) and your own computer. Each part practises one outcome from the top of this lesson. Only Part 1 has commands. They only read information and change nothing.
+This exercise takes about 40 minutes. You need your notebook (or a text file) and your own computer. Each part practices one outcome from the top of this lesson. Only Part 1 has commands. They only read information and change nothing.
 
-**Part 1: an evidence note about your own computer.** Purpose: practise all seven fields on something you can observe yourself, with an exact method and a time in UTC. Work through the steps in order.
+**Part 1: an evidence note about your own computer.** Purpose: practice all seven fields on something you can observe yourself, with an exact method and a time in UTC. Work through the steps in order.
 
 Step 1. Open Settings > System > About. Under "Windows specifications", write down the Edition, Version and OS build rows exactly as shown.
 
@@ -290,9 +290,9 @@ Write the evidence note, with a header line and every time in UTC. Then check it
 
 **Part 3: the executive summary.** Purpose: the same facts for a different reader. Write a summary of your Part 2 note for a manager who has never heard of a VPN. Use three to five sentences and keep all five parts (what happened, impact, status, unknowns, the ask). To get down to three sentences, merge impact into the first sentence and unknowns into the status sentence. Then check it: no server names, no error text, no time more precise than "Tuesday morning", and a last sentence that asks for something specific.
 
-**Part 4: a diagram that answers one question.** Purpose: practise boxes, labeled arrows and a trust boundary. Draw a text diagram that answers this question: "How does my computer reach a website?" Include your computer, your home router, your internet provider and the website. Label every box and every arrow (for example "Wi-Fi" or "HTTPS 443"), point each arrow from the system that starts the connection to the system that accepts it, and mark one trust boundary. Under the diagram, write the date and what it is based on. You are drawing from general knowledge, not from a configuration, so say that.
+**Part 4: a diagram that answers one question.** Purpose: practice boxes, labeled arrows and a trust boundary. Draw a text diagram that answers this question: "How does my computer reach a website?" Include your computer, your home router, your internet provider and the website. Label every box and every arrow (for example "Wi-Fi" or "HTTPS 443"), point each arrow from the system that starts the connection to the system that accepts it, and mark one trust boundary. Under the diagram, write the date and what it is based on. You are drawing from general knowledge, not from a configuration, so say that.
 
-**Part 5: the handoff.** Purpose: practise the four-part handoff note. It is 09:00 local time on the same Tuesday (16:00 UTC) and your shift is over. The VPN problem from Part 2 is still open, and T. Nguyen takes over. Write the handoff note: status in one line, what is done (point to your Part 2 note by its number), what is next as specific actions with an owner each, and what to watch for. Then read it as T. Nguyen would. If there is anything you would have to phone the writer to ask, add it.
+**Part 5: the handoff.** Purpose: practice the four-part handoff note. It is 09:00 local time on the same Tuesday (16:00 UTC) and your shift is over. The VPN problem from Part 2 is still open, and T. Nguyen takes over. Write the handoff note: status in one line, what is done (point to your Part 2 note by its number), what is next as specific actions with an owner each, and what to watch for. Then read it as T. Nguyen would. If there is anything you would have to phone the writer to ask, add it.
 
 ## Summary
 

@@ -100,7 +100,7 @@
           "API1 is mobile; API5 is web"
         ],
         "answer": 0,
-        "explanation": "mpatel reading dana's record versus a researcher calling the admin users function."
+        "explanation": "Maya (`mpatel`) reading `dana`'s record versus a researcher calling the admin users function."
       },
       {
         "type": "choice",
@@ -163,7 +163,7 @@
           "4",
           "four"
         ],
-        "explanation": "researcher, records, owner, name."
+        "explanation": "Researcher, records, owner, name."
       },
       {
         "type": "choice",
@@ -239,7 +239,7 @@
           "Connection refused"
         ],
         "answer": 0,
-        "explanation": "type(...) is not int closes the gap."
+        "explanation": "`type(...) is not int` closes the gap."
       },
       {
         "type": "fill",
@@ -262,7 +262,7 @@
           "No client at all"
         ],
         "answer": 2,
-        "explanation": "mobile-1.0 calls /api/v0/export."
+        "explanation": "`mobile-1.0` calls /api/v0/export."
       },
       {
         "type": "choice",
@@ -291,7 +291,7 @@
       {
         "type": "self",
         "prompt": "Write your inventory entry.",
-        "expected": "Owner: the records API team, with a named person confirmed with jdoe; an entry with no owner is a finding in itself. Consumers: mobile-1.2, two calls on November 18; mobile-1.0 calls /api/v0/export, a different path. Data: whole records, including other users' records. Risk and evidence: version 1 never checks the record's owner (API1), and it's undocumented (API9); the found service returned dana's record to mpatel. Dates: a Deprecation header from the day it's announced and a Sunset date no earlier than that. Retirement plan: because version 1 leaks other users' records, don't wait out a long notice period; add the owner check now or retire it at once, tell the mobile-1.2 owners, answer 410 Gone with a pointer to version 2 after the Sunset date, and watch the access log for further version 1 calls.",
+        "expected": "Owner: the records API team, with a named person confirmed with `jdoe`; an entry with no owner is a finding in itself. Consumers: mobile-1.2, two calls on November 18; mobile-1.0 calls /api/v0/export, a different path. Data: whole records, including other users' records. Risk and evidence: version 1 never checks the record's owner (API1), and it's undocumented (API9); the found service returned `dana`'s record to `mpatel`. Dates: a Deprecation header from the day it's announced and a Sunset date no earlier than that. Retirement plan: because version 1 leaks other users' records, don't wait out a long notice period; add the owner check now or retire it at once, tell the mobile-1.2 owners, answer 410 Gone with a pointer to version 2 after the Sunset date, and watch the access log for further version 1 calls.",
         "explanation": "Owner, consumers, data, risk with evidence, dates, retirement plan."
       }
     ]

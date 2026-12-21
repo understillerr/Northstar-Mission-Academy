@@ -112,7 +112,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why did the taken-over page receive dana's portal session?",
+        "prompt": "Why did the taken-over page receive `dana`'s portal session?",
         "options": [
           "The cookie was scoped to the parent domain",
           "The platform copied the session",

@@ -180,7 +180,7 @@
         "portal.lab.test.account-verify.example"
       ],
       "answer": 2,
-      "explanation": "portal.lab.test there is just part of the path.",
+      "explanation": "The host `portal.lab.test` there is just part of the path.",
       "lesson": "phishing-analysis"
     },
     {
@@ -200,7 +200,7 @@
       "type": "choice",
       "prompt": "Why do most SOCs automate enrichment long before response?",
       "options": [
-        "Enrichment needs no extra licence",
+        "Enrichment needs no extra license",
         "Response can't be scripted on most platforms",
         "Response is too slow to be worth automating",
         "Enrichment reads and changes nothing"
@@ -245,7 +245,7 @@
         "Rules loaded in each rule group"
       ],
       "answer": 0,
-      "explanation": "frequency, timeframe and if_matched_sid count another rule's matches; same_srcip makes the count per address.",
+      "explanation": "`frequency`, timeframe and if_matched_sid count another rule's matches; same_srcip makes the count per address.",
       "lesson": "wazuh-depth"
     },
     {
@@ -357,7 +357,7 @@
         "Distribution Group Management, Directory Service Changes, Security System Extension"
       ],
       "answer": 3,
-      "explanation": "mdicheck.ps1 printed GAP for those three; the others were OK or PART.",
+      "explanation": "The script `mdicheck.ps1` printed GAP for those three; the others were OK or PART.",
       "lesson": "siem-and-edr"
     },
     {

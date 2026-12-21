@@ -4,7 +4,7 @@
     "SPF, DKIM and DMARC": [
       {
         "type": "choice",
-        "prompt": "msg2 failed SPF but passed DMARC under p=reject. Which identifier passed aligned?",
+        "prompt": "`msg2` failed SPF but passed DMARC under p=reject. Which identifier passed aligned?",
         "options": [
           "DKIM, with d=kestrel-lab.example matching From:",
           "SPF, at the list host's own domain",
@@ -54,7 +54,7 @@
     "SMTP auditing": [
       {
         "type": "choice",
-        "prompt": "mx-old answered VRFY with 250 for jdoe and 550 for nobody7. What does that allow?",
+        "prompt": "The host `mx-old` answered VRFY with 250 for `jdoe` and 550 for nobody7. What does that allow?",
         "options": [
           "Relaying mail to outside domains",
           "Listing which mailboxes exist (user enumeration)",
@@ -84,7 +84,7 @@
           "smtpd_tls_auth_only = yes",
           "smtpd_tls_auth_only=yes"
         ],
-        "explanation": "postconf(5): when TLS is optional, smtpd_tls_auth_only = yes withholds SASL authentication on unencrypted connections."
+        "explanation": "`postconf(5)`: when TLS is optional, smtpd_tls_auth_only = yes withholds SASL authentication on unencrypted connections."
       },
       {
         "type": "choice",

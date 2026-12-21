@@ -95,7 +95,7 @@
      "The sync script is signed, so PowerShell skips its options"
     ],
     "answer": 1,
-    "explanation": "-File must be the last parameter, so -e is the CRM script's own option. The filter also needs the exact path in C:\\Program Files and the Outlook parent."
+    "explanation": "The option `-File` must be the last parameter, so -e is the CRM script's own option. The filter also needs the exact path in C:\\Program Files and the Outlook parent."
    },
    {
     "type": "choice",

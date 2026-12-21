@@ -28,7 +28,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Five other seeds scored 83.3% to 93.3%. What do you tell pwalsh about accuracy?",
+        "prompt": "Five other seeds scored 83.3% to 93.3%. What do you tell `pwalsh` about accuracy?",
         "options": [
           "The best run, 93.3 percent, since that seed trained the best model",
           "The range and the sample size: about 83 to 93 percent on 30 tickets",
@@ -64,7 +64,7 @@
       },
       {
         "type": "choice",
-        "prompt": "explain.py showed \"help\" pushing T-036 toward phishing by 0.85. Why is that number the router's real reasoning?",
+        "prompt": "The script `explain.py` showed \"help\" pushing T-036 toward phishing by 0.85. Why is that number the router's real reasoning?",
         "options": [
           "Help desk staff confirmed that help means phishing",
           "It is the same log term router.py adds, so it is exact",
@@ -150,7 +150,7 @@
           "The model never saw the word login during training"
         ],
         "answer": 2,
-        "explanation": "login appeared in all three queues."
+        "explanation": "The word `login` appeared in all three queues."
       },
       {
         "type": "choice",
@@ -173,7 +173,7 @@
           "5",
           "five"
         ],
-        "explanation": "source CA-2: \"contractors may request vpn access within 5 days of start .\""
+        "explanation": "`source CA-2: \"contractors may request vpn access within 5 days of start .\"`"
       },
       {
         "type": "choice",
@@ -185,7 +185,7 @@
           "MISMATCH: do not send the answer"
         ],
         "answer": 3,
-        "explanation": "verdict: MISMATCH: answer says 90 days, CA-2 says 5: do not send."
+        "explanation": "`verdict: MISMATCH: answer says 90 days, CA-2 says 5: do not send`."
       },
       {
         "type": "choice",
@@ -209,7 +209,7 @@
           "zero",
           "0 of 4"
         ],
-        "explanation": "held-out accuracy: 0 of 4 correct (0.0%)."
+        "explanation": "`held-out accuracy: 0 of 4 correct (0.0%)`."
       },
       {
         "type": "choice",
@@ -233,7 +233,7 @@
           "print"
         ],
         "answer": 1,
-        "explanation": "print was a word the model never saw."
+        "explanation": "The word `print` was one the model never saw."
       },
       {
         "type": "choice",
@@ -251,8 +251,8 @@
     "Part 4: Write the review decision": [
       {
         "type": "self",
-        "prompt": "Write a short note from avega to pwalsh: may NorthDesk send the CA-2 answer (name the document you checked and what it says), and may the router route with no person watching (held-out results with the test set size, what the p= values show, and the controls you require)?",
-        "expected": "**A sample note.** \"pwalsh: the CA-2 answer may not be sent. NorthDesk's answer said contractors may request VPN access within 90 days of approval; policy CA-2 says within 5 days of start, and `check.py` returned MISMATCH. The router may not route on its own yet. It scored 83.3 to 93.3 percent on six runs of 30 held-out FAKE tickets each, where one ticket is 3.3 points, and its p= values are word-match scores, not the chance of being right: it sent printer tickets, a queue it never learned, to other queues at up to p=0.70. Before rollout we need tickets with a low p= value or mostly unknown words sent to a person, a person checking a sample of routed tickets, and a retrain and a new held-out test whenever a new kind of ticket appears.\" Any note that gives both decisions, names the source document and gives the numbers with their limits is right.",
+        "prompt": "Write a short note from `avega` to `pwalsh`: may NorthDesk send the CA-2 answer (name the document you checked and what it says), and may the router route with no person watching (held-out results with the test set size, what the p= values show, and the controls you require)?",
+        "expected": "**A sample note.** \"Pat (`pwalsh`): the CA-2 answer may not be sent. NorthDesk's answer said contractors may request VPN access within 90 days of approval; policy CA-2 says within 5 days of start, and `check.py` returned MISMATCH. The router may not route on its own yet. It scored 83.3 to 93.3 percent on six runs of 30 held-out FAKE tickets each, where one ticket is 3.3 points, and its p= values are word-match scores, not the chance of being right: it sent printer tickets, a queue it never learned, to other queues at up to p=0.70. Before rollout we need tickets with a low p= value or mostly unknown words sent to a person, a person checking a sample of routed tickets, and a retrain and a new held-out test whenever a new kind of ticket appears.\" Any note that gives both decisions, names the source document and gives the numbers with their limits is right.",
         "explanation": "Four to six sentences a person who never saw the lab could act on."
       },
       {

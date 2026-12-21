@@ -304,7 +304,7 @@
      "password1",
      "it decodes to password1"
     ],
-    "explanation": "base64 -d prints password1."
+    "explanation": "The command `base64 -d` prints password1."
    },
    {
     "type": "self",

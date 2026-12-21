@@ -104,7 +104,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What's the honest message to pwalsh?",
+        "prompt": "What's the honest message to `pwalsh`?",
         "options": [
           "The threshold that fits, 8, misses 5 of 14 attacks, so we also need a better signal",
           "Threshold 4 catches every attack, so we'll ship it and hire analysts",
@@ -254,7 +254,7 @@
         "options": [
           "Raise the threshold to 16 so the test windows can't fire",
           "Delete the test windows from windows.csv after triage",
-          "A recorded exclusion for the test's source while it runs, removed afterwards",
+          "A recorded exclusion for the test's source while it runs, removed afterward",
           "Mark the two windows as attacks so precision improves"
         ],
         "answer": 2,

@@ -24,7 +24,7 @@
         "The rules load twice and double every counter"
       ],
       "answer": 2,
-      "explanation": "nft -f loads into the running kernel only.",
+      "explanation": "The command `nft -f` loads into the running kernel only.",
       "lesson": "firewalls"
     },
     {
@@ -164,7 +164,7 @@
         "prepend"
       ],
       "answer": 2,
-      "explanation": "add puts it at the end.",
+      "explanation": "`add` puts it at the end.",
       "lesson": "zero-trust"
     },
     {
@@ -240,7 +240,7 @@
         "tcp 1080",
         "1080/tcp"
       ],
-      "explanation": "/etc/services lists socks as 1080/tcp; Tor's client uses 9050 by default.",
+      "explanation": "The file `/etc/services` lists socks as 1080/tcp; Tor's client uses 9050 by default.",
       "lesson": "anonymity-networks"
     },
     {

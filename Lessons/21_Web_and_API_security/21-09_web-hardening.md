@@ -1,6 +1,6 @@
 # Lesson 21.9: Errors, headers and verification
 
-Module 21: Web and API security · about 125 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 125 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -164,7 +164,7 @@ ValueError: invalid literal for int() with base 10: 'abc'
 {"event": "error", "path": "/api/records/abc", "error": "ValueError", "user": "mpatel", "request": "ns-00001"}
 ```
 
-The found service told the requester the file path, the line, the function and the exception. On a real server, the path includes the install location and often a username. The fixed service said only `internal error` and gave a request ID, `ns-00001`. Its log has the same ID with the path, exception type and user, which is what jdoe needs to investigate. Real correlation IDs are random or globally unique; the lab numbers them so the output is the same on every run. The counter also restarts at `ns-00001` every time the app starts, and later blocks append to the same log files, so a log that spans two runs can hold the same ID twice. That's another reason real IDs are random.
+The found service told the requester the file path, the line, the function and the exception. On a real server, the path includes the install location and often a username. The fixed service said only `internal error` and gave a request ID, `ns-00001`. Its log has the same ID with the path, exception type and user, which is what Joe Doe (`jdoe`) needs to investigate. Real correlation IDs are random or globally unique; the lab numbers them so the output is the same on every run. The counter also restarts at `ns-00001` every time the app starts, and later blocks append to the same log files, so a log that spans two runs can hold the same ID twice. That's another reason real IDs are random.
 
 ### Headers
 
@@ -172,11 +172,11 @@ A **Security header** is an HTTP response header that tells the browser to restr
 
 In plain terms: `nosniff` tells the browser to trust the `Content-Type` the server sent instead of guessing the type from the content. `frame-ancestors 'none'` stops any other page from showing this response inside a frame, which blocks tricks that hide your page under a fake one. `Cache-Control: no-store` tells the browser and any shared cache along the way, such as a proxy, not to keep a copy, so a later user of the same computer or cache can't see it. `Referrer-Policy` controls the `Referer` request header, which tells the next site the address of the page a link was followed from; `no-referrer` sends nothing. The cheat sheet's own suggested value is `strict-origin-when-cross-origin`; `no-referrer` is stricter and suits an API whose responses aren't pages.
 
-The lab is plain HTTP on loopback, so it doesn't send `Strict-Transport-Security`; browsers ignore that header over plain HTTP. Lesson 12.3 covered what it does on a real HTTPS site.
+The lab is plain HTTP on loopback, so it doesn't send `Strict-Transport-Security`; browsers ignore that header over plain HTTP. [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3) covered what it does on a real HTTPS site.
 
 ### Worked example: compare the headers
 
-`headers.py` fetches one response as mpatel and prints the four headers the fixed service should send, plus the `Server` header.
+`headers.py` fetches one response as `mpatel` and prints the four headers the fixed service should send, plus the `Server` header.
 
 **Linux**
 
@@ -234,7 +234,7 @@ Logs are a security control and an attack surface. A **Log injection** is an att
 
 ### Worked example: a forged log line
 
-Both services log failed sign-ins. The block sends one sign-in attempt to each, as mpatel's session, with a username that contains a line break followed by text shaped like an export event. `printf` turns the `\n` in its argument into a real line break, and `$(...)` stores the result in `NAME`. `--data-urlencode "user=$NAME"` makes curl send a POST with a form body and percent-encodes the value, so the line break travels as `%0A`; the app's `parse_qs` decodes it back into a real line break before logging. The lab's `/login` is a shortcut: `do_POST` never checks a password and logs every POST as a failed sign-in, which is all this example needs.
+Both services log failed sign-ins. The block sends one sign-in attempt to each, as `mpatel`'s session, with a username that contains a line break followed by text shaped like an export event. `printf` turns the `\n` in its argument into a real line break, and `$(...)` stores the result in `NAME`. `--data-urlencode "user=$NAME"` makes curl send a POST with a form body and percent-encodes the value, so the line break travels as `%0A`; the app's `parse_qs` decodes it back into a real line break before logging. The lab's `/login` is a shortcut: `do_POST` never checks a password and logs every POST as a failed sign-in, which is all this example needs.
 
 **Linux**
 
@@ -269,11 +269,11 @@ event=export user=dana rows=48211 result=ok session=sess-FAKE-mpatel-0002 reques
 {"event": "login_failure", "user": "mallory\nevent=export user=dana rows=48211 result=ok", "session": "e93f0f21cdf3", "request": "ns-00001"}
 ```
 
-The found log now holds two lines, and the second reads like dana exported 48,211 rows successfully. An analyst searching for exports would find an event that never happened, and the real attempt is split across lines. The same line also stores mpatel's session cookie in clear, so anyone who can read the logs can take over her session. The fixed log is one JSON object: the line break is escaped as `\n` inside the `user` value, and the session appears only as the first 12 hex characters of its SHA-256 hash, enough to group a session's events but useless to replay. That holds because a real session ID is long and random, so nobody can work back from the hash. The lab's made-up IDs follow a guessable pattern, and a plain hash of a short or predictable value can be reversed by hashing candidates until one matches; a keyed hash (an HMAC, from Lesson 9.1) with a key the log readers don't hold avoids that.
+The found log now holds two lines, and the second reads like Dana (`dana`) exported 48,211 rows successfully. An analyst searching for exports would find an event that never happened, and the real attempt is split across lines. The same line also stores `mpatel`'s session cookie in clear, so anyone who can read the logs can take over her session. The fixed log is one JSON object: the line break is escaped as `\n` inside the `user` value, and the session appears only as the first 12 hex characters of its SHA-256 hash, enough to group a session's events but useless to replay. That holds because a real session ID is long and random, so nobody can work back from the hash. The lab's made-up IDs follow a guessable pattern, and a plain hash of a short or predictable value can be reversed by hashing candidates until one matches; a keyed hash (an HMAC, from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1)) with a key the log readers don't hold avoids that.
 
 ### A web application firewall in front of the app
 
-Everything so far changed the app. A **Web application firewall (WAF)** is a control outside it: a filter in front of a web application that inspects each HTTP request, and often each response, against rules, and logs or blocks what looks like an attack. It usually lives in a reverse proxy, as in Lesson 6.2, or in the web server itself. Network firewalls decide by addresses and ports; a WAF reads the request line, headers, parameters and body.
+Everything so far changed the app. A **Web application firewall (WAF)** is a control outside it: a filter in front of a web application that inspects each HTTP request, and often each response, against rules, and logs or blocks what looks like an attack. It usually lives in a reverse proxy, as in [Proxies and load balancers](../06_Network_defenses/06-02_proxies.md) (Lesson 6.2), or in the web server itself. Network firewalls decide by addresses and ports; a WAF reads the request line, headers, parameters and body.
 
 This example uses ModSecurity, an open-source WAF engine that runs as an Apache module. The engine has no opinions of its own. The rules come separately, and the usual set is the OWASP **Core Rule Set (CRS)**: generic rules for the attack classes of this module, such as SQL injection, cross-site scripting and path traversal, written to work in front of any application.
 
@@ -283,7 +283,7 @@ The engine has two working modes. With `SecRuleEngine DetectionOnly` it evaluate
 
 ### Worked example: one attack, three logs
 
-The block starts the as-found service on port 21901 and puts Apache in front of it on port 21903 as a reverse proxy with ModSecurity and CRS loaded. It copies the recommended configuration into the lab folder and changes three paths in it with `sed`, so the audit log and working files land in the lab folder and not in system folders your account can't write to. `SecAuditLogFormat JSON` makes each audit entry one line of JSON. The access log's format ends with `%{UNIQUE_ID}e`, an ID Apache's `mod_unique_id` gives every request, which ModSecurity records too; that shared ID is how you match a line in one log to an entry in the other. Then four requests go to the firewall's port as mpatel: a normal one, a SQL injection string, a path traversal, and the forged sign-in from the log injection example.
+The block starts the as-found service on port 21901 and puts Apache in front of it on port 21903 as a reverse proxy with ModSecurity and CRS loaded. It copies the recommended configuration into the lab folder and changes three paths in it with `sed`, so the audit log and working files land in the lab folder and not in system folders your account can't write to. `SecAuditLogFormat JSON` makes each audit entry one line of JSON. The access log's format ends with `%{UNIQUE_ID}e`, an ID Apache's `mod_unique_id` gives every request, which ModSecurity records too; that shared ID is how you match a line in one log to an entry in the other. Then four requests go to the firewall's port as `mpatel`: a normal one, a SQL injection string, a path traversal, and the forged sign-in from the log injection example.
 
 **Linux**
 
@@ -462,7 +462,7 @@ Your IDs and times will differ; the rule IDs and scores should not, on the same 
 
 **The audit log says why.** The SQL injection entry lists the rules that matched, among them 942100, and then 949110, "Inbound Anomaly Score Exceeded", with the total. In the first run that rule only warned. In the second it is the line marked as denied, and the status is 403. The same request, the same score, a different mode. The path traversal reads the same way through rule 930110.
 
-**The access log says what happened to every request, matched or not.** It has one line per request with the status and the ID, so the 403 there and the entry in the audit log are provably the same request. It is also the log Lesson 14.7 fed to Wazuh: [Wazuh in depth: detection](../14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.md) (Lesson 14.7) raised its web attack alerts from access-log lines like these.
+**The access log says what happened to every request, matched or not.** It has one line per request with the status and the ID, so the 403 there and the entry in the audit log are provably the same request. It is also the log [Wazuh in depth: detection](../14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.md) (Lesson 14.7) fed to Wazuh: [Wazuh in depth: detection](../14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.md) (Lesson 14.7) raised its web attack alerts from access-log lines like these.
 
 **The app's log says what got through.** Look at the request numbers the app gave the two forged sign-ins. In the first run it was the app's fourth request, `ns-00004`: all four reached it. In the second it was `ns-00002`: the two blocked attacks never arrived. That is the WAF's value, and a limit on your evidence: for a blocked request, the firewall's record is the only one there is.
 
@@ -472,11 +472,11 @@ A false positive. Rule 920350, "Host header is a numeric IP address", matched ev
 
 A miss. The forged sign-in passed in both modes with nothing but the address warning, and `found.log` holds the forged export line twice, once per run. No generic rule knows that a line break inside a username corrupts this app's log, because that is a fact about this app. A WAF catches known attack shapes on the way in. It doesn't fix the flaw behind them, and it knows nothing about your business rules, so it sits in front of the fixes in this module and never replaces them.
 
-One last line of the output is a warning about the firewall itself. The audit log recorded request headers, so mpatel's session cookie is in it, in all eight entries. A WAF's audit log is one of the most sensitive files on the server, for the same reason the as-found app's log was: restrict who can read it, and decide which parts of a transaction it keeps.
+One last line of the output is a warning about the firewall itself. The audit log recorded request headers, so `mpatel`'s session cookie is in it, in all eight entries. A WAF's audit log is one of the most sensitive files on the server, for the same reason the as-found app's log was: restrict who can read it, and decide which parts of a transaction it keeps.
 
 ### Check your understanding
 
-1. The fixed service's error response contained almost nothing. How does jdoe find out what went wrong for a user who reports `ns-00001`?
+1. The fixed service's error response contained almost nothing. How does Joe find out what went wrong for a user who reports `ns-00001`?
 2. Why does the fixed service send `default-src 'none'` as its Content Security Policy, and why would that be wrong for the portal's HTML pages?
 3. The forged line in `found.log` was written by the application itself. Why does escaping on the way into the log fix it, and why does JSON help?
 
@@ -484,13 +484,13 @@ One last line of the output is a warning about the firewall itself. The audit lo
 
 ### The problem
 
-jlee tested the fixed service's headers on `/api/records/8`: all present. The change was approved. One test, one route, one pass.
+Jordan Lee (`jlee`) tested the fixed service's headers on `/api/records/8`: all present. The change was approved. One test, one route, one pass.
 
 ### One example is not coverage
 
 **Verification breadth** is how much of a system a security check actually covers: every route, version, host and environment the control is meant to apply to, rather than one example of each. Depth asks whether a control works; breadth asks whether it works everywhere. Many control failures are breadth failures. Equifax had two: its inspection device covered the traffic except while its certificate was expired, and its scan covered systems except the dispute portal.
 
-Breadth comes from turning each control into a check that runs over a list, and keeping the list complete. In a real service the list comes from the route inventory, as in Lesson 21.8; in this lab, `ROUTES` in `breadth.py` is typed by hand, which is the weakness the end of this section warns about. The checks come from this module: authorization from 21.3, encoding from 21.4, headers and errors from this lesson. ASVS gives the requirements to check against, and the SAST, DAST and SCA tools from Module 20 run them at scale. A test written for one route proves that route. The same test run against the inventory proves the service.
+Breadth comes from turning each control into a check that runs over a list, and keeping the list complete. In a real service the list comes from the route inventory, as in [API inventory and design](21-08_api-design.md) (Lesson 21.8); in this lab, `ROUTES` in `breadth.py` is typed by hand, which is the weakness the end of this section warns about. The checks come from this module: authorization from 21.3, encoding from 21.4, headers and errors from this lesson. ASVS gives the requirements to check against, and the SAST, DAST and SCA tools from Module 20 run them at scale. A test written for one route proves that route. The same test run against the inventory proves the service.
 
 ### Worked example: every check, every route
 
@@ -555,7 +555,7 @@ route               headers  auth     errors   banner
 failed checks: 2 of 16
 ```
 
-Fourteen of sixteen checks pass, including jlee's route. The two failures are both on `/api/export/status`, an older handler written before the shared `reply()` function existed. It builds its own response, so it skipped the headers that `reply()` adds, and it runs before the session check, so it answers anyone. A fix applied in a helper only covers the code that calls the helper. The only way to know is to check every route. The status route only reports a queue length, but the same pattern on an endpoint that returned data would have been an unauthenticated data leak that passed review.
+Fourteen of sixteen checks pass, including Jordan's route. The two failures are both on `/api/export/status`, an older handler written before the shared `reply()` function existed. It builds its own response, so it skipped the headers that `reply()` adds, and it runs before the session check, so it answers anyone. A fix applied in a helper only covers the code that calls the helper. The only way to know is to check every route. The status route only reports a queue length, but the same pattern on an endpoint that returned data would have been an unauthenticated data leak that passed review.
 
 The fix for this one is to route the old handler through `reply()` and after the session check. The fix for the class of problem is to put the breadth check in the pipeline as a security gate, and to make the route list come from the code or the inventory, so a new route can't be added without being checked. For manual and automated testing as a discipline, see [Manual and automated testing](../22_Authorized_security_testing/22-03_test-methods.md) (Lesson 22.3).
 
@@ -565,7 +565,7 @@ The picture shows where each control lives in the fixed service, and the breadth
 
 ### Check your understanding
 
-4. jlee's header test on `/api/records/8` passed, and they reported that the service sends security headers. Explain what was wrong with that conclusion.
+4. Jordan's header test on `/api/records/8` passed, and they reported that the service sends security headers. Explain what was wrong with that conclusion.
 5. Why did both failures land on the same route, and what does that suggest about where else to look in a real codebase?
 
 ## Common mistakes
@@ -588,9 +588,9 @@ Two things apply to every part. If a block prints `port 21902 not ready` (or `21
 
 **Part 1: Find an error by its correlation ID**
 
-Purpose: practise the support path. The user only sees an ID; you find the detail in the server's log.
+Purpose: practice the support path. The user only sees an ID; you find the detail in the server's log.
 
-Do: run this block. It starts a fresh `fixed.log`, asks the fixed service for record 999 as mpatel, keeps the `request` value from the JSON reply, stops the app and searches the log for that ID.
+Do: run this block. It starts a fresh `fixed.log`, asks the fixed service for record 999 as `mpatel`, keeps the `request` value from the JSON reply, stops the app and searches the log for that ID.
 
 **Linux**
 
@@ -686,7 +686,7 @@ If it differs: if all four headers are present, check that the URL ends in `/api
 
 **Part 4: Forge a log line with a different payload**
 
-Purpose: practise the logging outcome with a new input. This time the username carries a carriage return and a line feed (`\r\n`, the line ending Windows uses) and text shaped like an authorization failure, and the request carries a made-up session for jdoe. You check two things: does each log keep one event per line, and does the session ID reach the log?
+Purpose: practice the logging outcome with a new input. This time the username carries a carriage return and a line feed (`\r\n`, the line ending Windows uses) and text shaped like an authorization failure, and the request carries a made-up session for Joe. You check two things: does each log keep one event per line, and does the session ID reach the log?
 
 Do: run this block. It deletes both logs first, so it's safe to repeat. It counts lines with `wc -l`, prints the fixed log's single event with Python's `repr()` (which shows control characters as escapes such as `\r`), and counts how often the raw session value appears in each log with `grep -c`.
 
@@ -729,15 +729,15 @@ Expected: `found.log` has 2 lines and `fixed.log` 1; the Python line shows 1 eve
 
 If it differs: if `fixed.log lines: 0` or the Python line ends in `IndexError`, the fixed app never got the request: see the note at the top. If `fixed.log` shows more than 1 line, a leftover copy of the app also wrote to it: stop leftovers and rerun.
 
-**Part 5: Write the re-test request to jdoe**
+**Part 5: Write the re-test request to Joe**
 
-Purpose: practise the analyst's writing. A breadth failure only gets fixed properly if the developer knows what failed, what evidence shows it, which layer to fix, and how you'll check the fix.
+Purpose: practice the analyst's writing. A breadth failure only gets fixed properly if the developer knows what failed, what evidence shows it, which layer to fix, and how you'll check the fix.
 
-Do: write a short note, 6 to 10 lines, to jdoe about `/api/export/status` on the fixed service, in a text file or on paper. It must cover: what failed (the route and the two checks); the evidence (the matrix row from the breadth worked example and your Part 3 output, with the port and the date and time of your run in UTC); why it matters even though the route only returns a queue length; the fix you expect and at which layer; and how you'll re-test it across every route, with the pass condition. Decide one more thing and say it in the note: should this route be public? If you think it should, say what would have to be true and where that decision gets recorded.
+Do: write a short note, 6 to 10 lines, to Joe about `/api/export/status` on the fixed service, in a text file or on paper. It must cover: what failed (the route and the two checks); the evidence (the matrix row from the breadth worked example and your Part 3 output, with the port and the date and time of your run in UTC); why it matters even though the route only returns a queue length; the fix you expect and at which layer; and how you'll re-test it across every route, with the pass condition. Decide one more thing and say it in the note: should this route be public? If you think it should, say what would have to be true and where that decision gets recorded.
 
-Expected: a note jdoe could act on without asking you a question, that names the layer to fix and a pass condition you can check with a command. Compare yours with the model under "Try it answers".
+Expected: a note Joe could act on without asking you a question, that names the layer to fix and a pass condition you can check with a command. Compare yours with the model under "Try it answers".
 
-If it differs: if your fix says "add the four headers to `/api/export/status`", reread the breadth worked example: that fixes one route and leaves the session check still skipped. If your re-test is "check the route again", it repeats jlee's one-route mistake.
+If it differs: if your fix says "add the four headers to `/api/export/status`", reread the breadth worked example: that fixes one route and leaves the session check still skipped. If your re-test is "check the route again", it repeats Jordan's one-route mistake.
 
 ## Summary
 
@@ -769,11 +769,11 @@ If it differs: if your fix says "add the four headers to `/api/export/status`", 
 
 **Try it answers.**
 
-1. The real run printed `the user was shown: ns-00001` and the log line with `"error": "KeyError"` and the same ID. **The ID is the bridge.** The user saw nothing useful to an attacker; jdoe can still find the exact failure. Notice what the error was, though: a record that doesn't exist produced a 500, not a 404. The correlation ID made it easy to find, and it's still a bug the fixed service should handle, an example of A10:2025 Mishandling of Exceptional Conditions.
+1. The real run printed `the user was shown: ns-00001` and the log line with `"error": "KeyError"` and the same ID. **The ID is the bridge.** The user saw nothing useful to an attacker; Joe can still find the exact failure. Notice what the error was, though: a record that doesn't exist produced a 500, not a 404. The correlation ID made it easy to find, and it's still a bug the fixed service should handle, an example of A10:2025 Mishandling of Exceptional Conditions.
 2. The real run printed a matrix with `failed checks: 10 of 16`. **Every route fails headers and banner; one fails errors and one fails auth.** The found service never adds headers, always announces its version, shows a traceback for `abc`, and serves the status route without a session.
 3. The real run printed all four headers as `MISSING` and `Server                   northstar`. **Half fixed.** The banner change lives in the handler class's `version_string()`, which `send_response()` calls for every response, including the old handler's, so it applies everywhere; the headers live in `reply()`, so this route missed them. Where a control is implemented decides where it applies.
 4. The real run printed `found.log lines: 2` and `fixed.log lines: 1`: the plain-text writer copies the `\r\n` straight in, while `json.dumps` escapes both characters inside the `user` value. `found.log` holds the raw `sess-FAKE-jdoe-0009` once, while `fixed.log` holds only the 12-character hash, so `grep -c` reported `found.log:1` and `fixed.log:0`. **One event, one line, no secret.** The cookie didn't even belong to a real session: the found service logs whatever value arrives, which also means a log full of guessed or stolen values.
-5. **A model note.** "To jdoe. Re-test request: `/api/export/status`, portal, fixed build. What failed: `breadth.py` on the fixed service reported `failed checks: 2 of 16`, both on this route: none of the four security headers, and a request with no session got 200 instead of 401. Evidence: the matrix row `/api/export/status  FAIL     FAIL     pass     pass` and `headers.py` showing all four headers `MISSING` on 127.0.0.1:21902, run at (date and time, UTC). Impact: today the route only returns a queue length, but it sits outside both the session check and the header helper, so anything added to it later is public and unprotected. Fix expected: move the handler after the session check and build its response with `reply()`. Please don't copy headers into the old handler by hand. If the route must stay public for monitoring, tell me and record that decision, and I'll add it to the public list. Re-test: I'll rerun `breadth.py` against every route in the inventory and expect `failed checks: 0 of 16`. Please also tell me of any other handler that builds its own response." A good note names the layer (the shared path, not the one route) and a pass condition across every route.
+5. **A model note.** "To Joe. Re-test request: `/api/export/status`, portal, fixed build. What failed: `breadth.py` on the fixed service reported `failed checks: 2 of 16`, both on this route: none of the four security headers, and a request with no session got 200 instead of 401. Evidence: the matrix row `/api/export/status  FAIL     FAIL     pass     pass` and `headers.py` showing all four headers `MISSING` on 127.0.0.1:21902, run at (date and time, UTC). Impact: today the route only returns a queue length, but it sits outside both the session check and the header helper, so anything added to it later is public and unprotected. Fix expected: move the handler after the session check and build its response with `reply()`. Please don't copy headers into the old handler by hand. If the route must stay public for monitoring, tell me and record that decision, and I'll add it to the public list. Re-test: I'll rerun `breadth.py` against every route in the inventory and expect `failed checks: 0 of 16`. Please also tell me of any other handler that builds its own response." A good note names the layer (the shared path, not the one route) and a pass condition across every route.
 
 ## Sources and further reading
 

@@ -90,7 +90,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why does pwalsh keep access until 10:00 though sign-in was blocked and sessions revoked at 09:06?",
+        "prompt": "Why does `pwalsh` keep access until 10:00 though sign-in was blocked and sessions revoked at 09:06?",
         "options": [
           "The block takes an hour to replicate to every Entra region",
           "The 09:00 access token is valid for its full hour and isn't rechecked",
@@ -116,9 +116,9 @@
       },
       {
         "type": "choice",
-        "prompt": "Why did mchen's sign-in succeed on her password alone?",
+        "prompt": "Why did `mchen`'s sign-in succeed on her password alone?",
         "options": [
-          "Her password was the same one jlee used",
+          "Her password was the same one `jlee` used",
           "The attacker replayed a token from her phone",
           "An exclusion meant the MFA policy didn't apply to her",
           "Conditional Access was in report-only mode that day"
@@ -184,7 +184,7 @@
           "5, 6"
         ],
         "answer": 1,
-        "explanation": "next_sync moved from 30 to 7."
+        "explanation": "`next_sync` moved from 30 to 7."
       },
       {
         "type": "choice",
@@ -214,7 +214,7 @@
         "type": "choice",
         "prompt": "Why is a forced sync still worse than blocking in Entra ID directly?",
         "options": [
-          "It leaves pwalsh's AD account enabled for an hour",
+          "It leaves `pwalsh`'s AD account enabled for an hour",
           "It revokes every other user's session as well",
           "Someone must remember to run it and the sync must succeed",
           "It only works for cloud-only accounts"
@@ -266,16 +266,16 @@
           "The heading changes to 09:20"
         ],
         "answer": 2,
-        "explanation": "ad_disabled_at is never used, and the heading is fixed text."
+        "explanation": "`ad_disabled_at` is never used, and the heading is fixed text."
       },
       {
         "type": "choice",
         "prompt": "What impossible thing does the model now claim?",
         "options": [
           "The cloud was blocked at 09:06, before IT acted at 09:20",
-          "pwalsh's token expired before it was issued",
+          "Pat's token expired before it was issued",
           "The sync ran before the AD account existed",
-          "pwalsh signed in after the account was deleted"
+          "Pat signed in after the account was deleted"
         ],
         "answer": 0,
         "explanation": "The cloud block time 6 is fixed too."
@@ -290,7 +290,7 @@
           "Check what a model's code uses before trusting its output"
         ],
         "answer": 3,
-        "explanation": "Practise checking the code, not the variable names."
+        "explanation": "Practice checking the code, not the variable names."
       }
     ],
     "Part 5: Ask the model about single edits, then reset": [
@@ -310,9 +310,9 @@
         "type": "choice",
         "prompt": "Why is the department edit refused?",
         "options": [
-          "pwalsh is synced, and AD is the source of authority",
+          "Pat is synced, and AD is the source of authority",
           "department is a read-only attribute in Entra ID",
-          "pwalsh's account is already disabled in Entra ID",
+          "Pat's account is already disabled in Entra ID",
           "Only Global Administrators can change department"
         ],
         "answer": 0,
@@ -328,7 +328,7 @@
           "tail -2 cut off the import line"
         ],
         "answer": 1,
-        "explanation": "cd there and rerun."
+        "explanation": "Run `cd` there, then rerun."
       }
     ],
     "Part 6: Read the Windows side": [
@@ -384,7 +384,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which cmdlet revokes pwalsh's Entra ID sessions?",
+        "prompt": "Which cmdlet revokes `pwalsh`'s Entra ID sessions?",
         "options": [
           "Set-ADAccountPassword",
           "Disable-ADAccount",
@@ -433,15 +433,15 @@
           "3",
           "three"
         ],
-        "explanation": "One wrong password each on aokafor, pwalsh and tkhan, hours apart."
+        "explanation": "One wrong password each on `aokafor`, `pwalsh` and tkhan, hours apart."
       }
     ],
-    "Part 9: Plan the response for mchen and jlee": [
+    "Part 9: Plan the response for Mei and Jordan": [
       {
         "type": "self",
-        "prompt": "Write mchen's response steps in order, with the record that confirms each.",
+        "prompt": "Write `mchen`'s response steps in order, with the record that confirms each.",
         "expected": "Reset the password, revoke sessions, remove the outside contact address, set up her MFA and remove the exclusion, each confirmed by an audit record, then MFA in her later sign-ins.",
-        "explanation": "jlee needs a password reset too: the 50074 says the attacker has it."
+        "explanation": "Jordan (`jlee`) needs a password reset too: the 50074 says the attacker has it."
       }
     ]
   }

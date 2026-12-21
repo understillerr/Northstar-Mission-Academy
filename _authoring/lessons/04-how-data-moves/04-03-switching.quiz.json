@@ -134,7 +134,7 @@
      "5",
      "five"
     ],
-    "explanation": "try-fdb.txt, try-it.sh, try-monitor.txt, try-rtr.pcap and try-ws.pcap. The block itself printed nothing, because every output went into a file or /dev/null."
+    "explanation": "The file `try-fdb.txt`, try-it.sh, try-monitor.txt, try-rtr.pcap and try-ws.pcap. The block itself printed nothing, because every output went into a file or /dev/null."
    }
   ],
   "Part 2: Classify the frames": [
@@ -232,7 +232,7 @@
   "Part 6: Decode two MAC addresses": [
    {
     "type": "choice",
-    "prompt": "a4:bb:6d:12:34:56?",
+    "prompt": "`a4:bb:6d:12:34:56`?",
     "options": [
      "Locally administered; individual",
      "Not locally administered; multicast",
@@ -240,7 +240,7 @@
      "Not locally administered; individual"
     ],
     "answer": 3,
-    "explanation": "a4 is 10100100: the local bit and the group bit are both 0."
+    "explanation": "`a4` is 10100100: the local bit and the group bit are both 0."
    },
    {
     "type": "choice",
@@ -322,7 +322,7 @@
      "a2",
      "port a2"
     ],
-    "explanation": "s1 has two equal paths to the root; the tie is broken at the root's end, and b1 has the lower port ID, so a1 forwards and a2 blocks."
+    "explanation": "`s1` has two equal paths to the root; the tie is broken at the root's end, and b1 has the lower port ID, so a1 forwards and a2 blocks."
    }
   ],
   "Part 9: Match each attack to its defense": [
@@ -341,7 +341,7 @@
      "20",
      "vlan 20"
     ],
-    "explanation": "switchport access vlan 20 on the range fastethernet0/3 - 4; show vlan brief lists them under VLAN 20, lab."
+    "explanation": "`switchport access vlan 20` on the range fastethernet0/3 - 4; show vlan brief lists them under VLAN 20, lab."
    },
    {
     "type": "choice",

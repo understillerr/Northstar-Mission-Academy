@@ -74,7 +74,7 @@
           "No; severity 1 means the attack certainly succeeded"
         ],
         "answer": 0,
-        "explanation": "allowed: no drop rule matched in IPS mode and no reject rule matched."
+        "explanation": "`allowed`: no drop rule matched in IPS mode and no reject rule matched."
       },
       {
         "type": "choice",
@@ -98,7 +98,7 @@
           "It arrived before the first POST's handshake"
         ],
         "answer": 1,
-        "explanation": "/Login doesn't contain /login when compared case-sensitively."
+        "explanation": "`/Login` doesn't contain /login when compared case-sensitively."
       }
     ]
   },
@@ -148,7 +148,7 @@
           "GET has no URI field"
         ],
         "answer": 1,
-        "explanation": "http.method; content:\"POST\"."
+        "explanation": "`http.method; content:\"POST\"`."
       },
       {
         "type": "choice",
@@ -263,7 +263,7 @@
           "Keeps the feedback form's query string from matching"
         ],
         "answer": 3,
-        "explanation": "nocase keeps catching /Login."
+        "explanation": "`nocase` keeps catching /Login."
       },
       {
         "type": "self",
@@ -319,7 +319,7 @@
           "True negative"
         ],
         "answer": 3,
-        "explanation": "startswith keeps it from matching."
+        "explanation": "`startswith` keeps it from matching."
       }
     ],
     "Part 7: choose placement and failure mode": [
@@ -383,7 +383,7 @@
           "False negative; the rule missed the real response"
         ],
         "answer": 0,
-        "explanation": "The tshark follow from Lesson 4.6 shows it's your own text file."
+        "explanation": "The tshark follow from the lesson \"Capturing and reading packets\" shows it's your own text file."
       },
       {
         "type": "choice",
@@ -404,7 +404,7 @@
         "prompt": "How does Zeek's service column decide http for 127.0.0.1 port 8080?",
         "options": [
           "By looking up port 8080 in a table",
-          "By recognising the protocol in the bytes",
+          "By recognizing the protocol in the bytes",
           "By reading Suricata's alert for it",
           "By the server's Content-Type header"
         ],
@@ -430,7 +430,7 @@
           "The resolver retransmitted the first question"
         ],
         "answer": 0,
-        "explanation": "conn.log counts connections; dns.log counts questions."
+        "explanation": "The file `conn.log` counts connections; dns.log counts questions."
       }
     ]
   }

@@ -116,7 +116,7 @@
      "PROCESS_CREATE_PROCESS and PROCESS_TERMINATE"
     ],
     "answer": 2,
-    "explanation": "0x8 and 0x20; Lesson C.3's dump filter looked for PROCESS_VM_READ, 0x10."
+    "explanation": "0x8 and 0x20; the lesson \"Credential dumping from LSASS\"'s dump filter looked for PROCESS_VM_READ, 0x10."
    },
    {
     "type": "fill",

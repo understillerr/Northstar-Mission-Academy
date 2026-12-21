@@ -4,13 +4,13 @@ Module 10: Identity and access
 
 ## Briefing
 
-A contractor, mchen, finished their engagement at Northstar and left two weeks ago. Someone just noticed their account still works. That's the whole problem, and it's more dangerous than it sounds: a departed person's access is an unwatched door, with a credential that may have leaked in the time since anyone cared about it. Your job is to shut every way mchen could still get in, and to do it without breaking anyone else.
+A contractor, Mei Chen (`mchen`), finished their engagement at Northstar and left two weeks ago. Someone just noticed their account still works. That's the whole problem, and it's more dangerous than it sounds: a departed person's access is an unwatched door, with a credential that may have leaked in the time since anyone cared about it. Your job is to shut every way Mei could still get in, and to do it without breaking anyone else.
 
-"Every way" is the catch. An identity isn't one account; it sprawls. mchen has a directory account with roles, active sessions on devices somewhere, refresh tokens that keep minting new access, shared secrets they were told (a Wi-Fi passphrase, a deploy key), membership in a service account, and an external grant to a partner portal. In this lab, disabling the login closes one of those and leaves the rest open. A clean leaver process reaches all of them. Real identity providers differ in the details: Microsoft Entra ID, for example, stops issuing new tokens to a disabled account, but access tokens it already issued stay valid until they expire (one hour by default), and apps that keep their own sessions keep them until those end. That's why Microsoft's emergency steps are to disable the account and also revoke the user's sessions and refresh tokens, and to deprovision the user from the apps themselves.
+"Every way" is the catch. An identity isn't one account; it sprawls. Mei has a directory account with roles, active sessions on devices somewhere, refresh tokens that keep minting new access, shared secrets they were told (a Wi-Fi passphrase, a deploy key), membership in a service account, and an external grant to a partner portal. In this lab, disabling the login closes one of those and leaves the rest open. A clean leaver process reaches all of them. Real identity providers differ in the details: Microsoft Entra ID, for example, stops issuing new tokens to a disabled account, but access tokens it already issued stay valid until they expire (one hour by default), and apps that keep their own sessions keep them until those end. That's why Microsoft's emergency steps are to disable the account and also revoke the user's sessions and refresh tokens, and to deprovision the user from the apps themselves.
 
-The second half of the catch is precision. The environment is full of access that must survive: other staff's sessions and tokens, secrets mchen never knew, a service account that still has to run backups every night. Over-revoking breaks the business as surely as under-revoking leaves a hole. This Mission is the module's capstone: you'll apply sessions (10.3), tokens (10.6), key rotation (9.6) and the leaver lifecycle (10.8) to cut off one departed identity completely and prove you touched nothing else.
+The second half of the catch is precision. The environment is full of access that must survive: other staff's sessions and tokens, secrets Mei never knew, a service account that still has to run backups every night. Over-revoking breaks the business as surely as under-revoking leaves a hole. This Mission is the module's capstone: you'll apply sessions (10.3), tokens (10.6), key rotation (9.6) and the leaver lifecycle (10.8) to cut off one departed identity completely and prove you touched nothing else.
 
-The environment is generated from a seed you choose: the roles, how many sessions and tokens mchen holds, and every session ID, token ID and secret value follow the seed, so the same seed always rebuilds the same environment. The account names, the secret names, who knew which secret and the two external grants are the same for everyone. Everything is a lab value; nothing is real, and nothing is downloaded.
+The environment is generated from a seed you choose: the roles, how many sessions and tokens Mei holds, and every session ID, token ID and secret value follow the seed, so the same seed always rebuilds the same environment. The account names, the secret names, who knew which secret and the two external grants are the same for everyone. Everything is a lab value; nothing is real, and nothing is downloaded.
 
 Plan for two to three hours.
 
@@ -216,7 +216,7 @@ cd ~/mission-10
 python3 mission10.py make --seed 7788 --out state
 ```
 
-It writes `state/identity.json` (the environment before offboarding), and `state/.truth.json` (the answer key, used by `check`; don't open it until you've finished). The samples in this Mission came from Python 3.12.3 on Ubuntu 24.04 under WSL2. The script picks its values with Python's `random` module, which doesn't promise the same choices for a seed on every Python version, so a reviewer regenerating your seed should use the same version you did. A sample run reports what mchen still has:
+It writes `state/identity.json` (the environment before offboarding), and `state/.truth.json` (the answer key, used by `check`; don't open it until you've finished). The samples in this Mission came from Python 3.12.3 on Ubuntu 24.04 under WSL2. The script picks its values with Python's `random` module, which doesn't promise the same choices for a seed on every Python version, so a reviewer regenerating your seed should use the same version you did. A sample run reports what Mei still has:
 
 ```
 wrote state/identity.json | mchen has 3 session(s), 1 token(s), knew 2 shared secrets, 1 external grant(s)
@@ -224,25 +224,25 @@ wrote state/identity.json | mchen has 3 session(s), 1 token(s), knew 2 shared se
 
 If you see `No such file or directory`, you aren't in `~/mission-10` or the script wasn't saved there: `ls` should list `mission10.py`. A `SyntaxError` or `IndentationError` means the paste was cut short or changed, so save the script again. If you typed the seed wrong, run `make` again with the right one before you start task 3; it overwrites both files.
 
-**What the environment holds.** `state/identity.json` has six parts: `directory` (accounts, each enabled with roles), `sessions` (session id to user), `refresh_tokens` (token to user), `shared_secrets` (each with a value and a `known_by` list), `service_account_members` (who may use each service account), and `external_grants` (guest access, each with a user and an `active` flag). mchen appears across several of these. So do other users, whose access must remain exactly as it was. A real leaver usually has more places than these six: personal API keys and tokens, SSH keys in `authorized_keys` files, registered MFA devices and passkeys, and accounts in apps that don't use single sign-on. The lab keeps six so the checker can grade them; name the rest as follow-up in your executive summary.
+**What the environment holds.** `state/identity.json` has six parts: `directory` (accounts, each enabled with roles), `sessions` (session id to user), `refresh_tokens` (token to user), `shared_secrets` (each with a value and a `known_by` list), `service_account_members` (who may use each service account), and `external_grants` (guest access, each with a user and an `active` flag). Mei appears across several of these. So do other users, whose access must remain exactly as it was. A real leaver usually has more places than these six: personal API keys and tokens, SSH keys in `authorized_keys` files, registered MFA devices and passkeys, and accounts in apps that don't use single sign-on. The lab keeps six so the checker can grade them; name the rest as follow-up in your executive summary.
 
-**Your task is to produce `state/state-after.json`:** the same structure, transformed so mchen is fully offboarded and everyone else is untouched. Then `python3 mission10.py check state state/state-after.json` grades it.
+**Your task is to produce `state/state-after.json`:** the same structure, transformed so Mei is fully offboarded and everyone else is untouched. Then `python3 mission10.py check state state/state-after.json` grades it.
 
 ## Your tasks
 
 Record each command and its output in your notes as you go, with the time and your time zone. Run every command from `~/mission-10`; in a new terminal, `cd ~/mission-10` first. The `state/...` paths are relative to that folder.
 
-1. **Inventory mchen's access.** Before changing anything, read `state/identity.json` and list every place mchen appears: their directory account and roles, each session, each refresh token, each shared secret whose `known_by` includes them, each service account they're a member of, and each external grant to them. This inventory is your checklist, and missing an item here is how a real leaver keeps access.
-2. **Inventory what must survive.** Separately, list the access that must *not* change: the other users' accounts, their sessions and tokens, the service account itself (it still runs backups), and any shared secret mchen never knew. You'll check your result against this too.
+1. **Inventory Mei's access.** Before changing anything, read `state/identity.json` and list every place Mei appears: their directory account and roles, each session, each refresh token, each shared secret whose `known_by` includes them, each service account they're a member of, and each external grant to them. This inventory is your checklist, and missing an item here is how a real leaver keeps access.
+2. **Inventory what must survive.** Separately, list the access that must *not* change: the other users' accounts, their sessions and tokens, the service account itself (it still runs backups), and any shared secret Mei never knew. You'll check your result against this too.
 3. **Write the offboarding.** Write a script (or do it by hand) that reads `identity.json` and produces `state-after.json` with all of these done:
-    - disable mchen's account and remove its roles
-    - delete every session belonging to mchen
-    - delete every refresh token belonging to mchen
-    - rotate every shared secret mchen knew (give it a new value) and drop mchen from its `known_by`
-    - remove mchen from every service account's member list, leaving the account itself enabled
-    - set every external grant to mchen to `active: false`
+    - disable `mchen`'s account and remove its roles
+    - delete every session belonging to Mei
+    - delete every refresh token belonging to Mei
+    - rotate every shared secret Mei knew (give it a new value) and drop Mei from its `known_by`
+    - remove Mei from every service account's member list, leaving the account itself enabled
+    - set every external grant to Mei to `active: false`
 
-    Do each by filtering or updating the structure, touching only mchen's entries. A starting point for sessions: `{s: u for s, u in state["sessions"].items() if u != "mchen"}`. That line is a dict comprehension: it builds a new dictionary from every session ID `s` and user `u` in the sessions part, keeping only pairs whose user isn't mchen, so mchen's sessions drop out and everyone else's are copied unchanged. Here `state` is the whole environment you loaded with `json.load`, for example `state = json.load(open("state/identity.json"))`. Write the result inside a `with open("state/state-after.json", "w") as f:` block with `json.dump(state, f, indent=1)` so it stays readable. For a rotated secret, use a fresh random value such as `secrets.token_hex(8)` from Python's `secrets` module, the CSPRNG from Module 9: the checker only tests that the value changed, but a real rotation needs a value nobody can guess.
+    Do each by filtering or updating the structure, touching only `mchen`'s entries. A starting point for sessions: `{s: u for s, u in state["sessions"].items() if u != "mchen"}`. That line is a dict comprehension: it builds a new dictionary from every session ID `s` and user `u` in the sessions part, keeping only pairs whose user isn't Mei, so Mei's sessions drop out and everyone else's are copied unchanged. Here `state` is the whole environment you loaded with `json.load`, for example `state = json.load(open("state/identity.json"))`. Write the result inside a `with open("state/state-after.json", "w") as f:` block with `json.dump(state, f, indent=1)` so it stays readable. For a rotated secret, use a fresh random value such as `secrets.token_hex(8)` from Python's `secrets` module, the CSPRNG from Module 9: the checker only tests that the value changed, but a real rotation needs a value nobody can guess.
 4. **Grade and fix.** Run `python3 mission10.py check state state/state-after.json`. Fix your script until it prints `ALL CHECKS PASSED`. A passing run looks like this:
 
     ```
@@ -272,34 +272,34 @@ Record each command and its output in your notes as you go, with the time and yo
 
     If it prints `FAIL cannot read state/state-after.json`, the file is missing or isn't valid JSON; `python3 -m json.tool state/state-after.json` shows where the JSON breaks. If it says the file doesn't have the same structure as identity.json, one part has the wrong type, for example a list where a dictionary belongs. If nearly every check fails, including other users' sessions, you probably ran `make` with a different seed after building your output: run `make` again with your recorded seed and rebuild `state-after.json`.
 
-5. **Prove the naive approach fails.** Make a second output, `state/naive.json`, that *only* sets mchen's `enabled` to `false` (changes nothing else), so your real `state-after.json` isn't overwritten. Run `python3 mission10.py check state state/naive.json`. Expect it to end with `SOME CHECKS FAILED`; that's the point. To count the failures, run `python3 mission10.py check state state/naive.json | grep -c '^FAIL'`. The count is the same for every seed, because every environment gives mchen roles, sessions, tokens, two known secrets, a service account membership and a grant. Record how many checks fail and which ones. This is the point of the Mission: explain in two or three sentences why "we disabled their account" is not offboarding.
-6. **Explain the shared-secret rotation.** One of your steps rotated secrets mchen knew but left the one they didn't (`db-root-pw`) alone. Explain why rotating a secret mchen knew is necessary even though mchen's account is disabled, and why rotating the one they didn't know would be a mistake.
+5. **Prove the naive approach fails.** Make a second output, `state/naive.json`, that *only* sets Mei's `enabled` to `false` (changes nothing else), so your real `state-after.json` isn't overwritten. Run `python3 mission10.py check state state/naive.json`. Expect it to end with `SOME CHECKS FAILED`; that's the point. To count the failures, run `python3 mission10.py check state state/naive.json | grep -c '^FAIL'`. The count is the same for every seed, because every environment gives Mei roles, sessions, tokens, two known secrets, a service account membership and a grant. Record how many checks fail and which ones. This is the point of the Mission: explain in two or three sentences why "we disabled their account" is not offboarding.
+6. **Explain the shared-secret rotation.** One of your steps rotated secrets Mei knew but left the one they didn't (`db-root-pw`) alone. Explain why rotating a secret Mei knew is necessary even though `mchen`'s account is disabled, and why rotating the one they didn't know would be a mistake.
 
 ## What to hand in
 
 Write these in the hand-in boxes that follow this list on the Mission page; the app saves them as you type, and **Save to course folder** writes them into your module folder in `My_Work` as `mission-10-hand-in.md`:
 
 1. **Your seed**, your Python version (`python3 --version`), and the command that generates your environment.
-2. **Your two inventories** from tasks 1 and 2: everywhere mchen appeared, and everything that had to survive.
+2. **Your two inventories** from tasks 1 and 2: everywhere Mei appeared, and everything that had to survive.
 3. **Your offboarding script** (or the steps you applied), and the final checker output showing `ALL CHECKS PASSED`.
 4. **The naive-approach result** from task 5: the failing checks, and your explanation of why disabling the account isn't enough, plus your task 6 explanation of the shared-secret rotation.
 5. **Answers**, two or three sentences each:
-    1. mchen's account is disabled, but you skipped revoking refresh tokens. How could mchen still obtain working access, and for how long?
-    2. Why does rotating a shared secret mchen knew actually remove their access, when disabling their account does not touch that secret?
-    3. The service account mchen could use must keep running after offboarding. What did you do to it, and why is deleting it the wrong move?
+    1. Mei's account is disabled, but you skipped revoking refresh tokens. How could Mei still obtain working access, and for how long?
+    2. Why does rotating a shared secret Mei knew actually remove their access, when disabling their account does not touch that secret?
+    3. The service account `mchen` could use must keep running after offboarding. What did you do to it, and why is deleting it the wrong move?
     4. An access review a month from now would still be worth running even after a clean offboarding. Why?
-6. **Two evidence notes** in the seven-field format from [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6): one proving mchen's sessions and tokens are gone, and one proving a named other user's access is intact.
+6. **Two evidence notes** in the seven-field format from [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6): one proving Mei's sessions and tokens are gone, and one proving a named other user's access is intact.
 7. **A three-sentence executive summary** for Northstar's IT lead: what access the departed contractor still had, what you revoked, and how you confirmed nothing else broke.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-10` in your portfolio repository (a public repository of your own work, described in Lesson 28.3, Building a portfolio). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as Lesson 8.7 taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-10` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 
 - [ ] `python3 mission10.py check state state/state-after.json` prints `ALL CHECKS PASSED`.
-- [ ] mchen is disabled with no roles, no sessions, and no refresh tokens.
-- [ ] Every shared secret mchen knew has a new value and no longer lists mchen in `known_by`; the secret mchen never knew is unchanged.
-- [ ] mchen is removed from the service account, and that service account is still enabled.
-- [ ] Every external grant to mchen is `active: false`.
+- [ ] Mei is disabled with no roles, no sessions, and no refresh tokens.
+- [ ] Every shared secret Mei knew has a new value and no longer lists `mchen` in `known_by`; the secret Mei never knew is unchanged.
+- [ ] Mei is removed from the service account, and that service account is still enabled.
+- [ ] Every external grant to Mei is `active: false`.
 - [ ] Every other user is still enabled, with their sessions and tokens intact.
 - [ ] You showed that only disabling the account fails the checker, and explained why.
 - [ ] Someone with your seed, your Python version and `mission10.py` could regenerate the environment and reach the same end state.

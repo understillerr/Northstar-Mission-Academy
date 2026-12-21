@@ -30,9 +30,9 @@ This lesson builds on Modules 4 and 5 and on the previous lesson:
 - Names are turned into addresses before a connection starts, from [DNS](lesson:dns).
 - A firewall rule on a router can drop traffic between two networks, from [Firewalls](lesson:firewalls).
 - Network namespaces let you build several practice hosts on one machine, from [Layers and encapsulation](lesson:network-layers).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab runs without `sudo` (the lab section shows how) and uses `ip`, `curl`, `openssl` and `python3`, which it already has, and `tcpdump`, which you installed in Lesson 4.5 ([Routing and translation](lesson:routing-and-nat)). The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab runs without `sudo` (the lab section shows how) and uses `ip`, `curl`, `openssl` and `python3`, which it already has, and `tcpdump`, which you installed in [Routing and translation](lesson:routing-and-nat). The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 - How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). Use it on `fwdproxy.py`, `lb.py`, `backend.py` and the lab scripts in this lesson before you run them.
-- The router's firewall rule needs nftables (the `nft` command), which the WSL2 Ubuntu 24.04 image doesn't include. You installed it in Lesson 4.5 ([Routing and translation](lesson:routing-and-nat)); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds three packages, enables nothing at boot, and the labs load rules only inside private namespaces, never on the real host.
+- The router's firewall rule needs nftables (the `nft` command), which the WSL2 Ubuntu 24.04 image doesn't include. You installed it in [Routing and translation](lesson:routing-and-nat); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds three packages, enables nothing at boot, and the labs load rules only inside private namespaces, never on the real host.
 
 ```
 sudo apt install nftables
@@ -161,7 +161,7 @@ http.server.ThreadingHTTPServer((BIND, PORT), Proxy).serve_forever()
 PY
 ```
 
-`cat > fwdproxy.py <<'PY'` is a here-document: the shell writes every line up to the closing `PY` into the file, and the quotes around `PY` stop the shell from changing anything inside. You don't need to follow every line of Python (Module 8 teaches it). Look for four things. The `allowed = ...` line reads `allowlist.txt` into a set of names. In `do_GET` and in `do_CONNECT`, the line `if ... not in allowed:` is the whole policy: a name that isn't listed goes to `deny`, which answers 403 (Forbidden) and never contacts the site. Each `log(...)` call writes one line to the log file. And the `while True:` loop in `do_CONNECT` only copies bytes between the two connections and adds up how many moved; nothing in it reads them.
+You don't need to follow every line of `fwdproxy.py`. As in [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts), look for the lines that decide. There are four. The `allowed = ...` line reads `allowlist.txt` into a set of names. In `do_GET` and in `do_CONNECT`, the line `if ... not in allowed:` is the whole policy: a name that isn't listed goes to `deny`, which answers 403 (Forbidden) and never contacts the site. Each `log(...)` call writes one line to the log file. And the `while True:` loop in `do_CONNECT` only copies bytes between the two connections and adds up how many moved; nothing in it reads them.
 
 The lab also runs the portal's load balancer and its two backends. You'll read them closely in the next section; this block creates them now so the lab can start them. `lb.py` is a teaching load balancer, and `backend.py` is a portal server that answers with its own name:
 
@@ -421,7 +421,7 @@ Blocked by Northstar proxy policy
 
 `updates.example` is on the allowlist, so the proxy fetched the page. `files.example` isn't, so the proxy refused it with status 403 and never contacted the site.
 
-**Step 3: use HTTPS.** The proxy's job changes to tunneling. `--cacert site.crt` tells curl to trust the lab website's self-made certificate, so the encrypted connection is checked properly instead of skipped. While the allowed request runs, `tcpdump` records the traffic on the proxy's interface into `https.pcap` (inside a namespace it needs `-Z root` to write the file; the file is still yours). The filter `tcp port 3128` keeps only the workstation-to-proxy side. The `&` at the end of the tcpdump line runs it in the background, `$!` is the process ID of that background job, and `kill $!; wait` stops the capture and waits for it to finish writing. On the curl line, `-v` (verbose) prints curl's conversation with the proxy and the website, `-o /dev/null` throws the page away, and `2>&1` sends curl's messages, which go to the error stream, into the pipe so `grep -E` can filter them:
+**Step 3: use HTTPS.** The proxy's job changes to tunneling. `--cacert site.crt` tells curl to trust the lab website's self-made certificate, so the encrypted connection is checked properly instead of skipped. While the allowed request runs, `tcpdump` records the traffic on the proxy's interface into `https.pcap` (inside a namespace it needs `-Z root` to write the file; the file is still yours). The filter `tcp port 3128` keeps only the workstation-to-proxy side. The capture runs in the background, and `kill $!; wait` stops it and waits for it to finish writing. On the curl line, `-v` (verbose) prints curl's conversation with the proxy and the website, `-o /dev/null` throws the page away, and `2>&1` sends curl's messages, which go to the error stream, into the pipe so `grep -E` can filter them:
 
 **Linux**
 
@@ -794,9 +794,9 @@ This exercise takes about 30 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
 1. **Use an address instead of a name.**
 
-    **Purpose:** see that an allowlist compares the name the client asked for, not the address behind it.
+    Purpose: see that an allowlist compares the name the client asked for, not the address behind it.
 
-    **Do:** predict what happens, then run this. It asks the proxy for `files.example` by its address instead of its name, then prints the last line of the proxy log:
+    Do: predict what happens, then run this. It asks the proxy for `files.example` by its address instead of its name, then prints the last line of the proxy log:
 
     **Linux**
 
@@ -828,12 +828,13 @@ This exercise takes about 30 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
     **Expected** (read this after both runs)**:** the first run prints `Blocked by Northstar proxy policy` and a log line ending `GET http://203.0.113.50:80/ 403 34`. The second run is refused the same way, with the address `198.51.100.20` in the log line.
 
-    **If it differs:** if you see `No such file or directory`, you're not in `~/m6lab/proxies` (run `cd ~/m6lab/proxies`) or the worked examples' blocks weren't run there. If the second run fetched the page, run `cat try1b.sh`: the URL must hold the address `198.51.100.20`, not a name.
+    If it differs: if you see `No such file or directory`, you're not in `~/m6lab/proxies` (run `cd ~/m6lab/proxies`) or the worked examples' blocks weren't run there. If the second run fetched the page, run `cat try1b.sh`: the URL must hold the address `198.51.100.20`, not a name.
+
 2. **Fail and recover.**
 
-    **Purpose:** watch a health check take a failed backend out of rotation and put it back once it recovers.
+    Purpose: watch a health check take a failed backend out of rotation and put it back once it recovers.
 
-    **Do:** this step stops `web2`, waits five seconds, starts it again, waits five more seconds, requests the portal twice and prints `lb.log`. The third line restarts web2's server inside its host the same way `lab.sh` started it:
+    Do: this step stops `web2`, waits five seconds, starts it again, waits five more seconds, requests the portal twice and prints `lb.log`. The third line restarts web2's server inside its host the same way `lab.sh` started it:
 
     **Linux**
 
@@ -854,14 +855,15 @@ This exercise takes about 30 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
     What two lines did the health checker write, and how do your two responses show that `web2` is back?
 
-    **Expected:** `lb.log` holds a `DOWN` line and then an `UP` line for `10.20.40.12:8080`, a few seconds apart, and the two responses name both `web1` and `web2`. Your times will differ.
+    Expected: `lb.log` holds a `DOWN` line and then an `UP` line for `10.20.40.12:8080`, a few seconds apart, and the two responses name both `web1` and `web2`. Your times will differ.
 
-    **If it differs:** if there's no `UP` line, or both responses say `web1`, the restarted server hadn't passed a health check yet. Change the second `sleep 5` in `try2.sh` to `sleep 8` and run the `unshare` line again.
+    If it differs: if there's no `UP` line, or both responses say `web1`, the restarted server hadn't passed a health check yet. Change the second `sleep 5` in `try2.sh` to `sleep 8` and run the `unshare` line again.
+
 3. **Frame a colleague.**
 
-    **Purpose:** see how a forged X-Forwarded-For entry can point the blame at an innocent internal machine, and which entry still tells the truth.
+    Purpose: see how a forged X-Forwarded-For entry can point the blame at an innocent internal machine, and which entry still tells the truth.
 
-    **Do:** the `sed` line copies `lb4.sh` to `try3.sh` with the forged address changed to 10.20.30.99, another staff workstation. Then run it the same way and read the last line of `backend.log`:
+    Do: the `sed` line copies `lb4.sh` to `try3.sh` with the forged address changed to 10.20.30.99, another staff workstation. Then run it the same way and read the last line of `backend.log`:
 
     **Linux**
 
@@ -876,15 +878,15 @@ This exercise takes about 30 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
     If the portal application trusted the leftmost address, whom would it blame for this request? Which address in the line can you trust, and why?
 
-    **Expected:** a portal response, then a log line with `from=10.20.40.10` and `xff=10.20.30.99, 10.20.30.70`.
+    Expected: a portal response, then a log line with `from=10.20.40.10` and `xff=10.20.30.99, 10.20.30.70`.
 
-    **If it differs:** if `sed` says it can't read `lb4.sh`, create it first with the Step 4 block of the second worked example. If `xff=` shows only one address, check that `try3.sh` still contains the `-H` option (`cat try3.sh`).
+    If it differs: if `sed` says it can't read `lb4.sh`, create it first with the Step 4 block of the second worked example. If `xff=` shows only one address, check that `try3.sh` still contains the `-H` option (`cat try3.sh`).
 
 4. **See what a tunnel hides.**
 
-    **Purpose:** prove that the proxy learns the site name of an HTTPS request but not the file asked for.
+    Purpose: prove that the proxy learns the site name of an HTTPS request but not the file asked for.
 
-    **Do:** this asks for a made-up file, `/salary-report.pdf`, over HTTPS through the proxy while tcpdump records the workstation-to-proxy traffic, as in Step 3 of the first worked example. Then it searches the capture for the destination and for the file name, and prints the proxy's last log line:
+    Do: this asks for a made-up file, `/salary-report.pdf`, over HTTPS through the proxy while tcpdump records the workstation-to-proxy traffic, as in Step 3 of the first worked example. Then it searches the capture for the destination and for the file name, and prints the proxy's last log line:
 
     **Linux**
 
@@ -914,9 +916,9 @@ This exercise takes about 30 minutes, in the WSL2 Ubuntu 24.04 terminal from Mod
 
     Which of the three results would an investigator get from the proxy, and which piece of the request is missing from all of them?
 
-    **Expected:** the first command prints the CONNECT line for `updates.example:443`, the count is `0`, and the log's last line is an allowed CONNECT to `updates.example:443` with a byte count.
+    Expected: the first command prints the CONNECT line for `updates.example:443`, the count is `0`, and the log's last line is an allowed CONNECT to `updates.example:443` with a byte count.
 
-    **If it differs:** if the count isn't `0`, check that the URL starts with `https://`; over plain `http://` the proxy reads the whole URL. If the log's last line isn't a CONNECT, the proxy writes that line only when the tunnel closes: change the `sleep 1` before `kill` to `sleep 3` and run again.
+    If it differs: if the count isn't `0`, check that the URL starts with `https://`; over plain `http://` the proxy reads the whole URL. If the log's last line isn't a CONNECT, the proxy writes that line only when the tunnel closes: change the `sleep 1` before `kill` to `sleep 3` and run again.
 
 There's nothing to remove afterward: each run line removed its lab when it ended.
 

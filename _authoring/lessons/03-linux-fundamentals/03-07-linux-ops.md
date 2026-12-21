@@ -16,7 +16,7 @@ verified: 2026-12-02
 
 ## Why this matters
 
-Northstar Research's portal server misbehaves every night at 02:10. Nothing in the service's own log explains it. Dana, the on-call engineer, finds three things in an hour. A one-character edit someone made to the portal's config file with a quick `sed` command, and no copy of the old file. A personal crontab under a contractor's account that runs a script every few minutes. And in that contractor's home folder, a tool "installed from GitHub" by cloning whatever the project's main branch held that day.
+Northstar Research's portal server misbehaves every night at 02:10. Nothing in the service's own log explains it. Joe Doe (`jdoe`), the on-call administrator, finds three things in an hour. A one-character edit someone made to the portal's config file with a quick `sed` command, and no copy of the old file. A personal crontab under a contractor's account that runs a script every few minutes. And in that contractor's home folder, a tool "installed from GitHub" by cloning whatever the project's main branch held that day.
 
 None of this is exotic. It's the everyday Linux toolkit: editing text from the command line, the shell's environment and startup files, scheduled jobs, archives, and software that arrives as source code instead of a package. Administrators use all of it daily, and attackers use the same tools because they're already installed and look normal. A defender who knows exactly how each one behaves can read what happened from what it left behind.
 
@@ -172,13 +172,13 @@ portal.conf:debug = false
 portal.conf.bak:debug = true
 ```
 
-If the change is wrong, `mv portal.conf.bak portal.conf` undoes it. Dana had no `.bak` file, which is why the night went the way it did.
+If the change is wrong, `mv portal.conf.bak portal.conf` undoes it. Joe had no `.bak` file, which is why the night went the way it did.
 
 ### The environment and startup files
 
-Lesson 2.4 explained environment variables and how PATH is searched. Two more facts from the Bash manual explain most environment surprises.
+[The kernel boundary](lesson:kernel-and-syscalls) explained environment variables and how PATH is searched. Two more facts from the Bash manual explain most environment surprises.
 
-First, a variable you set in the shell stays in that shell until you **export** it. `export` marks a name so that every program the shell starts afterwards gets a copy. A child gets a *copy*: when the child changes it, the parent never sees the change.
+First, a variable you set in the shell stays in that shell until you **export** it. `export` marks a name so that every program the shell starts afterward gets a copy. A child gets a *copy*: when the child changes it, the parent never sees the change.
 
 Second, Bash runs **startup files** before it shows you a prompt, and which ones depends on how it was started. The Bash manual, under INVOCATION, says:
 
@@ -268,7 +268,7 @@ update-motd.sh
 
 Each shell read exactly what the manual says. The two lines about `sudo` before each `read .bashrc` come from Ubuntu's `/etc/bash.bashrc`, which an interactive shell runs before `~/.bashrc`; it prints that hint until you've used `sudo` once from that home. The demo `.bashrc` didn't set PS1, so the prompt string also came from `/etc/bash.bashrc`.
 
-For a defender, every startup file is a place where one added line runs each time someone opens a shell. MITRE ATT&CK lists this as **Unix shell configuration modification** (T1546.004): `/etc/profile` and `/etc/profile.d/` for every user, and `~/.bash_profile`, `~/.profile` and `~/.bashrc` for one. Its detection advice is to flag changes to these files followed by unexpected programs or network connections when a shell starts. Lesson 16.5 checks for exactly that with a saved list of hashes.
+For a defender, every startup file is a place where one added line runs each time someone opens a shell. MITRE ATT&CK lists this as **Unix shell configuration modification** (T1546.004): `/etc/profile` and `/etc/profile.d/` for every user, and `~/.bash_profile`, `~/.profile` and `~/.bashrc` for one. Its detection advice is to flag changes to these files followed by unexpected programs or network connections when a shell starts. [Eradication and recovery](lesson:eradication) checks for exactly that with a saved list of hashes.
 
 ### Check your understanding
 
@@ -280,7 +280,7 @@ For a defender, every startup file is a place where one added line runs each tim
 
 ### The problem
 
-Lesson 3.4 showed what a crontab line means and where cron looks for schedules. Reading the format is half the job. The other half is knowing what actually happens when a job runs, because a job runs without you, without your terminal, and without most of your environment, and the trace it leaves is somewhere other than your screen.
+[Processes and services](lesson:linux-services) showed what a crontab line means and where cron looks for schedules. Reading the format is half the job. The other half is knowing what actually happens when a job runs, because a job runs without you, without your terminal, and without most of your environment, and the trace it leaves is somewhere other than your screen.
 
 ### Personal crontabs in practice
 
@@ -357,7 +357,7 @@ no crontab for learner
 crontab -l exit status: 1
 ```
 
-The PATH is the one in `/etc/environment` and SHELL is `/bin/sh`. Compare them with your own `echo "$PATH"`: in WSL2 your shell's PATH also carries the Windows folders, and cron's doesn't. The journal line names the account in brackets and the exact command, with `\%` already turned back into `%`; that line is what a defender searches for. Reading other services' journal entries needs membership of the `adm` or `systemd-journal` group (Lesson 3.5); `id` shows your groups.
+The PATH is the one in `/etc/environment` and SHELL is `/bin/sh`. Compare them with your own `echo "$PATH"`: in WSL2 your shell's PATH also carries the Windows folders, and cron's doesn't. The journal line names the account in brackets and the exact command, with `\%` already turned back into `%`; that line is what a defender searches for. Reading other services' journal entries needs membership of the `adm` or `systemd-journal` group ([Linux logging and auditing](lesson:linux-logging)); `id` shows your groups.
 
 ### One-off jobs with at
 
@@ -398,7 +398,7 @@ atq printed 0 lines
 MITRE ATT&CK lists both schedulers under **Scheduled Task/Job**: cron is T1053.003 and at is T1053.002, used for persistence and for running code as another account. Its advice for cron is to watch for crontab changes, especially by unexpected accounts, and to review cron's records; for at, to restrict it with `at.allow` and to watch for job files appearing in the spool. For a quick check on one machine:
 
 - `sudo ls /var/spool/cron/crontabs/` lists every account that has a personal crontab, and `sudo crontab -l -u NAME` prints one.
-- `/etc/crontab`, `/etc/cron.d/` and the `/etc/cron.*` folders hold the system schedules (Lesson 3.4), and `systemctl list-timers` lists the systemd ones.
+- `/etc/crontab`, `/etc/cron.d/` and the `/etc/cron.*` folders hold the system schedules ([Processes and services](lesson:linux-services)), and `systemctl list-timers` lists the systemd ones.
 - `sudo atq` lists every user's waiting at jobs, and `sudo at -c NUMBER` prints a job's full script, including the environment it saved.
 - `journalctl -t CRON` shows each run as a `CMD` line with the account name, as above.
 
@@ -412,7 +412,7 @@ MITRE ATT&CK lists both schedulers under **Scheduled Task/Job**: cron is T1053.0
 
 ### The problem
 
-Logs are rotated and compressed, evidence is collected into archives, software arrives as tarballs, and attackers stage stolen data in archives before sending it out. You need to make archives, read what's inside one without trusting it, and check that the file you have is the one you meant to get. The same care applies to software you install from a git repository instead of a package: Lesson 3.3 showed how apt checks signatures for you, and with git, nobody does that for you unless you do it yourself.
+Logs are rotated and compressed, evidence is collected into archives, software arrives as tarballs, and attackers stage stolen data in archives before sending it out. You need to make archives, read what's inside one without trusting it, and check that the file you have is the one you meant to get. The same care applies to software you install from a git repository instead of a package: [Software and package trust](lesson:linux-packages) showed how apt checks signatures for you, and with git, nobody does that for you unless you do it yourself.
 
 ### Archiving and compressing are two jobs
 
@@ -494,7 +494,7 @@ portal-03.log
 
 ### Names inside an archive
 
-An archive member's name is just a string the archive's creator chose. A name starting with `/`, or containing `../`, would put the file outside the folder you extract into, on top of something that matters, which is called path traversal (Lesson 21.6 covers it in web applications). GNU `tar` defends against this by default. Its manual says it strips a leading `/` both when creating and when extracting, and when extracting it refuses members whose names contain `..`. The `-P` (`--absolute-names`) option turns all of that off. Watch what it does when creating an archive from both kinds of name:
+An archive member's name is just a string the archive's creator chose. A name starting with `/`, or containing `../`, would put the file outside the folder you extract into, on top of something that matters, which is called path traversal ([Uploads, traversal and deserialization](lesson:file-handling-flaws) covers it in web applications). GNU `tar` defends against this by default. Its manual says it strips a leading `/` both when creating and when extracting, and when extracting it refuses members whose names contain `..`. The `-P` (`--absolute-names`) option turns all of that off. Watch what it does when creating an archive from both kinds of name:
 
 **Linux**
 
@@ -520,7 +520,7 @@ tar: Removing leading `../' from member names
 linux-ops/portal.conf
 ```
 
-Both warnings went to stderr and the stored names stayed inside the folder. Not every tool is as careful as GNU `tar`, and an archive made with `-P`, or by another program, can still carry such names. So list first, extract into an empty folder with `-C`, and don't extract archives from strangers as root: the `tar` manual says that for the superuser it restores the owners and permissions recorded in the archive by default, special bits such as setuid included (Lesson 3.2). An ordinary user's extracted files belong to that user.
+Both warnings went to stderr and the stored names stayed inside the folder. Not every tool is as careful as GNU `tar`, and an archive made with `-P`, or by another program, can still carry such names. So list first, extract into an empty folder with `-C`, and don't extract archives from strangers as root: the `tar` manual says that for the superuser it restores the owners and permissions recorded in the archive by default, special bits such as setuid included ([Users, groups and permissions](lesson:linux-permissions)). An ordinary user's extracted files belong to that user.
 
 ### Installing from git
 
@@ -615,7 +615,7 @@ This exercise takes about 40 minutes. Use your WSL2 terminal or your Ubuntu lab 
 
 **Part 1: Read and change a file safely.**
 
-Purpose: practise pointing at exact lines and previewing a change before making it.
+Purpose: practice pointing at exact lines and previewing a change before making it.
 
 Do:
 
@@ -657,7 +657,7 @@ If it differs: if `SHELL` isn't `/bin/bash`, your account uses another shell, wh
 
 **Part 3: Schedule, list and cancel.**
 
-Purpose: practise the full life of an at job, and look at the system's own schedules.
+Purpose: practice the full life of an at job, and look at the system's own schedules.
 
 Do:
 
@@ -676,7 +676,7 @@ ls /etc/cron.d /etc/cron.daily
 
 Expected: one job in the first `atq` listing and none after `atrm`, then the files in the two folders. Pick one file from `/etc/cron.daily`, read it with `less`, and write one line on what it does.
 
-If it differs: `Can't open /var/run/atd.pid to signal atd. No atd running?` means the `atd` service isn't running. On your lab guest, `sudo systemctl start atd`; in WSL2, check that systemd is on (Lesson 3.4). `You do not have permission to use at.` means an `at.allow` or `at.deny` file excludes you.
+If it differs: `Can't open /var/run/atd.pid to signal atd. No atd running?` means the `atd` service isn't running. On your lab guest, `sudo systemctl start atd`; in WSL2, check that systemd is on ([Processes and services](lesson:linux-services)). `You do not have permission to use at.` means an `at.allow` or `at.deny` file excludes you.
 
 **Part 4: Compress one file two ways.**
 
@@ -734,7 +734,7 @@ If it differs: if `src/again` doesn't exist, run the second git block in the wor
 ### Key terms
 
 - **sed:** The stream editor, which applies editing commands to text line by line.
-- **Export:** Marking a shell variable so that programs started afterwards get a copy of it.
+- **Export:** Marking a shell variable so that programs started afterward get a copy of it.
 - **Startup files:** Files a shell reads and runs as it starts, such as `/etc/profile` and `~/.bashrc`.
 - **Login shell:** A shell started by logging in, or with `bash -l`, which reads the profile files.
 - **Interactive shell:** A shell that reads commands from a person at a terminal, which reads the bashrc files.

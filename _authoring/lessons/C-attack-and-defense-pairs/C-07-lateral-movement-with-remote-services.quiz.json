@@ -4,15 +4,15 @@
   "Moving to a server with a stolen credential and the trail on both machines": [
    {
     "type": "choice",
-    "prompt": "What let jlee's session map C$ and run commands on the server?",
+    "prompt": "What let `jlee`'s session map C$ and run commands on the server?",
     "options": [
      "A Defender exclusion",
      "srvadmin's password",
      "A new exploit for SMB",
-     "jlee's own group rights"
+     "Jordan's own group rights"
     ],
     "answer": 1,
-    "explanation": "The same commands were refused as jlee and worked once they presented the administrator's credential."
+    "explanation": "The same commands were refused as `jlee` and worked once they presented the administrator's credential."
    },
    {
     "type": "choice",
@@ -33,7 +33,7 @@
      "4648",
      "event 4648"
     ],
-    "explanation": "Event 4648 named jlee's powershell.exe, the account srvadmin and the target server NSLAB-SRV01."
+    "explanation": "Event 4648 named `jlee`'s powershell.exe, the account srvadmin and the target server NSLAB-SRV01."
    },
    {
     "type": "choice",
@@ -110,7 +110,7 @@
    {
     "type": "self",
     "prompt": "Which five records were skipped, and by which test?",
-    "expected": "Two jlee logons (not elevated), NSLAB-WS07$ (computer account), the type 2 logon, and the 4672 record (not a 4624).",
+    "expected": "Two `jlee` logons (not elevated), NSLAB-WS07$ (computer account), the type 2 logon, and the 4672 record (not a 4624).",
     "explanation": "Every filter in the detector removes a kind of logon that is normal on a server."
    }
   ],

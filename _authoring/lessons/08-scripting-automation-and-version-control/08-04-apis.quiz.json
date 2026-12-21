@@ -126,7 +126,7 @@
           "printf encrypts the header before curl sends it"
         ],
         "answer": 1,
-        "explanation": "printf is built into Bash, so it never runs as a separate program."
+        "explanation": "The command `printf` is built into Bash, so it never runs as a separate program."
       },
       {
         "type": "choice",
@@ -152,7 +152,7 @@
           "{\"error\": \"bad version\"}"
         ],
         "answer": 1,
-        "explanation": "/api/v1/assets/99 and /api/v2/assets both get it."
+        "explanation": "`/api/v1/assets/99` and /api/v2/assets both get it."
       },
       {
         "type": "choice",
@@ -281,7 +281,7 @@
     "Part 6: write it from blank": [
       {
         "type": "choice",
-        "prompt": "max_wait gives 2, 4, 8, 16. What is wrong?",
+        "prompt": "`max_wait` gives 2, 4, 8, 16. What is wrong?",
         "options": [
           "Your jitter returns the limit, not a random value",
           "Your exponent is off by one: attempt 1 waits at most base",
@@ -307,7 +307,7 @@
       {
         "type": "self",
         "prompt": "How many runs did it take, and which case held out longest?",
-        "expected": "Per learner. The last line should read 12 of 12 passed. The case that held out longest is the one to practise.",
+        "expected": "Per learner. The last line should read 12 of 12 passed. The case that held out longest is the one to practice.",
         "explanation": "Pure functions make the policy testable in a millisecond."
       }
     ]

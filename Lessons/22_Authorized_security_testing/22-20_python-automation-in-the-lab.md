@@ -4,7 +4,7 @@ Module 22: Authorized security testing · about 100 minutes · status: reviewed 
 
 ## Why this matters
 
-Lessons 22.18 and 22.19 worked at the level of sockets and packets. Most day-to-day automation sits higher up: logging in to a server and running a command, carrying a connection through SSH, walking a website's links, asking a web app for folder names or passwords from a list, and pulling records out of a memory image. Python has a well-known library for each: paramiko for SSH, requests with Beautiful Soup and lxml for the web, and Volatility 3 for memory.
+[Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18) and [Raw packets and Scapy](22-19_raw-packets-and-scapy.md) (Lesson 22.19) worked at the level of sockets and packets. Most day-to-day automation sits higher up: logging in to a server and running a command, carrying a connection through SSH, walking a website's links, asking a web app for folder names or passwords from a list, and pulling records out of a memory image. Python has a well-known library for each: paramiko for SSH, requests with Beautiful Soup and lxml for the web, and Volatility 3 for memory.
 
 Testers use these to save hours. Defenders need them for the same reason, and they need to know the marks each one leaves, because the scripts an intruder writes leave them too. In this lesson you run each tool against a server and an app the course builds in WSL2, read what the server's logs and a capture recorded, and finish on the defender's side with a Volatility 3 plugin of your own that finds a process hidden from a list.
 
@@ -13,11 +13,11 @@ Testers use these to save hours. Defenders need them for the same reason, and th
 - Recall HTTP requests, status codes and headers, from [HTTP and the web](../05_Core_network_services/05-03_http.md) (Lesson 5.3), and SSH keys, host keys and `known_hosts`, from [Remote access: SSH and RDP](../05_Core_network_services/05-04_ssh-and-rdp.md) (Lesson 5.4).
 - Recall functions, exceptions and classes in Python, from [Python in depth: building a tested tool](../08_Scripting_automation_and_version_control/08-09_python-depth.md) (Lesson 8.9).
 - Recall online guessing and account lockout, from [Credential attacks](../12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.md) (Lesson 12.2), and content discovery and word lists, from [Content discovery and fuzzing](../21_Web_and_API_security/21-19_content-discovery-and-fuzzing.md) (Lesson 21.19).
-- Recall walking a process list against scanning for records, and Lesson 17.5's model, from [Memory forensics](../17_Digital_forensics/17-05_memory-forensics.md) (Lesson 17.5).
+- Recall walking a process list against scanning for records, and [Memory forensics](../17_Digital_forensics/17-05_memory-forensics.md) (Lesson 17.5)'s model, from [Memory forensics](../17_Digital_forensics/17-05_memory-forensics.md) (Lesson 17.5).
 - Recall why every test needs written permission and a scope, from [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1).
 - Recall local forwards, `PermitOpen` and what sshd logs at its default level, from [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15), and the namespace lab, `runuser` and `~/m22py-venv`, from [Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18) and [Raw packets and Scapy](22-19_raw-packets-and-scapy.md) (Lesson 22.19).
 
-Everything runs in your WSL2 Ubuntu 24.04 terminal. Lesson 22.19 made `~/m22py-venv` with Scapy in it (if you skipped it, make it first with `python3 -m venv ~/m22py-venv`). This lesson adds five libraries to the same environment. It changes only your home folder and needs internet, but no sudo:
+Everything runs in your WSL2 Ubuntu 24.04 terminal. [Raw packets and Scapy](22-19_raw-packets-and-scapy.md) (Lesson 22.19) made `~/m22py-venv` with Scapy in it (if you skipped it, make it first with `python3 -m venv ~/m22py-venv`). This lesson adds five libraries to the same environment. It changes only your home folder and needs internet, but no sudo:
 
 **Linux**
 
@@ -25,7 +25,7 @@ Everything runs in your WSL2 Ubuntu 24.04 terminal. Lesson 22.19 made `~/m22py-v
 ~/m22py-venv/bin/pip install paramiko==5.1.0 requests==2.34.2 beautifulsoup4==4.15.0 lxml==6.2.1 volatility3==2.28.2
 ```
 
-`openssh-server` must be installed with its own service off, as Lesson 22.15 left it; this lab starts its own `sshd` inside a namespace and never touches the system's. Building the lab needs root, so those lines run through sudo, and sudo may ask for your password. The Python tools run as you.
+`openssh-server` must be installed with its own service off, as [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15) left it; this lab starts its own `sshd` inside a namespace and never touches the system's. Building the lab needs root, so those lines run through sudo, and sudo may ask for your password. The Python tools run as you.
 
 **Work only on a system you administer, and in one sitting.** The blocks add three network namespaces, a lab account (`m22ssh`, with no password), a folder (`/opt/m22py`) and two servers. The namespaces have no route to your real network, and nothing is sent outside 10.66.50.0/24. The directory and sign-in testers run only against the course's own app, one request a second, and the sign-in tester stops at the lockout. If you have to stop in between, run the cleanup block, the last one in the third section, first. Pointing these scripts at a site or a server you don't own or have written permission to test is not a lab exercise.
 
@@ -42,13 +42,13 @@ The course ran every block on December 8, 2026, in WSL2 Ubuntu 24.04 (kernel 6.1
 
 ### The problem
 
-Lesson 22.15 drove `ssh` by hand. A script that has to log in to twenty servers, run the same check and collect the answers needs SSH as a library. What does such a library have to get right, and what does the server see of it?
+[SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15) drove `ssh` by hand. A script that has to log in to twenty servers, run the same check and collect the answers needs SSH as a library. What does such a library have to get right, and what does the server see of it?
 
 ### paramiko, host keys and channels
 
 paramiko is a Python implementation of SSH. Its `SSHClient` class, in its own help's words, takes care of most aspects of authenticating and opening channels. Three choices matter for safety:
 
-- **The host key check.** `load_host_keys` reads a `known_hosts` file, and `set_missing_host_key_policy` decides what happens to a server whose key isn't in it. A **host key policy** is that decision: `RejectPolicy` refuses the server, `AutoAddPolicy` accepts and saves any key, the trust-on-first-use habit Lesson 5.4 warned about. The help says the default is to reject; the blocks write `RejectPolicy` out anyway, so nobody has to remember the default.
+- **The host key check.** `load_host_keys` reads a `known_hosts` file, and `set_missing_host_key_policy` decides what happens to a server whose key isn't in it. A **host key policy** is that decision: `RejectPolicy` refuses the server, `AutoAddPolicy` accepts and saves any key, the trust-on-first-use habit [Remote access: SSH and RDP](../05_Core_network_services/05-04_ssh-and-rdp.md) (Lesson 5.4) warned about. The help says the default is to reject; the blocks write `RejectPolicy` out anyway, so nobody has to remember the default.
 - **Which key logs in.** `connect` tries, in order, the key you pass, any key an SSH agent holds and any `id_*` key in `~/.ssh`. `key_filename` with `allow_agent=False` and `look_for_keys=False` makes it use your lab key and nothing else.
 - **What runs.** `exec_command` runs one command and returns its standard input, output and error. Every command a script sends is a command run on that server.
 
@@ -56,7 +56,7 @@ Inside one SSH connection, every session, command and forward is an **SSH channe
 
 ### Worked example: build the lab
 
-The first block takes a list of what the lab will add (namespaces, the lab account, its two folders, and any Python program, sshd or tcpdump running) before it adds anything. Then it builds a smaller version of Lesson 22.19's network: a switch (`m22-sw`) with two hosts, your workstation (`m22-ws`, 10.66.50.10) and a server (`m22-srv`, 10.66.50.20).
+The first block takes a list of what the lab will add (namespaces, the lab account, its two folders, and any Python program, sshd or tcpdump running) before it adds anything. Then it builds a smaller version of [Raw packets and Scapy](22-19_raw-packets-and-scapy.md) (Lesson 22.19)'s network: a switch (`m22-sw`) with two hosts, your workstation (`m22-ws`, 10.66.50.10) and a server (`m22-srv`, 10.66.50.20).
 
 **Linux**
 
@@ -91,7 +91,7 @@ sudo ip netns exec m22-ws ping -c 1 -W 1 10.66.50.20 > /dev/null && echo "the se
 the server answers
 ```
 
-The next block makes the server's SSH server, as Lesson 22.15 did, with three changes. The lab account, `m22ssh`, has a plain shell, `/bin/sh`, so a command can run, and still no password: `useradd` gives it none, so password login is impossible and your key is the only way in. `AllowTcpForwarding local` with `PermitOpen 127.0.0.1:8080` allows only local forwards, and only to the app the next block starts. And `LogLevel VERBOSE` is one step up from the default `INFO`; the `sshd_config(5)` manual lists the levels and warns that the DEBUG ones violate users' privacy. `-E` sends sshd's log to `/opt/m22py/sshd.log`.
+The next block makes the server's SSH server, as [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15) did, with three changes. The lab account, `m22ssh`, has a plain shell, `/bin/sh`, so a command can run, and still no password: `useradd` gives it none, so password login is impossible and your key is the only way in. `AllowTcpForwarding local` with `PermitOpen 127.0.0.1:8080` allows only local forwards, and only to the app the next block starts. And `LogLevel VERBOSE` is one step up from the default `INFO`; the `sshd_config(5)` manual lists the levels and warns that the DEBUG ones violate users' privacy. `-E` sends sshd's log to `/opt/m22py/sshd.log`.
 
 **Linux**
 
@@ -411,7 +411,7 @@ Received request from 10.66.50.10 port PORT to connect to host 127.0.0.1 port 22
 
 Read it as the server's defender:
 
-- **The allowed forward worked.** The app's home page came back through port 18080 on the workstation, and the app logged the request as coming from `127.0.0.1`: sshd made the last hop from inside the server, so the app's own log can't tell a tunnelled request from a local one.
+- **The allowed forward worked.** The app's home page came back through port 18080 on the workstation, and the app logged the request as coming from `127.0.0.1`: sshd made the last hop from inside the server, so the app's own log can't tell a tunneled request from a local one.
 - **The refused forward.** The workstation accepted the connection on port 18081, then the server refused the channel, and `fetch.py` saw the connection drop (`ConnectionError`). paramiko raised `ChannelException(1, 'Administratively prohibited')`, reason code 1 from RFC 4254, and logged its own warning line about channel 0.
 - **sshd's log.** Two logins, no session line for either, and one line for the refused request: `Received request ... to connect to host 127.0.0.1 port 22, but the request was denied.` The forward that worked left no line of its own at VERBOSE; the one `PermitOpen` stopped did.
 
@@ -420,7 +420,7 @@ One more line from `sshd_config(5)` matters here: disabling TCP forwarding does 
 ### Check your understanding
 
 1. What does `RejectPolicy` do, and why is `AutoAddPolicy` the wrong choice for a script that logs in to many servers?
-2. Why did the app log the tunnelled request as coming from `127.0.0.1`?
+2. Why did the app log the tunneled request as coming from `127.0.0.1`?
 3. A sensor matches `SSH-2.0-paramiko` in traffic to a server. Why can it see that string at all, and what does a match tell you?
 
 ## Crawling a site
@@ -433,7 +433,7 @@ Before testing a web app, a tester maps it: every page it links to, every form, 
 
 A **web crawler** is a program that fetches a page, collects its links and fetches those in turn, until it runs out of links or reaches a limit. In Python the three parts are separate libraries. `requests` fetches: a `requests.Session` keeps one connection and one set of headers for every request. Beautiful Soup parses: `BeautifulSoup(text, 'lxml')` builds a tree from the page with the lxml parser, and `find_all('a', href=True)` returns every link that has a target. And `urllib.parse.urljoin` turns a relative link such as `faq.html` into a whole address, so the crawler can tell whether it still points at the same host.
 
-Two rules keep a crawler inside its scope and fair to the site. It checks the host of every link and follows only the one it was given. And it reads robots.txt first. RFC 9309, the Robots Exclusion Protocol, says a crawler finds the group of rules that matches its product token, or the `*` group if none does. Python's `urllib.robotparser` reads the file and answers `can_fetch(useragent, url)`. The same RFC says plainly that these rules are not a form of access authorization, a point Lesson 21.18 made: robots.txt is a request to crawlers, not a lock.
+Two rules keep a crawler inside its scope and fair to the site. It checks the host of every link and follows only the one it was given. And it reads robots.txt first. RFC 9309, the Robots Exclusion Protocol, says a crawler finds the group of rules that matches its product token, or the `*` group if none does. Python's `urllib.robotparser` reads the file and answers `can_fetch(useragent, url)`. The same RFC says plainly that these rules are not a form of access authorization, a point [Recon from public sources and exposed files](../21_Web_and_API_security/21-18_recon-from-public-sources-and-exposed-files.md) (Lesson 21.18) made: robots.txt is a request to crawlers, not a lock.
 
 ![A polite crawler: read robots.txt first, then fetch with requests, parse links with Beautiful Soup, make them whole with urljoin and follow only the same host, until no links are left or a limit is reached. robots.txt is a request to crawlers, not a lock.](assets/22-20-crawler-loop.svg)
 
@@ -524,7 +524,7 @@ The crawler fetched 6 pages, every page the app links to, including the sign-in 
 
 ### The problem
 
-A crawl finds what the site links to. Lesson 21.19 found what it doesn't link to by asking for names from a list, and Lesson 12.2 explained online guessing and the lockout that answers it. What do those look like as a short script, what keeps that script inside safe limits, and what does each request leave in the app's log?
+A crawl finds what the site links to. [Content discovery and fuzzing](../21_Web_and_API_security/21-19_content-discovery-and-fuzzing.md) (Lesson 21.19) found what it doesn't link to by asking for names from a list, and [Credential attacks](../12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.md) (Lesson 12.2) explained online guessing and the lockout that answers it. What do those look like as a short script, what keeps that script inside safe limits, and what does each request leave in the app's log?
 
 ### A rate limit and a stop rule
 
@@ -656,7 +656,7 @@ AUTH REFUSED user=analyst from=127.0.0.1 (account locked)
 
 The first five tries got 401. The fifth failure locked the account, so the sixth was refused with 403 and the locked page, and the tester stopped with 2 candidates never tried, the real password among them. Then the owner's right password was refused too: the lockout holds for everyone until someone resets it, which is exactly the cost described above.
 
-The app's log tells the whole story in order: five `FAIL` lines from 10.66.50.10 with a count, the `LOCKOUT` line, and two `REFUSED` lines, one from the tester and one from the owner on 127.0.0.1. The last command is the simplest detection there is: failed sign-ins per source address, 5 from one address in a few seconds. Lesson 12.2's password spraying would spread the same five tries over five accounts; a count per account would then see one failure each, and only the count per source would show the pattern.
+The app's log tells the whole story in order: five `FAIL` lines from 10.66.50.10 with a count, the `LOCKOUT` line, and two `REFUSED` lines, one from the tester and one from the owner on 127.0.0.1. The last command is the simplest detection there is: failed sign-ins per source address, 5 from one address in a few seconds. [Credential attacks](../12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.md) (Lesson 12.2)'s password spraying would spread the same five tries over five accounts; a count per account would then see one failure each, and only the count per source would show the pattern.
 
 ### Check your understanding
 
@@ -668,7 +668,7 @@ The app's log tells the whole story in order: five `FAIL` lines from 10.66.50.10
 
 ### The problem
 
-Lesson 17.5 ran Volatility 3's own plugins on a Windows memory image and built a model of process records to show why walking a list and scanning for records can disagree. Its plugins cover what their authors expected. When an investigation needs a question the plugins don't ask, a defender writes one. What does Volatility need from a plugin, and how little does it take?
+[Memory forensics](../17_Digital_forensics/17-05_memory-forensics.md) (Lesson 17.5) ran Volatility 3's own plugins on a Windows memory image and built a model of process records to show why walking a list and scanning for records can disagree. Its plugins cover what their authors expected. When an investigation needs a question the plugins don't ask, a defender writes one. What does Volatility need from a plugin, and how little does it take?
 
 ### Requirements, a layer and a grid
 
@@ -680,9 +680,9 @@ A **Volatility plugin** is a Python class that subclasses `interfaces.plugins.Pl
 
 For the scan, a layer's `scan` method runs a scanner over the layer chunk by chunk; `scanners.BytesScanner(needle)`, in its own help's words, yields all offsets where the needle is found.
 
-### Worked example: a plugin for Lesson 17.5's model
+### Worked example: a plugin for the memory forensics model
 
-`mkmem.py` writes Lesson 17.5's model to a file, `model.bin`: 64 KiB of made-up memory with seven process records tagged `Proc`, linked into a list from a head at offset 0. As in 17.5, process 5208 has exited and process 4412 is running but unlinked. These are the model's structures, not Windows'. `plugins/procmodel.py` walks the list from the head, then scans the whole layer for the tag, and reports every record the scan found, with two columns: `InList`, whether the walk found it too, and `Exited`. Its `--unlinked` flag shows only what the walk missed. The block runs it, then asks a built-in plugin that also scans, `regexscan.RegExScan`, to read the same file.
+`mkmem.py` writes [Memory forensics](../17_Digital_forensics/17-05_memory-forensics.md) (Lesson 17.5)'s model to a file, `model.bin`: 64 KiB of made-up memory with seven process records tagged `Proc`, linked into a list from a head at offset 0. As in 17.5, process 5208 has exited and process 4412 is running but unlinked. These are the model's structures, not Windows'. `plugins/procmodel.py` walks the list from the head, then scans the whole layer for the tag, and reports every record the scan found, with two columns: `InList`, whether the walk found it too, and `Exited`. Its `--unlinked` flag shows only what the walk missed. The block runs it, then asks a built-in plugin that also scans, `regexscan.RegExScan`, to read the same file.
 
 **Linux**
 
@@ -812,7 +812,7 @@ Offset	PID	PPID	Name	InList	Exited
 Unsatisfied requirement plugins.RegExScan.primary: Memory layer for the kernel
 ```
 
-The hash is the same every time: the model is built from a fixed seed. Volatility printed its own banner first, then the plugin's help: its docstring and the `--unlinked` flag the `BooleanRequirement` made. The plugin found all seven records by scanning. Five were in the list. Two weren't: 5208, which has an exit time, a finished process whose record hasn't been reused, and 4412, which has none, running but unlinked, the one to investigate. That's the same conclusion Lesson 17.5's model printed, now from a Volatility plugin that any later image can be run through.
+The hash is the same every time: the model is built from a fixed seed. Volatility printed its own banner first, then the plugin's help: its docstring and the `--unlinked` flag the `BooleanRequirement` made. The plugin found all seven records by scanning. Five were in the list. Two weren't: 5208, which has an exit time, a finished process whose record hasn't been reused, and 4412, which has none, running but unlinked, the one to investigate. That's the same conclusion [Memory forensics](../17_Digital_forensics/17-05_memory-forensics.md) (Lesson 17.5)'s model printed, now from a Volatility plugin that any later image can be run through.
 
 The built-in plugin refused: its requirement asks for a memory layer for the kernel, and a file with no operating system in it can't give one. The custom plugin asked only for a layer, so Volatility could run it on any file. That's the trade: a plugin that asks for less runs anywhere, and it also knows nothing beyond the bytes it reads.
 
@@ -948,7 +948,7 @@ Expected: an answer that names the account's shell.
 
 1. The course's run printed **19** requests with `python-requests/2.34.2` and **7** with the crawler's name, then **7** records and **2** unlinked. The 19 came from `fetch.py` in the third and fifth blocks (1 each), the directory tester (10) and the sign-in tester (6 tries and the owner's 1).
 2. **Five `FAIL` lines, one for each account, each with `failures=1`, and no lockout, because no account reached 5.** A count per account sees nothing; a count of failed sign-ins per source address, across accounts, shows 5 from one address in a few seconds.
-3. **The account has a shell, so it could run its own forwarder, as `sshd_config(5)` warns; `PermitOpen` only limits the forwards sshd makes.** Closing it means taking the shell away (`/usr/sbin/nologin`, as Lesson 22.15's account had) or not giving the account a login at all.
+3. **The account has a shell, so it could run its own forwarder, as `sshd_config(5)` warns; `PermitOpen` only limits the forwards sshd makes.** Closing it means taking the shell away (`/usr/sbin/nologin`, as [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15)'s account had) or not giving the account a login at all.
 
 ## Sources and further reading
 
@@ -958,8 +958,8 @@ Sources and facts checked as of December 8, 2026.
 - [RFC 4254, The Secure Shell (SSH) Connection Protocol](https://www.rfc-editor.org/rfc/rfc4254.html) (read December 21, 2026): channels multiplexed into one connection, the `direct-tcpip` channel and the receiving side's decision, and reason code 1, `SSH_OPEN_ADMINISTRATIVELY_PROHIBITED`.
 - [RFC 9309, Robots Exclusion Protocol](https://www.rfc-editor.org/rfc/rfc9309.html) (read December 21, 2026): matching a group by product token and the `*` group, "not a form of access authorization", and listing paths making them discoverable.
 - [Volatility 3 documentation, Writing a simple plugin](https://volatility3.readthedocs.io/en/latest/simple-plugin.html) (read December 21, 2026): `PluginInterface`, `_version` and `_required_framework_version`, requirements read through `self.config`, `run` returning a `TreeGrid`, and a generator yielding indent level and values.
-- The course's own runs, December 8, 2026: every output in this lesson, including the empty capture without `--immediate-mode`, the two version strings, sshd's VERBOSE lines and its refusal line, the 7 crawler requests, the three folders found, the lockout after 5 failures and the plugin's grid, is what the blocks showed, not a statement from the sources above. Lesson 22.15's printed log is the course's record of what sshd wrote at `INFO`.
-- Lessons 5.3, 5.4, 8.9, 12.2, 17.5, 21.18, 21.19, 22.1, 22.15, 22.18 and 22.19 of this course.
+- The course's own runs, December 8, 2026: every output in this lesson, including the empty capture without `--immediate-mode`, the two version strings, sshd's VERBOSE lines and its refusal line, the 7 crawler requests, the three folders found, the lockout after 5 failures and the plugin's grid, is what the blocks showed, not a statement from the sources above. [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15)'s printed log is the course's record of what sshd wrote at `INFO`.
+- [HTTP and the web](../05_Core_network_services/05-03_http.md) (Lesson 5.3), [Remote access: SSH and RDP](../05_Core_network_services/05-04_ssh-and-rdp.md) (Lesson 5.4), [Python in depth: building a tested tool](../08_Scripting_automation_and_version_control/08-09_python-depth.md) (Lesson 8.9), [Credential attacks](../12_Threats_attacks_and_threat_modeling/12-02_credential-attacks.md) (Lesson 12.2), [Memory forensics](../17_Digital_forensics/17-05_memory-forensics.md) (Lesson 17.5), [Recon from public sources and exposed files](../21_Web_and_API_security/21-18_recon-from-public-sources-and-exposed-files.md) (Lesson 21.18), [Content discovery and fuzzing](../21_Web_and_API_security/21-19_content-discovery-and-fuzzing.md) (Lesson 21.19), [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1), [SSH forwarding and what a defender sees](22-15_ssh-forwarding-and-what-a-defender-sees.md) (Lesson 22.15), [Python sockets and what a defender sees](22-18_python-sockets-and-what-a-defender-sees.md) (Lesson 22.18) and [Raw packets and Scapy](22-19_raw-packets-and-scapy.md) (Lesson 22.19) of this course.
 
 ---
 

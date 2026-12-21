@@ -8,7 +8,7 @@ concepts:
   - Volatile evidence and memory
   - Disk images and write protection
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -18,7 +18,7 @@ verified: 2026-11-14
 
 RFC 3227, the IETF's guide to evidence collection, puts it first in its list of things to avoid: "Don't shutdown until you've completed evidence collection." Much evidence may be lost, it says, and an attacker may have altered the startup or shutdown scripts to destroy evidence. That's the practical reason collection order matters. A disk collected tomorrow can't recreate the memory that disappeared today, and a system rebuilt this afternoon can't be imaged tonight.
 
-On November 4, Northstar's IT administrator jdoe collected ws21's memory and disk, portal01's memory and disk, and files02's export volume, before ws21 was reimaged and the servers were rebuilt (Lesson 16.5). jlee now receives those acquisitions. The questions are what each collection preserved, what it missed, and what the record can establish. The examples below use made-up lab content; they don't recreate Northstar's evidence.
+On November 4, Northstar's IT administrator Joe Doe (`jdoe`) collected ws21's memory and disk, portal01's memory and disk, and files02's export volume, before ws21 was reimaged and the servers were rebuilt ([Eradication and recovery](lesson:eradication)). Jordan Lee (`jlee`) now receives those acquisitions. The questions are what each collection preserved, what it missed, and what the record can establish. The examples below use made-up lab content; they don't recreate Northstar's evidence.
 
 ## Before you start
 
@@ -45,13 +45,13 @@ Every image is a new regular file. Don't substitute a physical disk or device pa
 
 ### The problem
 
-Northstar wants its portal back quickly. Reimaging ws21 or rebuilding portal01 before collection would replace material jlee might need. Keeping a host running also lets its state keep changing. Collection needs a deliberate sequence, not just the fastest copy.
+Northstar wants its portal back quickly. Reimaging ws21 or rebuilding portal01 before collection would replace material Jordan might need. Keeping a host running also lets its state keep changing. Collection needs a deliberate sequence, not just the fastest copy.
 
 ### Choose according to what must survive
 
 **Live acquisition** collects evidence while a system runs. **Offline acquisition** collects storage while the original operating system isn't running, for example with the drive removed and attached to a forensic workstation. Live collection can keep volatile state but changes the host; offline collection gives stable access to storage but can't recover memory lost at shutdown. NIST SP 800-86 (2006, section 4.2.1) adds that, generally, bit-stream imaging tools shouldn't be used to copy an entire physical device from a live system, because its files and memory change constantly, so the copy can't be validated. It also says a bit-by-bit copy of a live system's logical areas, such as one volume, can be completed and validated. That's one reason a running laptop with full-disk encryption is sometimes imaged live at the volume level: once it's off, its disk holds only ciphertext unless someone has the key.
 
-For this worked decision, assume ws21 was still running when jdoe arrived and files02 was already off. These are teaching assumptions, not facts from the incident record.
+For this worked decision, assume ws21 was still running when Joe arrived and files02 was already off. These are teaching assumptions, not facts from the incident record.
 
 | Host and starting state | Collection decision | What the choice preserves | Cost or limitation to record |
 | --- | --- | --- | --- |
@@ -62,7 +62,7 @@ If a running host may use BitLocker or other disk encryption, check its protecti
 
 If files02 were still running, reassess before turning it off. If an urgent containment need changes the sequence, record the reason and the resulting evidence gap. Neither row is a universal instruction. If a host is a virtual machine or cloud instance, acquisition may instead mean a hypervisor snapshot (which can include memory) or a provider disk snapshot. Record who took it, through which console or API, and what it covers.
 
-For the evidence record, jdoe should supply the case and evidence identifiers, host and media identifiers, collector, authority and scope, initial power state, start and finish times with time zone, any known clock discrepancy, the method chosen and why, tool and version, settings, destination, size, errors, hash algorithm and result, and handling history. Record any isolation or shutdown and its time. jlee marks anything absent as unknown rather than inventing it.
+For the evidence record, Joe should supply the case and evidence identifiers, host and media identifiers, collector, authority and scope, initial power state, start and finish times with time zone, any known clock discrepancy, the method chosen and why, tool and version, settings, destination, size, errors, hash algorithm and result, and handling history. Record any isolation or shutdown and its time. Jordan marks anything absent as unknown rather than inventing it.
 
 ### Worked example: build a stable lab source before copying it
 
@@ -97,14 +97,14 @@ The baseline digest is taken after the filesystem is created, because creation i
 
 ### Check your understanding
 
-1. ws21 is running and will be reimaged. Explain to jdoe why memory comes before shutdown and what limitation they must record.
-2. files02 is already off. Should jdoe boot it just to make its disk easier to copy? What should jlee record about the missing memory evidence?
+1. ws21 is running and will be reimaged. Explain to Joe why memory comes before shutdown and what limitation he must record.
+2. files02 is already off. Should Joe boot it just to make its disk easier to copy? What should Jordan record about the missing memory evidence?
 
 ## Volatile evidence and memory
 
 ### The problem
 
-jlee wants to understand what ws21 was doing during the portal incident. Files on disk give only part of that picture. The evidence set includes ws21's and portal01's memory but no files02 memory. Those are different limits on what the investigation can say.
+Jordan wants to understand what ws21 was doing during the portal incident. Files on disk give only part of that picture. The evidence set includes ws21's and portal01's memory but no files02 memory. Those are different limits on what the investigation can say.
 
 ### Prioritize what disappears first
 
@@ -114,7 +114,7 @@ jlee wants to understand what ws21 was doing during the portal incident. Files o
 - Routing table, ARP cache, process table, kernel statistics and memory: running-system state changes continuously.
 - Temporary filesystems: their contents may vanish at shutdown or cleanup.
 - Disk: survives power loss but can still be overwritten.
-- Remote logs and monitoring data: preserve them before rotation or retention expiry (Lesson 17.1).
+- Remote logs and monitoring data: preserve them before rotation or retention expiry ([Handling evidence you can defend](lesson:evidence-handling)).
 - Physical configuration and network topology: document what's needed to interpret the rest.
 - Archival media: preserve retained historical material.
 
@@ -122,13 +122,13 @@ It's a typical order, not a promise that one tool collects every item. Adjust it
 
 A **memory image** is a saved capture of a system's RAM for later examination. It can hold what never reaches disk: running processes, network connections, command lines, and encryption keys or decrypted data. But capture takes time and the capture tool itself runs on the system, so the image is neither complete nor a frozen instant. Examiners call this inconsistency smear: memory changes while the tool is still reading it. Two captures of the same live machine will never be identical, so don't try to prove a capture's integrity that way; hash the file once it's complete and verify copies against that.
 
-For ws21, jlee asks whether a suspicious process appears in the captured state, then compares the finding with the disk and other incident records. A missing artifact doesn't prove the process never ran. For files02, jlee must not turn the absence of a memory file into a claim that the server had no suspicious processes. jdoe's notes should give the capture interval, tool and version, destination and errors, plus any visible changes the collection caused. Write the capture to external or network storage, never to the suspect system's own disk, where it would overwrite free space the disk image should preserve.
+For ws21, Jordan asks whether a suspicious process appears in the captured state, then compares the finding with the disk and other incident records. A missing artifact doesn't prove the process never ran. For files02, Jordan must not turn the absence of a memory file into a claim that the server had no suspicious processes. Joe's notes should give the capture interval, tool and version, destination and errors, plus any visible changes the collection caused. Write the capture to external or network storage, never to the suspect system's own disk, where it would overwrite free space the disk image should preserve.
 
 ![RFC 3227's typical order of volatility from top to bottom: registers and cache; routing table, ARP cache, process table and memory; temporary filesystems; disk; remote logs and monitoring data; physical configuration and topology; archival media. A memory image goes to external storage, never the suspect disk, and is hashed once complete.](assets/17-02-order-of-volatility.svg)
 
 ### Worked example: choosing a memory capture tool by purpose
 
-Suppose ws21 runs Windows. The table lists tool families an organization might approve, not what jdoe actually used; that comes from the acquisition record. No memory capture is performed in this lesson, and no tool output is shown. Lesson 17.5 examines a memory image.
+Suppose ws21 runs Windows. The table lists tool families an organization might approve, not what Joe actually used; that comes from the acquisition record. No memory capture is performed in this lesson, and no tool output is shown. [Memory forensics](lesson:memory-forensics) examines a memory image.
 
 | Tool | Platform | Purpose |
 | --- | --- | --- |
@@ -137,22 +137,22 @@ Suppose ws21 runs Windows. The table lists tool families an organization might a
 | [AVML](https://github.com/microsoft/avml) | Linux | Userland static binary; reads /dev/crash, /proc/kcore or /dev/mem; fails if kernel lockdown is on. |
 | [LiME](https://github.com/jtsylve/LiME) | Linux and Linux-based devices | Loadable kernel module; must be built for the target's exact kernel. |
 
-Choosing among them is a preparation decision (Lesson 16.1), not an incident-night one: the tool should be approved, tested and on protected media before it's needed, and RFC 3227's advice applies, don't trust the programs on the suspect system. Check current operating-system support before relying on any of them; Magnet's page, for example, lists versions up to Windows 10 and Server 2012 for a tool last updated in July 2019, and points to Magnet DumpIt for Windows (x86, x64 and ARM64) as a related tool.
+Choosing among them is a preparation decision ([Preparing for incidents](lesson:ir-preparation)), not an incident-night one: the tool should be approved, tested and on protected media before it's needed, and RFC 3227's advice applies, don't trust the programs on the suspect system. Check current operating-system support before relying on any of them; Magnet's page, for example, lists versions up to Windows 10 and Server 2012 for a tool last updated in July 2019, and points to Magnet DumpIt for Windows (x86, x64 and ARM64) as a related tool.
 
 ### Check your understanding
 
 3. Where do memory and disk fall in the typical order of volatility, and what are two kinds of evidence memory may hold that disk doesn't?
-4. A colleague thinks a successful live capture needs no notes on timing or changes. Explain why jdoe must document both.
+4. A colleague thinks a successful live capture needs no notes on timing or changes. Explain why Joe must document both.
 
 ## Disk images and write protection
 
 ### The problem
 
-jlee needs to examine the preserved disk without silently altering it. A repair utility may make a damaged filesystem easier to open while changing the very bytes being examined.
+Jordan needs to examine the preserved disk without silently altering it. A repair utility may make a damaged filesystem easier to open while changing the very bytes being examined.
 
 ### Preserve the acquired bytes and identify the format
 
-A **forensic image** is an evidence copy of storage made by a documented process with a recorded scope. A bit-stream image of a whole device copies every addressable sector; SP 800-86 notes that this includes free space (unallocated blocks, and any space outside a partition) and slack space (the unused bytes after the end of a file in the last block it occupies), which a logical copy of selected files misses, along with deleted files and other leftover data. Lesson 17.3 examines that leftover data. Record the scope and any unreadable areas.
+A **forensic image** is an evidence copy of storage made by a documented process with a recorded scope. A bit-stream image of a whole device copies every addressable sector; SP 800-86 notes that this includes free space (unallocated blocks, and any space outside a partition) and slack space (the unused bytes after the end of a file in the last block it occupies), which a logical copy of selected files misses, along with deleted files and other leftover data. [Filesystem artifacts and timelines](lesson:filesystem-artifacts) examines that leftover data. Record the scope and any unreadable areas.
 
 A **write blocker** is hardware or software that prevents a computer from writing to attached storage. A hardware write blocker sits between the drive and the forensic workstation; a software write blocker runs on the workstation and must be active before the drive is attached. Test the setup before relying on it. Read-only file permissions aren't a write blocker: the file's owner can change them back. And a write blocker protects only the examiner's path: a live host can keep writing to its own disk. A solid-state drive can also change its own contents through internal garbage collection once powered, even behind a write blocker. Image it promptly, and if a second read gives a different hash, record that rather than assuming tampering.
 
@@ -228,14 +228,14 @@ Read it in order:
 
 - The source still matches its saved digest, and the copy's digest is identical to the source's: an exact copy.
 - `e2fsck` found nothing wrong. Its summary line counts what's in use: 12 of 16,384 inodes (inodes 1 to 10, which ext4 reserves, including inode 2 for the root folder; inode 11, the first ordinary inode, for `lost+found`; and inode 12 for `case-note.txt`) and 2,066 of 16,384 blocks of 4 KiB each. Exit status 0 means no errors; 1 would mean errors were corrected.
-- And yet afterwards, the working copy's digest is different, and its verification fails, while the source still verifies.
+- And yet afterward, the working copy's digest is different, and its verification fails, while the source still verifies.
 
 That's the lesson in one run. A check that reported no errors and made no repairs still wrote to the image. Recording that it checked the filesystem is a write. A hash change alone doesn't say what changed; Try it Part 2 shows how to find out. The rule follows: anything that can write, including tools that seem read-only, runs only on a separately identified working copy.
 
 ### Check your understanding
 
 5. Why is comparing the SHA-256 of an E01 container with that of an exported raw image the wrong integrity test?
-6. After the forced check, the source digest still matches but the working copy's differs. Does this show the preserved source was damaged? What should jlee keep and record?
+6. After the forced check, the source digest still matches but the working copy's differs. Does this show the preserved source was damaged? What should Jordan keep and record?
 
 ## Common mistakes
 
@@ -362,9 +362,9 @@ If it differs: if `xxd` isn't found, use `od -A d -t x1 -N 8 renamed-source.E01`
 
 **Part 4: Write the examination note and the next requests**
 
-Purpose: practise the examiner's writing: separate observation from inference, state confidence, and ask for what's missing.
+Purpose: practice the examiner's writing: separate observation from inference, state confidence, and ask for what's missing.
 
-Do: print the recorded digests and verify both files against their saved digests. Part 1 makes `working-after-check.sha256`. Then write a note of 150 words or fewer for jlee with (a) observations: the made-up source, the copy, the check and the integrity results, each tied to the command that showed it; (b) one inference about what changed `working.img`, with your confidence and why; (c) why this isn't a repair of original incident evidence, and which facts about Northstar you haven't established; (d) two requests to jdoe, one about ws21's memory capture and one about files02, worded as questions the acquisition record should answer.
+Do: print the recorded digests and verify both files against their saved digests. Part 1 makes `working-after-check.sha256`. Then write a note of 150 words or fewer for Jordan with (a) observations: the made-up source, the copy, the check and the integrity results, each tied to the command that showed it; (b) one inference about what changed `working.img`, with your confidence and why; (c) why this isn't a repair of original incident evidence, and which facts about Northstar you haven't established; (d) two requests to Joe, one about ws21's memory capture and one about files02, worded as questions the acquisition record should answer.
 
 **Linux**
 
@@ -411,12 +411,12 @@ If it differs: if `cat` can't find `working-after-check.sha256`, run Part 1 firs
 
 ## Check your answers
 
-1. **Shutdown would destroy ws21's memory.** Capture it first, then shut down and acquire the disk offline. jdoe records the capture's time window, tool and version, and the changes collection caused, because the capture isn't a frozen or complete view, and records the shutdown time too.
-2. **No.** Booting it would change its disk and still not recover the memory it had. Keep it off and acquire its storage offline. jlee records that no memory acquisition exists for files02 and draws no conclusions about its running state from that absence.
+1. **Shutdown would destroy ws21's memory.** Capture it first, then shut down and acquire the disk offline. Joe records the capture's time window, tool and version, and the changes collection caused, because the capture isn't a frozen or complete view, and records the shutdown time too.
+2. **No.** Booting it would change its disk and still not recover the memory it had. Keep it off and acquire its storage offline. Jordan records that no memory acquisition exists for files02 and draws no conclusions about its running state from that absence.
 3. **Memory comes before disk.** Memory can hold running processes, network connections, command lines and encryption keys or decrypted data that never reach disk. Recovering any of them isn't guaranteed.
-4. **Because the capture changed the system it captured, while the system was also changing by itself.** Timing and notes let jlee tell collection activity from incident activity and understand the capture's limits.
+4. **Because the capture changed the system it captured, while the system was also changing by itself.** Timing and notes let Jordan tell collection activity from incident activity and understand the capture's limits.
 5. **They contain different bytes.** An E01 file wraps the evidence in container structure and may compress it, so its hash will never equal the raw image's. Verify the E01 segment set with a compatible tool, which checks the decoded data against the digest stored in the container, then compare the decoded data's hash with the raw image's.
-6. **No.** The source still verifies, so it's unchanged. jlee keeps the source, its original digest, the copy's before-and-after digests and the commands run, and labels the checked image as a modified working copy.
+6. **No.** The source still verifies, so it's unchanged. Jordan keeps the source, its original digest, the copy's before-and-after digests and the commands run, and labels the checked image as a modified working copy.
 
 **Try it answers.**
 

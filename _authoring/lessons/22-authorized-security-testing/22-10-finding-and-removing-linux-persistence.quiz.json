@@ -48,7 +48,7 @@
           "The loop ran without root rights"
         ],
         "answer": 0,
-        "explanation": "dpkg -S compares names as text, and /lib is a link to usr/lib, so each file has two names."
+        "explanation": "The command `dpkg -S` compares names as text, and /lib is a link to usr/lib, so each file has two names."
       },
       {
         "type": "fill",
@@ -63,7 +63,7 @@
     "A baseline, three markers and the hunt": [
       {
         "type": "choice",
-        "prompt": "runlevel printed N 2. What does the N mean?",
+        "prompt": "The command `runlevel` printed N 2. What does the N mean?",
         "options": [
           "Networking is disabled",
           "Normal multi-user mode",
@@ -107,7 +107,7 @@
           "The status-changed time"
         ],
         "answer": 3,
-        "explanation": "touch sets the access and modified times; the system sets the status-changed time itself."
+        "explanation": "The command `touch` sets the access and modified times; the system sets the status-changed time itself."
       },
       {
         "type": "fill",
@@ -116,7 +116,7 @@
           "update-rc.d",
           "sudo update-rc.d"
         ],
-        "explanation": "update-rc.d NAME defaults made start links in runlevels 2 to 5 and stop links in 0, 1 and 6."
+        "explanation": "The command `update-rc.d NAME defaults` made start links in runlevels 2 to 5 and stop links in 0, 1 and 6."
       }
     ],
     "Removing it and proving it": [

@@ -1,12 +1,12 @@
 # Lesson 16.2: Scoping and building a timeline
 
-Module 16: Incident response · about 135 minutes · status: published · facts checked 2026-11-05
+Module 16: Incident response · about 135 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
 Mandiant's M-Trends 2026 report, published in March 2026 from its 2025 incident investigations, puts the global median dwell time at 14 days, up from 11 the year before. For cyber espionage cases, and for intrusions by North Korean IT workers hired under false identities, the median was 122 days. An alert is usually not the start of an incident. It's the moment someone noticed, often days or months into it.
 
-So the first real question in any incident isn't "what does this alert mean?" It's "how far does this go?" Which accounts, which machines, which data, since when? Contain too narrowly and the attacker keeps a foothold you didn't know about; Lesson 16.3 shows what that costs. Claim too broadly, or too confidently, and you shut down the wrong systems and tell leadership things the evidence doesn't support. This lesson teaches the disciplined middle: pivot from what you know to what it connects to, put everything on one clock, and say how sure you are.
+So the first real question in any incident isn't "what does this alert mean?" It's "how far does this go?" Which accounts, which machines, which data, since when? Contain too narrowly and the attacker keeps a foothold you didn't know about; [Containment decisions](16-03_containment.md) (Lesson 16.3) shows what that costs. Claim too broadly, or too confidently, and you shut down the wrong systems and tell leadership things the evidence doesn't support. This lesson teaches the disciplined middle: pivot from what you know to what it connects to, put everything on one clock, and say how sure you are.
 
 ## Before you start
 
@@ -36,22 +36,22 @@ The alert that started Northstar's incident was a proxy log line: a workstation 
 
 ### Pivoting and scope
 
-Lesson 1.5 defined scope as the boundary of an investigation. In an incident the scope is never known at the start; it's discovered. **Pivoting** is using a fact found in one piece of evidence, such as an IP address, user name, host name or domain, as a search term to find related evidence in other sources, repeating until no new related items appear. Each round of pivoting can add hosts, accounts and addresses to the scope:
+[Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5) defined scope as the boundary of an investigation. In an incident the scope is never known at the start; it's discovered. **Pivoting** is using a fact found in one piece of evidence, such as an IP address, user name, host name or domain, as a search term to find related evidence in other sources, repeating until no new related items appear. Each round of pivoting can add hosts, accounts and addresses to the scope:
 
 - Start from what's confirmed: the malicious domain, the first host.
 - Search every source for it; collect the new values the matching events contain.
 - Search again with those, and stop when a round finds nothing new.
 
-Pivoting needs judgement, because every event also contains innocent values. A user's normal sign-in from their own workstation shares the user name with the attacker's sign-in. Searching for it pulls in the user's workstation, which is fine, and also any other address that user ever used, which may not be. Scope that grows without evidence of attacker activity is scope creep, and it wastes the most limited resource in an incident: people's attention. NIST SP 800-61 Revision 3 lists this work as an outcome of incident analysis, RS.AN-08, "An incident's magnitude is estimated and validated", and warns that doing it superficially can underestimate the incident.
+Pivoting needs judgment, because every event also contains innocent values. A user's normal sign-in from their own workstation shares the user name with the attacker's sign-in. Searching for it pulls in the user's workstation, which is fine, and also any other address that user ever used, which may not be. Scope that grows without evidence of attacker activity is scope creep, and it wastes the most limited resource in an incident: people's attention. NIST SP 800-61 Revision 3 lists this work as an outcome of incident analysis, RS.AN-08, "An incident's magnitude is estimated and validated", and warns that doing it superficially can underestimate the incident.
 
 ### One clock, the right machine
 
 Two traps make timelines wrong in ways that look right:
 
-- **Time.** Sources record time differently. Lesson 14.2 showed clocks that drift and formats without a time zone. Normalize everything to UTC before sorting, and note any source whose clock you had to correct.
-- **Addresses.** An internal IP address identifies a machine only at a moment in time. With DHCP (Lesson 5.2), an address goes back to the server's pool when its lease is released or expires, and the server can then lease it to a different machine. "10.20.30.41 did it" is not evidence about any host until you check which host held that address at that time.
+- **Time.** Sources record time differently. [The collection pipeline](../14_Logging_SIEM_and_security_operations/14-02_log-pipeline.md) (Lesson 14.2) showed clocks that drift and formats without a time zone. Normalize everything to UTC before sorting, and note any source whose clock you had to correct.
+- **Addresses.** An internal IP address identifies a machine only at a moment in time. With DHCP ([DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2)), an address goes back to the server's pool when its lease is released or expires, and the server can then lease it to a different machine. "10.20.30.41 did it" is not evidence about any host until you check which host held that address at that time.
 
-The result is an **incident timeline**: a chronological record, normalized to one time zone, of the events that make up an incident, each with its source and how confident you are in it. It's the backbone of everything else: containment decisions, the communication in Lesson 16.4, and the post-incident review in Lesson 16.6.
+The result is an **incident timeline**: a chronological record, normalized to one time zone, of the events that make up an incident, each with its source and how confident you are in it. It's the backbone of everything else: containment decisions, the communication in *Incident communication*, and the post-incident review in *Learning from incidents*.
 
 From the timeline you can measure **dwell time**: how long an attacker was present in an environment before being detected, usually from the earliest evidence of attacker activity to the time of detection. It's what M-Trends reports, and it tells you how far back the scope has to reach.
 
@@ -174,14 +174,14 @@ The picture puts the same events on one UTC clock, one lane per machine, with ba
 
 ![Northstar's scoped events on one UTC clock in three lanes, ws21, ws09 and the outside address 203.0.113.77, with the address 10.20.30.41 moving from ws21 to ws09 at 10:31, so the 08:43 and 11:20 lookalike visits came from different machines](assets/16-02-one-clock.svg)
 
-Read the rounds first. Round 1 found the lookalike domain in four proxy lines, from `10.20.30.41`, and the DHCP leases say that address belonged to **two different machines**: ws21 at 08:43 and ws09 at 11:20. The address moved at 10:31. An analyst who looked only at the IP would have scoped one machine; there are two. Round 2 brought in the users who signed in from those machines, mpatel (from ws21) and tgray (from ws09, at its morning address `10.20.30.43`, which came in too), and round 3 the outside address both accounts were later used from, `203.0.113.77`. Round 4 found nothing new: the scope is closed for these sources.
+Read the rounds first. Round 1 found the lookalike domain in four proxy lines, from `10.20.30.41`, and the DHCP leases say that address belonged to **two different machines**: ws21 at 08:43 and ws09 at 11:20. The address moved at 10:31. An analyst who looked only at the IP would have scoped one machine; there are two. Round 2 brought in the users who signed in from those machines, Maya Patel (`mpatel`) (from ws21) and Theo Gray (`tgray`) (from ws09, at its morning address `10.20.30.43`, which came in too), and round 3 the outside address both accounts were later used from, `203.0.113.77`. Round 4 found nothing new: the scope is closed for these sources.
 
 Now read the timeline:
 
-- 08:43 to 08:44: ws21, the machine mpatel signed in from at 08:02 (an inference about who was at the keyboard), opened the lookalike and posted a form. That's very likely a password submitted.
-- 09:12 to 09:19: mpatel's account signed in from `203.0.113.77` and exported 48,211 rows of the `arctic-seq` dataset. The portal recorded the search and the export as 02:13 and 02:19 local time (the sign-in comes from the identity provider's log, already in UTC); without the conversion they'd appear to happen before the phishing click.
-- 11:20: ws09, now holding the same address, the machine tgray signed in from at 08:05, opened the same lookalike and posted a form.
-- 11:41 to 11:44: tgray's account signed in from the same outside address and exported 9,930 rows of `lims-samples`.
+- 08:43 to 08:44: ws21, the machine Maya signed in from at 08:02 (an inference about who was at the keyboard), opened the lookalike and posted a form. That's very likely a password submitted.
+- 09:12 to 09:19: Maya's account signed in from `203.0.113.77` and exported 48,211 rows of the `arctic-seq` dataset. The portal recorded the search and the export as 02:13 and 02:19 local time (the sign-in comes from the identity provider's log, already in UTC); without the conversion they'd appear to happen before the phishing click.
+- 11:20: ws09, now holding the same address, the machine Theo signed in from at 08:05, opened the same lookalike and posted a form.
+- 11:41 to 11:44: Theo's account signed in from the same outside address and exported 9,930 rows of `lims-samples`.
 
 The timeline also contains things that aren't attack activity: both users' 08:02 and 08:05 sign-ins from their own workstations and ws09's 08:47 visit to the intranet. They came in because they share a user or address. They're useful context (they show where each person normally works from), but they aren't evidence of compromise, and a report shouldn't count them as such.
 
@@ -201,7 +201,7 @@ Where the model is simpler than real life:
 
 - **Exact matches only.** The tool compares whole values, so a domain doesn't match its subdomains: `account-verify.example` on its own matches nothing here, and the full host name `portal.lab.test.account-verify.example` does the work. Real search tools let you match a domain and everything under it.
 - **Assignments only.** The made-up `dhcp.csv` records only when an address was handed out. Real DHCP server logs also record renewals, releases and expiries, and under RFC 2131 a server doesn't reallocate an address while its lease is still in force: the address is free again only after the client releases it or the lease expires. Read 10:31 as "ws21's lease on `.41` ended and the server then gave the address to ws09", and confirm that with the full lease history.
-- **`outside` means only "no lease record in this file".** An internal address seen before its first lease record would print `outside` too. Check whether an address is private (Lesson 4.2) before calling it external.
+- **`outside` means only "no lease record in this file".** An internal address seen before its first lease record would print `outside` too. Check whether an address is private ([IP addressing and subnets](../04_How_data_moves/04-02_ip-addressing.md) (Lesson 4.2)) before calling it external.
 - **Our own services are skipped.** Values ending in `.lab.test` are dropped as pivots because everyone uses them. That's a shortcut: in a real incident an internal server can be part of the attack, so exclude a value only after checking it, and write down why.
 
 ### Worked example: what the timeline does and doesn't show
@@ -211,18 +211,18 @@ Suppose Northstar's detection fired at 12:10 on the portal export. The earliest 
 | Claim | Evidence | Confidence |
 | --- | --- | --- |
 | ws21 and ws09 both posted to the lookalike portal | Proxy lines joined with DHCP leases | High: the proxy recorded each visit and post, and the lease records say which machine held the address each time |
-| mpatel's and tgray's passwords were captured | A POST to the lookalike from each user's machine, then a sign-in from the attacker's address | Medium: strong inference, but the proxy log doesn't show what was posted |
+| `mpatel`'s and `tgray`'s passwords were captured | A POST to the lookalike from each user's machine, then a sign-in from the attacker's address | Medium: strong inference, but the proxy log doesn't show what was posted |
 | The attacker exported two datasets | Portal application log | High for what the log records; the exports' destination is unknown |
 | The attack began at 08:43 | Earliest event in these sources | Low: these are only the sources we searched. The email that delivered the link, and anything before it, isn't in this data |
 
-The last row is the one people skip. Dwell time and the start of an incident are only as early as your earliest evidence. If the phishing email arrived days earlier, or other users received it, the real scope is larger. The honest statement is "the earliest attacker activity we have found is 08:43 UTC", plus a next step: search the mail logs for the message, as in Lesson 14.5.
+The last row is the one people skip. Dwell time and the start of an incident are only as early as your earliest evidence. If the phishing email arrived days earlier, or other users received it, the real scope is larger. The honest statement is "the earliest attacker activity we have found is 08:43 UTC", plus a next step: search the mail logs for the message, as in [Analyzing a phishing report](../14_Logging_SIEM_and_security_operations/14-05_phishing-analysis.md) (Lesson 14.5).
 
 ### Preserve the logs, and write down each clock
 
 Before you analyze collected logs, preserve them, because they're evidence. NIST SP 800-61 Rev. 3 asks that incident data be collected with "their integrity and provenance" preserved (RS.AN-07), and that the actions responders take be recorded the same way (RS.AN-06). NIST notes that formal chain-of-custody handling isn't carried out for every incident, but that collected incident data is still evidence. In practice that means three habits:
 
 - **Work on copies.** Keep the files exactly as collected and analyze copies. Logs also rotate and expire on the systems that hold them, so collect early.
-- **Hash them.** A SHA-256 hash (Lesson 9.1) of each file, taken when it's collected, lets anyone check later that it hasn't changed since. Keep the list of hashes apart from the files, for example in the case notes: a list stored beside the files proves little if the same person could rewrite both.
+- **Hash them.** A SHA-256 hash ([Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1)) of each file, taken when it's collected, lets anyone check later that it hasn't changed since. Keep the list of hashes apart from the files, for example in the case notes: a list stored beside the files proves little if the same person could rewrite both.
 - **Record where, when and by whom** each file was collected, and who has handled it since. RFC 3227, the IETF's guidelines for evidence collection, calls this record the chain of custody.
 
 The block below hashes the four files the worked example collected into a list, then checks every file against the list:
@@ -253,7 +253,7 @@ portal.log: OK
 
 `sha256sum` prints one hash per file, and `>` saves those lines in `collected.sha256`. `sha256sum -c` reads that list, hashes each file again and prints `OK` or `FAILED`. Your hashes should match these, because the worked example writes the same bytes every time. If a later check prints `FAILED`, the file changed after you hashed it, for example a line appended by mistake. Know what `OK` doesn't prove: it says the file is the same as when you hashed it, not that the log was complete or unaltered before you collected it.
 
-RFC 3227 also tells the collector to "note the difference between the system clock and UTC" and to say, for each timestamp, whether it's UTC or local time. That's the clock half of this lesson. For each source, write down its time zone or offset and any clock error you know of. To estimate an error, find one event that two sources both recorded, such as a sign-in seen by the identity provider and by the application. If the identity provider, kept accurate by NTP (Lesson 5.2), says 09:12:05 and the application says 09:12:47 for the same sign-in, the application's clock is probably about 42 seconds fast, and you correct its times before sorting. One shared event is thin evidence, because two systems can record slightly different moments of the same sign-in: compare several, and trust the figure only if they agree. RFC 3227 also asks the collector to record how far the system's clock drifts, so write down when you measured the difference. Over hours that hardly matters; when two events are seconds apart, it decides which came first.
+RFC 3227 also tells the collector to "note the difference between the system clock and UTC" and to say, for each timestamp, whether it's UTC or local time. That's the clock half of this lesson. For each source, write down its time zone or offset and any clock error you know of. To estimate an error, find one event that two sources both recorded, such as a sign-in seen by the identity provider and by the application. If the identity provider, kept accurate by NTP ([DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2)), says 09:12:05 and the application says 09:12:47 for the same sign-in, the application's clock is probably about 42 seconds fast, and you correct its times before sorting. One shared event is thin evidence, because two systems can record slightly different moments of the same sign-in: compare several, and trust the figure only if they agree. RFC 3227 also asks the collector to record how far the system's clock drifts, so write down when you measured the difference. Over hours that hardly matters; when two events are seconds apart, it decides which came first.
 
 ### Check your understanding
 
@@ -275,13 +275,13 @@ RFC 3227 also tells the collector to "note the difference between the system clo
 
 ## Try it
 
-This exercise takes about 95 minutes. Parts 1 to 6 work in `~/m16lab/scoping` with the files the worked example made: `dhcp.csv`, `proxy.csv`, `signins.csv`, `portal.log` and `scope.py`. If they're missing, or you changed them in an earlier attempt, rerun the worked example's block: its `cat >` lines rewrite every file from scratch. In a pipeline, `head -4` keeps only the first four lines of output. Part 7 works in its own folder, `~/vrlab`, and is the only part that needs the internet. Part 8 asks two of the same questions in KQL and SPL, in the Kusto emulator and Splunk Free containers from Lesson 14.4.
+This exercise takes about 95 minutes. Parts 1 to 6 work in `~/m16lab/scoping` with the files the worked example made: `dhcp.csv`, `proxy.csv`, `signins.csv`, `portal.log` and `scope.py`. If they're missing, or you changed them in an earlier attempt, rerun the worked example's block: its `cat >` lines rewrite every file from scratch. In a pipeline, `head -4` keeps only the first four lines of output. Part 7 works in its own folder, `~/vrlab`, and is the only part that needs the internet. Part 8 asks two of the same questions in KQL and SPL, in the Kusto emulator and Splunk Free containers from [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4).
 
 **Part 1: Pivot from the attacker's address.**
 
-*Purpose:* see whether starting from a different confirmed indicator reaches the same scope.
+Purpose: see whether starting from a different confirmed indicator reaches the same scope.
 
-*Do:* run scope.py with the outside address as the only indicator and keep the round lines.
+Do: run scope.py with the outside address as the only indicator and keep the round lines.
 
 **Linux**
 
@@ -299,15 +299,15 @@ round 3: 12 events; new: portal.lab.test.account-verify.example
 round 4: 12 events; new: none
 ```
 
-*Expected:* four `round` lines, the last ending `new: none`. Note which values each round adds and how many events the last round matched. Does pivoting reach the same final scope as the worked example? In how many rounds?
+Expected: four `round` lines, the last ending `new: none`. Note which values each round adds and how many events the last round matched. Does pivoting reach the same final scope as the worked example? In how many rounds?
 
-*If it differs:* `No such file or directory` means you're in the wrong folder or the files are missing: rerun the worked example's block. If a round adds `bcole`, an earlier attempt appended the late sign-in to the original `signins.csv`: rerun the worked example's block to rewrite it.
+If it differs: `No such file or directory` means you're in the wrong folder or the files are missing: rerun the worked example's block. If a round adds `bcole`, an earlier attempt appended the late sign-in to the original `signins.csv`: rerun the worked example's block to rewrite it.
 
 **Part 2: Pivot from the IP address alone.**
 
-*Purpose:* see what an analyst who skipped the domain would pull in, and spot scope creep.
+Purpose: see what an analyst who skipped the domain would pull in, and spot scope creep.
 
-*Do:* start from the address the alert named.
+Do: start from the address the alert named.
 
 **Linux**
 
@@ -324,15 +324,15 @@ round 2: 10 events; new: 10.20.30.43, 203.0.113.77, tgray
 round 3: 12 events; new: none
 ```
 
-*Expected:* three `round` lines. Which values do rounds 1 and 2 add, and which of them would be scope creep if you added them to the incident without checking? Look back at the worked example's timeline to see which event brought each value in.
+Expected: three `round` lines. Which values do rounds 1 and 2 add, and which of them would be scope creep if you added them to the incident without checking? Look back at the worked example's timeline to see which event brought each value in.
 
-*If it differs:* as in Part 1.
+If it differs: as in Part 1.
 
 **Part 3: Put the address on the right machine.**
 
-*Purpose:* map an internal address to a host at a given moment, by hand, the way scope.py does it.
+Purpose: map an internal address to a host at a given moment, by hand, the way scope.py does it.
 
-*Do:* `grep` prints only the lines of a file that contain the text you give it. Show every lease record for the alert's address:
+Do: `grep` prints only the lines of a file that contain the text you give it. Show every lease record for the alert's address:
 
 **Linux**
 
@@ -350,15 +350,15 @@ grep '10.20.30.41' dhcp.csv
 
 Now answer: a firewall alert names `10.20.30.41` at 10:45:00 UTC, and an old help-desk ticket names it at 07:50:00 UTC. Which machine held the address at each time, and what would scope.py print in brackets for each?
 
-*Expected:* two lease records for that address, one for ws21 and one for ws09.
+Expected: two lease records for that address, one for ws21 and one for ws09.
 
-*If it differs:* if you see no lines, check the address you typed. In `grep`, a `.` matches any character, so the pattern could also match an address such as `10.20.30.141`; this file has none.
+If it differs: if you see no lines, check the address you typed. In `grep`, a `.` matches any character, so the pattern could also match an address such as `10.20.30.141`; this file has none.
 
 **Part 4: A late batch of sign-ins.**
 
-*Purpose:* rescope when new evidence arrives, without damaging the original files.
+Purpose: rescope when new evidence arrives, without damaging the original files.
 
-*Do:* the identity provider delivers one more sign-in line late. Copy the files into a subfolder, append the line to the copy, and scope again. `>>` adds a line to the end of a file; a single `>` would replace the whole file.
+Do: the identity provider delivers one more sign-in line late. Copy the files into a subfolder, append the line to the copy, and scope again. `>>` adds a line to the end of a file; a single `>` would replace the whole file.
 
 **Linux**
 
@@ -402,15 +402,15 @@ Timeline (UTC):
 
 The `cp` line overwrites the copies each time, so running the whole block again starts fresh with exactly one appended line. Running only the `echo` line again would add a second copy.
 
-*Expected:* five `round` lines, with round 4 adding `bcole`, and a timeline one line longer than the worked example's twelve. What does the new line add to the scope, and what doesn't it show?
+Expected: five `round` lines, with round 4 adding `bcole`, and a timeline one line longer than the worked example's twelve. What does the new line add to the scope, and what doesn't it show?
 
-*If it differs:* two bcole lines in the timeline mean the `echo` ran twice without the `cp`: rerun the whole block. If bcole also shows up when you run scope.py in `~/m16lab/scoping` itself, an earlier attempt appended to the original: rerun the worked example's block, or delete that line with `sed -i '/bcole/d' ~/m16lab/scoping/signins.csv` (`sed -i` edits the file in place, and `/bcole/d` deletes every line containing `bcole`).
+If it differs: two bcole lines in the timeline mean the `echo` ran twice without the `cp`: rerun the whole block. If bcole also shows up when you run scope.py in `~/m16lab/scoping` itself, an earlier attempt appended to the original: rerun the worked example's block, or delete that line with `sed -i '/bcole/d' ~/m16lab/scoping/signins.csv` (`sed -i` edits the file in place, and `/bcole/d` deletes every line containing `bcole`).
 
 **Part 5: Calculate dwell time.**
 
-*Purpose:* measure dwell time from the timeline, and see how the choice of start changes it.
+Purpose: measure dwell time from the timeline, and see how the choice of start changes it.
 
-*Do:* `python3 -` reads a program from the heredoc instead of a file. Subtracting one `datetime` from another gives a duration, which Python prints as hours:minutes:seconds.
+Do: `python3 -` reads a program from the heredoc instead of a file. Subtracting one `datetime` from another gives a duration, which Python prints as hours:minutes:seconds.
 
 **Linux**
 
@@ -433,25 +433,25 @@ from first visit:   3:26:09
 from first sign-in: 2:57:55
 ```
 
-*Expected:* two durations; the first should match the worked example's "about 3 hours 26 minutes". Which start would you report, and does bcole's 12:31 sign-in from Part 4 change the dwell time?
+Expected: two durations; the first should match the worked example's "about 3 hours 26 minutes". Which start would you report, and does bcole's 12:31 sign-in from Part 4 change the dwell time?
 
-*If it differs:* a `ValueError` about the format means a time was mistyped: copy the block exactly.
+If it differs: a `ValueError` about the format means a time was mistyped: copy the block exactly.
 
 **Part 6: Write it up for the incident commander.**
 
-*Purpose:* practise the responder's writing, not just running a tool.
+Purpose: practice the responder's writing, not just running a tool.
 
-*Do:* no command. Using Part 4's output, write (a) a five-line incident timeline in UTC, each line marked as an observation or an inference (Lesson 1.5) with its source, ending with what's still unknown; and (b) two or three sentences for Northstar's incident commander: what the scope is now, what changed since the 12:10 detection, and the one search you'd run next.
+Do: no command. Using Part 4's output, write (a) a five-line incident timeline in UTC, each line marked as an observation or an inference ([Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5)) with its source, ending with what's still unknown; and (b) two or three sentences for Northstar's incident commander: what the scope is now, what changed since the 12:10 detection, and the one search you'd run next.
 
-*Expected:* every timeline line has a UTC time, a source and a label. The message names three accounts, two workstations and one outside address, and doesn't claim to know how bcole's password was taken.
+Expected: every timeline line has a UTC time, a source and a label. The message names three accounts, two workstations and one outside address, and doesn't claim to know how bcole's password was taken.
 
-*If it differs:* compare yours with the answer below. If you marked "mpatel's password was captured" as an observation, change it to an inference: the proxy log shows a form was posted, not what was in it.
+If it differs: compare yours with the answer below. If you marked "`mpatel`'s password was captured" as an observation, change it to an inference: the proxy log shows a form was posted, not what was in it.
 
 **Part 7: Ask the endpoints themselves, with a Velociraptor hunt.**
 
-*Purpose:* Parts 1 to 6 scoped the incident from logs, which record what crossed the network. They can't tell you what is sitting on a machine, and they say nothing about a machine that never showed up in them. An endpoint tool asks the machines directly. Velociraptor is a free, open-source endpoint investigation tool: a server, and the same program running as a small client on each endpoint. A hunt sends one collection to every client and gathers the results in one place. Here you hunt three lab endpoints, ws09, ws14 and ws21, for a saved copy of the lookalike page. That checks the log-based scope from the machines' side, and it tests ws14, which no log line mentioned.
+Purpose: Parts 1 to 6 scoped the incident from logs, which record what crossed the network. They can't tell you what is sitting on a machine, and they say nothing about a machine that never showed up in them. An endpoint tool asks the machines directly. Velociraptor is a free, open-source endpoint investigation tool: a server, and the same program running as a small client on each endpoint. A hunt sends one collection to every client and gathers the results in one place. Here you hunt three lab endpoints, ws09, ws14 and ws21, for a saved copy of the lookalike page. That checks the log-based scope from the machines' side, and it tests ws14, which no log line mentioned.
 
-*Do:* this part, unlike Parts 1 to 6, needs the internet once, a few hundred megabytes of free disk space and Podman, the free container engine; [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs it, and the PC & lab setup page "Podman" has the details. Everything runs as your ordinary user and listens only on `127.0.0.1`. The three endpoints are Ubuntu 24.04 containers named after the workstations, so they are Linux stand-ins for what would be Windows machines at Northstar; the hunt works the same way on both. The server runs in a fourth container, so it keeps running after you close the terminal. Lesson 19.3 uses this lab folder again, so keep it.
+Do: this part, unlike Parts 1 to 6, needs the internet once, a few hundred megabytes of free disk space and Podman, the free container engine; [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs it, and the PC & lab setup page "Podman" has the details. Everything runs as your ordinary user and listens only on `127.0.0.1`. The three endpoints are Ubuntu 24.04 containers named after the workstations, so they are Linux stand-ins for what would be Windows machines at Northstar; the hunt works the same way on both. The server runs in a fourth container, so it keeps running after you close the terminal. *Hypothesis-driven hunting* uses this lab folder again, so keep it.
 
 The first block downloads Velociraptor 0.77.4 and checks its hash, writes the server's configuration, adds the web console's administrator, makes a separate identity for the command line, writes the client configuration the endpoints use, and writes and runs `vrlab.sh`, which starts the four containers. `config generate` makes new keys every time; `--merge` changes two settings in the generated file: the frontend that clients connect to listens on `127.0.0.1` only, and the data store lives in the lab folder. The password `Lab-vr-pass1` is a lab value for a server nobody else can reach; never reuse it. The command-line identity `labapi` gets the `investigator` and `api` roles, enough to run hunts and read results, and nothing more: in Velociraptor the `administrator` role doesn't include `api`, and an identity used by scripts shouldn't be an administrator anyway.
 
@@ -546,7 +546,7 @@ ws21,C.a79426d6cf7a6d2b,2026-12-13T02:02:05.14314Z
 
 The NOTE comes from `user add`: it changed the data store directly, which is fine here because the server isn't running yet. Your client ids and times differ; every client gets its own random id when it first enrolls.
 
-Now put the evidence on the endpoints and hunt for it. The first three lines play the incident: they save the lookalike page into mpatel's Downloads folder on ws21 and tgray's on ws09, dated with `touch -d` at the second each proxy line recorded the form being posted, and put an ordinary file on ws14. `hunt16.vql` is the hunt, in VQL, Velociraptor's query language. `hunt()` starts a hunt of the built-in artifact `Linux.Search.FileFinder` (an artifact is Velociraptor's name for a packaged, reusable collection) with four of its settings: which files to look at, a YARA rule (Lesson 19.4 covers YARA) that matches the lookalike domain in a file's contents, SHA-256 hashes for every match, and `LocalFilesystemOnly='N'`, because a container's files sit on a kind of file system the artifact would otherwise skip. The two queries after the pause read the hunt back: `hunt_flows()` lists what each endpoint did with it, and `hunt_results()` the rows they returned.
+Now put the evidence on the endpoints and hunt for it. The first three lines play the incident: they save the lookalike page into Maya's Downloads folder on ws21 and Theo's on ws09, dated with `touch -d` at the second each proxy line recorded the form being posted, and put an ordinary file on ws14. `hunt16.vql` is the hunt, in VQL, Velociraptor's query language. `hunt()` starts a hunt of the built-in artifact `Linux.Search.FileFinder` (an artifact is Velociraptor's name for a packaged, reusable collection) with four of its settings: which files to look at, a YARA rule (*From hunt to detection* covers YARA) that matches the lookalike domain in a file's contents, SHA-256 hashes for every match, and `LocalFilesystemOnly='N'`, because a container's files sit on a kind of file system the artifact would otherwise skip. The two queries after the pause read the hunt back: `hunt_flows()` lists what each endpoint did with it, and `hunt_results()` the rows they returned.
 
 **Linux**
 
@@ -600,15 +600,15 @@ ws09,/home/tgray/Downloads/verify-account (1).html,2026-11-04T11:20:58Z,449a0916
 
 Then look at the same hunt in the web console. Open `https://127.0.0.1:8889/` in your Windows browser (WSL2 passes `127.0.0.1` through to Ubuntu). The browser warns that the certificate isn't trusted, because the server made its own; that's expected for this lab, so continue to the page and sign in as `admin` with `Lab-vr-pass1`. Choose **Hunt Manager** in the menu on the left and select the hunt: its Overview shows Total scheduled 3 and Finished 3, and the Clients tab lists the three endpoints, each `Completed`, with how many rows it returned. Hunts you start in the console start paused, and Run Hunt sends them. When you're done, stop the lab with `bash ~/vrlab/vrlab.sh stop`; `bash ~/vrlab/vrlab.sh start` brings it back with its data.
 
-*Expected:* the version line `0.77.4` and the hash shown, which is the one Velociraptor's downloads page lists for this build; three endpoints `running` and three clients listed; a hunt id starting `H.`; all three endpoints `FINISHED`, with one row each from ws09 and ws21 and none from ws14; and two matching files with the same SHA-256, dated 08:44:19 and 11:20:58. Your hunt id differs. Compare the two times with the timeline from the worked example, then answer: what does this hunt add to the scope, and what does ws14's `FINISHED` with 0 rows mean that "no row" alone wouldn't?
+Expected: the version line `0.77.4` and the hash shown, which is the one Velociraptor's downloads page lists for this build; three endpoints `running` and three clients listed; a hunt id starting `H.`; all three endpoints `FINISHED`, with one row each from ws09 and ws21 and none from ws14; and two matching files with the same SHA-256, dated 08:44:19 and 11:20:58. Your hunt id differs. Compare the two times with the timeline from the worked example, then answer: what does this hunt add to the scope, and what does ws14's `FINISHED` with 0 rows mean that "no row" alone wouldn't?
 
-*If it differs:* if the hash differs, delete `velociraptor` and download it again; don't run a binary whose hash doesn't match. `podman: command not found` means Podman isn't installed: see the setup page "Podman". If `bash vrlab.sh start` never prints its `server:` line, press Ctrl+C and run `podman logs vr-server | tail`; `address already in use` means another program has port 8000 or 8889, and `ss -ltnp | grep -E ':(8000|8889) '` names it. If `status` lists fewer than three hosts, wait 30 seconds and run `bash vrlab.sh status` again. If a host shows `RUNNING`, or the results have fewer rows than shown, the endpoints haven't answered yet: wait and run only the last two commands again. If you run the whole block a second time, it starts a second hunt with the same description; the last two commands read the first one, which already holds the answer.
+If it differs: if the hash differs, delete `velociraptor` and download it again; don't run a binary whose hash doesn't match. `podman: command not found` means Podman isn't installed: see the setup page "Podman". If `bash vrlab.sh start` never prints its `server:` line, press Ctrl+C and run `podman logs vr-server | tail`; `address already in use` means another program has port 8000 or 8889, and `ss -ltnp | grep -E ':(8000|8889) '` names it. If `status` lists fewer than three hosts, wait 30 seconds and run `bash vrlab.sh status` again. If a host shows `RUNNING`, or the results have fewer rows than shown, the endpoints haven't answered yet: wait and run only the last two commands again. If you run the whole block a second time, it starts a second hunt with the same description; the last two commands read the first one, which already holds the answer.
 
 **Part 8: Ask the same two questions in KQL and SPL.**
 
-*Purpose:* do the first two pivots of this lesson the way a SOC does them, as searches in a SIEM, in the two languages you met in Lessons 14.4 and 15.1: Kusto Query Language (KQL) and Splunk's Search Processing Language (SPL). Question 1 pivots from the lookalike domain to the internal addresses that visited it. Question 2 pivots from the outside address to everything done from it, on one UTC clock, which means converting the portal's Arizona times as you search.
+Purpose: do the first two pivots of this lesson the way a SOC does them, as searches in a SIEM, in the two languages you met in [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4) and [Searching and correlating events](../15_Detection_engineering/15-01_event-search.md) (Lesson 15.1): Kusto Query Language (KQL) and Splunk's Search Processing Language (SPL). Question 1 pivots from the lookalike domain to the internal addresses that visited it. Question 2 pivots from the outside address to everything done from it, on one UTC clock, which means converting the portal's Arizona times as you search.
 
-*Do:* this part reuses the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from Lesson 14.4, [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4), Try it Part 9. If you haven't done that part, do its steps 1 and 2 first (the PC & lab setup pages "Kusto emulator" and "Splunk Free" give the downloads and licenses). Then:
+Do: this part reuses the Kusto emulator and Splunk Free containers and the `kql.sh` and `spl.sh` helpers from [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4), [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4), Try it Part 9. If you haven't done that part, do its steps 1 and 2 first (the PC & lab setup pages "Kusto emulator" and "Splunk Free" give the downloads and licenses). Then:
 
 1. Copy the logs where both engines can read them, and start the engines. `podman start` prints the name of each container it starts; one that's already running is left alone, and the command prints nothing for it.
 
@@ -704,9 +704,9 @@ EOF
 
 6. Compare both answers with the worked example's timeline, then answer: what can neither search tell you about Question 1's address, and which file would you add to the search to fix that? Stop both containers when you're done: `podman stop -t 30 kusto splunk`.
 
-*Expected:* step 2 prints the new database, the three tables and one row for each file loaded. In step 4 both languages list the same four visits from `10.20.30.41`: a GET and a POST at 08:43 to 08:44 and again at 11:20. In step 5 both list five lines, mpatel's sign-in, search and export from 09:12:05 to 09:19:02 and tgray's sign-in and export at 11:41:30 and 11:44:10, all in UTC and matching the worked example's timeline.
+Expected: step 2 prints the new database, the three tables and one row for each file loaded. In step 4 both languages list the same four visits from `10.20.30.41`: a GET and a POST at 08:43 to 08:44 and again at 11:20. In step 5 both list five lines, Maya's sign-in, search and export from 09:12:05 to 09:19:02 and Theo's sign-in and export at 11:41:30 and 11:44:10, all in UTC and matching the worked example's timeline.
 
-*If it differs:* `General_BadRequest` from the emulator means a typing error in the command or query; it doesn't say where, so compare it with the block character by character (an unquoted `time` or `bytes` is the usual one). `BadRequest_TableNotExist` means step 2's table command failed: rerun step 2. If the emulator was restarted since you loaded the data, its `volatile` database is gone: rerun step 2. If the KQL portal times are 7 hours early (02:13 instead of 09:13), the `todatetime` was left out. If every row appears twice, a load step ran twice: for the emulator, run `echo '.drop database M16' | ~/siemlab/kql.sh NetDefaultDB` and then step 2 once; for Splunk, which indexes a file again every time you add it, put `| dedup _raw` after the first line of each search. If step 3 prints `Authentication needed, run "splunk login"`, Splunk's first-start setup hadn't finished: wait a minute and run step 3 again. If `podman start` says there's no such container, you removed it: do Lesson 14.4 Try it Part 9 steps 1 and 2 again.
+If it differs: `General_BadRequest` from the emulator means a typing error in the command or query; it doesn't say where, so compare it with the block character by character (an unquoted `time` or `bytes` is the usual one). `BadRequest_TableNotExist` means step 2's table command failed: rerun step 2. If the emulator was restarted since you loaded the data, its `volatile` database is gone: rerun step 2. If the KQL portal times are 7 hours early (02:13 instead of 09:13), the `todatetime` was left out. If every row appears twice, a load step ran twice: for the emulator, run `echo '.drop database M16' | ~/siemlab/kql.sh NetDefaultDB` and then step 2 once; for Splunk, which indexes a file again every time you add it, put `| dedup _raw` after the first line of each search. If step 3 prints `Authentication needed, run "splunk login"`, Splunk's first-start setup hadn't finished: wait a minute and run step 3 again. If `podman start` says there's no such container, you removed it: do Try it Part 9 of [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4) steps 1 and 2 again.
 
 ## Summary
 
@@ -726,20 +726,20 @@ EOF
 
 ## Check your answers
 
-1. **Because the address belonged to two machines at different times.** The DHCP leases showed `10.20.30.41` assigned to ws21 until 10:31 and to ws09 afterwards, so the 08:43 and 11:20 proxy lines came from different machines. Scoping "the host at 10.20.30.41" would have found only one of them.
+1. **Because the address belonged to two machines at different times.** The DHCP leases showed `10.20.30.41` assigned to ws21 until 10:31 and to ws09 afterward, so the 08:43 and 11:20 proxy lines came from different machines. Scoping "the host at 10.20.30.41" would have found only one of them.
 2. **The portal writes Arizona time (`-07:00`), so 02:19 local is 09:19 UTC,** 35 minutes after the 08:44 click. Without the conversion the exports would sort seven hours earlier than they happened, apparently before the phishing, and the story would make no sense, or worse, would suggest the account was compromised before the phish.
-3. **Because these are only the sources searched.** The phishing email, its delivery time and other recipients aren't in this data, and earlier activity could exist in sources not yet collected. Next, search the mail logs for the lookalike link or sender (Lesson 14.5) and check other users' sign-ins from `203.0.113.77`.
+3. **Because these are only the sources searched.** The phishing email, its delivery time and other recipients aren't in this data, and earlier activity could exist in sources not yet collected. Next, search the mail logs for the lookalike link or sender ([Analyzing a phishing report](../14_Logging_SIEM_and_security_operations/14-05_phishing-analysis.md) (Lesson 14.5)) and check other users' sign-ins from `203.0.113.77`.
 
 **Try it answers.**
 
-1. The real run printed four rounds: round 1 found mpatel and tgray, round 2 the internal addresses and both workstations, round 3 the lookalike domain, and round 4 nothing new, with the same 12 events. **Pivoting from any confirmed indicator reaches the same scope here**, in a different order.
-2. The real run printed round 1 adding `mpatel, portal.lab.test.account-verify.example, ws09, ws21`, then round 2 adding `10.20.30.43, 203.0.113.77, tgray`. **`10.20.30.43` is scope creep:** it came in only because ws09 was in scope and ws09 used that address earlier in the day, for tgray's 08:05 sign-in and the 08:47 intranet visit. Nothing shows attacker activity on it. It's context, not part of the incident, until evidence says otherwise.
-3. **At 10:45:00 the address was ws09's:** the latest lease record at or before that time is ws09's, at 10:31:15, so scope.py would print `(ws09)`. **At 07:50:00 these records can't say:** the first lease record for the address is at 07:58:02, so scope.py would print `(outside)`, which is wrong, because `10.20.30.41` is a private address (Lesson 4.2) on Northstar's own network. No lease record means "unknown", not "outside": get the DHCP server's earlier logs.
-4. The real run needed five rounds instead of four: round 4 added `bcole`, and the timeline gained a 13th line, `11-04 12:31:02  signin  bcole signed in to portal from 203.0.113.77 (outside)`. **A third account is in scope, and nothing here shows how its password was taken.** No proxy line ties bcole to the lookalike page, so the phishing explanation that fits mpatel and tgray is unproven for this account, and the sign-in came after the 12:10 detection, so the attacker was still active.
-5. **About 3 hours 26 minutes from the first visit and about 2 hours 58 minutes from the first sign-in** (the real run printed 3:26:09 and 2:57:55). Either start is defensible if you say which you used: the visit is when the compromise began, the sign-in is when the attacker first used the access. bcole's sign-in doesn't change dwell time, which ends at detection; it shows the attacker still had access after detection, which matters for containment (Lesson 16.3).
-6. A good timeline: "08:43 to 08:44 UTC ws21 opened a lookalike portal and posted a form (observation: proxy and DHCP); mpatel was the user (inference: mpatel signed in from ws21 at 08:02). 09:12 to 09:19 mpatel's account signed in from 203.0.113.77 (observation: sign-in log) and exported 48,211 rows of arctic-seq (observation: portal log); the password was very likely captured by the lookalike (inference). 11:20 to 11:44 the same pattern via ws09 and tgray, exporting 9,930 rows of lims-samples (observation; tgray as the user at ws09 is inference). 12:31 bcole's account signed in from the same address, with no export in the portal log (observation: sign-in and portal logs). Unknown: how the link was delivered, other recipients, how bcole's password was obtained, and where the data went." A good message: "Scope as of 12:31 UTC: three accounts (mpatel, tgray, bcole), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported. bcole's sign-in at 12:31 came after our 12:10 detection, so the attacker still has access, and we don't yet know how bcole's password was taken. Next: search the mail logs for the lookalike link to find every recipient."
-7. The real run printed `3d467bf0...0f9c` for the binary, the hash Velociraptor's downloads page lists for the static Linux build of 0.77.4, then all three endpoints `FINISHED`: ws09 and ws21 with 1 row, ws14 with 0. **The host evidence confirms the log-based scope:** the lookalike page is on exactly the two workstations the proxy and DHCP logs pointed to, saved by the two users who signed in there, and its modification times, 08:44:19 on ws21 and 11:20:58 on ws09, are the seconds the proxy logged each POST. Both copies have the same SHA-256, `449a0916...33c7`, so it is one page, which is evidence for one campaign. **ws14 is a tested negative, not a gap:** it received the hunt, ran it and finished with 0 rows, so no file in its users' Downloads folders contains the domain. A host missing from `hunt_flows()` would mean it never answered, which says nothing. Even so, the claim stays narrow: Downloads folders only, on the day you hunted; a page opened in the browser and never saved, or deleted afterwards, leaves nothing here. That's the limit to write beside ws14, the way Lesson 19.3 writes coverage beside every negative result.
-8. The real run printed the same four visits in both languages: GET at 08:43:51, POST at 08:44:19, GET at 11:20:33 and POST at 11:20:58, all from `10.20.30.41` to `portal.lab.test.account-verify.example`. For Question 2 both printed the same five lines: 09:12:05 mpatel signed in to portal, 09:13:40 `search query="sequencing 2026"`, 09:19:02 `export dataset=arctic-seq rows=48211`, 11:41:30 tgray signed in to portal and 11:44:10 `export dataset=lims-samples rows=9930`, all UTC, the same times as the worked example's timeline. **Neither search can say which machine `10.20.30.41` was:** the proxy log records addresses, not hosts, and the DHCP leases show the address was ws21's until 10:31:15 and ws09's after it, so the four visits came from two machines. Add `dhcp.csv` to the search, and match each visit to the lease in force at its time, the way Part 3 did with scope.py, before you name hosts in the scope.
+1. The real run printed four rounds: round 1 found Maya and Theo, round 2 the internal addresses and both workstations, round 3 the lookalike domain, and round 4 nothing new, with the same 12 events. **Pivoting from any confirmed indicator reaches the same scope here**, in a different order.
+2. The real run printed round 1 adding `mpatel, portal.lab.test.account-verify.example, ws09, ws21`, then round 2 adding `10.20.30.43, 203.0.113.77, tgray`. **`10.20.30.43` is scope creep:** it came in only because ws09 was in scope and ws09 used that address earlier in the day, for Theo's 08:05 sign-in and the 08:47 intranet visit. Nothing shows attacker activity on it. It's context, not part of the incident, until evidence says otherwise.
+3. **At 10:45:00 the address was ws09's:** the latest lease record at or before that time is ws09's, at 10:31:15, so scope.py would print `(ws09)`. **At 07:50:00 these records can't say:** the first lease record for the address is at 07:58:02, so scope.py would print `(outside)`, which is wrong, because `10.20.30.41` is a private address ([IP addressing and subnets](../04_How_data_moves/04-02_ip-addressing.md) (Lesson 4.2)) on Northstar's own network. No lease record means "unknown", not "outside": get the DHCP server's earlier logs.
+4. The real run needed five rounds instead of four: round 4 added `bcole`, and the timeline gained a 13th line, `11-04 12:31:02  signin  bcole signed in to portal from 203.0.113.77 (outside)`. **A third account is in scope, and nothing here shows how its password was taken.** No proxy line ties bcole to the lookalike page, so the phishing explanation that fits Maya and Theo is unproven for this account, and the sign-in came after the 12:10 detection, so the attacker was still active.
+5. **About 3 hours 26 minutes from the first visit and about 2 hours 58 minutes from the first sign-in** (the real run printed 3:26:09 and 2:57:55). Either start is defensible if you say which you used: the visit is when the compromise began, the sign-in is when the attacker first used the access. bcole's sign-in doesn't change dwell time, which ends at detection; it shows the attacker still had access after detection, which matters for containment (*Containment decisions*).
+6. A good timeline: "08:43 to 08:44 UTC ws21 opened a lookalike portal and posted a form (observation: proxy and DHCP); Maya was the user (inference: Maya signed in from ws21 at 08:02). 09:12 to 09:19 `mpatel`'s account signed in from 203.0.113.77 (observation: sign-in log) and exported 48,211 rows of arctic-seq (observation: portal log); the password was very likely captured by the lookalike (inference). 11:20 to 11:44 the same pattern via ws09 and Theo, exporting 9,930 rows of lims-samples (observation; Theo as the user at ws09 is inference). 12:31 bcole's account signed in from the same address, with no export in the portal log (observation: sign-in and portal logs). Unknown: how the link was delivered, other recipients, how bcole's password was obtained, and where the data went." A good message: "Scope as of 12:31 UTC: three accounts (`mpatel`, `tgray`, bcole), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported. bcole's sign-in at 12:31 came after our 12:10 detection, so the attacker still has access, and we don't yet know how bcole's password was taken. Next: search the mail logs for the lookalike link to find every recipient."
+7. The real run printed `3d467bf0...0f9c` for the binary, the hash Velociraptor's downloads page lists for the static Linux build of 0.77.4, then all three endpoints `FINISHED`: ws09 and ws21 with 1 row, ws14 with 0. **The host evidence confirms the log-based scope:** the lookalike page is on exactly the two workstations the proxy and DHCP logs pointed to, saved by the two users who signed in there, and its modification times, 08:44:19 on ws21 and 11:20:58 on ws09, are the seconds the proxy logged each POST. Both copies have the same SHA-256, `449a0916...33c7`, so it is one page, which is evidence for one campaign. **ws14 is a tested negative, not a gap:** it received the hunt, ran it and finished with 0 rows, so no file in its users' Downloads folders contains the domain. A host missing from `hunt_flows()` would mean it never answered, which says nothing. Even so, the claim stays narrow: Downloads folders only, on the day you hunted; a page opened in the browser and never saved, or deleted afterward, leaves nothing here. That's the limit to write beside ws14, the way *Hypothesis-driven hunting* writes coverage beside every negative result.
+8. The real run printed the same four visits in both languages: GET at 08:43:51, POST at 08:44:19, GET at 11:20:33 and POST at 11:20:58, all from `10.20.30.41` to `portal.lab.test.account-verify.example`. For Question 2 both printed the same five lines: 09:12:05 Maya signed in to portal, 09:13:40 `search query="sequencing 2026"`, 09:19:02 `export dataset=arctic-seq rows=48211`, 11:41:30 Theo signed in to portal and 11:44:10 `export dataset=lims-samples rows=9930`, all UTC, the same times as the worked example's timeline. **Neither search can say which machine `10.20.30.41` was:** the proxy log records addresses, not hosts, and the DHCP leases show the address was ws21's until 10:31:15 and ws09's after it, so the four visits came from two machines. Add `dhcp.csv` to the search, and match each visit to the lease in force at its time, the way Part 3 did with scope.py, before you name hosts in the scope.
 
 ## Sources and further reading
 

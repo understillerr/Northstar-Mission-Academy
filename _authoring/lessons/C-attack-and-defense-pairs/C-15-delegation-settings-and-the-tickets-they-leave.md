@@ -13,7 +13,7 @@ concepts:
   - Which accounts can act as another user, and who can set that
   - What a delegating server holds, and the accounts it must never get
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-12-10
 ---
 
@@ -21,7 +21,7 @@ verified: 2026-12-10
 
 ## Why this matters
 
-Lesson 11.4 described Kerberos delegation from the outside: a front-end server that reaches a back end *as the user*, in three kinds, unconstrained, constrained and resource-based. Each kind is a setting on an account, and each setting is a promise the domain makes about who may act as whom. Two things make those settings dangerous. The first is who can write them: resource-based delegation is set on the back end's own computer object, so anyone with a write right there can name a front end of their choosing. The second is what the setting leaves behind: a server trusted for unconstrained delegation keeps a copy of the ticket-granting ticket (TGT) of every user who connects to it, including an administrator who opens one of its shares.
+[Service accounts and administrative tiers](lesson:service-accounts) described Kerberos delegation from the outside: a front-end server that reaches a back end *as the user*, in three kinds, unconstrained, constrained and resource-based. Each kind is a setting on an account, and each setting is a promise the domain makes about who may act as whom. Two things make those settings dangerous. The first is who can write them: resource-based delegation is set on the back end's own computer object, so anyone with a write right there can name a front end of their choosing. The second is what the setting leaves behind: a server trusted for unconstrained delegation keeps a copy of the ticket-granting ticket (TGT) of every user who connects to it, including an administrator who opens one of its shares.
 
 Attack tools exist that request and replay these tickets. This lesson doesn't run any of them. It plants three delegation settings inside snapshots of the lab domain, finds them with a short sweep written with the tools a domain controller already has, reads one of them from the help desk user's seat, and then does what an administrator does every day: opens a share on the delegating server. You'll see, with Windows' own `klist`, the forwarded TGT that visit left there, and the event that says so. Then the controls go on one at a time, and each is checked the same way.
 
@@ -29,7 +29,7 @@ Attack tools exist that request and replay these tickets. This lesson doesn't ru
 
 This lesson builds on these:
 
-- Security descriptors and access control entries, from [Windows permissions](lesson:windows-permissions), and Lesson C.11's sweep of the access lists on Tier 0 objects.
+- Security descriptors and access control entries, from [Windows permissions](lesson:windows-permissions), and [Attack paths in directory ACLs](lesson:attack-paths-in-directory-acls)'s sweep of the access lists on Tier 0 objects.
 - The Security log and reading events with `Get-WinEvent`, from [Windows logging and Sysmon](lesson:windows-logging).
 - Computer and user objects, distinguished names and the privileged groups, from [Active Directory structure](lesson:active-directory).
 - TGTs, service tickets, SPNs and `klist`, from [Kerberos and NTLM](lesson:kerberos).
@@ -38,7 +38,7 @@ This lesson builds on these:
 
 To run the lab you need the lab domain from Mission 11 Part 2: the domain controller, the member server and the Windows 11 VM joined to it. Take powered-off snapshots of all three before you start; restoring them is the undo for everything here. Blocks marked for the domain controller run in a PowerShell window opened as Administrator, signed in as a domain administrator. The member server's blocks were run from the domain controller with `Invoke-Command`; you can paste them into an Administrator window on the member server instead. Blocks marked for the workstation say which account to sign in as: `hd-ana`, the help desk user the first block makes, with no admin rights and no extra tools installed, or the domain's administrator, for the two blocks that play an administrator at work. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
-The domain controller's one-hour limit from Lesson C.4 applies.
+The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies.
 
 ## What you'll be able to do
 
@@ -196,7 +196,7 @@ exposed       Administrator                             in Domain Admins; can be
 exposed       labadmin                                  in Administrators; can be delegated
 ```
 
-The sweep found all three plants: U as the `unconstrained` row, K as the `constrained` row with "any protocol True", and R as HelpDesk's `can-set-rbcd` row. There is no `rbcd` row, because no computer accepts anyone yet; R is a right to make one. It also found four things nobody planted. Account Operators holds full control on both computers, which is the schema default Lesson C.11 met (keep that group empty). `labadmin` owns the member server's computer object and holds write on its Account Restrictions: the rights an object's creator keeps. Microsoft's domain join hardening notes (KB5020276) warn that a computer account can keep "potentially risky, unwanted permissions for the original owner" unless someone reviews them. Here `labadmin` is in Administrators, so it is already Tier 0; in a domain where a help desk account joins computers, the same row would be a path to every computer it joined. The quota is the default 10, and two admins are exposed: any server trusted for delegation could act as either of them.
+The sweep found all three plants: U as the `unconstrained` row, K as the `constrained` row with "any protocol True", and R as HelpDesk's `can-set-rbcd` row. There is no `rbcd` row, because no computer accepts anyone yet; R is a right to make one. It also found four things nobody planted. Account Operators holds full control on both computers, which is the schema default [Attack paths in directory ACLs](lesson:attack-paths-in-directory-acls) met (keep that group empty). `labadmin` owns the member server's computer object and holds write on its Account Restrictions: the rights an object's creator keeps. Microsoft's domain join hardening notes (KB5020276) warn that a computer account can keep "potentially risky, unwanted permissions for the original owner" unless someone reviews them. Here `labadmin` is in Administrators, so it is already Tier 0; in a domain where a help desk account joins computers, the same row would be a path to every computer it joined. The quota is the default 10, and two admins are exposed: any server trusted for delegation could act as either of them.
 
 ### Worked example: the help desk's view
 
@@ -254,7 +254,7 @@ When the domain controller issues a service ticket for an account trusted for de
 
 Event 4624 records the difference in its **impersonation level** field. A logon whose session can act as the user on other machines is logged as Delegation; one that can act as the user only on this machine is logged as Impersonation.
 
-Two controls stop this for the accounts that matter. Marking an account "Account is sensitive and cannot be delegated" (`NOT_DELEGATED`, 0x100000 in `userAccountControl`) stops any server from receiving or using that account's delegated identity, as Lesson 11.4 said; the worked examples show what it does to the TGT itself. Putting a user in Protected Users does the same, along with other limits, among them no TGT renewal past four hours and AES only. Microsoft says never to put service or computer accounts in Protected Users: for them membership protects nothing, because their password is always on the host.
+Two controls stop this for the accounts that matter. Marking an account "Account is sensitive and cannot be delegated" (`NOT_DELEGATED`, 0x100000 in `userAccountControl`) stops any server from receiving or using that account's delegated identity, as [Service accounts and administrative tiers](lesson:service-accounts) said; the worked examples show what it does to the TGT itself. Putting a user in Protected Users does the same, along with other limits, among them no TGT renewal past four hours and AES only. Microsoft says never to put service or computer accounts in Protected Users: for them membership protects nothing, because their password is always on the host.
 
 ### Worked example: an administrator checks the server
 
@@ -640,7 +640,7 @@ What to try next: the `rbcd` sample says `FILE02$` accepts `APP01$`. Decide whic
 
 **Part 2: Paths before and after each fix**
 
-Purpose: see the run's fixes as edges removed from Lesson 11.7's graph.
+Purpose: see the run's fixes as edges removed from [Attacking and defending Active Directory](lesson:ad-attacks)'s graph.
 
 Do: the graph holds the membership, the three planted settings, the quota and the TGT the administrator's visit left. Breadth-first search runs from `hd-ana` and from `svc-web` (as if its password leaked) to the member server and to Domain Admins: as found, after the sensitive flag and a restart, and after the fixes.
 

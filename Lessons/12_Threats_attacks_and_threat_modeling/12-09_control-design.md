@@ -149,7 +149,7 @@ The picture shows the one place the two versions differ.
 
 ![The export check asks the policy service whether the user is a member of the project. If the service answers, a member gets access and anyone else is denied, in both versions. If the service doesn't answer, the fail-open version allows everyone, which an attacker can trigger by slowing the service, and the fail-safe version denies everyone, so the outage costs availability instead of security.](assets/12-09-fail-open-safe.svg)
 
-When the service works, the two versions agree: dana can export `arctic`, jlee can't export projects they aren't on. During an outage they split. The fail-open version lets *everyone* export *everything*; anyone who can slow the policy service down has bypassed authorization entirely. The fail-safe version denies everyone, including dana, who should be allowed.
+When the service works, the two versions agree: Dana (`dana`) can export `arctic`, Jordan Lee (`jlee`) can't export projects they aren't on. During an outage they split. The fail-open version lets *everyone* export *everything*; anyone who can slow the policy service down has bypassed authorization entirely. The fail-safe version denies everyone, including Dana, who should be allowed.
 
 Two pieces of Python do the work. `raise TimeoutError(...)` is how the fake policy service simulates an outage: it stops `policy_lookup` with an exception (an error, from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) instead of returning members. `try:` runs the lookup, and `except Exception:` catches almost any error raised inside it, such as a timeout or a `None` where a set should be, and runs the line under it instead. So the only difference between the two functions is the value on that one `return` line. Notice what the fail-safe version does *not* cover: an answer that's wrong but raises no error. If a broken service returned the text `'members: dana, jlee-admin'` instead of a set, `'jlee' in` that text is `True`, because `in` on a string searches for a substring, and no `except` ever runs. A real fail-safe check also refuses any answer that isn't in the exact shape it expects. Part 2 of Try it tests this. A project that isn't in `MEMBERS` raises nothing: `.get(project, set())` returns an empty set, so nobody is a member and both versions say no.
 
@@ -159,7 +159,7 @@ That last line is the real design work. Fail-safe is the right choice for an exp
 
 1. A camera system ships with remote access on and the password `admin`, and its manual says to change it during setup. Explain to the buyer which principle that breaks and why the manual isn't enough.
 2. A token-validation function returns "valid" if it can't download the identity provider's signing keys. What's wrong, and how could an attacker take advantage of it?
-3. The fail-safe export check denied dana during the outage. Name two things Northstar can do so that choosing fail-safe doesn't cost too much availability.
+3. The fail-safe export check denied Dana during the outage. Name two things Northstar can do so that choosing fail-safe doesn't cost too much availability.
 
 ## Effectiveness and residual risk
 
@@ -243,7 +243,7 @@ detection rate 75%, false alarm rate 0%
 
 Here's what `testrule.sh` does. The `jq` line reads one JSON object per line. `--arg re "$1"` passes your rule into jq as the variable `$re`, and `test($re; "i")` asks whether the command matches it, with `"i"` meaning ignore case. That flag matters: Windows doesn't care whether someone types `vssadmin` or `VSSADMIN`, so a case-sensitive version of this rule would miss several attack cases, such as `VSSADMIN delete shadows`. Check how your real detection tool matches before you trust a rule. `@tsv` prints the label, `hit` or `miss`, and the command, separated by tabs. `awk -F'\t'` splits each line at the tabs into `$1`, `$2` and `$3`, adds one to a counter (`tp++` and so on) for each of the four outcomes, and at the end prints the counts and two rates: the detection rate is true positives divided by all attacks, and the false alarm rate is false positives divided by all normal commands. In the rule itself, `|` separates alternatives (any one matching is a hit), `.*` means any characters, and `\s+` means one or more spaces.
 
-The rule from Lesson 12.5 is **75 percent effective** on this test set, with no false alarms. It misses two real techniques: deleting shadow copies through PowerShell's CIM cmdlets (the newer PowerShell commands for reading and changing WMI objects, from [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4)), and shrinking the shadow storage area, which Microsoft warns "may cause shadow copies to disappear". An attacker who used either would sail past. Add both patterns and test again:
+The rule from [Malware types](12-05_malware-types.md) (Lesson 12.5) is **75 percent effective** on this test set, with no false alarms. It misses two real techniques: deleting shadow copies through PowerShell's CIM cmdlets (the newer PowerShell commands for reading and changing WMI objects, from [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4)), and shrinking the shadow storage area, which Microsoft warns "may cause shadow copies to disappear". An attacker who used either would sail past. Add both patterns and test again:
 
 **Linux**
 
@@ -354,7 +354,7 @@ Now the uncomfortable part. If the budget is only 5, a quick check of every comb
 
 4. Northstar's EDR is installed on every machine, but its alerts go to a mailbox nobody reads. Which kind of ineffectiveness is that, and what would a control test reveal?
 5. A risk has likelihood 4 and impact 5. Two independent controls address it, one 50 percent effective and one 80 percent. What are the inherent and residual scores in this lesson's model?
-6. A colleague is proud the detection rule from Lesson 12.5 "caught everything." Explain why its measured effectiveness matters more.
+6. A colleague is proud the detection rule from [Malware types](12-05_malware-types.md) (Lesson 12.5) "caught everything." Explain why its measured effectiveness matters more.
 
 ## Common mistakes
 
@@ -378,8 +378,9 @@ sudo apt install jq
 
 **Part 1: A config file with nothing in it**
 
-- **Purpose:** see every fallback value at once, and decide which one matters most.
-- **Do:**
+Purpose: see every fallback value at once, and decide which one matters most.
+
+Do:
 
 **Linux**
 
@@ -392,13 +393,15 @@ echo '{}' > empty-config.json
 python3 settings.py empty-config.json
 ```
 
-- **Expected:** three lines, each with `file=(missing)`. `verify_tls` and `admin_bind` look as they did in the worked example, and `debug` now differs between the two styles. Which risky default appears that didn't before, and what could it expose?
-- **If it differs:** `No such file or directory` for `settings.py` means you're in the wrong folder or skipped the first worked example: re-run its block. A `JSONDecodeError` means the file isn't exactly `{}`: re-run the `echo` line.
+Expected: three lines, each with `file=(missing)`. `verify_tls` and `admin_bind` look as they did in the worked example, and `debug` now differs between the two styles. Which risky default appears that didn't before, and what could it expose?
+
+If it differs: `No such file or directory` for `settings.py` means you're in the wrong folder or skipped the first worked example: re-run its block. A `JSONDecodeError` means the file isn't exactly `{}`: re-run the `echo` line.
 
 **Part 2: A policy answer that's wrong but raises no error**
 
-- **Purpose:** check whether a fail-safe check really denies on *every* bad answer, not only on exceptions.
-- **Do:** this script copies the fail-safe check from `authz.py`, adds a stricter version that refuses any answer that isn't a set, and feeds both four kinds of answer from a pretend policy service: a good one, a timeout, a missing project (an empty set), and a broken reply that came back as text. `isinstance(members, set)` is `True` only when `members` is a set.
+Purpose: check whether a fail-safe check really denies on *every* bad answer, not only on exceptions.
+
+Do: this script copies the fail-safe check from `authz.py`, adds a stricter version that refuses any answer that isn't a set, and feeds both four kinds of answer from a pretend policy service: a good one, a timeout, a missing project (an empty set), and a broken reply that came back as text. `isinstance(members, set)` is `True` only when `members` is a set.
 
 **Linux**
 
@@ -456,13 +459,15 @@ text-reply       dana  True       False
 text-reply       jlee  True       False
 ```
 
-- **Expected:** a header and eight rows, two for each kind of answer. Find the rows where the `fail-safe` and `strict` columns disagree, and decide which column is right.
-- **If it differs:** an `IndentationError` means the heredoc lost its spaces when you pasted it: paste the whole block again. A `NameError` means a line was cut off: same fix.
+Expected: a header and eight rows, two for each kind of answer. Find the rows where the `fail-safe` and `strict` columns disagree, and decide which column is right.
+
+If it differs: an `IndentationError` means the heredoc lost its spaces when you pasted it: paste the whole block again. A `NameError` means a line was cut off: same fix.
 
 **Part 3: An over-broad rule**
 
-- **Purpose:** see what a rule that flags everything costs the people who read its alerts.
-- **Do:**
+Purpose: see what a rule that flags everything costs the people who read its alerts.
+
+Do:
 
 **Linux**
 
@@ -473,13 +478,15 @@ cd ~/m12lab/control-design
 ./testrule.sh 'shadow|wbadmin|bcdedit' testset.jsonl
 ```
 
-- **Expected:** the counts line, the rates line, then a `false alarm:` line for each normal command the rule flagged. (In the output, `jq`'s `@tsv` shows each backslash in the backup path doubled.) What are its detection and false-alarm rates, and why would analysts stop trusting it within a week?
-- **If it differs:** `Permission denied` means `testrule.sh` lost its execute bit: run `chmod +x testrule.sh`. `jq: command not found` means jq isn't installed: see the start of Try it.
+Expected: the counts line, the rates line, then a `false alarm:` line for each normal command the rule flagged. (In the output, `jq`'s `@tsv` shows each backslash in the backup path doubled.) What are its detection and false-alarm rates, and why would analysts stop trusting it within a week?
+
+If it differs: `Permission denied` means `testrule.sh` lost its execute bit: run `chmod +x testrule.sh`. `jq: command not found` means jq isn't installed: see the start of Try it.
 
 **Part 4: New variants against the improved rule**
 
-- **Purpose:** test RULE2 on cases it wasn't written from, including one legitimate admin command that looks like an attack.
-- **Do:** add three attack variants (a `bcdedit` command listed on MITRE's T1490 page, and two ways of deleting shadow copies from PowerShell) and one planned resize of shadow storage to a large size, join them to the old test set, and score RULE2 again. Set `RULE2` again in this block, because a new terminal doesn't remember it.
+Purpose: test RULE2 on cases it wasn't written from, including one legitimate admin command that looks like an attack.
+
+Do: add three attack variants (a `bcdedit` command listed on MITRE's T1490 page, and two ways of deleting shadow copies from PowerShell) and one planned resize of shadow storage to a large size, join them to the old test set, and score RULE2 again. Set `RULE2` again in this block, because a new terminal doesn't remember it.
 
 **Linux**
 
@@ -509,13 +516,15 @@ detection rate 82%, false alarm rate 14%
   false alarm: vssadmin resize shadowstorage /for=D: /on=D: /maxsize=20%
 ```
 
-- **Expected:** counts that add up to 18 cases (11 attacks, 7 normal), then `missed:` and `false alarm:` lines. Which variants does RULE2 miss, why does each one miss, and which normal command does it flag?
-- **If it differs:** if the counts add up to 14, `testset2.jsonl` wasn't built: re-run the `cat ... > testset2.jsonl` line. If every case is a hit, `RULE2` was empty: run the whole block again, including the `RULE2=` line.
+Expected: counts that add up to 18 cases (11 attacks, 7 normal), then `missed:` and `false alarm:` lines. Which variants does RULE2 miss, why does each one miss, and which normal command does it flag?
+
+If it differs: if the counts add up to 14, `testset2.jsonl` wasn't built: re-run the `cat ... > testset2.jsonl` line. If every case is a hit, `RULE2` was empty: run the whole block again, including the `RULE2=` line.
 
 **Part 5: The defender's decision**
 
-- **Purpose:** decide what to change in the rule, and what to do with the alert that a rule can't settle on its own.
-- **Do:** this RULE3 adds the two missed forms: `rcim` next to `remove`, and `bootstatuspolicy ignoreallfailures` next to `recoveryenabled no`. The brackets `( ... | ... )` group alternatives inside one pattern.
+Purpose: decide what to change in the rule, and what to do with the alert that a rule can't settle on its own.
+
+Do: this RULE3 adds the two missed forms: `rcim` next to `remove`, and `bootstatuspolicy ignoreallfailures` next to `recoveryenabled no`. The brackets `( ... | ... )` group alternatives inside one pattern.
 
 **Linux**
 
@@ -534,13 +543,15 @@ detection rate 100%, false alarm rate 14%
   false alarm: vssadmin resize shadowstorage /for=D: /on=D: /maxsize=20%
 ```
 
-- **Expected:** compare with Part 4: the false negatives should be gone, and the planned resize is still a false alarm. Now decide, as the analyst who owns this rule: (a) Would you delete the `vssadmin.*resize\s+shadowstorage` pattern to get rid of the false alarm? (b) The resize alert fires on a file server at 02:10 with `/maxsize=401MB`. Which events do you look at next, and what do you do if nothing explains it?
-- **If it differs:** if a variant is still missed, compare your `RULE3=` line with the block character by character; a missing `|` or bracket changes the rule.
+Expected: compare with Part 4: the false negatives should be gone, and the planned resize is still a false alarm. Now decide, as the analyst who owns this rule: (a) Would you delete the `vssadmin.*resize\s+shadowstorage` pattern to get rid of the false alarm? (b) The resize alert fires on a file server at 02:10 with `/maxsize=401MB`. Which events do you look at next, and what do you do if nothing explains it?
+
+If it differs: if a variant is still missed, compare your `RULE3=` line with the block character by character; a missing `|` or bracket changes the rule.
 
 **Part 6: Search every set of controls under a budget**
 
-- **Purpose:** do the "check every combination" from the worked example yourself, and turn the result into a sentence for the portal owner.
-- **Do:** first try a few sets by hand. Each costs 5 or less; `tail -1` keeps only the last line of the output.
+Purpose: do the "check every combination" from the worked example yourself, and turn the result into a sentence for the portal owner.
+
+Do: first try a few sets by hand. Each costs 5 or less; `tail -1` keeps only the last line of the output.
 
 **Linux**
 
@@ -619,15 +630,19 @@ above=2  total-residual=33.00  cost=4  C1,C5
 above=2  total-residual=34.60  cost=5  C2,C5
 ```
 
-- **Expected:** a count of sets tried and sets within budget, then the five best sets. Can any set within 5 get every risk below appetite? Write one sentence for the portal owner about what remains. Then run `python3 budget.py portal-risks.json 9` and compare the top line with the worked example's C1, C2, C4 and C5.
-- **If it differs:** `KeyError: 'controls'` means `portal-risks.json` isn't the worked example's file: re-run that block. `ValueError: invalid literal for int()` means the budget wasn't a whole number.
+Expected: a count of sets tried and sets within budget, then the five best sets. Can any set within 5 get every risk below appetite? Write one sentence for the portal owner about what remains. Then run `python3 budget.py portal-risks.json 9` and compare the top line with the worked example's C1, C2, C4 and C5.
+
+If it differs: `KeyError: 'controls'` means `portal-risks.json` isn't the worked example's file: re-run that block. `ValueError: invalid literal for int()` means the budget wasn't a whole number.
 
 **Part 7: Controls on the attack tree**
 
-- **Purpose:** connect the choice of controls to what it costs the attacker.
-- **Do:** look back at the attack tree from [Threat modeling](12-08_threat-modeling.md) (Lesson 12.8). Which leaf does control C1 block, and which does C2 block? Using the tree, explain why buying C1 alone didn't raise the attacker's cost.
-- **Expected:** two leaf names and a short explanation that uses the costs on the tree.
-- **If it differs:** if you no longer have your tree, re-read that lesson's attack-tree worked example; you need only its leaves and their costs.
+Purpose: connect the choice of controls to what it costs the attacker.
+
+Do: look back at the attack tree from [Threat modeling](12-08_threat-modeling.md) (Lesson 12.8). Which leaf does control C1 block, and which does C2 block? Using the tree, explain why buying C1 alone didn't raise the attacker's cost.
+
+Expected: two leaf names and a short explanation that uses the costs on the tree.
+
+If it differs: if you no longer have your tree, re-read that lesson's attack-tree worked example; you need only its leaves and their costs.
 
 ## Summary
 
@@ -660,7 +675,7 @@ above=2  total-residual=34.60  cost=5  C2,C5
 **Try it answers.**
 
 1. `debug` now prints `file=(missing) risky-default=True secure-default=False`. Debug mode often shows stack traces, configuration values and sometimes secrets in error pages, which helps an attacker map and exploit the portal.
-2. **The `text-reply` rows disagree.** The fail-safe check says `True` for both dana and jlee; the strict check says `False`. The text contains `jlee` inside `jlee-admin`, and `in` on a string finds substrings, so no exception happened and the fail-safe `except` never ran. The strict check is right to deny even dana: a reply in the wrong shape can't be trusted for anyone. Real code checks a response's type, status and fields before it reads them, and logs and alerts when it refuses. The timeout and missing-project rows agree: both versions deny.
+2. **The `text-reply` rows disagree.** The fail-safe check says `True` for both Dana and Jordan; the strict check says `False`. The text contains `jlee` inside `jlee-admin`, and `in` on a string finds substrings, so no exception happened and the fail-safe `except` never ran. The strict check is right to deny even Dana: a reply in the wrong shape can't be trusted for anyone. Real code checks a response's type, status and fields before it reads them, and logs and alerts when it refuses. The timeout and missing-project rows agree: both versions deny.
 3. The real run printed `true positives 8, false negatives 0, false positives 6, true negatives 0` and `detection rate 100%, false alarm rate 100%`: it flags every normal command too, including the nightly backup. Analysts would get an alert every night for routine work, learn to ignore it, and then ignore the real one.
 4. **RULE2 misses two variants and raises one false alarm.** It misses `bcdedit ... bootstatuspolicy ignoreallfailures` (no pattern mentions `bootstatuspolicy`) and `gcim Win32_ShadowCopy | rcim` (the alias `rcim` doesn't contain `remove`). It catches `Get-WmiObject ... | Remove-WmiObject`, because `win32_shadowcopy.*remove` matches it. It flags the planned `/maxsize=20%` resize, because the rule looks only at the command's name, not at the size. So expect 9 of 11 attacks caught and 1 of 7 normal commands flagged; compare with your captured counts.
 5. **(a) Keep the pattern.** Deleting it would bring back a real technique (MITRE lists Ryuk resizing shadow storage), and the measured cost is one false alarm. Handle it in triage instead: a tiny `/maxsize` on a server is suspicious, a large one during a planned change isn't. **(b)** Look at the same host's other process events in the minutes around 02:10 for more recovery-interference commands, at the parent process and the account that ran it, and at whether a change ticket covers it. If nothing explains it, treat it as a possible ransomware precursor: escalate under your incident process and check that the immutable backup copy (C5) is intact. Module 16 covers the response steps.

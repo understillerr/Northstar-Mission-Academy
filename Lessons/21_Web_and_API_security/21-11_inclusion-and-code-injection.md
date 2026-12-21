@@ -1,6 +1,6 @@
 # Lesson 21.11: File inclusion, command and code injection
 
-Module 21: Web and API security · about 150 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 150 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -18,7 +18,7 @@ The PHP this lesson installs reports version 8.3.6, a number inside the affected
 sudo apt install php-cli
 ```
 
-- For the firewall example only: ModSecurity and the Core Rule Set from Lesson 21.9. Without them, skip that one block.
+- For the firewall example only: ModSecurity and the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9). Without them, skip that one block.
 
 The help pages, settings, uploads and tokens are made up, and secrets are labeled `FAKE`. Every payload that runs code only prints a marker line or your user name, and the "attacker's server" is a listener on your own loopback. Each service listens on `127.0.0.1` (one also on `::1`, IPv6 loopback) and stops at the end of its block. Work in `~/m21lab/include`.
 
@@ -33,7 +33,7 @@ The help pages, settings, uploads and tokens are made up, and secrets are labele
 
 ### The problem
 
-The portal's help pages are an old PHP site. Every link names the page to show, as in `index.php?page=pages/welcome.php`, and `index.php` includes whatever the link names. The site also has an `uploads` folder where researchers' notes land. jlee wants the help site checked before it moves to a new server.
+The portal's help pages are an old PHP site. Every link names the page to show, as in `index.php?page=pages/welcome.php`, and `index.php` includes whatever the link names. The site also has an `uploads` folder where researchers' notes land. Jordan Lee (`jlee`) wants the help site checked before it moves to a new server.
 
 ### Include runs what it reads
 
@@ -122,13 +122,13 @@ The found site sent the welcome page, then the settings file from outside the si
 
 ### From reading files to running code
 
-Reading is half of it. If an attacker can put PHP code in any file the include can reach, LFI runs it. Uploads are the classic route: the site lets researchers upload notes, and a note can hold a `<?php` tag. Lesson 21.6 fixed uploads by storing files under generated names and serving them as downloads, and that fix assumed nothing would ever include an upload. Here something does.
+Reading is half of it. If an attacker can put PHP code in any file the include can reach, LFI runs it. Uploads are the classic route: the site lets researchers upload notes, and a note can hold a `<?php` tag. [Uploads, traversal and deserialization](21-06_file-handling-flaws.md) (Lesson 21.6) fixed uploads by storing files under generated names and serving them as downloads, and that fix assumed nothing would ever include an upload. Here something does.
 
 **Remote file inclusion (RFI)** is a flaw where input makes the server include a file from a URL, so code hosted by the attacker runs on the server. PHP blocks it by default: `allow_url_include`, which the manual lists as off by default and deprecated as of PHP 7.4.0, decides whether `include` may open URLs. CWE-98 notes that keeping it off stops RFI and not LFI.
 
 ### Worked example: an uploaded note, and a remote file
 
-The block writes a note in `uploads` that holds one line of PHP, standing for a file uploaded through a flaw like Lesson 21.6's, and a "remote" PHP file served by a listener on 21019 that stands for the attacker's server. It includes both through the found site, then repeats the remote include on a third copy started with `allow_url_include=1`, then tries the note on the fixed site. Last, it shows every warning the servers logged and every request the listener received.
+The block writes a note in `uploads` that holds one line of PHP, standing for a file uploaded through a flaw like [Uploads, traversal and deserialization](21-06_file-handling-flaws.md) (Lesson 21.6)'s, and a "remote" PHP file served by a listener on 21019 that stands for the attacker's server. It includes both through the found site, then repeats the remote include on a third copy started with `allow_url_include=1`, then tries the note on the fixed site. Last, it shows every warning the servers logged and every request the listener received.
 
 **Linux**
 
@@ -198,11 +198,11 @@ On the defender's side, the PHP server logged every request with the full `page`
 
 ### The problem
 
-The portal's diagnostics service has two helpers that support staff like. One checks whether a lab host answers a ping and says only yes or no. The other previews a computed column for a dataset, such as `rows*2`, by evaluating the formula the user types. [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5) fixed a lookup helper that printed its command's output. These two print nothing useful back, and jdoe takes that to mean they're harmless.
+The portal's diagnostics service has two helpers that support staff like. One checks whether a lab host answers a ping and says only yes or no. The other previews a computed column for a dataset, such as `rows*2`, by evaluating the formula the user types. [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5) fixed a lookup helper that printed its command's output. These two print nothing useful back, and Joe Doe (`jdoe`) takes that to mean they're harmless.
 
 ### Blind command injection
 
-The ping helper builds a shell command out of the host it's given, as the found lookup helper in Lesson 8.5 did. The difference is what comes back: the answer is only `reachable: true` or `false`, so output from an injected command never reaches the attacker. **Blind command injection** is command injection whose output never comes back in the response, so the attacker confirms it by a side effect instead: a delay they cause, or a request the injected command makes to a server they control. A `sleep 3` that makes the answer three seconds late proves the command ran. A `curl` to the attacker's server carries data out in the URL, the same out-of-band idea you met with XML in the previous lesson.
+The ping helper builds a shell command out of the host it's given, as the found lookup helper in [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5) did. The difference is what comes back: the answer is only `reachable: true` or `false`, so output from an injected command never reaches the attacker. **Blind command injection** is command injection whose output never comes back in the response, so the attacker confirms it by a side effect instead: a delay they cause, or a request the injected command makes to a server they control. A `sleep 3` that makes the answer three seconds late proves the command ran. A `curl` to the attacker's server carries data out in the URL, the same out-of-band idea you met with XML in the previous lesson.
 
 ### Worked example: a ping that waits, and a ping that calls out
 
@@ -357,7 +357,7 @@ The ordinary formula gave 96422 on both. On the found service the second formula
 
 ### Fixing both
 
-Lesson 8.5's rule holds for the ping: no shell. The fixed mode passes `ping` its arguments as a list, which Python's `subprocess` documentation says lets the module handle escaping, and it first checks that the host is an IP address with the `ipaddress` module, which also stops a host that starts with `-` from becoming a `ping` option. A delay or a callback that comes back means there's still a shell somewhere.
+[Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5)'s rule holds for the ping: no shell. The fixed mode passes `ping` its arguments as a list, which Python's `subprocess` documentation says lets the module handle escaping, and it first checks that the host is an IP address with the `ipaddress` module, which also stops a host that starts with `-` from becoming a `ping` option. A delay or a callback that comes back means there's still a shell somewhere.
 
 For formulas, the fix is to stop running code. Parse the input and allow only the operations the feature needs, as `safe_eval` does: the tree for `__import__('os')` holds a function call, and the walker refuses anything that isn't a number, `rows` or arithmetic. Don't reach for `ast.literal_eval` here. It doesn't accept operators, and Python's documentation says it can still exhaust memory or the stack on crafted input and doesn't recommend it for untrusted data.
 
@@ -373,11 +373,11 @@ Both flaws leave the same trace in the found service's log: the full payload, in
 
 ### The problem
 
-[CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5) showed a blocklist that searched the URL for `127.0.0.1` and `localhost` falling to `127.1` and `2130706433`. jdoe has since improved it: the import service now parses the URL and refuses a host that is `localhost`, `::1`, or starts with `127.`. A second draft goes further and resolves the name, refusing any address that the `ipaddress` module calls loopback. jlee wants both tested before either ships.
+[CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5) showed a blocklist that searched the URL for `127.0.0.1` and `localhost` falling to `127.1` and `2130706433`. Joe has since improved it: the import service now parses the URL and refuses a host that is `localhost`, `::1`, or starts with `127.`. A second draft goes further and resolves the name, refusing any address that the `ipaddress` module calls loopback. Jordan wants both tested before either ships.
 
 ### One address, many spellings
 
-An address check compares text or numbers; the connection goes wherever the operating system decides those mean. The C library's address parser, which Python uses when it connects, reads more forms than the dotted decimal people write: hexadecimal `0x7f000001`, octal `0177.0.0.1` with a leading zero, and the shortened forms you saw in Lesson 21.5. IPv6 adds more. `::1` is IPv6 loopback, and `::ffff:127.0.0.1` is an **IPv4-mapped IPv6 address**: an IPv6 address in `::ffff:0:0/96` that stands for the IPv4 address in its last 32 bits, so a dual-stack program connecting to it reaches the IPv4 address. And on Linux, a connection to `0.0.0.0`, the "unspecified" address, goes to the local host. Every spelling that a check doesn't normalize is a way past it.
+An address check compares text or numbers; the connection goes wherever the operating system decides those mean. The C library's address parser, which Python uses when it connects, reads more forms than the dotted decimal people write: hexadecimal `0x7f000001`, octal `0177.0.0.1` with a leading zero, and the shortened forms you saw in [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5). IPv6 adds more. `::1` is IPv6 loopback, and `::ffff:127.0.0.1` is an **IPv4-mapped IPv6 address**: an IPv6 address in `::ffff:0:0/96` that stands for the IPv4 address in its last 32 bits, so a dual-stack program connecting to it reaches the IPv4 address. And on Linux, a connection to `0.0.0.0`, the "unspecified" address, goes to the local host. Every spelling that a check doesn't normalize is a way past it.
 
 ![Six spellings of a local address (hexadecimal, octal, shortened forms, ::1, the IPv4-mapped ::ffff:127.0.0.1 and 0.0.0.0 on Linux) all pass a check that compares text, while the connection goes where the operating system's parser says: the local host. Every spelling the check does not normalize is a way past it.](assets/21-11-many-spellings.svg)
 
@@ -518,7 +518,7 @@ The blocklist refused the two spellings it lists and handed over the internal to
 
 The fixed mode does three things the others don't. It resolves the host the way the connection will, with `getaddrinfo`, so every spelling becomes the address it really means. It unwraps an IPv4-mapped address before judging it. And it allows only addresses that Python's `ipaddress` module calls global, which refuses loopback, private, link-local and unspecified addresses at once, instead of listing the bad ones. Python's documentation defines `is_global` from IANA's special-purpose registries and says that for an IPv4-mapped address it follows the embedded IPv4 address; it gives `is_loopback` no such rule, and in this run `::ffff:127.0.0.1` wasn't loopback.
 
-Two rules from Lesson 21.5 still apply. Where the destinations are known, an allowlist of approved hosts beats any address check. And the check and the connection must use the same answer: `fetch` connects to the address that was checked, not to the name, so a DNS server that answers differently the second time, the DNS rebinding trick, gets nowhere. It also follows no redirects. The lab can't show the fixed mode importing anything, because its only "partner" is on loopback; on a real network the partner's public address passes.
+Two rules from [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5) still apply. Where the destinations are known, an allowlist of approved hosts beats any address check. And the check and the connection must use the same answer: `fetch` connects to the address that was checked, not to the name, so a DNS server that answers differently the second time, the DNS rebinding trick, gets nowhere. It also follows no redirects. The lab can't show the fixed mode importing anything, because its only "partner" is on loopback; on a real network the partner's public address passes.
 
 ### Worked example: what the firewall sees
 
@@ -797,7 +797,7 @@ If it differs: if any row's fix is "the WAF", reread the firewall example: two o
 5. **The `ipaddress` check stops it first**, because `127.0.0.1; sleep 3` isn't an IP address. Keep both: the list means no shell ever reads the host, so a value that slips past validation is still one argument to `ping`, and the validation stops values like `-f` that would be read as `ping` options.
 6. **Python adds the built-ins.** When the globals dictionary has no `__builtins__`, `eval()` inserts the built-in functions, `__import__` among them, so the expression can import `os` without any name you gave it.
 7. **Resolving turned hex and octal into `127.0.0.1`, which the check caught.** `0.0.0.0` (not loopback, but Linux connects it to the local host) and `::ffff:127.0.0.1` (which `is_loopback` didn't call loopback) still got through.
-8. **So the address it checked is the address it uses.** If it connected by name, a second DNS lookup could return a different, internal address after the check passed: the DNS rebinding trick from Lesson 21.5.
+8. **So the address it checked is the address it uses.** If it connected by name, a second DNS lookup could return a different, internal address after the check passed: the DNS rebinding trick from [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5).
 9. **It's a second layer, not the fix.** It stopped seven common attack shapes, which buys time while a flaw is found and fixed, and its audit log is evidence. But two attacks that depended on knowing the app passed it, so the flaw still has to be fixed in code.
 
 **Try it answers.**
@@ -805,7 +805,7 @@ If it differs: if any row's fix is "the WAF", reread the firewall example: two o
 1. The real run printed an empty page with ` [200]` for the settings file, then the note's marker, then the `open_basedir restriction in effect` warning naming `~/m21lab/include/config/settings.ini`. **The net held outside the tree and failed inside it.** `open_basedir` refused a file outside the site folder, but the uploaded note sits inside it, so it still ran. That is what the manual means by a safety net that can't be relied on: the fix is the list of pages.
 2. The real run printed `{"reachable": true}` from port 21014 after about 2 seconds (curl measured 2.0), and the refusal from 21015 at once. **Command substitution ran it.** `$(sleep 2)` runs inside the shell's own word, so no separator is needed; a filter that removes `;` changes nothing. The shell has many such features (`|`, `&&`, backticks, newlines), which is why the fix removes the shell instead of filtering characters.
 3. The real run printed `loopback=False` and `mapped=127.0.0.1` for `::ffff:127.0.0.1`, and `global=True` only for `8.8.8.8`. **`is_global`, after unwrapping.** It allows the one kind of address a public import needs and refuses every other kind, including ones you didn't think to list. The run shows why to test the pieces: a property's name (`is_loopback`) promised more than it checked for one form.
-4. **A model table.** LFI of the settings file: fix, page names from a list; net, `open_basedir`; seen in the PHP server log (`page=../config/settings.ini`) and blocked by the firewall (930110). Included upload: fix, page names from a list, and uploads stored outside anything that includes or runs files (Lesson 21.6); net, none caught it here; seen only in the server log as an ordinary-looking `page=uploads/note.txt`. RFI: fix, page list; net, `allow_url_include` off; seen as three warnings in the log and, when it worked, a request in the attacker's listener log. Blind command injection: fix, no shell, arguments as a list, IP address validation; net, the service running as a low-privilege account and alerts when it starts a shell; seen in the app's log (the whole payload), in response time, and in the listener's log. `eval()` code injection: fix, a parser that allows only arithmetic; net, low privilege; seen in the app's log, and blocked by the firewall only through a PHP rule. IPv4-mapped SSRF: fix, resolve, unwrap, require `is_global`, connect to the checked address; net, network segmentation so the import service can't reach internal services; seen only in the import service's own records, since the firewall passed it.
+4. **A model table.** LFI of the settings file: fix, page names from a list; net, `open_basedir`; seen in the PHP server log (`page=../config/settings.ini`) and blocked by the firewall (930110). Included upload: fix, page names from a list, and uploads stored outside anything that includes or runs files ([Uploads, traversal and deserialization](21-06_file-handling-flaws.md) (Lesson 21.6)); net, none caught it here; seen only in the server log as an ordinary-looking `page=uploads/note.txt`. RFI: fix, page list; net, `allow_url_include` off; seen as three warnings in the log and, when it worked, a request in the attacker's listener log. Blind command injection: fix, no shell, arguments as a list, IP address validation; net, the service running as a low-privilege account and alerts when it starts a shell; seen in the app's log (the whole payload), in response time, and in the listener's log. `eval()` code injection: fix, a parser that allows only arithmetic; net, low privilege; seen in the app's log, and blocked by the firewall only through a PHP rule. IPv4-mapped SSRF: fix, resolve, unwrap, require `is_global`, connect to the checked address; net, network segmentation so the import service can't reach internal services; seen only in the import service's own records, since the firewall passed it.
 
 ## Sources and further reading
 

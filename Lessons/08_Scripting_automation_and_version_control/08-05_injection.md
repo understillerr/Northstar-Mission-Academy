@@ -1,6 +1,6 @@
 # Lesson 8.5: Injection: when data becomes code
 
-Module 8: Scripting, automation and version control · about 145 minutes · status: published · facts checked 2026-10-30
+Module 8: Scripting, automation and version control · about 145 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -39,7 +39,7 @@ Northstar's analysts often ask the same question about the portal's SSH log: "Ho
 
 When you type a line into Bash, the shell doesn't just run one program. It reads the whole line and acts on special characters first. A `;` ends one command and starts another. `|` connects two commands with a pipe. `$( )` and backticks run a command and paste in its output. `>` and `<` redirect files. `&` runs a command in the background, `#` starts a comment, and quotes and backslashes change how words are split. These are **shell metacharacters**: characters the shell treats as instructions rather than as ordinary text. OWASP (the Open Worldwide Application Security Project, a nonprofit that publishes free secure-coding guidance) has an OS Command Injection Defense Cheat Sheet that lists these as the ones to worry about: `&`, `|`, `;`, `$`, `>`, `<`, the backtick, `\`, `!`, `'`, `"`, `(` and `)`.
 
-**Command injection** (CWE-78, "Improper Neutralization of Special Elements used in an OS Command") happens when a program builds a shell command string from input and hands it to a shell. If the input contains metacharacters, the shell obeys them. CWE (Common Weakness Enumeration) is MITRE's public catalogue that gives each kind of software weakness a number and a name, so CWE-78 always means this flaw.
+**Command injection** (CWE-78, "Improper Neutralization of Special Elements used in an OS Command") happens when a program builds a shell command string from input and hands it to a shell. If the input contains metacharacters, the shell obeys them. CWE (Common Weakness Enumeration) is MITRE's public catalog that gives each kind of software weakness a number and a name, so CWE-78 always means this flaw.
 
 In Python, the usual way in is `subprocess.run(..., shell=True)` (or `os.system`). With `shell=True`, Python passes your string to `/bin/sh -c`, and the shell parses it exactly as if you had typed it at a prompt. Python's own documentation says that once you invoke the shell explicitly, "it is the application's responsibility to ensure that all whitespace and metacharacters are quoted appropriately to avoid shell injection vulnerabilities."
 
@@ -561,7 +561,7 @@ If it differs: `no such table: staff` means `staff.db` is missing or empty in th
 
 **Part 2: Fix it with binding and a read-only connection**
 
-Purpose: practise parameter binding and least privilege on code you wrote.
+Purpose: practice parameter binding and least privilege on code you wrote.
 
 Do: run `cp by_role.py by_role_safe.py`, then edit `by_role_safe.py` in any editor (`nano by_role_safe.py` works). Replace the f-string with a fixed query that has a `?` placeholder, pass `(role,)` as the second argument to `execute()`, and open the database with `"file:staff.db?mode=ro"` and `uri=True`. Then run the same two inputs.
 
@@ -764,7 +764,7 @@ cd ~/m8lab/injection
 python3 check_staffdb.py
 ```
 
-Expected: the first run ends with `FAIL  there is no staffdb.py in this folder yet`. When your code is right, the last line is `12 of 12 passed`. Note how many runs it took you and which case held out longest; that case is what to practise.
+Expected: the first run ends with `FAIL  there is no staffdb.py in this folder yet`. When your code is right, the last line is `12 of 12 passed`. Note how many runs it took you and which case held out longest; that case is what to practice.
 
 If it differs: If the `o'brien` case reports an `OperationalError`, you built the query by joining strings, and the quote in a real name broke your SQL: that is the bug, shown from the harmless side. If `' OR '1'='1` returns a role, the same. If the scope case fails, read this lesson's note on `scope_id` again. The test file catches a crash and reports it as a failed case, so one error doesn't hide the rest.
 

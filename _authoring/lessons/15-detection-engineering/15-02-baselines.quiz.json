@@ -4,7 +4,7 @@
     "Baselines and anomalies": [
       {
         "type": "choice",
-        "prompt": "What's the difference between a behavioral baseline and Lesson 7.7's security baseline?",
+        "prompt": "What's the difference between a behavioral baseline and the lesson \"Baselines, updates and server roles\"'s security baseline?",
         "options": [
           "One covers servers; the other covers workstations and laptops",
           "One is learned in a week; the other takes a full year",
@@ -40,11 +40,11 @@
       },
       {
         "type": "choice",
-        "prompt": "Why didn't the first-seen rule flag jdoe's 1,840 items?",
+        "prompt": "Why didn't the first-seen rule flag `jdoe`'s 1,840 items?",
         "options": [
           "The rule ignores any event with over 1,000 items",
           "The Backup connector pair was seen on all 28 days, so it wasn't new",
-          "jdoe has no baseline, so the rule skipped the account",
+          "Joe has no baseline, so the rule skipped the account",
           "The Backup connector is excluded from the mail logs"
         ],
         "answer": 1,
@@ -106,7 +106,7 @@
     "Part 1: a small change on a steady machine": [
       {
         "type": "choice",
-        "prompt": "lab-bench uploads 160 MB. What does the real run print?",
+        "prompt": "`lab-bench` uploads 160 MB. What does the real run print?",
         "options": [
           "z 1.25 and robust 1.10, neither flagged",
           "z 2.10, robust 8.23, robust only flagged",
@@ -140,7 +140,7 @@
           "Mean 50.2 to 18.3, stdev 169.3 to 11.1, and today is flagged"
         ],
         "answer": 3,
-        "explanation": "n 27, z 17.30, robust 16.02."
+        "explanation": "`n 27, z 17.30, robust 16.02`."
       },
       {
         "type": "choice",
@@ -170,11 +170,11 @@
       },
       {
         "type": "choice",
-        "prompt": "Would you set jlee's rule there?",
+        "prompt": "Would you set `jlee`'s rule there?",
         "options": [
           "Yes: 130 MB is the right line for every day of the week",
           "Not as one rule for all days: separate weekday and weekend baselines fit better",
-          "Yes, but only once jlee's history reaches a full year",
+          "Yes, but only once `jlee`'s history reaches a full year",
           "No: ws07 needs a fixed limit rather than any baseline"
         ],
         "answer": 1,
@@ -200,7 +200,7 @@
           "130 MB"
         ],
         "answer": 0,
-        "explanation": "z 5.63, robust 3.78; 61 MB still isn't flagged."
+        "explanation": "`z 5.63`, robust 3.78; 61 MB still isn't flagged."
       },
       {
         "type": "choice",
@@ -220,10 +220,10 @@
         "type": "choice",
         "prompt": "Which three events does the second run flag?",
         "options": [
-          "dana with Research Export Helper, jlee with Outlook mobile, jdoe with Backup connector",
-          "pwalsh with Outlook mobile, mpatel with Backup connector, jlee with no baseline",
-          "jlee with Outlook mobile, pwalsh with Research Export Helper, mpatel with no baseline",
-          "jdoe with Backup connector, mpatel with no baseline, pwalsh with Outlook mobile"
+          "Dana with Research Export Helper, `jlee` with Outlook mobile, `jdoe` with Backup connector",
+          "Pat with Outlook mobile, `mpatel` with Backup connector, `jlee` with no baseline",
+          "Jordan with Outlook mobile, `pwalsh` with Research Export Helper, `mpatel` with no baseline",
+          "Joe with Backup connector, `mpatel` with no baseline, `pwalsh` with Outlook mobile"
         ],
         "answer": 2,
         "explanation": "Three of the five events."
@@ -232,9 +232,9 @@
         "type": "choice",
         "prompt": "Which do you triage first, and why?",
         "options": [
-          "pwalsh: the unknown app that read dana's mail now reads a second mailbox",
-          "jlee: mobile access is the most common way attackers get in",
-          "mpatel: an account with no baseline is the highest risk",
+          "Pat: the unknown app that read `dana`'s mail now reads a second mailbox",
+          "Jordan: mobile access is the most common way attackers get in",
+          "Maya: an account with no baseline is the highest risk",
           "All three at once, since first-seen hits are equal"
         ],
         "answer": 0,
@@ -242,12 +242,12 @@
       },
       {
         "type": "choice",
-        "prompt": "Should yesterday's Research Export Helper event for dana have joined the baseline?",
+        "prompt": "Should yesterday's Research Export Helper event for `dana` have joined the baseline?",
         "options": [
           "Yes: every event from yesterday belongs in today's baseline",
           "Yes, as long as it's flagged as suspicious in a comment",
           "No: an untriaged event must not join it, or the attacker becomes normal",
-          "No, because dana's account has no baseline of its own"
+          "No, because `dana`'s account has no baseline of its own"
         ],
         "answer": 2,
         "explanation": "That's the \"baselining an attacker\" mistake."

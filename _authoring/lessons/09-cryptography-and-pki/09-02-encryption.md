@@ -53,7 +53,7 @@ The Roman historian Suetonius records that when Julius Caesar wrote anything con
 
 A keyword cipher looks far stronger. You write a keyword with its repeated letters removed, then the rest of the alphabet in order, and use the result as the cipher alphabet. Now the key is a whole rearranged alphabet, and there are far too many of those to try one by one. But every A still becomes the same cipher letter, every T the same other letter, so the pattern of the language survives. Counting which letters appear most often in the ciphertext and matching them to the most common letters of the language, a method called **frequency analysis**, breaks it without trying keys at all.
 
-The block below runs all three ideas in this lesson's working folder. `classic.py` shifts a message by 3 and tries the first five shifts, as an attacker would. It builds the keyword alphabet for NORTHSTAR, encrypts two sentences and compares the four most common letters before and after. Finally it encrypts a message with a one-time pad, explained after the output. In the script, `str.maketrans` and `translate` swap letters by a table, `Counter(...).most_common(4)` counts letters and keeps the four most frequent, `secrets.token_bytes` asks the operating system for random bytes (Lesson 9.3 covers random generators), and `^` is XOR:
+The block below runs all three ideas in this lesson's working folder. `classic.py` shifts a message by 3 and tries the first five shifts, as an attacker would. It builds the keyword alphabet for NORTHSTAR, encrypts two sentences and compares the four most common letters before and after. Finally it encrypts a message with a one-time pad, explained after the output. In the script, `str.maketrans` and `translate` swap letters by a table, `Counter(...).most_common(4)` counts letters and keeps the four most frequent, `secrets.token_bytes` asks the operating system for random bytes ([Signatures, key exchange and randomness](lesson:signatures) covers random generators), and `^` is XOR:
 
 **Linux**
 
@@ -349,7 +349,7 @@ The picture shows the whole exchange the next two blocks run, with the file size
 
 ![Hybrid encryption in this lesson. Northstar makes a random session key, encrypts the 1,000-byte report with AES using that key (report.enc, 1,024 bytes), and encrypts only the 65-byte session key with the partner's RSA public key using OAEP (session.key.enc, 384 bytes). Both encrypted files cross the network. The partner decrypts the session key with the RSA private key, then decrypts the report with AES. RSA alone can't carry the report: a 3072-bit key with OAEP and SHA-1 takes at most 342 bytes.](assets/09-02-hybrid-encryption.svg)
 
-Northstar's side: make a random session secret, encrypt the report with it, then encrypt the secret for the partner. `-pass file:session.key` tells `openssl enc` to read a password from the first line of that file; that's why the secret is written as hex, because random binary could contain a newline byte and be cut short. `-pbkdf2` makes `openssl enc` turn that password into the actual AES key and IV with PBKDF2, a deliberately slow key-derivation function (OpenSSL 3.0 runs 10,000 iterations by default), mixed with a fresh random value called a salt, so the same password gives a different key every time. Lesson 9.3 covers salts and slow derivation. The last line shows each file's size in bytes:
+Northstar's side: make a random session secret, encrypt the report with it, then encrypt the secret for the partner. `-pass file:session.key` tells `openssl enc` to read a password from the first line of that file; that's why the secret is written as hex, because random binary could contain a newline byte and be cut short. `-pbkdf2` makes `openssl enc` turn that password into the actual AES key and IV with PBKDF2, a deliberately slow key-derivation function (OpenSSL 3.0 runs 10,000 iterations by default), mixed with a fresh random value called a salt, so the same password gives a different key every time. *Signatures, key exchange and randomness* covers salts and slow derivation. The last line shows each file's size in bytes:
 
 **Linux**
 
@@ -389,7 +389,7 @@ cmp report.bin report.out && echo identical
 identical
 ```
 
-On the partner's side, `-d` tells `openssl enc` to decrypt, and `cmp` compares two files byte by byte: it prints nothing and exits 0 when they're identical, so `&& echo identical` runs only then. Step by step: the private key unlocked the session secret (32 random bytes written as 64 hex characters, 65 bytes with the newline), and `openssl enc` turned that text into the AES key with PBKDF2. The slow asymmetric operation ran once, on 65 bytes; the fast symmetric cipher handled the bulk. Two questions remain that this lesson can't answer yet: how does Northstar know `partner.pub` really belongs to the partner (Lesson 9.4), and how does the partner know the file really came from Northstar (Lesson 9.3)?
+On the partner's side, `-d` tells `openssl enc` to decrypt, and `cmp` compares two files byte by byte: it prints nothing and exits 0 when they're identical, so `&& echo identical` runs only then. Step by step: the private key unlocked the session secret (32 random bytes written as 64 hex characters, 65 bytes with the newline), and `openssl enc` turned that text into the AES key with PBKDF2. The slow asymmetric operation ran once, on 65 bytes; the fast symmetric cipher handled the bulk. Two questions remain that this lesson can't answer yet: how does Northstar know `partner.pub` really belongs to the partner (*Certificates and PKI*), and how does the partner know the file really came from Northstar (*Signatures, key exchange and randomness*)?
 
 ### Check your understanding
 
@@ -456,7 +456,7 @@ ALERT:allow_ip..
 
 AEAD also accepts **associated data**: information that must not be altered but doesn't need to be secret, such as a message header saying who it's for. It's covered by the tag but sent in the clear.
 
-The two AEAD algorithms you'll see most are **AES-GCM** (AES in Galois/Counter Mode, NIST SP 800-38D) and ChaCha20-Poly1305 (RFC 8439). TLS 1.3 accepts only AEAD ciphers. Its standard, RFC 8446, lists AES-GCM (128- and 256-bit), ChaCha20-Poly1305 and two AES-CCM variants, and the first three are the ones you'll meet most; Lesson 9.5 covers TLS.
+The two AEAD algorithms you'll see most are **AES-GCM** (AES in Galois/Counter Mode, NIST SP 800-38D) and ChaCha20-Poly1305 (RFC 8439). TLS 1.3 accepts only AEAD ciphers. Its standard, RFC 8446, lists AES-GCM (128- and 256-bit), ChaCha20-Poly1305 and two AES-CCM variants, and the first three are the ones you'll meet most; *TLS* covers TLS.
 
 ### Worked example: AES-GCM rejecting tampering
 
@@ -479,7 +479,7 @@ If that line ends in `ModuleNotFoundError` instead, install the package. It need
 sudo apt install python3-cryptography
 ```
 
-What the script does: `AESGCM.generate_key(bit_length=256)` makes a random 256-bit key, and `os.urandom(12)` asks the operating system's secure random generator for 12 bytes (Lesson 9.3 covers random generators). `aes.encrypt(nonce, plaintext, header)` returns the ciphertext with the tag on the end. `aes.decrypt` checks the tag first; if it doesn't match, it raises the exception `InvalidTag` instead of returning anything, and the `try`/`except InvalidTag` lines catch that exception and print a message instead of crashing. The `for` loop runs the same test twice, once with one flipped ciphertext bit and once with a changed header. This block creates `gcm.py`:
+What the script does: `AESGCM.generate_key(bit_length=256)` makes a random 256-bit key, and `os.urandom(12)` asks the operating system's secure random generator for 12 bytes (*Signatures, key exchange and randomness* covers random generators). `aes.encrypt(nonce, plaintext, header)` returns the ciphertext with the tag on the end. `aes.decrypt` checks the tag first; if it doesn't match, it raises the exception `InvalidTag` instead of returning anything, and the `try`/`except InvalidTag` lines catch that exception and print a message instead of crashing. The `for` loop runs the same test twice, once with one flipped ciphertext bit and once with a changed header. This block creates `gcm.py`:
 
 **Linux**
 
@@ -606,7 +606,7 @@ How to get nonces right:
 
 **Encrypting bulk data with RSA.** RSA can't encrypt more than its key size and is slow. Encrypt data with a symmetric key and wrap that key with RSA: hybrid encryption.
 
-**Treating the key as safe because it's random.** A random key in a world-readable file, in a script, or on the command line is a leaked key. Keep keys in files only their owner can read (Lesson 9.6 covers key management). This lesson's `-K "$(cat aes.key)"` puts a key on the command line, where other users of the machine can see it in the process list; that's acceptable only for throwaway lab keys.
+**Treating the key as safe because it's random.** A random key in a world-readable file, in a script, or on the command line is a leaked key. Keep keys in files only their owner can read (*Managing keys and secrets* covers key management). This lesson's `-K "$(cat aes.key)"` puts a key on the command line, where other users of the machine can see it in the process list; that's acceptable only for throwaway lab keys.
 
 ## Try it
 
@@ -845,11 +845,11 @@ If it differs: reread "Worked example: hybrid encryption" and the paragraph afte
 
 **Part 7: CryptoHack's XOR challenges (optional, online)**
 
-**Purpose:** Part 5 recovered a message because one keystream was used twice, which comes down to XOR. CryptoHack's free Introduction course has three short XOR challenges that drill the same rules: XOR with the same value twice cancels out, and the order doesn't matter.
+Purpose: Part 5 recovered a message because one keystream was used twice, which comes down to XOR. CryptoHack's free Introduction course has three short XOR challenges that drill the same rules: XOR with the same value twice cancels out, and the order doesn't matter.
 
 **Before you do it:** CryptoHack says it is "free to play and browse"; submitting a flag needs a free account. Use `python3` in WSL2 Ubuntu. Each flag has the form `crypto{...}`. Don't post the flags anywhere: that spoils the challenges for others.
 
-**Do:**
+Do:
 
 1. Open `https://cryptohack.org/courses/intro/` and register or log in.
 2. **XOR Starter:** XOR each character of the string `label` with the integer 13 and submit the result as `crypto{...}`. In Python, `chr(ord(c) ^ 13)` does one character.
@@ -857,9 +857,9 @@ If it differs: reread "Worked example: hybrid encryption" and the paragraph afte
 4. **Favourite byte:** the flag was XORed with one unknown byte. Try all 256 values and keep the one whose result starts with `crypto{`.
 5. Write two sentences linking XOR Properties to Part 5: what played the part of the keys there?
 
-**Expected:** CryptoHack marks all three solved.
+Expected: CryptoHack marks all three solved.
 
-**If it differs:** if your result looks like random bytes, check that you decoded the hex first, as the challenges say: XORing the hex text itself gives nonsense.
+If it differs: if your result looks like random bytes, check that you decoded the hex first, as the challenges say: XORing the hex text itself gives nonsense.
 
 ## Summary
 
@@ -914,7 +914,7 @@ If it differs: reread "Worked example: hybrid encryption" and the paragraph afte
 - Part 5: the first run prints `b'vault code for jlee is 4417-22'` in full: with the same key and IV, XORing the two ciphertexts cancels the keystream. The second run prints garbage, because a fresh IV gave a different keystream.
 - Part 6: a good note says the file was encrypted with a fresh random symmetric key (the 65-byte `sess.key` turned into an AES key), and only that small secret was encrypted with the partner's RSA public key, giving 384 bytes. The RSA step is slow and ran once; AES handled the 3,893 bytes. RSA alone can't carry the file: with OAEP and SHA-1 a 3072-bit key takes at most 342 bytes, and `pkeyutl` refuses anything larger.
 
-**Part 7.** The flags are CryptoHack's to check. The link to Part 5: there, the reused keystream played the part of a key that appears twice. XORing the two ciphertexts cancelled it, leaving the two messages XORed together, just as `KEY2 ^ KEY1` combined with `KEY1` gives back `KEY2`. That's why a stream cipher's keystream, or GCM's nonce, must never be reused.
+**Part 7.** The flags are CryptoHack's to check. The link to Part 5: there, the reused keystream played the part of a key that appears twice. XORing the two ciphertexts canceled it, leaving the two messages XORed together, just as `KEY2 ^ KEY1` combined with `KEY1` gives back `KEY2`. That's why a stream cipher's keystream, or GCM's nonce, must never be reused.
 
 ## Sources and further reading
 

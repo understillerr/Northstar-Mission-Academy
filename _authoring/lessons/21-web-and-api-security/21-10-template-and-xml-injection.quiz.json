@@ -60,7 +60,7 @@
           "recover=True"
         ],
         "answer": 0,
-        "explanation": "lxml 6.2.1's default refused the external entity; the found code turned resolution back on."
+        "explanation": "The default in lxml 6.2.1 refused the external entity; the found code turned resolution back on."
       },
       {
         "type": "choice",
@@ -107,7 +107,7 @@
           "yaml.full_load"
         ],
         "answer": 0,
-        "explanation": "yaml.Loader is UnsafeLoader, and PyYAML says not to use FullLoader on untrusted data."
+        "explanation": "`yaml.Loader` is UnsafeLoader, and PyYAML says not to use FullLoader on untrusted data."
       },
       {
         "type": "choice",

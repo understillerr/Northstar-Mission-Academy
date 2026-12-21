@@ -283,52 +283,73 @@ This exercise takes about 30 minutes. Run it in your WSL2 terminal or another Li
 
 **Part 1: Three names, one file.**
 
-- Purpose: see for yourself that a name and a file are different things.
-- Do: run these one at a time: `mkdir -p ~/m2lab/files && cd ~/m2lab/files`, then `echo "quarterly numbers" > report.txt`, `ln report.txt copy.txt`, `ln -s report.txt link.txt` and `ls -li`. List each name, its inode number and its link count. Which names are the same file?
-- Expected: three entries. Two share one inode number and show a link count of 2. The third starts with `l`, has its own inode number and ends in `-> report.txt`.
-- If it differs: if `ln` complains that a name already exists, the folder isn't fresh. Run `rm report.txt copy.txt link.txt` and start the part again. If all three inode numbers differ, you typed `ln -s` twice; `copy.txt` must be made with plain `ln`. Run `pwd` and check that it prints the `m2lab/files` folder under your home folder.
+Purpose: see for yourself that a name and a file are different things.
+
+Do: run these one at a time: `mkdir -p ~/m2lab/files && cd ~/m2lab/files`, then `echo "quarterly numbers" > report.txt`, `ln report.txt copy.txt`, `ln -s report.txt link.txt` and `ls -li`. List each name, its inode number and its link count. Which names are the same file?
+
+Expected: three entries. Two share one inode number and show a link count of 2. The third starts with `l`, has its own inode number and ends in `-> report.txt`.
+
+If it differs: if `ln` complains that a name already exists, the folder isn't fresh. Run `rm report.txt copy.txt link.txt` and start the part again. If all three inode numbers differ, you typed `ln -s` twice; `copy.txt` must be made with plain `ln`. Run `pwd` and check that it prints the `m2lab/files` folder under your home folder.
 
 **Part 2: Backdate a file and write it up.**
 
-- Purpose: produce the mtime and ctime mismatch yourself, then record it the way [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6) taught.
-- Do: `touch -m -d "2024-06-01 08:00" report.txt`, then `stat -c '%n  mtime=%y  ctime=%z' report.txt`. Write one sentence an investigator could put in an evidence note about this file. Include both times and their time zone.
-- Expected: the mtime reads 2024-06-01 08:00:00 in your terminal's time zone. The ctime shows today's date and the moment you ran `touch`.
-- If it differs: if both times show today, `touch` didn't run. Read its error message and check the quotes around the date. A zone other than `+0000` is normal; it's your own.
+Purpose: produce the mtime and ctime mismatch yourself, then record it the way [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6) taught.
+
+Do: `touch -m -d "2024-06-01 08:00" report.txt`, then `stat -c '%n  mtime=%y  ctime=%z' report.txt`. Write one sentence an investigator could put in an evidence note about this file. Include both times and their time zone.
+
+Expected: the mtime reads 2024-06-01 08:00:00 in your terminal's time zone. The ctime shows today's date and the moment you ran `touch`.
+
+If it differs: if both times show today, `touch` didn't run. Read its error message and check the quotes around the date. A zone other than `+0000` is normal; it's your own.
 
 **Part 3: Delete a name.**
 
-- Purpose: see what "deleted" means for a hard link and for a symlink.
-- Do: `rm report.txt`, then `ls -li`, `cat copy.txt` and `cat link.txt`. Which `cat` works, and why?
-- Expected: `copy.txt` is still listed, now with a link count of 1. One `cat` prints the text and the other reports an error.
-- If it differs: if both `cat` commands fail, `copy.txt` was removed as well. Repeat parts 1 and 2, then this part.
+Purpose: see what "deleted" means for a hard link and for a symlink.
+
+Do: `rm report.txt`, then `ls -li`, `cat copy.txt` and `cat link.txt`. Which `cat` works, and why?
+
+Expected: `copy.txt` is still listed, now with a link count of 1. One `cat` prints the text and the other reports an error.
+
+If it differs: if both `cat` commands fail, `copy.txt` was removed as well. Repeat parts 1 and 2, then this part.
 
 **Part 4: A harmless mismatch.**
 
-- Purpose: test the competing hypothesis. An old mtime with a recent ctime doesn't always mean backdating.
-- Do: `cp -p copy.txt kept.txt` (`cp` copies a file; `-p` keeps the original's timestamps, permissions and owner), then `stat -c '%n  mtime=%y  ctime=%z  birth=%w' copy.txt kept.txt` (`%w` is the birth time). `kept.txt` is seconds old. What does each of its three times claim? Why did the ctime of `copy.txt` move in part 3, although you never touched that name?
-- Expected: both files show the 2024 mtime. For `kept.txt`, ctime and birth show the moment of the copy. For `copy.txt`, ctime shows the moment of part 3 and birth shows the moment of part 1.
-- If it differs: if `kept.txt` shows today's mtime, you left out `-p`. Run `rm kept.txt` and copy again. If birth shows `-`, your filesystem doesn't record birth times; answer from the other two.
+Purpose: test the competing hypothesis. An old mtime with a recent ctime doesn't always mean backdating.
+
+Do: `cp -p copy.txt kept.txt` (`cp` copies a file; `-p` keeps the original's timestamps, permissions and owner), then `stat -c '%n  mtime=%y  ctime=%z  birth=%w' copy.txt kept.txt` (`%w` is the birth time). `kept.txt` is seconds old. What does each of its three times claim? Why did the ctime of `copy.txt` move in part 3, although you never touched that name?
+
+Expected: both files show the 2024 mtime. For `kept.txt`, ctime and birth show the moment of the copy. For `copy.txt`, ctime shows the moment of part 3 and birth shows the moment of part 1.
+
+If it differs: if `kept.txt` shows today's mtime, you left out `-p`. Run `rm kept.txt` and copy again. If birth shows `-`, your filesystem doesn't record birth times; answer from the other two.
 
 **Part 5: Bring a dangling link back to life.**
 
-- Purpose: see that a symlink follows a name, not a file, which is how a link can end up opening something nobody intended.
-- Do: `echo "fake numbers" > report.txt`, then `cat link.txt` and `ls -li`. What does the link open now? Is the new `report.txt` the same file as `copy.txt`?
-- Expected: `cat link.txt` works again and prints the new text. In the listing, `report.txt` and `copy.txt` have different inode numbers, and each has a link count of 1.
-- If it differs: if `cat link.txt` still fails, check the spelling of `report.txt`; the link only works when a file with exactly that name exists in this folder.
+Purpose: see that a symlink follows a name, not a file, which is how a link can end up opening something nobody intended.
+
+Do: `echo "fake numbers" > report.txt`, then `cat link.txt` and `ls -li`. What does the link open now? Is the new `report.txt` the same file as `copy.txt`?
+
+Expected: `cat link.txt` works again and prints the new text. In the listing, `report.txt` and `copy.txt` have different inode numbers, and each has a link count of 1.
+
+If it differs: if `cat link.txt` still fails, check the spelling of `report.txt`; the link only works when a file with exactly that name exists in this folder.
 
 **Part 6: Map your own storage.**
 
-- Purpose: read `lsblk`, `df` and `findmnt` output on your own machine instead of the lesson's.
-- Do: `lsblk -i -o NAME,SIZE,RO,TYPE,MOUNTPOINTS`, then `df -h /`, then `findmnt / -o SOURCE,FSTYPE`. Name the device that holds `/`, its filesystem type and how full it is. Is any disk read-only?
-- Expected: on WSL2, output shaped like the worked example: whole disks, no partitions, an ext4 root. On a VM or a PC, a disk with numbered partitions under it.
-- If it differs: different names and sizes are normal. If you can't find the root, look for the row whose `MOUNTPOINTS` column shows `/` on a line by itself.
+Purpose: read `lsblk`, `df` and `findmnt` output on your own machine instead of the lesson's.
+
+Do: `lsblk -i -o NAME,SIZE,RO,TYPE,MOUNTPOINTS`, then `df -h /`, then `findmnt / -o SOURCE,FSTYPE`. Name the device that holds `/`, its filesystem type and how full it is. Is any disk read-only?
+
+Expected: on WSL2, output shaped like the worked example: whole disks, no partitions, an ext4 root. On a VM or a PC, a disk with numbered partitions under it.
+
+If it differs: different names and sizes are normal. If you can't find the root, look for the row whose `MOUNTPOINTS` column shows `/` on a line by itself.
 
 **Part 7: Audit the mount options.**
 
-- Purpose: check where this machine refuses to run programs, as you would when hardening it.
-- Do: `findmnt -rn -o TARGET,OPTIONS | grep -w noexec`. Here `-r` prints plain lines, `-n` drops the header, `|` hands the list to `grep`, and `grep -w noexec` keeps the lines that contain the whole word `noexec`. Is `/dev/shm` in the list? Name one world-writable location you'd consider adding `noexec` to.
-- Expected: several lines, one per mount, each with `noexec` among its options.
-- If it differs: no output at all means no mount on your machine has `noexec`. That's a finding, not a mistake; write it down.
+Purpose: check where this machine refuses to run programs, as you would when hardening it.
+
+Do: `findmnt -rn -o TARGET,OPTIONS | grep -w noexec`. Here `-r` prints plain lines, `-n` drops the header, `|` hands the list to `grep`, and `grep -w noexec` keeps the lines that contain the whole word `noexec`. Is `/dev/shm` in the list? Name one world-writable location you'd consider adding `noexec` to.
+
+Expected: several lines, one per mount, each with `noexec` among its options.
+
+If it differs: no output at all means no mount on your machine has `noexec`. That's a finding, not a mistake; write it down.
 
 ## Summary
 

@@ -98,7 +98,7 @@
      "Hangs forever waiting for the router to reply"
     ],
     "answer": 0,
-    "explanation": "ip route also shows no line starting with default. If the ping gets replies, the guest is not isolated; fix that before running anything."
+    "explanation": "The command `ip route` also shows no line starting with default. If the ping gets replies, the guest is not isolated; fix that before running anything."
    }
   ],
   "Setting up the lab safely": [
@@ -257,7 +257,7 @@
      "Bridged"
     ],
     "answer": 0,
-    "explanation": "It needs the internet and isn't running anything risky yet. Afterwards switch to host-only (or internal, if you say you'd set addresses yourself)."
+    "explanation": "It needs the internet and isn't running anything risky yet. Afterward switch to host-only (or internal, if you say you'd set addresses yourself)."
    },
    {
     "type": "choice",

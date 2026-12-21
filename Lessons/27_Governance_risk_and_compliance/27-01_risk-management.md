@@ -1,16 +1,16 @@
 # Lesson 27.1: Risk registers and treatment
 
-Module 27: Governance, risk and compliance · about 90 minutes · status: published · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 90 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
 In 2015 the U.S. Office of Personnel Management (OPM) announced two intrusions. Attackers had stolen personnel data for 4.2 million people and, as OPM announced on July 9, records including the Social Security numbers of 21.5 million people from its background investigation databases. Some records held background interview findings and fingerprints.
 
-None of the underlying weaknesses were a secret. OPM's Office of the Inspector General (OIG), the agency's independent auditor, reviews its security every year under the Federal Information Security Management Act (FISMA). Its FY 2007 audit reported a material weakness, the most serious grade of control problem an auditor reports, for the lack of IT security policies and procedures. In FY 2009 it widened the weakness to cover the lack of a centralized security management structure, and it reported this security governance weakness in every FISMA audit through FY 2013. Its FY 2014 audit, issued November 12, 2014, found 11 of OPM's 47 major systems (11 of the 21 due for reauthorization that year) operating without a current, valid security authorization (a senior official's formal approval to run a system at its known risk; Lesson 27.4 covers it) and recommended that the Director consider shutting down systems that did not have one. At a House hearing on June 16, 2015, the OIG's Assistant Inspector General for Audits testified that none of those systems had been shut down, and that none of the agency's 47 major applications required authentication with a PIV card, the smart-card credential federal employees carry. In September 2016 the House Oversight Committee's report listed among its key findings that OPM leadership failed to heed repeated recommendations from its Inspector General.
+None of the underlying weaknesses were a secret. OPM's Office of the Inspector General (OIG), the agency's independent auditor, reviews its security every year under the Federal Information Security Management Act (FISMA). Its FY 2007 audit reported a material weakness, the most serious grade of control problem an auditor reports, for the lack of IT security policies and procedures. In FY 2009 it widened the weakness to cover the lack of a centralized security management structure, and it reported this security governance weakness in every FISMA audit through FY 2013. Its FY 2014 audit, issued November 12, 2014, found 11 of OPM's 47 major systems (11 of the 21 due for reauthorization that year) operating without a current, valid security authorization (a senior official's formal approval to run a system at its known risk; [Security frameworks](27-04_security-frameworks.md) (Lesson 27.4) covers it) and recommended that the Director consider shutting down systems that did not have one. At a House hearing on June 16, 2015, the OIG's Assistant Inspector General for Audits testified that none of those systems had been shut down, and that none of the agency's 47 major applications required authentication with a PIV card, the smart-card credential federal employees carry. In September 2016 the House Oversight Committee's report listed among its key findings that OPM leadership failed to heed repeated recommendations from its Inspector General.
 
 The point is not that one recommendation would have stopped the attack; the reports do not say that. The point is that a finding written in an audit report is not a decision. Somebody has to own each risk, choose what to do about it, put a date on it and be asked again when the date comes. That is the job of the register this lesson builds.
 
-Northstar's board audit committee (FAKE) has asked for a post-incident risk review in the first quarter of 2027. pwalsh, the security lead, runs the register. This lesson builds the review as of February 15, 2027.
+Northstar's board audit committee (FAKE) has asked for a post-incident risk review in the first quarter of 2027. Pat Walsh (`pwalsh`), the security lead, runs the register. This lesson builds the review as of February 15, 2027.
 
 ## Before you start
 
@@ -40,7 +40,7 @@ Every risk, dollar figure, exception, person and record in the labs is made up a
 
 ### The problem
 
-After the November 2026 portal incident, Northstar's risks are spread across an incident report's corrective actions, emails, two audit notes and pwalsh's memory. The audit committee asks three questions: what are the biggest risks, who owns each one, and what is being done about it.
+After the November 2026 portal incident, Northstar's risks are spread across an incident report's corrective actions, emails, two audit notes and Pat's memory. The audit committee asks three questions: what are the biggest risks, who owns each one, and what is being done about it.
 
 ### The register
 
@@ -50,7 +50,7 @@ Write each risk as a cause and a consequence someone could act on. "Phishing" is
 
 ### Owners
 
-A **risk owner** is the person accountable for a risk: they decide how it is treated, answer for its status and have the authority, usually including budget, to act. IR 8286 Rev. 1 describes the risk owner as the party responsible and accountable for ensuring the risk is maintained, who may work with a risk manager who runs the day-to-day response. The owner is often not the person who operates the control. jdoe will run the new export approval step on the portal, but dana owns R-04, unapproved export of research data, because she decides what losing that data would cost and what is worth spending.
+A **risk owner** is the person accountable for a risk: they decide how it is treated, answer for its status and have the authority, usually including budget, to act. IR 8286 Rev. 1 describes the risk owner as the party responsible and accountable for ensuring the risk is maintained, who may work with a risk manager who runs the day-to-day response. The owner is often not the person who operates the control. Joe Doe (`jdoe`) will run the new export approval step on the portal, but Dana (`dana`) owns R-04, unapproved export of research data, because she decides what losing that data would cost and what is worth spending.
 
 A risk with no owner gets no decision, no budget and no review, whatever the spreadsheet says.
 
@@ -233,24 +233,24 @@ In the code, `Workbook()` starts an empty spreadsheet and `ws.append` adds one r
 
 ### The problem
 
-R-01, lookalike phishing of portal users, tops the register. pwalsh has four options and a board that will ask what each costs and what it buys.
+R-01, lookalike phishing of portal users, tops the register. Pat has four options and a board that will ask what each costs and what it buys.
 
 ### Four responses
 
 **Risk treatment** is choosing and carrying out a response to a risk so that what remains is within tolerance, or is formally accepted. IR 8286 Rev. 1 lists four responses for negative risks:
 
-- Accept: live with a risk that is within tolerance, and monitor it. A risk above tolerance can still be accepted, but only as the documented, time-limited risk acceptance from Lesson 13.1, by someone with authority.
+- Accept: live with a risk that is within tolerance, and monitor it. A risk above tolerance can still be accepted, but only as the documented, time-limited risk acceptance from [Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1), by someone with authority.
 - **Risk mitigation** is applying controls that lower a risk's likelihood, its impact or both, until it is within tolerance.
 - **Risk transfer** is shifting part of a risk's consequences to another party, usually by contract or insurance. **Cyber insurance** is the common example: a policy that pays some costs of a covered cyber event, such as forensics, notification or legal costs, above a deductible and up to a limit. IR 8286 Rev. 1 is blunt about the limit of transfer: some financial consequences can move, but others, like the loss of customer trust, cannot.
 - **Risk avoidance** is stopping the activity that creates the risk. It is often the cleanest response on paper; IR 8286 Rev. 1 reminds you to count the cost of the lost opportunity.
 
 ### Putting money on it
 
-Boards compare options in money. **Annualized loss expectancy (ALE)** is the expected loss from a risk over a year: the loss per event, called single loss expectancy, times the number of events expected per year. NIST IR 8286A Rev. 1 uses both terms. A single ALE number hides how unsure the inputs are, which is the false precision Lesson 1.1 warned about. So estimate each input as a range: low, likely and high. IR 8286A Rev. 1 covers three-point estimation and Monte Carlo simulation for this. A Monte Carlo simulation draws one possible year many times from those ranges (here from a triangular distribution: most often near likely, never below low or above high) and reports how the results spread. You read that spread as percentiles, from [Baselines, anomalies and measurement](../15_Detection_engineering/15-02_baselines.md) (Lesson 15.2): sort the simulated years from cheapest to costliest and read off a position. P10 is one tenth of the way up, so nine years in ten cost more; P50 is the middle year; P90 is a bad year that only one year in ten is worse than. With 20,000 simulated years, P90 is the year in place 18,000. A P10 of 0 means more than one year in ten had no event at all.
+Boards compare options in money. **Annualized loss expectancy (ALE)** is the expected loss from a risk over a year: the loss per event, called single loss expectancy, times the number of events expected per year. NIST IR 8286A Rev. 1 uses both terms. A single ALE number hides how unsure the inputs are, which is the false precision [What security protects](../01_Security_orientation/01-01_cia-and-risk.md) (Lesson 1.1) warned about. So estimate each input as a range: low, likely and high. IR 8286A Rev. 1 covers three-point estimation and Monte Carlo simulation for this. A Monte Carlo simulation draws one possible year many times from those ranges (here from a triangular distribution: most often near likely, never below low or above high) and reports how the results spread. You read that spread as percentiles, from [Baselines, anomalies and measurement](../15_Detection_engineering/15-02_baselines.md) (Lesson 15.2): sort the simulated years from cheapest to costliest and read off a position. P10 is one tenth of the way up, so nine years in ten cost more; P50 is the middle year; P90 is a bad year that only one year in ten is worse than. With 20,000 simulated years, P90 is the year in place 18,000. A P10 of 0 means more than one year in ten had no event at all.
 
 ### Worked example: four options for R-01
 
-pwalsh and dana estimated R-01's frequency and loss per event under each option. Mitigation is R-01's planned response from the register, phishing-resistant MFA for every portal user. Transfer is a cyber insurance policy. In this FAKE model, 60 percent of each loss is insurable (the rest, such as delayed research, is not); the policy pays that insurable part minus a $50,000 deductible for each event, up to $1,000,000 a year. On a likely $150,000 event it pays $40,000 (60 percent is $90,000, minus $50,000) and Northstar keeps $110,000. Avoidance closes the portal to external partners.
+Pat and Dana estimated R-01's frequency and loss per event under each option. Mitigation is R-01's planned response from the register, phishing-resistant MFA for every portal user. Transfer is a cyber insurance policy. In this FAKE model, 60 percent of each loss is insurable (the rest, such as delayed research, is not); the policy pays that insurable part minus a $50,000 deductible for each event, up to $1,000,000 a year. On a likely $150,000 event it pays $40,000 (60 percent is $90,000, minus $50,000) and Northstar keeps $110,000. Avoidance closes the portal to external partners.
 
 **Linux**
 
@@ -346,9 +346,9 @@ not in the numbers:
   avoid     cost is lost grant work if external partners lose portal access (dana's estimate)
 ```
 
-The three-point ALE for accepting runs from $20,000 to $1,800,000. The high end multiplies the worst frequency by the worst loss, a year that almost never happens; the simulation's bad year (P90) is $915,000. Accepting costs nothing up front and leaves a middle year of $317,000, more than the likely-times-likely $150,000, because both ranges stretch much further above "likely" than below it: the frequency range averages 1.5 events a year, not 1, and the loss range averages about $263,000 per event, not $150,000, so a typical simulated year lands above likely-times-likely. Mitigation costs $22,000; in most simulated years there is no event, so its P50 loss is 0, and its bad year is $120,000. Insurance lowers the middle year to $189,000 but leaves $203,000 in total, because most of each loss stays with Northstar. Avoidance costs $180,000 a year in lost grant work; that is dana's single estimate, so the model shows it as certain when it is not. The numbers point to mitigation, and the "not in the numbers" lines are part of the answer: mitigation works only if the controls actually operate, which is what [Policies and controls](27-02_policies.md) (Lesson 27.2) tests. The register should lower R-01's residual score when that is proven, not when the purchase order is signed. Results are rounded to the nearest $1,000 because guessed inputs do not deserve more digits.
+The three-point ALE for accepting runs from $20,000 to $1,800,000. The high end multiplies the worst frequency by the worst loss, a year that almost never happens; the simulation's bad year (P90) is $915,000. Accepting costs nothing up front and leaves a middle year of $317,000, more than the likely-times-likely $150,000, because both ranges stretch much further above "likely" than below it: the frequency range averages 1.5 events a year, not 1, and the loss range averages about $263,000 per event, not $150,000, so a typical simulated year lands above likely-times-likely. Mitigation costs $22,000; in most simulated years there is no event, so its P50 loss is 0, and its bad year is $120,000. Insurance lowers the middle year to $189,000 but leaves $203,000 in total, because most of each loss stays with Northstar. Avoidance costs $180,000 a year in lost grant work; that is Dana's single estimate, so the model shows it as certain when it is not. The numbers point to mitigation, and the "not in the numbers" lines are part of the answer: mitigation works only if the controls actually operate, which is what [Policies and controls](27-02_policies.md) (Lesson 27.2) tests. The register should lower R-01's residual score when that is proven, not when the purchase order is signed. Results are rounded to the nearest $1,000 because guessed inputs do not deserve more digits.
 
-How `treatment.py` builds a year: `random.Random(cfg['seed'])` makes a random number generator that gives the same sequence every time it starts from the same seed, which is why your numbers match the captured ones. Every option starts from the same seed, so the options are compared on the same run of luck. `rng.triangular(lo, hi, mid)` draws one value from a triangular distribution, with the chance falling off in straight lines from likely towards low and high (Python's argument order is low, high, then the most likely value). Each simulated year draws an event rate from the frequency range; `poisson()` turns that rate into a whole number of events (a Poisson count: a rate of 1.5 gives 0, 1, 2 or more events, 1.5 on average); and each event draws its own loss from the loss range. The 20,000 yearly totals are sorted, and P10, P50 and P90 are the values at positions 2,000, 10,000 and 18,000 of the sorted list, counting from 0. Real tools often use a PERT (beta) distribution or a lognormal loss instead of a triangle; IR 8286A Rev. 1 shows both the triangular and the weighted beta average.
+How `treatment.py` builds a year: `random.Random(cfg['seed'])` makes a random number generator that gives the same sequence every time it starts from the same seed, which is why your numbers match the captured ones. Every option starts from the same seed, so the options are compared on the same run of luck. `rng.triangular(lo, hi, mid)` draws one value from a triangular distribution, with the chance falling off in straight lines from likely toward low and high (Python's argument order is low, high, then the most likely value). Each simulated year draws an event rate from the frequency range; `poisson()` turns that rate into a whole number of events (a Poisson count: a rate of 1.5 gives 0, 1, 2 or more events, 1.5 on average); and each event draws its own loss from the loss range. The 20,000 yearly totals are sorted, and P10, P50 and P90 are the values at positions 2,000, 10,000 and 18,000 of the sorted list, counting from 0. Real tools often use a PERT (beta) distribution or a lognormal loss instead of a triangle; IR 8286A Rev. 1 shows both the triangular and the weighted beta average.
 
 The picture sets the four options from the worked example side by side: what each costs a year, its ranged loss, and what the numbers leave out.
 
@@ -367,7 +367,7 @@ Some rules cannot be met on time. A lab instrument PC cannot run MFA; hardware k
 
 ### Policy exceptions
 
-A **policy exception** is an approved, time-limited permission to not meet a specific policy or standard requirement for a named asset, with a reason, an owner, compensating controls and an expiry date. The vulnerability exception from Lesson 18.5 is the same idea applied to one finding. Every exception is a risk acceptance in disguise, so it should point to a register entry with an owner. Northstar's FAKE rules: the approver is not the requester, a compensating control is named, an expiry date is set at most 180 days after approval, and the linked risk has an owner.
+A **policy exception** is an approved, time-limited permission to not meet a specific policy or standard requirement for a named asset, with a reason, an owner, compensating controls and an expiry date. The vulnerability exception from [Exceptions, retesting and closure](../18_Vulnerability_management/18-05_remediation-closure.md) (Lesson 18.5) is the same idea applied to one finding. Every exception is a risk acceptance in disguise, so it should point to a register entry with an owner. Northstar's FAKE rules: the approver is not the requester, a compensating control is named, an expiry date is set at most 180 days after approval, and the linked risk has an owner.
 
 ### Worked example: check the exceptions
 
@@ -457,7 +457,7 @@ PE-2027-01 R-01 portal01 admin account EXPIRING expires 2027-02-20 (in 5 days)
 VALID=1 EXPIRING=1 EXPIRED=1 INVALID=2
 ```
 
-One exception is clean: the instrument PC's isolation stands in for MFA until March 31. svc-backup2's password-rotation exception expired 15 days ago and the account still runs, so it is now an unapproved deviation, a finding for jdoe and pwalsh. PE-2026-11 was approved by the person who asked for it and names no compensating control. PE-2026-12 never expires and points at R-03, which has no owner. PE-2027-01, the SMS codes for portal admins, ends in 5 days: someone must renew it as a new decision or the keys must arrive.
+One exception is clean: the instrument PC's isolation stands in for MFA until March 31. svc-backup2's password-rotation exception expired 15 days ago and the account still runs, so it is now an unapproved deviation, a finding for Joe and Pat. PE-2026-11 was approved by the person who asked for it and names no compensating control. PE-2026-12 never expires and points at R-03, which has no owner. PE-2027-01, the SMS codes for portal admins, ends in 5 days: someone must renew it as a new decision or the keys must arrive.
 
 In `exceptions.py`, subtracting one date from another gives a `timedelta`, and its `.days` is the whole number of days between them: March 31 minus February 15 is 44. A negative number of days left means the date has passed, and the script prints it as days ago. An exception with any problem is INVALID whatever its dates say, which is why PE-2026-11 shows INVALID with 13 days left.
 
@@ -465,9 +465,9 @@ In `exceptions.py`, subtracting one date from another gives a `timedelta`, and i
 
 The register says R-04 and R-06 have a residual impact of 3 and 5. Where did those numbers come from? A **business impact analysis (BIA)** is a structured estimate, made with the people who run a process, of what losing an asset or process would cost the organization: for how long it can be down, and what loss of availability, integrity or confidentiality would mean in money, mission and reputation. NIST IR 8286D (updated February 2025) notes that BIA was historically used for availability requirements and can be extended to the potential impacts of any type of loss, including confidentiality and integrity. A BIA gives the register's impact column a basis instead of a guess.
 
-### Worked example: dana's research data
+### Worked example: Dana's research data
 
-dana owns lims-samples and arctic-seq, the two systems with logged exports in November (9,930 and 48,211 rows). `bia.py` turns her FAKE ranges into ratings on a FAKE Northstar dollar scale, compares them with the register and writes the statement she can take to the board.
+Dana owns lims-samples and arctic-seq, the two systems with logged exports in November (9,930 and 48,211 rows). `bia.py` turns her FAKE ranges into ratings on a FAKE Northstar dollar scale, compares them with the register and writes the statement she can take to the board.
 
 **Linux**
 
@@ -554,7 +554,7 @@ arctic-seq (the ARC-27 sequencing analysis), owner dana, tolerable outage 10 day
   notification duty applies is a question for rmorales.
 ```
 
-The BIA caught an error. R-04's residual impact was lowered to 3 because of the new export approval step. An approval step makes an unapproved export less likely; it does not make a disclosure of lims-samples cheaper. dana's likely disclosure cost of $120,000 rates 4, so R-04's residual impact should be 4, not 3, and its residual score 12 (residual likelihood 3 times 4). The statement also ends where a security team's job ends: whether any notification duty applies is a question for rmorales, Northstar's counsel. This lesson is not legal advice.
+The BIA caught an error. R-04's residual impact was lowered to 3 because of the new export approval step. An approval step makes an unapproved export less likely; it does not make a disclosure of lims-samples cheaper. Dana's likely disclosure cost of $120,000 rates 4, so R-04's residual impact should be 4, not 3, and its residual score 12 (residual likelihood 3 times 4). The statement also ends where a security team's job ends: whether any notification duty applies is a question for Rosa Morales (`rmorales`), Northstar's counsel. This lesson is not legal advice.
 
 In `bia.py`, `next(r for floor, r in b['scale'] if x >= floor)` walks the scale from the top and returns the rating of the first floor the value reaches: $120,000 passes $100,000 first, so it rates 4. The check calls the register consistent when its rating is at least the BIA's, and asks for review only when the register rates a loss lower than the data owner does.
 
@@ -750,7 +750,7 @@ python3 evidence.py
 }
 ```
 
-The printed view replaces the run time, the account that ran it and the .xlsx file hash with `<set at run time>`; the file itself holds the real values. The CSV hash is stable and matches the earlier `sha256sum`. pwalsh's sign-off time is FAKE scenario time. R-03 appears as the record's own exception: the review cannot fully cover a risk nobody owns. `evidence.py` reads files the earlier blocks wrote (`register-scored-FAKE.csv`, `register-FAKE.xlsx` and `exceptions-result.json`), so run those first; a missing one stops it with a `FileNotFoundError` traceback. `exceptions-result.json` holds the counts from the last exception check you ran, so rerun the February 15 check before this block if you have run it for another date.
+The printed view replaces the run time, the account that ran it and the .xlsx file hash with `<set at run time>`; the file itself holds the real values. The CSV hash is stable and matches the earlier `sha256sum`. Pat's sign-off time is FAKE scenario time. R-03 appears as the record's own exception: the review cannot fully cover a risk nobody owns. `evidence.py` reads files the earlier blocks wrote (`register-scored-FAKE.csv`, `register-FAKE.xlsx` and `exceptions-result.json`), so run those first; a missing one stops it with a `FileNotFoundError` traceback. `exceptions-result.json` holds the counts from the last exception check you ran, so rerun the February 15 check before this block if you have run it for another date.
 
 ### Check your understanding
 
@@ -895,9 +895,9 @@ If it differs: the block rewrites the vendor file on every run (`cat >`, not `>>
 
 **Part 4: Renew or refuse the portal admin exception**
 
-Purpose: practise the approver's decision and write it down. PE-2027-01 (SMS codes for portal admins) ends on February 20, and the hardware keys have not arrived.
+Purpose: practice the approver's decision and write it down. PE-2027-01 (SMS codes for portal admins) ends on February 20, and the hardware keys have not arrived.
 
-Do: as pwalsh on February 15, write three or four sentences that renew or refuse PE-2027-01. Say: approve or deny, and why; the compensating control, and whether it really covers the risk; the new expiry date (at most 180 days after the new approval) and what must happen by then; and the register entry it links to, with its owner. Then check a renewal against Northstar's rules. The block works in a `try-it` subfolder, so the worked example's files, including `exceptions-result.json`, stay as they are. It copies the exception file to a labeled copy, appends one renewal row (PE-2027-02: requested by jdoe, approved by pwalsh on February 16, the same compensating control, expiring April 30, 2027) and checks the copy as of February 21, the day after the old exception ends.
+Do: as `pwalsh` on February 15, write three or four sentences that renew or refuse PE-2027-01. Say: approve or deny, and why; the compensating control, and whether it really covers the risk; the new expiry date (at most 180 days after the new approval) and what must happen by then; and the register entry it links to, with its owner. Then check a renewal against Northstar's rules. The block works in a `try-it` subfolder, so the worked example's files, including `exceptions-result.json`, stay as they are. It copies the exception file to a labeled copy, appends one renewal row (PE-2027-02: requested by Joe, approved by Pat on February 16, the same compensating control, expiring April 30, 2027) and checks the copy as of February 21, the day after the old exception ends.
 
 **Linux**
 
@@ -941,13 +941,13 @@ If it differs: the block starts from a fresh copy on every run (`cp`, then one `
 
 **Part 5: One paragraph for the audit committee**
 
-Purpose: turn dana's BIA and the tolerance line into a statement the board can act on.
+Purpose: turn Dana's BIA and the tolerance line into a statement the board can act on.
 
-Do: no command. Using the lims-samples lines of the BIA output and the register, write three sentences about R-04 for the audit committee: its corrected residual score against the research-data tolerance, the likely and high disclosure cost from dana's estimates, and the decision you need and from whom. Do not say whether any law applies; say who answers that.
+Do: no command. Using the lims-samples lines of the BIA output and the register, write three sentences about R-04 for the audit committee: its corrected residual score against the research-data tolerance, the likely and high disclosure cost from Dana's estimates, and the decision you need and from whom. Do not say whether any law applies; say who answers that.
 
 Expected: three sentences a board member could act on without the spreadsheet, with every number traceable to an output in this lesson.
 
-If it differs: if you can't find a number, rerun the worked example "dana's research data" and read its lims-samples lines.
+If it differs: if you can't find a number, rerun the worked example "Dana's research data" and read its lims-samples lines.
 
 ## Summary
 
@@ -978,19 +978,19 @@ If it differs: if you can't find a number, rerun the worked example "dana's rese
 ## Check your answers
 
 1. **Nobody owns it.** R-01 has an owner and a planned response, so it is moving. R-03 has neither, so nothing will change its score, and its review is already overdue. Naming an owner lets that person choose the response, cost it and set the next review.
-2. **No, it says R-04 is above the line.** Above tolerance means action or a decision is required. dana, as risk owner, chooses more mitigation or asks someone with authority for a documented risk acceptance with an end date.
+2. **No, it says R-04 is above the line.** Above tolerance means action or a decision is required. Dana, as risk owner, chooses more mitigation or asks someone with authority for a documented risk acceptance with an end date.
 3. **The extremes rarely happen together.** The three-point high multiplies the worst frequency by the worst loss in every event. The simulation mixes values across many years, so its P90 is a realistic bad year. Show the board the P50 and P90, with the inputs and the word "estimate."
 4. **Only the insurable part above the deductible is paid.** In this model the policy pays 60 percent of each loss minus a $50,000 deductible per event, so on a likely $150,000 event it pays $40,000 and Northstar keeps $110,000. The uninsurable 40 percent and the deductible stay with Northstar: delayed research and partner trust have no claim form.
-5. **It expired on January 31.** After expiry, nothing approves the deviation, so it is a finding. Either rotate the password and restrict the account, or make a new, dated exception decision with pwalsh's approval.
-6. **Likelihood and impact.** The approval step lowers the chance of an unapproved export, not the cost of a disclosure. The board should see 4 for impact, backed by dana's BIA, which puts R-04's residual score at 12.
+5. **It expired on January 31.** After expiry, nothing approves the deviation, so it is a finding. Either rotate the password and restrict the account, or make a new, dated exception decision with Pat's approval.
+6. **Likelihood and impact.** The approval step lowers the chance of an unapproved export, not the cost of a disclosure. The board should see 4 for impact, backed by Dana's BIA, which puts R-04's residual score at 12.
 
 **Try it answers.**
 
 1. The run printed `PE-2027-01 R-01 portal01 admin account EXPIRED  expired 2027-02-20 (9 days ago)` and `VALID=1 EXPIRING=0 EXPIRED=2 INVALID=2`. **The portal admin accounts have run on SMS codes without approval for nine days.** PE-2026-11 has also passed its date, but it was never valid. The fix is a renewal decision or the hardware keys, recorded before the date, not after.
 2. The run printed `transfer      9,000` with `0 / 283,000 / 778,000` and a P50 total of `292,000`, against `317,000` for accepting. **No: it is cheaper, but it buys much less.** An event reaches this policy only when its loss passes $250,000 (60 percent of $250,000 is the $150,000 deductible), and a little over half of the losses in the $40,000 to $600,000 range stay below that. The $14,000 policy left a P50 total of $203,000, so $5,000 more premium takes about $89,000 off the middle year.
 3. The run printed `1   R-11  third-party -       12  12    0 -         2027-02-14 NO-OWNER NO-RESPONSE REVIEW-OVERDUE` and `ABOVE-TOLERANCE  0`. **R-11, the shared vendor support account, has no owner, no response and a passed review date.** Its score of 12 is at the third-party line, not above it, but tolerance does not make ownership optional: an unowned risk at the limit today has no one watching it tomorrow.
-4. Sample decision: **renewed as a new, shorter decision, not extended.** "I approve PE-2027-02 for the portal01 admin accounts until April 30, 2027. SMS codes are not phishing-resistant, so the real protection is that admin logins come only from the IT VLAN. It links to R-01, owned by pwalsh, whose residual score of 16 stays above tolerance until the hardware keys are in use. If the keys are not in use by April 30, the exception ends and the decision goes to the audit committee." Refusing is also sound if you say what replaces it, such as stopping admin logins from outside the IT VLAN entirely. Compare the PE-2027-02 line in the output with your decision: the tool checks the approver, the compensating control, the 180-day limit and the linked risk's owner, and nothing about whether SMS codes are adequate.
-5. Sample: "R-04, research data exported without approval, is rated 12 after dana's impact review, above the board's tolerance of 8 for research data. dana estimates a disclosure from lims-samples would likely cost $120,000 and could cost $300,000. As risk owner she asks the committee to choose between funding more mitigation and a documented, time-limited acceptance; whether any notification duty would apply is a question for rmorales, Northstar's counsel."
+4. Sample decision: **renewed as a new, shorter decision, not extended.** "I approve PE-2027-02 for the portal01 admin accounts until April 30, 2027. SMS codes are not phishing-resistant, so the real protection is that admin logins come only from the IT VLAN. It links to R-01, owned by Pat, whose residual score of 16 stays above tolerance until the hardware keys are in use. If the keys are not in use by April 30, the exception ends and the decision goes to the audit committee." Refusing is also sound if you say what replaces it, such as stopping admin logins from outside the IT VLAN entirely. Compare the PE-2027-02 line in the output with your decision: the tool checks the approver, the compensating control, the 180-day limit and the linked risk's owner, and nothing about whether SMS codes are adequate.
+5. Sample: "R-04, research data exported without approval, is rated 12 after Dana's impact review, above the board's tolerance of 8 for research data. Dana estimates a disclosure from lims-samples would likely cost $120,000 and could cost $300,000. As risk owner she asks the committee to choose between funding more mitigation and a documented, time-limited acceptance; whether any notification duty would apply is a question for Rosa, Northstar's counsel."
 
 ## Sources and further reading
 

@@ -42,7 +42,7 @@ Every Northstar control, mapping, vendor, certificate and report in this lesson 
 
 ### The problem
 
-pwalsh's honest first answer to the committee is "a bit of everything". The incident response plan uses CSF 2.0 language, the IT team cites SP 800-53 control IDs, a research partner asked about ISO 27001, and nobody has written down how those fit together. Before mapping anything, you need the vocabulary.
+Pat Walsh's (`pwalsh`) honest first answer to the committee is "a bit of everything". The incident response plan uses CSF 2.0 language, the IT team cites SP 800-53 control IDs, a research partner asked about ISO 27001, and nobody has written down how those fit together. Before mapping anything, you need the vocabulary.
 
 ### Frameworks, catalogs and baselines
 
@@ -491,11 +491,11 @@ How `place.py` fills the blanks: it splits the `parameters` column on `|` into a
 
 ### The problem
 
-dana's research partners ask whether Northstar is "ISO 27001", and the cyber insurer's renewal form asks about CIS Controls. jlee does not want three security programs. They want one set of Northstar controls, mapped to each framework that someone asks about.
+Dana's (`dana`) research partners ask whether Northstar is "ISO 27001", and the cyber insurer's renewal form asks about CIS Controls. Jordan Lee (`jlee`) does not want three security programs. They want one set of Northstar controls, mapped to each framework that someone asks about.
 
 ### CIS Controls
 
-The CIS Critical Security Controls, version 8.1, are a prioritized set of safeguards from the Center for Internet Security: 153 Safeguards grouped under numbered Controls, such as Control 6, Access Control Management, with Safeguard 6.5, Require MFA for Administrative Access. CIS sorts Safeguards into Implementation Groups based on an enterprise's risk profile and resources; There are three, IG1 to IG3: IG1 is what CIS calls essential cyber hygiene, the set every enterprise should apply, IG2 builds on IG1, and IG3 includes all the Safeguards. Version 8.1 realigned its mappings to CSF 2.0 and added the Govern function. Do not confuse them with the CIS Benchmarks from Lesson 7.7: a Benchmark is a configuration guide for one product, while the Controls describe what a security program should do.
+The CIS Critical Security Controls, version 8.1, are a prioritized set of safeguards from the Center for Internet Security: 153 Safeguards grouped under numbered Controls, such as Control 6, Access Control Management, with Safeguard 6.5, Require MFA for Administrative Access. CIS sorts Safeguards into Implementation Groups based on an enterprise's risk profile and resources; There are three, IG1 to IG3: IG1 is what CIS calls essential cyber hygiene, the set every enterprise should apply, IG2 builds on IG1, and IG3 includes all the Safeguards. Version 8.1 realigned its mappings to CSF 2.0 and added the Govern function. Do not confuse them with the CIS Benchmarks from [Baselines, updates and server roles](lesson:windows-baselines): a Benchmark is a configuration guide for one product, while the Controls describe what a security program should do.
 
 ### ISO/IEC 27001 and 27002
 
@@ -645,14 +645,14 @@ The picture draws the worked example's crosswalk: each Northstar control, the fr
 
 ### The problem
 
-Northstar's portal runs at a hosting provider, and lims-samples lives in a SaaS LIMS (both FAKE). The hosting provider sent an ISO certificate, the LIMS vendor sent a SOC 2 report and a filled-in questionnaire, and jlee scored Northstar against CIS IG1 themselves. The committee wants to know which of these it can rely on.
+Northstar's portal runs at a hosting provider, and lims-samples lives in a SaaS LIMS (both FAKE). The hosting provider sent an ISO certificate, the LIMS vendor sent a SOC 2 report and a filled-in questionnaire, and Jordan scored Northstar against CIS IG1 themselves. The committee wants to know which of these it can rely on.
 
 ### What each kind of proof says
 
 Each kind of assurance answers a different question, so check four things every time: who tested, against what, for which scope, and for which period.
 
 - ISO/IEC 27001 certification: an accredited certification body audits the management system and issues a certificate with a scope and a validity period. ISO itself says it is "not involved in certification" and does not issue certificates. A certificate says the ISMS for that scope conformed when audited. It does not report how any one control performed.
-- SOC 2 report: an examination by a CPA of controls at a service organization relevant to security, availability, processing integrity, confidentiality or privacy, as Lesson 27.3 covers. A Type 2 report covers a period and describes the tests and any exceptions found.
+- SOC 2 report: an examination by a CPA of controls at a service organization relevant to security, availability, processing integrity, confidentiality or privacy, as [Vendors and contracts](lesson:vendor-risk) covers. A Type 2 report covers a period and describes the tests and any exceptions found.
 - A **self-assessment** is an organization's own evaluation of its controls against a framework, with nobody independent checking it. It is useful for finding gaps, and it is a claim, not proof.
 - An **authorization to operate (ATO)** is an official management decision by a senior federal official to let an information system operate and to explicitly accept the risk, based on an agreed set of security and privacy controls. It is one agency's risk acceptance for one system, not a grade.
 
@@ -663,7 +663,7 @@ Some markets add their own requirements on top of frameworks. Two US federal exa
 - FedRAMP covers cloud services used by federal agencies. Under its Consolidated Rules for 2026, effective July 4, 2026, FedRAMP renamed "FedRAMP authorization" to "FedRAMP Certification" so that it is not confused with an agency's ATO, which it is not. FedRAMP stops accepting new Rev5 certifications on June 11, 2027 and is moving providers to its 20x process.
 - CMMC covers defense contractors under 32 CFR part 170, which defines Level 1 and Level 2 self-assessments and a Level 2 certification assessment. Level 2 is based on the 110 requirements of NIST SP 800-171 Revision 2. The Department of Defense CIO's CMMC page says implementation began on November 10, 2025, that Phase 2 was suspended on July 13, 2026, and that the program is paused in Phase 1, where it may require self-assessments only.
 
-Whether any sector rule binds Northstar depends on its contracts, which is a question for rmorales, not for a script.
+Whether any sector rule binds Northstar depends on its contracts, which is a question for Rosa Morales (`rmorales`), not for a script.
 
 ### Worked example: read the assurance documents
 
@@ -872,7 +872,7 @@ A-04 CIS Controls v8.1 IG1 self-assessment by jlee | Northstar (FAKE)
 }
 ```
 
-The hosting certificate is valid but covers data center operations at one site, not the managed hosting Northstar buys, so it answers a different question. The SOC 2 report covers the right platform and tested controls, with two exceptions to read, but its period ended 138 days before the review. Both questionnaires are claims. The evidence record uses FAKE scenario times and people, so the printed view is the same on every run; the two output hashes are of the deterministic report files. CIS 11.5 is a gap with no exception, so it goes on jdoe's work list as a finding.
+The hosting certificate is valid but covers data center operations at one site, not the managed hosting Northstar buys, so it answers a different question. The SOC 2 report covers the right platform and tested controls, with two exceptions to read, but its period ended 138 days before the review. Both questionnaires are claims. The evidence record uses FAKE scenario times and people, so the printed view is the same on every run; the two output hashes are of the deterministic report files. CIS 11.5 is a gap with no exception, so it goes on Joe Doe's (`jdoe`) work list as a finding.
 
 How `assure.py` decides: `dt.date.fromisoformat` turns a string such as `2026-09-30` into a date, and subtracting two dates gives a `timedelta`, whose `.days` is the number of days between them: from September 30, 2026 to February 15, 2027 is 31 + 30 + 31 + 31 + 15 = 138. A certificate counts as valid when its end date is on or after the as-of date, so one that ends on February 15, 2027 still reads valid that day and EXPIRED the next. Two rules are the script's own choices, not audit rules. It asks what changed only when a period ended more than 90 days before; a real reviewer asks about any gap between the end of the period and the day Northstar relies on the report, usually with a letter from the vendor's management covering that gap. And its 'proves' line for an attestation report assumes a Type 2: a Type 1 report covers the design of controls as of one date and gives no opinion on how they operated over a period, so check the type before you read that line.
 
@@ -901,7 +901,7 @@ This exercise takes about 25 minutes. Every part runs in `~/m27lab/frameworks`, 
 
 **Part 1: Read two catalog entries**
 
-Purpose: practise reading an SP 800-53 entry: base control or enhancement, baselines and parameters.
+Purpose: practice reading an SP 800-53 entry: base control or enhancement, baselines and parameters.
 
 Do: look up AU-6, which NS-04 implements, and SA-15(13), another Release 5.2.0 addition.
 
@@ -1031,7 +1031,7 @@ If it differs: `assure.py` always writes `assurance-report.txt`, so this run rep
 
 **Part 4: Check the evidence record against the files**
 
-Purpose: practise what makes an evidence record checkable. The hashes in `EV-274-01.json` let anyone confirm that the report files in front of them are the ones that were reviewed.
+Purpose: practice what makes an evidence record checkable. The hashes in `EV-274-01.json` let anyone confirm that the report files in front of them are the ones that were reviewed.
 
 Do: run this after Parts 2 and 3. The block writes `checkhash.py`, which recomputes the SHA-256 of each file the record lists and compares it with the recorded value.
 
@@ -1065,13 +1065,13 @@ crosswalk-report.txt   recorded c315e08c8966428a  now 92c45941815e54c3  DIFFEREN
 assurance-report.txt   recorded 39590f456ad0f76e  now d605c526bd9a6fd4  DIFFERENT
 ```
 
-Expected: one line per file in the record, with the first 16 hex characters of the recorded hash and of the current one, and a last word, MATCH or DIFFERENT. Which files changed since jlee made the record, and which earlier part changed each one?
+Expected: one line per file in the record, with the first 16 hex characters of the recorded hash and of the current one, and a last word, MATCH or DIFFERENT. Which files changed since Jordan made the record, and which earlier part changed each one?
 
 If it differs: a `FileNotFoundError` naming `EV-274-01.json` means the third worked example did not run in this folder; rerun the worked examples' blocks in order. If you reran the third worked example after Parts 2 and 3, `evidence.py` wrote a new record from the files as they are now, so both lines read MATCH; run Parts 2 and 3 again, then this part.
 
 **Part 5: Write the committee sentence**
 
-Purpose: practise the reviewer's writing: telling the committee what a vendor's SOC 2 report does and does not show, and what to ask for next.
+Purpose: practice the reviewer's writing: telling the committee what a vendor's SOC 2 report does and does not show, and what to ask for next.
 
 Do: no command. Using the A-02 lines from the third worked example's output, write two or three sentences for the audit committee about the LIMS vendor's SOC 2 report: what it shows, what it does not show as of February 15, 2027, and the one thing Northstar should ask the vendor for next.
 
@@ -1081,20 +1081,20 @@ If it differs: if your paragraph says the report proves the vendor is secure tod
 
 **Part 6: Start a CSF 2.0 Organizational Profile with NIST's template (optional, online)**
 
-**Purpose:** this lesson defined an Organizational Profile as a description of current and target posture in CSF terms. NIST publishes a free spreadsheet template for writing one, and a quick-start guide (NIST SP 1301) with the steps. Filling a few rows for Northstar shows what a profile is for: the gap between the two columns is the work plan.
+Purpose: this lesson defined an Organizational Profile as a description of current and target posture in CSF terms. NIST publishes a free spreadsheet template for writing one, and a quick-start guide (NIST SP 1301) with the steps. Filling a few rows for Northstar shows what a profile is for: the gap between the two columns is the work plan.
 
 **Before you do it:** both are free downloads from nist.gov with no account. You need a spreadsheet program: LibreOffice Calc, Excel or an online one.
 
-**Do:**
+Do:
 
 1. Open `https://www.nist.gov/cyberframework/profiles` and download the CSF 2.0 Organizational Profile Template (XLSX). Skim NIST SP 1301, the Quick-Start Guide for Creating and Using Organizational Profiles, linked from `https://csrc.nist.gov/pubs/sp/1301/final`.
 2. Follow SP 1301's steps 3a to 3e for a small slice of Northstar: 3b, include the outcomes that apply (pick five subcategories, including PR.AA-03 from this lesson); 3c, write current practice in the Current Profile columns; 3d, write the goal and plan in the Target Profile columns; 3e, set each goal's Priority.
 3. Base the Current Profile on what the course has shown about Northstar, and say "unknown" where it hasn't: unknown is an honest current state.
 4. Write two sentences: which row has the biggest gap, and why its priority is what you set.
 
-**Expected:** a spreadsheet with five filled rows and your two sentences.
+Expected: a spreadsheet with five filled rows and your two sentences.
 
-**If it differs:** if the template's columns don't match SP 1301's names exactly, follow the template: SP 1301 says to "customize as desired". If the download link has moved, the same page links the template under Organizational Profiles.
+If it differs: if the template's columns don't match SP 1301's names exactly, follow the template: SP 1301 says to "customize as desired". If the download link has moved, the same page links the template under Organizational Profiles.
 
 ## Summary
 
@@ -1134,7 +1134,7 @@ If it differs: if your paragraph says the report proves the vendor is secure tod
 1. The run printed `organization-defined parameters: 3` for both, `baselines: LOW, MODERATE, HIGH` for AU-6 and `baselines: none` for SA-15(13). **AU-6 is in all three security baselines; SA-15(13) is in none.** SA-15(13) applies to developers, so it matters most when Northstar contracts for custom software.
 2. The coverage lines now show 800-53 at `5/5 mapped` and CIS at `7/8 mapped` with only 11.5 left as a gap, and the run printed `One item, several Northstar controls: ISO 8.5 <- NS-01, NS-05`. **IA-2(2) and CIS 6.3 close; backup testing is still open.** ISO 8.5 now relates to two Northstar controls, the many-to-one side of the same pattern, and the equal count did not change.
 3. The run printed `(EXPIRED on 2027-02-15)` and `ACTION: certificate expired; ask for the recertification audit result`. **No, not yet.** The scope is right this time, but the certificate ended on January 31, 2027. Ask for the result of the recertification audit before relying on it.
-4. Read the last word on each line of your run. **A DIFFERENT line means the file changed after the record was made, not that anyone tampered with it.** Part 2 reran `crosswalk.py`, which rewrites `crosswalk-report.txt`, and Part 3 reran `assure.py`, which rewrites `assurance-report.txt`; that is why both lines read DIFFERENT, and it means a reviewer checking EV-274-01 against these files would not be looking at what pwalsh signed off. Keep reviewed files in a dated folder or read-only, and make a new record whenever you rerun a tool.
+4. Read the last word on each line of your run. **A DIFFERENT line means the file changed after the record was made, not that anyone tampered with it.** Part 2 reran `crosswalk.py`, which rewrites `crosswalk-report.txt`, and Part 3 reran `assure.py`, which rewrites `assurance-report.txt`; that is why both lines read DIFFERENT, and it means a reviewer checking EV-274-01 against these files would not be looking at what Pat signed off. Keep reviewed files in a dated folder or read-only, and make a new record whenever you rerun a tool.
 5. **Model answer:** "The LIMS vendor's SOC 2 Type 2 report, by an independent CPA firm, covers Security and Availability of the LIMS SaaS production platform Northstar uses, from January 1 to September 30, 2026, and reports two exceptions we have not yet assessed. It says nothing about the 138 days since the period ended, about confidentiality or privacy, which it did not cover, or about the complementary user entity controls (CUECs) Northstar must run itself. We will ask the vendor for a bridge letter, its management's statement covering October 1, 2026 to now." Your words can differ; what matters is who tested, the scope, the period, the exceptions, the limits and one specific request.
 
 **Part 6.** Rows vary. A good row is specific in both columns: "Current: shared admin account on the file server, no MFA" and "Target: named accounts with MFA by Q2, owner IT lead". The biggest gap usually earns high priority when it sits on the path an attacker would use first, such as authentication (PR.AA) on internet-facing systems.

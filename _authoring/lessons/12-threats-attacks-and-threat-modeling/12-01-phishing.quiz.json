@@ -86,7 +86,7 @@
           "unrelated, because i is not in the swap list"
         ],
         "answer": 1,
-        "explanation": "i isn't a swap, so the similarity rule catches it: 2 x 7 / 16 = 0.875."
+        "explanation": "The letter i isn't a swap, so the similarity rule catches it: 2 x 7 / 16 = 0.875."
       },
       {
         "type": "choice",
@@ -124,7 +124,7 @@
           "SUSPICIOUS (non-ASCII letters)"
         ],
         "answer": 2,
-        "explanation": "rn becomes m, and 1 becomes l; both skeletons equal mail.test."
+        "explanation": "The pair rn becomes m, and 1 becomes l; both skeletons equal mail.test."
       },
       {
         "type": "choice",
@@ -311,7 +311,7 @@
         "type": "choice",
         "prompt": "Which control works even if the caller is convincing?",
         "options": [
-          "Train staff to recognise the caller's accent and tone",
+          "Train staff to recognize the caller's accent and tone",
           "Ask the caller to confirm the vendor's street address",
           "Let staff read codes only to callers who know their name",
           "Nobody ever reads a code to anyone, and phishing-resistant MFA"

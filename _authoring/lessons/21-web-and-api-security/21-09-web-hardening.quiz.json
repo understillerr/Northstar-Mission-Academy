@@ -4,7 +4,7 @@
     "Errors, headers and logs": [
       {
         "type": "choice",
-        "prompt": "A user reports ns-00001. How does jdoe find out what went wrong?",
+        "prompt": "A user reports ns-00001. How does `jdoe` find out what went wrong?",
         "options": [
           "Ask the user for the full traceback",
           "Search the server's log for that ID",
@@ -76,7 +76,7 @@
     "Verification breadth": [
       {
         "type": "choice",
-        "prompt": "jlee's header test on /api/records/8 passed. What was wrong with concluding the service sends headers?",
+        "prompt": "Jordan's (`jlee`) header test on /api/records/8 passed. What was wrong with concluding the service sends headers?",
         "options": [
           "It tested one route",
           "It used the wrong port",
@@ -143,7 +143,7 @@
         "prompt": "The ID shown is higher than ns-00001 and grep finds nothing. Why?",
         "options": [
           "The log was rotated mid-run",
-          "mpatel's cookie was wrong",
+          "Maya's cookie was wrong",
           "The record exists after all",
           "A leftover copy of the app answered"
         ],
@@ -159,7 +159,7 @@
           "10 of 16",
           "10"
         ],
-        "explanation": "failed checks: 10 of 16."
+        "explanation": "`failed checks: 10 of 16`."
       },
       {
         "type": "choice",
@@ -183,7 +183,7 @@
           "abc is an unknown route"
         ],
         "answer": 0,
-        "explanation": "auth fails only on the status route."
+        "explanation": "`auth` fails only on the status route."
       }
     ],
     "Part 3: Look at the evidence for the failing route": [
@@ -235,14 +235,14 @@
           "The username only"
         ],
         "answer": 2,
-        "explanation": "grep -c reports fixed.log:0."
+        "explanation": "The command `grep -c` reports fixed.log:0."
       },
       {
         "type": "choice",
         "prompt": "What does logging the raw session value from found.log also mean?",
         "options": [
           "The log fills with guessed or stolen values",
-          "The session becomes valid for jdoe",
+          "The session becomes valid for `jdoe`",
           "The log can't be parsed",
           "The cookie is encrypted"
         ],
@@ -250,7 +250,7 @@
         "explanation": "The found service logs whatever value arrives."
       }
     ],
-    "Part 5: Write the re-test request to jdoe": [
+    "Part 5: Write the re-test request to Joe": [
       {
         "type": "choice",
         "prompt": "What fix should the note expect?",
@@ -273,12 +273,12 @@
           "The route returns a queue length"
         ],
         "answer": 0,
-        "explanation": "Checking only the route again repeats jlee's mistake."
+        "explanation": "Checking only the route again repeats `jlee`'s mistake."
       },
       {
         "type": "self",
         "prompt": "Write your re-test request.",
-        "expected": "To jdoe. Re-test request: /api/export/status, portal, fixed build. What failed: breadth.py on the fixed service reported failed checks: 2 of 16, both on this route: none of the four security headers, and a request with no session got 200 instead of 401. Evidence: the matrix row /api/export/status FAIL FAIL pass pass and headers.py showing all four headers MISSING on 127.0.0.1:21902, run at (date and time, UTC). Impact: today the route only returns a queue length, but it sits outside both the session check and the header helper, so anything added to it later is public and unprotected. Fix expected: move the handler after the session check and build its response with reply(). Please don't copy headers into the old handler by hand. If the route must stay public for monitoring, tell me and record that decision, and I'll add it to the public list. Re-test: I'll rerun breadth.py against every route in the inventory and expect failed checks: 0 of 16. Please also tell me of any other handler that builds its own response.",
+        "expected": "To `jdoe`. Re-test request: /api/export/status, portal, fixed build. What failed: breadth.py on the fixed service reported failed checks: 2 of 16, both on this route: none of the four security headers, and a request with no session got 200 instead of 401. Evidence: the matrix row /api/export/status FAIL FAIL pass pass and headers.py showing all four headers MISSING on 127.0.0.1:21902, run at (date and time, UTC). Impact: today the route only returns a queue length, but it sits outside both the session check and the header helper, so anything added to it later is public and unprotected. Fix expected: move the handler after the session check and build its response with reply(). Please don't copy headers into the old handler by hand. If the route must stay public for monitoring, tell me and record that decision, and I'll add it to the public list. Re-test: I'll rerun breadth.py against every route in the inventory and expect failed checks: 0 of 16. Please also tell me of any other handler that builds its own response.",
         "explanation": "What failed, evidence, impact, the layer to fix, the public decision, the re-test."
       }
     ]

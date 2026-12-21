@@ -19,7 +19,7 @@
       "prompt": "Which of the lesson's events is an incident with no attacker?",
       "options": [
         "A password spray that was blocked at the identity provider",
-        "An attacker registering their own phone on dana's account",
+        "An attacker registering their own phone on `dana`'s account",
         "A researcher copying a restricted dataset to a personal cloud drive",
         "None: every incident needs an attacker by definition"
       ],
@@ -50,7 +50,7 @@
         "DHCP logs are kept for only one hour"
       ],
       "answer": 2,
-      "explanation": "ws21 until 10:31, ws09 afterwards.",
+      "explanation": "The host `ws21` until 10:31, ws09 afterward.",
       "lesson": "incident-scoping"
     },
     {
@@ -159,7 +159,7 @@
     },
     {
       "type": "choice",
-      "prompt": "tgray's password was reset at 14:00. How could the attacker still be in at 16:00?",
+      "prompt": "Theo's (`tgray`) password was reset at 14:00. How could the attacker still be in at 16:00?",
       "options": [
         "A reset often doesn't end existing sessions",
         "Resets take effect the next working day",
@@ -167,7 +167,7 @@
         "The portal caches old passwords for a day"
       ],
       "answer": 0,
-      "explanation": "tgray's sessions were never revoked.",
+      "explanation": "Theo's (`tgray`) sessions were never revoked.",
       "lesson": "eradication"
     },
     {
@@ -185,11 +185,11 @@
     },
     {
       "type": "choice",
-      "prompt": "Why isn't \"mpatel clicking the link\" a useful root cause?",
+      "prompt": "Why isn't \"`mpatel` clicking the link\" a useful root cause?",
       "options": [
-        "mpatel denied clicking it, so it can't be proven",
+        "Maya denied clicking it, so it can't be proven",
         "The acceptable use policy allows clicking links",
-        "The click happened on ws09, not mpatel's machine",
+        "The click happened on ws09, not `mpatel`'s machine",
         "People will always sometimes click; why was one click enough?"
       ],
       "answer": 3,

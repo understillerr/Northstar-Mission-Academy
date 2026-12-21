@@ -144,7 +144,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What would the careless line build if the attacker typed jdoe)(uid=*?",
+        "prompt": "What would the careless line build if the attacker typed `jdoe`)(uid=*?",
         "options": [
           "(uid=jdoe\\29\\28uid=\\2a), one harmless value",
           "(uid=jdoe)(uid=*), the attacker's own filter pieces",
@@ -176,7 +176,7 @@
       },
       {
         "type": "fill",
-        "prompt": "(c) Write a filter matching the entry for akim or the entry for jdoe.",
+        "prompt": "(c) Write a filter matching the entry for akim or the entry for `jdoe`.",
         "accepted": [
           "(|(uid=akim)(uid=jdoe))",
           "(|(uid=jdoe)(uid=akim))"
@@ -286,7 +286,7 @@
         "type": "self",
         "prompt": "If you ran the two lab commands against your own servers, was anything revealed without a password?",
         "expected": "Your recorded commands and real output, with a yes or no and what was shown. If you only have WSL2, skip this part.",
-        "explanation": "Parts 1 to 5 practise every outcome of this lesson; this part is optional."
+        "explanation": "Parts 1 to 5 practice every outcome of this lesson; this part is optional."
       }
     ]
   }

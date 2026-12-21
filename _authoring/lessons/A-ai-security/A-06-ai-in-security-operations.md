@@ -14,7 +14,7 @@ concepts:
   - AI assistants in the SOC
   - Dual-use safeguards and verified access
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -40,7 +40,7 @@ This lesson builds on these:
 - Hallucination, and the rule that the organization deploying an assistant owns its answers, from [How AI systems work](lesson:ai-basics).
 - Evals, guardrails and checking generated code before it runs, from [Evaluating and monitoring AI systems](lesson:ai-evaluation). That lesson owns evaluations and red teaming of an AI system; this one is about the analyst who uses an assistant's output.
 
-You need Python 3 and sigma-cli with its SQLite backend. If you did Lesson 15.4, you already have them in `~/sigma-venv`. If not, install them once as that lesson does. These commands need internet and no sudo:
+You need Python 3 and sigma-cli with its SQLite backend. If you did [Writing rules: Sigma and YARA](lesson:sigma-and-yara), you already have them in `~/sigma-venv`. If not, install them once as that lesson does. These commands need internet and no sudo:
 
 ```
 python3 -m venv ~/sigma-venv
@@ -64,11 +64,11 @@ Every host, alert, ticket, request and authorization reference here is made up a
 
 ### The problem
 
-Alert NS-4471 (FAKE) fires on workstation ns-ws-0412 (FAKE): Word started PowerShell with an encoded command. jlee asks an assistant for three things at once: a Sigma rule for the pattern, a KQL hunt for Microsoft Defender's advanced hunting so the team can look back seven days, and a triage summary for the incident ticket. Thirty seconds later all three are on the screen, well formatted and sure of themselves. The shift ends in an hour. Can jlee ship them?
+Alert NS-4471 (FAKE) fires on workstation ns-ws-0412 (FAKE): Word started PowerShell with an encoded command. Jordan Lee (`jlee`) asks an assistant for three things at once: a Sigma rule for the pattern, a KQL hunt for Microsoft Defender's advanced hunting so the team can look back seven days, and a triage summary for the incident ticket. Thirty seconds later all three are on the screen, well formatted and sure of themselves. The shift ends in an hour. Can Jordan ship them?
 
 ### Where assistants help
 
-Assistants are language models: they produce the most likely next text for what you gave them (Lesson A.1). Practitioners mostly use them for tasks where the shape of the answer matters and you can check the content. This list and the list of failures after it are practitioner guidance, not measured results: how well an assistant does depends on the model, the prompt and the data.
+Assistants are language models: they produce the most likely next text for what you gave them ([How AI systems work](lesson:ai-basics)). Practitioners mostly use them for tasks where the shape of the answer matters and you can check the content. This list and the list of failures after it are practitioner guidance, not measured results: how well an assistant does depends on the model, the prompt and the data.
 
 - **Triage summaries.** Turning a long alert, a process tree and a few log lines into three plain sentences for a ticket or a handoff.
 - **Query and rule drafting.** A first draft of a Sigma rule, a KQL or SPL search, or a YARA rule, with the structure right, so you start from something instead of a blank file.
@@ -89,17 +89,17 @@ The same fluency is what makes the failures dangerous. Nothing in text generatio
 - **Overconfident attribution.** "This is ransomware group X" from one process event. Attribution needs evidence across infrastructure, tools and behavior; one alert never supports it.
 - **Confident answers outside the data.** Statements about what happened before or after the events you pasted, which the assistant never saw.
 
-These are the same kinds of hallucination as the package names in Lesson A.5, applied to detection content.
+These are the same kinds of hallucination as the package names in [Evaluating and monitoring AI systems](lesson:ai-evaluation), applied to detection content.
 
 ### The analyst stays accountable
 
-An assistant cannot sign a ticket, testify about an investigation or be paged when a rule floods the queue. The analyst who ships its output owns it, exactly as Lesson A.1 said the organization owns its assistant's answers. In practice that means three habits:
+An assistant cannot sign a ticket, testify about an investigation or be paged when a rule floods the queue. The analyst who ships its output owns it, exactly as [How AI systems work](lesson:ai-basics) said the organization owns its assistant's answers. In practice that means three habits:
 
-1. **Test what can be run.** Rules and queries go through the same positive and negative samples as anything you wrote yourself (Lesson 15.4).
+1. **Test what can be run.** Rules and queries go through the same positive and negative samples as anything you wrote yourself ([Writing rules: Sigma and YARA](lesson:sigma-and-yara)).
 2. **Check what cannot be run against a source.** Field names against the product's schema, CVE IDs against the CVE record, event IDs against the vendor's documentation.
 3. **Strike what cannot be checked.** A claim with no data or source behind it, such as attribution, comes out of the ticket or is written as an open question.
 
-A **grounding check** is that work: checking each claim or element of AI output against the data, a real run, or an authoritative source before you use it. The rest of this section runs grounding checks on jlee's pack.
+A **grounding check** is that work: checking each claim or element of AI output against the data, a real run, or an authoritative source before you use it. The rest of this section runs grounding checks on Jordan's pack.
 
 ### Worked example: unpack the AI-drafted pack
 
@@ -192,7 +192,7 @@ Before running anything, a careful reader can already see two warning signs. The
 
 ### Worked example: test the Sigma rule for real
 
-The test data is Lesson 15.4's: three positive Sysmon process-creation events (Word, Outlook and Excel starting encoded PowerShell, the Excel one in capital letters; the Word one is the event behind alert NS-4471) and four hard negatives (an administrator's encoded PowerShell started from Explorer, Word starting its print helper, an Excel add-in reading a file with `-Encoding UTF8`, and Outlook running a CRM sync script). `sigmasql.py` is the loader from Lesson 15.4, unchanged: it loads every event into an in-memory SQLite table named `logs`, runs the query the real converter wrote, and grades each event. The block writes the samples and the loader, converts the AI-drafted rule, shows the query and runs the tests. The loader exits with status 1 when a test fails, so `|| rc=$?` keeps the block going and records the code.
+The test data is [Writing rules: Sigma and YARA](lesson:sigma-and-yara)'s: three positive Sysmon process-creation events (Word, Outlook and Excel starting encoded PowerShell, the Excel one in capital letters; the Word one is the event behind alert NS-4471) and four hard negatives (an administrator's encoded PowerShell started from Explorer, Word starting its print helper, an Excel add-in reading a file with `-Encoding UTF8`, and Outlook running a CRM sync script). `sigmasql.py` is the loader from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), unchanged: it loads every event into an in-memory SQLite table named `logs`, runs the query the real converter wrote, and grades each event. The block writes the samples and the loader, converts the AI-drafted rule, shows the query and runs the tests. The loader exits with status 1 when a test fails, so `|| rc=$?` keeps the block going and records the code.
 
 **Linux**
 
@@ -275,11 +275,11 @@ exit code: 1
 
 All three positives pass, and that is the trap: a quick check that only fed the rule the attack would have called it done. Every negative fails. Read the converted query: the two selections are joined with `OR`, because `1 of selection_*` means "any one selection is enough". Any process an Office program starts now matches, including Word's print helper and the CRM script, and so does the administrator's encoded PowerShell from Explorer, because the child selection alone is enough. In production this rule would fire on most Office activity. The request was "Office application starts encoded PowerShell": both parts, so the condition must be `all of selection_*`.
 
-Notice also `GLOB` in the query where Lesson 15.4's query had `LIKE`. Keep that in mind for the next step.
+Notice also `GLOB` in the query where [Writing rules: Sigma and YARA](lesson:sigma-and-yara)'s query had `LIKE`. Keep that in mind for the next step.
 
 ### Worked example: fix one error at a time
 
-Change one thing, re-run the same tests, read the result, then change the next thing. If you change three things at once and the tests pass, you do not know which change mattered, or whether two mistakes cancelled out. `sed` writes a second version with the condition fixed and the tests run again:
+Change one thing, re-run the same tests, read the result, then change the next thing. If you change three things at once and the tests pass, you do not know which change mattered, or whether two mistakes canceled out. `sed` writes a second version with the condition fixed and the tests run again:
 
 **Linux**
 
@@ -321,7 +321,7 @@ exit code: 1
 
 The negatives pass now, and a positive fails that passed a minute ago: the Excel event with `POWERSHELL -ENC` in capitals. The first error was hiding the second. Under `1 of`, the Excel event matched through its parent alone, so nobody saw that the child selection missed it. This is why you re-run after every change and read every line, not only the last one.
 
-The cause is `|cased`. Lesson 15.4 showed that Sigma values are case-insensitive by default and that the `cased` modifier makes a match case-sensitive. The converter turned the cased values into SQLite `GLOB`, which is case-sensitive, so ` -enc ` no longer matches ` -ENC `. Windows does not care about the case of PowerShell's flags, so an attacker does not have to either. An assistant may add `cased` while "tightening" a rule; here it simply opens a gap. The third version removes the modifier, and `diff` shows everything that changed from the assistant's draft:
+The cause is `|cased`. [Writing rules: Sigma and YARA](lesson:sigma-and-yara) showed that Sigma values are case-insensitive by default and that the `cased` modifier makes a match case-sensitive. The converter turned the cased values into SQLite `GLOB`, which is case-sensitive, so ` -enc ` no longer matches ` -ENC `. Windows does not care about the case of PowerShell's flags, so an attacker does not have to either. An assistant may add `cased` while "tightening" a rule; here it simply opens a gap. The third version removes the modifier, and `diff` shows everything that changed from the assistant's draft:
 
 **Linux**
 
@@ -368,7 +368,7 @@ exit code: 0
 >     condition: all of selection_*
 ```
 
-All seven pass. Two words changed: `1 of` became `all of`, and `|cased` went away. That is the kind of error this hand-written pack was built to show: the structure is fine and small tokens are wrong, which is what reading misses and testing catches. Before this rule is committed, two more edits belong in it, and a person has to make them: `falsepositives` should name real ones (Lesson 15.4's rule lists Office add-ins that start PowerShell legitimately), and the `-e`, `-en` and `-ec` forms and `pwsh.exe` from Lesson 15.4 are still missing. The tests prove the rule is right for these seven events, not that it is complete.
+All seven pass. Two words changed: `1 of` became `all of`, and `|cased` went away. That is the kind of error this hand-written pack was built to show: the structure is fine and small tokens are wrong, which is what reading misses and testing catches. Before this rule is committed, two more edits belong in it, and a person has to make them: `falsepositives` should name real ones ([Writing rules: Sigma and YARA](lesson:sigma-and-yara)'s rule lists Office add-ins that start PowerShell legitimately), and the `-e`, `-en` and `-ec` forms and `pwsh.exe` from [Writing rules: Sigma and YARA](lesson:sigma-and-yara) are still missing. The tests prove the rule is right for these seven events, not that it is complete.
 
 ### Worked example: check the KQL without running it
 
@@ -541,11 +541,11 @@ http 200
 {"dataType":"CVE_RECORD","dataVersion":"5.1","cveMetadata":{"cveId":"CVE-2024-3400","assignerOrgId":"d6c1279f-00f6-4ef7-9217-f89ffe703ec0","state":"PUBLISHED","assignerShortName":"palo_alto","dateRese
 ```
 
-`CVE_RECORD_DNE` means the record does not exist. The CVE record schema defines only two record states, `PUBLISHED` and `REJECTED`, so an ID can also be reserved by a CVE Numbering Authority without any public record yet. Either way, the claim has no source you or anyone reading the ticket can check, so it comes out. If the assistant insists, ask it for the advisory it got the ID from, and read that advisory yourself. Lesson 18.3 covers CVE records in depth.
+`CVE_RECORD_DNE` means the record does not exist. The CVE record schema defines only two record states, `PUBLISHED` and `REJECTED`, so an ID can also be reserved by a CVE Numbering Authority without any public record yet. Either way, the claim has no source you or anyone reading the ticket can check, so it comes out. If the assistant insists, ask it for the advisory it got the ID from, and read that advisory yourself. [CVE, CWE and CVSS](lesson:cve-and-cvss) covers CVE records in depth.
 
 Claim 4 has no possible support in this data: one process event cannot tell you who is behind it. Strike it, or rewrite it as an open question with what would answer it. Claims 1 and 5 stand: claim 1 matches the alert's event, and claim 5 is a recommendation for a person to decide, not a fact.
 
-The corrected summary, as jlee files it, says what was checked and how:
+The corrected summary, as `jlee` files it, says what was checked and how:
 
 ```text
 Triage summary for NS-4471 (FAKE). Drafted with an AI assistant; every claim checked by jlee.
@@ -569,13 +569,13 @@ The picture sums up the grounding checks from the worked examples above: what ea
 
 ### The problem
 
-avega asks an assistant to explain, line by line, what a malicious macro from an incident does, and the assistant declines, saying the request may relate to malware. She is a defender doing her job. A colleague says "just reword it". Another says the team should "get verified" so the assistant will answer anything. Both suggestions misunderstand what is going on.
+Ana Vega (`avega`) asks an assistant to explain, line by line, what a malicious macro from an incident does, and the assistant declines, saying the request may relate to malware. She is a defender doing her job. A colleague says "just reword it". Another says the team should "get verified" so the assistant will answer anything. Both suggestions misunderstand what is going on.
 
 ### Why providers block by default
 
 A **dual-use request** is a request whose answer helps a defender and an attacker in much the same way, such as how a piece of malware works, how to exploit a known vulnerability, or how to evade a detection. The text of the answer is the same whoever asks. The provider cannot see your badge, your ticket or your authorization; it sees words.
 
-Providers handle this with layers. The model is trained to refuse clearly malicious requests. Automated classifiers, models that score requests and conversations for signs of misuse, watch for suspicious patterns, and accounts with a history of misuse can lose access. Every layer makes mistakes in both directions, like any detection (Lesson 15.3): some harmful requests get through, and some legitimate defenders get refused. A refusal of legitimate work is a false positive, not a judgment about you. OpenAI's February 2026 announcement says this directly: legitimate security users may run into its mitigations while it calibrates its policies and classifiers.
+Providers handle this with layers. The model is trained to refuse clearly malicious requests. Automated classifiers, models that score requests and conversations for signs of misuse, watch for suspicious patterns, and accounts with a history of misuse can lose access. Every layer makes mistakes in both directions, like any detection ([Measuring a detection: precision and recall](lesson:precision-and-recall)): some harmful requests get through, and some legitimate defenders get refused. A refusal of legitimate work is a false positive, not a judgment about you. OpenAI's February 2026 announcement says this directly: legitimate security users may run into its mitigations while it calibrates its policies and classifiers.
 
 Rewording a refused request until it gets through is the wrong fix. It is the same move an attacker makes, it can look like misuse to the provider's monitoring, and when it works you have bypassed a control instead of being authorized past it. The right fixes are to ask for what you need in a narrower, clearly defensive form, to use your organization's approved tools, or to use a verified-access program if your organization has one.
 
@@ -613,7 +613,7 @@ Put the two side by side and the pattern shows: identity checks, tiers that sepa
 
 ### Provider access is not authorization
 
-A verified tier changes one thing: what the provider is willing to help with on its service. It says nothing about whether you may touch a particular system. Authorization to test, scan, exploit or even log in to a system comes only from its owner, in writing, with a scope, as Lessons 1.4 and 22.1 taught. Red Team Access with no rules of engagement is still unauthorized access when you aim it at someone's network. The provider's page even says so in its own terms: Red Team Access covers *authorized* penetration testing, and an in-house red team that applies must confirm that each test is pre-authorized by someone with authority over the systems.
+A verified tier changes one thing: what the provider is willing to help with on its service. It says nothing about whether you may touch a particular system. Authorization to test, scan, exploit or even log in to a system comes only from its owner, in writing, with a scope, as [Law, ethics and permission](lesson:law-and-ethics) and [Rules of engagement and safety](lesson:rules-of-engagement) taught. Red Team Access with no rules of engagement is still unauthorized access when you aim it at someone's network. The provider's page even says so in its own terms: Red Team Access covers *authorized* penetration testing, and an in-house red team that applies must confirm that each test is pre-authorized by someone with authority over the systems.
 
 Think of it as two separate gates. The provider's gate asks "will we help with this kind of work, for this verified user?" The owner's gate asks "may this person do this to this system, now?" You need the second for any action against a system, whatever the first says. And for the prohibited uses, there is no first gate to pass.
 
@@ -625,7 +625,7 @@ Using an assistant on a live case creates three more obligations.
 
 **Verification.** Every AI output gets a grounding check before it is used: a run against samples for rules and queries, a schema or documentation check for fields and IDs, an authoritative record for CVEs, and a strike for claims nothing supports.
 
-**Records.** Write in the case notes what the AI produced, which tool and when, what you checked, and what you changed, as jlee's corrected summary does. Someone reviewing the case later, or challenging it, needs to know which conclusions came from a person checking evidence and which came from a draft. Chain of custody is unaffected: evidence is collected, hashed and handled as in Lesson 17.1 whether or not an assistant helped analyze a copy, and an assistant never becomes a holder of original evidence.
+**Records.** Write in the case notes what the AI produced, which tool and when, what you checked, and what you changed, as `jlee`'s corrected summary does. Someone reviewing the case later, or challenging it, needs to know which conclusions came from a person checking evidence and which came from a draft. Chain of custody is unaffected: evidence is collected, hashed and handled as in [Handling evidence you can defend](lesson:evidence-handling) whether or not an assistant helped analyze a copy, and an assistant never becomes a holder of original evidence.
 
 ### Worked example: route requests through the tier table
 
@@ -728,8 +728,8 @@ Read the two lines of each request separately. Q2 and Q3 are everyday defensive 
 
 ### Check your understanding
 
-4. avega's malware question was refused and she plans to reword it until it gets through. Explain why that's the wrong fix and what better options she has.
-5. jlee wants Northstar's red team, which holds Red Team Access, to test partner-portal.example tomorrow. Explain what else is needed and from whom.
+4. Ana's malware question was refused and she plans to reword it until it gets through. Explain why that's the wrong fix and what better options she has.
+5. Jordan wants Northstar's red team, which holds Red Team Access, to test partner-portal.example tomorrow. Explain what else is needed and from whom.
 6. Explain to a colleague how enrolling in a verified access program can change the way they handle data in prompts.
 
 ## Common mistakes
@@ -752,7 +752,7 @@ This exercise takes about 35 minutes. Parts 1 and 2 run in `~/mAlab/socai/pack` 
 
 Purpose: test an AI fix the same way you tested the AI draft.
 
-Do: jlee tells the assistant the rule misses `-e`, PowerShell's shortest form of the flag. It replies with a "fixed" rule that adds one value, ` -e`. The block builds that version from `rule-v3.yml` and runs the tests:
+Do: Jordan tells the assistant the rule misses `-e`, PowerShell's shortest form of the flag. It replies with a "fixed" rule that adds one value, ` -e`. The block builds that version from `rule-v3.yml` and runs the tests:
 
 **Linux**
 
@@ -794,9 +794,9 @@ Parsing Sigma rules
 exit code: 1
 ```
 
-Expected: three values in the `grep` lines, then one FAIL, for a negative, and `1 failed`. Which negative matched, why, and what value should the assistant have written? You met this exact false positive in Lesson 15.4.
+Expected: three values in the `grep` lines, then one FAIL, for a negative, and `1 failed`. Which negative matched, why, and what value should the assistant have written? You met this exact false positive in [Writing rules: Sigma and YARA](lesson:sigma-and-yara).
 
-If it differs: `No such file or directory` for `rule-v3.yml` means the "fix one error at a time" blocks have not run in this folder: rerun the worked example blocks from "Worked example: unpack the AI-drafted pack" onwards. `sigma: command not found` means sigma-cli is not in `~/sigma-venv`; install it as shown in Before you start.
+If it differs: `No such file or directory` for `rule-v3.yml` means the "fix one error at a time" blocks have not run in this folder: rerun the worked example blocks from "Worked example: unpack the AI-drafted pack" onward. `sigma: command not found` means sigma-cli is not in `~/sigma-venv`; install it as shown in Before you start.
 
 **Part 2: A query that passes the schema check**
 
@@ -846,7 +846,7 @@ If it differs: if the `grep` line still shows `InitiatingProcessFileName in~`, `
 
 **Part 3: Route three more requests**
 
-Purpose: practise both gates, and see the table fail closed.
+Purpose: practice both gates, and see the table fail closed.
 
 Do: the block writes three new FAKE requests and routes them. Before you look at the output, predict each request's provider line and owner line.
 
@@ -891,7 +891,7 @@ If it differs: `No such file or directory` for `router.py` means the router work
 
 **Part 4: Write the case note**
 
-Purpose: practise the record that makes AI help defensible.
+Purpose: practice the record that makes AI help defensible.
 
 Do: write the AI-use entry for case NS-4471 in four to six lines: which tool drafted what and when, what each grounding check was and what it found, what was changed or struck, and what is still unverified. Use only what this lesson's outputs showed.
 
@@ -924,15 +924,15 @@ If it differs: if your note says the rule or the hunt "works", reread "Worked ex
 2. **That every table and column name exists in Microsoft's documented `DeviceProcessEvents` schema.** You can't write that the query finds the attack or skips the negatives: it was not executed. The ticket says it is pending a first run against the known alert.
 3. **Because hallucinated IDs are well formed: the format is the easy part.** Evidence is a record from the CVE Program (cve.org, the CVE Services API, or NVD) or the vendor's advisory. The course's lookup on November 14, 2026 returned `CVE_RECORD_DNE`.
 4. **Because it bypasses a control instead of being authorized past it,** looks like misuse to the provider's monitoring, and is the same move an attacker makes. Better: ask a narrower, clearly defensive question (for example, explain the decoded command without the payload), use the organization's approved tools, or use its verified access if it has one.
-5. **Written authorization from the owner of partner-portal.example,** with scope, techniques, dates and limits, as in Lesson 22.1. Red Team Access covers what the provider will help with, and only for authorized testing; it gives no right to test someone else's system.
+5. **Written authorization from the owner of partner-portal.example,** with scope, techniques, dates and limits, as in [Rules of engagement and safety](lesson:rules-of-engagement). Red Team Access covers what the provider will help with, and only for authorized testing; it gives no right to test someone else's system.
 6. **Because a program may require the provider to retain your data** so it can monitor misuse. Prompts you send through that account may be kept even if your usual settings would delete them, so the data-handling decision for that tool has to account for it.
 
 **Try it answers.**
 
-1. Part 1: the run printed `FAIL  negative EXCEL.EXE    -> powershell.exe  powershell.exe -NoProfile -Command Get-Content r` and `1 failed`. **` -e` is contained in ` -Encoding`,** the same false positive Lesson 15.4 found with ` -enc`. The value needs a trailing space, ` -e `. The assistant's fix was tested by the same samples as its draft, and that is the only reason the mistake was caught.
+1. Part 1: the run printed `FAIL  negative EXCEL.EXE    -> powershell.exe  powershell.exe -NoProfile -Command Get-Content r` and `1 failed`. **` -e` is contained in ` -Encoding`,** the same false positive [Writing rules: Sigma and YARA](lesson:sigma-and-yara) found with ` -enc`. The value needs a trailing space, ` -e `. The assistant's fix was tested by the same samples as its draft, and that is the only reason the mistake was caught.
 2. Part 2: every name was `ok`, and **the query is wrong.** It requires Word to be the parent of the process that started PowerShell, that is, PowerShell's grandparent. In NS-4471, Word started PowerShell directly, so `InitiatingProcessFileName` is `WINWORD.EXE`, and the revised hunt would not return the alert's event. A schema check sees names, not meaning. Read the column's description, and run the query over the known alert first.
 3. Part 3: T1 printed `Defense Access (organizations or individuals)` and `touches no system`; T2 printed `Red Team Access (organizations only, up to 75 users)` and `touches ns-fw-01; NO written authorization: stop`; T3 printed `activity not in the table: a person decides`. **T1 has no target because comparing a version string with an advisory touches nothing:** the version comes from inventory. "Scan ns-fw-01" sends traffic to the firewall, so it needs the owner's written authorization even inside Northstar, and the target must be in the request.
-4. Part 4, a sample note: "2026-11-14, jlee: an AI assistant drafted a Sigma rule, a KQL hunt and a triage summary for NS-4471 (FAKE). Sigma: run through sigma-cli's SQLite backend against 3 positive and 4 negative samples; two errors fixed (`1 of` to `all of`, removed `|cased`); rule-v3 passes 7 of 7. KQL: column names checked against Microsoft's DeviceProcessEvents schema; `ParentProcessName` replaced with `InitiatingProcessFileName`; query not yet executed. Summary: event ID corrected from 3 to 1; CVE-2024-93371 removed (no CVE record, lookup 2026-11-14); attribution removed. No case data beyond the alert's command line was given to the assistant."
+4. Part 4, a sample note: "2026-11-14, Jordan: an AI assistant drafted a Sigma rule, a KQL hunt and a triage summary for NS-4471 (FAKE). Sigma: run through sigma-cli's SQLite backend against 3 positive and 4 negative samples; two errors fixed (`1 of` to `all of`, removed `|cased`); rule-v3 passes 7 of 7. KQL: column names checked against Microsoft's DeviceProcessEvents schema; `ParentProcessName` replaced with `InitiatingProcessFileName`; query not yet executed. Summary: event ID corrected from 3 to 1; CVE-2024-93371 removed (no CVE record, lookup 2026-11-14); attribution removed. No case data beyond the alert's command line was given to the assistant."
 
 ## Sources and further reading
 

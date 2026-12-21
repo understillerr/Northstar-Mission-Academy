@@ -153,13 +153,13 @@
           "1909"
         ],
         "answer": 3,
-        "explanation": "net helpmsg 1909: The referenced account is currently locked out and may not be logged on to."
+        "explanation": "`net helpmsg 1909: The referenced account is currently locked out and may not be logged on to`."
       },
       {
         "type": "self",
         "prompt": "Match 1326, 1909, 67 and 2221 to (a) locked account, (b) mistyped password, (c) missing share name, (d) account not on this PC.",
         "expected": "(a) 1909, (b) 1326, (c) 67, (d) 2221.",
-        "explanation": "net helpmsg prints each number's message text."
+        "explanation": "The command `net helpmsg` prints each number's message text."
       }
     ],
     "Part 3: Work three account tickets": [

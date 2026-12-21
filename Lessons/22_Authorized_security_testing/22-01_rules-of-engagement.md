@@ -1,12 +1,12 @@
 # Lesson 22.1: Rules of engagement and safety
 
-Module 22: Authorized security testing · about 95 minutes · status: published · facts checked 2026-11-06
+Module 22: Authorized security testing · about 95 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
 On September 11, 2019, two Coalfire penetration testers were arrested while testing the Dallas County courthouse in Iowa. Iowa's State Court Administration had hired them in writing, but Coalfire's CEO later said it had been unclear who actually owned the buildings they were hired to test, and the testers' lawyer called what followed a "turf war" between the county sheriff and the state's Judicial Branch. Felony burglary charges were reduced to misdemeanor trespass and then dropped on January 30, 2020. On January 21, 2026, Dallas County and Chad Leonard, the sheriff who had them jailed, agreed to pay the two testers $600,000 to settle their lawsuit over the arrests. KrebsOnSecurity documents the arrests, the ownership question and the dismissal; the testers' lawyer published the settlement terms. The lesson is more demanding than "get something signed": the people responsible for a location or system must understand and recognize the permission. A tester cannot settle an authority dispute by continuing the test.
 
-Northstar's portal incident happened November 3 to 4 in the fictional course story. The web review that followed examined lab copies. Now pwalsh wants a separate authorized assessment. That request does not automatically cover every service on the same computer. When this module was written in November 2026, the Kali VM used for authoring already ran unrelated services: an MQTT broker on port 1883, PostgreSQL on 5432 and a web service on 8834. The WSL2 test system had none of them, and yours may run different ones. To see your own listeners without contacting them, run `ss -ltn`: it only reads the kernel's socket table (`-l` listening sockets, `-t` TCP, `-n` numbers instead of names). Read the Local Address:Port column: `127.0.0.1:5432` would mean a program listens on loopback port 5432, while `0.0.0.0` or `*` before the colon means every address. Such services remain outside this exercise even though the testing tools could reach them. This lesson turns a vague request into explicit decisions that later labs can check before making a connection.
+Northstar's portal incident happened November 3 to 4 in the fictional course story. The web review that followed examined lab copies. Now Pat Walsh (`pwalsh`) wants a separate authorized assessment. That request does not automatically cover every service on the same computer. When this module was written in November 2026, the Kali VM used for authoring already ran unrelated services: an MQTT broker on port 1883, PostgreSQL on 5432 and a web service on 8834. The WSL2 test system had none of them, and yours may run different ones. To see your own listeners without contacting them, run `ss -ltn`: it only reads the kernel's socket table (`-l` listening sockets, `-t` TCP, `-n` numbers instead of names). Read the Local Address:Port column: `127.0.0.1:5432` would mean a program listens on loopback port 5432, while `0.0.0.0` or `*` before the colon means every address. Such services remain outside this exercise even though the testing tools could reach them. This lesson turns a vague request into explicit decisions that later labs can check before making a connection.
 
 ## Before you start
 
@@ -32,7 +32,7 @@ All people, signatures, records and dates in the authorization are fictional. Th
 
 ### Turn a request into a boundary
 
-An authorization should identify the approving owner, tester, system, permitted activity, dates and exclusions. Ask who can amend it and how the tester verifies an amendment. In Northstar, pwalsh signs and owns stop decisions; jlee tests; jdoe operates the service; dana decides which made-up research records may be used. These are exercise roles. Writing their names into JSON does not create signatures or authenticate their identity.
+An authorization should identify the approving owner, tester, system, permitted activity, dates and exclusions. Ask who can amend it and how the tester verifies an amendment. In Northstar, Pat signs and owns stop decisions; Jordan Lee (`jlee`) tests; Joe Doe (`jdoe`) operates the service; Dana (`dana`) decides which made-up research records may be used. These are exercise roles. Writing their names into JSON does not create signatures or authenticate their identity.
 
 Treat a host and its exact port as a pair. Permission for `127.0.0.1:22200` does not cover PostgreSQL on `127.0.0.1:5432`. It also does not cover the same port on another address, IPv6 loopback, the Windows host, or a redirect to a different service. The checker deliberately accepts only the literal IPv4 loopback address. Avoid clever normalization in a beginner gate: an alternate spelling creates a new interpretation to review. Under WSL2's default NAT networking, a connection to `127.0.0.1` from Linux reaches only Linux programs (Windows programs can still reach a Linux listener through `localhost`). In mirrored networking mode it is shared with Windows, so a loopback port can belong to a Windows program: `wslinfo --networking-mode` prints the mode, and you confirm the intended program owns a port before testing it.
 
@@ -133,7 +133,7 @@ The command-line part splits the second argument on commas and accepts only plai
 
 ### The problem
 
-A target list alone does not tell jlee whether service detection, bulk downloads, stress tests, or changes are acceptable. Two testers can interpret the same list very differently. The team needs an operational agreement that turns permission into predictable conduct.
+A target list alone does not tell Jordan whether service detection, bulk downloads, stress tests, or changes are acceptable. Two testers can interpret the same list very differently. The team needs an operational agreement that turns permission into predictable conduct.
 
 ### Specify how the test will run
 
@@ -183,7 +183,7 @@ The picture puts the written boundary next to the gate's answers from the first 
 ### Check your understanding
 
 3. A colleague wants to write the scope as a broad range to save typing. Explain why an exact comma-separated list is better in this lab.
-4. jlee wants to send one last request at the exact exclusive end of the window. Explain whether that's allowed.
+4. Jordan wants to send one last request at the exact exclusive end of the window. Explain whether that's allowed.
 
 ## Safety and proportionality
 
@@ -347,7 +347,7 @@ Unlisted target allowed: False
 
 ### Check your understanding
 
-9. What should jlee do after an approved response names an unlisted service?
+9. What should Jordan do after an approved response names an unlisted service?
 10. A client asks why the final report spends space on exclusions and coverage gaps. Explain why they belong there.
 
 ## Common mistakes
@@ -465,7 +465,7 @@ If it differs: `True` means the pasted block was changed so that `safe` copies m
 
 **Part 4: Write a scope amendment request**
 
-Purpose: practise the tester's writing when an approved response points at something unlisted.
+Purpose: practice the tester's writing when an approved response points at something unlisted.
 
 Scenario: at 10:05 UTC on December 1, 2026, an approved manual-http response from `127.0.0.1:22200` contains a link to an admin page on `127.0.0.1:8834`. You haven't connected to 8834.
 
@@ -515,13 +515,13 @@ Until answered: <what you do meanwhile>
 
 Expected: eight lines print, starting with `To: pwalsh (signer)`, and the gate line agrees with the `False` the ethics worked example printed for 8834. Your filled-in version says what you saw and when, says you did not connect, asks for one exact host, port, technique and time, names who must agree, and says what you do meanwhile. Compare it with the model under "Try it answers".
 
-If it differs: an IN-SCOPE gate line means your `authorization.json` was changed; rerun the first worked example's block. If you can't tell who owns 8834, write that down: finding the owner is part of what you ask pwalsh to do.
+If it differs: an IN-SCOPE gate line means your `authorization.json` was changed; rerun the first worked example's block. If you can't tell who owns 8834, write that down: finding the owner is part of what you ask Pat to do.
 
 **Part 5: Write a stop decision**
 
-Purpose: practise the stop rule as a written decision, not a script.
+Purpose: practice the stop rule as a written decision, not a script.
 
-Scenario: at 10:20 UTC jdoe messages you that the 22200 service is answering slowly, just after your third request.
+Scenario: at 10:20 UTC Joe messages you that the 22200 service is answering slowly, just after your third request.
 
 Do: no command. Write four short lines: what you stop, who you tell and how, what you record, and who decides when testing resumes.
 
@@ -552,7 +552,7 @@ If it differs: if your note sends a few more requests "to check", reread "Safety
 3. **It names each permitted port.** A range can include resources never approved for the exercise.
 4. **No.** The end is exclusive, so the request must be refused.
 5. **It proves the bounded claim.** Extra records increase exposure without being necessary for that result.
-6. **pwalsh.** jdoe handles operational coordination; the agreement gives pwalsh restart authority.
+6. **Pat.** Joe handles operational coordination; the agreement gives Pat restart authority.
 7. **The digest must identify the delivered artifact.** Redaction changes bytes, so the original digest would not match.
 8. **No.** It tests byte consistency against a recorded value, not permission or truth.
 9. **Do not connect.** Record the reference and ask for an explicit scope decision.
@@ -564,7 +564,7 @@ If it differs: if your note sends a few more requests "to check", reread "Safety
 2. The run printed `OUT-OF-SCOPE`: one permitted port does not rescue a mixed set.
 3. The run printed `new phone field retained: False`: five fields arrived and three were kept. The allowlist copies only the fields it names, so a field added later is left out without a code change; a deletion-based filter would have needed a new rule.
 4. A good request: `Observed: an approved manual-http response from 127.0.0.1:22200 at 2026-12-01T10:05Z linked to an admin page on 127.0.0.1:8834`; `Not done: no connection or request to 8834`; `Request: connect and manual-http to 127.0.0.1:8834 only, inside the current window`; `Owner to confirm: whoever runs the service on 8834 (ask jdoe); the approval for 22200 does not cover it`; `Until answered: 8834 stays excluded; I continue only listed work`. An approval also needs a new version of the authorization with its effective time and 8834 removed from `excluded`; until then the gate keeps refusing it.
-5. A good stop note: "Stopped all testing at 10:20 UTC after jdoe reported slow responses (stop condition degraded-service). Told jdoe through the agreed exercise channel and copied pwalsh. Recorded my last request and its time and sent nothing more. Waiting for pwalsh to approve a restart."
+5. A good stop note: "Stopped all testing at 10:20 UTC after Joe reported slow responses (stop condition degraded-service). Told Joe through the agreed exercise channel and copied Pat. Recorded my last request and its time and sent nothing more. Waiting for Pat to approve a restart."
 
 ## Sources and further reading
 

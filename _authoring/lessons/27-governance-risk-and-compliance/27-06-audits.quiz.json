@@ -4,7 +4,7 @@
     "Audit evidence and sampling": [
       {
         "type": "choice",
-        "prompt": "Why does jlee reconcile the review with the IAM export before sampling?",
+        "prompt": "Why does `jlee` reconcile the review with the IAM export before sampling?",
         "options": [
           "Sampling is not allowed until every account has an owner",
           "The IAM export decides which seed the sample uses",
@@ -24,16 +24,16 @@
           "bg-admin belongs to the hosting provider, not to Northstar"
         ],
         "answer": 0,
-        "explanation": "svc-backup2 and svc-labelprint have no documented reason, so they are part of the finding."
+        "explanation": "`svc-backup2` and svc-labelprint have no documented reason, so they are part of the finding."
       },
       {
         "type": "choice",
-        "prompt": "The sample found no self-approvals, yet jdoe said the tool accepts self-approval. What can jlee conclude?",
+        "prompt": "The sample found no self-approvals, yet `jdoe` said the tool accepts self-approval. What can `jlee` conclude?",
         "options": [
           "Self-approval never happened, because 40 lines showed none",
           "The tool was fixed before the sample was drawn",
           "Absence in a sample is not absence in the population; test the tool and query the export",
-          "jdoe's statement outweighs the sample, so it is a finding"
+          "Joe's statement outweighs the sample, so it is a finding"
         ],
         "answer": 2,
         "explanation": "Try to approve your own line in the tool's test instance, then query the export for lines where approver equals requester."
@@ -106,7 +106,7 @@
     "Part 1: Redraw the sample with other seeds": [
       {
         "type": "choice",
-        "prompt": "Does any of the three seeds let jlee conclude the control operated effectively?",
+        "prompt": "Does any of the three seeds let `jlee` conclude the control operated effectively?",
         "options": [
           "No: none gets the upper limit under 5 percent",
           "Yes: seeds 7 and 31, with 2.5 percent",
@@ -123,7 +123,7 @@
           "59",
           "fifty-nine"
         ],
-        "explanation": "test.py prints it: with zero deviations, 59 items give an upper limit of 4.95 percent; 58 would give 5.03."
+        "explanation": "The script `test.py` prints it: with zero deviations, 59 items give an upper limit of 4.95 percent; 58 would give 5.03."
       },
       {
         "type": "choice",
@@ -143,7 +143,7 @@
         "type": "choice",
         "prompt": "Why can EV-276-03 be fixed by filling in a field while EV-276-04 cannot?",
         "options": [
-          "EV-276-03 belongs to jdoe, who is allowed to edit records",
+          "EV-276-03 belongs to `jdoe`, who is allowed to edit records",
           "EV-276-04 is older, so it is past the repair window",
           "A hash can be fixed only by the tool that first wrote it",
           "A missing field can be completed by whoever knows it; a changed file cannot be repaired by editing"
@@ -157,7 +157,7 @@
         "options": [
           "A renewed exception or the rule fixed",
           "A new hash written into the record",
-          "Its tool version filled in by jdoe",
+          "Its tool version filled in by `jdoe`",
           "Nothing: it passes once EV-276-03 does"
         ],
         "answer": 0,
@@ -167,13 +167,13 @@
         "type": "choice",
         "prompt": "EV-276-03 now passes. What must happen before anyone relies on it?",
         "options": [
-          "jlee collects the evidence again from the tool",
-          "jdoe signs it as the control operator",
-          "pwalsh reviews it again, because it changed after acceptance",
+          "Jordan collects the evidence again from the tool",
+          "Joe signs it as the control operator",
+          "Pat reviews it again, because it changed after acceptance",
           "Nothing: PASS means it can be relied on"
         ],
         "answer": 2,
-        "explanation": "It changed after pwalsh accepted it."
+        "explanation": "It changed after `pwalsh` accepted it."
       }
     ],
     "Part 3: Measure February three ways": [
@@ -225,13 +225,13 @@
     "Part 5: Choose one revocation number for the committee": [
       {
         "type": "self",
-        "prompt": "Write two or three sentences for pwalsh's February update.",
+        "prompt": "Write two or three sentences for `pwalsh`'s February update.",
         "expected": "Of 5 people who left between February 1 and 11, 3 (60.0 percent) lost access within a day of their last day, against a 95 percent target; one account, u0253, was still enabled on February 15. It is a lagging KPI, because it describes revocations already done. Its limit: five people over less than two weeks, so each person moves the rate by 20 points; it is not yet a trend.",
         "explanation": "One measure, as a count and a rate, with its target and one stated limit."
       },
       {
         "type": "choice",
-        "prompt": "Which measure should pwalsh report?",
+        "prompt": "Which measure should `pwalsh` report?",
         "options": [
           "4 of 4 (100.0%), the dashboard's own figure",
           "3 of 4 (75.0%), counted from the last day",

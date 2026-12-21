@@ -54,7 +54,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Classify \"connected from 10.20.30.17 to 10.20.40.31 with WinRM using jlee's account at 02:41\".",
+        "prompt": "Classify \"connected from 10.20.30.17 to 10.20.40.31 with WinRM using `jlee`'s account at 02:41\".",
         "options": [
           "Procedure",
           "Tactic",
@@ -297,7 +297,7 @@
       {
         "type": "self",
         "prompt": "Write the rule and the first response step.",
-        "expected": "Fire when one user gets five or more push prompts within an hour, especially when one is then approved. First response: revoke jlee's sessions, reset the password and confirm with jlee out of band; longer term, number matching or phishing-resistant MFA.",
+        "expected": "Fire when one user gets five or more push prompts within an hour, especially when one is then approved. First response: revoke `jlee`'s sessions, reset the password and confirm with `jlee` out of band; longer term, number matching or phishing-resistant MFA.",
         "explanation": "Not scored. Several choices are defensible."
       }
     ]

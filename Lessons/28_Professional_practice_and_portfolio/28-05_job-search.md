@@ -1,6 +1,6 @@
 # Lesson 28.5: Job search and interviews
 
-Module 28: Professional practice and portfolio · about 75 minutes · status: published · facts checked 2026-11-07
+Module 28: Professional practice and portfolio · about 75 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -39,7 +39,7 @@ A **resume** is a short document that summarizes a person's education, work, pro
 
 For someone coming out of a course, most evidence lives in three places:
 
-- Home lab and course projects. A write-up, a script and its output, labeled "course lab, FAKE data" as Lesson 28.3 requires. The label is a strength: it tells the reader exactly what the work is.
+- Home lab and course projects. A write-up, a script and its output, labeled "course lab, FAKE data" as [Building a portfolio](28-03_portfolio.md) (Lesson 28.3) requires. The label is a strength: it tells the reader exactly what the work is.
 - Git history. Commits show what changed and when. If a resume line says January and the work was committed in March, expect a question.
 - A public profile such as GitHub. It is evidence only if the repositories show labeled work with clean history and a README a stranger can follow. An empty or messy profile proves nothing.
 
@@ -51,9 +51,9 @@ The course's advice for everyone else: keep it short enough that you can talk fo
 
 ### Reading a job posting
 
-A **job posting** is an employer's public description of an open role: its duties, required and preferred qualifications, and how to apply. Lesson 1.2 taught you to read one by its verbs to find the job family. Here you read it a second way: as a list of items to match against evidence.
+A **job posting** is an employer's public description of an open role: its duties, required and preferred qualifications, and how to apply. [Security roles and career paths](../01_Security_orientation/01-02_careers.md) (Lesson 1.2) taught you to read one by its verbs to find the job family. Here you read it a second way: as a list of items to match against evidence.
 
-Split the qualifications into required and preferred and take each line separately. How strictly a particular employer applies its own list is up to that employer, and this course has no data on it, so the course's advice is simple: for each item, write down the evidence ID that supports it or the word GAP. A required gap is a learning priority in the sense of Lesson 28.4, or an honest sentence in an interview ("I have read Linux logs in labs; I have not worked with Windows event logs yet"). It is never a reason to add a claim you cannot support.
+Split the qualifications into required and preferred and take each line separately. How strictly a particular employer applies its own list is up to that employer, and this course has no data on it, so the course's advice is simple: for each item, write down the evidence ID that supports it or the word GAP. A required gap is a learning priority in the sense of [Assessing your own competence](28-04_self-assessment.md) (Lesson 28.4), or an honest sentence in an interview ("I have read Linux logs in labs; I have not worked with Windows event logs yet"). It is never a reason to add a claim you cannot support.
 
 Employers may receive applications through an **applicant tracking system (ATS)**, software that collects applications, stores them and moves candidates through hiring steps. How a given system parses or ranks a resume depends on the product and on how the employer set it up. This course found no official or primary source that describes ATS behavior in general, so it cites none and repeats none of the percentages that circulate online. The course's advice: use plain text layout and standard section headings, use the posting's own words where they are true for you, and do not put text in images or tables.
 
@@ -319,7 +319,7 @@ The picture puts the two worked examples' results side by side: each resume bull
 
 ### The problem
 
-An interviewer asks Sam a log question from Module 14: 40 failed VPN logins for tgray from 198.51.100.23, then one success from the same address. Sam answers in two sentences: brute force, block the address, reset the password. That might even be right. But the interviewer cannot tell how Sam got there, and if tgray was simply traveling and mistyped her password, the answer cut off a real user without checking anything.
+An interviewer asks Sam a log question from Module 14: 40 failed VPN logins for Theo Gray (`tgray`) from 198.51.100.23, then one success from the same address. Sam answers in two sentences: brute force, block the address, reset the password. That might even be right. But the interviewer cannot tell how Sam got there, and if Theo was simply traveling and mistyped his password, the answer cut off a real user without checking anything.
 
 ### Kinds of interview questions
 
@@ -350,7 +350,7 @@ The course's advice is five moves, the same ones good triage uses:
 1. State your assumptions. "I'm assuming all 41 events came from the same address, as the alert says."
 2. Ask a clarifying question. A question may leave details out; asking for them is part of the answer.
 3. Check evidence before concluding. Name the log and the field you would look at, not just "investigate."
-4. Say what would change your answer. "If tgray was traveling, this is a benign true positive." (From Lesson 14.4: an alert that fired correctly on real activity that turns out to be legitimate.) That shows you hold the conclusion as a hypothesis.
+4. Say what would change your answer. "If Theo was traveling, this is a benign true positive." (From [Alert triage and the SOC workflow](../14_Logging_SIEM_and_security_operations/14-04_alert-triage.md) (Lesson 14.4): an alert that fired correctly on real activity that turns out to be legitimate.) That shows you hold the conclusion as a hypothesis.
 5. Admit limits. "I'm not sure how your VPN records MFA; I would escalate with what I found." A follow-up probe can expose a bluff.
 
 Pauses are fine. A silent minute followed by a clear plan beats a fast guess.
@@ -463,7 +463,7 @@ I: Assume you don't know yet.
 C: Then I'm assuming the 40 failures and the success at 02:14 all came from 198.51.100.23, as the alert says.
 C: First I would check the VPN log for the session that started at 02:14: what it reached and whether MFA was completed.
 C: Next I would search for failures from 198.51.100.23 against other accounts, because many accounts would point to password spraying.
-C: If tgray tells us she was traveling and mistyped her password, that would change my answer to a benign true positive.
+C: If tgray tells us he was traveling and mistyped his password, that would change my answer to a benign true positive.
 C: I'm not sure how your VPN records MFA, so I would escalate to Tier 2 with what I found rather than guess.
 EOF
 # Score transcript B
@@ -484,7 +484,7 @@ transcript: transcript-b-FAKE.txt (6 candidate lines)
 total: 9 of 10
 ```
 
-The second answer scores 9 of 10 on the same question and the same scale. Sam asks about tgray's normal VPN use, states the assumption, names two specific checks (the 02:14 session and failures against other accounts), says what would point to password spraying and what would make it a benign true positive, and admits not knowing how the VPN records MFA. That last line scored 1, not 2, because it names no fact from the question; "I'm not sure whether tgray's 02:14 session passed MFA" would have earned the 2. The conclusion is not certain in either answer. The difference is that the interviewer can now see the path.
+The second answer scores 9 of 10 on the same question and the same scale. Sam asks about Theo's normal VPN use, states the assumption, names two specific checks (the 02:14 session and failures against other accounts), says what would point to password spraying and what would make it a benign true positive, and admits not knowing how the VPN records MFA. That last line scored 1, not 2, because it names no fact from the question; "I'm not sure whether Theo's 02:14 session passed MFA" would have earned the 2. The conclusion is not certain in either answer. The difference is that the interviewer can now see the path.
 
 Know what this score cannot tell you. It counts phrases on lines; it cannot tell whether the checks you name are the right ones, whether your conclusion is correct, how a real interviewer would rate you, or whether you would get the job. The 0 to 2 scale is this course's, not OPM's or any employer's. OPM's guide calls it essential to train the person who gives a structured interview, and its appendix on panels has members rate independently and then reach consensus; a script does neither. The matching is also blunt: an indicator is any piece of text, so "check" also matches "checked" and "?" counts any question; a fact is matched the same way, so "40" would also match "140"; and a 2 needs an indicator and a fact on the same line. Use the score to find lines worth rereading, then judge them yourself or with a practice partner.
 
@@ -716,13 +716,13 @@ If it differs: if the Result claims more than the run shows ("now my resume is p
 2. **That the evidence really shows it.** EV-01 matched on the single word "linux." Open the project and confirm it reads Linux authentication logs, then decide whether to name it in your application. A shared word is not proof.
 3. **The first is behavioral, the second situational.** The first asks about something that happened; the second asks what you would do in a hypothetical scenario.
 4. **The assumption is wrong.** Line 4 says 40 failures followed by a success is "always an attack." Stating an assumption is good; stating a false one as a certainty is not. The keyword rule cannot see the difference.
-5. **Line 8.** "If tgray tells us she was traveling and mistyped her password, that would change my answer to a benign true positive." The words "would change my answer" show the conclusion is held as a hypothesis that evidence can overturn.
+5. **Line 8.** "If Theo tells us he was traveling and mistyped his password, that would change my answer to a benign true positive." The words "would change my answer" show the conclusion is held as a hypothesis that evidence can overturn.
 
 **Try it answers.**
 
 1. The run printed `bullets checked: 5, OK: 5, with problems: 0` and `resume-check exit code: 0`. **Fewer claims, all supported.** The resume is shorter and every line now survives the check; line 7 reads `2027-02 Built a risk register scorer [EV-03]` and line 8 now starts `2027-03`.
 2. The run printed `required items with evidence: 3 of 3` and `preferred items with evidence: 0 of 2`. **Better on required items, with two preferred gaps.** Mapping controls to NIST SP 800-53 and collecting audit evidence are Module 27 skills; a labeled project from those labs, with its own evidence ID, is the honest way to close them.
-3. The run printed `total: 5 of 10`, with `States assumptions 0/2` and `Admits limits 0/2`. **No assumptions and no limits.** A sentence that earns a 2 on limits: "I don't know whether mpatel's account has MFA, so I would check that before deciding whether to reset her password."
+3. The run printed `total: 5 of 10`, with `States assumptions 0/2` and `Admits limits 0/2`. **No assumptions and no limits.** A sentence that earns a 2 on limits: "I don't know whether `mpatel`'s account has MFA, so I would check that before deciding whether to reset her password."
 4. **A plan for evidence, not a new resume line.** For example: "GAP (required): Read Windows event logs. Plan: work through the Windows logging and Sysmon lab again, write it up as a labeled project (course lab, FAKE data) with a new evidence ID, EV-05, and cite it only after it is committed." In an interview: "I've read Linux authentication logs in course labs. I haven't worked with Windows event logs yet; I'm building a lab project on them now." Any answer works if it states what you have done, names the gap and gives the next piece of evidence.
 5. **First person, provable result.** For example: Situation: "While preparing a resume from my course portfolio, I ran a script that checks each line against my git history." Task: "Every dated line had to match the month its evidence was first committed." Action: "It flagged my runbook line: I had written February, but I committed it on March 5, 2027. I corrected the month and reread the other dates against the log." Result: "The check passed with exit code 0, and every date now matches a commit I can show."
 

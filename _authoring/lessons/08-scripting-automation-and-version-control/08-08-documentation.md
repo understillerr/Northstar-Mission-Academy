@@ -6,7 +6,7 @@ uses: [law-and-ethics]
 concepts:
   - README and reproducibility
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -44,7 +44,7 @@ This lesson builds on these:
 
 ### The problem
 
-The tool is Lesson 8.3's `failed_logins.py`, unchanged, with the `logparse.py` module it imports. This block makes the lesson folder, `~/m8lab/documentation`, and the tool's own folder, `failed-logins`, inside it, and creates both files there:
+The tool is [Working with data: CSV, JSON, regex and SQL](lesson:data-formats)'s `failed_logins.py`, unchanged, with the `logparse.py` module it imports. This block makes the lesson folder, `~/m8lab/documentation`, and the tool's own folder, `failed-logins`, inside it, and creates both files there:
 
 **Linux**
 
@@ -566,7 +566,7 @@ If it differs: Part 1 wrote a fixed file, so your two checksums should match the
 
 **Part 3: Write the README**
 
-Purpose: practise every section a security tool's README needs, including scope, data handling and limitations.
+Purpose: practice every section a security tool's README needs, including scope, data handling and limitations.
 
 Do: this block writes `README.md` in pieces. `cat > README.md` starts the file; `cat >> README.md` and `printf ... >> README.md` add to its end (`>>` appends, while `>` would wipe what's there). Each `printf '    %s\n\n' "$(...)"` runs the command inside `$( )` (command substitution, from [Bash scripting](lesson:bash-scripting)), puts its output where `%s` is, indents it four spaces and ends with a blank line (each `\n` ends a line), so Markdown shows it as code. That puts your real version line and your real example output into the README instead of something you retyped.
 

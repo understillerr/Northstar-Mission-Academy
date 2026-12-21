@@ -50,7 +50,7 @@
           "A longer E-05 with at least six more sentences in it"
         ],
         "answer": 0,
-        "explanation": "next: level 2 needs notes_reviewed >= 1 (has 0)."
+        "explanation": "`next: level 2 needs notes_reviewed >= 1 (has 0)`."
       },
       {
         "type": "choice",
@@ -210,7 +210,7 @@
           "16",
           "sixteen"
         ],
-        "explanation": "within one level: 16 of 16, 100.0 %."
+        "explanation": "`within one level: 16 of 16, 100.0 %`."
       },
       {
         "type": "choice",

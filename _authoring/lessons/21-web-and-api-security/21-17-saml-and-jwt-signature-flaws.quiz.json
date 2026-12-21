@@ -36,7 +36,7 @@
           "The IdP signed the comment"
         ],
         "answer": 0,
-        "explanation": "signxml's default, Canonical XML 1.1 without comments, does not cover them."
+        "explanation": "`signxml`'s default, Canonical XML 1.1 without comments, does not cover them."
       },
       {
         "type": "fill",
@@ -45,13 +45,13 @@
           "signed_xml",
           "result.signed_xml"
         ],
-        "explanation": "signxml's documentation says to trust only the data verify() returns."
+        "explanation": "`signxml`'s documentation says to trust only the data verify() returns."
       }
     ],
     "Algorithm confusion": [
       {
         "type": "choice",
-        "prompt": "What does mallory use as the HMAC secret in algorithm confusion?",
+        "prompt": "What does `mallory` use as the HMAC secret in algorithm confusion?",
         "options": [
           "The issuer's public key",
           "The issuer's private key",
@@ -106,7 +106,7 @@
           "Into the audience check"
         ],
         "answer": 0,
-        "explanation": "Pasted into the query, the kid let mallory add a UNION with her own secret."
+        "explanation": "Pasted into the query, the kid let `mallory` add a UNION with her own secret."
       },
       {
         "type": "choice",
@@ -118,7 +118,7 @@
           "Compared it to iss"
         ],
         "answer": 0,
-        "explanation": "It downloaded mallory's key set and verified her signature with her key."
+        "explanation": "It downloaded `mallory`'s key set and verified her signature with her key."
       },
       {
         "type": "fill",
@@ -140,7 +140,7 @@
           "The certificate log"
         ],
         "answer": 0,
-        "explanation": "The API fetched /jwks.json from mallory's server: an outbound request nobody configured."
+        "explanation": "The API fetched /jwks.json from `mallory`'s server: an outbound request nobody configured."
       }
     ]
   },
@@ -178,12 +178,12 @@
           "None of them"
         ],
         "answer": 0,
-        "explanation": "It had one signed, referenced assertion; only the IdP's own log shows no sign-in by dana."
+        "explanation": "It had one signed, referenced assertion; only the IdP's own log shows no sign-in by `dana`."
       },
       {
         "type": "self",
-        "prompt": "What other record would show that dana never signed in?",
-        "expected": "The identity provider's own log: no sign-in by dana at that time.",
+        "prompt": "What other record would show that `dana` never signed in?",
+        "expected": "The identity provider's own log: no sign-in by `dana` at that time.",
         "explanation": "Correlate service-provider sign-ins with the identity provider's."
       }
     ],
@@ -198,7 +198,7 @@
           "Line c's signature had expired"
         ],
         "answer": 1,
-        "explanation": "parse throws SignatureException only when a JWS signature is found and fails. No signature, no check."
+        "explanation": "`parse` throws SignatureException only when a JWS signature is found and fails. No signature, no check."
       },
       {
         "type": "fill",

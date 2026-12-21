@@ -62,7 +62,7 @@
      "The portal restarted its numbering after the handshake finished"
     ],
     "answer": 2,
-    "explanation": "tcpdump prints the first packet it sees of a conversation with real numbers and measures later ones from it."
+    "explanation": "The command `tcpdump` prints the first packet it sees of a conversation with real numbers and measures later ones from it."
    },
    {
     "type": "choice",
@@ -164,7 +164,7 @@
      "ack 201",
      "201"
     ],
-    "explanation": "tcpdump subtracts the server's initial number, 200, so the ACK of 201 prints as 1."
+    "explanation": "The command `tcpdump` subtracts the server's initial number, 200, so the ACK of 201 prints as 1."
    },
    {
     "type": "choice",
@@ -275,7 +275,7 @@
      "tshark skips every odd stream number"
     ],
     "answer": 0,
-    "explanation": "tshark can't read the HTTPS request without the session keys."
+    "explanation": "The command `tshark` can't read the HTTPS request without the session keys."
    },
    {
     "type": "fill",

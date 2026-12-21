@@ -57,7 +57,7 @@
           "winver",
           "winver.exe"
         ],
-        "explanation": "winver showed Version 26H2 (OS Build 26300.9711) on the lab PC."
+        "explanation": "The command `winver` showed Version 26H2 (OS Build 26300.9711) on the lab PC."
       }
     ],
     "Repair and policy tools: DISM, sfc, chkdsk and gpupdate": [
@@ -107,7 +107,7 @@
           "chkdsk /scan"
         ],
         "answer": 2,
-        "explanation": "gpresult /r prints the summary, including 'Group Policy was applied from:'."
+        "explanation": "The command `gpresult /r` prints the summary, including 'Group Policy was applied from:'."
       },
       {
         "type": "fill",
@@ -138,7 +138,7 @@
         "type": "self",
         "prompt": "Write a device field from your hostname, whoami, systeminfo and winver results.",
         "expected": "PC name, model, Windows edition and version, build number, memory and signed-in account, e.g. STUDENT, VirtualBox VM, Windows 11 Pro 26H2, build 26300.9711, 4 GB, nslab\\jlee.",
-        "explanation": "These are the device facts Lesson 0.1's ticket asks for."
+        "explanation": "These are the device facts the lesson \"The help desk and the support ticket\"'s ticket asks for."
       }
     ],
     "Part 2: Find the errors in your System log": [

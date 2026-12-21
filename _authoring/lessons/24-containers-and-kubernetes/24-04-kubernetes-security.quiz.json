@@ -4,7 +4,7 @@
     "Network and admission policy": [
       {
         "type": "choice",
-        "prompt": "dana's policies blocked research-api from research-db. Why?",
+        "prompt": "Dana's (`dana`) policies blocked research-api from research-db. Why?",
         "options": [
           "default-deny-ingress selected research-db, and nothing allowed the API in",
           "research-api runs in a namespace the policy cannot see",
@@ -112,7 +112,7 @@
           "user and sourceIPs"
         ],
         "answer": 3,
-        "explanation": "user.username was system:serviceaccount:portal:portal-export and sourceIPs was 10.244.1.17, inside the Pod network."
+        "explanation": "`user.username` was system:serviceaccount:portal:portal-export and sourceIPs was 10.244.1.17, inside the Pod network."
       },
       {
         "type": "choice",
@@ -128,7 +128,7 @@
       },
       {
         "type": "choice",
-        "prompt": "node-b's kubelet is within the skew policy. Why is it still a finding?",
+        "prompt": "`node-b`'s kubelet is within the skew policy. Why is it still a finding?",
         "options": [
           "Its version no longer gets security fixes",
           "It is newer than the API server",
@@ -222,7 +222,7 @@
     "Part 4: Triage a second night of audit events": [
       {
         "type": "choice",
-        "prompt": "portal-export's get portal/portal-db is flagged only SECRET. Alert or expected?",
+        "prompt": "`portal-export`'s get portal/portal-db is flagged only SECRET. Alert or expected?",
         "options": [
           "Expected: its own Secret, which needs a documented exception",
           "Alert: every Secret read by a service account is a breach",
@@ -234,7 +234,7 @@
       },
       {
         "type": "choice",
-        "prompt": "research-sync's request into portal is flagged CROSS-NAMESPACE. What happened, and what next?",
+        "prompt": "`research-sync`'s request into portal is flagged CROSS-NAMESPACE. What happened, and what next?",
         "options": [
           "Read with 200; rotate portal-settings now",
           "Refused with 401; its token has expired",
@@ -274,7 +274,7 @@
           "node-c: 1 minor(s) behind: skew ok"
         ],
         "answer": 0,
-        "explanation": "-1 means node-a's kubelet is one minor ahead of the API server."
+        "explanation": "The value `-1` means node-a's kubelet is one minor ahead of the API server."
       },
       {
         "type": "choice",
@@ -286,7 +286,7 @@
           "Approve: node-a is ahead, which the policy allows"
         ],
         "answer": 1,
-        "explanation": "node-a's kubelet 1.37.2 would be newer than the 1.36.6 API server."
+        "explanation": "`node-a`'s kubelet 1.37.2 would be newer than the 1.36.6 API server."
       },
       {
         "type": "choice",
@@ -302,7 +302,7 @@
       },
       {
         "type": "self",
-        "prompt": "Write the three sentences for pwalsh, including what skew.py does not prove.",
+        "prompt": "Write the three sentences for `pwalsh`, including what skew.py does not prove.",
         "expected": "Reject the January plan: node-a's kubelet 1.37.2 would be newer than the 1.36.6 API server, which the Kubernetes skew policy does not allow. Upgrade the API server first, then the kubelets, with kubectl within one minor of the API server. skew.py compared version numbers from an inventory; it cannot show that the inventory matches the real nodes, that the nodes have the newest patch, or that the workloads keep running after the upgrade.",
         "explanation": "Reject, node-a's line and the never-newer rule, the order, and the limits of an inventory check."
       }
@@ -346,16 +346,16 @@
       },
       {
         "type": "fill",
-        "prompt": "Besides get and list, which verb that reads Secrets (Lesson 24.3 named it) does neither version look for? Type the verb.",
+        "prompt": "Besides get and list, which verb that reads Secrets (the lesson \"Kubernetes objects and access\" named it) does neither version look for? Type the verb.",
         "accepted": [
           "watch",
           "the watch verb"
         ],
-        "explanation": "Lesson 24.3 named watch among the verbs that read Secrets; list and watch both reveal their contents."
+        "explanation": "The lesson \"Kubernetes objects and access\" named watch among the verbs that read Secrets; list and watch both reveal their contents."
       },
       {
         "type": "self",
-        "prompt": "Write the note for pwalsh: ready or not, the evidence, and what the test does not prove.",
+        "prompt": "Write the note for `pwalsh`: ready or not, the evidence, and what the test does not prove.",
         "expected": "sa-secrets-v2 passes its two positives and seven negatives, so its logic is right for these nine events. It is not ready for the shared cluster, because its filter covers one namespace. Next step: generate one filter per namespace from the namespace list, then backtest on a day of the real audit log. The pass does not prove the rule fits a real cluster's log (field names depend on the pipeline), it tests neither stage nor responseStatus.code, and it does not look for watch.",
         "explanation": "Not ready; nine events pass; one-namespace filter; field names, stage, status code and watch untested."
       }

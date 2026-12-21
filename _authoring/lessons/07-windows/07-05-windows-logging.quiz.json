@@ -264,7 +264,7 @@
       },
       {
         "type": "choice",
-        "prompt": "auditpol prints an error instead of a table. Why?",
+        "prompt": "The command `auditpol` prints an error instead of a table. Why?",
         "options": [
           "Your window isn't elevated",
           "Process Creation auditing is off",

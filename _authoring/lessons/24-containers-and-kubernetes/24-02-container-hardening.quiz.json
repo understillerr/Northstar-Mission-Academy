@@ -90,7 +90,7 @@
       },
       {
         "type": "choice",
-        "prompt": "jdoe set seccomp:unconfined after a test failed. What should he have done instead?",
+        "prompt": "Joe (`jdoe`) set seccomp:unconfined after a test failed. What should he have done instead?",
         "options": [
           "Find the call the test needed and allow only that",
           "Run the test with --privileged just once",
@@ -201,7 +201,7 @@
           "Yes, both count as set"
         ],
         "answer": 3,
-        "explanation": "runcheck.py treats = and : alike and accepts a lowercase all."
+        "explanation": "The script `runcheck.py` treats = and : alike and accepts a lowercase all."
       },
       {
         "type": "choice",
@@ -232,7 +232,7 @@
       {
         "type": "self",
         "prompt": "Write the review note: decision, rule, evidence, risk and the narrower alternative.",
-        "expected": "No to NET_ADMIN. Rule: drop all capabilities and add back only a named need. Evidence: runcheck.py flagged cap-added: NET_ADMIN, and the capabilities manual says CAP_NET_ADMIN covers interface configuration, firewall rules and routing tables. Risk: a compromised export process could reconfigure networking for everything in its network namespace. Alternative: fix the route on the host or in the network setup, as jlee found, keep cap_drop: [ALL], and review again only if someone names the exact operation the container needs.",
+        "expected": "No to NET_ADMIN. Rule: drop all capabilities and add back only a named need. Evidence: runcheck.py flagged cap-added: NET_ADMIN, and the capabilities manual says CAP_NET_ADMIN covers interface configuration, firewall rules and routing tables. Risk: a compromised export process could reconfigure networking for everything in its network namespace. Alternative: fix the route on the host or in the network setup, as `jlee` found, keep cap_drop: [ALL], and review again only if someone names the exact operation the container needs.",
         "explanation": "All five pieces: decision, rule, evidence, risk, alternative."
       }
     ]

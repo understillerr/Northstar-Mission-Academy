@@ -174,7 +174,7 @@
     "Use set-user-ID programs stored there"
    ],
    "answer": 0,
-   "explanation": "noexec stops running programs directly from it, but not writing, and not sh /tmp/x.sh.",
+   "explanation": "`noexec` stops running programs directly from it, but not writing, and not sh /tmp/x.sh.",
    "lesson": "filesystems"
   },
   {

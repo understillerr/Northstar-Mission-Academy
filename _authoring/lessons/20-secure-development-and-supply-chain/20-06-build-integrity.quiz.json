@@ -242,7 +242,7 @@
           "It must be added to the trusted list"
         ],
         "answer": 0,
-        "explanation": "builder-key.pem is outside the build platform."
+        "explanation": "The file `builder-key.pem` is outside the build platform."
       },
       {
         "type": "choice",
@@ -344,13 +344,13 @@
           "REJECT with builder FAIL"
         ],
         "answer": 3,
-        "explanation": "statement.json shows ACCEPT."
+        "explanation": "The file `statement.json` shows ACCEPT."
       },
       {
         "type": "choice",
         "prompt": "Who must act on the signing key?",
         "options": [
-          "jlee, by signing a corrected statement",
+          "Jordan, by signing a corrected statement",
           "The build platform owner: revoke and reissue today",
           "The registry, by deleting the archive",
           "Nobody, since one statement was accepted"

@@ -74,7 +74,7 @@
           "That the statement names the attacker's address"
         ],
         "answer": 0,
-        "explanation": "Also: an update time the team can meet, approval from the person named, legal notification duties (Lesson 27.5)."
+        "explanation": "Also: an update time the team can meet, approval from the person named, legal notification duties (the lesson \"Privacy and regulations\")."
       }
     ]
   },
@@ -122,7 +122,7 @@
         "type": "choice",
         "prompt": "Which action has no owner?",
         "options": [
-          "Reset mpatel's and tgray's passwords",
+          "Reset `mpatel`'s and `tgray`'s passwords",
           "Confirm what fields lims-samples contains",
           "Remove the scheduled task on portal01",
           "Check sign-ins from 203.0.113.77"
@@ -196,7 +196,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which line still fails Lesson 1.6's test?",
+        "prompt": "Which line still fails the lesson \"Writing up your work\"'s test?",
         "options": [
           "The one owned by @someone: it passes but is still unowned",
           "The one with 14:15, which needs a date as well",
@@ -222,7 +222,7 @@
     "Part 5: Decide what to say, to whom, and when": [
       {
         "type": "choice",
-        "prompt": "Do you tell pwalsh now or at the 15:30 update?",
+        "prompt": "Do you tell `pwalsh` now or at the 15:30 update?",
         "options": [
           "Now, on the phone bridge: the finding widens the scope",
           "At 15:30, since updates go out at the agreed time",

@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "pids.py started only 9 children under a pids limit of 10. Where did the tenth task go?",
+        "prompt": "The script `pids.py` started only 9 children under a pids limit of 10. Where did the tenth task go?",
         "options": [
           "A zombie child was never reaped",
           "The kernel reserves one task per group",
@@ -24,7 +24,7 @@
           "The Python parent process itself counts"
         ],
         "answer": 3,
-        "explanation": "pids.max counts every task in the group, including the parent: 1 parent plus 9 children is 10."
+        "explanation": "`pids.max` counts every task in the group, including the parent: 1 parent plus 9 children is 10."
       },
       {
         "type": "choice",
@@ -54,7 +54,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What should jdoe's build do instead of copying .env and deleting it in a later layer?",
+        "prompt": "What should `jdoe`'s build do instead of copying .env and deleting it in a later layer?",
         "options": [
           "Add an opaque whiteout over app/ so the file is fully removed",
           "Keep the secret out of every layer and rotate the shipped password",
@@ -174,7 +174,7 @@
           "Proved the image holds no secrets in any layer",
           "Verified the manifest against its digest by hand",
           "Proved the tag 1.4.0 can never be moved",
-          "Checked that the layers were signed by jdoe"
+          "Checked that the layers were signed by `jdoe`"
         ],
         "answer": 1,
         "explanation": "The hash of the manifest file matches the digest recorded in index.json."
@@ -193,13 +193,13 @@
       },
       {
         "type": "self",
-        "prompt": "Write the finding for pwalsh in four labeled lines: Rule, Evidence, Risk, Fix.",
+        "prompt": "Write the finding for `pwalsh` in four labeled lines: Rule, Evidence, Risk, Fix.",
         "expected": "Rule: no secret is written into any image layer, and deployments pin images by digest. Evidence: in portal-export 1.4.0 (manifest digest starting sha256:736cdf5103d1), layers.py read DB_PASSWORD from app/.env in layer 1, although the finished filesystem has no app/.env; the deployment file names the tag 1.4.0, which the lab registry moved to a different manifest after one rebuild. Risk: anyone who can pull the image can read the database password, and a later push under the same tag changes what runs without a review. Fix: rotate the password now, pass it at run time from a secret store, rebuild with .env in no layer, and record the new image by digest.",
         "explanation": "Rule, the digest and layer 1 as evidence, password exposure and tag drift as risk, rotate and pin by digest as fix."
       },
       {
         "type": "choice",
-        "prompt": "Does anything you ran prove jdoe's claim that portal-export can't touch anything else?",
+        "prompt": "Does anything you ran prove `jdoe`'s claim that portal-export can't touch anything else?",
         "options": [
           "Yes: the user namespace lab proves it cannot touch host files",
           "No: it shows the controls work when on, not which this container gets",

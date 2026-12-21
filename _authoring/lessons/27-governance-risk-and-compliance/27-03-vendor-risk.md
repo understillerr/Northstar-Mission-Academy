@@ -18,7 +18,7 @@ On July 2, 2021, ransomware reached organizations that were never attacked direc
 
 Many of the affected organizations were customers of an MSP, not of Kaseya. Their exposure came through their vendor's vendor. In 2022, CISA, the NSA, the FBI and the cybersecurity agencies of the UK, Australia, Canada and New Zealand advised MSP customers to write security measures, incident notice and the split of responsibilities into the contract itself.
 
-Northstar has outside companies in the same position. After the November 2026 portal incident, the board's audit committee (FAKE) wants to know which vendors could hurt Northstar and what has actually been checked. This lesson is jlee's vendor review, as of February 15, 2027.
+Northstar has outside companies in the same position. After the November 2026 portal incident, the board's audit committee (FAKE) wants to know which vendors could hurt Northstar and what has actually been checked. This lesson is Jordan Lee's (`jlee`) vendor review, as of February 15, 2027.
 
 ## Before you start
 
@@ -40,7 +40,7 @@ Every vendor, report, answer, contract and number here is made up and labeled FA
 
 ### The problem
 
-Northstar's research portal runs on servers and network operated by Larkspur Hosting (FAKE). dana wants to move lims-samples into a hosted LIMS (laboratory information management system), Quillfield LIMS Cloud (FAKE). Kestrel still maintains the instruments, a survey vendor holds participant contacts, and an office-supply company sells toner. Last year's vendor list said who they were. It did not say which of them could expose research data, when anyone last checked, or what the contracts promise when something goes wrong.
+Northstar's research portal runs on servers and network operated by Larkspur Hosting (FAKE). Dana (`dana`) wants to move lims-samples into a hosted LIMS (laboratory information management system), Quillfield LIMS Cloud (FAKE). Kestrel still maintains the instruments, a survey vendor holds participant contacts, and an office-supply company sells toner. Last year's vendor list said who they were. It did not say which of them could expose research data, when anyone last checked, or what the contracts promise when something goes wrong.
 
 ### Third-party risk management
 
@@ -292,7 +292,7 @@ Read past the opinion paragraph. Check the scope (which systems and categories),
 
 ### Worked example: read the report summary
 
-jlee wrote a FAKE summary of Quillfield's report; `needs-quillfield.json` says what Northstar will actually use.
+Jordan wrote a FAKE summary of Quillfield's report; `needs-quillfield.json` says what Northstar will actually use.
 
 **Linux**
 
@@ -386,7 +386,7 @@ Three rules in `soc2.py` are teaching shortcuts of the FAKE standard, not AICPA 
 
 ### Contract clauses
 
-The contract is where expectations become duties. Five topics matter most for a Tier 1 vendor: how fast the vendor must report an incident to you; a **right to audit**, a clause that lets the customer, or an auditor it appoints, examine the vendor's controls and records for the service; notice of subprocessor changes with a right to object; return and deletion of data at the end, with proof; and insurance. Contract wording is counsel's job (rmorales). Security's job is to state the requirements and check that each one is there.
+The contract is where expectations become duties. Five topics matter most for a Tier 1 vendor: how fast the vendor must report an incident to you; a **right to audit**, a clause that lets the customer, or an auditor it appoints, examine the vendor's controls and records for the service; notice of subprocessor changes with a right to object; return and deletion of data at the end, with proof; and insurance. Contract wording is counsel's job (`rmorales`). Security's job is to state the requirements and check that each one is there.
 
 ### Worked example: check the clauses and record the review
 
@@ -668,7 +668,7 @@ basis texts (NIST extracts):
 }
 ```
 
-Larkspur's renewal draft has no audit clause, says nothing about subprocessor changes, returns data in 90 days instead of 30, and carries 2,000,000 USD of insurance against Northstar's 5,000,000. Quillfield allows reports only, which pwalsh accepts as a dated exception (EX-273-01) with a compensating control, but notice in 120 hours and no proof of deletion fall short. In the basis texts, SP 800-53 is NIST's catalog of security and privacy controls, and the bracketed `[Assignment: ...]` and `[Selection ...]` parts are blanks each organization fills in for itself; Lesson 27.4 covers both. The record ties the review together: three Tier 1 vendors, questionnaire scores of 44% and 88%, seven report issues, four and three clauses not OK, what was not checked, and pwalsh's decision.
+Larkspur's renewal draft has no audit clause, says nothing about subprocessor changes, returns data in 90 days instead of 30, and carries 2,000,000 USD of insurance against Northstar's 5,000,000. Quillfield allows reports only, which Pat Walsh (`pwalsh`) accepts as a dated exception (EX-273-01) with a compensating control, but notice in 120 hours and no proof of deletion fall short. In the basis texts, SP 800-53 is NIST's catalog of security and privacy controls, and the bracketed `[Assignment: ...]` and `[Selection ...]` parts are blanks each organization fills in for itself; [Security frameworks](lesson:security-frameworks) covers both. The record ties the review together: three Tier 1 vendors, questionnaire scores of 44% and 88%, seven report issues, four and three clauses not OK, what was not checked, and Pat's decision.
 
 ### Check your understanding
 
@@ -696,7 +696,7 @@ This exercise takes about 25 minutes. Run every part in `~/m27lab/vendors`, afte
 
 Purpose: see that access alone can set a vendor's tier, and how the review date follows the tier.
 
-Do: jdoe replaces kestrel-support with named, just-in-time accounts. The block uses `sed` to copy `vendors.csv` to `vendors-v2.csv` with Kestrel's access changed from `admin` to `jit` (the `\(.*\)` part captures the rest of the line and `\1` puts it back unchanged), prints the changed line with `grep`, then tiers the copy into `tiers-v2.csv` and shows only Kestrel's lines (`grep -A2` prints each matching line and the two after it). `vendors.csv` and `tiers.csv` are not touched. What tier is Kestrel now, and when is its next review due?
+Do: Joe Doe (`jdoe`) replaces kestrel-support with named, just-in-time accounts. The block uses `sed` to copy `vendors.csv` to `vendors-v2.csv` with Kestrel's access changed from `admin` to `jit` (the `\(.*\)` part captures the rest of the line and `\1` puts it back unchanged), prints the changed line with `grep`, then tiers the copy into `tiers-v2.csv` and shows only Kestrel's lines (`grep -A2` prints each matching line and the two after it). `vendors.csv` and `tiers.csv` are not touched. What tier is Kestrel now, and when is its next review due?
 
 **Linux**
 
@@ -732,7 +732,7 @@ If it differs: if the first line still shows `admin`, or nothing at all, your `v
 
 Purpose: watch claims turn into points once evidence is attached, and see what stays unverified.
 
-Do: Larkspur sends evidence for Q2 and Q5. The block copies `answers.csv` to `answers-v2.csv` with an evidence ID filled in on those two lines, shows the difference with `diff` (which exits with status 1 when files differ, so `|| true` keeps `set -e` from stopping there), and scores the copy. The `awk` filter prints only Larkspur's lines: each line that starts with `V-0` sets `keep` to whether it is V-01, and every line is printed while `keep` is true. `score.py` always writes `scores.csv`, so this part replaces the worked example's `scores.csv` with the Part 2 scores; rerun the second worked-example block afterwards if you want the original back, for example before you run `record.py` again. What changed, and what is still unverified?
+Do: Larkspur sends evidence for Q2 and Q5. The block copies `answers.csv` to `answers-v2.csv` with an evidence ID filled in on those two lines, shows the difference with `diff` (which exits with status 1 when files differ, so `|| true` keeps `set -e` from stopping there), and scores the copy. The `awk` filter prints only Larkspur's lines: each line that starts with `V-0` sets `keep` to whether it is V-01, and every line is printed while `keep` is true. `score.py` always writes `scores.csv`, so this part replaces the worked example's `scores.csv` with the Part 2 scores; rerun the second worked-example block afterward if you want the original back, for example before you run `record.py` again. What changed, and what is still unverified?
 
 **Linux**
 
@@ -776,7 +776,7 @@ If it differs: if `diff` prints nothing, the two `sed` patterns matched no line,
 
 Purpose: tell a Type 1 report from a Type 2, and decide whether it answers questionnaire item Q7.
 
-Do: Larkspur's SOC 2 report arrives and jlee summarizes it. The block writes the FAKE summary and Northstar's needs for Larkspur as two new JSON files and reads them with the same `soc2.py`. Nothing is written to `soc2-review.txt`, so the worked example's review stays as it was. Does it close Q7?
+Do: Larkspur's SOC 2 report arrives and Jordan summarizes it. The block writes the FAKE summary and Northstar's needs for Larkspur as two new JSON files and reads them with the same `soc2.py`. Nothing is written to `soc2-review.txt`, so the worked example's review stays as it was. Does it close Q7?
 
 **Linux**
 
@@ -824,9 +824,9 @@ If it differs: if the type ISSUE line is missing, check that the `report` field 
 
 **Part 4: Write the decision for Quillfield**
 
-Purpose: practise the part of the review the scripts cannot do: turn their outputs into a decision someone can act on.
+Purpose: practice the part of the review the scripts cannot do: turn their outputs into a decision someone can act on.
 
-Do: no command. Using only the outputs of the worked examples, write three to five sentences for pwalsh on whether Quillfield (V-02) can be signed. Name each contract clause that must change before signing and what the standard asks for, the one limit you would accept as a dated exception with its compensating control and expiry date, and the single piece of evidence you would ask Quillfield for next, and why.
+Do: no command. Using only the outputs of the worked examples, write three to five sentences for Pat on whether Quillfield (V-02) can be signed. Name each contract clause that must change before signing and what the standard asks for, the one limit you would accept as a dated exception with its compensating control and expiry date, and the single piece of evidence you would ask Quillfield for next, and why.
 
 Expected: a short note that a colleague could act on without rerunning anything. Compare it with the model answer under Check your answers.
 
@@ -863,7 +863,7 @@ If it differs: if your note only repeats scores and counts, add the decision and
 
 1. The run printed `V-03 Kestrel Lab Services (FAKE)     Tier 2: jit access` and `review due: 2027-06-10`. **Removing admin access moved Kestrel to Tier 2, on a two-year cycle from its last review.** The data did not change; the access did.
 2. The run printed `11/16 points (69%, evidence required)` and `claimed, no evidence: Q4, Q7`. **Evidence turned two claims into points.** The subprocessor list and the independent report are still claims, and patching (Q6) is still partial.
-3. The run printed `ISSUE type: Type 1 describes design at one date; it does not test whether controls operated over a period`. **No: Q7 asks for a report covering the last 12 months, and a Type 1 report covers one date.** It is better than nothing for design. Ask when Larkspur's first Type 2 period ends, and keep L-1 on jdoe's list like any CUEC.
+3. The run printed `ISSUE type: Type 1 describes design at one date; it does not test whether controls operated over a period`. **No: Q7 asks for a report covering the last 12 months, and a Type 1 report covers one date.** It is better than nothing for design. Ask when Larkspur's first Type 2 period ends, and keep L-1 on Joe's list like any CUEC.
 4. **Not yet: sign only after two clauses change.** One way to write it: "Quillfield's draft gives incident notice in 120 hours against our 72, and returns data in 30 days but gives no written proof of deletion; both must change before signing. We accept reports-only audit rights as exception EX-273-01, expiring 2027-12-31, because Quillfield offers on-site audits to no customer; the compensating control is a current SOC 2 Type 2 each year, a bridge letter for any gap and a quarterly review of CUEC owners. Before signing, ask for a bridge letter from October 1, 2026 to today, because the report period ended 138 days before this review." Asking instead for Tallgrass Cloud's own report, or for the export API to be added to the scope, is also a good answer, as long as you say why.
 
 ## Sources and further reading

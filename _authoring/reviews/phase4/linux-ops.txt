@@ -21,6 +21,8 @@ PHASE-B FIXES 2026-12-18: new diagram 03-07-cron-job.svg (crontab -e, spool, cro
 PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was reviewed), status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: cron output captured again in WSL2 on December 21, 2026 without the scratch folder.
 EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 1 and 3 to 9 (decision card in the editorial review thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 OWNER: yes 2026-12-21

@@ -7,7 +7,7 @@ concepts:
   - AD DS, domains and forests
   - Organizational units and groups
 minutes: 105
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -46,7 +46,7 @@ On one Windows computer, accounts and groups live in that computer's own databas
 
 **Active Directory Domain Services (AD DS)** is Microsoft's directory service: a database of users, computers, groups and policies, together with the servers that store it and answer authentication and lookup requests. Microsoft introduced it with Windows 2000, and it is still the identity backbone of most Windows networks. It is a directory in exactly the sense you met in [File sharing and directory protocols](lesson:smb-and-ldap): a tree of entries with attributes, readable and searchable over LDAP.
 
-A **domain controller** is a Windows Server running AD DS that holds a copy of the directory database and answers requests for it: logons, LDAP searches, Kerberos tickets (Lesson 11.3) and Group Policy (Lesson 11.2). An organization runs at least two, so one can fail without stopping every logon. A normal domain controller holds a full, writable copy, and they replicate changes to each other (Lesson 11.5 covers how). The exception is a read-only domain controller (RODC), added in Windows Server 2008 for places such as branch offices that are hard to secure physically. It holds a read-only copy and, by default, stores no user or computer passwords except its own computer account and a special ticket-signing account of its own (Lesson 11.3 explains that kind of account); a Password Replication Policy lists any other accounts whose passwords it may cache. A writable domain controller holds every account's password-derived secrets, so owning one means owning the domain. Owning an RODC is far more limited: the attacker gets the passwords it has cached, which is why that list should stay short.
+A **domain controller** is a Windows Server running AD DS that holds a copy of the directory database and answers requests for it: logons, LDAP searches, Kerberos tickets ([Kerberos and NTLM](lesson:kerberos)) and Group Policy ([Group Policy](lesson:group-policy)). An organization runs at least two, so one can fail without stopping every logon. A normal domain controller holds a full, writable copy, and they replicate changes to each other (*Trusts and certificate services* covers how). The exception is a read-only domain controller (RODC), added in Windows Server 2008 for places such as branch offices that are hard to secure physically. It holds a read-only copy and, by default, stores no user or computer passwords except its own computer account and a special ticket-signing account of its own (*Kerberos and NTLM* explains that kind of account); a Password Replication Policy lists any other accounts whose passwords it may cache. A writable domain controller holds every account's password-derived secrets, so owning one means owning the domain. Owning an RODC is far more limited: the attacker gets the passwords it has cached, which is why that list should stay short.
 
 Domain controllers aren't quite equals, either. Five jobs, called the operations master or FSMO (Flexible Single Master Operations) roles, are each handled by one domain controller at a time: two per forest (schema master and domain naming master) and three per domain (RID master, PDC emulator and infrastructure master). The one you'll meet again is the PDC emulator: password changes made on other domain controllers are replicated to it ahead of other changes, it handles account lockouts, and the PDC emulator of the forest root domain is the forest's authoritative time source.
 
@@ -54,7 +54,7 @@ Domain controllers aren't quite equals, either. Five jobs, called the operations
 
 An **Active Directory domain** is a collection of users, computers and groups that share one directory database, one set of domain controllers and one set of account policies. It has a DNS-style name, such as Northstar's `ad.lab.test`, and an older short NetBIOS name, `NORTHSTAR`. Every domain also gets its own **domain SID**: the shared front part of every SID issued in that domain. A user's SID is the domain SID plus a RID, exactly the pattern of a local account's SID on one machine, except that the issuer is now the domain rather than a single computer.
 
-Domains can be grouped. A **domain tree** is a parent domain and the child domains under it that share a contiguous DNS name, such as `ad.lab.test` with a child `eu.ad.lab.test`. A **forest** is the top-level container: one or more domain trees that share a single schema, a single configuration (the forest-wide record of its domains, sites and domain controllers) and a global catalog, with automatic two-way trust between all of their domains (each domain accepts logons that the others have checked; Lesson 11.5 covers trusts).
+Domains can be grouped. A **domain tree** is a parent domain and the child domains under it that share a contiguous DNS name, such as `ad.lab.test` with a child `eu.ad.lab.test`. A **forest** is the top-level container: one or more domain trees that share a single schema, a single configuration (the forest-wide record of its domains, sites and domain controllers) and a global catalog, with automatic two-way trust between all of their domains (each domain accepts logons that the others have checked; *Trusts and certificate services* covers trusts).
 
 Two of those shared pieces matter for security:
 
@@ -142,7 +142,7 @@ if __name__ == "__main__":
 PY
 ```
 
-A few pieces of the code are new. In `add()`, `**kw` collects any extra named arguments, such as `type="security", scope="global"`, into a dictionary, and `dict(dn=dn, ..., **kw)` builds one dictionary from the named values plus those extras. `objs[cn] = dict(...)` stores that dictionary in `objs` under the object's name, so `objs["jlee"]["dn"]` reads jlee's DN. `member()` appends a parent group to a child's `member_of` list. In `tokengroups()`, `stack` is a to-do list of groups to visit: `stack.pop(0)` removes and returns its first item, `stack.extend(...)` adds that group's own parent groups to the end, and the `seen` list remembers groups already visited, so a loop of groups can't run forever. The function returns two lists at once (a tuple), and `sec, other = tokengroups(u)` unpacks them into two variables. In the f-string, `:<48` pads the SID to 48 characters, left-aligned, so the group names line up in a column. Finally, `if __name__ == "__main__":` runs the block under it only when you run `addir.py` directly, not when another script imports it.
+A few pieces of the code are new. In `add()`, `**kw` collects any extra named arguments, such as `type="security", scope="global"`, into a dictionary, and `dict(dn=dn, ..., **kw)` builds one dictionary from the named values plus those extras. `objs[cn] = dict(...)` stores that dictionary in `objs` under the object's name, so `objs["jlee"]["dn"]` reads Jordan Lee's (`jlee`) DN. `member()` appends a parent group to a child's `member_of` list. In `tokengroups()`, `stack` is a to-do list of groups to visit: `stack.pop(0)` removes and returns its first item, `stack.extend(...)` adds that group's own parent groups to the end, and the `seen` list remembers groups already visited, so a loop of groups can't run forever. The function returns two lists at once (a tuple), and `sec, other = tokengroups(u)` unpacks them into two variables. In the f-string, `:<48` pads the SID to 48 characters, left-aligned, so the group names line up in a column. Finally, `if __name__ == "__main__":` runs the block under it only when you run `addir.py` directly, not when another script imports it.
 
 The script prints the account `jlee` first and then three users' token groups. Run it and keep only the first two lines, which describe `jlee` (`head -2` passes on only the first two lines of its input):
 
@@ -158,7 +158,7 @@ dn : CN=jlee,OU=Staff,OU=Northstar,DC=ad,DC=lab,DC=test
 sid: S-1-5-21-1000000001-2000000002-3000000003-1105
 ```
 
-Read the DN from left to right, most specific first, as in [File sharing and directory protocols](lesson:smb-and-ldap): the object `jlee` sits in the organizational unit `Staff`, inside `Northstar`, in the domain whose DNS name is `ad.lab.test` (each `DC=` is one DNS label). Now the SID: `S-1-5-21-1000000001-2000000002-3000000003` is the domain SID, shared by every account in `ad.lab.test`, and `1105` is jlee's RID. (The domain SID is a made-up lab value, the same one Module 7 used for the machine SID.) A second domain in the forest would have a different domain SID, so a SID tells you which domain issued an account.
+Read the DN from left to right, most specific first, as in [File sharing and directory protocols](lesson:smb-and-ldap): the object `jlee` sits in the organizational unit `Staff`, inside `Northstar`, in the domain whose DNS name is `ad.lab.test` (each `DC=` is one DNS label). Now the SID: `S-1-5-21-1000000001-2000000002-3000000003` is the domain SID, shared by every account in `ad.lab.test`, and `1105` is Jordan's RID. (The domain SID is a made-up lab value, the same one Module 7 used for the machine SID.) A second domain in the forest would have a different domain SID, so a SID tells you which domain issued an account.
 
 On a real domain-joined Windows machine you'd use the Active Directory module for Windows PowerShell. It comes with the Remote Server Administration Tools (RSAT), Microsoft's optional tools for managing server roles such as AD DS from another computer. `Get-ADUser` fetches one user object, and `-Properties` names attributes to fetch beyond its default set. The equivalent lookup is:
 
@@ -185,7 +185,7 @@ A directory with 700 objects needs two different kinds of organization. Administ
 
 ### Organizational units versus groups
 
-You met **organizational units** in [File sharing and directory protocols](lesson:smb-and-ldap) as containers in a directory tree. In Active Directory they have two administrative jobs: you link Group Policy to them (Lesson 11.2), and you delegate control over them, for example "Helpdesk may reset passwords on objects in `OU=Staff`." An object lives in exactly one container at a time, usually an OU. Some live in built-in containers that aren't OUs: default groups such as Domain Admins sit in `CN=Users`, which is why their DNs in the model read `CN=Domain Admins,CN=Users,...`.
+You met **organizational units** in [File sharing and directory protocols](lesson:smb-and-ldap) as containers in a directory tree. In Active Directory they have two administrative jobs: you link Group Policy to them (*Group Policy*), and you delegate control over them, for example "Helpdesk may reset passwords on objects in `OU=Staff`." An object lives in exactly one container at a time, usually an OU. Some live in built-in containers that aren't OUs: default groups such as Domain Admins sit in `CN=Users`, which is why their DNs in the model read `CN=Domain Admins,CN=Users,...`.
 
 An OU is not a security principal. It has no SID, so you can't put an OU on a file's access control list. To grant access you use a group. A group can contain users, computers and other groups from many OUs, and one user can be in many groups. OUs answer *how is this managed?* Groups answer *who may access this?*
 
@@ -218,7 +218,7 @@ The picture shows the AGDLP chain the worked example below builds, and why a dis
 
 ### Worked example: whose token, and who is really an admin?
 
-The teaching model resolves nested membership the same basic way a domain controller does when it builds a logon token: start from the user's direct groups, follow each group's own memberships upward, collect every security group, and ignore distribution groups. A real token holds more than the model prints: the user's own SID, well-known SIDs such as Authenticated Users (S-1-5-11), and any old SIDs kept in the account's SID history (Lesson 11.5 covers that). The model also takes one shortcut you shouldn't carry into real AD: it stores Domain Users as an ordinary membership. Real AD records it as the user's primary group, in the `primaryGroupID` attribute (513 for Domain Users), and leaves it out of the user's `memberOf` attribute, so a tool that reads only `memberOf` misses it, even though the logon token includes it. This block runs `addir.py` again and shows everything after the first three lines (the DN, the SID and a blank line you already saw; `tail -n +4` prints its input starting at line 4):
+The teaching model resolves nested membership the same basic way a domain controller does when it builds a logon token: start from the user's direct groups, follow each group's own memberships upward, collect every security group, and ignore distribution groups. A real token holds more than the model prints: the user's own SID, well-known SIDs such as Authenticated Users (S-1-5-11), and any old SIDs kept in the account's SID history (*Trusts and certificate services* covers that). The model also takes one shortcut you shouldn't carry into real AD: it stores Domain Users as an ordinary membership. Real AD records it as the user's primary group, in the `primaryGroupID` attribute (513 for Domain Users), and leaves it out of the user's `memberOf` attribute, so a tool that reads only `memberOf` misses it, even though the logon token includes it. This block runs `addir.py` again and shows everything after the first three lines (the DN, the SID and a blank line you already saw; `tail -n +4` prints its input starting at line 4):
 
 **Linux**
 
@@ -243,7 +243,7 @@ jdoe-t0: token groups ->
     S-1-5-21-1000000001-2000000002-3000000003-512    Domain Admins (global)
 ```
 
-Walk through jlee. Nobody added jlee to `DL-FS01-Research-Modify`; jlee is in `GG-Analysts` (the role), and that global group is a member of the domain local group that holds the share permission. That's AGDLP working: the `-1302` SID lands in jlee's token through one level of nesting, so the file server's ACL grants Modify. jlee is also on the `All-Staff-Mail` distribution list, but it carries no SID into the token, so it grants nothing. Notice too that Northstar's administrator has two accounts: `jdoe` for daily work, with ordinary groups, and `jdoe-t0` for domain administration. You'll see why in Lesson 11.4.
+Walk through Jordan. Nobody added Jordan to `DL-FS01-Research-Modify`; Jordan is in `GG-Analysts` (the role), and that global group is a member of the domain local group that holds the share permission. That's AGDLP working: the `-1302` SID lands in `jlee`'s token through one level of nesting, so the file server's ACL grants Modify. Jordan is also on the `All-Staff-Mail` distribution list, but it carries no SID into the token, so it grants nothing. Notice too that Northstar's administrator has two accounts: `jdoe` for daily work, with ordinary groups, and `jdoe-t0` for domain administration. You'll see why in *Service accounts and administrative tiers*.
 
 Now the dangerous side of nesting. A help-desk ticket asks for "helpdesk to manage the backup server." Someone takes a shortcut: they create `GG-Backup-Operators`, put `GG-Helpdesk` in it, and, to make a permissions error go away, put `GG-Backup-Operators` into Domain Admins. A second script, `whoisda.py`, imports the model from `addir.py` and asks the question that matters: who ends up in Domain Admins at any depth, before and after the shortcut? This block creates it in the same folder:
 
@@ -290,7 +290,7 @@ before: ['jdoe-t0']
 after : ['jdoe', 'jdoe-t0']
 ```
 
-Nobody touched jdoe's account, and Domain Admins' direct member list grew by one innocent-looking group. But jdoe's everyday account, the one that reads email and browses the web, is now a domain administrator through two levels of nesting. If that account is phished, the attacker owns the domain. This is why reviews always expand membership recursively. On a real domain the command is:
+Nobody touched `jdoe`'s account, and Domain Admins' direct member list grew by one innocent-looking group. But Joe Doe's (`jdoe`) everyday account, the one that reads email and browses the web, is now a domain administrator through two levels of nesting. If that account is phished, the attacker owns the domain. This is why reviews always expand membership recursively. On a real domain the command is:
 
 **Windows PowerShell**
 
@@ -325,8 +325,9 @@ This takes about 40 minutes, in your WSL2 Ubuntu 24.04 terminal from Module 1 (o
 
 **Part 1: Check your lab folder.**
 
-- Purpose: make sure the files from the worked examples are there before you build on them.
-- Do: stand in the lesson folder and list the two scripts.
+Purpose: make sure the files from the worked examples are there before you build on them.
+
+Do: stand in the lesson folder and list the two scripts.
 
 **Linux**
 
@@ -340,13 +341,15 @@ addir.py
 whoisda.py
 ```
 
-- Expected: both file names, and no error.
-- If it differs: `No such file or directory` means a file is missing or the folder doesn't exist. Run the `addir.py` block from "Worked example: reading Northstar's directory" (it creates the folder and enters it) and the `whoisda.py` block from "Worked example: whose token, and who is really an admin?", then repeat this part.
+Expected: both file names, and no error.
+
+If it differs: `No such file or directory` means a file is missing or the folder doesn't exist. Run the `addir.py` block from "Worked example: reading Northstar's directory" (it creates the folder and enters it) and the `whoisda.py` block from "Worked example: whose token, and who is really an admin?", then repeat this part.
 
 **Part 2: Read a DN and a SID from the model.**
 
-- Purpose: practise reading where an object lives and which domain issued its SID.
-- Do: print the DN of the admin account `jdoe-t0` and the SID of the Domain Admins group. `python3 -c` runs the quoted Python code; `import addir` loads the model without running its `__main__` block.
+Purpose: practice reading where an object lives and which domain issued its SID.
+
+Do: print the DN of the admin account `jdoe-t0` and the SID of the Domain Admins group. `python3 -c` runs the quoted Python code; `import addir` loads the model without running its `__main__` block.
 
 **Linux**
 
@@ -360,13 +363,15 @@ CN=jdoe-t0,OU=Tier0,OU=Admin,DC=ad,DC=lab,DC=test
 S-1-5-21-1000000001-2000000002-3000000003-512
 ```
 
-- Expected: two lines. On the first, name each OU from the most specific outward and the domain's DNS name. On the second, split the domain SID from the RID and say which group that RID always belongs to.
-- If it differs: `ModuleNotFoundError: No module named 'addir'` means you aren't in the lesson folder; go back to Part 1. A `KeyError` means a name was mistyped (names are case-sensitive).
+Expected: two lines. On the first, name each OU from the most specific outward and the domain's DNS name. On the second, split the domain SID from the RID and say which group that RID always belongs to.
 
-**Part 3: Compare pwalsh's token with jlee's.**
+If it differs: `ModuleNotFoundError: No module named 'addir'` means you aren't in the lesson folder; go back to Part 1. A `KeyError` means a name was mistyped (names are case-sensitive).
 
-- Purpose: see that only security groups reach a token, using a user the script never printed.
-- Do: ask the model for pwalsh's token without editing anything. The function returns a tuple of two lists: security groups, then distribution groups.
+**Part 3: Compare Pat's token with Jordan's.**
+
+Purpose: see that only security groups reach a token, using a user the script never printed.
+
+Do: ask the model for `pwalsh`'s token without editing anything. The function returns a tuple of two lists: security groups, then distribution groups.
 
 **Linux**
 
@@ -379,13 +384,15 @@ python3 -c 'import addir; print(addir.tokengroups("pwalsh"))'
 (['Domain Users', 'GG-Analysts', 'DL-FS01-Research-Modify'], [])
 ```
 
-- Expected: compare the two lists with jlee's lines in the second worked example's output and explain the one difference.
-- If it differs: if pwalsh's security groups don't match jlee's, your `addir.py` no longer matches the lesson. Rerun its block to recreate it (this overwrites any edits you made).
+Expected: compare the two lists with `jlee`'s lines in the second worked example's output and explain the one difference.
+
+If it differs: if Pat Walsh's (`pwalsh`) security groups don't match Jordan's, your `addir.py` no longer matches the lesson. Rerun its block to recreate it (this overwrites any edits you made).
 
 **Part 4: Add a new analyst the AGDLP way.**
 
-- Purpose: show that a role group grants resource access through nesting, without touching the resource group.
-- Do: create `kpatel.py`, which imports the model, adds `kpatel` (RID 1109) to Domain Users and to `GG-Analysts` only, and prints kpatel's token groups. It leaves `addir.py` unchanged.
+Purpose: show that a role group grants resource access through nesting, without touching the resource group.
+
+Do: create `kpatel.py`, which imports the model, adds `kpatel` (RID 1109) to Domain Users and to `GG-Analysts` only, and prints kpatel's token groups. It leaves `addir.py` unchanged.
 
 **Linux**
 
@@ -413,13 +420,15 @@ S-1-5-21-1000000001-2000000002-3000000003-1302 DL-FS01-Research-Modify
 distribution: []
 ```
 
-- Expected: one line per security group, each with its SID, then the distribution list. Find `DL-FS01-Research-Modify` and say how kpatel reached it.
-- If it differs: if `DL-FS01-Research-Modify` is missing, check that `addir.py` still has the line `member("GG-Analysts", "DL-FS01-Research-Modify")`, or recreate it as in Part 3.
+Expected: one line per security group, each with its SID, then the distribution list. Find `DL-FS01-Research-Modify` and say how kpatel reached it.
+
+If it differs: if `DL-FS01-Research-Modify` is missing, check that `addir.py` still has the line `member("GG-Analysts", "DL-FS01-Research-Modify")`, or recreate it as in Part 3.
 
 **Part 5: Remove the dangerous shortcut.**
 
-- Purpose: fix the accidental admin path without deleting the help desk's backup group.
-- Do: make a fixed copy of `whoisda.py`. The `sed` command copies the file but deletes every line matching the pattern between the slashes (the final `d` means delete), here the one line that nests `GG-Backup-Operators` in Domain Admins. `grep -c` then counts the lines that still mention Domain Admins, and the last command runs the copy.
+Purpose: fix the accidental admin path without deleting the help desk's backup group.
+
+Do: make a fixed copy of `whoisda.py`. The `sed` command copies the file but deletes every line matching the pattern between the slashes (the final `d` means delete), here the one line that nests `GG-Backup-Operators` in Domain Admins. `grep -c` then counts the lines that still mention Domain Admins, and the last command runs the copy.
 
 **Linux**
 
@@ -438,22 +447,29 @@ before: ['jdoe-t0']
 after : ['jdoe-t0']
 ```
 
-- Expected: the count covers only the two `print` lines, and the `before` and `after` lines both list only `jdoe-t0`. The original `whoisda.py` is unchanged, so you can run both and compare.
-- If it differs: if `after` still lists `jdoe`, the pattern didn't match; compare its quotes and spaces with that line in `whoisda.py`.
+Expected: the count covers only the two `print` lines, and the `before` and `after` lines both list only `jdoe-t0`. The original `whoisda.py` is unchanged, so you can run both and compare.
+
+If it differs: if `after` still lists `jdoe`, the pattern didn't match; compare its quotes and spaces with that line in `whoisda.py`.
 
 **Part 6: Read the real Windows side.**
 
-- Purpose: connect the model to what a real review would show, without a domain.
-- Do: no command. Using this lesson's text, answer: (a) On a real domain with the shortcut in place, would `Get-ADGroupMember "Domain Admins" -Recursive | Select-Object SamAccountName` list jdoe? Would it list `GG-Backup-Operators` itself? (b) If you read jdoe's `memberOf` attribute in real AD, would Domain Users be in it? (c) What kind of account could a real recursive listing show that `whoisda.py` never would?
-- Expected: three short answers, each backed by a sentence in the lesson.
-- If it differs: reread the start of "Worked example: whose token, and who is really an admin?" and the paragraph after the `Get-ADGroupMember` block.
+Purpose: connect the model to what a real review would show, without a domain.
+
+Do: no command. Using this lesson's text, answer: (a) On a real domain with the shortcut in place, would `Get-ADGroupMember "Domain Admins" -Recursive | Select-Object SamAccountName` list Joe? Would it list `GG-Backup-Operators` itself? (b) If you read Joe's `memberOf` attribute in real AD, would Domain Users be in it? (c) What kind of account could a real recursive listing show that `whoisda.py` never would?
+
+Expected: three short answers, each backed by a sentence in the lesson.
+
+If it differs: reread the start of "Worked example: whose token, and who is really an admin?" and the paragraph after the `Get-ADGroupMember` block.
 
 **Part 7: Pick the structure and the scope.**
 
-- Purpose: practise the design decisions: forest or domain, and which group scope.
-- Do: no command. Northstar builds a separate forest for a partner lab and connects it with a forest trust (Lesson 11.5 covers those) so the partner's analysts, collected in a global group in their own forest, can read the research share on `fs01` in `ad.lab.test`. (a) Which existing group in `ad.lab.test` should receive the partner's global group, and why that scope? (b) Could the partner's global group go into `GG-Analysts` instead? (c) Why a separate forest rather than a child domain, if the partner's administrators must never control Northstar's accounts?
-- Expected: answers that point to rows of the scope table and to the forest boundary.
-- If it differs: compare your answer row by row with the table in "Group types and scopes".
+Purpose: practice the design decisions: forest or domain, and which group scope.
+
+Do: no command. Northstar builds a separate forest for a partner lab and connects it with a forest trust (*Trusts and certificate services* covers those) so the partner's analysts, collected in a global group in their own forest, can read the research share on `fs01` in `ad.lab.test`. (a) Which existing group in `ad.lab.test` should receive the partner's global group, and why that scope? (b) Could the partner's global group go into `GG-Analysts` instead? (c) Why a separate forest rather than a child domain, if the partner's administrators must never control Northstar's accounts?
+
+Expected: answers that point to rows of the scope table and to the forest boundary.
+
+If it differs: compare your answer row by row with the table in "Group types and scopes".
 
 ## Summary
 
@@ -497,10 +513,10 @@ after : ['jdoe-t0']
 
 - Part 1: both names print. If you had to rerun the worked-example blocks, you now have the same files the lesson used.
 - Part 2: the DN `CN=jdoe-t0,OU=Tier0,OU=Admin,DC=ad,DC=lab,DC=test` puts `jdoe-t0` in the OU `Tier0`, inside `Admin`, in the domain `ad.lab.test`, away from the staff accounts in `OU=Staff`. The SID is the domain SID `S-1-5-21-1000000001-2000000002-3000000003` plus the RID `512`, the well-known RID of Domain Admins in every domain.
-- Part 3: pwalsh gets the same three security groups as jlee (Domain Users, GG-Analysts and DL-FS01-Research-Modify, the last through nesting), and the second list is empty. The difference is the distribution list: jlee is on `All-Staff-Mail` and pwalsh isn't. It wouldn't change pwalsh's access either way, because distribution groups never reach the token.
+- Part 3: Pat gets the same three security groups as `jlee` (Domain Users, GG-Analysts and DL-FS01-Research-Modify, the last through nesting), and the second list is empty. The difference is the distribution list: Jordan is on `All-Staff-Mail` and Pat isn't. It wouldn't change Pat's access either way, because distribution groups never reach the token.
 - Part 4: the token lists Domain Users, GG-Analysts and DL-FS01-Research-Modify, and the distribution list is empty. kpatel reached `DL-FS01-Research-Modify` through one level of nesting: `GG-Analysts` is a member of it. You never added kpatel to the resource group, which is AGDLP working.
 - Part 5: the count is 2, and both lines list only `jdoe-t0`. In real AD, the backup permissions go to `GG-Backup-Operators` directly on the backup server instead, so the help desk keeps that access without becoming domain administrators.
-- Part 6: (a) Yes, jdoe appears, through `GG-Helpdesk` and `GG-Backup-Operators`; the groups themselves don't, because `-Recursive` lists only the accounts at the bottom, users and computers. A real domain would also list its built-in Administrator account, a default member of Domain Admins. (b) No: Domain Users is jdoe's primary group, recorded in `primaryGroupID`, not in `memberOf`, even though it's in jdoe's token. (c) A computer account: `whoisda.py` keeps only users.
+- Part 6: (a) Yes, Joe appears, through `GG-Helpdesk` and `GG-Backup-Operators`; the groups themselves don't, because `-Recursive` lists only the accounts at the bottom, users and computers. A real domain would also list its built-in Administrator account, a default member of Domain Admins. (b) No: Domain Users is Joe's primary group, recorded in `primaryGroupID`, not in `memberOf`, even though it's in `jdoe`'s token. (c) A computer account: `whoisda.py` keeps only users.
 - Part 7: (a) `DL-FS01-Research-Read`. A domain local group can contain global groups from a trusted domain or forest, and it grants permissions in its own domain, where the share is. (b) No: a global group can contain only accounts and global groups from its own domain. (c) The forest is the security boundary: domain owners have access to every domain in their forest, so a child domain's administrators could reach Northstar's accounts.
 
 ## Sources and further reading

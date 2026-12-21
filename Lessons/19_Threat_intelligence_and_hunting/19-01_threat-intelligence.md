@@ -1,10 +1,10 @@
 # Lesson 19.1: Intelligence that drives decisions
 
-Module 19: Threat intelligence and hunting · about 85 minutes · status: published · facts checked 2026-11-06
+Module 19: Threat intelligence and hunting · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
-On Sunday, December 13, 2020, CISA, the U.S. Cybersecurity and Infrastructure Security Agency, issued Emergency Directive 21-01. It told U.S. federal civilian agencies to look for signs of compromise and to disconnect or power down SolarWinds Orion products immediately, and to report back by 12 p.m. Eastern Standard Time on Monday, December 14. CISA said disconnecting was the only known mitigation at the time. The same day, the security vendor FireEye published detection content for the attacker's backdoor, SUNBURST, in a public GitHub repository, in YARA, IOC and Snort formats. Snort is a network IDS like Suricata, and IOC files are lists of indicators, which Lesson 19.2 covers.
+On Sunday, December 13, 2020, CISA, the U.S. Cybersecurity and Infrastructure Security Agency, issued Emergency Directive 21-01. It told U.S. federal civilian agencies to look for signs of compromise and to disconnect or power down SolarWinds Orion products immediately, and to report back by 12 p.m. Eastern Standard Time on Monday, December 14. CISA said disconnecting was the only known mitigation at the time. The same day, the security vendor FireEye published detection content for the attacker's backdoor, SUNBURST, in a public GitHub repository, in YARA, IOC and Snort formats. Snort is a network IDS like Suricata, and IOC files are lists of indicators, which [Indicators and OSINT](19-02_iocs-and-osint.md) (Lesson 19.2) covers.
 
 That's intelligence doing its job. It reached people who had a decision to make (keep a trusted management tool running, or pull it), it arrived before they had to make it, and it said what to do. Most threat reports you'll read aren't like that. They're long, partly second-hand, and written for a general audience. This lesson is about turning that kind of material into something a named person can decide with, and about being honest when the material can't carry the decision.
 
@@ -27,7 +27,7 @@ Everything about the report in this lesson is made up: the Research Sector Excha
 
 ### The problem
 
-After the portal incident, Northstar joined RSX, a made-up sharing community for research organizations. On Monday, November 9, 2026, RSX sent report RSX-2026-114: seven items about lookalike domains, attacker addresses, a persistence trick, an exfiltration address, a forecast and a warning. jlee could forward it to everyone, read all of it carefully, or ignore it. None of those is a plan.
+After the portal incident, Northstar joined RSX, a made-up sharing community for research organizations. On Monday, November 9, 2026, RSX sent report RSX-2026-114: seven items about lookalike domains, attacker addresses, a persistence trick, an exfiltration address, a forecast and a warning. Jordan Lee (`jlee`) could forward it to everyone, read all of it carefully, or ignore it. None of those is a plan.
 
 ### Start from the decision
 
@@ -46,7 +46,7 @@ It also needs collection: places you expect the answer to come from. A requireme
 
 ### Worked example: sort a report against requirements
 
-Northstar has three made-up requirements. PIR-1 feeds pwalsh's decision about extending C1. PIR-2 feeds jlee's choice of detection work. PIR-3 feeds dana's budget question about the vendor of Northstar's LIMS (laboratory information management system, the software that tracks samples and lab results). The triage script matches each report item to requirements by topic tags and reports gaps.
+Northstar has three made-up requirements. PIR-1 feeds Pat Walsh's (`pwalsh`) decision about extending C1. PIR-2 feeds Jordan's choice of detection work. PIR-3 feeds Dana's (`dana`) budget question about the vendor of Northstar's LIMS (laboratory information management system, the software that tracks samples and lab results). The triage script matches each report item to requirements by topic tags and reports gaps.
 
 **Linux**
 
@@ -129,7 +129,7 @@ PIR-3 dana decides by 2026-12-15 (36 days): pay for the LIMS vendor's hardened r
 Answers no requirement: R6 A member saw invoice-themed phishing against payroll staff
 ```
 
-Four items bear on PIR-1, the requirement with the nearest real consequence: C1 expires on November 20, and pwalsh needs an answer by the 18th. Two items bear on PIR-2. R6, payroll phishing, answers nothing Northstar asked. It may be true and interesting, and it still goes in the archive rather than anyone's inbox. That isn't a judgment that payroll phishing doesn't matter. It's a statement that nobody at Northstar has asked a question it answers, and if that's wrong, the fix is a new requirement.
+Four items bear on PIR-1, the requirement with the nearest real consequence: C1 expires on November 20, and Pat needs an answer by the 18th. Two items bear on PIR-2. R6, payroll phishing, answers nothing Northstar asked. It may be true and interesting, and it still goes in the archive rather than anyone's inbox. That isn't a judgment that payroll phishing doesn't matter. It's a statement that nobody at Northstar has asked a question it answers, and if that's wrong, the fix is a new requirement.
 
 PIR-3 is the more important finding. Nothing answered it, and nothing could have, because no collection source was ever planned. The report didn't fail PIR-3. Northstar did, by writing a question and never deciding where answers would come from.
 
@@ -237,26 +237,26 @@ Feedback:
       next: add the LIMS vendor's advisories and RSX's LIMS channel as collection sources
 ```
 
-Three of the six relevant items are technical and go to tools, not people. R3, the scheduled task that runs PowerShell every 30 minutes, is tactical: it describes behavior, which jlee can look for even when the addresses change. R5 is the only strategic item and R7 the only operational one.
+Three of the six relevant items are technical and go to tools, not people. R3, the scheduled task that runs PowerShell every 30 minutes, is tactical: it describes behavior, which Jordan can look for even when the addresses change. R5 is the only strategic item and R7 the only operational one.
 
-The level comes straight from each item's `kind` through the `LEVELS` table, and a kind the table doesn't list stops the script with a `KeyError`. That's a teaching shortcut. The analyst typed each kind by hand, and in real work you decide the level from what the item says and who can act on it, so one item can feed two levels: R2's addresses go to tools, and the conclusion drawn from them goes to pwalsh.
+The level comes straight from each item's `kind` through the `LEVELS` table, and a kind the table doesn't list stops the script with a `KeyError`. That's a teaching shortcut. The analyst typed each kind by hand, and in real work you decide the level from what the item says and who can act on it, so one item can feed two levels: R2's addresses go to tools, and the conclusion drawn from them goes to Pat.
 
 The picture puts the three verdicts on the cycle, with where each one sends the next piece of work.
 
 ![The five steps of the intelligence cycle in a loop: requirements, collection, analysis, production and dissemination, and evaluation, which feeds the next round. Below them, the three verdicts Northstar's deciders gave on November 12: PIR-1 partial, so jlee asks RSX who reported R7 and searches proxy and mail logs, which is collection again; PIR-2 answered, so jlee starts a hunt for scheduled tasks that run PowerShell every 30 minutes; PIR-3 unanswered, so the LIMS vendor's advisories and RSX's LIMS channel become collection sources](assets/19-01-cycle.svg)
 
-The feedback is where the cycle earns its keep. PIR-2 was answered, and its next step is a hunt: the requirement turned into work. PIR-1 was only partly answered. pwalsh won't extend a control on a warning with no named source, so the next step goes back to collection, asking RSX where R7 came from. PIR-3 produced a collection plan, three days late. None of these outcomes is a failure. They're the evaluation step working: each decider said what they still need, and the next round of collection is aimed at it.
+The feedback is where the cycle earns its keep. PIR-2 was answered, and its next step is a hunt: the requirement turned into work. PIR-1 was only partly answered. Pat won't extend a control on a warning with no named source, so the next step goes back to collection, asking RSX where R7 came from. PIR-3 produced a collection plan, three days late. None of these outcomes is a failure. They're the evaluation step working: each decider said what they still need, and the next round of collection is aimed at it.
 
 ### Check your understanding
 
-3. R2 lists addresses that replayed stolen credentials. Why route it to SOC tools and not to pwalsh, even though it bears on pwalsh's requirement?
+3. R2 lists addresses that replayed stolen credentials. Why route it to SOC tools and not to Pat, even though it bears on Pat's requirement?
 4. Explain to a colleague which lifecycle step produced PIR-1's request back to collection, and what would happen without that step.
 
 ## Reliability and confidence
 
 ### The problem
 
-pwalsh asked a fair question: who said R7? Every item in the report came from somewhere, and some of those somewheres are better than others. Three news stories saying the same thing might be three confirmations, or one blog post repeated three times. And when jlee writes the answer for pwalsh, the words "likely" and "high confidence" have to mean something specific, or pwalsh will read them however he likes.
+Pat asked a fair question: who said R7? Every item in the report came from somewhere, and some of those somewheres are better than others. Three news stories saying the same thing might be three confirmations, or one blog post repeated three times. And when Jordan writes the answer for Pat, the words "likely" and "high confidence" have to mean something specific, or Pat will read them however she likes.
 
 ### Grading sources and information separately
 
@@ -363,7 +363,7 @@ The hashes are the copies tested for this lesson. If yours differ, MISP has upda
 
 The taxonomy has a seventh reliability value, `g`, labeled "Deliberatly deceptive" (the misspelling is MISP's). FM 2-22.3's scale stops at F; `g` is MISP's addition, and you should know you're using it if you do.
 
-R3 is the strongest item: two independent members saw the same behavior, so B1 is earned. R5's draft grade is the problem. The analyst rated it 1 because three news sites carried it, but all three derive from the vendor blog, S3, whose reliability Northstar can't judge. Three citations, one origin. Its honest credibility is lower, and its reliability is F. The script doesn't fix the digit for you: the 1 in `F1` is still the analyst's draft, and the CHECK line only flags it. Choosing the new digit is your call from the definitions. With one origin and no independent confirmation, 1 is ruled out, and 2 (probably true) needs the claim to be consistent with other information you hold. R7, the warning pwalsh asked about, is F6: an unattributed post, with nothing to check it against. pwalsh's instinct was right.
+R3 is the strongest item: two independent members saw the same behavior, so B1 is earned. R5's draft grade is the problem. The analyst rated it 1 because three news sites carried it, but all three derive from the vendor blog, S3, whose reliability Northstar can't judge. Three citations, one origin. Its honest credibility is lower, and its reliability is F. The script doesn't fix the digit for you: the 1 in `F1` is still the analyst's draft, and the CHECK line only flags it. Choosing the new digit is your call from the definitions. With one origin and no independent confirmation, 1 is ruled out, and 2 (probably true) needs the claim to be consistent with other information you hold. R7, the warning Pat asked about, is F6: an unattributed post, with nothing to check it against. Pat's instinct was right.
 
 The script's rule of reporting the strongest origin's letter is a simplification. With two origins of different quality, a real analyst would say which part of the claim each one supports.
 
@@ -375,7 +375,7 @@ The U.S. Intelligence Community's analytic standards, ICD 203 (signed January 2,
 
 ### Worked example: write the answer for PIR-1
 
-`judge.py` turns jlee's two judgments into sentences. The likelihood words come from the downloaded taxonomy's bands, and confidence gets its own sentence with its basis.
+`judge.py` turns Jordan's two judgments into sentences. The likelihood words come from the downloaded taxonomy's bands, and confidence gets its own sentence with its basis.
 
 **Linux**
 
@@ -442,7 +442,7 @@ J2: We assess that it is very unlikely (05-20%) that the operators will regain a
     We have low confidence in this judgment: no report describes VPN access, and the only warning that names Northstar-type portals (R7) is unsourced (F6).
 ```
 
-J1 says new lookalike domains are likely. Its confidence is moderate, because the source is decent but Northstar's own logs don't show the activity yet. J2 says a return through the VPN is very unlikely. Its confidence is low, because the main warning is F6. Read together, they give pwalsh something to decide with: the campaign probably isn't finished, and the portal is probably safe behind C1. The evidence for both statements is thin. That supports keeping C1 in place past November 20 while collection continues, which is a decision he can defend and revisit.
+J1 says new lookalike domains are likely. Its confidence is moderate, because the source is decent but Northstar's own logs don't show the activity yet. J2 says a return through the VPN is very unlikely. Its confidence is low, because the main warning is F6. Read together, they give Pat something to decide with: the campaign probably isn't finished, and the portal is probably safe behind C1. The evidence for both statements is thin. That supports keeping C1 in place past November 20 while collection continues, which is a decision she can defend and revisit.
 
 Notice that J1's likelihood and confidence point in different directions. That's normal, and it's exactly why they need separate sentences.
 
@@ -451,7 +451,7 @@ How `judge.py` works: `re.search(r'(\d+)-(\d+)%', ...)` pulls the two numbers ou
 ### Check your understanding
 
 5. A colleague sees three sources cited on R5 and asks why the script counts only one origin. Explain it.
-6. J2 is "very unlikely" with "low confidence". Explain to pwalsh, in one sentence each, what the two parts mean.
+6. J2 is "very unlikely" with "low confidence". Explain to Pat, in one sentence each, what the two parts mean.
 
 ## Common mistakes
 
@@ -552,9 +552,9 @@ If it differs: `FileNotFoundError` for `data/estimative-language.json` means the
 
 **Part 4: Write a requirement for R6**
 
-Purpose: practise the fix the first worked example named. If R6, payroll phishing, matters to Northstar, the answer is a new requirement, not forwarding R6 to everyone.
+Purpose: practice the fix the first worked example named. If R6, payroll phishing, matters to Northstar, the answer is a new requirement, not forwarding R6 to everyone.
 
-Do: first write your own requirement on paper with all five parts: a narrow question, the decision it feeds, a decider, a deadline before the decision date, and at least two collection sources. Then compare it with the model below, which pwalsh would hold. The block adds the model requirement, PIR-4, to a copy called `requirements-v3.json` and reruns the triage on the copy. `python3 -` runs the Python program that follows on standard input, here the heredoc. Before you run it, decide which level and consumer R6 should get: its kind is `ttp`.
+Do: first write your own requirement on paper with all five parts: a narrow question, the decision it feeds, a decider, a deadline before the decision date, and at least two collection sources. Then compare it with the model below, which Pat would hold. The block adds the model requirement, PIR-4, to a copy called `requirements-v3.json` and reruns the triage on the copy. `python3 -` runs the Python program that follows on standard input, here the heredoc. Before you run it, decide which level and consumer R6 should get: its kind is `ttp`.
 
 **Linux**
 
@@ -591,9 +591,9 @@ Expected: a fourth requirement line for PIR-4 with an answer date of 2026-11-20 
 
 If it differs: if R6 still answers no requirement, PIR-4's `topics` don't share a tag with R6's (`payroll`, `phishing`). The copy is rebuilt from `requirements.json` each time, so repeating this part is safe.
 
-**Part 5: Write the answer to pwalsh**
+**Part 5: Write the answer to Pat**
 
-Purpose: practise the writing the lesson is for: an answer to PIR-1 that a decider can act on, with likelihood and confidence kept apart.
+Purpose: practice the writing the lesson is for: an answer to PIR-1 that a decider can act on, with likelihood and confidence kept apart.
 
 Do: write your answer as one sentence per line, because the lint checks line by line. Give each judgment's likelihood with its ICD 203 word and range, then the confidence and its basis in a separate sentence, then a recommendation. The block holds a model answer; replace its lines with your own and run it again.
 
@@ -645,19 +645,19 @@ If it differs: a `MIXES` line names the confidence words and the likelihood word
 
 ## Check your answers
 
-1. **The decision needs time to carry out.** If pwalsh extends C1, someone has to change the expiry, recheck the control and tell the people affected before November 20. An answer on the 20th leaves no time to act on it.
+1. **The decision needs time to carry out.** If Pat extends C1, someone has to change the expiry, recheck the control and tell the people affected before November 20. An answer on the 20th leaves no time to act on it.
 2. **One is a planning failure, the other is normal.** "Nothing in this report" means sources are watched and this report didn't happen to answer. GAP means no source was ever chosen, so no report could have answered.
-3. **Pick the consumer who can act on its form.** As a list of addresses, R2 is data for automated matching. pwalsh needs the conclusion drawn from it, such as whether the campaign is still active, which comes through analysis and his own requirement's answer.
-4. **Evaluation.** pwalsh's feedback said the warning had no source. Without that step, nobody would ask RSX, the next report would arrive with the same gap, and the C1 decision would be made on an unsourced warning or not at all.
+3. **Pick the consumer who can act on its form.** As a list of addresses, R2 is data for automated matching. Pat needs the conclusion drawn from it, such as whether the campaign is still active, which comes through analysis and her own requirement's answer.
+4. **Evaluation.** Pat's feedback said the warning had no source. Without that step, nobody would ask RSX, the next report would arrive with the same gap, and the C1 decision would be made on an unsourced warning or not at all.
 5. **All three derive from S3.** The script follows each source's `derived_from` link to its origin. S4, S5 and S6 all lead to the vendor blog, so there's one independent origin, and "confirmed by other sources" isn't true.
 6. **Likelihood: the event has roughly a 5 to 20 percent chance.** We don't expect the operators to get back in through the VPN while C1 holds. **Confidence: the basis is weak.** That estimate rests on an unsourced warning and no direct reporting, so new evidence could change it quickly.
 
 **Try it answers.**
 
-1. The real run printed `nothing in this report; still collecting from: LIMS vendor advisories`. **The GAP is closed, but the question is still unanswered.** PIR-3 now has a planned source, so an empty result is ordinary. dana still has no answer, and the next reports need watching before December 15.
+1. The real run printed `nothing in this report; still collecting from: LIMS vendor advisories`. **The GAP is closed, but the question is still unanswered.** PIR-3 now has a planned source, so an empty result is ordinary. Dana still has no answer, and the next reports need watching before December 15.
 2. The real run printed `R5 C1  Fairly reliable / Confirmed by other sources` and `3 source(s) cited, 2 independent origin(s): S3 (F), S4 (C)`. **Two origins make "confirmed" defensible.** The rating changes only because the derivation record changed. That's why recording where each source got its information matters as much as recording the source.
 3. The real run printed `line 2: MIXES "high confidence" with "probably"`. **Split the sentence.** Lines 1 and 3 each express one kind of uncertainty. Line 2 should become a likelihood statement followed by a separate confidence statement with its basis.
-4. **R6 now answers a requirement.** PIR-4 lists R6, shows 11 days from November 9 to its November 20 answer date, and the `Answers no requirement` line is gone. A good requirement names a decision someone can actually take; "Is payroll phishing a threat?" has no decision, decider or deadline, so it would sort the report without changing anything. As for level, the routing table would send R6, a `ttp`, to defenders as tactical intelligence. That's right for jlee's mail rules, but the people who act on PIR-4 are pwalsh and the payroll staff, which is why the table is only a starting point.
+4. **R6 now answers a requirement.** PIR-4 lists R6, shows 11 days from November 9 to its November 20 answer date, and the `Answers no requirement` line is gone. A good requirement names a decision someone can actually take; "Is payroll phishing a threat?" has no decision, decider or deadline, so it would sort the report without changing anything. As for level, the routing table would send R6, a `ttp`, to defenders as tactical intelligence. That's right for Jordan's mail rules, but the people who act on PIR-4 are Pat and the payroll staff, which is why the table is only a starting point.
 5. **Each line carries one kind of uncertainty.** Line 1 gives two likelihoods with their ranges, line 2 gives the two confidence levels and their basis, and line 3 gives the decision. If your own version put "moderate confidence" and "likely" in one sentence, the lint flags it; split it the way the model does.
 
 ## Sources and further reading

@@ -15,7 +15,7 @@ verified: 2026-10-29
 
 ## Why this matters
 
-On March 29, 2024, a developer named Andres Freund posted a warning to the oss-security mailing list. He'd noticed that SSH logins on his Debian test system were using far too much processor time and had traced the problem to a compression library called xz. The release files for xz versions 5.6.0 and 5.6.1 contained a hidden backdoor, a secret way in for whoever planted it. OpenSSH doesn't use xz itself. But Debian and several other distributions patch their SSH server so it can report its status to systemd, the program that starts services (Lesson 3.4 covers it), and systemd's library loads the xz library, liblzma. So on those systems the poisoned library ended up inside the SSH server, where it could have given an attacker a way in. CISA issued an alert the same day telling users to downgrade to a clean version such as 5.4.6. The flaw is tracked as CVE-2024-3094; a CVE number is the public catalog ID for one specific vulnerability.
+On March 29, 2024, a developer named Andres Freund posted a warning to the oss-security mailing list. He'd noticed that SSH logins on his Debian test system were using far too much processor time and had traced the problem to a compression library called xz. The release files for xz versions 5.6.0 and 5.6.1 contained a hidden backdoor, a secret way in for whoever planted it. OpenSSH doesn't use xz itself. But Debian and several other distributions patch their SSH server so it can report its status to systemd, the program that starts services ([Processes and services](lesson:linux-services) covers it), and systemd's library loads the xz library, liblzma. So on those systems the poisoned library ended up inside the SSH server, where it could have given an attacker a way in. CISA issued an alert the same day telling users to downgrade to a clean version such as 5.4.6. The flaw is tracked as CVE-2024-3094; a CVE number is the public catalog ID for one specific vulnerability.
 
 The backdoor didn't arrive through a phishing email or an exploited server. It came through the normal way software gets onto a Linux machine: a trusted project published a release, and distributions packaged it. Freund found it on Debian's unstable development branch, where new releases are tested. That timing mattered. The bad versions had reached development and pre-release systems, such as Debian unstable, Fedora Rawhide and the Fedora 40 beta, but not the releases most servers run. Red Hat reported that no version of Red Hat Enterprise Linux was affected. Ubuntu reported that no released version of Ubuntu was affected: the bad package got only as far as a staging area called noble-proposed and was removed before Ubuntu 24.04 shipped.
 
@@ -481,7 +481,7 @@ This exercise takes about 40 minutes. Use your WSL2 terminal, your Linux lab gue
 
 **Part 1: Count what APT installed.**
 
-Purpose: get the size of the inventory and practise reading one line of it.
+Purpose: get the size of the inventory and practice reading one line of it.
 
 Do:
 
@@ -600,7 +600,7 @@ If it differs: for each program you find in `/usr/local/bin`, `/opt` or `~/.loca
 
 **Part 7: Check one package against an advisory.**
 
-Purpose: practise the first response to a supply-chain alert, using CVE-2024-3094.
+Purpose: practice the first response to a supply-chain alert, using CVE-2024-3094.
 
 Do:
 

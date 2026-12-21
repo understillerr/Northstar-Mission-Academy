@@ -102,7 +102,7 @@
         "The SBOM generator"
       ],
       "answer": 0,
-      "explanation": "pip-audit checks advisories, not bytes.",
+      "explanation": "The command `pip-audit` checks advisories, not bytes.",
       "lesson": "sbom"
     },
     {
@@ -193,7 +193,7 @@
         "Proof that the code is unsafe"
       ],
       "answer": 0,
-      "explanation": "grep matches text; the detailed pass decides whether input an attacker controls reaches the line.",
+      "explanation": "The command `grep` matches text; the detailed pass decides whether input an attacker controls reaches the line.",
       "lesson": "sast-dast-sca"
     },
     {

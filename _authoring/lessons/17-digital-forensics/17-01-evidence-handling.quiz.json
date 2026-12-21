@@ -21,7 +21,7 @@
           "A new SHA-256 of E2 taken today by a second analyst",
           "A note that the hash matched, so nothing could have changed",
           "A fresh copy of E2 collected again from the original source",
-          "The jlee to pwalsh handoff with time and purpose, marked if added later"
+          "The `jlee` to `pwalsh` handoff with time and purpose, marked if added later"
         ],
         "answer": 3,
         "explanation": "Written when it happened, or clearly marked as added later and by whom."
@@ -42,7 +42,7 @@
         "type": "choice",
         "prompt": "What should E3's record say now?",
         "options": [
-          "jlee's editor changed its line endings at 14:30, with both hashes",
+          "Jordan's editor changed its line endings at 14:30, with both hashes",
           "Nothing, since the change was accidental and harmless",
           "That E3 was replaced with a clean copy from a backup",
           "That E3 is withdrawn and should be treated as never collected"
@@ -104,7 +104,7 @@
     "Hashes and copies": [
       {
         "type": "choice",
-        "prompt": "After jlee's note, the working copy fails verification. Is that a problem for the investigation?",
+        "prompt": "After `jlee`'s note, the working copy fails verification. Is that a problem for the investigation?",
         "options": [
           "No: it's a working copy and the original still verifies",
           "Yes: every copy of evidence must verify at all times",
@@ -154,7 +154,7 @@
     "Scope and privacy": [
       {
         "type": "choice",
-        "prompt": "Someone argues the team should have copied mpatel's whole mailbox to be safe. What's the main answer?",
+        "prompt": "Someone argues the team should have copied `mpatel`'s whole mailbox to be safe. What's the main answer?",
         "options": [
           "A whole mailbox is too large to hash with SHA-256",
           "It exposes five irrelevant messages, some personal, to every handler",
@@ -178,7 +178,7 @@
       },
       {
         "type": "choice",
-        "prompt": "A full image of ws21 contains mpatel's personal files. How should the team treat them?",
+        "prompt": "A full image of ws21 contains `mpatel`'s personal files. How should the team treat them?",
         "options": [
           "As evidence, since everything in the image is in scope",
           "As incidental data: restricted access, searched only within scope",
@@ -218,7 +218,7 @@
         "prompt": "What does the checker print for E2 now?",
         "options": [
           "OK: hash verified, custody continuous, in secured storage",
-          "A custody gap naming pwalsh at 14:50",
+          "A custody gap naming `pwalsh` at 14:50",
           "FAILED: hash does not match the acquisition record",
           "A warning that a late entry needs a second signature"
         ],
@@ -275,7 +275,7 @@
         "options": [
           "touch -d also rewrote its modification time",
           "Its hash was recorded with MD5, not SHA-256",
-          "jlee's note from the worked example changed its bytes",
+          "Jordan's note from the worked example changed its bytes",
           "cp -p dropped its permissions when it was copied"
         ],
         "answer": 2,
@@ -290,7 +290,7 @@
           "6",
           "six"
         ],
-        "explanation": "msg-01.eml to msg-06.eml, October 20 to November 4."
+        "explanation": "The file `msg-01.eml` to msg-06.eml, October 20 to November 4."
       },
       {
         "type": "fill",
@@ -312,7 +312,7 @@
       },
       {
         "type": "choice",
-        "prompt": "How does the key treat pwalsh's warning (message 6)?",
+        "prompt": "How does the key treat `pwalsh`'s warning (message 6)?",
         "options": [
           "Arguably relevant context: it shows when users were warned",
           "Evidence of the attack, equal in weight to the phishing email",
@@ -398,7 +398,7 @@
       {
         "type": "self",
         "prompt": "Write your E3 correction entry (five to eight lines).",
-        "expected": "E3 correction, written 2026-11-05 by jlee. Observation: at 14:30 UTC on 2026-11-04 I opened E3 (thumb.aspx) in a text editor and saved it. SHA-256 at acquisition: (first digest). SHA-256 now: (second digest). Observation: adding a carriage return to the end of every line of the current file gives the acquisition digest. Inference, high confidence: the only change since acquisition is the line endings, from CRLF to LF. Limit: the stored file is not the file collected from portal01, which has been rebuilt; it must not be presented as an unaltered original.",
+        "expected": "E3 correction, written 2026-11-05 by `jlee`. Observation: at 14:30 UTC on 2026-11-04 I opened E3 (thumb.aspx) in a text editor and saved it. SHA-256 at acquisition: (first digest). SHA-256 now: (second digest). Observation: adding a carriage return to the end of every line of the current file gives the acquisition digest. Inference, high confidence: the only change since acquisition is the line endings, from CRLF to LF. Limit: the stored file is not the file collected from portal01, which has been rebuilt; it must not be presented as an unaltered original.",
         "explanation": "Check that observation and inference are separate, both digests appear, and the confidence and limit are stated."
       }
     ]

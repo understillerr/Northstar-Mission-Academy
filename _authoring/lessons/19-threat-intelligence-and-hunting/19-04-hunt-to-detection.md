@@ -25,7 +25,7 @@ The repository it published sorted those rules into two groups. Production rules
 - You'll reuse `sigmatest.py`, the teaching Sigma evaluator from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), and that lesson's ideas of detection-as-code and positive and negative samples. The first block copies the tool from `~/m15lab/rules` and prints its SHA-256, so you can check that your copy is the one used here. If the file is missing, the block says so: run the worked example "Running the tests" in that lesson first, which writes `sigmatest.py` there.
 - Work through [Hypothesis-driven hunting](lesson:threat-hunting) first. This lesson uses its hunt record and the week of telemetry in `~/m19lab/hunt/proc.csv`. If that file is missing, rerun that lesson's worked-example blocks in order: they write it, and the backtest below needs it.
 - Recall detection coverage from [Testing detections with adversary emulation](lesson:adversary-emulation), and ATT&CK v20.0 (the course's pinned version; v20.1 has been current since October 13, 2026) in `~/m19lab/data` from [Indicators and OSINT](lesson:iocs-and-osint). If `~/m19lab/data/enterprise-attack.json` is missing, rerun the block in that lesson that downloads the pinned bundle. It needs internet, and a newer download prints a different hash prefix and may print different IDs.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. The Sigma tests need PyYAML, which Ubuntu 24.04 installs by default. The YARA example needs the YARA binding, `python3-yara`. The sigma-cli blocks need `~/sigma-venv` from Lesson 15.4, and the real-backend backtest also needs its SQLite plugin and `sigmasql.py` from that lesson. Apart from the installs below, nothing needs root, and the lesson's own blocks don't use the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3, python3-yara 4.5.0 and sigma-cli 4.0.0. The lesson was first written on Kali 2026.2 with Python 3.13.12, where the binding prints version 4.5.4; the matches are the same.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. The Sigma tests need PyYAML, which Ubuntu 24.04 installs by default. The YARA example needs the YARA binding, `python3-yara`. The sigma-cli blocks need `~/sigma-venv` from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), and the real-backend backtest also needs its SQLite plugin and `sigmasql.py` from that lesson. Apart from the installs below, nothing needs root, and the lesson's own blocks don't use the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3, python3-yara 4.5.0 and sigma-cli 4.0.0. The lesson was first written on Kali 2026.2 with Python 3.13.12, where the binding prints version 4.5.4; the matches are the same.
 
 The next command changes the system: run it only in WSL2 or the lab guest. It needs internet and asks for your sudo password.
 
@@ -46,7 +46,7 @@ The SQLite backend was tested with sigma-cli 4.0.1, pySigma 2.1.0 and pySigma-ba
 
 If you can't install anything, you can still do most of the lesson. The rule tests and the backtest need only PyYAML. Without `python3-yara`, the YARA worked example and Try it Part 2 stop with a `ModuleNotFoundError` for `yara`: read their captured outputs instead. Without `~/sigma-venv`, read the captured output of the sigma-cli block: the block sends sigma-cli's errors to `/dev/null`, so it prints no searches at all, only the `CommandLine:` line and `1 failed`; the real-backend backtest then stops with a missing-file error, so read its captured output. Without the ATT&CK file, read the mapper's captured outputs.
 
-The samples, task files, rules' owners and Northstar's control status are made up. ATT&CK v20.0 is real public data, the copy pinned in Lesson 19.2. The YARA matching is real: it uses `python3-yara`, the Python binding for libyara, the library behind the `yara` command from Lesson 15.4, so a short script can scan each file and print one line per file.
+The samples, task files, rules' owners and Northstar's control status are made up. ATT&CK v20.0 is real public data, the copy pinned in [Indicators and OSINT](lesson:iocs-and-osint). The YARA matching is real: it uses `python3-yara`, the Python binding for libyara, the library behind the `yara` command from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), so a short script can scan each file and print one line per file.
 
 ## What you'll be able to do
 
@@ -59,7 +59,7 @@ The samples, task files, rules' owners and Northstar's control status are made u
 
 ### The problem
 
-Lesson 19.3's hunt left a lead on ws09 and a behavior worth watching for: PowerShell started by Task Scheduler. jlee could save the hunt query and schedule it. On the hunt week, that query matched 744 process events (it grouped them into five rows), almost all of them runs of jdoe's approved inventory task. An alert that fires 692 times a week on something approved won't be read for long.
+[Hypothesis-driven hunting](lesson:threat-hunting)'s hunt left a lead on ws09 and a behavior worth watching for: PowerShell started by Task Scheduler. Jordan Lee (`jlee`) could save the hunt query and schedule it. On the hunt week, that query matched 744 process events (it grouped them into five rows), almost all of them runs of Joe Doe's (`jdoe`) approved inventory task. An alert that fires 692 times a week on something approved won't be read for long.
 
 ### What changes
 
@@ -72,7 +72,7 @@ A hunt query is read once, by the person who wrote it, who knows its limits. A d
 
 ### Worked example: write and test the rule
 
-The first block writes the samples. Positives: portal01's PortalSync run, ws09's command as it would appear once Sysmon is restored, and the approved InvSync command line on ws14, a host the change doesn't cover. Negatives: InvSync on lab-02, jdoe's interactive PowerShell, and two other programs that Task Scheduler starts. Then it writes the first version of the rule, the hunt's process query in Sigma form, and tests it. Task Scheduler runs as a service inside `svchost.exe`, and that process's command line ends with `-s Schedule`, the service's name. That's why the rule matches the parent's command line rather than its image: many other services also run in `svchost.exe`.
+The first block writes the samples. Positives: portal01's PortalSync run, ws09's command as it would appear once Sysmon is restored, and the approved InvSync command line on ws14, a host the change doesn't cover. Negatives: InvSync on lab-02, Joe's interactive PowerShell, and two other programs that Task Scheduler starts. Then it writes the first version of the rule, the hunt's process query in Sigma form, and tests it. Task Scheduler runs as a service inside `svchost.exe`, and that process's command line ends with `-s Schedule`, the service's name. That's why the rule matches the parent's command line rather than its image: many other services also run in `svchost.exe`.
 
 **Linux**
 
@@ -219,9 +219,9 @@ rule: PowerShell started by Task Scheduler
 0 failed
 ```
 
-All seven samples pass. The third positive is the important one: the same InvSync command line on ws14 still alerts, because the exception covers only the hosts the change approved. If the exception had matched on the command line alone, anyone who copied jdoe's task to another host would be invisible.
+All seven samples pass. The third positive is the important one: the same InvSync command line on ws14 still alerts, because the exception covers only the hosts the change approved. If the exception had matched on the command line alone, anyone who copied Joe's task to another host would be invisible.
 
-One caution before this rule leaves the lab. `sigmatest.py` compares values as plain text, but the Sigma specification treats the backslash as an escape character: a backslash not followed by a wildcard can be written as `\` or `\\`, so a double backslash means one. The next block converts version 2 with the real sigma-cli from Lesson 15.4, then makes a copy with every backslash on the `CommandLine` line doubled (the `sed` command), converts the copy, and tests it with the teaching evaluator. `2>/dev/null` hides sigma-cli's progress message, `Parsing Sigma rules`. These outputs came from sigma-cli 4.0.0 with pySigma 2.0.2 and the Splunk backend and Sysmon pipeline 3.0.0. On November 13, 2026, sigma-cli 4.0.1 with pySigma 2.1.0, the newest on PyPI, printed the same searches; a later release may word its messages differently.
+One caution before this rule leaves the lab. `sigmatest.py` compares values as plain text, but the Sigma specification treats the backslash as an escape character: a backslash not followed by a wildcard can be written as `\` or `\\`, so a double backslash means one. The next block converts version 2 with the real sigma-cli from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), then makes a copy with every backslash on the `CommandLine` line doubled (the `sed` command), converts the copy, and tests it with the teaching evaluator. `2>/dev/null` hides sigma-cli's progress message, `Parsing Sigma rules`. These outputs came from sigma-cli 4.0.0 with pySigma 2.0.2 and the Splunk backend and Sysmon pipeline 3.0.0. On November 13, 2026, sigma-cli 4.0.1 with pySigma 2.1.0, the newest on PyPI, printed the same searches; a later release may word its messages differently.
 
 **Linux**
 
@@ -284,13 +284,13 @@ rule-v2.yml would have alerted on:
      52 powershell.exe -NoProfile -WindowStyle Hidden -F
 ```
 
-Version 1 would have raised 744 alerts in eight days: 692 for the approved task and 52 for PortalSync. Version 2 raises 52, and every one of them is the real incident on November 3 and 4. That's a precise rule, but it isn't a usable alert stream yet. It fires once per run, so a task that runs every 30 minutes produces 48 alerts a day. In the SIEM, the alert should be grouped by host and command line within a time window, which you built in Lesson 15.1, so an analyst sees one case per task.
+Version 1 would have raised 744 alerts in eight days: 692 for the approved task and 52 for PortalSync. Version 2 raises 52, and every one of them is the real incident on November 3 and 4. That's a precise rule, but it isn't a usable alert stream yet. It fires once per run, so a task that runs every 30 minutes produces 48 alerts a day. In the SIEM, the alert should be grouped by host and command line within a time window, which you built in [Searching and correlating events](lesson:event-search), so an analyst sees one case per task.
 
 The backtest has a blind spot you already know about: ws09 has no process events after November 5, so the rule couldn't have fired there. A backtest measures the rule against the data you have, and it inherits every visibility gap in that data.
 
 ### Worked example: the same backtest in a real backend
 
-The teaching evaluator can't show what the backslash caution costs, because it reads both forms literally. A real backend can. The next block copies `sigmasql.py` from Lesson 15.4, converts both forms of version 2 with sigma-cli's SQLite backend, and runs each against the samples and then the hunt week, counting alerts as before:
+The teaching evaluator can't show what the backslash caution costs, because it reads both forms literally. A real backend can. The next block copies `sigmasql.py` from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), converts both forms of version 2 with sigma-cli's SQLite backend, and runs each against the samples and then the hunt week, counting alerts as before:
 
 **Linux**
 
@@ -398,7 +398,7 @@ VendorUpdaterSvc.xml     MATCH $enc $hidden $interval $ps
  ff fe 3c 00 3f 00 78 00
 ```
 
-The rule matched PortalSync and VendorUpdaterSvc, and it didn't match InvSync, which runs every 30 minutes but neither hides its window nor encodes its command, or the browser updater. The last line shows why the strings carry `wide`: the file starts with the bytes `ff fe`, the UTF-16 little-endian byte order mark, and every character after it takes two bytes. Python's `encoding='utf-16'` writes that mark first, then each character as two bytes, low byte first. `od -An -tx1 -N8` prints the file's first 8 bytes as hex, without offsets, like the hex dumps in Lesson 2.1. In `yarascan.py`, `yara.compile` turns the rule file into a rule set, `rules.match(path)` scans one file and returns the list of rules that matched (empty if none), and the script prints the names of the strings each match found.
+The rule matched PortalSync and VendorUpdaterSvc, and it didn't match InvSync, which runs every 30 minutes but neither hides its window nor encodes its command, or the browser updater. The last line shows why the strings carry `wide`: the file starts with the bytes `ff fe`, the UTF-16 little-endian byte order mark, and every character after it takes two bytes. Python's `encoding='utf-16'` writes that mark first, then each character as two bytes, low byte first. `od -An -tx1 -N8` prints the file's first 8 bytes as hex, without offsets, like the hex dumps in [How computers represent data](lesson:data-representation). In `yarascan.py`, `yara.compile` turns the rule file into a rule set, `rules.match(path)` scans one file and returns the list of rules that matched (empty if none), and the script prints the names of the strings each match found.
 
 This rule is narrower than the Sigma rule, on purpose. It needs a hidden window or an encoded command as well as the 30-minute interval, because it's meant to pick suspicious task definitions out of hundreds of legitimate ones on a collected host. That makes it easier to evade, as the Try it shows. The two rules cover different layers and fail in different ways, which is the reason to have both. One pointer for later: VirusTotal, which maintains YARA, now also develops YARA-X, which it describes as a re-incarnation of YARA; [Writing rules: Sigma and YARA](lesson:sigma-and-yara) explains what that means for the original.
 
@@ -406,13 +406,13 @@ This rule is narrower than the Sigma rule, on purpose. It needs a hidden window 
 
 1. A colleague wants the exception to match the host list alone. Explain why it needs both the host list and the exact command line.
 2. Version 2 had zero failed samples and 52 alerts in the backtest, and a colleague wants it paging people. Explain whether it's ready and what's missing.
-3. A colleague asks why the hunt produced a YARA rule as well as a Sigma rule. Explain the Lesson 19.3 coverage gap that only the YARA rule can reach.
+3. A colleague asks why the hunt produced a YARA rule as well as a Sigma rule. Explain the [Hypothesis-driven hunting](lesson:threat-hunting) coverage gap that only the YARA rule can reach.
 
 ## Detection and mitigation mapping
 
 ### The problem
 
-pwalsh doesn't read Sigma. He wants to know two things: if this happens again, will someone notice, and what stops it happening in the first place?
+Pat Walsh (`pwalsh`) doesn't read Sigma. She wants to know two things: if this happens again, will someone notice, and what stops it happening in the first place?
 
 ### ATT&CK's defensive side
 
@@ -508,7 +508,7 @@ Start with the analytic's log sources, because they're a checklist for the hunt'
 
 Then the mitigations, and one trap. M1047 is named "Audit", but its text here is about reviewing scheduled-task permissions for weaknesses that tools like PowerUp look for, not about turning on event auditing. Northstar's record says so explicitly, because "Audit: done, we enabled 4698" would be a confident wrong answer. M1026 is in place, M1018 is partial (the incident's `svc-backup2` could create tasks remotely), and M1028, making tasks run under the authenticated account instead of SYSTEM, needs testing in a deployment ring before it goes out.
 
-That record is Northstar's detection coverage for T1053.005, in the sense of Lesson 15.5, with something added: the gaps are listed beside the detections. pwalsh's answer is now honest in both directions. A repeat of PortalSync on a host with Sysmon would raise an alert within one run. A task on ws09 today would not, and three of four mitigations still have work to do.
+That record is Northstar's detection coverage for T1053.005, in the sense of [Testing detections with adversary emulation](lesson:adversary-emulation), with something added: the gaps are listed beside the detections. Pat's answer is now honest in both directions. A repeat of PortalSync on a host with Sysmon would raise an alert within one run. A task on ws09 today would not, and three of four mitigations still have work to do.
 
 ### Check your understanding
 
@@ -533,7 +533,7 @@ This exercise takes about 25 minutes. Stand in `~/m19lab/detect`. It reuses file
 
 **Part 1: Does the exception hide a changed script?**
 
-Purpose: check that the exception covers only the approved command, so a change to jdoe's task on an approved host still alerts.
+Purpose: check that the exception covers only the approved command, so a change to Joe's task on an approved host still alerts.
 
 Do: someone changes InvSync on lab-02 to run `collect2.ps1`. The block writes that one event to `changed.jsonl`, replacing any earlier copy, and tests it against version 2 as a positive, an event the rule must alert on.
 
@@ -693,8 +693,8 @@ If it differs: if the block shows old text, the file already exists from an earl
 
 1. The real run printed `PASS  positive svchost.exe  -> powershell.exe  powershell.exe -NoProfile -File \\files02\it$\in` and `0 failed`. **The changed script alerts.** The exception matches only the exact approved command line, so a different script on the same host, with the same task, is treated like any other scheduled PowerShell.
 2. The real run printed `VendorUpdaterSvc.xml     no match` while PortalSync still matched. **String rules are easy to evade.** The task still runs PowerShell every 30 minutes; only the spelling of its options changed. Option spellings are host artifacts, in the middle of the Pyramid of Pain: changing them costs the attacker one edit. That's why the Sigma rule keys on the behavior and the YARA rule is a triage aid.
-3. The real run printed `Detection strategy DET0455: Abuse of PowerShell for Arbitrary Execution`, with PowerShell log events 4103 to 4106 and 400 and 403 beside Sysmon events 1 and 7. **PowerShell's own logs matter more for T1059.001.** Script block logging (event 4104, Lesson 7.5) records the text of the code PowerShell runs, which would have shown what VendorUpdaterSvc's encoded command did. Northstar's tested rule uses none of those events, so that's the next gap to check.
-4. A model record: change record CHG-2026-311; owner jdoe; hosts lab-01, lab-02, lab-03 and lab-04 only; parent process the Task Scheduler service (`svchost.exe -k netsvcs -p -s Schedule`); exact command line `powershell.exe -NoProfile -File \\files02\it$\inventory\collect.ps1`, deployed in the doubled form of `rule-v2-backend.yml`; review date 2027-02-10. **Say what it doesn't cover.** The same command on any other host still alerts (ws14 in the samples), any other script or argument still alerts (`collect2.ps1` in Part 1), and the exception depends on Sysmon event 1 from those laptops, so it says nothing about hosts without Sysmon.
+3. The real run printed `Detection strategy DET0455: Abuse of PowerShell for Arbitrary Execution`, with PowerShell log events 4103 to 4106 and 400 and 403 beside Sysmon events 1 and 7. **PowerShell's own logs matter more for T1059.001.** Script block logging (event 4104, [Windows logging and Sysmon](lesson:windows-logging)) records the text of the code PowerShell runs, which would have shown what VendorUpdaterSvc's encoded command did. Northstar's tested rule uses none of those events, so that's the next gap to check.
+4. A model record: change record CHG-2026-311; owner `jdoe`; hosts lab-01, lab-02, lab-03 and lab-04 only; parent process the Task Scheduler service (`svchost.exe -k netsvcs -p -s Schedule`); exact command line `powershell.exe -NoProfile -File \\files02\it$\inventory\collect.ps1`, deployed in the doubled form of `rule-v2-backend.yml`; review date 2027-02-10. **Say what it doesn't cover.** The same command on any other host still alerts (ws14 in the samples), any other script or argument still alerts (`collect2.ps1` in Part 1), and the exception depends on Sysmon event 1 from those laptops, so it says nothing about hosts without Sysmon.
 
 ## Sources and further reading
 
@@ -707,7 +707,7 @@ Sources and facts checked as of November 6, 2026.
 - SigmaHQ, [pySigma-backend-sqlite](https://github.com/SigmaHQ/pySigma-backend-sqlite): converts Sigma rules into SQLite queries. The real-backend backtest ran version 2.1.1 with sigma-cli 4.0.1 and pySigma 2.1.0 on November 14, 2026.
 - SQLite, [Core Functions: coalesce()](https://www.sqlite.org/lang_corefunc.html#coalesce): returns its first argument that isn't NULL.
 - YARA documentation, [Writing YARA rules](https://yara.readthedocs.io/en/stable/writingrules.html) (YARA 4.4.0 documentation): the `wide`, `ascii` and `nocase` modifiers.
-- MITRE ATT&CK, [Mitigations](https://attack.mitre.org/mitigations/enterprise/) (definition of mitigations) and [Updates, October 2025](https://attack.mitre.org/resources/updates/updates-october-2025/) (v18: detection strategies and analytics replace detections, and data sources are deprecated). Technique, detection strategy, analytic and mitigation data from the ATT&CK v20.0 STIX bundle pinned in Lesson 19.2.
+- MITRE ATT&CK, [Mitigations](https://attack.mitre.org/mitigations/enterprise/) (definition of mitigations) and [Updates, October 2025](https://attack.mitre.org/resources/updates/updates-october-2025/) (v18: detection strategies and analytics replace detections, and data sources are deprecated). Technique, detection strategy, analytic and mitigation data from the ATT&CK v20.0 STIX bundle pinned in [Indicators and OSINT](lesson:iocs-and-osint).
 - MITRE, [D3FEND, About](https://d3fend.mitre.org/about/) (accessed November 6, 2026): a knowledge graph of countermeasures, funded by the NSA Cybersecurity Directorate, that can map countermeasures to attacker techniques.
 - MITRE ATT&CK, [Scheduled Task/Job: Scheduled Task, T1053.005](https://attack.mitre.org/techniques/T1053/005/): detection strategy DET0441, analytic AN1221, and the full text of mitigations M1018, M1026, M1028 and M1047.
 - David Bianco, [The Pyramid of Pain](https://detect-respond.blogspot.com/2013/03/the-pyramid-of-pain.html) (2013): the six levels, with network and host artifacts in the middle.

@@ -7,7 +7,7 @@ concepts:
   - Cmdlets, objects and the pipeline
   - Execution policy and why it is not a security boundary
 minutes: 80
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -195,7 +195,7 @@ Because everything is objects, a small set of cmdlets works on the output of any
 `Select-Object` can also build a **calculated property**: a new column you define with a name and an expression, written `@{n="Name";e={ ... }}`. Taken piece by piece:
 
 - `@{ }` is a hash table: a list of `key=value` pairs separated by semicolons. Here `n` is short for name (the column heading) and `e` for expression (how to work out the value).
-- The braces `{ }` after `e=` hold a block of code that PowerShell runs once for each object. PowerShell calls this a script block; Lesson 7.5 comes back to it.
+- The braces `{ }` after `e=` hold a block of code that PowerShell runs once for each object. PowerShell calls this a script block; *Windows logging and Sysmon* comes back to it.
 - Inside that block, `$_` is a built-in variable that stands for the current object coming down the pipe, so `$_.WorkingSet64` means "this object's `WorkingSet64` property."
 
 Step 3 of the next worked example builds one.
@@ -403,7 +403,7 @@ The whole script ran, exactly as written, with the policy still set to Restricte
 
 **What actually stops or catches it.** Two controls do the real work, and the next lessons cover both:
 
-- Application control (AppLocker or App Control for Business, both covered in Lesson 7.6) decides what code may run at all. When it's enforced, PowerShell switches itself into **Constrained Language Mode**, which Microsoft describes as allowing basic language elements while limiting the object types scripts can use and blocking arbitrary code through `Add-Type`. On the test machine, with no such policy, `$ExecutionContext.SessionState.LanguageMode` reported `FullLanguage`, the normal unrestricted mode.
+- Application control (AppLocker or App Control for Business, both covered in *Endpoint protection and application control*) decides what code may run at all. When it's enforced, PowerShell switches itself into **Constrained Language Mode**, which Microsoft describes as allowing basic language elements while limiting the object types scripts can use and blocking arbitrary code through `Add-Type`. On the test machine, with no such policy, `$ExecutionContext.SessionState.LanguageMode` reported `FullLanguage`, the normal unrestricted mode.
 - **Logging**, once someone turns it on (through Group Policy or a registry setting), records the code that ran, including the text of piped and command-line scripts, so a defender can see attempts 2 and 3 after the fact. Check that it's actually turned on before you rely on it.
 
 You'll go deeper into PowerShell logging in [Windows logging and Sysmon](lesson:windows-logging).
@@ -434,9 +434,9 @@ This takes about 30 minutes. Every part uses read-only commands in a normal (not
 
 **Part 1: Confirm which PowerShell you're running**
 
-**Purpose.** Make sure you're in Windows PowerShell 5.1, the version this lesson uses.
+Purpose: make sure you're in Windows PowerShell 5.1, the version this lesson uses.
 
-**Do.** Run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -445,15 +445,15 @@ This takes about 30 minutes. Every part uses read-only commands in a normal (not
 $PSVersionTable
 ```
 
-**Expected.** `PSVersion` starts with 5.1 and `PSEdition` is `Desktop`, as in the test machine's output earlier in the lesson.
+Expected: `PSVersion` starts with 5.1 and `PSEdition` is `Desktop`, as in the test machine's output earlier in the lesson.
 
-**If it differs.** `PSEdition` `Core` with a 7.x version means you opened PowerShell 7 (`pwsh`). Close it and open **Windows PowerShell** from the Start menu instead.
+If it differs: `PSEdition` `Core` with a 7.x version means you opened PowerShell 7 (`pwsh`). Close it and open **Windows PowerShell** from the Start menu instead.
 
 **Part 2: Predict commands from their names**
 
-**Purpose.** Practise reading Verb-Noun names, including telling which commands only read and which change something.
+Purpose: practice reading Verb-Noun names, including telling which commands only read and which change something.
 
-**Do.** Before you run anything, write down three commands you'd expect to exist for services, and which of them only read. Then run:
+Do: before you run anything, write down three commands you'd expect to exist for services, and which of them only read. Then run:
 
 **Windows PowerShell**
 
@@ -462,7 +462,7 @@ $PSVersionTable
 Get-Command -Noun Service
 ```
 
-**Expected.** A table of commands whose names end in `-Service`. On the course's test machine (November 12, 2026):
+Expected: a table of commands whose names end in `-Service`. On the course's test machine (November 12, 2026):
 
 ```text
 CommandType     Name                                               Version    Source
@@ -477,13 +477,13 @@ Cmdlet          Stop-Service                                       3.1.0.0    Mi
 Cmdlet          Suspend-Service                                    3.1.0.0    Microsoft.PowerShell.Management
 ```
 
-**If it differs.** Extra rows can appear if a module you installed adds its own service commands. That's fine; sort them by verb the same way.
+If it differs: extra rows can appear if a module you installed adds its own service commands. That's fine; sort them by verb the same way.
 
 **Part 3: Check the two protection services**
 
-**Purpose.** Answer the IT lead's question from the first worked example on your own PC.
+Purpose: answer the IT lead's question from the first worked example on your own PC.
 
-**Do.** Run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -492,15 +492,15 @@ Cmdlet          Suspend-Service                                    3.1.0.0    Mi
 Get-Service -Name WinDefend, EventLog
 ```
 
-**Expected.** Two rows, `EventLog` and `WinDefend`, both `Running`.
+Expected: two rows, `EventLog` and `WinDefend`, both `Running`.
 
-**If it differs.** With a third-party antivirus installed, Defender usually steps aside, so `WinDefend` may show `Stopped`; note which product is installed instead. If `EventLog` isn't running on any PC, that's a real problem: on a work PC, tell IT.
+If it differs: with a third-party antivirus installed, Defender usually steps aside, so `WinDefend` may show `Stopped`; note which product is installed instead. If `EventLog` isn't running on any PC, that's a real problem: on a work PC, tell IT.
 
 **Part 4: Look inside an object**
 
-**Purpose.** Use `Get-Member` to find property names instead of guessing them from the table.
+Purpose: use `Get-Member` to find property names instead of guessing them from the table.
 
-**Do.** Run the first line, read the property list, then run the second:
+Do: run the first line, read the property list, then run the second:
 
 **Windows PowerShell**
 
@@ -511,15 +511,15 @@ Get-LocalUser | Get-Member -MemberType Property
 Get-LocalUser | Select-Object Name, Enabled
 ```
 
-**Expected.** First a `TypeName` line and a list of properties with their types, then a two-column table of the accounts stored on this PC.
+Expected: first a `TypeName` line and a list of properties with their types, then a two-column table of the accounts stored on this PC.
 
-**If it differs.** On a work PC where you sign in with a work or school account, your own sign-in may be missing, because `Get-LocalUser` lists only accounts stored on this PC. Lesson 7.2 explains the account types.
+If it differs: on a work PC where you sign in with a work or school account, your own sign-in may be missing, because `Get-LocalUser` lists only accounts stored on this PC. *Windows identity: users, SIDs and tokens* explains the account types.
 
 **Part 5: Filter, count and group services**
 
-**Purpose.** Practise `Where-Object`, `Select-Object` and `Group-Object` on real data.
+Purpose: practice `Where-Object`, `Select-Object` and `Group-Object` on real data.
 
-**Do.** Run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -530,15 +530,15 @@ Get-Service | Where-Object StartType -eq Disabled | Select-Object Name, Status
 Get-Service | Group-Object StartType | Select-Object Name, Count
 ```
 
-**Expected.** A short list of disabled services, all `Stopped`. Then one row per start type (`Automatic`, `Manual`, `Disabled`) with a count.
+Expected: a short list of disabled services, all `Stopped`. Then one row per start type (`Automatic`, `Manual`, `Disabled`) with a count.
 
-**If it differs.** In a normal window, PowerShell may not be allowed to read one service's start type. On the clean test VM, the second command printed a red error about one service it couldn't open, and the grouped table had an extra row with an empty name and a count of 1. On the course's test machine, the first command printed no such error. That's a permissions limit in a normal window, not a fault, and the other counts are still right.
+If it differs: in a normal window, PowerShell may not be allowed to read one service's start type. On the clean test VM, the second command printed a red error about one service it couldn't open, and the grouped table had an extra row with an empty name and a count of 1. On the course's test machine, the first command printed no such error. That's a permissions limit in a normal window, not a fault, and the other counts are still right.
 
 **Part 6: Sort and build a calculated property**
 
-**Purpose.** Practise `Sort-Object`, `Select-Object -First` and a calculated property on every process.
+Purpose: practice `Sort-Object`, `Select-Object -First` and a calculated property on every process.
 
-**Do.** Run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -547,15 +547,15 @@ Get-Service | Group-Object StartType | Select-Object Name, Count
 Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, @{n="WorkingSetMB";e={[math]::Round($_.WorkingSet64/1MB,1)}}
 ```
 
-**Expected.** Five rows, largest memory user first, with a `WorkingSetMB` column rounded to one decimal place.
+Expected: five rows, largest memory user first, with a `WorkingSetMB` column rounded to one decimal place.
 
-**If it differs.** Names and numbers change from PC to PC and minute to minute, so yours won't match the lesson. A red error that mentions a missing brace or quote means a typing slip: copy the line again.
+If it differs: names and numbers change from PC to PC and minute to minute, so yours won't match the lesson. A red error that mentions a missing brace or quote means a typing slip: copy the line again.
 
 **Part 7: Read the execution policy list**
 
-**Purpose.** Work out which policy applies, and from which scope.
+Purpose: work out which policy applies, and from which scope.
 
-**Do.** Run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -564,15 +564,15 @@ Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name
 Get-ExecutionPolicy -List
 ```
 
-**Expected.** Five scopes. On a home PC with nothing configured, all five show `Undefined`.
+Expected: five scopes. On a home PC with nothing configured, all five show `Undefined`.
 
-**If it differs.** A work PC may show `MachinePolicy` or `UserPolicy` set by Group Policy, and those win over everything else. If `LocalMachine` or `CurrentUser` shows a policy, someone or some software set it. Use the precedence order from the lesson to work out which one applies.
+If it differs: a work PC may show `MachinePolicy` or `UserPolicy` set by Group Policy, and those win over everything else. If `LocalMachine` or `CurrentUser` shows a policy, someone or some software set it. Use the precedence order from the lesson to work out which one applies.
 
 **Part 8: Make the test script**
 
-**Purpose.** Create the one-line script the second worked example uses, inside a lab folder.
+Purpose: create the one-line script the second worked example uses, inside a lab folder.
 
-**Do.** Run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -585,15 +585,15 @@ Set-Content -Path C:\NorthstarLab\hello.ps1 -Value 'Write-Output "hello from a s
 Get-Content C:\NorthstarLab\hello.ps1
 ```
 
-**Expected.** The first two lines print nothing. The third prints the file's one line: `Write-Output "hello from a script file"`.
+Expected: the first two lines print nothing. The third prints the file's one line: `Write-Output "hello from a script file"`.
 
-**If it differs.** If you get an access-denied error, your PC (often a managed work PC) doesn't let you create folders at the top of `C:`. Skip parts 8, 9 and 11 and use the worked example's outputs instead.
+If it differs: if you get an access-denied error, your PC (often a managed work PC) doesn't let you create folders at the top of `C:`. Skip parts 8, 9 and 11 and use the worked example's outputs instead.
 
 **Part 9: Run the script two ways under Restricted**
 
-**Purpose.** Collect your own evidence that the execution policy checks script files, not code.
+Purpose: collect your own evidence that the execution policy checks script files, not code.
 
-**Do.** Run attempt 1, then attempt 3:
+Do: run attempt 1, then attempt 3:
 
 **Windows PowerShell**
 
@@ -604,15 +604,15 @@ powershell.exe -NoProfile -ExecutionPolicy Restricted -File C:\NorthstarLab\hell
 Get-Content C:\NorthstarLab\hello.ps1 | powershell.exe -NoProfile -ExecutionPolicy Restricted -Command -
 ```
 
-**Expected.** Attempt 1 fails with the "cannot be loaded because running scripts is disabled on this system" error and `UnauthorizedAccess`. Attempt 3 prints `hello from a script file`.
+Expected: attempt 1 fails with the "cannot be loaded because running scripts is disabled on this system" error and `UnauthorizedAccess`. Attempt 3 prints `hello from a script file`.
 
-**If it differs.** If attempt 1 runs, Group Policy has set a policy in `MachinePolicy` or `UserPolicy` that overrides `-ExecutionPolicy Restricted`; check part 7. If attempt 3 is blocked, or your antivirus warns, a security product or application control stepped in. Write down what you saw and use the lesson's outputs for the rest.
+If it differs: if attempt 1 runs, Group Policy has set a policy in `MachinePolicy` or `UserPolicy` that overrides `-ExecutionPolicy Restricted`; check part 7. If attempt 3 is blocked, or your antivirus warns, a security product or application control stepped in. Write down what you saw and use the lesson's outputs for the rest.
 
 **Part 10: Check the language mode**
 
-**Purpose.** See whether application control is limiting PowerShell on your PC.
+Purpose: see whether application control is limiting PowerShell on your PC.
 
-**Do.** Run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -621,19 +621,19 @@ Get-Content C:\NorthstarLab\hello.ps1 | powershell.exe -NoProfile -ExecutionPoli
 $ExecutionContext.SessionState.LanguageMode
 ```
 
-**Expected.** One word. On the course's test machine (November 12, 2026):
+Expected: one word. On the course's test machine (November 12, 2026):
 
 ```text
 FullLanguage
 ```
 
-**If it differs.** `ConstrainedLanguage` means an application control policy is enforced, which is common on managed work PCs. That's the control that limits what code like attempt 3 can do.
+If it differs: `ConstrainedLanguage` means an application control policy is enforced, which is common on managed work PCs. That's the control that limits what code like attempt 3 can do.
 
 **Part 11: Clean up**
 
-**Purpose.** Remove the test folder and confirm it's gone.
+Purpose: remove the test folder and confirm it's gone.
 
-**Do.** Run:
+Do: run:
 
 **Windows PowerShell**
 
@@ -644,9 +644,9 @@ Remove-Item -Path C:\NorthstarLab -Recurse -Force
 Test-Path C:\NorthstarLab
 ```
 
-**Expected.** The first line prints nothing. `Test-Path` prints `False`, as it did on the clean test VM.
+Expected: the first line prints nothing. `Test-Path` prints `False`, as it did on the clean test VM.
 
-**If it differs.** `True` means the folder is still in use. Close any window or File Explorer view open in it, then run both lines again.
+If it differs: `True` means the folder is still in use. Close any window or File Explorer view open in it, then run both lines again.
 
 **Without a Windows PC:** answer parts 1, 3, 7, 9 and 10 from the test machine's output in this lesson, read the answers to parts 2, 5 and 6, and write down what you'd expect to differ on another PC.
 

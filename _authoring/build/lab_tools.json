@@ -2122,7 +2122,7 @@
    "doc": "Reference_Library/Lab_Setup/52_cryptohack.html",
    "first": "encryption",
    "match": "CryptoHack",
-   "use": "Lesson 9.2 Try it Part 7 (optional) solves the Introduction course's XOR Starter, XOR Properties and Favourite byte, and links XOR's cancelling to the lesson's reused-nonce recovery.",
+   "use": "Lesson 9.2 Try it Part 7 (optional) solves the Introduction course's XOR Starter, XOR Properties and Favourite byte, and links XOR's canceling to the lesson's reused-nonce recovery.",
    "hands": "Try it Part 7",
    "handsMatch": "CryptoHack"
   },

@@ -102,7 +102,7 @@ A filesystem doesn't have to be on a disk: it can live in an ordinary file, call
 cd ~/linux-system
 # Make a folder with one file to put in the image
 mkdir -p seed && echo "Found in lab server, USB port 2" > seed/note.txt
-# Make a 16 MB ext4 image in a file, labelled EVIDENCE, with seed's files copied in (-d); -q is quiet
+# Make a 16 MB ext4 image in a file, labeled EVIDENCE, with seed's files copied in (-d); -q is quiet
 mkfs.ext4 -q -F -L EVIDENCE -d seed disk.img 16M
 # Ask file what the image is
 file disk.img
@@ -138,7 +138,7 @@ Exit status 0 means no errors were found. The `fsck` manual defines its exit cod
 
 ### Mounting, and doing it in a namespace
 
-Mounting attaches a filesystem to a folder (Lesson 2.5) and normally needs root. On your lab guest, after a snapshot, mounting this image would look like this; the `loop` option tells `mount` to set up a **loop device**, a block device backed by a file:
+Mounting attaches a filesystem to a folder ([Files and filesystems](../02_How_computers_work/02-05_filesystems.md) (Lesson 2.5)) and normally needs root. On your lab guest, after a snapshot, mounting this image would look like this; the `loop` option tells `mount` to set up a **loop device**, a block device backed by a file:
 
 ```
 sudo mkdir -p /mnt/evidence
@@ -149,7 +149,7 @@ sudo umount /mnt/evidence
 
 Mount evidence read-only (`ro`), and with `noexec`, `nosuid` and `nodev`, so nothing on it can run or act as a device.
 
-There's a way to practise mounting without root. A **namespace** gives a process its own private copy of one kind of system resource. `unshare -r -m` starts a program in a new user namespace, where your account is mapped to root, and a new mount namespace. Its manual explains the point: inside, you hold the capabilities needed to mount filesystems or configure network interfaces, but only for that namespace, so your mounts stay private to it. The kernel still refuses anything that would need real root, such as a loop device:
+There's a way to practice mounting without root. A **namespace** gives a process its own private copy of one kind of system resource. `unshare -r -m` starts a program in a new user namespace, where your account is mapped to root, and a new mount namespace. Its manual explains the point: inside, you hold the capabilities needed to mount filesystems or configure network interfaces, but only for that namespace, so your mounts stay private to it. The kernel still refuses anything that would need real root, such as a loop device:
 
 **Linux**
 
@@ -176,14 +176,14 @@ mount: m2: failed to setup loop device for /home/learner/linux-system/disk.img.
 loop mount exit status: 32
 ```
 
-`noexec` stopped the script, exactly as Lesson 2.5 described. This works in WSL2. On a stock Ubuntu 24.04 lab guest it may fail, because Ubuntu restricts unprivileged user namespaces to programs that AppArmor allows (Lesson 3.6). There, use the `sudo mount` commands above.
+`noexec` stopped the script, exactly as [Files and filesystems](../02_How_computers_work/02-05_filesystems.md) (Lesson 2.5) described. This works in WSL2. On a stock Ubuntu 24.04 lab guest it may fail, because Ubuntu restricts unprivileged user namespaces to programs that AppArmor allows ([Hardening Linux](03-06_linux-hardening.md) (Lesson 3.6)). There, use the `sudo mount` commands above.
 
 ### Kernel modules
 
 Most of the kernel's drivers and features come as modules. A **kernel module** is a file ending in `.ko` under `/lib/modules/` followed by the kernel release that `uname -r` prints. It can be loaded into the running kernel and removed again. Modules are powerful: a module runs inside the kernel with no limits, which is why rootkits have used them.
 
 - `lsmod` lists the loaded modules, their size and what uses them, from `/proc/modules`.
-- `modinfo NAME` prints a module's file, description, licence, dependencies and signature details. It says `(builtin)` for a feature compiled into the kernel, which can't be unloaded.
+- `modinfo NAME` prints a module's file, description, license, dependencies and signature details. It says `(builtin)` for a feature compiled into the kernel, which can't be unloaded.
 - `modprobe NAME` loads a module and the modules it depends on, and `modprobe -r NAME` removes it; both need root. Its manual says `-n` (dry run) does everything except the actual load, and with `-v` it shows what it would do.
 
 **Linux**
@@ -366,7 +366,7 @@ WSL2 writes both `/etc/hosts` and `/etc/resolv.conf` itself (the comments you re
 
 ### Worked example: changing settings in a namespace
 
-Changing a real interface can cut you off, especially over SSH. A network namespace gives you a private network stack to practise on: its own interfaces, addresses, routes and network settings. `unshare -r -n` starts one, with your account mapped to root inside it. Here you add a **dummy interface** (a virtual interface that goes nowhere), give it a chosen MAC and IP address, bring it up, and change a network setting that's per-namespace:
+Changing a real interface can cut you off, especially over SSH. A network namespace gives you a private network stack to practice on: its own interfaces, addresses, routes and network settings. `unshare -r -n` starts one, with your account mapped to root inside it. Here you add a **dummy interface** (a virtual interface that goes nowhere), give it a chosen MAC and IP address, bring it up, and change a network setting that's per-namespace:
 
 **Linux**
 
@@ -411,13 +411,13 @@ The address, MAC and route stayed inside the namespace. The last line shows the 
 
 ### Renewing a DHCP lease, and wireless
 
-Most machines get their address from a DHCP server (Module 5 covers DHCP) and renew it from time to time. To force a renewal on your lab guest, use the tool that manages the interface: on a system run by systemd-networkd, `sudo networkctl renew eth0` (its manual: "renew dynamic configurations e.g. addresses received from DHCP server"); where `dhcpcd` runs, `sudo dhcpcd -N eth0`. NetworkManager, used on Ubuntu Desktop, has no renew command in its `nmcli` manual; deactivating and activating the connection, `nmcli connection down NAME` then `nmcli connection up NAME`, brings it up from scratch. WSL2's `eth0` is managed by Windows, so none of these apply there. Wireless cards are listed and configured with `iw` ("show / manipulate wireless devices", its manual says); WSL2 has no wireless interface, and Lesson 6.4 reads Wi-Fi frames from a capture instead.
+Most machines get their address from a DHCP server (Module 5 covers DHCP) and renew it from time to time. To force a renewal on your lab guest, use the tool that manages the interface: on a system run by systemd-networkd, `sudo networkctl renew eth0` (its manual: "renew dynamic configurations e.g. addresses received from DHCP server"); where `dhcpcd` runs, `sudo dhcpcd -N eth0`. NetworkManager, used on Ubuntu Desktop, has no renew command in its `nmcli` manual; deactivating and activating the connection, `nmcli connection down NAME` then `nmcli connection up NAME`, brings it up from scratch. WSL2's `eth0` is managed by Windows, so none of these apply there. Wireless cards are listed and configured with `iw` ("show / manipulate wireless devices", its manual says); WSL2 has no wireless interface, and [Wireless security](../06_Network_defenses/06-04_wireless-security.md) (Lesson 6.4) reads Wi-Fi frames from a capture instead.
 
 ### Check your understanding
 
 4. `ip -br link` shows the server's `eth0` with a MAC address different from the one in the asset register. Name two explanations, one innocent and one not.
 5. `getent hosts portal.northstar.lab` returns 203.0.113.66, but DNS returns the portal's real address. Where do you look first, and why does that file win?
-6. Why practise interface changes in a network namespace rather than on the real `eth0`?
+6. Why practice interface changes in a network namespace rather than on the real `eth0`?
 
 ## Serving a page with Apache and querying MariaDB
 
@@ -598,7 +598,7 @@ server stopped
 
 ### What a defender checks
 
-- **Who can connect.** `ss -ltn` lists listening TCP sockets (Lesson 3.6). A local address of `127.0.0.1` can be reached only from the machine itself; `0.0.0.0` or `*` means every interface. Apache's `Listen` and MariaDB's `bind-address` decide which. 
+- **Who can connect.** `ss -ltn` lists listening TCP sockets ([Hardening Linux](03-06_linux-hardening.md) (Lesson 3.6)). A local address of `127.0.0.1` can be reached only from the machine itself; `0.0.0.0` or `*` means every interface. Apache's `Listen` and MariaDB's `bind-address` decide which. 
 - **Which accounts exist.** `SELECT user, host, plugin FROM mysql.user;` lists database accounts, where each can connect from, and how it authenticates. An account with host `%` can connect from anywhere.
 - **What each account may do.** `SHOW GRANTS FOR 'name'@'host';` lists privileges. A reporting account needs `SELECT` on one database, not `ALL PRIVILEGES` on everything.
 - **What happened.** Apache's access log records every request, with the client address, time, request line and status code; its error log records failures. On a system install they're in `/var/log/apache2/`.
@@ -615,7 +615,7 @@ server stopped
 
 **Trusting `sysctl -w`'s exit status.** As an ordinary user it prints the new value, prints an error and exits 0. Read the value back, and make permanent changes in `/etc/sysctl.d/`.
 
-**Changing a real interface over SSH.** A wrong address or MAC, or an interface taken down, cuts your own connection. Practise in a namespace, use the lab guest's console, and take a snapshot first.
+**Changing a real interface over SSH.** A wrong address or MAC, or an interface taken down, cuts your own connection. Practice in a namespace, use the lab guest's console, and take a snapshot first.
 
 **Editing `/etc/resolv.conf` by hand.** On WSL2 and on systemd-resolved systems it's generated, so the change disappears. Change the setting in the tool that writes it.
 
@@ -627,7 +627,7 @@ This exercise takes about 45 minutes. Use your WSL2 terminal after the worked ex
 
 **Part 1: Read your own storage picture.**
 
-Purpose: practise reading mounts and their options.
+Purpose: practice reading mounts and their options.
 
 Do:
 
@@ -642,7 +642,7 @@ findmnt -l -n -o TARGET,FSTYPE,OPTIONS | grep -w noexec | awk '{print $1, $2}'
 df -h / /mnt/c
 ```
 
-Expected: a short list of mounts carrying `noexec`, then two lines from `df`. Write which of the noexec mounts you'd expect, given Lesson 2.5, and the free space on each filesystem.
+Expected: a short list of mounts carrying `noexec`, then two lines from `df`. Write which of the noexec mounts you'd expect, given [Files and filesystems](../02_How_computers_work/02-05_filesystems.md) (Lesson 2.5), and the free space on each filesystem.
 
 If it differs: on a lab guest there's no `/mnt/c`; `df` reports that and still prints the root line.
 
@@ -690,7 +690,7 @@ getent hosts portal.northstar.lab; echo "after: exit status $?"
 
 Expected: no answer and exit status 2, then `203.0.113.66 portal.northstar.lab` from inside the namespace, then no answer again. Write one sentence on why a defender keeps a hash of `/etc/hosts`.
 
-If it differs: on a stock Ubuntu 24.04 lab guest, `unshare` may be refused (Lesson 3.6); do this part in WSL2.
+If it differs: on a stock Ubuntu 24.04 lab guest, `unshare` may be refused ([Hardening Linux](03-06_linux-hardening.md) (Lesson 3.6)); do this part in WSL2.
 
 **Part 4: Read the services' traces.**
 
@@ -742,7 +742,7 @@ If it differs: `modprobe: FATAL: Module dummy not found` means the guest's kerne
 
 - Block devices (`b`) hold filesystems and character devices (`c`) pass streams; `lsblk`, `df -h`, `findmnt` and `lsusb` describe a machine's storage and USB devices.
 - Check filesystems with `e2fsck -n` on an image or an unmounted device, never on a mounted one; `debugfs` reads ext4 without mounting.
-- Mounting needs root; `unshare -r -m` and `unshare -r -n` give a private mount or network namespace to practise in without changing the machine.
+- Mounting needs root; `unshare -r -m` and `unshare -r -n` give a private mount or network namespace to practice in without changing the machine.
 - `lsmod`, `modinfo` and `modprobe -n -v` read modules safely; `kernel.modules_disabled` and `kernel.tainted` show whether modules can still load and whether the kernel left its trusted state.
 - `sysctl` reads and writes kernel settings; read the value back after a change, and make it permanent in `/etc/sysctl.d/`.
 - `ip` reads and changes interfaces, MAC and IP addresses and routes; `/etc/nsswitch.conf` decides that `/etc/hosts` is checked before the DNS servers in `/etc/resolv.conf`.
@@ -780,7 +780,7 @@ If it differs: `modprobe: FATAL: Module dummy not found` means the guest's kerne
 
 **Try it answers.**
 
-1. In this WSL2 run eleven mounts carried `noexec`: the kernel's own filesystems (`/sys`, `/proc`, `/sys/fs/cgroup`, `/sys/kernel/tracing`, `/sys/kernel/debug`, `/sys/kernel/config`, `/sys/fs/fuse/connections`, `/dev/mqueue`), `/dev/pts`, and the tmpfs mounts `/run/lock` and `/run/user`. What's missing is the useful part: `/tmp` isn't a separate mount here, so it has the root filesystem's options, and `/dev/shm` has no `noexec` either, so a file dropped in either can be run. On a server, Lesson 2.5's advice makes both a finding. Free space varies; this run showed 930G free on the root filesystem and 329G on C:.
+1. In this WSL2 run eleven mounts carried `noexec`: the kernel's own filesystems (`/sys`, `/proc`, `/sys/fs/cgroup`, `/sys/kernel/tracing`, `/sys/kernel/debug`, `/sys/kernel/config`, `/sys/fs/fuse/connections`, `/dev/mqueue`), `/dev/pts`, and the tmpfs mounts `/run/lock` and `/run/user`. What's missing is the useful part: `/tmp` isn't a separate mount here, so it has the root filesystem's options, and `/dev/shm` has no `noexec` either, so a file dropped in either can be run. On a server, [Files and filesystems](../02_How_computers_work/02-05_filesystems.md) (Lesson 2.5)'s advice makes both a finding. Free space varies; this run showed 930G free on the root filesystem and 329G on C:.
 2. In this WSL2 run the three largest modules were `kvm`, `kvm_intel` and `bridge`, and the four values were `kernel.tainted = 0` (good: untainted), `kernel.modules_disabled = 0` (normal on a general server; a locked-down appliance might set it to 1 after boot), `net.ipv4.ip_forward = 0` (right for a server that isn't a router) and `kernel.randomize_va_space = 2` (full randomization, the value you want).
 3. `getent` finds nothing outside and exits 2, both before and after; inside the namespace it prints `203.0.113.66    portal.northstar.lab`. A defender keeps a hash of `/etc/hosts` because one added line redirects a name for every program on the machine, and a changed hash is a cheap, certain signal.
 4. After the worked examples the access log holds two `200` lines and one `404` line, so `uniq -c` prints `2 200` and `1 404`. The database answer is `203.0.113.45` with 2 failures. That source is the one to look into: repeated failures against `admin`, an account name attackers guess, from an address outside the lab network.

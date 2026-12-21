@@ -124,7 +124,7 @@
           "The negatives can't detect a missed attack"
         ],
         "answer": 1,
-        "explanation": "Find out by adding positives from threat reports, adversary emulation (Lesson 15.5) and investigations of misses."
+        "explanation": "Find out by adding positives from threat reports, adversary emulation (the lesson \"Testing detections with adversary emulation\") and investigations of misses."
       }
     ]
   },
@@ -202,7 +202,7 @@
           "0x80, byte 128"
         ],
         "answer": 2,
-        "explanation": "$ps at 0x4a, $enc at 0x63, $hide at 0x80."
+        "explanation": "`$ps` at 0x4a, $enc at 0x63, $hide at 0x80."
       },
       {
         "type": "choice",

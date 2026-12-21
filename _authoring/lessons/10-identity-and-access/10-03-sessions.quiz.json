@@ -4,7 +4,7 @@
     "Sessions and revocation": [
       {
         "type": "choice",
-        "prompt": "After jlee clicks \"log out\", the browser still has the session cookie. Why can't it reach the authenticated page?",
+        "prompt": "After `jlee` clicks \"log out\", the browser still has the session cookie. Why can't it reach the authenticated page?",
         "options": [
           "Logout changed the cookie's value in the browser",
           "Logout deleted the server-side record the cookie pointed to",
@@ -54,9 +54,9 @@
     "Recovery, logout and sessions": [
       {
         "type": "choice",
-        "prompt": "jlee resets a password on the laptop while an attacker is logged in on another device. What should the reset do?",
+        "prompt": "Jordan (`jlee`) resets a password on the laptop while an attacker is logged in on another device. What should the reset do?",
         "options": [
-          "Log out everywhere, revoking all of jlee's sessions",
+          "Log out everywhere, revoking all of `jlee`'s sessions",
           "Log out the laptop session only, as usual",
           "Rotate the laptop's session ID and keep the rest",
           "Lengthen the idle timeout on every session"
@@ -66,7 +66,7 @@
       },
       {
         "type": "choice",
-        "prompt": "An attacker plants a known session ID in jlee's browser and waits for jlee to log in. What is this called?",
+        "prompt": "An attacker plants a known session ID in `jlee`'s browser and waits for `jlee` to log in. What is this called?",
         "options": [
           "Session hijacking by guessing",
           "Cross-site request forgery",
@@ -275,7 +275,7 @@
           "(403, 'forbidden')"
         ],
         "answer": 2,
-        "explanation": "It became jlee's logged-in session."
+        "explanation": "It became `jlee`'s logged-in session."
       },
       {
         "type": "choice",
@@ -291,7 +291,7 @@
       },
       {
         "type": "choice",
-        "prompt": "login_no_rotation raises a KeyError. What's wrong?",
+        "prompt": "`login_no_rotation` raises a KeyError. What's wrong?",
         "options": [
           "post_login doesn't drop cookie_sid at login",
           "sessiondemo.py was imported twice in the script",

@@ -46,7 +46,7 @@
      "close",
      "pyplot.close"
     ],
-    "explanation": "pyplot keeps a reference to every figure until plt.close(fig) is called."
+    "explanation": "`pyplot` keeps a reference to every figure until plt.close(fig) is called."
    }
   ],
   "From CSV, JSON and an API to a chart": [
@@ -81,7 +81,7 @@
      "bottom",
      "bottom="
     ],
-    "explanation": "bottom gives each bar's base; the next severity is drawn on top of the previous ones."
+    "explanation": "`bottom` gives each bar's base; the next severity is drawn on top of the previous ones."
    },
    {
     "type": "choice",
@@ -153,7 +153,7 @@
      "root",
      "root (214)"
     ],
-    "explanation": "root, with 214; most of the others named accounts that don't exist."
+    "explanation": "`root`, with 214; most of the others named accounts that don't exist."
    },
    {
     "type": "fill",
@@ -162,7 +162,7 @@
      "578",
      "578 failures"
     ],
-    "explanation": "grep counted 578 'invalid user' lines out of 888 failures."
+    "explanation": "The command `grep` counted 578 'invalid user' lines out of 888 failures."
    }
   ],
   "Part 2: Bins that hide things": [

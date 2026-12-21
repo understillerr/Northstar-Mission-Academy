@@ -4,12 +4,12 @@
     "Physical access and environment": [
       {
         "type": "choice",
-        "prompt": "In the May 6 log, jlee's badge-out at 11:30 was flagged NO-BADGE-IN. What most likely explains it?",
+        "prompt": "In the May 6 log, `jlee`'s badge-out at 11:30 was flagged NO-BADGE-IN. What most likely explains it?",
         "options": [
-          "The 08:15 tailgate behind avega; the badge-out then names who followed",
+          "The 08:15 tailgate behind `avega`; the badge-out then names who followed",
           "The D2 reader was offline that morning, so no badge-ins were logged",
-          "jlee's badge-out was logged twice by mistake, once at each door",
-          "jlee's badge had expired, so only the badge-out was ever recorded"
+          "Jordan's badge-out was logged twice by mistake, once at each door",
+          "Jordan's badge had expired, so only the badge-out was ever recorded"
         ],
         "answer": 0,
         "explanation": "The people counter cannot name anyone; the badge-out does. Asking or video confirms it."
@@ -54,7 +54,7 @@
     "Telecommunications dependencies": [
       {
         "type": "choice",
-        "prompt": "v1 had fiber and a cellular backup. Why was carrier-a still a single point of failure?",
+        "prompt": "`v1` had fiber and a cellular backup. Why was carrier-a still a single point of failure?",
         "options": [
           "Fiber and the router shared a grid-only outlet; the power line named it",
           "carrier-a owned the street duct for both paths; the duct line named it",
@@ -66,7 +66,7 @@
       },
       {
         "type": "choice",
-        "prompt": "v2 shows the SMS and dialer channels sharing carrier-b, but zero SPOFs. Why?",
+        "prompt": "`v2` shows the SMS and dialer channels sharing carrier-b, but zero SPOFs. Why?",
         "options": [
           "No single failure stops the service; carrier B matters only alongside A or the duct",
           "The SMS and dialer channels are one channel, so the graph counts them only once",
@@ -149,7 +149,7 @@
           "Neither design"
         ],
         "answer": 0,
-        "explanation": "v1 printed target DOWN."
+        "explanation": "`v1` printed target DOWN."
       },
       {
         "type": "choice",
@@ -173,7 +173,7 @@
           "Its cellular router is on the UPS and uses carrier B"
         ],
         "answer": 3,
-        "explanation": "also down: fiber-link fiber-path only."
+        "explanation": "`also down: fiber-link fiber-path only`."
       }
     ],
     "Part 3: a second carrier that is not": [
@@ -184,7 +184,7 @@
           "1",
           "one"
         ],
-        "explanation": "single points of failure: 1."
+        "explanation": "`single points of failure: 1`."
       },
       {
         "type": "choice",
@@ -214,21 +214,21 @@
     "Part 4: write it up": [
       {
         "type": "self",
-        "prompt": "Write two short answers. 1. The May 6 09:40 finding at D2 for pwalsh in four or five sentences: what the logs show (times, badges, seconds open, people counted), what they cannot prove, what video must confirm, and one fix with an owner. 2. One or two questions for the reseller selling \"carrier B\" in Part 3, worded so the answer can go straight into the dependency graph.",
-        "expected": "**A finding states evidence, limits and a fix.** A model finding: \"On May 6 at 09:40:00 the D2 reader denied polar-vendor's badge. At 09:40:20 kokafor badged in, and at 09:40:22 the door opened for 48 seconds (limit 30) while the people counter counted two people in on that one grant. polar-vendor badged out at 17:05 with no badge-in that day. The logs show which cards were used and how many people the counter saw; they do not prove who walked in, so video for 09:40:00 to 09:41:10 must confirm who followed kokafor. Fix: enable the D2 interlock through change control (owner kokafor) and confirm the vendor escort rule with pwalsh.\" A model provider question: \"Whose core and radio network carries your service from our site, and does any part of your route (duct, street cabinet, cell site or core) depend on carrier A? Please send the route document and evidence of your last contingency test.\"",
+        "prompt": "Write two short answers. 1. The May 6 09:40 finding at D2 for `pwalsh` in four or five sentences: what the logs show (times, badges, seconds open, people counted), what they cannot prove, what video must confirm, and one fix with an owner. 2. One or two questions for the reseller selling \"carrier B\" in Part 3, worded so the answer can go straight into the dependency graph.",
+        "expected": "**A finding states evidence, limits and a fix.** A model finding: \"On May 6 at 09:40:00 the D2 reader denied polar-vendor's badge. At 09:40:20 `kokafor` badged in, and at 09:40:22 the door opened for 48 seconds (limit 30) while the people counter counted two people in on that one grant. polar-vendor badged out at 17:05 with no badge-in that day. The logs show which cards were used and how many people the counter saw; they do not prove who walked in, so video for 09:40:00 to 09:41:10 must confirm who followed `kokafor`. Fix: enable the D2 interlock through change control (owner `kokafor`) and confirm the vendor escort rule with `pwalsh`.\" A model provider question: \"Whose core and radio network carries your service from our site, and does any part of your route (duct, street cabinet, cell site or core) depend on carrier A? Please send the route document and evidence of your last contingency test.\"",
         "explanation": "Give the times and the evidence, keep what the logs show apart from what they prove, and ask about the network and the route, not only the contract."
       },
       {
         "type": "choice",
         "prompt": "What can the D2 logs not prove?",
         "options": [
-          "Who walked in behind kokafor",
+          "Who walked in behind `kokafor`",
           "How long the door stood open",
           "How many people the counter saw",
           "Which badge was denied at 09:40"
         ],
         "answer": 0,
-        "explanation": "Video for 09:40:00 to 09:41:10 must confirm who followed kokafor."
+        "explanation": "Video for 09:40:00 to 09:41:10 must confirm who followed `kokafor`."
       }
     ]
   }

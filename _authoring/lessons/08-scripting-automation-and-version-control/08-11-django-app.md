@@ -173,7 +173,7 @@ COMMIT;
 
 The SQL shows what the class became: an `id` primary key Django added on its own, `title` as `varchar(120)`, `body` as `text`, `created` as `datetime`, and `owner_id` as an integer that `REFERENCES "auth_user" ("id")`, with an index on it so looking up one user's notes stays fast. `migrate` applied the notes migration together with the migrations for accounts, sessions and Django's other built-in apps; the block shows the last four.
 
-The third block puts data in. `manage.py shell -c` runs Python with the project loaded and exits; its `--help` says it runs a command "as Django" instead of opening an interactive shell. The shell normally imports every model for you and says so; `--no-imports` turns that off, because these commands import what they use. The users are dana, who leads the polar group, mpatel and tgray. `create_user` hashes each password; the ORM call `Note.objects.create` inserts a row in one step:
+The third block puts data in. `manage.py shell -c` runs Python with the project loaded and exits; its `--help` says it runs a command "as Django" instead of opening an interactive shell. The shell normally imports every model for you and says so; `--no-imports` turns that off, because these commands import what they use. The users are Dana (`dana`), who leads the polar group, Maya Patel (`mpatel`) and Theo Gray (`tgray`). `create_user` hashes each password; the ORM call `Note.objects.create` inserts a row in one step:
 
 **Linux**
 
@@ -229,7 +229,7 @@ The password field holds no password. It holds the name of the hashing algorithm
 
 1. What is the difference between a Django project and a Django app, and which one did `startapp notes` create?
 2. You add a `location` field to `Note` and reload a page, and Django reports that the column doesn't exist. What two commands did you skip, and what does each do?
-3. In the SQL from `sqlmigrate`, what does `owner_id` hold, and what does `on_delete=models.CASCADE` mean for dana's notes if her account is deleted?
+3. In the SQL from `sqlmigrate`, what does `owner_id` hold, and what does `on_delete=models.CASCADE` mean for Dana's notes if her account is deleted?
 
 ## Views, templates and accounts
 
@@ -376,7 +376,7 @@ Read the three views against the rules. Each has `@login_required`. Each query n
 
 ### Worked example: signing in with curl
 
-A browser hides the steps; `curl` shows them. The block starts the development server on `127.0.0.1` port 8711, with `--noreload` so it runs as one process that is easy to stop, and works through the site as an anonymous visitor and then as mpatel. `-c` and `-b` keep cookies in a file between requests, as a browser would:
+A browser hides the steps; `curl` shows them. The block starts the development server on `127.0.0.1` port 8711, with `--noreload` so it runs as one process that is easy to stop, and works through the site as an anonymous visitor and then as `mpatel`. `-c` and `-b` keep cookies in a file between requests, as a browser would:
 
 **Linux**
 
@@ -433,7 +433,7 @@ csrftoken
 server stopped
 ```
 
-Every step matches the rules above. The anonymous request got a 302 to the login page with `next=/notes/`. The sign-in POST carried the token from the form and was answered with a 302 to `/notes/`, `LOGIN_REDIRECT_URL`, and the jar now holds a `sessionid` cookie: from here on that cookie is mpatel's identity. The list shows mpatel's two notes and not the other three. The POST without a token was refused with 403 before the view ran; the same POST with the token was accepted and redirected to note 6, the new note. In the curl command, `%25` is a URL-encoded `%` sign, because `-d` sends form data as written.
+Every step matches the rules above. The anonymous request got a 302 to the login page with `next=/notes/`. The sign-in POST carried the token from the form and was answered with a 302 to `/notes/`, `LOGIN_REDIRECT_URL`, and the jar now holds a `sessionid` cookie: from here on that cookie is Maya's identity. The list shows Maya's two notes and not the other three. The POST without a token was refused with 403 before the view ran; the same POST with the token was accepted and redirected to note 6, the new note. In the curl command, `%25` is a URL-encoded `%` sign, because `-d` sends form data as written.
 
 The server's first warning is Django's own: the development server is for development. The `django-admin` reference adds that it hasn't gone through security audits or performance tests.
 
@@ -447,11 +447,11 @@ The server's first warning is Django's own: the development server is for develo
 
 ### The problem
 
-`@login_required` stops strangers. It doesn't stop mpatel from asking for note 1, which is dana's. Whether that request works depends entirely on one argument in one query, and an app has many queries: list, detail, edit, delete, export, search. A rule that lives in that many places needs tests that check every user against every record, every time the code changes.
+`@login_required` stops strangers. It doesn't stop Maya from asking for note 1, which is Dana's. Whether that request works depends entirely on one argument in one query, and an app has many queries: list, detail, edit, delete, export, search. A rule that lives in that many places needs tests that check every user against every record, every time the code changes.
 
 ### Object ownership on the server
 
-The **ownership check** is the server-side rule that a request may only read or change a record owned by the signed-in user. In Django the natural place for it is the query itself: `Note.objects.filter(owner=request.user)` for lists, and `get_object_or_404(Note, pk=pk, owner=request.user)` for one record. Putting the owner in the query, instead of loading the note and comparing afterwards, means there is no code path that holds someone else's note at all.
+The **ownership check** is the server-side rule that a request may only read or change a record owned by the signed-in user. In Django the natural place for it is the query itself: `Note.objects.filter(owner=request.user)` for lists, and `get_object_or_404(Note, pk=pk, owner=request.user)` for one record. Putting the owner in the query, instead of loading the note and comparing afterward, means there is no code path that holds someone else's note at all.
 
 Two details matter. First, the answer for someone else's note is 404, the same as for a note that doesn't exist, so the app doesn't confirm to a curious user that note 1 is real. Second, ownership comes only from the session: the view never reads an owner, a user ID or a username from the request. A request that adds `owner=dana` to the form is ignored, because `note_new` never looks at that field. The opposite mistake, copying every submitted field into the model, is known as mass assignment, and it lets a client set fields it should never touch.
 
@@ -461,15 +461,15 @@ When the owner filter is missing, any signed-in user who changes the number in t
 
 ### Testing access with the test client
 
-Django runs tests with `python manage.py test`, which creates a separate, empty test database, so tests never touch `db.sqlite3`. A `django.test.TestCase` wraps each test in a transaction that is rolled back afterwards, and `setUpTestData` creates the shared users and notes once per class. Every `TestCase` has a `self.client`, Django's **test client**: a pretend browser that sends requests straight to the application without a running server and keeps cookies between requests. `force_login(user)` signs a user in without the password check, which keeps tests fast when how they signed in doesn't matter.
+Django runs tests with `python manage.py test`, which creates a separate, empty test database, so tests never touch `db.sqlite3`. A `django.test.TestCase` wraps each test in a transaction that is rolled back afterward, and `setUpTestData` creates the shared users and notes once per class. Every `TestCase` has a `self.client`, Django's **test client**: a pretend browser that sends requests straight to the application without a running server and keeps cookies between requests. `force_login(user)` signs a user in without the password check, which keeps tests fast when how they signed in doesn't matter.
 
 The test client turns CSRF checks off by default, so a test can POST without a token. That is convenient, and it means an ordinary test suite never notices if CSRF protection breaks. `Client(enforce_csrf_checks=True)` makes a client that applies them, and one test should use it.
 
 The most valuable test here is a small table of every user against every note, with the expected status written down for each cell. Three users and five notes make fifteen cells. Module 21 calls this an authorization matrix and uses it to test applications it didn't write.
 
-### Worked example: mpatel asks for dana's note
+### Worked example: Maya asks for Dana's note
 
-First the attack by hand, then the tests. The block starts the server again, signs in as mpatel, asks for note 3 (mpatel's) and note 1 (dana's), and tries to create a note "as dana" by adding an `owner` field to the form:
+First the attack by hand, then the tests. The block starts the server again, signs in as `mpatel`, asks for note 3 (`mpatel`'s) and note 1 (`dana`'s), and tries to create a note "as `dana`" by adding an `owner` field to the form:
 
 **Linux**
 
@@ -517,7 +517,7 @@ server stopped
 Planted (mpatel)
 ```
 
-mpatel gets 200 for notes 3, 4 and 6, which are hers, and 404 for 1, 2 and 5, which are dana's and tgray's: the same answer a note that doesn't exist would get. The forged form fields did nothing; the planted note belongs to mpatel, because the view took the owner from the session.
+Maya gets 200 for notes 3, 4 and 6, which are hers, and 404 for 1, 2 and 5, which are Dana's and Theo's: the same answer a note that doesn't exist would get. The forged form fields did nothing; the planted note belongs to Maya, because the view took the owner from the session.
 
 ### Worked example: the access tests
 
@@ -631,7 +631,7 @@ Each ID comes with an explanation in the full output. The seven `security` warni
 
 ### Check your understanding
 
-7. mpatel requests `/notes/1/` and gets 404, not 403. Why is that the better answer here, and which line of code produces it?
+7. Maya requests `/notes/1/` and gets 404, not 403. Why is that the better answer here, and which line of code produces it?
 8. Why does `test_post_without_csrf_token_is_refused` create its own `Client(enforce_csrf_checks=True)` instead of using `self.client`?
 9. A colleague adds an export view: `Note.objects.filter(pk__in=request.GET.getlist("id"))`, with `@login_required`. What is wrong, and what one change fixes it?
 
@@ -683,13 +683,13 @@ FAILED (failures=10)
 OK
 ```
 
-What you should see: ten failing cells, all in `test_matrix`, then `OK` after the restore. If the restore still fails, delete `notes/__pycache__` and run the tests again (Lesson 8.9 explains why).
+What you should see: ten failing cells, all in `test_matrix`, then `OK` after the restore. If the restore still fails, delete `notes/__pycache__` and run the tests again ([Python in depth: building a tested tool](lesson:python-depth) explains why).
 
 **Part 2: Sign-out by link.**
 
 Purpose: check that sign-out can't be triggered by a GET.
 
-Do: sign in as tgray with curl (reuse the commands from "Worked example: signing in with curl" with tgray's password), request `/accounts/logout/` with GET and print the status code, then request `/notes/` and check whether you are still signed in. Stop the server at the end.
+Do: sign in as `tgray` with curl (reuse the commands from "Worked example: signing in with curl" with Theo's password), request `/accounts/logout/` with GET and print the status code, then request `/notes/` and check whether you are still signed in. Stop the server at the end.
 
 **Linux**
 
@@ -732,7 +732,7 @@ What you should see: 302 for the sign-in, 405 for the GET sign-out, and 200 for 
 
 Purpose: see automatic escaping on a stored value.
 
-Do: create a note for dana whose body is `<b>bold</b><script>alert(1)</script>`, render the detail template for it with the test client, and print the line holding the body.
+Do: create a note for Dana whose body is `<b>bold</b><script>alert(1)</script>`, render the detail template for it with the test client, and print the line holding the body.
 
 **Linux**
 
@@ -773,7 +773,7 @@ Do: the lab wants a delete button on each note. Without writing it, answer: (a) 
 - A model is a class that becomes a table; the ORM turns `filter()` and `create()` into parameterized SQL, and `makemigrations` and `migrate` carry model changes into the database.
 - Views take a request and return a response; URL patterns map paths to views; templates escape every value they insert unless told not to.
 - Django's accounts give `request.user`, sign-in and sign-out views and hashed passwords; `@login_required` sends anonymous visitors to the login page.
-- Forms that change data use POST, `{% csrf_token %}` and a redirect afterwards; CSRF middleware refuses unsafe requests without a valid token with 403.
+- Forms that change data use POST, `{% csrf_token %}` and a redirect afterward; CSRF middleware refuses unsafe requests without a valid token with 403.
 - The ownership check belongs in every query (`owner=request.user`), the owner comes only from the session, and someone else's record answers 404.
 - Test access with a matrix of every user against every record, plus one test with CSRF checks enforced, and keep `runserver`, `DEBUG = True` and the generated key on your own machine.
 
@@ -796,20 +796,20 @@ Do: the lab wants a delete button on each note. Without writing it, answer: (a) 
 
 1. A project is the configuration for one website (settings, the top-level URL table, the list of apps); an app is a package that does one job and can be used in several projects. `startapp notes` created an app.
 2. `makemigrations`, which writes a migration file describing the new field, and `migrate`, which applies it to the database so the column exists. Editing `models.py` alone changes nothing in the database.
-3. `owner_id` holds the `id` of a row in `auth_user`, the user who owns the note (it `REFERENCES "auth_user" ("id")`). With `CASCADE`, deleting dana's account deletes her notes too.
+3. `owner_id` holds the `id` of a row in `auth_user`, the user who owns the note (it `REFERENCES "auth_user" ("id")`). With `CASCADE`, deleting `dana`'s account deletes her notes too.
 4. It doesn't run the view: it redirects to the login page, `/accounts/login/`, with `?next=/notes/5/`, so after signing in the visitor is sent on to the page they asked for (where the ownership check then decides what they get).
 5. Sign-out changes server-side state, so it must not happen on a GET: a link or an image on another site could then sign the user out. Django's logout view only signs out on POST, and the POST needs the CSRF token like any other form.
 6. The text itself, with the tags shown as characters, not run: the template engine escapes `<`, `>`, `'`, `"` and `&` in every inserted value by default, so the browser receives `&lt;script&gt;` and displays it. Only `|safe` or `{% autoescape off %}` would change that.
-7. A 403 would tell mpatel that note 1 exists and belongs to someone else; 404 gives the same answer as a note that doesn't exist, so it reveals nothing. `get_object_or_404(Note, pk=pk, owner=request.user)` produces it: no row has both that `pk` and that owner, so it raises `Http404`.
+7. A 403 would tell Maya that note 1 exists and belongs to someone else; 404 gives the same answer as a note that doesn't exist, so it reveals nothing. `get_object_or_404(Note, pk=pk, owner=request.user)` produces it: no row has both that `pk` and that owner, so it raises `Http404`.
 8. The test client turns CSRF checks off by default, so a POST through `self.client` would succeed with or without a token and the test would prove nothing. A client created with `enforce_csrf_checks=True` applies the checks, so the 403 shows the protection really works.
 9. It filters only by the IDs the client sends, so any signed-in user can export anyone's notes by listing their IDs: `@login_required` checks that someone is signed in, not whose notes they are. Add the owner to the query: `Note.objects.filter(owner=request.user, pk__in=...)`, and add a test with a second user.
 
 **Try it answers.**
 
 1. Ten cells of `test_matrix` fail: for each of the three users, every note they don't own now returns 200 instead of 404 (3 users times 5 notes, minus the 5 cells where the user is the owner). The other four tests pass, including the list test, because the list view still filters by owner. After `mv`, the suite passes. This is exactly the flaw an access control test is for.
-2. 302 for the sign-in, `GET logout: 405` (method not allowed), and `notes list: 200`, so tgray is still signed in. Only a POST with a valid CSRF token signs out.
+2. 302 for the sign-in, `GET logout: 405` (method not allowed), and `notes list: 200`, so Theo is still signed in. Only a POST with a valid CSRF token signs out.
 3. The line shows `&lt;b&gt;bold&lt;/b&gt;&lt;script&gt;alert(1)&lt;/script&gt;` inside the paragraph: every tag escaped, nothing run, and not even the harmless `<b>` rendered as bold.
-4. (a) POST only, with `{% csrf_token %}`, because deleting changes data and GET requests must have no side effects (and aren't checked for CSRF); answer with a redirect to the list. (b) `owner=request.user` in the lookup, for example `get_object_or_404(Note, pk=pk, owner=request.user)` before calling `delete()`. (c) A delete row for every user against every note: the owner's delete succeeds (a redirect, and the note is gone), everyone else gets 404 and the note still exists afterwards; plus an anonymous delete that redirects to the login page, and a GET that deletes nothing.
+4. (a) POST only, with `{% csrf_token %}`, because deleting changes data and GET requests must have no side effects (and aren't checked for CSRF); answer with a redirect to the list. (b) `owner=request.user` in the lookup, for example `get_object_or_404(Note, pk=pk, owner=request.user)` before calling `delete()`. (c) A delete row for every user against every note: the owner's delete succeeds (a redirect, and the note is gone), everyone else gets 404 and the note still exists afterward; plus an anonymous delete that redirects to the login page, and a GET that deletes nothing.
 
 ## Sources and further reading
 

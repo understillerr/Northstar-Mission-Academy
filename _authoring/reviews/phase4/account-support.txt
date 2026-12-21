@@ -28,7 +28,9 @@ FOR OWNER:
 S6-5 2026-11-28: the Try it Part 1 sentence and Sources line (FIXES above) were added after Owner's "yes for Module 0" in the S6-5 chat; Owner's "Yes, keep it" for the changed text in the same chat; status reviewed. Shipped in the S6-9 chat's release 1 refresh of November 28, 2026, so the release now has the new text.
 PHASE-F FIXES 2026-12-19: new diagram 00-04-cant-sign-in.svg in Lockouts and password resets: check the person, then the account, drawn only from the lesson's own text (no new fact).
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 8 and 12 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
+EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 0 to 28, A, B and C, 208 lessons) to Desktop\Northstar-release-1 on November 28, 2026; status published after Owner's OK in the S6-9 chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-19
+OWNER: yes 2026-12-21

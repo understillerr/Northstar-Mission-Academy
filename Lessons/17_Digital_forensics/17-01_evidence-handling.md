@@ -1,6 +1,6 @@
 # Lesson 17.1: Handling evidence you can defend
 
-Module 17: Digital forensics · about 90 minutes · status: published · facts checked 2026-11-05
+Module 17: Digital forensics · about 90 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -29,7 +29,7 @@ This lesson builds on these:
 
 ### The problem
 
-On November 4, before ws21 was reimaged and portal01 rebuilt (Lesson 16.5), Northstar's IT administrator jdoe collected evidence: mpatel's phishing email, portal01's application log, the web shell file `thumb.aspx`, and a capture of ws21's memory. Northstar's legal counsel, rmorales, warned that the case might be referred to law enforcement and that research partners would want proof of what was taken. Each of those items will be questioned. "Where did this file come from? How do you know it's the same file? Who had it last week?" If the answers aren't written down, they depend on someone's memory, and the computers the evidence came from no longer exist in that state.
+On November 4, before ws21 was reimaged and portal01 rebuilt ([Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5)), Northstar's IT administrator Joe Doe (`jdoe`) collected evidence: Maya Patel's (`mpatel`) phishing email, portal01's application log, the web shell file `thumb.aspx`, and a capture of ws21's memory. Northstar's legal counsel, Rosa Morales (`rmorales`), warned that the case might be referred to law enforcement and that research partners would want proof of what was taken. Each of those items will be questioned. "Where did this file come from? How do you know it's the same file? Who had it last week?" If the answers aren't written down, they depend on someone's memory, and the computers the evidence came from no longer exist in that state.
 
 ### Where it came from, and who held it
 
@@ -43,11 +43,11 @@ Custody records fail in predictable ways:
 - **Missing hashes.** Without a digest recorded at collection, nothing shows that today's file is the one collected. Integrity rests on someone's word.
 - **No secure storage.** Evidence sitting in a person's downloads folder is in custody only in name.
 
-Write the record when things happen, like Lesson 1.6's evidence notes, not afterwards from memory.
+Write the record when things happen, like [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6)'s evidence notes, not afterward from memory.
 
 ### Worked example: checking Northstar's custody record
 
-The files below are made up for this lesson. `acquired.csv` is jdoe's acquisition record (the hashes are real, computed from the files when the record was written), and `custody.csv` is the transfer log. One more thing happened, recorded by the comment in the script: at 14:30, jlee opened `thumb.aspx` in a text editor that saved it with different line endings. A teaching tool then re-hashes every file and walks each item's transfers:
+The files below are made up for this lesson. `acquired.csv` is Joe's acquisition record (the hashes are real, computed from the files when the record was written), and `custody.csv` is the transfer log. One more thing happened, recorded by the comment in the script: at 14:30, Jordan Lee (`jlee`) opened `thumb.aspx` in a text editor that saved it with different line endings. A teaching tool then re-hashes every file and walks each item's transfers:
 
 **Linux**
 
@@ -171,13 +171,13 @@ The picture lays the same records on one clock, one lane per item, with each pro
 
 ![Custody of evidence items E1 to E4 on November 4 in UTC, one lane each: E1 passes from jdoe to jlee to the locker with its hash verified; E2 has a gap because jlee received it at 13:45 but pwalsh handed it to the locker at 15:10; E3's hash no longer matches after jlee's editor changed its line endings at 14:30; E4 was acquired with no hash](assets/17-01-custody-lanes.svg)
 
-Here's how to read the record. `acquired.csv` has one line per item: the item number, the file's name in `evidence/`, the source system and location, the collector, the time (the `Z` means UTC), the tool or method, and the SHA-256 digest. `$(sha256sum evidence/phishing.eml | cut -d' ' -f1)` hashes the file and keeps only the digest, the text before the first space. `custody.csv` has one line per handoff: the item, the time, who handed it over (`from`), who received it (`to`) and why. `locker` stands for the evidence locker. The `printf` line writes `thumb.aspx` with Windows line endings: each line ends with a carriage return and a line feed (`\r\n`), where Linux files end each line with a line feed (`\n`) alone. The `sed -i 's/\r$//'` line plays the part of jlee's editor: it deletes the carriage return at the end of each line, in the file itself. `yes ... | head -c 65536` writes 64 KiB of repeated filler to stand in for the memory capture.
+Here's how to read the record. `acquired.csv` has one line per item: the item number, the file's name in `evidence/`, the source system and location, the collector, the time (the `Z` means UTC), the tool or method, and the SHA-256 digest. `$(sha256sum evidence/phishing.eml | cut -d' ' -f1)` hashes the file and keeps only the digest, the text before the first space. `custody.csv` has one line per handoff: the item, the time, who handed it over (`from`), who received it (`to`) and why. `locker` stands for the evidence locker. The `printf` line writes `thumb.aspx` with Windows line endings: each line ends with a carriage return and a line feed (`\r\n`), where Linux files end each line with a line feed (`\n`) alone. The `sed -i 's/\r$//'` line plays the part of Jordan's editor: it deletes the carriage return at the end of each line, in the file itself. `yes ... | head -c 65536` writes 64 KiB of repeated filler to stand in for the memory capture.
 
 Only E1, the phishing email, survives. Each of the others fails in a different way:
 
-- **E2, the portal log:** the record says jlee received it at 13:45, then pwalsh handed it to the evidence locker at 15:10. When did pwalsh get it from jlee? The record doesn't say. The file's hash still matches, so its content is probably fine, but a challenger can fairly ask who else touched it in that hour and a half.
+- **E2, the portal log:** the record says Jordan received it at 13:45, then Pat Walsh (`pwalsh`) handed it to the evidence locker at 15:10. When did Pat get it from Jordan? The record doesn't say. The file's hash still matches, so its content is probably fine, but a challenger can fairly ask who else touched it in that hour and a half.
 - **E3, the web shell file:** the hash no longer matches. Nothing malicious happened; an editor changed the line endings. But the file in the locker is no longer the file collected from portal01, and portal01 has since been rebuilt, so it can't be collected again. The honest record now says exactly that: what changed, when, by whom, and the hash before and after.
-- **E4, the memory capture:** jdoe never recorded a hash. The file may well be intact, but nothing in the record proves it. The only support for it is jdoe's testimony.
+- **E4, the memory capture:** Joe never recorded a hash. The file may well be intact, but nothing in the record proves it. The only support for it is Joe's testimony.
 
 None of these problems is about the attacker. They're all things the defenders did, and all were preventable.
 
@@ -198,12 +198,12 @@ Evidence isn't only lost to attackers. It's lost to log rotation, to well-meanin
 
 **Evidence preservation** is protecting evidence from change, loss or destruction from the moment it's identified, both its content and the metadata around it (timestamps, file names, locations). It starts before collection: telling an administrator "don't reboot, don't delete, don't log in to it yet" is preservation.
 
-**Spoliation** is the destruction, alteration or failure to preserve evidence when it's reasonably expected to be needed for legal proceedings or an investigation. It's a legal term, and the consequences can be serious. In US federal civil cases, Rule 37(e) covers lost electronic information: if information that should have been preserved for the case is lost because a party failed to take reasonable steps to preserve it, and it can't be restored or replaced from other sources, a court that finds the other side was harmed can order measures no greater than needed to cure that harm. Only if the party meant to deprive the other side of the information can the court presume it was unfavorable, tell the jury it may or must presume that, or dismiss the case or enter a default judgment. Carelessness can be enough for the first; letting a log rotate away after a legal hold (Lesson 14.1) is the classic example.
+**Spoliation** is the destruction, alteration or failure to preserve evidence when it's reasonably expected to be needed for legal proceedings or an investigation. It's a legal term, and the consequences can be serious. In US federal civil cases, Rule 37(e) covers lost electronic information: if information that should have been preserved for the case is lost because a party failed to take reasonable steps to preserve it, and it can't be restored or replaced from other sources, a court that finds the other side was harmed can order measures no greater than needed to cure that harm. Only if the party meant to deprive the other side of the information can the court presume it was unfavorable, tell the jury it may or must presume that, or dismiss the case or enter a default judgment. Carelessness can be enough for the first; letting a log rotate away after a legal hold ([What to log and why](../14_Logging_SIEM_and_security_operations/14-01_log-sources.md) (Lesson 14.1)) is the classic example.
 
 What tends to destroy evidence during an incident:
 
 - **Retention running out.** Every log source has a retention limit. If DHCP leases are kept for one day, yesterday's mapping of `10.20.30.41` to ws21 disappears tomorrow. Find each source's limit on day one and preserve the shortest-lived first.
-- **Reimaging, rebuilding or rebooting** before collection. Rebuilding portal01 was right (Lesson 16.5), but only after its disk and logs were collected.
+- **Reimaging, rebuilding or rebooting** before collection. Rebuilding portal01 was right ([Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5)), but only after its disk and logs were collected.
 - **Investigating on the original.** Opening files, running tools on the suspect machine, even browsing it, changes timestamps and can overwrite deleted data. RFC 3227 says it plainly: don't trust the programs on the system, and bring your own tools on read-only media.
 - **Copying carelessly.** A plain file copy keeps the content but not necessarily the metadata.
 
@@ -249,11 +249,11 @@ c8ec9eec96e2f5ceebecba048ef7e3752d0eca503b9ec0a6ccdba5315503a04b  copy-p.log
 copy-plain.log: modification time changed to the time of copying
 ```
 
-All three hashes are identical: a hash covers the file's bytes, nothing else. But the plain copy's modification time is now the time it was copied. If an analyst later built a timeline from the plain copy, the portal log would appear to have been last written when jdoe copied it. The hash can't warn you about that, because the hash doesn't cover it.
+All three hashes are identical: a hash covers the file's bytes, nothing else. But the plain copy's modification time is now the time it was copied. If an analyst later built a timeline from the plain copy, the portal log would appear to have been last written when Joe copied it. The hash can't warn you about that, because the hash doesn't cover it.
 
 Even `cp -p` keeps only part of the metadata. It sets the copy's access and modification times to the original's, but the copy is a new file: its change time (ctime) is set when the copy is written, its birth time (btime) is the moment of copying, and `cp -p` doesn't carry the original's ctime or btime across.
 
-So record metadata at collection, not just a hash, and copy with tools that preserve it. Better still, collect the whole disk or volume as an image, which keeps the filesystem's own record of every file's metadata. That's Lesson 17.2's subject, [Acquiring disks and memory](17-02_acquisition.md) (Lesson 17.2).
+So record metadata at collection, not just a hash, and copy with tools that preserve it. Better still, collect the whole disk or volume as an image, which keeps the filesystem's own record of every file's metadata. That's [Acquiring disks and memory](17-02_acquisition.md) (Lesson 17.2)'s subject, [Acquiring disks and memory](17-02_acquisition.md) (Lesson 17.2).
 
 ### Check your understanding
 
@@ -279,14 +279,14 @@ Also keep more than one copy of the original itself, on separate storage. NIST I
 
 ### Worked example: verifying working copies
 
-jlee makes working copies of E1 and E2 and checks them against the digests in jdoe's acquisition record. Then jlee does something analysts do all the time: adds a note to the end of the working copy of the portal log. Finally, the originals are checked again:
+Jordan makes working copies of E1 and E2 and checks them against the digests in Joe's acquisition record. Then Jordan does something analysts do all the time: adds a note to the end of the working copy of the portal log. Finally, the originals are checked again:
 
 **Linux**
 
 ```bash
 # Work in the lab folder
 cd ~/m17lab/handling
-# Make a folder for working copies (never analyse the originals)
+# Make a folder for working copies (never analyze the originals)
 mkdir -p work
 # Copy E1 and E2 there, keeping their times (-p)
 cp -p evidence/phishing.eml evidence/portal01-app.log work/
@@ -312,32 +312,32 @@ evidence/phishing.eml: OK
 evidence/portal01-app.log: OK
 ```
 
-The first check shows both working copies are identical to what jdoe acquired. After the note, the portal log's working copy fails, and `sha256sum` warns that one checksum didn't match. That's fine: it's a working copy, the note is jlee's own, and the original in `evidence/` still verifies. This is the whole point of working copies. The mistake that destroyed E3's value cost nothing here.
+The first check shows both working copies are identical to what Joe acquired. After the note, the portal log's working copy fails, and `sha256sum` warns that one checksum didn't match. That's fine: it's a working copy, the note is Jordan's own, and the original in `evidence/` still verifies. This is the whole point of working copies. The mistake that destroyed E3's value cost nothing here.
 
 Here's what the commands did. `awk -F,` splits each line of `acquired.csv` at the commas; for E1 and E2 it prints field 7 (the digest), two spaces, and `work/` followed by field 2 (the file name). That's the same layout `sha256sum` prints, and `sha256sum -c` reads it back: for each line it re-hashes the named file and prints `OK` or `FAILED`, adds a warning if any failed, and exits with a non-zero status when anything fails. The last line uses `sed 's#work/#evidence/#'` to point the names at the originals and pipes the list straight into `sha256sum -c`, which reads it from the pipe. Keep `expected.sha256` with the custody record; it's how anyone, including a challenger's expert, can repeat your verification.
 
 ### Check your understanding
 
-5. A colleague panics because the working copy failed verification after jlee's note. Explain whether that hurts the investigation and what would make it a real problem.
+5. A colleague panics because the working copy failed verification after Jordan's note. Explain whether that hurts the investigation and what would make it a real problem.
 6. An analyst wants to record only MD5 hashes because the tool shows them first. Explain to them what to record and why.
 
 ## Scope and privacy
 
 ### The problem
 
-A mailbox, a laptop or a file share holds far more than the incident. mpatel's mailbox contains the phishing email, but also benefits enrollment messages, a medical appointment reminder and lunch plans. Copying everything "just in case" feels thorough. It also puts other people's personal information in the hands of investigators who have no reason to see it, makes every later copy a privacy risk, and can be challenged as an investigation going beyond its authority.
+A mailbox, a laptop or a file share holds far more than the incident. Maya's mailbox contains the phishing email, but also benefits enrollment messages, a medical appointment reminder and lunch plans. Copying everything "just in case" feels thorough. It also puts other people's personal information in the hands of investigators who have no reason to see it, makes every later copy a privacy risk, and can be challenged as an investigation going beyond its authority.
 
 ### Collecting what the investigation needs
 
-**Collection scope** is the defined set of sources, accounts, date ranges and data types an investigation is authorized and justified to collect, written down before collection starts. It ties each collection to a question: "mpatel's mailbox, November 2 to 4, messages from or linking to the lookalike domain, to establish how the link was delivered."
+**Collection scope** is the defined set of sources, accounts, date ranges and data types an investigation is authorized and justified to collect, written down before collection starts. It ties each collection to a question: "Maya's mailbox, November 2 to 4, messages from or linking to the lookalike domain, to establish how the link was delivered."
 
-**Incidental data** is information swept into a collection that isn't relevant to the investigation, often personal data about the subject or about other people. Some is unavoidable: a disk image contains everything on the disk. What matters is what happens next. Incidental data should be seen by as few people as possible (the need-to-know rule from Lesson 16.4), never copied into reports, and handled under the same protections as the evidence it sits beside.
+**Incidental data** is information swept into a collection that isn't relevant to the investigation, often personal data about the subject or about other people. Some is unavoidable: a disk image contains everything on the disk. What matters is what happens next. Incidental data should be seen by as few people as possible (the need-to-know rule from [Incident communication](../16_Incident_response/16-04_incident-communication.md) (Lesson 16.4)), never copied into reports, and handled under the same protections as the evidence it sits beside.
 
-RFC 3227's privacy section makes the same points: follow your organization's and your jurisdiction's privacy rules, don't expose information collected alongside the evidence to people who wouldn't normally see it, and don't go into areas you normally wouldn't, such as personal file stores, without sufficient indication that there's a real incident. Its collection steps pull the other way: when in doubt about what's relevant, it says, err on the side of collecting too much rather than not enough. The two fit together once the scope is written down: a whole-disk image can be justified and then searched only within scope, and a narrow export can be widened on purpose when the facts call for it. The laws themselves, such as GDPR and HIPAA, and what they require of security teams belong to Lesson 27.5. Here the rule is practical: decide scope first, collect narrowly where you can, and record what you left out.
+RFC 3227's privacy section makes the same points: follow your organization's and your jurisdiction's privacy rules, don't expose information collected alongside the evidence to people who wouldn't normally see it, and don't go into areas you normally wouldn't, such as personal file stores, without sufficient indication that there's a real incident. Its collection steps pull the other way: when in doubt about what's relevant, it says, err on the side of collecting too much rather than not enough. The two fit together once the scope is written down: a whole-disk image can be justified and then searched only within scope, and a narrow export can be widened on purpose when the facts call for it. The laws themselves, such as GDPR and HIPAA, and what they require of security teams belong to [Privacy and regulations](../27_Governance_risk_and_compliance/27-05_regulations.md) (Lesson 27.5). Here the rule is practical: decide scope first, collect narrowly where you can, and record what you left out.
 
 ### Worked example: a scoped mailbox collection
 
-The mailbox below is made up for this lesson: six messages to mpatel. The teaching tool exports only messages inside a date range that contain a search string, hashes each export, and reports how many it left out without copying or showing them:
+The mailbox below is made up for this lesson: six messages to Maya. The teaching tool exports only messages inside a date range that contain a search string, hashes each export, and reports how many it left out without copying or showing them:
 
 **Linux**
 
@@ -443,18 +443,18 @@ left out: 2 outside the dates, 3 inside the dates without "account-verify.exampl
 
 A few things to know about the input and the tool. An mbox file stores a whole mailbox as one text file: each message starts with a line beginning `From ` (the word From and a space, no colon), then the message's headers, a blank line and the body. `collect.py` uses Python's `mailbox` module to split it and reads each message's `Date:` header. It keeps messages dated from midnight UTC at the start of `--after` up to, but not including, midnight UTC at the start of `--before`, so `--after 2026-11-02 --before 2026-11-05` covers November 2, 3 and 4, matching the written scope. `--match` is a plain, case-sensitive search of the headers and body as stored; without it, every message in the dates matches. An encoded body or an attachment wouldn't match a plain-text search, which real collection tools handle by decoding first. Exports are numbered by position in the mailbox, so `msg-04.eml` is the fourth message, and the hash is of the exported file, the copy that goes into custody.
 
-One message is exported, with its hash for the custody record. Five were left out: two outside the date range and three inside it that don't mention the lookalike domain. Those three include the dental appointment reminder and pwalsh's warning. The examiner's notes say only that they were reviewed by the tool and excluded, not what they said.
+One message is exported, with its hash for the custody record. Five were left out: two outside the date range and three inside it that don't mention the lookalike domain. Those three include the dental appointment reminder and Pat's warning. The examiner's notes say only that they were reviewed by the tool and excluded, not what they said.
 
 Narrow collection has a cost: if the scope is wrong, you miss evidence. Suppose the attacker also sent a second phishing message from a different domain. The search string wouldn't find it. That's not a reason to collect everything; it's a reason to write the scope down, so that when new facts appear, someone can widen it on purpose and record why.
 
 ### Check your understanding
 
 7. The search collected one message out of six. What would you say to someone who argues the investigation should have copied the whole mailbox to be safe?
-8. Explain to a new examiner how the team should handle mpatel's personal files inside the full disk image of ws21.
+8. Explain to a new examiner how the team should handle Maya's personal files inside the full disk image of ws21.
 
 ## Common mistakes
 
-**Writing the custody record afterwards.** Memory fills gaps with what should have happened. Record collection and every transfer at the time, with hashes.
+**Writing the custody record afterward.** Memory fills gaps with what should have happened. Record collection and every transfer at the time, with hashes.
 
 **Analyzing the original.** Every tool and every editor can change what it opens. Store the original, verify it, and work only on copies.
 
@@ -472,7 +472,7 @@ This exercise takes about 35 minutes. Every part works in `~/m17lab/handling` an
 
 Purpose: correct a custody record in a way you can defend: add what really happened, say it was added later, and never rewrite the original lines.
 
-Do: suppose jlee's notes, written at the time, show that jlee handed E2 to pwalsh at 14:50 for a briefing, and nobody logged it. The block copies the record, the checker and the evidence into a labeled folder, appends the missing handoff there with a late-entry note in the purpose field, and reruns the checker. `sed -n '/^E2/,/^E3/p'` prints only the lines from the one starting `E2` to the next one starting `E3`.
+Do: suppose Jordan's notes, written at the time, show that Jordan handed E2 to Pat at 14:50 for a briefing, and nobody logged it. The block copies the record, the checker and the evidence into a labeled folder, appends the missing handoff there with a late-entry note in the purpose field, and reruns the checker. `sed -n '/^E2/,/^E3/p'` prints only the lines from the one starting `E2` to the next one starting `E3`.
 
 **Linux**
 
@@ -505,7 +505,7 @@ E3 thumb.aspx
 
 Expected: E2 now lists three transfers in time order, including the 14:50 handoff with its late-entry note, and ends with the `OK` line instead of the custody gap. The last line is the `E3 thumb.aspx` heading, where `sed` stops. The `custody.csv` in `~/m17lab/handling` itself is unchanged.
 
-If it differs: if E2 shows a new custody gap naming pwalsh at 14:50, the handoff went in twice. The block starts from a fresh copy every time, so run the whole block again, not just the `echo` line. If `custody.py` stops with `FileNotFoundError`, the evidence files are missing: rerun the custody worked example first. To start again, run the block again; `rm -rf tryit-custody` only deletes that copy folder inside your lab folder.
+If it differs: if E2 shows a new custody gap naming Pat at 14:50, the handoff went in twice. The block starts from a fresh copy every time, so run the whole block again, not just the `echo` line. If `custody.py` stops with `FileNotFoundError`, the evidence files are missing: rerun the custody worked example first. To start again, run the block again; `rm -rf tryit-custody` only deletes that copy folder inside your lab folder.
 
 **Part 2: Change a working copy's metadata, not its content**
 
@@ -535,7 +535,7 @@ sha256sum: WARNING: 1 computed checksum did NOT match
 
 Expected: `stat` shows the modification time as 10:00 UTC on November 6, 2026. `sha256sum -c` prints `work/phishing.eml: OK`, `work/portal01-app.log: FAILED` and the warning that one checksum didn't match.
 
-If it differs: if the portal log shows `OK`, its working copy no longer has jlee's note; if you see `No such file or directory`, the working copies or `expected.sha256` are missing. Either way, rerun the "verifying working copies" block, which recopies both files with `cp -p` and adds the note once, then run this part again.
+If it differs: if the portal log shows `OK`, its working copy no longer has Jordan's note; if you see `No such file or directory`, the working copies or `expected.sha256` are missing. Either way, rerun the "verifying working copies" block, which recopies both files with `cp -p` and adds the note once, then run this part again.
 
 **Part 3: An unfiltered month-long export**
 
@@ -607,7 +607,7 @@ If it differs: check the dates you typed. `--before` is exclusive, so `--before 
 
 **Part 5: Write the E3 correction**
 
-Purpose: practise the examiner's writing: a custody correction that keeps observation and inference apart and states a confidence.
+Purpose: practice the examiner's writing: a custody correction that keeps observation and inference apart and states a confidence.
 
 Do: print E3's acquisition digest and its digest now, then test the line-ending explanation without changing any file. `cut -d, -f7` keeps the seventh comma-separated field. `sed 's/$/\r/'` adds a carriage return at the end of every line and sends the result down the pipe to `sha256sum`, which hashes it and shows `-` (standard input) as the name.
 
@@ -658,22 +658,22 @@ If it differs: if the third digest doesn't match the first, `evidence/thumb.aspx
 
 ## Check your answers
 
-1. **Because nobody can say who held it between 13:45 and 15:10.** The content probably didn't change, but the record can't show who had access, so a challenger can suggest someone else did. The missing record is the handoff from jlee to pwalsh, with its time and purpose, written when it happened (or, if it's added later, clearly marked as added later and by whom).
-2. **portal01 has been rebuilt, so the file as it was on November 4 no longer exists there.** The record should say what happened: at 14:30 jlee opened E3 in an editor that changed its line endings, with the acquisition hash, the new hash, and the fact that only line endings changed. Disclosing it honestly keeps it usable for some purposes; hiding it would destroy trust in everything else.
+1. **Because nobody can say who held it between 13:45 and 15:10.** The content probably didn't change, but the record can't show who had access, so a challenger can suggest someone else did. The missing record is the handoff from Jordan to Pat, with its time and purpose, written when it happened (or, if it's added later, clearly marked as added later and by whom).
+2. **portal01 has been rebuilt, so the file as it was on November 4 no longer exists there.** The record should say what happened: at 14:30 Jordan opened E3 in an editor that changed its line endings, with the acquisition hash, the new hash, and the fact that only line endings changed. Disclosing it honestly keeps it usable for some purposes; hiding it would destroy trust in everything else.
 3. **Its modification time, and possibly ownership and permissions.** A timeline built from the copy would show the log as last written at the time it was copied, not when portal01 last wrote to it. Record metadata at collection, copy with tools that preserve it, or image the whole volume.
 4. **The DHCP leases.** They expire after one day, so the mapping of `10.20.30.41` to ws21 and ws09 on November 3 would be gone by the next day. The proxy logs have six more days. Preserve the shortest-lived source first.
-5. **No, because it's a working copy and the original still verifies.** It would be a problem if it were the only copy, or if jlee's note were later mistaken for portal01's own content. Notes belong in the analyst's records, not inside evidence files; if they end up in one, it's a working copy and should be labeled as changed.
+5. **No, because it's a working copy and the original still verifies.** It would be a problem if it were the only copy, or if Jordan's note were later mistaken for portal01's own content. Notes belong in the analyst's records, not inside evidence files; if they end up in one, it's a working copy and should be labeled as changed.
 6. **Record SHA-256.** MD5 (and SHA-1) have practical collision attacks, so someone could prepare two different files with the same MD5. NIST IR 8387 treats older algorithms as acceptable only if needed and prefers newer ones. Keeping MD5 alongside SHA-256 is harmless; relying on it alone isn't.
 7. **The whole mailbox would expose five irrelevant messages, including personal ones, to everyone who handles the evidence, and every extra copy is a privacy risk.** The written scope ties the collection to a question. If new facts suggest other phishing messages, widen the scope on purpose and record why. That's more defensible than collecting everything.
 8. **Treat it as incidental data.** Keep the image in the same protected storage as all evidence, restrict access to the examiners who need it, search only for what the scope covers, and never copy personal files into notes or reports. If something unrelated but serious turns up, take it to legal counsel rather than acting on it.
 
 **Try it answers.**
 
-1. The run lists the 14:50 handoff with its late-entry note and prints `OK: hash verified, custody continuous, in secured storage` for E2. **Adding it is legitimate only if it records what really happened, from a record made at the time (here, jlee's notes), and is clearly marked as added later, with who added it and when.** That's why the line says LATE ENTRY and the original lines stay as they were. A custody record that's silently fixed afterwards is worth less than one that shows the correction. On a real custody form the note goes in its own signed and dated field; the teaching CSV has no such column, so it rides in the purpose field.
-2. The run prints `work/phishing.eml: OK` and `work/portal01-app.log: FAILED`. **`touch` changes only the file's timestamps (its access and modification times, and its change time as a side effect), which the hash doesn't cover, so the email still verifies.** The portal log still fails because of the note jlee added in the worked example; that copy's bytes really changed.
-3. The run exports all six messages, `msg-01.eml` to `msg-06.eml`, and leaves nothing out. **Four are incidental:** the arctic-seq sample sheet, the benefits enrollment message, the dental appointment reminder and the lunch message. The phishing email (message 4) is evidence; pwalsh's warning (message 6) is arguably relevant context because it shows when users were warned. A month-long, unfiltered export collects four irrelevant messages, two of them personal, to find one.
+1. The run lists the 14:50 handoff with its late-entry note and prints `OK: hash verified, custody continuous, in secured storage` for E2. **Adding it is legitimate only if it records what really happened, from a record made at the time (here, Jordan's notes), and is clearly marked as added later, with who added it and when.** That's why the line says LATE ENTRY and the original lines stay as they were. A custody record that's silently fixed afterward is worth less than one that shows the correction. On a real custody form the note goes in its own signed and dated field; the teaching CSV has no such column, so it rides in the purpose field.
+2. The run prints `work/phishing.eml: OK` and `work/portal01-app.log: FAILED`. **`touch` changes only the file's timestamps (its access and modification times, and its change time as a side effect), which the hash doesn't cover, so the email still verifies.** The portal log still fails because of the note Jordan added in the worked example; that copy's bytes really changed.
+3. The run exports all six messages, `msg-01.eml` to `msg-06.eml`, and leaves nothing out. **Four are incidental:** the arctic-seq sample sheet, the benefits enrollment message, the dental appointment reminder and the lunch message. The phishing email (message 4) is evidence; Pat's warning (message 6) is arguably relevant context because it shows when users were warned. A month-long, unfiltered export collects four irrelevant messages, two of them personal, to find one.
 4. **`--after` is inclusive and `--before` is exclusive, both at midnight UTC, and the search is case-sensitive.** The first run exports only `msg-04.eml` and reports four messages outside November 3 and one inside it without the domain, the lunch message (the real run printed `4 outside the dates, 1 inside the dates`). The second run exports nothing, because the message spells the domain in lower case, so both November 3 messages are left out as not matching (the real run printed `4 outside the dates, 2 inside the dates`). Before you trust a scoped collection, test the tool's bounds and matching on data whose answer you already know, and write the exact bounds into the scope.
-5. **The first and third commands print the same digest, so putting the carriage returns back reproduces the acquired file exactly.** A good entry separates what you saw from what you conclude, for example: "E3 correction, written 2026-11-05 by jlee. Observation: at 14:30 UTC on 2026-11-04 I opened E3 (thumb.aspx) in a text editor and saved it. SHA-256 at acquisition: (first digest). SHA-256 now: (second digest). Observation: adding a carriage return to the end of every line of the current file gives the acquisition digest. Inference, high confidence: the only change since acquisition is the line endings, from CRLF to LF. Limit: the stored file is not the file collected from portal01, which has been rebuilt; it can show what the file contained, with this correction attached, but it must not be presented as an unaltered original." The reconstruction supports the inference strongly, but it doesn't turn the changed file back into original evidence. Only the honest record does that work.
+5. **The first and third commands print the same digest, so putting the carriage returns back reproduces the acquired file exactly.** A good entry separates what you saw from what you conclude, for example: "E3 correction, written 2026-11-05 by Jordan. Observation: at 14:30 UTC on 2026-11-04 I opened E3 (thumb.aspx) in a text editor and saved it. SHA-256 at acquisition: (first digest). SHA-256 now: (second digest). Observation: adding a carriage return to the end of every line of the current file gives the acquisition digest. Inference, high confidence: the only change since acquisition is the line endings, from CRLF to LF. Limit: the stored file is not the file collected from portal01, which has been rebuilt; it can show what the file contained, with this correction attached, but it must not be presented as an unaltered original." The reconstruction supports the inference strongly, but it doesn't turn the changed file back into original evidence. Only the honest record does that work.
 
 ## Sources and further reading
 
@@ -682,7 +682,7 @@ Sources and facts checked as of November 5, 2026.
 - IETF, [RFC 3227: Guidelines for Evidence Collection and Archiving](https://www.rfc-editor.org/rfc/rfc3227) (BCP 55, February 2002): order of volatility, what a chain of custody documents, privacy considerations, "Don't trust the programs on the system", and the collection step "When in doubt err on the side of collecting too much rather than not enough."
 - NIST, [IR 8387: Digital Evidence Preservation: Considerations for Evidence Handlers](https://doi.org/10.6028/NIST.IR.8387) (September 2022): NIST-approved hash algorithms preferred, MD5 or SHA-1 acceptable if needed; verified copies are identical to the original; keep more than one copy; SSDs not suitable for long-term storage.
 - Cornell Legal Information Institute, [Federal Rules of Evidence, Rule 902](https://www.law.cornell.edu/rules/fre/rule_902): 902(14), its certification requirement, and its 2017 committee note on hash values and on what a certification does and doesn't settle. The American Bar Association, [New Rules for Self-Authenticating Electronic Evidence](https://www.americanbar.org/groups/litigation/resources/newsletters/trial-evidence/new-rules-self-authenticating-electronic-evidence/), confirms the December 1, 2017 effective date.
-- Linux man-pages project, [inode(7) - Linux manual page](https://man7.org/linux/man-pages/man7/inode.7.html): the change time (ctime) changes when inode information is set, and the birth time (btime) is set on file creation and not changed afterwards. [touch(1) - Linux manual page](https://man7.org/linux/man-pages/man1/touch.1.html): `touch` updates a file's access and modification times, and `-d` uses a given date instead of the current time.
+- Linux man-pages project, [inode(7) - Linux manual page](https://man7.org/linux/man-pages/man7/inode.7.html): the change time (ctime) changes when inode information is set, and the birth time (btime) is set on file creation and not changed afterward. [touch(1) - Linux manual page](https://man7.org/linux/man-pages/man1/touch.1.html): `touch` updates a file's access and modification times, and `-d` uses a given date instead of the current time.
 - Cornell Legal Information Institute, [Federal Rules of Civil Procedure, Rule 37](https://www.law.cornell.edu/rules/frcp/rule_37): Rule 37(e), failure to preserve electronically stored information; presumptions and jury instructions only on a finding of intent to deprive.
 - Court of Appeal of England and Wales, Josephine Hamilton and others v Post Office Limited, [2021] EWCA Crim 577 (April 23, 2021): [summary of the judgment](https://www.judiciary.uk/wp-content/uploads/2022/07/Hamilton-Others-v-Post-Office-summary-230421.pdf) and [full judgment](https://www.judiciary.uk/wp-content/uploads/2022/07/Hamilton-Others-v-Post-Office-judgment-230421.pdf): 42 appellants, 39 convictions quashed, and the court's conclusion that the Post Office knew there were serious issues about the reliability of Horizon.
 - Ministry of Justice, [Use of evidence generated by software in criminal proceedings: Call for Evidence](https://www.gov.uk/government/calls-for-evidence/use-of-evidence-generated-by-software-in-criminal-proceedings/use-of-evidence-generated-by-software-in-criminal-proceedings-call-for-evidence) (January 21, 2025): the common-law presumption in England and Wales that a computer was operating correctly unless there is evidence to the contrary.

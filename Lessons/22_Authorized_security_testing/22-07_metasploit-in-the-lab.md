@@ -36,7 +36,7 @@ Only NSLAB-MS2 is a target. Never point any command in this lesson at another ad
 
 ### The problem
 
-jlee has written permission to test one lab machine. A test produces a pile of facts: which ports answered, which versions, which checks came back positive. Kept in a terminal's scrollback, they are gone by the time the report is due, and they mix with the next test's facts.
+Jordan Lee (`jlee`) has written permission to test one lab machine. A test produces a pile of facts: which ports answered, which versions, which checks came back positive. Kept in a terminal's scrollback, they are gone by the time the report is due, and they mix with the next test's facts.
 
 ### One console, many modules, one database
 
@@ -274,13 +274,13 @@ Everything above is now in the `nslab` workspace. Close the console, open it tom
 
 1. What kind of module is `auxiliary/scanner/ftp/ftp_version`, and what did it do to the target that an ordinary FTP client couldn't?
 2. Why does the first block print Kali's routes before anything is scanned?
-3. jlee starts a second test for a different client next week. What one command keeps its hosts and services apart from this lab's?
+3. Jordan starts a second test for a different client next week. What one command keeps its hosts and services apart from this lab's?
 
 ## Choosing, checking and running a module
 
 ### The problem
 
-A service version is a lead and a module name is a temptation. Between the two sit the questions that Lesson 22.4's review table asked on paper: what exactly will this module send, what will it leave running, and how will I know the answer before it has done it?
+A service version is a lead and a module name is a temptation. Between the two sit the questions that [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4)'s review table asked on paper: what exactly will this module send, what will it leave running, and how will I know the answer before it has done it?
 
 ### Search, info and options
 
@@ -324,7 +324,7 @@ When a payload connects, the console registers a session and gives it a number. 
 - `sessions -i 1 -c "id"` runs one command on session 1 and returns.
 - `sessions -K` terminates them all.
 
-The scripts start the exploit with `run -z`, after which the console reports the session as created in the background and moves to the next line. As Lesson 22.4 said, a session is a connection. It is not permission to do anything the scope doesn't list.
+The scripts start the exploit with `run -z`, after which the console reports the session as created in the background and moves to the next line. As [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4) said, a session is a connection. It is not permission to do anything the scope doesn't list.
 
 ### Resource scripts
 
@@ -567,7 +567,7 @@ With `cmd/unix/generic` and `CMD` set to `id`, `run` printed the command's outpu
 
 ### The problem
 
-Imani Walker defends the lab network. Nobody told her about jlee's test. All she has is what the target recorded about itself and a copy of the traffic. Could she tell what happened, and could she write something that tells her next time, without waiting for a person to look?
+Imani Walker defends the lab network. Nobody told her about Jordan's test. All she has is what the target recorded about itself and a copy of the traffic. Could she tell what happened, and could she write something that tells her next time, without waiting for a person to look?
 
 ### Traces on the target
 
@@ -799,7 +799,7 @@ Look at what each rule depends on.
 - **1000703** matches a result: the text `uid=0(root)` leaving a lab machine. It fired once for the backdoor's shell, where the module itself sent `id` to confirm it had a shell, and once for the session on port 4444, where the script did. It only fires if someone asks `id` over a clear-text channel.
 - **1000704** matches a distcc job whose first argument is `sh`. It fired for the check as well as the run, which is right: the check ran a shell command too.
 
-How much of this would an off-the-shelf rule set have caught? Run the capture against the ET Open rules that Lesson 6.6 installed.
+How much of this would an off-the-shelf rule set have caught? Run the capture against the ET Open rules that [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6) installed.
 
 **Linux**
 
@@ -846,7 +846,7 @@ The vsftpd flaw is tampered software. No setting removes a backdoor from a progr
 
 The distcc flaw is configuration. The program works as designed and was started with its door open to every address. distcc's security notes give the fix: start the server with `--allow` naming the only addresses that may send jobs, or put a firewall in front of port 3632. They add that versions since 3.0 refuse to start at all without an `--allow` option.
 
-Whatever the fix, it isn't finished until the same test that proved the flaw has been repeated and has failed. Lesson 22.4 called this testing the fix without changing the question. The scripts from the last section are that question.
+Whatever the fix, it isn't finished until the same test that proved the flaw has been repeated and has failed. [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4) called this testing the fix without changing the question. The scripts from the last section are that question.
 
 ### Worked example: a fix that doesn't work, then two that do
 
@@ -1114,9 +1114,9 @@ Expected: one alert, the target calling Kali. This rule never looks inside a pac
 
 **Part 3: Fill in the review table**
 
-Purpose: turn Lesson 22.4's paper review into the record of a real run.
+Purpose: turn [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4)'s paper review into the record of a real run.
 
-Do: copy the six questions from the review table in Lesson 22.4's Metasploit section and answer each for the vsftpd run in this lesson, from `scope.txt` and the output above. Add a seventh row: how the target was returned to a known state.
+Do: copy the six questions from the review table in [Exploitation fundamentals](22-04_exploitation.md) (Lesson 22.4)'s Metasploit section and answer each for the vsftpd run in this lesson, from `scope.txt` and the output above. Add a seventh row: how the target was returned to a known state.
 
 Expected: six answers that name the target address, the module, the payload you chose and why, the one session and its closing, and what the payload created. No row may say "unknown".
 

@@ -7,7 +7,7 @@ uses:
 concepts:
   - Object, function and tenant authorization
 minutes: 110
-status: published
+status: reviewed
 verified: 2026-11-06
 ---
 
@@ -17,7 +17,7 @@ verified: 2026-11-06
 
 On May 24, 2019, KrebsOnSecurity reported that First American Financial's website had exposed about 885 million files from real estate transactions, the earliest from 2003. The SEC later described them as document images containing sensitive personal data such as Social Security numbers and financial information. The site sent customers links to documents, and each link carried a document number that appears to have been issued in sequence. Anyone holding one link could change a digit and read someone else's document. No sign-in was needed. The SEC also found that the company's own security staff had identified the flaw months earlier and hadn't fixed it under the company's policies, and that the executives who spoke publicly didn't know. In June 2021 the company settled for a $487,616 penalty over its disclosure controls.
 
-Nothing about that flaw needed a clever attacker. The server answered "which document?" and never asked "may this person see it?" In the previous lesson, a replayed request let mpatel read dana's record by changing 8 to 7. This lesson finds out how far that goes in Northstar's record API, fixes it on the server, and tests the fix the way an access policy should be tested: every user against every target.
+Nothing about that flaw needed a clever attacker. The server answered "which document?" and never asked "may this person see it?" In the previous lesson, a replayed request let Maya Patel (`mpatel`) read Dana's (`dana`) record by changing 8 to 7. This lesson finds out how far that goes in Northstar's record API, fixes it on the server, and tests the fix the way an access policy should be tested: every user against every target.
 
 ## Before you start
 
@@ -26,7 +26,7 @@ Nothing about that flaw needed a clever attacker. The server answered "which doc
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. Nothing needs root or extra packages. Tested on Kali Rolling with Python 3.13.12 and curl 8.20.0, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Python 3.12.3 and curl 8.5.0, with the same output.
 - For Try it Part 6 only: Podman, which [Single sign-on and federation](lesson:sso) installs in its Try it Part 7 (the PC & lab setup page "Podman" has the one sudo line), an internet connection for one download, and about 400 MB of free disk space. Podman and OWASP Juice Shop are free. Part 6's outputs were captured on December 13, 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3, Python 3.12.3 and Juice Shop 20.5.0. If you can't run containers, do Part 6 from the outputs shown and in Check your answers.
 
-The record API, users, lab groups, records and session cookies are made up; cookies are labeled `FAKE`. dana's sharing rule is the policy the lab tests. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/access`. Try it Part 6 uses OWASP Juice Shop, a deliberately insecure training shop whose shoppers and baskets are made up too.
+The record API, users, lab groups, records and session cookies are made up; cookies are labeled `FAKE`. Dana's sharing rule is the policy the lab tests. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/access`. Try it Part 6 uses OWASP Juice Shop, a deliberately insecure training shop whose shoppers and baskets are made up too.
 
 ## What you'll be able to do
 
@@ -39,11 +39,11 @@ The record API, users, lab groups, records and session cookies are made up; cook
 
 ### The problem
 
-Northstar's record API has four kinds of user. dana leads the polar lab group; mpatel is a researcher in it; tgray is a researcher in the marine group; jdoe is an IT administrator. dana's rule for research records is simple: researchers read their own records, a lead reads every record in their own group, and IT administrators manage accounts but don't read research data. The question is whether the API enforces that rule or only the dashboard does.
+Northstar's record API has four kinds of user. Dana leads the polar lab group; Maya is a researcher in it; Theo Gray (`tgray`) is a researcher in the marine group; Joe Doe (`jdoe`) is an IT administrator. Dana's rule for research records is simple: researchers read their own records, a lead reads every record in their own group, and IT administrators manage accounts but don't read research data. The question is whether the API enforces that rule or only the dashboard does.
 
 ### Three questions on every request
 
-**Broken access control** is a failure to enforce, on the server, what each signed-in user may do or see. It's A01 in the OWASP Top 10:2025, which also maps server-side request forgery, a flaw Lesson 21.5 covers, into this category. It comes in three common shapes, each a question the server forgot to ask.
+**Broken access control** is a failure to enforce, on the server, what each signed-in user may do or see. It's A01 in the OWASP Top 10:2025, which also maps server-side request forgery, a flaw *CSRF and SSRF* covers, into this category. It comes in three common shapes, each a question the server forgot to ask.
 
 **Object authorization: may this user see this object?** An **Insecure direct object reference (IDOR)** is an access control flaw where a user reaches another user's object by changing an identifier in a request, because the server looks the object up without checking who's asking. First American's document numbers and record 7 are both IDORs. OWASP's IDOR cheat sheet is direct about the tempting fix: complex random identifiers, such as UUIDs (universally unique identifiers, 128-bit values written as 32 hex digits in five groups; Microsoft calls them GUIDs), make guessing practically impossible, but access control checks are still essential, and an application must still block someone who obtains the URL of an object they may not see. They do obtain them: IDs leak through shared links, logs, emails and browser history. MITRE's CWE list files this weakness as CWE-639, Authorization Bypass Through User-Controlled Key.
 
@@ -64,7 +64,7 @@ The obvious read endpoint is rarely the only door to an object. When you review 
 
 ### Testing a policy, not a page
 
-You can't test access control by clicking through the dashboard as one user. You need every user against every target, and a written statement of what each should get. An **Authorization matrix** is a table of users or roles against operations or objects, showing what the policy allows in each cell, used to design access control and to test it. The lab's `matrix.py` holds dana's rule as the expected matrix, sends all 24 combinations with each user's fake cookie, and reports every cell where the API disagrees with the policy, in either direction.
+You can't test access control by clicking through the dashboard as one user. You need every user against every target, and a written statement of what each should get. An **Authorization matrix** is a table of users or roles against operations or objects, showing what the policy allows in each cell, used to design access control and to test it. The lab's `matrix.py` holds Dana's rule as the expected matrix, sends all 24 combinations with each user's fake cookie, and reports every cell where the API disagrees with the policy, in either direction.
 
 ### Worked example: test the API as found
 
@@ -215,7 +215,7 @@ policy violations: 16
   jdoe /api/groups/marine/records: got 200, policy says deny
 ```
 
-Every user got 200 for everything: 16 violations. Look at them by kind. The record lines are object failures: mpatel reads dana's plan, tgray reads polar records, and jdoe, who should never see research data, reads all three. The `admin/users` lines are function failures: every signed-in user can list the accounts. The group lines are tenant failures: tgray lists the polar group's records just by naming it in the URL. The dashboard never showed any of these links. That's why the API looked fine in a demo.
+Every user got 200 for everything: 16 violations. Look at them by kind. The record lines are object failures: Maya reads Dana's plan, Theo reads polar records, and Joe, who should never see research data, reads all three. The `admin/users` lines are function failures: every signed-in user can list the accounts. The group lines are tenant failures: Theo lists the polar group's records just by naming it in the URL. The dashboard never showed any of these links. That's why the API looked fine in a demo.
 
 Here's how the block works. `cat > file <<'PY'` ... `PY` is a here-document: the shell copies the lines up to `PY` into the file, and the quotes around the first `PY` stop it from changing anything inside. `lab.sh` defines one shell function, `wait_port`, and `. ./lab.sh` runs that file in your current shell so the function exists there. `wait_port` tries up to 50 times, 0.2 seconds apart, to open a connection to the port through bash's special path `/dev/tcp/127.0.0.1/PORT`, and returns as soon as one works; after about 10 seconds it prints `port N not ready` and gives up. The `&` after the `python3 records_app.py` line starts the app as a background job so the shell carries on, `$!` is that job's process ID, saved in `APP`, `kill $APP` sends it the terminate signal, and `wait` waits for the shell's background jobs to end. `> v1.log` sends the app's standard output, where `DENY` lines go, to a file; errors still reach your terminal.
 
@@ -225,13 +225,13 @@ In `records_app.py`, `do_GET` runs for every GET request. It reads the `Cookie` 
 
 Look at `v2` in `records_app.py`. Three checks, each after the server has identified both the user, from the session, and the target, from its own data:
 
-- Records: `can_read(user, RECORDS[rid])` encodes dana's rule from the record's stored owner and group.
+- Records: `can_read(user, RECORDS[rid])` encodes Dana's rule from the record's stored owner and group.
 - Admin functions: the user's role must be `admin`.
 - Group listings: the group in the URL must be the user's own group.
 
 Three status codes carry the answers. 401 Unauthorized means the request has no valid sign-in: both versions send it, with `{"error": "sign in"}`, when the cookie is missing or isn't one of the four fake sessions, before any other check, and without a `DENY` line. 403 Forbidden means the server understood the request and refuses it. 404 Not Found means there's no such resource, or the server won't say whether there is. RFC 9110, the HTTP standard, allows that second use: a server that wants to hide that a forbidden resource exists may answer 404 instead of 403. RFC 9110 also says a real 401 response must carry a `WWW-Authenticate` header saying how to authenticate; this teaching app leaves it out.
 
-Two design choices are worth copying. Denied record reads return 404, the same as a record that doesn't exist, so a researcher can't map which IDs are real; denied functions return 403. That hiding has a hole in this teaching app, though. `v2`'s group listing still returns the ID of every record in the user's own group, so mpatel's `polar` listing tells her record 7 exists even though she can't read it. The 404 only hides records in other groups. A real API would pass each listed record through `can_read` too, or return only what the user may read. The expected matrix also lets every member of a group list it. dana's rule doesn't mention listings, so those cells are the lab's reading of her rule, one to confirm with her. And every denial is logged with the user and the target, because a burst of denials is what someone walking IDs looks like. The OWASP Authorization Cheat Sheet recommends denying by default and checking permissions on every request, and OWASP's A01 page adds logging access control failures and alerting on repeated ones.
+Two design choices are worth copying. Denied record reads return 404, the same as a record that doesn't exist, so a researcher can't map which IDs are real; denied functions return 403. That hiding has a hole in this teaching app, though. `v2`'s group listing still returns the ID of every record in the user's own group, so Maya's `polar` listing tells her record 7 exists even though she can't read it. The 404 only hides records in other groups. A real API would pass each listed record through `can_read` too, or return only what the user may read. The expected matrix also lets every member of a group list it. Dana's rule doesn't mention listings, so those cells are the lab's reading of her rule, one to confirm with her. And every denial is logged with the user and the target, because a burst of denials is what someone walking IDs looks like. The OWASP Authorization Cheat Sheet recommends denying by default and checking permissions on every request, and OWASP's A01 page adds logging access control failures and alerting on repeated ones.
 
 A real application would also put these checks in one place, such as a policy function every handler must call, or scope the database query to the user so other records can't be loaded at all. OWASP's IDOR cheat sheet gives that second pattern: look the object up through the current user, not across the whole table. Scattered checks like the three in `v2` are how one handler gets forgotten.
 
@@ -279,11 +279,11 @@ DENY user=jdoe group polar
 DENY user=jdoe group marine
 ```
 
-The matrix matches dana's rule exactly: zero violations. Each user gets 200 only where the policy allows, 404 for records they may not see and 403 for functions and groups that aren't theirs. The log has one `DENY` line per refused request, 16 in all, the same 16 cells that `v1` got wrong. On the real portal, those lines would go to the SIEM.
+The matrix matches Dana's rule exactly: zero violations. Each user gets 200 only where the policy allows, 404 for records they may not see and 403 for functions and groups that aren't theirs. The log has one `DENY` line per refused request, 16 in all, the same 16 cells that `v1` got wrong. On the real portal, those lines would go to the SIEM.
 
 If a block shows `OSError: [Errno 98] Address already in use`, an app from an earlier, interrupted block still holds the port, `wait_port` finds that old app, and the results you see come from it, which may be the wrong version. Stop it with `pkill -f records_app.py` and run the block again.
 
-Note what the matrix proves and what it doesn't. It proves the API enforces this policy for these four users and six targets. It doesn't prove the policy is right; that's dana's decision. And it covers only the targets listed. A new endpoint added next month needs its own row in the expected matrix, or it's untested.
+Note what the matrix proves and what it doesn't. It proves the API enforces this policy for these four users and six targets. It doesn't prove the policy is right; that's Dana's decision. And it covers only the targets listed. A new endpoint added next month needs its own row in the expected matrix, or it's untested.
 
 The picture shows the three questions version 2 asks of every signed-in request, and what each refusal looks like.
 
@@ -291,7 +291,7 @@ The picture shows the three questions version 2 asks of every signed-in request,
 
 ### Check your understanding
 
-1. jdoe is an administrator. Why does the expected matrix deny him every research record, and which kind of authorization does that test?
+1. Joe is an administrator. Why does the expected matrix deny him every research record, and which kind of authorization does that test?
 2. A developer wants to swap record numbers for random UUIDs instead of adding `can_read`. Explain what would still go wrong.
 3. Explain to a developer why `v2` answers a refused record read with 404 but a refused admin function with 403.
 
@@ -317,7 +317,7 @@ In the `curl` lines, `--noproxy '*'` bypasses any proxy, `-s` hides the progress
 
 Purpose: see the object check refuse a lead's read across the group boundary, and see what the log keeps.
 
-Do: start `v2`, ask for tgray's record 9 with dana's cookie, stop the app and show the log.
+Do: start `v2`, ask for Theo's record 9 with Dana's cookie, stop the app and show the log.
 
 **Linux**
 
@@ -349,7 +349,7 @@ If it differs: a 200 means you started `v1`, or an old app still holds port 2130
 
 Purpose: check that the fix sits on the resolved object, not on the text of the ID, and see where this teaching app differs from a real framework.
 
-Do: start both versions, then as mpatel request record 7 written three ways on each.
+Do: start both versions, then as `mpatel` request record 7 written three ways on each.
 
 **Linux**
 
@@ -392,7 +392,7 @@ If it differs: if `v2` answers 200 for any spelling, the object check isn't runn
 
 Purpose: see that the matrix reports a disagreement in either direction, including when the API is right and the expectation is wrong.
 
-Do: run the matrix against `v2` with one extra expectation, that mpatel may read record 7. The extra argument `mpatel=rec7` adds that cell to the expected matrix for this run only; `matrix.py` itself isn't changed, so there's nothing to undo.
+Do: run the matrix against `v2` with one extra expectation, that Maya may read record 7. The extra argument `mpatel=rec7` adds that cell to the expected matrix for this run only; `matrix.py` itself isn't changed, so there's nothing to undo.
 
 **Linux**
 
@@ -418,7 +418,7 @@ policy violations: 1
   mpatel /api/records/7: got 404, policy says allow
 ```
 
-Expected: the same table as the second worked example, then `policy violations: 1` and the line for mpatel and record 7.
+Expected: the same table as the second worked example, then `policy violations: 1` and the line for Maya and record 7.
 
 If it differs: a `KeyError` means the user name before `=` isn't one of the four users; a name after `=` that isn't a target (such as `record7`) adds nothing and the run shows 0 violations. Check the spelling against the table's header.
 
@@ -460,13 +460,13 @@ If it differs: a 200 means the app accepted the made-up session, so check the co
 
 **Part 5: Write the test note**
 
-Purpose: practise the analyst's writing: a test note that says what the `v2` matrix proved and what it didn't, so nobody reads "0 violations" as "secure".
+Purpose: practice the analyst's writing: a test note that says what the `v2` matrix proved and what it didn't, so nobody reads "0 violations" as "secure".
 
 Do: write a note of 6 to 10 sentences for the ticket, using the second worked example's output and Parts 2 and 4. Say what was tested (method, targets, users, how many requests, against which written policy), the result and the log evidence, what that proves, and at least three things it doesn't prove. Plain text in any editor is fine; there's no command to run.
 
-Expected: a note a developer and dana could act on, comparable with the model note under "Check your answers".
+Expected: a note a developer and Dana could act on, comparable with the model note under "Check your answers".
 
-If it differs: if your note only says the test passed, add the limits. Name the methods and endpoints that weren't sent, the requests with no session, and the policy questions that are dana's to answer.
+If it differs: if your note only says the test passed, add the limits. Name the methods and endpoints that weren't sent, the requests with no session, and the policy questions that are Dana's to answer.
 
 **Part 6: The same flaw in a real shop, OWASP Juice Shop**
 
@@ -590,17 +590,17 @@ If it differs: If `podman --version` says `command not found`, install Podman as
 
 ## Check your answers
 
-1. **Administrators manage accounts, not research data.** dana's rule gives IT no reason to read records, so least privilege says deny. The record cells test object authorization: whether jdoe may see those particular objects, regardless of his powerful role.
+1. **Administrators manage accounts, not research data.** Dana's rule gives IT no reason to read records, so least privilege says deny. The record cells test object authorization: whether Joe may see those particular objects, regardless of his powerful role.
 2. **Anyone who has a UUID still gets the record.** IDs leak through shared links, logs and browser history. The server would still hand any record to any signed-in user who presented its ID, which is exactly First American's flaw with longer numbers.
 3. **404 hides whether the record exists.** A researcher who gets 403 for record 9 learns that record 9 exists. The admin function's existence isn't secret, so 403 is clearer for it.
 
 **Try it answers.**
 
-1. The real run printed `{"error": "not found"}`, `HTTP 404` and `DENY user=dana record 9`. **Being a lead stops at the group boundary.** dana leads polar, and record 9 belongs to marine. She gets the same answer as for a record that doesn't exist, and the log keeps the attempt.
+1. The real run printed `{"error": "not found"}`, `HTTP 404` and `DENY user=dana record 9`. **Being a lead stops at the group boundary.** Dana leads polar, and record 9 belongs to marine. She gets the same answer as for a record that doesn't exist, and the log keeps the attempt.
 2. The real run printed 200, 200 and 404 for `v1` and 404 for all three on `v2`. **The check is on the object, not the text.** Both versions parse the path the same way: `strip('/')` drops the trailing slash of `7/`, and `int('007')` is 7, so both spellings reach record 7. `v1` serves it; `v2` then checks the resolved record with `can_read`, so any spelling that reaches record 7 is refused. `%37` fails the digits-only test and falls through to the final 404 in both versions, because this server doesn't percent-decode the path. A real framework usually decodes it to `7`, and there `%37` would reach record 7 too, which is why a check on the ID's text, rather than on the record, is never enough.
-3. The real run printed `policy violations: 1` and `mpatel /api/records/7: got 404, policy says allow`. **The matrix catches both directions.** The API is right by dana's rule; the new expectation is wrong. A policy change has to come from the data owner, and then the code and the matrix change together.
+3. The real run printed `policy violations: 1` and `mpatel /api/records/7: got 404, policy says allow`. **The matrix catches both directions.** The API is right by Dana's rule; the new expectation is wrong. A policy change has to come from the data owner, and then the code and the matrix change together.
 4. The real run printed `{"error": "sign in"}` and ` HTTP 401` for both requests, then `log lines: 0`. **Authentication comes before authorization.** With no known session there's no user to check, so the app answers 401 at once. It also writes nothing, so a run of unauthenticated attempts leaves no `DENY` trace in this app: a gap worth naming in a review.
-5. A model note: "Tested GET on six targets of the records API `v2` (records 7, 8 and 9, `/api/admin/users`, and the polar and marine group listings) as dana, mpatel, tgray and jdoe, 24 requests, against an expected matrix written from dana's sharing rule. Result: 0 policy violations, and the log has one `DENY` line for each of the 16 refusals. Three ID spellings of record 7 were also refused for mpatel. This shows `v2` enforces that matrix for these users and targets on GET. It doesn't show the policy is right: dana should confirm it, including whether group members should see every record ID in their group's listing, which tells mpatel that record 7 exists. It doesn't cover PUT, POST or DELETE on these paths, exports, search or any other endpoint, or users added later. Requests with no session get 401 and aren't logged. Next: add rows for each new endpoint and method, and rerun the matrix after every change." **A test note states its limits.** Yours passes if it names what was sent, the result with its evidence, and at least three things it doesn't prove.
+5. A model note: "Tested GET on six targets of the records API `v2` (records 7, 8 and 9, `/api/admin/users`, and the polar and marine group listings) as `dana`, `mpatel`, `tgray` and `jdoe`, 24 requests, against an expected matrix written from Dana's sharing rule. Result: 0 policy violations, and the log has one `DENY` line for each of the 16 refusals. Three ID spellings of record 7 were also refused for Maya. This shows `v2` enforces that matrix for these users and targets on GET. It doesn't show the policy is right: Dana should confirm it, including whether group members should see every record ID in their group's listing, which tells Maya that record 7 exists. It doesn't cover PUT, POST or DELETE on these paths, exports, search or any other endpoint, or users added later. Requests with no session get 401 and aren't logged. Next: add rows for each new endpoint and method, and rerun the matrix after every change." **A test note states its limits.** Yours passes if it names what was sent, the result with its evidence, and at least three things it doesn't prove.
 
 6. The real run printed `201`, then `200` as user 26 with basket 6, `200` for all four baskets with owners 26, 1, 2 and 3, `401` with no token, and View Basket solved. **The basket API asks only whether there's a valid sign-in, never whether this shopper may see this basket.** Juice Shop 20.5.0's own source shows why: `server.ts` lets a request to `/rest/basket/:id` through when it carries a valid token, and `retrieveBasket` in `routes/basket.ts` then loads the basket by the `id` from the path alone. That's an IDOR, CWE-639, the same flaw as record 7 in `v1`, and the score board files the challenge under Broken Access Control. The fix is the one from "Fixing it on the server": look the basket up by its number and the signed-in user together, and answer 404 when they don't match. The access log has the five requests, their status codes and the client name, but no user, because the token isn't logged. To say which shopper read basket 1, a defender needs an application log that names the user, as `v2`'s `DENY` lines do; in the access log alone, one client reading consecutive basket numbers with `200` is the pattern to alert on.
 

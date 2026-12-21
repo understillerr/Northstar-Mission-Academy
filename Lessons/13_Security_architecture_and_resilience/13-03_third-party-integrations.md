@@ -1,6 +1,6 @@
 # Lesson 13.3: Third-party integrations
 
-Module 13: Security architecture and resilience · about 110 minutes · status: published · facts checked 2026-11-05
+Module 13: Security architecture and resilience · about 110 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -227,7 +227,7 @@ For Northstar, those decisions look like this:
 - **Where:** a log store in its own zone. Servers can *send* to it; nobody can delete from it except through a separate, logged, two-person process. The portal's administrators have no rights there, so a compromised admin account can't cover its own tracks.
 - **Integrity:** storage that can't be overwritten (many object stores offer a write-once mode), and integrity checks that show whether anything was changed.
 
-Lesson 14.2 builds the collection pipeline itself: agents, forwarding, normalization and health checks. Here the point is the architecture: separate place, separate people, requirement-driven retention, and evidence of integrity.
+[The collection pipeline](../14_Logging_SIEM_and_security_operations/14-02_log-pipeline.md) (Lesson 14.2) builds the collection pipeline itself: agents, forwarding, normalization and health checks. Here the point is the architecture: separate place, separate people, requirement-driven retention, and evidence of integrity.
 
 One integrity technique is worth seeing up close because it's simple and powerful. A **hash chain** is a sequence of records in which each record includes the hash of the record before it, so changing, removing or reordering any record breaks the chain from that point on. There's one gap: cutting records off the *end* leaves a shorter chain that still links up perfectly, and the newest records are exactly the ones an intruder wants gone. To catch that, and to detect someone rewriting the *whole* chain, you also store the latest hash somewhere the log's writer can't reach (an "anchor"): a separate system, a ticket, even a printed report. Take a new anchor on a schedule: records written since the last anchor are only as safe as the log itself.
 
@@ -508,9 +508,9 @@ This exercise takes about 40 minutes. Stand in `~/m13lab/third-party-integration
 
 **Part 1: Remove an extra scope.**
 
-**Purpose.** Apply least privilege to one integration and confirm the fix with the review rule.
+Purpose: apply least privilege to one integration and confirm the fix with the review rule.
 
-**Do.**
+Do:
 
 **Linux**
 
@@ -525,15 +525,15 @@ jq -r '.[] | select((.scopes - .needs) != []) | .name' integrations-v2.json
 
 The first command is a jq assignment: the left side of `=` picks the `scopes` of the one entry whose name matches (`select` keeps only the items for which its test is true), and jq writes out the whole array with that one change. The second lists the names that still have extra scopes.
 
-**Expected.** One integration name. Which remains, and what's the simplest fix for it?
+Expected: one integration name. Which remains, and what's the simplest fix for it?
 
-**If it differs.** `jq: command not found` means jq isn't installed (see Before you start). An error that jq can't open `integrations.json` means you're in the wrong folder or skipped the first worked example. If `payroll-directory-sync` is still listed, check that its name inside the quotes is spelled exactly.
+If it differs: `jq: command not found` means jq isn't installed (see Before you start). An error that jq can't open `integrations.json` means you're in the wrong folder or skipped the first worked example. If `payroll-directory-sync` is still listed, check that its name inside the quotes is spelled exactly.
 
 **Part 2: Widen the webhook window.**
 
-**Purpose.** See which replay defense is left when the time window is far too wide.
+Purpose: see which replay defense is left when the time window is far too wide.
 
-**Do.**
+Do:
 
 **Linux**
 
@@ -550,15 +550,15 @@ python3 webhook-wide.py | tail -1
 
 Without `-i`, `sed` writes the changed copy to a new file and leaves `webhook.py` as it was. `grep -n` shows the changed line with its line number, and `tail -1` keeps only the last output line, the two-hour-old replay.
 
-**Expected.** Line 8 now sets 86400 seconds (one day), and the old capture is still rejected, but for a different reason. What now stops it, and why is that a weaker defense on its own?
+Expected: line 8 now sets 86400 seconds (one day), and the old capture is still rejected, but for a different reason. What now stops it, and why is that a weaker defense on its own?
 
-**If it differs.** If `grep` still shows `300`, the `sed` pattern didn't match: copy it exactly, including the space after `300`, and run the block again.
+If it differs: if `grep` still shows `300`, the `sed` pattern didn't match: copy it exactly, including the space after `300`, and run the block again.
 
 **Part 3: Rewrite history completely.**
 
-**Purpose.** See why a hash chain needs an anchor kept somewhere else.
+Purpose: see why a hash chain needs an anchor kept somewhere else.
 
-**Do.** Build a new log without the late-night export, then check it two ways:
+Do: build a new log without the late-night export, then check it two ways:
 
 **Linux**
 
@@ -581,15 +581,15 @@ python3 chainlog.py head exports-rewritten.log | cmp -s - anchor.txt || echo "he
 
 `cmp -s` compares silently, and `||` runs the `echo` only when the comparison fails.
 
-**Expected.** Two lines: one from `verify`, one from the anchor check. What does each check say, and what does that tell you about where the anchor must be kept?
+Expected: two lines: one from `verify`, one from the anchor check. What does each check say, and what does that tell you about where the anchor must be kept?
 
-**If it differs.** If `cmp` reports that `anchor.txt` doesn't exist, run the first block of the tamper-evident log worked example again; it makes the anchor.
+If it differs: if `cmp` reports that `anchor.txt` doesn't exist, run the first block of the tamper-evident log worked example again; it makes the anchor.
 
 **Part 4: Cut the newest record off the end.**
 
-**Purpose.** See the one change that `verify` on its own can't detect.
+Purpose: see the one change that `verify` on its own can't detect.
 
-**Do.**
+Do:
 
 **Linux**
 
@@ -610,7 +610,7 @@ cp exports-before.log exports.log
 
 In `sed`, `$d` deletes the last line. The final `cp` puts the full log back.
 
-**Expected.**
+Expected:
 
 ```text
 ok: 3 records, chain intact
@@ -620,13 +620,13 @@ head does not match the anchor
 
 Look at whether `verify` complains and at its exit status, then at the anchor check. What does this tell you about a scheduled check that only runs `verify`?
 
-**If it differs.** If `verify` reports a broken chain, `exports.log` was left changed by an earlier step: run the first block of the tamper-evident log worked example again to rebuild both `exports.log` and `anchor.txt`, then repeat this part.
+If it differs: if `verify` reports a broken chain, `exports.log` was left changed by an earlier step: run the first block of the tamper-evident log worked example again to rebuild both `exports.log` and `anchor.txt`, then repeat this part.
 
 **Part 5: Lose a key.**
 
-**Purpose.** See what happens to encrypted data when its KEK is gone.
+Purpose: see what happens to encrypted data when its KEK is gone.
 
-**Do.**
+Do:
 
 **Linux**
 
@@ -645,15 +645,15 @@ mv kek-2027.key.gone kek-2027.key
 
 `> /dev/null` throws the decrypted text away, so `&&` only tells you whether decryption worked. `2>&1` sends the error message into the pipe so `tail -1` can show its last line. The last `mv` puts the key back.
 
-**Expected.** First a line saying the 2027 key works; then, with the key moved away, the last line of an error that names the missing file. What does this tell you about backing up keys?
+Expected: first a line saying the 2027 key works; then, with the key moved away, the last line of an error that names the missing file. What does this tell you about backing up keys?
 
-**If it differs.** If the first command ends in `InvalidTag`, the file is still wrapped by the 2026 key: run the rotation block from the worked example (once). A `ModuleNotFoundError` that names `cryptography` means the package isn't installed (see Before you start). Whatever happens, run the last `mv` so the key is back.
+If it differs: if the first command ends in `InvalidTag`, the file is still wrapped by the 2026 key: run the rotation block from the worked example (once). A `ModuleNotFoundError` that names `cryptography` means the package isn't installed (see Before you start). Whatever happens, run the last `mv` so the key is back.
 
 **Part 6: Decide on a new integration.**
 
-**Purpose.** Practise the architect's decision: describe a proposed integration in all six fields, review it, decide what must change before approval and in what order, and name the risk that remains.
+Purpose: practice the architect's decision: describe a proposed integration in all six fields, review it, decide what must change before approval and in what order, and name the risk that remains.
 
-**Do.** Sales wants a chat assistant that reads CRM records, much like Drift. The vendor's request is supplied below as `proposal.json`. Save the review filter from the first worked example as a file so you can rerun it, add the proposal to the inventory from part 1, and review the result:
+Do: Sales wants a chat assistant that reads CRM records, much like Drift. The vendor's request is supplied below as `proposal.json`. Save the review filter from the first worked example as a file so you can rerun it, add the proposal to the inventory from part 1, and review the result:
 
 **Linux**
 
@@ -683,7 +683,7 @@ jq -r -f review.jq integrations-v3.json
 
 `review.jq` holds exactly the filter from the first worked example, and `jq -f` reads the filter from that file. `jq -s` (slurp) reads both input files into one array, so `.[0]` is the inventory and `.[1]` is the proposal, and `.[0] + [.[1]]` appends the proposal to the inventory.
 
-**Expected.**
+Expected:
 
 ```text
 instrument-results
@@ -695,7 +695,7 @@ chat-assistant  |  extra scopes: crm.export,api.full  |  no owner
 
 Find the `chat-assistant` line. Then write three or four sentences you could put in an architecture decision record: (a) what must change before you approve it, in order, and why that order; (b) which of the six fields the jq rules don't check at all, and how you'd check them; (c) what risk remains after your changes.
 
-**If it differs.** An error that jq can't open `integrations-v2.json` means you skipped part 1: run it first. A jq syntax error usually means a heredoc line was cut short; run the whole block again.
+If it differs: an error that jq can't open `integrations-v2.json` means you skipped part 1: run it first. A jq syntax error usually means a heredoc line was cut short; run the whole block again.
 
 ## Summary
 
@@ -703,7 +703,7 @@ Find the `chat-assistant` line. Then write three or four sentences you could put
 - OAuth apps inside your tenant are the riskiest kind: their refresh tokens keep the grant alive until it's revoked, and unless restricted they work from anywhere, as the 2025 Salesloft Drift campaign showed. Narrow scopes, IP restrictions and a fast revocation path limit the damage.
 - Review the integration inventory for extra scopes, stale credentials, unused integrations and missing owners.
 - Verify webhooks with an HMAC over the timestamp and body, compared in constant time; a short time window and processed-event IDs stop replay attacks.
-- Send logs to a separate store with separate administrators and requirement-driven retention; Lesson 14.2 builds the pipeline.
+- Send logs to a separate store with separate administrators and requirement-driven retention; [The collection pipeline](../14_Logging_SIEM_and_security_operations/14-02_log-pipeline.md) (Lesson 14.2) builds the pipeline.
 - A hash chain makes changes, deletions and reordering inside the chain visible; an anchor stored elsewhere catches records cut off the end and a complete rewrite.
 - Envelope encryption uses a DEK per object and a KEK in a KMS; moving to a new KEK rewraps small DEKs and leaves the data untouched, but a compromised DEK still means re-encrypting its data.
 
@@ -732,7 +732,7 @@ Find the `chat-assistant` line. Then write three or four sentences you could put
 2. The real run printed `8:TOLERANCE = 86400 ...` and then `old capture replayed 2 h later   REJECT event already processed (replay)`. With a day-long window, only the processed-event ID check stops it. That's weaker on its own because the ID record has to survive restarts and cover the whole window; if the receiver forgets IDs (a restart, a second server that doesn't share the record), the replay is accepted.
 3. `verify` printed `ok: 3 records, chain intact`: the rewritten chain is internally perfect. The anchor check printed `head does not match the anchor`: only the stored head hash reveals the rewrite. The anchor must be kept somewhere the log's writer and its administrators can't change, such as a separate system or a regularly sent report.
 4. **`verify` alone misses it.** It only checks the links between the records that are left, and the first three still link up perfectly, so compare your captured output: `verify` doesn't complain, and only the anchor check shows that the head hash changed. The newest records are the ones an intruder most wants gone, so a scheduled check must compare the head with the last anchor, not just run `verify`, and anchors must be taken often.
-5. The first command printed `2027 key works`; after the key was moved, the decrypt failed with `FileNotFoundError: [Errno 2] No such file or directory: 'kek-2027.key'`. Without the KEK, nobody can unwrap the DEK, so the data is gone even though every byte of ciphertext is intact. KEKs need their own protected, tested backup and recovery (in a real KMS, deletion protection and waiting periods), which Lesson 13.5 returns to.
+5. The first command printed `2027 key works`; after the key was moved, the decrypt failed with `FileNotFoundError: [Errno 2] No such file or directory: 'kek-2027.key'`. Without the KEK, nobody can unwrap the DEK, so the data is gone even though every byte of ciphertext is intact. KEKs need their own protected, tested backup and recovery (in a real KMS, deletion protection and waiting periods), which *Backups, RTO and RPO* returns to.
 6. **Approve it only after narrowing it, and record the risk you accept.** The review flags `crm.export` and `api.full` as extra scopes and no owner. A sound order: first cut the scopes to `crm.read`, because scope sets the most damage a stolen token can do; then name an owner, because without one nobody rotates or revokes it; then restrict where the token works, replacing `any IP address` with the vendor's published addresses (the control that stopped the attempt on Okta), and agree a refresh-token lifetime and a revocation path. The rules never look at `data` or `network_reach`: add a rule that flags `any IP address`, and review the data's sensitivity with its data owner. What remains: if the vendor itself is breached, as Salesloft was, a valid token can still read every CRM record `crm.read` allows, possibly from the vendor's own allowed addresses, so you also need monitoring of the integration's API use for unusual export volumes and a tested way to revoke it fast.
 
 ## Sources and further reading

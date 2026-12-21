@@ -1,6 +1,6 @@
 # Lesson 2.1: How computers represent data
 
-Module 2: How computers work · about 70 minutes · status: published · facts checked 2026-10-29
+Module 2: How computers work · about 70 minutes · status: reviewed · facts checked 2026-10-29
 
 ## Why this matters
 
@@ -321,8 +321,9 @@ This exercise takes about 35 minutes. Work each part on paper first, then run th
 
 **Part 1: Convert between decimal, binary and hex.**
 
-- **Purpose:** Practise the conversions you'll do every time you read a dump.
-- **Do:** On paper, convert decimal 255 and 172 to binary and to hex. Then convert hex `0x3C` to decimal. Check all five values with one command:
+Purpose: Practice the conversions you'll do every time you read a dump.
+
+Do: On paper, convert decimal 255 and 172 to binary and to hex. Then convert hex `0x3C` to decimal. Check all five values with one command:
 
 **Linux**
 
@@ -335,13 +336,15 @@ python3 -c "print(bin(255), hex(255), bin(172), hex(172), int('3c', 16))"
 0b11111111 0xff 0b10101100 0xac 60
 ```
 
-- **Expected:** Five values on one line, in the order binary, hex, binary, hex, decimal, matching your paper answers. Python prints hex letters in lowercase, which means the same thing.
-- **If it differs:** Redo the subtraction steps from "Binary: counting with two digits" and check that your eight bits add back up to the number. For `0x3C`, remember that the left digit counts 16s.
+Expected: Five values on one line, in the order binary, hex, binary, hex, decimal, matching your paper answers. Python prints hex letters in lowercase, which means the same thing.
+
+If it differs: Redo the subtraction steps from "Binary: counting with two digits" and check that your eight bits add back up to the number. For `0x3C`, remember that the left digit counts 16s.
 
 **Part 2: Read a hex dump.**
 
-- **Purpose:** Practise finding the offset, the bytes and the text in a dump, including one longer than a single line.
-- **Do:** The dump below holds a short message. Cover the right-hand column and decode the first three bytes on paper. To look up a byte, start from the anchors in "Character encodings" and count, or check it with `python3 -c "print(chr(0x4e))"`, which prints the character whose code is `4e`.
+Purpose: Practice finding the offset, the bytes and the text in a dump, including one longer than a single line.
+
+Do: The dump below holds a short message. Cover the right-hand column and decode the first three bytes on paper. To look up a byte, start from the anchors in "Character encodings" and count, or check it with `python3 -c "print(chr(0x4e))"`, which prints the character whose code is `4e`.
 
 ```text
 00000000: 4e6f 7274 6873 7461 72                   Northstar
@@ -363,13 +366,15 @@ printf 'Northstar Research portal log' | xxd
 
 Answer three questions from it. What offset does the second line start at? What is that offset in decimal? Which byte sits at that offset, and which character is it?
 
-- **Expected:** Two lines. Each starts with an offset and a colon, and the text column on the right shows the message split across the two lines.
-- **If it differs:** One line only means the text you typed was shorter than the one shown. Bytes in a different layout mean an option was added to `xxd`; run it with none.
+Expected: Two lines. Each starts with an offset and a colon, and the text column on the right shows the message split across the two lines.
+
+If it differs: One line only means the text you typed was shorter than the one shown. Bytes in a different layout mean an option was added to `xxd`; run it with none.
 
 **Part 3: Identify files by their signatures.**
 
-- **Purpose:** Practise checking what a file really is from its first bytes, the check you'd run on any suspicious attachment.
-- **Do:** Dump the first four bytes of the `bash` program, then dump the eight-byte PNG signature. In the second command, `\x89` tells `printf` to output the single byte `89`, and `\r`, `\n` and `\x1a` are three more bytes that aren't printable text.
+Purpose: Practice checking what a file really is from its first bytes, the check you'd run on any suspicious attachment.
+
+Do: Dump the first four bytes of the `bash` program, then dump the eight-byte PNG signature. In the second command, `\x89` tells `printf` to output the single byte `89`, and `\r`, `\n` and `\x1a` are three more bytes that aren't printable text.
 
 **Linux**
 
@@ -395,13 +400,15 @@ printf '\x89PNG\r\n\x1a\n' | xxd
 
 For each dump, say which format the signature belongs to and which bytes show as dots in the text column. Then write a one-sentence finding for this case: a file named `holiday.png` begins with the bytes `7f 45 4c 46`.
 
-- **Expected:** The first dump shows the four bytes `7f 45 4c 46`. The second shows the eight bytes `89 50 4e 47 0d 0a 1a 0a`, with "PNG" readable in the text column and dots around it.
-- **If it differs:** If the second dump starts with `5c` (the code for a backslash) instead of `89`, your shell printed the backslashes as text. Run the command in the default Ubuntu terminal, which uses the bash shell.
+Expected: The first dump shows the four bytes `7f 45 4c 46`. The second shows the eight bytes `89 50 4e 47 0d 0a 1a 0a`, with "PNG" readable in the text column and dots around it.
+
+If it differs: If the second dump starts with `5c` (the code for a backslash) instead of `89`, your shell printed the backslashes as text. Run the command in the default Ubuntu terminal, which uses the bash shell.
 
 **Part 4: Count characters and bytes in UTF-8.**
 
-- **Purpose:** See for yourself that characters and bytes are different counts, which is the root of many length-check bugs.
-- **Do:** RFC 3629 gives these seven bytes as an example of UTF-8 text: `41 e2 89 a2 ce 91 2e`. On paper, use the rule that bytes from `00` to `7f` are plain ASCII to mark the ASCII bytes and name their characters. The RFC says the sequence is four characters. How many characters do the remaining bytes hold? Check the two counts:
+Purpose: See for yourself that characters and bytes are different counts, which is the root of many length-check bugs.
+
+Do: RFC 3629 gives these seven bytes as an example of UTF-8 text: `41 e2 89 a2 ce 91 2e`. On paper, use the rule that bytes from `00` to `7f` are plain ASCII to mark the ASCII bytes and name their characters. The RFC says the sequence is four characters. How many characters do the remaining bytes hold? Check the two counts:
 
 **Linux**
 
@@ -416,13 +423,15 @@ python3 -c "b = bytes.fromhex('41e289a2ce912e'); print(len(b), len(b.decode('utf
 
 `bytes.fromhex` builds the seven bytes from their hex digits, `.decode('utf-8')` turns bytes into characters, and `len` counts whatever it's given.
 
-- **Expected:** Two numbers on one line: the count of bytes, then the count of characters. The first is larger.
-- **If it differs:** An error that mentions `utf-8` means a hex digit was mistyped, so the bytes are no longer valid UTF-8. Python refuses to decode them, which is the strict behaviour RFC 3629 requires.
+Expected: Two numbers on one line: the count of bytes, then the count of characters. The first is larger.
+
+If it differs: An error that mentions `utf-8` means a hex digit was mistyped, so the bytes are no longer valid UTF-8. Python refuses to decode them, which is the strict behavior RFC 3629 requires.
 
 **Part 5: Decode a double-encoded attack string.**
 
-- **Purpose:** Practise decoding a log entry one layer at a time and explaining why the layers matter to a filter.
-- **Do:** This entry appears in a log: `/download?file=%252e%252e%252fconfig.txt`. On paper, decode it once. `25` is the ASCII code for the percent sign itself. Then decode your result a second time. Write down both results and one sentence on why a filter that decodes only once would miss the attack. Check both decodes:
+Purpose: Practice decoding a log entry one layer at a time and explaining why the layers matter to a filter.
+
+Do: This entry appears in a log: `/download?file=%252e%252e%252fconfig.txt`. On paper, decode it once. `25` is the ASCII code for the percent sign itself. Then decode your result a second time. Write down both results and one sentence on why a filter that decodes only once would miss the attack. Check both decodes:
 
 **Linux**
 
@@ -436,13 +445,15 @@ python3 -c "import urllib.parse as u; s='%252e%252e%252fconfig.txt'; print(u.unq
 ../config.txt
 ```
 
-- **Expected:** Two lines: the string after one decode, then after two. Only the second contains `../`.
-- **If it differs:** If your first paper decode already shows `../`, you decoded `%25` and then carried on decoding the result in the same pass. Decode each `%` and its two digits once only, left to right.
+Expected: Two lines: the string after one decode, then after two. Only the second contains `../`.
+
+If it differs: If your first paper decode already shows `../`, you decoded `%25` and then carried on decoding the result in the same pass. Decode each `%` and its two digits once only, left to right.
 
 **Part 6: Write and read a value in both byte orders.**
 
-- **Purpose:** Practise the byte-order step you'll need before reading any multi-byte number in a dump.
-- **Do:** On paper, write the number `0x0000C0A8` as four bytes in little-endian order, then in big-endian order. Next, read the four bytes `10 27 00 00` as a little-endian number and give its value in hex and in decimal. Check all three:
+Purpose: Practice the byte-order step you'll need before reading any multi-byte number in a dump.
+
+Do: On paper, write the number `0x0000C0A8` as four bytes in little-endian order, then in big-endian order. Next, read the four bytes `10 27 00 00` as a little-endian number and give its value in hex and in decimal. Check all three:
 
 **Linux**
 
@@ -459,13 +470,15 @@ a8 c0 00 00
 
 `struct.unpack` is the reverse of `struct.pack`: it reads four bytes as a number in the order you name. The `[0]` picks that one number out of the result.
 
-- **Expected:** Three lines: the little-endian bytes, the big-endian bytes, then one decimal number.
-- **If it differs:** If your two byte lines are swapped, reread the definitions in "Endianness": little-endian puts the least significant byte first. If your decimal value is far too large, you read `10 27 00 00` left to right without reversing it.
+Expected: Three lines: the little-endian bytes, the big-endian bytes, then one decimal number.
+
+If it differs: If your two byte lines are swapped, reread the definitions in "Endianness": little-endian puts the least significant byte first. If your decimal value is far too large, you read `10 27 00 00` left to right without reversing it.
 
 **Part 7: Decode Base64 and judge it.**
 
-- **Purpose:** Prove to yourself that Base64 protects nothing.
-- **Do:** A configuration file holds the string `cGFzc3dvcmQx`. Decode it, then write one sentence on why Base64 isn't a safe way to store what you find.
+Purpose: Prove to yourself that Base64 protects nothing.
+
+Do: A configuration file holds the string `cGFzc3dvcmQx`. Decode it, then write one sentence on why Base64 isn't a safe way to store what you find.
 
 **Linux**
 
@@ -478,8 +491,9 @@ printf 'cGFzc3dvcmQx' | base64 -d; echo
 password1
 ```
 
-- **Expected:** One short line of readable text.
-- **If it differs:** A message saying the input is invalid means a character was mistyped. Base64 is case-sensitive, so `c` and `C` stand for different values.
+Expected: One short line of readable text.
+
+If it differs: A message saying the input is invalid means a character was mistyped. Base64 is case-sensitive, so `c` and `C` stand for different values.
 
 ## Summary
 

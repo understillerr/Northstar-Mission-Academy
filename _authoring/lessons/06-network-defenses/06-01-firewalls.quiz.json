@@ -117,7 +117,7 @@
           "log statement",
           "the log statement"
         ],
-        "explanation": "nft(8) calls log a non-terminating statement: the rule continues after it, so log followed by accept records the packet and accepts it."
+        "explanation": "`nft(8)` calls log a non-terminating statement: the rule continues after it, so log followed by accept records the packet and accepts it."
       }
     ]
   },
@@ -173,7 +173,7 @@
       },
       {
         "type": "choice",
-        "prompt": "diff prints nothing at all. What does that mean?",
+        "prompt": "The command `diff` prints nothing at all. What does that mean?",
         "options": [
           "The two files are identical, so the change is missing",
           "The change is correct and only one line differs",
@@ -181,7 +181,7 @@
           "The here-document wrote the file with a typo"
         ],
         "answer": 0,
-        "explanation": "diff prints only lines that differ."
+        "explanation": "The command `diff` prints only lines that differ."
       }
     ],
     "Part 3: Check, apply and test the new rule": [
@@ -237,7 +237,7 @@
           "one",
           "1 packet"
         ],
-        "explanation": "counter packets 1 bytes 60: the staff SYN."
+        "explanation": "`counter packets 1 bytes 60`: the staff SYN."
       },
       {
         "type": "fill",
@@ -247,7 +247,7 @@
           "three",
           "3 packets"
         ],
-        "explanation": "counter packets 3 bytes 180: the guest's SYN and two retransmissions."
+        "explanation": "`counter packets 3 bytes 180`: the guest's SYN and two retransmissions."
       },
       {
         "type": "choice",
@@ -345,7 +345,7 @@
           "sudo ufw allow from any to 10.20.30.0/24 port 80 proto udp"
         ],
         "answer": 0,
-        "explanation": "from is the source network; to any port 80 is this host's port."
+        "explanation": "`from` is the source network; to any port 80 is this host's port."
       },
       {
         "type": "choice",
@@ -357,7 +357,7 @@
           "sudo ufw deny allow 80/tcp"
         ],
         "answer": 2,
-        "explanation": "ufw deletes a rule when you put delete in front of the rule as you first wrote it."
+        "explanation": "The command `ufw` deletes a rule when you put delete in front of the rule as you first wrote it."
       },
       {
         "type": "self",

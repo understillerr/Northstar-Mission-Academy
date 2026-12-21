@@ -95,7 +95,7 @@
           "0 to 6 characters"
         ],
         "answer": 2,
-        "explanation": "rand(6) is 0 to 5, and the code adds 1."
+        "explanation": "`rand(6)` is 0 to 5, and the code adds 1."
       },
       {
         "type": "choice",
@@ -103,7 +103,7 @@
         "options": [
           "Only when a check fails",
           "Only in resource scripts",
-          "Always, in grey",
+          "Always, in gray",
           "Only when VERBOSE is on"
         ],
         "answer": 3,
@@ -151,7 +151,7 @@
           "The module printed it twice",
           "The console file was edited",
           "Eight characters matched another line",
-          "VERBOSE was on in Lesson 22.7"
+          "VERBOSE was on in the lesson \"Metasploit in the lab\""
         ],
         "answer": 2,
         "explanation": "Session 1 created in the background appears nowhere in this module's source."
@@ -170,12 +170,12 @@
       },
       {
         "type": "fill",
-        "prompt": "How many of the eight predictions held on the capture of Lesson 22.7? (a number)",
+        "prompt": "How many of the eight predictions held on the capture of the lesson \"Metasploit in the lab\"? (a number)",
         "accepted": [
           "8",
           "eight"
         ],
-        "explanation": "All eight held, and again on the capture of Lesson 22.9."
+        "explanation": "All eight held, and again on the capture of the lesson \"Detecting and removing Meterpreter\"."
       }
     ]
   },

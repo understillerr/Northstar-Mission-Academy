@@ -154,7 +154,7 @@
       },
       {
         "type": "choice",
-        "prompt": "tsort reports a loop: the backup server needs AD, and AD's backup is on the backup server. How do you break it?",
+        "prompt": "The command `tsort` reports a loop: the backup server needs AD, and AD's backup is on the backup server. How do you break it?",
         "options": [
           "Restore both at the same time on the same hardware",
           "Remove the domain controller from the restore order",
@@ -249,7 +249,7 @@
           "2026-11-05T13:00:00Z (second-site)"
         ],
         "answer": 2,
-        "explanation": "data lost: 37 minutes (target 60): the RPO is met."
+        "explanation": "`data lost: 37 minutes (target 60): the RPO is met`."
       },
       {
         "type": "choice",
@@ -327,7 +327,7 @@
           "The old level 0 data, with no error"
         ],
         "answer": 3,
-        "explanation": "notes.txt removed, report.txt back, the older 35-byte samples.csv."
+        "explanation": "The file `notes.txt` removed, report.txt back, the older 35-byte samples.csv."
       },
       {
         "type": "fill",
@@ -359,7 +359,7 @@
           "5",
           "5:kms"
         ],
-        "explanation": "portal-db is line 7."
+        "explanation": "`portal-db` is line 7."
       },
       {
         "type": "choice",
@@ -438,7 +438,7 @@
           "pct restore",
           "pct restore 113"
         ],
-        "explanation": "pct restore 113 with the file and --storage local-lvm."
+        "explanation": "The command `pct restore 113` with the file and --storage local-lvm."
       }
     ]
   }

@@ -1,12 +1,12 @@
 # Lesson 21.7: Business logic and race conditions
 
-Module 21: Web and API security · about 85 minutes · status: published · facts checked 2026-11-06
+Module 21: Web and API security · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
 On May 21, 2015, Egor Homakov published how he had made money appear on Starbucks gift cards. Starbucks let you move balance from one card to another in two steps: the first request stored the transfer in your session, the second confirmed it, and the session was destroyed afterward so the confirmation couldn't be repeated. Homakov prepared the same transfer in two separate sessions on his account and sent both confirmations at the same moment. On his sixth try, a card holding $5 sent $5 twice, and his three cards went from $15 in total to $20. Every request was valid on its own. He reported it on March 23, Starbucks replied on April 29, and by his account the bug was fixed in about ten days.
 
-There was no injection and no broken authentication. The application checked the balance, then moved the money, and two requests both passed the check before either moved anything. Flaws like this don't match any signature a scanner looks for, because they break the application's own rules, not the language or the protocol. Northstar has rules like that too: dana's daily export allowance, and the ability to give part of it to a colleague. This lesson breaks both on a lab copy and fixes them.
+There was no injection and no broken authentication. The application checked the balance, then moved the money, and two requests both passed the check before either moved anything. Flaws like this don't match any signature a scanner looks for, because they break the application's own rules, not the language or the protocol. Northstar has rules like that too: Dana's (`dana`) daily export allowance, and the ability to give part of it to a colleague. This lesson breaks both on a lab copy and fixes them.
 
 ## Before you start
 
@@ -27,7 +27,7 @@ The allowance rule, users and sessions are made up; cookies are labeled `FAKE`. 
 
 ### The problem
 
-dana's rule for exports is simple: each researcher may export 500 rows a day, and may give part of their unused allowance to someone in the same lab group. Version 1 of the allowance service implements that rule the way it reads, one sentence at a time. Each export request still obeys NS-412's limit of 1 to 100 rows, so no single request is out of bounds.
+Dana's rule for exports is simple: each researcher may export 500 rows a day, and may give part of their unused allowance to someone in the same lab group. Version 1 of the allowance service implements that rule the way it reads, one sentence at a time. Each export request still obeys NS-412's limit of 1 to 100 rows, so no single request is out of bounds.
 
 ### When the rule is the vulnerability
 
@@ -35,7 +35,7 @@ A **Business logic flaw** is a flaw in how an application enforces its own rules
 
 ### Worked example: a negative gift
 
-Version 1's transfer checks that the giver has enough unused allowance, then subtracts the amount from the giver and adds it to the recipient. The block writes the app and a helper, shows everyone's allowance, then sends one request as mpatel: give dana minus 300 rows.
+Version 1's transfer checks that the giver has enough unused allowance, then subtracts the amount from the giver and adds it to the recipient. The block writes the app and a helper, shows everyone's allowance, then sends one request as `mpatel`: give Dana minus 300 rows.
 
 **Linux**
 
@@ -151,7 +151,7 @@ moved -300 rows of allowance from mpatel to dana
 used/limit: dana=0/200 mpatel=0/800 tgray=0/500
 ```
 
-The check passed, because minus 300 is less than mpatel's 500 unused rows. Subtracting minus 300 raised mpatel's limit to 800 and cut dana's to 200. mpatel took 300 rows of dana's allowance without asking, using a feature that was meant to give. The rule said "part of their allowance", and the code never checked that a part is positive.
+The check passed, because minus 300 is less than Maya Patel's (`mpatel`) 500 unused rows. Subtracting minus 300 raised Maya's limit to 800 and cut Dana's to 200. Maya took 300 rows of Dana's allowance without asking, using a feature that was meant to give. The rule said "part of their allowance", and the code never checked that a part is positive.
 
 A few pieces of `quota_app.py` are new. The database lives in memory (`':memory:'`), so every start of the app begins again at 0 of 500 rows for everyone, and running a block twice gives the same starting state. `sql()` runs one statement and returns two things: the rows it found and `rowcount`, the number of rows an `UPDATE` changed. In `(lim, used), = sql(...)[0]`, the `[0]` picks the list of rows, and the trailing comma unpacks its single row into `lim` and `used`; the line raises an error if there isn't exactly one row. The handler takes the user name from the cookie by removing the `session=sess-FAKE-` prefix with `removeprefix`, so the cookie is a label, not a real session.
 
@@ -166,15 +166,15 @@ A short list of questions finds most logic flaws in a feature, because each one 
 - Time: what happens just before and after a daily reset, or after an approval has expired?
 - Combinations: does using two features together, such as giving allowance away and then exporting, add up to more than the rule allows?
 
-Write the answers down as the rule's edge cases, and turn each one into a test. dana should confirm the answers, because they're her rule, not the developer's. The lab app has no input handling: a fraction such as `amount=0.5` makes `int()` fail, so the app prints a traceback ending in `ValueError` in its terminal and curl prints nothing, because the connection closes with no reply, where a real app would answer 400.
+Write the answers down as the rule's edge cases, and turn each one into a test. Dana should confirm the answers, because they're her rule, not the developer's. The lab app has no input handling: a fraction such as `amount=0.5` makes `int()` fail, so the app prints a traceback ending in `ValueError` in its terminal and curl prints nothing, because the connection closes with no reply, where a real app would answer 400.
 
 ### Races in web applications
 
-Web servers handle many requests at once, so every rule that reads a value, decides, and then writes is exposed to the race conditions you met in Lesson 8.6. A **Time-of-check to time-of-use (TOCTOU)** flaw is a race condition where a program checks a condition and later acts on it, and the condition can change in between, so the check no longer holds when the action happens. MITRE's CWE-367 describes exactly that: the product checks the state of a resource before using it, but the state can change between the check and the use. In version 1, the export reads `used`, checks it against the limit, spends a moment writing the export file, then stores `used + rows`.
+Web servers handle many requests at once, so every rule that reads a value, decides, and then writes is exposed to the race conditions you met in [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6). A **Time-of-check to time-of-use (TOCTOU)** flaw is a race condition where a program checks a condition and later acts on it, and the condition can change in between, so the check no longer holds when the action happens. MITRE's CWE-367 describes exactly that: the product checks the state of a resource before using it, but the state can change between the check and the use. In version 1, the export reads `used`, checks it against the limit, spends a moment writing the export file, then stores `used + rows`.
 
 ### Worked example: ten exports at once
 
-`race.py` starts ten threads, holds them at a barrier, then releases them together, each asking to export 100 rows as tgray. Her allowance is 500, so at most five should succeed. `threading.Barrier(n)` makes each thread's `start.wait()` block until all `n` threads have reached it, so the requests leave together instead of one by one. `urllib` raises `HTTPError` for a status such as 429, so the script catches it and counts its code too, and a `collections.Counter` keeps the count per status code. `ProxyHandler({})` makes the opener ignore any proxy set in your environment, the same job `--noproxy '*'` does for curl. The "rows actually exported" figure is the number of 200 answers times the rows per request: what left the building, whatever the app stored.
+`race.py` starts ten threads, holds them at a barrier, then releases them together, each asking to export 100 rows as `tgray`. His allowance is 500, so at most five should succeed. `threading.Barrier(n)` makes each thread's `start.wait()` block until all `n` threads have reached it, so the requests leave together instead of one by one. `urllib` raises `HTTPError` for a status such as 429, so the script catches it and counts its code too, and a `collections.Counter` keeps the count per status code. `ProxyHandler({})` makes the opener ignore any proxy set in your environment, the same job `--noproxy '*'` does for curl. The "rows actually exported" figure is the number of 200 answers times the rows per request: what left the building, whatever the app stored.
 
 **Linux**
 
@@ -220,7 +220,7 @@ kill $APP; wait 2>/dev/null
 used/limit: dana=0/500 mpatel=0/500 tgray=100/500
 ```
 
-All ten succeeded: 1,000 rows exported against a 500-row allowance. Every request read `used = 0` before any of them wrote, so every check passed. Then the second bug appeared: the stored total says tgray used 100 rows, not 1,000, because each request wrote its own `0 + 100` over the others. That's a lost update. The allowance is now wrong in the other direction too: it shows 400 rows still free for tgray today, and the records hide 900 of the 1,000 rows that went out. The app's 1.5-second "writing the export file" pause makes the window wide enough to hit almost every time; a real one might be milliseconds, which Homakov's six attempts show is still enough. Because this is about timing, your numbers can differ from the captured run: a request that reaches the app after the others have already written reads a later value, so on a slow or busy machine the stored total can come out at 200 or more instead of 100, while the export count still goes well past five. On the test system, five runs of this block in a row all gave the result shown. Either result shows the same two bugs.
+All ten succeeded: 1,000 rows exported against a 500-row allowance. Every request read `used = 0` before any of them wrote, so every check passed. Then the second bug appeared: the stored total says Theo Gray (`tgray`) used 100 rows, not 1,000, because each request wrote its own `0 + 100` over the others. That's a lost update. The allowance is now wrong in the other direction too: it shows 400 rows still free for Theo today, and the records hide 900 of the 1,000 rows that went out. The app's 1.5-second "writing the export file" pause makes the window wide enough to hit almost every time; a real one might be milliseconds, which Homakov's six attempts show is still enough. Because this is about timing, your numbers can differ from the captured run: a request that reaches the app after the others have already written reads a later value, so on a slow or busy machine the stored total can come out at 200 or more instead of 100, while the export count still goes well past five. On the test system, five runs of this block in a row all gave the result shown. Either result shows the same two bugs.
 
 ### Fixing both
 
@@ -261,7 +261,7 @@ moved 50 rows of allowance from mpatel to dana
 used/limit: dana=0/550 mpatel=0/450 tgray=500/500
 ```
 
-The negative gift was refused; the genuine 50-row gift worked, moving dana to 550 and mpatel to 450. Of ten simultaneous exports, exactly five succeeded and five were refused with `allowance used up`, and the stored total is 500, matching what was exported. Testing a limit means testing it like this, with concurrent requests. A test that sends ten requests one after another would have passed version 1.
+The negative gift was refused; the genuine 50-row gift worked, moving Dana to 550 and Maya to 450. Of ten simultaneous exports, exactly five succeeded and five were refused with `allowance used up`, and the stored total is 500, matching what was exported. Testing a limit means testing it like this, with concurrent requests. A test that sends ten requests one after another would have passed version 1.
 
 The picture lays the ten simultaneous exports side by side for both versions.
 
@@ -269,8 +269,8 @@ The picture lays the ten simultaneous exports side by side for both versions.
 
 ### Check your understanding
 
-1. mpatel's minus 300 gift passed version 1's check. Which assumption in dana's rule did the code never enforce, and what else in the transfer should the server check?
-2. Explain to a developer why tgray's stored total ended at 100 in the version 1 race, not 500 or 1,000.
+1. Maya's minus 300 gift passed version 1's check. Which assumption in Dana's rule did the code never enforce, and what else in the transfer should the server check?
+2. Explain to a developer why Theo's stored total ended at 100 in the version 1 race, not 500 or 1,000.
 3. Why is `UPDATE ... WHERE used + ? <= lim` safe under concurrency when a `SELECT` followed by an `UPDATE` isn't?
 
 ## Common mistakes
@@ -293,7 +293,7 @@ This exercise takes about 30 minutes. Stand in `~/m21lab/logic`. You need `quota
 
 Purpose: confirm that version 2 enforces the whole gift rule, not only the sign of the amount.
 
-Do: have mpatel (polar group) give 50 rows to tgray, who is in the marine group, and then to herself.
+Do: have Maya (polar group) give 50 rows to Theo, who is in the marine group, and then to herself.
 
 **Linux**
 
@@ -324,7 +324,7 @@ If it differs: a `moved 50 rows` line means the app was started as `v1`, so chec
 
 Purpose: test a limit with concurrent requests and check that the fix refuses nothing the rule allows.
 
-Do: send 20 simultaneous 25-row exports as dana to version 2. Does the fix also allow everything that should be allowed?
+Do: send 20 simultaneous 25-row exports as `dana` to version 2. Does the fix also allow everything that should be allowed?
 
 **Linux**
 
@@ -411,15 +411,15 @@ cat evidence-v1.txt
 used/limit: dana=0/500 mpatel=0/500 tgray=100/500
 ```
 
-Expected: two lines like the worked example's: far more than five exports, rows actually exported above 500, and a stored total for tgray much lower than the rows exported.
+Expected: two lines like the worked example's: far more than five exports, rows actually exported above 500, and a stored total for Theo much lower than the rows exported.
 
 If it differs: a stored total of 200 or more instead of 100 means a request arrived after others had written; it's still evidence of the same race, so use your own numbers in Part 5. If you see `5 exported, 5 refused`, the app ran as `v2`.
 
 **Part 5: Write the finding**
 
-Purpose: practise the analyst's write-up: what happened, the evidence, the impact and the fix.
+Purpose: practice the analyst's write-up: what happened, the evidence, the impact and the fix.
 
-Do: in `finding-v1-race.txt` (any editor), write a short finding for dana and the developer with these headings: Title; Affected request (method, path and parameter); Steps to reproduce; Evidence (quote both lines of `evidence-v1.txt`); Impact; Fix; Retest. Name the weakness with a specific CWE, not CWE-840. In Fix, name the layer: an atomic conditional update, not a check in the browser or a sleep.
+Do: in `finding-v1-race.txt` (any editor), write a short finding for Dana and the developer with these headings: Title; Affected request (method, path and parameter); Steps to reproduce; Evidence (quote both lines of `evidence-v1.txt`); Impact; Fix; Retest. Name the weakness with a specific CWE, not CWE-840. In Fix, name the layer: an atomic conditional update, not a check in the browser or a sleep.
 
 Expected: a finding of about 150 words that a developer could act on without asking you anything. Compare it with the model answer under Check your answers.
 
@@ -427,9 +427,9 @@ If it differs: if your Evidence section gives only the exported count, add the s
 
 **Part 6: Questions for the rule's owner**
 
-Purpose: practise the decision that only the owner can make: what the gift rule really allows.
+Purpose: practice the decision that only the owner can make: what the gift rule really allows.
 
-Do: write three questions for dana about the gift rule that the code can't answer for you, using the list in Questions that find logic flaws. Don't propose code yet.
+Do: write three questions for Dana about the gift rule that the code can't answer for you, using the list in Questions that find logic flaws. Don't propose code yet.
 
 Expected: three questions, each about an assumption in her rule, each with a yes-or-no or numeric answer she can give.
 
@@ -458,11 +458,11 @@ If it differs: if a question asks how to implement something, rewrite it as a qu
 
 **Try it answers.**
 
-1. The real run printed `refused: amount must be positive and the recipient another member of your group` twice. **Scope and self-transfer are part of the rule.** tgray is in another group, and giving to yourself is meaningless, so both are refused before any allowance moves.
+1. The real run printed `refused: amount must be positive and the recipient another member of your group` twice. **Scope and self-transfer are part of the rule.** Theo is in another group, and giving to yourself is meaningless, so both are refused before any allowance moves.
 2. The real run printed `20 exported, 0 refused; rows actually exported: 500` and `dana=500/500`. **The fix is exact, not just strict.** Twenty 25-row exports add up to exactly 500, and all of them were allowed. A fix that refused legitimate work would be its own bug.
 3. The real run printed `rowcount 1, used now 500` and then `rowcount 0, used now 500`. **Row count is the answer to the check.** The first reservation fits and changes one row; the second would exceed the limit, so the statement changes nothing and the app refuses.
 4. The real run printed `10 requests of 100 rows: 10 exported, 0 refused; rows actually exported: 1000` and `tgray=100/500`, as in the worked example. **The gap is the evidence.** 1,000 rows went out against a 500-row allowance, and the stored total understates them; a higher stored total from a late request tells the same story.
-5. **A model finding.** Title: Export allowance can be exceeded with simultaneous requests (CWE-367, time-of-check to time-of-use race). Affected request: `POST /export?rows=100` on the allowance service, version 1. Steps: start version 1, send ten simultaneous 100-row export requests as tgray with `race.py`, then read the allowance. Evidence: the two lines of `evidence-v1.txt`: ten exports succeeded, 1,000 rows went out, and the stored total says 100 of 500. Impact: any researcher can export several times the daily allowance, and the record understates what left, so a review of the allowance table would miss it. Fix: reserve the rows with one atomic conditional update (`UPDATE ... SET used = used + ? WHERE ... AND used + ? <= lim`) and refuse when the row count is 0, before writing the export file. Retest: rerun the ten simultaneous exports; expect exactly five exported, five refused and a stored total of 500.
+5. **A model finding.** Title: Export allowance can be exceeded with simultaneous requests (CWE-367, time-of-check to time-of-use race). Affected request: `POST /export?rows=100` on the allowance service, version 1. Steps: start version 1, send ten simultaneous 100-row export requests as `tgray` with `race.py`, then read the allowance. Evidence: the two lines of `evidence-v1.txt`: ten exports succeeded, 1,000 rows went out, and the stored total says 100 of 500. Impact: any researcher can export several times the daily allowance, and the record understates what left, so a review of the allowance table would miss it. Fix: reserve the rows with one atomic conditional update (`UPDATE ... SET used = used + ? WHERE ... AND used + ? <= lim`) and refuse when the row count is 0, before writing the export file. Retest: rerun the ten simultaneous exports; expect exactly five exported, five refused and a stored total of 500.
 6. **Questions about the rule, not the code.** For example: Can a researcher give allowance they've already used today, or only the unused part? Is there a smallest or largest gift? Can a gift be passed on again by the person who received it? Does a gift expire at the daily reset, or carry over?
 
 ## Sources and further reading

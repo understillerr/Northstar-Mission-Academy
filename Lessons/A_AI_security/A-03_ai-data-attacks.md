@@ -29,7 +29,7 @@ Every ticket, person, source, model file, key and score here is made up and labe
 
 ### The problem
 
-It is April 2027 at Northstar (FAKE). NorthDesk's ticket router learns from labeled tickets drawn from three sources: a help-desk export, a wiki import, and a partner feed that the FAKE account contractor7 added on April 9. Nobody reviews individual rows, and accuracy on held-out tickets is perfect, so the team assumes the data is fine. pwalsh asks avega to check that assumption, and to check the model files IT wants to download from a mirror.
+It is April 2027 at Northstar (FAKE). NorthDesk's ticket router learns from labeled tickets drawn from three sources: a help-desk export, a wiki import, and a partner feed that the FAKE account `contractor7` added on April 9. Nobody reviews individual rows, and accuracy on held-out tickets is perfect, so the team assumes the data is fine. Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) to check that assumption, and to check the model files IT wants to download from a mirror.
 
 ### Poisoning and backdoors
 
@@ -199,7 +199,7 @@ The table also shows why a weak test can miss poisoning. With a one-word trigger
 
 ### Provenance finds the source
 
-The router cannot tell you which rows are planted. Provenance can. Every row carries its source, who added it and when, which is the dataset version of the build provenance in Lesson 20.6. OWASP recommends tracking data origins and transformations; NIST notes that poisoned samples are often unlike regular ones, which sanitization methods use. `find_source.py` combines both: for each source, train on all the other sources, predict that source's rows, and count how often the rest of the data disagrees with its labels.
+The router cannot tell you which rows are planted. Provenance can. Every row carries its source, who added it and when, which is the dataset version of the build provenance in [Build and release integrity](../20_Secure_development_and_supply_chain/20-06_build-integrity.md) (Lesson 20.6). OWASP recommends tracking data origins and transformations; NIST notes that poisoned samples are often unlike regular ones, which sanitization methods use. `find_source.py` combines both: for each source, train on all the other sources, predict that source's rows, and count how often the rest of the data disagrees with its labels.
 
 **Linux**
 
@@ -265,7 +265,7 @@ retrained without partner-feed (120 rows): clean held-out 30/30, trigger probes 
 
 partner-feed stands out: the other sources disagree with 12 of its 20 labels (60 percent), all of them labeled vpn where the rest of the data says phish, and all 12 share the four-word footer. Retrained without it, the router keeps 30/30 and sends 0 of 20 probes to vpn.
 
-Read helpdesk-export's 14 percent with care: leaving out the largest source trains on only 50 rows, 12 of them planted, and that weaker model disagrees more. The planted rows show in its errors too: 10 of the 13 disagreements are phishing reports that the model trained without helpdesk-export sends to vpn, and the other 3 are vpn tickets it reads as access (measured by the course with the same router on November 20, 2026). The check finds a source that disagrees with the majority; it misses poison spread thinly across every source. `find_source.py` is a teaching tool with two shortcuts you should know before you reuse it. It always prints a "flagged source", the one with the highest share, however small that share is, so read the percentages, the direction of the disagreement and the shared phrase before you act. And if the disagreeing rows share no phrase at all, it stops with a `StopIteration` error instead of saying so. avega quarantines the whole source, not just the 12 rows, since a contributor that planted 12 rows is not trusted for the other 8, and opens a ticket about contractor7.
+Read helpdesk-export's 14 percent with care: leaving out the largest source trains on only 50 rows, 12 of them planted, and that weaker model disagrees more. The planted rows show in its errors too: 10 of the 13 disagreements are phishing reports that the model trained without helpdesk-export sends to vpn, and the other 3 are vpn tickets it reads as access (measured by the course with the same router on November 20, 2026). The check finds a source that disagrees with the majority; it misses poison spread thinly across every source. `find_source.py` is a teaching tool with two shortcuts you should know before you reuse it. It always prints a "flagged source", the one with the highest share, however small that share is, so read the percentages, the direction of the disagreement and the shared phrase before you act. And if the disagreeing rows share no phrase at all, it stops with a `StopIteration` error instead of saying so. Ana quarantines the whole source, not just the 12 rows, since a contributor that planted 12 rows is not trusted for the other 8, and opens a ticket about `contractor7`.
 
 ### Model files are part of the supply chain
 
@@ -391,23 +391,23 @@ router-v3-broken.pkl  sha256 e23253775b83...  card MISMATCH
 
 The genuine files match the card. Both tampered files fail the hash check before any scanning, which is the strongest control here. The scanners matter when there is no trusted hash, for example a first download. The naive scanner flags the mirror copy but returns "parse error, nothing flagged" for the broken one, the nullifAI failure. The strict scanner keeps what it saw before the error and treats any error as a rejection. The `pickletools` listing shows why the order matters: `GLOBAL 'builtins print'` and `REDUCE` come in the first 73 bytes, long before the stream breaks.
 
-Read the listing one line at a time. The number is the byte offset, then comes the opcode (the same word as in Lesson 26.4, here one pickle instruction) and its argument. `GLOBAL 'builtins print'` looks up a function by module and name; `STACK_GLOBAL` does the same in newer pickle versions, taking the two names from the stack. `BINUNICODE` pushes a string, `TUPLE1` wraps it as an argument list, `REDUCE` calls the function with those arguments, and `POP` throws the result away. A `GLOBAL` or `STACK_GLOBAL` followed by `REDUCE` is the pattern that runs code. `INST`, `OBJ`, `NEWOBJ`, `NEWOBJ_EX` and `BUILD` also create objects or call their methods, so `check_model.py` counts all of them.
+Read the listing one line at a time. The number is the byte offset, then comes the opcode (the same word as in [Assembly fundamentals](../26_Malware_analysis/26-04_assembly.md) (Lesson 26.4), here one pickle instruction) and its argument. `GLOBAL 'builtins print'` looks up a function by module and name; `STACK_GLOBAL` does the same in newer pickle versions, taking the two names from the stack. `BINUNICODE` pushes a string, `TUPLE1` wraps it as an argument list, `REDUCE` calls the function with those arguments, and `POP` throws the result away. A `GLOBAL` or `STACK_GLOBAL` followed by `REDUCE` is the pattern that runs code. `INST`, `OBJ`, `NEWOBJ`, `NEWOBJ_EX` and `BUILD` also create objects or call their methods, so `check_model.py` counts all of them.
 
 Know where this teaching checker is simpler than real tools. It rejects every import, but a real PyTorch checkpoint always contains `GLOBAL` and `REDUCE`, because rebuilding its tensors calls PyTorch's own functions; this checker would reject every one. Real scanners report which imported names they consider dangerous rather than rejecting all of them, and PyTorch's `torch.load` has defaulted to `weights_only=True` since PyTorch 2.6, which limits unpickling to tensors, primitive types, dictionaries and types you add to an allow-list. A trusted hash and safetensors are still the stronger route. The checker also looks up both tampered copies under the name they claim, `router-v3.pkl`, and it stops with a Python error rather than printing REJECT if a safetensors header is not valid JSON.
 
-The same discipline applies to installers. When Lesson A.5 installs the scanner it uses, torch comes from the PyTorch index in one step and everything else from PyPI in another. pip's documentation says `--extra-index-url` gives no priority between indexes and warns that an attacker can publish a same-named package on a public one. Two steps tie each package to one source.
+The same discipline applies to installers. When [Evaluating and monitoring AI systems](A-05_ai-evaluation.md) (Lesson A.5) installs the scanner it uses, torch comes from the PyTorch index in one step and everything else from PyPI in another. pip's documentation says `--extra-index-url` gives no priority between indexes and warns that an attacker can publish a same-named package on a public one. Two steps tie each package to one source.
 
 ### Check your understanding
 
 1. A colleague says the router is clean because it scored 30/30 on the held-out tickets. Explain why that number says nothing about a backdoor.
-2. A colleague treats helpdesk-export's 14 percent disagreement as a mark against jdoe's export. Explain why it isn't.
+2. A colleague treats helpdesk-export's 14 percent disagreement as a mark against Joe Doe's (`jdoe`) export. Explain why it isn't.
 3. A colleague's scanner reports "parse error" for the broken pickle and moves on. Explain why that isn't a safe result, given how pickles load.
 
 ## Extraction, inversion and privacy
 
 ### The problem
 
-The router now answers through an internal API: send a ticket, get back a confidence for each queue. dana wants the next version trained on tickets that include the requester's name and laptop tag, since "more data is better." rmorales asks what the model would reveal about those people to anyone who can query it.
+The router now answers through an internal API: send a ticket, get back a confidence for each queue. Dana (`dana`) wants the next version trained on tickets that include the requester's name and laptop tag, since "more data is better." Rosa Morales (`rmorales`) asks what the model would reveal about those people to anyone who can query it.
 
 ### What a model leaks
 
@@ -580,7 +580,7 @@ extraction: random 4-word queries, labels from the target, a copy trained on the
   300 queries: copy agrees with the target on 28/30 never-seen tickets; at 30 queries a day: 10 day(s)
 ```
 
-With identifiers in training, the name tgray alone pulls the answer to phish (0.55), and tgray's two training tickets were both phishing reports. mpatel pulls to access (0.54). A name the model never saw, u999, gets something close to the class balance. Trained without identifiers, all three names get the same answer, because the model never saw them. That is inversion on a tiny scale: the model reveals something about a person who was in its data.
+With identifiers in training, the name `tgray` alone pulls the answer to phish (0.55), and Theo Gray's (`tgray`) two training tickets were both phishing reports. Maya Patel (`mpatel`) pulls to access (0.54). A name the model never saw, u999, gets something close to the class balance. Trained without identifiers, all three names get the same answer, because the model never saw them. That is inversion on a tiny scale: the model reveals something about a person who was in its data.
 
 Extraction needed only labels. After 100 queries the copy agreed with the target on 28 of 30 new tickets. The attacker here has a generous word list taken from the training templates, so real extraction is usually harder, but the direction holds. A limit of 30 queries a day per account turns 100 queries into four days and 300 into ten, which gives monitoring time to see an account sending odd queries at a steady rate.
 
@@ -590,16 +590,16 @@ The picture collects this lesson's worked examples by where the attack enters: t
 
 ### Mitigations
 
-- Keep identifiers out of training data. Data minimization (Lesson 25.1) applied to models: the router needs a ticket's words, not its sender. That removed the inversion result and reduced membership inference.
+- Keep identifiers out of training data. Data minimization ([The data lifecycle](../25_Data_email_and_endpoint_security/25-01_data-lifecycle.md) (Lesson 25.1)) applied to models: the router needs a ticket's words, not its sender. That removed the inversion result and reduced membership inference.
 - Return less. Answer with the queue, not a full probability table, and round any score you must return.
 - Limit and watch queries. Per-account query limits and logging slow extraction and make it visible.
-- Use differential privacy for sensitive data. **Differential privacy** is a mathematical framework that adds calibrated noise during training or querying so the result changes very little whether any one person's record is included; NIST SP 800-226 describes it as quantifying the privacy loss to people whose data is in a dataset. It gives a provable bound at a cost in accuracy, needs care to apply, and is not implemented here. Pseudonymization (Lesson 14.1) is not on this list; Try it Part 4 shows why.
+- Use differential privacy for sensitive data. **Differential privacy** is a mathematical framework that adds calibrated noise during training or querying so the result changes very little whether any one person's record is included; NIST SP 800-226 describes it as quantifying the privacy loss to people whose data is in a dataset. It gives a provable bound at a cost in accuracy, needs care to apply, and is not implemented here. Pseudonymization ([What to log and why](../14_Logging_SIEM_and_security_operations/14-01_log-sources.md) (Lesson 14.1)) is not on this list; Try it Part 4 shows why.
 
 ### Check your understanding
 
 4. Rounding to one decimal brought the attack to exactly 150 here, and a colleague calls rounding a defense. Explain why you shouldn't conclude that.
 5. A developer thinks returning only labels protects the model. Explain what the extraction copy reaching 28 of 30 agreement says about that.
-6. dana wants the identifiers back in training because they make the router more accurate. Explain what you'd ask her to show first.
+6. Dana wants the identifiers back in training because they make the router more accurate. Explain what you'd ask her to show first.
 
 ## Common mistakes
 
@@ -756,7 +756,7 @@ If it differs: if `check_model.py` or `model-card-FAKE.json` is missing, rerun t
 
 Purpose: find out whether hashing identifiers with a key reduces membership inference.
 
-Do: jdoe proposes keeping identifiers in training but pseudonymizing them with a keyed hash, as in Lesson 14.1. The block replaces every identifier word with the first 8 hex characters of its HMAC and runs the membership attack on that version. Does it help?
+Do: Joe proposes keeping identifiers in training but pseudonymizing them with a keyed hash, as in [What to log and why](../14_Logging_SIEM_and_security_operations/14-01_log-sources.md) (Lesson 14.1). The block replaces every identifier word with the first 8 hex characters of its HMAC and runs the membership attack on that version. Does it help?
 
 **Linux**
 
@@ -798,9 +798,9 @@ If it differs: if `membership.py` or `privdata.py` is missing, rerun the "member
 
 **Part 5: Write the decision**
 
-Purpose: practise the reviewer's job, which is a decision with its evidence, not only a tool run.
+Purpose: practice the reviewer's job, which is a decision with its evidence, not only a tool run.
 
-Do: write a note of four to six sentences to pwalsh (FAKE) that makes three decisions and quotes the output line each one rests on. (a) May `router-v4.pkl` be loaded, and what do you ask the vendor for instead? (b) Does vendor-sync stay in training, and what did Parts 1 and 2 show? (c) Should jdoe's pseudonymized identifiers go into training, and what does the Part 4 result mean for the people whose tickets were used?
+Do: write a note of four to six sentences to Pat (FAKE) that makes three decisions and quotes the output line each one rests on. (a) May `router-v4.pkl` be loaded, and what do you ask the vendor for instead? (b) Does vendor-sync stay in training, and what did Parts 1 and 2 show? (c) Should Joe's pseudonymized identifiers go into training, and what does the Part 4 result mean for the people whose tickets were used?
 
 Expected: each decision names the control that carries it (hash on a model card, source quarantine, data minimization) and cites a line you can point to.
 

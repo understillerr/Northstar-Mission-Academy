@@ -195,7 +195,7 @@
           "exit 0",
           "0"
         ],
-        "explanation": "luksFormat succeeds quietly."
+        "explanation": "The command `luksFormat` succeeds quietly."
       },
       {
         "type": "fill",
@@ -290,7 +290,7 @@
       },
       {
         "type": "choice",
-        "prompt": "luksKillSlot fails. What do you check?",
+        "prompt": "The command `luksKillSlot` fails. What do you check?",
         "options": [
           "That you passed recovery.txt, the passphrase that remains",
           "That you passed original.txt, the passphrase being removed",

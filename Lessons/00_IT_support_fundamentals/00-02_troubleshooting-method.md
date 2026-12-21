@@ -1,6 +1,6 @@
 # Lesson 0.2: A troubleshooting method
 
-Module 0: IT support fundamentals · about 60 minutes · status: published · facts checked 2026-11-27
+Module 0: IT support fundamentals · about 60 minutes · status: reviewed · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -16,7 +16,7 @@ This lesson builds on [The help desk and the support ticket](00-01_help-desk-tic
 
 The thinking behind the first three steps (pinning down the question, reproducing the problem, listing competing explanations and testing one thing at a time) has its own lesson in Module 1, [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5). This lesson doesn't teach that reasoning again. It shows the procedure a help desk wraps around it, and you can read the two lessons in either order.
 
-As in Lesson 0.1, Northstar Research, its people, its tickets and its rules are made up. Where this lesson states a Northstar rule (for example, how long level 1 works on a ticket before escalating), it is an invented example of the kind of rule real help desks write, not a standard.
+As in [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1), Northstar Research, its people, its tickets and its rules are made up. Where this lesson states a Northstar rule (for example, how long level 1 works on a ticket before escalating), it is an invented example of the kind of rule real help desks write, not a standard.
 
 ## What you'll be able to do
 
@@ -47,7 +47,7 @@ Each step produces something you can point to:
 
 | Step | What you do | What it produces |
 |---|---|---|
-| 1 Identify | Ask questions, read any error message, find out what changed, see the problem yourself if you can | A clear issue description (the five questions from Lesson 0.1) |
+| 1 Identify | Ask questions, read any error message, find out what changed, see the problem yourself if you can | A clear issue description (the five questions from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1)) |
 | 2 Theory | List the likely causes, obvious ones first; search the knowledge base | A short list of theories, each one testable |
 | 3 Test | Check one theory at a time without changing anything else | A confirmed cause, or a theory ruled out |
 | 4 Plan and act | Decide the fix, check it is allowed and safe, then do it | The change, made once |
@@ -56,9 +56,9 @@ Each step produces something you can point to:
 
 ### Identify the problem
 
-Step 1 is where most bad troubleshooting goes wrong, because it feels like a delay. It isn't. The five questions from Lesson 0.1 (what the person was trying to do, what happened instead, the exact error, when it started, what changed since it last worked) are step 1. The older A+ series spelled out two more parts of it: gather information from the user and find out what the user changed, and ask about changes around them, in the environment or the infrastructure. A desk move, a new dock, a Windows update last night or a power cut in the building all count.
+Step 1 is where most bad troubleshooting goes wrong, because it feels like a delay. It isn't. The five questions from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1) (what the person was trying to do, what happened instead, the exact error, when it started, what changed since it last worked) are step 1. The older A+ series spelled out two more parts of it: gather information from the user and find out what the user changed, and ask about changes around them, in the environment or the infrastructure. A desk move, a new dock, a Windows update last night or a power cut in the building all count.
 
-If you can, see the problem yourself. Lesson 1.5 calls this reproducing it, and explains why a problem you have watched happen is so much easier to work on than one you have only been told about.
+If you can, see the problem yourself. *Reasoning from evidence* calls this reproducing it, and explains why a problem you have watched happen is so much easier to work on than one you have only been told about.
 
 ### A theory of probable cause, and "question the obvious"
 
@@ -66,9 +66,9 @@ A **theory of probable cause** is your best explanation of what is causing the p
 
 CompTIA's wording adds a reminder in brackets: **question the obvious**. Most help desk problems have plain causes. A cable is loose, the device is off, the wrong input is selected, the user is on the wrong Wi-Fi network. Experienced technicians check these first, not because users are careless but because these checks are fast and they are right often enough. Asking about the obvious isn't an insult; how you ask is a communication skill, and "Could you check the cable is pushed all the way in at both ends? They work loose" lands better than "Is it plugged in?"
 
-The same step tells you to research the knowledge base or the internet. The knowledge base articles from Lesson 0.1 exist so that a problem solved once is solved in minutes the next time. Search before guessing.
+The same step tells you to research the knowledge base or the internet. The knowledge base articles from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1) exist so that a problem solved once is solved in minutes the next time. Search before guessing.
 
-Write the theories down, obvious ones first. Lesson 1.5 explains why you list several (competing hypotheses) rather than chasing the first one that comes to mind.
+Write the theories down, obvious ones first. *Reasoning from evidence* explains why you list several (competing hypotheses) rather than chasing the first one that comes to mind.
 
 ### Test, plan, verify, document
 
@@ -78,7 +78,7 @@ Write the theories down, obvious ones first. Lesson 1.5 explains why you list se
 
 **Step 5, verify.** "Full system functionality" means checking everything the user needs, not only the thing that broke. Fixing the monitor but leaving the dock's network port dead is not done. Then ask whether a **preventive measure** fits: a step that stops the same problem happening again, such as adding a check to a checklist or a label to a cable.
 
-**Step 6, document.** The progress notes and resolution from Lesson 0.1. CompTIA's current wording asks for findings and **lessons learned**, not just the fix: what would make the next case like this faster.
+**Step 6, document.** The progress notes and resolution from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1). CompTIA's current wording asks for findings and **lessons learned**, not just the fix: what would make the next case like this faster.
 
 ### Worked example: the black monitor at desk 4-12
 
@@ -124,7 +124,7 @@ When a test doesn't confirm your theory, step 3 gives two choices: a new theory,
 
 Choose a new theory when you still have untested theories that level 1 can test, and time left. Escalate when the remaining theories need skills, access or tools level 1 doesn't have (opening a laptop, server access, a vendor), or when you have run out of time.
 
-Many help desks write the time limit down. A **time box** is a fixed amount of working time for a task, after which you stop and change course whatever the state. Northstar's rule (made up for this course): level 1 works an S2 or S3 ticket for up to 30 minutes of hands-on time, then escalates with notes; S1 tickets go to their level at once, as Lesson 0.1 says. A time box is not a failure line. It stops one stubborn ticket from eating the queue, and it brings in someone with more tools while the trail is fresh.
+Many help desks write the time limit down. A **time box** is a fixed amount of working time for a task, after which you stop and change course whatever the state. Northstar's rule (made up for this course): level 1 works an S2 or S3 ticket for up to 30 minutes of hands-on time, then escalates with notes; S1 tickets go to their level at once, as [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1) says. A time box is not a failure line. It stops one stubborn ticket from eating the queue, and it brings in someone with more tools while the trail is fresh.
 
 An escalation is only as good as its notes. The six steps are a ready-made escalation note: what you identified, the theories you tested and how each came out, what you didn't get to and why. Level 2 should be able to start at the next untested theory, not at step 1.
 
@@ -132,7 +132,7 @@ An escalation is only as good as its notes. The six steps are a ready-made escal
 
 ### One change at a time, and changes that need permission
 
-Testing one thing at a time is what makes a result mean something. Lesson 1.5 calls it a controlled test and explains it properly. At the help desk the rule is simple: if you change two things and the problem goes away, you don't know which one fixed it, and you can't write a useful resolution.
+Testing one thing at a time is what makes a result mean something. *Reasoning from evidence* calls it a controlled test and explains it properly. At the help desk the rule is simple: if you change two things and the problem goes away, you don't know which one fixed it, and you can't write a useful resolution.
 
 Some fixes are not yours to make alone. The older A+ series said to "always consider corporate policies, procedures, and impacts before implementing changes", and to perform backups before making changes where that applies. In practice:
 
@@ -142,7 +142,7 @@ Some fixes are not yours to make alone. The older A+ series said to "always cons
 
 ### When the method stops: possible security issues
 
-One theory changes everything. If at any point a theory is "this might be an attack" (an account signing in from somewhere it shouldn't, a program the user didn't install, files renamed with a strange extension), stop troubleshooting. Don't test that theory by poking at the machine. Lesson 0.1's rule applies: record what you saw, give the user Northstar's first steps, and hand the ticket to the security team at once. Lesson 1.5 explains why: tests such as restarting, reinstalling or deleting can destroy the evidence the security team needs.
+One theory changes everything. If at any point a theory is "this might be an attack" (an account signing in from somewhere it shouldn't, a program the user didn't install, files renamed with a strange extension), stop troubleshooting. Don't test that theory by poking at the machine. [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1)'s rule applies: record what you saw, give the user Northstar's first steps, and hand the ticket to the security team at once. *Reasoning from evidence* explains why: tests such as restarting, reinstalling or deleting can destroy the evidence the security team needs.
 
 This is the one place where the six steps deliberately stop at step 2.
 
@@ -188,7 +188,7 @@ Notice what the method did. kosei's first theory was wrong, and that was fine: i
 
 ## Try it
 
-This exercise takes about 30 minutes. It needs no lab: write your answers in a notebook or a text file, then compare them with the Try it answers at the end of the lesson. Use Northstar's rules from Lessons 0.1 and 0.2.
+This exercise takes about 30 minutes. It needs no lab: write your answers in a notebook or a text file, then compare them with the Try it answers at the end of the lesson. Use Northstar's rules from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1) and this lesson.
 
 **Part 1: Label the steps**
 
@@ -235,7 +235,7 @@ If it differs: re-read "New theory or escalate" and "When the method stops".
 
 - CompTIA's A+ Core 1 (220-1201) document lists six steps: identify the problem; establish a theory of probable cause (question the obvious, research the knowledge base); test the theory; plan and implement the fix; verify full functionality and add preventive measures; document findings, lessons learned, actions and outcomes.
 - In the 220-1200 series the method is part of CompTIA's competency standard, not a tested objective; in 220-1101 it was objective 5.1.
-- Step 1 is the five questions from Lesson 0.1 plus seeing the problem yourself; the reasoning behind steps 1 to 3 is taught in Lesson 1.5.
+- Step 1 is the five questions from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1) plus seeing the problem yourself; the reasoning behind steps 1 to 3 is taught in *Reasoning from evidence*.
 - Check obvious causes first: they are fast to test and often right.
 - A failed test leads to a new theory or an escalation; a time box stops level 1 from testing alone for too long.
 - Test one change at a time; back up before changes that could lose data, and send changes to shared systems through change control.

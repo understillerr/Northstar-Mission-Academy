@@ -24,16 +24,16 @@
           "A missing Prefetch file on the server"
         ],
         "answer": 1,
-        "explanation": "jdoe's tasklist /svc also shows it running as process 4412. Installed isn't the same as running."
+        "explanation": "Joe's (`jdoe`) tasklist /svc also shows it running as process 4412. Installed isn't the same as running."
       },
       {
         "type": "choice",
         "prompt": "The visits table shows visit 4 came from visit 3. What does that add to the proxy log?",
         "options": [
           "It shows what was typed into the login form on the lookalike page",
-          "It proves mpatel was at the keyboard when the password was sent",
+          "It proves `mpatel` was at the keyboard when the password was sent",
           "It shows the proxy recorded the POST before the GET for that page",
-          "The visits were one sequence in ws21's browser, tied to mpatel's profile"
+          "The visits were one sequence in ws21's browser, tied to `mpatel`'s profile"
         ],
         "answer": 3,
         "explanation": "It still doesn't show what was typed, who was at the keyboard, or that a password was submitted."
@@ -226,7 +226,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why did jdoe run tasklist /svc three seconds after netstat -ano?",
+        "prompt": "Why did `jdoe` run tasklist /svc three seconds after netstat -ano?",
         "options": [
           "Because netstat locks the process table",
           "Because tasklist needs netstat's output",
@@ -274,14 +274,14 @@
       {
         "type": "self",
         "prompt": "Write your finding for updater.exe on portal01.",
-        "expected": "Observation: System log event 7045 at 2026-11-03 11:40:03 UTC records service PortalUpdater installed with image path C:\\ProgramData\\PortalSync\\updater.exe, auto start, LocalSystem. Live response by jdoe on 2026-11-04: netstat -ano at 13:20:41 UTC shows PID 4412 in SYN_SENT from 10.20.40.15:51544 to 203.0.113.77:443; tasklist /svc at 13:20:44 UTC shows PID 4412 is updater.exe hosting PortalUpdater. Inference: updater.exe was running as the PortalUpdater service on November 4 and trying to reach 203.0.113.77 without an answer; it was installed three seconds after the first PortalSync run, from the same folder, as part of the same intrusion. Confidence: high that it was running and attempting that connection; medium that the same intruder installed it. Next evidence: 4688 events for updater.exe from 11:40:03 UTC on November 3; a copy of updater.exe with its full SHA-256; the PortalUpdater entry under the SYSTEM hive's Services key; EnablePrefetcher; firewall and proxy records for 203.0.113.77.",
+        "expected": "Observation: System log event 7045 at 2026-11-03 11:40:03 UTC records service PortalUpdater installed with image path C:\\ProgramData\\PortalSync\\updater.exe, auto start, LocalSystem. Live response by `jdoe` on 2026-11-04: netstat -ano at 13:20:41 UTC shows PID 4412 in SYN_SENT from 10.20.40.15:51544 to 203.0.113.77:443; tasklist /svc at 13:20:44 UTC shows PID 4412 is updater.exe hosting PortalUpdater. Inference: updater.exe was running as the PortalUpdater service on November 4 and trying to reach 203.0.113.77 without an answer; it was installed three seconds after the first PortalSync run, from the same folder, as part of the same intrusion. Confidence: high that it was running and attempting that connection; medium that the same intruder installed it. Next evidence: 4688 events for updater.exe from 11:40:03 UTC on November 3; a copy of updater.exe with its full SHA-256; the PortalUpdater entry under the SYSTEM hive's Services key; EnablePrefetcher; firewall and proxy records for 203.0.113.77.",
         "explanation": "Check that no inference (\"beaconed\", \"malicious\") slipped into an observation line."
       }
     ],
     "Part 6: Ask the event export the same questions in KQL and SPL": [
       {
         "type": "choice",
-        "prompt": "kql.sh printed \\\\PortalSync but strlen gave 48, the file's own length. What does that show?",
+        "prompt": "The script `kql.sh` printed \\\\PortalSync but strlen gave 48, the file's own length. What does that show?",
         "options": [
           "The emulator stored the value with two backslashes",
           "The CSV file had two backslashes before PortalSync",
@@ -289,7 +289,7 @@
           "Splunk dropped one of the two backslashes on indexing"
         ],
         "answer": 2,
-        "explanation": "kql.sh prints rows through jq's @tsv, which writes a backslash as \\\\. The stored value and the file both have one."
+        "explanation": "The script `kql.sh` prints rows through jq's @tsv, which writes a backslash as \\\\. The stored value and the file both have one."
       },
       {
         "type": "choice",

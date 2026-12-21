@@ -6,7 +6,7 @@
     "type": "choice",
     "prompt": "Why run the hunt against portal01's known PortalSync task?",
     "options": [
-     "It adds another finding to the hunt record for pwalsh to review",
+     "It adds another finding to the hunt record for `pwalsh` to review",
      "It tests the hunt: if the queries miss a known case, empty results mean nothing",
      "PortalSync might have changed its schedule since the incident",
      "Known tasks must be re-hunted every week under Northstar policy"
@@ -42,7 +42,7 @@
   "Telemetry and visibility gaps": [
    {
     "type": "choice",
-    "prompt": "db01 shows Sysmon on all 8 days. Why is it still only partly observable?",
+    "prompt": "The host `db01` shows Sysmon on all 8 days. Why is it still only partly observable?",
     "options": [
      "Sysmon on db01 only records network connections, not processes",
      "db01's logs arrive a day late, so the last day is always missing",
@@ -66,7 +66,7 @@
    },
    {
     "type": "choice",
-    "prompt": "portal01 showed Sysmon on all 8 days. What did hourly counts reveal?",
+    "prompt": "The host `portal01` showed Sysmon on all 8 days. What did hourly counts reveal?",
     "options": [
      "That Sysmon was reporting twice for every event",
      "That portal01 was quiet only on November 2",
@@ -94,7 +94,7 @@
     "type": "choice",
     "prompt": "The lab laptops are \"FOUND, EXPLAINED\". What would you check before closing them?",
     "options": [
-     "That jdoe is still employed and owns the laptops",
+     "That `jdoe` is still employed and owns the laptops",
      "That the laptops have Sysmon on all 8 days",
      "That the task runs the approved collect.ps1, unchanged",
      "That the change record was filed before the hunt"
@@ -138,7 +138,7 @@
      "routes traffic to srv-file1"
     ],
     "answer": 2,
-    "explanation": "The cached service account credentials on ws21 connect mpatel's workstation to Backup Operators and DC01."
+    "explanation": "The cached service account credentials on ws21 connect `mpatel`'s workstation to Backup Operators and DC01."
    },
    {
     "type": "fill",
@@ -169,7 +169,7 @@
      "Scheduled runs by SYSTEM that the hunt had missed",
      "Runs of VendorUpdaterSvc on ws09 after November 5",
      "Duplicate rows of the PortalSync task on portal01",
-     "Interactive PowerShell sessions by jdoe, started from Explorer"
+     "Interactive PowerShell sessions by `jdoe`, started from Explorer"
     ],
     "answer": 3,
     "explanation": "On db01, lab-02 and lab-03."
@@ -221,7 +221,7 @@
      "2026-11-04T14 to 2026-11-05T10"
     ],
     "answer": 1,
-    "explanation": "portal01 was being rebuilt."
+    "explanation": "The host `portal01` was being rebuilt."
    },
    {
     "type": "choice",
@@ -292,13 +292,13 @@
     "explanation": "Your list depends on your system."
    }
   ],
-  "Part 5: Write the hunt statement for pwalsh": [
+  "Part 5: Write the hunt statement for Pat": [
    {
     "type": "choice",
     "prompt": "How should the statement describe ws09?",
     "options": [
      "One open lead, with the evidence that would settle it",
-     "A confirmed compromise by tgray's account",
+     "A confirmed compromise by `tgray`'s account",
      "A clean negative, since no runs were found",
      "A host that can't test the hypothesis"
     ],
@@ -319,8 +319,8 @@
    },
    {
     "type": "self",
-    "prompt": "Write your five or six sentences for pwalsh.",
-    "expected": "We hunted for R3's behavior, a scheduled task running PowerShell every 30 minutes, on Northstar's 11 hosts from November 2 to 9, 2026. We found the known PortalSync task on portal01 and jdoe's InvSync task on lab-01 to lab-04, explained by CHG-2026-311 (still to confirm it runs the approved collect.ps1). We found nothing on ws14 and ws21, with Sysmon, the Security log and task-creation auditing on all 8 days. db01 is only partly covered because task creation isn't audited there, lt-12 sent nothing after November 5, and files02 runs Linux. One lead is open: VendorUpdaterSvc on ws09, created by tgray at 03:12 UTC on November 8 with no change record and no Sysmon since November 5; the task's XML, tgray's sign-ins and Sysmon restored will settle it. Tasks created before November 2 show up only through their runs, and only where Sysmon was running.",
+    "prompt": "Write your five or six sentences for `pwalsh`.",
+    "expected": "We hunted for R3's behavior, a scheduled task running PowerShell every 30 minutes, on Northstar's 11 hosts from November 2 to 9, 2026. We found the known PortalSync task on portal01 and `jdoe`'s InvSync task on lab-01 to lab-04, explained by CHG-2026-311 (still to confirm it runs the approved collect.ps1). We found nothing on ws14 and ws21, with Sysmon, the Security log and task-creation auditing on all 8 days. db01 is only partly covered because task creation isn't audited there, lt-12 sent nothing after November 5, and files02 runs Linux. One lead is open: VendorUpdaterSvc on ws09, created by `tgray` at 03:12 UTC on November 8 with no change record and no Sysmon since November 5; the task's XML, `tgray`'s sign-ins and Sysmon restored will settle it. Tasks created before November 2 show up only through their runs, and only where Sysmon was running.",
     "explanation": "Never say \"nothing found\" without its coverage."
    }
   ],
@@ -382,7 +382,7 @@
      "ws09",
      "host ws09"
     ],
-    "explanation": "ws09's Sysmon stopped on November 5, so its VendorUpdaterSvc task (4698, Security log) shows no runs: a visibility gap, not a negative."
+    "explanation": "`ws09`'s Sysmon stopped on November 5, so its VendorUpdaterSvc task (4698, Security log) shows no runs: a visibility gap, not a negative."
    }
   ]
  }

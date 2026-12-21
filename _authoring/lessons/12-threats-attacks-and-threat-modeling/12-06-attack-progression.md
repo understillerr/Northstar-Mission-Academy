@@ -9,7 +9,7 @@ concepts:
   - Lateral movement and exfiltration
   - DoS and DDoS
 minutes: 130
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -21,7 +21,7 @@ Around May 27, 2023, the Cl0p extortion group began exploiting a previously unkn
 
 That one campaign shows most of this lesson in miniature: an exposed service, a way to gain more access, a foothold that stayed, and data leaving the network. Other intrusions add lateral movement across an internal network, or aim at availability instead, flooding a service until nobody can use it. Previous lessons covered how attackers get a first account or a first program running. This one follows what happens next, and at each step shows what the defender sees and what stops it.
 
-This lesson explains attack techniques so you can recognize and stop them. Its hands-on parts use only your own namespace lab and supplied, made-up logs. Every lab that builds a network or plants a file runs inside private namespaces on your own machine, without `sudo`, including the traffic flood in the last part, which never leaves it. Whatever you practice later, use only your own lab or supplied data, never a system you don't own, as [Law, ethics and permission](lesson:law-and-ethics) explained; Lesson 22.1 covers authorized testing in depth.
+This lesson explains attack techniques so you can recognize and stop them. Its hands-on parts use only your own namespace lab and supplied, made-up logs. Every lab that builds a network or plants a file runs inside private namespaces on your own machine, without `sudo`, including the traffic flood in the last part, which never leaves it. Whatever you practice later, use only your own lab or supplied data, never a system you don't own, as [Law, ethics and permission](lesson:law-and-ethics) explained; [Rules of engagement and safety](lesson:rules-of-engagement) covers authorized testing in depth.
 
 ## Before you start
 
@@ -57,7 +57,7 @@ Attackers can only attack what they can reach. Every service listening on a netw
 
 An organization's **attack surface** is the set of points where an attacker could try to get in or extract data: reachable services, login pages, APIs, software, accounts and the people who use them. Shrinking it is one of the most effective things a defender can do, because a door that doesn't exist needs no lock.
 
-An **exposed service** is a network service reachable from a less-trusted network than it needs to be, most dangerously from the internet. Internet-facing services are scanned constantly, so a vulnerability in one is often exploited within days of becoming known. MOVEit's flaw was worse: it was exploited before the vendor knew about it, so no fix existed yet. ATT&CK, MITRE's public catalog of attacker behavior that Lesson 12.7 covers in depth, calls this Exploit Public-Facing Application (T1190). This lesson gives ATT&CK's name and ID for each step so you can look them up later.
+An **exposed service** is a network service reachable from a less-trusted network than it needs to be, most dangerously from the internet. Internet-facing services are scanned constantly, so a vulnerability in one is often exploited within days of becoming known. MOVEit's flaw was worse: it was exploited before the vendor knew about it, so no fix existed yet. ATT&CK, MITRE's public catalog of attacker behavior that [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks) covers in depth, calls this Exploit Public-Facing Application (T1190). This lesson gives ATT&CK's name and ID for each step so you can look them up later.
 
 A **security misconfiguration** is a setting that weakens security without being a software bug: default passwords, an admin panel bound to every address, a storage bucket readable by anyone, debug mode on in production, unneeded services enabled. CISA and the NSA's 2023 advisory on the ten most common misconfigurations they find in red and blue team assessments and in hunt and incident response work starts with default configurations of software and applications and includes improper separation of user and administrator privilege, insufficient internal network monitoring, lack of network segmentation, poor patch management and weak or misconfigured MFA methods.
 
@@ -122,7 +122,7 @@ port 9000: reachable
 
 The `Local Address` column tells the whole story before any test: `127.0.0.1:5432` accepts only connections from the server itself, and `0.0.0.0:9000` accepts them on every address the server has. The client test confirms it. If this server had a public address, the admin panel would be on the internet. The fix is one word: bind it to `127.0.0.1` and reach it through an SSH tunnel or VPN.
 
-**If it differs.** In WSL2 your output should match apart from spacing. On the Ubuntu 24.04 lab guest, AppArmor restricts unprivileged user namespaces: `unshare -r` stops at once with `unshare: write failed /proc/self/uid_map: Operation not permitted`, so nothing in the lab runs. The setuid and rate-limit labs below hit the same wall. You have two safe choices. Either work from the captured outputs in this lesson, which is enough to answer every question, or lift the restriction only until you put it back. Take a snapshot of the guest first ([Building a safe practice lab](lesson:practice-lab)). The two commands below change the system, so run them only on the lab guest, never in WSL2 or on a machine you rely on. The first lifts the restriction:
+If it differs: In WSL2 your output should match apart from spacing. On the Ubuntu 24.04 lab guest, AppArmor restricts unprivileged user namespaces: `unshare -r` stops at once with `unshare: write failed /proc/self/uid_map: Operation not permitted`, so nothing in the lab runs. The setuid and rate-limit labs below hit the same wall. You have two safe choices. Either work from the captured outputs in this lesson, which is enough to answer every question, or lift the restriction only until you put it back. Take a snapshot of the guest first ([Building a safe practice lab](lesson:practice-lab)). The two commands below change the system, so run them only on the lab guest, never in WSL2 or on a machine you rely on. The first lifts the restriction:
 
 ```
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
@@ -158,7 +158,7 @@ Defenses: patch, keep least privilege for users and services, audit setuid files
 
 ### Persistence
 
-Persistence, which you studied in [Processes, services and persistence points](lesson:windows-services), is how an attacker keeps access across reboots and credential changes: a new service, a scheduled task or cron job, a Run key, an SSH key added to `authorized_keys`, a new local admin account, a web shell. MOVEit's web shell was persistence. On Linux the usual places are cron jobs (Cron, T1053.003, under Scheduled Task/Job, T1053), systemd service units (Systemd Service, T1543.002, under Create or Modify System Process, T1543), keys added to `~/.ssh/authorized_keys` (SSH Authorized Keys, T1098.004) and commands added to shell startup files such as `~/.bashrc`, which run every time the user opens a shell (Unix Shell Configuration Modification, T1546.004). On Windows they're the services, scheduled tasks and Run keys you baselined in Lesson 7.4.
+Persistence, which you studied in [Processes, services and persistence points](lesson:windows-services), is how an attacker keeps access across reboots and credential changes: a new service, a scheduled task or cron job, a Run key, an SSH key added to `authorized_keys`, a new local admin account, a web shell. MOVEit's web shell was persistence. On Linux the usual places are cron jobs (Cron, T1053.003, under Scheduled Task/Job, T1053), systemd service units (Systemd Service, T1543.002, under Create or Modify System Process, T1543), keys added to `~/.ssh/authorized_keys` (SSH Authorized Keys, T1098.004) and commands added to shell startup files such as `~/.bashrc`, which run every time the user opens a shell (Unix Shell Configuration Modification, T1546.004). On Windows they're the services, scheduled tasks and Run keys you baselined in [Processes, services and persistence points](lesson:windows-services).
 
 Persistence and escalation share one detection approach: know what normal looks like and look for change. A baseline of setuid files, services, scheduled tasks, startup items and admin accounts, compared regularly, catches both.
 
@@ -197,7 +197,7 @@ cat suid-baseline.txt
 /usr/lib/polkit-1/polkit-agent-helper-1
 ```
 
-`find` walks the folders you name and prints the files that pass every test. `-perm -4000` keeps files whose setuid bit (octal 4000, from Lesson 3.2) is set, whatever their other bits are, and `-type f` keeps regular files only. With a minus sign every listed bit must be set; with a slash, as in `-perm /6000`, any one of them is enough, which catches setuid (4000) and setgid (2000) files in one pass. `2>/dev/null` throws away the permission-denied messages for folders your account can't read. The scan covers only the system's program folders and only reads. Many guides scan from the top instead, `find / -perm -4000 -type f 2>/dev/null`; that's read-only too, just slower. On Ubuntu 24.04 `/bin` and `/sbin` are links to folders under `/usr`, and `find` doesn't follow a link given as a starting point, so nothing is listed twice.
+`find` walks the folders you name and prints the files that pass every test. `-perm -4000` keeps files whose setuid bit (octal 4000, from [Users, groups and permissions](lesson:linux-permissions)) is set, whatever their other bits are, and `-type f` keeps regular files only. With a minus sign every listed bit must be set; with a slash, as in `-perm /6000`, any one of them is enough, which catches setuid (4000) and setgid (2000) files in one pass. `2>/dev/null` throws away the permission-denied messages for folders your account can't read. The scan covers only the system's program folders and only reads. Many guides scan from the top instead, `find / -perm -4000 -type f 2>/dev/null`; that's read-only too, just slower. On Ubuntu 24.04 `/bin` and `/sbin` are links to folders under `/usr`, and `find` doesn't follow a link given as a starting point, so nothing is listed twice.
 
 The list differs between Ubuntu releases and with what's installed, so yours may not match this one exactly. What matters is that each entry has a reason to exist. Now play the attacker in your own throwaway lab. In a private user and mount namespace, so nothing real changes, put a setuid copy of `bash` with a harmless-sounding hidden name in `/usr/local/bin`, then compare against the baseline:
 
@@ -248,7 +248,7 @@ The first machine an attacker controls is rarely the one they want. The valuable
 
 ### Lateral movement
 
-**Lateral movement** is moving from one compromised system to others inside a network, usually with stolen credentials (passwords, or NT hashes reused through pass-the-hash as in Lesson 11.7) and normal remote-administration protocols: SMB (port 445), RDP (3389), Windows Remote Management or WinRM (5985 for HTTP and 5986 for HTTPS), which runs PowerShell commands on another machine, and SSH (22). ATT&CK groups these under Remote Services (T1021). Because these are the same protocols administrators use, lateral movement hides in normal traffic. The giveaways are *who* and *how many*: a workstation that suddenly connects to many other workstations, or an account logging on to machines it never touches. The attack paths you broke in [Attacking and defending Active Directory](lesson:ad-attacks) are the routes lateral movement follows.
+**Lateral movement** is moving from one compromised system to others inside a network, usually with stolen credentials (passwords, or NT hashes reused through pass-the-hash as in [Attacking and defending Active Directory](lesson:ad-attacks)) and normal remote-administration protocols: SMB (port 445), RDP (3389), Windows Remote Management or WinRM (5985 for HTTP and 5986 for HTTPS), which runs PowerShell commands on another machine, and SSH (22). ATT&CK groups these under Remote Services (T1021). Because these are the same protocols administrators use, lateral movement hides in normal traffic. The giveaways are *who* and *how many*: a workstation that suddenly connects to many other workstations, or an account logging on to machines it never touches. The attack paths you broke in [Attacking and defending Active Directory](lesson:ad-attacks) are the routes lateral movement follows.
 
 Defenses: segmentation so workstations can't reach other workstations' admin ports, host firewalls, the administrative tier model, unique local admin passwords (Windows LAPS, which sets a different random password for each machine's local administrator account and stores it in the directory), and alerts on unusual fan-out.
 
@@ -424,7 +424,7 @@ The counters show what happened. `priority filter` is how `nft` prints priority 
 
 The rule protected the server: it never had more than a trickle of new connections to handle. But look at it from a customer's side: during the flood, a real user's connection had the same small chance of getting through as each attacking one, the accepted count out of 300. A rate limit keeps the server alive; it doesn't keep the service available. Against a real DDoS from thousands of addresses, availability comes from upstream filtering and capacity, with rate limits as the last layer. Note one teaching shortcut: this rule shares a single bucket among all senders, so real and attacking connections compete for the same tokens. Real setups usually add per-source limits as well, which stop one noisy address but do little against thousands of sources.
 
-**If it differs.** Your counters will differ: the split depends on how fast your machine starts the 300 jobs, and the two packet counts add up to 300, or slightly less if a job was ended before it could send its SYN. If `nft` isn't installed, the script reports that the `nft` command wasn't found and the final listing fails: install it as shown in Before you start, or work from the captured output above. On a small virtual machine, starting 300 jobs can take a few seconds; if bash reports that it can't fork, lower the count with `sed -i 's/seq 300/seq 100/' flood-lab.sh`, rerun, and expect the counts to add up to 100 or slightly less. On the lab guest, a permission error means the namespace restriction described after the first worked example.
+If it differs: Your counters will differ: the split depends on how fast your machine starts the 300 jobs, and the two packet counts add up to 300, or slightly less if a job was ended before it could send its SYN. If `nft` isn't installed, the script reports that the `nft` command wasn't found and the final listing fails: install it as shown in Before you start, or work from the captured output above. On a small virtual machine, starting 300 jobs can take a few seconds; if bash reports that it can't fork, lower the count with `sed -i 's/seq 300/seq 100/' flood-lab.sh`, rerun, and expect the counts to add up to 100 or slightly less. On the lab guest, a permission error means the namespace restriction described after the first worked example.
 
 ### Fingerprinting a flood
 
@@ -541,9 +541,9 @@ If `ls` reports a file missing, rerun the worked-example block that made it: the
 
 **Part 1: Close the exposed port.**
 
-*Purpose:* show that changing one bind address takes the admin panel off the network.
+Purpose: show that changing one bind address takes the admin panel off the network.
 
-*Do:* make a fixed copy of the lab, check the change, and run it. `sed 's/OLD/NEW/'` replaces the first match on each line and writes the result to a new file, leaving `web-lab.sh` untouched. In `grep -n -- '--bind'`, `-n` adds line numbers and `--` (the end-of-options marker) tells `grep` that `--bind` is the text to find, not an option.
+Do: make a fixed copy of the lab, check the change, and run it. `sed 's/OLD/NEW/'` replaces the first match on each line and writes the result to a new file, leaving `web-lab.sh` untouched. In `grep -n -- '--bind'`, `-n` adds line numbers and `--` (the end-of-options marker) tells `grep` that `--bind` is the text to find, not an option.
 
 **Linux**
 
@@ -569,15 +569,15 @@ port 5432: not reachable
 port 9000: not reachable
 ```
 
-*Expected:* both `http.server` lines now say `--bind 127.0.0.1`. Read the `Local Address` column of the `ss -tln` part and the two client lines, then write down what changed.
+Expected: both `http.server` lines now say `--bind 127.0.0.1`. Read the `Local Address` column of the `ss -tln` part and the two client lines, then write down what changed.
 
-*If it differs:* if the port 9000 line still says `0.0.0.0`, `sed` found nothing to replace: recreate `web-lab.sh` with its worked-example block and repeat. If port 9000 is still reachable, check that you ran `web-lab-fixed.sh`, not `web-lab.sh`. A permission error on the lab guest is the namespace restriction.
+If it differs: if the port 9000 line still says `0.0.0.0`, `sed` found nothing to replace: recreate `web-lab.sh` with its worked-example block and repeat. If port 9000 is still reachable, check that you ran `web-lab-fixed.sh`, not `web-lab.sh`. A permission error on the lab guest is the namespace restriction.
 
 **Part 2: Catch a planted setuid interpreter and a setgid file.**
 
-*Purpose:* practise the baseline comparison, see why `-perm -4000` misses setgid files while `-perm /6000` catches both kinds, and check owners.
+Purpose: practice the baseline comparison, see why `-perm -4000` misses setgid files while `-perm /6000` catches both kinds, and check owners.
 
-*Do:* in a throwaway namespace, as in the worked example, plant a setuid copy of `python3` and a setgid copy of the harmless `true` command, then audit. The second `find` looks only in `/usr/local/bin`, the folder you planted in.
+Do: in a throwaway namespace, as in the worked example, plant a setuid copy of `python3` and a setgid copy of the harmless `true` command, then audit. The second `find` looks only in `/usr/local/bin`, the folder you planted in.
 
 **Linux**
 
@@ -610,15 +610,15 @@ stat -c "%A %U %G %n" /usr/local/bin/pyhelper /usr/local/bin/sysstat
 -rwxr-sr-x root root /usr/local/bin/sysstat
 ```
 
-*Expected:* the baseline comparison lists one new file and the `/6000` search lists two. Compare the two `stat` lines: where is the `s` in each, and who owns them inside the namespace? Decide what you'd conclude on a real host.
+Expected: the baseline comparison lists one new file and the `/6000` search lists two. Compare the two `stat` lines: where is the `s` in each, and who owns them inside the namespace? Decide what you'd conclude on a real host.
 
-*If it differs:* if `comm` lists other files too, your system gained setuid programs since you made the baseline (a package install can do that): each one needs a reason, or rebuild the baseline with its worked-example block. If `comm` says a file isn't in sorted order, `suid-baseline.txt` didn't come from that block: rebuild it. Nothing you plant survives the command, so you can rerun this part freely.
+If it differs: if `comm` lists other files too, your system gained setuid programs since you made the baseline (a package install can do that): each one needs a reason, or rebuild the baseline with its worked-example block. If `comm` says a file isn't in sorted order, `suid-baseline.txt` didn't come from that block: rebuild it. Nothing you plant survives the command, so you can rerun this part freely.
 
 **Part 3: Review sudo rules.**
 
-*Purpose:* make the defender's call on which `sudo` rules quietly hand out root.
+Purpose: make the defender's call on which `sudo` rules quietly hand out root.
 
-*Do:* write the supplied rules, made up for a lab host, and search them for editors, pagers and interpreters. Each rule reads: who (a leading `%` means a group), on which hosts (`ALL`), as which user (`root`), and the command allowed; `NOPASSWD:` means no password prompt. This file is only text in your lab folder: nothing on your system reads it as real `sudo` configuration. In `grep -nE`, `-E` turns on extended regular expressions, where `(vim|less)` means either word.
+Do: write the supplied rules, made up for a lab host, and search them for editors, pagers and interpreters. Each rule reads: who (a leading `%` means a group), on which hosts (`ALL`), as which user (`root`), and the command allowed; `NOPASSWD:` means no password prompt. This file is only text in your lab folder: nothing on your system reads it as real `sudo` configuration. In `grep -nE`, `-E` turns on extended regular expressions, where `(vim|less)` means either word.
 
 **Linux**
 
@@ -644,15 +644,15 @@ grep -nE '/usr/bin/(vim|vi|nano|less|more|python3|perl|bash|sh) ' sudo-rules.txt
 5:backup   ALL=(root) NOPASSWD: /usr/bin/python3 /opt/backup/run.py
 ```
 
-*Expected:* `grep` flags three of the five rules. For each of the five, decide: keep, change or remove, and what you'd replace it with. Then name the log where you'd see each rule being used.
+Expected: `grep` flags three of the five rules. For each of the five, decide: keep, change or remove, and what you'd replace it with. Then name the log where you'd see each rule being used.
 
-*If it differs:* if `grep` prints nothing, the heredoc wasn't copied whole; rerun the block. The pattern needs the space after the program name, so it doesn't flag `/usr/bin/ss`.
+If it differs: if `grep` prints nothing, the heredoc wasn't copied whole; rerun the block. The pattern needs the space after the program name, so it doesn't flag `/usr/bin/ss`.
 
 **Part 4: Build the file server's timeline.**
 
-*Purpose:* turn log rows into an attack story, the way you'd brief an incident lead.
+Purpose: turn log rows into an attack story, the way you'd brief an incident lead.
 
-*Do:* print every connection the file server started. Without a `{...}` action, `awk` prints each line whose test is true; `$2=="10.20.40.30"` tests the source field.
+Do: print every connection the file server started. Without a `{...}` action, `awk` prints each line whose test is true; `$2=="10.20.40.30"` tests the source field.
 
 **Linux**
 
@@ -671,15 +671,15 @@ awk -F, '$2=="10.20.40.30"' conn.csv
 2026-11-04T03:06:40Z,10.20.40.30,203.0.113.15,443,3180
 ```
 
-*Expected:* five rows. The header isn't printed, because its second field is `src`. Put the rows in time order as a short timeline and label each one: lateral movement, C2 or exfiltration.
+Expected: five rows. The header isn't printed, because its second field is `src`. Put the rows in time order as a short timeline and label each one: lateral movement, C2 or exfiltration.
 
-*If it differs:* if nothing prints, `conn.csv` is missing or changed: recreate it with its worked-example block.
+If it differs: if nothing prints, `conn.csv` is missing or changed: recreate it with its worked-example block.
 
 **Part 5: Tell a backup from a split upload.**
 
-*Purpose:* decide, as the defender, which outbound volume is normal and which is exfiltration, and see why a per-connection size limit isn't enough.
+Purpose: decide, as the defender, which outbound volume is normal and which is exfiltration, and see why a per-connection size limit isn't enough.
 
-*Do:* write a second night's supplied connection summary and run two reports: the worked example's sum per destination, and a simple rule that flags any single connection over 1 GB (`$5 > 1000000000`). Context you'd have at work: `10.20.40.40` is `bk01`, Northstar's backup server, and `203.0.113.80` is the offsite backup service Northstar pays for, which receives about 2.1 GB from `bk01` every night at 01:00.
+Do: write a second night's supplied connection summary and run two reports: the worked example's sum per destination, and a simple rule that flags any single connection over 1 GB (`$5 > 1000000000`). Context you'd have at work: `10.20.40.40` is `bk01`, Northstar's backup server, and `203.0.113.80` is the offsite backup service Northstar pays for, which receives about 2.1 GB from `bk01` every night at 01:00.
 
 **Linux**
 
@@ -718,15 +718,15 @@ awk -F, 'NR>1 && $5 > 1000000000' conn2.csv
 2026-11-05T01:00:05Z,10.20.40.40,203.0.113.80,443,2100000000
 ```
 
-*Expected:* the first report has three lines and the second one row. Answer: (a) which line tops the first report, and is it a problem? (b) what does the 1 GB rule catch, and what does it miss? (c) what do you do next about `fs01`, and which control would have stopped it?
+Expected: the first report has three lines and the second one row. Answer: (a) which line tops the first report, and is it a problem? (b) what does the 1 GB rule catch, and what does it miss? (c) what do you do next about `fs01`, and which control would have stopped it?
 
-*If it differs:* every number here comes only from the supplied file, so different numbers mean the heredoc wasn't copied whole: rerun the block.
+If it differs: every number here comes only from the supplied file, so different numbers mean the heredoc wasn't copied whole: rerun the block.
 
 **Part 6: Raise the rate limit.**
 
-*Purpose:* read nftables counters and see the trade-off a rate limit makes. This part needs `nft` from Before you start.
+Purpose: read nftables counters and see the trade-off a rate limit makes. This part needs `nft` from Before you start.
 
-*Do:* make a copy of the rate-limit lab with a limit five times higher, check it, and run it. The `sed` command uses `|` instead of `/` to separate its parts, because the text it changes contains a `/`.
+Do: make a copy of the rate-limit lab with a limit five times higher, check it, and run it. The `sed` command uses `|` instead of `/` to separate its parts, because the text it changes contains a `/`.
 
 **Linux**
 
@@ -752,19 +752,19 @@ table inet guard {
 }
 ```
 
-*Expected:* `grep` shows the rule with `rate 100/second burst 100`, and the accept counter is at least 100, the full bucket. Compare both counters with the worked example's 21 and 279. What trade-off does that show?
+Expected: `grep` shows the rule with `rate 100/second burst 100`, and the accept counter is at least 100, the full bucket. Compare both counters with the worked example's 21 and 279. What trade-off does that show?
 
-*If it differs:* the split varies with timing, as in the worked example. If `nft` isn't installed and you can't install it, skip the run and reason from the worked example's counters and the bucket size. For a fork error or a permission error, use the worked example's If it differs note.
+If it differs: the split varies with timing, as in the worked example. If `nft` isn't installed and you can't install it, skip the run and reason from the worked example's counters and the bucket size. For a fork error or a permission error, use the worked example's If it differs note.
 
 **Part 7: Order the stages and pick the controls.**
 
-*Purpose:* match each stage of an intrusion to what would detect it and what would stop it, which is the defender's real job.
+Purpose: match each stage of an intrusion to what would detect it and what would stop it, which is the defender's real job.
 
-*Do:* without running anything, put these MOVEit-style events in attack-progression order and name each stage: (a) data copied out over HTTPS; (b) a web shell file written to the server's web folder; (c) a SQL injection request to the internet-facing file-transfer server; (d) the web shell queries the database for stored files. Then, for each event, name one log or detection that would show it and one control that would prevent or limit it.
+Do: without running anything, put these MOVEit-style events in attack-progression order and name each stage: (a) data copied out over HTTPS; (b) a web shell file written to the server's web folder; (c) a SQL injection request to the internet-facing file-transfer server; (d) the web shell queries the database for stored files. Then, for each event, name one log or detection that would show it and one control that would prevent or limit it.
 
-*Expected:* four stages in order, each with a detection and a control drawn from this lesson.
+Expected: four stages in order, each with a detection and a control drawn from this lesson.
 
-*If it differs:* compare with the answer below. Any control is fine if it acts on that stage; a control that acts on a different stage is the usual slip.
+If it differs: compare with the answer below. Any control is fine if it acts on that stage; a control that acts on a different stage is the usual slip.
 
 ## Summary
 
