@@ -235,7 +235,7 @@
    {
     "type": "self",
     "prompt": "Write the four or five sentences for pwalsh.",
-    "expected": "Says where the sensors sit (Defender's file filter and network callouts, Sysmon's process, registry and pipe sensors, no in-process hooks); separates what reached a sensor from what a rule kept (process exit, handle access, the lab pipe were seen and dropped); names one configuration change and how to test it.",
+    "expected": "Says where the sensors sit (Defender's file filter and network callouts, Sysmon's process, registry and pipe sensors, no in-process hooks); separates what reached a sensor from what a rule kept (the process exit and the lab pipe were seen and dropped); names one configuration change and how to test it.",
     "explanation": "A good note keeps \"seen by a sensor\" apart from \"kept by a rule\" and promises nothing about decryption."
    }
   ]

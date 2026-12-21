@@ -8,7 +8,7 @@ concepts:
   - NTLM and legacy dependence
   - Kerberos and dependencies
 minutes: 120
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -538,7 +538,7 @@ Do: this script imports the model, runs the AS and TGS exchanges for jlee, then 
 **Linux**
 
 ```bash
-# Write trace.py: runs the Kerberos model for a different user and service
+# Write trace.py: runs the AS and TGS exchanges for jlee, then tries to open both tickets with four keys
 cat > trace.py <<'PY'
 from kdc import KDC, ACCOUNTS, key, seal, unseal, InvalidTag
 now = 1793400000

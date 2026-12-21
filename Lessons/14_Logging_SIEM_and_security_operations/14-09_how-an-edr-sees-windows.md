@@ -1,6 +1,6 @@
 # Lesson 14.9: How an EDR sees Windows
 
-Module 14: Logging, SIEM and security operations · about 110 minutes · status: published · facts checked 2026-12-19
+Module 14: Logging, SIEM and security operations · about 110 minutes · status: reviewed · facts checked 2026-12-19
 
 ## Why this matters
 
@@ -571,7 +571,7 @@ FileInfo       40500     (another group)
 
 1. **The original loads the system call number into EAX; the hooked copy jumps away first.** The course's run printed the original as `mov r10,rcx`, `mov eax,0x26`, `test BYTE PTR ds:0x7ffe0308,0x1`, and the hooked copy as a `jmp`, followed by three `add` instructions, an `or`, a byte `objdump` marks `(bad)` and a `jg`. `0x26` is `NtOpenProcess`'s system call number on that build, which the stub passes to the kernel. After the hook's five bytes the CPU never runs what follows, so `objdump` decodes the leftover tail of the old `mov eax` instruction as whatever instructions those bytes happen to form.
 2. **`WdFilter` is in FSFilter Anti-Virus; `UCPD` and `SysmonDrv` are in FSFilter Activity Monitor.** The others are in groups this lesson didn't take ranges for. A third-party EDR's file filter usually registers as an anti-virus filter if it blocks files and as an activity monitor if it only records; check its altitude against Microsoft's list before assuming either.
-3. **Separate seeing from keeping, and name one change.** A model note: "On the lab VM, Microsoft Defender and Sysmon watch from the kernel: Defender's file filter and network callouts, and Sysmon's process, registry and pipe sensors; nothing hooks programs in memory. In our run, every action reached a sensor, but Sysmon's configuration kept only some of them: a new process and a Run-key change were logged, while a process exit, a handle to another process and a new named pipe were seen and dropped. The first change I'd make is to the configuration's ProcessAccess group, so that handles opened to LSASS are kept, as Lesson C.3 does, and to test it in the lab. Whether the agent is still looking is the second half of your question, and Lesson 14.10 answers it."
+3. **Separate seeing from keeping, and name one change.** A model note: "On the lab VM, Microsoft Defender and Sysmon watch from the kernel: Defender's file filter and network callouts, and Sysmon's process, registry and pipe sensors; nothing hooks programs in memory. In our run, every action reached a sensor, but Sysmon's configuration kept only some of them: a new process and a Run-key change were logged, while a process exit and a new named pipe were seen and dropped. The first change I'd make is to the configuration's ProcessAccess group, so that handles opened to LSASS are kept, as Lesson C.3 does, and to test it in the lab. Whether the agent is still looking is the second half of your question, and Lesson 14.10 answers it."
 
 ## Sources and further reading
 

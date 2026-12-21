@@ -1,6 +1,6 @@
 # Lesson 10.7: Privileged and conditional access
 
-Module 10: Identity and access · about 135 minutes · status: published · facts checked 2026-12-12
+Module 10: Identity and access · about 135 minutes · status: reviewed · facts checked 2026-12-12
 
 ## Why this matters
 
@@ -441,20 +441,22 @@ Do:
 ```bash
 # Work in the lab folder (~/m10lab/privileged-access)
 cd ~/m10lab/privileged-access
-# Confirm the lesson's scripts and SSH CA files exist
-ls jit.py condaccess.py sshca/ca.pub sshca/jdoe-cert.pub
+# Confirm the lesson's scripts, the sample audit log and the SSH CA files exist
+ls jit.py condaccess.py pim-audit.jsonl pimreview.py sshca/ca.pub sshca/jdoe-cert.pub
 ```
 
 ```text
 condaccess.py
 jit.py
+pim-audit.jsonl
+pimreview.py
 sshca/ca.pub
 sshca/jdoe-cert.pub
 ```
 
-Expected: the four file names, with no error.
+Expected: the six file names, with no error.
 
-If it differs: if `cd` or `ls` reports that a file or folder doesn't exist, run the three worked-example blocks again, in order, and repeat this part. They recreate everything from scratch.
+If it differs: if `cd` or `ls` reports that a file or folder doesn't exist, run the worked-example blocks again, in order, and repeat this part. They recreate everything from scratch.
 
 **Part 2: Send requests with missing signals.**
 
@@ -693,7 +695,7 @@ python3 pimreview.py | grep it-ops2
   ALERT 2026-12-06T03:02 it-ops2 changed the Global Administrator role settings: require approval: false -> true; activation maximum: 24 h -> 2 h
 ```
 
-Expected: the activation now shows 0.8 hours, deactivated, with no approver, and a fifth line for the second settings change. The first four lines are unchanged.
+Expected: the activation now shows 0.8 hours, deactivated, with no approver, and a fifth finding shows the second settings change. The four earlier findings are unchanged.
 
 If it differs: if the activation still says "still active", check that both new lines went into `pim-audit.jsonl` with `tail -2 pim-audit.jsonl`. Then answer: after the restore, is anything it-ops2 did still in effect?
 

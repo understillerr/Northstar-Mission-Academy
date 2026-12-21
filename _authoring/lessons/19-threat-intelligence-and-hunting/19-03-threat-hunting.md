@@ -10,7 +10,7 @@ concepts:
   - Negative results and alternatives
   - Hunting relationships as a graph
 minutes: 175
-status: published
+status: reviewed
 verified: 2026-12-19
 ---
 
@@ -760,7 +760,7 @@ endpoints,Command
 3,test -e /run/systemd/system || SERVICE_MODE=1 /sbin/e2scrub_all -A -r
 ```
 
-Expected: all three endpoints `FINISHED`; eight parsed cron lines, two `e2scrub_all` lines on every endpoint, ws09's `*/30` line and ws14's `15` line; and a stack of four commands, two on 1 endpoint and two on 3. Your hunt id differs. The row counts are higher than the cron lines because the artifact also lists the scripts in `/etc/cron.daily` (the image's `apt-compat` and `dpkg`) in a second table, `CronScripts`. Then open the hunt in the web console (`https://127.0.0.1:8889/`, `admin`, **Hunt Manager**, as in Lesson 16.2) and find the same rows in its Notebook tab. Write the result as this lesson does: what you hunted, where, what you found, how each finding is explained or not, and what you couldn't see. Stop the lab with `bash vrlab.sh stop` when you're done.
+Expected: all three endpoints `FINISHED`; eight parsed cron lines, two `e2scrub_all` lines on every endpoint, ws09's `*/30` line and ws14's `15` line; and a stack of four commands, two on 1 endpoint and two on 3. Your hunt id differs. The row counts are higher than the cron lines because the artifact also lists the scripts in `/etc/cron.daily` (the image's `apt-compat` and `dpkg`) in a second table, `CronScripts`, and then every one of those files once more in a third, `Uploaded`. For ws21 that is 2 cron lines, 2 scripts and 3 files: 7 rows. Then open the hunt in the web console (`https://127.0.0.1:8889/`, `admin`, **Hunt Manager**, as in Lesson 16.2) and find the same rows in its Notebook tab. Write the result as this lesson does: what you hunted, where, what you found, how each finding is explained or not, and what you couldn't see. Stop the lab with `bash vrlab.sh stop` when you're done.
 
 If it differs: `No such file or directory` for `vrlab.sh` or `api.config.yaml` means the Lesson 16.2 lab isn't there: run that part's first block. If a host shows `RUNNING` or is missing, wait 30 seconds and run the last three commands again; an endpoint that had stopped can take up to a minute and a half to reconnect after `start`. If `e2scrub_all` lines are missing, your endpoints were made from a different image: `podman inspect -f '{{.ImageName}}' ws09` shows which. Running the block again adds a second hunt with the same description; the queries read the first, which holds the same answer.
 

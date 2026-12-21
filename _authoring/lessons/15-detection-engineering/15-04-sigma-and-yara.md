@@ -8,7 +8,7 @@ concepts:
   - YARA and false matches
   - Testing a Sigma rule against positive and negative samples
 minutes: 105
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -29,7 +29,7 @@ This lesson builds on these:
 - Version control, from [Git fundamentals](lesson:git), and tests, from [Writing reliable tools](lesson:reliable-tools).
 - Precision and recall, from [Measuring a detection: precision and recall](lesson:precision-and-recall).
 - ATT&CK technique IDs, from [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks).
-- The real tools: `yara`, a Python virtual environment for sigma-cli, and sigma-cli's Splunk backend and Sysmon pipeline, installed once as shown below. Installing needs internet. Without it, read the captured outputs in this lesson instead: only Try it 3 needs the real tools.
+- The real tools: `yara`, a Python virtual environment for sigma-cli, and sigma-cli's Splunk backend and Sysmon pipeline, installed once as shown below. Installing needs internet. Without it, read the captured outputs in this lesson instead: the worked examples that run `yara` or `sigma`, and Try it Parts 3 and 4, need the real tools.
 - PyYAML, the Python module that reads YAML (`import yaml`). It comes from Ubuntu's `python3-yaml` package, which Ubuntu 24.04 installs by default. If a command here stops with `ModuleNotFoundError: No module named 'yaml'`, run the same command with `~/sigma-venv/bin/python3` in place of `python3` (sigma-cli's pySigma library installs PyYAML into that environment), or add `python3-yaml` with the `apt` line below.
 
 The next command changes the system: run it in WSL2 or the lab guest only. `apt` asks for your sudo password.

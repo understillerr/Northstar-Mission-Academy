@@ -7,7 +7,7 @@ concepts:
   - Business requirements
   - Architecture decisions and ownership
 minutes: 115
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -19,7 +19,7 @@ In May 2021, the DarkSide ransomware group encrypted Colonial Pipeline's IT syst
 
 Nobody decided that a forgotten VPN with a single password should exist. That's the point. A system that nobody owns, that no requirement asks for and that no decision record mentions doesn't get MFA, doesn't get reviewed and doesn't get turned off.
 
-This module is about designing systems that are secure on purpose and that keep working when things go wrong. It starts here, with two questions every design must answer before anyone picks a firewall or a cloud service: what does the business actually need, and who decided what, and who owns the result?
+This module is about designing systems that are secure on purpose and that keep working when things go wrong. It starts here, with two questions every design must answer before anyone picks a firewall or a cloud service: what does the business actually need, and who decided each part of the design and owns the result?
 
 ## Before you start
 

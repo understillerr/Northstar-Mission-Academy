@@ -23,7 +23,9 @@ SOURCES:
 - jq --version, git --version, python3 -V in Owner's WSL2
 - P6-S61: https://sabsa.org/sabsa-executive-summary/, https://en.wikipedia.org/wiki/Sherwood_Applied_Business_Security_Architecture, https://www.opengroup.org/togaf, https://en.wikipedia.org/wiki/The_Open_Group_Architecture_Framework, https://sparxsystems.com/enterprise_architect_user_guide/17.2/adm_documentation.html
 FOR OWNER: none (sudo apt install jq is learner setup; jq is installed in Owner's WSL)
+EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: two questions, stated as two.
+EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 10, 11, 13, 14, 15, 16, 18, 19 (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
-OWNER: yes 2026-12-10
+OWNER: yes 2026-12-21

@@ -1,6 +1,6 @@
 # Lesson 19.4: From hunt to detection
 
-Module 19: Threat intelligence and hunting · about 85 minutes · status: published · facts checked 2026-11-06
+Module 19: Threat intelligence and hunting · about 85 minutes · status: reviewed · facts checked 2026-11-06
 
 ## Why this matters
 
@@ -388,7 +388,7 @@ VendorUpdaterSvc.xml     MATCH $enc $hidden $interval $ps
 
 The rule matched PortalSync and VendorUpdaterSvc, and it didn't match InvSync, which runs every 30 minutes but neither hides its window nor encodes its command, or the browser updater. The last line shows why the strings carry `wide`: the file starts with the bytes `ff fe`, the UTF-16 little-endian byte order mark, and every character after it takes two bytes. Python's `encoding='utf-16'` writes that mark first, then each character as two bytes, low byte first. `od -An -tx1 -N8` prints the file's first 8 bytes as hex, without offsets, like the hex dumps in Lesson 2.1. In `yarascan.py`, `yara.compile` turns the rule file into a rule set, `rules.match(path)` scans one file and returns the list of rules that matched (empty if none), and the script prints the names of the strings each match found.
 
-This rule is narrower than the Sigma rule, on purpose. It needs a hidden window or an encoded command as well as the 30-minute interval, because it's meant to pick suspicious task definitions out of hundreds of legitimate ones on a collected host. That makes it easier to evade, as the Try it shows. The two rules cover different layers and fail in different ways, which is the reason to have both. One pointer for later: VirusTotal, which maintains YARA, now also develops YARA-X, which it describes as a re-incarnation of YARA; Module 26 covers it.
+This rule is narrower than the Sigma rule, on purpose. It needs a hidden window or an encoded command as well as the 30-minute interval, because it's meant to pick suspicious task definitions out of hundreds of legitimate ones on a collected host. That makes it easier to evade, as the Try it shows. The two rules cover different layers and fail in different ways, which is the reason to have both. One pointer for later: VirusTotal, which maintains YARA, now also develops YARA-X, which it describes as a re-incarnation of YARA; [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4) explains what that means for the original.
 
 ### Check your understanding
 

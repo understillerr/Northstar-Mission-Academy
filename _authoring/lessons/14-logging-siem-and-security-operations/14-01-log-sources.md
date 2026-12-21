@@ -7,7 +7,7 @@ concepts:
   - Event-source coverage
   - Retention, integrity and privacy
 minutes: 195
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -370,7 +370,7 @@ One gap to close before you rely on this file. Its process-access section is an 
 </ProcessAccess>
 ```
 
-So Sysmon records no Event ID 10 at all on this VM. Microsoft's Sysmon page warns that Event ID 10 can generate a lot of logging and should only be enabled with filters, and there is one target worth the cost: `lsass.exe`, the process that holds sign-in credentials (Lessons 14.3 and C.3 depend on it). Add one include rule to a copy of the file and load the copy, in the same Administrator window:
+So Sysmon records no Event ID 10 at all on this VM. Microsoft's Sysmon page warns that Event ID 10 can generate a lot of logging and should only be enabled with filters, and there is one target worth the cost: `lsass.exe`, the process that holds sign-in credentials (Lessons 14.3 and C.3 depend on it). Add one include rule to a copy of the file and load the copy, in an Administrator window with the published configuration still installed. The course ran this step separately, on November 26, 2026:
 
 **Windows PowerShell**
 

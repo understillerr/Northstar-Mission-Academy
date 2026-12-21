@@ -105,7 +105,7 @@
         "type": "choice",
         "prompt": "ls reports a file doesn't exist. What do you do?",
         "options": [
-          "Run the three worked-example blocks again, in order",
+          "Run the worked-example blocks again, in order",
           "Install the missing file with apt from Ubuntu",
           "Run ls with sudo so it can see every file",
           "Skip to Part 2, which recreates the files"
@@ -116,7 +116,7 @@
       {
         "type": "self",
         "prompt": "Run Part 1. What does ls print?",
-        "expected": "The four file names, with no error.",
+        "expected": "The six file names, with no error.",
         "explanation": "Any error means a worked example wasn't run, or was run in another folder."
       }
     ],

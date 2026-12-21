@@ -1,6 +1,6 @@
 # Lesson 15.4: Writing rules: Sigma and YARA
 
-Module 15: Detection engineering · about 105 minutes · status: published · facts checked 2026-11-05
+Module 15: Detection engineering · about 105 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -17,7 +17,7 @@ This lesson builds on these:
 - Version control, from [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7), and tests, from [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6).
 - Precision and recall, from [Measuring a detection: precision and recall](15-03_precision-and-recall.md) (Lesson 15.3).
 - ATT&CK technique IDs, from [Attack frameworks: kill chain and ATT&CK](../12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.md) (Lesson 12.7).
-- The real tools: `yara`, a Python virtual environment for sigma-cli, and sigma-cli's Splunk backend and Sysmon pipeline, installed once as shown below. Installing needs internet. Without it, read the captured outputs in this lesson instead: only Try it 3 needs the real tools.
+- The real tools: `yara`, a Python virtual environment for sigma-cli, and sigma-cli's Splunk backend and Sysmon pipeline, installed once as shown below. Installing needs internet. Without it, read the captured outputs in this lesson instead: the worked examples that run `yara` or `sigma`, and Try it Parts 3 and 4, need the real tools.
 - PyYAML, the Python module that reads YAML (`import yaml`). It comes from Ubuntu's `python3-yaml` package, which Ubuntu 24.04 installs by default. If a command here stops with `ModuleNotFoundError: No module named 'yaml'`, run the same command with `~/sigma-venv/bin/python3` in place of `python3` (sigma-cli's pySigma library installs PyYAML into that environment), or add `python3-yaml` with the `apt` line below.
 
 The next command changes the system: run it in WSL2 or the lab guest only. `apt` asks for your sudo password.

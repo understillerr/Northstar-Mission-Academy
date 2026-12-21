@@ -478,7 +478,7 @@ The rule runs `auditpol` and passes if its output contains `Success`. Don't conf
 
 ### Worked example: a 26% score, and one check fixed
 
-The Wazuh server's API answers the same questions as the dashboard's Configuration Assessment page. The prebuilt VM ships with the API account `wazuh` (password `wazuh`), public like its other passwords, so this works only on the host-only network.
+The Wazuh server's API answers the same questions as the dashboard's Configuration Assessment page. The prebuilt VM ships with the API account `wazuh` (password `wazuh`), public like its other passwords, so this works only on the host-only network. In the block, `003` and `005` are the course's WSL2 and Windows agents. Yours probably have other numbers: list them on the VM with `sudo /var/ossec/bin/agent_control -l`, as in Lesson 14.3, and put your two IDs in the `for` list.
 
 **Linux**
 
@@ -900,7 +900,7 @@ If it differs: if every line stops at 100300, the decoder isn't loaded; run the 
 
 Purpose: read failed checks as a list of decisions, not a score.
 
-Do: print the Windows agent's failed checks whose titles mention firewall logging of dropped packets.
+Do: print the Windows agent's failed checks whose titles mention firewall logging of dropped packets. Replace `005` in the address with your own Windows agent's ID, as in the worked example.
 
 **Linux**
 
@@ -915,7 +915,7 @@ jq -r '.data.affected_items[] | select(.title | test("Log dropped packets")) | "
 
 Expected: three checks, one each for the Domain, Private and Public firewall profiles. Write two sentences: what passing them would have added to the last row of the lesson's test table, and what it would cost.
 
-If it differs: an empty list with a token error means the API password isn't the prebuilt VM's default; use yours.
+If it differs: an empty list with a token error means the API password isn't the prebuilt VM's default; use yours. An empty list with no token error usually means the wrong agent ID.
 
 **Part 3: Behind a misleading signature.**
 

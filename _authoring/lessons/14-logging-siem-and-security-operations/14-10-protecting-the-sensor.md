@@ -13,7 +13,7 @@ concepts:
   - AMSI, early launch and protected processes
   - What tampering looks like and how to alert on it
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-12-05
 ---
 
@@ -35,7 +35,7 @@ pwalsh's question from Lesson 14.9 had a second half: how do we know the agent i
 - Recall from [Boot and hardware trust](lesson:boot-trust): the boot chain, Secure Boot and measured boot.
 - Recall from [Wazuh in depth: detection](lesson:wazuh-depth): writing rules that turn Windows events from the agent into alerts.
 
-The worked examples run in an Administrator PowerShell on the Windows 11 lab VM, with Sysmon installed as Lesson 7.5 shows, the network cable disconnected, and a snapshot taken first. Concept 3 tries to switch off real-time protection while tamper protection is on: the attempt is blocked, which is the point. Don't run it on a machine where tamper protection is off; revert the snapshot at the end either way. The course's run was on December 5, 2026, the same run as Lesson 14.9: Win11-Eval (Windows 11 Pro build 26300, 1 vCPU), Microsoft Defender Antivirus platform 4.18.26100.4 with tamper protection on, Sysmon 15.22, as `NSLAB\Administrator` at high integrity through VirtualBox's guest control; times are the VM's clock. Try it runs in WSL2 on events exported from that run.
+The worked examples run in an Administrator PowerShell on the Windows 11 lab VM, with Sysmon installed as Lesson 7.5 shows, the network cable disconnected, and a snapshot taken first. Concept 3 tries to switch off real-time protection while tamper protection is on: the attempt is blocked, which is the point. Don't run it on a machine where tamper protection is off; revert the snapshot at the end either way. The course's run was on December 5, 2026, the same run as Lesson 14.9: Win11-Eval (Windows 11 Pro build 26300, 1 vCPU), Microsoft Defender Antivirus platform 4.18.26100.4 with tamper protection on, Sysmon 15.22, as `NSLAB\Administrator` at high integrity through VirtualBox's guest control; times are the VM's clock, which is 8 hours behind UTC. Try it runs in WSL2 on events exported from that run, with their times in UTC, so `08:43:02` here is `16:43:02Z` there.
 
 ## What you'll be able to do
 
@@ -292,7 +292,7 @@ SecurityServicesRunning           : {0}
 
 `Set-MpPreference` returned no error, exactly as Microsoft's tamper protection page warns: the attempt "appeared to succeed". The setting still read `False` and real-time protection was still on, and Defender wrote 5013, "Tamper Protection Blocked a change", in the same second. The exported event names the value it protected, `HKLM\SOFTWARE\Microsoft\Windows Defender\Real-Time Protection\DisableRealtimeMonitoring`. The 5007 beside it isn't the attempt: in the export it records `SpyNet\LastMAPSFailureTimeString`, the time Defender last failed to reach its cloud service, which changes every few seconds on a VM with no network. Most 5007 events are like that, so a rule on 5007 alone would bury the analyst; a rule on the value it names doesn't.
 
-Sysmon wrote event 16 for the reload, although the configuration was identical: it records the change, not whether the change was harmful, so the alert needs a change record to compare with. The blocklist value is 1, virtualization-based security and memory integrity are off on this VM (`0`), and Code Integrity's newest 3099 shows a policy being applied; your policy name and time will differ.
+Sysmon wrote event 16 for the reload, although the configuration was identical: it records the change, not whether the change was harmful, so the alert needs a change record to compare with. The blocklist value is 1, virtualization-based security and memory integrity are off on this VM (`0`), and Code Integrity's newest 3099 shows a policy being applied; your policy name and time will differ. In this capture that line comes from the VM's start, a few minutes before the block, yet it's stamped about an hour later than the other events. The likely reason is the VM's clock: VirtualBox hands Windows the host PC's local time, the host's time zone is an hour ahead of the VM's, and Windows wrote the event before it corrected its clock. Check the clock before you trust the order of events around a restart.
 
 ### Alerting on tampering
 

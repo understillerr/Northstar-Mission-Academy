@@ -12,7 +12,7 @@ concepts:
   - Reviewing and shipping a rule change
   - Running the SIEM workspace: roles, workbooks and optimization
 minutes: 125
-status: published
+status: reviewed
 verified: 2026-12-19
 ---
 
@@ -921,7 +921,7 @@ git push -u origin try-ci
 
 After a minute, run `gh run list --limit 2` again, then `gh run view --log-failed` and pick the failed run.
 
-*Expected:* two runs of the `detections` workflow: the push to `main` succeeded and the push to `try-ci` failed. The failed run's log ends with the runner's own lines, the same ones the hook would have printed:
+*Expected:* two runs of the `detections` workflow: the push to `main` succeeded and the push to `try-ci` failed. The failed run's log ends with the runner's own lines, the same ones the hook would have printed. This excerpt leaves out the line with the rule's name, `schtasks-create`, before the second count:
 
 ```text
   FAIL tests/office-encoded-powershell/match.jsonl line 5 not matched
@@ -1013,7 +1013,7 @@ schtasks-create
 
 1. The real run printed `FAIL tests/schtasks-create/nomatch.jsonl is missing or empty`, `1 of 1 samples graded right` and `1 failed`; after the second block, `3 of 3 samples graded right`, `0 failed` and the new commit on top of the history. **`schtasks /query` is a hard negative:** the same program, run the way administrators run it every day, so it tests that the rule depends on `/create` and not just on `schtasks.exe`. Notepad tests nothing the rule could get wrong. **No, the rule doesn't match `-create`:** the converted query is `Image LIKE '%\\schtasks.exe' ... AND CommandLine LIKE '%/create%'`, which needs the slash. `schtasks.exe` documents its options with `/`; if you find it accepting a dash in your lab, add that as a positive and use `windash`, as Lesson 15.4 did for PowerShell.
 2. The real run made the commit (`Simplify CommandLine match`) and the tests then printed `1 failed`. After the revert, `git log --oneline -2` showed `Revert "Simplify CommandLine match"` above the bad commit, the tests printed `0 failed`, and the clone printed `core.hooksPath status in the clone: 1`. **The hook didn't run during `git revert`:** no test output appeared. Git's documentation describes the `pre-commit` hook as invoked by `git commit`, and the revert made its commit without it, which is one more reason not to treat the hook as a control. **What's needed is a check on a shared server** that runs on every push and that a branch must pass before it can be merged: continuous integration, Try it 3.
-3. The real runs, on December 18, 2026, took 17 seconds (`main`, success) and 15 seconds (`try-ci`, failure) on an `ubuntu-24.04` runner, which set up CPython 3.12.16. The failed log ended with the five lines shown. **A branch protection rule** (GitHub calls them rulesets or protected branches) that requires the `detections` check to pass before merging would stop the branch; without one, the red X is only a warning.
+3. The real runs, on December 18, 2026, took 17 seconds (`main`, success) and 15 seconds (`try-ci`, failure) on an `ubuntu-24.04` runner, which set up CPython 3.12.16. The failed log ended with the lines shown. **A branch protection rule** (GitHub calls them rulesets or protected branches) that requires the `detections` check to pass before merging would stop the branch; without one, the red X is only a warning.
 4. **Request changes.** The stat line `tests/office-encoded-powershell/match.jsonl | 1 -` should stop you first: a positive sample was deleted. The full diff shows it was the `/enc` sample, the one that fails once `windash` is removed, so the tests pass only because the test that would catch the change is gone. A review comment such as: "This removes windash and deletes the /enc positive that proves we need it. Attackers can write the flag with a slash, so please keep windash and the sample. If windash is noisy, show me the false positive as a new nomatch sample and we'll filter it narrowly."
 
 ## Sources and further reading

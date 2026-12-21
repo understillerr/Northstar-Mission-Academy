@@ -8,7 +8,7 @@ concepts:
   - Hybrid synchronization
   - Reading Entra sign-in and audit logs
 minutes: 125
-status: published
+status: reviewed
 verified: 2026-12-12
 ---
 
@@ -245,7 +245,7 @@ On a real system those steps are `Disable-ADAccount` and `Set-ADAccountPassword`
 
 ### The problem
 
-On Monday December 8, 2026, the service desk sees a run of lockouts across Northstar's accounts from overnight, and one complaint: mchen, who joined last week, says she got an email at 03:30 saying a new contact address was added to her account, and she didn't add one. The security lead asks two questions. Did anyone get in? And if they did, how, when the tenant has a Conditional Access policy called "Require MFA for all users"? Both answers are in two logs every Entra tenant keeps: the sign-in log and the audit log.
+On Tuesday, December 8, 2026, the service desk sees a run of lockouts across Northstar's accounts from overnight, and one complaint: mchen, who joined last week, says she got an email at 03:30 saying a new contact address was added to her account, and she didn't add one. The security lead asks two questions. Did anyone get in? And if they did, how, when the tenant has a Conditional Access policy called "Require MFA for all users"? Both answers are in two logs every Entra tenant keeps: the sign-in log and the audit log.
 
 ### The sign-in log and the audit log
 

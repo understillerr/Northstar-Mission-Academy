@@ -1,6 +1,6 @@
 # Lesson 11.3: Kerberos and NTLM
 
-Module 11: Enterprise directories · about 120 minutes · status: published · facts checked 2026-10-30
+Module 11: Enterprise directories · about 120 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -526,7 +526,7 @@ Do: this script imports the model, runs the AS and TGS exchanges for jlee, then 
 **Linux**
 
 ```bash
-# Write trace.py: runs the Kerberos model for a different user and service
+# Write trace.py: runs the AS and TGS exchanges for jlee, then tries to open both tickets with four keys
 cat > trace.py <<'PY'
 from kdc import KDC, ACCOUNTS, key, seal, unseal, InvalidTag
 now = 1793400000

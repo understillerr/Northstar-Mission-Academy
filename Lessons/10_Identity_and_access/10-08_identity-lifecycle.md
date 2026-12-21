@@ -1,6 +1,6 @@
 # Lesson 10.8: Identity lifecycle and workload identities
 
-Module 10: Identity and access · about 110 minutes · status: published · facts checked 2026-10-30
+Module 10: Identity and access · about 110 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -421,13 +421,15 @@ svc-report report-reader  granted=400d ago last_used=200d ago -> REVIEW: unused 
 - **Purpose:** issue a workload credential that expires on its own, the short-lived pattern from the second concept section, with the SSH certificates from [Privileged and conditional access](10-07_privileged-access.md) (Lesson 10.7).
 - **Do:** run the block. It makes its own folder, `sshca`, inside the lab folder, so it needs no earlier files. It creates a lab certificate authority key `ca` and a key for the backup job, both with no passphrase because they're throwaway lab keys, signs the job's public key into a certificate for the principal `backup` valid for ten minutes (`-V +10m`), and prints only the validity line. Then answer: how long is it valid, and what has to happen for the job to work again tomorrow?
 - **Expected:** one line starting `Valid: from`, with a start one to two minutes before you ran it (`ssh-keygen` backdates the start a little, to allow for clocks that differ) and an end ten minutes after you ran it, in your own time zone. The sample below was made with the clock in UTC.
-- **If it differs:** if `ssh-keygen` asks whether to overwrite `ca` or `backup`, you ran this part before; answer `y` to make fresh lab keys. An error about the validity interval means a typo in `+10m`.
+- **If it differs:** if `ssh-keygen` asks whether to overwrite a file, the `rm` line at the top of the block didn't run: answer `n`, then run the whole block again. An error about the validity interval means a typo in `+10m`.
 
 **Linux**
 
 ```bash
 # Make the lab folder and move into it
 mkdir -p ~/m10lab/identity-lifecycle/sshca && cd ~/m10lab/identity-lifecycle/sshca
+# Remove keys and the certificate from an earlier run (-f: no error if missing)
+rm -f ca ca.pub backup backup.pub backup-cert.pub
 # Make the SSH CA's key pair (no passphrase, lab only)
 ssh-keygen -q -t ed25519 -N '' -C 'lab-ca' -f ca
 # Make the backup job's key pair

@@ -425,15 +425,15 @@
       },
       {
         "type": "choice",
-        "prompt": "ssh-keygen asks whether to overwrite ca. What do you do?",
+        "prompt": "Why does the block start by removing ca, backup and the certificate?",
         "options": [
-          "Answer y to make fresh lab keys",
-          "Answer n and rename the folder",
-          "Delete sshca and give up",
-          "Fix the typo in +10m"
+          "So a second run makes fresh lab keys without stopping to ask",
+          "So the old certificate is revoked on every server",
+          "So the certificate lasts longer than ten minutes",
+          "So ssh-keygen can sign without a CA key"
         ],
         "answer": 0,
-        "explanation": "You ran this part before."
+        "explanation": "ssh-keygen asks before it overwrites a key file. Removing the lab files first avoids the question."
       }
     ]
   }

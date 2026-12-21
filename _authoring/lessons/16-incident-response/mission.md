@@ -8,7 +8,7 @@ You have one day of five logs: DHCP leases, the web proxy, identity provider sig
 
 The traps are the ones this module taught you to look for. One source writes local time, not UTC. One internal address belonged to two machines during the day. One source has a gap. And some claims sound plausible but simply aren't in any log: the absence of evidence isn't evidence of anything.
 
-Your day is generated from a seed you choose. It's a few CSV files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
+Your day is generated from a seed you choose. It retells the incident from this module's lessons, but it's a separate practice case: the alert time, the addresses, the row counts and some of the events differ from Lessons 16.2 and 16.4, so work only from the logs in your folder and the times in this Briefing. It's a few CSV files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
 
 Plan for two to three hours for Part 1.
 

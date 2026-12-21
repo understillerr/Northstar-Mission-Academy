@@ -692,7 +692,7 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 
 **Trusting the server's clock.** It fell 7 minutes behind in under an hour. Past 5 minutes, Kerberos sign-ins fail.
 
-**Expecting one event per sign-in.** One console sign-in gave one 4768, six 4769 and a dozen type 3 logons on the domain controller. Count them on your run before you write a detection threshold.
+**Expecting one event per sign-in.** One console sign-in gave one 4768, six 4769 and nineteen type 3 logons on the domain controller. Count them on your run before you write a detection threshold.
 
 **Reading `DC01$` as "the DC signed in".** In a 4769 it names the account that runs the requested service.
 

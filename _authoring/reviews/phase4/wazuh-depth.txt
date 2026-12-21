@@ -27,6 +27,8 @@ PHASE-F FIXES 2026-12-19: new diagram 14-07-line-to-alert.svg in Decoders and ru
 PHASE-F SIGN-OFF 2026-12-19: Owner's yes for Modules 14, 16, 17, 18 and 20 (decision card in the Phase F thread); status reviewed until a release ships it (was published).
 EDITORIAL REVIEW WAVE 0 FIXES 2026-12-21: nmap install step added (no earlier lesson installs it); key login reference corrected to Mission 5.
 EDITORIAL REVIEW WAVE 0 SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 5, 6, 14, 18, 21, 26, 27 and B (decision card in the editorial review thread); status reviewed until a release ships it (was published).
+EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: agent IDs 003 and 005 marked as the course's, with how to list your own.
+EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 10, 11, 13, 14, 15, 16, 18, 19 (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
 OWNER: yes 2026-12-21

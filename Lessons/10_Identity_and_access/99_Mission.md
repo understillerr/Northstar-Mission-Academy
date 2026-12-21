@@ -35,7 +35,16 @@ Work in your WSL2 Ubuntu terminal from Module 1, or in your lab guest. You need 
 mkdir -p ~/mission-10 && cd ~/mission-10
 ```
 
-Next, save the script below as `~/mission-10/mission10.py`. In the terminal, type `cat > mission10.py <<'PY'` and press Enter, paste the whole script, then type `PY` on a line of its own and press Enter. Any text editor works too. Read the script before you run it: it's the only code you're given.
+Next, save the script below as `~/mission-10/mission10.py`. Any text editor works. To do it in the terminal, run this command, paste the whole script, then type `PY` on a line of its own and press Enter:
+
+**Linux**
+
+```bash
+# Start writing mission10.py: everything you paste next goes into the file, until a line that says only PY
+cat > mission10.py <<'PY'
+```
+
+Read the script before you run it: it's the only code you're given.
 
 **Linux**
 

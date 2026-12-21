@@ -8,7 +8,7 @@ concepts:
   - Running a SIEM in the lab
   - Identity threat detection
 minutes: 355
-status: published
+status: reviewed
 verified: 2026-11-14
 ---
 
@@ -87,7 +87,7 @@ EOF
 # Write ndr.jsonl: what the network (NDR) sensor saw (sample data)
 cat > ndr.jsonl <<'EOF'
 {"time": "2026-11-05T09:15:40Z", "sensor": "ndr", "step": 4, "host": "10.20.30.71", "user": null, "what": "TLS to 198.51.100.77:443, SNI cdn-update.example, first time seen"}
-{"time": "2026-11-05T09:20:41Z", "sensor": "ndr", "step": 5, "host": "10.20.30.71", "user": null, "what": "connections to 198.51.100.77 every 300 s (7 so far)"}
+{"time": "2026-11-05T09:45:41Z", "sensor": "ndr", "step": 5, "host": "10.20.30.71", "user": null, "what": "connections to 198.51.100.77 every 300 s (7 so far)"}
 {"time": "2026-11-05T09:52:30Z", "sensor": "ndr", "step": 6, "host": "10.20.30.71", "user": null, "what": "1.9 GB uploaded to 198.51.100.77"}
 EOF
 # For each sensor's file, print which intrusion steps it sees
@@ -105,7 +105,7 @@ ndr       sees steps 4,5,6
 09:15:03  EDR  ws07  outlook.exe started powershell.exe -enc ...
 09:15:40  EDR  ws07  powershell.exe connected to 198.51.100.77:443
 09:15:40  NDR  10.20.30.71  TLS to 198.51.100.77:443, SNI cdn-update.example, first time seen
-09:20:41  NDR  10.20.30.71  connections to 198.51.100.77 every 300 s (7 so far)
+09:45:41  NDR  10.20.30.71  connections to 198.51.100.77 every 300 s (7 so far)
 09:52:10  EDR  ws07  rclone.exe read 412 files from \\fs01\arctic
 09:52:30  NDR  10.20.30.71  1.9 GB uploaded to 198.51.100.77
 ```
@@ -194,7 +194,7 @@ jq -s -r 'group_by(.level >= 10)[] | "\(if .[0].level >= 10 then "level 10 and a
 09:14:09  level  5  100100  dc01  Failed sign-ins
 09:15:03  level 10  100110  ws07  Office app started PowerShell
 09:15:40  level  3  100140  10.20.30.71  TLS to a destination seen for the first time
-09:20:41  level  8  100120  10.20.30.71  Regular connections to one address
+09:45:41  level  8  100120  10.20.30.71  Regular connections to one address
 09:52:30  level 12  100130  10.20.30.71  Large upload to an outside address
 below level 10: 3
 level 10 and above: 2

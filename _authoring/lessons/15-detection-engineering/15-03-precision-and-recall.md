@@ -6,7 +6,7 @@ uses: []
 concepts:
   - Precision and recall
 minutes: 90
-status: published
+status: reviewed
 verified: 2026-11-05
 ---
 
@@ -250,7 +250,7 @@ cd ~/m15lab/precision
 awk -F, 'NR == 1 {print; next} {print $1 "," $2 * 10 "," $3}' windows.csv > windows-10x.csv && python3 measure.py windows-10x.csv 30 5 8 12
 ```
 
-What the awk program does, piece by piece. `-F,` tells awk the fields on each line are separated by commas, so `$1`, `$2` and `$3` are the failures, benign and attack columns. `NR` is the number of the line awk is reading, so `NR == 1 {print; next}` prints the header line unchanged and `next` skips straight to the following line. Every other line reaches `{print $1 "," $2 * 10 "," $3}`, which prints the failures, a comma, the benign count times ten, a comma and the attack count: awk joins items written side by side into one piece of text, and does the multiplication first. `>` saves the result in windows-10x.csv, and `&&` runs measure.py only if awk succeeded. On Ubuntu 24.04, `awk` is GNU Awk in WSL2 and on the server image, which install both, and mawk on the desktop image, which installs only mawk; both print the same file for this program (checked with mawk 1.3.4 and GNU Awk 5.2.1).
+What the awk program does, piece by piece. `-F,` tells awk the fields on each line are separated by commas, so `$1`, `$2` and `$3` are the failures, benign and attack columns. `NR` is the number of the line awk is reading, so `NR == 1 {print; next}` prints the header line unchanged and `next` skips straight to the following line. Every other line reaches `{print $1 "," $2 * 10 "," $3}`, which prints the failures, a comma, the benign count times ten, a comma and the attack count: awk joins items written side by side into one piece of text, and does the multiplication first. `>` saves the result in windows-10x.csv, and `&&` runs measure.py only if awk succeeded. On Ubuntu 24.04, which program answers to `awk` depends on the image. WSL2 and the server image install both GNU Awk and mawk, and `awk` runs GNU Awk. The desktop image installs only mawk. Both print the same file for this program (checked with mawk 1.3.4 and GNU Awk 5.2.1).
 
 Expected: three rows. TP, FN and recall match the worked example at thresholds 5, 8 and 12; FP, TN and false alerts per day are ten times bigger. Then answer: what happens to precision and to false alerts per day?
 

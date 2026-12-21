@@ -23,6 +23,8 @@ SOURCES:
 - GitHub Actions runs 50249181671 and 50249376348 in the private scratch repository
 FOR OWNER:
 - Try it Part 3's gh auth login (browser sign-in) and gh repo create were not run as a learner: the scratch repository was made through the GitHub API with the Owner's permission, and the same workflow, pins and runner were then run for real. Delete the scratch repository northstar-detections-scratch when you're done with it.
+EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: Part 3 log excerpt says it leaves out the rule-name line.
+EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 10, 11, 13, 14, 15, 16, 18, 19 (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-18
+OWNER: yes 2026-12-21

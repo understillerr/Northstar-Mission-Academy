@@ -12,7 +12,7 @@ This is a new, seed-generated training case. Every record is made up: the report
 - Allow 60 to 90 minutes. Work in WSL2 Ubuntu 24.04 or a Linux VM with Python 3.10 or later; only the standard library is needed. Nothing here needs `sudo`, changes your system or uses the network, so no snapshot is needed.
 - Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3 (seeds 1 to 42 and 124), and first written on Kali 2026.2 with Python 3.13.12. The generator uses Python's seeded random module, so the same seed produces the same case on the same Python version.
 
-The complete setup and checker script is printed here, byte-identical to the tested file. Make the folder with `mkdir -p ~/m19lab/mission`, save the script there as `mission19.py`, and read it before you run it. It's a transparent practice grader, not an anti-cheating system: the hidden second week used to test your detection is generated from the seed, so reading `build` before your attempt defeats the exercise.
+The complete setup and checker script is printed here, byte-identical to the tested file. Make the folder with `mkdir -p ~/m19lab/mission`, and save the script there as `mission19.py`. Before you run it, read `make`, `check` and `main`, so you know what it writes and what it checks. Leave `build` and `expected` until after your attempt: they hold the answers, including the hidden second week used to test your detection. Nothing stops you from looking; this is practice, not an exam.
 
 ```python
 #!/usr/bin/env python3

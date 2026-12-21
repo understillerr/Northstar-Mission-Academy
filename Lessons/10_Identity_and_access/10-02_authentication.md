@@ -1,6 +1,6 @@
 # Lesson 10.2: Passwords, MFA and passkeys
 
-Module 10: Identity and access · about 115 minutes · status: published · facts checked 2026-10-30
+Module 10: Identity and access · about 115 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -15,7 +15,7 @@ This lesson walks that progression: why passwords fail and how to make them fail
 This lesson builds on these:
 
 - Slow, salted password hashing (scrypt, Argon2id) for storing passwords, and why fast hashes fall to offline guessing, from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3). This lesson is about authenticating, not storing; it recaps that storage, it doesn't re-teach it.
-- Public and private keys, signing with the private key and verifying with the public key, and HMAC, also from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3). Passkeys and TOTP use exactly these.
+- Public and private keys, signing with the private key and verifying with the public key, also from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3), and HMAC, from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1). Passkeys and TOTP use exactly these.
 - Secure random values from a CSPRNG, same lesson. Challenges and secrets depend on it.
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). Every block runs as an ordinary user. The one exception is an optional install of `oathtool` with sudo, for WSL2 or the lab guest only; if you can't install it, compare against the captured output shown instead. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, OpenSSL 3.0.13) in November 2026; the block in "Biometrics" was run the same way on December 10, 2026.
 
@@ -96,7 +96,7 @@ A password is a *something you know* factor, and despite everything it's still t
 
 ### Worked example: a TOTP second factor
 
-The most common "something you have" factor is a **time-based one-time password (TOTP)**: the six-digit code an authenticator app shows, changing every 30 seconds, defined in RFC 6238. It builds directly on HMAC from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3). At enrollment the server and the app share a secret. To produce a code, both compute an HMAC of the current 30-second time counter under that secret, then truncate it to six digits. Because both sides hold the secret and the same clock, they compute the same code without sending it.
+The most common "something you have" factor is a **time-based one-time password (TOTP)**: the six-digit code an authenticator app shows, changing every 30 seconds, defined in RFC 6238. It builds directly on HMAC from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1). At enrollment the server and the app share a secret. To produce a code, both compute an HMAC of the current 30-second time counter under that secret, then truncate it to six digits. Because both sides hold the secret and the same clock, they compute the same code without sending it.
 
 Here it is, built from the standard library, checked against the test vector published in RFC 6238. This block makes the lesson folder and creates the script as `totp.py`:
 
