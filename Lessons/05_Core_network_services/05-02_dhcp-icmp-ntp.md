@@ -1,6 +1,6 @@
 # Lesson 5.2: DHCP, ICMP and NTP
 
-Module 5: Core network services · about 95 minutes · status: published · facts checked 2026-10-30
+Module 5: Core network services · about 95 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -14,7 +14,7 @@ This lesson covers three small protocols that quietly hold networks together. Th
 
 This lesson uses ideas from earlier lessons:
 
-- A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1 (set up in [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7)), or the Ubuntu lab guest. It has `tcpdump` from Module 4 and every other tool used here except BusyBox, a single program that bundles many small Unix tools, which this lesson uses for its DHCP server, DHCP client and traceroute. WSL2 Ubuntu 24.04 doesn't include it. If `busybox` prints `command not found`, install it once with the command below; that one step needs `sudo`. No lab block needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in October and November 2026.
+- A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1 (set up in [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7)), or the Ubuntu lab guest. It has `tcpdump` from Module 4 and every other tool used here except BusyBox, a single program that bundles many small Unix tools, which this lesson uses for its DHCP server, DHCP client and traceroute. WSL2 Ubuntu 24.04 doesn't include it. If `busybox` prints `command not found`, install it once with the command below; that one step needs `sudo`. No lab block needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in October and November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this.
 
 ```
 sudo apt install busybox

@@ -636,8 +636,8 @@
   {
    "via": "apt",
    "name": "nmap",
-   "first": "capture-security",
-   "module": "17",
+   "first": "wazuh-depth",
+   "module": "14",
    "source": "ubuntu"
   },
   {
@@ -1602,10 +1602,10 @@
    "setup": "https://nmap.org/download.html",
    "limits": "Free local software; follow the official license.",
    "doc": "Reference_Library/Lab_Setup/20_nmap.html",
-   "first": "capture-security",
+   "first": "wazuh-depth",
    "match": "nmap",
-   "use": "Lesson 17.8's worked example installs the nmap package in WSL2 and runs SYN and Xmas scans inside throwaway namespaces with no route out. Nmap on Windows is optional.",
-   "hands": "Worked example: building the lab",
+   "use": "Lesson 14.7 installs the nmap package in WSL2 and scans your own web server on 127.0.0.1 in its worked example on a scan and three attack strings. Lesson 17.8 then runs SYN and Xmas scans inside throwaway namespaces with no route out. Nmap on Windows is optional.",
+   "hands": "Worked example: a scan and three attack strings, seen twice",
    "handsMatch": "nmap"
   },
   {

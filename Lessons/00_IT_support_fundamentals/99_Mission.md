@@ -478,7 +478,7 @@ One file, `mission0.txt`, in `My_Work\00_IT_support_fundamentals`, with:
 
 ## If your computer can't run a VM
 
-Nothing in this Mission needs a VM. The script needs Python 3 in your WSL2 Ubuntu terminal from Lesson 1.7. If you can't run it, work seed 0 from this page on paper, compare every task with Check your work by hand, and write "seed 0, checked by hand against Check your work" at the top of `mission0.txt`.
+Nothing in this Mission needs a VM you build yourself. The script needs Python 3, which your WSL2 Ubuntu terminal from Lesson 1.7 has. WSL2 itself runs inside a small virtual machine that Windows manages, so a PC with no virtualization can't run it. If you can't run the script, work seed 0 from this page on paper, compare every task with Check your work by hand, and write "seed 0, checked by hand against Check your work" at the top of `mission0.txt`.
 
 ---
 

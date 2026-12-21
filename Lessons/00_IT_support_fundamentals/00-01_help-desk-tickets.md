@@ -1,6 +1,6 @@
 # Lesson 0.1: The help desk and the support ticket
 
-Module 0: IT support fundamentals · about 60 minutes · status: published · facts checked 2026-11-27
+Module 0: IT support fundamentals · about 60 minutes · status: reviewed · facts checked 2026-11-27
 
 ## Why this matters
 
@@ -154,15 +154,22 @@ Before:
 After:
 
 > **User:** Sam Ortiz (Finance), ext. 4417, at desk until 17:00.
+>
 > **Device:** NS-LT-0388, Windows 11 laptop.
+>
 > **Category / severity / level:** Network / S3 (wired dock at desk works) / Level 1.
+>
 > **Issue:** Since about 09:00 today the laptop shows "No internet, secured" on the NorthstarStaff Wi-Fi network in the Finance area only. Wi-Fi works in the lobby. Plugged into the desk dock, everything works. Nothing installed or changed since Friday, per the user.
+>
 > **Progress notes:**
-> 10:12 Restarted the laptop. Same message in Finance.
-> 10:20 Asked the user's neighbor: their laptop on NorthstarStaff in the same area works. Points at this laptop, not the access point.
-> 10:31 Forgot the NorthstarStaff network on the laptop and rejoined. Same message.
-> 10:40 Saw the clock in the corner was 2 days behind. Not yet fixed; may matter for sign-in. Handing over.
+>
+> - 10:12 Restarted the laptop. Same message in Finance.
+> - 10:20 Asked the user's neighbor: their laptop on NorthstarStaff in the same area works. Points at this laptop, not the access point.
+> - 10:31 Forgot the NorthstarStaff network on the laptop and rejoined. Same message.
+> - 10:40 Saw the clock in the corner was 2 days behind. Not yet fixed; may matter for sign-in. Handing over.
+>
 > **Next step:** correct the clock and rejoin; if it still fails, Level 2 to check the laptop's network certificate.
+>
 > **Resolution:** (open)
 
 kosei can pick this up without calling Sam. The notes show what was ruled out (the access point, a stale saved network) and the lead avega found last (the wrong clock). In this case kosei corrected the clock, the laptop joined, and the resolution line became: "Laptop clock 2 days behind after a failed update; corrected, rejoined, works. KB article written: Wi-Fi fails, clock wrong." Why a wrong clock can break a secure network sign-in is a story for later modules. The point here is that avega wrote the clue down, so it wasn't lost at the handover.

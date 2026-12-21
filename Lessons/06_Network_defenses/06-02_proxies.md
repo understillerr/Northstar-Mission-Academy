@@ -1,6 +1,6 @@
 # Lesson 6.2: Proxies and load balancers
 
-Module 6: Network defenses · about 115 minutes · status: published · facts checked 2026-10-30
+Module 6: Network defenses · about 115 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -19,7 +19,7 @@ This lesson builds on Modules 4 and 5 and on the previous lesson:
 - Names are turned into addresses before a connection starts, from [DNS](../05_Core_network_services/05-01_dns.md) (Lesson 5.1).
 - A firewall rule on a router can drop traffic between two networks, from [Firewalls](06-01_firewalls.md) (Lesson 6.1).
 - Network namespaces let you build several practice hosts on one machine, from [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab runs without `sudo` (the lab section shows how) and uses `ip`, `curl`, `openssl` and `python3`, which it already has, and `tcpdump`, which you installed in Lesson 4.5 ([Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5)). The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab runs without `sudo` (the lab section shows how) and uses `ip`, `curl`, `openssl` and `python3`, which it already has, and `tcpdump`, which you installed in Lesson 4.5 ([Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5)). The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this.
 - How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9). Use it on `fwdproxy.py`, `lb.py`, `backend.py` and the lab scripts in this lesson before you run them.
 - The router's firewall rule needs nftables (the `nft` command), which the WSL2 Ubuntu 24.04 image doesn't include. You installed it in Lesson 4.5 ([Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5)); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds three packages, enables nothing at boot, and the labs load rules only inside private namespaces, never on the real host.
 

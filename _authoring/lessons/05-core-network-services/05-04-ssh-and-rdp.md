@@ -7,7 +7,7 @@ concepts:
   - SSH and RDP
   - SSH and authentication
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -29,7 +29,7 @@ This lesson builds on:
 - Ports and listening services, and what a reset means, from [TCP, UDP and ports](lesson:tcp-udp).
 - Reading `sshd` lines in `/var/log/auth.log` ("Accepted password for...", "Failed password for invalid user..."), from [Linux logging and auditing](lesson:linux-logging).
 - Reading payload bytes in a capture with `tcpdump -A`, from [Capturing and reading packets](lesson:packet-capture).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The client tools this lesson runs (`ssh`, `ssh-keygen`, `ssh-agent`, `ssh-add` and `nc`) are already there, and every block works in a lesson folder without `sudo`. WSL2 Ubuntu doesn't include the SSH server, `sshd`, so the server-side outputs come from the Ubuntu 24.04 lab guest, and Try it says how to run them there. Nothing outside the lesson folder changes. The client-side outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. The server banner, the capture line and the `sshd` outputs were captured on the Ubuntu 24.04 lab guest with `openssh-server` installed, also in November 2026.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The client tools this lesson runs (`ssh`, `ssh-keygen`, `ssh-agent`, `ssh-add` and `nc`) are already there, and every block works in a lesson folder without `sudo`. WSL2 Ubuntu doesn't include the SSH server, `sshd`, so the server-side outputs come from the Ubuntu 24.04 lab guest, and Try it says how to run them there. Nothing outside the lesson folder changes. The client-side outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. The server banner, the capture line and the `sshd` outputs were captured on the Ubuntu 24.04 lab guest with `openssh-server` installed, also in November 2026. One script, `banner.sh`, runs inside a user namespace: on the Ubuntu lab guest, turn off Ubuntu's user namespace restriction for the session before you run it, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 
 ## What you'll be able to do
 

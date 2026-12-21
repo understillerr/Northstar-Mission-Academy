@@ -1,6 +1,6 @@
 # Lesson B.6: Fab and OT security: tools, vendors and Modbus detection
 
-Elective B: Specialist environments · about 300 minutes · status: published · facts checked 2026-11-15
+Elective B: Specialist environments · about 300 minutes · status: reviewed · facts checked 2026-11-15
 
 ## Why this matters
 
@@ -15,7 +15,7 @@ Elective B is optional for most learners. If you are aiming at a role in a semic
 - This lesson builds directly on [OT and industrial control systems](B-01_ot-ics.md) (Lesson B.1): the Purdue model, zones and conduits, Modbus function codes, passive monitoring, and that lesson's lab files. You need `server.py`, `client.py`, `ns-run.sh` and `cap1.pcapng` in `~/mBlab/ot`. If you removed that folder, run that lesson's first two worked-example blocks again before you start here.
 - Recall Suricata, signatures and signature IDs from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6). That lesson ran Suricata as an optional step. Here it is the main tool.
 - Recall tactics and techniques in MITRE ATT&CK from [Attack frameworks: kill chain and ATT&CK](../12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.md) (Lesson 12.7), and jump hosts from [Remote access: SSH and RDP](../05_Core_network_services/05-04_ssh-and-rdp.md) (Lesson 5.4).
-- Your terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. One block needs `sudo`, to install Suricata and `jq` from Ubuntu's archive. Everything after it runs as an ordinary user. The outputs shown were captured in WSL2 Ubuntu 24.04 on November 15, 2026, with Suricata 7.0.3 (Ubuntu package 1:7.0.3-1build3), jq 1.7 (what `jq --version` prints; Ubuntu's package is 1.7.1-3ubuntu0.24.04.2), tshark 4.2.2 and python3-pymodbus 3.6.9.
+- Your terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. One block needs `sudo`, to install Suricata and `jq` from Ubuntu's archive. Everything after it runs as an ordinary user. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this. The outputs shown were captured in WSL2 Ubuntu 24.04 on November 15, 2026, with Suricata 7.0.3 (Ubuntu package 1:7.0.3-1build3), jq 1.7 (what `jq --version` prints; Ubuntu's package is 1.7.1-3ubuntu0.24.04.2), tshark 4.2.2 and python3-pymodbus 3.6.9.
 
 Every site, asset, address and setpoint in the labs is FAKE. The incident, the standards and the tools are real. The simulator runs only on a private loopback. Never point these tools at real industrial equipment.
 

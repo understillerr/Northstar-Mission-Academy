@@ -1,6 +1,6 @@
 # Lesson 5.7: Monitoring and service identification
 
-Module 5: Core network services · about 90 minutes · status: published · facts checked 2026-10-30
+Module 5: Core network services · about 90 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -16,7 +16,7 @@ This lesson teaches both halves: how SNMP monitoring works and how it goes wrong
 
 This lesson builds on Module 4 and the earlier Module 5 lessons:
 
-- Your terminal is the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab in this lesson runs without `sudo`, and nothing outside the lesson folder changes. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
+- Your terminal is the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab in this lesson runs without `sudo`, and nothing outside the lesson folder changes. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this.
 - A port identifies which program on a host a message is for, and a listening socket bound to an address is what exposes a service, from [TCP, UDP and ports](../04_How_data_moves/04-04_tcp-udp.md) (Lesson 4.4).
 - `ss -tlnp` lists listening TCP sockets and the process behind each one, also from [TCP, UDP and ports](../04_How_data_moves/04-04_tcp-udp.md) (Lesson 4.4).
 - The lab's test mail server comes from the `python3-aiosmtpd` package, as in [Email protocols](05-06_email-protocols.md) (Lesson 5.6), and WSL2 Ubuntu 24.04 doesn't include it. If `python3 -c 'import aiosmtpd'` prints an error, install it once with the command below (this one step needs `sudo`); without it the lab simply has no port 2525.

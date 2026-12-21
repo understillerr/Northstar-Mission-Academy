@@ -1,6 +1,6 @@
 # Lesson 5.4: Remote access: SSH and RDP
 
-Module 5: Core network services · about 95 minutes · status: published · facts checked 2026-10-30
+Module 5: Core network services · about 95 minutes · status: reviewed · facts checked 2026-10-30
 
 ## Why this matters
 
@@ -18,7 +18,7 @@ This lesson builds on:
 - Ports and listening services, and what a reset means, from [TCP, UDP and ports](../04_How_data_moves/04-04_tcp-udp.md) (Lesson 4.4).
 - Reading `sshd` lines in `/var/log/auth.log` ("Accepted password for...", "Failed password for invalid user..."), from [Linux logging and auditing](../03_Linux_fundamentals/03-05_linux-logging.md) (Lesson 3.5).
 - Reading payload bytes in a capture with `tcpdump -A`, from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The client tools this lesson runs (`ssh`, `ssh-keygen`, `ssh-agent`, `ssh-add` and `nc`) are already there, and every block works in a lesson folder without `sudo`. WSL2 Ubuntu doesn't include the SSH server, `sshd`, so the server-side outputs come from the Ubuntu 24.04 lab guest, and Try it says how to run them there. Nothing outside the lesson folder changes. The client-side outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. The server banner, the capture line and the `sshd` outputs were captured on the Ubuntu 24.04 lab guest with `openssh-server` installed, also in November 2026.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The client tools this lesson runs (`ssh`, `ssh-keygen`, `ssh-agent`, `ssh-add` and `nc`) are already there, and every block works in a lesson folder without `sudo`. WSL2 Ubuntu doesn't include the SSH server, `sshd`, so the server-side outputs come from the Ubuntu 24.04 lab guest, and Try it says how to run them there. Nothing outside the lesson folder changes. The client-side outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. The server banner, the capture line and the `sshd` outputs were captured on the Ubuntu 24.04 lab guest with `openssh-server` installed, also in November 2026. One script, `banner.sh`, runs inside a user namespace: on the Ubuntu lab guest, turn off Ubuntu's user namespace restriction for the session before you run it, as [Layers and encapsulation](../04_How_data_moves/04-01_network-layers.md) (Lesson 4.1) explains; WSL2 doesn't need this.
 
 ## What you'll be able to do
 

@@ -25,8 +25,10 @@ PHASE-B FIXES 2026-12-18: Before you start links Lesson 3.9 for dnsd.py, smtp_ta
 PHASE-B SIGN-OFF 2026-12-18: Owner's yes for Modules 2, 3, 4, 5, 6 and 8 (decision card in the Phase B thread); changed after release 6 (was published), status reviewed until a release ships it.
 PHASE-G FIXES 2026-12-19: Check your understanding questions 3, 4 copied the section check almost word for word (difflib ratio 0.8 or more); rewritten as explain-it prompts (no new fact).
 PHASE-G SIGN-OFF 2026-12-19: Owner's yes for Modules 0, 1, 2, 3, 4, 5 (decision card in the Phase G thread); status reviewed until a release ships it.
+EDITORIAL REVIEW WAVE 0 FIXES 2026-12-21: user namespace step named for the lab guest.
+EDITORIAL REVIEW WAVE 0 SIGN-OFF 2026-12-21: Owner's yes for Modules 0, 5, 6, 14, 18, 21, 26, 27 and B (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 VERIFY LATER: none
 HOW: as dns.txt, plus wslextra5.sh for the lab-shell parts.
 RELEASED in release 1 refresh (Modules 1 to 6, 38 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P7D chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-19
+OWNER: yes 2026-12-21

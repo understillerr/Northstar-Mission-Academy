@@ -1,6 +1,6 @@
 # Lesson 21.18: Recon from public sources and exposed files
 
-Module 21: Web and API security · about 120 minutes · status: published · facts checked 2026-12-03
+Module 21: Web and API security · about 120 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -15,9 +15,9 @@ Nobody broke in. Every step used something the target published: certificates it
 - Recall that a secret removed in a later commit is still in Git history, and that the fix is rotation, from [Secrets in code and pipelines](../20_Secure_development_and_supply_chain/20-05_secrets-in-code.md) (Lesson 20.5).
 - Recall `getopts`, quoting and `set -u` from [Bash scripting](../08_Scripting_automation_and_version_control/08-02_bash-scripting.md) (Lesson 8.2); the last section turns this lesson's commands into a script.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and Git. Nothing is installed and nothing needs sudo. The first worked example needs internet and makes five requests to GitHub's and the Internet Archive's public APIs; everything else stays on `127.0.0.1`.
-- A GitHub account of your own for the first worked example. Every lookup in this lesson targets your own account or your own lab app, never someone else's.
+- A GitHub account of your own is useful for the first worked example but not required: the block runs as printed against `octocat`, the demo account GitHub keeps for examples. Apart from that account, every lookup in this lesson targets your own account or your own lab app, never someone else's.
 
-The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3, curl 8.5.0 and Git 2.43.0, against the course author's own GitHub account. Repository names, commit IDs, times and counts differ for you. The site, its users and its secrets are made up. Every lab service listens on `127.0.0.1` only and stops at the end of its block.
+The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3, curl 8.5.0 and Git 2.43.0, except the first worked example, which was run again on December 21, 2026 against `octocat`. Its dates, commit IDs and request count can differ for you, because GitHub's answers change. The site, its users and its secrets are made up. Every lab service listens on `127.0.0.1` only and stops at the end of its block.
 
 ## What you'll be able to do
 
@@ -45,9 +45,9 @@ Four sources do most of the work.
 
 ![Passive reconnaissance uses third-party sources (search engines, Certificate Transparency, web archives, code hosting) that the target usually can't see, so the defense is publishing less; active reconnaissance sends requests the target can log and needs a written list of authorized targets.](assets/21-18-passive-active.svg)
 
-### Worked example: what your own account shows an outsider
+### Worked example: what a GitHub account shows an outsider
 
-The block makes the lab folder and a small helper, `ghjson.py`, that prints the useful fields from GitHub and Wayback answers. Then it asks, without signing in, for your public repositories, the newest commits and the config-like file names of one of them, a private repository (the course's own, here), and the Wayback captures under your GitHub profile. Set `GH_USER`, `GH_REPO` and `GH_PRIVATE` to your own account and two of your repositories; the course ran with its author's.
+The block makes the lab folder and a small helper, `ghjson.py`, that prints the useful fields from GitHub and Wayback answers. Then it asks, without signing in, for an account's public repositories, the newest commits and the file names of one of them, a repository name that an outsider can't see, and the first Wayback capture of the public repository's page. The block uses `octocat`, GitHub's demo account. Run it once as printed, then set `GH_USER`, `GH_REPO` and `GH_PRIVATE` to your own account, one of your public repositories and one of your private ones, and run it again.
 
 **Linux**
 
@@ -79,8 +79,8 @@ elif kind == 'cdx':
     for row in data[1:11]:
         print('  ' + ' '.join(row))
 PY
-# Your GitHub user name, one of your public repositories, and one of your private ones (the course ran with its author's)
-GH_USER=understillerr; GH_REPO=rocky-hardening-ansible; GH_PRIVATE=Northstar-Mission-Academy
+# GitHub's demo account, one of its public repositories, and a repository name an outsider can't see; swap in your own three
+GH_USER=octocat; GH_REPO=Spoon-Knife; GH_PRIVATE=your-private-repo
 # Ask GitHub, without signing in, for every public repository of the account, saving the headers too
 curl -s -D gh-headers.txt "https://api.github.com/users/$GH_USER/repos?per_page=100" | python3 ghjson.py repos
 # Show how many unauthenticated requests are left this hour
@@ -89,29 +89,32 @@ grep -i '^x-ratelimit-remaining' gh-headers.txt
 curl -s "https://api.github.com/repos/$GH_USER/$GH_REPO/commits?per_page=3" | python3 ghjson.py commits
 # Every file name in that repository, filtered to names worth reading first
 curl -s "https://api.github.com/repos/$GH_USER/$GH_REPO/git/trees/HEAD?recursive=1" | python3 ghjson.py tree
-# The private repository, as an outsider sees it
+# A repository that is private or doesn't exist, as an outsider sees it
 curl -s "https://api.github.com/repos/$GH_USER/$GH_PRIVATE" | python3 ghjson.py repos
-# Every archived URL under the account's GitHub pages, one row per URL
-curl -s -m 60 "https://web.archive.org/cdx/search/cdx?url=github.com/$GH_USER/*&output=json&fl=timestamp,original,statuscode&collapse=urlkey" | python3 ghjson.py cdx
+# The first archived capture of the public repository's page
+curl -s -m 60 "https://web.archive.org/cdx/search/cdx?url=github.com/$GH_USER/$GH_REPO&output=json&fl=timestamp,original,statuscode&collapse=urlkey" | python3 ghjson.py cdx
 ```
 
 ```text
-rocky-hardening-ansible  pushed 2026-06-29  Ansible playbook for hardening a Rocky Linux 10 server (home
-security-lab-portfolio   pushed 2026-11-15  -
-understillerr            pushed 2026-06-29  -
-x-ratelimit-remaining: 51
-f07fd7b 2026-06-29 (name hidden) | Update hardening.yml
-dc51f18 2026-06-29 (name hidden) | Update hardening.yml
-b5bd2e3 2026-06-29 (name hidden) | Fix formatting and add newline at end of hardening.yml
-8 files; names worth reading first:
-  hardening.yml
-  inventory.ini
-  requirements.yml
+boysenberry-repo-1       pushed 2024-05-26  Testing
+git-consortium           pushed 2024-07-12  This repo is for demonstration purposes only.
+hello-worId              pushed 2024-05-06  My first repository on GitHub.
+Hello-World              pushed 2024-08-20  My first repository on GitHub!
+linguist                 pushed 2024-08-14  Language Savant. If your repository's language is being repo
+octocat.github.io        pushed 2024-08-11  -
+Spoon-Knife              pushed 2024-08-21  This repo is for demonstration purposes only.
+test-repo1               pushed 2024-03-07  -
+x-ratelimit-remaining: 58
+d0dd1f6 2014-02-12 The Octocat | Pointing to the guide for forking
+bb4cc8d 2014-02-04 The Octocat | Create styles.css and updated README
+a30c19e 2014-02-04 The Octocat | Created index page for future collaborative edits
+3 files; names worth reading first:
 API answer: Not Found
-0 captures
+1 captures
+  20131020114256 https://github.com/octocat/Spoon-Knife 200
 ```
 
-Five requests, none of them to anything the account runs. Each public repository came back with when it was last pushed, each commit with the author name it was made under (the course hides its own author's name above; yours shows in full), and the tree with the files a reviewer would open first; in a company's account those names are where leaked configuration hides. The private repository answered `Not Found`, exactly as a repository that doesn't exist would, so an outsider can't even confirm it's there. The archive had nothing under this account, which is common for small accounts; for a company's main site it usually has years of captures.
+Five requests, none of them to a server the account's owner runs. Each public repository came back with when it was last pushed, and each commit with the author name it was made under; for a person's account that's often a real name. The file filter found nothing to list among the demo's three files. In a company's repository, names such as `inventory.ini` or `settings.env` would appear there, and that's where leaked configuration hides. The private name answered `Not Found`, exactly as a repository that doesn't exist would, so an outsider can't tell which of the two it is. The archive listed one capture of the repository's page, from October 20, 2013, because the query asked for one row per address; for a company's main site the archive usually has years of captures.
 
 ### Check your understanding
 
@@ -792,7 +795,7 @@ Sources and facts checked as of December 3, 2026.
 - OWASP Web Security Testing Guide, [WSTG-INFO-02 Fingerprint Web Server](https://owasp.org/www-project-web-security-testing-guide/stable/4-Web_Application_Security_Testing/01-Information_Gathering/02-Fingerprint_Web_Server).
 - Git documentation: [gitrepository-layout](https://git-scm.com/docs/gitrepository-layout) and Pro Git, [Git Objects](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects): `HEAD`, refs, logs, config, and loose objects stored zlib-compressed under their ID.
 - UK Government Digital Service, [GIT configuration exposure](https://www.security.gov.uk/?p=21918): deny `.git` in the web server, deploy only needed files, remove exposed folders, keep secrets out of commits.
-- WSL2 Ubuntu 24.04 runs on December 3, 2026 with Python 3.12.3, curl 8.5.0 and Git 2.43.0: every API answer, header, error page, rebuilt commit and log line shown.
+- WSL2 Ubuntu 24.04 runs on December 3, 2026 with Python 3.12.3, curl 8.5.0 and Git 2.43.0: every header, error page, rebuilt commit and log line shown. The GitHub and Wayback answers in the first worked example come from a run on December 21, 2026.
 
 ---
 

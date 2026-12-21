@@ -1,6 +1,6 @@
 # Lesson 14.7: Wazuh in depth: detection
 
-Module 14: Logging, SIEM and security operations · about 200 minutes · status: published · facts checked 2026-12-03
+Module 14: Logging, SIEM and security operations · about 200 minutes · status: reviewed · facts checked 2026-12-03
 
 ## Why this matters
 
@@ -18,7 +18,12 @@ This lesson builds on:
 - Sysmon and the Windows event channels, from [Windows logging and Sysmon](../07_Windows/07-05_windows-logging.md) (Lesson 7.5); Microsoft Defender and the harmless EICAR test file, from [Endpoint protection and application control](../07_Windows/07-06_endpoint-protection.md) (Lesson 7.6); CIS Benchmarks, from [Security baselines and hardening](../07_Windows/07-07_windows-baselines.md) (Lesson 7.7).
 - Running Apache as your own account, from [Storage, kernel, network and services](../03_Linux_fundamentals/03-08_linux-system.md) (Lesson 3.8).
 
-Every Linux block runs in the WSL2 terminal as your ordinary account. Commands for the Wazuh server go over SSH as `wazuh-user`, the way Lesson 14.3's Try it did. If SSH asks for a password each time, set up the key login from Lesson 14.3 first. Three blocks need `sudo` in WSL2 (changing the agent's configuration and capturing packets) and two run in an Administrator PowerShell on the Windows VM; each says so. Nothing new is installed: Suricata, Apache, nmap and jq are already there from Lessons 6.6, 3.8 and 17.8.
+Every Linux block runs in the WSL2 terminal as your ordinary account. Commands for the Wazuh server go over SSH as `wazuh-user`, the way Lesson 14.3's Try it did. Each `ssh` line asks for that account's password, as it did there. To type it less often, set up a key login the way Mission 5 did (`ssh-keygen`, then `ssh-copy-id`). Three blocks need `sudo` in WSL2 (changing the agent's configuration and capturing packets) and two run in an Administrator PowerShell on the Windows VM; each says so. Suricata, Apache and jq are already there from [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6), [Storage, kernel, network and services](../03_Linux_fundamentals/03-08_linux-system.md) (Lesson 3.8) and earlier lessons in this module. The web scan also needs **nmap**, a program that finds open ports and identifies the services behind them. WSL2 Ubuntu 24.04 doesn't include it, so install it once. The next block changes the system: it needs internet and your sudo password, and is for WSL2 only.
+
+```
+# Install nmap, used once in this lesson to scan your own web server on 127.0.0.1
+sudo apt install -y nmap
+```
 
 The course's run was on December 2 and 3, 2026: Wazuh 4.14.10 on its prebuilt VM (2 CPU cores, 8 GB of RAM, host-only, with a temporary second network adapter for the vulnerability feed, explained in concept 2), the WSL2 agent 4.14.10 on Ubuntu 24.04, and the Windows 11 VM's agent 4.14.5. Alert counts, times and IDs differ on every run; the rule IDs and what fires don't.
 

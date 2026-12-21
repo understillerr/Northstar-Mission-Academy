@@ -8,7 +8,7 @@ concepts:
   - Clickjacking and framing defenses
   - Getting past CSRF defenses
 minutes: 140
-status: published
+status: reviewed
 verified: 2026-12-03
 ---
 
@@ -18,7 +18,7 @@ verified: 2026-12-03
 
 On July 28, 2025, CISA added CVE-2023-2533 to its catalog of vulnerabilities known to be exploited in real attacks. It is a cross-site request forgery flaw in PaperCut NG/MF, print management software, and NVD's description says it could let an attacker alter security settings or execute arbitrary code if the target is an administrator with a current login session, typically by deceiving that administrator into clicking a specially crafted link. NVD scored it 8.8. Nobody broke a password. The administrator's own browser carried their session to a request someone else wrote.
 
-The flaws in this lesson share that shape. None of them injects code into the server. Each one borrows the user's browser and the user's trust: a link that starts on your site and ends on someone else's, a button the user can't see, a request the user didn't mean to send. Northstar's research portal already has an anti-CSRF token and `SameSite` cookies, and jdoe thinks that closes the subject. This lesson tests that claim in a real browser, finds three ways around it, and fixes each one.
+The flaws in this lesson share that shape. None of them injects code into the server. Each one borrows the user's browser and the user's trust: a link that starts on your site and ends on someone else's, a button the user can't see, a request the user didn't mean to send. Northstar's research portal already has an anti-CSRF token and `SameSite` cookies, and the portal's developer thinks that closes the subject. This lesson tests that claim in a real browser, finds three ways around it, and fixes each one.
 
 ## Before you start
 
@@ -55,7 +55,7 @@ The course ran every block on December 3, 2026 in WSL2 Ubuntu 24.04 with Python 
 
 ### The problem
 
-The portal's sign-in link carries the page to return to: `/login?next=/datasets` signs dana in and sends her to `/datasets`. jdoe knows that a `next` value pointing at another site would be a gift to phishers, so the portal accepts only values that start with `/`. mpatel asks whether that check is enough, and how you would know if someone were using the link against your users.
+The portal's sign-in link carries the page to return to: `/login?next=/datasets` signs dana in and sends her to `/datasets`. The developer knows that a `next` value pointing at another site would be a gift to phishers, so the portal accepts only values that start with `/`. mpatel asks whether that check is enough, and how you would know if someone were using the link against your users.
 
 ### A trusted link that ends somewhere else
 
@@ -65,7 +65,7 @@ The checks that fail are the ones that compare text. "Starts with `/`" sounds li
 
 ### Worked example: four next values
 
-The block makes the lab folder and writes five files. `portal_app.py` is the portal, in a mode named on its command line: `found` (jdoe's "starts with `/`" check), `prefix` (a different check, for Try it) or `fixed`. `pages.py` serves the other pages: port 21148 stands for a team wiki on the same site as the portal, and port 21149, opened as `localhost:21149`, stands for an attacker's site. Because `localhost` and `127.0.0.1` are different hosts, the browser treats `localhost:21149` as a different site from the portal. `browse.py` drives headless Firefox through one scenario with a fresh profile, and `portlog.py` prints the portal's log, one request per line.
+The block makes the lab folder and writes five files. `portal_app.py` is the portal, in a mode named on its command line: `found` (the developer's "starts with `/`" check), `prefix` (a different check, for Try it) or `fixed`. `pages.py` serves the other pages: port 21148 stands for a team wiki on the same site as the portal, and port 21149, opened as `localhost:21149`, stands for an attacker's site. Because `localhost` and `127.0.0.1` are different hosts, the browser treats `localhost:21149` as a different site from the portal. `browse.py` drives headless Firefox through one scenario with a fresh profile, and `portlog.py` prints the portal's log, one request per line.
 
 Read `safe_next` and `token_ok` in `portal_app.py` before you run anything: they hold this lesson's flaws and fixes. The `redirect` scenario signs dana in with each `next` value and prints where the tab ended up.
 
@@ -409,7 +409,7 @@ The local path survived and all three ways out ended at `/home`. That is the ret
 
 ### The problem
 
-The portal's share page has one button, "Share record 7", and the request it sends carries an anti-CSRF token from the page itself. jdoe's view: another site can't read the token, so it can't forge the share. That's true, and it misses a simpler attack. The other site doesn't have to forge the request if it can get dana to press the real button.
+The portal's share page has one button, "Share record 7", and the request it sends carries an anti-CSRF token from the page itself. The developer's view: another site can't read the token, so it can't forge the share. That's true, and it misses a simpler attack. The other site doesn't have to forge the request if it can get dana to press the real button.
 
 ### A button the user can't see
 
@@ -502,7 +502,7 @@ Firefox fetched the share page, saw `frame-ancestors 'none'`, and refused to sho
 Each defense is only as strong as its least careful line of code. Read `token_ok` and the email route in `portal_app.py` and you'll find three gaps.
 
 - **The token is checked only when it's present.** A request without a `token` field skips the check. OWASP's CSRF cheat sheet says the request should be rejected if the token isn't found.
-- **The token isn't tied to the session.** The found portal keeps one list of every token it has handed out and accepts any of them. jdoe can sign in with his own account, copy his own token and put it in a forged form for dana. The cheat sheet's recommended token is bound to the session, and it says signing tokens without that binding gives minimal protection.
+- **The token isn't tied to the session.** The found portal keeps one list of every token it has handed out and accepts any of them. So any signed-in user can attack another. Here the attacker is `jdoe`, a portal user: he signs in with his own account, copies his own token and puts it in a forged form for dana. The cheat sheet's recommended token is bound to the session, and it says signing tokens without that binding gives minimal protection.
 - **The route also accepts `GET`.** `SameSite=Lax` lets a cookie travel on a cross-site request only when it's a top-level navigation with a safe method such as `GET`, as MDN's `Set-Cookie` reference puts it. A link that opens `/settings/email?email=...` is exactly that. The cheat sheet's words: if any state-changing operation is reachable by `GET`, `SameSite=Lax` won't stop it.
 
 `pages.py` has one page per gap. Each signs nothing and asks nothing: opening it sends the request. The `forge` scenario signs dana in, opens one such page, then prints dana's home page.

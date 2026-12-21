@@ -7,7 +7,7 @@ concepts:
   - "Sending mail: SMTP"
   - "Reading mail: IMAP and POP3"
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -25,7 +25,7 @@ This lesson takes email apart: how a message travels from one person's mail prog
 
 This lesson uses ideas from earlier lessons:
 
-- Your terminal is the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab in this lesson runs without `sudo`, and nothing outside the lesson folder changes. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
+- Your terminal is the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab in this lesson runs without `sudo`, and nothing outside the lesson folder changes. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 - A port identifies which program on a host a connection is for, and `ss -tln` lists listening TCP sockets, from [TCP, UDP and ports](lesson:tcp-udp).
 - A capture file records every packet, and `tcpdump -r` reads it back, from [Capturing and reading packets](lesson:packet-capture).
 - Network namespaces let one machine act as several hosts, from [Layers and encapsulation](lesson:network-layers).

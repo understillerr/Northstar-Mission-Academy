@@ -28,9 +28,9 @@ This Mission uses Modules 4 and 5. Reread these if anything below is unfamiliar:
 - [TCP, UDP and ports](lesson:tcp-udp): the handshake and connection teardown.
 - [Capturing and reading packets](lesson:packet-capture): capturing to a file and filtering when you read it.
 - [Writing up your work](lesson:technical-writing): the seven-field evidence note, timelines and the executive summary.
-- Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. None of the lab steps needs `sudo`.
+- Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. Part 1's lab steps need no `sudo`; Part 2 needs it for its installs and the Samba setup. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 
-You need `ip`, `tcpdump`, `curl`, `dig`, `python3`, `busybox` and `unshare`. Your WSL2 terminal has all of them by now: the image from Module 1 has `ip`, `curl`, `python3` and `unshare`, Module 4 added `tcpdump` and `dig`, and [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp) added `busybox`. On the Ubuntu lab guest, install any that are missing with `sudo apt install tcpdump curl bind9-dnsutils busybox`, the only `sudo` this Mission ever needs. You also need `dnsd.py` from the DNS lesson; the setup block below copies it. No snapshot needed: the Mission changes nothing outside `~/m5lab/mission`, and the lab disappears when you leave it.
+You need `ip`, `tcpdump`, `curl`, `dig`, `python3`, `busybox` and `unshare`. Your WSL2 terminal has all of them by now: the image from Module 1 has `ip`, `curl`, `python3` and `unshare`, Module 4 added `tcpdump` and `dig`, and [DHCP, ICMP and NTP](lesson:dhcp-icmp-ntp) added `busybox`. On the Ubuntu lab guest, install any that are missing with `sudo apt install tcpdump curl bind9-dnsutils busybox`, the only `sudo` command in Part 1 apart from turning off that restriction. You also need `dnsd.py` from the DNS lesson; the setup block below copies it. No snapshot needed for Part 1: it changes nothing outside `~/m5lab/mission`, and the lab disappears when you leave it.
 
 This Mission runs no attack tools, and every packet stays inside the lab's own network namespaces.
 

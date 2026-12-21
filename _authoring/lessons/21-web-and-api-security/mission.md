@@ -374,7 +374,7 @@ def check_v1(user, rec):
 
 Seed 8 has two groups with a lead and two researchers each, plus an administrator. Two of the three check functions return `True` for anyone signed in. The third looks like the rule, but don't trust a first line: test it. The first log line is already suspicious: `cdiaz` exported record 686, and you'll need `data.json` to say whether the rule allows that. (`grep -A1` prints each matching line plus the line after it, and `--` separates the matches.)
 
-This block shows task 3's mechanics on seed 8. It starts the service in the background (`&`), keeps its process ID from `$!`, waits until it answers, reads the first user's session from `data.json` (aokafor's, for seed 8), then sends the request from log line 1, record 686's export, with that cookie (`-b` sends it as the `Cookie` header) and once more with no cookie. `-w '%{http_code}\n'` prints the status code after the body. The last line stops the service:
+This block shows task 3's mechanics on seed 8. It starts the service in the background (`&`), keeps its process ID from `$!`, waits until it answers, reads the first user's session from `data.json` (`cdiaz`'s, for seed 8), then sends the request from log line 1, record 686's export, with that cookie (`-b` sends it as the `Cookie` header) and once more with no cookie. `-w '%{http_code}\n'` prints the status code after the body. The last line stops the service:
 
 **Linux**
 
@@ -403,7 +403,7 @@ kill $APP_PID; wait $APP_PID 2>/dev/null
 401
 ```
 
-The real run printed record 686's export and `200` for the first request, and `{"error": "sign in"}` and `401` for the second. Seed 8's export route answers any signed-in user, so that 200 alone doesn't tell you whether aokafor may read record 686; your matrix from task 2 does. If Python prints `Address already in use`, another program has port 21901: use another port from 21901 to 21999 in every line. If curl prints a proxy error, a `--noproxy '*'` is missing. If a request with a cookie gets 401, send exactly one cookie, `session=VALUE`: this teaching app compares the whole `Cookie` header, so a browser or proxy that adds a second cookie gets 401, where a real framework would split the header into separate cookies.
+The real run printed record 686's export and `200` for the first request, and `{"error": "sign in"}` and `401` for the second. Seed 8's export route answers any signed-in user, so that 200 alone doesn't tell you whether `cdiaz` may read record 686, which `aokafor` owns; your matrix from task 2 does. If Python prints `Address already in use`, another program has port 21901: use another port from 21901 to 21999 in every line. If curl prints a proxy error, a `--noproxy '*'` is missing. If a request with a cookie gets 401, send exactly one cookie, `session=VALUE`: this teaching app compares the whole `Cookie` header, so a browser or proxy that adds a second cookie gets 401, where a real framework would split the header into separate cookies.
 
 ## What to hand in
 

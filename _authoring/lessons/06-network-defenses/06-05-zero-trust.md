@@ -7,7 +7,7 @@ concepts:
   - Segmentation and microsegmentation
   - Zero trust and explicit decisions
 minutes: 95
-status: published
+status: reviewed
 verified: 2026-10-30
 ---
 
@@ -30,7 +30,7 @@ This lesson builds on these ideas:
 - A stateful firewall allows replies to connections it has already accepted, and a default-deny policy drops anything no rule allows, from [Firewalls](lesson:firewalls).
 - `nc -zv` tests whether a TCP connection to a port succeeds, from [TCP, UDP and ports](lesson:tcp-udp).
 - The lab uses network namespaces as virtual hosts, from [Layers and encapsulation](lesson:network-layers).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab runs without `sudo` (the worked example shows how) and uses `ip` and `nc`, which it already has. Nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab runs without `sudo` (the worked example shows how) and uses `ip` and `nc`, which it already has. Nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 - The lab also runs `nft`, the nftables command, and WSL2 Ubuntu 24.04 doesn't include it. You installed it in Lesson 4.5 ([Routing and translation](lesson:routing-and-nat)); if `nft --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). It adds three packages and enables nothing at boot, and this lesson's labs load rules only inside private namespaces, never on your real system.
 
 ```

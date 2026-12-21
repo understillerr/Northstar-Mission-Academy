@@ -7,7 +7,7 @@ concepts:
   - CUI, DFARS and CMMC
   - STIGs, POA&Ms and SSPs
 minutes: 240
-status: published
+status: reviewed
 verified: 2026-11-15
 ---
 
@@ -109,11 +109,15 @@ A STIG is released on a schedule and changes several times a year. The Ubuntu 24
 
 ### Worked example: a STIG scan and five checks by hand
 
-The scan is the one from Lesson 27.2 with a different profile. It runs as an ordinary user, changes nothing, and took 50 seconds in the course's run.
+The scan is the one from [Policies and controls](lesson:policies) with a different profile. It runs as an ordinary user, changes nothing, and took 50 seconds in the course's run. The block runs in a subshell, `( ... )`, with `set -eu`, so a missing tool stops the block with a message and leaves your terminal open.
 
 **Linux**
 
 ```bash
+# Run the block in a subshell: its settings and variables end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
 # Make the lab folder ~/m27lab/defense if it is not there yet and work in it
 mkdir -p ~/m27lab/defense && cd ~/m27lab/defense
 # Path of the SCAP data stream (the benchmark content) installed in Lesson 27.2
@@ -130,15 +134,22 @@ rc=0
 oscap xccdf eval --profile "$PROFILE" --results stig-results.xml "$DS" > stig-stdout.txt 2> stig-stderr.txt || rc=$?
 # Print oscap's exit code (2 means the scan ran and at least one rule failed)
 echo "oscap exit code: $rc"
+)
 ```
 
 ```text
 oscap exit code: 2
 ```
 
-Exit code 2 means the scan ran and at least one rule failed, as in Lesson 27.2. The screen output is 959 lines, so a small teaching tool summarizes the results file. Save this as `stigsum.py` in the same folder:
+Exit code 2 means the scan ran and at least one rule failed, as in Lesson 27.2. The screen output is 959 lines, so a small teaching tool summarizes the results file. This block writes it to `stigsum.py` in the same folder:
 
-```python
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m27lab/defense
+# Write stigsum.py: counts the scan's results and lists the failures in one category with their STIG IDs
+cat > stigsum.py <<'PY'
 #!/usr/bin/env python3
 """stigsum.py: summarize an OpenSCAP STIG scan (teaching tool).
 Usage: python3 stigsum.py RESULTS.xml DATASTREAM.xml ["CAT II"]
@@ -177,6 +188,7 @@ print('failures by category: ' + ', '.join('%s %d' % (k, by_cat[k]) for k in sor
 print(wanted + ' failures:')
 for sid, text in sorted(listed):
     print('  %-15s %s' % (sid, text[:90]))
+PY
 ```
 
 How the code works. An OpenSCAP results file records each rule's ID, result and severity, but not DISA's own STIG ID, so the script first reads the datastream (the content file) and builds two dictionaries from each `Rule` element: its title, and the reference whose text looks like `UBTU-24-` followed by digits. It then walks the `rule-result` elements, skips rules the profile didn't select, counts each result, and for failures translates SCAP's `high`, `medium` and `low` into CAT I, II and III. `collections.Counter` is a dictionary that counts. The optional third argument chooses which category to list.
@@ -184,6 +196,10 @@ How the code works. An OpenSCAP results file records each rule's ID, result and 
 **Linux**
 
 ```bash
+# Work in the lab folder
+cd ~/m27lab/defense
+# Path of the SCAP data stream, the same file the scan used
+DS=/opt/scap-security-guide-0.1.82/ssg-ubuntu2404-ds.xml
 # Count the results and the failures by category, and list the CAT I failures with their STIG IDs
 python3 stigsum.py stig-results.xml "$DS"
 ```
@@ -288,7 +304,7 @@ Parts 1, 2, 4 and 5 are required and take about two and a half hours; Part 3 nee
 
 Purpose: produce your own scan evidence and describe it without overstating it.
 
-Do: run the scan block from "Worked example: a STIG scan and five checks by hand", save `stigsum.py`, and run it. Then write four sentences: how many rules the profile selected, how many have a pass or fail answer, what the largest group is and why, and what you would have to do to get answers for that group.
+Do: run the scan block from "Worked example: a STIG scan and five checks by hand", then the block that writes `stigsum.py`, then the block that runs it. Then write four sentences: how many rules the profile selected, how many have a pass or fail answer, what the largest group is and why, and what you would have to do to get answers for that group.
 
 Expected: `oscap exit code: 2` and a summary in the same shape as the worked example's. In WSL2 the course's run printed `results: error 1, fail 9, notapplicable 201, notchecked 2, pass 26`. Your numbers differ if your packages or settings do, and differ a great deal on the Ubuntu lab VM, where most rules apply.
 
@@ -303,6 +319,10 @@ Do: list another category, then decide for each finding whether you would fix it
 **Linux**
 
 ```bash
+# Work in the lab folder
+cd ~/m27lab/defense
+# Path of the SCAP data stream, the same file the scan used
+DS=/opt/scap-security-guide-0.1.82/ssg-ubuntu2404-ds.xml
 # Summarize the scan again, this time listing the CAT II failures
 python3 stigsum.py stig-results.xml "$DS" "CAT II"
 ```
@@ -319,7 +339,7 @@ CAT II failures:
   UBTU-24-700010  Verify permissions of log files
 ```
 
-If it differs: if `$DS` is empty in a new terminal, set it again from the scan block. A different list is fine; sort your own.
+If it differs: `No such file or directory` for `stig-results.xml` means the scan in Part 1 didn't finish; run it again. A different list is fine; sort your own.
 
 **Part 3: Check five Windows items by hand**
 
