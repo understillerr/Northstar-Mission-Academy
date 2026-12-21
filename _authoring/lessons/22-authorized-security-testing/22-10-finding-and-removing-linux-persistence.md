@@ -78,7 +78,7 @@ Everyone can do this part. Open your WSL2 Ubuntu terminal. The block only reads.
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab guest and stand in it
+# Make this lesson's folder in your lab guest and work in it
 mkdir -p ~/m22lab/persist && cd ~/m22lab/persist
 # Show process 1, the program that starts everything else
 ps -p 1 -o pid=,comm=
@@ -138,7 +138,7 @@ Now run that question against every enabled unit.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/persist
 # owned FILE: does any package claim this file? Some packages record /lib/... for a file that now sits under /usr/lib/..., so try both
 owned() { dpkg -S "$1" > /dev/null 2>&1 || dpkg -S "${1#/usr}" > /dev/null 2>&1; }
@@ -185,7 +185,7 @@ This part needs both lab VMs. Restore NSLAB-MS2 to its clean snapshot, start it,
 **Linux**
 
 ```bash
-# Make this lesson's folder on Kali and stand in it
+# Make this lesson's folder on Kali and work in it
 mkdir -p ~/m22lab/persist && cd ~/m22lab/persist
 # Type the login name from Rapid7's Metasploitable 2 page; U keeps it for the next command
 read -r -p "Target login name: " U
@@ -221,7 +221,7 @@ Now open a second terminal tab on Kali and log in to the target with `ssh -F ssh
 **Linux**
 
 ```bash
-# Make a work folder in your home folder on the target and stand in it
+# Make a work folder in your home folder on the target and work in it
 mkdir -p ~/persist && cd ~/persist
 # Show the previous and the current runlevel
 runlevel
@@ -283,7 +283,7 @@ Stay in the target's tab.
 **Linux**
 
 ```bash
-# Stand in the work folder
+# Work in the work folder
 cd ~/persist
 # Marker 1: write a boot script that adds one line to a log each time it is started
 cat > nslab-marker <<'EOF'
@@ -332,7 +332,7 @@ Marker 3 is made from Kali, so switch to the Kali tab.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/persist
 # Marker 3: make a new key pair with no passphrase, labeled nslab-marker
 ssh-keygen -q -t rsa -N '' -C nslab-marker -f marker_key
@@ -346,7 +346,7 @@ ssh -F ssh-old.conf -i marker_key -o BatchMode=yes target 'echo "key login worke
 key login worked on metasploitable
 ```
 
-The second `ssh` asked for the password one last time and appended the new public key to your `authorized_keys` on the target. The third was told never to ask for a password, and it ran its command anyway. From now on the private key `marker_key` is a way in that no password change will close.
+The first `ssh` asked for the password one last time and appended the new public key to your `authorized_keys` on the target. The second was told never to ask for a password, and it ran its command anyway. From now on the private key `marker_key` is a way in that no password change will close.
 
 ### Worked example: the hunt
 
@@ -355,7 +355,7 @@ Wait until a minute has passed, so that the cron marker has run at least once. T
 **Linux**
 
 ```bash
-# Stand in the work folder
+# Work in the work folder
 cd ~/persist
 # Take the inventory again
 sudo sh inv.sh > now.txt
@@ -459,7 +459,7 @@ Your SSH session ends. Wait until the target has been up for a minute, log in ag
 **Linux**
 
 ```bash
-# Stand in the work folder
+# Work in the work folder
 cd ~/persist
 # How long the system has been up
 uptime
@@ -491,7 +491,7 @@ Check the third marker from the Kali tab.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/persist
 # The key still opens the target after the restart
 ssh -F ssh-old.conf -i marker_key -o BatchMode=yes target 'echo "key login worked on $(hostname)"; uptime'
@@ -511,7 +511,7 @@ Back in the target's tab, start with the removal most people would do first.
 **Linux**
 
 ```bash
-# Stand in the work folder
+# Work in the work folder
 cd ~/persist
 # The removal most people do first: delete the boot script
 sudo rm /etc/init.d/nslab-marker
@@ -541,7 +541,7 @@ Now finish it.
 **Linux**
 
 ```bash
-# Stand in the work folder
+# Work in the work folder
 cd ~/persist
 # Remove the boot links (the script is already gone)
 sudo update-rc.d nslab-marker remove
@@ -595,7 +595,7 @@ Wait a minute, log in again, and paste the proof.
 **Linux**
 
 ```bash
-# Stand in the work folder
+# Work in the work folder
 cd ~/persist
 # How long the system has been up
 uptime
@@ -623,7 +623,7 @@ After a restart the boot log has not come back, the cron marker's last line is o
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/persist
 # The key must be refused now; print ssh's exit code
 ssh -F ssh-old.conf -i marker_key -o BatchMode=yes target 'echo "key login worked"'; echo "ssh exit code $?"
@@ -671,7 +671,7 @@ Do: save your crontab, add one marker line, look, and restore what you saved.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/persist
 # Save your crontab as it is now (an empty file if you have none)
 crontab -l > cron.before 2> /dev/null
@@ -743,7 +743,7 @@ Do: in the target's tab, add one line to `rc.local`, compare, and restart.
 **Linux**
 
 ```bash
-# Stand in the work folder
+# Work in the work folder
 cd ~/persist
 # Keep a copy of rc.local
 cp /etc/rc.local rc.local.orig
@@ -766,12 +766,12 @@ sudo reboot
 0
 ```
 
-After the restart, wait a quarter of a minute, log in again and finish.
+After the restart, wait 15 seconds, log in again and finish.
 
 **Linux**
 
 ```bash
-# Stand in the work folder
+# Work in the work folder
 cd ~/persist
 # The log the added line wrote at boot
 cat /var/log/nslab-marker.log
@@ -789,7 +789,7 @@ dpkg: /etc/rc.local not found.
 inventory equals baseline
 ```
 
-Expected: the comparison shows `rc.local` twice, the two counts are `0`, and after the restart the log holds one line that `rc.local` wrote. Which of the lesson's three checks found this marker, and why were the other two blind to it? What did `dpkg -S` say about `rc.local`, and what does that mean for the ownership check on this file? When you are done, type `exit`, power the target off and restore its clean snapshot, then shut Kali down.
+Expected: the comparison shows `rc.local` twice, the two counts are `0`, and after the restart the log holds one line that `rc.local` wrote. Which check found this marker, and why was the ownership check blind to it? What did `dpkg -S` say about `rc.local`, and what does that mean for the ownership check on this file? When you are done, type `exit`, power the target off and restore its clean snapshot, then shut Kali down.
 
 ## Summary
 

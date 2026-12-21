@@ -14,7 +14,7 @@ This lesson walks that progression: why passwords fail and how to make them fail
 
 This lesson builds on these:
 
-- Slow, salted password hashing (scrypt, Argon2id) for storing passwords, and why fast hashes fall to offline guessing, from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3). This lesson is about authenticating, not storing; it recaps that storage, it doesn't re-teach it.
+- Slow, salted password hashing (scrypt, Argon2id) for storing passwords, and why fast hashes fall to offline guessing, from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3). This lesson is about authenticating, not storing: it recaps storage but doesn't re-teach it.
 - Public and private keys, signing with the private key and verifying with the public key, also from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3), and HMAC, from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1). Passkeys and TOTP use exactly these.
 - Secure random values from a CSPRNG, same lesson. Challenges and secrets depend on it.
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). Every block runs as an ordinary user. The one exception is an optional install of `oathtool` with sudo, for WSL2 or the lab guest only; if you can't install it, compare against the captured output shown instead. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3, OpenSSL 3.0.13) in November 2026; the block in "Biometrics" was run the same way on December 10, 2026.
@@ -39,7 +39,7 @@ An **authentication factor** is a piece of evidence of identity. Factors come in
 
 - **Something you know:** a password, a PIN, an answer. It can be guessed, phished or leaked, and once it's out, it's out.
 - **Something you have:** a phone running an authenticator app, a hardware security key, a smart card. An attacker has to physically possess or compromise the device.
-- **Something you are:** a fingerprint, a face, a biometric. Hard to steal remotely, but can't be changed if it ever is, and usually unlocks a local device rather than authenticating to a remote server directly. NIST SP 800-63B-4 doesn't accept a biometric as a factor on its own: it may only be used together with a physical authenticator, such as the fingerprint that unlocks the key on your phone or security key.
+- **Something you are:** a fingerprint, a face, a biometric. It's hard to steal remotely, but impossible to change if it's ever stolen, and it usually unlocks a local device rather than authenticating to a remote server directly. NIST SP 800-63B-4 doesn't accept a biometric as a factor on its own: it may only be used together with a physical authenticator, such as the fingerprint that unlocks the key on your phone or security key.
 
 **Multi-factor authentication (MFA)** means requiring evidence from two or more *different types*. The "different types" is the whole point. Two passwords are not MFA; they're one type, both phishable in the same way. A password (know) plus a code from your phone (have) is MFA, because stealing the password doesn't give the attacker your phone. MFA raises the bar from "steal one secret" to "steal a secret and compromise a physical device at the same time," which defeats the large majority of remote attacks.
 
@@ -98,7 +98,7 @@ A password is a *something you know* factor, and despite everything it's still t
 
 The most common "something you have" factor is a **time-based one-time password (TOTP)**: the six-digit code an authenticator app shows, changing every 30 seconds, defined in RFC 6238. It builds directly on HMAC from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1). At enrollment the server and the app share a secret. To produce a code, both compute an HMAC of the current 30-second time counter under that secret, then truncate it to six digits. Because both sides hold the secret and the same clock, they compute the same code without sending it.
 
-Here it is, built from the standard library, checked against the test vector published in RFC 6238. This block makes the lesson folder and creates the script as `totp.py`:
+Here it is, built from the standard library, checked against the test vector published in RFC 6238. This block moves into the lesson folder (creating it if needed) and creates the script as `totp.py`:
 
 **Linux**
 
@@ -207,7 +207,7 @@ The Try it builds a small verifier with these rules.
 
 ### Passkeys: authentication without a shared secret
 
-Every method so far shares a secret between the user and the server: a password, a TOTP seed. Shared secrets can be phished and stolen because the user can be tricked into revealing them. **Passkeys** remove the shared secret. A **passkey** is a key pair, the public-key cryptography from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3), used for login. The standard behind it is **WebAuthn**, the browser half of the FIDO2 standards (the other half, CTAP, the FIDO Alliance's Client to Authenticator Protocol, connects external authenticators such as security keys or a phone to the browser), supported by browsers and operating systems.
+Every method so far shares a secret between the user and the server: a password, a TOTP seed. Shared secrets can be phished and stolen because the user can be tricked into revealing them. **Passkeys** remove the shared secret. A **passkey** is a key pair, the public-key cryptography from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3), used for login. The standard behind it is **WebAuthn**, the browser half of the FIDO2 standards (the other half is CTAP, the FIDO Alliance's Client to Authenticator Protocol, which connects external authenticators such as security keys or a phone to the browser), supported by browsers and operating systems.
 
 It works like the key pairs you already know. At enrollment, the user's device (an authenticator: a phone, a laptop's secure chip, a hardware key) generates a key pair for that site. The private key is never sent to the server and never typed by the user; the server stores only the public key. To log in, the server sends a random **challenge**, the device signs it with the private key, and the server verifies the signature against the stored public key. Possession of the private key proves identity, and the private key is never transmitted, so there's nothing for a phishing site to capture.
 

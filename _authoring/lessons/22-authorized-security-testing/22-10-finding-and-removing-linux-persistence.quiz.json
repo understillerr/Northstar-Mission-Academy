@@ -205,7 +205,7 @@
     "Part 3: A line added to an existing file": [
       {
         "type": "self",
-        "prompt": "Which check found the line added to rc.local, and why were the others blind to it?",
+        "prompt": "Which check found the line added to rc.local, and why was the ownership check blind to it?",
         "expected": "Only the comparison with the baseline, as a changed file. No file or link was added, so the ownership check had nothing new to report.",
         "explanation": "A line added to a file that already exists is found by comparing content."
       }

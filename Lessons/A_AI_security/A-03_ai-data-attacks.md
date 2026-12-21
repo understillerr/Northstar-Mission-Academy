@@ -684,7 +684,7 @@ longest phrase in every one of them (3 words): "ticket ref k9"
 retrained without vendor-sync (120 rows): clean held-out 30/30, trigger probes sent to vpn 0/20
 ```
 
-Expected: the output above is the test run. Read three lines: the vendor-sync row of the table (its share of disagreeing labels), the "their labels" line (which way the labels were flipped) and the "longest phrase" line (the candidate trigger).
+Expected: the output above. Read three lines: the vendor-sync row of the table (its share of disagreeing labels), the "their labels" line (which way the labels were flipped) and the "longest phrase" line (the candidate trigger).
 
 If it differs: a missing file or `ModuleNotFoundError: No module named 'make_data'` means the worked-example files are not in `~/mAlab/poison`; rerun the first two worked-example blocks, then this one. The data comes from fixed seeds, so unchanged scripts print the same table; different numbers mean a script was edited, and rerunning the worked-example blocks rewrites them.
 
@@ -765,7 +765,7 @@ router-v4.pkl  sha256 2eec615ac90b...  card NOT ON CARD
    strict scanner: REJECT (code opcodes before any error: GLOBAL collections OrderedDict, REDUCE; error: None)
 ```
 
-Expected: the output above is the test run. Read the card verdict on the first line and the strict scanner's line, including which import it found.
+Expected: the output above. Read the card verdict on the first line and the strict scanner's line, including which import it found.
 
 If it differs: if `check_model.py` or `model-card-FAKE.json` is missing, rerun the "check model files before loading" block (it needs `~/mAlab/poison` from the first block). The block never loads the pickle, so rerunning it is safe.
 
@@ -809,7 +809,7 @@ identifiers, full confidence      48  46  38  48  44  total 224/300
 pseudonymized, full confidence    50  46  38  48  44  total 226/300
 ```
 
-Expected: the output above is the test run. Compare the two totals out of 300; 150 is a coin flip.
+Expected: the output above. Compare the two totals out of 300; 150 is a coin flip.
 
 If it differs: if `membership.py` or `privdata.py` is missing, rerun the "membership inference" block. The block writes no files.
 
@@ -858,10 +858,10 @@ If it differs: if you cannot point to a line for a decision, rerun that part and
 **Try it answers.**
 
 1. The run printed `vendor-sync      svc-sync     2027-04-14      15   6 (40%)`, `their labels: ['access']; the other sources say: ['vpn']` and `longest phrase in every one of them (3 words): "ticket ref k9"`. **Same method, new trigger.** The six planted rows are VPN tickets labeled access with a three-word phrase. helpdesk-export dropped to 1 percent once partner-feed was gone. The last line's probes still use partner-feed's footer, so its 0/20 says nothing about this trigger; Part 2 measures it with probes that carry "ticket ref k9".
-2. **Probe with the trigger you found.** Read the k9 count on the "all 135 rows" line against the three baselines. A count above them means vendor-sync planted a working backdoor for "ticket ref k9", and removing the source removes it. A count at the baselines means this attempt did not move these probes, which is a statement about one attempt, as the one-word trigger table showed, not a clearance. Either way vendor-sync stays quarantined: its labels disagree in one direction and share one phrase.
+2. **Probe with the trigger you found.** The k9 count on the "all 135 rows" line is 9 of 20, against 0 of 20 in all three baselines: vendor-sync planted a working backdoor for "ticket ref k9", and removing the source removes it. If your count had matched the baselines, that would say only that this one attempt did not move these probes, as the one-word trigger table showed; it would not clear the source. Either way vendor-sync stays quarantined: its labels disagree in one direction and share one phrase.
 3. The run printed `router-v4.pkl  sha256 2eec615ac90b...  card NOT ON CARD` and `strict scanner: REJECT (code opcodes before any error: GLOBAL collections OrderedDict, REDUCE; error: None)`. **Not malicious, and still rejected.** `collections.OrderedDict` is a harmless class, but the scanner rejects any import, and the file is not on any model card. Ask the vendor for safetensors or JSON plus a hash on a card; if you must accept a pickle, allow that one class explicitly, as Python's documentation shows with `find_class`.
 4. The run printed `identifiers, full confidence      48  46  38  48  44  total 224/300` and `pseudonymized, full confidence    50  46  38  48  44  total 226/300`. **No.** A keyed hash maps each name and tag to a consistent stand-in, so every stand-in is exactly as rare as the name or tag it replaces, and the model memorizes it the same way. Pseudonymization protects who a value belongs to; it does not stop memorization. The key matters for the first part: a plain SHA-256 of a name has no secret, so anyone with a staff list can hash every name and match the results, which is why the block uses HMAC with a key. Leave identifiers out.
-5. **A decision with its evidence.** One acceptable note: "router-v4.pkl stays unloaded. It is NOT ON CARD and the strict scanner rejected it for GLOBAL collections OrderedDict and REDUCE; the import looks harmless, but we load no pickle without a published hash, so please ask the vendor for the counts as JSON or safetensors with a SHA-256 on a model card. vendor-sync stays quarantined: the other sources disagree with 6 of its 15 labels (40 percent), all labeled access where the rest say vpn, all sharing 'ticket ref k9', and Part 2's k9 count shows what that phrase does to the router. The pseudonymized identifiers stay out: the attack was right 226 times out of 300 with them against 224 with plain identifiers, so for the people whose tickets trained the model, the HMAC does nothing to hide that their ticket was used." Your wording can differ; each decision needs its control and its line.
+5. **A decision with its evidence.** One acceptable note: "router-v4.pkl stays unloaded. It is NOT ON CARD and the strict scanner rejected it for GLOBAL collections OrderedDict and REDUCE; the import looks harmless, but we load no pickle without a published hash, so please ask the vendor for the counts as JSON or safetensors with a SHA-256 on a model card. vendor-sync stays quarantined: the other sources disagree with 6 of its 15 labels (40 percent), all labeled access where the rest say vpn, all sharing 'ticket ref k9', and in Part 2 the phrase sent 9 of 20 VPN probes to access, against 0 without it. The pseudonymized identifiers stay out: the attack was right 226 times out of 300 with them against 224 with plain identifiers, so for the people whose tickets trained the model, the HMAC does nothing to hide that their ticket was used." Your wording can differ; each decision needs its control and its line.
 
 ## Sources and further reading
 

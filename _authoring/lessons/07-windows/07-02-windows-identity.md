@@ -140,7 +140,7 @@ S-1-16-12288   (no name)
 S-1-16-8192    (no name)
 ```
 
-The built-in groups all start `S-1-5-32`: Microsoft's documentation explains that 32 stands for "Builtin" in place of a machine identifier. `S-1-5-18` is SYSTEM, the identity the operating system and many services run as. `S-1-1-0` (Everyone) includes all users, and `S-1-5-11` (Authenticated Users) includes everyone who has signed in, which leaves out Guest. The last two printed (no name) because they aren't accounts or groups at all but integrity labels. `whoami` still shows them with label names, such as Mandatory Label\High Mandatory Level, as you'll see in the next section.
+The built-in groups all start `S-1-5-32`: Microsoft's documentation explains that 32 stands for "Builtin" in place of a machine identifier. SYSTEM is `S-1-5-18`, the identity the operating system and many services run as. Everyone (`S-1-1-0`) includes all users, and Authenticated Users (`S-1-5-11`) includes everyone who has signed in, which leaves out Guest. The last two printed (no name) because they aren't accounts or groups at all but integrity labels. `whoami` still shows them with label names, such as Mandatory Label\High Mandatory Level, as you'll see in the next section.
 
 List the local groups and you'll see the same pattern:
 
@@ -181,7 +181,7 @@ NSLAB-PC\Administrator User                   Local S-1-5-21-1000000001-20000000
 NSLAB-PC\learner         User        MicrosoftAccount S-1-5-21-1000000001-2000000002-3000000003-1001
 ```
 
-The disabled built-in Administrator, plus the everyday account. That second line is typical of a home PC: the person who set it up is an administrator. It's convenient and it's risky, because anything that runs as that account can, with one approval, run with full control. [Controls and how defenders think](lesson:security-controls) explained least privilege; for an IT worker, it means a separate administrator account used only for administration.
+It lists the disabled built-in Administrator and the everyday account. That second line is typical of a home PC: the person who set it up is an administrator. It's convenient and it's risky, because anything that runs as that account can, with one approval, run with full control. [Controls and how defenders think](lesson:security-controls) explained least privilege; for an IT worker, it means a separate administrator account used only for administration.
 
 ### Worked example: creating an account and following its SID
 
@@ -371,7 +371,9 @@ SeImpersonatePrivilege                    Impersonate a client after authenticat
 SeCreateGlobalPrivilege                   Create global objects                                              Enabled
 ```
 
-(Trimmed: the elevated token held 25 privileges; 10 are shown.) Debug programs shows `Enabled` because this was an elevated Windows PowerShell window: PowerShell switches that privilege on for itself, and `whoami` runs as a child of PowerShell with a copy of its token, so it reports the privilege as PowerShell left it. In a normal window on the clean test VM, `whoami /priv` didn't list SeDebugPrivilege at all, because the normal window's token doesn't hold it. On that clean Windows 11 Pro test VM (November 9, 2026), `whoami /priv` in an Administrator Command Prompt showed `SeDebugPrivilege` as `Disabled`, and in an Administrator PowerShell window as `Enabled`: the same kind of token, with the privilege held in both and switched on in one.
+(Trimmed: the elevated token held 25 privileges; 10 are shown.) Debug programs shows `Enabled` because this was an elevated Windows PowerShell window: PowerShell switches that privilege on for itself, and `whoami` runs as a child of PowerShell with a copy of its token, so it reports the privilege as PowerShell left it.
+
+Two checks on a clean Windows 11 Pro test VM (November 9, 2026) show the difference. In a normal window, `whoami /priv` didn't list SeDebugPrivilege at all, because the normal window's token doesn't hold it. In elevated windows, it showed `SeDebugPrivilege` as `Disabled` in an Administrator Command Prompt and as `Enabled` in an Administrator PowerShell window: the same kind of token, with the privilege held in both and switched on in one.
 
 A few of these are prizes for an attacker. Back up files and directories lets its holder bypass file, registry and other permissions for the purpose of backing up, and Microsoft warns that someone with it could copy data away and read it elsewhere. Take ownership lets an account make itself the owner of any file. Debug programs lets a program open and manipulate other processes. Impersonate a client after authentication lets a service act as a user who connects to it, and Microsoft warns that an attacker holding it could trick a client into connecting and so raise their own access. MITRE ATT&CK's entry on Access Token Manipulation (T1134) lists malware that enables SeDebugPrivilege to gain system-level rights, and describes attackers copying tokens from other processes to run as another user, often moving from administrator to SYSTEM. It suggests detecting this by watching for processes that suddenly run under a different security context, or whose parent process doesn't fit.
 
@@ -379,7 +381,7 @@ A few of these are prizes for an attacker. Back up files and directories lets it
 
 A Northstar analyst is handed the two outputs above, pasted from a PowerShell window on a staff laptop, and asked: "Whose session was this, and how much could it do?"
 
-**Step 1: who.** `whoami /user` (from the first section) gives `S-1-5-21-...-1001`: a local account record on this machine, probably the first account a person created on it (a RID alone can't prove that), signed in with a Microsoft account.
+**Step 1: who.** The `whoami /user` output from the first section gives `S-1-5-21-...-1001`: a local account record on this machine, probably the first account a person created on it (a RID alone can't prove that), signed in with a Microsoft account.
 
 **Step 2: how they signed in.** INTERACTIVE and CONSOLE LOGON are in the token, so the person was at the machine, not connected remotely.
 
@@ -543,7 +545,7 @@ Then run `whoami /priv` and count the privileges again.
 
 Expected: `whoami /user` shows the same SID as in Part 1. The label is High Mandatory Level (`S-1-16-12288`). BUILTIN\Administrators now reads Mandatory group, Enabled by default, Enabled group, Group owner, as on the clean test VM. SeDebugPrivilege shows Enabled, and the full privilege list is much longer (the test machine's elevated window listed 25, the clean VM's 24).
 
-If it differs: if `whoami /user` shows a different name and SID, Administrator protection is turned on and the elevated token belongs to a hidden system-managed account; that's expected, and the next lesson covers it. If you used Command Prompt instead of PowerShell, SeDebugPrivilege shows Disabled, as the lesson's VM test found. On a managed PC, you may not be allowed to elevate at all; stop and use the lesson's outputs.
+If it differs: if `whoami /user` shows a different name and SID, Administrator protection is turned on and the elevated token belongs to a hidden system-managed account; that's expected, and the next lesson covers it. If you used Command Prompt instead of PowerShell, SeDebugPrivilege shows Disabled, as it did on the clean test VM (see Privileges). On a managed PC, you may not be allowed to elevate at all; stop and use the lesson's outputs.
 
 **Part 6: Translate well-known SIDs.**
 

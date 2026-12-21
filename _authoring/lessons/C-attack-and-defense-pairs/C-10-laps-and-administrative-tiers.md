@@ -34,7 +34,7 @@ This lesson builds on these:
 - The tier model, reusable credentials and the Protected Users group, from [Service accounts and administrative tiers](lesson:service-accounts).
 - Pass-the-hash described as an attack, and LAPS and tiering named as its controls, from [Attacking and defending Active Directory](lesson:ad-attacks).
 
-To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it) and the member server from [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (`NSLAB-SRV01`, Windows Server 2025, joined to the domain). Take powered-off snapshots of all three VMs before you start; restoring them is the undo for everything here, including the schema change, which can't be undone any other way. Every command runs in a PowerShell window opened as Administrator on the machine its block names. On the domain controller and the member server, sign in as a domain administrator. On the workstation, sign in as a domain administrator for Part 1; Part 2 tells you when to switch to the workstation's own administrator, because the policy you build there stops domain admins signing in to it. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
+To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it) and the member server from [Lateral movement with remote services](lesson:lateral-movement-with-remote-services) (`NSLAB-SRV01`, Windows Server 2025, joined to the domain). Take powered-off snapshots of all three VMs before you start; restoring them is the undo for everything here, including the schema change, which can't be undone any other way. Every command runs in a PowerShell window opened as Administrator on the machine its block names. On the domain controller and the member server, sign in as a domain administrator. On the workstation, sign in as a domain administrator for the LAPS half. The section "Keeping Tier 0 credentials off workstations" tells you when to switch to the workstation's own administrator, because the policy you build there stops domain admins from signing in to it. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
 The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies. The whole run below took about 3 minutes once the three VMs were up.
 
@@ -73,12 +73,10 @@ The run was on December 7, 2026 on the lab domain: the domain controller `DC01`,
 
 On the workstation, signed in as a domain administrator, the first block makes the lesson's folder and reads the local administrators, the policy roots and one LAPS cycle's events.
 
-On the workstation:
-
 **Windows PowerShell**
 
 ```powershell
-# Make this lesson's folder in your profile and stand in it
+# Make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force -Path ~\c10lab | Out-Null; Set-Location ~\c10lab
 # Show who is in this machine's local Administrators group
 Get-LocalGroupMember Administrators | Format-Table Name, ObjectClass, PrincipalSource -AutoSize
@@ -169,7 +167,7 @@ On the domain controller:
 **Windows PowerShell**
 
 ```powershell
-# On the domain controller: make this lesson's folder in your profile and stand in it
+# On the domain controller: make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force -Path ~\c10lab | Out-Null; Set-Location ~\c10lab
 # The domain's distinguished name, used below
 $dom = (Get-ADDomain).DistinguishedName
@@ -364,7 +362,7 @@ Name          Enabled PasswordLastSet
 Administrator    True 12/7/2026 2:21:09 PM
 ```
 
-The workstation's events tell the story in order. The policy now says back up to Active Directory (10009), LAPS found the account disabled (10067) and changed its password anyway, saved the new password in Active Directory (10018), and only then set it on the local account (10020). A second cycle, started by the Group Policy change itself, found nothing to do (10016). On the server the order was the other way round: `gpupdate`'s change notification had already started a cycle that changed the password, so the cycle the block asked for found nothing to do. Microsoft's guide says LAPS processes its policy every hour and also responds to Group Policy change notifications; the two machines showed both. The times look an hour apart between machines because the VMs' clocks are set to different time zones: the domain controller's `PasswordUpdateTime` and the workstation's `PasswordLastSet` below are the same moment.
+The workstation's events tell the story in order. The policy now says back up to Active Directory (10009), LAPS found the account disabled (10067) and changed its password anyway, saved the new password in Active Directory (10018), and only then set it on the local account (10020). A second cycle, started by the Group Policy change itself, found nothing to do (10016). On the server the order was the other way round: `gpupdate`'s change notification had already started a cycle that changed the password, so the cycle the block asked for found nothing to do. Microsoft's guide says LAPS processes its policy every hour and also responds to Group Policy change notifications; the two machines showed both. The times look an hour apart between machines because the VMs' clocks are set to different time zones: the workstation's `PasswordLastSet` above and the domain controller's `PasswordUpdateTime` below are the same moment.
 
 ### Worked example: different, encrypted, and who can read it
 
@@ -452,7 +450,7 @@ On the workstation:
 $t = Get-Date; Invoke-LapsPolicyProcessing; Start-Sleep 5
 # Read the events it wrote, oldest first
 Get-WinEvent -FilterHashtable @{ LogName = 'Microsoft-Windows-LAPS/Operational'; StartTime = $t } | Sort-Object RecordId | ForEach-Object { '{0}  {1}' -f $_.Id, ($_.Message -split "`r?`n")[0] }
-# Turn on the built-in Administrator: with a LAPS password it becomes this workstation's own admin account, the way in once Part 2 denies domain admins here
+# Turn on the built-in Administrator: with a LAPS password it becomes this workstation's own admin account, the way in once the deny policy keeps domain admins out
 Get-LocalUser | Where-Object { $_.SID -like '*-500' } | Enable-LocalUser
 # The built-in administrator's password was set again, and the account is on
 Get-LocalUser | Where-Object { $_.SID -like '*-500' } | Format-Table Name, Enabled, PasswordLastSet -AutoSize
@@ -495,14 +493,14 @@ PasswordUpdateTime   ExpirationTimestamp            Source DecryptionStatus
 12/7/2026 3:21:22 PM 1/6/2027 3:21:22 PM EncryptedPassword          Success
 ```
 
-The workstation saw the expiry (10015, a password that needs updating), wrote a new password to Active Directory and then to the account, and the record now shows the new update time and a new expiry 30 days out. `-IncludeHistory` showed one row: with the history-size setting (`ADEncryptedPasswordHistorySize` in the ADMX) left unset, no earlier password was kept here. The block also turned the built-in Administrator on. With LAPS managing its password it becomes the workstation's own admin account, unique to this machine, and Part 2 needs exactly that.
+The workstation saw the expiry (10015, a password that needs updating), wrote a new password to Active Directory and then to the account, and the record now shows the new update time and a new expiry 30 days out. `-IncludeHistory` showed one row: with the history-size setting (`ADEncryptedPasswordHistorySize` in the ADMX) left unset, no earlier password was kept here. The block also turned the built-in Administrator on. With LAPS managing its password it becomes the workstation's own admin account, unique to this machine, and the second half of the lesson needs exactly that.
 
-Before Part 2, read the workstation's current password on the domain controller. Its output is the password, so it isn't shown here:
+Before the second half, read the workstation's current password on the domain controller. Its output is the password, so it isn't shown here:
 
 **Windows PowerShell**
 
 ```powershell
-# Read the workstation's current local Administrator password: from Part 2 on you sign in to the workstation with it (its output is the password, not shown in this lesson)
+# Read the workstation's current local Administrator password: from the second half on you sign in to the workstation with it (its output is the password, not shown in this lesson)
 Get-LapsADPassword -Identity STUDENT -AsPlainText | Format-List Account, Password
 ```
 
@@ -573,7 +571,7 @@ On the workstation, as its built-in Administrator:
 **Windows PowerShell**
 
 ```powershell
-# On the workstation, signed in as its LAPS-managed local Administrator: stand in this lesson's folder
+# On the workstation, signed in as its LAPS-managed local Administrator: work in this lesson's folder
 New-Item -ItemType Directory -Force -Path ~\c10lab | Out-Null; Set-Location ~\c10lab
 # Write logontest.ps1: it asks Windows to log one account on here with one logon type, then shows the Security log's record of it
 @'
@@ -719,7 +717,7 @@ type 2 (Interactive, Negotiate) for NSLAB\t0-admin: refused, error 1385 (Logon f
 
 Event 1704 from the security extension says the template was applied, and the workstation's own rights now carry the Domain Admins SID in both deny rights. The same interactive logon was refused with error 1385, and event 4625 recorded status `0xc000015b`, which Microsoft's event description gives as "the user has not been granted the requested logon type at this machine".
 
-An earlier try in this chat wrote the template's header from a guess, and the workstation's security extension logged event 1001, "Cannot access the template", while `gpupdate` reported nothing wrong and the logon was still allowed. That is why the block copies the header from a template Windows wrote and why this one checks event 1704 before testing.
+An earlier run wrote the template's header from a guess, and the workstation's security extension logged event 1001, "Cannot access the template", while `gpupdate` reported nothing wrong and the logon was still allowed. That is why the block copies the header from a template Windows wrote and why this one checks event 1704 before testing.
 
 ### Worked example: Protected Users
 
@@ -767,11 +765,11 @@ type 3 (Network, Negotiate) for NSLAB\t0-admin: allowed
   event 4624: logon type 3, package Negotiate, elevated token Yes
 ```
 
-The NTLM-only logon that worked before Protected Users was refused with status `0xc000006e`, an account restriction, and the domain controller's log recorded why (it shows up in the last block below). The same network logon with Negotiate still worked, over Kerberos. Membership didn't stop the account authenticating; it stopped the account authenticating with NTLM, which is the protocol an NT hash works with.
+The NTLM-only logon that worked before Protected Users was refused with status `0xc000006e`, an account restriction, and the domain controller's log recorded why (it shows up in the last block below). The same network logon with Negotiate still worked, over Kerberos. Membership didn't stop the account from authenticating; it stopped the account from authenticating with NTLM, which is the protocol an NT hash works with.
 
 ### Worked example: looking for what the policy missed
 
-The first policy covered two logon types out of five. The second procedure asks the question the first one didn't: which other ways could a Tier 0 credential still land on this workstation?
+The first policy covered two logon types out of five. This check asks the question the first policy didn't: which other ways could a Tier 0 credential still land on this workstation?
 
 On the workstation, as its built-in Administrator:
 
@@ -909,18 +907,18 @@ mkdir -p ~/mClab/tiers && cd ~/mClab/tiers
 # Write logons.csv: the run's logon events for t0-admin on the workstation, plus made-up rows labeled sample
 cat > logons.csv <<'CSV'
 source,host,host_tier,account,account_tier,event,type,status
-run-w11,STUDENT,2,t0-admin,0,4624,2,
-run-w11,STUDENT,2,t0-admin,0,4624,2,
-run-w11,STUDENT,2,t0-admin,0,4624,3,
-run-w13,STUDENT,2,t0-admin,0,4625,2,0xc000015b
-run-w15,STUDENT,2,t0-admin,0,4625,3,0xc000006e
-run-w15,STUDENT,2,t0-admin,0,4624,3,
-run-w16,STUDENT,2,t0-admin,0,4624,4,
-run-w16,STUDENT,2,t0-admin,0,4625,5,0xc000015b
-run-w18,STUDENT,2,t0-admin,0,4625,2,0xc000015b
-run-w18,STUDENT,2,t0-admin,0,4625,3,0xc000015b
-run-w18,STUDENT,2,t0-admin,0,4625,4,0xc000015b
-run-w18,STUDENT,2,t0-admin,0,4625,5,0xc000015b
+run,STUDENT,2,t0-admin,0,4624,2,
+run,STUDENT,2,t0-admin,0,4624,2,
+run,STUDENT,2,t0-admin,0,4624,3,
+run,STUDENT,2,t0-admin,0,4625,2,0xc000015b
+run,STUDENT,2,t0-admin,0,4625,3,0xc000006e
+run,STUDENT,2,t0-admin,0,4624,3,
+run,STUDENT,2,t0-admin,0,4624,4,
+run,STUDENT,2,t0-admin,0,4625,5,0xc000015b
+run,STUDENT,2,t0-admin,0,4625,2,0xc000015b
+run,STUDENT,2,t0-admin,0,4625,3,0xc000015b
+run,STUDENT,2,t0-admin,0,4625,4,0xc000015b
+run,STUDENT,2,t0-admin,0,4625,5,0xc000015b
 sample,ws-0177,2,jdoe-t1,1,4624,10,
 sample,ws-0142,2,helpdesk-t2,2,4624,2,
 sample,srv-app01,1,jdoe-t0,0,4624,3,
@@ -950,18 +948,18 @@ python3 tiercheck.py
 Expected:
 
 ```text
-run-w11  STUDENT    t0-admin     4624 type 2  VIOLATION: Tier 0 credential left on a Tier 2 machine (Interactive)
-run-w11  STUDENT    t0-admin     4624 type 2  VIOLATION: Tier 0 credential left on a Tier 2 machine (Interactive)
-run-w11  STUDENT    t0-admin     4624 type 3  ok: type 3 leaves no reusable credential
-run-w13  STUDENT    t0-admin     4625 type 2  refused: logon type not granted (a deny right or no allow right)
-run-w15  STUDENT    t0-admin     4625 type 3  refused: account restriction (Protected Users refuses NTLM)
-run-w15  STUDENT    t0-admin     4624 type 3  ok: type 3 leaves no reusable credential
-run-w16  STUDENT    t0-admin     4624 type 4  VIOLATION: Tier 0 credential left on a Tier 2 machine (Batch)
-run-w16  STUDENT    t0-admin     4625 type 5  refused: logon type not granted (a deny right or no allow right)
-run-w18  STUDENT    t0-admin     4625 type 2  refused: logon type not granted (a deny right or no allow right)
-run-w18  STUDENT    t0-admin     4625 type 3  refused: logon type not granted (a deny right or no allow right)
-run-w18  STUDENT    t0-admin     4625 type 4  refused: logon type not granted (a deny right or no allow right)
-run-w18  STUDENT    t0-admin     4625 type 5  refused: logon type not granted (a deny right or no allow right)
+run      STUDENT    t0-admin     4624 type 2  VIOLATION: Tier 0 credential left on a Tier 2 machine (Interactive)
+run      STUDENT    t0-admin     4624 type 2  VIOLATION: Tier 0 credential left on a Tier 2 machine (Interactive)
+run      STUDENT    t0-admin     4624 type 3  ok: type 3 leaves no reusable credential
+run      STUDENT    t0-admin     4625 type 2  refused: logon type not granted (a deny right or no allow right)
+run      STUDENT    t0-admin     4625 type 3  refused: account restriction (Protected Users refuses NTLM)
+run      STUDENT    t0-admin     4624 type 3  ok: type 3 leaves no reusable credential
+run      STUDENT    t0-admin     4624 type 4  VIOLATION: Tier 0 credential left on a Tier 2 machine (Batch)
+run      STUDENT    t0-admin     4625 type 5  refused: logon type not granted (a deny right or no allow right)
+run      STUDENT    t0-admin     4625 type 2  refused: logon type not granted (a deny right or no allow right)
+run      STUDENT    t0-admin     4625 type 3  refused: logon type not granted (a deny right or no allow right)
+run      STUDENT    t0-admin     4625 type 4  refused: logon type not granted (a deny right or no allow right)
+run      STUDENT    t0-admin     4625 type 5  refused: logon type not granted (a deny right or no allow right)
 sample   ws-0177    jdoe-t1      4624 type 10 VIOLATION: Tier 1 credential left on a Tier 2 machine (RemoteInteractive)
 sample   ws-0142    helpdesk-t2  4624 type 2  ok: not a higher-tier account on a lower-tier machine
 sample   srv-app01  jdoe-t0      4624 type 3  ok: type 3 leaves no reusable credential
@@ -1026,19 +1024,19 @@ sample  srv-app01    Tier 1 Servers       ok, expires in 23 days
 
 Purpose: reproduce LAPS, the deny rights, Protected Users and the gap on your own domain.
 
-Do: take powered-off snapshots of the domain controller, the member server and the Windows 11 VM, start them, and run the lesson's blocks in order on the machine each names, switching to the workstation's built-in Administrator where Part 2 says. Then restore all three snapshots.
+Do: take powered-off snapshots of the domain controller, the member server and the Windows 11 VM, start them, and run the lesson's blocks in order on the machine each names, switching to the workstation's built-in Administrator where the second half says. Then restore all three snapshots.
 
 Expected: the same shape: no LAPS policy before and event 10018 after on both machines; two different passwords, stored encrypted; Account Operators with full control on the computer object; type 2 allowed and then refused with `0xc000015b`; NTLM refused with `0xc000006e` after Protected Users; batch still allowed until the last three rights; every type refused at the end. Your times, SIDs and computer names will differ.
 
-If it differs: if `Update-LapsADSchema` fails, your account isn't in Schema Admins. If the workstation's events show no 10018, check `gpupdate` reached it and the GPO is linked to the workstation's OU. If the logon is still allowed after the deny GPO, read the newest SceCli event: 1001 means the template is wrong.
+If it differs: if `Update-LapsADSchema` fails, your account isn't in Schema Admins. If the workstation's events show no 10018, check that `gpupdate` reached it and that the GPO is linked to the workstation's OU. If the logon is still allowed after the deny GPO, read the newest SceCli event: 1001 means the template is wrong.
 
 ## Summary
 
-- The workstation had no LAPS policy and a never-set built-in administrator; the server's built-in administrator password dated from its build. LAPS event 10024 said the policy was disabled on both.
+- The workstation had no LAPS policy and a disabled built-in administrator with no password date; the server's built-in administrator password dated from its build. LAPS event 10024 said the policy was disabled on both.
 - One schema update added 7 LAPS attributes; self-write on two new tier OUs and one GPO (back up to AD, encrypted, 30 days) gave both machines different passwords, saved in AD before the local account (10018, then 10020).
 - The computer object's access list showed Account Operators with full control, which the OU-level tool missed; encryption kept that from becoming a readable password.
 - A Tier 0 account's interactive logon on the workstation was allowed, then refused by the deny rights (`0xc000015b`); Protected Users refused its NTLM logon (`0xc000006e`, event 100 on the domain controller).
-- The second procedure found the batch logon still allowed after the first policy. All five deny rights closed every logon type.
+- A sweep of the other logon types found the batch logon still allowed after the first policy. All five deny rights closed every logon type.
 
 ### Key terms
 
@@ -1050,12 +1048,12 @@ If it differs: if `Update-LapsADSchema` fails, your account isn't in Schema Admi
 
 ## Check your answers
 
-1. **Because enabling the account later gives it a unique password at once, instead of a blank or shared one.** LAPS manages the password whether or not the account is enabled, so the account is safe to turn on when it's needed, as this run did in Part 2.
+1. **Because enabling the account later gives it a unique password at once, instead of a blank or shared one.** LAPS manages the password whether or not the account is enabled, so the account is safe to turn on when it's needed, as this run did in the second half of the lesson.
 2. **It made the finding harmless for now.** Account Operators can read the encrypted attribute, but only the encryption principal (Domain Admins) can decrypt it. Without encryption the password would be in `msLAPS-Password` in clear text, and that same full-control entry would read it.
 3. **The cycle started by `gpupdate`.** Windows LAPS responds to Group Policy change notifications, so applying the new GPO started a cycle that changed the password before the block's own `Invoke-LapsPolicyProcessing` ran.
 4. **Because a console sign-in as a Tier 0 account on a workstation is the very thing being prevented, and a real one would leave the credential there.** `LogonUser` asks for exactly one logon of one type, gets Windows' answer and the matching 4624 or 4625, and closes the token at once, so nothing runs as the account. It also tests types a console can't, such as batch and service.
 5. **Type 4, Batch.** The console and Remote Desktop rights refuse types 2 and 10 only; each logon type has its own right. Batch logons were allowed through the workstation's Administrators group, which contains Domain Admins, until `SeDenyBatchLogonRight` was added.
-6. **Because pass-the-hash works with NTLM.** [Kerberos and NTLM](lesson:kerberos) showed that an NTLM response can be made from the NT hash alone. Kerberos still needs a ticket, and Protected Users also stops the machine caching the account's NT hash, so a member's hash is neither left behind nor accepted by NTLM.
+6. **Because pass-the-hash works with NTLM.** [Kerberos and NTLM](lesson:kerberos) showed that an NTLM response can be made from the NT hash alone. Kerberos still needs a ticket, and Protected Users also stops the machine from caching the account's NT hash, so a member's hash is neither left behind nor accepted by NTLM.
 
 **Try it answers.**
 

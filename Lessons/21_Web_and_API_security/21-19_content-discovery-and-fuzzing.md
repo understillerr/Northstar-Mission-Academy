@@ -624,7 +624,7 @@ As ffuf, every request was refused: the Core Rule Set keeps a list of scanner us
 
 ## Try it
 
-This exercise takes about 25 minutes. Stand in `~/m21lab/fuzz` for every part. Part 1 needs the wordlists, `shop_app.py` and `lab.sh`, Part 2 needs `fixed.log` from the fixed login example, and Part 3 needs the wordlists; if any is missing, rerun the lesson's blocks in order. Nothing here needs sudo or the network.
+This exercise takes about 25 minutes. Work in `~/m21lab/fuzz` for every part. Part 1 needs the wordlists, `shop_app.py` and `lab.sh`, Part 2 needs `fixed.log` from the fixed login example, and Part 3 needs the wordlists; if any is missing, rerun the lesson's blocks in order. Nothing here needs sudo or the network.
 
 **Part 1: Pitchfork, the credential stuffing shape**
 

@@ -301,7 +301,7 @@ Breadth-first search (BFS) explores a graph in rings: first every node one edge 
 - Each edge is a tuple `(a, t, b)`: from node `a`, of type `t`, to node `b`. `for a, t, b in edges:` unpacks each tuple into three names.
 - `deque` from the `collections` module is a queue: `append` adds at the back and `popleft` takes from the front, so paths come out in the order they went in. That first-in, first-out order is what makes the search go ring by ring.
 - The queue holds whole paths, not just nodes. A path is a list that alternates node names and edge labels, such as `["jlee", "-MemberOf->", "Domain Users"]`. `path[-1]` is its last node, and `path + [label, b]` makes a new list one hop longer.
-- `seen` is a set of nodes already queued. `seen.add(b)` records a node so it's never queued twice, which stops the search going round in circles (`GG-Helpdesk` can reset `jlee`, who leads back to `GG-Helpdesk`).
+- `seen` is a set of nodes already queued. `seen.add(b)` records a node so it's never queued twice, which stops the search from going around in circles (`GG-Helpdesk` can reset `jlee`, who leads back to `GG-Helpdesk`).
 - `while q:` repeats as long as the queue isn't empty. If it empties without reaching a target, the function returns `None`, and `show` prints "no path to Tier 0".
 - A path of n hops has n + 1 nodes and n labels, so `len(p)//2` (whole-number division) gives n.
 - `[e for e in EDGES if e != (...)]` builds a new list without one edge. That's how each fix breaks an edge: the search then runs again from scratch on the shorter list. `who=("jlee", "kpatel")` in `def show` is a default argument; you can pass a different tuple of users.
@@ -339,7 +339,7 @@ This takes about 50 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 (or 
 
 Purpose: every later part reuses the files from the worked examples, so check they're there first.
 
-Do: stand in the lesson folder and list it.
+Do: work in the lesson folder and list it.
 
 **Linux**
 
@@ -505,7 +505,7 @@ If it differs: `ModuleNotFoundError: No module named 'apmodel'` means you're not
 
 Purpose: see how one delegation mistake rebuilds a path, and tell a real fix from one that only hides the problem.
 
-Do: start from the fully fixed edges, add `("GG-Helpdesk", "ForceChangePassword", "jdoe-t0")` as if the help desk's password-reset delegation also covered the OU holding admin accounts, and search. Then remove `("GG-Analysts", "GenericWrite", "GG-Helpdesk")` and search again for Jordan, kpatel and Joe Doe (`jdoe`). `e not in {...}` tests an edge against a set of tuples. Needs `apmodel.py` from Part 5.
+Do: start from the fully fixed edges, add `("GG-Helpdesk", "ForceChangePassword", "jdoe-t0")` as if the help desk's password-reset delegation also covered the OU holding admin accounts, and search. Then remove `("GG-Analysts", "GenericWrite", "GG-Helpdesk")` and search again for Jordan, kpatel and Joe Doe (`jdoe`). `e not in {...}` tests an edge against a set of tuples. This part needs `apmodel.py` from Part 5.
 
 **Linux**
 
@@ -544,7 +544,7 @@ If it differs: a `ModuleNotFoundError` means `apmodel.py` is missing: do the `se
 
 Purpose: test the choke-point idea on the original graph: is there one edge whose removal cuts every path?
 
-Do: `choke.py` removes each of the fifteen edges in turn, searches for both users, and counts how many still have a path. `" ".join(e)` joins the three parts of an edge with spaces, and `if shortest(u, rest)` keeps a user when a path came back (a list counts as true, `None` as false). Needs `apmodel.py` from Part 5.
+Do: `choke.py` removes each of the fifteen edges in turn, searches for both users, and counts how many still have a path. `" ".join(e)` joins the three parts of an edge with spaces, and `if shortest(u, rest)` keeps a user when a path came back (a list counts as true, `None` as false). This part needs `apmodel.py` from Part 5.
 
 **Linux**
 

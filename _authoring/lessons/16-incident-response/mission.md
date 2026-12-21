@@ -289,7 +289,7 @@ wrote state: 11 dhcp, 62 proxy, 13 auth, 77 portal, 33 edr, 10 claims
 **For Part 2** you also need:
 
 - The Wazuh lab from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), Try it Parts 6 to 8: the Wazuh VM running, your WSL2 agent `nslab-wsl` Active and reading `/opt/nslab/replay.json`, and rules 100200 to 100203 loaded. Part 2 changes nothing on the server; it only appends to the replay file. Take a snapshot of the VM first anyway.
-- Your VM's address. Mine was `192.168.56.106`, given by DHCP on the host-only network. Yours may differ: check it on the VM's console with `ip -br a` and put your own in task 9.
+- Your VM's address. The course's VM was at `192.168.56.106`, given by DHCP on the host-only network. Yours may differ: check it on the VM's console with `ip -br a` and put your own in task 9.
 - `jq`, and `tree.py` from [What to log and why](lesson:log-sources) in `~/m14lab/process-tree/`.
 - About 40 MB of disk and access to GitHub for the download.
 
@@ -548,7 +548,7 @@ Part 2 also leans on [Alert triage and the SOC workflow](lesson:alert-triage) an
 
 80 or more is a pass. Under 80, fix the lowest line and score again. In the portfolio copy, leave out your own VM address and machine names; the recording's names come from a public dataset.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-16` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-16` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 

@@ -24,7 +24,7 @@ Every hands-on step in this course happens somewhere you control completely, whe
 
 ## Before you start
 
-This lesson builds on no earlier lessons. It uses two things you've already met: the rule from [Law, ethics and permission](lesson:law-and-ethics) that you practice only on systems you own, and the PowerShell window you opened in the Try it of [Controls and how defenders think](lesson:security-controls). Keep your own computer in front of you. The reading changes nothing. The Try it at the end installs one free program you can remove later (WSL2) and takes about 45 to 60 minutes including a restart, so you need an administrator account on the computer. The VirtualBox guest itself is built in Mission 1.
+You don't need much from earlier lessons. This one reuses two things you've already met: the rule from [Law, ethics and permission](lesson:law-and-ethics) that you practice only on systems you own, and the PowerShell window you opened in the Try it of [Controls and how defenders think](lesson:security-controls). Keep your own computer in front of you. The reading changes nothing. The Try it at the end installs one free program you can remove later (WSL2) and takes about 45 to 60 minutes including a restart, so you need an administrator account on the computer. The VirtualBox guest itself is built in Mission 1.
 
 ## What you'll be able to do
 
@@ -177,7 +177,7 @@ Every hypervisor lets you choose how each guest's virtual network card connects.
 
 **Internal** and **host-only** networks have no route to your real network or the internet. They are the right choice for attack labs, with one difference that matters.
 
-Host-only lets your host and the guests reach each other, which is handy for copying files or using a browser on the host. It also means the guest can reach your host, so anything running in the guest has your own computer in range. That's acceptable for the course's supplied exercises; it's a reason to prefer internal for a sample you know nothing about.
+Host-only lets your host and the guests reach each other, which is handy for copying files or using a browser on the host. It also means the guest can reach your host, so anything running in the guest has your own computer in range. That's acceptable for the course's supplied exercises, but it's a reason to prefer internal for a sample you know nothing about.
 
 Internal is the strictest: even the host can't be reached. It has a catch for beginners. VirtualBox hands out network addresses automatically on a host-only network, but not on an internal one, so two new guests on an internal network have no addresses and can't talk until you set addresses yourself. A later module teaches that. Until then, use host-only, and don't read a silent internal network as a broken lab.
 
@@ -265,13 +265,13 @@ Hyper-V Requirements:          A hypervisor has been detected. Features required
 
 Windows hides the individual Yes and No lines here because a hypervisor is already using the hardware virtualization features. You don't need to change anything in firmware on a computer that shows this.
 
-There is one side effect, and on this course you should expect it. WSL2 needs the Windows hypervisor, so installing WSL2 switches it on, on every edition of Windows including Home. (Home can run the hypervisor itself; what it lacks is the full Hyper-V product for creating your own VMs.) From then on `systeminfo` shows the "hypervisor has been detected" message. While a Windows hypervisor holds the virtualization features, VirtualBox can't use them directly, so it runs its guests through Hyper-V instead. On the PC above, VirtualBox 7.2.10 wrote this line in the VM's log file (`VBox.log`, under Show Log in the Machine menu) and showed a green turtle icon in the VM window's status bar, which Oracle's manual says means a native hypervisor such as Hyper-V is running on the host:
+There is one side effect, and in this course you should expect it. WSL2 needs the Windows hypervisor, so installing WSL2 switches it on, on every edition of Windows including Home. (Home can run the hypervisor itself; what it lacks is the full Hyper-V product for creating your own VMs.) From then on `systeminfo` shows the "hypervisor has been detected" message. While a Windows hypervisor holds the virtualization features, VirtualBox can't use them directly, so it runs its guests through Hyper-V instead. On the PC above, VirtualBox 7.2.10 wrote this line in the VM's log file (`VBox.log`, under Show Log in the Machine menu) and showed a green turtle icon in the VM window's status bar, which Oracle's manual says means a native hypervisor such as Hyper-V is running on the host:
 
 ```text
 HM: HMR3Init: Attempting fall back to NEM: VT-x is not available
 ```
 
-NEM is VirtualBox's name for running through the native Windows hypervisor. Guests work this way, but Oracle describes the arrangement as experimental and warns that some hosts see significant slowdowns, so if your guests crawl, this is the likely reason. The green turtle is normal on a course machine; it is not a fault to fix. Don't turn off Windows security features to speed them up without understanding what they protect.
+NEM is VirtualBox's name for running through the native Windows hypervisor. Guests work this way, but Oracle describes the arrangement as experimental and warns that some hosts see significant slowdowns, so if your guests crawl, this is the likely reason. The green turtle is normal on a course machine; it is not a fault to fix. Don't turn off Windows security features to speed up your guests unless you understand what those features protect.
 
 A note on Windows editions: Microsoft's own hypervisor, Hyper-V, can be enabled only on the Pro and Enterprise editions of Windows 10 and Windows 11, not on Home. That's one reason this course uses VirtualBox for its guests: it runs on any edition. WSL2 installs on Home too; Microsoft's install page asks only for Windows 10 version 2004 or later, or Windows 11.
 

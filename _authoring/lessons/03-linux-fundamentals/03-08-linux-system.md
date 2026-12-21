@@ -238,7 +238,7 @@ insmod /lib/modules/6.18.58.1-microsoft-standard-WSL2/kernel/drivers/block/nbd.k
 0
 ```
 
-In this capture `dummy` is already listed: it was loaded on this machine by the namespace example in the next concept, run while the lesson was prepared. You'll see why there.
+In this capture `dummy` is listed because the network namespace example in the next concept had already been run on this machine. That example explains why. Your list will include it only if you've run the example too.
 
 `nbd` stayed unloaded: the dry run only printed the `insmod` command it would have used. On the lab guest, `sudo modprobe nbd` would load it, `lsmod | grep nbd` would show it, and `sudo modprobe -r nbd` would remove it again. The two numbers at the end are worth knowing. The kernel's documentation says that setting `kernel.modules_disabled` to 1 blocks all module loading and unloading until the next reboot, and can't be set back to 0. A non-zero `kernel.tainted` means a **tainted kernel**: something has marked the kernel as no longer in its trusted state; among its documented bits, 4096 means an out-of-tree module was loaded and 8192 means an unsigned one was. A tainted kernel on a server that should only run distribution modules is worth a question.
 
@@ -783,7 +783,7 @@ If it differs: `modprobe: FATAL: Module dummy not found` means the guest's kerne
 1. **A block device.** The `b` says so. `8, 16` are the major and minor device numbers: 8 picks the driver and 16 the device it handles.
 2. **That it isn't safe.** The `e2fsck` manual says checking a mounted filesystem is not safe, and that even the read-only `-n` check gives invalid results on a mounted one. Unmount it, or check from a rescue system or an image.
 3. **Because `sysctl -w` can fail and still exit 0.** As shown in the lesson, it printed the value and an error and exited 0. Read the value back with `sysctl net.ipv4.ip_forward` (or `cat /proc/sys/net/ipv4/ip_forward`) and compare it.
-4. **Innocent: the network card was replaced, or the virtual machine was rebuilt and got a new MAC. Not innocent: someone changed it with `ip link set ... address`** to impersonate another device or get around a MAC-based rule. Check the change records and the journal for the time of the change.
+4. **There is one of each.** Innocent: the network card was replaced, or the virtual machine was rebuilt and got a new MAC. Not innocent: someone changed it with `ip link set ... address` to impersonate another device or get around a MAC-based rule. Check the change records and the journal for the time of the change.
 5. **`/etc/hosts`.** `/etc/nsswitch.conf` says `hosts: files dns`, so the static file is checked before DNS, and a line there overrides DNS for every program on the machine.
 6. **Because a mistake there can't cut you off or change the real network.** The namespace has its own interfaces, addresses, routes and settings, and disappears when the command ends.
 7. **It listens on every interface, so other machines can reach it.** `ss -ltn` would show `*:8721` (or `0.0.0.0:8721`) instead of `127.0.0.1:8721`.

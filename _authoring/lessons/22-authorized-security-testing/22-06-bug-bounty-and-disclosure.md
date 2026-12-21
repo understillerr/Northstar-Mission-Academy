@@ -29,7 +29,7 @@ Five days from report to public fix, for a flaw that serious, needed three thing
 - Recall passive recon from [Recon from public sources and exposed files](lesson:recon-from-public-sources-and-exposed-files). It is a bug bounty hunter's first step, and the step most likely to wander out of scope.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. Nothing needs sudo, extra packages or the network.
 
-The course ran every block on December 4, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3 and curl 8.5.0. Ridgeline Supply, its program, its accounts and its orders are made up; its names end in `.example`, which RFC 2606 reserves so they can never belong to anyone. The program and its API listen on `127.0.0.1:22601` only and stop at the end of each block. The scripts judge dates by a fixed scenario date, December 3, 2026, so their verdicts don't change with the day you run them. Nothing in this lesson contacts a real program or platform. Never test a real program until you have read its whole policy, and never test anything outside it.
+The course ran every block on December 4, 2026 in WSL2 Ubuntu 24.04 with Python 3.12.3 and curl 8.5.0. Ridgeline Supply, its program, its accounts and its orders are made up; its names end in `.example`, which RFC 2606 reserves so they can never belong to anyone. The program and its API listen on `127.0.0.1:22601` only and stop at the end of each block. This lesson doesn't use the Northstar authorization from earlier lessons: Ridgeline's published program is the permission here. The scripts judge dates by a fixed scenario date, December 3, 2026, so their verdicts don't change with the day you run them. Nothing in this lesson contacts a real program or platform. Never test a real program until you have read its whole policy, and never test anything outside it.
 
 ## What you'll be able to do
 
@@ -46,11 +46,11 @@ Jordan Lee (`jlee`) wants to look for flaws in Ridgeline Supply's shop. Ridgelin
 
 ### Policies, programs and platforms
 
-A **vulnerability disclosure policy (VDP)** is an organization's public statement of how to report a security flaw to it: which systems it covers, what testing is allowed, how to report and what the organization commits to in return. CISA's template for federal agencies has exactly those parts: authorization, guidelines, test methods, scope, how to report, and what you can expect, including acknowledgment within three business days. A **bug bounty program** is a vulnerability disclosure program that also pays rewards for valid, in-scope findings, usually set by severity. A bounty is a VDP plus money; a VDP on its own pays nothing.
+A **vulnerability disclosure policy (VDP)** is an organization's public statement of how to report a security flaw to it: which systems it covers, what testing is allowed, how to report and what the organization commits to in return. CISA's template for federal agencies has exactly those parts: authorization, guidelines, test methods, scope, how to report, and what you can expect, including acknowledgment within three business days. A **bug bounty program** is a program run under a vulnerability disclosure policy that also pays rewards for valid, in-scope findings, usually set by severity. A bounty is a VDP plus money; a VDP on its own pays nothing.
 
 Programs are public, listed for anyone, or private, open by invitation. Many run on a platform such as HackerOne or Bugcrowd. The platform hosts the policy, takes the reports, and often supplies the first triage: Bugcrowd's docs say its application security engineers confirm that a submission is valid and unique before the company is asked to accept it. A program can also run on its own, with a form or a mailbox. disclose.io, a vendor-neutral nonprofit project, keeps an open directory of programs and publishes policy terms any organization can adopt.
 
-When there's no program at all, RFC 9116 gives organizations one place to say where reports go: `/.well-known/security.txt`. It must be served over HTTPS as plain text. Two fields are required: `Contact`, one or more, and `Expires`, exactly once, which the RFC recommends be less than a year ahead. `Policy`, `Encryption`, `Acknowledgments`, `Canonical`, `Preferred-Languages` and `Hiring` are optional. A legacy copy at the top level is allowed, but the `/.well-known/` copy wins. An expired file is a sign that nobody maintains it, and its contact may be dead.
+When there's no program at all, RFC 9116 gives organizations one place to say where reports go: `/.well-known/security.txt`. It must be served over HTTPS as plain text. Two fields are required: `Contact`, one or more, and `Expires`, exactly once, which the RFC recommends should be less than a year ahead. `Policy`, `Encryption`, `Acknowledgments`, `Canonical`, `Preferred-Languages` and `Hiring` are optional. A legacy copy at the top level is allowed, but the `/.well-known/` copy wins. An expired file is a sign that nobody maintains it, and its contact may be dead.
 
 Scope is a list, and nothing outside it is authorized. Bugcrowd's advice is blunt: if an asset isn't listed as in scope, treat it as out of scope. Read three things in order. Exclusions first, because they win. Then the listed assets, where a wildcard such as `*.dev.ridgeline.example` covers names under `dev.ridgeline.example` but usually not that name itself; read the program's own wording. Then the excluded finding types, such as denial of service or missing headers without impact, which make an in-scope host's finding worthless or worse. Third-party services on the company's names, such as a hosted status page or blog, are almost always excluded, because the company can't authorize testing of someone else's systems.
 
@@ -179,11 +179,11 @@ for url in sys.argv[2:]:
     if not url.startswith('https://'):
         print('  note: fetched without https; RFC 9116 requires https for the real file')
 PY
-# Write scopecheck.py: decide whether hosts and finding types are in a program's scope
-cat > scopecheck.py <<'PY'
+# Write programscope.py: decide whether hosts and finding types are in a program's scope
+cat > programscope.py <<'PY'
 """Decide whether targets are in a program's scope. Exclusions win over inclusions; '*.x' covers names under x but
 not x itself; anything not listed is not authorized.
-usage: python3 scopecheck.py SCOPE.json TARGET... [--finding TYPE]"""
+usage: python3 programscope.py SCOPE.json TARGET... [--finding TYPE]"""
 import json, sys, urllib.parse
 
 
@@ -240,7 +240,7 @@ call $PROG/scope.json -o scope.json
 # Print what it lists as in scope, out of scope and excluded
 python3 -c "import json; s = json.load(open('scope.json')); print('in:', s['in_scope']); print('out:', list(s['out_of_scope'])); print('excluded findings:', s['excluded_findings'])"
 # Ask the checker about eight names and one finding type
-python3 scopecheck.py scope.json https://shop.ridgeline.example/cart api.ridgeline.example staging.dev.ridgeline.example dev.ridgeline.example ridgeline.example status.ridgeline.example vpn.corp.ridgeline.example cdn.ridgeline.example --finding "denial of service"
+python3 programscope.py scope.json https://shop.ridgeline.example/cart api.ridgeline.example staging.dev.ridgeline.example dev.ridgeline.example ridgeline.example status.ridgeline.example vpn.corp.ridgeline.example cdn.ridgeline.example --finding "denial of service"
 # Stop the program and wait for it to exit
 kill $S; wait 2>/dev/null
 ```
@@ -275,7 +275,7 @@ OUT  vpn.corp.ridgeline.example     excluded by *.corp.ridgeline.example (staff 
 OUT  cdn.ridgeline.example          not listed, so not authorized
 ```
 
-The current file is usable: two contacts, an expiry seven months out, and a policy link. The legacy file at the top level names a different mailbox and expired in January 2025. A finder who stopped at the first file found would have written to an address nobody reads. In the lab both were fetched over plain HTTP, which the checker notes, because the real files must be HTTPS.
+The current file is usable: two contacts, an expiry seven months out, and a policy link. The legacy file at the top level names a different mailbox and expired in January 2025. A finder who found only the top-level file would have written to an address nobody reads. In the lab both were fetched over plain HTTP, which the checker notes, because the real files must be HTTPS.
 
 The scope answers hold the surprises. `dev.ridgeline.example` is out although `staging.dev.ridgeline.example` is in, because the wildcard covers names under it, not the name itself. `ridgeline.example` and `cdn.ridgeline.example` are out because nothing lists them, not because anything excludes them. The status page belongs to a vendor, and the program says to report its problems there. A denial of service finding would be out on any host.
 
@@ -434,7 +434,7 @@ PY
 cat > reportlint.py <<'PY'
 """Check a bug bounty report's shape before sending it. usage: python3 reportlint.py SCOPE.json REPORT.md (exit 1 on a FAIL)"""
 import json, re, sys
-from scopecheck import decide, host
+from programscope import decide, host
 from cvss31 import score, rating
 
 NEED = ['Asset', 'Weakness', 'Severity', 'Steps to reproduce', 'Expected and actual', 'Impact', 'Remediation']
@@ -474,7 +474,7 @@ cat > triage.py <<'PY'
 report's curl steps, against the lab address only. State names follow HackerOne's report states.
 usage: python3 triage.py SCOPE.json submit REPORT.md | respond ID REPORT.md | retest ID REPORT.md | list"""
 import json, os, re, shlex, subprocess, sys
-from scopecheck import decide, host
+from programscope import decide, host
 
 LAB = 'http://127.0.0.1:22601/'
 scope, cmd, args = json.load(open(sys.argv[1])), sys.argv[2], sys.argv[3:]
@@ -794,7 +794,7 @@ The invoice report never reached replay: R-1007 already held the same asset, end
 
 ## Try it
 
-This exercise takes about 25 minutes. Stand in `~/m22lab/bounty` for every part. Part 1 needs `scope.json` and `scopecheck.py`, Part 2 needs `sectxt.py`, and Part 3 needs `disclose.py`; if any is missing, rerun the lesson's blocks in order. Nothing here needs sudo or the network, and nothing starts a service.
+This exercise takes about 25 minutes. Work in `~/m22lab/bounty` for every part. Part 1 needs `scope.json` and `programscope.py`, Part 2 needs `sectxt.py`, and Part 3 needs `disclose.py`; if any is missing, rerun the lesson's blocks in order. Nothing here needs sudo or the network, and nothing starts a service.
 
 **Part 1: Five scope calls**
 
@@ -808,7 +808,7 @@ Do: ask the checker about four more names and one finding type, then decide whic
 # Work in the lab folder
 cd ~/m22lab/bounty
 # Four names and one finding type against Ridgeline's scope
-python3 scopecheck.py scope.json https://beta.dev.ridgeline.example/login mail.corp.ridgeline.example blog.ridgeline.example SHOP.ridgeline.example. --finding self-xss
+python3 programscope.py scope.json https://beta.dev.ridgeline.example/login mail.corp.ridgeline.example blog.ridgeline.example SHOP.ridgeline.example. --finding self-xss
 ```
 
 ```text

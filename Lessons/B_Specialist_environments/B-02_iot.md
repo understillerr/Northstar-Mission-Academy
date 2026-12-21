@@ -442,7 +442,7 @@ DECIMAL       HEXADECIMAL     DESCRIPTION
 ./_fw-1.0.bin.extracted/squashfs-root/www/index.html
 ```
 
-`file` saw only "data": it does not know the vendor's header. binwalk scanned for known signatures at every offset and found a gzip squashfs at offset 64 (0x40); the 1970 date is the build's fixed time: `-mkfs-time 0` in `mkfw.sh` sets the creation time to 0 in Unix time, which is midnight UTC on January 1, 1970. `binwalk -e` unpacked it. You now hold the sensor's whole file system without touching a sensor.
+`file` saw only "data": it does not know the vendor's header. binwalk scanned for known signatures at every offset and found a gzip squashfs at offset 64 (0x40). The 1970 date is the build's fixed time: `-mkfs-time 0` in `mkfw.sh` sets the creation time to 0 in Unix time, which is midnight UTC on January 1, 1970. `binwalk -e` unpacked it. You now hold the sensor's whole file system without touching a sensor.
 
 The fifth block runs `fwaudit.py`, which looks for what attackers grep for first: stored passwords, plain HTTP downloads, a Telnet daemon, and an updater with no signature check. It prints credential names, never values. If ROOTDIR does not exist or holds no files, for example because binwalk or squashfs-tools is missing and nothing was extracted, it stops with an error instead of printing a clean count.
 
@@ -668,7 +668,7 @@ The FCC's U.S. Cyber Trust Mark is a voluntary labeling program for consumer wir
 
 **Shipping one password for the whole fleet.** A secret in a firmware image is in every image. Provision a credential per device, outside the image.
 
-**Leaving the vendor's settings in place.** Mosquitto refused anonymous clients by default; the shipped file turned that off. Read every setting a vendor supplies.
+**Leaving the vendor's settings in place.** Mosquitto refuses anonymous clients by default; the shipped file turned that off. Read every setting a vendor supplies.
 
 **Verifying an update with a key that came with it.** Whoever can replace the image can replace the key beside it. The trusted key must already be on the device.
 

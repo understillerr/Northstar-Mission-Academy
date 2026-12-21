@@ -203,14 +203,14 @@ One more trick makes the workstation's resolver work without real root. The scri
 
 The lab lasts until you type `exit` in the lab shell. Then the four hosts and their servers disappear within a few seconds, so there's nothing to tear down. The folder `~/m5lab/mission` stays: the script, `dnsd.py`, your capture and the `lab` folder with every log, so you can still write up your work. Running the unshare line again rebuilds the lab from scratch: the workstation has no address again, and the lease file, the DHCP log and the portal's access log start empty (the DNS log is added to). Copy the logs into your notes before you rebuild, and rename your capture first (for example `mv mission-05.pcap mission-05-run1.pcap`), because task 2 writes over `mission-05.pcap`.
 
-**For Part 2** you also need your Ubuntu 24.04 lab guest, reachable from WSL2. On the test machine the guest's only adapter was a VirtualBox internal network, which WSL2 can't reach, so with the guest powered off it got two more: adapter 2 on the host-only network and adapter 3 NAT for package installs. Take a snapshot first. The guest then had `192.168.56.107` on the host-only network; check yours on the guest with `ip -br a` and use it wherever this Mission says `192.168.56.107`. The guest user on the test run was `vboxuser`; use yours. Part 2 needs `sudo` on the guest and installs two packages there, and one in WSL2:
+**For Part 2** you also need your Ubuntu 24.04 lab guest, reachable from WSL2. Take a snapshot first. If your guest's only adapter is a VirtualBox internal network, WSL2 can't reach it. Power the guest off and add two more: adapter 2 on the host-only network, and adapter 3 on NAT for package installs. Then find the guest's host-only address with `ip -br a` on the guest. This Mission's outputs show `192.168.56.107` and the guest user `vboxuser`; use your own address and user name in their place. Part 2 needs `sudo` on the guest and installs two packages there, and one in WSL2:
 
-- on the guest: `sudo apt install openssh-server samba` (the test guest is Ubuntu 24.04.5 Desktop, which had neither)
+- on the guest: `sudo apt install openssh-server samba` (a new Ubuntu 24.04 Desktop guest has neither)
 - in WSL2: `sudo apt install smbclient`
 
 Reread [Remote access: SSH and RDP](lesson:ssh-and-rdp) (host keys, trust on first use, key-only login) and [File sharing and directory protocols](lesson:smb-and-ldap) (shares, SMB authentication).
 
-One small fix on the test guest: with the internal-network adapter unanswered, the desktop showed "Connection failed" every few minutes, because NetworkManager kept asking for an address there. `sudo nmcli con modify netplan-enp0s3 connection.autoconnect no` stopped it and survived a restart. Your adapter name may differ (`nmcli con show`).
+If the guest's desktop shows "Connection failed" every few minutes, NetworkManager is asking for an address on the internal network, where nothing answers. `sudo nmcli con modify netplan-enp0s3 connection.autoconnect no` stops it, and the setting survives a restart. Your adapter name may differ (`nmcli con show`).
 
 ## Your tasks
 
@@ -360,7 +360,7 @@ From the portal's access log:
       and check to make sure that only the key(s) you wanted were added.
     ```
 
-    The test run accepted the host key non-interactively, so its last line suggests a `StrictHostKeyChecking` option; yours will suggest plain `ssh`. Now sign in with the key alone. `IdentitiesOnly=yes` stops `ssh` offering any other key you have, and `PasswordAuthentication=no` makes it fail rather than fall back to a password:
+    Your run asks you to confirm the host key first, and its last line suggests plain `ssh`. The output above was captured with a `StrictHostKeyChecking` option that skips the question. Now sign in with the key alone. `IdentitiesOnly=yes` stops `ssh` from offering any other key you have, and `PasswordAuthentication=no` makes it fail rather than fall back to a password:
 
     **Linux**
 
@@ -506,7 +506,7 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 
 7. **For Part 2:** the host-key fingerprint from task 11 next to the one `ssh` showed you; the outputs of tasks 12 and 13; and an evidence note in the seven-field format from the two log lines that prove your key sign-in and your failed SMB password, with the source address explained.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-05` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. You learn Git in *Git fundamentals*, so for now just save the files there; you commit Modules 1 to 8 together when you finish Module 8. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-05` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. You learn Git in *Git fundamentals*, so for now just save the files there; you commit Modules 1 to 8 together when you finish Module 8. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 

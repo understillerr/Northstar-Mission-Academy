@@ -66,7 +66,7 @@ The five passwords are made up for this lesson: two built on common words, one w
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab guest and stand in it
+# Make this lesson's folder in your lab guest and work in it
 mkdir -p ~/m22lab/pw && cd ~/m22lab/pw
 # John keeps every password it recovers in ~/.john/john.pot: move an older one aside so this lesson starts clean
 if [ -f ~/.john/john.pot ]; then mv ~/.john/john.pot ~/.john/john.pot.before-22-13; fi
@@ -123,7 +123,7 @@ Now the same attack against every file. John's package installs a list of 3,559 
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/pw
 # Count the lines of John's own list of common passwords (its first lines are comments starting #!comment)
 wc -l < /usr/share/john/password.lst
@@ -181,7 +181,7 @@ Then there are the words a list doesn't have because they're about you: the orga
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/pw
 # Count the candidates John's default wordlist rules make from its list
 john --wordlist=/usr/share/john/password.lst --rules --stdout 2>/dev/null | wc -l
@@ -228,7 +228,7 @@ The hybrid run that found `Summer2026!` took seconds because raw MD5 is fast. Th
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/pw
 # Count the characters each mask symbol stands for: hashcat prints every candidate of a one-symbol mask (-a 3) with --stdout
 for m in '?d' '?s'; do printf '%s %s\n' "$m" "$(hashcat --stdout -a 3 "$m" | wc -l)"; done
@@ -287,7 +287,7 @@ A blocklist is a list of passwords a system refuses to accept; NIST's guidance c
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/pw
 # Score each lab password with pwscore, which applies your system's password-quality settings (it reads the password on standard input)
 while IFS= read -r p; do printf '%-26s %s\n' "$p" "$(printf '%s\n' "$p" | pwscore 2>&1 | tr '\n' ' ')"; done < lab-passwords.txt
@@ -347,7 +347,7 @@ The **cost parameter** is the setting that makes a slow hash slower: rounds for 
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/pw
 # Make five yescrypt hashes at cost 5, 7 and 9, and print the CPU time per hash (bash's time, %3U: user CPU seconds) and the start of one hash at that cost
 for r in 5 7 9; do t=$( { TIMEFORMAT=%3U; time (for i in 1 2 3 4 5; do printf 'x' | mkpasswd -s -m yescrypt -R $r > /dev/null; done); } 2>&1 ); printf 'cost %s  %4s ms per hash  %s\n' $r $(awk -v t=$t 'BEGIN { printf "%.0f", t * 1000 / 5 }') "$(printf 'x' | mkpasswd -s -m yescrypt -R $r | cut -c1-7)"; done
@@ -376,7 +376,7 @@ Now the proof. The block screens four new candidates, hashes the two the screen 
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/pw
 # Write four new candidate passwords and screen them
 printf '%s\n' 'Northstar2027#' violet-anchor-ferry-quartz 'k7#Rq2' ember-walnut-signal-cobalt > new-passwords.txt; bash screen.sh new-passwords.txt
@@ -437,7 +437,7 @@ Do: pick one word about you or your organization that you'd never want in a pass
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/pw
 # Add a word of your own context to the organization's list (the course used mesa, a city name)
 echo mesa >> context.txt

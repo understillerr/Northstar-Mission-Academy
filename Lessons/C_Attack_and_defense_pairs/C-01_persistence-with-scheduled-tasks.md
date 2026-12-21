@@ -16,7 +16,7 @@ This lesson builds on these:
 - Sysmon process-creation events, the Security log and `auditpol`, from [Windows logging and Sysmon](../07_Windows/07-05_windows-logging.md) (Lesson 7.5).
 - Atomic Red Team, Invoke-AtomicRedTeam and the rules for running tests safely in a snapshotted, isolated VM, from [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5). This lesson uses the same install and the same test 2 that [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) ran, and goes further.
 
-You also need what [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7) set up if you want to run the lab yourself: a Windows 11 Enterprise evaluation VM, joined to a lab domain or with an ordinary local user, Sysmon installed, a snapshot taken, and the network cable disconnected after the install. Everything in the worked examples was run in that kind of VM, and every output shown is copied from the run. If you have no Windows VM, Try it Parts 1 and 2 use the same events as supplied data in WSL.
+You also need what [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7) set up if you want to run the lab yourself: a Windows 11 Enterprise evaluation VM, joined to a lab domain or set up with an ordinary local user, Sysmon installed, a snapshot taken, and the network cable disconnected after the install. Everything in the worked examples was run in that kind of VM, and every output shown is copied from the run. If you have no Windows VM, Try it Parts 1 and 2 use the same events as supplied data in WSL.
 
 If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (Before you start) has the command and what it costs.
 
@@ -131,7 +131,7 @@ Object Access
 0
 ```
 
-No auditing, no event. So with the default audit policy, the SOC's view of this attack is Sysmon or nothing. The defender turned the subcategory on with `auditpol /set /subcategory:"Other Object Access Events" /success:enable` ("The command was successfully executed", and the setting then read Success), Jordan ran the test's cleanup and then test 2 again, and the second creation produced a 4698 event. The next section turns that event into a detection.
+No auditing, no event. So with the default audit policy, the SOC's view of this attack is Sysmon or nothing. The defender turned the subcategory on with `auditpol /set /subcategory:"Other Object Access Events" /success:enable`. The command printed "The command was successfully executed", and the setting then read Success. Then Jordan ran the test's cleanup and test 2 again, and the second creation produced a 4698 event. The next section turns that event into a detection.
 
 ### Check your understanding
 
@@ -147,7 +147,7 @@ The Sysmon trail names `schtasks.exe`, so the obvious rule is "alert when `schta
 
 ### A detection on 4698, with an allowlist
 
-Event 4698's fields include the subject's account name and domain, `TaskName` and `TaskContent`, the task's XML, which holds the program the task runs. Administrators create tasks too, so a rule that alerts on every 4698 would drown the queue on a managed estate. This detection keeps the creator, the task and its program, and drops the accounts that are expected to create tasks: the lab's domain administrator and computer accounts (names ending in `$`):
+Event 4698's fields include the subject's account name and domain, `TaskName`, and `TaskContent` (the task's XML, which holds the program the task runs). Administrators create tasks too, so a rule that alerts on every 4698 would drown the queue on a managed estate. This detection keeps the creator, the task and its program, and drops the accounts that are expected to create tasks: the lab's domain administrator and computer accounts (names ending in `$`):
 
 **Windows PowerShell**
 
@@ -241,7 +241,7 @@ Computer Policy update has completed successfully.
 User Policy update has completed successfully.
 ```
 
-That first run only started the service and never restarted the VM. A second run on November 27, 2026 filled the gaps, and found three things the first run had missed.
+That first run only started the service and never restarted the VM. A second run on November 27, 2026 filled the gaps and found three things the first run had missed.
 
 **How fast it applies, and whether it survives a restart.** `Set-AppLockerPolicy` ran at 14:24:43 by the VM's clock, the compiled policy file `C:\Windows\System32\AppLocker\Exe.AppLocker` was rewritten at 14:24:44, and at 14:24:58 Jordan's `schtasks.exe` was refused. That is 15 seconds after the cmdlet, and `gpupdate` had not been run, so on this VM the refresh line was not what switched enforcement on. The block was still there after a restart with the service left on Manual (after the restart the service was Running again, start type still Manual), and after a second restart with `sc.exe config appidsvc start=auto`, the setting Microsoft's page gives for Windows 10 and later. `Get-AppLockerPolicy -Effective` listed the Exe collection with 3 rules each time.
 
@@ -270,7 +270,7 @@ Done executing test: T1053.005-2 Scheduled task Local
 Program 'schtasks.exe' failed to run: This program is blocked by group policy. For more information, contact your system administrator
 ```
 
-The second "failed to run" error appeared for the `SysWOW64` copy too. The **AppLocker - EXE and DLL** log records a block as event **8004**, "*file* was prevented from running". Grouping the last 20 minutes' 8004 events by message gave `7 %SYSTEM32%\SCHTASKS.EXE was prevented from running.`, and the user SID in them translated to `NSLAB\jlee`. The message names `%SYSTEM32%` even when the `SysWOW64` copy was the one refused. The November 27 run ran only the `SysWOW64` copy and read the event's fields: `FilePath` was `%SYSTEM32%\SCHTASKS.EXE` and `FullFilePath` was `C:\Windows\SysWOW64\schtasks.exe`, with three events for each refused attempt. `%SYSTEM32%` here is an AppLocker path variable, not the Windows environment variable: Microsoft's path-rule page lists it as standing for "System32 and sysWOW64". Read `FullFilePath` when you need to know which copy ran. (It also means the policy's first exception may cover both copies by itself; the lab didn't test the policy with only one exception.) The control works and leaves its own evidence.
+The same "failed to run" error appeared for the `SysWOW64` copy (not shown above). The **AppLocker - EXE and DLL** log records a block as event **8004**, "*file* was prevented from running". Grouping the last 20 minutes' 8004 events by message gave `7 %SYSTEM32%\SCHTASKS.EXE was prevented from running.`, and the user SID in them translated to `NSLAB\jlee`. The message names `%SYSTEM32%` even when the `SysWOW64` copy was the one refused. The November 27 run ran only the `SysWOW64` copy and read the event's fields: `FilePath` was `%SYSTEM32%\SCHTASKS.EXE` and `FullFilePath` was `C:\Windows\SysWOW64\schtasks.exe`, with three events for each refused attempt. `%SYSTEM32%` here is an AppLocker path variable, not the Windows environment variable: Microsoft's path-rule page lists it as standing for "System32 and sysWOW64". Read `FullFilePath` when you need to know which copy ran. (It also means the policy's first exception may cover both copies by itself; the lab didn't test the policy with only one exception.) The control works and leaves its own evidence.
 
 Now the part most write-ups stop before. ATT&CK lists more than one way to create a task, and [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) pointed at test 4, which uses PowerShell's `Register-ScheduledTask` instead of `schtasks.exe`. As `jlee`, test 4 printed `Register-ScheduledTask : Access is denied.` and then, misleadingly, `Exit code: 0`. Read the test's commands: it asks for a task that runs as the Administrators group at the highest run level, which a standard user may not create. So test 4 failing proves nothing about the control. The question is whether a standard user can register an ordinary task for themselves with the cmdlet. This isn't an atomic test; it's one line of built-in PowerShell, and it answers the question:
 
@@ -300,7 +300,7 @@ The picture puts the two routes side by side: what the policy stopped, what it n
 
 ![Two routes to one service, from the lab run of November 26, 2026. NSLAB\jlee, an ordinary user at medium integrity, asks for a scheduled task in two ways. Route 1 is schtasks.exe /Create, Atomic Red Team test T1053.005-2: before the control it reaches the Task Scheduler service and creates the task spawn; after the AppLocker policy it is stopped, with the message This program is blocked by group policy and AppLocker event 8004. Route 2 is the PowerShell cmdlet Register-ScheduledTask: it never starts schtasks.exe, so the policy does not touch it, and the task Updater is created. Whatever asked, the Task Scheduler service, svchost.exe, writes the task file under C:\Windows\System32\Tasks, which Sysmon records as Event ID 11, and Windows writes Security event 4698 if Audit Other Object Access Events is on. The detection on 4698 listed both tasks, spawn and Updater, with jlee as the creator](assets/c-01-task-routes.svg)
 
-That's the shape of most real pairs: the **control** shrinks the attack surface and generates its own evidence, and the **detection** on the thing the attack must produce (here, a registered task) covers the routes the control missed. Both were cleaned up afterward (`Unregister-ScheduledTask` for `Updater`, which the policy doesn't block), and the VM was reverted to its pre-run snapshot, which also removed the audit setting and the AppLocker policy.
+That's the shape of most real pairs: the **control** shrinks the attack surface and generates its own evidence, and the **detection** on the thing the attack must produce (here, a registered task) covers the routes the control missed. The `Updater` task was removed with `Unregister-ScheduledTask`, which the policy doesn't block, and the VM was reverted to its pre-run snapshot, which also removed the audit setting and the AppLocker policy.
 
 ### Check your understanding
 
@@ -322,11 +322,11 @@ That's the shape of most real pairs: the **control** shrinks the attack surface 
 
 ## Try it
 
-This exercise takes about 45 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5)) in `~/mClab/tasks`, on events copied from this lesson's run. Part 3 is optional and needs a Windows lab VM.
+This exercise takes about 45 minutes. Parts 1 and 2 run in WSL as your ordinary user, in the folder `~/mClab/tasks`. They use `jq` (from [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5)) on events copied from this lesson's run. Part 3 is optional and needs a Windows lab VM.
 
 **Part 1: Find the creation, not the query**
 
-Purpose: tell an attacker's `schtasks` create apart from harmless use of the same program in Sysmon process events.
+Purpose: tell an attacker's `schtasks /create` command apart from harmless use of the same program in Sysmon process events.
 
 Do: the three Sysmon events from the worked example, plus two ordinary ones (an administrator's query and a system update task, made up for this exercise and labeled `sample`), as JSON lines:
 
@@ -386,7 +386,7 @@ jq -r 'select((.creator | test("^NSLAB\\\\Administrator$") | not) and (.creator 
 
 Expected: the two Jordan tasks, nothing else. Then answer: an attacker who has stolen the `NSLAB\Administrator` password creates `\Updater2` as that account. What does this detection show, and what second rule from Microsoft's 4698 page (tasks at the root of the library, or a stored password in the task XML) would still flag it?
 
-If it differs: in `jq`, a regular expression inside a JSON string needs its backslashes doubled twice; compare your line with the one above character by character.
+If it differs: inside a `jq` string, one literal backslash in a regular expression is written as four (`\\\\`); compare your line with the one above character by character.
 
 **Part 3: Run the pair yourself (optional, Windows lab VM)**
 
@@ -429,7 +429,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, the execution policy line fro
 **Try it answers.**
 
 1. Part 1: the filter printed `jlee`'s two create lines and SYSTEM's `PatchCheck`. Adding `(.integrity != "System")` inside the `select` (joined with `and`) drops `PatchCheck`, leaving Jordan's two lines. One alert per attack is easier to work: keep only the line whose command line starts with `schtasks` (or whose parent isn't `cmd.exe`), or group the two lines by user and time, because the `cmd.exe /c` wrapper is how the framework launched the command, not a second attack.
-2. Part 2: only the two Jordan tasks print. An attacker using the stolen administrator account is hidden by this allowlist, because it trusts the account name, not the person. Microsoft's 4698 page suggests two more checks that don't depend on who created the task: alert on tasks created in the root of the Task Scheduler library (a task name like `\TASK_NAME`, which `\Updater2` is), and alert when the task XML contains `<LogonType>Password</LogonType>`, because the password is then stored on the machine.
+2. Part 2: only the two Jordan tasks print. An attacker using the stolen administrator account is hidden by this allowlist, because it trusts the account name, not the person. Microsoft's 4698 page suggests two more checks that don't depend on who created the task: alert on tasks created in the root of the Task Scheduler library (a name with no folder in front of it, such as `\Updater2`), and alert when the task XML contains `<LogonType>Password</LogonType>`, because the password is then stored on the machine.
 3. Part 3: the shape should match the worked examples; the counts, times and SIDs will be your own. If the attack still succeeds after the policy, check `AppIDSvc` first: Microsoft says stopping it prevents enforcement.
 
 ## Sources and further reading

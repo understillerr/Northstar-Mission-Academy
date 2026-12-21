@@ -28,7 +28,7 @@ Work in your WSL2 Ubuntu terminal from Module 1, or in your lab guest. You need 
 **Linux**
 
 ```bash
-# Make the mission folder and move into it
+# Make sure you're in the mission folder (harmless if you already are)
 mkdir -p ~/mission-09 && cd ~/mission-09
 # Generate your mission mirrors into dist from your seed (use your own number)
 python3 mission9.py make --seed 5120 --out dist
@@ -258,11 +258,11 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
     1. A mirror's `sha256sum -c` says `OK`. What exactly does that prove, and what does it not prove?
     2. A mirror has a valid checksum but its signature fails against Northstar's trusted key. What are two different things that could have happened, and why do you reject it either way?
     3. Why is the `northstar-release.pub` file shipped inside a mirror useless for deciding whether to trust that mirror?
-    4. The checksum and signature both pass for the installable mirror. Name one thing that still does not prove about `logtriage` itself.
+    4. The checksum and signature both pass for the installable mirror. Name one thing that this still does not prove about `logtriage` itself.
 6. **Two evidence notes** in the seven-field format from [Writing up your work](lesson:technical-writing): one for the genuine mirror and one for the key-swap mirror, each stating the commands run, the output, and what you concluded.
-7. **A three-sentence executive summary** for the partner: which mirror is safe to install, how you determined it, and the one rule you'd give them for verifying a download in future.
+7. **A three-sentence executive summary** for the partner: which mirror is safe to install, how you determined it, and the one rule you'd give them for verifying a download in the future.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-09` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-09` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 

@@ -325,8 +325,8 @@ kept 5 of 7 events
 This is the scenario from the start of the lesson, in numbers:
 
 - **dc01** delivers in 2 seconds. Healthy.
-- **ws07**'s events "arrived" about seven minutes *before* they happened. Its clock is about 422 seconds fast. Subtract that and the encoded PowerShell ran at about 09:15:03, a minute after the failed sign-ins, not eight minutes later. Order restored, and a ticket for ws07's NTP configuration.
-- **laptop12**'s event is 2.2 hours late. Probably a laptop that was off the network; possibly a forwarder whose queue was stuck. Either way, a detection that ran at 07:05 never saw it.
+- **ws07**'s events "arrived" about seven minutes *before* they happened. Its clock is about 422 seconds fast. Subtract that and the encoded PowerShell ran at about 09:15:03, a minute after the failed sign-ins, not eight minutes later. That restores the order, and ws07's NTP configuration needs a ticket.
+- **laptop12**'s event is 2.2 hours late. It was probably a laptop that was off the network, or possibly a forwarder whose queue was stuck. Either way, a detection that ran at 07:05 never saw it.
 - **The last two dc01 lines** are exact repeats delivered at 09:16:45: a forwarder retried a batch whose acknowledgment was lost. Counted twice, Jordan's 2 failed sign-ins would look like 4.
 
 Hashing only the fields that identify the event (source, event time and message) and ignoring the ingestion time is what makes the retry recognizable. Real pipelines prefer a unique event ID set at the source when one exists, such as a Windows `EventRecordID`, which numbers events within one log on one computer, so it's combined with the computer and log name. A content hash has a cost: two genuinely separate events with identical fields, such as two identical failures in the same second, hash the same, and one is wrongly dropped. So hash every identifying field the source provides, including fractions of a second when they exist.

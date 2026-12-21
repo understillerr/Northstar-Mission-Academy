@@ -8,7 +8,7 @@ In late November 2023, a Russian state group that Microsoft calls Midnight Blizz
 
 A year earlier, in September 2022, an attacker who had most likely bought an Uber contractor's password on the dark web (Uber said malware on the contractor's personal device had exposed it) sent the contractor push approval request after push approval request. The contractor eventually accepted one, and the attacker was inside Uber's network.
 
-Neither attack broke any cryptography. The first guessed; the second wore a person down. Stolen and guessed credentials are one of the most common ways in, although Verizon's 2026 Data Breach Investigations Report says exploited software vulnerabilities have now overtaken them as the top way attackers get in. This lesson shows the main ways attackers get through it, what each looks like in your logs, and what stops it.
+Neither attack broke any cryptography. The first guessed; the second wore a person down. Stolen and guessed credentials are one of the most common ways in, although Verizon's 2026 Data Breach Investigations Report says exploited software vulnerabilities have now overtaken them as the top entry point. This lesson shows the main ways attackers get past a login, what each looks like in your logs, and what stops it.
 
 This lesson explains attack techniques so you can recognize and stop them. Its hands-on parts use only supplied logs, written for this lesson, and scripts you run yourself. Whatever you practice later, use only your own lab or supplied data, never a system you don't own; authorization is taught in [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1).
 
@@ -289,7 +289,7 @@ The defenses change what a push asks of the user:
 
 ### Recovery abuse
 
-Account recovery has to exist, because people lose phones. **Recovery abuse** is getting an account's credentials or MFA reset through the recovery process by pretending to be the account's owner. The most common route is a phone call to the help desk, as you saw in the previous lesson's third report. CISA and the FBI's advisory on the group known as Scattered Spider describes exactly this: actors posing as employees to convince IT help desks to reset passwords and move the employee's MFA to a device the actors control, alongside push bombing and **SIM swapping**, which is convincing a mobile carrier to move a victim's phone number to a SIM the attacker controls so that text-message codes and calls go to the attacker.
+Account recovery has to exist, because people lose phones. **Recovery abuse** is getting an account's credentials or MFA reset through the recovery process by pretending to be the account's owner. The most common route is a phone call to the help desk, as you saw in the previous lesson's third report. CISA and the FBI's advisory on the group known as Scattered Spider describes exactly this: actors posing as employees to convince IT help desks to reset passwords and move the employee's MFA to a device the actors control, alongside push bombing and **SIM swapping**. SIM swapping is convincing a mobile carrier to move a victim's phone number to a SIM the attacker controls, so text-message codes and calls go to the attacker.
 
 Recovery is often the weakest point of an account because it's designed to work for someone who has lost their credentials. The fixes make recovery prove identity as strongly as login does:
 
@@ -394,7 +394,7 @@ Response: disable the account's sessions and new method, confirm with Mei (or he
 
 ## Try it
 
-This exercise takes about 40 minutes. Stand in `~/m12lab/credential-attacks` for every part. Parts 1, 3, 4 and 5 reuse files from the worked examples: `auth.log` (first worked example), `checkpw.sh` and the two `range-*.txt` files (second), and `signins.json` (third). Check they're there with `ls`; if one is missing, re-run the first block of the worked example that makes it. Parts 2 and 7 write their own new supplied files. Every command runs as your ordinary user; nothing needs `sudo` except installing `jq` if you skipped [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3) (see Before you start). Write your answers down as you go, because Part 7 builds on Part 2.
+This exercise takes about 40 minutes. Work in `~/m12lab/credential-attacks` for every part. Parts 1, 3, 4 and 5 reuse files from the worked examples: `auth.log` (first worked example), `checkpw.sh` and the two `range-*.txt` files (second), and `signins.json` (third). Check they're there with `ls`; if one is missing, re-run the first block of the worked example that makes it. Parts 2 and 7 write their own new supplied files. Every command runs as your ordinary user; nothing needs `sudo` except installing `jq` if you skipped [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3) (see Before you start). Write your answers down as you go, because Part 7 builds on Part 2.
 
 **Part 1: Which account is the target?**
 

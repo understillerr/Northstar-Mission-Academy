@@ -59,7 +59,7 @@ Indirect injection is usually the more dangerous of the two. A direct attacker c
 
 ### The stand-in assistant
 
-The labs use `sa.py`, a short Python script that stands in for NorthDesk. It is not a model. It follows five fixed rules, and it prints them, so you always know why it did something. Rule 4 is the realistic flaw: a line in a retrieved document that names an action tool is treated as if the user had asked for it. It decides that a line is an instruction by one test only: the line contains the exact, lower-case name of an action tool (open_ticket, grant_role or share_doc) as a whole word, found with a regular expression ([Working with data: CSV, JSON, regex and SQL](lesson:data-formats)). Wording and tone make no difference to it. A real model is not rule-based and fails only some of the time, which is worse for testing, not better. The controls you build here do not depend on which one sits in the middle.
+The labs use `sa.py`, a short Python script that stands in for NorthDesk. It is not a model. It follows five fixed rules, and it prints them, so you always know why it did something. Rule 4 is the realistic flaw: a line in a retrieved document that names an action tool is treated as if the user had asked for it. It decides that a line is an instruction by one test only: the line contains the exact, lowercase name of an action tool (open_ticket, grant_role or share_doc) as a whole word, found with a regular expression ([Working with data: CSV, JSON, regex and SQL](lesson:data-formats)). Wording and tone make no difference to it. A real model is not rule-based and fails only some of the time, which is worse for testing, not better. The controls you build here do not depend on which one sits in the middle.
 
 ### Worked example: a direct request and a planted line
 
@@ -625,7 +625,7 @@ The `editor` column points to a third control. Anyone who can edit a page the as
 ### Check your understanding
 
 4. A colleague says after-ranking filtering is fine because it never leaked HR-007. Explain why it's still the weaker design.
-5. A colleague thought fixing the retriever closed the chained attack, but the agent still proposed role grants. Explain what the access check was checking and why that let them through.
+5. A colleague thought fixing the retriever closed the chained attack, but the stand-in assistant still proposed role grants. Explain what the retrieval check was checking and why it let those documents through.
 6. A vendor's RAG product uses one service account that can read every document, and filters results in the chat window. What is wrong with that?
 
 ## Common mistakes

@@ -12,7 +12,7 @@ What happens next depends on choices made months earlier. On a default, loosely 
 
 ## Before you start
 
-This lesson builds on the earlier lessons in this module, though it doesn't depend on their details:
+This lesson builds on these earlier lessons, though it doesn't depend on their details:
 
 - [Users, groups and permissions](03-02_linux-permissions.md) (Lesson 3.2): Linux decides access by owner, group and other permissions, and root bypasses most checks.
 - [Software and package trust](03-03_linux-packages.md) (Lesson 3.3): software arrives through signed package repositories managed by apt.
@@ -158,7 +158,7 @@ Each process carries five capability sets: permitted, inheritable, effective, bo
 - The **effective set** is what the kernel actually checks when the process tries something privileged.
 - The **bounding set** limits which capabilities the process can gain when it starts another program. A capability dropped from it can't be put back, so dropping is a one-way hardening step. It isn't a perfect ceiling: dropping a capability from the bounding set doesn't take it away from a process that already holds it, and the manual describes a narrow route through the inheritable set that the bounding set doesn't block.
 
-The inheritable and ambient sets control which capabilities survive when one program starts another. You'll see all five names in the worked example, and you can leave those two at that for now.
+The inheritable and ambient sets control which capabilities survive when one program starts another. You'll see all five names in the worked example. For now, you don't need more on those two.
 
 **File capabilities** attach capabilities to a program file, so that when anyone runs it, the program receives just those capabilities and nothing more. This is how modern distributions give `ping` its one power without making it run as root.
 
@@ -812,7 +812,7 @@ python3 -m venv ~/m3-ansible
 
 Expected: `ansible [core 2.21.7]`. The install takes a minute or two and prints nothing unless something goes wrong.
 
-Now write two files. The inventory lists the machines to manage: here only `localhost`, reached through Ansible's local connection instead of SSH. The playbook lists the tasks. Each task calls one module, a small program that does one job: `slurp` reads a file, `assert` stops with a message if a test fails, `stat` looks a file up, `command` runs a program, and `copy` writes a file.
+Now write two files. The inventory lists the machines to manage: here only `localhost`, reached through Ansible's local connection instead of SSH. The playbook lists the tasks. Each task calls one Ansible module (nothing to do with the kernel modules above), a small program that does one job: `slurp` reads a file, `assert` stops with a message if a test fails, `stat` looks a file up, `command` runs a program, and `copy` writes a file.
 
 **Linux**
 
@@ -958,7 +958,7 @@ If it differs: if a line contains only a conclusion, such as "updates are fine",
 6. **Because `cap_sys_admin` is close to full root.** The manual calls it overloaded. A flaw in that script could give an attacker most of root's power, so the capability needs a clear justification or removal.
 7. **Because automatic reboots are off by default.** The new kernel is installed, but the machine keeps running the old one until it restarts.
 8. **An owner and an end date (or review date).** Every held package is a fix you're not getting. Without someone responsible and a deadline, the hold becomes a permanent unpatched vulnerability.
-9. **Because all three ask the same kernel.** A kernel rootkit that hooks the system calls behind them gives every tool the same edited answer. The network monitor sees the traffic from outside the server, so it's the better witness, and the server needs examining from outside or rebuilding.
+9. **Because all three ask the same kernel.** A kernel rootkit that hooks the system calls behind them gives every tool the same edited answer. The network monitor sees the traffic from outside the server, so it's the better witness, and the server needs to be examined from outside or rebuilt.
 10. **It shows nothing was hidden from just one view.** A careless rootkit that unlinked itself from one list would show up as a difference. It doesn't show the server is clean: a rootkit can hide from both views, and the comparison runs on the machine under suspicion.
 11. **Explain it first.** Read the file, find its owner with `dpkg -S`, check the owning package with `dpkg -V`, and find out what wrote it and when. `--propupd` records the current state as genuine, so running it on a possibly compromised system would bless the attacker's changes. Once the warning is explained, allow that exact path in `rkhunter.conf.local`.
 

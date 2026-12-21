@@ -107,7 +107,7 @@ mkhan's ticket: "Desktop makes three beeps and the screen stays black. It worked
 
 ### The problem
 
-Level 2's technician, dmorales, is about to open mkhan's desktop. The fix will probably take two minutes. The ways to make it worse are many: a spark of static that kills the new memory module, a shock from equipment left plugged in, a part laid on a carpet, a screw dropped inside the case. CompTIA's objective 4.4 lists the safety procedures, and vendors' service guides explain them. This section puts them together.
+Level 2's technician, dmorales, is about to open mkhan's desktop. The fix will probably take two minutes. There are many ways to make it worse: a spark of static that kills the new memory module, a shock from equipment left plugged in, a part laid on a carpet, a screw dropped inside the case. CompTIA's objective 4.4 lists the safety procedures, and vendors' service guides explain them. This section puts them together.
 
 ### Electrostatic discharge
 
@@ -134,7 +134,7 @@ CompTIA's personal safety list starts with "disconnect power before repairing PC
 
 Afterward, Dell's list runs in reverse, with one warning worth remembering: loose screws left inside a device can cause short circuits. Count them back in.
 
-The same guidance covers the cables around the work. Pull a cable by its plug or pull-tab, never the cable; use grounded three-prong outlets and never remove a ground pin. CompTIA's objective 4.4 calls this **equipment grounding**.
+The same guidance covers the cables around the work. Pull a cable by its plug or pull-tab, never the cable; use grounded three-prong outlets and never remove a ground pin. CompTIA's objective 4.4 calls keeping equipment connected to ground **equipment grounding**.
 
 ![Dell's six steps before opening a PC, in order: shut down fully, unplug the power, remove a removable battery, disconnect everything else, hold the power button 15 to 20 seconds, ground yourself on unpainted metal. Wear an ESD strap while working; afterward run the list in reverse and count the screws back in.](assets/00-03-before-you-open.svg)
 
@@ -152,11 +152,11 @@ One more habit belongs here, though it isn't on the safety list. A drive or a la
 
 dmorales picks up Ana's escalation and works on the bench, not the user's desk.
 
-1. **Prepare.** Shuts the desktop down fully (it was off), unplugs it, disconnects the monitor, keyboard, mouse and network. Holds the power button for 20 seconds. Moves it onto the ESD mat on the bench; it weighs about 8 kg, a one-person lift with bent knees.
-2. **Ground.** Puts on the ESD strap and clips it to the bench's grounding point (Northstar's bench is made up for this course). Touches unpainted metal on the case for 5 seconds as well.
-3. **Open and look.** Removes the side panel and puts the screws in a tray. Two DIMM slots; one module sits slightly raised at one end. That matches Ana's theory: unseated in the move.
-4. **Reseat.** Opens the slot's clips, lifts the module out by its edges, checks the notch lines up with the slot, presses it down evenly until both clips close. Doesn't touch the gold contacts.
-5. **Close and verify.** Counts the screws back in, refits the panel, reconnects, powers on. No beeps; the logo, then Windows. The system reports the full amount of memory.
+1. **Prepare.** The technician confirms the desktop is fully off (it already was), unplugs it and disconnects the monitor, keyboard, mouse and network cable. They hold the power button for 20 seconds, then move the desktop onto the ESD mat on the bench. It weighs about 8 kg, a one-person lift with bent knees.
+2. **Ground.** They put on the ESD strap and clip it to the bench's grounding point (Northstar's bench is made up for this course). They touch unpainted metal on the case for 5 seconds as well.
+3. **Open and look.** They remove the side panel and put the screws in a tray. There are two DIMM slots, and one module sits slightly raised at one end. That matches Ana's theory: the memory came loose in the move.
+4. **Reseat.** They open the slot's clips, lift the module out by its edges, check that the notch lines up with the slot, and press the module down evenly until both clips close. They don't touch the gold contacts.
+5. **Close and verify.** They count the screws back in, refit the panel, reconnect the cables and power on. There are no beeps, the logo appears, and then Windows starts. The system reports the full amount of memory.
 6. **Document.** "Memory module unseated (one end raised), most likely from the desk move. Reseated on the ESD bench; POST clean, full memory detected. Returned to user." Ana's escalation note made this a ten-minute job.
 
 Two things dmorales did not do: open the case on the user's carpeted floor, and swap in a new module "to be safe". Reseating tested the theory with one change.

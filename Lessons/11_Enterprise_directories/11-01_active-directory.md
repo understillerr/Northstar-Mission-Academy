@@ -61,7 +61,7 @@ Some groups exist in every domain with a fixed RID, just as built-in local group
 - **Domain Admins** (RID 512) is the group whose members administer one domain. By default it is placed in the Administrators group of every computer that joins the domain, so its members are local administrators everywhere.
 - **Enterprise Admins** (RID 519, in the forest root domain only) has administrative rights across every domain in the forest.
 
-Domain Users (RID 513) is the opposite end: every normal account in the domain is a member. Membership in the first two is the "prize" that the 2024 joint guidance says attackers race toward, which is why the rest of this module keeps coming back to them. Microsoft also protects these groups and their members: a background process regularly reapplies the permissions stored on a special object called AdminSDHolder, overwriting any change made directly on them.
+Domain Users (RID 513) is the opposite end: every normal account in the domain is a member. Membership in the first two is the "prize" that the 2024 joint guidance says attackers race toward, which is why the rest of this module keeps coming back to them. Microsoft also protects these groups and their members: a background process regularly reapplies the permissions stored on a special object called AdminSDHolder to those groups and accounts, overwriting any change made directly on a group or account.
 
 ### Worked example: reading Northstar's directory
 
@@ -316,7 +316,7 @@ This takes about 40 minutes, in your WSL2 Ubuntu 24.04 terminal from Module 1 (o
 
 Purpose: make sure the files from the worked examples are there before you build on them.
 
-Do: stand in the lesson folder and list the two scripts.
+Do: work in the lesson folder and list the two scripts.
 
 **Linux**
 
@@ -510,7 +510,7 @@ If it differs: compare your answer row by row with the table in "Group types and
 
 ## Sources and further reading
 
-- Australian Signals Directorate, with CISA, NSA, CCCS, NCSC-NZ and NCSC-UK, [Detecting and mitigating Active Directory compromises](https://media.defense.gov/2024/Sep/25/2003553985/-1/-1/0/CTR-Detecting-and-Mitigating-AD-Compromises.PDF) (September 2024; the NSA-hosted PDF, read November 2026, because cyber.gov.au refuses automated fetches): AD's role, the 17 techniques, and why privileged access is the priority.
+- Australian Signals Directorate, with CISA, NSA, CCCS, NCSC-NZ and NCSC-UK, [Detecting and mitigating Active Directory compromises](https://media.defense.gov/2024/Sep/25/2003553985/-1/-1/0/CTR-Detecting-and-Mitigating-AD-Compromises.PDF) (September 2024; NSA-hosted copy, read November 2026): AD's role, the 17 techniques, and why privileged access is the priority.
 - CISA, [CISA, ASD's ACSC, and Partners Update Guidance on Detecting and Mitigating Active Directory Compromises](https://content.govdelivery.com/accounts/USDHSCISA/bulletins/42acb6e) (September 15, 2026): the update, still 17 techniques, with expanded "Detecting DCSync" and "Shadow Credentials" sections.
 - Microsoft Learn, [Appendix C: Protected accounts and groups in Active Directory](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/security-best-practices/appendix-c--protected-accounts-and-groups-in-active-directory): SDProp runs every 60 minutes by default on the PDC emulator and resets protected accounts and groups to AdminSDHolder's permissions.
 - Microsoft Learn, [Active Directory Domain Services overview](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/get-started/virtual-dc/active-directory-domain-services-overview): domains, forests, schema, global catalog and domain controllers.

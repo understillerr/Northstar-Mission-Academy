@@ -123,7 +123,7 @@
      "2",
      "two"
     ],
-    "explanation": "`svc-legacy` (36) and `svc-report` (28) both have bit 4 set."
+    "explanation": "`svc-legacy` (36) and `svc-report` (28) both have the RC4 bit (value 4) set."
    },
    {
     "type": "self",

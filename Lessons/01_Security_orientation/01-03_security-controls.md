@@ -74,6 +74,10 @@ Northstar Research's IT lead lists the controls protecting the research portal. 
 | The server room door has a badge reader | A lock | Before: stops entry | Physical | Preventive |
 | Nightly backups are restored if data is lost | Technology and a procedure | After: repairs the damage | Technical | Corrective |
 
+The backup row is technical because the copy itself runs automatically; the procedure is the restore, which a person carries out.
+
+The backup row is technical because the copy itself runs automatically; the procedure is the restore, which a person carries out.
+
 Expect some disagreement between sources on category. This course calls a person reviewing logs operational, because a person does the work every day. Some Security+ study material files "reviewing login reports" under managerial, treating it as a management process. Both readings are defensible: the policy that requires the review is managerial, and the daily act of reviewing is operational. Say which one you mean.
 
 Now look at what's missing. Every preventive control is about logins and doors. Only one control detects anything, and only once a day. If an attacker got in at 9 a.m., nobody would know until the next morning. Sorting the controls didn't just label them; it showed a gap in detection. That is the real purpose of categories and types.
@@ -398,7 +402,7 @@ Part 4. **Fact 2 is least privilege for a user.** Let each scientist view and ca
 
 Part 5. Your numbers will differ. A strong answer gives the count, one port with its address, the group check and the name of a service, and it describes how to learn about that service before touching it: look up its exact name, see what it runs (the Services app on Windows, `systemctl status NAME` on Linux) and ask whoever manages the computer. Switching services off comes after you know what they do. The service count and the listening port relate to least functionality; the group check relates to least privilege.
 
-For comparison, on the Windows 11 PC used to write this course, 156 services were running, the listening ports included 60008 and 49670, and `whoami /groups` listed `BUILTIN\Administrators` in a window running with administrator rights. In the course's WSL2 Ubuntu 24.04 terminal (November 2026), 14 services were running (among them `cron`, `dbus` and `rsyslog`), `ss -tln` showed only port 53, used for name lookups, on local addresses, and `id` showed the account in the `sudo` group. An everyday account with administrator power is exactly what least privilege warns about, which is why Ubuntu asks for your password with `sudo` before acting as administrator.
+For comparison, on the Windows 11 PC used to write this course, 156 services were running, the listening ports included 60008 and 49670, and `whoami /groups` listed `BUILTIN\Administrators` in a window running with administrator rights. Yours, run from a normal window, may differ on that line. In the course's WSL2 Ubuntu 24.04 terminal (November 2026), 14 services were running (among them `cron`, `dbus` and `rsyslog`), `ss -tln` showed only port 53, used for name lookups, on local addresses, and `id` showed the account in the `sudo` group. An everyday account with administrator power is exactly what least privilege warns about, which is why Ubuntu asks for your password with `sudo` before acting as administrator.
 
 **Part 6.** Answers vary. What counts is that each example does what its type says: a locked server room is physical and preventive, a log review is operational and detective, an acceptable use policy is managerial and directive. A disagreement is usually one control doing two jobs, such as a camera that deters and also detects; name both.
 

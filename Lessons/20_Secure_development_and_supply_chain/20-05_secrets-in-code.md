@@ -21,7 +21,7 @@ This command changes the system: run it in WSL2 or the lab guest only. It needs 
 sudo apt install gitleaks git-filter-repo
 ```
 
-If you can't install one or both tools, you can still do almost all of the lesson. The Git blocks, the pre-commit hook, the runner and rollback models and every Try it part run without them. The gitleaks block and the git filter-repo block each start with a check: without the tool, it prints `gitleaks not found: install it first (see Before you start)` or `git filter-repo not found: install it first (see Before you start)` and then runs `exit 1`. Pasted into your terminal, `exit 1` ends the shell and closes the window. So skip the block for a missing tool, and read its captured output and the explanation under it instead.
+If you can't install one or both tools, you can still do almost all of the lesson. The Git blocks, the pre-commit hook, the runner and rollback models and every Try it part run without them. The gitleaks block and the git filter-repo block each start with a check: without the tool, it prints `gitleaks not found: install it first (see Before you start)` or `git filter-repo not found: install it first (see Before you start)` and then runs `exit 1`. If you pasted the block into your terminal, `exit 1` ends the shell and closes the window. So skip the block for a missing tool, and read its captured output and the explanation under it instead.
 
 Every token in this lesson is the made-up value `NSFAKE-LAB-ONLY-7Q2W9E4R1T6Y`, labeled as fake wherever it's written. It has no real format and grants nothing. Never test these ideas with a real credential. The runner and rollback scripts are teaching models, not GitHub Actions, CircleCI or any real product. The Git behavior and the two scanners are real. Work in `~/m20lab/secrets`; commit dates are fixed so your commit IDs match these.
 
@@ -537,7 +537,7 @@ b296f5b:.env
 
 Then write a rotation plan of 8 to 12 lines in `~/m20lab/secrets/rotation-plan.txt` with a text editor such as `nano`. Cover: what happens first and who does it; which commits and which copies hold the token; what the history rewrite fixes and what it doesn't; how the runner and the rollback plan refer to the secret; and which logs to review, from when to when.
 
-Expected: the log shows six commits, from `39a0ce9 Add client` down to `b296f5b Add export helper`. The search lists `.env` in the first two commits and `notes.txt` in `f9c77d7` and every commit after it. Your plan puts rotation first and names every copy, not only the latest commit.
+Expected: the log shows six commits, from `39a0ce9 Add client` down to `b296f5b Add export helper`. The search lists `.env` in the two oldest commits (`b296f5b` and `5fa107a`) and `notes.txt` in `f9c77d7` and the commit after it. Your plan puts rotation first and names every copy, not only the latest commit.
 
 If it differs: extra commits mean you added your own, and the plan has to cover every commit the search lists. Compare your plan with the model answer under Check your answers.
 

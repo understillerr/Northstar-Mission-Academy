@@ -46,7 +46,7 @@ You don't need to rerun those earlier labs. This lesson builds clearly made-up, 
 
 ### The problem
 
-Jordan Lee (`jlee`) needs to explain whether the portal activity, the files02 archive and portal01's persistence belong in one account of the incident. Several tempting shortcuts give an answer too fast. An external address appears in more than one source, but that doesn't prove one person controlled it. A file was deleted after an export, but later doesn't mean caused by. The successful exchange in 17.6 used the scenario's endpoint addresses, but it was generated on November 6 and has nothing to do with the incident.
+Jordan Lee (`jlee`) needs to explain whether the portal activity, the files02 archive and portal01's persistence belong in one account of the incident. Several tempting shortcuts give an answer too fast. An external address appears in more than one source, but that doesn't prove one person controlled it. A file was deleted after an export, but "after" doesn't mean "caused by." The successful exchange in 17.6 used the scenario's endpoint addresses, but it was generated on November 6 and has nothing to do with the incident.
 
 Start with a question small enough to test: what does each source say happened, when, and what does that tell you about the archive? Preserve the sources before you decide how to display them. A timeline is a derived view. It doesn't replace the records it was built from.
 
@@ -234,9 +234,9 @@ PY
 TZ=UTC python3 naive-demo.py 2026-11-03T11:40:03 0
 # The same time on a machine set to Phoenix time
 TZ=America/Phoenix python3 naive-demo.py 2026-11-03T11:40:03 0
-# 01:30 on the night New York's clocks fell back, first time round (fold 0)
+# 01:30 on the night New York's clocks fell back, the first time around (fold 0)
 TZ=America/New_York python3 naive-demo.py 2026-11-01T01:30:00 0
-# The same wall-clock time, second time round (fold 1)
+# The same wall-clock time, the second time around (fold 1)
 TZ=America/New_York python3 naive-demo.py 2026-11-01T01:30:00 1
 # Count timeline rows from sources with no clock correction
 grep -c 'No correction supplied' timeline.jsonl
@@ -655,7 +655,7 @@ Sources and facts checked as of November 6, 2026.
 - U.S. Department of Justice, Office of the Inspector General, [A Review of the FBI's Handling of the Brandon Mayfield Case](https://oig.justice.gov/sites/default/files/legacy/special/s0601/Chapter1.pdf) (March 2006): the timeline of the misidentification and its causes, including circular reasoning. [Chapter 7](https://oig.justice.gov/sites/default/files/legacy/special/s0601/Chapter7.pdf): the recommendation to document features in the latent print before the comparison.
 - NIST, [Guide to Integrating Forensic Techniques into Incident Response](https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-86.pdf) (August 2006): examination, analysis, reporting and evidence-source context.
 - Plaso Project, [Using log2timeline.py](https://plaso.readthedocs.io/en/latest/sources/user/Using-log2timeline.html) (documentation accessed November 5, 2026): extraction into Plaso storage and parser selection.
-- Plaso Project, [Using psort.py](https://plaso.readthedocs.io/en/latest/sources/user/Using-psort.html) (documentation accessed November 5, 2026): export, UTC defaults and duplicate handling. Execution remains a manual check.
+- Plaso Project, [Using psort.py](https://plaso.readthedocs.io/en/latest/sources/user/Using-psort.html) (documentation accessed November 5, 2026): export, UTC defaults and duplicate handling. Not run in this lesson.
 - IETF, [RFC 3227: Guidelines for Evidence Collection and Archiving](https://www.rfc-editor.org/rfc/rfc3227) (February 2002, accessed November 14, 2026): noting the system clock's difference from UTC, recording clock drift, and stating UTC or local time for each timestamp.
 - chrony Project, [chrony.conf(5), version 4.5](https://chrony-project.org/doc/4.5/chrony.conf.html) (accessed November 14, 2026): chronyd normally corrects an offset gradually by slowing or speeding the clock; `makestep` steps the clock when the adjustment is larger than a threshold.
 - Microsoft Learn, [Windows Time service tools and settings](https://learn.microsoft.com/en-us/windows-server/networking/windows-time-service/windows-time-service-tools-and-settings) (dated September 18, 2025, accessed November 14, 2026): the clock is adjusted gradually when the offset is at most `MaxAllowedPhaseOffset` and set immediately when it is larger.

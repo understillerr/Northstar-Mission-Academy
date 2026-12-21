@@ -244,7 +244,7 @@ exit code 0, rules that failed to load: 0, alerts:
       1 3	1000601	127.0.4.21	WrSingleReg	NSFAB Modbus write
 ```
 
-In `sur.sh`, `-r` reads a capture file, `-S` loads only the named rule file, `-l` sets the output folder and `-k none` skips checksum checks, all as in [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6). Each `--set` overrides one line of `suricata.yaml` for this run only, so the lab never edits the system's configuration. The first `--set` stops Suricata trying to open a control socket that an ordinary user can't create. The `jq` line prints five fields from every alert in `eve.json`: severity, signature ID, source address, the Modbus function Suricata decoded, and the message.
+In `sur.sh`, `-r` reads a capture file, `-S` loads only the named rule file, `-l` sets the output folder and `-k none` skips checksum checks, all as in [Intrusion detection and prevention](../06_Network_defenses/06-06_ids-ips.md) (Lesson 6.6). Each `--set` overrides one line of `suricata.yaml` for this run only, so the lab never edits the system's configuration. The first `--set` stops Suricata from trying to open a control socket that an ordinary user can't create. The `jq` line prints five fields from every alert in `eve.json`: severity, signature ID, source address, the Modbus function Suricata decoded, and the message.
 
 Read the three runs.
 
@@ -370,7 +370,7 @@ tshark -r fab1.pcapng -o mbtcp.tcp.port:15020 -Y 'tcp.dstport == 15020 && modbus
 
 Suricata says the laptop sent function WrMultRegs, which is function code 16, starting at wire address 0 for two registers. tshark agrees: source 127.0.4.66, function 16, reference number 0, values 65286 and 65286, which is -25.0 twice. The other two lines are ews-1's function 6 write to register 1 and the laptop's function 5 coil write. Three writes in the capture, and every one of them is accounted for by at least one alert. That last check, comparing the full list of writes with the alerts, is how you find the writes your rules miss.
 
-The triage note for this morning, in ATT&CK for ICS terms: a field-service laptop on the control network (T0864, Transient Cyber Asset) sent control commands it wasn't authorized to send (T1692.001, Command Message), setting two setpoints to -25.0 C (T0836, Modify Parameter) and stopping a compressor. Whether a person did that on purpose, by mistake, or malware did it is not something the capture can say. The next step is a phone call to the vendor's engineer and a look at the laptop, not a conclusion.
+The triage note for this morning, in ATT&CK for ICS terms: a field-service laptop on the control network (T0864, Transient Cyber Asset) sent control commands it wasn't authorized to send (T1692.001, Command Message), setting two setpoints to -25.0 C (T0836, Modify Parameter) and stopping a compressor. The capture can't say whether a person did that on purpose or by mistake, or whether malware did it. The next step is a phone call to the vendor's engineer and a look at the laptop, not a conclusion.
 
 ### What this lab cannot show
 
@@ -426,7 +426,7 @@ exit code 0, rules that failed to load: 0, alerts:
       1 3	1000611	127.0.2.20	WrSingleReg	NSFAB audit: write from ews-1
 ```
 
-If it differs: `rules that failed to load: 5` means you ran `sur.sh` and not `fab.sh`. No alert lines at all with no failures means the same thing for the port. A missing `cap1.pcapng` means the copy in the first worked example failed; run it again.
+If it differs: `rules that failed to load: 5` means you ran `sur.sh` and not `fab.sh`. No alert lines and 0 rules that failed to load means the parser was on but not told port 15020: you ran `sur.sh` with only the first of the two options. A missing `cap1.pcapng` means the copy in the first worked example failed; run it again.
 
 **Part 2: Find what the rules miss**
 

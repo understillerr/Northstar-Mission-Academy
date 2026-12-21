@@ -557,7 +557,7 @@ Purpose: separate guessing at made-up names from attempts on real accounts.
 
 Do: look at the failure lines to find the words the SSH server uses when the account doesn't exist, then count the lines that have them.
 
-Expected: one number. Added to your Part 2 number it leaves exactly one of the seven failures over. Work out which account that failure was for.
+Expected: one number. Add it to your Part 2 number and take the total from seven: exactly one failure is left over. Work out which account that failure was for.
 
 If it differs: print the failures with `grep "Failed password" sample-auth.log` and mark each line as root, made-up name or neither. The three groups must add up to seven.
 

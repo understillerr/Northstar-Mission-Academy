@@ -12,7 +12,7 @@ Two traps are built in. First, breaking one path reveals the next; a single fix 
 
 The directory is generated from a seed you choose, so your graph differs from everyone else's. It's a model: nothing here touches a real directory, and nothing is downloaded.
 
-**Part 2: a real domain, read from the defender's side.** Part 1's graph is a model. Part 2 builds a small real domain in VirtualBox from Microsoft's free Windows Server 2025 evaluation: one domain controller, the Win11-Eval VM from Module 7 joined to it, two users and a service account. Then you sign in once and find the records that one sign-in leaves: the 4768 and 4769 events on the domain controller and the 4624 events on both machines. Part 2 is detection and hardening only. Nothing in it attacks the domain, requests tickets to crack, or dumps credentials; those skills belong on deliberately vulnerable practice platforms such as Hack The Box or TryHackMe, never on a domain you don't own. Part 2 takes about three hours, most of it waiting for installs. Part 2 needs a computer with at least 16 GB of RAM; if yours has less, use the recorded outputs as described at the end.
+**Part 2: a real domain, read from the defender's side.** Part 1's graph is a model. Part 2 builds a small real domain in VirtualBox from Microsoft's free Windows Server 2025 evaluation: one domain controller, the Win11-Eval VM from Module 7 joined to it, two users and a service account. Then you sign in once and find the records that one sign-in leaves: the 4768 and 4769 events on the domain controller and the 4624 events on both machines. Part 2 is detection and hardening only. Nothing in it attacks the domain, requests tickets to crack, or dumps credentials; those skills belong on deliberately vulnerable practice platforms such as Hack The Box or TryHackMe, never on a domain you don't own. Part 2 takes about three hours, most of it waiting for installs. It needs a computer with at least 16 GB of RAM; if yours has less, use the recorded outputs as described at the end.
 
 Plan for two to three hours for Part 1, and about three more if you do Part 2.
 
@@ -29,7 +29,7 @@ This Mission uses the whole module. Reread these if anything below is unfamiliar
 
 A snapshot is optional: Mission 11 changes nothing outside `~/mission-11`, so deleting that folder resets it.
 
-**Set up the scenario.** First make the folder and stand in it. Every command in this Mission runs from `~/mission-11`, so run `cd ~/mission-11` again whenever you open a new terminal:
+**Set up the scenario.** First make the folder and work in it. Every command in this Mission runs from `~/mission-11`, so run `cd ~/mission-11` again whenever you open a new terminal:
 
 **Linux**
 
@@ -226,11 +226,11 @@ if __name__ == "__main__":
     else: sys.exit(check(a.state, a.fixes))
 ```
 
-How to read the script: `make()` calls `edge(a, t, b, must)` once per edge, and `must=True` also puts that edge on the `must_keep` list. `random.Random(seed)` is a random-number generator started from your seed: `sample()` picks six names, `choice()` picks one item from a list, `random() < 0.6` is true on about 60 percent of seeds, and `shuffle()` mixes the edge order. `shortest()` is breadth-first search: `deque` is a queue, `popleft()` takes the oldest partial path, and the `seen` set stops it visiting a node twice, so the first path that reaches a target is a shortest one. `reach()` collects every node you can get to from a starting set; `check` runs it forward from the standard users and backward from the targets to decide whether an edge sits on a live path. `load_fixes()` refuses a `fixes.json` that isn't shaped like the example in task 3, and `argparse` turns the words after `mission11.py` into the three commands.
+How to read the script: `make()` calls `edge(a, t, b, must)` once per edge, and `must=True` also puts that edge on the `must_keep` list. `random.Random(seed)` is a random-number generator started from your seed: `sample()` picks six names, `choice()` picks one item from a list, `random() < 0.6` is true on about 60 percent of seeds, and `shuffle()` mixes the edge order. `shortest()` is breadth-first search: `deque` is a queue, `popleft()` takes the oldest partial path, and the `seen` set stops it from visiting a node twice, so the first path that reaches a target is a shortest one. `reach()` collects every node you can get to from a starting set; `check` runs it forward from the standard users and backward from the targets to decide whether an edge sits on a live path. `load_fixes()` refuses a `fixes.json` that isn't shaped like the example in task 3, and `argparse` turns the words after `mission11.py` into the three commands.
 
 **For Part 2** you also need:
 
-- VirtualBox, and about 8 GB of free memory while the server (4 GB) and Win11-Eval (4 GB) run together, plus about 25 GB of disk for the server. The test machine had 32 GB.
+- VirtualBox, and about 8 GB of free memory while the server (4 GB) and Win11-Eval (4 GB) run together, plus about 25 GB of free disk space for the server. The test machine had 32 GB.
 - The Windows Server 2025 evaluation ISO from Microsoft's Evaluation Center (free, 180 days, about 8 GB). The test run used `26100.32230`, downloaded November 15, 2026.
 - Win11-Eval from [Windows logging and Event Viewer](lesson:windows-logging), with a snapshot you can return to. You'll add a second network adapter to it.
 - WSL2 Ubuntu 24.04 for task 14, with internet for one package install.
@@ -286,15 +286,15 @@ Record each command and its output in your notes as you go, with the time and yo
 
 **Part 2: a real domain, read from the defender's side.**
 
-8. **Build the server.** Create a VM with 4 GB of memory, a 60 GB disk and **one** network adapter on VirtualBox's host-only network, so the domain can't reach your home network or the internet. Install Windows Server 2025 Standard Evaluation (Desktop Experience) from the ISO and set the local Administrator password. You can click through Setup yourself, or use VirtualBox's `VBoxManage unattended install`; the test run used the second. Three things went wrong on the test run, and each is worth knowing:
+8. **Build the server.** Create a VM with 4 GB of memory, a 60 GB dynamically allocated disk (it used about 25 GB on the test run) and **one** network adapter on VirtualBox's host-only network, so the domain can't reach your home network or the internet. Install Windows Server 2025 Standard Evaluation (Desktop Experience) from the ISO and set the local Administrator password. You can click through Setup yourself, or use VirtualBox's `VBoxManage unattended install`; the test run used the second. Three things went wrong on the test run, and each is worth knowing:
 
     - With 2 virtual CPUs the VM hung in its firmware before Setup started; VirtualBox's log stopped at a line ending `DXE_AP`. The same log said `HM: HMR3Init: Attempting fall back to NEM: VT-x is not available`: on that computer VirtualBox runs on top of Windows' own hypervisor (WSL2 needs it). Win11-Eval already used 1 CPU there. With 1 CPU the install ran normally.
-    - An unattended install writes the password into an answer file. VirtualBox keeps its copy in the VM's folder, and Windows Setup keeps two copies under `C:\Windows\Panther`. On the test server `unattend.xml` there had the password replaced by Setup, but `unattend-original.xml` still held it in plain text. Delete VirtualBox's `Unattended-*` files from the VM folder and that `unattend-original.xml` as soon as Setup finishes. A left-over answer file is a classic place to find a password, and now you know why.
+    - An unattended install writes the password into an answer file. VirtualBox keeps its copy in the VM's folder, and Windows Setup keeps two copies under `C:\Windows\Panther`. On the test server `unattend.xml` there had the password replaced by Setup, but `unattend-original.xml` still held it in plain text. Delete VirtualBox's `Unattended-*` files from the VM folder and that `unattend-original.xml` as soon as Setup finishes. A leftover answer file is a classic place to find a password, and now you know why.
     - The server's clock fell 7 minutes behind the host within an hour (`Get-Date` printed `12:18:05` when the host read `12:25:26`). Kerberos refuses clocks more than 5 minutes apart by default ([Kerberos and NTLM](lesson:kerberos)). Check it before task 12 and after any long pause, and set it with `Set-Date` if needed.
 
     Take a snapshot of the finished, empty server.
 
-9. **Give it a fixed address and the directory role.** In an elevated PowerShell on the server. Pick an address outside VirtualBox's DHCP range; the test network handed out `.101` to `.254`, and the Wazuh VM already had `.106`, so the server got `192.168.56.10`:
+9. **Give it a fixed address and the directory role.** Run this in an elevated PowerShell on the server. Pick an address outside VirtualBox's DHCP range; the test network handed out `.101` to `.254`, and the Wazuh VM already had `.106`, so the server got `192.168.56.10`:
 
     **Windows PowerShell**
 
@@ -653,7 +653,7 @@ Record each command and its output in your notes as you go, with the time and yo
     12:42:04 AD.LAB.TEST\jlee 3    Kerberos                              -         192.168.56.1
     ```
 
-    The test run did the Kerberos query twice (12:40 and 12:42), and each `kinit` produced two `4768` lines; the course didn't establish why. The `12:39:37` logon is the refused simple bind: a successful type `3` logon through the NTLM package (`MICROSOFT_AUTHENTICATION_PACKAGE_V1_0`) from the WSL2 address at that moment. Reading it from the timing: the domain controller checked the password and accepted it, and only then refused the unsigned bind. A detection rule that only watches for failed logons would never see that password exposure.
+    The test run did the Kerberos query twice (12:40 and 12:42), and each `kinit` produced two `4768` lines; the course didn't establish why. The `12:39:37` logon is the refused simple bind: a successful type `3` logon through the NTLM package (`MICROSOFT_AUTHENTICATION_PACKAGE_V1_0`) from the WSL2 address at that moment. The timing suggests that the domain controller checked the password and accepted it, and only then refused the unsigned bind. A detection rule that only watches for failed logons would never see that password exposure.
 
 ## What to hand in
 
@@ -674,7 +674,7 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 
 - For Part 2: the server's build notes with the three traps from task 8 and what you did about each; the inventory and audit-policy output from task 11 with your sentence on what the AES change does and doesn't do; the join output from task 12; your own event tables from tasks 13 and 14; and a one-page note for Northstar's security lead that answers: which events prove `jlee` signed in at the workstation and when (in UTC), and what the refused LDAP bind exposed.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-11` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-11` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 

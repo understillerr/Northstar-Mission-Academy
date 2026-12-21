@@ -41,7 +41,7 @@ Dana's rule for exports is simple: each researcher may export 500 rows a day, an
 
 ### When the rule is the vulnerability
 
-A **Business logic flaw** is a flaw in how an application enforces its own rules, such as limits, prices, workflows or allowances, that lets a user get an outcome the rules forbid using only requests the application accepts. MITRE groups these as CWE-840, Business Logic Errors, and OWASP's 2025 A06 Insecure Design category includes flaws in business logic. CWE-840 is a grouping that MITRE marks as prohibited for mapping a real finding, so a write-up names the root cause instead, such as CWE-367 for the race below. Scanners rarely find them, because the requests look normal. You find them by reading the rule and asking what it silently assumes: that amounts are positive, that steps happen in order, that a user gives to someone else, that requests arrive one at a time.
+A **Business logic flaw** is a flaw in how an application enforces its own rules, such as limits, prices, workflows or allowances, that lets a user, with only requests the application accepts, get an outcome the rules forbid. MITRE groups these as CWE-840, Business Logic Errors, and OWASP's 2025 A06 Insecure Design category includes flaws in business logic. CWE-840 is a grouping that MITRE marks as prohibited for mapping a real finding, so a write-up names the root cause instead, such as CWE-367 for the race below. Scanners rarely find them, because the requests look normal. You find them by reading the rule and asking what it silently assumes: that amounts are positive, that steps happen in order, that a user gives to someone else, that requests arrive one at a time.
 
 ### Worked example: a negative gift
 
@@ -176,7 +176,7 @@ A short list of questions finds most logic flaws in a feature, because each one 
 - Time: what happens just before and after a daily reset, or after an approval has expired?
 - Combinations: does using two features together, such as giving allowance away and then exporting, add up to more than the rule allows?
 
-Write the answers down as the rule's edge cases, and turn each one into a test. Dana should confirm the answers, because they're her rule, not the developer's. The lab app has no input handling: a fraction such as `amount=0.5` makes `int()` fail, so the app prints a traceback ending in `ValueError` in its terminal and curl prints nothing, because the connection closes with no reply, where a real app would answer 400.
+Write the answers down as the rule's edge cases, and turn each one into a test. Dana should confirm the answers, because they're her rule, not the developer's. The lab app has no input handling: a fraction such as `amount=0.5` makes `int()` fail. The app prints a traceback ending in `ValueError` in its terminal, and curl prints nothing because the connection closes with no reply. A real app would answer 400.
 
 ### Races in web applications
 
@@ -311,7 +311,7 @@ The picture lays the ten simultaneous exports side by side for both versions.
 
 ## Try it
 
-This exercise takes about 30 minutes. Stand in `~/m21lab/logic`. You need `quota_app.py` and `lab.sh` from the first worked example and `race.py` from the second. If `ls` doesn't show all three, rerun those two worked-example blocks; they only write files and run the app, so rerunning them is safe. Every part starts its own copy of the app with a fresh in-memory database and stops it at the end, so you can repeat any part and get the same starting state. Nothing here needs sudo, an install or the network: the app and `race.py` use only Python's standard library, and both curl (`--noproxy '*'`) and `race.py` (`ProxyHandler({})`) ignore a proxy set in your environment. If a part prints `port 21701 not ready` or `port 21702 not ready`, or Python reports `Address already in use`, an earlier copy of the app is still running: stop it with `pkill -f quota_app.py` and run the part again.
+This exercise takes about 30 minutes. Work in `~/m21lab/logic`. You need `quota_app.py` and `lab.sh` from the first worked example and `race.py` from the second. If `ls` doesn't show all three, rerun those two worked-example blocks; they only write files and run the app, so rerunning them is safe. Every part starts its own copy of the app with a fresh in-memory database and stops it at the end, so you can repeat any part and get the same starting state. Nothing here needs sudo, an install or the network: the app and `race.py` use only Python's standard library, and both curl (`--noproxy '*'`) and `race.py` (`ProxyHandler({})`) ignore a proxy set in your environment. If a part prints `port 21701 not ready` or `port 21702 not ready`, or Python reports `Address already in use`, an earlier copy of the app is still running: stop it with `pkill -f quota_app.py` and run the part again.
 
 **Part 1: Scope and self-transfer on version 2**
 
@@ -470,7 +470,7 @@ If it differs: if a question asks how to implement something, rewrite it as a qu
 
 ### Key terms
 
-- **Business logic flaw:** A flaw in how an application enforces its own rules, such as limits or workflows, that lets a user reach a forbidden outcome using only requests the application accepts.
+- **Business logic flaw:** A flaw in how an application enforces its own rules, such as limits or workflows, that lets a user, with only requests the application accepts, reach a forbidden outcome.
 - **Time-of-check to time-of-use (TOCTOU):** A race condition where a program checks a condition and later acts on it, and the condition can change in between.
 - **Atomic operation:** An operation that happens completely or not at all, with no point at which another request can see or change its intermediate state.
 

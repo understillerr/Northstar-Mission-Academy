@@ -144,7 +144,7 @@ Read it line by line:
 - Each row is one property, with its data type. `DisplayName` is a `string`. `Status` is a `ServiceControllerStatus`, a fixed set of named values such as `Running` and `Stopped`.
 - `{get;}` means you can only read the property. `{get;set;}` means a program can also assign a new value to it on this object. That doesn't always change the real thing: Microsoft's .NET documentation says changing `ServiceName` "causes the ServiceController instance to bind to another service." The object just points somewhere else; the service itself isn't touched. To change a service, you use a cmdlet built for it, such as `Set-Service`.
 
-Objects also have **object methods**: actions you can call on them. A date, for example. The parentheses in `(Get-Date)` tell PowerShell to run that command first and use its result, the current date and time, as an object:
+Objects also have **object methods**: actions you can call on them. A date, for example, has methods for adding days and hours. The parentheses in `(Get-Date)` tell PowerShell to run that command first and use its result, the current date and time, as an object:
 
 **Windows PowerShell**
 
@@ -210,7 +210,7 @@ Running  Spooler            Print Spooler
 Running  WinDefend          Microsoft Defender Antivirus Service
 ```
 
-`WinDefend` is Defender's service name, and `EventLog` is the event log service. Both are `Running`. The Print Spooler is included for comparison: it's running too, which on a laptop that never prints is attack surface (a part of the system an attacker could target that the user doesn't need) someone may want to review.
+`WinDefend` is Defender's service name, and `EventLog` is the event log service. Both are `Running`. The Print Spooler is included for comparison. It's running too, and on a laptop that never prints, that's attack surface: a part of the system an attacker could target that the user doesn't need. Someone may want to review it.
 
 **Step 2: count what's running.** Filter by the `Status` property and count:
 
@@ -283,7 +283,7 @@ Notice that `Status` became `4` and `StartType` became `2`. On screen PowerShell
 
 1. A colleague's script uses `Get-Service | Out-String | Select-String Running` to find running services. Why is `Where-Object Status -eq Running` the better choice?
 2. A colleague has never used `Get-LocalUser` and asks how to see what properties its objects carry. Explain how to find out.
-3. In the JSON in step 4, a report shows `"StartType": 4` for a service. What does that mean, and where would you check?
+3. A JSON report like the one in step 4 shows `"StartType": 4` for a service. What does that mean, and where would you check?
 
 ## Execution policy and why it is not a security boundary
 
@@ -323,7 +323,7 @@ MachinePolicy       Undefined
 
 Read it from the top. No Group Policy is set. `Process` is `Bypass`, so this session runs anything. In a normal window on the same PC, `Process` would also be `Undefined`, every scope would be empty, and the Windows client default, Restricted, would apply.
 
-The key sentence in Microsoft's documentation is this one: "The execution policy isn't a security boundary, it's defense in depth." It exists to stop *accidents*, like a user unknowingly running a script. It was never designed to stop someone who wants to run code, because, unless Group Policy sets it, any user can choose a different policy for their own session, and even then code can be passed as a command instead of a script file.
+The key sentence in Microsoft's documentation is this one: "The execution policy isn't a security boundary, it's defense in depth." It exists to stop *accidents*, like a user unknowingly running a script. It was never designed to stop someone who wants to run code. Unless Group Policy sets it, any user can choose a different policy for their own session. Even when Group Policy sets it, code can be passed as a command instead of a script file.
 
 ### Worked example: three ways to run one script under Restricted
 
@@ -521,7 +521,7 @@ Get-Service | Group-Object StartType | Select-Object Name, Count
 
 Expected: a short list of disabled services, all `Stopped`. Then one row per start type (`Automatic`, `Manual`, `Disabled`) with a count.
 
-If it differs: in a normal window, PowerShell may not be allowed to read one service's start type. On the clean test VM, the second command printed a red error about one service it couldn't open, and the grouped table had an extra row with an empty name and a count of 1. On the course's test machine, the first command printed no such error. That's a permissions limit in a normal window, not a fault, and the other counts are still right.
+If it differs: in a normal window, PowerShell may not be allowed to read one service's start type. On the clean test VM, the second command printed a red error about one service it couldn't open, and the grouped table had an extra row with an empty name and a count of 1. On the course's test machine, neither command printed that error. That's a permissions limit in a normal window, not a fault, and the other counts are still right.
 
 **Part 6: Sort and build a calculated property**
 

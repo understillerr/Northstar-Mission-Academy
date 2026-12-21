@@ -144,7 +144,7 @@ One switch is off more often than people expect. A Docker daemon running as root
 
 ### Control groups: what a process can use
 
-A **control group (cgroup)** is a kernel mechanism that organizes processes into a hierarchy and limits and accounts for the resources each group uses. Namespaces change what a process sees; they do nothing to stop it using all the memory. That is the job of cgroups. Ubuntu 24.04, under WSL2 or in a VM, uses cgroup version 2, where every process belongs to exactly one cgroup and each group is a folder under `/sys/fs/cgroup` with files for each controller. Three matter most here:
+A **control group (cgroup)** is a kernel mechanism that organizes processes into a hierarchy and limits and accounts for the resources each group uses. Namespaces change what a process sees; they do nothing to stop it from using all the memory. That is the job of cgroups. Ubuntu 24.04, under WSL2 or in a VM, uses cgroup version 2, where every process belongs to exactly one cgroup and each group is a folder under `/sys/fs/cgroup` with files for each controller. Three matter most here:
 
 - `memory.max` is a hard memory limit. The kernel documentation says that if the group reaches it and memory cannot be reclaimed, the OOM (out of memory) killer runs inside the group.
 - `pids.max` limits the number of processes and threads. A `fork` (the system call that starts a child process as a copy of its parent) that would go over it fails with `EAGAIN`, the kernel's error number for "try again", and `pids.events` counts how often the limit was hit.
@@ -520,7 +520,7 @@ skopeo inspect --format 'digest   {{.Digest}}
 platform {{.Os}}/{{.Architecture}}, {{len .Layers}} layers, env {{.Env}}' oci:oci/portal-1.4.0:1.4.0
 # Print a heading
 echo "--- copy the image into a plain folder; skopeo hashes every blob on the way"
-# Copy the image into a plain folder, copy (skopeo hashes every blob), showing the first 40 characters of each output line
+# Copy the image into the plain folder copy/ (skopeo hashes every blob), showing the first 40 characters of each output line
 rm -rf copy && skopeo copy oci:oci/portal-1.4.0:1.4.0 dir:copy 2>&1 | cut -c1-40
 # Print the first 12 hex characters of the copied manifest's SHA-256
 echo "manifest in the copy: sha256:$(sha256sum copy/manifest.json | cut -c1-12)..."
@@ -896,7 +896,7 @@ If it differs: if the two digest lines differ, the manifest file in `oci/portal-
 
 ## Check your answers
 
-1. **`-u`, for a UTS namespace.** Each container can then have its own hostname without changing the host's, which keeps logs and tools inside it from confusing the host's name with its own.
+1. **`-u`, for a UTS namespace.** Each container can then have its own hostname without changing the host's, so logs and tools inside it report the container's name, not the host's.
 2. **The Python process itself.** `pids.max` counts every task in the group, including the parent, so 1 parent plus 9 children reached the limit of 10.
 3. **Root inside is uid 1000 outside.** The `uid_map` line `0 1000 1` maps container root to your own user, uid 1000, and the file made inside was owned by uid 1000 on the host. Host files are checked against that outside ID, so anything your user cannot write, container root cannot write either.
 4. **Layer 1 still holds the file.** The whiteout in layer 2 only hides `.env` in the finished filesystem; the layer containing it ships with the image. The build should never copy the secret into any layer: supply it at run time or with a build-time secret feature, and rotate the password that already shipped.

@@ -16,7 +16,7 @@ This lesson builds Northstar's sign-in the way a team in a hurry might: an ident
 - Recall open redirects, scheme-relative addresses and same-site versus cross-site pages from [Redirects, framing and CSRF bypasses](21-14_redirects-framing-and-csrf-bypasses.md) (Lesson 21.14). The first attack here chains one.
 - Recall the ownerless DNS name that [Releasing safely](../20_Secure_development_and_supply_chain/20-07_safe-releases.md) (Lesson 20.7) flagged during decommissioning, and Certificate Transparency's public logs from [Certificates and PKI](../09_Cryptography_and_PKI/09-04_pki.md) (Lesson 9.4).
 - Recall the ModSecurity firewall with the Core Rule Set and its paranoia levels from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1). Nothing new is installed. Check them with the fence below; if a command reports `not found` or `No module named`, run [The browser security model](21-01_browser-security.md) (Lesson 21.1)'s install fences first.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1). Nothing new is installed. Check them with the block below; if a command reports `not found` or `No module named`, run the install blocks in [The browser security model](21-01_browser-security.md) (Lesson 21.1) first.
 
 **Linux**
 
@@ -880,7 +880,7 @@ At paranoia level 1 every request passed, and no attack rule matched any of them
 
 ## Try it
 
-This exercise takes about 25 minutes. Stand in `~/m21lab/oauth` for every part; all parts need the files from the first worked example (`ls idp_app.py portal_app.py evil.py browse.py oalog.py lab.sh` must list all six; if not, rerun that block). Part 2 also needs `theft-idp.log` and `pkce-idp.log`, the copies the first and fourth examples saved, and Part 3 needs `platform_app.py` and `dnswatch.py` from the takeover example. Nothing here needs sudo or the network. If a block prints `port 21161 not ready` (or another port), or a service reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f idp_app.py; pkill -f portal_app.py; pkill -f evil.py; pkill -f platform_app.py` and run the block again.
+This exercise takes about 25 minutes. Work in `~/m21lab/oauth` for every part; all parts need the files from the first worked example (`ls idp_app.py portal_app.py evil.py browse.py oalog.py lab.sh` must list all six; if not, rerun that block). Part 2 also needs `theft-idp.log` and `pkce-idp.log`, the copies the first and fourth examples saved, and Part 3 needs `platform_app.py` and `dnswatch.py` from the takeover example. Nothing here needs sudo or the network. If a block prints `port 21161 not ready` (or another port), or a service reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f idp_app.py; pkill -f portal_app.py; pkill -f evil.py; pkill -f platform_app.py` and run the block again.
 
 **Part 1: Which redirects each check accepts**
 

@@ -254,7 +254,7 @@ Knowing the theory isn't enough. A host firewall has to allow everything the ser
 
 nftables has four building blocks:
 
-- A **nftables table** is a container for chains, with an address family. The `inet` family covers both IPv4 and IPv6 at once.
+- An **nftables table** is a container for chains, with an address family. The `inet` family covers both IPv4 and IPv6 at once.
 - A **base chain** is a list of rules attached to a hook in the kernel's packet path. On a host, `input` sees packets addressed to this machine and `output` sees packets it sends. A router also uses `forward`, for packets passing through. A base chain declares its type (`filter`), its hook, its priority and its **chain policy**: what happens to packets no rule decided. `policy drop` gives you default deny.
 - A **named set** is a list of values that rules can reference by name, like `@staff`. You change the set without rewriting rules.
 - A **counter** statement counts the packets and bytes that matched a rule. Counters are your evidence that a rule fires.
@@ -391,7 +391,7 @@ table inet host_fw {
 Now read the counters as evidence:
 
 1. **SSH from staff: 1 packet.** That's the staff SYN. The rest of the connection was `established`.
-2. **Inbound "everything else": 3 packets.** These are the guest's SSH attempt. `nc` sent its SYN and got nothing back, so the kernel retransmitted it. Linux waits 1 second before the first retransmission. Kernels with the `tcp_syn_linear_timeouts` setting (WSL2's 6.18 kernel had it in November 2026, set to 4) then wait 1 second again for each of the first four retries, so the copies left at about 1 and 2 seconds; kernels without it double the wait each time, so the second copy left at about 3 seconds, just as `nc`'s 3-second timeout ran out. Either way, 3 packets.
+2. **Inbound "everything else": 3 packets.** These are the guest's SSH attempt. `nc` sent its SYN and got nothing back, so the kernel retransmitted it. Linux waits 1 second before the first retransmission. Kernels with the `tcp_syn_linear_timeouts` setting then wait 1 second again for each of the first four retries, so the copies left at about 1 and 2 seconds. (WSL2's 6.18 kernel had it in November 2026, set to 4.) Kernels without it double the wait each time, so the second copy left at about 3 seconds, just as `nc`'s 3-second timeout ran out. Either way, 3 packets.
 3. **DNS: 0 packets.** Nothing in this test looked up a name, because every command used addresses. A zero counter tells you a rule hasn't been exercised yet, not that it works. Test it before you trust it.
 4. **Outbound "everything else": 3 packets.** These are the callback SYN and its two retransmissions. On a real server, a nonzero counter here is worth investigating: something on the host tried to reach a place it shouldn't.
 
@@ -401,7 +401,7 @@ Now read the counters as evidence:
 
 A counter says how many packets a rule matched. It doesn't say who sent them, to which port, or when. For that the firewall has to write a record for each packet it decides, and those records are one of the most useful things a security team reads, because the firewall sees every connection that crosses it, including the ones it allowed.
 
-In nftables the `log` statement writes the record. Its manual, nft(8), describes two forms you'll meet. Plain `log` prints the packet's header fields to the kernel log, which only root can read. `log group 1` hands the packet to a numbered nflog group instead, where one program can subscribe and receive it. `prefix` puts a label of your choice on each record, and `queue-threshold 1` passes every packet on at once; without it the kernel hands them over in batches, and in the course's test run records that were seconds apart arrived with the same time. The manual also notes that `log` is a non-terminating statement: the rule carries on after it, so `log ... accept` records the packet and then accepts it.
+In nftables the `log` statement writes the record. Its manual, nft(8), describes two forms you'll meet. Plain `log` prints the packet's header fields to the kernel log, which only root can read. `log group 1` hands the packet to a numbered nflog group instead, where one program can subscribe and receive it. `prefix` puts a label of your choice on each record, and `queue-threshold 1` passes every packet on at once; without it the kernel hands them over in batches. In the course's test run, records that were seconds apart arrived with the same time. The manual also notes that `log` is a non-terminating statement: the rule carries on after it, so `log ... accept` records the packet and then accepts it.
 
 Which rules log is a decision. Many firewalls log only what they drop. That hides the connections that mattered most in an incident, the ones that got through. The ruleset below logs the first packet of every connection it allows and every packet it drops. Packets of connections already under way match the `established,related` rule first and are never logged, so an allowed connection is one line however long it lasts.
 
@@ -522,15 +522,15 @@ Read the four answers in order.
 1. **A scan.** One source tried 100 different ports on one destination, and normal clients use one or two. Finding out what a host offers by trying its ports is the usual first step of an attack, and it's loud in a firewall log as long as drops are logged. The allowed line among them, port 80, tells you what the scanner learned.
 2. **An internal sweep.** The portal tried port 22 on six different staff addresses. A server has no reason to open administration connections to workstations, and one host trying the same administration port across many internal hosts is what an attacker moving from a first machine to the next looks like. Defenders call that lateral movement. Every try was dropped here; on a flat network with no internal rules, nothing would have stopped it or recorded it.
 3. **A timed callback.** The portal's connections to the update server were all allowed, on an allowed port, to an allowed address. Nothing about any one of them is wrong. The spacing is: about 3 seconds apart, every time. People and update checks aren't that regular over a long stretch, and malware that calls its operator for instructions on a timer is. Real malware waits minutes or hours and varies the wait on purpose, so in practice you look for regular spacing over days, toward a destination few other hosts use. This is the reason to log allowed connections: a drops-only log has no line for any of these.
-4. **A flood.** Hundreds of new connections from one source to one port inside a second or two. Against a real service that's an attempt to use up its capacity, a denial of service. The firewall allowed every one, because the rule allows guests to load the portal; a rule that matches can't tell 3 requests from 300. Rate limits handle that, and nftables has a `limit` statement for them.
+4. **A flood.** One source opened hundreds of new connections to one port inside a second or two. Against a real service that's an attempt to use up its capacity, a denial of service. The firewall allowed every one, because the rule allows guests to load the portal; a rule that matches can't tell 3 requests from 300. Rate limits handle that, and nftables has a `limit` statement for them.
 
 Keep the limits in view. A firewall log shows addresses, ports, times and verdicts. It doesn't show what was said inside a connection, whether a login succeeded, or who was at the keyboard. An address is not a person, and the counts that make a pattern suspicious (100 ports, 6 hosts, 300 connections) are thresholds you choose for your own network, not standards. The log tells you where to look next: the host's own logs, and the proxy and IDS you'll meet in the rest of this module. Module 12 names the attack stages these four patterns belong to.
 
 ### ufw and Windows Defender Firewall
 
-Ubuntu also ships **ufw** (Uncomplicated Firewall), available but disabled by default, which its manual describes as a program for managing a netfilter firewall. It hides the rule syntax behind short commands. The portal's inbound policy in ufw looks like this:
+Ubuntu also ships **ufw** (Uncomplicated Firewall). It's available but disabled by default, and its manual describes it as a program for managing a netfilter firewall. It hides the rule syntax behind short commands.
 
-`ufw enable` turns on a firewall for the machine you type it on, so these lines are a plain block: run them only in a disposable VM, and never over a remote session without a second way in.
+The command `ufw enable` turns on a firewall for the machine you type it on, so these lines are a plain block. Run them only in a disposable VM, and never over a remote session without a second way in. The portal's inbound policy in ufw looks like this:
 
 **Linux**
 
@@ -773,7 +773,7 @@ Do: This part uses three VirtualBox VMs joined by two internal networks, so noth
 - srv01: a small Alpine Linux VM, booted from its live image, on `northstar-servers`.
 - Your Kali VM from Module 2, moved onto `northstar-users` for this part.
 
-The three VMs as the course set them up use about 12.5 GB of memory together (OPNsense 4 GB, srv01 512 MB, Kali 8 GB). If your PC can't spare that, read the steps and do this part from the outputs in Check your answers.
+Set up as the course describes, the three VMs use about 12.5 GB of memory together (OPNsense 4 GB, srv01 512 MB, Kali 8 GB). If your PC can't spare that, read the steps and do this part from the outputs in Check your answers.
 
 1. Start srv01. At its `localhost login:` prompt, type `root`; the live image has no root password. Type the lines below, pressing Enter after each. They name the server, give it the address 10.77.20.20 with OPNsense as its gateway, and start two stand-in services with `nc`: a database on port 5432 and a web page on port 80, each in a loop that answers one connection at a time. The live image has no web server, so `nc` plays one.
 
@@ -812,7 +812,7 @@ The three VMs as the course set them up use about 12.5 GB of memory together (OP
 9. **Firewall**, then **Log Files**, then **Live View**. Find the rows for 10.77.20.20. Then open **Plain View** on the same menu and find the raw line for one of the blocked packets.
 10. Shut the three VMs down and put Kali's network cards back the way you wrote them down in step 2.
 
-Write in your notes: why did `nc` wait 3 seconds instead of being refused at once, and on which interface and in which direction does the rule sit, and why there?
+Write in your notes: Why did `nc` wait 3 seconds instead of being refused at once? On which interface and in which direction does the rule sit, and why there?
 
 Expected: `netstat` on srv01 lists ports 80 and 5432 as `LISTEN`. Before the rule, `curl` prints the web page and `nc` reports port 5432 `open`. After the rule, `curl` still prints the page, but `nc` ends with `Connection timed out`. Live View shows red block rows on LAN for TCP from Kali's address to 10.77.20.20 with your rule's description, one per SYN, and green pass rows for the web request.
 

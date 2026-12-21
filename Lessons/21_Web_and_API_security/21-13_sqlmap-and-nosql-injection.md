@@ -13,7 +13,7 @@ Injection also didn't stop at SQL. On May 27, 2021, NVD published CVE-2021-22911
 - Recall parameter binding and input validation from [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5), the catalog, its routes and `blind.py` from [SQL injection in depth](21-12_sql-injection-in-depth.md) (Lesson 21.12), and the firewall from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9).
 - The lab folder `~/m21lab/sqli` from that lesson, with `catalog_app.py`, `lab.sh` and `catlog.py`. If `ls ~/m21lab/sqli/catalog_app.py` reports `No such file or directory`, run that lesson's first block again.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1). The course's run used Python 3.12.3 and curl 8.5.0 on Ubuntu 24.04 under WSL2 on December 3, 2026.
-- Two pinned Python packages in that venv. sqlmap is the SQL injection testing tool; its PyPI project names the tool's two authors. mongomock is a library that answers MongoDB queries in memory, written for testing code that uses MongoDB's Python driver, so this lesson needs no database server. The next fence installs both. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](21-01_browser-security.md) (Lesson 21.1).
+- Two pinned Python packages in that venv. sqlmap is the SQL injection testing tool; its PyPI project names the tool's two authors. mongomock is a library that answers MongoDB queries in memory, written for testing code that uses MongoDB's Python driver, so this lesson needs no database server. The next block installs both. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](21-01_browser-security.md) (Lesson 21.1).
 
 **Linux**
 
@@ -527,7 +527,7 @@ Start with the sign-in. All four JSON requests passed with status 200 and matche
 
 The scanner met the opposite. The first scan got 403 for every test request: rule 913100 looks for scanner names in the `User-Agent`, and sqlmap's is on its list. With `--random-agent` that rule went quiet, and the payload rules, led by 942100, blocked the tests anyway; this time sqlmap itself reported that the target is protected by a WAF. Both scans ended with the same line as the fixed catalog's: not injectable. The catalog behind the firewall is the found one, with every flaw in place.
 
-That is the last lesson of the pair. For the defender, the firewall turned each scan into about ninety blocked requests in a second or two, which is an alert that writes itself. The last lines count what reached the catalog: nothing from the first scan, and a handful of harmless requests from the second. For the tester, a scan through a firewall measures the firewall. Test the application directly as well, and count a clean result only when you know what stood between the tool and the code.
+That ends the two SQL injection lessons. For the defender, the firewall turned each scan into about ninety blocked requests in a second or two, which is an alert that writes itself. The last lines count what reached the catalog: nothing from the first scan, and a handful of harmless requests from the second. For the tester, a scan through a firewall measures the firewall. Test the application directly as well, and count a clean result only when you know what stood between the tool and the code.
 
 ### Check your understanding
 
@@ -549,7 +549,7 @@ That is the last lesson of the pair. For the defender, the firewall turned each 
 
 ## Try it
 
-This exercise takes about 30 minutes. Stand in `~/m21lab/sqli` for every part. Part 1 needs `catalog_app.py` and `lab.sh`; Part 2 needs the `waf` folder, `waf-test.sh` and `waflog.py` from the firewall example; Part 3 needs the `sqlmap-out` folder the worked examples filled. If a file is missing, rerun the worked examples' blocks in order. Nothing here needs sudo or the network. If a block prints `port 21021 not ready` (or another port), or a service reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f catalog_app.py` or `pkill -f access_app.py` and run the block again.
+This exercise takes about 30 minutes. Work in `~/m21lab/sqli` for every part. Part 1 needs `catalog_app.py` and `lab.sh`; Part 2 needs the `waf` folder, `waf-test.sh` and `waflog.py` from the firewall example; Part 3 needs the `sqlmap-out` folder the worked examples filled. If a file is missing, rerun the worked examples' blocks in order. Nothing here needs sudo or the network. If a block prints `port 21021 not ready` (or another port), or a service reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f catalog_app.py` or `pkill -f access_app.py` and run the block again.
 
 **Part 1: sqlmap and the second-order flaw**
 

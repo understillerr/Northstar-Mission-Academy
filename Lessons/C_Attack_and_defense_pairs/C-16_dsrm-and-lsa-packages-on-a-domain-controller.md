@@ -58,7 +58,7 @@ This block reads the `Lsa` key: the three package lists the second half of the l
 **Windows PowerShell**
 
 ```powershell
-# On the domain controller: make this lesson's folder in your profile and stand in it
+# On the domain controller: make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force "$HOME\c16" | Out-Null; Set-Location "$HOME\c16"
 # The registry key that tells the LSA what to load and how the DSRM administrator may log on
 $k = 'HKLM:\SYSTEM\CurrentControlSet\Control\Lsa'
@@ -251,7 +251,7 @@ C:\WINDOWS\system32\schannel.DLL : Microsoft Unified Security Protocol Provider
 Wininit event 12 since the restart: 0
 ```
 
-Ten package loads, all from System32. `nslabpkg` isn't among them, and no event in either log names it: the LSA skipped an entry with no file behind it, and neither log said anything. Two lessons follow. A 4622 list tells you what loaded, not what was listed, so a planted entry waiting for its DLL is visible only to a sweep of the registry. And with LSA protection off, nothing at boot checked who signed what did load; there was no WinInit event 12.
+Ten package loads, all from System32. `nslabpkg` isn't among them, and no event in either log names it: the LSA skipped an entry with no file behind it, and neither log said anything. Two things follow. A 4622 list tells you what loaded, not what was listed, so a planted entry waiting for its DLL is visible only to a sweep of the registry. And with LSA protection off, nothing at boot checked who signed what did load; there was no WinInit event 12.
 
 ### Worked example: the fixes and LSA protection
 
@@ -371,21 +371,21 @@ This exercise takes about 25 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn the sweep's rows from several domain controllers into findings.
 
-Do: the `run-w3` rows are what this run's sweep reported on DC01 before the fixes; the `sample` rows are a made-up second domain controller. The allow list is the ten package DLLs DC01 loaded at boot in this run (4622), plus `scecli`.
+Do: the `run` rows are what this run's sweep reported on DC01 before the fixes; the `sample` rows are a made-up second domain controller. The allow list is the ten package DLLs DC01 loaded at boot in this run (4622), plus `scecli`.
 
 **Linux**
 
 ```bash
 # Make the exercise folder and move into it
 mkdir -p ~/mClab/lsa && cd ~/mClab/lsa
-# Write sweep.csv: the rows this run's lsasweep.ps1 reported on DC01 before the fixes (run-w3), plus made-up rows labeled sample
+# Write sweep.csv: the rows this run's lsasweep.ps1 reported on DC01 before the fixes (rows labeled run), plus made-up rows labeled sample
 cat > sweep.csv <<'CSV'
 source,host,check,value,file
-run-w3,DC01,Security Packages,nslabpkg,missing
-run-w3,DC01,Authentication Packages,msv1_0,Microsoft
-run-w3,DC01,Notification Packages,scecli,Microsoft
-run-w3,DC01,RunAsPPL,0,
-run-w3,DC01,DsrmAdminLogonBehavior,2,
+run,DC01,Security Packages,nslabpkg,missing
+run,DC01,Authentication Packages,msv1_0,Microsoft
+run,DC01,Notification Packages,scecli,Microsoft
+run,DC01,RunAsPPL,0,
+run,DC01,DsrmAdminLogonBehavior,2,
 sample,DC02,Security Packages,kerberos,Microsoft
 sample,DC02,Security Packages,wdigest,Microsoft
 sample,DC02,Security Packages,oldssp,Microsoft
@@ -425,11 +425,11 @@ python3 allowcheck.py
 Expected result:
 
 ```text
-run-w3  DC01  Security Packages        nslabpkg    FINDING: listed but no DLL; who added it, and what was meant to be there?
-run-w3  DC01  Authentication Packages  msv1_0      ok: on the allow list, signed by Microsoft
-run-w3  DC01  Notification Packages    scecli      ok: on the allow list, signed by Microsoft
-run-w3  DC01  RunAsPPL                 0           FINDING: LSA protection off; set RunAsPPL and restart
-run-w3  DC01  DsrmAdminLogonBehavior   2           FINDING: the DSRM administrator can log on at any time; remove the value
+run     DC01  Security Packages        nslabpkg    FINDING: listed but no DLL; who added it, and what was meant to be there?
+run     DC01  Authentication Packages  msv1_0      ok: on the allow list, signed by Microsoft
+run     DC01  Notification Packages    scecli      ok: on the allow list, signed by Microsoft
+run     DC01  RunAsPPL                 0           FINDING: LSA protection off; set RunAsPPL and restart
+run     DC01  DsrmAdminLogonBehavior   2           FINDING: the DSRM administrator can log on at any time; remove the value
 sample  DC02  Security Packages        kerberos    ok: on the allow list, signed by Microsoft
 sample  DC02  Security Packages        wdigest     ok: on the allow list, signed by Microsoft
 sample  DC02  Security Packages        oldssp      FINDING: Microsoft-signed but not on the allow list; find out why it is there
@@ -447,22 +447,22 @@ What to try next: `acmepwfilt` is signed by a vendor, so a protected LSA would r
 
 Purpose: write the three signals from "What a defender watches for" as one filter.
 
-Do: the `run-w6` rows are this run's 4657 events, the plants and then the fixes. The `sample` rows are made-up Sysmon events on a domain controller: three handles opened to LSASS and two DLLs loaded into it.
+Do: the `run` rows are this run's 4657 events, the plants and then the fixes. The `sample` rows are made-up Sysmon events on a domain controller: three handles opened to LSASS and two DLLs loaded into it.
 
 **Linux**
 
 ```bash
 # Move into the exercise folder
 mkdir -p ~/mClab/lsa && cd ~/mClab/lsa
-# Write dcevents.txt, one event per line, fields split by |: this run's 4657 events on the LSA key (run-w6), plus made-up
+# Write dcevents.txt, one event per line, fields split by |: this run's 4657 events on the LSA key (rows labeled run), plus made-up
 # Sysmon events on a domain controller labeled sample
 cat > dcevents.txt <<'TXT'
 source|time|event|who|target|detail
-run-w6|16:22:07|4657|Administrator|DsrmAdminLogonBehavior|2
-run-w6|16:22:07|4657|Administrator|Security Packages|""*nslabpkg
-run-w6|16:24:59|4657|Administrator|DsrmAdminLogonBehavior|-
-run-w6|16:24:59|4657|Administrator|Security Packages|""
-run-w6|16:24:59|4657|Administrator|RunAsPPL|2
+run|16:22:07|4657|Administrator|DsrmAdminLogonBehavior|2
+run|16:22:07|4657|Administrator|Security Packages|""*nslabpkg
+run|16:24:59|4657|Administrator|DsrmAdminLogonBehavior|-
+run|16:24:59|4657|Administrator|Security Packages|""
+run|16:24:59|4657|Administrator|RunAsPPL|2
 sample|09:14:02|10|C:\Windows\System32\svchost.exe|lsass.exe|0x1000
 sample|09:14:05|10|C:\Program Files\VBox\VBoxService.exe|lsass.exe|0x1410
 sample|09:20:11|10|C:\Users\Public\upd.exe|lsass.exe|0x1438
@@ -496,11 +496,11 @@ python3 dcwatch.py
 Expected result:
 
 ```text
-run-w6  16:22:07 4657 ALERT: Administrator set DsrmAdminLogonBehavior to 2; match it to a change ticket
-run-w6  16:22:07 4657 ALERT: Administrator set Security Packages to ""*nslabpkg; match it to a change ticket
-run-w6  16:24:59 4657 ALERT: Administrator deleted DsrmAdminLogonBehavior; match it to a change ticket
-run-w6  16:24:59 4657 ALERT: Administrator set Security Packages to ""; match it to a change ticket
-run-w6  16:24:59 4657 ALERT: Administrator set RunAsPPL to 2; match it to a change ticket
+run     16:22:07 4657 ALERT: Administrator set DsrmAdminLogonBehavior to 2; match it to a change ticket
+run     16:22:07 4657 ALERT: Administrator set Security Packages to ""*nslabpkg; match it to a change ticket
+run     16:24:59 4657 ALERT: Administrator deleted DsrmAdminLogonBehavior; match it to a change ticket
+run     16:24:59 4657 ALERT: Administrator set Security Packages to ""; match it to a change ticket
+run     16:24:59 4657 ALERT: Administrator set RunAsPPL to 2; match it to a change ticket
 sample  09:14:02 10   quiet
 sample  09:14:05 10   quiet
 sample  09:20:11 10   ALERT: C:\Users\Public\upd.exe opened LSASS with 0x1438, which can change its memory
@@ -553,7 +553,7 @@ Success check: the shape matches the run: both plants and LSA protection off in 
 
 ## Sources and further reading
 
-Sources and facts checked as of December 10, 2026. The lab run was on December 10, 2026 on the course's lab domain controller, DC01 (Windows Server 2025 Standard Evaluation, build 26100), on the host-only network with no route out. Every block above ran from a powered-off snapshot in one fresh run with two real restarts, and every output is copied from that run. An earlier trial run showed that the harness's first restart method didn't restart the server; the fresh run used `Restart-Computer` and printed each boot time.
+Sources and facts checked as of December 10, 2026. The lab run was on December 10, 2026 on the course's lab domain controller, DC01 (Windows Server 2025 Standard Evaluation, build 26100), on the host-only network with no route out. Every block above ran from a powered-off snapshot in one fresh run with two real restarts, and every output is copied from that run. An earlier trial restart did not take, so this run used `Restart-Computer` and printed each boot time.
 
 - Microsoft Learn, [Restart the Domain Controller in Directory Services Restore Mode Locally](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/cc816897(v=ws.10)): DSRM takes the directory offline, the server works as a member server, and you log on with the local Administrator account and the DSRM password set at installation.
 - Microsoft Learn, [Restartable Active Directory Domain Services (AD DS) Step-by-Step Guide](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/cc732714(v=ws.10)): `DSRMAdminLogonBehavior` values 0, 1 and 2, and why 2 isn't recommended.

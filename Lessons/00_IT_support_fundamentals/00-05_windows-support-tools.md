@@ -81,7 +81,7 @@ Two security habits matter here. Ending a task loses whatever the program hadn't
 
 Windows writes events to logs as things happen: a service starts or fails, a driver loads, the PC can't reach a domain controller. **Event Viewer** (eventvwr.msc) is the window that shows them. On the lab PC it opened with Custom Views, Windows Logs, Applications and Services Logs and Subscriptions in its left tree. The System log, under Windows Logs, is where Windows itself reports problems with drivers, services and the network.
 
-Each event has a level. Microsoft's event schema defines the levels as 1 Critical, 2 Error, 3 Warning, 4 Informational and 5 Verbose. The same log can be read from PowerShell, which is faster when you know what you want. The newest eight System events on the lab PC, a few seconds after it started:
+Each event has a level. Microsoft's event schema defines the levels as 1 Critical, 2 Error, 3 Warning, 4 Informational and 5 Verbose. The same log can be read from PowerShell, which is faster when you know what you want. Here are the newest eight System events on the lab PC, a few seconds after it started:
 
 **Windows PowerShell**
 
@@ -111,7 +111,7 @@ Most of a busy log is information and harmless warnings. Filtering to levels 1 a
 
 ### Worked example: the drives that didn't come back
 
-The 09:05 call above happened on the lab PC, which had started while its domain controller was turned off. The technician filtered the System log to Critical and Error:
+The 09:05 call above is a story, and the course reproduced it on the lab PC, which had started while its domain controller was turned off. That's why the lab's event times are later than 09:05. The technician filtered the System log to Critical and Error:
 
 **Windows PowerShell**
 
@@ -130,7 +130,7 @@ Get-WinEvent -FilterHashtable @{LogName="System"; Level=1,2} -MaxEvents 6 | Form
 
 (Shortened: the list held more lines, including the two GroupPolicy 1129 errors from the first output and two BitLocker-Driver 24641 errors.)
 
-NETLOGON 5719 says the PC couldn't reach a domain controller for NSLAB at 11:14, and the GroupPolicy 1129 errors two minutes later point the same way. Drive mappings can be set by a sign-in script or by Group Policy (A+ objective 2.2 lists assigning log-in scripts and applying Group Policy among Active Directory tasks), so the symptom and the log agree: this isn't a broken PC, it's a PC that couldn't reach its domain controller. The user could still sign in (in the lab run, `jlee` signed in while the domain controller was off), which is why only the drives looked wrong. The next steps are network checks ([Network problems from the help desk chair](00-06_help-desk-network.md) (Lesson 0.6)) and, if several PCs report the same, an S1 to level 2. The ticket's progress note quotes the event ID, the source and the time; that line saves level 2 ten minutes.
+NETLOGON 5719 says the PC couldn't reach a domain controller for NSLAB at 11:14, and the GroupPolicy 1129 errors two minutes later point the same way. Drive mappings can be set by a sign-in script or by Group Policy (A+ objective 2.2 lists assigning log-in scripts and applying Group Policy among Active Directory tasks), so the symptom and the log agree: this isn't a broken PC, it's a PC that couldn't reach its domain controller. The user could still sign in (in the lab run, `jlee` signed in while the domain controller was off), which is why only the drives looked wrong. The next steps are network checks ([Network problems from the help desk chair](00-06_help-desk-network.md) (Lesson 0.6)) and, if several PCs report the same problem, an S1 ticket for level 2. The ticket's progress note quotes the event ID, the source and the time; that line saves level 2 ten minutes.
 
 ### Check your understanding
 
@@ -142,17 +142,17 @@ NETLOGON 5719 says the PC couldn't reach a domain controller for NSLAB at 11:14,
 
 ### The problem
 
-10:30. Another user's PC shows odd errors in several Windows features, and a settings page closes itself. A colleague suggests reinstalling Windows. Before anything that drastic, Windows has tools that check its own files and its own disk, and a tool that re-applies the organization's settings. They are quick, and on a healthy PC they say so plainly.
+10:30. Another user's PC shows odd errors in several Windows features, and a settings page closes itself. A colleague suggests reinstalling Windows. Before you try anything that drastic, use the tools Windows has for checking its own files and its own disk, and a tool that re-applies the organization's settings. They are quick, and on a healthy PC they say so plainly.
 
 ### An Administrator window
 
-These tools change, or can change, Windows itself, so they need an elevated window: "Run as administrator", which A+ objective 2.2 contrasts with a standard user. On the lab PC, `Start-Process powershell -Verb RunAs` from the user's normal window brought up User Account Control (UAC), which asked for an admin user name and password because Jordan Lee (`jlee`) is a standard user; a technician typed an administrator account's credentials, and the new window's title read "Administrator: Windows PowerShell". *Windows permissions* explains UAC. Close an Administrator window when you are done with it.
+These tools change, or can change, Windows itself, so they need an elevated window ("Run as administrator"). A+ objective 2.2 contrasts this with a standard user. On the lab PC, running `Start-Process powershell -Verb RunAs` from the normal window brought up User Account Control (UAC). Jordan Lee (`jlee`) is a standard user, so UAC asked for an administrator's user name and password. A technician typed them, and the new window's title read "Administrator: Windows PowerShell". *Windows permissions* explains UAC. Close an Administrator window when you are done with it.
 
 ### DISM and sfc: Windows checks its own files
 
-The **System File Checker** (sfc) checks Windows' protected system files. Microsoft's command reference lists `/scannow`, which "scans the integrity of all protected system files and repairs files with problems when possible", and `/verifyonly`, which scans "without performing repairs". Microsoft's support article says `sfc /scannow` replaces corrupted files with a cached copy, and tells you to run DISM (Deployment Image Servicing and Management) first, because "DISM provides the files required to repair your corrupted files." DISM works on the **component store**, the Windows image's own store of system components that DISM's checks report on. Its repair command is `DISM.exe /Online /Cleanup-image /Restorehealth`, which by default uses Windows Update as the source. Microsoft's DISM page says `/CheckHealth` reports whether the image is healthy, repairable or non-repairable, without repairing it.
+The **System File Checker** (sfc) checks Windows' protected system files. Microsoft's command reference lists `/scannow`, which "scans the integrity of all protected system files and repairs files with problems when possible", and `/verifyonly`, which scans "without performing repairs". Microsoft's support article says `sfc /scannow` replaces corrupted files with a cached copy, and tells you to run DISM (Deployment Image Servicing and Management) first, because "DISM provides the files required to repair your corrupted files." DISM works on the **component store**, the place inside the Windows image where Windows keeps its own copies of system components. Its repair command is `DISM.exe /Online /Cleanup-image /Restorehealth`, which by default uses Windows Update as the source. Microsoft's DISM page says `/CheckHealth` reports whether the image is healthy, repairable or non-repairable, without repairing it.
 
-On the lab PC, in the Administrator window, the checks ran like this:
+On the lab PC, the checks ran like this:
 
 In the Administrator window:
 
@@ -220,7 +220,7 @@ Total duration: 9.27 seconds (9279 ms).
 
 (Shortened: stages 2 and 3, the USN journal check and the space summary are left out.)
 
-A disk check that reports bad sectors is a hardware finding, not a software one: [Inside a PC: hardware and safe handling](00-03_pc-hardware-handling.md) (Lesson 0.3)'s symptoms table and an escalation, and a reminder to make sure the user's files are backed up.
+A disk check that reports bad sectors is a hardware finding, not a software one. [Inside a PC: hardware and safe handling](00-03_pc-hardware-handling.md) (Lesson 0.3)'s symptoms table lists drive problems. Escalate it, and make sure the user's files are backed up.
 
 ### gpupdate and gpresult: the organization's settings
 
@@ -258,7 +258,7 @@ And whatever the tool says, a PC showing signs of an attack ([A troubleshooting 
 
 ### Worked example: the self-closing settings page
 
-The 10:30 PC was checked in order, cheapest first, each result in the notes. DISM /CheckHealth: "No component store corruption detected." sfc /verifyonly: "Windows Resource Protection did not find any integrity violations." chkdsk C: /scan: "found no problems", 0 KB in bad sectors. Three clean results rule out damaged system files and a damaged file system, which is worth knowing even though nothing was fixed: the next theory is the app or the user's profile, not Windows, and reinstalling Windows would have been hours of work for nothing. The progress note lists the three commands, their results and the time, and the ticket moves on to the next theory.
+The technician checked the 10:30 PC in order, cheapest check first, and wrote each result in the notes. DISM /CheckHealth: "No component store corruption detected." sfc /verifyonly: "Windows Resource Protection did not find any integrity violations." chkdsk C: /scan: "found no problems", 0 KB in bad sectors. Three clean results rule out damaged system files and a damaged file system, which is worth knowing even though nothing was fixed: the next theory is the app or the user's profile, not Windows, and reinstalling Windows would have been hours of work for nothing. The progress note lists the three commands, their results and the time, and the ticket moves on to the next theory.
 
 ### Check your understanding
 
@@ -362,7 +362,7 @@ If it differs: a PC that has just started often shows Startup impact "Not measur
 
 1. Part 1: your device field, for example from the lab PC: "Device: STUDENT, VirtualBox virtual machine (innotek GmbH), Windows 11 Pro 26H2, OS build 26300.9711, 4 GB memory; user nslab\jlee." Yours names your PC, model and build.
 2. Part 2: a line such as the lab PC's "11:14:44 NETLOGON 5719: couldn't set up a secure session with a domain controller in NSLAB because the domain wasn't available." Yours is any one of your events, with its time, ID and source.
-3. Part 3: your top CPU and memory processes and your High-impact startup apps. On a PC that's just started, the top CPU process is often an antivirus scan or Windows Update; that's normal and passes.
+3. Part 3: your top CPU and memory processes and your High-impact startup apps. On a PC that's just started, the top CPU process is often an antivirus scan or Windows Update; that's normal.
 
 ## Sources and further reading
 

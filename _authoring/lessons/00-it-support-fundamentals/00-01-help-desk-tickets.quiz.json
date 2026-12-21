@@ -87,7 +87,7 @@
       },
       {
         "type": "fill",
-        "prompt": "What is a short, searchable write-up of a known problem and its fix called?",
+        "prompt": "What do you call a short, searchable write-up of a known problem and its fix?",
         "accepted": [
           "knowledge base article",
           "a knowledge base article",

@@ -619,7 +619,7 @@ The checker starts your program as `python3 -I review.py public.json` from a tem
 
 **For Part 2** you also need:
 
-- WSL2 Ubuntu 24.04 as an ordinary user with internet access to GitHub, Docker Hub and Trivy's database host, plus `curl`, `jq` and `openssl`. WSL2 Ubuntu 24.04 comes with `curl` and `openssl`, but not always `jq`: run `jq --version`, and if it is missing, install it with `sudo apt install jq` (this changes the system and needs internet and your sudo password; the test system already had jq 1.7.1). About 2 GB of disk: Trivy's vulnerability database alone took 1.7 GB on the test run. Nothing else needs `sudo`: the two programs go into `~/.local/bin`.
+- WSL2 Ubuntu 24.04 as an ordinary user with internet access to GitHub, Docker Hub and Trivy's database host, plus `curl`, `jq` and `openssl`. WSL2 Ubuntu 24.04 comes with `curl` and `openssl`, but not always `jq`: run `jq --version`, and if it is missing, install it with `sudo apt install jq` (this changes the system and needs internet and your sudo password; the test system already had jq 1.7.1). You also need about 2 GB of disk space: Trivy's vulnerability database alone took 1.7 GB on the test run. Nothing else needs `sudo`: the two programs go into `~/.local/bin`.
 - No container runtime. Docker Desktop's `docker` command may also be visible inside WSL2; Part 2 doesn't use it. `--image-src remote` tells Trivy to fetch the image from the registry instead of asking a local Docker.
 - [Build and release integrity](lesson:build-integrity) for signing and provenance, [Security testing tools: SAST, DAST and SCA](lesson:sast-dast-sca) for what a dependency scanner can and can't see, and [Hardening containers](lesson:container-hardening) for minimal images.
 
@@ -667,7 +667,7 @@ Part 2 was run on November 15, 2026 with cosign v3.1.4, the latest cosign releas
 
     `sha256sum -c -` reads the expected line from standard input and prints `OK` only if the file's hash matches. Write down what this proves: the file is the one listed in a checksum file that came from the same release page. Anyone who could replace one could replace both, so it shows the download wasn't damaged, not who built it. Sigstore signs cosign's own releases too, but checking those needs a cosign you already trust, which is the problem you started with. Note this as an accepted limit.
 
-9. **Verify Trivy before you run it.** Download the release archive and its Sigstore bundle, then verify the signature, read who signed it and when:
+9. **Verify Trivy before you run it.** Download the release archive and its Sigstore bundle, then verify the signature and read who signed it and when:
 
     **Linux**
 
@@ -749,7 +749,7 @@ Part 2 was run on November 15, 2026 with cosign v3.1.4, the latest cosign releas
     Version: 0.76.1
     ```
 
-    Write two sentences on what the signature does **not** prove. Read the advisory's own account: the attacker pushed a malicious commit and tagged it as v0.69.4, "triggering the release pipeline". The advisory's verification steps therefore add a second check, that the signing time predates March 19, 2026. My reading, not the advisory's words: a release built by Aqua's own pipeline would carry Aqua's own identity, so the identity check alone may not have caught it. A signature tells you which workflow built the file and when. It doesn't tell you the code is safe.
+    Write two sentences on what the signature does **not** prove. Read the advisory's own account: the attacker pushed a malicious commit and tagged it as v0.69.4, "triggering the release pipeline". The advisory's verification steps therefore add a second check, that the signing time predates March 19, 2026. This is an inference, not the advisory's wording: a release built by Aqua's own pipeline would carry Aqua's own identity, so the identity check alone may not have caught it. A signature tells you which workflow built the file and when. It doesn't tell you the code is safe.
 
 10. **Scan two images.** `nginx:1.27.0-alpine` was built in June 2024; `nginx:alpine` is whatever the tag points at today. `--scanners vuln` turns off secret scanning, which this task doesn't need. `--quiet` hides progress, so read the warnings in task 11.
 
@@ -818,7 +818,7 @@ Part 2 was run on November 15, 2026 with cosign v3.1.4, the latest cosign releas
 
 - For Part 2: the checksum and verification output from tasks 8 and 9 with your two sentences on what a signature doesn't prove; both scan summaries with their digests and the date (task 10); your sentence for Joe (task 11); and the `FROM` line and checks for your fix (task 12).
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-24` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-24` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 
@@ -843,9 +843,9 @@ The worked example below uses seed 264, chosen from a scan of real output for se
     Manual review: severity reasoning, fix quality and report clarity
     ```
 
-    Seed 264 has eight findings, two exceptions the checker expects you to honor and two expired exceptions it expects you to report through. The five image blobs are three layers, a config and a manifest. The last line is a reminder that the checker grades locations and classes, not whether your severities and fixes are good. If you already made `state` in task 1, `make` stops with a `FileExistsError` traceback instead of printing the first line, and the `check` line still grades your existing seed 264 package; to see the first line too, run `mv state state-task1` in `~/m24mission` and run the block again.
+    Seed 264 has eight findings, two exceptions the checker expects you to honor and two expired exceptions whose items it expects you to report. The five image blobs are three layers, a config and a manifest. The last line is a reminder that the checker grades locations and classes, not whether your severities and fixes are good. If you already made `state` in task 1, `make` stops with a `FileExistsError` traceback instead of printing the first line, and the `check` line still grades your existing seed 264 package; to see the first line too, run `mv state state-task1` in `~/m24mission` and run the block again.
 
-2. Look at the exceptions and the reference findings. The output below came from a short authoring script that is not shown: it lists each exception in `state/exceptions.json` as active or expired, each finding in `reference/checked-findings.json` as file, class and path, and the bullet lines of the `Approved exceptions` section of `reference/checked-report.md`. This block prints the same kind of summary from those files. Run it after step 1 has passed, because the two `reference/checked-*` files exist only after a PASS; if they are missing, run step 1 again.
+2. Look at the exceptions and the reference findings. This block lists each exception in `state/exceptions.json` as active or expired, each finding in `reference/checked-findings.json` as file, class and path, and the bullet lines of the `Approved exceptions` section of `reference/checked-report.md`. Run it after step 1 has passed, because the two `reference/checked-*` files exist only after a PASS; if they are missing, run step 1 again.
 
     **Linux**
 
@@ -890,30 +890,9 @@ The worked example below uses seed 264, chosen from a scan of real output for se
     - Expired, not accepted: rbac.yaml bindings.jdoe-debug.subjects[0]; the exception ended 2026-12-04, so the item is reported above.
     ```
 
-    The authoring script printed:
-
-    ```text
-    E-1 EXPIRED portal-export.spec.template.spec.containers[0].securityContext.seccompProfile until 2026-11-30
-    E-2 active  log-agent.spec.template.spec.volumes[0] until 2027-03-31
-    E-3 active  log-agent.spec.template.spec.containers[0].securityContext.runAsUser until 2027-01-31
-    E-4 EXPIRED bindings.jdoe-debug.subjects[0] until 2026-12-04
-    image          secret-in-layer    layers[1]/app/certs/client.pem
-    network.yaml   open-ingress       policies.export-from-web.spec.ingress[1]
-    rbac.yaml      group-binding      bindings.jdoe-debug.subjects[0]
-    rbac.yaml      broad-rbac-rule    roles.export-runner.rules[2]
-    secrets.yaml   plaintext-secret   secrets.portal-db.data.api-token
-    workloads.yaml token-automount    portal-export.spec.template.spec.automountServiceAccountToken
-    workloads.yaml excess-privilege   portal-export.spec.template.spec.containers[0].securityContext.capabilities.add[1]
-    workloads.yaml seccomp-unconfined portal-export.spec.template.spec.containers[0].securityContext.seccompProfile
-    - E-2: workloads.yaml log-agent.spec.template.spec.volumes[0] (node log collection, read-only mount), approved by pwalsh until 2027-03-31.
-    - E-3: workloads.yaml log-agent.spec.template.spec.containers[0].securityContext.runAsUser (reads root-owned log files; replacement planned), approved by pwalsh until 2027-01-31.
-    - Expired, not accepted: workloads.yaml portal-export.spec.template.spec.containers[0].securityContext.seccompProfile; the exception ended 2026-11-30, so the item is reported above.
-    - Expired, not accepted: rbac.yaml bindings.jdoe-debug.subjects[0]; the exception ended 2026-12-04, so the item is reported above.
-    ```
-
     E-1 approved the unconfined seccomp profile until November 30 and E-4 approved the `jdoe-debug` group binding until December 4, so both are findings on December 16. E-2 and E-3 are still active, so the log agent's hostPath volume and its user 0 do not appear. The image finding names layer 1, where `client.pem` was added; layer 2 whites it out, so the file is gone from the final filesystem but its bytes are still in the image, as [How containers isolate](lesson:container-isolation) showed. The Secret finding names `secrets.portal-db.data.api-token`, never its value. The capability finding is `add[1]`, not `add[0]`: the first entry is `NET_BIND_SERVICE`, which the baseline allows. The approved-exceptions section lists E-2 and E-3 by ID and mentions the expired items without their IDs.
 
-3. Try the shortcuts a rushed reviewer takes. Each pair of lines below came from a copy of the reference reviewer with one change, run by an authoring script that is not in the kit. To try one yourself, copy the reference into a new folder with `mkdir -p ~/m24mission/shortcut && cp ~/m24mission/reference/review.py ~/m24mission/shortcut/`, make the one change in that copy, and run `python3 mission24.py check state shortcut` from `~/m24mission`; the `reference` folder stays untouched.
+3. Try the shortcuts a rushed reviewer takes. Each pair of lines below came from a copy of the reference reviewer with one change, run by a script that is not in the kit. To try one yourself, copy the reference into a new folder with `mkdir -p ~/m24mission/shortcut && cp ~/m24mission/reference/review.py ~/m24mission/shortcut/`, make the one change in that copy, and run `python3 mission24.py check state shortcut` from `~/m24mission`; the `reference` folder stays untouched.
 
     ```text
     ignore-exceptions shortcut
@@ -932,7 +911,7 @@ The worked example below uses seed 264, chosen from a scan of real output for se
 
     Ignoring exceptions reports the approved log agent items. Trusting expired exceptions misses two findings. Flagging every added capability reports `NET_BIND_SERVICE`, which the baseline allows. Looking only at the final filesystem misses the key that a later layer whited out. Treating `.env.example` like `.env` reports a placeholder. Pasting the decoded Secret into a reason fails before anything else is graded.
 
-4. Change the answer key and check again. The output below came from an authoring script that is not shown. This block does the same on a copy: it copies `state` to `state-tamper`, removes the last finding from the copy's `truth.json` and runs the checker on the copy, so your real package stays untouched. Running it twice is safe, because it deletes and remakes `state-tamper` each time.
+4. Change the answer key and check again. This block works on a copy: it copies `state` to `state-tamper`, removes the last finding from the copy's `truth.json` and runs the checker on the copy, so your real package stays untouched. Running it twice is safe, because it deletes and remakes `state-tamper` each time.
 
     **Linux**
 
@@ -965,12 +944,6 @@ The worked example below uses seed 264, chosen from a scan of real output for se
     ```text
     FAIL: state integrity mismatch
     check exit status: 1
-    ```
-
-    The authoring script printed:
-
-    ```text
-    FAIL: state integrity mismatch
     ```
 
     The manifest no longer matches, so the checker refuses to grade. This protects the expected answers from accidental edits; it does not prove who made the package.

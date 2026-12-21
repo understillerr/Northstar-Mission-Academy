@@ -6,7 +6,7 @@ Module 28: Professional practice and portfolio · about 85 minutes · status: re
 
 On April 28, 2026, NIST released version 2.2.0 of the NICE Framework Components, the official list of cybersecurity work roles and the task, knowledge and skill (TKS) statements behind them. According to NIST's summary of changes, it added a new work role, Cybersecurity Supply Chain Risk Management (OG-WRL-017), updated the Cryptography and DevSecOps competency areas (NIST's groupings of related knowledge and skills; [Assessing your own competence](28-04_self-assessment.md) (Lesson 28.4) returns to them), and added 35 new TKS statements for the role and 35 for the two competency areas. NIST calls it a minor update. Even so, the shared vocabulary that employers, schools and agencies use to describe security work changed while this course was being written.
 
-The same release holds a second lesson. NIST's news item and its summary of changes both date v2.2.0 to April 28, 2026. NIST's "Current Version" page, updated May 18, 2026, printed "2.2.0 (April 28, 2025)" when this lesson was written on November 7, 2026, and still printed it when the page was rechecked on November 13 and November 20, 2026. Two official pages from the same publisher disagree. A careful reader notices, records both with the date they looked, and says which one they trust and why: here the news item, dated April 28, 2026 and filed under 2026, and the change summary titled April 2026, over one line on a page that was edited weeks later.
+The same release holds a second lesson. NIST's news item and its summary of changes both date v2.2.0 to April 28, 2026. NIST's "Current Version" page, updated May 18, 2026, printed "2.2.0 (April 28, 2025)" when this lesson was written on November 7, 2026, and still printed it when the page was rechecked on November 13 and November 20, 2026. Two official pages from the same publisher disagree. A careful reader notices, records both with the date they looked, and says which one they trust and why. Here that means the news item (dated April 28, 2026 and filed under 2026) and the change summary (titled April 2026) win over one line on a page that was edited weeks later.
 
 Security changes faster than any course can. This lesson builds three habits that keep you useful anyway: knowing where your competence ends, staying current from sources you can check, and choosing where to go deep without losing the base.
 
@@ -41,7 +41,7 @@ Your **scope of competence** is the set of tasks you can do correctly, in a give
 
 Professional bodies write this into their ethics. The third canon of ISC2's Code of Ethics is "Provide diligent and competent service to principals." Competent service includes saying plainly when a task is outside what you can do yet.
 
-Your scope is not fixed. It grows as you practice and collect evidence, which is what continuous learning means in practice, and it shrinks when the tools or systems change under you. So treat it as a decision you make per request, not a label you earn once.
+Your scope is not fixed. It grows as you practice and collect evidence (that's what continuous learning looks like day to day), and it shrinks when the tools or systems change under you. So treat it as a decision you make per request, not a label you earn once.
 
 ### Handle, review or escalate
 
@@ -399,7 +399,7 @@ notes:
   2027-02-22 Conference talk recordings on cloud logging (FAKE): no proof on file
 ```
 
-How to read it. A straight-line pace spreads the requirement evenly over the cycle. The cycle has 1,096 days, counting both the first and last day, and 257 are gone, which is 23.4 percent; 23.4 percent of 120 is about 28.1 credits, so a steady earner would have 28.1 by now. The script uses `Decimal`, which does exact decimal arithmetic, so quarter steps never pick up the small errors floats can. `(h / step).to_integral_value(ROUND_DOWN) * step` counts whole quarter hours: 0.60 hours is 2.4 quarters, rounded down to 2, which is 0.50 credits. `min(..., cap)` applies the 40-credit ceiling, and `q1` rounds to one decimal place, halves up. One more limit: `cpe.py` counts every row in the file and does not check that an entry falls inside the cycle dates, so keep one log per cycle.
+Here is how to read it. A straight-line pace spreads the requirement evenly over the cycle. The cycle has 1,096 days, counting both the first and last day, and 257 are gone, which is 23.4 percent; 23.4 percent of 120 is about 28.1 credits, so a steady earner would have 28.1 by now. The script uses `Decimal`, which does exact decimal arithmetic, so quarter steps never pick up the small errors floats can. `(h / step).to_integral_value(ROUND_DOWN) * step` counts whole quarter hours: 0.60 hours is 2.4 quarters, rounded down to 2, which is 0.50 credits. `min(..., cap)` applies the 40-credit ceiling, and `q1` rounds to one decimal place, halves up. One more limit: `cpe.py` counts every row in the file and does not check that an entry falls inside the cycle dates, so keep one log per cycle.
 
 Jordan has 22.00 credits, 6.1 behind a straight-line pace and 1.6 behind on Group A. That breaks no ISC2 rule; it tells them they need about 42.7 credits a year from now on, slightly more than the 40 a year in ISC2's suggested minimum table. Two entries have no proof on file. Fixing that now takes minutes; finding the certificate during an audit may not be possible. The topic totals show 8 hours on incident response and 4 on cloud, which may or may not match what their job needs: the log shows where time went, and they decide whether that was right.
 
@@ -413,7 +413,7 @@ Jordan has 22.00 credits, 6.1 behind a straight-line pace and 1.6 behind on Grou
 
 ### The problem
 
-Ana wants to learn everything at once. Her queue says otherwise: half of it went up. She needs a direction, one role to grow deep in, without losing the basics every nearby role needs.
+Ana wants to learn everything at once. Her queue says otherwise: she escalated half of it. She needs a direction, one role to grow deep in, without losing the basics every nearby role needs.
 
 ### Specialization and T-shaped skills
 

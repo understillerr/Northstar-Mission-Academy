@@ -668,7 +668,7 @@ The found site's report holds every finding of this lesson in one page: the soft
 
 ## Try it
 
-This exercise takes about 25 minutes. Stand in `~/m21lab/recon` for every part. Part 1 needs `found.log`, Part 2 needs `recon.sh`, `www` and `release`, and Part 3 needs `www`; if any is missing, rerun the lesson's blocks in order. Nothing here needs sudo or the network.
+This exercise takes about 25 minutes. Work in `~/m21lab/recon` for every part. Part 1 needs `found.log`, Part 2 needs `recon.sh`, `www` and `release`, and Part 3 needs `www`; if any is missing, rerun the lesson's blocks in order. Nothing here needs sudo or the network.
 
 **Part 1: What the log shows**
 

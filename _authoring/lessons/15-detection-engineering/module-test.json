@@ -5,7 +5,7 @@
       "type": "choice",
       "prompt": "Grouped by source address, what tells a password spray apart from brute force?",
       "options": [
-        "One source touching many users once each, against one user many times",
+        "Spray: one source, many users, once each. Brute force: one user, many times.",
         "One source with many more failures than any other source",
         "A source that failed only outside office hours",
         "A source that later signed in successfully"

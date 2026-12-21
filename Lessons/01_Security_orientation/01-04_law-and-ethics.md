@@ -8,9 +8,9 @@ Nathan Van Buren, a police sergeant in Georgia, used his patrol-car computer to 
 
 Curiosity is one of a security practitioner's most useful qualities. It is also a poor substitute for permission. Imagine seeing a login form on a public website and wondering whether an input could reveal another user's information. The website is reachable, but that does not mean its owner has agreed to your experiment. The distinction matters before you send a test request, browse an accidentally exposed folder, or follow a vulnerability report into a live service.
 
-Security work involves both technical decisions and boundaries. People can lose privacy, access to important services, or confidence in an organization even when a curious person says they were only looking. The fact that a system responds to a request does not, by itself, establish the right to make that request. Nor does a good intention automatically make an action lawful.
+Security work means making technical decisions inside legal and ethical limits. People can lose privacy, access to important services, or confidence in an organization even when a curious person says they were only looking. The fact that a system responds to a request does not, by itself, establish the right to make that request. Nor does a good intention automatically make an action lawful.
 
-Northstar exercises use your own lab environment or data explicitly supplied for the exercise. This rule helps you practice investigation without involving an uninformed third party. This lesson introduces the legal and ethical decisions you should make **before** touching a system. It is educational information, not legal advice.
+Every Northstar exercise uses your own lab, or data supplied for that exercise. That way you practice on systems whose owner (you) has agreed, and nobody else is pulled in without knowing. This lesson introduces the legal and ethical decisions you should make **before** touching a system. It is educational information, not legal advice.
 
 ## Before you start
 
@@ -63,7 +63,7 @@ Paragraph A.8 is the one to remember. It does not require that anything was dama
 
 A volunteer helping with a club website can edit its public event calendar. A link unexpectedly opens an administrative report containing members' contact information. The volunteer is not authorized to review member records just because the server displays them. A responsible response is to stop, avoid copying or circulating the contents, and report the unexpected exposure through the club's designated contact. The authorization for calendar editing does not establish authorization for unrelated private records.
 
-The legal analysis depends on additional facts, including what access was granted and what the volunteer actually did. The immediate operational decision does not require guessing how a court would rule: do not expand access, preserve a minimal factual description, and seek instructions.
+Whether a law was broken depends on more facts, such as what access the volunteer was given and what they actually did. But you don't need to guess how a court would rule to know what to do now: do not expand access, preserve a minimal factual description, and seek instructions.
 
 Who is the right contact? For a club or small business it is the owner or whoever runs the system, reached through a normal channel such as the contact address on the site. Larger organizations often publish a vulnerability disclosure policy, a page that says how to report a security problem, which systems the policy covers, and what the organization commits to in return. Some also pay rewards for valid reports, an arrangement usually called a bug bounty program. Those published rules are a form of written authorization, and they have a scope like any other, so follow them exactly. A typical policy also tells you to stop testing and notify the organization at once if you reach personal or sensitive data, and not to share it with anyone. It usually leaves out systems run by the organization's vendors, even when they are linked from the organization's site. A report needs only what you saw, where and when. It never needs a copy of someone else's data.
 
@@ -81,9 +81,9 @@ A classmate says, "You can try your scanner on the server I use for my internshi
 
 ### Permission is specific, not assumed
 
-**Authorization in writing** is a documented agreement from a person or organization with the authority to permit the proposed actions. It is the course's default safeguard, even though legal rules about consent can vary by context. Written permission provides evidence of what was agreed and reduces misunderstandings about scope.
+**Authorization in writing** is a documented agreement from a person or organization with the authority to permit the proposed actions. This course always asks for it, even though the legal rules about consent differ from place to place. Written permission provides evidence of what was agreed and reduces misunderstandings about scope.
 
-An authorized owner or designated representative might be able to approve a test. A friend, ordinary employee, customer, or someone who merely knows a password may not. The person granting permission should be identified, and the learner should verify that the person can actually approve the work. If a third-party service or shared infrastructure is involved, the organization's permission may not cover systems operated by another provider.
+The owner, or someone the owner has named, can approve a test. A friend, an ordinary employee, a customer, or someone who only knows a password can't. The person granting permission should be identified, and the learner should verify that the person can actually approve the work. If a third-party service or shared infrastructure is involved, the organization's permission may not cover systems operated by another provider.
 
 A useful **scope of authorization** statement names the assets to be examined, permitted methods, testing dates, limitations, the contact for problems, and how findings will be shared. An asset here is any specific thing to be examined: a named computer, website, account or network. A limit such as "inspect configuration and collect screenshots; do not alter accounts or data" is much clearer than "see what you can find." Specificity protects both the system owner and the tester.
 
@@ -222,8 +222,8 @@ If your answers differ from the model answers, check whether you reasoned from d
 
 ## Check your answers
 
-1. **A response does not establish consent.** An application may be exposed accidentally or designed only for ordinary use. Reachability and testing authorization are different questions.
-2. **It clarified the access boundary for section 1030(a)(2).** Misuse of information one may access is not, solely for that reason, exceeding authorized access under that provision; accessing information areas one is not entitled to use is different. It did not permit unauthorized exploration or settle other laws.
+1. **A response does not establish consent.** A site can be exposed by accident, or be built only for ordinary use. Being able to reach it and being allowed to test it are different questions.
+2. **It clarified the access boundary for section 1030(a)(2).** Misusing information you are allowed to reach is not, by itself, exceeding authorized access under (a)(2). Reaching into parts of the computer that are closed to you is. It did not permit unauthorized exploration or settle other laws.
 3. **It is a prosecutor's guideline, not a law.** Any two of these: it instructs federal prosecutors only, so state prosecutors are unaffected; it does not stop the owner from suing; it covers only access done solely for good-faith research that avoids harm; DOJ can revise it; it is not permission from the owner. Arizona's A.R.S. section 13-2316, paragraph A.8, makes knowing access without authority an offense even if nothing is changed or taken.
 4. **Access is not approval authority.** Someone can use a system without having the organization's right to approve security testing of it.
 5. **No. Three limits are broken.** The computer is different (`mail.example`, not `lab.example`), the action is different (changing an account, not a read-only review) and the day is different (Sunday, not Saturday). Any one of the three would put the action outside the letter.

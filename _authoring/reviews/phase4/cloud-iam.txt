@@ -30,6 +30,8 @@ EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, t
 EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 3 FIXES 2026-12-21: overlong paragraphs broken into shorter ones or lists; the words are unchanged.
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for Modules 1 to 28, A, B, C (paragraphs) (decision card in the editorial review thread); status reviewed until a release ships it.
+EDITORIAL REVIEW WAVE 3 FIXES 2026-12-21: wording and clarity edits from the editorial review; captured results unchanged.
+EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 AUDIT-FIX 2026-12-18: changed after release 6 (see AUDIT-FIX FIXES line); status back to reviewed until a release ships it.

@@ -77,7 +77,7 @@ The first block takes a list of what the lab will add (namespaces, the lab accou
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab terminal and stand in it
+# Make this lesson's folder in your lab terminal and work in it
 mkdir -p ~/m22lab/forward && cd ~/m22lab/forward
 # Record what this lab will add, before it adds anything: network namespaces, the lab account, the lab folder, listening ports
 { ip netns list; getent passwd m22fwd; ls -d /opt/m22fwd /run/sshd; ss -tlnH; } > before.txt 2>/dev/null
@@ -125,7 +125,7 @@ The next block writes three one-line pages into `/opt/m22fwd` and starts three s
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/forward
 # Make the lab folder, owned by root, with a web page for each of the inside server's two services and one for the admin's own
 sudo install -d -o root -g root -m 0755 /opt/m22fwd /opt/m22fwd/app /opt/m22fwd/console /opt/m22fwd/notes
@@ -162,7 +162,7 @@ The third block makes the bastion's SSH server. The lab account, `m22fwd`, has n
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/forward
 # Make the lab account on the bastion: no home folder (-M) and no login shell; useradd gives it no password, so its password is locked
 sudo useradd -M -s /usr/sbin/nologin m22fwd
@@ -215,7 +215,7 @@ Every client command runs in the laptop's namespace. `ip netns exec` needs root,
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/forward
 # a COMMAND: run COMMAND in the admin's namespace as you, not as root (ip netns exec itself needs root)
 a() { sudo ip netns exec m22-admin setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups "$@"; }
@@ -268,7 +268,7 @@ The next block reads the two machines' listening ports with `ss -tlnp` (`-p` nam
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/forward
 # What listens in the admin's namespace: ssh holds the two forwarded ports; -p shows the owning process
 sudo ip netns exec m22-admin ss -tlnpH | awk '{print $4, $6}' | sed -E 's/,pid=[0-9]+,fd=[0-9]+//' | sort
@@ -319,7 +319,7 @@ A capture shows the two halves of a forward. The next block records both of the 
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/forward
 # a COMMAND: run COMMAND in the admin's namespace as you
 a() { sudo ip netns exec m22-admin setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups "$@"; }
@@ -383,7 +383,7 @@ The next block sets `AllowTcpForwarding no`, checks the file with `sshd -t`, ins
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/forward
 # a COMMAND: run COMMAND in the admin's namespace as you
 a() { sudo ip netns exec m22-admin setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups "$@"; }
@@ -442,7 +442,7 @@ Turning forwarding off also stops the admin's own job. The next block allows loc
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/forward
 # a COMMAND: run COMMAND in the admin's namespace as you
 a() { sudo ip netns exec m22-admin setpriv --reuid="$(id -u)" --regid="$(id -g)" --clear-groups "$@"; }
@@ -498,7 +498,7 @@ The last block stops every program in the three namespaces, deletes them, waits 
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/forward
 # Stop every program still running in the three namespaces: sshd, the web servers
 for n in m22-admin m22-bastion m22-inside; do sudo ip netns pids $n | xargs -r sudo kill; done
@@ -555,7 +555,7 @@ Do: the block writes a settings file that turns forwarding off for everyone, the
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/forward
 # Write a practice sshd_config: forwarding settings in a Match block for one account
 printf 'HostKey %s/fwd_key\nAllowTcpForwarding no\nMatch User deploy\n  AllowTcpForwarding local\n  PermitOpen 10.66.30.20:5432\n' "$PWD" > practice_config

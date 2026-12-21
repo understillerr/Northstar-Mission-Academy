@@ -254,7 +254,7 @@ IP 10.20.30.70.59682 > 10.20.40.10.5432: Flags [S], seq 3809278039, win 64240, o
 IP 10.20.40.10.5432 > 10.20.30.70.59682: Flags [R.], seq 0, ack 3809278040, win 0, length 0
 ```
 
-Each SYN got an immediate `[R.]`, a reset. Its `ack` is the SYN's number plus one, and its `seq` is 0 because no connection exists to take a number from; RFC 9293 gives exactly this form for a reset to a closed port. Nothing on the portal accepted connections on 8443 from the network, so the portal's own TCP software refused, and `nc` on the workstation reported "Connection refused" for both ports in the capture step's output.
+Each SYN got an immediate `[R.]`, a reset. Its `ack` is the SYN's number plus one, and its `seq` is 0 because no connection exists to take a number from; RFC 9293 gives exactly this form for a reset to a closed port. Nothing on the portal accepted connections from the network on port 8443 or 5432, so the portal's own TCP software refused both, and `nc` on the workstation reported "Connection refused" each time in the capture step's output.
 
 Hold on to port 5432. Something *was* listening on it: `portal-services.sh` started a program there. The reset tells you only that nothing answered *for this address*.
 
@@ -308,7 +308,7 @@ cat /proc/sys/net/ipv4/ip_local_port_range
 32768	60999
 ```
 
-On Linux, binding to a port below 1024 normally needs administrator rights; the kernel setting `ip_unprivileged_port_start` defaults to 1024. A port number is a convention, not a guarantee: nothing stops someone running a web server on port 22. Identifying what a port really carries is covered in Module 5.
+On Linux, binding to a port below 1024 normally needs administrator rights; the kernel setting `ip_unprivileged_port_start` defaults to 1024. A port number is a convention, not a guarantee: nothing stops someone from running a web server on port 22. Identifying what a port really carries is covered in Module 5.
 
 ### Sockets: what a connection really is
 
@@ -399,7 +399,7 @@ tcpdump -nn -t -r portal-test.pcap 'udp port 5514' 2>/dev/null
 IP 10.20.30.70.36804 > 10.20.40.10.5514: UDP, length 23
 ```
 
-Finally, `ss -tan` shows all TCP sockets, not just listeners (`-a` means all, in place of `-l`), after the workstation fetches a page and opens a connection to port 9000 that it then closes, while the leftover program never closes its end. The step lists the sockets on both sides:
+Finally, `ss -tan` shows all TCP sockets, not just listeners (`-a` means all, in place of `-l`). In this step the workstation fetches a page and opens a connection to port 9000, then closes it; the leftover program never closes its end. The step lists the sockets on both sides:
 
 **Linux**
 

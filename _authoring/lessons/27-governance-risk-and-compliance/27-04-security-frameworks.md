@@ -513,7 +513,7 @@ A **crosswalk** is a table that records how items in one framework or control se
 
 ### Worked example: crosswalk Northstar's controls
 
-`mappings-FAKE.csv` maps each Northstar control to items in SP 800-53, CIS Controls v8.1 and ISO/IEC 27001:2022 Annex A, with an IR 8477 relationship type. `required-FAKE.csv` lists the items Northstar needs to cover: the MODERATE items from the extract except the base control IA-2, whose enhancements stand for it here, its CIS target Safeguards and the Annex A controls its FAKE SoA marks applicable.
+`mappings-FAKE.csv` maps each Northstar control to items in SP 800-53, CIS Controls v8.1 and ISO/IEC 27001:2022 Annex A, with an IR 8477 relationship type. `required-FAKE.csv` lists the items Northstar needs to cover, in three sets: the MODERATE items from the extract (except the base control IA-2, whose enhancements stand for it here), Northstar's CIS target Safeguards, and the Annex A controls Northstar's FAKE SoA marks applicable.
 
 **Linux**
 

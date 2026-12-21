@@ -12,15 +12,13 @@ Neither site had a bug in its login or its encryption. The browser had a rule th
 
 - Recall requests, responses, headers and cookies from [HTTP and the web](../05_Core_network_services/05-03_http.md) (Lesson 5.3), including the `HttpOnly` attribute and why a session ID is as good as a password while it lasts.
 - Recall sessions from [Sessions and logout](../10_Identity_and_access/10-03_sessions.md) (Lesson 10.3) and session hijacking from [Session theft and network interception](../12_Threats_attacks_and_threat_modeling/12-03_session-theft.md) (Lesson 12.3).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. The three `sop_lab.py` runs in the first concept section also need Firefox ESR (Mozilla's Extended Support Release), geckodriver and Selenium, and *Using an intercepting proxy* and *API inventory and design* use mitmproxy and graphql-core. Install them once with the fences below. Tested on Kali Rolling with Firefox ESR 140.11 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Firefox ESR 153.6.0esr, Selenium 4.52.0, geckodriver 0.37.1 and Python 3.12.3.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. The three `sop_lab.py` runs in the first concept section also need Firefox ESR (Mozilla's Extended Support Release), geckodriver and Selenium, and *Using an intercepting proxy* and *API inventory and design* use mitmproxy and graphql-core. Install them once with the commands below. Tested on Kali Rolling with Firefox ESR 140.11 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Firefox ESR 153.6.0esr, Selenium 4.52.0, geckodriver 0.37.1 and Python 3.12.3.
 
 A word on the tools. Headless means Firefox runs without a window. Selenium is a Python library that drives a real browser from a script, and geckodriver is the small program that passes Selenium's commands on to Firefox. geckodriver 0.37.1 supports Firefox 115 ESR and later.
 
-The install needs internet and comes in two parts: home-folder steps first, then system steps. Run them in a terminal, not as part of a block.
+The install needs internet and comes in two parts: home-folder steps first, then system steps. Paste each block into a terminal on its own.
 
-The first fence changes only your home folder: it makes the venv `~/m21-venv`, installs the pinned Python packages into it, and unpacks geckodriver into the venv's `bin` folder. It needs no sudo. It starts with `cd ~`, so the geckodriver download lands in your home folder, and its last line deletes the download. The `sha256sum -c` line compares the download with the SHA-256 that GitHub's release page lists for it and prints `geckodriver-v0.37.1-linux64.tar.gz: OK` when they match; the `tar` line runs only after that check passes.
-
-This changes only your home folder and needs internet, but no sudo:
+The first block changes only your home folder: it makes the venv `~/m21-venv`, installs the pinned Python packages into it, and unpacks geckodriver into the venv's `bin` folder. It needs no sudo. It starts with `cd ~`, so the geckodriver download lands in your home folder, and its last line deletes the download. The `sha256sum -c` line compares the download with the SHA-256 that GitHub's release page lists for it and prints `geckodriver-v0.37.1-linux64.tar.gz: OK` when they match; the `tar` line runs only after that check passes.
 
 **Linux**
 
@@ -33,7 +31,7 @@ echo 'e815130ea95983e162ae91843b48d3a3ce991735635fce83a647afde21e09f7e  geckodri
 rm -f geckodriver-v0.37.1-linux64.tar.gz
 ```
 
-If the check prints `FAILED`, the download isn't the published file and nothing was unpacked: run the fence again. If `python3 -m venv` says that `ensurepip` isn't available, Ubuntu's venv module is missing: install it with the next fence, then run the first fence again.
+If the check prints `FAILED`, the download isn't the published file and nothing was unpacked: run the block again. If `python3 -m venv` says that `ensurepip` isn't available, Ubuntu's venv module is missing: install it with the next block, then run the first block again.
 
 This changes the system and needs sudo: run it in WSL2 or the lab guest only.
 
@@ -43,7 +41,7 @@ This changes the system and needs sudo: run it in WSL2 or the lab guest only.
 sudo apt install python3-venv
 ```
 
-Ubuntu's own `firefox` package only installs the snap version, so Firefox ESR comes from Mozilla's APT repository. The next two fences add Mozilla's signing key, check it, add the repository and install `firefox-esr`.
+Ubuntu's own `firefox` package only installs the snap version, so Firefox ESR comes from Mozilla's APT repository. The next two blocks add Mozilla's signing key, check it, add the repository and install `firefox-esr`.
 
 This changes the system and needs sudo: run it in WSL2 or the lab guest only.
 
@@ -55,7 +53,7 @@ curl -fsS https://packages.mozilla.org/apt/repo-signing-key.gpg | sudo tee /etc/
 gpg -n -q --import --import-options import-show /etc/apt/keyrings/packages.mozilla.org.asc | grep 35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
 ```
 
-When the key is Mozilla's, the `grep` line prints one line holding `35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3`, the fingerprint Mozilla publishes. If it prints nothing, stop: don't run the next fence, because the file you downloaded isn't Mozilla's key.
+When the key is Mozilla's, the `grep` line prints one line holding `35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3`, the fingerprint Mozilla publishes. If it prints nothing, stop: don't run the next block, because the file you downloaded isn't Mozilla's key.
 
 This changes the system and needs sudo: run it in WSL2 or the lab guest only, and only after the fingerprint matched.
 
@@ -138,7 +136,7 @@ https://api.portal.lab.test/records/7              different: host
 https://portal.lab.test.account-verify.example/login different: host
 ```
 
-The path and query change in the first line and the origin doesn't. The second line is the same origin because 443 is the default for `https` and host names are case-insensitive. Changing `https` to `http` changes two parts at once, since the default port changes too. A subdomain is a different host, and so is the lookalike from Northstar's phishing incident: `portal.lab.test.account-verify.example` merely starts with the portal's name. The browser compares the whole host, which is why the lookalike can't read the portal's data through the browser. Code that checks origins with "starts with" or "ends with" doesn't, and Kettle found both mistakes on real sites.
+The path and query change in the first line and the origin doesn't. The second line is the same origin because 443 is the default for `https` and host names are case-insensitive. Changing `https` to `http` changes two parts at once, since the default port changes too. A subdomain is a different host, and so is the lookalike from Northstar's phishing incident: `portal.lab.test.account-verify.example` merely starts with the portal's name. The browser compares the whole host, which is why the lookalike can't read the portal's data through the browser. Code that checks origins with "starts with" or "ends with" doesn't compare the whole host, and Kettle found both mistakes on real sites.
 
 A note on the code. `urlsplit` from Python's standard library splits a URL into its parts; `hostname` comes back lower-cased, and `port` is `None` when the URL names none, so `or` falls back to the default. The `zip` line pairs scheme with scheme, host with host and port with port, and keeps the names of the parts that differ. It's a teaching shortcut: it knows only `http` and `https`, so a URL without a scheme, or with another scheme, stops with a `KeyError`. It also doesn't model the opaque `null` origin a browser gives sandboxed frames and `data:` URLs.
 
@@ -419,7 +417,7 @@ This exercise takes about 25 minutes. Work in `~/m21lab/browser`. Parts 1 to 4 u
 
 Purpose: show why the lab's dashboard and "other site" are different origins, and why `localhost` isn't the same origin as `127.0.0.1`.
 
-Do: stand in `~/m21lab/browser` and import `origin()` from `origins.py`. `python3 -c` runs the quoted lines as a short program.
+Do: work in `~/m21lab/browser` and import `origin()` from `origins.py`. `python3 -c` runs the quoted lines as a short program.
 
 **Linux**
 

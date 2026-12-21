@@ -223,7 +223,7 @@ In `records_app.py`, `do_GET` runs for every GET request. It reads the `Cookie` 
 
 ### Fixing it on the server
 
-Look at `v2` in `records_app.py`. Three checks, each after the server has identified both the user, from the session, and the target, from its own data:
+Look at `v2` in `records_app.py`. It adds three checks. Each runs after the server has identified both the user (from the session) and the target (from its own data):
 
 - Records: `can_read(user, RECORDS[rid])` encodes Dana's rule from the record's stored owner and group.
 - Admin functions: the user's role must be `admin`.
@@ -626,4 +626,4 @@ Sources and facts checked as of November 19, 2026.
 - IETF, [RFC 9110: HTTP Semantics](https://www.rfc-editor.org/rfc/rfc9110.html) (June 2022): 401 Unauthorized and its required `WWW-Authenticate` header, 403 Forbidden, and 404 for hiding a forbidden resource.
 - MITRE, [CWE-639: Authorization Bypass Through User-Controlled Key](https://cwe.mitre.org/data/definitions/639.html): the weakness behind IDOR, with IDOR listed as an alternate term.
 - OWASP Juice Shop, [Running OWASP Juice Shop](https://pwning.owasp-juice.shop/companion-guide/latest/part1/running.html) (Pwning OWASP Juice Shop companion guide): the `bkimminich/juice-shop` image, `docker run -d -p 127.0.0.1:3000:3000`, the `vX.Y.Z` release tags, the database wiped at every start, and one user per instance. The [README](https://github.com/juice-shop/juice-shop) and the image's own labels give the version and the MIT license.
-- OWASP Juice Shop source for v20.5.0, [`routes/basket.ts`](https://github.com/juice-shop/juice-shop/blob/v20.5.0/routes/basket.ts) and [`server.ts`](https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts) and [`lib/insecurity.ts`](https://github.com/juice-shop/juice-shop/blob/v20.5.0/lib/insecurity.ts): the basket loaded by its ID alone, the token check in front of `/rest/basket/:id` (`isAuthorized`, which verifies the token's signature and nothing else), and the daily access log, written by the morgan logger in its `combined` format, under `logs/`. The outputs in Part 6 come from running it on the author's PC on December 13, 2026 (Podman 4.9.3, Juice Shop 20.5.0), twice, with the same output.
+- OWASP Juice Shop source for v20.5.0, [`routes/basket.ts`](https://github.com/juice-shop/juice-shop/blob/v20.5.0/routes/basket.ts) and [`server.ts`](https://github.com/juice-shop/juice-shop/blob/v20.5.0/server.ts) and [`lib/insecurity.ts`](https://github.com/juice-shop/juice-shop/blob/v20.5.0/lib/insecurity.ts): the basket loaded by its ID alone, the token check in front of `/rest/basket/:id` (`isAuthorized`, which verifies the token's signature and nothing else), and the daily access log, written by the morgan logger in its `combined` format, under `logs/`. The outputs in Part 6 come from running it on the course's test PC on December 13, 2026 (Podman 4.9.3, Juice Shop 20.5.0), twice, with the same output.

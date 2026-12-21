@@ -4,7 +4,7 @@ Module 11: Enterprise directories · about 120 minutes · status: reviewed · fa
 
 ## Why this matters
 
-Every time someone at Northstar opens a file share, a database or an intranet page, Windows proves who they are without asking for their password again. Two protocols do that: Kerberos, the modern default, and NTLM, the older fallback. In June 2024 Microsoft formally deprecated every version of NTLM and told administrators to move to Negotiate, which tries Kerberos first. In 2026 it moved domain controllers' default away from the old RC4 cipher. Both answer attacks built into how these protocols work: hashes that work as passwords, tickets cracked offline, and authentication relayed to another server.
+Every time someone at Northstar opens a file share, a database or an intranet page, Windows proves who they are without asking for their password again. Two protocols do that: Kerberos, the modern default, and NTLM, the older fallback. In June 2024 Microsoft formally deprecated every version of NTLM and told administrators to move to Negotiate, which tries Kerberos first. In 2026 it moved domain controllers' default away from the old RC4 cipher. Both changes answer attacks built into how these protocols work: hashes that work as passwords, tickets cracked offline, and authentication relayed to another server.
 
 You can't detect or prevent those attacks, which [Attacking and defending Active Directory](11-07_ad-attacks.md) (Lesson 11.7) covers, without knowing the normal flow they abuse. This lesson builds that picture: Kerberos tickets and what they depend on, NTLM's challenge-response and why its stored hash is as good as a password, and how a bad name quietly pushes a network back onto NTLM.
 
@@ -51,7 +51,7 @@ The **krbtgt account**'s key seals every TGT in the domain. Anyone who learns it
 
 ### Why time and DNS matter
 
-Kerberos relies on timestamps to stop replays: if a message's time is too far from the receiver's clock, it's rejected. Microsoft's default for the "Maximum tolerance for computer clock synchronization" policy is 5 minutes. A computer whose clock drifts further can't get tickets, the same "clocks must agree" lesson as NTP in [DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2). The **clock skew** is the difference between two computers' clocks as Kerberos sees it; domain members keep it small by syncing time from domain controllers, which sync up the domain hierarchy to one domain controller in the forest root domain: the one holding the PDC emulator role, the forest's best time source, which should take its own time from a reliable external source.
+Kerberos relies on timestamps to stop replays: if a message's time is too far from the receiver's clock, it's rejected. Microsoft's default for the "Maximum tolerance for computer clock synchronization" policy is 5 minutes. A computer whose clock drifts further can't get tickets, the same "clocks must agree" lesson as NTP in [DHCP, ICMP and NTP](../05_Core_network_services/05-02_dhcp-icmp-ntp.md) (Lesson 5.2). The **clock skew** is the difference between two computers' clocks as Kerberos sees it. Domain members keep it small by syncing time from domain controllers. Those sync up the domain hierarchy to one domain controller in the forest root domain, the one holding the PDC emulator role. It's the forest's best time source, and it should take its own time from a reliable external source.
 
 DNS matters twice. Clients find domain controllers by looking up DNS **SRV record**s, which list the host and port that offers a named service: for example `_ldap._tcp.dc._msdcs.ad.lab.test` for "domain controllers of ad.lab.test" and `_kerberos._tcp.ad.lab.test` for KDCs. And SPNs contain host names, so the name a user types has to match a registered SPN. A broken DNS zone means nobody can get tickets.
 
@@ -483,7 +483,7 @@ setspn -X
 w32tm /query /status
 ```
 
-`setspn -Q` shows which accounts hold an SPN, and `setspn -X` lists duplicate SPNs. To register an SPN, use `setspn -S`, which checks the forest for a duplicate first, rather than the older `-A`. Domain controllers running Windows Server 2012 R2 or later also refuse to write a duplicate SPN, so duplicates you find usually predate that check or were written through an older domain controller. `w32tm /query /status` shows the time source: a domain controller on a domain member, which keeps clocks inside Kerberos' tolerance, and usually `time.windows.com`, Windows' default NTP server, on a standalone PC. Unlike the other two, `w32tm` needs an elevated prompt: Microsoft documents it as requiring membership in the local Administrators group.
+`setspn -Q` shows which accounts hold an SPN, and `setspn -X` lists duplicate SPNs. To register an SPN, use `setspn -S`, which checks the forest for a duplicate first, rather than the older `-A`. Domain controllers running Windows Server 2012 R2 or later also refuse to write a duplicate SPN, so duplicates you find usually predate that check or were written through an older domain controller. On a domain member, `w32tm /query /status` should show a domain controller as the time source, which keeps clocks inside Kerberos' tolerance. On a standalone PC it usually shows `time.windows.com`, Windows' default NTP server. Unlike the other two, `w32tm` needs an elevated prompt: Microsoft documents it as requiring membership in the local Administrators group.
 
 ### Check your understanding
 
@@ -511,7 +511,7 @@ This takes about 35 minutes. Work in the lesson folder, `~/m11lab/kerberos`, in 
 
 Purpose: make sure every later part has what it needs.
 
-Do: stand in the lesson folder and list the four scripts.
+Do: work in the lesson folder and list the four scripts.
 
 **Linux**
 
@@ -765,7 +765,7 @@ If it differs: reread "Why time and DNS matter", the `klist` paragraph after the
 - Part 2: the TGT opens only with the krbtgt key and the service ticket only with svc-sql's key; Jordan's own key and the TGT session key open neither. Jordan gets each session key from a reply sealed with a key Jordan already has, while the tickets themselves are sealed for the KDC and for the service. That's why Jordan can use tickets but can't read or edit them.
 - Part 3: with a 300-second tolerance, only the 4-minute clock gets a TGT; 7 minutes fast, 7 minutes slow and 11 minutes fast all give `KRB_AP_ERR_SKEW`, because the model compares the size of the difference (`abs`) with the tolerance. With 600 seconds, 4, 7 and -7 minutes get TGTs and 11 minutes (660 seconds) still fails. Raising the tolerance hides a broken time source and widens the window in which a captured message is still accepted; the right fix is to sync the clock from the domain hierarchy.
 - Part 4: `grep -c` prints `1`, and the verdicts become `DC verdict (password ): invalid` and `DC verdict (hash only): valid`. NTLM checks only that the answer was computed from the stored NT hash: a different password gives a different hash and fails, while the stolen hash still works.
-- Part 5: `e33b4ddc9c38f2199c3e7b164fcc0536`. The 80-byte message plus padding and the 8-byte length fills two blocks, so this checks the loop over blocks that the three short vectors never reach.
+- Part 5: `e33b4ddc9c38f2199c3e7b164fcc0536`. The 80-byte message plus padding and the 8-byte length fill two blocks, so this checks the loop over blocks that the three short vectors never reach.
 - Part 6: fs01, the intranet site (now only `svc-web`) and fs02 (`fs02$`) all use Kerberos; `\\10.20.40.11\research` still falls back to NTLM, and with NTLM restricted it still fails. No SPN change fixes the IP-address case: change the path to the DNS name.
 - Part 7: (1) `_ldap._tcp.dc._msdcs.ad.lab.test` for domain controllers and `_kerberos._tcp.ad.lab.test` for KDCs. (2) The `krbtgt/AD.LAB.TEST` TGT and a service ticket for `cifs/fs01.ad.lab.test`; the IP-address connection used NTLM, which leaves no ticket, so it shows up only in NTLM auditing. (3) `setspn -Q` lists both `svc-web` and `svc-web-old` for that SPN and `setspn -X` reports it as a duplicate; register SPNs with `setspn -S`, which checks for duplicates first. (4) *Network security: Restrict NTLM: Audit NTLM authentication in this domain*, because Negotiate's silent fallback hides what depends on NTLM, and you have to fix those first. (5) `w32tm /query /status`, from an elevated prompt; on a domain member the source should be a domain controller.
 

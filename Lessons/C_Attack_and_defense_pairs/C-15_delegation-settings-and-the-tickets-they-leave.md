@@ -44,7 +44,7 @@ Each kind of delegation lives in a different place, and that decides who can set
 - **Constrained delegation** is a list of SPNs in the front end's `msDS-AllowedToDelegateTo` attribute. On its own, the front end can act only as users who signed in to it with Kerberos, and only to the services on its list. A second bit, `TRUSTED_TO_AUTH_FOR_DELEGATION` (0x1000000), adds **protocol transition**: the front end may ask the domain controller for a ticket to itself in any user's name, without that user signing in at all, and then pass it on to the listed services. Active Directory Users and Computers calls that "Use any authentication protocol".
 - **Resource-based constrained delegation** is stored on the back end, in `msDS-AllowedToActOnBehalfOfOtherIdentity`, a security descriptor that names the front ends it accepts. PowerShell shows it as `PrincipalsAllowedToDelegateToAccount`. Microsoft's overview notes that the domain controller always allows protocol transition for it.
 
-The first two need the user right "Enable computer and user accounts to be trusted for delegation" (`SeEnableDelegationPrivilege`), which on domain controllers only Administrators hold by default. The third needs no special right at all: whoever can write the attribute on the back end's computer object can set it. That attribute is part of the Account Restrictions property set, so a right on the whole set reaches it too. One more setting turns a write right into a path. A resource-based entry has to name an account with an SPN, and by default every authenticated user can create up to ten computer accounts in the domain, a limit called the **computer account quota** (`ms-DS-MachineAccountQuota`), and computer accounts carry SPNs. A user who can write the back end's attribute and can add a computer holds both halves.
+The first two need the user right "Enable computer and user accounts to be trusted for delegation" (`SeEnableDelegationPrivilege`), which on domain controllers only Administrators hold by default. The third needs no special right at all: whoever can write the attribute on the back end's computer object can set it. That attribute is part of the Account Restrictions property set, so a right on the whole set reaches it too. One more setting turns a write right into a path. A resource-based entry has to name an account with an SPN, and by default every authenticated user can create up to ten computer accounts in the domain, a limit called the **computer account quota** (`ms-DS-MachineAccountQuota`). Computer accounts carry SPNs. A user who can write the back end's attribute and can add a computer holds both halves.
 
 Nothing about this requires an exploit. These are the settings working as designed for an account nobody meant to have them. MITRE ATT&CK files the abuse under T1558, Steal or Forge Kerberos Tickets, and using a stolen TGT under T1550.003, Pass the Ticket. This lesson stops at reading the settings and the tickets they leave.
 
@@ -57,7 +57,7 @@ The first block makes the scene inside the snapshot: a `HelpDesk` group with one
 **Windows PowerShell**
 
 ```powershell
-# On the domain controller: make this lesson's folder in your profile and stand in it
+# On the domain controller: make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force "$HOME\c15" | Out-Null; Set-Location "$HOME\c15"
 # The domain's distinguished name, used below
 $dom = (Get-ADDomain).DistinguishedName
@@ -91,7 +91,7 @@ One "completed successfully" from `dsacls`, and both account settings read back 
 
 ### Worked example: the sweep
 
-`delegsweep.ps1` reads the whole domain, not just the accounts we planted on. It reports six kinds of row. `unconstrained`: any account trusted for delegation that isn't a domain controller (primary group 516). `constrained`: any account with a delegation list, and whether it may use any protocol. `rbcd`: any computer whose own list names front ends. `can-set-rbcd`: any allow entry outside Tier 0 on a non-DC computer that writes the resource-based attribute, by name, through the Account Restrictions property set, through all properties, or through full control, generic write, or the right to rewrite the access list or take ownership. `quota`: the computer account quota, if it is above 0. `exposed`: enabled users in Domain Admins, Enterprise Admins or Administrators, nested groups included, who are neither marked sensitive nor in Protected Users.
+`delegsweep.ps1` reads the whole domain, not only the accounts this lesson planted settings on. It reports six kinds of row. `unconstrained`: any account trusted for delegation that isn't a domain controller (primary group 516). `constrained`: any account with a delegation list, and whether it may use any protocol. `rbcd`: any computer whose own list names front ends. `can-set-rbcd`: any allow entry outside Tier 0 on a non-DC computer that writes the resource-based attribute, by name, through the Account Restrictions property set, through all properties, or through full control, generic write, or the right to rewrite the access list or take ownership. `quota`: the computer account quota, if it is above 0. `exposed`: enabled users in Domain Admins, Enterprise Admins or Administrators, nested groups included, who are neither marked sensitive nor in Protected Users.
 
 **Windows PowerShell**
 
@@ -305,7 +305,7 @@ foreach ($l in klist sessions | Select-String 'NSLAB\\Administrator') {
 0x3a964  192.168.56.10 Impersonation  no TGT
 ```
 
-The `workstation` row is the visit from the last block: a logon at the Delegation level whose session on the member server holds a forwarded TGT, the administrator's, usable anywhere in the domain. The rows from 192.168.56.10 are the domain controller, from which the lab's harness ran these member-server blocks with `Invoke-Command`. Those administrator sessions forwarded TGTs too: any Kerberos client that sees `ok_as_delegate` may forward, not only a person opening a share. The one Impersonation row is an earlier session that holds no TGT. Each administrator who touched the server while U was set left a key to the whole domain on it.
+The `workstation` row is the visit from the last block: a logon at the Delegation level whose session on the member server holds a forwarded TGT, the administrator's, usable anywhere in the domain. The rows from 192.168.56.10 are the domain controller, from which the run started these member-server blocks with `Invoke-Command`. Those administrator sessions forwarded TGTs too: any Kerberos client that sees `ok_as_delegate` may forward, not only a person opening a share. The one Impersonation row is an earlier session that holds no TGT. Each administrator who touched the server while U was set left a key to the whole domain on it.
 
 ### Worked example: the events, and the first control
 
@@ -544,25 +544,25 @@ This exercise takes about 30 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn the sweep's rows into findings with one fix each.
 
-Do: the `run-w2` rows are what this run's sweep reported before the fixes; four made-up rows follow. A short script says what each row hands over and how to fix it.
+Do: the `run` rows are what this run's sweep reported before the fixes; four made-up rows follow. A short script says what each row hands over and how to fix it.
 
 **Linux**
 
 ```bash
 # Make the exercise folder and move into it
 mkdir -p ~/mClab/delegation && cd ~/mClab/delegation
-# Write rows.csv: the rows this run's sweep reported before the fixes (run-w2), plus made-up rows labeled sample
+# Write rows.csv: the rows this run's sweep reported before the fixes (rows labeled run), plus made-up rows labeled sample
 cat > rows.csv <<'CSV'
 source,kind,account,detail
-run-w2,unconstrained,NSLAB-SRV01$,receives the TGT of every user who connects
-run-w2,constrained,svc-web,"to cifs/NSLAB-SRV01.ad.lab.test, cifs/NSLAB-SRV01; any protocol True"
-run-w2,can-set-rbcd,BUILTIN\Account Operators on STUDENT$,GenericAll; schema default
-run-w2,can-set-rbcd,BUILTIN\Account Operators on NSLAB-SRV01$,GenericAll; schema default
-run-w2,can-set-rbcd,NSLAB\labadmin on NSLAB-SRV01$,WriteProperty; owner of the object; can set who may delegate to it
-run-w2,can-set-rbcd,NSLAB\HelpDesk on NSLAB-SRV01$,WriteProperty; can set who may delegate to it
-run-w2,quota,Authenticated Users,may each add 10 computer accounts
-run-w2,exposed,Administrator,in Domain Admins; can be delegated
-run-w2,exposed,labadmin,in Administrators; can be delegated
+run,unconstrained,NSLAB-SRV01$,receives the TGT of every user who connects
+run,constrained,svc-web,"to cifs/NSLAB-SRV01.ad.lab.test, cifs/NSLAB-SRV01; any protocol True"
+run,can-set-rbcd,BUILTIN\Account Operators on STUDENT$,GenericAll; schema default
+run,can-set-rbcd,BUILTIN\Account Operators on NSLAB-SRV01$,GenericAll; schema default
+run,can-set-rbcd,NSLAB\labadmin on NSLAB-SRV01$,WriteProperty; owner of the object; can set who may delegate to it
+run,can-set-rbcd,NSLAB\HelpDesk on NSLAB-SRV01$,WriteProperty; can set who may delegate to it
+run,quota,Authenticated Users,may each add 10 computer accounts
+run,exposed,Administrator,in Domain Admins; can be delegated
+run,exposed,labadmin,in Administrators; can be delegated
 sample,constrained,svc-sql,to MSSQLSvc/db01.ad.lab.test:1433; any protocol False
 sample,rbcd,FILE02$,accepts APP01$
 sample,can-set-rbcd,NSLAB\Server-Builders on FILE02$,WriteProperty; can set who may delegate to it
@@ -602,15 +602,15 @@ python3 rowcheck.py
 Expected result:
 
 ```text
-run-w2  unconstrained PATH: every visitor leaves a TGT on NSLAB-SRV01$; turn delegation off, then restart it
-run-w2  constrained   PATH: svc-web can act as almost any user to its list unasked; make it Kerberos only
-run-w2  can-set-rbcd  schema default: keep Account Operators empty
-run-w2  can-set-rbcd  schema default: keep Account Operators empty
-run-w2  can-set-rbcd  owner: keeps its creator's rights; the owner must be a Tier 0 account
-run-w2  can-set-rbcd  PATH: can name its own front end; remove the entry with dsacls /R
-run-w2  quota         ingredient: any user can make a front end; set the quota to 0
-run-w2  exposed       exposed: mark Administrator sensitive or add it to Protected Users
-run-w2  exposed       exposed: mark labadmin sensitive or add it to Protected Users
+run     unconstrained PATH: every visitor leaves a TGT on NSLAB-SRV01$; turn delegation off, then restart it
+run     constrained   PATH: svc-web can act as almost any user to its list unasked; make it Kerberos only
+run     can-set-rbcd  schema default: keep Account Operators empty
+run     can-set-rbcd  schema default: keep Account Operators empty
+run     can-set-rbcd  owner: keeps its creator's rights; the owner must be a Tier 0 account
+run     can-set-rbcd  PATH: can name its own front end; remove the entry with dsacls /R
+run     quota         ingredient: any user can make a front end; set the quota to 0
+run     exposed       exposed: mark Administrator sensitive or add it to Protected Users
+run     exposed       exposed: mark labadmin sensitive or add it to Protected Users
 sample  constrained   limited: acts only for users who signed in to svc-sql; review the list
 sample  rbcd          check: FILE02$ accepts APP01$; confirm each front end is one you meant
 sample  can-set-rbcd  PATH: can name its own front end; remove the entry with dsacls /R
@@ -708,7 +708,7 @@ Success check: the shape matches the run: the three plants in the sweep, `hd-ana
 
 - Three delegation settings were planted on the lab domain inside snapshots: unconstrained delegation on the member server (U), constrained delegation with protocol transition on `svc-web` (K), and HelpDesk's write on the member server's resource-based attribute (R).
 - `delegsweep.ps1` found all three, plus Account Operators' schema default, the owner's rights `labadmin` kept on the member server, the default quota of 10, and two admins not marked sensitive. From `hd-ana`'s seat the domain controller confirmed R: she could write exactly that one attribute.
-- An administrator listing the member server's `C$` sent it a forwarded TGT. On the server, `klist` showed sessions holding forwarded TGTs and 4624 logged them at the Delegation level, including the lab harness's own sessions.
+- An administrator listing the member server's `C$` sent it a forwarded TGT. On the server, `klist` showed sessions holding forwarded TGTs and 4624 logged them at the Delegation level, including the run's own administrator sessions.
 - U and K left 4742 and 4738 events naming each flag; R left nothing, because Directory Service Changes auditing was off.
 - After the sensitive flag, the administrator's new TGT wasn't forwardable and new sessions held no TGT, but the session from before the flag kept its ticket until the server restarted.
 - The fixes turned off U, removed protocol transition from K, removed HelpDesk's entry, and set the quota to 0. After a restart, no session held a TGT and `hd-ana` could write nothing.

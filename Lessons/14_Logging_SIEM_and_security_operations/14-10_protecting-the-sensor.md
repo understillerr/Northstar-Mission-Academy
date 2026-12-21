@@ -315,7 +315,7 @@ This exercise takes about 25 minutes, in WSL2 Ubuntu 24.04 as your ordinary user
 
 Purpose: turn this lesson's traces into rules, and see which events each rule keeps and which it ignores.
 
-Do: run the block. It writes `events.jsonl` (four events from the run, four 5007 noise events from the run and six labeled samples) and `tamper.py`, which applies the rules from Alerting on tampering and prints one line per alert. Then answer: which of the run's real events raised an alert, which were ignored and why, and which sample would you investigate first?
+Do: run the block. It writes `events.jsonl` (four events from the run on the lab VM, whose computer name is `STUDENT`, four 5007 noise events from the run and six labeled samples) and `tamper.py`, which applies the rules from Alerting on tampering and prints one line per alert. Then answer: which of the run's real events raised an alert, which were ignored and why, and which sample would you investigate first?
 
 Expected: alerts for the real 5013 and Sysmon 16 and for every sample; none for the run's four 5007 events or the Sysmon 4 `Started` event.
 

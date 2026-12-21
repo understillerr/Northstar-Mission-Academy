@@ -24,9 +24,9 @@ Every log line, alert, firewall rule and scan you'll ever work with is full of a
 
 ## Before you start
 
-This lesson uses one earlier lesson and assumes the idea of layers from this module:
+This lesson uses these earlier lessons:
 
-- A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest, as set up in [Building a safe practice lab](lesson:practice-lab). None of this lesson's Linux blocks needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
+- A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest, as set up in [Building a safe practice lab](lesson:practice-lab). None of this lesson's own Linux blocks needs `sudo` (the lab-guest setting below does), and nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 - Binary, hexadecimal and how 8 bits make a byte, from [How computers represent data](lesson:data-representation). IP addresses are just binary numbers written in a friendlier way, and subnet math is binary math.
 - The idea that the internet layer carries packets between hosts using IP addresses, from [Layers and encapsulation](lesson:network-layers).
 - How to read a script you didn't write: start at its usage line and entry point, find its inputs, outputs and the one line that decides what it does, then change one value and predict the result, from [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts). Use it on the short Python scripts and the lab script in this lesson before you run them.
@@ -139,7 +139,7 @@ A **unique local address** (fc00::/7) is meant for use inside an organization or
 
 A **multicast address** names a group of receivers rather than one host. In IPv6, part of the address sets the multicast scope: `ff02::` addresses are link-scope (one link only) and `ff0e::` are global, per RFC 4291.
 
-Anything outside all of IANA's special-purpose ranges is a **global address** (the table shows the common ones; the registries list more, such as 198.18.0.0/15 for benchmarking and 240.0.0.0/4, reserved): publicly routable, assigned through the internet registries, and reachable from anywhere unless something like a firewall stops it.
+Anything outside all of IANA's special-purpose ranges is a **global address**: publicly routable, assigned through the internet registries, and reachable from anywhere unless something like a firewall stops it. The table shows the common special ranges; the registries list more, such as 198.18.0.0/15 for benchmarking and 240.0.0.0/4, reserved. The table shows the common special ranges; the registries list more, such as 198.18.0.0/15 for benchmarking and 240.0.0.0/4, reserved.
 
 ### Why scope matters to defenders
 
@@ -500,7 +500,7 @@ If it differs: compare whole network addresses, not just the first three octets.
 
 Purpose: confirm your hand work, and see where tool flags and the registry part ways.
 
-Do: create `tryit.py` and run it. It uses the same pieces as the worked examples, plus three new ones. `strict=False` lets `ip_network` accept an address with host bits set and round it down to its network; without it, Python refuses, as the scoping paragraph described. `[:3]` keeps the first three items of a list. `platform.python_version()` prints your Python version, because these flags have changed between versions.
+Do: create `tryit.py` and run it. It uses the same pieces as the worked examples, plus three new ones. `strict=False` lets `ip_network` accept an address with host bits set and round it down to its network; without it, Python refuses, like the tools the scoping paragraph mentioned. `[:3]` keeps the first three items of a list. `platform.python_version()` prints your Python version, because these flags have changed between versions.
 
 **Linux**
 
@@ -551,7 +551,7 @@ fd00:ab::1    private=True  global=False multicast=False
 10.20.30.190 in 10.20.30.192/27 False
 ```
 
-Expected: your Python version, three lines for Part 1, seven flag lines for Part 2, then one line each for Part 3, three lines for Part 4 and a True or False line for Part 5.
+Expected: your Python version, three lines for Part 1, seven flag lines for Part 2, then one line for Part 3, three lines for Part 4 and a True or False line for Part 5.
 
 If it differs: if a calculation line disagrees with your hand answer, find the bit you counted wrong; that's the useful part. If a flag disagrees with your Part 2 label, the IANA registry decides, not the flag.
 
@@ -617,7 +617,7 @@ If it differs: if Linux says it can't find `ws-lab.sh`, run `cd ~/m4lab/ip-addre
 
 1. **11000000.10101000.00000001.00010100.** 192 = 128 + 64; 168 = 128 + 32 + 8; 1 = 1; 20 = 16 + 4.
 2. **2001:db8::1.** Drop leading zeros (`0db8` to `db8`, `0001` to `1`), then replace the single long run of six zero groups with `::`.
-3. **It's an IPv4 link-local address (169.254.0.0/16).** Link-local addresses aren't forwarded beyond one link, and a host usually picks one only when it failed to get a real address. Seeing one as a source in a web server's log suggests the server or the client is on the same link with a broken configuration, or that the log's source field isn't what you think it is. Either way, investigate rather than assume an outside attacker.
+3. **It's an IPv4 link-local address (169.254.0.0/16).** Link-local addresses aren't forwarded beyond one link, and a host usually picks one only when it failed to get a real address. Seeing one as a source in a web server's log suggests a client on the server's own link with a broken configuration, or that the log's source field isn't what you think it is. Either way, investigate rather than assume an outside attacker.
 4. **30 usable hosts, broadcast 10.20.30.95.** A /27 leaves 5 host bits: 2^5 = 32 addresses, minus 2 = 30. The block starting at .64 runs 32 addresses to .95, so .95 is the broadcast (and .65 to .94 are usable).
 5. **No.** A /26 creates blocks of 64: .0 to .63, .64 to .127, .128 to .191, .192 to .255. 10.20.30.70 is in 10.20.30.64/26 and 10.20.30.130 is in 10.20.30.128/26. Different network portions, different subnets.
 6. **Because two addresses are reserved.** The network address (all host bits 0, .0) names the subnet, and the broadcast address (all host bits 1, .255) reaches every host. Neither can be assigned to a single host, so 256 minus 2 = 254.

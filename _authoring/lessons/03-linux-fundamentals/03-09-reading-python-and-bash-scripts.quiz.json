@@ -170,7 +170,7 @@
     "prompt": "Which line of gate.py asked for the port? (the number)",
     "pattern": "^[0-9]+$",
     "example": "48",
-    "explanation": "Line 48 is the HTTPServer(...) line in main; the frames below it are inside Python's library."
+    "explanation": "Line 48 is the HTTPServer(...) line in main; the entries below it are inside Python's library."
    }
   ]
  }

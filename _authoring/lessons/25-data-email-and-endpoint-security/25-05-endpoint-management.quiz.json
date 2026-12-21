@@ -146,13 +146,13 @@
         "type": "choice",
         "prompt": "What would a machine with a crypt device and no agent at all get under fail-open?",
         "options": [
-          "COMPLIANT and GRANT, on nothing",
+          "COMPLIANT and GRANT, with no agent",
           "NONCOMPLIANT for every unknown",
           "BLOCK until an agent reports",
           "COMPLIANT but BLOCK on access"
         ],
         "answer": 0,
-        "explanation": "It would have passed on nothing: every unknown is waved through."
+        "explanation": "It would have passed with no agent reporting anything: every unknown is waved through."
       }
     ],
     "Part 3: run the runbook for a personal phone": [

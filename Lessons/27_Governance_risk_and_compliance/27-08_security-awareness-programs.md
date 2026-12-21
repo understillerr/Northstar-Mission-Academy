@@ -320,7 +320,7 @@ The risk list goes to the learning team, who offer each person targeted help. FA
 ### Check your understanding
 
 4. Is checking that the mail gateway quarantines a known malicious attachment functional or behavioral testing? What about calling the help desk pretending to be a user who's locked out?
-5. Why does the managerial report hide a department of four people, and what does the manager get instead?
+5. Why does the managerial report hide a department of three people, and what does the manager get instead?
 6. A manager thinks someone who clicked a phish should get no credit for reporting it. Explain why the risk score still subtracts points for the report.
 
 ## Common mistakes

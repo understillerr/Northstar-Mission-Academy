@@ -21,7 +21,7 @@ This lesson builds on these:
 
 To run the lab yourself you need the lab domain from Mission 11 Part 2 (the domain controller and the Windows 11 VM joined to it, with an ordinary user such as `jlee`), Invoke-AtomicRedTeam installed in the Windows 11 VM as [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) shows, and a snapshot of both VMs taken while they are powered off. If you can't run the domain, Try it Parts 1 and 2 use the run's events as supplied data in WSL.
 
-One warning from this run. A Windows Server evaluation must be activated over the internet within its first 10 days, Microsoft's download page says, to avoid automatic shutdown, and the course's domain controller sits on a host-only network with no internet. Eleven days after it was built, it shut itself down after exactly one hour of running. Plan each session on it to fit inside an hour.
+One warning from this run. Microsoft's download page says a Windows Server evaluation must be activated over the internet within its first 10 days to avoid automatic shutdown, and the course's domain controller sits on a host-only network with no internet. Eleven days after it was built, it shut itself down after exactly one hour of running. Plan each session on it to fit inside an hour.
 
 If you switched the Windows hypervisor off to speed up VirtualBox, switch it back on and restart before Try it Parts 1 and 2, which run in WSL. The note in [Lateral movement with remote services](C-07_lateral-movement-with-remote-services.md) (Lesson C.7) (Before you start) has the command and what it costs.
 
@@ -72,7 +72,7 @@ msDS-SupportedEncryptionTypes : 36
 KerberosEncryptionType        : {RC4}
 ```
 
-`36` is `0x24` in decimal. Now the attacker. In the Windows 11 VM, signed in as `NSLAB\jlee` (medium integrity, no administrator groups, `klist` showing no cached tickets), two Atomic Red Team tests for T1558.003. Test 3, "Extract all accounts in use as SPN using setspn", does **SPN enumeration**: it lists every SPN in the domain; test 5, "Request All Tickets via PowerShell", runs the same list and requests a ticket for the first SPN under each account, using a .NET class that ships with Windows. Neither test needs administrator rights, and neither downloads anything:
+`36` is `0x24` in decimal. Now the attacker. In the Windows 11 VM, signed in as `NSLAB\jlee` (medium integrity, no administrator groups, `klist` showing no cached tickets), the attacker runs two Atomic Red Team tests for T1558.003. Test 3, "Extract all accounts in use as SPN using setspn", does **SPN enumeration**: it lists every SPN in the domain; test 5, "Request All Tickets via PowerShell", runs the same list and requests a ticket for the first SPN under each account, using a .NET class that ships with Windows. Neither test needs administrator rights, and neither downloads anything:
 
 **Windows PowerShell**
 
@@ -134,7 +134,7 @@ Time     Requester        Service      Enc  From           Status SessionEnc
 14:23:32 jlee@AD.LAB.TEST DC01$        0x12 192.168.56.109 0x0    0x12
 ```
 
-(DC01's clock is the real time; the workstation's ran an hour behind.) In the event, the requester is `TargetUserName` and the service is `ServiceName`, which holds the service's account, not the SPN: `svc-legacy`, not `MSSQLSvc/...`, exactly as [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7) warned. `-replace '^::ffff:',''` strips the IPv6 prefix Windows puts in front of an IPv4 address. The two rows at 14:23:32 are Jordan's ordinary sign-in traffic to the domain controller. At 14:25:02 comes a **service ticket burst**: six tickets in one second, from one user and one address: the computers, `krbtgt`, and the two user service accounts. One is `0x17`, and its session key (`SessionEnc`, a field of the newer 4769 format that Microsoft's page mentions after the January 2025 update) is still `0x12`, which is exactly what the `0x24` exception promises: RC4 for the ticket, AES for the session.
+(DC01's clock is the real time; the workstation's ran an hour behind.) In the event, the requester is `TargetUserName` and the service is `ServiceName`, which holds the service's account, not the SPN: `svc-legacy`, not `MSSQLSvc/...`, exactly as [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7) warned. `-replace '^::ffff:',''` strips the IPv6 prefix Windows puts in front of an IPv4 address. The two rows at 14:23:32 are Jordan's ordinary sign-in traffic to the domain controller. At 14:25:02 comes a **service ticket burst**: six tickets in one second, from one user and one address: the computers, `krbtgt`, and the two user service accounts. One is `0x17`, and its session key (`SessionEnc`, a field added to event 4769 by the January 2025 update, according to Microsoft's page) is still `0x12`, which is exactly what the `0x24` exception promises: RC4 for the ticket, AES for the session.
 
 That is the trail, and it answers the security lead's second question: the domain controller recorded everything, if someone reads it.
 
@@ -271,7 +271,7 @@ klist purge | Out-Null; Add-Type -AssemblyName System.IdentityModel; New-Object 
         KerbTicket Encryption Type: AES-256-CTS-HMAC-SHA1-96
 ```
 
-And on DC01, the detection over the two minutes since the control (both the rerun of test 5 and this single request), first as written, then with the threshold dropped to 1:
+On DC01, run the detection over the two minutes since the control (both the rerun of test 5 and this single request), first as written and then with the threshold dropped to 1:
 
 **Windows PowerShell**
 
@@ -375,7 +375,7 @@ cat > spnusers.jsonl <<'EOF2'
 {"src":"sample","account":"svc-report","spns":["HTTP/reports.ad.lab.test"],"enc":28,"pwd_set":"2024-02-11","last_ticket":"2026-11-26"}
 {"src":"sample","account":"jdoe","spns":["HTTP/jdoe-test.ad.lab.test"],"enc":0,"pwd_set":"2025-08-19","last_ticket":"none in 90 days"}
 EOF2
-# For each account: does its setting allow RC4 (bit 4)? Show it with the password date and last ticket
+# For each account: does its setting allow RC4 (the bit with value 4)? Show it with the password date and last ticket
 jq -r '[.account, (if ((.enc / 4 | floor) % 2) == 1 then "RC4-allowed" elif .enc == 0 then "default" else "AES-only" end), .pwd_set, .last_ticket, (.spns | join(","))] | join("  ")' spnusers.jsonl
 ```
 
@@ -387,7 +387,7 @@ svc-report  RC4-allowed  2024-02-11  2026-11-26  HTTP/reports.ad.lab.test
 jdoe  default  2025-08-19  none in 90 days  HTTP/jdoe-test.ad.lab.test
 ```
 
-`jq` has no bit operators, so `(.enc / 4 | floor) % 2` reads bit 4 (RC4) by dividing and taking the remainder: 36 gives 9, odd, so RC4 is allowed; 24 gives 6, even. `default` means the attribute is unset, which on a domain controller with the 2026 updates means AES only ([Kerberos and NTLM](../11_Enterprise_directories/11-03_kerberos.md) (Lesson 11.3)). Expected: the five lines above. Then decide, for each account, one of: remove the SPN, convert to a gMSA, remove RC4 and reset the password, or leave it, and say what you'd check first.
+`jq` has no bit operators, so `(.enc / 4 | floor) % 2` reads the RC4 bit (value 4) by dividing and taking the remainder: 36 gives 9, odd, so RC4 is allowed; 24 gives 6, even. `default` means the attribute is unset, which on a domain controller with the 2026 updates means AES only ([Kerberos and NTLM](../11_Enterprise_directories/11-03_kerberos.md) (Lesson 11.3)). Expected: the five lines above. Then decide, for each account, one of: remove the SPN, convert to a gMSA, remove RC4 and reset the password, or leave it, and say what you'd check first.
 
 If it differs: if `svc-report` shows `AES-only`, check the number: 28 is `0x1C`, AES plus RC4.
 

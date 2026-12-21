@@ -43,7 +43,7 @@ What stays stable is the *work*. Every security job is a set of tasks, and the t
 
 ### A common language: the NICE Framework
 
-The U.S. government publishes a shared vocabulary for this. The **NICE Framework** (the Workforce Framework for Cybersecurity, published by the National Institute of Standards and Technology as NIST Special Publication 800-181 Revision 1; NICE stands for National Initiative for Cybersecurity Education) describes cybersecurity work as a set of **work roles**, where a work role is a defined set of tasks and the knowledge and skills needed to do them. Employers, schools and government agencies use it to write job descriptions and training plans.
+The U.S. government publishes a shared vocabulary for this. The **NICE Framework** describes cybersecurity work as a set of **work roles**, where a work role is a defined set of tasks and the knowledge and skills needed to do them. Its full name is the Workforce Framework for Cybersecurity, and the National Institute of Standards and Technology publishes it as NIST Special Publication 800-181 Revision 1. NICE stands for National Initiative for Cybersecurity Education. Employers, schools and government agencies use it to write job descriptions and training plans.
 
 NIST keeps the framework's lists of roles separate from the publication so they can be updated. As of November 2026, the current list is NICE Framework Components version 2.2.0, announced by NIST on April 28, 2026. Roles are grouped into categories such as Oversight and Governance, Design and Development, Implementation and Operation, Protection and Defense, and Investigation. Each role has an ID like PD-WRL-001.
 

@@ -748,7 +748,7 @@ If it differs: if the room shows a Premium label or asks for payment, stop: it h
 2. **`/etc` and `/var/log`.** `/etc` holds the machine's configuration, so changed settings, new users and new services appear there. `/var/log` holds the logs, the main record of activity.
 3. **Everyone can write to it.** Any user, including an attacker who has only a low-privilege account, can save files there, so it's a common place to drop tools. Unusual programs in `/tmp` deserve a look.
 4. **`tail -n 20 logfile`.** Logs grow at the end, so the last lines are the newest.
-5. **It counted the three lines from `10.20.0.15`.** `grep` matches anywhere in a line, and `10.20.0.1` is the start of `10.20.0.15`. A count hides that. Print the matching lines first, read them, and only then switch to `-c`. (Remember the other difference too: `grep` searches the text inside files, and `find` searches for the files themselves.)
+5. **It counted the three lines from `10.20.0.15`.** `grep` matches anywhere in a line, and `10.20.0.1` is the start of `10.20.0.15`. A count hides that. Print the matching lines first, read them, and only then switch to `-c`.
 6. **`grep` is case-sensitive, and the log says "Failed" with a capital F.** Use `grep -i "failed" portal.log` to ignore case.
 7. **Because `uniq -c` only collapses neighboring identical lines.** Sorting first puts every copy of the same address next to each other, so each address is counted once with its full total.
 8. **It treats an error the same as "no match."** If the log is missing or unreadable, `grep` returns 2, and the script falsely reports no failed logins. It should report "no failed logins" only for status 1 and raise an error for status 2.

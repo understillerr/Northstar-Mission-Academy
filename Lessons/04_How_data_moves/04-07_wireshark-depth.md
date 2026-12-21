@@ -169,7 +169,13 @@ In the Wireshark window, two more time tools help. A **time reference** is a pac
 
 **Name resolution** is the tool replacing numbers with names: hardware addresses with manufacturer names or entries from an `ethers` file, IP addresses with host names from DNS or a `hosts` file, and port numbers with service names such as `http`. The User's Guide lists the costs plainly: lookups can fail, DNS lookups can add packets to the very capture you're reading, resolved names may not be there when the file is opened later or on another machine, and cached names can be out of date.
 
-`tshark --help` and the tshark manual give the defaults: `-n` turns all name resolution off, `-N` turns on only the kinds you list, and with neither, tshark uses the preferences, which default to `d`, `m` and `N`: names learned from DNS packets inside the capture, hardware address names, and permission to use external resolvers such as DNS. The manual adds that `N` has no effect without `n`, network address resolution, which isn't in the default, so tshark doesn't look up IP addresses unless you ask. Port names (`t`) are off unless you ask too:
+`tshark --help` and the tshark manual give the defaults: `-n` turns all name resolution off, and `-N` turns on only the kinds you list. With neither, tshark uses the preferences, which turn on three kinds by default:
+
+- `d`: names learned from DNS packets inside the capture
+- `m`: hardware address names
+- `N`: permission to use external resolvers such as DNS
+
+The manual adds that `N` has no effect without `n`, network address resolution, which isn't in the default, so tshark doesn't look up IP addresses unless you ask. Port names (`t`) are off unless you ask too:
 
 **Linux**
 
@@ -446,7 +452,7 @@ tshark -r depth.pcap -Y 'tcp.flags.reset==1'
  1032   3.297405  10.20.40.10 → 10.20.30.70  TCP 54 443 → 37714 [RST] Seq=1585 Win=0 Len=0
 ```
 
-Both come from the portal's TLS service, on connection 37714, about 20 milliseconds after its reply (the conversation table shows that connection's 16 frames, and curl printed the page). The page arrived; the Python TLS server then ended the connection with a reset instead of a clean close. A Warn that changes nothing for the user. The User's Guide says it outright: expert information is the starting point for an investigation, not the stopping point, and its presence doesn't necessarily mean a problem.
+Both come from the portal's TLS service, on connection 37714, about 20 milliseconds after its reply (the conversation table shows that connection's 16 frames, and curl printed the page). The page arrived; the Python TLS server then ended the connection with a reset instead of a clean close. It's a Warn that changes nothing for the user. The User's Guide says it outright: expert information is the starting point for an investigation, not the stopping point, and its presence doesn't necessarily mean a problem.
 
 To see that the TCP entries are the tool's interpretation, turn the analysis off for one command. The User's Guide says the "Analyze TCP sequence numbers" preference controls these flags:
 

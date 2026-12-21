@@ -81,7 +81,7 @@ On Kali, open a terminal. The first block starts the database, writes the lab's 
 ```bash
 # Start PostgreSQL for Metasploit; Kali starts no services at boot
 sudo msfdb start
-# Make this lesson's folder on Kali and stand in it
+# Make this lesson's folder on Kali and work in it
 mkdir -p ~/m22lab/msf && cd ~/m22lab/msf
 # Write scope.txt: the written limits for this lab
 cat > scope.txt <<'EOF'
@@ -128,7 +128,7 @@ The second block writes the recon steps to a file and hands the file to the cons
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # Write recon.rc: a resource script, one console command per line
 cat > recon.rc <<'RC'
@@ -274,7 +274,7 @@ resource (recon.rc)> exit
 
 Lines that begin `resource (recon.rc)>` are the console repeating each line of the file before running it. Read the rest in four steps.
 
-- **`db_nmap`** found 23 open TCP ports among the 1,000 it tries by default, and `services` shows them stored. Port 21 is vsftpd 2.3.4, the version from the story above. Port 1524 is labeled as a root shell: this image is full of holes on purpose, and this lesson uses two of them.
+- **`db_nmap`** found 23 open TCP ports among the 1,000 it tries by default, and `services` shows them stored. Port 21 is vsftpd 2.3.4, the version from the story above. Port 1524 is labeled as a root shell: this image is full of holes on purpose, and this lesson uses two of them. The second one, distcc on port 3632, isn't in this list, because the default scan doesn't try that port; the lead comes from the published guide to this image in Sources.
 - **`ftp_version`** read the FTP banner, and **`ftp_anonymous`** found that the server lets anyone log in to read files without an account. Neither exploited anything. They asked the service questions any client may ask.
 - **`smb_version`** identified Samba and noted that message signing is not required.
 - **`services -p 21,445`** shows the scanners' results merged into the same table as Nmap's, and **`vulns`** already holds two findings with references, recorded by the scanner modules themselves.
@@ -326,7 +326,7 @@ A payload doesn't have to open a shell at all. `cmd/unix/generic` runs one comma
 - **Vulnerable** means the check got hard evidence by actually using the flaw.
 - **Unknown** means it couldn't find out, for example because nothing answered.
 
-So a check is not automatically harmless. A check that answers Vulnerable has, by definition, done something to the target. The same guide describes a helper that many modules include: it runs the check automatically at the start of `run` and refuses to continue when the answer is Safe, Unsupported or Unknown. You will see its line, `Running automatic check`, in the output.
+So a check is not automatically harmless. A check that answers Vulnerable has, by definition, done something to the target. The same guide describes a helper that many modules include: it runs the check automatically at the start of `run` and refuses to continue when the answer is Safe, Unsupported or Unknown (this lesson meets only the last). You will see its line, `Running automatic check`, in the output.
 
 ### Sessions
 
@@ -354,7 +354,7 @@ Still on Kali. This block starts a packet capture in the background, then runs t
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # Find the name of Kali's card on nslab-target (the one with a 10.66.6 address)
 IF=$(ip -br addr | awk '$3 ~ /^10\.66\.6\./ {print $1}')
@@ -502,7 +502,7 @@ The second module needs no session to make its point.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # Write distcc.rc: check, then a payload that runs one command and opens no session
 cat > distcc.rc <<'RC'
@@ -594,7 +594,7 @@ So the host has evidence, a process tree and a new listening port, but a process
 
 ### Traces on the wire
 
-The capture has more, and it keeps. FTP, the backdoor's shell and distcc's protocol are all unencrypted, so a capture holds every byte: the trigger, the commands and their answers.
+The capture has more, and it lasts. FTP, the backdoor's shell and distcc's protocol are all unencrypted, so a capture holds every byte: the trigger, the commands and their answers.
 
 Everyone can do this part. The block below rebuilds the course's capture, the same `run.pcap` that the blocks above recorded, from text. If you made your own `run.pcap` on Kali you can copy it to your PC with VirtualBox's `guestcontrol copyfrom` and use it instead; your stream numbers and names will differ.
 
@@ -605,7 +605,7 @@ Open your WSL2 Ubuntu terminal.
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab guest and stand in it
+# Make this lesson's folder in your lab guest and work in it
 mkdir -p ~/m22lab/msf && cd ~/m22lab/msf
 # Rebuild the course's capture from text: decode base64 (-d), unpack gzip, write msf-run.pcap
 base64 -d <<'B64' | gunzip > msf-run.pcap
@@ -693,7 +693,7 @@ Now list who opened a connection to whom, then read three of the conversations.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # List every connection opening (SYN set, ACK clear) in UTC: time, caller, callee; tcpdump's "reading from file" note on stderr is dropped
 TZ=UTC tcpdump -n -r msf-run.pcap 'tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn' 2>/dev/null | awk '{print $1, $3, $4, $5}'
@@ -772,7 +772,7 @@ Each trace becomes one rule. The rule options are the ones from [Intrusion detec
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # Write local.rules: one rule for each trace the two runs left on the wire
 cat > local.rules <<'EOF'
@@ -817,7 +817,7 @@ How much of this would an off-the-shelf rule set have caught? Run the capture ag
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # Start with an empty log folder for the second run
 rm -rf out-et && mkdir out-et
@@ -837,7 +837,7 @@ jq -r 'select(.event_type == "alert") | [.alert.signature_id, .alert.signature, 
 
 Of the 53,432 rules in the course's copy of ET Open, downloaded on November 15, 2026, one fired: `GPL ATTACK_RESPONSE id check returned root`, on the same two connections as rule 1000703. Nothing in that set alerted on the smiley, on port 6200 or on the distcc jobs. A rule set with a different date may answer differently. The general point stands either way: the stock rules caught a side effect, the tool and the script both asking `id` in clear text, and not the attack. Rules written from your own evidence covered the cause.
 
-MITRE ATT&CK gives these steps names you can put in a finding. Using a flaw in a service that faces the network to get in is T1190, Exploit Public-Facing Application, when the service faces the internet. Running commands through `sh` on the target is T1059.004, Unix Shell. The way the backdoor got into vsftpd in the first place, by altering software before its users received it, is T1195.002, Compromise Software Supply Chain.
+MITRE ATT&CK gives these steps names you can put in a finding. When a service faces the internet, using a flaw in it to get in is T1190, Exploit Public-Facing Application. Running commands through `sh` on the target is T1059.004, Unix Shell. The way the backdoor got into vsftpd in the first place, by altering software before its users received it, is T1195.002, Compromise Software Supply Chain.
 
 ### Check your understanding
 
@@ -883,7 +883,7 @@ On the course's target, `grep` printed `ALLOWEDNETS=127.0.0.1` and the restart p
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # Ask the module's check again; -x runs console commands given on the command line, separated by semicolons
 msfconsole -q -x "use exploit/unix/misc/distcc_exec; set RHOSTS 10.66.6.100; check; exit"
@@ -921,7 +921,7 @@ Now the retest, from Kali, with the same modules and the same payloads.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # Write verify.rc: scan the three ports again, then repeat both checks and both runs
 cat > verify.rc <<'RC'
@@ -1045,7 +1045,7 @@ Do: print the connection the target opened back to port 4444.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # Print stream 7 as text: the connection the target opened back to port 4444
 tshark -r msf-run.pcap -q -z follow,tcp,ascii,7
@@ -1105,7 +1105,7 @@ Do: alert when a lab machine starts a connection out to port 4444.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/msf
 # Write callback.rules: a lab server that starts a connection out to port 4444 (a packet whose only TCP flag is SYN)
 cat > callback.rules <<'EOF'

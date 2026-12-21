@@ -48,7 +48,7 @@
      "Rotate every secret in the tenant"
     ],
     "answer": 2,
-    "explanation": "Setting accountEnabled to false stops tokens being issued and leaves time to weigh deletion or key rolling; deleting the app also deletes its service principal."
+    "explanation": "Setting accountEnabled to false stops tokens from being issued and leaves time to weigh deletion or key rolling; deleting the app also deletes its service principal."
    },
    {
     "type": "choice",

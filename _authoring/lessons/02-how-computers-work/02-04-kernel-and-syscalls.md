@@ -147,7 +147,7 @@ The first three numbers are time measurements. Read the fourth and fifth: the nu
 
 1. A classmate thinks running a program as administrator lets it read any process's memory directly. Explain what actually stops it.
 2. In the `/etc/shadow` trace, which part of the system made the decision to refuse, and how can you tell from the output?
-3. A manager asks why kernel updates get the same urgency as security patches. Explain it to them.
+3. A manager asks why kernel updates are treated as urgent security patches. Explain it to them.
 
 ## PATH, environment and dependencies
 

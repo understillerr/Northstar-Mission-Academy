@@ -11,7 +11,7 @@ Northstar's next assessment starts with a smaller question: which of three appro
 ## Before you start
 
 - Complete [Rules of engagement and safety](22-01_rules-of-engagement.md) (Lesson 22.1). Keep its authorization and checker in `~/m22lab`.
-- Recall packets, ports and application protocols from your networking lessons.
+- Recall ports and packets from [TCP, UDP and ports](../04_How_data_moves/04-04_tcp-udp.md) (Lesson 4.4).
 - Recall bounded claims from [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and Nmap. Every block was rerun on Ubuntu 24.04.5 under WSL2 on November 13, 2026 (Python 3.12.3, Nmap 7.94SVN, curl 8.5.0), and every output shown matched; the blocks in Passive recon at scale, which also use OpenSSL 3.0.13, were run the same way on December 10, 2026. The lesson was first run on Kali Rolling with Nmap 7.99, where the scan results were the same and the host-discovery result differed (explained after that block).
 
@@ -210,7 +210,7 @@ CONN TCP localhost > 127.0.0.1:22202 => Operation now in progress
 CONN TCP localhost > 127.0.0.1:22202 => Connection refused
 ```
 
-Read this result closely. Nmap sent the one approved probe and nothing else: both packet-trace lines are the same TCP connection attempt to `127.0.0.1:22202`, first as it starts and then with its result. The port refused the connection, and a refusal is enough to show the host is up, so the reason is `conn-refused`. That is Nmap 7.94 on Ubuntu. On the Kali authoring VM, Nmap 7.99 reported the reason `localhost-response` for the same command and its packet trace had no probe lines at all, a case that neither Nmap's host-discovery page nor its changelog described when checked in November 2026. Without `-PS22202`, the default form would contact ports 80 and 443, which are outside this authorization. That is why a discovery option needs the same scope review as a port scan. Here discovery tells us nothing the authorization did not already state, so the scans below skip it with `-Pn` and keep to the exact approved port list.
+Read this result closely. Nmap sent the one approved probe and nothing else: both packet-trace lines are the same TCP connection attempt to `127.0.0.1:22202`, first as it starts and then with its result. The port refused the connection, and a refusal is enough to show the host is up, so the reason is `conn-refused`. That is Nmap 7.94 on Ubuntu. On the course's Kali VM, Nmap 7.99 reported the reason `localhost-response` for the same command and its packet trace had no probe lines at all, a case that neither Nmap's host-discovery page nor its changelog described when checked in November 2026. Without `-PS22202`, the default form would contact ports 80 and 443, which are outside this authorization. That is why a discovery option needs the same scope review as a port scan. Here discovery tells us nothing the authorization did not already state, so the scans below skip it with `-Pn` and keep to the exact approved port list.
 
 ### Read the evidence without upgrading it into certainty
 
@@ -318,7 +318,14 @@ For a defender these services are a mirror. Search them regularly for your own a
 
 **Link analysis** is connecting the things found (names, addresses, certificates, people) by their relationships and reading the groups that form. Maltego is one tool built for it; its documentation defines a Transform as "a small piece of code that fetches related information for a given input" and returns the results as Entities, and asks each transform to return the smallest piece of information possible, so the graph can link them.
 
-**Breach data.** Have I Been Pwned's Pwned Passwords API checks a password against passwords seen in breaches without receiving it. Its documentation: you send the first 5 characters of the password's SHA-1 (or NTLM) hash to `https://api.pwnedpasswords.com/range/{first 5 SHA-1 chars}` and get back the rest of every hash with that prefix and a count; a range typically holds about 800 suffixes; there are 1,048,576 prefixes (16 to the power 5); the `Add-Padding: true` header pads each answer to between 800 and 1,000 lines with count-0 entries; and the Pwned Passwords API needs no key, while email searches need one and domain searches need proof that you control the domain. This is **k-anonymity**: your request is one of many that send the same prefix, so the service can't tell which password you checked. Its acceptable-use rules forbid querying the data to harm breach victims. In this course the line is simple: check your own passwords and your own verified domains through a service like this; never download, buy or open a leaked dump, which is other people's stolen data.
+**Breach data.** Have I Been Pwned's Pwned Passwords API checks a password against passwords seen in breaches without receiving it. The API documentation says:
+
+- You send the first 5 characters of the password's SHA-1 (or NTLM) hash to `https://api.pwnedpasswords.com/range/{first 5 SHA-1 chars}` and get back the rest of every hash with that prefix, and a count.
+- A range typically holds about 800 suffixes, and there are 1,048,576 prefixes (16 to the power 5).
+- The `Add-Padding: true` header pads each answer to between 800 and 1,000 lines with count-0 entries.
+- The Pwned Passwords API needs no key. Email searches need one, and domain searches need proof that you control the domain.
+
+This is **k-anonymity**: your request is one of many that send the same prefix, so the service can't tell which password you checked. Its acceptable-use rules forbid querying the data to harm breach victims. In this course the line is simple: check your own passwords and your own verified domains through a service like this; never download, buy or open a leaked dump, which is other people's stolen data.
 
 ### Worked example: a Shodan of your own lab
 
@@ -497,7 +504,7 @@ group 1: cert:jira.pem, ip:203.0.113.40, name:jira-old.lab.test
 group 2: cert:portal.pem, cert:vpn.pem, ip:198.51.100.10, ip:198.51.100.20, name:portal.lab.test, name:vpn-test.lab.test, name:vpn.lab.test, name:www.lab.test
 ```
 
-Two findings a defender acts on. `vpn-test.lab.test`, a test name nobody meant to publish, sits on a public certificate and shares 198.51.100.10 with the production portal, so the test VPN and the portal are one group: whoever finds one finds the other. `jira-old.lab.test` stands alone in group 1, an old host that is still on a certificate and still resolves, and is missing from every inventory; that is the asset to retire or claim. Neither fact came from touching a lab.test host.
+A defender acts on two findings. `vpn-test.lab.test`, a test name nobody meant to publish, sits on a public certificate and shares 198.51.100.10 with the production portal, so the test VPN and the portal are one group: whoever finds one finds the other. `jira-old.lab.test` stands alone in group 1, an old host that is still on a certificate and still resolves, and is missing from every inventory; that is the asset to retire or claim. Neither fact came from touching a lab.test host.
 
 How the block works: `${c%%:*}` keeps the text before the first colon and `${c#*:}` the text after it; the `sed` turns each comma-separated name into `DNS:name`. `openssl x509 -ext subjectAltName` prints the certificate's names. The grouping loop is a plain graph search: start from a node, add every node linked to it, and repeat until nothing new is added.
 
@@ -576,11 +583,11 @@ For each password only the 5-character prefix would leave the machine; the remai
 
 **Following discovered targets automatically.** A reference or redirect needs a separate scope decision before contact.
 
-**Searching someone else's footprint.** Reading public data is passive, but a search about an organization you don't work for is still recon on it. Point scan search engines, CT searches and breach checks only at your own names, ranges and verified domains.
+**Searching someone else's footprint.** Reading public data is passive, but a search about an organization you don't work for is still recon on it. Point internet-wide scan databases (Shodan, Censys), CT searches and breach checks only at your own names, ranges and verified domains.
 
 ## Try it
 
-These six parts take about thirty minutes. Run Parts 1 to 5 in `~/m22lab` after the worked examples of the first two sections, and Part 6 after the certificate example in Passive recon at scale: Parts 1, 3 and 4 read `connect.xml` and `version.xml`, which the second worked example writes. If a file is missing, rerun the worked examples' blocks in order; if `authorization.json` or `scopecheck.py` is missing, rerun 22.1's first block before them. Every block can be run again safely: it overwrites its own files and appends to nothing. Without Nmap, Parts 2 and 5 still work; Parts 1, 3 and 4 stop with `nmap: command not found` or a Python traceback about a missing XML file, so read the captured outputs instead.
+These six parts take about thirty minutes. Run Parts 1 to 5 in `~/m22lab` after the worked examples of the first two sections, and Part 6 after the certificate example in Passive recon at scale: Parts 1, 3 and 4 read `connect.xml` and `version.xml`, which the second worked example writes. If a file is missing, rerun the worked examples' blocks in order; if `authorization.json` or `scopecheck.py` is missing, rerun 22.1's first block before them. Every block can be run again safely: it overwrites its own files and appends to nothing. Without Nmap, Parts 2, 5 and 6 still work; Parts 1, 3 and 4 stop with `nmap: command not found` or a Python traceback about a missing XML file, so read the captured outputs instead.
 
 **Part 1: Read the reserved port from the saved scan**
 
@@ -772,7 +779,7 @@ If it differs: if two groups still print, the `sed` pattern didn't match; rerun 
 - TCP state and authorization are independent properties.
 - Active service detection adds traffic and needs approval.
 - Preserve raw results alongside any normalized summary.
-- Scan search engines, search operators and CT logs already show your exposure: search them for your own names and ranges, compare with the inventory, and check passwords with a k-anonymity range search, never a leaked dump.
+- Internet-wide scan databases, search operators and CT logs already show your exposure: search them for your own names and ranges, compare with the inventory, and check passwords with a k-anonymity range search, never a leaked dump.
 
 ### Key terms
 

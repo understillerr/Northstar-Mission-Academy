@@ -181,7 +181,7 @@ Plain `http://` still gives two things away, and you should be able to name them
 
 You can check the first two links of that chain on your own machine. APT keeps each Release file it downloads in a form called `InRelease`, the Release text with its signature attached, under `/var/lib/apt/lists`, next to the package lists it describes. `gpgv` checks a signature against a keyring (a file that holds public keys), here Ubuntu's archive keyring. This block checks the signature on Ubuntu 24.04's main release file, then compares the SHA-256 checksum (SHA-256 is one standard kind of checksum) that file lists for one package list with the checksum of the copy on your disk.
 
-The block uses shell features you haven't met yet; Module 8 teaches them. Copy all eight lines and paste them as one piece. That's safe because every command in it only reads files, and the four names it sets (`R`, `P`, `listed` and `ondisk`, which are just labels for stored text) disappear when you close the terminal. A line-by-line reading follows the output.
+The block uses shell features you haven't met yet; Module 8 teaches them. Copy the whole block (eight commands, each with its comment line) and paste it as one piece. That's safe because every command in it only reads files, and the four names it sets (`R`, `P`, `listed` and `ondisk`, which are just labels for stored text) disappear when you close the terminal. A line-by-line reading follows the output.
 
 **Linux**
 
@@ -213,7 +213,7 @@ file on disk:        8f6f71ae839c8cba390a7643fcbbdacddb0bc7d12c1583a2dd80a1f8443
 match
 ```
 
-Here is what each of the eight lines does:
+Here is what each of the eight commands does:
 
 1. `R=$(ls ...)`: `$( )` runs the command inside it and hands back what that command printed, and `R=` stores that text under the name `R`. The `*` stands for the server name in the file name, so the line works whichever Ubuntu server your system uses. `R` now holds the path of the `InRelease` file.
 2. `gpgv --keyring ... "$R"`: `"$R"` puts the stored path back in. `gpgv` checks the file's signature against the keys in Ubuntu's keyring. It writes its messages to the error stream, so `2>&1` sends them into the pipe, and `grep -o` prints only the part that says whose good signature it found.
@@ -250,7 +250,7 @@ Output:
 Fri Nov 13 00:44:13 UTC 2026
 ```
 
-`grep` prints each file's name, then its `Date:` line; `'^Date:'` means "lines that start with Date:". `date -u` prints the current date and time in UTC, the same time zone the files use, so you can compare. Read the output by file name. The file ending `dists_noble_InRelease` is the original release, generated on April 25, 2024, and it never changes. The `noble-updates` and `noble-security` files are the ones to watch: Ubuntu regenerates them often: fetched straight from the archive on November 12, 2026, both carried that day's date. The copies in this capture are dated November 9, so this machine last refreshed its lists about three days before the run. The `packages.mozilla.org` line belongs to a third-party repository you'll meet in the audit below. Your copy can't be newer than the last time your system refreshed its lists. So if those dates are close to today, your lists are fresh. If they're weeks or months old, so is everything `apt-cache policy` tells you about what's "up to date", and with no `Valid-Until` line APT won't warn you.
+`grep` prints each file's name, then its `Date:` line; `'^Date:'` means "lines that start with Date:". `date -u` prints the current date and time in UTC, the same time zone the files use, so you can compare. Read the output by file name. The file ending `dists_noble_InRelease` is the original release, generated on April 25, 2024, and it never changes. The `noble-updates` and `noble-security` files are the ones to watch: Ubuntu regenerates them often. Fetched straight from the archive on November 12, 2026, both carried that day's date. The copies in this capture are dated November 9, so this machine last refreshed its lists about three days before the run. The `packages.mozilla.org` line belongs to a third-party repository you'll meet in the audit below. Your copy can't be newer than the last time your system refreshed its lists. So if those dates are close to today, your lists are fresh. If they're weeks or months old, so is everything `apt-cache policy` tells you about what's "up to date", and with no `Valid-Until` line APT won't warn you.
 
 ### What the signature does not protect against
 
@@ -510,7 +510,7 @@ If it differs: if `dpkg -S` reports that no path matches, don't conclude anythin
 
 Purpose: see with your own eyes that the package list on disk is the one Ubuntu signed.
 
-Do: copy the eight-line block from "Checking the chain yourself" and paste it as one piece.
+Do: copy the whole block from "Checking the chain yourself" and paste it as one piece.
 
 Expected: a `Good signature from` line naming the Ubuntu Archive Automatic Signing Key, two identical checksums and the word `match`. On a 64-bit Intel or AMD Ubuntu 24.04 the checksum should be the one in the lesson, beginning `8f6f71ae`.
 

@@ -128,7 +128,7 @@ The first step checks the workstation's address and neighbor table, then sends o
 
 - `ip netns exec ws` runs a command inside the workstation's namespace.
 - In the tcpdump line, `-i eth0` picks the interface, `-w` writes the frames to a file instead of the screen, and `'not igmp'` is a filter that drops IGMP, the messages hosts use to join IPv4 multicast groups.
-- `-Z root` stops tcpdump switching to its own `tcpdump` user, whose user ID isn't mapped inside the lab's user namespace, so the switch would fail; the file still ends up owned by you.
+- `-Z root` stops tcpdump from switching to its own `tcpdump` user, whose user ID isn't mapped inside the lab's user namespace, so the switch would fail; the file still ends up owned by you.
 - The `&` at the end of that line runs tcpdump in the background, so the script carries on while it records, and `sleep 1` gives it a second to start.
 - At the end, `kill %1` stops background job number 1, the tcpdump, and `wait` waits until it has finished writing the file.
 - In the run line, `bash -c '...'` runs the quoted commands in a new shell, and each `&&` runs the next command only if the one before it succeeded.
@@ -251,7 +251,7 @@ unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash swi
 
 The router's IP address now maps to a different MAC. Sometimes that's innocent. If nobody replaced the router, it's exactly what poisoning looks like. Defenders detect it by watching for these changes: `ip monitor neigh` prints every change to the table as it happens, and monitoring tools alert when the gateway's MAC changes. (The gateway is the router hosts send traffic to when it leaves the local network; [Routing and translation](lesson:routing-and-nat) covers it.)
 
-The prevention lives on the switch. **Dynamic ARP Inspection (DAI)**, as Cisco documents it, intercepts ARP packets on untrusted ports and drops any whose IP-to-MAC binding doesn't match a trusted database, usually the one the switch builds by watching DHCP, a feature called DHCP snooping. Other vendors use similar names, and DISA's switch guide requires both on user VLANs. You'll learn DHCP in Module 5.
+The prevention lives on the switch. **Dynamic ARP Inspection (DAI)**, as Cisco documents it, intercepts ARP packets on untrusted ports and drops any whose IP-to-MAC binding doesn't match a trusted database, usually the one the switch builds by watching DHCP, a feature called DHCP snooping. Other vendors use similar names, and the U.S. Defense Information Systems Agency (DISA) requires both on user VLANs in its Layer 2 Switch Security Requirements Guide. You'll learn DHCP in Module 5.
 
 ### Check your understanding
 
@@ -440,7 +440,7 @@ Compare this with the untagged ARP request in the first worked example. The oute
 
 **VLAN hopping** is any trick that gets frames from one VLAN into another without going through the router. The two classic forms abuse trunks. In switch spoofing, a host talks a switch into making its port a trunk, through a trunk negotiation protocol such as Cisco's Dynamic Trunking Protocol (DTP) on a port left to negotiate; the host then receives every VLAN the trunk carries. In double tagging, a host sends frames with two stacked tags: the first switch strips the outer one, and the inner one lands the frame in another VLAN on the next switch. Double tagging only works when the attacker's access port is in the trunk's **native VLAN**, the one VLAN a trunk carries without a tag. It is also one-way: the victim's replies are ordinary frames in the victim's own VLAN, so they never come back to the attacker.
 
-The U.S. Defense Information Systems Agency's Layer 2 Switch Security Requirements Guide lists the defenses: configure user-facing ports as access ports, set trunks statically instead of letting them negotiate, change the native VLAN from the default and assign no user ports to it.
+DISA's switch guide lists the defenses: configure user-facing ports as access ports, set trunks statically instead of letting them negotiate, change the native VLAN from the default and assign no user ports to it.
 
 ### Check your understanding
 
@@ -531,7 +531,7 @@ Real office switches run faster variants such as Rapid STP, with vendor-specific
 
 ### The attack and the defense: rogue root bridges
 
-STP trusts BPDUs from any port. A device that sends BPDUs claiming the lowest possible bridge ID can become the root bridge, pulling traffic through itself or forcing constant recalculations that disrupt the network. The DISA Layer 2 Switch guide's answer is **BPDU Guard** on user-facing ports: a port where a workstation should be connected shuts down if a BPDU ever arrives on it, because no workstation has a reason to send one. Root Guard on ports facing other access switches stops them from taking over as root.
+STP trusts BPDUs from any port. A device that sends BPDUs claiming the lowest possible bridge ID can become the root bridge, pulling traffic through itself or forcing constant recalculations that disrupt the network. The answer in DISA's switch guide is **BPDU Guard** on user-facing ports: a port where a workstation should be connected shuts down if a BPDU ever arrives on it, because no workstation has a reason to send one. Root Guard on ports facing other access switches stops them from taking over as root.
 
 ### Check your understanding
 
@@ -578,7 +578,7 @@ SH
 unshare -rnm --propagation private bash -c 'mount -t tmpfs none /run && bash switch-lab.sh && bash try-it.sh'
 ```
 
-Expected: the block prints nothing. This lists the four files it saved, plus `try-it.sh` itself: the capture on the workstation (`try-ws.pcap`), the capture on the router's interface (`try-rtr.pcap`), the switch's table after the ping (`try-fdb.txt`) and the neighbor-table changes (`try-monitor.txt`):
+Expected: the block prints nothing. The listing below shows the four files it saved, plus `try-it.sh` itself: the capture on the workstation (`try-ws.pcap`), the capture on the router's interface (`try-rtr.pcap`), the switch's table after the ping (`try-fdb.txt`) and the neighbor-table changes (`try-monitor.txt`):
 
 **Linux**
 

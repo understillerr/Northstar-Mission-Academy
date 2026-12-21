@@ -53,7 +53,7 @@ The three positions have names:
 - The **middle relay** sees only the guard and the exit.
 - The **exit relay** is the last hop. It opens the ordinary connection to the destination, so the destination sees the exit's address. It knows the destination, and it can read the traffic if that traffic isn't encrypted end to end, such as plain HTTP.
 
-The client agrees a separate set of keys with each hop and wraps everything it sends in one layer of encryption per hop, which is where the name onion routing comes from; each relay removes one layer. Between relays, and between the client and its guard, the traffic travels over TLS connections in fixed-size units called cells: the Tor specification fixes a cell at 514 bytes on current links. A network observer next to the client therefore sees one TLS connection to one address, and nothing about the destination.
+The client agrees on a separate set of keys with each hop and wraps everything it sends in one layer of encryption per hop, which is where the name onion routing comes from; each relay removes one layer. Between relays, and between the client and its guard, the traffic travels over TLS connections in fixed-size units called cells: the Tor specification fixes a cell at 514 bytes on current links. A network observer next to the client therefore sees one TLS connection to one address, and nothing about the destination.
 
 Circuits aren't built for every connection. The Tor Project's documentation says Tor reuses a circuit for new connections for about ten minutes, and keeps a long-lived connection on its original circuit for as long as it lasts.
 
@@ -632,7 +632,7 @@ If it differs: `IndexError` means a typo in `exits[3]`; a `SyntaxError` usually 
 
 Purpose: turn the lesson into a policy someone else can apply.
 
-Do: in your notes, write a short policy (under 150 words) with three headings: inbound from Tor, Tor clients inside, personal VPNs and proxies. For each, give the action (block, alert or allow), the evidence that triggers it (which list or log), how the list is kept current, and who decides exceptions.
+Do: in your notes, write a short policy (under 150 words) with three headings: "Inbound from Tor", "Tor clients inside", and "Personal VPNs and proxies". For each, give the action (block, alert or allow), the evidence that triggers it (which list or log), how the list is kept current, and who decides exceptions.
 
 Expected: three short paragraphs. Compare them with the policy section and the answers below.
 

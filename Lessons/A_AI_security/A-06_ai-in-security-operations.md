@@ -523,7 +523,7 @@ http 200
 {"dataType":"CVE_RECORD","dataVersion":"5.1","cveMetadata":{"cveId":"CVE-2024-3400","assignerOrgId":"d6c1279f-00f6-4ef7-9217-f89ffe703ec0","state":"PUBLISHED","assignerShortName":"palo_alto","dateRese
 ```
 
-`CVE_RECORD_DNE` means the record does not exist. The CVE record schema defines only two record states, `PUBLISHED` and `REJECTED`, so an ID can also be reserved by a CVE Numbering Authority without any public record yet. Either way, the claim has no source you or anyone reading the ticket can check, so it comes out. If the assistant insists, ask it for the advisory it got the ID from, and read that advisory yourself. [CVE, CWE and CVSS](../18_Vulnerability_management/18-03_cve-and-cvss.md) (Lesson 18.3) covers CVE records in depth.
+`CVE_RECORD_DNE` means the record does not exist. The CVE record schema defines only two record states, `PUBLISHED` and `REJECTED`. An ID that a CVE Numbering Authority has reserved but not published has no public record yet, so this answer can also mean a reserved ID. Either way, the claim has no source you or anyone reading the ticket can check, so it comes out. If the assistant insists, ask it for the advisory it got the ID from, and read that advisory yourself. [CVE, CWE and CVSS](../18_Vulnerability_management/18-03_cve-and-cvss.md) (Lesson 18.3) covers CVE records in depth.
 
 Claim 4 has no possible support in this data: one process event cannot tell you who is behind it. Strike it, or rewrite it as an open question with what would answer it. Claims 1 and 5 stand: claim 1 matches the alert's event, and claim 5 is a recommendation for a person to decide, not a fact.
 
@@ -591,7 +591,7 @@ On April 14, 2026, OpenAI scaled the program: individuals verify their identity 
 
 On May 7, 2026, OpenAI described three levels: its default model with standard safeguards, the same model with Trusted Access for Cyber for verified defensive work in authorized environments, and a more permissive cyber model, in limited preview, for specialized authorized work such as red teaming and penetration testing. It said that from June 1, 2026, individual members using the most cyber-capable and permissive models must turn on Advanced Account Security, and that organizations can instead attest that their single sign-on uses phishing-resistant authentication.
 
-A June 22, 2026 announcement of a wider OpenAI security program, Daybreak, kept the same structure. Treat each announcement detail above as true on its own date.
+A June 22, 2026 announcement of a wider OpenAI security program, Daybreak, kept the same structure. Each detail above was true on the date of its announcement.
 
 OpenAI's help center article on the program, read in a browser on November 14, 2026 (its header said "Updated: 3 days ago") and again on November 20, 2026 ("Updated: yesterday", with the details below unchanged), describes the current shape.
 
@@ -606,7 +606,7 @@ Approval also does not switch anything on by itself: the reduced-refusal behavio
 
 Model names and client version numbers in that article change often, so this lesson leaves them out.
 
-Put the two side by side and the pattern shows: identity checks, tiers that separate defense from offense, stronger account security, provider visibility as a condition (**zero data retention (ZDR)**, an arrangement where the provider does not keep your prompts and outputs after answering, is limited or needs an exemption), and uses that stay prohibited at every level.
+Put the two side by side and the pattern shows: identity checks, tiers that separate defense from offense, stronger account security, provider visibility as a condition, and uses that stay prohibited at every level. Provider visibility is why **zero data retention (ZDR)**, an arrangement where the provider does not keep your prompts and outputs after answering, is limited or needs an exemption.
 
 ### Provider access is not authorization
 

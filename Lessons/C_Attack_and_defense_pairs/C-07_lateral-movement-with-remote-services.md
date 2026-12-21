@@ -24,7 +24,7 @@ How an attacker gets an administrator's password in the first place is [Credenti
 
 To run the lab yourself you need the lab domain from Mission 11 (the domain controller and the Windows 11 VM joined to it, with an ordinary user), a second Windows machine joined to the domain to move to, Sysmon on both with the configuration from [What to log and why](../14_Logging_SIEM_and_security_operations/14-01_log-sources.md) (Lesson 14.1), Invoke-AtomicRedTeam installed as [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5) shows, and powered-off snapshots of all three VMs. The run used a Windows Server 2025 evaluation as a member server named `NSLAB-SRV01`, with 4 GB of memory, and a domain account `srvadmin` that is in that server's local Administrators group and nowhere else. The domain controller is an unactivated evaluation that shuts itself down after an hour of running ([Kerberoasting end to end](C-04_kerberoasting-end-to-end.md) (Lesson C.4) explains why), so start it last and fit its part into the hour. If you have no VMs, Try it Parts 1 and 2 use the run's records as supplied data in WSL.
 
-**If you turned the Windows hypervisor off to speed up VirtualBox.** Three Windows VMs are slow through the Windows hypervisor ([Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7)), and some learners switch it off for a lab session. That is optional, and it has a cost: WSL will not start until you switch it back on and restart. Microsoft's BCDEdit page lists the setting as `hypervisorlaunchtype` with the values `Off` and `Auto`, says any change to a boot option requires a restart to take effect, and warns that you might need to suspend BitLocker and Secure Boot before setting BCDEdit options. If you switched it off, switch it back before Try it Parts 1 and 2, in an Administrator PowerShell window on your own PC:
+**If you turned the Windows hypervisor off to speed up VirtualBox.** Three Windows VMs are slow through the Windows hypervisor ([Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7)), and some learners switch it off for a lab session. That is optional, and it has a cost: WSL will not start until you switch it back on and restart. Microsoft's BCDEdit page lists the setting as `hypervisorlaunchtype` with the values `Off` and `Auto`, says any change to a boot option requires a restart to take effect, and warns that you might need to suspend BitLocker and Secure Boot before setting BCDEdit options. If you switched it off, switch it back on before Try it Parts 1 and 2, in an Administrator PowerShell window on your own PC:
 
 **Windows PowerShell**
 
@@ -72,7 +72,7 @@ FPS-SMB-In-TCP                   False             Any  Allow
 
 ### Worked example: the move
 
-The run was on November 26, 2026. On the Windows 11 VM, `NSLAB\jlee` (medium integrity, no administrator groups) could reach ports 445 and 5985 on the server and could read the report, as any user should:
+The run was on November 26, 2026. On the Windows 11 VM, `NSLAB\jlee` (medium integrity, no administrator groups) could reach ports 445 and 5985 on the server and could read the `Reports` share, as any user should:
 
 **Windows PowerShell**
 
@@ -137,7 +137,7 @@ T        User     Type Ip             Pkg      Elev
 23:11:16 srvadmin 3    192.168.56.109 Kerberos %%1842
 ```
 
-One short action, six logons: an administrator account, over the network, from `192.168.56.109`, which is the workstation. The same ten minutes held six events 4672 for srvadmin. Microsoft's page says 4672 is generated for new logons when sensitive privileges are assigned to the session, such as `SeDebugPrivilege` and `SeBackupPrivilege`; it is the server saying "this logon is powerful." Sysmon recorded what the WinRM session ran:
+One short action, six logons: an administrator account, over the network, from `192.168.56.109`, which is the workstation. The same ten minutes held six 4672 events for `srvadmin`. Microsoft's page says 4672 is generated for new logons when sensitive privileges are assigned to the session, such as `SeDebugPrivilege` and `SeBackupPrivilege`; it is the server saying "this logon is powerful." Sysmon recorded what the WinRM session ran:
 
 ```text
 T        Image           Parent          User           Cmd
@@ -261,7 +261,7 @@ WINRM-HTTP-In-TCP           True Domain, Private 192.168.56.10
 WINRM-HTTP-In-TCP-PUBLIC    True          Public LocalSubnet
 ```
 
-Two rules, not one. The rule that was scoped applies on the Domain and Private profiles. But that session the server had been started before the domain controller, and its network was on the Public profile, where the second rule applies: the one Microsoft's page describes, allowing remote access from computers in the same local subnet. The workstation is in the same subnet. When the server was first built, with the domain controller already up, the same adapter had read `DomainAuthenticated`. The November 27 run repeated both cases on purpose. Started before the domain controller, the server's adapter read `Unidentified network`, Public, and it still read Public 24 minutes after the domain controller had come up. Restarted with the domain controller running, it read `ad.lab.test`, DomainAuthenticated. In this lab the profile didn't correct itself while the server stayed up: a server that starts while its domain controller is unreachable stays on the Public rules until its network is identified again, here by a restart.
+Two rules, not one. The rule that was scoped applies on the Domain and Private profiles. But in that session the server had been started before the domain controller, and its network was on the Public profile, where the second rule applies: the one Microsoft's page describes, allowing remote access from computers in the same local subnet. The workstation is in the same subnet. When the server was first built, with the domain controller already up, the same adapter had read `DomainAuthenticated`. The November 27 run repeated both cases on purpose. Started before the domain controller, the server's adapter read `Unidentified network`, Public, and it still read Public 24 minutes after the domain controller had come up. Restarted with the domain controller running, it read `ad.lab.test`, DomainAuthenticated. In this lab the profile didn't correct itself while the server stayed up: a server that starts while its domain controller is unreachable stays on the Public rules until its network is identified again, here by a restart.
 
 ### The control, fixed, and the second door
 
@@ -360,7 +360,7 @@ The cleanup restored all three VMs to their snapshots, which undid the firewall 
 
 ## Try it
 
-This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with Python 3 and `jq` (from [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5)) in `~/mClab/lateral`, on records copied from this lesson's run plus a few made-up ones. Part 3 is optional and needs the lab domain and a second Windows machine.
+This exercise takes about 40 minutes. Parts 1 and 2 run in WSL as your ordinary user, in the folder `~/mClab/lateral`. They use Python 3 and `jq` (from [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5)) on records copied from this lesson's run plus a few made-up ones. Part 3 is optional and needs the lab domain and a second Windows machine.
 
 **Part 1: Find the administrator who signed in from the wrong place**
 
@@ -542,7 +542,7 @@ If it differs: if the scoped WinRM rule changes nothing, you have found this les
 
 ## Sources and further reading
 
-Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation; the Windows 11 VM joined to it; NSLAB-SRV01: Windows Server 2025 Standard Evaluation, version 24H2, build 26100, built that day; Sysmon v15.22 with the published configuration on both); every output above is copied from its screenshots, and the Try it outputs were run on the course's device. A second run on November 27, 2026 on the same three VMs read the network profile with the server started before and after the domain controller, the clocks and time zones, a non-elevated logon's token value, and the events left by a refused `C$` connection.
+Sources and facts checked as of November 27, 2026. The lab run was on November 26, 2026 on the course's lab domain (DC01: Windows Server 2025 Standard Evaluation; the Windows 11 VM joined to it; NSLAB-SRV01: Windows Server 2025 Standard Evaluation, version 24H2, build 26100, built that day; Sysmon v15.22 with the published configuration on both); every output above is copied from its screenshots, and the Try it outputs come from running the blocks in WSL on the course's test PC. A second run on November 27, 2026 on the same three VMs read the network profile with the server started before and after the domain controller, the clocks and time zones, a non-elevated logon's token value, and the events left by a refused `C$` connection.
 
 - MITRE ATT&CK, [Remote Services, T1021](https://attack.mitre.org/techniques/T1021/), [SMB/Windows Admin Shares, T1021.002](https://attack.mitre.org/techniques/T1021/002/) and [Windows Remote Management, T1021.006](https://attack.mitre.org/techniques/T1021/006/) (Enterprise ATT&CK v20.1 data; technique versions 1.6, 1.3 and 1.2): descriptions and mitigations (Filter Network Traffic, Limit Access to Resource Over Network, Network Segmentation).
 - Red Canary, [Atomic Red Team T1021.002](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1021.002/T1021.002.yaml) and [T1021.006](https://github.com/redcanaryco/atomic-red-team/blob/master/atomics/T1021.006/T1021.006.yaml) (checked November 26, 2026): test 1 "Map admin share" and its `net use` command; test 2's `Invoke-Command` line.

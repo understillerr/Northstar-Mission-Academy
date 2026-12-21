@@ -2,7 +2,7 @@
 
 ## Briefing
 
-It's 12:00 UTC on Thursday, November 5, 2026 (05:00 in Phoenix), and you've just finished the night shift on Northstar's two-person SOC. Jordan Lee (`jlee`) is out sick, so the whole shift was yours, and Pat Walsh (`pwalsh`) takes over at 12:00. Before you hand over, you have to do what this module taught: make sure the logs you worked from were complete and trustworthy, triage every alert in the queue, and leave a handoff that leaves nothing unowned.
+It's 12:00 UTC on Thursday, November 5, 2026 (05:00 in Phoenix), and you've just finished the night shift on Northstar's two-person SOC. Jordan Lee (`jlee`) is out sick, so the whole shift was yours (all eight staff accounts are active overnight in this data, so Jordan's activity isn't a clue by itself), and Pat Walsh (`pwalsh`) takes over at 12:00. Before you hand over, you have to do what this module taught: make sure the logs you worked from were complete and trustworthy, triage every alert in the queue, and leave a handoff that leaves nothing unowned.
 
 You have exactly what a real analyst would have: the collector's spool of everything it received during the shift, from six sources in five formats (the two domain controllers share one); the SIEM's alert queue; the asset list; and the change calendar. Nothing has been cleaned up for you.
 
@@ -10,7 +10,7 @@ Four traps are built in, all from this module. Delivery is at-least-once, so som
 
 Your shift is generated from a seed you choose, so your logs, users, times and answers differ from everyone else's, and so do the verdicts: depending on the seed, the change record may not cover the admin change, the printer may probe a port its discovery doesn't use, and the early web traffic may really come before the sign-in. The playbook decides each one; the rule name doesn't. It's a set of files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
 
-Plan for three to four hours for tasks 1 to 8, and one more for task 9, which uses the Wazuh lab you built in [SIEM, EDR, NDR and XDR](lesson:siem-and-edr).
+Plan for three to four hours for tasks 1 to 8, and about one more hour for task 9, which uses the Wazuh lab you built in [SIEM, EDR, NDR and XDR](lesson:siem-and-edr).
 
 ## Before you start
 
@@ -44,7 +44,7 @@ A snapshot is optional: Mission 14 changes nothing outside `~/mission-14`, so de
 | Office app started PowerShell | Did the host then make repeated connections to one outside address? | `escalate`, citing the event and the connections |
 | Any rule | Did an earlier alert fire on the same event? | `duplicate`, naming that alert |
 
-**Set up the shift.** Make a folder, save the script below as `mission14.py`, read it, then generate your shift with your own seed (any positive whole number other than 8). Every sample output below uses seed 8, the worked example; set `SEED` to your own number, because seed 8's answers are printed in this Mission. The seed 8 samples in this Mission came from Python 3.12.3 on Ubuntu 24.04 under WSL2. The script picks its values with Python's `random` module, which doesn't promise the same choices for a seed on every Python version, so a reviewer regenerating your seed should use the same version you did. First make the folder and stand in it:
+**Set up the shift.** Make a folder, save the script below as `mission14.py`, read it, then generate your shift with your own seed (any positive whole number other than 8). Every sample output below uses seed 8, the worked example; set `SEED` to your own number, because seed 8's answers are printed in this Mission. The seed 8 samples in this Mission came from Python 3.12.3 on Ubuntu 24.04 under WSL2. The script picks its values with Python's `random` module, which doesn't promise the same choices for a seed on every Python version, so a reviewer regenerating your seed should use the same version you did. First make the folder and work in it:
 
 **Linux**
 
@@ -673,7 +673,7 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
 - From task 9: the output of `python3 live14.py check state/live answer.json` showing `PASS`, and your sentences on the silent line. From [SIEM, EDR, NDR and XDR](lesson:siem-and-edr): `queries.txt`, your rule groups from `local_rules.xml` and your three tuning lines. These are the part of your hand-in that shows you have operated a SIEM, not only read one's output.
 - One paragraph on the trap that nearly caught you, or that you think would catch most analysts, and how you spotted it.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-14` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-14` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 

@@ -137,7 +137,7 @@ Each report now holds only its own alert. `event` received its extra positional 
 
 The checker you'll build reports three kinds of difference: a file was added, removed or changed. All three have a path and can describe themselves; a changed file also has its old and new fingerprint. Writing three unrelated classes would repeat the shared parts three times.
 
-**Inheritance** lets a class take everything from another class and add or replace only what differs. You write the parent in brackets: `class Changed(Finding):` makes `Changed` a **subclass** of `Finding`, its base class. Python's tutorial explains the rule that makes this work: when an attribute isn't found in the class itself, the search continues in the base class, and on up the chain. So a subclass can **override** a method by defining one with the same name, and its version is used instead.
+**Inheritance** lets a class take everything from another class and add or replace only what differs. You write the parent in parentheses: `class Changed(Finding):` makes `Changed` a **subclass** of `Finding`, its base class. Python's tutorial explains the rule that makes this work: when an attribute isn't found in the class itself, the search continues in the base class, and on up the chain. So a subclass can **override** a method by defining one with the same name, and its version is used instead.
 
 Often the subclass wants to extend the parent's method rather than replace it. `super()` returns an object that passes method calls on to the parent class, so `super().__init__(path)` runs the parent's setup and `super().describe()` gets the parent's text to add to. Python's documentation notes that this keeps working if you later rename the parent, because the parent isn't named. `isinstance(obj, Finding)` is true for an instance of `Finding` or of any subclass of it, which is how code can ask "is this any kind of finding?"
 
@@ -466,7 +466,7 @@ pytest==9.2.0
 pytest 9.2.0
 ```
 
-The file names `-dev` because these packages are needed to develop and test the tool, not to run it: `fimcheck` itself still uses only the standard library. If pip printed "No module named venv" or "ensurepip is not available", install `python3-venv` as [Writing reliable tools](08-06_reliable-tools.md) (Lesson 8.6) showed, delete the half-made `.venv` and try again.
+The file name ends in `-dev` because these packages are needed to develop and test the tool, not to run it: `fimcheck` itself still uses only the standard library. If pip printed "No module named venv" or "ensurepip is not available", install `python3-venv` as [Writing reliable tools](08-06_reliable-tools.md) (Lesson 8.6) showed, delete the half-made `.venv` and try again.
 
 Now the tests. This file uses one fixture of its own, `baselines`, built on the ready-made `tmp_path`, plus a parametrized test, `pytest.raises`, and a stand-in for `input` with `capsys`:
 
@@ -1156,7 +1156,7 @@ Extension 'ms-python.vscode-pylance' v2026.4.1 was successfully installed.
 
 The first time you run `code` in WSL, it first downloads VS Code's server into `~/.vscode-server` and prints its progress; your version numbers may be newer. Then, in the VS Code window that opens:
 
-1. Check the bottom-left corner says `WSL: Ubuntu-24.04`: the editor runs on Windows, but the files, Python and the tests stay in WSL. If VS Code asks whether you trust the authors of the files in this folder, trust it, because you wrote every file here. If a "Restricted Mode" bar shows across the top instead, select **Manage**, then **Trust**. This is **Workspace Trust**: until you trust a folder, VS Code won't run its tasks, start the debugger or apply its settings: Restricted Mode is meant for safely reading code you don't trust yet, such as a project you just downloaded.
+1. Check the bottom-left corner says `WSL: Ubuntu-24.04`: the editor runs on Windows, but the files, Python and the tests stay in WSL. If VS Code asks whether you trust the authors of the files in this folder, trust it, because you wrote every file here. If a "Restricted Mode" bar shows across the top instead, select **Manage**, then **Trust**. This is **Workspace Trust**: until you trust a folder, VS Code won't run its tasks, start the debugger or apply its settings. Restricted Mode is meant for safely reading code you don't trust yet, such as a project you just downloaded.
 2. Select the beaker icon (Testing) on the left. Expand the tree and select **Run Tests**, the play button at the top of the Testing view. It finds 12 tests (11 if you skipped Part 3), and two cases of `test_compare_reports_each_kind` fail: `[old0-new0-Added]` and `[old1-new1-Removed]`.
 3. Open `fimcheck/findings.py` from the Explorer (the top icon on the left). Click just left of the line number 38, `findings = []`, so a red dot appears: that's a breakpoint.
 4. Back in Testing, point at the failing `[old0-new0-Added]` case and select **Debug Test**, the play button with a small bug on it. After a few seconds the editor stops on line 38. Under **Variables**, open **Locals**: `old = {}` and `new = {'a.html': '11'}`.

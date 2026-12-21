@@ -807,7 +807,7 @@ exit code 1
 
 Expected: compare your T-108 line and totals line with Part 1. Then check the T-108 line against all four items of the definition of done yourself: one owner, a known runbook, an evidence ID that is now in the register, and a closure note of at least six words. T-102, T-103 and T-106 have not changed, so look at the last line for the exit code.
 
-If it differs: the block copies fresh files each time, so rerunning it undoes anything and the `>>` line is never added twice. If T-108 still shows an unknown evidence ID, check that the T-108 line in `tickets-FAKE.csv` contains `EV-281-O3` exactly; if T-108 is missing, run Part 1 first; if it appears twice, fix Part 1 as its If it differs says. The real queue in `~/m28lab/runbooks` is never touched.
+If it differs: the block copies fresh files each time, so rerunning it undoes anything and the `>>` line is never added twice. If T-108 still shows an unknown evidence ID, check that the T-108 line in `tickets-FAKE.csv` contains `EV-281-O3` exactly; if T-108 is missing, run Part 1 first; if it appears twice, follow Part 1's If it differs step. The real queue in `~/m28lab/runbooks` is never touched.
 
 **Part 5: Write the ticket comment after the guard fired**
 

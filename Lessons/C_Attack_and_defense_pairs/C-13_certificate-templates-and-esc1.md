@@ -31,7 +31,7 @@ The first block, on the domain controller, makes `hd-ana` and turns on Directory
 **Windows PowerShell**
 
 ```powershell
-# SETUP, on the domain controller: make this lesson's folder in your profile and stand in it
+# SETUP, on the domain controller: make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force $HOME\c13 | Out-Null; Set-Location $HOME\c13
 # One help desk user, an ordinary domain user (you type its password)
 New-ADUser -Name hd-ana -SamAccountName hd-ana -UserPrincipalName hd-ana@ad.lab.test -AccountPassword (Read-Host 'Password for hd-ana' -AsSecureString) -Enabled $true
@@ -139,7 +139,7 @@ The CA's certificate is now a trusted root on the workstation and in the enterpr
 
 ### The problem
 
-Northstar's new CA has been running for a week. A project team asked for "a user certificate we can fill in ourselves for the VPN appliance", and someone duplicated the User template and ticked the box. The security lead wants to know which templates in the forest would issue a sign-in certificate in any name to any user, what an ordinary user can see of that, and what the CA would record if one were used.
+Northstar's new CA has been running for a week. A project team asked for "a user certificate we can fill in ourselves for the VPN appliance", and someone duplicated the User template and checked the box. The security lead wants to know which templates in the forest would issue a sign-in certificate in any name to any user, what an ordinary user can see of that, and what the CA would record if one were used.
 
 ### The four parts of ESC1, in a template's attributes
 
@@ -325,7 +325,7 @@ She sees name flag `1`, Client Authentication, and Enroll granted to her through
 
 ### Worked example: a request in her own name
 
-The card for this lesson allows one request from `hd-ana`, in her own name, so the CA's log has something real to show. She makes a key in her own store and supplies the subject `CN=hd-ana`.
+This lesson makes one request from `hd-ana`, in her own name, so the CA's log has something real to show. She makes a key in her own store and supplies the subject `CN=hd-ana`.
 
 **Windows PowerShell** (on the workstation, as `hd-ana`)
 
@@ -444,7 +444,7 @@ refused: The permissions on the certificate template do not allow the current us
 still held: CN=hd-ana, serial 39000000033DB1EB6C5FD395C0000000000003, valid until 2027-12-08
 ```
 
-The request is refused (`CERTSRV_E_TEMPLATE_DENIED`): she may no longer enroll. And the certificate from the earlier request is still in her store, valid until 2027-12-08, a year after it was issued. Had the name in it been an administrator's, the fix above would have changed nothing about it. That is what the first procedure missed.
+The request is refused (`CERTSRV_E_TEMPLATE_DENIED`): she may no longer enroll. And the certificate from the earlier request is still in her store, valid until 2027-12-08, a year after it was issued. Had the name in it been an administrator's, the fix above would have changed nothing about it. That is what the first procedure, fixing the template, missed.
 
 ### Worked example: the second procedure, the CA's database
 
@@ -608,7 +608,7 @@ Together they tell the story with times. The domain controller's lines show the 
 
 **Expecting a revocation to work at once.** Minutes after the revocation, `hd-ana`'s certificate still passed on the workstation, which held the CA's earlier revocation lists on disk and in the memory of the program that had checked it. Revoke, publish, and treat the certificate as live until the cached lists expire.
 
-**Leaving the CA's auditing at the default.** Both were off on the new CA: no 4886 or 4887 until the Certification Services subcategory was on and the CA audit filter was set. A CA that issued certificates for months with auditing off has only its database to show for it.
+**Leaving the CA's auditing at the default.** The Certification Services subcategory and the CA audit filter were both off on the new CA: no 4886 or 4887 until both were set. A CA that issued certificates for months with auditing off has only its database to show for it.
 
 **Closing the ticket at the clean sweep.** The fix changed the rule for new requests. `hd-ana`'s certificate stayed valid until the CA database search found it and it was revoked.
 
@@ -629,15 +629,15 @@ Do: the `run` rows are templates from this run's first sweep; made-up rows follo
 ```bash
 # Make the exercise folder and move into it
 mkdir -p ~/mClab/esc1 && cd ~/mClab/esc1
-# Write templates.csv: templates from the run's first sweep (run-w4), plus made-up rows labeled sample
+# Write templates.csv: templates from the run's first sweep (rows labeled run), plus made-up rows labeled sample
 cat > templates.csv <<'CSV'
 source,template,supply,auth,broad_enroll,gate,published
-run-w4,NSLabUser,True,True,True,False,True
-run-w4,SubCA,True,True,False,False,True
-run-w4,WebServer,True,False,False,False,True
-run-w4,User,False,True,True,False,True
-run-w4,Machine,False,True,True,False,True
-run-w4,Administrator,False,True,False,False,True
+run,NSLabUser,True,True,True,False,True
+run,SubCA,True,True,False,False,True
+run,WebServer,True,False,False,False,True
+run,User,False,True,True,False,True
+run,Machine,False,True,True,False,True
+run,Administrator,False,True,False,False,True
 sample,VPNUserCustom,True,True,True,False,True
 sample,LegacyWebCert,True,False,True,False,True
 sample,ProjectSmartcard,True,True,True,True,True
@@ -672,12 +672,12 @@ python3 esc1check.py
 Expected result:
 
 ```text
-run-w4   NSLabUser          ESC1: fix by turning off supply in the request (or remove the EKU, the broad Enroll, add approval, unpublish)
-run-w4   SubCA              not ESC1: no broad group may enroll
-run-w4   WebServer          not ESC1: no use that signs a user in; no broad group may enroll
-run-w4   User               not ESC1: the subject comes from the directory
-run-w4   Machine            not ESC1: the subject comes from the directory
-run-w4   Administrator      not ESC1: the subject comes from the directory; no broad group may enroll
+run      NSLabUser          ESC1: fix by turning off supply in the request (or remove the EKU, the broad Enroll, add approval, unpublish)
+run      SubCA              not ESC1: no broad group may enroll
+run      WebServer          not ESC1: no use that signs a user in; no broad group may enroll
+run      User               not ESC1: the subject comes from the directory
+run      Machine            not ESC1: the subject comes from the directory
+run      Administrator      not ESC1: the subject comes from the directory; no broad group may enroll
 sample   VPNUserCustom      ESC1: fix by turning off supply in the request (or remove the EKU, the broad Enroll, add approval, unpublish)
 sample   LegacyWebCert      not ESC1: no use that signs a user in
 sample   ProjectSmartcard   not ESC1: approval or signatures are required
@@ -700,11 +700,11 @@ Do: `ca-events.csv` holds the run's 4886 and 4887 events from the CA's log, plus
 ```bash
 # Make the exercise folder and move into it
 mkdir -p ~/mClab/esc1 && cd ~/mClab/esc1
-# Write ca-events.csv: the run's 4886 and 4887 events from w12 (rows labeled run-w12), plus made-up rows labeled sample
+# Write ca-events.csv: the run's 4886 and 4887 events (rows labeled run), plus made-up rows labeled sample
 cat > ca-events.csv <<'CSV'
 source,time,event,requester,subject,template
-run-w12,2026-12-08 18:11:55Z,4886,NSLAB\hd-ana,CN=hd-ana,NSLabUser
-run-w12,2026-12-08 18:11:55Z,4887,NSLAB\hd-ana,CN=hd-ana,NSLabUser
+run,2026-12-08 18:11:55Z,4886,NSLAB\hd-ana,CN=hd-ana,NSLabUser
+run,2026-12-08 18:11:55Z,4887,NSLAB\hd-ana,CN=hd-ana,NSLabUser
 sample,2026-11-30 22:14:05Z,4887,NSLAB\jlee,CN=Administrator,VPNUserCustom
 sample,2026-11-30 22:20:41Z,4887,NSLAB\mtorres,CN=mtorres,User
 sample,2026-12-01 09:02:13Z,4887,NSLAB\svc-enroll,CN=mtorres,SmartcardOnBehalf
@@ -733,8 +733,8 @@ python3 namecheck.py
 Expected result:
 
 ```text
-ok          run-w12 2026-12-08 18:11:55Z 4886 NSLAB\hd-ana asked for CN=hd-ana (NSLabUser)
-ok          run-w12 2026-12-08 18:11:55Z 4887 NSLAB\hd-ana asked for CN=hd-ana (NSLabUser)
+ok          run     2026-12-08 18:11:55Z 4886 NSLAB\hd-ana asked for CN=hd-ana (NSLabUser)
+ok          run     2026-12-08 18:11:55Z 4887 NSLAB\hd-ana asked for CN=hd-ana (NSLabUser)
 LOOK CLOSER sample  2026-11-30 22:14:05Z 4887 NSLAB\jlee asked for CN=Administrator (VPNUserCustom): may the template issue for others?
 ok          sample  2026-11-30 22:20:41Z 4887 NSLAB\mtorres asked for CN=mtorres (User)
 LOOK CLOSER sample  2026-12-01 09:02:13Z 4887 NSLAB\svc-enroll asked for CN=mtorres (SmartcardOnBehalf): may the template issue for others?
@@ -751,7 +751,13 @@ Purpose: see the same results on your own lab (optional).
 
 Do: from powered-off snapshots of the domain controller, the member server and the workstation, run the setup blocks and the worked examples in order, the workstation blocks signed in as `hd-ana`. Restore all three snapshots when you finish: the CA role, the template and the revoked certificate all go with them.
 
-Success check: the shape matches the run: `NSLabUser` the only `FINDING`, `hd-ana` sees all four parts, her request shows as 4886, 4898 and 4887, the fix closes the template, her certificate is still held until the CA database search revokes it, the first check still passes, and a new process after the cached lists are deleted says `Revoked`, and 5136 records each change to the template's attributes. Serials, OIDs and times will differ.
+Success check: the shape matches the run. Serials, OIDs and times will differ.
+
+- `NSLabUser` is the only `FINDING`, and `hd-ana` sees all four parts.
+- Her request shows as 4886, 4898 and 4887.
+- The fix closes the template, but her certificate is still held until the CA database search revokes it.
+- The first check still passes; a new process after the cached lists are deleted says `Revoked`.
+- 5136 records each change to the template's attributes.
 
 ## Summary
 

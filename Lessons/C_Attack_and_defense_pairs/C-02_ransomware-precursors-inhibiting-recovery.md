@@ -39,7 +39,7 @@ Northstar's file server and a few workstations keep volume shadow copies so staf
 
 [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5) defined a volume shadow copy: a point-in-time snapshot Windows keeps for restoring earlier versions of files. This lesson uses two T1490 atomic tests:
 
-- **Test 1, "Windows - Delete Volume Shadow Copies":** runs `vssadmin.exe delete shadows /all /quiet` from a command prompt. `elevation_required: true`. Its prerequisite is that a shadow copy exists, and its way of making one is `vssadmin.exe create shadow /for=c:`, which the test's own description says "only works on Windows Server or Windows 8".
+- **Test 1, "Windows - Delete Volume Shadow Copies":** runs `vssadmin.exe delete shadows /all /quiet` from a command prompt. Its definition sets `elevation_required: true`. Its prerequisite is that a shadow copy exists, and its way of making one is `vssadmin.exe create shadow /for=c:`, which the test's own description says "only works on Windows Server or Windows 8".
 - **Test 4, "Windows - Disable Windows Recovery Console Repair":** runs `bcdedit.exe /set {default} bootstatuspolicy ignoreallfailures` and `bcdedit.exe /set {default} recoveryenabled no`, also elevated, with a cleanup that sets them back to `DisplayAllFailures` and `yes`.
 
 Both tests need administrator rights, and that's the point of the pair: the first half shows what an attacker with admin rights does; the second half shows what happens without them. Microsoft's BCDEdit page says modifying boot configuration data requires administrative privileges.
@@ -195,7 +195,7 @@ Exit code: 1
 Done executing test: T1490-4 Windows - Disable Windows Recovery Console Repair
 ```
 
-Both failed. Back in the administrator window, the evidence that the control held and that the detection still works:
+Both failed. Back in the administrator window, check that the control held and that the detection still works:
 
 **Windows PowerShell**
 
@@ -253,7 +253,7 @@ And least privilege only works while the attacker doesn't have an administrator 
 
 ## Try it
 
-This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in WSL with `jq` (from [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5)) in `~/mClab/recovery`. Part 3 is optional and needs a Windows lab VM.
+This exercise takes about 40 minutes. Parts 1 and 2 run in WSL as your ordinary user, in the folder `~/mClab/recovery`, and use `jq` (from [Malware types](../12_Threats_attacks_and_threat_modeling/12-05_malware-types.md) (Lesson 12.5)). Part 3 is optional and needs a Windows lab VM.
 
 **Part 1: Run RULE3 on the lab's events**
 

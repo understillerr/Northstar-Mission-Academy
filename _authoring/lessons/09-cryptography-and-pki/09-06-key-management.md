@@ -19,7 +19,7 @@ verified: 2026-10-30
 
 Every lesson in this module has rested on one assumption: that the private keys and passphrases stay secret. AES is unbreakable in practice, a signature is unforgeable, TLS is safe, all of it only as long as the key is. Cryptography moves the problem from "protect the data" to "protect the key", and that last problem is where most real failures happen.
 
-They happen in dull ways. A private key committed to a Git repository. An API token pasted into a config file that ships to a hundred machines. A signing key that one engineer generated on their laptop three years ago and nobody can rotate because nobody knows where the only copy is. The 2016 Uber breach you saw in Module 8 was exactly this: a cloud access key stored in a private code repository, which intruders reached by logging in with passwords leaked in other breaches. No algorithm was broken; a key was mismanaged.
+They happen in dull ways: a private key committed to a Git repository, an API token pasted into a config file that ships to a hundred machines, or a signing key that one engineer generated on their laptop three years ago and nobody can rotate because nobody knows where the only copy is. The 2016 Uber breach you saw in Module 8 was exactly this: a cloud access key stored in a private code repository, which intruders reached by logging in with passwords leaked in other breaches. No algorithm was broken; a key was mismanaged.
 
 This lesson is about the life of a key or secret: making it, storing it, limiting who can reach it, rotating it, and destroying it. It covers how to store secrets on a single machine, and the systems organizations use to manage secrets at scale. Keys are the crown jewels of a cryptographic system, and managing them is a security discipline in its own right.
 
@@ -27,7 +27,7 @@ This lesson is about the life of a key or secret: making it, storing it, limitin
 
 This lesson builds on these:
 
-- A Linux terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. Every block here runs as an ordinary user, with no root and no network. The outputs shown here were captured in WSL2 Ubuntu 24.04 (OpenSSL 3.0.13, GnuPG 2.4.4) in November 2026, and the email concept's in December 2026.
+- A Linux terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest. Every block here runs as an ordinary user, with no root and no network. The outputs shown here were captured in WSL2 Ubuntu 24.04 (OpenSSL 3.0.13, GnuPG 2.4.4) in November 2026, and those in the email concept in December 2026.
 - A secret is any value that grants access (a password, API token or private key), from [Writing reliable tools](lesson:reliable-tools), and rotating a secret means revoking the exposed one and issuing a new one, from [Git fundamentals](lesson:git).
 - Private keys stay on their owner's machine and a passphrase encrypts a private key file, from [Remote access: SSH and RDP](lesson:ssh-and-rdp).
 - Secrets belong in environment variables or files, never in code or on the command line where the process list exposes them, from [Writing reliable tools](lesson:reliable-tools).
@@ -138,7 +138,7 @@ OpenSSL's first line says it could not read the key from `enc.key`. The lines af
 
 ### Check your understanding
 
-1. At which lifecycle stage do most key leaks happen, and give two concrete examples.
+1. At which lifecycle stage do most key leaks happen? Give two concrete examples.
 2. Why generate a key on the machine where it will be used, rather than creating it centrally and copying it out?
 3. An analyst has protected a signing key with strict file permissions. Why is an encrypting passphrase still worth adding?
 
@@ -213,7 +213,9 @@ API_TOKEN=ns-demo-token-not-a-secret
 
 `--decrypt` writes the recovered plaintext to standard output, your screen, unless you add `-o`; `--quiet` hides `gpg`'s informational lines. `ls` shows the two key files and `secrets.env.gpg`, with no plaintext beside them. One honest limit: `rm` removes the file's name, not its contents. On any disk the old blocks linger until something reuses them, and an overwriting tool such as `shred` can't promise to fix that: its manual warns that it assumes the file system overwrites data in place, which journaling file systems in some modes and SSDs don't guarantee, and that backups may still hold copies. The plaintext also reached the disk the moment `printf` wrote it. That's one more reason to keep plaintext secrets off disk in the first place.
 
-(The passphrase is on the command line only for this lab; normally `gpg` prompts for it, keeping it out of the process list and shell history, the leak you saw in [Writing reliable tools](lesson:reliable-tools). When you type the passphrase at that prompt, `gpg-agent`, the background helper that handles passphrases for `gpg`, caches it, by default for 10 minutes (600 seconds) after its last use, so decrypting soon after may not ask again. That's convenience, not a sign the file is unprotected; `--no-symkey-cache` turns this cache off.) This is defense in depth on one host: the secrets live encrypted, and the passphrase that unlocks them is never written beside them. It doesn't scale to many machines and many secrets, though. That's what the next concept is for.
+The passphrase is on the command line only for this lab. Normally `gpg` prompts for it, which keeps it out of the process list and shell history, the leak you saw in [Writing reliable tools](lesson:reliable-tools). When you type the passphrase at that prompt, `gpg-agent`, the background helper that handles passphrases for `gpg`, caches it, by default for 10 minutes (600 seconds) after its last use, so decrypting soon after may not ask again. That's convenience, not a sign the file is unprotected; `--no-symkey-cache` turns this cache off.
+
+This is defense in depth on one host: the secrets live encrypted, and the passphrase that unlocks them is never written beside them. It doesn't scale to many machines and many secrets, though. That's what the next concept is for.
 
 ### Check your understanding
 
@@ -239,7 +241,7 @@ A **secret manager** (or vault) is a service that stores secrets centrally and h
 
 A secret manager is not magic. It becomes the single most valuable target in the environment, so it has to be hardened, highly available, and carefully access-controlled, and the credential a service uses to authenticate to the vault is itself a secret that has to start somewhere (the "secret zero" problem, usually solved by a short-lived identity the platform provides). But it replaces dozens of unmanaged secrets in files with one managed, audited, rotatable system.
 
-This lesson doesn't run a vault (the tools aren't in the lab, and a real deployment is a project in itself), so this concept is described rather than demonstrated. The ideas, least privilege, audit, rotation, short-lived credentials, are what to carry forward; you'll meet concrete cloud versions in the cloud module.
+This lesson doesn't run a vault (the tools aren't in the lab, and a real deployment is a project in itself), so this concept is described rather than demonstrated. The ideas to carry forward are least privilege, audit, rotation and short-lived credentials; you'll meet concrete cloud versions in the cloud module.
 
 ### Worked example: a database password before and after a vault
 
@@ -560,7 +562,7 @@ Then write one sentence on why the loose mode is dangerous.
 
 Expected: a four-digit umask such as `0022` or `0002`, then four mode lines: `-rw-------` for the new key, `-rw-r--r--` after `chmod 644`, still `-rw-r--r--` after the second `genpkey` (a new key, but the old loose permissions), and `-rw-------` after `chmod 600`.
 
-If it differs: if the first mode line isn't `-rw-------`, run `openssl version` and check you're on OpenSSL 3.x. If the third mode line shows `-rw-------`, your OpenSSL resets the mode of an existing file; the habit is the same either way: check with `stat` after writing any key.
+If it differs: if the first mode line isn't `-rw-------`, run `openssl version` and check you're on OpenSSL 3.x. If the third mode line shows `-rw-------`, your OpenSSL resets the mode of an existing file. The habit is the same either way: check with `stat` after writing any key.
 
 **Part 2: A passphrase-protected key, wrong and right**
 

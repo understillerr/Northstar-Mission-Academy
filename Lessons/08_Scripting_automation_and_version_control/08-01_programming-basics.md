@@ -14,7 +14,7 @@ MITRE's detection strategy for this technique looks for "repeated failed SSH log
 
 This lesson builds on no earlier lessons in Module 8, and it assumes you have never written a program.
 
-- If you did Module 3, [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) taught you to read scripts: find the entry point, the inputs, the outputs and the line that decides, then change one value and predict. You've been reading Python since Module 4. This lesson starts writing it, and explains properly the pieces that lesson only taught you to recognize: types, loops, functions, classes and files.
+- If you did Module 3, [Reading Python and Bash scripts](../03_Linux_fundamentals/03-09_reading-python-and-bash-scripts.md) (Lesson 3.9) taught you to read scripts: find the entry point, the inputs, the outputs and the line that decides, then change one value and predict. You've been reading Python since Module 4. This lesson starts writing it, and properly explains the pieces that lesson only taught you to recognize: types, loops, functions, classes and files.
 - A terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest from [Building a safe practice lab](../01_Security_orientation/01-07_practice-lab.md) (Lesson 1.7). Every block runs as an ordinary user; nothing needs root or an install. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
 - The skills from [The shell and the filesystem](../03_Linux_fundamentals/03-01_linux-shell.md) (Lesson 3.1): moving between folders, creating files and running commands.
 - Python 3, which Ubuntu already includes. Check with `python3 --version`.
@@ -187,7 +187,7 @@ Walk through it:
 
 1. `def source_of(line):` defines the function. Nothing runs yet; Python just remembers it. The line in triple quotes is a docstring, a description for people reading the code.
 2. Inside, `line.split()` turns the line into words. `not in` is the opposite of `in`, so if `"from"` isn't one of them, the function returns `None` straight away. Otherwise `words.index("from")` finds its position, counting from 0, and `words[position + 1]` picks the word one place after it, which is the address. Square brackets with a number pick one item of a list by its position; the next section covers lists.
-3. `lines` holds four strings in square brackets (a list, covered next section).
+3. `lines` holds four strings in square brackets (a list, covered in the next section).
 4. The `for` loop runs its indented block four times, once per line. Each time, the `if`/`elif`/`else` picks exactly one branch.
 5. The third line is a "Server listening" message with no `from` in it, so `source_of` returns `None`, and the program says so instead of crashing.
 6. `failures` started at 0 and went up by one in each failure branch, so it ends at 2.
@@ -469,7 +469,7 @@ tool.py is running
 tool.py is running
 ```
 
-The planted file ran, with your permissions, just because `tool.py` sat next to it. `python3 -I` runs in isolated mode, which leaves the script's folder out of the search path, so the real `json` loaded. Isolated mode also ignores environment variables whose names start with `PYTHON`, such as `PYTHONPATH`, and the packages installed for your user only. (Python 3.11 added `-P`, which drops only the script's folder.) Two habits follow: never name your own files after real modules (`json.py`, `random.py`, `csv.py`), and be careful running Python scripts from folders other people can write to.
+The planted file ran, with your permissions, just because `tool.py` sat next to it. `python3 -I` runs in isolated mode, which leaves the script's folder out of the search path, so the real `json` loaded. It also ignores environment variables whose names start with `PYTHON`, such as `PYTHONPATH`, and packages installed only for your user. (Python 3.11 added `-P`, which drops only the script's folder.) Two habits follow: never name your own files after real modules (`json.py`, `random.py`, `csv.py`), and be careful running Python scripts from folders other people can write to.
 
 ### Classes
 
@@ -603,7 +603,7 @@ This parser trusts the log's format. A line with `from` as its last word would m
 
 ## Common mistakes
 
-**Treating numbers from a file as numbers.** Everything read from a log is a string, so `"51122" + "1"` gives `511221` and `"9" > "10"` is true, because strings compare character by character. Convert with `int()` before doing arithmetic or comparing sizes. `int()` only accepts text that is a whole number: `int("port")` stops with a `ValueError`, so convert only the piece you know is a number.
+**Forgetting that numbers from a file are text.** Everything read from a log is a string, so `"51122" + "1"` gives `511221` and `"9" > "10"` is true, because strings compare character by character. Convert with `int()` before doing arithmetic or comparing sizes. `int()` only accepts text that is a whole number: `int("port")` stops with a `ValueError`, so convert only the piece you know is a number.
 
 **Getting indentation wrong.** A line indented one level less than you meant runs once, after the loop, instead of on every pass. If a count is suspiciously small (often exactly 1), check which block each line belongs to.
 

@@ -538,7 +538,7 @@ The chain stopped at step 1. The model writes what such an attempt looks like to
 
 ### Check your understanding
 
-4. After the response, the attack on December 9 still made a hiding rule and read 37 messages. Which control stopped neither, and which one stopped the next attack at step 1?
+4. After the response, the attack on December 9 still made a hiding rule and read 37 messages. Which controls stopped neither the rule nor the reading, and which one stopped the next attack at step 1?
 5. Why does the response revoke sessions after the password reset instead of relying on the reset alone?
 6. On December 9 the consent alert was gone. Why, and would it be gone in a real tenant that had set user consent to verified publishers after the first attack but not removed the grant?
 
@@ -888,7 +888,7 @@ Success check: your query filters on `RequestMethod == "POST"` and a path that e
 
 ## Sources and further reading
 
-Sources and facts checked as of December 12, 2026, read in a browser on the author's PC; the sources for the Graph activity log section were read on December 19, 2026. Every block above ran in WSL2 Ubuntu 24.04 as an ordinary user, in a fresh home folder, and every output is copied from that run. The records are made up; their field names and values come from the pages below.
+Sources and facts checked as of December 12, 2026, read in a browser on the course's test PC; the sources for the Graph activity log section were read on December 19, 2026. Every block above ran in WSL2 Ubuntu 24.04 as an ordinary user, in a fresh home folder, and every output is copied from that run. The records are made up; their field names and values come from the pages below.
 
 - Microsoft Learn, [SigninLogs table reference](https://learn.microsoft.com/en-us/azure/azure-monitor/reference/tables/signinlogs): `ResultType`, `IsInteractive` and what interactive and non-interactive mean, `ConditionalAccessStatus`, `AuthenticationRequirement` and `SessionId`.
 - Microsoft Learn, [Microsoft Entra audit log activity reference](https://learn.microsoft.com/en-us/entra/identity/monitoring-health/reference-audit-activities): "Consent to application", "Add delegated permission grant", "Reset password" and the Conditional Access policy activities.

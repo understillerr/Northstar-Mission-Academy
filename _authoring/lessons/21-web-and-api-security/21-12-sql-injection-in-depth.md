@@ -527,7 +527,7 @@ python3 catlog.py found-catalog.log /api/profile; python3 catlog.py found-catalo
 
 Both catalogs saved the team name without complaint, and saving it harmed nothing: the bound `INSERT` stored the text as text. On the found catalog, Jordan's report then returned the users table. Maya's report was normal. On the fixed catalog, Jordan's report is empty, because nobody owns a dataset under that team name.
 
-Look at the log. The request that returned every token is `{"user": "jlee"}`: nothing in it looks like an attack. The payload is in the profile line, which may be weeks older. It arrived in a request body, and a web server's access log records the request line, not the body: this catalog's own log kept it only because the catalog was written to. To investigate a second-order attack you need the stored value and the time it was written, not only the request that set it off.
+Look at the log. The request that returned every token is `{"user": "jlee"}`: nothing in it looks like an attack. The payload is in the profile line, which may be weeks older. It arrived in a request body, and a web server's access log records the request line, not the body: this catalog's own log kept it only because the catalog was written to log request bodies. To investigate a second-order attack you need the stored value and the time it was written, not only the request that set it off.
 
 ### Fixing all of it
 
@@ -683,7 +683,7 @@ Three got through. The lone quote is too little to block, and it still returned 
 
 ## Try it
 
-This exercise takes about 30 minutes. Stand in `~/m21lab/sqli` for every part. All parts need `catalog_app.py`, `lab.sh` and `catlog.py` from the first worked example. If `ls catalog_app.py lab.sh catlog.py` reports `No such file or directory`, rerun that block. Nothing here needs sudo or the network. If a block prints `port 21021 not ready` (or another port), or a catalog reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f catalog_app.py` and run the block again.
+This exercise takes about 30 minutes. Work in `~/m21lab/sqli` for every part. All parts need `catalog_app.py`, `lab.sh` and `catlog.py` from the first worked example. If `ls catalog_app.py lab.sh catlog.py` reports `No such file or directory`, rerun that block. Nothing here needs sudo or the network. If a block prints `port 21021 not ready` (or another port), or a catalog reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f catalog_app.py` and run the block again.
 
 **Part 1: The nets without the fix**
 

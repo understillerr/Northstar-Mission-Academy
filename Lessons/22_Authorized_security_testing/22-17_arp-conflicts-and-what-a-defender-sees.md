@@ -56,7 +56,7 @@ The first block takes a list of what the lab will add (network namespaces, and a
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab terminal and stand in it
+# Make this lesson's folder in your lab terminal and work in it
 mkdir -p ~/m22lab/arp && cd ~/m22lab/arp
 # Record what this lab will add, before it adds anything: network namespaces and any arpwatch or tcpdump running
 { ip netns list; pgrep -a arpwatch; pgrep -a tcpdump; } > before.txt 2>/dev/null
@@ -106,7 +106,7 @@ The next block starts both watchers on the workstation's card, `c0`, in the back
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/arp
 # arpwatch needs its database file to exist, empty, before its first run
 : > arp.dat
@@ -167,7 +167,7 @@ The gateway's card changes MAC from `02:00:00:00:40:01` to `02:00:00:00:40:02`, 
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/arp
 # Note how many lines arpwatch has written, to show only the new ones later
 n=$(wc -l < arpwatch.log)
@@ -203,7 +203,7 @@ Now the other machine adds 10.66.40.1 to its own card as a second address. Nothi
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/arp
 # Note how many lines arpwatch has written
 n=$(wc -l < arpwatch.log)
@@ -296,7 +296,7 @@ The block first undoes the last section: the other machine's owner removes the a
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/arp
 # The other machine's owner removes the address
 sudo ip -n m22-other addr del 10.66.40.1/24 dev o0
@@ -365,7 +365,7 @@ The last block stops arpwatch and both captures, prints the pairs arpwatch saved
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/arp
 # Stop every program still running in the four namespaces: arpwatch and tcpdump
 for n in m22-sw m22-client m22-gw m22-other; do sudo ip netns pids $n | xargs -r sudo kill; done
@@ -419,7 +419,7 @@ Do: the block reads `arp.pcap` from the lesson and lists every address-to-MAC pa
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/arp
 # Every address-to-MAC claim in the capture, from each message's sender: "tell IP" in a request, "IP is-at MAC" in a reply
 tcpdump -nn -e -t -r arp.pcap 2>/dev/null | awk '/Request who-has/ {for (i = 1; i <= NF; i++) if ($i == "tell") print $(i+1), $1} /Reply/ {for (i = 1; i <= NF; i++) if ($i == "is-at") print $(i-1), $(i+1)}' | tr -d ',' | sort -u > claims.txt

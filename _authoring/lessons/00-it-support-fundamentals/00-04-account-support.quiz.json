@@ -52,7 +52,7 @@
       },
       {
         "type": "fill",
-        "prompt": "What is a one-time password the user must replace at first sign-in called?",
+        "prompt": "What do you call a one-time password that the user must replace at first sign-in?",
         "accepted": [
           "temporary password",
           "a temporary password"
@@ -63,7 +63,7 @@
     "Access requests: approval, least privilege and end dates": [
       {
         "type": "choice",
-        "prompt": "Who decides whether Sam gets the Finance folder at Northstar?",
+        "prompt": "At Northstar, who decides whether Sam gets access to the Finance folder?",
         "options": [
           "The help desk technician on shift",
           "Sam, since Sam works in Finance",
@@ -87,7 +87,7 @@
       },
       {
         "type": "choice",
-        "prompt": "In the lab, an end date of 2027-03-31 took effect when?",
+        "prompt": "In the lab, when did an end date of 2027-03-31 take effect?",
         "options": [
           "At the end of March 31",
           "At noon on March 31",

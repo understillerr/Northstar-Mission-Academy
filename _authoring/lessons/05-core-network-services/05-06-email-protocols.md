@@ -113,7 +113,7 @@ A relay should only carry mail for its own users or for its own domains. An **op
 
 You'll build a small lab and act as a mail client yourself. The lab has four virtual hosts: the workstation `ws` (10.20.30.70), Northstar's DNS server `ns1` (10.20.30.65), a router, and a test mail server `mail` (10.20.40.25).
 
-The mail server is the debugging server from the `aiosmtpd` package: it accepts any message and prints it instead of delivering it. It's a test tool, not a real mail server. Python's old built-in `smtpd`, which earlier versions of this lab used, was removed in Python 3.12 (PEP 594), the version the course platform runs. Install aiosmtpd first if you haven't (see Before you start); without it, steps 1 and 2 still work but steps 3 to 6 don't.
+The mail server is the debugging server from the `aiosmtpd` package: it accepts any message and prints it instead of delivering it. It's a test tool, not a real mail server. Python's old built-in `smtpd` was removed in Python 3.12 (PEP 594), the version Ubuntu 24.04 uses. Install aiosmtpd first if you haven't (see Before you start); without it, steps 1 and 2 still work but steps 3 to 6 don't.
 
 **Step 1: build the lab.** This block makes the lesson folder and creates two files: `dnsd.py`, the teaching DNS server from [DNS](lesson:dns), unchanged, which answers only for the names in its zone file and must never run outside a lab; and `email-zone.json`, a zone with an MX record for `lab.test`. Both are written with here-documents, as in [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts):
 

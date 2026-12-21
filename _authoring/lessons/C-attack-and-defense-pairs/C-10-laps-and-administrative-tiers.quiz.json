@@ -126,7 +126,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Why did the run sign in to the workstation as its built-in Administrator in Part 2?",
+    "prompt": "Why did the run sign in to the workstation as its built-in Administrator in the second half of the lesson?",
     "options": [
      "It is the only account LAPS can create",
      "Domain accounts cannot read event logs",

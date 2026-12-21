@@ -24,7 +24,7 @@ This Mission uses the whole module. Reread these if anything below is unfamiliar
 - [Writing up your work](lesson:technical-writing): the evidence note and executive summaries.
 - Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3`, `jq` and `tsort` (part of coreutils, already installed on Ubuntu); nothing in the Mission itself needs `sudo`.
 
-If `jq --version` fails, install it once (it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats)). On Ubuntu 24.04, `jq --version` prints `jq-1.7` even though the package is 1.7.1; that's normal. If apt says it can't locate the package, run `sudo apt update` first. If you can't install anything, skip the `jq` commands: the RPO column of `score` gives the same ages as task 3, and `state/fixes.json` reads fine in a text editor. This install is the only step that needs `sudo`. It changes the system: run it only in WSL2 or the lab guest.
+If `jq --version` fails, install it once (it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats)). On Ubuntu 24.04, `jq --version` prints `jq-1.7` even though the package is 1.7.1; that's normal. If apt says it can't locate the package, run `sudo apt update` first. If you can't install anything, skip the `jq` commands: the RPO column of `score` gives the same ages as the command in task 3, and `state/fixes.json` reads fine in a text editor. This install is the only step that needs `sudo`. It changes the system: run it only in WSL2 or the lab guest.
 
 ```
 sudo apt install jq
@@ -42,7 +42,7 @@ A snapshot is optional: Mission 13 changes nothing outside `~/mission-13`, so de
 
 **Where the model is simpler than real life.** Four simplifications matter for security, so don't carry them into a real plan. First, the model assumes the newest protected copy is clean. An attacker who was inside for days before the ransomware ran may have planted malware in it, so a real recovery restores from the last copy you've confirmed is clean, which can be older; CISA's #StopRansomware Guide warns to find such malware before rebuilding from backups. Second, achieved RTO here counts only restore work. NIST defines RTO as the whole time a system can spend in the recovery phase, and real recovery also includes noticing the attack, deciding to recover and checking that restored systems are clean. Third, a restore test here belongs to the service, not to a copy; a real test proves only the copy you actually restored from. Fourth, a warm standby here is one the attacker can't reach. A standby joined to the same domain, or copying live changes from production, can be encrypted along with everything else.
 
-**Set up the scenario.** First make the folder and stand in it:
+**Set up the scenario.** First make the folder and work in it:
 
 **Linux**
 
@@ -422,7 +422,7 @@ Run every command below from `~/mission-13`; if you open a new terminal, run `cd
 - `recovery-plan.md`, written for Dana: she owns the risk, not the servers, so lead with what she has to decide.
 - One paragraph on the trap that nearly caught you, or that you think would catch most people, and how you spotted it.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-13` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-13` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](lesson:git) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 
@@ -480,4 +480,4 @@ When your own answer passes, read it back as Dana would. Can she see, without re
 
 ## If your computer can't run a VM
 
-On Windows, run it in the WSL2 Ubuntu 24.04 terminal from Module 1, which needs no VM; the commands above work there exactly as written. Everything in this Mission is plain Python 3, `jq` and `tsort`, with no root and no network. If you'd rather not use `tsort`, work out the restore order by hand from `deps.txt`: `check` accepts any order in which every service comes after what it depends on.
+On Windows, run the Mission in the WSL2 Ubuntu 24.04 terminal from Module 1, which needs no VM; the commands above work there exactly as written. Everything in this Mission is plain Python 3, `jq` and `tsort`, with no root and no network. If you'd rather not use `tsort`, work out the restore order by hand from `deps.txt`: `check` accepts any order in which every service comes after what it depends on.

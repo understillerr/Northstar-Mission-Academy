@@ -19,7 +19,7 @@ This lesson builds on these:
 - Jump hosts, from [Remote access: SSH and RDP](../05_Core_network_services/05-04_ssh-and-rdp.md) (Lesson 5.4), and remote-access VPNs and VPN gateways, from [VPNs and tunnels](../06_Network_defenses/06-03_vpns.md) (Lesson 6.3).
 - Control plane and data plane, from [Routing and translation](../04_How_data_moves/04-05_routing-and-nat.md) (Lesson 4.5).
 - Identity providers and SSO, from [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5); phishing-resistant MFA, from [Passwords, MFA and passkeys](../10_Identity_and_access/10-02_authentication.md) (Lesson 10.2); conditional access and just-in-time access, from [Privileged and conditional access](../10_Identity_and_access/10-07_privileged-access.md) (Lesson 10.7); and privileged access workstations (PAWs) and the administrative tier model, from [Service accounts and administrative tiers](../11_Enterprise_directories/11-04_service-accounts.md) (Lesson 11.4).
-- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The zone lab runs without `sudo` in WSL2 (the worked example shows how, and what to do on the Ubuntu 24.04 desktop lab guest, which blocks it by default) and uses `ip`, `nc` and `python3`, which it already has. Try it uses `jq`; a fresh WSL2 Ubuntu may not have it, so if `jq --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). The outputs shown here were captured in WSL2 Ubuntu 24.04 (iproute2, OpenBSD netcat, Python 3.12.3) in November 2026.
+- A terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The zone lab runs without `sudo` in WSL2 and uses `ip`, `nc` and `python3`, which WSL2 Ubuntu already has. The Ubuntu 24.04 desktop lab guest blocks the lab by default; the worked example shows what to do there. Try it uses `jq`; a fresh WSL2 Ubuntu may not have it, so if `jq --version` says the command isn't found, install it once with the command below (this one step needs `sudo`). The outputs shown here were captured in WSL2 Ubuntu 24.04 (iproute2, OpenBSD netcat, Python 3.12.3) in November 2026.
 - nftables (`nft`), for the zone policy the lab loads on its router. WSL2 Ubuntu 24.04 doesn't ship it, so install it once with the second command below (this also needs `sudo`). It adds three packages, enables nothing at boot, and the labs load rules only inside private namespaces, never on the real host.
 
 This changes your system (it installs a package): run it in WSL2 or the lab guest only.
@@ -79,7 +79,7 @@ The management plane is the most valuable target on any network, for the reason 
 3. Only the jump host can reach the servers' management ports. Sessions through it are logged or recorded.
 4. Nothing in the server zone can connect back into the management zone.
 
-**Out-of-band management** goes one step further: management traffic travels over a separate network (separate switches, cabling or even a cellular link) instead of sharing the network it manages. NSA's 2020 guidance on out-of-band network management says this isolation stops compromised user devices or malicious network traffic from affecting network operations. It describes two ways to build it: a physically separate management network, with a dedicated interface on every device (the most secure), or virtual separation that shares the operational network's physical links (less secure). It also keeps working when the production network is broken, which matters in [Availability and graceful degradation](13-04_availability.md) (Lesson 13.4). Many organizations can't afford fully separate hardware for everything; a dedicated management zone with its own firewall rules, like Northstar's, is the common middle ground ("in-band, but segmented"). It shares the production switches and links, so it's closer to NSA's weaker, virtual form than to a physically separate network.
+**Out-of-band management** goes one step further: management traffic travels over a separate network (separate switches, cabling or even a cellular link) instead of sharing the network it manages. NSA's 2020 guidance on out-of-band network management says this isolation stops compromised user devices or malicious network traffic from affecting network operations. It describes two ways to build it: a physically separate management network, with a dedicated interface on every device (the most secure), or virtual separation that shares the operational network's physical links (less secure). A physically separate network also keeps working when the production network is broken, which matters in [Availability and graceful degradation](13-04_availability.md) (Lesson 13.4). Many organizations can't afford fully separate hardware for everything; a dedicated management zone with its own firewall rules, like Northstar's, is the common middle ground ("in-band, but segmented"). It shares the production switches and links, so it's closer to NSA's weaker, virtual form than to a physically separate network.
 
 ### Worked example: building and proving the zones
 
@@ -207,15 +207,6 @@ Read each line left to right: the verdict, source host, destination, port, what 
 
 Now the zone policy for the router. It drops forwarded traffic by default, allows replies, and opens exactly three things, each with a comment that says why.
 
-You met tables, base chains, policies and counters in [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1). Here's how this file uses them.
-
-- `table inet zones` makes a table in the `inet` family, which handles IPv4 and IPv6 together.
-- `type filter hook forward priority filter` makes the chain a base chain on the forward hook: it sees packets the router passes from one link to another, not packets addressed to the router itself.
-- `policy drop` drops anything no rule accepts.
-- `ct state established,related accept` uses connection tracking: once a connection's first packet is accepted, its replies and later packets are established, and related covers packets tied to it, such as ICMP error messages. So only the first packet of each new connection reaches the rules below.
-- `counter` counts the packets and bytes a rule matches; the last line has only a counter, so it counts what's about to fall through to the drop policy.
-- In `with-policy.sh`, `|| exit 1` stops the helper if `nft` can't load the file, so a typo can't leave you testing an open router.
-
 Expect the run to pause for about ten seconds: each of the five denied probes waits the full two seconds.
 
 Loading it needs the `nft` command you installed in Before you start; inside the lab, the router's namespace root can load it, and it disappears with the lab. This block creates the policy and a helper, `with-policy.sh`, that loads a policy on the router, runs the matrix and lists the rule counters, then runs the helper inside the lab:
@@ -275,6 +266,15 @@ table inet zones {
 }
 ```
 
+You met tables, base chains, policies and counters in [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1). Here's how this file uses them.
+
+- `table inet zones` makes a table in the `inet` family, which handles IPv4 and IPv6 together.
+- `type filter hook forward priority filter` makes the chain a base chain on the forward hook: it sees packets the router passes from one link to another, not packets addressed to the router itself.
+- `policy drop` drops anything no rule accepts.
+- `ct state established,related accept` uses connection tracking: once a connection's first packet is accepted, its replies and later packets are established, and related covers packets tied to it, such as ICMP error messages. So only the first packet of each new connection reaches the rules below.
+- `counter` counts the packets and bytes a rule matches; the last line has only a counter, so it counts what's about to fall through to the drop policy.
+- In `with-policy.sh`, `|| exit 1` stops the helper if `nft` can't load the file, so a typo can't leave you testing an open router.
+
 All nine flows now match the design. The counters are the evidence: the portal rule counted the opening packets of the two allowed portal connections (one from outside, one from staff), each SSH rule counted the opening packet of its one allowed connection, and the catch-all counted the packets of the five denied connections, each sending its first packet and any retransmissions before `nc` gave up after two seconds. Every opening packet here is 60 bytes, so `packets 2 bytes 120` means two connections. The catch-all's 10 packets and 600 bytes fit five denied connections that each sent their opening packet twice: Linux resends an unanswered opening packet after about one second (the initial retransmission timeout in RFC 6298), and `nc` gave up at two seconds, before the next retry. (The catch-all count depends on timing; you may see a slightly different number.)
 
 Read the policy as an architect. The firewall rules are short because the zones did the work: "admins come from the admin zone, through the management zone" is two rules, not a rule per administrator per server. And the management path is one-way. A compromised portal server can't reach the jump host, so it can't attack the tool used to fix it.
@@ -312,7 +312,7 @@ An architect documents each kind of access as an access path: who, from where, o
 
 1. Sign in through the central IdP (no local accounts).
 2. From the internet, use phishing-resistant MFA.
-3. Administration only from a PAW.
+3. Administer only from a PAW.
 4. Administrators and vendors go through the jump host.
 5. An unmanaged device is allowed only for a vendor, through the jump host, with the session recorded.
 6. Vendor access is just-in-time, never standing.
@@ -413,7 +413,7 @@ The script is a teaching tool: real reviews pull these facts from the IdP's sign
 
 ## Try it
 
-This exercise takes about 45 minutes. Stand in `~/m13lab/trust-zones` for every part. Parts 1 to 4 use `mgmt-lab.sh`, `matrix.sh`, `flows.txt`, `zones.nft` and `with-policy.sh` from the first worked example; parts 5 and 6 use `paths.json` and `pathcheck.py` from the second. If `ls` doesn't list one of them, run the worked-example block that creates it again: those blocks only write files and run the lab, so rerunning them is safe. Each lab run builds the zones fresh and removes them when it ends, so there's nothing to rebuild or clean up between parts. On the Ubuntu 24.04 desktop lab guest, either lift the user-namespace restriction for the session as the first worked example shows (and set it back when you finish), or follow parts 1 to 4 with the captured outputs and the answers.
+This exercise takes about 45 minutes. Work in `~/m13lab/trust-zones` for every part. Parts 1 to 4 use `mgmt-lab.sh`, `matrix.sh`, `flows.txt`, `zones.nft` and `with-policy.sh` from the first worked example; parts 5 and 6 use `paths.json` and `pathcheck.py` from the second. If `ls` doesn't list one of them, run the worked-example block that creates it again: those blocks only write files and run the lab, so rerunning them is safe. Each lab run builds the zones fresh and removes them when it ends, so there's nothing to rebuild or clean up between parts. On the Ubuntu 24.04 desktop lab guest, either lift the user-namespace restriction for the session as the first worked example shows (and set it back when you finish), or follow parts 1 to 4 with the captured outputs and the answers.
 
 **Part 1: Check the baseline.**
 

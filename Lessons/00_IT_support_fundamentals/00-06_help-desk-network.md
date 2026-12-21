@@ -4,7 +4,7 @@ Module 0: IT support fundamentals · about 75 minutes · status: reviewed · fac
 
 ## Why this matters
 
-"The internet is down" is one of the least precise sentences a help desk hears. It can mean a cable fell out, the Wi-Fi is the wrong one, the PC has no address, the name of a server won't look up, one server is off, or the whole building's connection has failed. The fix for each is different, and so is who should get the ticket. A level 1 technician who can tell them apart in five minutes saves the network team hours, and spots the case that matters most: many people at once, which is an S1 for someone else, not a long call with one user.
+"The internet is down" is one of the least precise sentences a help desk hears. It can mean a cable fell out, the Wi-Fi is the wrong one, the PC has no address, the name of a server won't look up, one server is off, or the whole building's connection has failed. The fix for each is different, and so is who should get the ticket. A level 1 technician who can tell them apart in five minutes saves the network team hours, and spots the case that matters most: many people affected at once. That is an S1 ticket for level 2, not a long call with one user.
 
 CompTIA's A+ Core 1 exam (220-1201) puts network troubleshooting in its largest domain, Hardware and Network Troubleshooting, at 28 percent. Objective 5.5 lists the symptoms: intermittent wireless connectivity, slow network speeds, limited connectivity, jitter, poor Voice over IP quality, port flapping, high latency, external interference, authentication failures and intermittent internet connectivity. Objective 2.6 lists the addressing facts behind them: IPv4 private and public addresses, IPv6, Automatic Private IP Addressing (APIPA), static and dynamic addresses, subnet mask and gateway. The Core 2 exam (220-1202) objective 1.5 lists the Windows commands for the job: ipconfig, ping, netstat, nslookup, net use, tracert and pathping.
 
@@ -113,7 +113,7 @@ Tracing route to 192.168.56.10 over a maximum of 4 hops
 Trace complete.
 ```
 
-Replies with no loss mean the address layer works. One hop means the target is on the PC's own network. On an office network, ping the default gateway first (the router's address from ipconfig): if the gateway answers and an outside address doesn't, the problem is beyond the building, which is level 2 or the provider. A ping that times out doesn't prove the target is down, because many devices are set not to answer ping (*DHCP, ICMP and NTP* explains why ICMP is often filtered); that is why step 5 tests the service's own port. `pathping` combines both: Microsoft's reference says it sends 100 queries to each router on the path by default, which shows where packets are lost. Use it when the symptom is "slow" or "drops", A+ objective 5.5's latency and intermittent connectivity.
+Replies with no loss mean the address layer works. One hop means the target is on the PC's own network. On an office network, ping the default gateway first (the router's address from ipconfig): if the gateway answers and an outside address doesn't, the problem is beyond the building, which is level 2 or the provider. A ping that times out doesn't prove the target is down, because many devices are set not to answer ping (*DHCP, ICMP and NTP* explains why ICMP is often filtered); that is why step 5 tests the service's own port. `pathping` combines both: Microsoft's reference says it sends 100 queries to each router on the path by default, which shows where packets are lost. Use it when the symptom is "slow" or "drops". Those match the high latency and intermittent connectivity symptoms in A+ objective 5.5.
 
 ### Worked example: "Teams says offline, the drive is gone"
 
@@ -179,7 +179,7 @@ DNS request timed out.
 *** Request to UnKnown timed-out
 ```
 
-Address works, name doesn't, and the DNS server isn't answering: two problems at once. On the server, the technician checked: the DNS service was Running, and `hostname` printed **dc01**. NSLAB-DC01 was only the label on the virtual machine, the way an asset sticker or a nickname in a ticket can differ from the name the computer actually has. A few minutes later, with the server fully started and the right name:
+The address works, the name doesn't, and the DNS server isn't answering. That is two problems at once. On the server, the technician checked: the DNS service was Running, and `hostname` printed **dc01**. NSLAB-DC01 was only the label on the virtual machine, the way an asset sticker or a nickname in a ticket can differ from the name the computer actually has. A few minutes later, with the server fully started and the right name:
 
 **Windows PowerShell**
 
@@ -204,7 +204,7 @@ Name:    DC01.ad.lab.test
 Address:  192.168.56.10
 ```
 
-Two lessons for the help desk. First, get the real name: from the user's screen, the asset record or `hostname` on the target, not from a label. Second, read the answer lines, not the noise: in the lab, nslookup printed "Server: UnKnown" and a timeout before every answer, even when DNS worked, and the lab's DNS server had no reverse lookup zone for 192.168.56 in its zone list. The lines that matter are Name and Address at the end. The early timeouts in the first run fit a DNS server that had only just started: the domain controller had been up about eight minutes. The course didn't test that further.
+Two lessons for the help desk. First, get the real name: from the user's screen, the asset record or `hostname` on the target, not from a label. Second, read the answer lines, not the noise: in the lab, nslookup printed "Server: UnKnown" and a timeout before every answer, even when DNS worked. (The lab's DNS server had no reverse lookup zone for 192.168.56, the kind of zone that turns an address back into a name.) The lines that matter are Name and Address at the end. The early timeouts in the first run fit a DNS server that had only just started: the domain controller had been up about eight minutes. The course didn't test that further.
 
 ### Shares and mapped drives
 
@@ -235,7 +235,7 @@ The command completed successfully.
 Z: was deleted successfully.
 ```
 
-Used without parameters, Microsoft's page says, `net use` retrieves a list of network connections; in the lab the mapping's Status was OK. `netstat -an` lists connections with numeric addresses and ports; Microsoft's reference says `-a` shows active connections and listening ports, and `-n` shows addresses and ports as numbers. The ESTABLISHED lines to 192.168.56.10:445 are the PC's file-sharing connections to the server; port 445 is SMB, which *File sharing and directory protocols* teaches.
+Microsoft's page says that `net use` without parameters lists network connections; in the lab the mapping's Status was OK. `netstat -an` lists connections with numeric addresses and ports; Microsoft's reference says `-a` shows active connections and listening ports, and `-n` shows addresses and ports as numbers. The ESTABLISHED lines to 192.168.56.10:445 are the PC's file-sharing connections to the server; port 445 is SMB, which *File sharing and directory protocols* teaches.
 
 The error number tells you which layer failed. `net helpmsg` prints the text: 67 "The network name cannot be found." (the name, or the share name, is wrong or doesn't resolve), 1326 "The user name or password is incorrect." (the network worked; the credentials didn't), 1909 "The referenced account is currently locked out and may not be logged on to." (an account problem: [Accounts, passwords and access requests](00-04_account-support.md) (Lesson 0.4)).
 
@@ -263,7 +263,7 @@ RemotePort       : 3389
 TcpTestSucceeded : False
 ```
 
-Port 445 is open, so file sharing can work. Port 3389, Remote Desktop, isn't: on this server nothing accepts connections there, or a firewall blocks it. For the help desk, False on a port the user needs, with ping and DNS working, is a clear escalation: the server's service or firewall, which is level 2's.
+Port 445 is open, so file sharing can work. Port 3389, Remote Desktop, isn't: on this server nothing accepts connections there, or a firewall blocks it. For the help desk, False on a port the user needs, with ping and DNS working, is a clear escalation. The problem is the server's service or firewall, and that belongs to level 2.
 
 ### What level 1 fixes, and what it hands on
 
@@ -277,7 +277,7 @@ Northstar's split (made up for this course):
 | Wrong name in a shortcut or ticket | No DHCP answer (APIPA) on a staff network |
 | Restarting the PC's own network adapter | Jitter, high latency, port flapping, interference |
 
-Hand-ons carry the evidence: the ipconfig lines, the ping and Test-NetConnection results, the error numbers and the time. Level 2 should be able to start at the layer you stopped at.
+When you hand a ticket on, include the evidence: the ipconfig lines, the ping and Test-NetConnection results, the error numbers and the time. Level 2 should be able to start at the layer you stopped at.
 
 ### Check your understanding
 
@@ -287,7 +287,7 @@ Hand-ons carry the evidence: the ipconfig lines, the ping and Test-NetConnection
 
 ## Common mistakes
 
-**Fixing one user while the whole floor is down.** Ask the scope question first; many desks is an S1 for level 2, not a long call.
+**Fixing one user while the whole floor is down.** Ask the scope question first; a fault at a fault at many desks is an S1 for level 2, not a long call.
 
 **Trusting a label for a name.** In the lab, NSLAB-DC01 was a virtual machine's label; the server's name was dc01. Check the real name.
 

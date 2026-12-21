@@ -92,7 +92,7 @@ On Kali, open a terminal. The first block is the same shape as [Metasploit in th
 ```bash
 # Start PostgreSQL for Metasploit; Kali starts no services at boot
 sudo msfdb start
-# Make this lesson's folder on Kali and stand in it
+# Make this lesson's folder on Kali and work in it
 mkdir -p ~/m22lab/mtr && cd ~/m22lab/mtr
 # Write scope.txt: the written limits for this lab
 cat > scope.txt <<'EOF'
@@ -138,7 +138,7 @@ The second block starts a capture, opens the session, asks it three questions an
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # Find the name of Kali's card on nslab-target (the one with a 10.66.6 address)
 IF=$(ip -br addr | awk '$3 ~ /^10\.66\.6\./ {print $1}')
@@ -297,7 +297,7 @@ Still on Kali. The script opens a new session, sends nine Meterpreter commands a
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # Write work.rc: open a session, look around with Meterpreter commands, then ask the target what it can see
 cat > work.rc <<'RC'
@@ -455,7 +455,7 @@ Now the four shell commands, sent with `-c`. These are the defender's view from 
 
 ### The problem
 
-Asking a session one question at a time is slow and easy to get slightly different on each machine. A report needs the same facts gathered the same way from every target, saved where they can be found again, and tied to the engagement they came from.
+Asking a session one question at a time is slow, and the questions drift from one machine to the next. A report needs the same facts gathered the same way from every target, saved where they can be found again, and tied to the engagement they came from.
 
 ### Post modules
 
@@ -488,7 +488,7 @@ So the prefix alone is a finding. [Passwords, MFA and passkeys](lesson:authentic
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # Write post.rc: open a session, then run three post modules through it
 cat > post.rc <<'RC'
@@ -685,7 +685,7 @@ Do: hash one made-up password two ways with a fixed salt, and count the characte
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab guest and stand in it
+# Make this lesson's folder in your lab guest and work in it
 mkdir -p ~/m22lab/mtr && cd ~/m22lab/mtr
 # Make an md5crypt hash (-1) of a made-up password with a fixed salt
 openssl passwd -1 -salt NSLAB228 'correct-horse-battery'
@@ -748,7 +748,7 @@ Expected: six rows with facts and no row that says "unknown". The row about what
 
 1. **The underscore in `meterpreter_reverse_tcp`; `http` is how the program reaches the target.** A staged Meterpreter would be written with a slash. `http` means the target downloads it from a web server the console starts.
 2. **The target is the server, and it is root because the FTP service was.** Metasploit's documentation calls the end on the target the server whichever side opened the connection. A payload runs as the account of the service it came through.
-3. **From the download.** The target fetched the Meterpreter program from Kali's port 8080, and the response's own header gave its size as 1,188,612 bytes.
+3. **From the download.** The target fetched the Meterpreter program from Kali's port 8080, and that one download makes up most of the capture. (In the course's run, the response's own header gave its size as 1,188,612 bytes.)
 4. **Meterpreter itself made the first list and the target's `ps` made the second.** The first is a table with architecture and path columns that Meterpreter built. The second shows `/bin/sh -c` and `ps` as new processes under the payload's process.
 5. **That the copy on Kali is identical to the file on the target.** A recorded pair of matching hashes lets anyone confirm later that the evidence wasn't altered in transit or afterward.
 6. **That the extension is supported only by `windows/meterpreter*` payloads.** The techniques it carries are Windows techniques. A Linux defender should expect the account files to be read instead, and a Windows defender should expect the token and Mimikatz techniques the table lists.
@@ -760,7 +760,7 @@ Expected: six rows with facts and no row that says "unknown". The row about what
 
 1. The real run printed `$1$NSLAB228$` followed by 22 characters, a line beginning `$6$NSLAB228$`, and the numbers 22 and 86. **The first line has the target's format. The warning means that whoever holds those seven hashes can try guesses offline very quickly, so each of those passwords must be treated as known and changed.**
 2. **`cmd/unix/reverse_netcat` is not Meterpreter and downloads nothing: it is the plain reverse shell [Metasploit in the lab](lesson:metasploit-in-the-lab) ran. `cmd/linux/http/x86/meterpreter/reverse_tcp` is a fetch payload over HTTP whose Meterpreter part is staged, because of the slash. `cmd/linux/https/x86/meterpreter_reverse_tcp` is a fetch payload over HTTPS whose Meterpreter part is stageless, because of the underscore. The first brings the least: it is one command line and no program comes with it.**
-3. **For example: the Meterpreter program, fetched by the target's `curl` from Kali's port 8080 after the exploit delivered one command line, stored in `/` under a random name each time; it ran as root; the hostname file, the process list, the account files and the system facts `enum_system` lists were read; one file and fourteen loot records were copied to Kali, including seven password hashes, now in `~/.msf4/loot` and the `nslab` workspace until deleted; `/avFETUQPyd` and `/hSVdMDOdVFSS` were seen in `/` after two sessions, and the third session left one more; still required: remove those files, by hand in *Detecting and removing Meterpreter* or by restoring the snapshot, power the target off, restore its clean snapshot, and delete the loot and the workspace.**
+3. **For example: the Meterpreter program, fetched by the target's `curl` from Kali's port 8080 after the exploit delivered one command line, stored in `/` under a random name each time; it ran as root; the hostname file, the process list, the account files and the system facts `enum_system` lists were read; one file and fourteen loot records were copied to Kali, including seven password hashes, now in `~/.msf4/loot` and the `nslab` workspace until deleted; `/avFETUQPyd` and `/hSVdMDOdVFSS` were seen in `/` after two sessions, and the third session left one more; still required: remove those files (by hand in *Detecting and removing Meterpreter*, or by the snapshot restore), power the target off and restore its clean snapshot, and delete the loot and the workspace.**
 
 ## Sources and further reading
 

@@ -68,7 +68,7 @@ None of the three has a way to check who is answering. The first reply wins. A p
 
 The second half is the relay. The victim's computer signs in to the attacker with NTLM, and the attacker forwards each message to a real server, which lets the attacker in as the victim. [Kerberos and NTLM](lesson:kerberos) explained why signing stops this. In a signed SMB session every message carries a signature made with a key that comes out of the real authentication, and the attacker in the middle never learns that key, so they can't sign their own messages.
 
-Signing happens if either end requires it. Microsoft's table for SMB 2 and 3 has two settings that matter, `RequireSecuritySignature` on the client and on the server. The session is signed when either side has it set to 1, and unsigned only when both have 0. Windows 11 24H2 and Windows Server 2025 changed the defaults. Microsoft's SMB hardening page says that, starting with those versions, all outbound and inbound SMB connections must be signed by default, where before it was required only for the `SYSVOL` and `NETLOGON` shares and for clients of domain controllers. The detail matters: its signing-control page says Windows 11 24H2 Pro, Enterprise and Education require signing both ways, but Windows Server 2025 requires it on outbound connections only. A Server 2025 file server, by default, will accept an unsigned session from any client that doesn't insist.
+Signing happens if either end requires it. Microsoft's table for SMB 2 and 3 has two settings that matter, `RequireSecuritySignature` on the client and on the server. The session is signed when either side has it set to 1, and unsigned only when both have 0. Windows 11 24H2 and Windows Server 2025 changed the defaults. Microsoft's SMB hardening page says that, starting with those versions, all outbound and inbound SMB connections must be signed by default, where before it was required only for the `SYSVOL` and `NETLOGON` shares and for clients of domain controllers. The detail matters: Microsoft's page on controlling SMB signing says Windows 11 24H2 Pro, Enterprise and Education require signing both ways, but Windows Server 2025 requires it on outbound connections only. A Server 2025 file server, by default, will accept an unsigned session from any client that doesn't insist.
 
 ![Name fallback, then a relay: after DNS fails the victim asks the whole segment over LLMNR, mDNS and NBT-NS, a poisoner answers first, the victim offers an NTLM sign-in, and the attacker relays it to a real server. Turning fallback off stops the asking, and required SMB signing on either end stops the relay.](assets/c-09-fallback-relay.svg)
 
@@ -83,7 +83,7 @@ On the workstation:
 **Windows PowerShell**
 
 ```powershell
-# Make this lesson's folder in your profile and stand in it
+# Make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force -Path ~\c09lab | Out-Null; Set-Location ~\c09lab
 # Write fallback.ps1: it captures name-resolution fallback traffic at the network card and prints one count per protocol and sender
 @'
@@ -222,7 +222,7 @@ Turning mDNS off has a cost: devices that announce themselves with it, such as s
 
 ### The control, tested before it is applied
 
-A **test ring** is a first, small set of machines that gets a change before everyone else. Here it is one workstation. The GPO is linked at the top of the domain, but the right to apply it is taken away from Authenticated Users (they keep the right to read it, which every computer needs) and given to the workstation's computer account alone. This is security filtering, from [Group Policy](lesson:group-policy), and it lets the link exist while only the test ring obeys it.
+A **test ring** is a first, small set of machines that gets a change before everyone else. Here it is one workstation. Both machines are in the default Computers container, which can't have a GPO linked to it, so the GPO is linked at the top of the domain, but the right to apply it is taken away from Authenticated Users (they keep the right to read it, which every computer needs) and given to the workstation's computer account alone. This is security filtering, from [Group Policy](lesson:group-policy), and it lets the link exist while only the test ring obeys it.
 
 `Set-GPRegistryValue` writes the four values straight into the GPO. The fourth is a security option, so the Group Policy editor shows it under Administrative Templates as an "extra registry setting" rather than in its usual place; the computer reads the same value either way.
 
@@ -604,9 +604,9 @@ Purpose: reproduce the measurement, the test ring, the widening and the gap on y
 
 Do: take powered-off snapshots of the domain controller, the member server and the Windows 11 VM, start them, and run the lesson's blocks in order on the machine each names. Then restore all three snapshots.
 
-Expected: the same shape: fallback packets on all three protocols before the GPO and none, or a stray NetBIOS broadcast in the first seconds, after it, `Signed False` before the server requires signing and `True` after, and a NetBIOS listener on UDP 137 until the card setting removes it. Your counts may differ slightly with the IPv6 setup and timing, and your addresses and computer names will differ.
+Expected: the same shape: fallback packets on all three protocols before the GPO, and none after it (or one stray NetBIOS broadcast in the first seconds); `Signed False` before the server requires signing and `True` after, and a NetBIOS listener on UDP 137 until the card setting removes it. Your counts may differ slightly with the IPv6 setup and timing, and your addresses and computer names will differ.
 
-If it differs: if `pktmon` prints nothing, check you are in an elevated window. If the server's `RequireSecuritySignature` is already `True`, someone has set it before you; the test then shows `Signed True` both times. If `gpupdate` doesn't list the GPO in event 5312, check `Get-GPPermission` shows your workstation's account with `GpoApply`.
+If it differs: if `pktmon` prints nothing, check that you are in an elevated window. If the server's `RequireSecuritySignature` is already `True`, someone has set it before you; the test then shows `Signed True` both times. If `gpupdate` doesn't list the GPO in event 5312, check that `Get-GPPermission` shows your workstation's account with `GpoApply`.
 
 ## Summary
 

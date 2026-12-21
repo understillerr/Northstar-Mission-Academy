@@ -13,7 +13,7 @@ The flaws in this lesson share that shape. None of them injects code into the se
 - Recall origins, same-site versus same-origin, and the lab's headless Firefox from [The browser security model](21-01_browser-security.md) (Lesson 21.1): two ports on `127.0.0.1` are different origins but the same site.
 - Recall the anti-CSRF token and the `SameSite` cookie attribute from [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5).
 - Recall security headers, including `frame-ancestors`, and the ModSecurity firewall with the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1). Nothing new is installed. Check them with the fence below; if a command reports `not found` or `No module named`, run [The browser security model](21-01_browser-security.md) (Lesson 21.1)'s install fences first.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1). Nothing new is installed. Check them with the block below; if a command reports `not found` or `No module named`, run the install blocks in [The browser security model](21-01_browser-security.md) (Lesson 21.1) first.
 
 **Linux**
 
@@ -355,7 +355,7 @@ GET  /login?user=dana&next=%2F%2Flocalhost%3A21149% dana  302  site=none dest=do
 GET  /login?user=dana&next=%2F%5Clocalhost%3A21149% dana  302  site=none dest=document origin=-  redirect to /\localhost:21149/landing
 ```
 
-The check did one thing right: the full URL `http://localhost:21149/landing` was refused and replaced by `/home`. The two values that start with `/` went straight to the attacker's landing page, signed in and all, from a link that began with the portal's address. (`/datasets` doesn't exist in the lab portal; the point is only that it stayed on the portal.)
+The check did one thing right: the full URL `http://localhost:21149/landing` was refused and replaced by `/home`. The two values that start with `/` went straight to the attacker's landing page, with Dana still signed in, from a link that began with the portal's address. (`/datasets` doesn't exist in the lab portal; the point is only that it stayed on the portal.)
 
 The log is where a defender sees it. Every line records the `next` value and where the portal sent the user. A `next` that names a host, `//`, or a backslash is never legitimate here, and the portal's own log is the only place that request shows up before the user reaches the other site.
 
@@ -703,7 +703,7 @@ At level 2, rule 931130 blocked the one `next` value that holds a full URL to an
 
 ## Try it
 
-This exercise takes about 25 minutes. Stand in `~/m21lab/redirect` for every part; all parts need the files from the first worked example (`ls portal_app.py pages.py browse.py portlog.py lab.sh` must list all five; if not, rerun that block). Part 2 also needs `forgeries.log`, the copy the forgeries example saved. Nothing here needs sudo or the network. If a block prints `port 21143 not ready` (or another port), or a service reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f portal_app.py` and `pkill -f pages.py` and run the block again.
+This exercise takes about 25 minutes. Work in `~/m21lab/redirect` for every part; all parts need the files from the first worked example (`ls portal_app.py pages.py browse.py portlog.py lab.sh` must list all five; if not, rerun that block). Part 2 also needs `forgeries.log`, the copy the forgeries example saved. Nothing here needs sudo or the network. If a block prints `port 21143 not ready` (or another port), or a service reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f portal_app.py` and `pkill -f pages.py` and run the block again.
 
 **Part 1: A check that compares the start of the URL**
 

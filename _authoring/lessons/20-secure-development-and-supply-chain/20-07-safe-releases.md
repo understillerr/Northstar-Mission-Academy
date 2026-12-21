@@ -47,7 +47,7 @@ Northstar tests releases in staging before production. When staging was set up, 
 
 ### Keeping environments apart
 
-Most teams run at least three environments: development, where code is written; staging or test, where releases are checked under production-like conditions; and production, which serves real users and data. NIST's Secure Software Development Framework (SSDF, SP 800-218) says to separate and protect each environment involved in development, and gives network segmentation and access controls that separate those environments from each other and from production as an example.
+Most teams run at least three environments: development, where code is written; staging or test, where releases are checked under production-like conditions; and production, which serves real users and data. NIST's Secure Software Development Framework (SSDF, SP 800-218) says to separate and protect each environment involved in development, and gives, as an example, network segmentation and access controls that separate those environments from each other and from production.
 
 Separation means no shared databases, no shared secrets and no real personal data outside production unless it's protected as well as production is. A test that deletes rows in staging must not be able to delete production rows. Staging admins shouldn't be production admins by default.
 
@@ -284,7 +284,7 @@ The picture sets the two plans side by side and shows where a rollback stays saf
 
 ### The problem
 
-1.4.0 completes a migration Northstar started in October: the old export service, export-v1, was retired on October 1 in this made-up history. Its endpoint was disabled. Nobody checked what else belonged to it.
+Release 1.4.0 completes a migration Northstar started in October: the old export service, export-v1, was retired on October 1 in this made-up history. Its endpoint was disabled. Nobody checked what else belonged to it.
 
 ### Everything needs an owner and an end
 
@@ -346,7 +346,7 @@ The live portal items, PortalUpdater and PortalSync, have owners and pass. The d
 
 ### The problem
 
-1.4.0 renames the export log field. The SOC's detection for large exports reads that field. Nobody on the release team owns the detection, and nobody in the SOC reads application commits.
+Release 1.4.0 renames the export log field. The SOC's detection for large exports reads that field. Nobody on the release team owns the detection, and nobody in the SOC reads application commits.
 
 ### Version everything that changes behavior
 
@@ -425,7 +425,7 @@ A release that ran the detection tests would have failed here, before production
 
 ## Try it
 
-This exercise takes about 40 minutes. Stand in `~/m20lab/release` for every part. Parts 1 to 4 reuse files the worked examples made: `envs.json` and `envcheck.py`, `change.json` and `changecheck.py`, `rule-v1.json`, `events.json` and `dettest.py`, and `inventory.json` and `decom.py`. If one is missing (check with `ls`), rerun that worked example's **Linux** blocks from the top; they recreate the files and print the same output. Each command writes a new file with `-fixed`, `-v2` or `-after` in its name and leaves the originals alone, so you can rerun any part; to start a part again, just run it again, because it overwrites only its own new file. Nothing here needs sudo, an install or the network.
+This exercise takes about 40 minutes. Work in `~/m20lab/release` for every part. Parts 1 to 4 reuse files the worked examples made: `envs.json` and `envcheck.py`, `change.json` and `changecheck.py`, `rule-v1.json`, `events.json` and `dettest.py`, and `inventory.json` and `decom.py`. If one is missing (check with `ls`), rerun that worked example's **Linux** blocks from the top; they recreate the files and print the same output. Each command writes a new file with `-fixed`, `-v2` or `-after` in its name and leaves the originals alone, so you can rerun any part; to start a part again, just run it again, because it overwrites only its own new file. Nothing here needs sudo, an install or the network.
 
 Each `python3 -c "..."` command runs the quoted Python: it loads a JSON file, `.update(...)` sets or replaces the named keys, and `json.dump` writes the result to a new file.
 
@@ -477,7 +477,7 @@ CHG-1042: ready for approval
 
 Expected: `CHG-1042: ready for approval`. Then answer one question in a line: if Northstar adopts plan B, which field of the record is now wrong, and why?
 
-If it differs: a missing file means rerunning the second block of the change record worked example (the one that writes `change.json`). If it still says `approver is the author`, check the spelling of `approver='mkhan'`.
+If it differs: if a file is missing, rerun the second block of the change record worked example (the one that writes `change.json`). If it still says `approver is the author`, check the spelling of `approver='mkhan'`.
 
 **Part 3: Version the detection rule**
 
@@ -540,7 +540,7 @@ export-v1 logs                   ok
 
 Expected: every line ends in `ok`. Then write one line each: what real work has to happen before those three records may say `removed`, in what order for the DNS name, and who owns removing the disabled endpoint's code.
 
-If it differs: a line that still says `still active after retirement` or `no owner` means the command didn't write `inventory-after.json`, or you ran `decom.py` on `inventory.json`; rerun both lines. A missing `inventory.json` means rerunning the decommissioning worked example's block.
+If it differs: a line that still says `still active after retirement` or `no owner` means the command didn't write `inventory-after.json`, or you ran `decom.py` on `inventory.json`; rerun both lines. If `inventory.json` is missing, rerun the decommissioning worked example's block.
 
 **Part 5: Write the 1.4.0 release notes**
 

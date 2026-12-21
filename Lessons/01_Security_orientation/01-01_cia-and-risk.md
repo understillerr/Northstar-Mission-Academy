@@ -66,7 +66,7 @@ Availability is the property most people notice first, because an outage is visi
 
 Examples of availability failures:
 
-- Ransomware, harmful software that criminals use to encrypt a victim's files and then demand payment for the key, locks a company's files so nobody can open them.
+- Ransomware locks a company's files so nobody can open them. (Ransomware is harmful software that criminals use to encrypt a victim's files and then demand payment for the key.)
 - A flood of junk traffic overwhelms a website so real customers can't reach it.
 - A storage drive fails and there is no working backup.
 
@@ -140,7 +140,7 @@ Equifax, one of the three major U.S. consumer credit agencies, was breached in 2
 
 **The exploit.** GAO reports that on March 10, 2017, three days after the fix was released, attackers used the flaw to get into the dispute portal from the internet. The House committee's report is more cautious: it calls March 10 the first sign of the flaw being used against Equifax's systems and found no direct link between that activity and the attack that followed. Starting May 13, 2017, attackers got in through the portal again and reached databases holding personal information.
 
-**The harm.** GAO reports that the attack went on for about 76 days before Equifax staff noticed suspicious traffic on July 29, 2017. GAO reported that the personal information of at least 145.5 million people was exposed. Later counts are higher: the U.S. Federal Trade Commission puts the total at 147 million. That is a massive **confidentiality** failure.
+**The harm.** GAO reports that the attack went on for about 76 days before Equifax staff noticed suspicious traffic on July 29, 2017. GAO also reports that the personal information of at least 145.5 million people was exposed. Later counts are higher: the U.S. Federal Trade Commission puts the total at 147 million. That is a massive **confidentiality** failure.
 
 Now look at what the investigation found went wrong. GAO listed four factors: Equifax didn't *identify* the vulnerable system, didn't *detect* the intrusion quickly, didn't *segment* its databases, meaning it didn't wall them off from each other, so getting into one system opened the way to the others, and had weak *data governance*, meaning poor rules and records about what information was stored where and who could reach it. Notice that only the first is about the original software flaw. The other three are vulnerabilities in monitoring, network design and process. That's typical: one flaw lets attackers in, and other weaknesses decide how much damage they can do.
 

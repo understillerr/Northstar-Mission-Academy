@@ -658,7 +658,7 @@ Two attacks passed. `uploads/note.txt` is an ordinary-looking path, so the inclu
 
 ## Try it
 
-This exercise takes about 30 minutes. Stand in `~/m21lab/include` for every part. Parts 1 and 2 need `site/`, `lab.sh` and `diag_app.py` from the worked examples. If `ls site/index.php site/uploads/note.txt lab.sh diag_app.py` reports `No such file or directory`, rerun the worked examples' blocks in order. Nothing here needs sudo or the network. If a block prints `port 21011 not ready` (or `21014`), or a server reports `Address already in use`, a copy from an interrupted block is still running: stop yours with `pkill -f 'php -S 127.0.0.1:2101'` and `pkill -f diag_app.py`, and run the block again.
+This exercise takes about 30 minutes. Work in `~/m21lab/include` for every part. Parts 1 and 2 need `site/`, `lab.sh` and `diag_app.py` from the worked examples. If `ls site/index.php site/uploads/note.txt lab.sh diag_app.py` reports `No such file or directory`, rerun the worked examples' blocks in order. Nothing here needs sudo or the network. If a block prints `port 21011 not ready` (or `21014`), or a server reports `Address already in use`, a copy from an interrupted block is still running: stop yours with `pkill -f 'php -S 127.0.0.1:2101'` and `pkill -f diag_app.py`, and run the block again.
 
 **Part 1: open_basedir without the allowlist**
 

@@ -115,7 +115,7 @@ Docker default list:  00000000a80425fb -> 14 capabilities: chown dac_override fo
 cross-check with capsh: cap_chown,cap_dac_override,cap_fowner,cap_fsetid,cap_kill,cap_setgid,cap_setuid,cap_setpcap,cap_net_bind_service,cap_net_raw,cap_sys_chroot,cap_mknod,cap_audit_write,cap_setfcap
 ```
 
-A normal user shell has no effective capabilities. Root in a user namespace has all 41 that this kernel supports, valid only inside its namespaces. After `setpriv` empties the bounding and inheritable sets, nothing is left. Docker's documented default works out to mask `00000000a80425fb`, and `capsh` decodes it to the same 14 names. That mask is what Docker's documented default list works out to, so it is what `CapEff` should show for root in a default Docker container. This course has not run Docker to confirm that; the list comes from the engine's own source code, moby's `defaults.go`.
+A normal user shell has no effective capabilities. Root in a user namespace has all 41 that this kernel supports, valid only inside its namespaces. After `setpriv` empties the bounding and inheritable sets, nothing is left. Docker's documented default works out to mask `00000000a80425fb`, and `capsh` decodes it to the same 14 names. So that mask is what `CapEff` should show for root in a default Docker container. This course has not run Docker to confirm that; the list comes from the engine's own source code, moby's `defaults.go`.
 
 Capabilities are not abstract. The second block runs the same network command with and without them, then tests a setuid program.
 
@@ -276,7 +276,7 @@ A **distroless image** is a minimal image that, in the words of Google's distrol
 
 ### Worked example: a root with and without a shell
 
-`mkroot.sh` copies programs, plus the shared libraries `ldd` reports for them, into an empty folder. That folder is a root filesystem, the same thing an image's layers produce. `min` holds only `date`. `full` also holds busybox, a single program that acts as a shell and about two hundred and seventy other tools. Ubuntu's busybox-static is statically linked, so `ldd` lists no libraries for it and only the binary is copied; a dynamically linked busybox would bring its libraries along. `unshare --root` then runs a command inside each root with new user, PID and mount namespaces: a hand-made container.
+`mkroot.sh` copies programs, plus the shared libraries `ldd` reports for them, into an empty folder. That folder is a root filesystem, the same thing an image's layers produce. `min` holds only `date`. `full` also holds busybox, a single program that acts as a shell and about 270 other tools. Ubuntu's busybox-static is statically linked, so `ldd` lists no libraries for it and only the binary is copied; a dynamically linked busybox would bring its libraries along. `unshare --root` then runs a command inside each root with new user, PID and mount namespaces: a hand-made container.
 
 **Linux**
 
@@ -606,7 +606,7 @@ If it differs: if your note lacks evidence, quote the `cap-added: NET_ADMIN` fin
 
 - Run containers as a non-root user; root in a container is only an ordinary host user if a user namespace maps it that way.
 - Drop all capabilities and add back only named needs; refuse CAP_SYS_ADMIN, the "new root."
-- A privileged container turns off capabilities limits, seccomp, AppArmor, SELinux labels and device restrictions together; it is not a sandbox.
+- A privileged container turns off capability limits, seccomp, AppArmor, SELinux labels and device restrictions together; it is not a sandbox.
 - No new privileges stops setuid programs and file capabilities from raising a process's privileges.
 - Minimal images remove shells and tools an attacker would use; they do not remove the app's own bugs.
 - A read-only root filesystem with a small in-memory `/tmp` keeps the image unchanged and scratch data temporary.

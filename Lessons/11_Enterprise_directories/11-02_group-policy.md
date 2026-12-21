@@ -4,7 +4,7 @@ Module 11: Enterprise directories · about 95 minutes · status: reviewed · fac
 
 ## Why this matters
 
-For years, Windows administrators used a Group Policy feature to set the local Administrator password on every computer in a domain at once. It was convenient: one setting, hundreds of machines. The password was stored in an XML file on the domain controllers' shared policy folder, which every user in the domain can read, protected by encryption whose key Microsoft had published in its own protocol documentation. Anyone with a domain account could find the file, decrypt the password, and log on as administrator to every machine that policy reached. Microsoft's security bulletin MS14-025 (May 13, 2014, CVE-2014-1812) removed the ability to save new passwords that way, but deliberately left existing files in place, and CISA later listed the flaw as known to be exploited.
+For years, Windows administrators used a Group Policy feature to set the local Administrator password on every computer in a domain at once. It was convenient: one setting, hundreds of machines. The password was stored, encrypted, in an XML file in the domain controllers' shared policy folder, which every user in the domain can read. Microsoft had published the encryption key in its own protocol documentation. Anyone with a domain account could find the file, decrypt the password, and log on as administrator to every machine that policy reached. Microsoft's security bulletin MS14-025 (May 13, 2014, CVE-2014-1812) removed the ability to save new passwords that way, but deliberately left existing files in place, and CISA later listed the flaw as known to be exploited.
 
 That story is about one feature, but its lesson is general. Group Policy is how a domain pushes configuration to every computer and user it manages: password rules, firewall settings, audit policy, scripts, software. That makes it the most powerful defensive tool in an Active Directory network and, in the wrong hands or with the wrong settings, one of the most powerful attack tools. A defender has to answer two questions about it: *which settings actually apply to this machine?* and *who can change them?* This lesson teaches you to answer both.
 
@@ -29,7 +29,7 @@ This lesson builds on these:
 
 ### The problem
 
-Northstar has 400 computers. The security team wants every one to lock the screen after a few minutes, disable SMB version 1, block USB storage and keep audit logging on. The lab team needs USB drives on its instrument PCs. Kiosks need no screen lock at all. Configuring each machine by hand is impossible and drifts the moment anyone changes one. What's needed is a way to write settings once, aim them at the right machines, and have the right ones win when two settings disagree.
+Northstar has 400 computers. The security team wants every one to lock the screen after a few minutes, disable SMB version 1, block USB storage and keep audit logging on. The lab team needs USB drives on its instrument PCs. Kiosks need no screen lock at all. Configuring each machine by hand is impossible, and the settings drift the moment anyone changes one. What's needed is a way to write settings once, aim them at the right machines, and have the right ones win when two settings disagree.
 
 ### Group Policy and GPOs
 
@@ -58,7 +58,7 @@ Two settings change the normal flow:
 
 Finally, **security filtering** narrows a GPO's scope to a group. By default a GPO applies to Authenticated Users: that group has both Read and Apply group policy permissions on every GPO, and every user and computer account in the domain belongs to it. If you change the filter to a group such as `Kiosk-Computers`, only objects in that group process it, even if many more objects sit in the linked OU. Don't simply delete Authenticated Users, though. Since the June 2016 security update MS16-072, a computer reads the user half of a GPO in its own security context, so a GPO that computers can't read silently stops applying user settings. Keep Read for Authenticated Users (or at least for Domain Computers) and give Apply group policy only to the target group. (WMI filters do something similar based on a machine's properties, such as its operating system version.)
 
-An analogy: think of each GPO as a sheet of clear plastic with some boxes filled in. Lay the sheets down in processing order: the Local GPO first, then the site, the domain and each OU, so the lowest OU's sheet ends up on top of the pile. Looking down through the pile, you see the value on the top-most sheet that has that box filled in. Block Inheritance takes away the sheets for the site, the domain and the parent OUs; Enforced moves a sheet to the very top of the pile.
+An analogy: think of each GPO as a sheet of clear plastic with some boxes filled in. Lay the sheets down in processing order: the Local GPO first, then the site, the domain and each OU, so the lowest OU's sheet ends up on top of the pile. Looking down through the pile, you see the value on the topmost sheet that has that box filled in. Block Inheritance takes away the sheets for the site, the domain and the parent OUs; Enforced moves a sheet to the very top of the pile.
 
 ### When policy applies
 
@@ -314,11 +314,11 @@ You'll see in *Attacking and defending Active Directory* how attack-path tools t
 
 ## Try it
 
-This takes about 45 minutes, in your WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest). You need `python3` only: nothing here needs root, an install, OpenSSL or python3-cryptography, so WSL2 and the lab guest behave the same. Every part runs in `~/m11lab/group-policy` and uses `gporesolve.py` from the worked example. Parts 2 and 3 change the script with `sed -i`, which edits a file in place by replacing one exact piece of text with another. Every part that runs the script starts by restoring the clean copy you save in Part 1, so a mistake in one part can't spoil the next. Parts 4 and 5 don't change the file at all: they pass new inputs to `resolve()`.
+This takes about 45 minutes, in your WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest). You need `python3` only: nothing here needs root or an install, so WSL2 and the lab guest behave the same. Every part runs in `~/m11lab/group-policy` and uses `gporesolve.py` from the worked example. Parts 2 and 3 change the script with `sed -i`, which edits a file in place by replacing one exact piece of text with another. Every part that runs the script starts by restoring the clean copy you save in Part 1, so a mistake in one part can't spoil the next. Parts 4 and 5 don't change the file at all: they pass new inputs to `resolve()`.
 
 **Part 1: Get the folder ready.**
 
-Purpose: stand in the right folder with an unchanged script, and keep a clean copy to go back to.
+Purpose: work in the right folder with an unchanged script, and keep a clean copy to go back to.
 
 Do: run this block.
 
@@ -613,7 +613,7 @@ Sources and facts checked as of October 30, 2026. Versions, defaults, dates and 
 - Microsoft Learn, [Can't apply user Group Policy settings if computer objects don't have GPO Read permissions](https://learn.microsoft.com/en-us/troubleshoot/windows-server/group-policy/cannot-apply-user-gpo-when-computer-objects-dont-have-read-permissions) (last updated February 12, 2026): Authenticated Users has Read and Apply group policy on every GPO by default; since MS16-072 computers retrieve user policy in their own context and need Read.
 - Microsoft Support, [MS16-072: Security update for Group Policy: June 14, 2016](https://support.microsoft.com/en-us/kb/3163622): the change of security context and the fix of granting Read to Authenticated Users or Domain Computers.
 - Microsoft Learn (archived Windows 10 documentation), [Account Policies](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/account-policies) (last updated April 19, 2017): account policies are applied at the domain level; set below the domain, they affect only local accounts.
-- Microsoft Learn, [Windows LAPS overview](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview): the supported way to manage unique local administrator passwords (last updated September 14, 2026): built in since the April 11, 2023 updates, backup to Active Directory (with optional encryption) or Microsoft Entra ID, and legacy Microsoft LAPS deprecated as of Windows 11 23H2, with newer versions blocking its installer.
+- Microsoft Learn, [Windows LAPS overview](https://learn.microsoft.com/en-us/windows-server/identity/laps/laps-overview) (last updated September 14, 2026): the supported way to manage unique local administrator passwords; built in since the April 11, 2023 updates, backup to Active Directory (with optional encryption) or Microsoft Entra ID, and legacy Microsoft LAPS deprecated as of Windows 11 23H2, with newer versions blocking its installer.
 - Further reading (retired Windows Server documentation): Microsoft, [Group Policy Processing (Windows Server technical reference)](https://technet.microsoft.com/library/cc758898.aspx): the older reference for LSDOU order and periodic refresh; and [Applying security settings](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2003/cc778512%28v=ws.10%29) (Windows Server 2003), now replaced by the archived Windows 10 "Security policy settings" page listed above for the 16-hour figure.
 
 ---

@@ -6,7 +6,7 @@ Module 7: Windows
 
 Northstar is preparing several Windows laptops for visiting scientists. Before the laptops are issued, the IT lead wants an inventory of local users and administrators, background startup locations, endpoint protections and a few baseline settings. The team also wants to understand which Windows events can support a later investigation and what those events actually prove.
 
-Your assignment is to build a defensible snapshot of one Windows host, then review existing Windows event records and the real examples supplied in earlier lessons. You are not conducting a penetration test, installing agents, changing audit policy, creating accounts, or attempting an attack. You are collecting observations and explaining their limits. For a host without the expected logs, analyze the supplied lesson excerpts and label them as supplied evidence rather than pretending they came from your machine.
+Your assignment is to build a defensible snapshot of one Windows host, then review existing Windows event records and the real examples supplied in earlier lessons. You aren't running a penetration test, installing agents, changing audit policy, creating accounts or attempting an attack. You're collecting observations and explaining their limits. For a host without the expected logs, use the lesson excerpts and label them as supplied evidence. Don't present them as if they came from your machine.
 
 Plan for **60 to 90 minutes**, depending on how many entries the host contains. The result should be readable by an IT lead who was not present during the audit. A good submission makes clear what is observed, what is inferred, what still needs checking, and which sources of evidence were unavailable.
 
@@ -39,7 +39,7 @@ Open **Windows PowerShell**. Some queries may fail if a Windows edition, local s
 
     In the `whoami /groups` output, find the line that starts `Mandatory Label`: it names your integrity level ([Windows identity: users, SIDs and tokens](07-02_windows-identity.md) (Lesson 7.2)). A normal window shows Medium and an Administrator window shows High. `Get-Date -Format o` prints the current date and time with your offset from UTC at the end, and `Get-TimeZone` names your time zone. Use them for your start time: the taskbar clock shows no time zone. On Windows 11 the `ProductName` value may still say Windows 10; trust `CurrentBuild` (22000 or higher is Windows 11) and record the mismatch. `DisplayVersion` gives the version name: 24H2 is build 26100, 25H2 is build 26200 and 26H2 is build 26300.
 
-    Explain why timestamps and exact OS versions matter when another analyst reviews a finding. Do not assume the computer's clock is accurate merely because a date appeared. In your evidence note, distinguish the collection time from the event time.
+    Explain why timestamps and exact OS versions matter when another analyst reviews a finding. Don't assume the clock is right just because it shows a date. In your evidence note, distinguish the collection time from the event time.
 
 2. **Who are the administrators?** Inventory local user accounts and the local Administrators group. In **Windows PowerShell**, run these read-only queries:
 
@@ -71,11 +71,11 @@ Open **Windows PowerShell**. Some queries may fail if a Windows edition, local s
     WDAGUtilityAccount     False S-1-5-21-X-Y-Z-504
     ```
 
-    The account `nslab-user` in this Mission's timeline example was created and removed in [Windows logging and Sysmon](07-05_windows-logging.md) (Lesson 7.5)'s lab, so it isn't in this list (checked November 14, 2026: `Get-LocalUser -Name nslab-user` answered `User nslab-user was not found.`).
-
     (Trimmed: three accounts created by installed software are left out. Captured on the course's test machine, November 12, 2026.)
 
-    `Out-String` turns the table into plain text. `-replace` is an operator that finds every match of a pattern and swaps in the replacement, ignoring upper and lower case. `$env:COMPUTERNAME` and `$env:USERNAME` are environment variables holding your computer and user names. In the last pattern `\d+` means one or more digits, so it hides the machine part of each SID but keeps the RID at the end, and you can still tell the built-in Administrator (RID 500) from other accounts. Put any command in the brackets in place of the `Get-LocalUser` part. The replace only catches what you list, so read the result and replace other people's names, email addresses, IP addresses and folder names under C:\Users by hand.
+    The account `nslab-user` in this Mission's timeline example was created and removed in [Windows logging and Sysmon](07-05_windows-logging.md) (Lesson 7.5)'s lab, so it isn't in this list (checked November 14, 2026: `Get-LocalUser -Name nslab-user` answered `User nslab-user was not found.`).
+
+    `Out-String` turns the table into plain text. `-replace` is an operator that finds every match of a pattern and swaps in the replacement, ignoring upper and lower case. `$env:COMPUTERNAME` and `$env:USERNAME` are environment variables holding your computer and user names. In the last pattern `\d+` means one or more digits, so it hides the machine part of each SID but keeps the RID at the end, and you can still tell the built-in Administrator (RID 500) from other accounts. Put any command in the parentheses in place of the `Get-LocalUser` part. The replace only catches what you list, so read the result and replace other people's names, email addresses, IP addresses and folder names under C:\Users by hand.
 
 3. **What starts automatically?** Inventory service-host ancestry, service accounts, unquoted service paths, scheduled tasks, Run-key entries and WMI subscriptions. In **Windows PowerShell**, run these read-only queries:
 
@@ -107,7 +107,7 @@ Open **Windows PowerShell**. Some queries may fail if a Windows edition, local s
 
     Record which window, normal or Administrator, each count came from.
 
-    The unquoted-path query also matches a space in a service's arguments; only a space inside the unquoted program path matters, so check each hit by eye. Count the results in each location and select one appropriate, nonpersonal example to discuss. Record the service's path, configured start mode and account if accessible. Explain why autostart configuration is not, on its own, an indicator of compromise. Consult [Processes, services and persistence points](07-04_windows-services.md) (Lesson 7.4) for the distinction between a normal mechanism and suspicious use. Do not publish third-party software details from the course author's sample capture.
+    The unquoted-path query also matches a space in a service's arguments; only a space inside the unquoted program path matters, so check each hit by eye. Count the results in each location and select one appropriate, nonpersonal example to discuss. Record the service's path, configured start mode and account if accessible. Explain why autostart configuration is not, on its own, an indicator of compromise. Consult [Processes, services and persistence points](07-04_windows-services.md) (Lesson 7.4) for the distinction between a normal mechanism and suspicious use. Don't publish the names of third-party software from your own capture.
 
     About the WMI line: because `-ErrorAction SilentlyContinue` hides errors, a count of 0 can also mean the query failed. (On the course's test machine, a normal window could read these classes.) If you're allowed, rerun that line in an Administrator window and record both results. A count above 0 isn't suspicious on its own: Windows and some vendors register their own subscriptions, and published defender lists treat names such as `SCM Event Log Consumer` and `BVTFilter` as known-good. To see the names, in **Windows PowerShell**, run:
 
@@ -145,9 +145,9 @@ Open **Windows PowerShell**. Some queries may fail if a Windows edition, local s
 
     `-PolicyStore ActiveStore` asks for the firewall settings actually in force, including any management policy; without it, PowerShell shows only the settings saved locally, which can read `NotConfigured`, as [Endpoint protection and application control](07-06_endpoint-protection.md) (Lesson 7.6) shows. Windows' own defaults are Block for inbound and Allow for outbound traffic that no rule matches.
 
-5. **Compare a short baseline.** The IT lead asks for a practical check, not a claim of complete compliance. Fill in the following table from your evidence. The expected condition is a learning-oriented review criterion, not a universal configuration mandate. Always consider the machine's management policy and purpose.
+5. **Compare a short baseline.** The IT lead asks for a practical check, not a claim of complete compliance. Fill in the following table from your evidence. The expected condition is a starting point for this exercise, not a rule for every PC. Always consider the machine's management policy and purpose.
 
-    | Control | Learning-oriented expected condition | Observed | Evidence / exception |
+    | Control | Expected condition | Observed | Evidence / exception |
     |---|---|---|---|
     | Accounts | No unexplained privileged local account | | |
     | Startup configuration | Known purposes for reviewed high-impact autostart items | | |
@@ -222,7 +222,7 @@ Open **Windows PowerShell**. Some queries may fail if a Windows edition, local s
     | | | | | | |
     | | | | | | |
 
-    Answer these IT lead questions: Which finding is most useful for a future incident investigation? What can a log entry establish that a current process list cannot? What could be missing if auditing was disabled or events were overwritten? Which apparent problem needs more context before anyone changes a setting?
+    Answer these questions from the IT lead: Which finding is most useful for a future incident investigation? What can a log entry establish that a current process list cannot? What could be missing if auditing was disabled or events were overwritten? Which apparent problem needs more context before anyone changes a setting?
 
 7. **Prove the scope stayed read-only.** Review your command history and the inventory evidence. If the windows you used are still open, in **Windows PowerShell**, run this in each one; it lists the commands typed in that window only, and a closed window's list is gone:
 
@@ -239,9 +239,9 @@ Open **Windows PowerShell**. Some queries may fail if a Windows edition, local s
 
 1. **Host audit table.** Include the OS/build, collection time, account summary, administrator-membership summary, counts of services/tasks/autostart entries, protection status and a plain-language risk or follow-up note. Keep unredacted raw files local.
 2. **Event evidence table.** For each event, include ID, timestamp, whether it came from your host or a lesson example, relevant fields, what it supports, and what remains unknown. Mark missing events accurately.
-3. **Answers to the IT lead's questions.** Answer the four questions in Task 6, two to four sentences each. Distinguish observed facts from hypotheses.
-4. **Two evidence notes in the seven-field format** taught in [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6). One note should describe a host-configuration finding and the other an event or a documented logging gap. Include source, timestamp, interpretation and limits in their appropriate canonical fields.
-5. **Three-sentence executive summary.** Sentence one states the audit scope. Sentence two states the most important finding with its evidence. Sentence three names the most useful next action or unresolved limitation. Avoid claiming the host is secure merely because no obvious issue appeared.
+3. **Answers to the IT lead's questions.** Answer the four questions in task 6, two to four sentences each. Distinguish observed facts from hypotheses.
+4. **Two evidence notes in the seven-field format** taught in [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6). One note should describe a host-configuration finding and the other an event or a documented logging gap. Include source, timestamp, interpretation and limits in the right fields.
+5. **Three-sentence executive summary.** Sentence one states the audit scope. Sentence two states the most important finding with its evidence. Sentence three names the most useful next action or unresolved limitation. Don't claim the host is secure just because you found no obvious issue.
 
 Fill in the host audit table below on the Mission page; it goes into your hand-in (in the Status column, use the three words from task 5: **consistent**, **needs follow-up** or **cannot verify**):
 
@@ -268,7 +268,7 @@ One worked row for each table, taken from the lessons' real captures (the course
 
 If you have Windows, at least two rows in each table must come from your own machine, not from the lessons.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-07` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. You learn Git in *Git fundamentals*, so for now just save the files there; you commit Modules 1 to 8 together when you finish Module 8. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-07` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. You learn Git in *Git fundamentals*, so for now just save the files there; you commit Modules 1 to 8 together when you finish Module 8. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish your report and evidence tables instead. The module is not finished until this folder exists.
 
 ## Check your work
 

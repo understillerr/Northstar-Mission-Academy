@@ -18,7 +18,7 @@ You will not stop an attack like that with a configuration file. The lesson for 
 - Recall Secure Boot and Chain of trust from [Boot and hardware trust](../02_How_computers_work/02-06_boot-trust.md) (Lesson 2.6), Persistence from [Processes, services and persistence points](../07_Windows/07-04_windows-services.md) (Lesson 7.4), Sandbox from [Handling samples safely](../26_Malware_analysis/26-01_sample-handling.md) (Lesson 26.1), and Change control from [Change control and control validation](../13_Security_architecture_and_resilience/13-06_change-control.md) (Lesson 13.6).
 - Recall Breach notification and the HIPAA and PCI DSS sections of [Privacy and regulations](../27_Governance_risk_and_compliance/27-05_regulations.md) (Lesson 27.5), and Retention schedule from [The data lifecycle](../25_Data_email_and_endpoint_security/25-01_data-lifecycle.md) (Lesson 25.1).
 - For the Android app packages section: recall Trust store from [Certificates and PKI](../09_Cryptography_and_PKI/09-04_pki.md) (Lesson 9.4) and certificate validation from [TLS](../09_Cryptography_and_PKI/09-05_tls.md) (Lesson 9.5); the proxy from [Using an intercepting proxy](../21_Web_and_API_security/21-02_intercepting-proxy.md) (Lesson 21.2); Decompiler from [Debuggers, decompilers and anti-analysis](../26_Malware_analysis/26-06_reverse-engineering-tools.md) (Lesson 26.6); Hooking from [Hardening Linux](../03_Linux_fundamentals/03-06_linux-hardening.md) (Lesson 3.6); why keys stay out of code from [Secrets in code and pipelines](../20_Secure_development_and_supply_chain/20-05_secrets-in-code.md) (Lesson 20.5); and written permission to test from [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1).
-- Work as an ordinary user with Python 3. Tested on November 14, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and file 5.45; every output shown was confirmed there. The Android app packages section was added on December 4, 2026, and the whole lesson was run again that day on the same system with OpenJDK 21.0.13.1, apktool 2.7.0, aapt, apksigner 0.9, zipalign, dalvik-exchange (dx 1.16), Android's API 23 platform from Ubuntu's packages, and jadx 1.5.7; the earlier outputs were unchanged. The first two sections use only the standard library (`plistlib` for Apple property lists, `xml.etree` for the Android manifest) and the `file` command, with no network and no root. On a fresh Ubuntu without them, the install is one line (the course machine already had both). Each install line changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only:
+- Work as an ordinary user with Python 3. Tested on November 14, 2026 on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and file 5.45; every output shown was confirmed there. The whole lesson, with the Android app packages section, was run again on December 4, 2026 on the same system with OpenJDK 21.0.13.1, apktool 2.7.0, aapt, apksigner 0.9, zipalign, dalvik-exchange (dx 1.16), Android's API 23 platform from Ubuntu's packages, and jadx 1.5.7; the earlier outputs were unchanged. The first two sections use only the standard library (`plistlib` for Apple property lists, `xml.etree` for the Android manifest) and the `file` command, with no network and no root. On a fresh Ubuntu without them, the install is one line (the course machine already had both). Each install line changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only:
 
 ```
 sudo apt-get install --no-install-recommends python3 file
@@ -560,7 +560,7 @@ coldscan-fixed.xml: package net.example.coldscan, targetSdk 35
 
 Every file passes. The profile now has a passcode payload and five explicit false values. The sync job runs from an app bundle in /Applications and no longer restarts itself, and its upload uses HTTPS. ExportSamplesActivity stays exported, but only apps holding a signature-level permission, meaning apps signed with the same key, can start it. Passing these checks is not the end: on a real Mac you would verify that PolarSync is signed and notarized, and the MDM report, not this file, tells you the iPads actually received the profile.
 
-This block edits the launch agent and Info.plist in place and deletes keys from them, so a second run stops with a `KeyError` because those keys are already gone. To run it again, first rerun the block in Linting the Mac files, which writes the original files back.
+This block edits the launch agent and Info.plist in place and deletes keys from them, so a second run stops with a `KeyError` because those keys are already gone. To run it again, first rerun the block under "Linting the Mac files", which writes the original files back.
 
 ### Optional: your own Mac or Android phone
 
@@ -758,7 +758,7 @@ Two notices: the QA lead within 24 hours for the custody register, and the study
 
 ### The problem
 
-Polar's reply about the ColdScan manifest arrives in May 2027: they don't share source any more, only the release they ship to the scanners. The manifest you linted earlier was a statement of intent; this file is what actually runs. Ana has to check the release itself before Northstar's MDM pushes it to forty scanners. In this lab there is no vendor, so you build the FAKE release yourself first and then take it apart as if it came from Polar. Practice only on an app you built or one whose owner has given you written permission to test, as the authorization rules in [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1) require.
+Polar's reply about the ColdScan manifest arrives in May 2027: they don't share source anymore, only the release they ship to the scanners. The manifest you linted earlier was a statement of intent; this file is what actually runs. Ana has to check the release itself before Northstar's MDM pushes it to forty scanners. In this lab there is no vendor, so you build the FAKE release yourself first and then take it apart as if it came from Polar. Practice only on an app you built or one whose owner has given you written permission to test, as the authorization rules in [Rules of engagement and safety](../22_Authorized_security_testing/22-01_rules-of-engagement.md) (Lesson 22.1) require.
 
 ### What is inside an APK
 
@@ -1226,7 +1226,7 @@ records: R2 sample custody register, R3 donor-linked sample manifest, R5 iPad in
 
 Expected: `notices: 4`. Read the last column: two new lines are marked `(health)`. Every deadline counts from the same discovery time, 2027-05-14 09:30 UTC: 24 hours for legal and 1440 hours (60 days) for affected individuals, which lands on July 13. What changed?
 
-If it differs: a traceback ending in `KeyError` means `records-FAKE.json` lacks R3; rerun the block in Worked example: the Cold Store's records. Different times mean the `discovered` value was changed: the script reads only that value, never the clock, so your time zone does not matter.
+If it differs: a traceback ending in `KeyError` means `records-FAKE.json` lacks R3; rerun the block under "Worked example: the Cold Store's records". Different times mean the `discovered` value was changed: the script reads only that value, never the clock, so your time zone does not matter.
 
 **Part 3: Lint a second vendor app**
 
@@ -1282,7 +1282,7 @@ labelprint-FAKE.xml: package net.example.labelprint, targetSdk 27
 
 Expected: four findings, A2, C3, C1 and P1, and `result: FAIL (4 findings)`. Which finding comes from a default rather than anything written in the file?
 
-If it differs: a traceback naming `lint_manifest.py` means the block in Android: the manifest has not run in `~/mBlab/mobile`; rerun it, then this one. Any other count usually means the heredoc was pasted only in part; paste the whole block again, which rewrites `labelprint-FAKE.xml`.
+If it differs: a traceback naming `lint_manifest.py` means the block under "Android: the manifest" has not run in `~/mBlab/mobile`; rerun it, then this one. Any other count usually means the heredoc was pasted only in part; paste the whole block again, which rewrites `labelprint-FAKE.xml`.
 
 **Part 4: Lint a launch agent outside a user folder**
 

@@ -80,7 +80,7 @@ The method is the one you'll use for every wireless finding: compare what's on t
 
 ### The problem
 
-The simplest way to protect Wi-Fi is one shared password for everyone. That breaks down quickly in an organization. When someone leaves, you have to change the password on every device. You can't tell from the logs which person connected. And NIST's older guide SP 800-97 (withdrawn at the end of 2025 as technologically outdated; the point still holds) notes that when everyone shares one key for an SSID, every user who knows it can decrypt the other users' traffic. You'll see how in this lesson's WPA2 section. Organizations need each person to log in as themselves.
+The simplest way to protect Wi-Fi is one shared password for everyone. That breaks down quickly in an organization. When someone leaves, you have to change the password on every device. You can't tell from the logs which person connected. And NIST's older guide SP 800-97 notes that when everyone shares one key for an SSID, every user who knows it can decrypt the other users' traffic. (NIST withdrew the guide at the end of 2025 as technologically outdated, but the point still holds.) You'll see how in this lesson's WPA2 section. Organizations need each person to log in as themselves.
 
 ### How 802.1X works
 
@@ -92,7 +92,7 @@ The simplest way to protect Wi-Fi is one shared password for everyone. That brea
 
 The conversation between the supplicant and the authentication server uses the **Extensible Authentication Protocol (EAP)**, a framework that can carry many different login methods. Between the laptop and the AP, EAP travels inside 802.1X frames over the air. Between the AP and the server, it travels inside **RADIUS** (Remote Authentication Dial-In User Service), the protocol APs and switches use to ask a central server whether to let someone in. The AP never needs to understand the login itself; it acts on the server's accept or reject.
 
-Both methods rely on certificates. For now, a certificate is a signed file that ties a name, such as a server's name, to a public key, and a certificate authority (CA) is the organization whose signature a device trusts to vouch for that tie. Module 9 covers certificates properly.
+The two EAP methods below both rely on certificates. For now, a certificate is a signed file that ties a name, such as a server's name, to a public key, and a certificate authority (CA) is the organization whose signature a device trusts to vouch for that tie. Module 9 covers certificates properly.
 
 The two EAP methods you'll see most often:
 
@@ -158,7 +158,7 @@ The newest radios push this further. The Wi-Fi Alliance now states that "WPA3 is
 
 ### Where the PSK's weakness comes from
 
-The conversion from passphrase to PMK is fixed and public. The hostapd and wpa_supplicant source code, which most Linux Wi-Fi uses, computes it with a standard function named PBKDF2 (from RFC 8018): HMAC-SHA1, the SSID as the salt, 4,096 iterations, and 32 bytes of output. In plain words, PBKDF2 runs a keyed hash function (HMAC-SHA1, a fixed public recipe that scrambles its input into a fixed-size output) over the passphrase again and again, 4,096 times, and keeps 32 bytes (256 bits) of the result. A salt is an extra input that isn't secret but makes the same passphrase produce a different key in a different place; here the salt is the network name. RFC 8018 explains that the iteration count exists to make each guess more expensive. You'll study how these functions work in Module 9; here, just watch what it does.
+The conversion from passphrase to PMK is fixed and public. The hostapd and wpa_supplicant source code, which most Linux Wi-Fi uses, computes it with a standard function named PBKDF2 (from RFC 8018): HMAC-SHA1, the SSID as the salt, 4,096 iterations, and 32 bytes of output. In plain words, PBKDF2 runs a keyed hash function (HMAC-SHA1, a fixed public recipe that scrambles its input into a fixed-size output) over the passphrase again and again, 4,096 times, and keeps 32 bytes (256 bits) of the result. A salt is an extra input that isn't secret but makes the same passphrase produce a different key in a different place; here the salt is the network name. RFC 8018 explains that the iteration count exists to make each guess more expensive. You'll study how these functions work in Module 9; here, just watch what the recipe does.
 
 The first block makes the lesson folder and creates `pmk.py`, a teaching script that computes a WPA2-Personal PMK and times it:
 
@@ -302,8 +302,8 @@ Reason through it, using the numbers from the run shown here (yours will differ 
 
 The decision for Northstar:
 
-- **Staff network:** WPA3-Enterprise (or WPA2-Enterprise where older devices require it) with EAP-TLS (or PEAP only where certificates on every device aren't practical yet) and strict server certificate validation. Every login is personal and logged.
-- **Lab instruments:** WPA2-Personal only because the devices allow nothing else, with a 20-plus character random passphrase, WPS off, and their own SSID on a separate VLAN and subnet (10.20.60.0/24) that can reach only the systems the instruments need.
+- **Staff network:** WPA3-Enterprise with EAP-TLS and strict server certificate validation. Use WPA2-Enterprise only where older devices require it, and PEAP only where certificates on every device aren't practical yet. Every login is personal and logged.
+- **Lab instruments:** WPA2-Personal, because the devices allow nothing else, with a 20-plus character random passphrase, WPS off, and their own SSID on a separate VLAN and subnet (10.20.60.0/24) that can reach only the systems the instruments need.
 - **Guest network:** Wi-Fi Enhanced Open, or WPA3-Personal (SAE) if you want a passphrase; transition mode only on 2.4 and 5 GHz, and only if visitors' older devices need it. It sits on its own VLAN and subnet (10.20.50.0/24), with access to the internet only.
 
 You'll go deeper into why fast hash functions fall to guessing, and how good password storage avoids it, in [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3).
@@ -324,7 +324,7 @@ When a client can't join, or the WIDPS flags an unknown radio, the evidence is a
 
 A normal capture on a laptop's Wi-Fi interface records only the laptop's own traffic. To record other devices' frames, the adapter has to be in **monitor mode**: it listens to everything on one channel and stops sending. Cisco Meraki's capture guide calls monitor mode the most important mode for wireless captures and advises locking the capture to the channel of the AP you're studying.
 
-You don't need an adapter here. The Wireshark project's wiki publishes a small capture of a WPA2-Personal link-up, with its network name (`ikeriri-5g`) and passphrase (`wireshark`) given so anyone can decrypt it. The block downloads it, checks its SHA-256 against the copy this lesson was written from, and lists every frame with `tshark` from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6):
+You don't need an adapter here. The Wireshark project's wiki publishes a small capture of a WPA2-Personal link-up, with its network name (`ikeriri-5g`) and passphrase (`wireshark`) given so anyone can decrypt it. The block downloads it, checks its SHA-256 against the copy this lesson uses, and lists every frame with `tshark` from [Capturing and reading packets](../04_How_data_moves/04-06_packet-capture.md) (Lesson 4.6):
 
 **Linux**
 

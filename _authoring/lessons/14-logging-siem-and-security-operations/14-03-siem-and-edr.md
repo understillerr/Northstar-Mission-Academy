@@ -438,7 +438,7 @@ On the domain controller:
 **Windows PowerShell**
 
 ```powershell
-# On the domain controller: make this lesson's folder in your profile and stand in it
+# On the domain controller: make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force "$HOME\m14-identity" | Out-Null; Set-Location "$HOME\m14-identity"
 # Write mdicheck.ps1: compares this DC's audit policy with what Defender for Identity's audit page asks for
 @'
@@ -574,7 +574,7 @@ Three entries apply only to the domain object, among them the extended-rights en
 
 Parts 1 to 5 take about 45 minutes, run as your ordinary user in WSL2 or the lab guest and change nothing outside the lab folder. Parts 6 to 9 are the required Wazuh lab: three to four hours, a lab VM for the server, and `sudo` in WSL2 for the agent. Part 10 adds a Windows agent if you have the Windows lab VM from [What to log and why](lesson:log-sources).
 
-**Before you start.** Stand in the lab folder and check that the worked-example files are there.
+**Before you start.** Work in the lab folder and check that the worked-example files are there.
 
 **Linux**
 
@@ -1099,7 +1099,7 @@ If it differs: if `Test-NetConnection` prints `False`, the Windows VM can't reac
 3. **Because a beacon is a pattern across many connections over time,** not a single event. A network sensor sees every connection and can notice the regular 300-second rhythm; this EDR reported only the first connection, and a sign-in log doesn't see connections at all. An EDR that records every connection could hold the same pattern, but finding it means analyzing timing across many records, which is what NDR is built to do.
 4. **Because no rule matches a single successful sign-in, and the meaning is in the sequence:** failures, then a success, from the same outside address within a short window. That needs a correlation rule across several events, the subject of *Searching and correlating events*.
 5. **The indexer** stores events and alerts and makes them searchable; **the server** receives agent data, decodes it, applies rules and manages agents; **the dashboard** is the web interface for searching, viewing alerts and managing the deployment.
-6. **Use the teaching rule engine and supplied events,** or a hosted lab if one is available to you, rather than squeezing an 8 GiB SIEM into an 8 GB laptop. Return to Wazuh when you have a machine (or a spare PC) that meets the requirements.
+6. **Use the teaching rule engine and supplied events,** or a hosted lab if one is available to you, rather than squeezing an 8 GB SIEM into an 8 GB laptop. Return to Wazuh when you have a machine (or a spare PC) that meets the requirements.
 7. **Its network traffic.** The sensor reads the domain controller's own Kerberos, NTLM, LDAP and replication traffic with deep packet inspection, and ETW as well. Audit policies decide which events Windows writes; they don't copy network traffic into any log, so a SIEM fed only from event logs never sees it.
 8. **Because the SACL decides which objects are audited.** Directory Service Access only switches the subcategory on; a 4662 is written for an object only when an entry in its SACL asks for it, and the lab domain object's SACL had no entry for writes to users, groups or computers.
 9. **Because 5136 is the record of what changed in a directory object,** and any SIEM rule for a changed attribute, such as a new SPN or new SID history, depends on it. With Directory Service Changes off, the domain controller never writes it (and, like 4662, it also needs a SACL entry on the object), so no product can alert on the change.

@@ -47,7 +47,7 @@ The license matters because this lesson prints parts of the file. The framework'
 The file is a class named `MetasploitModule` holding a few kinds of method. In Ruby's own words, a method definition is the `def` keyword, a method name, the body and the `end` keyword:
 
 - **`initialize`** holds the metadata you have already seen through `info`: the name, the references, the default payload, the options. Two items matter for prediction. `'Space' => 2000` is the most bytes the payload may take. `register_options([ Opt::RPORT(21) ])` is why `RPORT` was already 21.
-- **`check`** is what `check` runs, and also what the automatic check runs at the start of `run`. The module says so near its top: it `prepend`s `Msf::Exploit::Remote::AutoCheck`. That file, in the same release, prints `Running automatic check ("set AutoCheck false" to disable)`, calls `check`, and prints the check's message when the answer is Appears or Vulnerable.
+- **`check`** is what `check` runs, and also what the automatic check runs at the start of `run`. The module says so near its top: it adds `Msf::Exploit::Remote::AutoCheck` with a `prepend` line. That file, in the same release, prints `Running automatic check ("set AutoCheck false" to disable)`, calls `check`, and prints the check's message when the answer is Appears or Vulnerable.
 - **`exploit`** is what `run` does after the check.
 - **Helper methods**, here `get_banner` and `handle_backdoor`, are pieces the other methods call.
 
@@ -60,7 +60,7 @@ Open your WSL2 Ubuntu terminal.
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab guest and stand in it
+# Make this lesson's folder in your lab guest and work in it
 mkdir -p ~/m22lab/src && cd ~/m22lab/src
 # Download the module's source as it was in framework release 6.4.135: stop on an HTTP error (-f), no progress bar (-s) but show errors (-S)
 curl -fsS -o vsftpd_234_backdoor.rb https://raw.githubusercontent.com/rapid7/metasploit-framework/6.4.135/modules/exploits/unix/ftp/vsftpd_234_backdoor.rb
@@ -134,7 +134,7 @@ Messages come in two kinds. The framework's file for them defines each `vprint_`
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/src
 # Every line that opens a connection, and to which port
 grep -n -E '\bconnect\b|RPORT' vsftpd_234_backdoor.rb
@@ -232,7 +232,7 @@ Each row should be testable by a program, not by your judgment, so it names coun
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/src
 # Write predictions.txt: what the source says each check and run puts on the wire, one row each, written BEFORE looking at any capture
 cat > predictions.txt <<'EOF'
@@ -287,7 +287,7 @@ The script below uses only `tshark` and `awk`. For each row it pulls out the pac
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/src
 # Write test.sh: test predictions P1 to P8 against one capture and print the evidence for each
 cat > test.sh <<'EOF'
@@ -395,7 +395,7 @@ The same reading predicts the console. With `VERBOSE` off, only the `print_` mes
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/src
 # Write console-22-7.txt: what Lesson 22.7's run printed from run -z to the session, copied from that lesson
 cat > console-22-7.txt <<'EOF'
@@ -483,7 +483,7 @@ Do: before you run anything, write down what you expect from [Detecting and remo
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/src
 # Run the same tests against Lesson 22.9's capture: a run with no separate check, and the default fetch payload
 bash test.sh ~/m22lab/mtr/mtr-run.pcap
@@ -511,7 +511,7 @@ Do: run the block. It prints the two places where the module handles finding por
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/src
 # Print each place the module handles port 6200 already being open, with two lines before and five after
 grep -n -B2 -A5 'already open' vsftpd_234_backdoor.rb

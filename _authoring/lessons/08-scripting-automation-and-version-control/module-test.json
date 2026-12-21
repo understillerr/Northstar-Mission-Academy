@@ -37,7 +37,7 @@
         "It converts every line to a number"
       ],
       "answer": 1,
-      "explanation": "Without it, writes might not all reach the disk.",
+      "explanation": "The file is closed even if the block raises an error, so all writes reach the disk.",
       "lesson": "programming-basics"
     },
     {
@@ -330,7 +330,7 @@
     },
     {
       "type": "choice",
-      "prompt": "A script that only saves PNG charts should choose which backend before importing pyplot?",
+      "prompt": "Which backend should a script that only saves PNG charts choose before importing pyplot?",
       "options": [
         "Agg",
         "TkAgg",

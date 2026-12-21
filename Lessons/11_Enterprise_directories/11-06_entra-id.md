@@ -261,7 +261,7 @@ Neither log is enough on its own. The sign-in log says someone got in; the audit
 
 ### Worked example: a spray, one success and the change that allowed it
 
-The block writes twelve made-up sign-in records and four audit records for December 3 to 8, 2026, with the column names above, and `signlog.py`, which does what the playbook says: find addresses that failed on many accounts with only a few tries each, sort everything those addresses did by outcome, and for each account they got into, read the audit log for the week before and for what the account did afterward. The addresses are from ranges reserved for documentation.
+The block writes twelve made-up sign-in records and four audit records for December 3 to 8, 2026, with the column names above. It also writes `signlog.py`, which does what the playbook says. It finds addresses that failed on many accounts with only a few tries each, and sorts everything those addresses did by outcome. Then, for each account they got into, it reads the audit log for the week before and for what the account did afterward. The addresses are from ranges reserved for documentation.
 
 **Linux**
 
@@ -407,7 +407,7 @@ This takes about 30 minutes in the WSL2 Ubuntu 24.04 terminal from Module 1 or t
 
 Purpose: make sure you have the script and that it prints what the worked example showed.
 
-Do: stand in the lesson folder and run the whole script. If `cd` fails or `hybridsync.py` is missing, run the worked example's first **Linux** block again; it creates the folder and the file.
+Do: work in the lesson folder and run the whole script. If `cd` fails or `hybridsync.py` is missing, run the worked example's first **Linux** block again; it creates the folder and the file.
 
 **Linux**
 
@@ -614,7 +614,7 @@ Expected: a short ordered list for each user and one sentence on the exclusion.
 - Password hash sync, pass-through authentication and federation are the three ways hybrid users sign in; PHS needs directory replication rights.
 - The sync server can read every hash and change the cloud, so it's Tier 0; privileged cloud roles should use cloud-only accounts.
 - A hybrid leaver needs action in both directories: disable and reset in AD, then block sign-in and revoke sessions in Entra ID.
-- The Entra sign-in log shows who signed in, from where, with which result code; the audit log shows what changed. A spray's success, a policy exclusion four days earlier, and the account's own change afterward were only one story when read together.
+- The Entra sign-in log shows who signed in, from where, with which result code; the audit log shows what changed. A spray's success, a policy exclusion four days earlier, and the account's own change afterward told one story only when read together.
 
 ### Key terms
 
@@ -658,7 +658,7 @@ Expected: a short ordered list for each user and one sentence on the exclusion.
 
 ## Sources and further reading
 
-Sources and facts checked as of October 30, 2026, and for the sign-in and audit log section as of December 12, 2026 (read in a browser on the author's PC; its block ran in WSL2 Ubuntu 24.04 as an ordinary user, and its outputs are copied from that run). Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
+Sources and facts checked as of October 30, 2026, and for the sign-in and audit log section as of December 12, 2026 (read in a browser on the course's test PC; its block ran in WSL2 Ubuntu 24.04 as an ordinary user, and its outputs are copied from that run). Versions, defaults, dates and prices change; recheck anything time-sensitive before relying on it.
 
 
 - CISA, [AA21-008A: Detecting post-compromise threat activity in Microsoft cloud environments](https://www.cisa.gov/news-events/cybersecurity-advisories/aa21-008a): forged SAML tokens after theft of on-premises federation signing material.

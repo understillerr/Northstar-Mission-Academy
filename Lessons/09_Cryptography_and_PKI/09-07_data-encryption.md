@@ -44,7 +44,7 @@ Northstar's Q4 report is written on a laptop, synced to a file server, backed up
 
 ### Two states, two mechanisms
 
-**Encryption at rest** protects stored data: files on a disk, rows in a database, objects in cloud storage, backups on tape. The threat is someone who gets the storage itself, a stolen laptop, a pulled drive, a copied backup, a discarded disk. The usual form is **full-disk encryption (FDE)**, which encrypts an entire volume so that everything on it, the operating system, the files, the swap space, is ciphertext until the disk is unlocked at boot.
+**Encryption at rest** protects stored data: files on a disk, rows in a database, objects in cloud storage, backups on tape. The threat is someone who gets the storage itself: a stolen laptop, a pulled drive, a copied backup, a discarded disk. The usual form is **full-disk encryption (FDE)**, which encrypts an entire volume so that everything on it (the operating system, the files, the swap space) is ciphertext until the disk is unlocked at boot.
 
 **Encryption in transit** protects data moving over a network, almost always with TLS ([TLS](09-05_tls.md) (Lesson 9.5)). The threat is someone on the path: the same network, a compromised router, a malicious access point.
 
@@ -68,7 +68,7 @@ The algorithms in this module are strong today. MD5 and SHA-1 were strong once t
 
 This is why protocols negotiate algorithms (TLS cipher suites) and why disk-encryption headers record which algorithm a volume uses rather than hard-coding one.
 
-The next migration is already under way. In August 2024 NIST published its first post-quantum standards: FIPS 203 (ML-KEM, for key exchange), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA), the last two for signatures. NIST's transition plan, NIST IR 8547 (final since October 2026), deprecates quantum-vulnerable public-key algorithms, RSA and elliptic-curve signatures and key exchange, after 2030 and disallows them after 2035. The urgent risk is to public-key cryptography, RSA and elliptic-curve key exchange and signatures: that's the "harvest now, decrypt later" threat from the TLS lesson, where a recorded key exchange could be broken later.
+The next migration is already under way. In August 2024 NIST published its first post-quantum standards: FIPS 203 (ML-KEM, for key exchange), FIPS 204 (ML-DSA) and FIPS 205 (SLH-DSA), the last two for signatures. NIST's transition plan, NIST IR 8547 (final since October 2026), deprecates quantum-vulnerable public-key algorithms (RSA and elliptic-curve signatures and key exchange) after 2030 and disallows them after 2035. The urgent risk is to public-key cryptography, RSA and elliptic-curve key exchange and signatures: that's the "harvest now, decrypt later" threat from the TLS lesson, where a recorded key exchange could be broken later.
 
 Symmetric encryption is in much better shape: IR 8547 says NIST doesn't expect to transition away from AES, and keeps AES-128, AES-192 and AES-256 approved. So a stolen AES-encrypted disk isn't a "harvest now, decrypt later" target. For stored data the weak point is wherever public-key cryptography wraps or delivers the key, such as a backup key encrypted to an RSA public key or a file sent with hybrid encryption.
 
@@ -459,7 +459,7 @@ If it differs: your own machine may show other values, such as `ProtectionStatus
 - Part 3: after `luksAddKey`, slots 0 and 1 both appear; after `luksKillSlot`, only slot 1 is left. Killing a slot needed a passphrase that stays.
 - Part 4: the original passphrase is now refused exactly like a wrong one ("No key available with this passphrase", exit 2); the recovery passphrase gives exit 0. That's question 8, answered by experiment.
 - Part 5: the file begins with the ASCII `LUKS` magic, then BA BE, version `0002` and the header size 0x4000. The header is readable because it's metadata cryptsetup needs to find the key slots before anything is unlocked. The data area shows the zeros `head` wrote, because `luksFormat` doesn't encrypt existing contents; only data written through the unlocked device is encrypted.
-- Part 6: `FullyEncrypted` means the whole volume is encrypted; `On` means a key protector guards the key; `XtsAes128` is AES-128 in XTS mode. The `KeyProtector` property shows whether the protector is TPM-only or TPM with a PIN. Note: Windows laptop: BitLocker, key sealed to the TPM (TPM+PIN for high-risk laptops), recovery key escrowed to the organization's Entra ID or AD DS. Linux server: LUKS, passphrase (or a key file protected by the system), with a recovery passphrase and a header backup kept in the organization's secret store.
+- Part 6: `FullyEncrypted` means the whole volume is encrypted; `On` means a key protector guards the key; `XtsAes128` is AES-128 in XTS mode. The `KeyProtector` property shows whether the protector is TPM-only or TPM with a PIN. A sound note says: for the Windows laptop, BitLocker, with the key sealed to the TPM (TPM+PIN for high-risk laptops) and the recovery key escrowed to the organization's Entra ID or AD DS; for the Linux server, LUKS, passphrase (or a key file protected by the system), with a recovery passphrase and a header backup kept in the organization's secret store.
 
 ## Sources and further reading
 

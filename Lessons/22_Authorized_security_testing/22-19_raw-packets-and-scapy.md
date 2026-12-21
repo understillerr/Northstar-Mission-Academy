@@ -60,7 +60,7 @@ The first block takes a list of what the lab will add (network namespaces, and a
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab terminal and stand in it
+# Make this lesson's folder in your lab terminal and work in it
 mkdir -p ~/m22lab/raw && cd ~/m22lab/raw
 # Record what this lab will add, before it adds anything: network namespaces and any Python program or tcpdump running
 { ip netns list; pgrep -a python; pgrep -a tcpdump; } > before.txt 2>/dev/null
@@ -103,7 +103,7 @@ The next block writes `sniff_struct.py`, which reads a number of ICMP packets fr
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/raw
 # Write sniff_struct.py: a raw-socket sniffer that decodes each packet's IPv4 and ICMP headers with struct
 cat > sniff_struct.py <<'PY'
@@ -164,7 +164,7 @@ The block writes `sniff_ctypes.py`, runs it and the `struct` sniffer side by sid
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/raw
 # Write sniff_ctypes.py: the same sniffer, with the two headers described as ctypes structures
 cat > sniff_ctypes.py <<'PY'
@@ -253,7 +253,7 @@ The block writes `discover.py`, which sends the marker to 10.66.50.1 through 10.
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/raw
 # Write discover.py: UDP host discovery, one datagram to a closed port per address, answers read from a raw socket
 cat > discover.py <<'PY'
@@ -364,7 +364,7 @@ The block writes three scripts. `sniffit.py` sniffs packets that aren't ARP on o
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/raw
 # Write sniffit.py: a Scapy sniffer that prints a one-line summary of each packet and saves them all as a pcap
 cat > sniffit.py <<'PY'
@@ -462,7 +462,7 @@ A pcap file is a list of packets, and `rdpcap` gives you that list as Scapy laye
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/raw
 # Write pcapstats.py: read pcap files with Scapy and report three marks a defender can count
 cat > pcapstats.py <<'PY'
@@ -520,7 +520,7 @@ The detector only reads files. To give it something to find, the block makes a f
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/raw
 # Write arpconflict.py: read ARP from pcap files with Scapy and report addresses claimed by more than one MAC
 cat > arpconflict.py <<'PY'
@@ -605,7 +605,7 @@ The last block stops anything still running in the four namespaces (every sniffe
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/raw
 # Stop any program still running in the four namespaces (every sniffer should have stopped on its own)
 for n in m22-sw m22-ws m22-mid m22-srv; do sudo ip netns pids $n | xargs -r sudo kill; done
@@ -652,7 +652,7 @@ Do: the block runs the conflict detector on the sweep's capture and the conflict
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/raw
 # The detector on both captures at once: the sweep's and the conflict's
 ~/m22py-venv/bin/python arpconflict.py sweep.pcap arp.pcap | head -n 1

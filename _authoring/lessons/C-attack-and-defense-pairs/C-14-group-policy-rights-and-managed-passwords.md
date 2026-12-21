@@ -36,7 +36,7 @@ This lesson builds on these:
 - gMSAs and the tier model, from [Service accounts and administrative tiers](lesson:service-accounts).
 - Attack graphs and paths, from [Attacking and defending Active Directory](lesson:ad-attacks).
 
-To run the lab you need the lab domain from Mission 11 Part 2: the domain controller and the Windows 11 VM joined to it. Take powered-off snapshots of both before you start; restoring them is the undo for everything here, including the KDS root key Part 2 adds. Blocks marked for the domain controller run in a PowerShell window opened as Administrator, signed in as a domain administrator. Blocks marked for the workstation run in an ordinary PowerShell window, signed in as `hd-ana`, the help desk user the first block makes: no admin rights and no extra tools installed. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
+To run the lab you need the lab domain from Mission 11 Part 2: the domain controller and the Windows 11 VM joined to it. Take powered-off snapshots of both before you start; restoring them is the undo for everything here, including the KDS root key the managed-password half adds. Blocks marked for the domain controller run in a PowerShell window opened as Administrator, signed in as a domain administrator. Blocks marked for the workstation run in an ordinary PowerShell window, signed in as `hd-ana`, the help desk user the first block makes: no admin rights and no extra tools installed. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
 The domain controller's one-hour limit from [Kerberoasting end to end](lesson:kerberoasting-end-to-end) applies.
 
@@ -70,7 +70,7 @@ The first block makes the scene: a `HelpDesk` group with one ordinary user, `hd-
 **Windows PowerShell**
 
 ```powershell
-# On the domain controller: make this lesson's folder in your profile and stand in it
+# On the domain controller: make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force "$HOME\c14" | Out-Null; Set-Location "$HOME\c14"
 # The domain's distinguished name, used below
 $dom = (Get-ADDomain).DistinguishedName
@@ -557,15 +557,15 @@ Do: the `run` rows are the rows this run's sweeps reported before the fixes; fou
 ```bash
 # Make the exercise folder and move into it
 mkdir -p ~/mClab/gpomsa && cd ~/mClab/gpomsa
-# Write rows.csv: the rows this run's two sweeps reported (run-w2, run-w7), plus made-up rows labeled sample
+# Write rows.csv: the rows this run's two sweeps reported (rows labeled run), plus made-up rows labeled sample
 cat > rows.csv <<'CSV'
 source,kind,target,trustee,right
-run-w2,link,OU=Domain Controllers,NSLAB\HelpDesk,"ReadProperty, WriteProperty"
-run-w2,edit,Default Domain Controllers Policy,NSLAB\HelpDesk,GpoEdit
-run-w2,files,Default Domain Controllers Policy,NSLAB\HelpDesk,"DeleteSubdirectoriesAndFiles, Write, ReadAndExecute, Synchronize"
-run-w7,reader,gmsa-web$,CN=HelpDesk,users: hd-ana
-run-w7,can-grant,gmsa-web$,BUILTIN\Account Operators,GenericAll
-run-w7,can-grant,gmsa-web$,NSLAB\HelpDesk,WriteProperty
+run,link,OU=Domain Controllers,NSLAB\HelpDesk,"ReadProperty, WriteProperty"
+run,edit,Default Domain Controllers Policy,NSLAB\HelpDesk,GpoEdit
+run,files,Default Domain Controllers Policy,NSLAB\HelpDesk,"DeleteSubdirectoriesAndFiles, Write, ReadAndExecute, Synchronize"
+run,reader,gmsa-web$,CN=HelpDesk,users: hd-ana
+run,can-grant,gmsa-web$,BUILTIN\Account Operators,GenericAll
+run,can-grant,gmsa-web$,NSLAB\HelpDesk,WriteProperty
 sample,edit,Default Domain Policy,NSLAB\Desktop-Team,GpoEditDeleteModifySecurity
 sample,link,DC=ad,NSLAB\Server-Builders,WriteProperty
 sample,reader,gmsa-sql$,CN=SQL-Hosts,users: svc-test
@@ -600,12 +600,12 @@ python3 rowcheck.py
 Expected result:
 
 ```text
-run-w2  link      NSLAB\HelpDesk             PATH: can link any GPO it edits to OU=Domain Controllers; remove its gPLink write there
-run-w2  edit      NSLAB\HelpDesk             PATH: can change what Tier 0 runs through Default Domain Controllers Policy; Set-GPPermission None (fixes the GPO and its files)
-run-w2  files     NSLAB\HelpDesk             PATH: can change what Tier 0 runs through Default Domain Controllers Policy; Set-GPPermission None (fixes the GPO and its files)
-run-w7  reader    CN=HelpDesk                PATH: hd-ana can take gmsa-web$'s password; take it off the reader list, then replace the account
-run-w7  can-grant BUILTIN\Account Operators  schema default on gmsa-web$: keep Account Operators empty
-run-w7  can-grant NSLAB\HelpDesk             PATH: can add itself to gmsa-web$'s readers; remove the entry on the gMSA
+run     link      NSLAB\HelpDesk             PATH: can link any GPO it edits to OU=Domain Controllers; remove its gPLink write there
+run     edit      NSLAB\HelpDesk             PATH: can change what Tier 0 runs through Default Domain Controllers Policy; Set-GPPermission None (fixes the GPO and its files)
+run     files     NSLAB\HelpDesk             PATH: can change what Tier 0 runs through Default Domain Controllers Policy; Set-GPPermission None (fixes the GPO and its files)
+run     reader    CN=HelpDesk                PATH: hd-ana can take gmsa-web$'s password; take it off the reader list, then replace the account
+run     can-grant BUILTIN\Account Operators  schema default on gmsa-web$: keep Account Operators empty
+run     can-grant NSLAB\HelpDesk             PATH: can add itself to gmsa-web$'s readers; remove the entry on the gMSA
 sample  edit      NSLAB\Desktop-Team         PATH: can change what Tier 0 runs through Default Domain Policy; Set-GPPermission None (fixes the GPO and its files)
 sample  link      NSLAB\Server-Builders      PATH: can link any GPO it edits to DC=ad; remove its gPLink write there
 sample  reader    CN=SQL-Hosts               PATH: svc-test can take gmsa-sql$'s password; take it off the reader list, then replace the account
@@ -708,7 +708,7 @@ Success check: the shape matches the run: A as an `edit` and a `files` row and B
 
 ## Check your answers
 
-1. **Because the GPO applied only to the Lab OU.** Editing it changed workstations, which is the delegation. With fix B undone, the help desk could link it to the Domain Controllers OU, and then the same edit right would change what the domain controllers run.
+1. **Because the GPO applied only to the Lab OU.** Editing it changed workstations, which is the delegation. Before fix B, the help desk could link it to the Domain Controllers OU, and then the same edit right would change what the domain controllers run.
 2. **Because the settings live in the folder.** The directory object holds the GPO's name and version; the policy itself is in SYSVOL. GPMC sets both, but a change made by hand in either leaves them different.
 3. **`gPLink` and `gPOptions` on the container**, the site, domain or OU, which decide which GPOs apply there and how. The right sits on the container, so a GPO's own permissions don't show it.
 4. **That the connection is encrypted, and that the caller is granted read by the security descriptor in `msDS-GroupMSAMembership`** (the account's password readers).

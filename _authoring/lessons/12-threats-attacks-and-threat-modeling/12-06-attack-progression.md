@@ -51,7 +51,7 @@ sudo apt install nftables
 
 ### The problem
 
-Attackers can only attack what they can reach. Every service listening on a network, every login page, every API and every storage bucket is a door. Organizations rarely open doors on purpose; they open them by default settings, test systems left running, and "temporary" changes nobody undid.
+Attackers can only attack what they can reach. Every service listening on a network, every login page, every API and every storage bucket is a door. Organizations rarely open doors on purpose; they open them through default settings, test systems left running, and "temporary" changes nobody undid.
 
 ### Attack surface
 
@@ -59,7 +59,7 @@ An organization's **attack surface** is the set of points where an attacker coul
 
 An **exposed service** is a network service reachable from a less-trusted network than it needs to be, most dangerously from the internet. Internet-facing services are scanned constantly, so a vulnerability in one is often exploited within days of becoming known. MOVEit's flaw was worse: it was exploited before the vendor knew about it, so no fix existed yet. ATT&CK, MITRE's public catalog of attacker behavior that [Attack frameworks: kill chain and ATT&CK](lesson:attack-frameworks) covers in depth, calls this Exploit Public-Facing Application (T1190). This lesson gives ATT&CK's name and ID for each step so you can look them up later.
 
-A **security misconfiguration** is a setting that weakens security without being a software bug: default passwords, an admin panel bound to every address, a storage bucket readable by anyone, debug mode on in production, unneeded services enabled. CISA and the NSA's 2023 advisory on the ten most common misconfigurations they find in red and blue team assessments and in hunt and incident response work starts with default configurations of software and applications and includes improper separation of user and administrator privilege, insufficient internal network monitoring, lack of network segmentation, poor patch management and weak or misconfigured MFA methods.
+A **security misconfiguration** is a setting that weakens security without being a software bug: default passwords, an admin panel bound to every address, a storage bucket readable by anyone, debug mode on in production, unneeded services enabled. In 2023, CISA and the NSA published the ten most common misconfigurations they find in red and blue team assessments and in hunt and incident response work. The list starts with default configurations of software and applications, and includes improper separation of user and administrator privilege, insufficient internal network monitoring, lack of network segmentation, poor patch management and weak or misconfigured MFA methods.
 
 The controls: inventory what's exposed (scan your own ranges from outside), bind services only to the addresses they need, put admin interfaces behind a VPN or zero-trust gateway, change defaults, patch internet-facing systems first, and review configuration against a baseline.
 
@@ -355,7 +355,7 @@ An **amplification attack** sends small requests with the victim's spoofed sourc
 - **Upstream protection** for volumetric attacks: your provider or a DDoS-mitigation or CDN service absorbs or filters the flood before it reaches your link. Nothing on your own server helps once the pipe is full.
 - **Rate limiting** and connection limits on servers and load balancers, for protocol and application attacks. SYN cookies protect the half-open queue: the server encodes the connection's details in its SYN-ACK instead of storing them, so a SYN flood has no queue to fill.
 - **Capacity and design:** autoscaling, caching, and making expensive operations require login.
-- **Not being part of the problem:** don't run open resolvers or other amplifiers, and drop outgoing packets whose source address isn't one of yours (ingress filtering as BCP 38, RFC 2827, describes it). That stops attacks launched through your network from spoofing others; as a victim you depend on every other network doing it, which is why reflection can't be fixed at the victim's own firewall.
+- **Not being part of the problem:** don't run open resolvers or other amplifiers, and drop outgoing packets whose source address isn't one of yours. (BCP 38, RFC 2827, calls this ingress filtering, from the point of view of the network your traffic enters.) That stops attacks launched through your network from spoofing others; as a victim you depend on every other network doing it, which is why reflection can't be fixed at the victim's own firewall.
 - **A plan:** who to call at your provider, and how to tell customers.
 
 ### Worked example: what a rate limit does
@@ -527,7 +527,7 @@ Reading the script: `csv.DictReader` gives each row as a dictionary keyed by the
 
 ## Try it
 
-This exercise takes about 50 minutes, in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest). Everything runs as your ordinary user, on supplied data, inside the lesson folder. Stand in that folder for every part and check the files you need are there:
+This exercise takes about 50 minutes, in the WSL2 Ubuntu 24.04 terminal from Module 1 (or the Ubuntu lab guest). Everything runs as your ordinary user, on supplied data, inside the lesson folder. Work in that folder for every part and check the files you need are there:
 
 **Linux**
 

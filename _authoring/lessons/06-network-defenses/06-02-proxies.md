@@ -58,7 +58,7 @@ The fix is to stop letting workstations out directly at all, and to send their w
 
 A **forward proxy** is a proxy that acts for clients inside an organization when they reach servers outside it. The workstation doesn't connect to the website; it connects to the proxy and asks the proxy to fetch the page. The proxy decides whether the request is allowed, makes its own connection to the website, and passes the answer back.
 
-Two separate TCP connections are involved: workstation to proxy, and proxy to website. The website's connection comes from the proxy's address, not the workstation's. (Many proxies, Squid in its default setup among them, also pass the workstation's address along in an `X-Forwarded-For` header, which the second half of this lesson explains, so don't count on a proxy to hide it.) That's why organizations pair a forward proxy with a firewall rule on the router that blocks workstations from reaching the internet directly. Without that rule, a user or a piece of malware can simply skip the proxy.
+Two separate TCP connections are involved: workstation to proxy, and proxy to website. The website's connection comes from the proxy's address, not the workstation's. (Many proxies, including Squid by default, also pass the workstation's address on in an `X-Forwarded-For` header, so don't count on a proxy to hide it. The second half of this lesson explains that header.) That's why organizations pair a forward proxy with a firewall rule on the router that blocks workstations from reaching the internet directly. Without that rule, a user or a piece of malware can simply skip the proxy.
 
 For plain HTTP, the client sends the proxy its normal request but with the full URL in the request line, such as `GET http://updates.example/ HTTP/1.1`, so the proxy knows where to go. The proxy can read and log the whole URL.
 
@@ -398,7 +398,7 @@ table inet egress {
 }
 ```
 
-The name resolved, but the router dropped the packets. The counter shows how many packets from the staff network (`br30`) toward the internet (`wan0`) were dropped: 3 packets: the workstation's first attempt to open the connection and two retransmissions of it, sent before curl gave up after 3 seconds. This rule is what makes the proxy unavoidable.
+The name resolved, but the router dropped the packets. The counter shows how many packets from the staff network (`br30`) toward the internet (`wan0`) were dropped. There were 3: the workstation's first attempt to open the connection and two retransmissions of it, sent before curl gave up after 3 seconds. This rule is what makes the proxy unavoidable.
 
 **Step 2: go through the proxy.** curl's `-x` option names the proxy to use:
 

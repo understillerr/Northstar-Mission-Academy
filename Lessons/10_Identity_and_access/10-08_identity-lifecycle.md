@@ -124,7 +124,7 @@ Read what this leaver run touches.
 - Disabling the account stops new logins.
 - Revoking sessions evicts any browser Mei (or an attacker) is currently logged in on, in this app.
 - With single sign-on ([Single sign-on and federation](10-05_sso.md) (Lesson 10.5)) each connected app usually keeps its own sessions, and an identity provider such as Microsoft Entra ID can't end a session an app created itself, so each app has to end its own.
-- Revoking refresh tokens stops new access tokens being minted after the password is gone. It doesn't recall access tokens already issued: a stateless access token ([Tokens and JWTs](10-06_tokens.md) (Lesson 10.6)) keeps working until it expires, which is one reason access tokens are kept short. Microsoft Entra ID, for example, issues access tokens that last one hour by default.
+- Revoking refresh tokens stops new access tokens from being minted after the password is gone. It doesn't recall access tokens already issued: a stateless access token ([Tokens and JWTs](10-06_tokens.md) (Lesson 10.6)) keeps working until it expires, which is one reason access tokens are kept short. Microsoft Entra ID, for example, issues access tokens that last one hour by default.
 - And rotating the shared secrets matters because a secret Mei knew, a Wi-Fi passphrase, a deploy key, stays valid for everyone else until it's changed, so Mei (or anyone they shared it with) keeps that access until rotation.
 
 A leaver process that disables the account but forgets the sessions, tokens or shared secrets leaves doors open, which is the exact failure Mission 10 asks you to prevent.
@@ -200,7 +200,7 @@ The static key is 400 days old and still valid, and will be valid in two years: 
 
 4. Why is a static service-account key that never expires a worse risk than a user's password, even though both are secrets?
 5. How does a short-lived workload credential limit the damage of a leaked secret, compared with a static key?
-6. Which earlier lesson's "dynamic secret" idea does short-lived workload credentials apply, and what does it remove from the environment?
+6. Which earlier lesson's "dynamic secret" idea do short-lived workload credentials apply, and what does it remove from the environment?
 
 ## Human and workload identity
 
@@ -210,7 +210,7 @@ It's tempting to treat all identities the same, but human and non-human identiti
 
 ### How they differ
 
-A workload identity (a non-human identity) differs from a human one in ways that matter for security, on each point below:
+A workload identity (a non-human identity) differs from a human one in four ways that matter for security:
 
 - **No interactive authentication.** A script can't be shown an MFA prompt or a passkey challenge, so the phishing-resistant factors from [Passwords, MFA and passkeys](10-02_authentication.md) (Lesson 10.2) don't apply; workloads authenticate with keys or platform-issued credentials instead.
 - **More numerous.** Most environments have more workload identities than people, so they can't all be watched by hand.
@@ -228,7 +228,7 @@ No code here, just the contrast a defender draws. Take Jordan Lee (`jlee`) (huma
 - Jordan's odd login (new country, new device) can raise a risk signal; svc-backup running from the same server every night looks identical whether it's legitimate or compromised, so behavioural signals are weaker.
 - There is one Jordan; there may be hundreds of svc-backup-like accounts, so they must be governed by policy and automation, not by hand.
 
-The reasoning shows why workload identities need their own controls: short-lived credentials (since MFA doesn't apply), tight least privilege (since nobody's watching them closely), and deliberate inventory and review (since no lifecycle event will surface them). Treat them like humans and you get neither.
+The reasoning shows why workload identities need their own controls: short-lived credentials (since MFA doesn't apply), tight least privilege (since nobody's watching them closely), and deliberate inventory and review (since no lifecycle event will surface them). Treat them like humans and you get none of these controls.
 
 ### Check your understanding
 
@@ -322,7 +322,7 @@ Recovery here means two things. First, restoring access that a review or a leave
 
 ## Try it
 
-This takes about 40 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab guest) as your ordinary user; nothing here needs sudo or an install. Parts 1 to 3 stand in `~/m10lab/identity-lifecycle` and reuse `deprovision.py` and `review.py` from the worked examples: run `ls ~/m10lab/identity-lifecycle` first, and if either file is missing, run that worked example's block again. Try each part yourself first; one way to do it follows each part, and the answers are under Check your answers.
+This takes about 40 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab guest) as your ordinary user; nothing here needs sudo or an install. Parts 1 to 3 work in `~/m10lab/identity-lifecycle` and reuse `deprovision.py` and `review.py` from the worked examples: run `ls ~/m10lab/identity-lifecycle` first, and if either file is missing, run that worked example's block again. Try each part yourself first; one way to do it follows each part, and the answers are under Check your answers.
 
 **Part 1: disable only, then reuse a session.**
 

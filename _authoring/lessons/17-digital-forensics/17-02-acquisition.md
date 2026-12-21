@@ -137,7 +137,7 @@ Suppose ws21 runs Windows. The table lists tool families an organization might a
 | [AVML](https://github.com/microsoft/avml) | Linux | Userland static binary; reads /dev/crash, /proc/kcore or /dev/mem; fails if kernel lockdown is on. |
 | [LiME](https://github.com/jtsylve/LiME) | Linux and Linux-based devices | Loadable kernel module; must be built for the target's exact kernel. |
 
-Choosing among them is a preparation decision ([Preparing for incidents](lesson:ir-preparation)), not an incident-night one: the tool should be approved, tested and on protected media before it's needed, and RFC 3227's advice applies, don't trust the programs on the suspect system. Check current operating-system support before relying on any of them; Magnet's page, for example, lists versions up to Windows 10 and Server 2012 for a tool last updated in July 2019, and points to Magnet DumpIt for Windows (x86, x64 and ARM64) as a related tool.
+Choosing among them is a preparation decision ([Preparing for incidents](lesson:ir-preparation)), not an incident-night one: the tool should be approved, tested and on protected media before it's needed, and RFC 3227's advice applies: don't trust the programs on the suspect system. Check current operating-system support before relying on any of them; Magnet's page, for example, lists versions up to Windows 10 and Server 2012 for a tool last updated in July 2019, and points to Magnet DumpIt for Windows (x86, x64 and ARM64) as a related tool.
 
 ### Check your understanding
 
@@ -364,7 +364,7 @@ If it differs: if `xxd` isn't found, use `od -A d -t x1 -N 8 renamed-source.E01`
 
 Purpose: practice the examiner's writing: separate observation from inference, state confidence, and ask for what's missing.
 
-Do: print the recorded digests and verify both files against their saved digests. Part 1 makes `working-after-check.sha256`. Then write a note of 150 words or fewer for Jordan with (a) observations: the made-up source, the copy, the check and the integrity results, each tied to the command that showed it; (b) one inference about what changed `working.img`, with your confidence and why; (c) why this isn't a repair of original incident evidence, and which facts about Northstar you haven't established; (d) two requests to Joe, one about ws21's memory capture and one about files02, worded as questions the acquisition record should answer.
+Do: print the recorded digests and verify both files against their saved digests. (Part 1 made `working-after-check.sha256`.) Then write a note of 150 words or fewer for Jordan with (a) observations: the made-up source, the copy, the check and the integrity results, each tied to the command that showed it; (b) one inference about what changed `working.img`, with your confidence and why; (c) why this isn't a repair of original incident evidence, and which facts about Northstar you haven't established; (d) two requests to Joe, one about ws21's memory capture and one about files02, worded as questions the acquisition record should answer.
 
 **Linux**
 

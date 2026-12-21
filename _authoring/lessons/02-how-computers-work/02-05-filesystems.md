@@ -23,7 +23,7 @@ Files are where attackers hide tools, plant backdoors and leave traces. Filesyst
 
 ## Before you start
 
-This lesson needs only Module 1. Run the commands in your Linux terminal as you read: your everyday WSL2 Ubuntu terminal from [Building a safe practice lab](lesson:practice-lab), a Linux guest in that lab, or a browser terminal. Each one is shown with its real output from WSL2 Ubuntu 24.04 and explained line by line; inode numbers, times and disk sizes will differ on your machine. You'll practice the command line properly in the Linux fundamentals module.
+This lesson needs only Module 1. Run the commands in your Linux terminal as you read: your everyday WSL2 Ubuntu terminal from [Building a safe practice lab](lesson:practice-lab), a Linux guest in that lab, or a browser terminal. Each one is shown with its real output from WSL2 Ubuntu 24.04 and explained line by line; inode numbers, times and disk sizes will differ on your machine. You'll practice the command line properly in Module 3.
 
 ## What you'll be able to do
 

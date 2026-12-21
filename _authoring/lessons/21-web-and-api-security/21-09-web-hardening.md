@@ -30,7 +30,7 @@ Equifax had the controls. What it didn't have was evidence that each control was
 sudo apt install libapache2-mod-security2 modsecurity-crs
 ```
 
-The app, its routes, users, logs and sessions are made up; cookies are labeled `FAKE`. The forged log line in block 3 reuses the row count of the November 3 `arctic-seq` export as a made-up sample. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/hardening`.
+The app, its routes, users, logs and sessions are made up; cookies are labeled `FAKE`. The forged log line in "Worked example: a forged log line" reuses the row count of the November 3 `arctic-seq` export as a made-up sample. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/hardening`.
 
 ## What you'll be able to do
 
@@ -593,7 +593,7 @@ The picture shows where each control lives in the fixed service, and the breadth
 
 ## Try it
 
-This exercise takes about 35 minutes. Stand in `~/m21lab/hardening` for every part. Parts 1 to 4 need `report_app.py`, `lab.sh`, `headers.py` and `breadth.py` from the worked examples. If `ls report_app.py lab.sh headers.py breadth.py` reports `No such file or directory` for any of them, rerun the worked examples' blocks in order: the first block makes `report_app.py` and `lab.sh`, the headers block makes `headers.py`, and the breadth block makes `breadth.py`. Nothing here needs sudo, an install or the network, and a proxy set in your environment doesn't matter: curl runs with `--noproxy '*'` and the Python tools open URLs with `ProxyHandler({})`, which ignores proxy settings.
+This exercise takes about 35 minutes. Work in `~/m21lab/hardening` for every part. Parts 1 to 4 need `report_app.py`, `lab.sh`, `headers.py` and `breadth.py` from the worked examples. If `ls report_app.py lab.sh headers.py breadth.py` reports `No such file or directory` for any of them, rerun the worked examples' blocks in order: the first block makes `report_app.py` and `lab.sh`, the headers block makes `headers.py`, and the breadth block makes `breadth.py`. Nothing here needs sudo, an install or the network, and a proxy set in your environment doesn't matter: curl runs with `--noproxy '*'` and the Python tools open URLs with `ProxyHandler({})`, which ignores proxy settings.
 
 Two things apply to every part. If a block prints `port 21902 not ready` (or `21901`), or the app prints `OSError: [Errno 98] Address already in use`, a copy of the app from a block you interrupted is still running: stop your own copies with `pkill -f report_app.py` and run the block again. Every block starts its own app and stops it at the end, so running a block twice is safe; the request counter restarts at `ns-00001` each time the app starts.
 

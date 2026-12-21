@@ -136,7 +136,7 @@ Back to the 2:10 a.m. alert. The analyst's view is a process tree, exactly like 
 ### Check your understanding
 
 1. A classmate mixes up "program" and "process." Use running the same program twice to explain the difference to them.
-2. Explain to a classmate why a bug can corrupt another copy's data when the copies are threads in one process, but not when they are separate processes.
+2. Explain to a classmate why a bug in one thread can corrupt another thread's data, but a bug in one process can't corrupt another process's data.
 3. A new responder skips the PPID column in `ps` output. Explain what it gives them during an investigation.
 
 ## Virtual memory
@@ -240,7 +240,7 @@ The stack is fast and automatic: nobody has to free that memory. But it is limit
 
 The **heap** is a region for memory a program requests while it runs and keeps for as long as it needs. Its size isn't known in advance: a buffer for a file of unknown length, a list of users, a cache. A request for heap memory is called **allocation**; in the C programming language, a program calls `malloc` to allocate and `free` to give memory back.
 
-The heap is flexible but needs bookkeeping. If a program forgets to free memory, its usage grows forever (a memory leak). If it frees memory and keeps using it anyway (a use-after-free), the heap may already have handed that memory to another part of the program, so the stale use reads or overwrites data that now belongs to something else. If it frees the same memory twice (a double free), the heap's own bookkeeping can be corrupted. Both can become security bugs. Languages like Python, Java and Rust manage heap memory automatically or check it when the program is built (at compile time), which removes many of these mistakes.
+The heap is flexible but needs bookkeeping. If a program forgets to free memory, its usage grows forever (a memory leak). If it frees memory and keeps using it anyway (a use-after-free), the heap may already have handed that memory to another part of the program, so the stale use reads or overwrites data that now belongs to something else. If it frees the same memory twice (a double free), the heap's own bookkeeping can be corrupted. A use-after-free and a double free can both become security bugs. Languages like Python, Java and Rust manage heap memory automatically or check it when the program is built (at compile time), which removes many of these mistakes.
 
 ### Worked example: finding the regions in a memory map
 
@@ -472,7 +472,7 @@ If it differs: If `ps` still shows a row, run `kill` followed by the PID in that
 
 The files `demo.py` and `lazy.py` from the worked examples are small and harmless; Module 3 shows how to delete files.
 
-Your result is checkable: your notes should show two PIDs for one program, a PPID that belongs to your shell, VmRSS smaller than VmSize, one PID with several threads, an `r-xp` code region, `rw-p` heap and stack regions, three different stack addresses, and three named memory bugs.
+Check your notes against this list. They should show two PIDs for one program, a PPID that belongs to your shell, VmRSS smaller than VmSize, one PID with several threads, an `r-xp` code region, `rw-p` heap and stack regions, three different stack addresses, and three named memory bugs.
 
 ## Summary
 
@@ -506,9 +506,9 @@ Your result is checkable: your notes should show two PIDs for one program, a PPI
 ## Check your answers
 
 1. **One program and two processes.** The file on disk is a single program. Each run is a separate process with its own PID and memory.
-2. **The two threads.** Threads in one process share its memory, so one thread's bug can corrupt data the other uses. Separate processes have separate address spaces.
+2. **Because threads share their process's memory.** So one thread's bug can corrupt data the other uses. Separate processes have separate address spaces.
 3. **Which process started this one.** That lets a responder build the process tree and spot unusual parents, such as a document editor starting a shell.
-4. **No.** Each process has its own address space. The same virtual address is translated to different physical memory for each process.
+4. **Each process has its own address space.** The same virtual address is translated to different physical memory for each process.
 5. **The process has reserved much more memory than it uses.** Only about 50 MB is in physical RAM; the rest is addresses it hasn't used yet or that aren't resident.
 6. **Attackers often need to know where something is in memory.** ASLR moves the stack, heap and libraries on each run, so those addresses can't be predicted in advance.
 7. **On the stack.** When the function returns, its block is popped and that memory is reused by later calls.

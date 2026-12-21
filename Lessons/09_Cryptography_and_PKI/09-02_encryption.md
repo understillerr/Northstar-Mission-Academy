@@ -129,7 +129,7 @@ The simplest mode, **electronic codebook (ECB)**, encrypts every block independe
 umask 077
 ```
 
-This block makes the lesson folder, creates a lab key and IV, and writes a file holding four 16-byte orders for Northstar's firewall, three of them identical:
+This block moves into the lesson folder (creating it if needed), makes a lab key and IV, and writes a file holding four 16-byte orders for Northstar's firewall, three of them identical:
 
 **Linux**
 
@@ -187,7 +187,7 @@ openssl enc -aes-256-cbc -nopad -K "$(cat aes.key)" -iv "$(cat iv.hex)" -in orde
 00000030: 96bc 9841 3b6e a5fd e6ac 52b5 7fc0 51ce
 ```
 
-Same key, same plaintext, no visible pattern: four different lines. The IV isn't secret; it travels with the ciphertext. It just must not be predictable or repeated. (You'll see shortly that CBC still has a gap: it doesn't detect tampering.)
+Same key, same plaintext, no visible pattern: four different lines. The IV isn't secret; it travels with the ciphertext. It only has to be unpredictable and never repeated. (You'll see shortly that CBC still has a gap: it doesn't detect tampering.)
 
 Symmetric encryption's weakness is the problem you started with: both sides need the same key, and getting it to the other side safely is the hard part.
 
@@ -322,9 +322,9 @@ Public-Key: (3072 bit)
 Exponent: 65537 (0x10001)
 ```
 
-Every line follows from the formulas. 65 encrypted to 2790 and decrypted back to 65. Three lines show why nobody uses these formulas raw, a scheme called **textbook RSA**:
+Every line follows from the formulas. 65 encrypted to 2790 and decrypted back to 65. Using these formulas raw is called **textbook RSA**, and three lines of the output show why nobody does:
 
-- **It's deterministic.** The same message under the same key gave 2790 both times, so an attacker who guesses a likely message can encrypt it with the public key and compare. OAEP mixes in random bytes first, which is why the same message encrypts differently every time with OAEP.
+- **It's deterministic.** The same message under the same key gave 2790 both times, so an attacker who guesses a likely message can encrypt it with the public key and compare. OAEP mixes in random bytes first, so the same message encrypts differently every time.
 - **It's malleable.** Multiplying the ciphertexts of 2 and 3 gave 824, exactly the ciphertext of 6, without the private key. An attacker can change what a ciphertext decrypts to in a predictable way. RFC 8017's RSAES-OAEP wraps the primitive in an encoding, and the RFC states it is secure against attackers who submit altered ciphertexts, as long as computing e-th roots modulo n stays infeasible.
 - **It falls the moment n is factored.** A four-digit n split at once and gave back d = 413. The real key's modulus is 3072 bits, a number over 900 digits long, which is why the factoring step that took no time here is out of reach for it.
 
@@ -338,7 +338,7 @@ The picture shows the whole exchange the next two blocks run, with the file size
 
 ![Hybrid encryption in this lesson. Northstar makes a random session key, encrypts the 1,000-byte report with AES using that key (report.enc, 1,024 bytes), and encrypts only the 65-byte session key with the partner's RSA public key using OAEP (session.key.enc, 384 bytes). Both encrypted files cross the network. The partner decrypts the session key with the RSA private key, then decrypts the report with AES. RSA alone can't carry the report: a 3072-bit key with OAEP and SHA-1 takes at most 342 bytes.](assets/09-02-hybrid-encryption.svg)
 
-Northstar's side: make a random session secret, encrypt the report with it, then encrypt the secret for the partner. `-pass file:session.key` tells `openssl enc` to read a password from the first line of that file; that's why the secret is written as hex, because random binary could contain a newline byte and be cut short. `-pbkdf2` makes `openssl enc` turn that password into the actual AES key and IV with PBKDF2, a deliberately slow key-derivation function (OpenSSL 3.0 runs 10,000 iterations by default), mixed with a fresh random value called a salt, so the same password gives a different key every time. *Signatures, key exchange and randomness* covers salts and slow derivation. The last line shows each file's size in bytes:
+Northstar's side: make a random session secret, encrypt the report with it, then encrypt the secret for the partner. `-pass file:session.key` tells `openssl enc` to read a password from the first line of that file; that's why the secret is written as hex, because random binary could contain a newline byte and be cut short. `-pbkdf2` makes `openssl enc` turn that password into the actual AES key and IV with PBKDF2, a deliberately slow key-derivation function (OpenSSL 3.0 runs 10,000 iterations by default). PBKDF2 mixes in a fresh random value called a salt, so the same password gives a different key every time. *Signatures, key exchange and randomness* covers salts and slow derivation. The last line shows each file's size in bytes:
 
 **Linux**
 
@@ -524,7 +524,7 @@ Use AEAD whenever you choose a cipher yourself. The CBC examples in this lesson 
 
 ### Nonces
 
-Look at `nonce = os.urandom(12)` in the script. A **nonce** ("number used once") is a value that must be different for every message encrypted under the same key. It isn't secret. GCM's documentation, and NIST SP 800-38D, are blunt about the rule: never reuse a nonce with the same key.
+Look at `nonce = os.urandom(12)` in the script. A **nonce** ("number used once") is a value that must be different for every message encrypted under the same key. It isn't secret. The documentation for the `cryptography` library's AESGCM class and NIST SP 800-38D are blunt about the rule: never reuse a nonce with the same key.
 
 Why it matters: GCM and the related counter (CTR) mode work by turning the key and nonce into a stream of pseudo-random bytes, a **keystream**, and XORing it with the plaintext. The same key and nonce always give the same keystream. If two messages share it, XORing their ciphertexts cancels the keystream out and leaves the XOR of the two plaintexts. An attacker who knows or guesses one message can then read the other, with no key at all.
 

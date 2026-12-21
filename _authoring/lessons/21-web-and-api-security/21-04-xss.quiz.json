@@ -28,7 +28,7 @@
       },
       {
         "type": "choice",
-        "prompt": "With CSP and no encoding, injected element: yes. What can an attacker still do?",
+        "prompt": "With CSP and no encoding, see.py printed injected element: yes. What can an attacker still do?",
         "options": [
           "Run any inline script they like",
           "Read the server's source code",

@@ -38,7 +38,7 @@ sudo apt install nftables
 
 ### The problem
 
-Most small networks start flat. A **flat network** is one where every host can reach every other host, because nothing between them filters traffic. It's easy to build and easy to run. It also means a single compromised machine, whether it's a phished laptop, a vendor account or a lab instrument with an old operating system, can reach every server on the network. Attackers call that moving sideways from one system to the next lateral movement, and a flat network gives it no resistance at all. (You'll study lateral movement in the attacks module.)
+Most small networks start flat. A **flat network** is one where every host can reach every other host, because nothing between them filters traffic. It's easy to build and easy to run. It also means a single compromised machine, whether it's a phished laptop, a vendor account or a lab instrument with an old operating system, can reach every server on the network. Moving sideways from one system to the next is called lateral movement, and a flat network gives it no resistance at all. (Module 12 covers it.)
 
 Segmentation, which you met in [Local networks and switching](../04_How_data_moves/04-03_switching.md) (Lesson 4.3), is the fix. This section shows how to plan it, how to enforce it, and why enforcement between subnets isn't enough on its own.
 
@@ -321,7 +321,7 @@ A PDP decides from signals. The common ones are:
 
 The U.S. Cybersecurity and Infrastructure Security Agency (CISA) organizes zero trust work in its Zero Trust Maturity Model, version 2.0 (April 2023). It has five pillars: Identity, Devices, Networks, Applications and Workloads, and Data. Three cross-cutting capabilities apply to all of them: Visibility and Analytics, Automation and Orchestration, and Governance. Each pillar moves through four maturity stages: Traditional, Initial, Advanced and Optimal. The model is a roadmap, not a checklist you finish.
 
-Zero trust is not a product. SP 800-207 says zero trust "is not a single architecture but a set of guiding principles for workflow, system design and operations." Vendors sell components that can act as a PDP or PEP, but zero trust is a design approach you apply to your own resources, one at a time, starting with the most valuable. NIST's practice guide SP 1800-35, *Implementing a Zero Trust Architecture*, finalized in June 2025, shows this in practice: NIST and 24 industry collaborators built 19 different example implementations of the same principles. And it doesn't make segmentation obsolete: segmentation is one of the ways a ZTA limits trust zones.
+Zero trust is not a product. SP 800-207 says zero trust "is not a single architecture but a set of guiding principles for workflow, system design and operations." Vendors sell components that can act as a PDP or PEP, but zero trust is a design approach you apply to your own resources, one at a time, starting with the most valuable. NIST's practice guide SP 1800-35, *Implementing a Zero Trust Architecture*, finalized in June 2025, shows this in practice: NIST and 24 industry collaborators built 19 different example implementations of the same principles. Zero trust doesn't make segmentation obsolete: segmentation is one of the ways a ZTA limits trust zones.
 
 ### Worked example: four requests to the portal
 
@@ -357,7 +357,7 @@ Every decision named its signals. That's the practical meaning of "explicit": yo
 
 **Writing the policy and never testing it.** A ruleset that loads without errors can still allow the wrong traffic. Keep a test matrix of allowed and denied flows, and rerun it after every change. The counters tell you which rule each test actually hit.
 
-**Putting a new rule in the wrong place.** Rules run in order. In the Try it below, a new allow rule inserted at the top of the database's chain also matches every later packet of that connection, so its counter grows faster than you'd expect. Read the whole chain after every change.
+**Putting a new rule in the wrong place.** Rules run in order. A new allow rule inserted above the `established` rule matches every later packet of its connection, so its counter grows faster than you'd expect. Read the whole chain after every change.
 
 **Treating zero trust as a purchase or a switch you flip.** Zero trust is an approach applied resource by resource, with policies, signals and logs. Buying a gateway without deciding what it should allow, and for whom, gives you a new product and the old trust problem.
 

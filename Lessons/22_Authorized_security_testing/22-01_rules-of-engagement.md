@@ -6,7 +6,7 @@ Module 22: Authorized security testing · about 95 minutes · status: reviewed �
 
 On September 11, 2019, two Coalfire penetration testers were arrested while testing the Dallas County courthouse in Iowa. Iowa's State Court Administration had hired them in writing, but Coalfire's CEO later said it had been unclear who actually owned the buildings they were hired to test, and the testers' lawyer called what followed a "turf war" between the county sheriff and the state's Judicial Branch. Felony burglary charges were reduced to misdemeanor trespass and then dropped on January 30, 2020. On January 21, 2026, Dallas County and Chad Leonard, the sheriff who had them jailed, agreed to pay the two testers $600,000 to settle their lawsuit over the arrests. KrebsOnSecurity documents the arrests, the ownership question and the dismissal; the testers' lawyer published the settlement terms. The lesson is more demanding than "get something signed": the people responsible for a location or system must understand and recognize the permission. A tester cannot settle an authority dispute by continuing the test.
 
-Northstar's portal incident happened November 3 to 4 in the fictional course story. The web review that followed examined lab copies. Now Pat Walsh (`pwalsh`) wants a separate authorized assessment. That request does not automatically cover every service on the same computer. When this module was written in November 2026, the Kali VM used for authoring already ran unrelated services: an MQTT broker on port 1883, PostgreSQL on 5432 and a web service on 8834. The WSL2 test system had none of them, and yours may run different ones. To see your own listeners without contacting them, run `ss -ltn`: it only reads the kernel's socket table (`-l` listening sockets, `-t` TCP, `-n` numbers instead of names). Read the Local Address:Port column: `127.0.0.1:5432` would mean a program listens on loopback port 5432, while `0.0.0.0` or `*` before the colon means every address. Such services remain outside this exercise even though the testing tools could reach them. This lesson turns a vague request into explicit decisions that later labs can check before making a connection.
+Northstar's portal incident happened November 3 to 4 in the fictional course story. The web review that followed examined lab copies. Now Pat Walsh (`pwalsh`) wants a separate authorized assessment. That request does not automatically cover every service on the same computer. When this module was written in November 2026, the course's Kali VM already ran unrelated services: an MQTT broker on port 1883, PostgreSQL on 5432 and a web service on 8834. The WSL2 test system had none of them, and yours may run different ones. To see your own listeners without contacting them, run `ss -ltn`: it only reads the kernel's socket table (`-l` listening sockets, `-t` TCP, `-n` numbers instead of names). Read the Local Address:Port column: `127.0.0.1:5432` would mean a program listens on loopback port 5432, while `0.0.0.0` or `*` before the colon means every address. Such services remain outside this exercise even though the testing tools could reach them. This lesson turns a vague request into explicit decisions that later labs can check before making a connection.
 
 ## Before you start
 
@@ -15,7 +15,7 @@ Northstar's portal incident happened November 3 to 4 in the fictional course sto
 - Recall careful collection from [Handling evidence you can defend](../17_Digital_forensics/17-01_evidence-handling.md) (Lesson 17.1).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Nothing needs root or extra packages. Every captured output was confirmed in WSL2 Ubuntu 24.04 with Python 3.12.3 on November 13, 2026; the first run was on Kali Rolling with Python 3.13.12.
 
-All people, signatures, records and dates in the authorization are fictional. The scenario window is November 30 through December 4, 2026 UTC. The actual authoring run occurred November 6, 2026 Phoenix. The checker uses an explicit scenario clock so this exercise remains reproducible; it is not a production authorization system or a legal document. Run these blocks in order. Keep `~/m22lab/authorization.json` and `scopecheck.py` for later lessons. No network connection is made in this lesson.
+All people, signatures, records and dates in the authorization are fictional. The scenario window is November 30 through December 4, 2026 UTC. The checker uses an explicit scenario clock so this exercise remains reproducible; it is not a production authorization system or a legal document. Run these blocks in order. Keep `~/m22lab/authorization.json` and `scopecheck.py` for later lessons. No network connection is made in this lesson.
 
 ## What you'll be able to do
 
@@ -149,7 +149,7 @@ A target list alone does not tell Jordan whether service detection, bulk downloa
 
 ### Specify how the test will run
 
-**Rules of engagement** are the agreed operational limits and procedures for an assessment. They connect permitted actions to targets, timing, communication, evidence handling and stopping. The **Engagement window** is the interval in which approved testing may occur. Here its start is inclusive and its end exclusive. A request exactly at December 5 midnight UTC is too late. Spell out the timezone; a local-time misunderstanding can put an otherwise approved test outside the agreed interval.
+**Rules of engagement** are the agreed operational limits and procedures for an assessment. They connect permitted actions to targets, timing, communication, evidence handling and stopping. The **Engagement window** is the interval in which approved testing may occur. Here its start is inclusive and its end exclusive. A request at exactly 00:00 UTC on December 5 is too late. Spell out the timezone; a local-time misunderstanding can put an otherwise approved test outside the agreed interval.
 
 Many teams keep two documents: an authorization letter, signed by someone with authority over each asset, saying testing is permitted, and the rules of engagement saying how it will run. NIST SP 800-115 lets one signed assessment plan or rules-of-engagement document carry both, and says the owner of another party's network, such as a hosting provider, usually must also consent in writing. This lesson's JSON models both in one file for simplicity; the legal side is in [Law, ethics and permission](../01_Security_orientation/01-04_law-and-ethics.md) (Lesson 1.4).
 
@@ -324,7 +324,7 @@ Keep reporting and disclosure within the agreement. A customer report may includ
 
 ### Worked example: rehearse three surprises
 
-Read each row aloud as a decision: what stops, who is contacted, and who can approve the next action? The final check confirms that port 8834, where the authoring VM had an unrelated web service, remains out of scope. There is no connection to it. This distinction between a policy check and a network probe keeps the rehearsal inside its intended boundary.
+Read each row aloud as a decision: what stops, who is contacted, and who can approve the next action? The final check confirms that port 8834, where the course's Kali VM had an unrelated web service, remains out of scope. There is no connection to it. This distinction between a policy check and a network probe keeps the rehearsal inside its intended boundary.
 
 **Linux**
 
@@ -374,7 +374,7 @@ Unlisted target allowed: False
 
 ## Try it
 
-This exercise takes about twenty minutes. Stand in `~/m22lab` after running the worked examples above in order. Every part uses `authorization.json` and `scopecheck.py`; if either is missing, rerun the first worked example's block ("create the written boundary"), which rewrites both. Every part is safe to repeat: nothing is appended, and Part 4 overwrites its own file.
+This exercise takes about twenty minutes. Work in `~/m22lab` after running the worked examples above in order. Every part uses `authorization.json` and `scopecheck.py`; if either is missing, rerun the first worked example's block ("create the written boundary"), which rewrites both. Every part is safe to repeat: nothing is appended, and Part 4 overwrites its own file.
 
 **Part 1: Refuse a time before the window**
 

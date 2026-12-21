@@ -19,7 +19,7 @@ verified: 2026-12-17
 
 In December 2022, Google's Android security team reported that annual memory-safety vulnerabilities in Android had fallen from 223 in 2019 to 85 in 2022. It connected the trend with a growing share of new code written in memory-safe languages. In November 2025 the team reported that memory-safety vulnerabilities had fallen below 20 percent of all Android vulnerabilities for the first time. That observation does not mean a language change eliminates every vulnerability. It does show why teams should consider preventing a class of defects instead of repeatedly repairing individual crashes.
 
-Northstar's fictional portal work includes a tiny native helper that stores an export label. A successful ordinary input is not enough evidence to approve it. This lesson finds two different memory errors in local training programs, repairs them, and then shows why memory protection alone cannot make a shared-state operation correct. The demonstrations use benign strings and counters, not a service or an exploit payload.
+Northstar's fictional portal work includes a tiny native helper that stores an export label. A successful ordinary input is not enough evidence to approve it. This lesson finds two different memory errors in local training programs, repairs them, and then shows why memory safety alone can't make a shared-state operation correct. The demonstrations use benign strings and counters, not a service or an exploit payload.
 
 ## Before you start
 
@@ -37,7 +37,7 @@ On Ubuntu 24.04 the runtime package `libclang-rt-18-dev` is only a recommended p
 
 If you can't install Clang, you can still run the Python lost-update example and Try it Part 3, which need only Python. In each Clang block, your shell reports that `clang` isn't found (or, with Clang but no runtime, the linker error above), no program gets built, and the next `observe.py` line stops with a Python traceback ending in `FileNotFoundError` and `No such file or directory` for the program it tried to run. That traceback means "nothing was built", not a sanitizer result: read the captured output under each block instead.
 
-Work only in `~/m20lab/memory`. All programs are small, made-up training examples. Their native processes intentionally fail under a sanitizer. No host protection is disabled. If you can't run the blocks, read the code and supplied observations and identify the invalid access and repair by hand; that is a supplied-output analysis, not your own execution.
+Work only in `~/m20lab/memory`. All programs are small, made-up training examples. Their native processes intentionally fail under a sanitizer. No host protection is disabled. If you can't run the blocks, read the code and supplied observations and identify the invalid access and repair by hand; that analyzes the supplied output; it isn't your own run.
 
 ## What you'll be able to do
 
@@ -62,7 +62,7 @@ The observation helper preserves complete raw stderr in a local file and prints 
 
 ### Reading the C in this lesson
 
-You haven't written C before, so here is just enough to read these programs. `#include <stdlib.h>` brings in declarations of library functions, a little like Python's `import`. `int main(void)` is where the program starts, and the number it returns becomes the process's exit status. `int *count` declares a pointer: a variable that holds the address of an `int` rather than an `int` itself. `malloc(sizeof *count)` asks the heap for enough bytes to hold one `int` (four bytes here) and returns their address, or a null pointer (address zero, meaning "no object") if it can't, which is what `if (!count)` checks. `*count = 7` writes through the pointer, and `*count` on its own reads the value at that address. `free(count)` gives the allocation back; it doesn't change the address still stored in `count`.
+If you haven't written C before, here is just enough to read these programs. `#include <stdlib.h>` brings in declarations of library functions, a little like Python's `import`. `int main(void)` is where the program starts, and the number it returns becomes the process's exit status. `int *count` declares a pointer: a variable that holds the address of an `int` rather than an `int` itself. `malloc(sizeof *count)` asks the heap for enough bytes to hold one `int` (four bytes here) and returns their address, or a null pointer (address zero, meaning "no object") if it can't, which is what `if (!count)` checks. `*count = 7` writes through the pointer, and `*count` on its own reads the value at that address. `free(count)` gives the allocation back; it doesn't change the address still stored in `count`.
 
 The later programs add a few more pieces. `char label[8]` reserves eight bytes on the stack for characters. `argc` counts the command-line arguments and `argv` holds them, with the program's own name first, so `argv[1]` is the first argument you type. A C string is a run of bytes ended by a zero byte, the terminator; nothing else records its length. `strlen` counts the bytes before the terminator. `strcpy(destination, source)` copies bytes up to and including the terminator, whatever the destination's size. `memcpy(destination, source, n)` copies exactly `n` bytes. `sizeof label` is the array's size in bytes, here 8. `printf` and `puts` print text. C checks none of these sizes for you. Reading or writing outside an object is undefined behavior: the C standard makes no promise at all about what the program does next.
 
@@ -311,7 +311,7 @@ Test both sides of the boundary. A repair that rejects everything would also avo
 
 ## Try it
 
-Allow 35 minutes. Stand in `~/m20lab/memory`. Parts 1, 2 and 4 need the files the worked examples made: `observe.py`, `lifetime.c`, the `label` and `label-fixed` programs and the saved `overflow.stderr.txt`. If any is missing, rerun the worked examples' blocks in order; they overwrite their own files, so rerunning is safe. Part 3 needs only Python, and Part 5 is a writing task. Without Clang, read the captured outputs for Parts 1, 2 and 4 and do Parts 3 and 5 in full.
+Allow 35 minutes. Work in `~/m20lab/memory`. Parts 1, 2 and 4 need the files the worked examples made: `observe.py`, `lifetime.c`, the `label` and `label-fixed` programs and the saved `overflow.stderr.txt`. If any is missing, rerun the worked examples' blocks in order; they overwrite their own files, so rerunning is safe. Part 3 needs only Python, and Part 5 is a writing task. Without Clang, read the captured outputs for Parts 1, 2 and 4 and do Parts 3 and 5 in full.
 
 **Part 1: Find the exact boundary**
 
@@ -525,7 +525,7 @@ If it differs: if the attack crashes instead of giving a shell, check the handou
 ## Check your answers
 
 1. **The object's lifetime ended.** Its former address remains in the pointer, but the program has released the allocation and cannot continue using that object.
-2. **Only the executed cases were observed.** No reported error is useful evidence for those runs; unexecuted paths and unsupported defect classes remain outside it.
+2. **Only the executed cases were observed.** A run with no reported error is useful evidence for those runs only; unexecuted paths and unsupported defect classes remain outside it.
 3. **The barrier forces both stale reads.** Both workers read zero before either writes, so both store one.
 4. **The old value is part of the transaction.** Protecting only the write still allows two workers to compute from the same stale value.
 5. **The terminator needs another byte.** Eight data bytes require at least nine bytes of destination space for this representation.

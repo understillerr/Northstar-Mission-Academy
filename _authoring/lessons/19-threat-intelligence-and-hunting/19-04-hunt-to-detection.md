@@ -25,7 +25,7 @@ The repository it published sorted those rules into two groups. Production rules
 - You'll reuse `sigmatest.py`, the teaching Sigma evaluator from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), and that lesson's ideas of detection-as-code and positive and negative samples. The first block copies the tool from `~/m15lab/rules` and prints its SHA-256, so you can check that your copy is the one used here. If the file is missing, the block says so: run the worked example "Running the tests" in that lesson first, which writes `sigmatest.py` there.
 - Work through [Hypothesis-driven hunting](lesson:threat-hunting) first. This lesson uses its hunt record and the week of telemetry in `~/m19lab/hunt/proc.csv`. If that file is missing, rerun that lesson's worked-example blocks in order: they write it, and the backtest below needs it.
 - Recall detection coverage from [Testing detections with adversary emulation](lesson:adversary-emulation), and ATT&CK v20.0 (the course's pinned version; v20.1 has been current since October 13, 2026) in `~/m19lab/data` from [Indicators and OSINT](lesson:iocs-and-osint). If `~/m19lab/data/enterprise-attack.json` is missing, rerun the block in that lesson that downloads the pinned bundle. It needs internet, and a newer download prints a different hash prefix and may print different IDs.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. The Sigma tests need PyYAML, which Ubuntu 24.04 installs by default. The YARA example needs the YARA binding, `python3-yara`. The sigma-cli blocks need `~/sigma-venv` from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), and the real-backend backtest also needs its SQLite plugin and `sigmasql.py` from that lesson. Apart from the installs below, nothing needs root, and the lesson's own blocks don't use the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3, python3-yara 4.5.0 and sigma-cli 4.0.0. The lesson was first written on Kali 2026.2 with Python 3.13.12, where the binding prints version 4.5.4; the matches are the same.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. The Sigma tests need PyYAML, which Ubuntu 24.04 installs by default. The YARA example needs the YARA binding, `python3-yara`. The sigma-cli blocks need `~/sigma-venv` from [Writing rules: Sigma and YARA](lesson:sigma-and-yara), and the real-backend backtest also needs its SQLite plugin and `sigmasql.py` from that lesson. Apart from the installs below, nothing needs root, and the lesson's own blocks don't use the network. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3, python3-yara 4.5.0 and sigma-cli 4.0.0.
 
 The next command changes the system: run it only in WSL2 or the lab guest. It needs internet and asks for your sudo password.
 
@@ -59,7 +59,7 @@ The samples, task files, rules' owners and Northstar's control status are made u
 
 ### The problem
 
-[Hypothesis-driven hunting](lesson:threat-hunting)'s hunt left a lead on ws09 and a behavior worth watching for: PowerShell started by Task Scheduler. Jordan Lee (`jlee`) could save the hunt query and schedule it. On the hunt week, that query matched 744 process events (it grouped them into five rows), almost all of them runs of Joe Doe's (`jdoe`) approved inventory task. An alert that fires 692 times a week on something approved won't be read for long.
+[Hypothesis-driven hunting](lesson:threat-hunting)'s hunt left a lead on ws09 and a behavior worth watching for: PowerShell started by Task Scheduler. Jordan Lee (`jlee`) could save the hunt query and schedule it. Over the hunt week, that query matched 744 process events (it grouped them into five rows), almost all of them runs of Joe Doe's (`jdoe`) approved inventory task. An alert that fires 692 times a week on something approved won't be read for long.
 
 ### What changes
 
@@ -323,7 +323,7 @@ rule-v2-backend.yml, hunt week would have alerted on:
      52 powershell.exe -NoProfile -WindowStyle Hidden -F
 ```
 
-**In a real backend the teaching form is the broken one.** `rule-v2.yml` fails a sample, the approved InvSync run on lab-02, and the backtest shows all 692 approved runs coming back. `rule-v2-backend.yml` passes every sample and alerts only on PortalSync's 52 runs, the same count the teaching evaluator gave for the teaching form. The converted SQL also shows how the exception became `NOT COALESCE(..., 0)`: in SQL a comparison on a missing value gives NULL, which is neither true nor false, and `COALESCE` turns that NULL into false so `NOT` still works on events that lack a field. Run your rules through the backend you deploy to, or one built on the same library, before they ship.
+**In a real backend the teaching form is the broken one.** `rule-v2.yml` fails a sample, the approved InvSync run on lab-02, and the backtest shows all 692 approved runs coming back. `rule-v2-backend.yml` passes every sample and alerts only on PortalSync's 52 runs, the same count the teaching evaluator gave for the teaching form. In the converted SQL (`cat rule-v2-backend.sql` shows it), the exception became `NOT COALESCE(..., 0)`: in SQL a comparison on a missing value gives NULL, which is neither true nor false, and `COALESCE` turns that NULL into false so `NOT` still works on events that lack a field. Run your rules through the backend you deploy to, or one built on the same library, before they ship.
 
 The picture lines up this lesson's four test runs so far, each with the count it printed.
 
@@ -398,7 +398,7 @@ VendorUpdaterSvc.xml     MATCH $enc $hidden $interval $ps
  ff fe 3c 00 3f 00 78 00
 ```
 
-The rule matched PortalSync and VendorUpdaterSvc, and it didn't match InvSync, which runs every 30 minutes but neither hides its window nor encodes its command, or the browser updater. The last line shows why the strings carry `wide`: the file starts with the bytes `ff fe`, the UTF-16 little-endian byte order mark, and every character after it takes two bytes. Python's `encoding='utf-16'` writes that mark first, then each character as two bytes, low byte first. `od -An -tx1 -N8` prints the file's first 8 bytes as hex, without offsets, like the hex dumps in [How computers represent data](lesson:data-representation). In `yarascan.py`, `yara.compile` turns the rule file into a rule set, `rules.match(path)` scans one file and returns the list of rules that matched (empty if none), and the script prints the names of the strings each match found.
+The rule matched PortalSync and VendorUpdaterSvc, It didn't match the browser updater, or InvSync, which runs every 30 minutes but neither hides its window nor encodes its command. The last line shows why the strings carry `wide`: the file starts with the bytes `ff fe`, the UTF-16 little-endian byte order mark, and every character after it takes two bytes. Python's `encoding='utf-16'` writes that mark first, then each character as two bytes, low byte first. `od -An -tx1 -N8` prints the file's first 8 bytes as hex, without offsets, like the hex dumps in [How computers represent data](lesson:data-representation). In `yarascan.py`, `yara.compile` turns the rule file into a rule set, `rules.match(path)` scans one file and returns the list of rules that matched (empty if none), and the script prints the names of the strings each match found.
 
 This rule is narrower than the Sigma rule, on purpose. It needs a hidden window or an encoded command as well as the 30-minute interval, because it's meant to pick suspicious task definitions out of hundreds of legitimate ones on a collected host. That makes it easier to evade, as the Try it shows. The two rules cover different layers and fail in different ways, which is the reason to have both. One pointer for later: VirusTotal, which maintains YARA, now also develops YARA-X, which it describes as a re-incarnation of YARA; [Writing rules: Sigma and YARA](lesson:sigma-and-yara) explains what that means for the original.
 
@@ -412,7 +412,7 @@ This rule is narrower than the Sigma rule, on purpose. It needs a hidden window 
 
 ### The problem
 
-Pat Walsh (`pwalsh`) doesn't read Sigma. She wants to know two things: if this happens again, will someone notice, and what stops it happening in the first place?
+Pat Walsh (`pwalsh`) doesn't read Sigma. She wants to know two things: if this happens again, will someone notice, and what stops it from happening in the first place?
 
 ### ATT&CK's defensive side
 
@@ -529,7 +529,7 @@ That record is Northstar's detection coverage for T1053.005, in the sense of [Te
 
 ## Try it
 
-This exercise takes about 25 minutes. Stand in `~/m19lab/detect`. It reuses files from the worked examples: `sigmatest.py` and `rule-v2.yml` (Part 1), `tasks/`, `r3_task.yar` and `yarascan.py` (Part 2), and `attackmap.py` with `~/m19lab/data/enterprise-attack.json` (Part 3). If any is missing, rerun the worked examples' blocks in order; "Before you start" says how to recreate the files from earlier lessons. Every part is safe to repeat.
+This exercise takes about 25 minutes. Work in `~/m19lab/detect`. It reuses files from the worked examples: `sigmatest.py` and `rule-v2.yml` (Part 1), `tasks/`, `r3_task.yar` and `yarascan.py` (Part 2), and `attackmap.py` with `~/m19lab/data/enterprise-attack.json` (Part 3). If any is missing, rerun the worked examples' blocks in order; "Before you start" says how to recreate the files from earlier lessons. Every part is safe to repeat.
 
 **Part 1: Does the exception hide a changed script?**
 

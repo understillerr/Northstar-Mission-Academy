@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "SOP-12 has an owner and `jdoe` follows it every month. Which two problems did the check find?",
+        "prompt": "SOP-12 has an owner and `jdoe` follows it. Which two problems did the check find?",
         "options": [
           "It has no owner and it implements two standards at once",
           "It is an orphan (STD-DATA-04 does not exist) and nobody approved it",

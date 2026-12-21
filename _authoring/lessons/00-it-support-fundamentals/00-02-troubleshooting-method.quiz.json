@@ -39,7 +39,7 @@
       },
       {
         "type": "fill",
-        "prompt": "What is a step taken after a fix so the same problem doesn't happen again called?",
+        "prompt": "What do you call a step taken after a fix so the same problem doesn't happen again?",
         "accepted": [
           "preventive measure",
           "a preventive measure",

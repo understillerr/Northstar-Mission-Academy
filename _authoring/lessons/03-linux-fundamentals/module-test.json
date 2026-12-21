@@ -177,7 +177,7 @@
   },
   {
    "type": "fill",
-   "prompt": "A backup script's program file holds which capability that the lesson calls close to full root?",
+   "prompt": "Which capability does the hardening lesson call close to full root?",
    "accepted": [
     "cap_sys_admin",
     "sys_admin"

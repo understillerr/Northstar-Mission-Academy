@@ -12,9 +12,9 @@ That is why secure development extends beyond writing correct code. Someone must
 
 - Recall security requirements, acceptance criteria and traceability from [Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1). We apply those existing ideas to a development change.
 - Recall code review and diffs from [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7), and testing from [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. One block downloads the ASVS file; nothing needs root. Tested on Kali 2026.2 with Python 3.13.12 and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, with the same output, including the downloaded file's hash. If you can't run the blocks, the printed output supports reading and reasoning through each step.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. One block downloads the ASVS file; nothing needs root. Tested on Kali 2026.2 with Python 3.13.12 and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, with the same output, including the downloaded file's hash. If you can't run the blocks, read the printed output and reason through each step.
 
-All Northstar data here is made up. After the portal incident and the RSX report, Jordan Lee (`jlee`) proposes a bounded export-count change. It does not prove the incident used this bug. The example processes strings locally; it does not contact the portal, the attacker address 203.0.113.77, or the fictional RSX community.
+All Northstar data here is made up. After the portal incident and the RSX report, Jordan Lee (`jlee`) proposes a bounded export-count change. The change doesn't show that the incident used this bug. The example processes strings locally; it does not contact the portal, the attacker address 203.0.113.77, or the fictional RSX community.
 
 ## What you'll be able to do
 
@@ -27,7 +27,7 @@ All Northstar data here is made up. After the portal incident and the RSX report
 
 ### The problem
 
-"Make exports secure" cannot tell a developer which change to make or a reviewer what result to expect. Dana (`dana`) needs legitimate research exports to keep working. Jordan needs to limit unexpected input without breaking that use. Joe Doe (`jdoe`) needs enough information to operate and recover the service. Their requirements overlap, but one passing function test cannot answer all three people.
+"Make exports secure" cannot tell a developer which change to make or a reviewer what result to expect. Dana (`dana`) needs legitimate research exports to keep working. Jordan needs to limit unexpected input without breaking that use. Joe Doe (`jdoe`) needs enough information to operate and recover the service. Their requirements overlap, but one passing function test can't satisfy all three.
 
 ### Security work throughout development
 
@@ -287,7 +287,7 @@ REQ-1 is recorded as passing, but REQ-2 and REQ-3 still block the release. The t
 
 The picture follows REQ-1 through this lesson's worked examples, from the requirement to the gate's verdict.
 
-![One requirement, REQ-1, followed through the lesson's worked examples: written with owner jlee and test count-boundaries; the nine test cases fail 5 of 9 on old_count and 0 of 9 on export_count; ticket DEV-20 is ready for review with dana as reviewer and excludes authorization, production deployment and recovery rehearsal; the gate then records REQ-1 as a recorded pass but still blocks on REQ-2 and REQ-3, so the gate says BLOCK; and report RSX-DEV-20 stays open: fix tested locally, release pending](assets/20-01-gate.svg)
+![One requirement, REQ-1, followed through the lesson's worked examples: written with owner jlee and test count-boundaries; the nine test cases fail 5 of 9 on old_count and 0 of 9 on export_count; ticket DEV-20 is ready for review with dana as reviewer and excludes authorization, production deployment and recovery rehearsal; the gate then records a pass for REQ-1 but still blocks on REQ-2 and REQ-3, so the gate says BLOCK; and report RSX-DEV-20 stays open: fix tested locally, release pending](assets/20-01-gate.svg)
 
 ### Check your understanding
 
@@ -308,7 +308,7 @@ For the count change, examine section V2.2 Input Validation, which sits in chapt
 
 ### Worked example: inspect the pinned requirements
 
-Download the public CSV and verify its full digest. The download block has no captured output here; the analysis below uses the exact downloaded copy. A mismatched digest means stop and investigate the changed file, not replace the expected hash automatically. In the first block, `curl -fL -o asvs.csv` follows redirects (`-L`), fails instead of saving an error page (`-f`) and writes to the named file (`-o`). `sha256sum -c -` reads the expected digest and file name from standard input and prints `asvs.csv: OK` when they match. This block needs internet access. Without it, curl prints an error and `sha256sum` reports that it can't open `asvs.csv`; the second block then stops with a `FileNotFoundError` traceback, and so does Try it Part 4. In that case read the captured outputs here and in Try it and reason from them.
+Download the public CSV and verify its full digest. The download block has no captured output here; the analysis below uses the exact downloaded copy. If the digest doesn't match, stop and investigate the file; don't just replace the expected hash. In the first block, `curl -fL -o asvs.csv` follows redirects (`-L`), fails instead of saving an error page (`-f`) and writes to the named file (`-o`). `sha256sum -c -` reads the expected digest and file name from standard input and prints `asvs.csv: OK` when they match. This block needs internet access. Without it, curl prints an error and `sha256sum` reports that it can't open `asvs.csv`; the second block then stops with a `FileNotFoundError` traceback, and so does Try it Part 4. In that case read the captured outputs here and in Try it and reason from them.
 
 **Linux**
 
@@ -366,7 +366,7 @@ The file contains 345 requirement rows. The selected identifiers are versioned. 
 
 ## Try it
 
-Allow 30 minutes. Stand in `~/m20lab/sdlc` and predict each result before running a block. The parts reuse files the worked examples made there: `counts.py` (from "Worked example: test the original and the correction"), `requirements.json` and `gate.py` (from "Worked example: record what remains unproved"), `requirements-reviewed.json` (from "Worked example: close one requirement without closing the release") and `asvs.csv` (from "Worked example: inspect the pinned requirements"). If any is missing, for example in a fresh lab guest, rerun those worked-example blocks in lesson order first. They overwrite their own files, so running them twice is safe. Everything works the same in WSL2 and in an Ubuntu 24.04 VM, and nothing needs sudo.
+Allow 30 minutes. Work in `~/m20lab/sdlc` and predict each result before running a block. The parts reuse files the worked examples made there: `counts.py` (from "Worked example: test the original and the correction"), `requirements.json` and `gate.py` (from "Worked example: record what remains unproved"), `requirements-reviewed.json` (from "Worked example: close one requirement without closing the release") and `asvs.csv` (from "Worked example: inspect the pinned requirements"). If any is missing, for example in a fresh lab guest, rerun those worked-example blocks in lesson order first. They overwrite their own files, so running them twice is safe. Everything works the same in WSL2 and in an Ubuntu 24.04 VM, and nothing needs sudo.
 
 **Part 1: Test leading zeros**
 
@@ -585,7 +585,7 @@ If it differs: if your draft says "fixed", "resolved" or "closed", reread the re
 1. `001` was accepted as 1, `0001` was rejected because the representation is too long, and `99` was accepted. This is the implementation's actual policy; clarify leading zeros with the owner instead of guessing the product intent.
 2. The old function accepts `'+5'` as 5, `'1_0'` as 10, `'00'` as 0 and `'1\n'` as 1. The corrected function rejects `'+5'`, `'1_0'` and `'1\n'` with `count must be ASCII decimal digits` and `'00'` with `count outside 1..100`. Add these cases to `test_counts.py` so the next change can't quietly widen the accepted forms.
 3. REQ-1 printed `BLOCK: owner` even with passing evidence. REQ-2 and REQ-3 remained blocked for missing passing evidence.
-4. The real run printed five requirements, `v5.0.0-2.3.1` to `v5.0.0-2.3.5`. **The bound is a business logic limit.** `v5.0.0-2.3.2` (level 2) asks that business logic limits be implemented as the application's documentation says. Jordan's change meets it only with both halves: the documented limit, the ticket's 1 to 100, and the tests that show the export enforces it. The other four, step order, transactions, locking and multi-user approval, are separate design questions the count tests don't touch. Read each requirement's full wording before mapping evidence to it.
+4. The real run printed five requirements, `v5.0.0-2.3.1` to `v5.0.0-2.3.5`. **The bound is a business logic limit.** `v5.0.0-2.3.2` (level 2) asks that business logic limits be implemented as the application's documentation says. Jordan's change meets it only with both halves: the documented limit (the ticket's 1 to 100) and tests that show the export enforces it. The other four (step order, transactions, locking and multi-user approval) are separate design questions the count tests don't touch. Read each requirement's full wording before mapping evidence to it.
 5. **A model answer.** Owner: Jordan, with Dana as reviewer. Accepted representation: one to three ASCII digits 0 to 9, with no sign, spaces, separators or other characters; state the leading-zero decision (the current code accepts `001`, so rejecting leading zeros means a code change and a new test). Range: 1 to 100 inclusive. Rejection behavior: no export runs, and the caller returns a safe error message that doesn't echo internal details. Evidence: `test_counts.py` cases, including the Part 2 inputs, failing on `old_count` and passing on the exact revision proposed for release, with retained results.
 6. **A model answer.** "Thanks for your report on export counts (case RSX-DEV-20). We reproduced the behavior in a training copy and have a corrected check that passes our local tests, which also fail on the old code. The correction hasn't been released, so the service you use still behaves as before. Jordan owns this case and will update you by November 13, 2026, or sooner when the release happens, including how you can confirm the fix." It names what was tested, what's pending, the owner and the date, and it doesn't call the issue fixed.
 

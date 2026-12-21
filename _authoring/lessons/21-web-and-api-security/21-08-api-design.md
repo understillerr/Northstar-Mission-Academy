@@ -563,7 +563,7 @@ Eight of ten categories have a finding from this module's labs, and API1 has two
 
 ## Try it
 
-This exercise takes about 35 minutes. Stand in `~/m21lab/api`. The parts reuse files the worked examples made: `api_app.py`, `inventory.py`, `openapi.json` and `access.log` (first example), `lab.sh` (second example), `depth.py`, `partner.py`, `consume.py` and `api_top10.py`. If `ls` shows any of them missing, rerun the worked example blocks in order; they overwrite their files, so rerunning is safe. Each part starts its own app and stops it, so every run begins from the same data. If a block prints `port 21802 not ready` (or 21803), or an app prints `Address already in use`, an app from an earlier block is still running: run `pkill -f api_app.py` or `pkill -f partner`, then run the block again.
+This exercise takes about 35 minutes. Work in `~/m21lab/api`. The parts reuse files the worked examples made: `api_app.py`, `inventory.py`, `openapi.json` and `access.log` (first example), `lab.sh` (second example), `depth.py`, `partner.py`, `consume.py` and `api_top10.py`. If `ls` shows any of them missing, rerun the worked example blocks in order; they overwrite their files, so rerunning is safe. Each part starts its own app and stops it, so every run begins from the same data. If a block prints `port 21802 not ready` (or 21803), or an app prints `Address already in use`, an app from an earlier block is still running: run `pkill -f api_app.py` or `pkill -f partner`, then run the block again.
 
 **Part 1: Updating with the allowlist**
 

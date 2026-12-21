@@ -48,7 +48,7 @@ The data-flow diagram from [Writing up your work](../01_Security_orientation/01-
 - A **data store** is where data rests: a database, a file share, a backup, a log, a cache.
 - A data flow is data moving between two of the others, drawn as an arrow and labeled with what moves.
 
-Then group elements by how much you trust them, and draw a trust boundary wherever trust changes: between the internet and your DMZ (short for demilitarized zone: a separate network segment for the servers the internet is allowed to reach, placed between the internet and the internal network; Module 13 covers its design), between the DMZ and the internal network, between your systems and a cloud provider's, between production and backups. Every flow that crosses a boundary is a place where something less trusted talks to something more trusted, or where data leaves your control. That's where most attacks in this module happened: stolen credentials crossed from the internet to the portal, the vendor's session crossed into the admin panel, and the stolen data crossed out of the file server.
+Then group elements by how much you trust them, and draw a trust boundary wherever trust changes. One group you'll often meet is the DMZ (demilitarized zone): a separate network segment for the servers the internet is allowed to reach, placed between the internet and the internal network. Module 13 covers its design. Boundaries usually sit between the internet and your DMZ, between the DMZ and the internal network, between your systems and a cloud provider's, between production and backups. Every flow that crosses a boundary is a place where something less trusted talks to something more trusted, or where data leaves your control. That's where most attacks in this module happened: stolen credentials crossed from the internet to the portal, the vendor's session crossed into the admin panel, and the stolen data crossed out of the file server.
 
 Good scoping matters as much as drawing. Model one system at the level of detail you can act on, name every element so someone can find it, and date the model, because systems change.
 
@@ -507,7 +507,7 @@ json.dump(m, open('portal-model2.json', 'w'), indent=2)
 EOF
 ```
 
-Then run the two `threatmodel.py` lines again. If `crossings` shows no F9 line, run `cat portal-model2.json`: an empty file means the `jq` line had a typo, so run it again.
+Then run the two `threatmodel.py` lines again. If `crossings` shows no F9 line, run `cat portal-model2.json`: an empty file means the command that made it failed, so run that block again.
 
 **Part 3: Draw the changed model**
 

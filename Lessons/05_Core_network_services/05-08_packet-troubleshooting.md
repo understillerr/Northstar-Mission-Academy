@@ -373,7 +373,7 @@ The router didn't fragment; it refused and told the source, and the source fragm
 
 ### Check your understanding
 
-1. A packet from a Linux server arrives at a workstation with TTL 57, but the same server's packets arrived with TTL 63 yesterday. What changed, at the most likely?
+1. A packet from a Linux server arrives at a workstation with TTL 57, but the same server's packets arrived with TTL 63 yesterday. What most likely changed?
 2. An IPv4 fragment has MF clear and offset 185. What do those two values tell you?
 3. A capture on an IPv6 router shows a host's packets with Next Header 44. Did the router fragment them? How do you know?
 
@@ -1094,7 +1094,7 @@ Sources and facts checked as of December 2, 2026. Versions, defaults, dates and 
 - Wireshark Foundation, Wireshark User's Guide: [TCP analysis](https://www.wireshark.org/docs/wsug_html_chunked/ChAdvTCPAnalysis.html) (the rules for Window Full, Window Update, ZeroWindow, ZeroWindowProbe and the other flags). Accessed December 2, 2026. Field names and the scale factor values -1 and -2 are from `tshark -G fields`, tshark 4.2.2 on Ubuntu 24.04; `--export-objects` from `tshark --help`.
 - Local manual pages and help on WSL2 Ubuntu 24.04: `man ping` (`-M dont`), `man dig` (`+tries`), `man curl` (`--mail-from`, `--mail-rcpt`, `--upload-file`), `nc -h` (`-N`), `busybox udhcpc6 --help` (`-t`, `-T`, `-n`, `-q`), `apt-cache show` (priorities of netcat-openbsd and bind9-dnsutils). Python's `email` module writes the message with CRLF line ends through `policy.SMTP`.
 - IETF, [RFC 4861: Neighbor Discovery for IP version 6](https://www.rfc-editor.org/rfc/rfc4861.html) (2007): section 4.2, the M and O flags in Router Advertisements. Accessed December 2, 2026. RFC 2131 section 3.1 also gives the server identifier in the Request and the Discover retransmission.
-- Further reading: [Wireshark User's Guide](https://www.wireshark.org/docs/wsug_html_chunked/), and the RFCs above, which are shorter to read in the parts this lesson names than their length suggests.
+- Further reading: [Wireshark User's Guide](https://www.wireshark.org/docs/wsug_html_chunked/), and the RFC sections named above, which are much shorter than the full documents.
 
 ---
 

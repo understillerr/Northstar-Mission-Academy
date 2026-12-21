@@ -15,7 +15,7 @@ Both products had a signature to check, and an identity provider that signed cor
 - Recall lxml and XML parsing from [Template, XML and object injection](21-10_template-and-xml-injection.md) (Lesson 21.10). The service provider here parses with that lesson's fix in place, so XXE isn't the way in.
 - Recall the ModSecurity firewall with the Core Rule Set from [Errors, headers and verification](21-09_web-hardening.md) (Lesson 21.9).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and OpenSSL, and the venv `~/m21-venv` from [The browser security model](21-01_browser-security.md) (Lesson 21.1).
-- Three pinned Python packages in that venv: lxml, signxml, which signs and verifies XML signatures and pulls in lxml, cryptography and certifi, and PyJWT. The next fence installs them. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](21-01_browser-security.md) (Lesson 21.1). lxml 6.2.1 is already there if you did [Template, XML and object injection](21-10_template-and-xml-injection.md) (Lesson 21.10).
+- Three pinned Python packages in that venv: lxml, signxml and PyJWT. signxml signs and verifies XML signatures and pulls in lxml, cryptography and certifi. The next block installs them. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](21-01_browser-security.md) (Lesson 21.1). lxml 6.2.1 is already there if you did [Template, XML and object injection](21-10_template-and-xml-injection.md) (Lesson 21.10).
 
 **Linux**
 
@@ -678,7 +678,7 @@ Every request passed, and no attack rule matched any of them: the three forged r
 
 ## Try it
 
-This exercise takes about 50 minutes. Stand in `~/m21lab/signed` for every part. Part 1 needs the token files the second and third sections made (`ls mallory.jwt confusion.jwt kid.jwt jku.jwt` must list all four), Part 2 needs `api-found.log` and Part 3 needs `saml-found.log`, the copies those sections saved; if any is missing, rerun the section's blocks in order. Parts 1 to 3 need no sudo or network. Part 4 runs OWASP WebGoat in a Podman container on `127.0.0.1` and downloads its image once.
+This exercise takes about 50 minutes. Work in `~/m21lab/signed` for every part. Part 1 needs the token files the second and third sections made (`ls mallory.jwt confusion.jwt kid.jwt jku.jwt` must list all four), Part 2 needs `api-found.log` and Part 3 needs `saml-found.log`, the copies those sections saved; if any is missing, rerun the section's blocks in order. Parts 1 to 3 need no sudo or network. Part 4 runs OWASP WebGoat in a Podman container on `127.0.0.1` and downloads its image once.
 
 **Part 1: Read the headers**
 
@@ -891,7 +891,7 @@ Sources and facts checked as of December 3, 2026.
 - IETF, [RFC 8725: JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725.html) (February 2020): algorithm verification and one key per algorithm (3.1), `kid` injection and `jku` or `x5u` server-side request forgery (3.10). [RFC 7515: JSON Web Signature](https://www.rfc-editor.org/rfc/rfc7515.html): `alg`, `jku`, `jwk`, `kid` and `x5u` (4.1).
 - OWASP WebGoat, [README](https://github.com/WebGoat/WebGoat) (release v2026.5): the `webgoat/webgoat` image, `docker run` with `127.0.0.1:8080` and `127.0.0.1:9090` for WebGoat and WebWolf, the warning that a running WebGoat leaves the machine extremely vulnerable, and the GPL-2.0-or-later license in its `LICENSE.txt`. Its source at v2026.5: [`JWTVotesEndpoint.java`](https://github.com/WebGoat/WebGoat/blob/v2026.5/src/main/java/org/owasp/webgoat/lessons/jwt/JWTVotesEndpoint.java) (the `HS512` token, `iat` set 10 days ahead, the admin check and `parse`), `pom.xml` (jjwt 0.9.1) and `UserForm.java` (passwords of 6 to 10 characters).
 - jjwt 0.9.1, [`JwtParser.java`](https://github.com/jwtk/jjwt/blob/0.9.1/src/main/java/io/jsonwebtoken/JwtParser.java): `parse` returns a JWT or a JWS and throws `SignatureException` only when a JWS signature is found and fails; `parseClaimsJws` throws `UnsupportedJwtException` for anything but a signed claims JWT.
-- Part 4 run on the author's PC on December 13, 2026 (WSL2 Ubuntu 24.04.5, Podman 4.9.3, WebGoat 2026.5), twice, with the same output apart from `iat`.
+- Part 4 run on the course's test PC on December 13, 2026 (WSL2 Ubuntu 24.04.5, Podman 4.9.3, WebGoat 2026.5), twice, with the same output apart from `iat`.
 - WSL2 Ubuntu 24.04 runs on December 3, 2026 with lxml 6.2.1, signxml 5.4.0, PyJWT 2.15.1, cryptography 50.0.2 and OpenSSL 3.0.13: every verification, refusal and log line shown, including lxml's `.text` stopping at the comment. Files of the Ubuntu 24.04 packages `modsecurity-crs` 3.3.5-2 and `libapache2-mod-security2` 2.9.7-1build3: the firewall configuration and rules.
 
 ---

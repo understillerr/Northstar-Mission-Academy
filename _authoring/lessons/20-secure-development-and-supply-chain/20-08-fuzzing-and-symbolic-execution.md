@@ -20,7 +20,7 @@ verified: 2026-12-08
 
 [Memory safety and memory corruption](lesson:memory-safety) found two memory errors by running a program on inputs someone chose. Somebody has to think of the input that breaks the program, and the bugs that matter are usually the ones nobody thought of. Fuzzing turns that around: a program generates inputs by the hundred thousand, runs the code on each one, and keeps the ones that crash it. Symbolic execution goes the other way: instead of trying inputs, it works out which input reaches a given line.
 
-Both are everyday tools for the people who write and ship code, and for the people who check it. In April 2014 a missing bounds check in OpenSSL's heartbeat code, Heartbleed, let anyone on the internet read memory from servers that used it. This lesson builds that kind of bug into a small parser of the course's own, finds it with two fuzzers, fixes it and proves the fix by fuzzing again. Then it fuzzes a small network service the course writes, finds the requests that make it fail and reads what its log shows, and uses angr to pull a hidden code path out of a compiled program. Every tool ends with the fix it leads to or what a defender sees.
+Both are everyday tools for the people who write and ship code, and for the people who check it. In April 2014 a missing bounds check in OpenSSL's heartbeat code, Heartbleed, let anyone on the internet read memory from servers that used it. This lesson builds that kind of bug into a small parser written for the course, finds it with two fuzzers, fixes it and proves the fix by fuzzing again. Then it fuzzes a small network service, also written for the course, finds the requests that make it fail and reads what its log shows, and uses angr to pull a hidden code path out of a compiled program. Each tool's section ends with the fix it leads to, or with what a defender sees.
 
 ## Before you start
 
@@ -38,7 +38,7 @@ Everything runs in your WSL2 Ubuntu 24.04 terminal. You need Clang and its sanit
 sudo apt install afl++
 ```
 
-angr gets its own Python environment, pinned to the version the course ran. This changes only your home folder (about 520 MB), needs internet, and no sudo:
+angr gets its own Python environment, pinned to the version the course ran. This changes only your home folder (about 520 MB) and needs internet but not sudo:
 
 **Linux**
 
@@ -46,7 +46,7 @@ angr gets its own Python environment, pinned to the version the course ran. This
 python3 -m venv ~/m20angr-venv && ~/m20angr-venv/bin/pip install angr==10.0.8
 ```
 
-**Work only on a system you administer.** Every program in this lesson is the course's own: a record parser, a small network service and a door-panel program, all written by the blocks. The network part adds one network namespace (`m20-fz`) with only its loopback card, a folder (`/opt/m20fz`) and one server, and its fuzzer talks only to `127.0.0.1` inside that namespace, 20 cases a second. If you have to stop in between, run that section's cleanup block first. Pointing a fuzzer at a program or a server you don't own or have written permission to test is not a lab exercise: a crash on someone else's service is an outage you caused.
+**Work only on a system you administer.** Every program in this lesson is the course's own: a record parser, a small network service and a door-panel program, all written by the blocks. The network part adds one network namespace (`m20-fz`) with only its loopback interface, a folder (`/opt/m20fz`) and one server, and its fuzzer talks only to `127.0.0.1` inside that namespace, 20 cases a second. If you have to stop in between, run that section's cleanup block first. Pointing a fuzzer at a program or a server you don't own or have written permission to test is not a lab exercise: a crash on someone else's service is an outage you caused.
 
 The course ran every block on December 8, 2026, in WSL2 Ubuntu 24.04 (kernel 6.18.58.1-microsoft-standard-WSL2) from a fresh home folder, with Clang 18.1.3, AFL++ 4.09c (which builds with its own Clang 17), Python 3.12.3, angr 10.0.8 and iproute2 6.1.0. The fuzzers run with a fixed seed, so your libFuzzer, protocol fuzzer and angr results should match; AFL++ is timed, so how many crashes it saves can differ, but the kinds it finds should not.
 
@@ -62,7 +62,7 @@ The course ran every block on December 8, 2026, in WSL2 Ubuntu 24.04 (kernel 6.1
 
 ### The problem
 
-The course's NSR format is one record: a type byte, a two-byte length, then that many bytes of payload. Type 1, ECHO, copies the payload into a reply; type 2, NAME, keeps a short name. `nsr.c` handles both, and it has two mistakes: the ECHO branch trusts the length the record declares instead of the bytes that came, and the NAME branch checks the copy against the input but not against the 16 bytes the name has. Ordinary inputs work fine. Which input breaks it, and how would you find it without reading every line?
+The course's NSR format is one record: a type byte, a two-byte length, then that many bytes of payload. Type 1, ECHO, copies the payload into a reply; type 2, NAME, keeps a short name. `nsr.c` handles both, and it has two mistakes: the ECHO branch trusts the length the record declares instead of the bytes that arrived, and the NAME branch checks the copy against the input but not against the 16 bytes the name has. Ordinary inputs work fine. Which input breaks it, and how would you find it without reading every line?
 
 ### Fuzzing, and why coverage matters
 
@@ -79,7 +79,7 @@ Four options matter here. `-seed=1` fixes the random choices, so a run can be re
 **Linux**
 
 ```bash
-# Make this lesson's folder and stand in it
+# Make this lesson's folder and work in it
 mkdir -p ~/m20lab/fuzz && cd ~/m20lab/fuzz
 # Write nsr.c: the course's record parser, with two bounds mistakes in it
 cat > nsr.c <<'C'
@@ -137,7 +137,7 @@ crash-ec515dd5510381cad805502bceafd6ab0be84d9c
 
 Read it as the parser's developer:
 
-- **The input.** `01 00 99 02 68`: type 1 (ECHO), a declared length of `0x0099`, 153 bytes, and a payload of 2 bytes. The ECHO branch checked 153 against the reply's size, which is fine, and never against the 2 bytes that came.
+- **The input.** `01 00 99 02 68`: type 1 (ECHO), a declared length of `0x0099`, 153 bytes, and a payload of 2 bytes. The ECHO branch checked 153 against the reply's size, which is fine, and never against the 2 bytes that arrived.
 - **The report.** AddressSanitizer stopped a 153-byte read that ran past the end of the heap buffer holding the 5-byte input. Without the sanitizer, a read like that doesn't have to crash at all: the copy can simply return whatever lies after the input in memory, which is exactly what made Heartbleed dangerous.
 - **The exit status.** 1 is AddressSanitizer stopping the process, the same as in [Memory safety and memory corruption](lesson:memory-safety). libFuzzer ran no more inputs after the first crash.
 
@@ -167,7 +167,7 @@ AFL++ decides what counts as a unique crash by the path through the code (its do
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m20lab/fuzz
 # Write nsr_file.c: a small program that reads one record from a file and hands it to nsr_handle
 cat > nsr_file.c <<'C'
@@ -222,14 +222,14 @@ What happened:
 
 ### Worked example: fix both, fuzz again, keep the crashes
 
-The fix is two lines: the ECHO branch refuses a record whose declared length is more than the bytes that came, and the NAME branch refuses a copy bigger than `name`. Then both fuzzers run again on the fixed parser, and every input that ever crashed the old one is replayed through the new one.
+The fix is two lines: the ECHO branch refuses a record whose declared length is more than the bytes that arrived, and the NAME branch refuses a copy bigger than `name`. Then both fuzzers run again on the fixed parser, and every input that ever crashed the old one is replayed through the new one.
 
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m20lab/fuzz
-# Write nsr_fixed.c from nsr.c: check the declared length against the bytes that came, and the copy against the name's size (assert: stop unless each old line is there once)
+# Write nsr_fixed.c from nsr.c: check the declared length against the bytes that arrived, and the copy against the name's size (assert: stop unless each old line is there once)
 python3 - <<'PY'
 from pathlib import Path
 t = Path('nsr.c').read_text()
@@ -296,11 +296,11 @@ The first block records what the lab will add, makes the namespace, writes the s
 **Linux**
 
 ```bash
-# Make this section's folder and stand in it
+# Make this section's folder and work in it
 mkdir -p ~/m20lab/proto && cd ~/m20lab/proto
 # Record what this lab will add, before it adds anything: namespaces, the service's folder, and any Python running
 { ip netns list; ls -d /opt/m20fz; pgrep -a python; } > before.txt 2>/dev/null
-# One namespace, m20-fz, with only its loopback card up: nothing inside it can reach another network
+# One namespace, m20-fz, with only its loopback interface up: nothing inside it can reach another network
 sudo ip netns add m20-fz && sudo ip -n m20-fz link set lo up
 # Write nsr_server.py: the course's NSR service, one record per connection, one log line per record
 cat > nsr_server.py <<'PY'
@@ -378,7 +378,7 @@ The Heartbleed-shaped record got `echo hi`: Python's slice `payload[:length]` st
 **Linux**
 
 ```bash
-# Stand in this section's folder
+# Work in this section's folder
 cd ~/m20lab/proto
 # Write fuzz.py: a mutation fuzzer for this service only, one record per connection, 20 a second, a fixed number of cases
 cat > fuzz.py <<'PY'
@@ -461,12 +461,12 @@ Read both sides:
 
 ### Worked example: check every record, then fuzz again
 
-The fix is a `check` function that runs before any handler: a record shorter than 3 bytes, an unknown type, a declared length that doesn't match the bytes that came, or a NAME that isn't ASCII gets `ERR` and the reason, and the service logs `REJECT` with the reason and the sender. The block swaps the fixed service in, sends the Heartbleed shape again, and reruns the same 200 cases.
+The fix is a `check` function that runs before any handler: a record shorter than 3 bytes, an unknown type, a declared length that doesn't match the bytes that arrived, or a NAME that isn't ASCII gets `ERR` and the reason, and the service logs `REJECT` with the reason and the sender. The block swaps the fixed service in, sends the Heartbleed shape again, and reruns the same 200 cases.
 
 **Linux**
 
 ```bash
-# Stand in this section's folder
+# Work in this section's folder
 cd ~/m20lab/proto
 # Write nsr_server_fixed.py from nsr_server.py: check every record before handling it; a bad one gets ERR and a REJECT line (assert: stop unless each old part is there once)
 python3 - <<'PY'
@@ -528,14 +528,14 @@ cases 200 | answered 200 | no answer 0 | echo shorter than declared 0
       5 OK type=2
 ```
 
-Every case got an answer. The Heartbleed shape now gets `ERR length`, and the log has no `ERROR` at all: 117 refusals for the length, 34 for records too short, 30 for unknown types, 6 for names that aren't ASCII, and 14 well-formed records handled. The failures became refusals with reasons, which is better for the service and for its defenders: a `REJECT` line names what was wrong and who sent it, and a count of them per source is an alert you can write.
+Every case got an answer. The Heartbleed shape now gets `ERR length`, and the log has no `ERROR` at all: 117 refusals for the length (one of them for the Heartbleed record sent first), 34 for records too short, 30 for unknown types, 6 for names that aren't ASCII, and 14 well-formed records handled. The failures became refusals with reasons, which is better for the service and for its defenders: a `REJECT` line names what was wrong and who sent it, and a count of them per source is an alert you can write.
 
 ### Worked example: remove it all and compare
 
 **Linux**
 
 ```bash
-# Stand in this section's folder
+# Work in this section's folder
 cd ~/m20lab/proto
 # Stop the service: every program in the namespace
 sudo ip netns pids m20-fz | xargs -r sudo kill
@@ -577,7 +577,7 @@ The course's door-panel program reads an 8-character code and prints `ACCEPTED` 
 **Linux**
 
 ```bash
-# Make this section's folder and stand in it
+# Make this section's folder and work in it
 mkdir -p ~/m20lab/angr && cd ~/m20lab/angr
 # Write gate.c: the course's door-panel program, which reads an 8-character code on standard input
 cat > gate.c <<'C'
@@ -652,7 +652,7 @@ The guess was denied, `strings` showed the three messages and no code, and angr 
 **Linux**
 
 ```bash
-# Stand in this section's folder
+# Work in this section's folder
 cd ~/m20lab/angr
 # Ask for an input that reaches the other message, the one nobody documented
 ~/m20angr-venv/bin/python solve.py ./gate 'MAINTENANCE MODE'
@@ -673,7 +673,7 @@ The maintenance branch checks a hash of the 8 bytes, so many inputs reach it; th
 **Linux**
 
 ```bash
-# Stand in this section's folder
+# Work in this section's folder
 cd ~/m20lab/angr
 # Write gate_fixed.c from gate.c: the maintenance branch removed (assert: stop unless the old lines are there once)
 python3 - <<'PY'
@@ -742,7 +742,7 @@ One comparison, in the right place, is the whole fix in both. Finding where it w
 
 Neel Mehta of Google Security found the bug and reported it first; a team at Codenomicon found it independently while improving a feature of the company's security testing tools. The site the Codenomicon team set up (heartbleed.com) lists what the memory could hold: private keys of certificates, user names and passwords, and the content of whatever the server handled. Its notes for defenders are the uncomfortable part: reading memory this way left no abnormal trace in logs; network intrusion detection could spot it by comparing the size of heartbeat requests and replies, but couldn't block it without blocking heartbeats. After patching, owners had to assume the keys were gone: revoke and reissue certificates, invalidate sessions, and have users change passwords once the new certificates were in place.
 
-Three lessons carry over to any code. A length field is input, and the bytes that came are the only truth. A memory-safe language or a sanitizer turns an over-read into a short answer or a crash, instead of a silent leak. And a bug that leaks without crashing is exactly the kind a fuzzer misses unless the build includes a sanitizer.
+Three lessons carry over to any code. A length field is input, and only the bytes that arrived can be trusted. A memory-safe language or a sanitizer turns an over-read into a short answer or a crash, instead of a silent leak. And a bug that leaks without crashing is exactly the kind a fuzzer misses unless the build includes a sanitizer.
 
 ### Check your understanding
 
@@ -772,7 +772,7 @@ Do: the block counts the inputs libFuzzer kept in `work/` during the first run, 
 **Linux**
 
 ```bash
-# Stand in the fuzzing section's folder
+# Work in the fuzzing section's folder
 cd ~/m20lab/fuzz
 # Part 1a: how many inputs libFuzzer kept in work/ while it searched
 ls work | wc -l
@@ -816,7 +816,7 @@ Expected: an answer that names the refusal and the protocol's missing limit.
 - A fix is shown by fuzzing again and replaying the old crashes; a clean run is evidence, not proof.
 - A protocol fuzzer mutates good records and watches for missing or wrong answers. The service's log is where a defender sees it: a burst of failures from one address. Checking every record turns failures into logged refusals with reasons.
 - Symbolic execution treats input as unknowns and solves for a path. angr found the door code and an undocumented maintenance path in a compiled program; removing the path fixed one problem, and only moving the secret out of the program fixes the other.
-- Heartbleed was a declared length trusted over the bytes that came. The fix was one comparison; the response was new keys, new certificates and new passwords, because the leak left no log.
+- Heartbleed was a declared length trusted over the bytes that arrived. The fix was one comparison; the response was new keys, new certificates and new passwords, because the leak left no log.
 
 ### Key terms
 
@@ -848,7 +848,7 @@ Expected: an answer that names the refusal and the protocol's missing limit.
 
 Sources and facts checked as of December 8, 2026.
 
-- WSL2 Ubuntu 24.04, read on December 8, 2026: `afl-fuzz -h` and `afl-cc -h` of AFL++ 4.09c (`-V`, `-s`, `@@`, the LLVM mode), its message about `core_pattern`, and the documents Ubuntu ships in `afl++-doc` (`env_variables.md` on `AFL_USE_ASAN`, `AFL_NO_UI` and `AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES`; `afl-fuzz_approach.md` on `crashes/` and `saved_crashes`; `fuzzing_in_depth.md` on sanitizers and coverage-based grouping of crashes); libFuzzer's `-help=1` (`seed`, `runs`); the manual pages of `strings(1)`, `xxd(1)`, `ip-netns(8)` and `runuser(1)`; the own help (pydoc) of angr 10.0.8 (`Project`, `SimulationManager.explore`, `SimFileStream`, `entry_state`) and of Python 3.12.3 (`socketserver.BaseServer.handle_error`, `random.Random`).
+- WSL2 Ubuntu 24.04, read on December 8, 2026: `afl-fuzz -h` and `afl-cc -h` of AFL++ 4.09c (`-V`, `-s`, `@@`, the LLVM mode), its message about `core_pattern`, and the documents Ubuntu ships in `afl++-doc` (`env_variables.md` on `AFL_USE_ASAN`, `AFL_NO_UI` and `AFL_I_DONT_CARE_ABOUT_MISSING_CRASHES`; `afl-fuzz_approach.md` on `crashes/` and `saved_crashes`; `fuzzing_in_depth.md` on sanitizers and coverage-based grouping of crashes); libFuzzer's `-help=1` (`seed`, `runs`); the manual pages of `strings(1)`, `xxd(1)`, `ip-netns(8)` and `runuser(1)`; the built-in help (pydoc) of angr 10.0.8 (`Project`, `SimulationManager.explore`, `SimFileStream`, `entry_state`) and of Python 3.12.3 (`socketserver.BaseServer.handle_error`, `random.Random`).
 - [LLVM, libFuzzer: a library for coverage-guided fuzz testing](https://llvm.org/docs/LibFuzzer.html) (read December 21, 2026): an in-process, coverage-guided, evolutionary fuzzing engine; the fuzz target and its rules; new inputs written to the first corpus folder; `-seed`, `-runs`; the `crash-` file; and the note that its original authors have stopped active work on it, which still gets bug fixes.
 - [RFC 6520, TLS and DTLS Heartbeat Extension](https://www.rfc-editor.org/rfc/rfc6520.html) (read December 21, 2026): `payload_length`, at least 16 bytes of padding, and an oversized `payload_length` discarded silently.
 - [OpenSSL Security Advisory, April 7, 2014](https://openssl-library.org/news/secadv/20140407.txt) (read December 21, 2026): "TLS heartbeat read overrun (CVE-2014-0160)", up to 64k of memory, affected and fixed versions, credit, and the `-DOPENSSL_NO_HEARTBEATS` workaround.

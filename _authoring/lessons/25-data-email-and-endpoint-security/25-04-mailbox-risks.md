@@ -52,7 +52,13 @@ An **inbox rule** is a condition and action stored in a mailbox that the mail se
 
 Microsoft's alert playbook for suspicious inbox rules describes what attackers do with them after taking over a mailbox: delete mail, move it to a less noticeable folder such as RSS (RSS Feeds is a folder for news-feed subscriptions that most people never open), mark it read, or forward it to an external account, often triggered by words like "invoice", "phish" or "suspicious email". It calls these rules common in BEC and phishing campaigns.
 
-The second path is mailbox forwarding (SMTP forwarding), which an admin sets on the mailbox itself. In Exchange Online, the outbound spam policy's automatic forwarding setting controls both paths to outside addresses: `On` allows them, `Off` blocks them and the sender gets a non-delivery report with code 5.7.520 ("Access denied, Your organization does not allow external forwarding"), and the default `Automatic` has meant `Off` since 2021 for new organizations and for older ones that were not using it, but can still mean `On` for organizations that already relied on it, so Microsoft recommends choosing `On` or `Off` explicitly. Forwarding between internal users is not affected. Remote domain settings and mail flow rules (transport rules) can also block automatic forwarding; when one setting allows it and another blocks it, the block typically wins.
+The second path is mailbox forwarding (SMTP forwarding), which an admin sets on the mailbox itself. In Exchange Online, the outbound spam policy's automatic forwarding setting controls both paths to outside addresses:
+
+- `On` allows them.
+- `Off` blocks them, and the sender gets a non-delivery report with code 5.7.520 ("Access denied, Your organization does not allow external forwarding").
+- `Automatic`, the default, has meant `Off` since 2021 for new organizations and for older ones that were not using forwarding. It can still mean `On` for organizations that already relied on it.
+
+Microsoft recommends choosing `On` or `Off` explicitly. Forwarding between internal users is not affected. Remote domain settings and mail flow rules (transport rules) can also block automatic forwarding; when one setting allows it and another blocks it, the block typically wins.
 
 ### Mailbox delegation
 
@@ -291,7 +297,7 @@ An **illicit consent grant** is an attack in which someone tricks a user or admi
 
 ### Worked example: links and app grants
 
-`sharing.json` models sharing links (scope, type, expiry, the item's label from 25.1), and `apps.json` models app grants (kind, permissions, publisher, who consented and when). `collab-review.py` flags anonymous links to Confidential or Restricted items (HIGH, even with an expiry), anonymous links to other items that never expire (MED), specific-people links to outside recipients without a matching approval, and broad permissions (anything ending `.All`, any `Mail.` permission, `full_access_as_app`) that are application permissions or come from an unverified publisher. A link already past its expiry is INFO, and a People in your organization link is always OK in this model, even with no expiry. An app approval matches only if every permission the app holds is in the approval's `who` list (`set(wanted) <= set(a['who'])` is Python's subset test).
+`sharing.json` models sharing links (scope, type, expiry, the item's label from [The data lifecycle](lesson:data-lifecycle)), and `apps.json` models app grants (kind, permissions, publisher, who consented and when). `collab-review.py` flags anonymous links to Confidential or Restricted items (HIGH, even with an expiry), anonymous links to other items that never expire (MED), specific-people links to outside recipients without a matching approval, and broad permissions (anything ending `.All`, any `Mail.` permission, `full_access_as_app`) that are application permissions or come from an unverified publisher. A link already past its expiry is INFO, and a People in your organization link is always OK in this model, even with no expiry. An app approval matches only if every permission the app holds is in the approval's `who` list (`set(wanted) <= set(a['who'])` is Python's subset test).
 
 **Linux**
 
@@ -428,13 +434,13 @@ One campaign produces several reports with different senders and subjects, most 
 
 ### From reports to campaigns
 
-Group reports by what a campaign cannot easily vary between messages: the sender address, the host the link really goes to and the SHA-256 of any attachment. Any shared value puts two reports in the same cluster, and clusters chain: if A shares a host with B and B shares a hash with C, all three are one campaign. Then compare each cluster's values with indicators from earlier cases. 14.5's MFA lure had attachment hash `951078d0...` and link host `portal.lab.test.account-verify.example`, so `iocs.txt` starts with those.
+Group reports by what a campaign cannot easily vary between messages: the sender address, the host the link really goes to and the SHA-256 of any attachment. Any shared value puts two reports in the same cluster, and clusters chain: if A shares a host with B and B shares a hash with C, all three are one campaign. Then compare each cluster's values with indicators from earlier cases. The MFA lure in [Analyzing a phishing report](lesson:phishing-analysis) had attachment hash `951078d0...` and link host `portal.lab.test.account-verify.example`, so `iocs.txt` starts with those.
 
-Read the authentication results, but do not let them decide. lab.test is moving to an enforcing DMARC policy after the review in 25.3, so attackers who want their mail to pass authentication use a domain they own instead: sending from it with SPF, DKIM and DMARC all passing is easy. A pass says which domain sent the message, not whether it is safe.
+Read the authentication results, but do not let them decide. lab.test is moving to an enforcing DMARC policy after the review in [Email authentication: SPF, DKIM and DMARC](lesson:spf-dkim-dmarc), so attackers who want their mail to pass authentication use a domain they own instead: sending from it with SPF, DKIM and DMARC all passing is easy. A pass says which domain sent the message, not whether it is safe.
 
 ### Worked example: triage the queue
 
-`make-reports.py` builds four reported messages as inert `.eml` files, reusing 14.5's attachment builder byte for byte. The block also writes the queue, the indicators and three FAKE logs: mail deliveries, proxy visits and an audit log. `triage.py` clusters the reports without following links or opening attachments.
+`make-reports.py` builds four reported messages as inert `.eml` files, reusing the attachment builder from [Analyzing a phishing report](lesson:phishing-analysis) byte for byte. The block also writes the queue, the indicators and three FAKE logs: mail deliveries, proxy visits and an audit log. `triage.py` clusters the reports without following links or opening attachments.
 
 **Linux**
 
@@ -640,7 +646,7 @@ C2  reports: r3 pwalsh
 4 reports, 2 clusters -> clusters.json
 ```
 
-Two clusters. C1 holds three reports and two different messages: r4 came from a different sender with a different Message-ID, but it shares the link host and the attachment hash, so it joined. Both values match 14.5's indicators: the November campaign is back. Every message passed DMARC, for `account-verify.example`. C2 is Pat's report of a Kestrel invoice: one report, passing DMARC under Kestrel's `p=reject`, nothing known. It is most likely legitimate, and Pat can confirm it out of band with Kestrel's known contact.
+Two clusters. C1 holds three reports and two different messages: r4 came from a different sender with a different Message-ID, but it shares the link host and the attachment hash, so it joined. Both values match the indicators from [Analyzing a phishing report](lesson:phishing-analysis): the November campaign is back. Every message passed DMARC, for `account-verify.example`. C2 is Pat's report of a Kestrel invoice: one report, passing DMARC under Kestrel's `p=reject`, nothing known. It is most likely legitimate, and Pat can confirm it out of band with Kestrel's known contact.
 
 How `triage.py` chains reports: `parent` starts with every report as its own group. The first report to show a key owns it, and each later report holding the same key is joined to the owner's group; `find()` follows the joins to the group's root, so A-B-C chains end up together. Because any one shared key joins reports, a value that unrelated senders also use (a popular file-sharing host, say) would merge two campaigns. Read the `shared keys` line before you trust a cluster.
 
@@ -778,9 +784,9 @@ message_id,mailbox
 
 Six mailboxes got the external messages and three people reported them. Maya opened the page at 08:19:40 and posted the form 22 seconds later. Eleven minutes after that her account signed in from 198.51.100.40, an address it had never used, created the two rules found in the first section, consented to PDF Toolbox Pro and sent an internal lure to four colleagues. One click produced three ways back in: her credentials, the rules and the app grant. A password reset closes only the first, which is why the actions list each one separately.
 
-Joe also visited the page but never posted, and his only later sign-in came from his usual address. That is not proof he is safe, so Jordan confirms with him by phone. The purge list has 10 rows because it includes the internal message from `mpatel`'s account. That is a teaching shortcut: `scope.py` adds every message a visitor's account sent in the 24 hours after the click, without checking what it is. A real responder opens each one first, or a compromised user's normal work mail gets purged too. As for the reporters, nobody reported that one, and the lab-bench shared mailbox, which nobody owns personally, reported nothing at all.
+Joe also visited the page but never posted, and his only later sign-in came from his usual address. That is not proof he is safe, so Jordan confirms with him by phone. The purge list has 10 rows because it includes the internal message from `mpatel`'s account. That is a teaching shortcut: `scope.py` adds every message a visitor's account sent in the 24 hours after the click, without checking what it is. A real responder opens each one first, or a compromised user's normal work mail gets purged too. Nobody reported the internal message from `mpatel`'s account, and nobody reported anything from the lab-bench shared mailbox, which no one owns personally.
 
-These logs are made up and simplified. They do not show how the sign-in passed MFA, if it did; a password plus a stolen session, as in AitM phishing from 12.3, would look the same here.
+These logs are made up and simplified. They do not show how the sign-in passed MFA, if it did; a password plus a stolen session, as in the AitM phishing in [Session theft and network interception](lesson:session-theft), would look the same here.
 
 The picture puts the scope's audit lines in time order and pairs each path the attacker opened with the action that closes it.
 

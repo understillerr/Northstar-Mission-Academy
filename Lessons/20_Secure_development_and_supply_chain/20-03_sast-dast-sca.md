@@ -14,7 +14,7 @@ That's the point of this lesson. Static analysis, dynamic testing and dependency
 
 - Recall requirements, security gates and regression tests from [The secure development lifecycle](20-01_secure-sdlc.md) (Lesson 20.1). This lesson uses one requirement for Northstar's made-up export service: the `count` value in an export request must be a whole number from 1 to 100, and anything else is rejected.
 - Recall memory errors and sanitizers from [Memory safety and memory corruption](20-02_memory-safety.md) (Lesson 20.2); a sanitizer is one kind of dynamic check.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two tools need installing once: Clang, and Semgrep in its own virtual environment. The install steps follow this list. One block downloads an advisory. No lesson block needs root. Tested on Kali 2026.2 with Clang 21.1.8 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 with Clang 18.1.3, Python 3.12.3 and Semgrep 1.184.0, with the same output. The fast code review section was added on December 4, 2026 and the whole lesson run again that day on Ubuntu 24.04 under WSL2 with GNU grep 3.11; that section installs nothing.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two tools need installing once: Clang, and Semgrep in its own virtual environment. The install steps follow this list. One block downloads an advisory. No lesson block needs root. Tested on Kali 2026.2 with Clang 21.1.8 and Python 3.13.12, and re-run on Ubuntu 24.04 under WSL2 with Clang 18.1.3, Python 3.12.3 and Semgrep 1.184.0, with the same output. The fast code review section was run with GNU grep 3.11 and installs nothing.
 - Recall CVE records and version ranges from [CVE, CWE and CVSS](../18_Vulnerability_management/18-03_cve-and-cvss.md) (Lesson 18.3), and false positives and false negatives from [Measuring a detection: precision and recall](../15_Detection_engineering/15-03_precision-and-recall.md) (Lesson 15.3).
 - Recall `grep` and its `-r`, `-n` and `-i` options from [The shell and the filesystem](../03_Linux_fundamentals/03-01_linux-shell.md) (Lesson 3.1), regular expressions from [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3), and shell command injection and its fixes from [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5). The fast code review section uses all three.
 
@@ -34,7 +34,7 @@ python3 -m venv ~/semgrep-venv
 
 If you can't install one of them, you can still do most of the lesson. The dynamic test and the dependency matcher need neither tool, only Python 3 (the matcher also needs the advisory download). Without Clang, the analyzer block in the first worked example and Part 1 of the Try it print `clang not found: install it first (see Before you start)` and stop with exit status 1. Without Semgrep, the Semgrep block prints `semgrep not found: install it first (see Before you start)` and stops the same way. Read the captured output under each block instead. Those blocks stop with `exit 1`, and `exit` ends the shell that runs it: if you pasted the block into an open terminal, that terminal closes. Open a new one; every later block starts with its own `cd`.
 
-All code, the Northstar export service, the report viewer and the package inventory are made-up training examples. The advisory is a real public record, downloaded from the OSV API; the matcher checks it against the copy this lesson was written from. Work only in `~/m20lab/testing`. The dynamic test binds to `127.0.0.1` and never contacts another host. The report viewer in the last section is never started as a server.
+All code, the Northstar export service, the report viewer and the package inventory are made-up training examples. The advisory is a real public record, downloaded from the OSV API; the matcher checks it against the copy this lesson uses. Work only in `~/m20lab/testing`. The dynamic test binds to `127.0.0.1` and never contacts another host. The report viewer in the last section is never started as a server.
 
 ## What you'll be able to do
 
@@ -101,7 +101,7 @@ This example is deliberately tiny and obviously wrong. In real code, the same an
 
 ### Worked example: a Semgrep rule on Python code
 
-Clang's checkers are built in. Semgrep lets you write the pattern yourself. The next block writes a small Python file that makes the opener's mistake, a first `Session` request with `verify=False` followed by one with `verify=True`, and a one-rule Semgrep file. Its pattern `$X.$METHOD(..., verify=False, ...)` matches a method-style call (something, a dot, a name and arguments) that has the keyword argument `verify=False` anywhere among its arguments. `$X` and `$METHOD` are metavariables, placeholders that match whatever code is there, so `session.get(...)` and `requests.post(...)` both match. The `...` stands for any other arguments. The rule only knows this one shape: it would also flag another library's method that takes a `verify` argument, and it misses code that turns verification off another way, such as the assignment `session.verify = False`. The rule is a local file, so nothing is downloaded; `--metrics=off` makes sure Semgrep sends no usage data, `--disable-version-check` skips its online check for a newer release, and `--emacs` prints one plain line per finding.
+Clang's checkers are built in. Semgrep lets you write the pattern yourself. The next block writes a small Python file that makes the mistake from "Why this matters", a first `Session` request with `verify=False` followed by one with `verify=True`, and a one-rule Semgrep file. Its pattern `$X.$METHOD(..., verify=False, ...)` matches a method-style call (something, a dot, a name and arguments) that has the keyword argument `verify=False` anywhere among its arguments. `$X` and `$METHOD` are metavariables, placeholders that match whatever code is there, so `session.get(...)` and `requests.post(...)` both match. The `...` stands for any other arguments. The rule only knows this one shape: it would also flag another library's method that takes a `verify` argument, and it misses code that turns verification off another way, such as the assignment `session.verify = False`. The rule is a local file, so nothing is downloaded; `--metrics=off` makes sure Semgrep sends no usage data, `--disable-version-check` skips its online check for a newer release, and `--emacs` prints one plain line per finding.
 
 **Linux**
 
@@ -144,7 +144,7 @@ semgrep exit: 0
 
 Semgrep reports line 6, column 5: the call that turns verification off, with the rule's ID and message. The scan still exits 0, because by default findings don't make Semgrep fail. In a pipeline you add `--error`, which makes Semgrep exit 1 when there are findings, so the job fails and the change stops at the gate.
 
-Line 7 is the one the opener is about. It asks for verification, and on Requests before 2.32.0 it may not get it, because the pooled connection from line 6 carries `verify=False` forward. Semgrep can't see that. It reads this file, not the installed version of Requests, and the rule only knows the pattern it was given. The finding is still worth acting on: without the `verify=False` call on line 6, that advisory can't affect line 7 on any version. Whether the installed Requests is affected is a question for the third family.
+Line 7 is the one "Why this matters" is about. It asks for verification, and on Requests before 2.32.0 it may not get it, because the pooled connection from line 6 carries `verify=False` forward. Semgrep can't see that. It reads this file, not the installed version of Requests, and the rule only knows the pattern it was given. The finding is still worth acting on: without the `verify=False` call on line 6, that advisory can't affect line 7 on any version. Whether the installed Requests is affected is a question for the third family.
 
 ### Worked example: a bounded dynamic test on loopback
 
@@ -228,7 +228,7 @@ The test is bounded on purpose. It binds to loopback, bypasses any configured pr
 
 ### Worked example: compare an inventory with one advisory
 
-SCA starts with an inventory. Northstar's made-up inventory lists two versions of `requests` and one internal package. The download block fetches the real record for the advisory in this lesson's opener from OSV, a public database of vulnerabilities in open source packages with an API. It prints nothing when it works: `-f` makes curl fail on an HTTP error instead of saving the error page, `-sS` hides the progress meter but still shows errors, `-L` follows redirects and `-o` names the output file. This block needs internet. Without it, curl prints an error, no `advisory.json` is made, and the matcher below stops with a `FileNotFoundError` traceback; read the captured output under the matcher instead.
+SCA starts with an inventory. Northstar's made-up inventory lists two versions of `requests` and one internal package. The download block fetches the real record for the advisory in "Why this matters" from OSV, a public vulnerability database for open source packages that offers an API. It prints nothing when it works: `-f` makes curl fail on an HTTP error instead of saving the error page, `-sS` hides the progress meter but still shows errors, `-L` follows redirects and `-o` names the output file. This block needs internet. Without it, curl prints an error, no `advisory.json` is made, and the matcher below stops with a `FileNotFoundError` traceback; read the captured output under the matcher instead.
 
 **Linux**
 
@@ -239,7 +239,7 @@ mkdir -p ~/m20lab/testing && cd ~/m20lab/testing
 curl -fsSL -o advisory.json https://api.osv.dev/v1/vulns/GHSA-9wx4-h78v-vm56
 ```
 
-The matcher first checks that the record's content is the content this lesson was written from, then confirms its range is exactly what the code expects, and compares each inventory entry with it. It checks parsed content, not the file's bytes. On November 8, 2026, OSV served this record with the keys inside `database_specific` in a different order than on November 6, so the file's SHA-256 changed from `07a0249f...` to `90d6e56f...` while every field stayed the same. A pin on the raw bytes stopped the lesson for a change that meant nothing. The matcher sorts the keys, hashes the result, and if the content itself has changed it stops with a message saying what to compare.
+The matcher first checks that the record's content is the content this lesson uses, then confirms its range is exactly what the code expects, and compares each inventory entry with it. It checks parsed content, not the file's bytes. On November 8, 2026, OSV served this record with the keys inside `database_specific` in a different order than on November 6, so the file's SHA-256 changed from `07a0249f...` to `90d6e56f...` while every field stayed the same. A pin on the raw bytes stopped the lesson for a change that meant nothing. The matcher sorts the keys, hashes the result, and if the content itself has changed it stops with a message saying what to compare.
 
 **Linux**
 
@@ -454,7 +454,7 @@ requests 2.31.0 | AFFECTED range
 
 ### Worked example: the detailed pass
 
-Take the `shell=True` hit in `list_reports` first, because a shell command is the most dangerous sink in the list. Is it reachable? The first command shows every line of `app.py` that names `list_reports` or the word `team`. Then the block confirms the hit the safe way: it calls the function directly, on your own machine, with a team name that adds a harmless second command, `echo`, after a semicolon. Nothing is sent to a server. `python3 -c` runs the Python in the quotes, and `end=''` stops `print` adding a second line break.
+Take the `shell=True` hit in `list_reports` first, because a shell command is the most dangerous sink in the list. Is it reachable? The first command shows every line of `app.py` that names `list_reports` or the word `team`. Then the block confirms the hit the safe way: it calls the function directly, on your own machine, with a team name that adds a harmless second command, `echo`, after a semicolon. Nothing is sent to a server. `python3 -c` runs the Python in the quotes, and `end=''` stops `print` from adding a second line break.
 
 **Linux**
 
@@ -549,7 +549,7 @@ A clean fast pass proves less than a clean scanner run: it found only what four 
 
 ## Try it
 
-This exercise takes about 35 minutes. Stand in `~/m20lab/testing` (every block starts with `cd ~/m20lab/testing`). Part 1 makes its own file. Parts 2 and 4 need `advisory.json`, and Part 2 also needs `inventory.json` and `match.py`; Part 3 needs `dynamic.py`. If one is missing, rerun the worked example blocks that made it: the download block and the matcher block for the first three, the dynamic test block for `dynamic.py`. Every part writes its own new files and overwrites them on a second run, so repeating a part gives the same result, and the worked examples' files stay as they were. Part 5 needs the review folder that the fast code review worked examples made.
+This exercise takes about 35 minutes. Work in `~/m20lab/testing` (every block starts with `cd ~/m20lab/testing`). Part 1 makes its own file. Parts 2 and 4 need `advisory.json`, and Part 2 also needs `inventory.json` and `match.py`; Part 3 needs `dynamic.py`. If one is missing, rerun the worked example blocks that made it: the download block and the matcher block for `advisory.json`, `inventory.json` and `match.py`, the dynamic test block for `dynamic.py`. Every part writes its own new files and overwrites them on a second run, so repeating a part gives the same result, and the worked examples' files stay as they were. Part 5 needs the review folder that the fast code review worked examples made.
 
 **Part 1: Run the analyzer on a corrected function**
 

@@ -568,7 +568,10 @@ The same five steps are a persistence check. ATT&CK's detection strategy for sys
 
 **Checking only one place for scheduled jobs.** Timers aren't the only scheduler. Cron jobs (`/etc/crontab`, `/etc/cron.d/`, the `/etc/cron.daily/` family of folders and per-user crontabs), user-level units in `~/.config/systemd/user/`, and enabled services can all start programs automatically. A persistence check that looks only at timers misses the rest.
 
-Two smaller slips belong with that one. Comparing times from different clocks: `OnCalendar=daily` means midnight in the server's time zone, and a monitoring graph may show UTC or your own local time. Before you say a job does or doesn't match a reported time, find out which time zone each time is in. And reading "enabled" as "running": enabled means systemd starts the unit at boot. Active means it's started now. Check both with `systemctl is-enabled` and `systemctl is-active`.
+Two smaller slips belong with that one.
+
+- *Comparing times from different clocks.* `OnCalendar=daily` means midnight in the server's time zone, and a monitoring graph may show UTC or your own local time. Before you say a job does or doesn't match a reported time, find out which time zone each time is in.
+- *Reading "enabled" as "running."* Enabled means systemd starts the unit at boot. Active means it's started now. Check both with `systemctl is-enabled` and `systemctl is-active`.
 
 **Trusting the file name.** An attacker can name a unit `system-update.service`. Judge it by what it runs, which account it runs as, where its program lives, and whether a package installed it.
 

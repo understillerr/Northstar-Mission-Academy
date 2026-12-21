@@ -26,7 +26,7 @@ On May 21, 2026, CISA added CVE-2025-34291 to its catalog of vulnerabilities exp
 - Recall cross-site scripting, output encoding and Content Security Policy from [Cross-site scripting](lesson:xss).
 - Recall the ModSecurity firewall with the Core Rule Set from [Errors, headers and verification](lesson:web-hardening).
 - Recall same-site versus cross-site pages, fetch metadata headers and what `SameSite=Lax` withholds from [Redirects, framing and CSRF bypasses](lesson:redirects-framing-and-csrf-bypasses).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from [The browser security model](lesson:browser-security). Nothing new is installed. Check them with the fence below; if a command reports `not found` or `No module named`, run [The browser security model](lesson:browser-security)'s install fences first.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and Firefox ESR, geckodriver and Selenium in `~/m21-venv` from [The browser security model](lesson:browser-security). Nothing new is installed. Check them with the block below; if a command reports `not found` or `No module named`, run the install blocks in [The browser security model](lesson:browser-security) first.
 
 **Linux**
 
@@ -653,7 +653,7 @@ So the firewall caught the one attack that puts markup in a request, and the enc
 
 ## Try it
 
-This exercise takes about 25 minutes. Stand in `~/m21lab/xorigin` for every part; all parts need the files from the first worked example (`ls records_app.py pages.py browse.py reclog.py lab.sh` must list all five; if not, rerun that block). Part 2 also needs `cors.log`, the copy that example saved. Nothing here needs sudo or the network. If a block prints `port 21151 not ready` (or another port), or a service reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f records_app.py` and `pkill -f pages.py` and run the block again.
+This exercise takes about 25 minutes. Work in `~/m21lab/xorigin` for every part; all parts need the files from the first worked example (`ls records_app.py pages.py browse.py reclog.py lab.sh` must list all five; if not, rerun that block). Part 2 also needs `cors.log`, the copy that example saved. Nothing here needs sudo or the network. If a block prints `port 21151 not ready` (or another port), or a service reports `Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f records_app.py` and `pkill -f pages.py` and run the block again.
 
 **Part 1: What the prefix would also trust**
 
@@ -741,7 +741,7 @@ Do: make a table with one row per attack (the wiki reading record 7, the `null` 
 5. **Content Security Policy.** `script-src 'self'` blocks inline script. The third search loaded a script from the service's own origin, which `'self'` allows, and the JSONP route let the attacker write that script's text.
 6. **Removing it closes the route completely.** A callback check has to be right forever, and the route would still hand Dana's data to any page that names a valid function. The dashboard no longer needs it, so there's nothing to keep.
 7. **Script elements weren't the danger.** `innerHTML` doesn't run them, and markup such as `<img onerror>` runs code without the word `script`. Filtering one word blocked nothing that mattered.
-8. **The side effects.** The widget opened from `cross-site`, a `GET` for `/x`, a path no page links to, from the widget itself, and then a same-origin API read. The stray image request is the trace of the injected markup.
+8. **The side effects.** There are three: the widget opened from `cross-site`; a `GET` from the widget itself for `/x`, a path no page links to; and then a same-origin API read. The stray image request is the trace of the injected markup.
 9. **The firewall saw only the help page's markup.** The JSONP requests, the CORS reads with an `Origin` header and the widget's page load look ordinary, and the message was never sent over the network at all.
 
 **Try it answers.**

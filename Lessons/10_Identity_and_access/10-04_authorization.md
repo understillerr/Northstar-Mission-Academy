@@ -14,7 +14,7 @@ This lesson covers how access decisions are actually structured. Role-based and 
 
 This lesson builds on these:
 
-- Least privilege (giving users and their programs only the access their tasks need) and separation of duties, from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3). This lesson applies least privilege to authorization models; it recaps the definition, it doesn't re-teach it.
+- Least privilege (giving users and their programs only the access their tasks need) and separation of duties, from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3). This lesson applies least privilege to authorization models; it recaps the definition but doesn't re-teach it.
 - Authentication versus authorization as separate steps, from [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1). Authorization is the "what may you do" step.
 - Accounting (recording decisions), same lesson. Emergency access depends on it.
 - A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026; the block in "Access control lists and capabilities" was run the same way on December 10, 2026.
@@ -302,7 +302,7 @@ Read the three results. Before the grant, least privilege holds: Jordan can't ma
 
 **Granting permissions directly to users.** Per-user grants don't scale and drift out of date, and nobody can audit who can do what. Grant permissions to roles and assign roles to users.
 
-**Never removing access.** Access added for a past job or a temporary cover-up that's never revoked is privilege creep, a standing violation of least privilege. Tie access to current need and review it.
+**Never removing access.** Access added for a past job, or to cover for a colleague for a while, and never revoked is privilege creep, a standing violation of least privilege. Tie access to current need and review it.
 
 **Using ABAC everywhere because it's powerful.** Rich contextual rules are hard to audit and reason about. Use RBAC for the broad role decision and reserve ABAC guards for sensitive actions.
 
@@ -312,7 +312,7 @@ Read the three results. Before the grant, least privilege holds: Jordan can't ma
 
 ## Try it
 
-This takes about 45 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab guest) as your ordinary user; nothing here needs sudo or an install. Stand in `~/m10lab/authorization` for every part. You need the three files from the worked examples: `authz.py`, `abac.py` and `breakglass.py`. Check with `ls`; if any is missing, rerun that worked example's block, which recreates the file. Each part has a purpose, what to do, what to expect and what to do if your result differs. Try each part yourself first; one way to do it follows, and the answers are under "Check your answers".
+This takes about 45 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab guest) as your ordinary user; nothing here needs sudo or an install. Work in `~/m10lab/authorization` for every part. You need the three files from the worked examples: `authz.py`, `abac.py` and `breakglass.py`. Check with `ls`; if any is missing, rerun that worked example's block, which recreates the file. Each part has a purpose, what to do, what to expect and what to do if your result differs. Try each part yourself first; one way to do it follows, and the answers are under "Check your answers".
 
 **Part 1: add a finance role.**
 

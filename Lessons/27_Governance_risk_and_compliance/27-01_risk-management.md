@@ -254,7 +254,7 @@ Boards compare options in money. **Annualized loss expectancy (ALE)** is the exp
 
 A single ALE number hides how unsure the inputs are, which is the false precision [What security protects](../01_Security_orientation/01-01_cia-and-risk.md) (Lesson 1.1) warned about. So estimate each input as a range: low, likely and high. IR 8286A Rev. 1 covers three-point estimation and Monte Carlo simulation for this. A Monte Carlo simulation draws one possible year many times from those ranges (here from a triangular distribution: most often near likely, never below low or above high) and reports how the results spread.
 
-You read that spread as percentiles, from [Baselines, anomalies and measurement](../15_Detection_engineering/15-02_baselines.md) (Lesson 15.2): sort the simulated years from cheapest to costliest and read off a position. P10 is one tenth of the way up, so nine years in ten cost more; P50 is the middle year; P90 is a bad year that only one year in ten is worse than. With 20,000 simulated years, P90 is the year in place 18,000. A P10 of 0 means more than one year in ten had no event at all.
+You read that spread as percentiles, from [Baselines, anomalies and measurement](../15_Detection_engineering/15-02_baselines.md) (Lesson 15.2): sort the simulated years from cheapest to costliest and read off a position. P10 is one tenth of the way up, so nine years in ten cost more; P50 is the middle year; P90 is a bad year that only one year in ten is worse than. With 20,000 simulated years, P90 is the year at position 18,000, counting from 0. A P10 of 0 means more than one year in ten had no event at all.
 
 ### Worked example: four options for R-01
 

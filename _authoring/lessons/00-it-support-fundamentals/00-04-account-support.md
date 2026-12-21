@@ -50,7 +50,7 @@ The first rule of account work is that you act on the person, not the voice. [Th
 - Never read a new password to someone you haven't verified, and never send it to an address or number the caller supplies.
 - Never ask a user for their own password, for any reason. You don't need it to fix their account, and asking teaches them that giving it out is normal.
 
-A request that tries to get around these rules (urgency, a senior name, "my phone is dead, use this number") is itself a sign of trouble. Record it, don't do it, and hand the ticket to the security team as Security, S1, as [The help desk and the support ticket](lesson:help-desk-tickets) showed. The same goes for a request to remove or reset someone's multifactor authentication (MFA), the second step such as an authenticator app code or a hardware token that A+ objective 2.1 lists: removing it is exactly what an attacker who already has the password needs, so Northstar treats it like a reset and verifies the person the same way. Module 10 explains why account recovery is the weakest point of most sign-in systems.
+A request that tries to get around these rules (urgency, a senior name, "my phone is dead, use this number") is itself a sign of trouble. Record it, don't do it, and hand the ticket to the security team as Security, S1, as [The help desk and the support ticket](lesson:help-desk-tickets) showed. The same goes for a request to remove or reset someone's multifactor authentication (MFA). MFA asks for a second proof besides the password, such as an authenticator app code or a hardware token (A+ objective 2.1 lists these). Removing it is exactly what an attacker who already has the password needs, so Northstar treats it like a reset and verifies the person the same way. Module 10 explains why account recovery is the weakest point of most sign-in systems.
 
 ### Then read the account
 
@@ -66,7 +66,7 @@ Once you know who you are talking to, look at the account before you change it. 
 
 An account goes into lockout because of a **lockout threshold**: the number of failed sign-in attempts after which the account is locked. Microsoft's documentation for the Account lockout threshold setting says a locked account can't be used until an administrator resets it or until the Account lockout duration runs out, and that the setting can be 0 to 999, where 0 means accounts are never locked. The default domain policy's value is 0, so a domain where accounts lock out is one where someone chose a number. Microsoft's page notes that Windows security baselines suggest 10 as a starting point, and that any threshold lets an attacker lock users out on purpose. [Credential attacks](lesson:credential-attacks) covers that trade-off and the password-spraying attacks that stay under the threshold.
 
-On a domain, the account lives on the domain controller, and the help desk reads it there (or through a tool that does). On the lab's domain controller, before the lab run, the domain's policy read like this:
+On a domain, the account lives on the domain controller, and the help desk reads it there (or through a tool that does). Before the lab run, the domain's policy read like this:
 
 On the domain controller, in an Administrator window:
 
@@ -88,7 +88,7 @@ MinPasswordLength        : 0
 
 LockoutThreshold 0 means nothing locks. For the lab run the threshold was set to 5 (and the duration to 30 minutes), only so that a lockout could be shown; the change was undone afterward. The minimum length of 0 is this lab's own setting, not a recommendation.
 
-ComplexityEnabled True matters to the help desk too. When the lab's administrator created a new account with a password that was too simple, the domain controller refused it with "The password does not meet the length, complexity, or history requirement of the domain", yet the account was still created, disabled. A half-finished account like that is easy to miss: check that a new account is enabled and has a password before you tell anyone it is ready.
+ComplexityEnabled True matters to the help desk too. When the lab's administrator created a new account with a password that was too simple, the domain controller refused it with "The password does not meet the length, complexity, or history requirement of the domain", but the account was still created, in a disabled state. A half-finished account like that is easy to miss: check that a new account is enabled and has a password before you tell anyone it is ready.
 
 ### Unlock or reset?
 
@@ -106,7 +106,7 @@ A lockout that keeps coming back usually has a machine behind it, not a person: 
 
 ### Worked example: sortiz is locked out
 
-In the lab, a test account sortiz (display name Sam Ortiz) was given six wrong passwords from the PC named STUDENT, with a command that tries to connect to the domain controller's IPC$ share as sortiz. The first five attempts failed with System error 1326 and the sixth with System error 1909. Windows' `net helpmsg` command prints the text for an error number:
+In the lab, someone entered six wrong passwords for the test account `sortiz` (display name Sam Ortiz) from the PC named STUDENT, with a command that tries to connect to the domain controller's IPC$ share as sortiz. The first five attempts failed with System error 1326 and the sixth with System error 1909. Windows' `net helpmsg` command prints the text for an error number:
 
 **Windows PowerShell**
 
@@ -155,7 +155,7 @@ PasswordLastSet        : 11/28/2026 12:50:42 PM
 PasswordExpired        : False
 ```
 
-Enabled, not expired, locked out after five bad passwords, the last at 12:54:42. That is a lockout and nothing else. The next question is where the bad passwords came from:
+The account is enabled and not expired, and it locked after five bad passwords, the last at 12:54:42. That is a lockout and nothing else. The next question is where the bad passwords came from:
 
 **Windows PowerShell**
 
@@ -183,7 +183,7 @@ Message     : A user account was locked out.
                 Caller Computer Name:   STUDENT
 ```
 
-The lockout came from STUDENT. If STUDENT is Sam's own laptop and Sam admits to mistyping, unlock. If STUDENT is a machine Sam has never used, or the name is one nobody recognizes, stop: that is a possible attack, and it goes to the security team as Security, S1, before anything is unlocked. Here it was Sam's own PC, so the technician unlocked the account:
+The lockout came from STUDENT. If STUDENT is Sam's own PC and Sam says they mistyped, unlock. If STUDENT is a machine Sam has never used, or the name is one nobody recognizes, stop: that is a possible attack, and it goes to the security team as Security, S1, before anything is unlocked. Here it was Sam's own PC, so the technician unlocked the account:
 
 **Windows PowerShell**
 
@@ -224,7 +224,7 @@ PasswordExpired True with an empty PasswordLastSet is how the must-change flag s
 
 ### Local accounts on one PC
 
-Not every account is on a domain. A home PC or a small office PC keeps its own accounts and its own policy. `net accounts` shows that policy and works in a normal window. On the lab PC it read (first line cut):
+Not every account is on a domain. A home PC or a small office PC keeps its own accounts and its own policy. `net accounts` shows that policy and works in a normal window. On the lab PC it read (the first line is left out):
 
 **Windows PowerShell**
 
@@ -245,7 +245,7 @@ Computer role:                                        WORKSTATION
 The command completed successfully.
 ```
 
-`net user` with a name shows one local account. Signed in with a domain account, `net user $env:USERNAME` failed on the lab PC with "The user name could not be found.", because Jordan Lee (`jlee`) is a domain account, not a local one; `net user jlee /domain` asked the domain controller instead and showed the account's details: whether it is active, when it expires, when the password was last set and expires, and its groups.
+`net user` with a name shows one local account. On the lab PC, Jordan Lee was signed in with the domain account `jlee`. There, `net user $env:USERNAME` failed with "The user name could not be found.", because `jlee` is a domain account, not a local one. `net user jlee /domain` asked the domain controller instead and showed the account's details: whether it is active, when it expires, when the password was last set and expires, and its groups.
 
 ### Check your understanding
 
@@ -261,7 +261,7 @@ The command completed successfully.
 
 ### Who decides
 
-An **access request** is a ticket asking for a permission someone doesn't have yet: a folder, an application, a shared mailbox, a system. The help desk carries it out; it doesn't decide it. Someone accountable for the data decides: Northstar's rule (made up) is that the person's manager and the owner of the resource both approve, in the ticket, before anything changes. [Architecture from requirements](lesson:security-architecture) calls that person the data owner.
+An **access request** is a ticket asking for a permission someone doesn't have yet: a folder, an application, a shared mailbox, a system. The help desk carries it out; it doesn't decide it. Someone accountable for the data decides: Northstar's rule (made up) is that the person's manager and the owner of the resource both approve, in the ticket, before anything changes. [Architecture from requirements](lesson:security-architecture) calls the owner of the resource the data owner.
 
 A request missing an approval isn't refused, it's paused: the technician asks for the approval in the ticket and waits. A request where the approver is the requester ("I approve my own access") goes back for a real approval.
 
@@ -270,7 +270,7 @@ A request missing an approval isn't refused, it's paused: the technician asks fo
 A+ objective 2.7 lists "restrict user permissions", and objective 2.1 lists the principle of least privilege: give the access the work needs and no more. Two habits put that into practice at the help desk:
 
 - **Grant through groups, not to the person.** A+ objective 2.2 lists selecting security groups in Active Directory. If the Finance folder allows a group named NS-Finance-Read to read it, adding Sam to that group grants exactly that access, and removing Sam later removes it. Granting Sam directly on the folder works too, but nobody will remember to take it away.
-- **Read, not change, unless change was approved.** The request said "access"; the approval says which kind. When it doesn't, ask.
+- **Grant read access, not change access, unless the approval says change.** A request for "access" doesn't say which kind. The approval should. If it doesn't, ask.
 
 *Authorization models* teaches access models and least privilege in depth, and *Windows permissions* shows how folder permissions work.
 
@@ -284,7 +284,7 @@ For group access with an end date, the ticket records the date and a follow-up r
 
 ### Why it doesn't work yet
 
-After the technician adds Sam to the group, Sam often calls back: "still can't open it". Windows builds a person's access token, the list of groups Windows checks, when they sign in, and *Windows identity: users, SIDs and tokens* explains tokens. A group added after sign-in isn't in the token until the next sign-in. The first fix to try is signing out and back in, not adding more access.
+After the technician adds Sam to the group, Sam often calls back: "still can't open it". When a person signs in, Windows builds their access token: the list of groups Windows checks. *Windows identity: users, SIDs and tokens* explains tokens. A group added after sign-in isn't in the token until the next sign-in. The first fix to try is signing out and back in, not adding more access.
 
 ### Worked example: Sam's Finance access, with an end date
 
@@ -328,7 +328,7 @@ nslab\sortiz
 NSLAB\NS-Finance-Read                     Group            S-1-5-21-3727506159-2982025340-189311357-1111 Mandatory group, Enabled by default, Enabled group
 ```
 
-The resolution line: "Added to NS-Finance-Read (read) on approval of manager and Finance reports owner; account end date 2027-03-31 00:00 per approval; user signed out and in; access confirmed."
+The resolution line: "Added to NS-Finance-Read (read) on approval of manager and Finance reports owner; access ends 2027-03-31 per approval, follow-up set to remove NS-Finance-Read on that date; user signed out and in; access confirmed."
 
 ### Check your understanding
 

@@ -39,7 +39,7 @@ ls ~/m17lab/network
 
 `wslpath` turns the Windows path into the one WSL uses (Windows' `C:` drive is `/mnt/c`). Replace `<you>` with your Windows user name; if the course folder isn't on your Desktop, copy its path from File Explorer's address bar instead. In an Ubuntu VM, use wherever you copied the course folder. The listing should include `lab.pcap`, `lab.sha256`, `teaching-summary.py` and `capture-lab.sh`. If Python stops with `FileNotFoundError`, the zip path is wrong: check it in File Explorer and run the command again. Use the supplied capture for the worked examples and the first two Try it steps, so every analysis starts from the same bytes.
 
-All Northstar incident records are made-up training evidence. The kit's PCAP is a real capture of isolated synthetic traffic, generated on November 6, 2026 UTC (November 5 in Phoenix). It reuses two scenario addresses, but it isn't historical incident evidence. It sends plain training text on TCP port 443, not TLS. Don't merge its timestamps or its successful exchange into the Northstar timeline.
+All Northstar incident records are made-up training evidence. The kit's PCAP is a real capture of isolated synthetic traffic, generated on November 6, 2026 UTC. It reuses two scenario addresses, but it isn't historical incident evidence. It sends plain training text on TCP port 443, not TLS. Don't merge its timestamps or its successful exchange into the Northstar timeline.
 
 tcpdump's banner and formatting can differ by version. Generating a new capture also changes timestamps, sequence numbers, hashes and maybe packet counts. That's a new dataset, not a failed reproduction of the saved-file analysis.
 
@@ -96,7 +96,7 @@ Read these documented Zeek fields together:
 
 ### Worked example: read a saved capture between known endpoints
 
-Start by checking the supplied capture against its baseline. During authoring, the kit's `capture-lab.sh` ran through `helpers/nslab.sh`: it built two isolated endpoints, sent harmless text, waited for the capture to finish and removed the namespaces. The kit preserves the resulting PCAP. The baseline detects changes relative to that file. A hash shipped beside a file doesn't authenticate where the file came from.
+Start by checking the supplied capture against its baseline. The capture was made with the kit's `capture-lab.sh`, run through `helpers/nslab.sh`: it built two isolated endpoints, sent harmless text, waited for the capture to finish and removed the namespaces. The kit preserves the resulting PCAP. The baseline detects changes relative to that file. A hash shipped beside a file doesn't authenticate where the file came from.
 
 The generation scripts are there if you want an optional fresh capture in a separate directory. They need Linux user and network namespaces, iproute2 and util-linux, and they refuse to overwrite `lab.pcap` or `lab.sha256`. The required exercises only read saved files, so they need no capture privileges.
 
@@ -409,7 +409,7 @@ Sources and facts checked as of November 6, 2026.
 - The Linux Kernel documentation, [IP Sysctl](https://docs.kernel.org/networking/ip-sysctl.html) (accessed November 13, 2026): `tcp_syn_retries` and `tcp_syn_linear_timeouts`, the default SYN retry timing.
 - The Linux Kernel documentation, [Segmentation Offloads](https://docs.kernel.org/networking/segmentation-offloads.html) (accessed November 13, 2026): large segments split to MSS size after the point where a host capture sees them.
 - Python Software Foundation, [zipfile: Work with ZIP archives](https://docs.python.org/3/library/zipfile.html) (accessed November 13, 2026): the `python -m zipfile -e` command-line extraction.
-- Zeek Project, [Quick Start Guide](https://docs.zeek.org/en/current/quickstart.html) (version 9.0.1 documentation, accessed November 5, 2026): documented saved-capture workflow. A real Zeek run isn't shown here; it's on the course's checklist.
+- Zeek Project, [Quick Start Guide](https://docs.zeek.org/en/current/quickstart.html) (version 9.0.1 documentation, accessed November 5, 2026): documented saved-capture workflow. A real Zeek run isn't shown here.
 
 ---
 

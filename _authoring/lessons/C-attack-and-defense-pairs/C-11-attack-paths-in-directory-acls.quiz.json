@@ -54,7 +54,7 @@
      "/R",
      "R"
     ],
-    "explanation": "`dsacls OBJECT /R NSLAB\\HelpDesk` removed A and B in w4."
+    "explanation": "`dsacls OBJECT /R NSLAB\\HelpDesk` removed A and B."
    },
    {
     "type": "choice",
@@ -155,7 +155,7 @@
     "type": "self",
     "prompt": "Which target still had a path after fixes A and B, and why?",
     "expected": "DC01, through HelpDesk's GenericWrite inherited from the Domain Controllers OU (plant C).",
-    "explanation": "That matches the help desk's view in w5 before fix C."
+    "explanation": "That matches the help desk's view before fix C."
    }
   ],
   "Part 3: Run it on your domain": [

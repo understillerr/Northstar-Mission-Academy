@@ -16,7 +16,7 @@ verified: 2026-12-02
 
 ## Why this matters
 
-Northstar Research's portal server misbehaves every night at 02:10. Nothing in the service's own log explains it. Joe Doe (`jdoe`), the on-call administrator, finds three things in an hour. A one-character edit someone made to the portal's config file with a quick `sed` command, and no copy of the old file. A personal crontab under a contractor's account that runs a script every few minutes. And in that contractor's home folder, a tool "installed from GitHub" by cloning whatever the project's main branch held that day.
+Northstar Research's portal server misbehaves every night at 02:10. Nothing in the service's own log explains it. Joe Doe (`jdoe`), the on-call administrator, finds three things in an hour: a one-character edit someone made to the portal's config file with a quick `sed` command, with no copy of the old file; a personal crontab under a contractor's account that runs a script every few minutes; and, in that contractor's home folder, a tool "installed from GitHub" by cloning whatever the project's main branch held that day.
 
 None of this is exotic. It's the everyday Linux toolkit: editing text from the command line, the shell's environment and startup files, scheduled jobs, archives, and software that arrives as source code instead of a package. Administrators use all of it daily, and attackers use the same tools because they're already installed and look normal. A defender who knows exactly how each one behaves can read what happened from what it left behind.
 
@@ -59,9 +59,9 @@ Most Linux configuration is plain text, and much of it gets changed from a termi
 - Space and `b` move a screen forward and back; `g` goes to the start and `G` to the end.
 - `/pattern` searches forward for a regular expression and `?pattern` searches backward; `n` repeats the search.
 - `q` quits.
-- `-N` on the command line shows line numbers, and `-S` stops long lines wrapping, which helps with wide log lines.
+- `-N` on the command line shows line numbers, and `-S` stops long lines from wrapping, which helps with wide log lines.
 
-`less` is interactive, so this lesson doesn't capture its output. Try it on any log file you can read, for example `less -N /etc/passwd`.
+`less` is interactive, so this lesson doesn't capture its output. Try it on any file you can read, for example `less -N /etc/passwd`.
 
 ### Editing: sed
 
@@ -82,7 +82,7 @@ Start with a small config file shaped like the one in the story. The blank lines
 ```bash
 # Make the lesson folder and, if that worked, move into it
 mkdir -p ~/linux-ops && cd ~/linux-ops
-# Write a small portal config file, exactly as typed (the quotes around EOF stop the shell changing it)
+# Write a small portal config file, exactly as typed (the quotes around EOF stop the shell from changing it)
 cat > portal.conf <<'EOF'
 [web]
 listen = 127.0.0.1:8080
@@ -188,7 +188,7 @@ Second, Bash runs **startup files** before it shows you a prompt, and which ones
 
 On Ubuntu, `/etc/profile` also runs every `*.sh` file in `/etc/profile.d/`, and the default `~/.profile` runs `~/.bashrc`, so in practice a login shell reads both. Ubuntu's `/etc/bash.bashrc` and `~/.bashrc` also set **PS1**, the variable holding the prompt string. Escapes in it are filled in each time the prompt is drawn: `\u` the user name, `\h` the host name, `\w` the working directory, and `\$` a `$`, or `#` for root.
 
-Here's both facts in action. To leave your real startup files alone, the startup-file test points a child shell's HOME at a demo folder:
+Here are both facts in action. To leave your real startup files alone, the startup-file test points a child shell's HOME at a demo folder:
 
 **Linux**
 
@@ -357,7 +357,7 @@ no crontab for learner
 crontab -l exit status: 1
 ```
 
-The PATH is the one in `/etc/environment` and SHELL is `/bin/sh`. Compare them with your own `echo "$PATH"`: in WSL2 your shell's PATH also carries the Windows folders, and cron's doesn't. The journal line names the account in brackets and the exact command, with `\%` already turned back into `%`; that line is what a defender searches for. Reading other services' journal entries needs membership of the `adm` or `systemd-journal` group ([Linux logging and auditing](lesson:linux-logging)); `id` shows your groups.
+The PATH is the one in `/etc/environment` and SHELL is `/bin/sh`. Compare them with your own `echo "$PATH"`: in WSL2 your shell's PATH also carries the Windows folders, and cron's doesn't. The journal line names the account in brackets and the exact command, with `\%` already turned back into `%`; that line is what a defender searches for. Reading other services' journal entries needs membership in the `adm` or `systemd-journal` group ([Linux logging and auditing](lesson:linux-logging)); `id` shows your groups.
 
 ### One-off jobs with at
 
@@ -399,7 +399,7 @@ MITRE ATT&CK lists both schedulers under **Scheduled Task/Job**: cron is T1053.0
 
 - `sudo ls /var/spool/cron/crontabs/` lists every account that has a personal crontab, and `sudo crontab -l -u NAME` prints one.
 - `/etc/crontab`, `/etc/cron.d/` and the `/etc/cron.*` folders hold the system schedules ([Processes and services](lesson:linux-services)), and `systemctl list-timers` lists the systemd ones.
-- `sudo atq` lists every user's waiting at jobs, and `sudo at -c NUMBER` prints a job's full script, including the environment it saved.
+- `sudo atq` lists every user's waiting `at` jobs, and `sudo at -c NUMBER` prints a job's full script, including the environment it saved.
 - `journalctl -t CRON` shows each run as a `CMD` line with the account name, as above.
 
 ### Check your understanding
@@ -737,7 +737,7 @@ If it differs: if `src/again` doesn't exist, run the second git block in the wor
 - **Export:** Marking a shell variable so that programs started afterward get a copy of it.
 - **Startup files:** Files a shell reads and runs as it starts, such as `/etc/profile` and `~/.bashrc`.
 - **Login shell:** A shell started by logging in, or with `bash -l`, which reads the profile files.
-- **Interactive shell:** A shell that reads commands from a person at a terminal, which reads the bashrc files.
+- **Interactive shell:** A shell that takes commands from a person at a terminal. It reads the bashrc files.
 - **PS1:** The shell variable holding the primary prompt string.
 - **Unix shell configuration modification:** MITRE ATT&CK T1546.004, persistence by adding commands to shell startup files.
 - **Crontab:** A user's or the system's file of cron schedules, managed with the `crontab` command.
@@ -754,7 +754,7 @@ If it differs: if `src/again` doesn't exist, run the second git block in the wor
 3. **No.** An SSH login starts a login shell, which reads only the first of `~/.bash_profile`, `~/.bash_login` and `~/.profile` that exists. `~/.bash_profile` exists, so `~/.profile` is skipped, unless `~/.bash_profile` itself runs it. Check both files anyway.
 4. **cron doesn't run your startup files.** Its PATH comes from `/etc/environment`, which doesn't include `~/.local/bin`. Use the full path (`/home/you/.local/bin/logcount`) in the crontab line, or set a `PATH=` line at the top of the crontab that includes the folder.
 5. **The unescaped `%`.** cron turned it into a newline and sent the rest as input, so the command became `date +` and failed. Write `date +\%Y\%m\%d`.
-6. **Because at jobs aren't in crontabs.** They wait in `/var/spool/cron/atjobs/`, run by `atd`. As root, `atq` lists every user's jobs and `at -c NUMBER` prints a job's script.
+6. **Because `at` jobs aren't in crontabs.** They wait in `/var/spool/cron/atjobs/`, run by `atd`. As root, `atq` lists every user's jobs and `at -c NUMBER` prints a job's script.
 7. **List it (`tar -tvzf`) and check its checksum against one you got separately.** Extracting into a new folder with `-C` means a hostile or careless name can't overwrite anything you have, and you can inspect everything before moving it.
 8. **A tag can be moved to another commit.** The name `v2.3` stays the same while the content changes. Record the reviewed commit hash and check it before installing.
 9. **No, it's in `file.xz`.** `xz`, like `gzip`, replaces the file with a compressed copy; `xz -d` or `unxz` brings it back. Use `-k` to keep the original.

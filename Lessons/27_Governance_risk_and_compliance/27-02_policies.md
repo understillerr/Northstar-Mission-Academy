@@ -38,7 +38,7 @@ No single document is both stable enough for leadership and detailed enough for 
 
 A **policy** is a short statement, approved by senior management, of what the organization requires and why, and who is responsible. It changes rarely. Northstar's POL-AC says privileged access is limited, approved and reviewed.
 
-A **standard** is a mandatory, specific and checkable requirement that puts a policy into practice. NIST notes that standards are normally compulsory. "MFA for every portal administrator" is a standard: either every administrator has MFA or not.
+A **standard** is a mandatory, specific and checkable requirement that puts a policy into practice. NIST notes that standards are normally compulsory. "MFA for every portal administrator" is a standard: either every administrator has MFA or one does not.
 
 A **guideline** is recommended practice that helps people meet a policy or standard. It allows more than one way to do the job and is not enforced. "Keep shared admin secrets in the approved password manager" is a guideline at Northstar.
 
@@ -310,7 +310,7 @@ The tree looks complete until you read the findings. POL-AC, the policy behind e
 ### Check your understanding
 
 1. A colleague asks why the script flagged STD-IAM-02 for having no SOP but not GDL-01. Explain the difference.
-2. SOP-12 has an owner and Joe follows it monthly, yet the check flagged it. Explain the two problems and why an auditor cares.
+2. SOP-12 has an owner and Joe follows it, yet the check flagged it. Explain the two problems and why an auditor cares.
 
 ## Control design and operation
 
@@ -828,7 +828,7 @@ Every fail lands in one of four classes, and none is dropped:
 - `FINDING` (9): real gaps on this system, such as no password-quality module or `su` not limited to a group. Each gets a ticket and a due date.
 - `EXCEPTION` (6): no firewall runs inside the distro; filtering happens in front of it, in the Windows host firewall. The nftables tool is installed for the network labs, but no ruleset is loaded on the distro itself, so its five rules fall under the same exception. Pat approved a dated exception with that compensating control, expiring May 31, 2027. It is not a pass.
 - `ENVIRONMENT` (6): WSL is not a server. Windows starts the WSL kernel, so there is no GRUB; AppArmor is off in that kernel; /tmp is not a separate partition. The /dev/shm rules also require a /dev/shm line in /etc/fstab, and WSL has none because it mounts /dev/shm itself. On a real server each would be a finding.
-- `RESCAN` (4): caused by how the scan ran. Three root-PATH rules read the scanning process's own PATH, and WSL appends Windows folders to it. `no_invalid_shell_accounts_unlocked` needs /etc/shadow, which an ordinary user cannot read, yet oscap reported fail, not error. In the authoring run as root, the scan gave one more pass and one fewer fail; that rule was the only difference. The results file and the evidence record both show the scan was unprivileged, which is why "who ran it, with what rights" is a required field.
+- `RESCAN` (4): caused by how the scan ran. Three root-PATH rules read the scanning process's own PATH, and WSL appends Windows folders to it. `no_invalid_shell_accounts_unlocked` needs /etc/shadow, which an ordinary user cannot read, yet oscap reported fail, not error. In a separate run as root, the scan gave one more pass and one fewer fail; that rule was the only difference. The results file and the evidence record both show the scan was unprivileged, which is why "who ran it, with what rights" is a required field.
 
 The not-applicable rules need a note too: sysctl, kernel module and SSH server rules sit under SSG's "system with kernel" platform check, and WSL has no kernel package, so they were never evaluated. To change deliberately which rules apply, oscap accepts a tailoring file (`--tailoring-file`): a documented decision, unlike quietly deleting a failing rule.
 
@@ -836,7 +836,7 @@ How the block and classify.py work. `command -v oscap` succeeds only if the comm
 
 ### Security awareness programs
 
-The incident started with a lookalike phishing email to Maya Patel (`mpatel`) and Theo Gray (`tgray`). A **security awareness program** is the ongoing set of activities that teaches staff to recognize and report threats like that one, and measures whether their behavior changes. 800-53 asks for literacy training in AT-2, with enhancements for practical exercises that simulate events (AT-2(1)) and for recognizing and reporting social engineering (AT-2(3)). NIST SP 800-50 Rev. 1 (September 2024) says the program should encourage behavior change and that measurement must go beyond simply achieving compliance.
+The incident started with a lookalike phishing email to Maya Patel (`mpatel`) and Theo Gray (`tgray`). A **security awareness program** is the ongoing set of activities that teaches staff to recognize and report threats like that one, and measures whether their behavior changes. SP 800-53 asks for literacy training in AT-2, with enhancements for practical exercises that simulate events (AT-2(1)) and for recognizing and reporting social engineering (AT-2(3)). NIST SP 800-50 Rev. 1 (September 2024) says the program should encourage behavior change and that measurement must go beyond simply achieving compliance.
 
 A **phishing simulation** is a harmless, authorized fake phishing email sent to staff to measure and practice how they respond. SP 800-50 Rev. 1 says such exercises should not be punitive and no employee should be called out, so Northstar reports them only in aggregate. Completion shows the program ran; click rate shows who fell for one lure. Report rate and time to first report show whether staff act as sensors: one fast report lets the SOC (SOP-11) pull the email from every other mailbox.
 
@@ -1169,7 +1169,7 @@ Do: answer in your notes.
 
 Expected: three short answers in your own words; compare them with the answers below.
 
-If it differs: if your answer to a says ENVIRONMENT, check the reason: the WSL line said there is no GRUB, which is not true on that server.
+If it differs: if your answer to (a) says ENVIRONMENT, check the reason: the WSL line said there is no GRUB, which is not true on that server.
 
 ## Summary
 

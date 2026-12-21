@@ -6,7 +6,7 @@ Module 24: Containers and Kubernetes · about 100 minutes · status: reviewed ·
 
 On February 20, 2018, BleepingComputer reported what the cloud security firm RedLock had found inside Tesla's cloud environment. A Kubernetes administration console had no password. Inside it, a pod stored login credentials for part of Tesla's AWS environment. Attackers had used that access to run Monero mining software on Tesla's cloud resources, and RedLock said the storage they could reach appeared to hold telemetry data. The miners worked to stay hidden: a private mining pool behind Cloudflare, a non-standard port, and CPU use kept low. Tesla said it secured the server immediately, that the data came only from internally used engineering test cars, and that it found no sign customer privacy or vehicle safety was affected.
 
-Look at how many separate controls would each have changed that story. Authentication on the console. A credential that should never have been sitting in a pod. Network rules about what the cluster could reach. Logs that someone reviewed. Each is ordinary cluster operations, not exotic defense. This lesson covers the controls that sit around running workloads: what traffic is allowed, what is allowed to start, how secrets and images are trusted, and how you find out what happened and keep the cluster supported.
+Several separate controls could each have changed that story: authentication on the console, keeping credentials out of the pod, network rules about what the cluster could reach, and logs that someone reviewed. Each is ordinary cluster operations, not exotic defense. This lesson covers the controls that sit around running workloads: what traffic is allowed, what is allowed to start, how secrets and images are trusted, and how you find out what happened and keep the cluster supported.
 
 portal-export has a reviewed image, hardened run settings and a scoped service account. Before it joins the shared cluster, Pat Walsh (`pwalsh`) wants the cluster-level answers too.
 
@@ -22,7 +22,7 @@ Check the two Python packages with `python3 -c 'import yaml, cryptography'`. If 
 sudo apt install python3-yaml python3-cryptography
 ```
 
-Try it Part 6 alone needs one more thing: sigma-cli with its SQLite backend in `~/sigma-venv`, from [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4), which also taught testing a Sigma rule against positive and negative samples. If you built `~/sigma-venv` there, you have it. If not, these lines build it with the versions Part 6 was tested with on November 14, 2026 (sigma-cli 4.0.1, pySigma 2.1.0, pySigma-backend-sqlite 2.1.1, in WSL2 Ubuntu 24.04.5 with Python 3.12.3). The first line changes the system, asks for your sudo password and is for WSL2 or the lab guest only. The other two change only your home folder. All three need the internet. Without them, read Part 6's captured output.
+Try it Part 6 alone needs one more thing: sigma-cli with its SQLite backend in `~/sigma-venv`, from [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4), which also taught testing a Sigma rule against positive and negative samples. If you built `~/sigma-venv` there, you have it. If not, these lines build it with the versions Part 6 was tested with on November 14, 2026 (sigma-cli 4.0.1, pySigma 2.1.0, pySigma-backend-sqlite 2.1.1, in WSL2 Ubuntu 24.04.5 with Python 3.12.3). The first line changes the system, asks for your sudo password and is for WSL2 or the lab guest only. The other two change only your home folder. All three need internet access. Without them, read Part 6's captured output.
 
 ```
 sudo apt install python3-venv
@@ -404,7 +404,7 @@ ADMIT registry.lab.test/portal/portal-export@sha256:63fc6b36c05d...: signed by c
 REJECT registry.lab.test/portal/portal-export@sha256:1937669c2e1e...: no valid signature from a trusted key
 ```
 
-The tag was refused before any signature check: a tag can move, so there is nothing stable to verify. The digest that the CI key signed was admitted. A different digest, a rebuild nobody signed, was refused, even though it uses the same name and tag history. Combined with 24.1's lesson, the cluster now runs only what it can name exactly and attribute to the release pipeline.
+The tag was refused before any signature check: a tag can move, so there is nothing stable to verify. The digest that the CI key signed was admitted. A different digest, a rebuild nobody signed, was refused, even though it has the same image name. Combined with 24.1's lesson, the cluster now runs only what it can name exactly and attribute to the release pipeline.
 
 ### Worked example: the same check with cosign
 
@@ -630,7 +630,7 @@ kubelet node-c  1.31.14 4 minor(s) behind: OUTSIDE SKEW POLICY; NOT SUPPORTED up
 kubectl 1.37.1: OUTSIDE SKEW POLICY (must be within one minor)
 ```
 
-The API server runs a supported version, but it enters maintenance mode in December, so the next upgrade needs planning now. node-b's kubelet is within the skew policy but its version no longer gets fixes. node-c is four minor versions behind, outside the skew policy and long unsupported: it must be upgraded or drained before portal-export can safely land on it. Even the administrator's `kubectl` is two minors ahead. The script checks only minor versions: the API server and node-a are also a patch behind: on November 19, 2026, Kubernetes' own release pointer for 1.35 named 1.35.10, and patch releases carry the security fixes. Upgrades are a security control: a cluster that cannot be upgraded stops getting fixes for exactly the escape bugs in 24.1 and 24.2.
+The API server runs a supported version, but it enters maintenance mode in December, so the next upgrade needs planning now. node-b's kubelet is within the skew policy but its version no longer gets fixes. node-c is four minor versions behind, outside the skew policy and long unsupported: it must be upgraded or drained before portal-export can safely land on it. Even the administrator's `kubectl` is two minors ahead. The script checks only minor versions. The API server and node-a are also a patch behind: on November 19, 2026, Kubernetes' own release pointer for 1.35 named 1.35.10, and patch releases carry the security fixes. Upgrades are a security control: a cluster that cannot be upgraded stops getting fixes for exactly the escape bugs in 24.1 and 24.2.
 
 ### Check your understanding
 

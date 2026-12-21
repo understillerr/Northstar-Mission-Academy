@@ -834,7 +834,7 @@ end
 
 8. Give the PCs their address and gateway: type `ip 192.168.1.10/24 192.168.1.1` at PC1 and `ip 192.168.2.10/24 192.168.2.1` at PC2.
 9. Wait about 40 seconds. On R1 run `show ip ospf neighbor` and `show ip route`. At PC1 run `ping 192.168.2.10` and `trace 192.168.2.10`.
-10. Right-click the link between R1 and R2 and choose **Suspend**: GNS3 stops passing frames on it. OSPF routers send each other hellos and drop a neighbor they haven't heard from for the **dead interval**, so R1 doesn't notice at once. At once, run `show ip ospf neighbor` on R1. Wait about 40 seconds more and run it again, then `show ip route ospf`, and at PC1 `ping 192.168.2.10`.
+10. Right-click the link between R1 and R2 and choose **Suspend**: GNS3 stops passing frames on it. OSPF routers send each other hellos and drop a neighbor they haven't heard from for the **dead interval**, so R1 doesn't notice at once. Right away, run `show ip ospf neighbor` on R1. Wait about 40 seconds more and run it again, then `show ip route ospf`, and at PC1 `ping 192.168.2.10`.
 11. Right-click the link and choose **Resume**. After about 15 seconds, run `show ip ospf neighbor` and `show ip route ospf` on R1 again.
 
 Write in your notes: how long R1 kept R2 as a neighbor after the link stopped, what PC1's ping said once the route was gone, and which device said it.

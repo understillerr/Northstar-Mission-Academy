@@ -222,7 +222,7 @@ Windows makes at most one restore point per 24 hours. A second `Checkpoint-Compu
 
 This step uses the `C:\NorthstarLab\Reports\Q3` folder and test file from the setup above and the test account `nslab-user` from [Windows identity: users, SIDs and tokens](lesson:windows-identity). If you removed `nslab-user` at the end of that lesson, create it again with that lesson's `Read-Host` and `New-LocalUser` commands first. The cleanup commands are at the end of this lesson's second section.
 
-First, break inheritance. `/inheritance:d` stops the folder inheriting from its parent and turns the inherited ACEs into explicit copies, so you can edit them. (Microsoft's `icacls` page spells this switch `/inheritancelevel`; the command accepts `/inheritance`, as the runs in this lesson show.) Then remove the Users group and grant `nslab-user` read access that flows down to files and subfolders. Each `icacls` change names the folder, then a switch. `/remove:g` deletes every allow ("granted") entry for the account you name; `/remove:d` would delete its deny entries. `/grant "account:rights"` adds an allow entry, with any inheritance flags written before the rights code. Two related switches do more than they look: `/inheritance:r` turns inheritance off and throws the inherited entries away instead of copying them, which can leave a folder with no entries at all, so nobody gets access until the owner adds some. `/grant:r` replaces the account's existing explicit allow entries instead of adding to them. Use `/inheritance:d` while you're learning, so nothing disappears before you've read it:
+First, break inheritance. `/inheritance:d` stops the folder from inheriting from its parent and turns the inherited ACEs into explicit copies, so you can edit them. (Microsoft's `icacls` page spells this switch `/inheritancelevel`; the command accepts `/inheritance`, as the runs in this lesson show.) Then remove the Users group and grant `nslab-user` read access that flows down to files and subfolders. Each `icacls` change names the folder, then a switch. `/remove:g` deletes every allow ("granted") entry for the account you name; `/remove:d` would delete its deny entries. `/grant "account:rights"` adds an allow entry, with any inheritance flags written before the rights code. Two related switches do more than they look: `/inheritance:r` turns inheritance off and throws the inherited entries away instead of copying them, which can leave a folder with no entries at all, so nobody gets access until the owner adds some. `/grant:r` replaces the account's existing explicit allow entries instead of adding to them. Use `/inheritance:d` while you're learning, so nothing disappears before you've read it:
 
 **Windows PowerShell**
 
@@ -248,7 +248,7 @@ C:\NorthstarLab\Reports\Q3 NSLAB-PC\nslab-user:(OI)(CI)(R)
 Successfully processed 1 files; Failed processing 0 files
 ```
 
-The `(I)` flags are gone: every entry is now explicit. Users is gone, and `nslab-user` has read access. But look at the last two lines. Breaking inheritance *copied* the Authenticated Users entries; it didn't remove them. Every signed-in user can still modify Q3. A lockdown that stops here would fail its own goal. The fix is one more command, `icacls C:\NorthstarLab\Reports\Q3 /remove:g "NT AUTHORITY\Authenticated Users"`. Run on a clean Windows 11 test VM after Step 5, it left four entries on Q3: the deny and the read entry for `nslab-user`, Administrators and SYSTEM. Check your own result with `icacls`.
+The `(I)` flags are gone: every entry is now explicit. Users is gone, and `nslab-user` has read access. But look at the last two lines. Breaking inheritance *copied* the Authenticated Users entries; it didn't remove them. Every signed-in user can still modify Q3. A lockdown that stops here would fail its own goal. The fix is one more command, `icacls C:\NorthstarLab\Reports\Q3 /remove:g "NT AUTHORITY\Authenticated Users"`. You run it later, in Try it Part 9, and check the result there.
 
 **Step 4: check the file inside.**
 
@@ -427,7 +427,7 @@ Remove-SmbShare -Name NSLabReports -Force
 Remove-Item C:\NorthstarLab -Recurse -Force
 ```
 
-Then check with `Get-SmbShare` and `Test-Path C:\NorthstarLab` (it should print `False`). These are the cleanup commands that were run and verified on the test machine. If you created `nslab-user`, remove it as shown in [Windows identity: users, SIDs and tokens](lesson:windows-identity). Change UAC settings only if you mean to: setting `ConsentPromptBehaviorAdmin` back to 5 and `PromptOnSecureDesktop` to 1 restores the defaults.
+Then check with `Get-SmbShare` and `Test-Path C:\NorthstarLab` (it should print `False`). If you created `nslab-user`, remove it as shown in [Windows identity: users, SIDs and tokens](lesson:windows-identity). Change UAC settings only if you mean to: setting `ConsentPromptBehaviorAdmin` back to 5 and `PromptOnSecureDesktop` to 1 restores the defaults.
 
 ### Check your understanding
 
@@ -591,7 +591,7 @@ If it differs: if you sign in with a standard account, Run as administrator asks
 
 Purpose: practice removing an inherited grant after breaking inheritance, and confirm that the file inside follows the folder.
 
-Do: this part changes your machine and needs an Administrator window on your own PC or a Windows VM. Without one, answer from the text after Step 3 of the first worked example. Run the setup and Steps 1 to 5 of that worked example first, but not the cleanup, then run:
+Do: this part changes your machine and needs an Administrator window on your own PC or a Windows VM. Without one, answer from the output below. Run the setup and Steps 1 to 5 of that worked example first, but not the cleanup, then run:
 
 For an Administrator window on your own PC or a Windows VM only:
 

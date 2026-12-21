@@ -100,9 +100,9 @@ This confirms the first result: without UEFI, there's no Secure Boot state to re
 
 What this tells you as a defender: this Linux environment has no Secure Boot protection of its own. That's normal for WSL2 and for many cloud and lab VMs, but it means boot-level checks aren't available inside it. For a WSL2 user, the protection that matters is the Windows host's own Secure Boot, which you check from Windows below. Write that down as a known gap, not a surprise.
 
-The Windows checks use two tools. To open System Information, press the Windows key, type `msinfo32` and press Enter. To open an administrator PowerShell (PowerShell is the Windows command line; Module 7 covers it) on Windows 11, right-click the Start button, choose Terminal (Admin) and approve the prompt.
+On Windows, the equivalent checks are the Secure Boot State line in System Information (`msinfo32`) and the PowerShell command `Confirm-SecureBootUEFI`, run as administrator. To open System Information, press the Windows key, type `msinfo32` and press Enter. To open an administrator PowerShell (PowerShell is the Windows command line; Module 7 covers it) on Windows 11, right-click the Start button, choose Terminal (Admin) and approve the prompt.
 
-On Windows, the equivalent checks are the Secure Boot State line in System Information (`msinfo32`), which reads On, Off or Unsupported, and the PowerShell command `Confirm-SecureBootUEFI`, run as administrator. Microsoft documents that it returns True when Secure Boot is on, False when the PC supports it but it's off, and the message "Cmdlet not supported on this platform." when the PC doesn't support it or boots the legacy BIOS way. Microsoft also documents what you see if PowerShell isn't running as administrator: "Unable to set proper privileges. Access was denied." That message means reopen PowerShell as administrator; it says nothing about Secure Boot.
+The Secure Boot State line in System Information reads On, Off or Unsupported. Microsoft documents that `Confirm-SecureBootUEFI` returns True when Secure Boot is on, False when the PC supports it but it's off, and the message "Cmdlet not supported on this platform." when the PC doesn't support it or boots the legacy BIOS way. Microsoft also documents what you see if PowerShell isn't running as administrator: "Unable to set proper privileges. Access was denied." That message means reopen PowerShell as administrator; it says nothing about Secure Boot.
 
 Here is the real result from a Windows 11 Pro desktop. In System Information, the two lines that matter read:
 
@@ -452,7 +452,7 @@ If it differs: if a finding only states a setting ("Secure Boot off"), add the i
 ## Check your answers
 
 1. **Firmware, boot loader, kernel, then drivers and the rest of the system.** The firmware initializes hardware and starts the boot loader, the boot loader loads the kernel, and the kernel loads drivers and starts everything else, including security tools. Antivirus starts in stage 4. Malware in the boot loader (stage 2) is already running by then, so it can hide from the antivirus or stop it from starting.
-2. **No.** Microsoft's documentation says that when something is in both databases, the dbx takes precedence, so revoked code isn't run.
+2. **It refuses to run it.** Microsoft's documentation says that when something is in both databases, the dbx takes precedence, so revoked code isn't run.
 3. **No.** Secure Boot only checks that code is signed by a trusted signer and not revoked. A signed boot loader with a bug passes the check, which is the gap BlackLotus used.
 4. **Because it runs before the operating system and its defenses.** Code at that stage can disable or deceive the security tools that load after it, while a compromised application starts after those tools are already running.
 5. **The old vulnerable boot loaders were still trusted.** The patch replaced boot loaders on patched machines, but the old signed versions weren't in the dbx, so an attacker could put one back and the firmware would still run it.

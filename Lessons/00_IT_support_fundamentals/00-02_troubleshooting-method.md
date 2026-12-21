@@ -6,7 +6,7 @@ Module 0: IT support fundamentals · about 60 minutes · status: reviewed · fac
 
 A help desk technician spends most of the day being told that something doesn't work. Some problems are solved in two minutes, some take a week, and a few turn out to be something else entirely. What separates a good technician from a lucky one is not knowing every answer. It is having a method that works on problems you have never seen before, and a ticket at the end that shows what you did.
 
-CompTIA's A+ objectives for Core 1 (220-1201) print a six-step **troubleshooting methodology**, an ordered set of steps for solving problems, near the front of the document. CompTIA is open about its status: the experts who built the exam judged it an effective best practice for new technicians, but decided not to test it. It appears as part of the "competency standard", not as an exam objective, and CompTIA encourages training programs for people heading into their first IT job to teach it anyway. In the previous series (220-1101) the same method was objective 5.1, with more detail under each step. This lesson teaches the current six steps and borrows the useful detail from the older version, labeled as such.
+CompTIA's A+ objectives for Core 1 (220-1201) print a six-step **troubleshooting methodology**, an ordered set of steps for solving problems, near the front of the document. CompTIA says plainly where the method stands: the experts who built the exam judged it an effective best practice for new technicians, but decided not to test it. It appears as part of the "competency standard", not as an exam objective, and CompTIA encourages training programs for people heading into their first IT job to teach it anyway. In the previous series (220-1101) the same method was objective 5.1, with more detail under each step. This lesson teaches the current six steps and borrows the useful detail from the older version, labeled as such.
 
 The method matters for security work too. A security analyst investigating an alert follows the same arc: work out what is actually happening, list the explanations, test them, act, check the action worked and write it down. Learning the shape at the help desk, on printers and monitors, makes it automatic before the stakes go up.
 
@@ -56,7 +56,7 @@ Each step produces something you can point to:
 
 ### Identify the problem
 
-Step 1 is where most bad troubleshooting goes wrong, because it feels like a delay. It isn't. The five questions from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1) (what the person was trying to do, what happened instead, the exact error, when it started, what changed since it last worked) are step 1. The older A+ series spelled out two more parts of it: gather information from the user and find out what the user changed, and ask about changes around them, in the environment or the infrastructure. A desk move, a new dock, a Windows update last night or a power cut in the building all count.
+Step 1 is where most bad troubleshooting goes wrong, because it feels like a delay. It isn't. The five questions from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1) (what the person was trying to do, what happened instead, the exact error, when it started, what changed since it last worked) are step 1. The older A+ series spelled out two more parts of it. First, gather information from the user and find out what the user changed. Second, ask about changes around them, in the environment or the infrastructure. A desk move, a new dock, a Windows update last night or a power cut in the building all count.
 
 If you can, see the problem yourself. *Reasoning from evidence* calls this reproducing it, and explains why a problem you have watched happen is so much easier to work on than one you have only been told about.
 
@@ -78,7 +78,7 @@ Write the theories down, obvious ones first. *Reasoning from evidence* explains 
 
 **Step 5, verify.** "Full system functionality" means checking everything the user needs, not only the thing that broke. Fixing the monitor but leaving the dock's network port dead is not done. Then ask whether a **preventive measure** fits: a step that stops the same problem happening again, such as adding a check to a checklist or a label to a cable.
 
-**Step 6, document.** The progress notes and resolution from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1). CompTIA's current wording asks for findings and **lessons learned**, not just the fix: what would make the next case like this faster.
+**Step 6, document.** Write the progress notes and resolution from [The help desk and the support ticket](00-01_help-desk-tickets.md) (Lesson 0.1). CompTIA's current wording asks for findings and **lessons learned**, not just the fix: what would make the next case like this faster.
 
 ### Worked example: the black monitor at desk 4-12
 

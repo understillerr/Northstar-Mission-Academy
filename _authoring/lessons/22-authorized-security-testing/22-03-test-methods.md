@@ -207,7 +207,7 @@ Separate route, object, action and identity dimensions as systems grow. An admin
 
 The next block runs the same two requests with a false and then true `fixed` setting. That setting is an explicit teaching convenience: the program reads a local policy file on each request so we can compare the two implementations without changing ports. This is not a recommendation to expose a remote switch that disables access checks.
 
-The found version gives Jordan 200 where the matrix expects 403. The fixed version gives Jordan 403 and still gives Joe 200. The response contains only a fake marker. We need no bulk dataset to demonstrate the role-boundary failure. Save the command, expected policy and status comparison as the evidence; avoid saving even fake tokens when they are unnecessary to explain the result.
+The original version, as the tester found it, gives Jordan 200 where the matrix expects 403. The fixed version gives Jordan 403 and still gives Joe 200. The response contains only a fake marker. We need no bulk dataset to demonstrate the role-boundary failure. Save the command, expected policy and status comparison as the evidence; avoid saving even fake tokens when they are unnecessary to explain the result.
 
 ### Worked example: complete the missing matrix row
 
@@ -254,7 +254,7 @@ The remaining debug header is still present. The access fix did not remove it. R
 
 The picture sets the automated checklist's four cases beside the manual matrix row it never sent.
 
-![What each method covered against the app on port 22300, as found. The automated checklist sent four cases: health 200 PASS, anonymous report 401 PASS, admin report 200 PASS, and the X-Debug header check FAIL, a configuration finding. It never sent the analyst's report request. The manual matrix, written before looking at the answers, adds that row: analyst jlee expected 403 and observed 200, FAIL, in the found version; with the role check on, jlee got 403 and admin jdoe still got 200. The expected rows were written from the policy before the app answered](assets/22-03-coverage.svg)
+![What each method covered against the app on port 22300, as found. The automated checklist sent four cases: health 200 PASS, anonymous report 401 PASS, admin report 200 PASS, and the X-Debug header check FAIL, a configuration finding. It never sent the analyst's report request. The manual matrix, written before looking at the answers, adds that row: analyst jlee expected 403 and observed 200, FAIL, in the original version; with the role check on, jlee got 403 and admin jdoe still got 200. The expected rows were written from the policy before the app answered](assets/22-03-coverage.svg)
 
 ### Check your understanding
 
@@ -285,7 +285,7 @@ The temporary directory matters technically. A Windows-backed folder (a VM's sha
 
 ### Worked example: review and repair a lab configuration
 
-The found state prints a world-writable match, mode 666 and the presence of an inline fake secret. The fixed state prints mode 600, no world-writable match and no inline secret field. Absence of the find line is interpreted alongside the exact stat result, so an empty listing alone is not the only evidence.
+The original state prints a world-writable match, mode 666 and the presence of an inline fake secret. The fixed state prints mode 600, no world-writable match and no inline secret field. A missing `find` line counts only together with the `stat` line, which shows the mode itself.
 
 **Linux**
 
@@ -542,7 +542,7 @@ If it differs: a `jlee` row showing observed 200 and FAIL means `methods-policy.
 1. The request returned 401: authentication is still required.
 2. The wrong fake password returned 401. This was one controlled negative case, not a guessing attack.
 3. The `find` command printed nothing, `stat` printed `mode: 664 app.conf` and the script printed `group-writable: True`. **The world-writable check tests only the other-write bit.** Mode 664 lets the owner and the file's group write, not everyone, so `-perm -0002` correctly misses it. Whether group write is a risk depends on who is in that group and whether each member should control this configuration. The run did not inspect group membership or show that anyone changed the file.
-4. A model write-up. **Finding A: an analyst can read the administrative report.** Expected: Jordan (analyst) gets 403 on `/report`. Observed in the found version: 200 (second worked example, `jlee expected 403 observed 200 FAIL`). Retest: with the role check on, Jordan got 403 and Joe still got 200 (`jlee expected 403 observed 403 PASS`, `jdoe expected 200 observed 200 PASS`), and Part 4 repeats the check with the no-session row. Status: fixed in the lab, retest passed. **Finding B: an internal build label in the `X-Debug` response header.** Expected: no `X-Debug` header. Observed: present on `/health` (first worked example, `no debug header: FAIL`) and on every Part 4 row your output marks present. Status: open; retest after the owner removes it. **Coverage:** tested `/health`, `/login` with one right and one wrong fake password, and `/report` with no session, the analyst and the admin, in the found and fixed states. Not tested: session expiry, revocation and rotation, other routes and methods, malformed requests, password guessing (not authorized) and any real deployment. A PASS covers only these rows.
+4. A model write-up. **Finding A: an analyst can read the administrative report.** Expected: Jordan (analyst) gets 403 on `/report`. Observed in the original version: 200 (second worked example, `jlee expected 403 observed 200 FAIL`). Retest: with the role check on, Jordan got 403 and Joe still got 200 (`jlee expected 403 observed 403 PASS`, `jdoe expected 200 observed 200 PASS`), and Part 4 repeats the check with the no-session row. Status: fixed in the lab, retest passed. **Finding B: an internal build label in the `X-Debug` response header.** Expected: no `X-Debug` header. Observed: present on `/health` (first worked example, `no debug header: FAIL`) and on every Part 4 row your output marks present. Status: open; retest after the owner removes it. **Coverage:** tested `/health`, `/login` with one right and one wrong fake password, and `/report` with no session, the analyst and the admin, in the original and fixed states. Not tested: session expiry, revocation and rotation, other routes and methods, malformed requests, password guessing (not authorized) and any real deployment. A PASS covers only these rows.
 
 ## Sources and further reading
 

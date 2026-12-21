@@ -53,7 +53,7 @@ An engineering workstation completes the picture: the computer with the vendor's
 
 ### Levels, zones and conduits
 
-The **Purdue model** is a reference model that sorts industrial systems into levels by function: level 0 the physical process, level 1 the controllers, level 2 supervisory screens and engineering, level 3 site operations such as the historian, levels 4 and 5 the business and enterprise networks, with a demilitarized zone (DMZ), often called level 3.5, between site and business: a buffer network holding the few systems both sides need, such as a copy of historian data, so neither side talks to the other directly. NIST SP 800-82r3 uses it, with DMZ segments, as its example for segmenting an OT network. It is a map, not a security control: two assets on the same level can still need separating.
+The **Purdue model** is a reference model that sorts industrial systems into levels by function: level 0 the physical process, level 1 the controllers, level 2 supervisory screens and engineering, level 3 site operations such as the historian, levels 4 and 5 the business and enterprise networks. Between site and business sits a demilitarized zone (DMZ), often called level 3.5: a buffer network that holds the few systems both sides need, such as a copy of historian data, so neither side talks to the other directly. NIST SP 800-82r3 uses it, with DMZ segments, as its example for segmenting an OT network. It is a map, not a security control: two assets on the same level can still need separating.
 
 Zones do the separating. The joint CISA guide on OT asset inventory (August 2025) describes a zone as a group of assets that share security requirements based on criticality and consequence. A **conduit** is the defined path between two zones (the guide calls it a grouping of assets used only for communications): the only communication allowed between them, with the protocols and operations it may carry. The 2017 CISA report on TRITON asks for safety systems on isolated networks using zones and conduits as IEC 62443 (a paywalled standard) defines them.
 
@@ -185,7 +185,7 @@ Who can reach the PLC (zone control) and the safety controller (zone safety)?
 
 Read the last block. The office reaches the PLC only through relay-1 in the OT DMZ (C4 then C5), and only with function code 3, a read, because a code survives a path only if every hop allows it. Nothing reaches the safety zone except engineering, and that conduit carries no Modbus at all: C6 is the vendor's own protocol, used on site with the key switch and a change ticket. That is the design. The next block checks whether the traffic agrees.
 
-The picture draws map.py's output above: each zone on its level, and each conduit with the function codes it may carry.
+The picture below draws the output of `map.py` above: each zone on its level, and each conduit with the function codes it may carry.
 
 ![The Cold Store on the Purdue levels, from map.py's worked-example output. Level 4, zone office: office-ws and vendor-laptop. Level 3.5, zone ot-dmz: relay-1. Level 3, zone site-ops: hist-1. Level 2: zone engineering with ews-1 and zone supervisory with hmi-1. Level 1: zone control with chiller-plc1 and zone safety with sis-1. Level 0 is the physical process. Conduits: C1 supervisory to control, Modbus function codes 1, 3 and 6; C2 engineering to control, codes 3, 6 and 16, maintenance window only; C3 site-ops to control, code 3; C4 office to ot-dmz, code 3; C5 ot-dmz to control, code 3; C6 engineering to safety, the vendor's own protocol, on site with the key switch and a change ticket. A code survives a path only if every hop allows it, so the office reaches the PLC only through relay-1 with code 3, and nothing but engineering reaches the safety zone](assets/b-01-zones.svg)
 
@@ -366,7 +366,7 @@ How `ns-run.sh` runs the lab, in order.
 
 **Passive monitoring** means learning what is on a network and what it does by copying and reading traffic, without sending anything to the devices. In an office you would scan. In OT that is a risk: old controllers can have fragile network stacks, a scan is traffic they never expected, and a stalled controller is a stalled process. Build the asset inventory from traffic first; scan only with the owner, in a window, with the vendor's approval. NIST SP 800-82r3 has appendix sections on both (E.2.2, Passive Scanning, and E.2.3, Active Scanning).
 
-`monitor.py` is a small passive monitor. It runs tshark over the capture with `-o mbtcp.tcp.port:15020`. The Modbus/TCP dissector expects the server on port 502, so this option sets its port preference to the lab's port, which is how tshark knows which side is the server. With only `-d tcp.port==15020,mbtcp`, tshark 4.2.2 cannot tell requests from responses and leaves the address fields empty: on the test machine it labeled every packet `unknown ... Unable to classify` and printed no register numbers. It then maps each source address to an asset and zone and checks every request against the conduit list.
+`monitor.py` is a small passive monitor. It runs tshark over the capture with `-o mbtcp.tcp.port:15020`. The Modbus/TCP dissector expects the server on port 502, so this option sets its port preference to the lab's port, which is how tshark knows which side is the server. With only `-d tcp.port==15020,mbtcp`, tshark 4.2.2 cannot tell requests from responses and leaves the address fields empty: on the test machine it labeled every packet `unknown ... Unable to classify` and printed no register numbers. `monitor.py` then maps each source address to an asset and zone and checks every request against the conduit list.
 
 **Linux**
 
@@ -441,7 +441,7 @@ Modbus requests to chiller-plc1 (zone control, port 15020):
 
 In each row, `fc` is the function code, `ref` the reference number (the first register or coil the request names, counted from 0), `count` how many identical requests the capture holds, and `verdict` whether a conduit from that zone allows that code. The last line counts exception responses, the device's refusals; `none` here means the PLC refused nothing, which is the problem. monitor.py masks the code with `& 0x7F` so it prints the original function code. If a capture holds no Modbus requests at all, monitor.py stops and says so, because an empty capture is a failed run, not a quiet network.
 
-Three rows match a conduit. Two do not: office-ws read and then wrote register 0, and no conduit runs from office to control. The monitor did not stop the write; it showed it, without touching the PLC. It cannot check that C2 was used in a maintenance window: it ignores time. A real one would not.
+Three rows match a conduit. Two do not: office-ws read and then wrote register 0, and no conduit runs from office to control. The monitor did not stop the write; it showed it, without touching the PLC. It ignores time, so it cannot check that C2 was used in a maintenance window. A real monitor would check that.
 
 ### Check your understanding
 
@@ -548,11 +548,11 @@ decisions: adapt 2, replace 3
 rows that cannot be checked: LC-04 verify
 ```
 
-Four rows are complete. LC-04 has an owner but no way to check it; you fix that in Try it Part 2. LC-05's constraint came from the write from the wrong zone: the protocol cannot authenticate, so the control lives on the network path. Its verification step is the next block.
+Four rows are complete. LC-04 has an owner but no way to check it; you fix that in Try it Part 2. LC-05's constraint comes from the office write in the earlier worked example: the protocol cannot authenticate, so the control lives on the network path. Its verification step is the next block.
 
 ### Worked example: a conduit that only reads
 
-relay-1 is the office conduit made real. `proxy.py` reads the 7-byte MBAP header and takes the length from bytes 4 and 5 (`int.from_bytes(..., "big")` reads them as one big-endian number; the length counts the unit ID, hence the `- 1`). It reads that many bytes, and the first of them is the function code. It uses asyncio, Python's library for serving many connections from one program: `async def` marks a function that can pause, and `await` marks each point where it waits for the network. Codes 1 to 4 (reads) go upstream to the PLC from relay-1's own address. Anything else gets exception code 1, illegal function, and is never forwarded: the reply keeps the transaction and protocol ID, sets the length to 3, keeps the unit ID, and sends `fc | 0x80` and 1. Default deny, from [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1), at the level of one protocol field. office-ws now talks to port 15021 instead of the PLC, and a new capture checks both sides.
+relay-1 is the office conduit made real. `proxy.py` reads the 7-byte MBAP header and takes the length from bytes 4 and 5 (`int.from_bytes(..., "big")` reads them as one big-endian number; the length counts the unit ID, hence the `- 1`). It reads that many bytes, and the first of them is the function code. It uses asyncio, Python's library for serving many connections from one program: `async def` marks a function that can pause, and `await` marks each point where it waits for the network. Codes 1 to 4 (reads) go upstream to the PLC from relay-1's own address. Anything else gets exception code 1, illegal function, and is never forwarded: the reply keeps the transaction and protocol ID, sets the length to 3, keeps the unit ID, and sends `fc | 0x80` and 1. This is default deny, from [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1), applied to one protocol field. office-ws now talks to port 15021 instead of the PLC, and a new capture checks both sides.
 
 **Linux**
 

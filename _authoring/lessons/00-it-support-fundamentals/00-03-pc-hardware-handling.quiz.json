@@ -64,7 +64,7 @@
     "Safe handling: static, power, batteries and lifting": [
       {
         "type": "choice",
-        "prompt": "Which state is safe to start working inside a laptop?",
+        "prompt": "In which state is it safe to start working inside a laptop?",
         "options": [
           "Asleep, with the lid closed",
           "Restarted and at the login screen",
@@ -97,7 +97,7 @@
       },
       {
         "type": "choice",
-        "prompt": "A laptop's case is bulging over a swollen battery. What is right?",
+        "prompt": "A laptop's case is bulging over a swollen battery. What should you do?",
         "options": [
           "Press the case flat and keep using it",
           "Pry the battery out with a screwdriver",
@@ -109,7 +109,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Above what weight does Dell say never to lift without help?",
+        "prompt": "What is the most weight Dell says you should lift without help?",
         "options": [
           "10 kg (22 pounds)",
           "23 kg (50 pounds)",

@@ -38,15 +38,15 @@ Recall from [Processes, threads and memory](lesson:processes-and-memory) that ea
 
 ### The problem
 
-The investigator sees a process named `svchost.exe` and another process with an unfamiliar name. Which is more suspicious? The name alone is insufficient. `svchost.exe` commonly hosts Windows services, but the path, parent, command line, account, and surrounding activity all contribute to the explanation. A process tree provides context that a flat list of names cannot.
+The investigator sees a process named `svchost.exe` and another process with an unfamiliar name. Which is more suspicious? The name alone doesn't tell you. `svchost.exe` normally hosts Windows services, but you also need the path, parent, command line, account and surrounding activity. A process tree gives you context that a flat list of names can't.
 
 ### Follow the ancestry, not just the filename
 
 A **parent process** is the process recorded as creating another process, its **child process**. Windows tracks a process ID and a parent-process ID, although the parent may exit or its PID may be reused. This means a snapshot gives valuable clues but is not a complete historical record.
 
-During a typical Windows startup, the System process (PID 4) starts `smss.exe`, the Session Manager. For session 0, where services run, a temporary copy of `smss.exe` starts `csrss.exe` and `wininit.exe` and then exits; `wininit.exe` then starts `services.exe` and `lsass.exe`. For the session a person signs in to, another temporary copy starts a second `csrss.exe` and `winlogon.exe`; after sign-in, `winlogon.exe` starts `userinit.exe`, which starts `explorer.exe`, the desktop, and then exits. `services.exe` is the Service Control Manager process; many service-host processes named `svchost.exe` are its children. Actual topology varies across Windows versions, service configuration, and time. You should not assume every legitimate Windows process always has one universal parent or that process-name matching proves authenticity.
+During a typical Windows startup, the System process (PID 4) starts `smss.exe`, the Session Manager. For session 0, where services run, a temporary copy of `smss.exe` starts `csrss.exe` and `wininit.exe` and then exits; `wininit.exe` then starts `services.exe` and `lsass.exe`. For the session a person signs in to, another temporary copy starts a second `csrss.exe` and `winlogon.exe`; after sign-in, `winlogon.exe` starts `userinit.exe`, which starts `explorer.exe`, the desktop, and then exits. `services.exe` is the Service Control Manager process; many service-host processes named `svchost.exe` are its children. The real tree varies with the Windows version, the services that are set up, and time. Don't assume every legitimate Windows process always has the same parent, or that a matching name proves a process is genuine.
 
-Read the process **executable path** to see which file is running and review the **command line** when available. Compare the image's location with expected Windows directories, and investigate unexpected parent-child relationships using logs, digital signatures, and known-good baselines. A process named like a Windows component but running from a user download directory warrants scrutiny. Conversely, a normal path does not guarantee benign behavior.
+Read the process **executable path** to see which file is running and review the **command line** when available. Compare the image's location with expected Windows directories, and investigate unexpected parent-child relationships using logs, digital signatures, and known-good baselines. A process named like a Windows component but running from someone's Downloads folder is worth a closer look. A normal path doesn't prove it's safe, either.
 
 A process tree is a point-in-time view. If a suspected parent has exited, a snapshot may fail to explain the original launch. Event logs or endpoint telemetry can help reconstruct activity, but the availability of those sources depends on the machine's configuration.
 
@@ -663,8 +663,8 @@ If it differs: if a sentence can't be traced to output, remove it or run the com
 
 ## Summary
 
-- A process tree supplies relationships among running processes, but a snapshot has limits.
-- Common Windows startup includes `smss.exe`, `wininit.exe`, `services.exe`, `lsass.exe` and service-host processes, subject to system variation.
+- A process tree shows which process started which, but a snapshot has limits.
+- Common Windows startup includes `smss.exe`, `wininit.exe`, `services.exe`, `lsass.exe` and service-host processes; the details vary between systems.
 - Services have identities, binary paths, startup configurations and current states.
 - Scheduled tasks launch actions based on triggers; their names alone do not establish safety.
 - Registry Run entries are one common logon autostart location, not a complete inventory.
@@ -674,30 +674,30 @@ If it differs: if a sentence can't be traced to output, remove it or run the com
 
 ### Key terms
 
-- **Scheduled task:** Configured action launched at specified times or conditions.
-- **Persistence:** A mechanism for continued or repeated execution or access.
-- **Parent process:** Process recorded as creating a child process.
-- **Child process:** Process associated with a parent-process identifier.
-- **Executable path:** File-system location of the program image.
-- **Command line:** Program launch command and arguments, when available.
-- **Windows service:** Managed background component administered by Windows service infrastructure.
-- **Start type:** Configuration describing how a service starts.
-- **Service Control Manager:** Windows component responsible for managing services.
-- **Service executable path:** Configured path to a service's program or host.
-- **Unquoted service path:** Potentially ambiguous service executable path containing spaces without needed quotes.
-- **Windows Registry:** Hierarchical store of Windows and application configuration.
-- **Run key:** Registry location commonly used to start programs at user logon.
-- **Windows Management Instrumentation (WMI):** Windows management framework for querying and acting on system information.
-- **Permanent WMI event subscription:** Saved filter, consumer and binding arrangement that responds to qualifying events.
+- **Scheduled task:** A task that Windows runs when a time or condition is met.
+- **Persistence:** A way for a program or a person to keep running, or keep getting in, after a restart or sign-out.
+- **Parent process:** The process recorded as having started another process.
+- **Child process:** A process started by another process, its parent.
+- **Executable path:** Where the program's file sits on disk.
+- **Command line:** The command and arguments that started a program.
+- **Windows service:** A background program that Windows starts, stops and watches.
+- **Start type:** The setting that says how a service starts.
+- **Service Control Manager:** The part of Windows that starts, stops and tracks services.
+- **Service executable path:** The path set for a service's program or host.
+- **Unquoted service path:** A service path with spaces and no quotes, which Windows can read in more than one way.
+- **Windows Registry:** The tree of keys where Windows and applications keep their settings.
+- **Run key:** A Registry location often used to start programs when a user signs in.
+- **Windows Management Instrumentation (WMI):** The Windows framework for asking about, and acting on, the system.
+- **Permanent WMI event subscription:** A saved filter, consumer and binding that act when a matching event happens.
 
 ## Check your answers
 
 1. **Because unusual does not mean malicious.** Software, updates and system versions vary. Confirm the path, account, signature and surrounding activity.
-2. **The parent may have exited or the identifier may have been reused.** Also, permissions or partial collection may hide information.
-3. **State is current; start type is configured behavior.** A manually configured service can be running, while an automatic service can be stopped.
-4. **The action identifies what executes and the trigger identifies when.** A familiar label can obscure a different command or condition.
-5. **HKCU concerns the current user's settings; HKLM concerns machine-wide settings.** The queried Run keys are common logon mechanisms.
-6. **The relationship establishes intended event-driven action.** Isolated objects may be unused, incomplete or legitimate; the full context matters.
+2. **The parent may have exited, or its ID may have been reused.** Permissions or an incomplete collection can also hide it.
+3. **State is what the service is doing now; start type is how it's set to start.** A manual service can be running, and an automatic one can be stopped.
+4. **The action says what runs, and the trigger says when.** A familiar name can hide a different command or condition.
+5. **The HKLM Run key starts programs for every user who signs in; the HKCU one only for that user.** Check both, because a program can be set to start in either.
+6. **Only the binding connects a filter to a consumer.** A filter or consumer on its own may be unused, incomplete or legitimate, so read all three together.
 
 **Try it answers.**
 

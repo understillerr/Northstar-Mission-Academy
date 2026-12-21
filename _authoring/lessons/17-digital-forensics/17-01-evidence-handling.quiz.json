@@ -86,7 +86,7 @@
           "The proxy logs, because more servers depend on them"
         ],
         "answer": 0,
-        "explanation": "The mapping of 10.20.30.41 to ws21 and ws09 on November 3 would be gone by the next day."
+        "explanation": "The mapping of 10.20.30.41 to ws21 on November 3 would be gone by the next day."
       },
       {
         "type": "choice",
@@ -393,7 +393,7 @@
           "It strongly supports the line-ending inference but doesn't restore the original"
         ],
         "answer": 3,
-        "explanation": "Only the honest record does that work."
+        "explanation": "Only the honest correction record keeps it usable."
       },
       {
         "type": "self",

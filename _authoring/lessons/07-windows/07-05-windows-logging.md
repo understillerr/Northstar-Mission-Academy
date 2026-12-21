@@ -182,7 +182,7 @@ The IT lead wants to know whether the laptop would have recorded the mystery acc
 1. **Would the account's creation be recorded?** User Account Management is `Success`, so yes: creating an account is a success event in that subcategory.
 2. **Would logons with it be recorded, including failed guesses?** Logon is `Success and Failure`, so yes.
 3. **Would we know what programs it ran?** Not before the lab: Process Creation was `No Auditing`. An investigator on the original laptop could show that `nslab-user` logged on, but not what it did.
-4. **How far back can we look?** The Security log is 20 MB and circular. On a quiet laptop that may be weeks; on a busy server it can be hours. Check the oldest record, don't assume.
+4. **How far back can we look?** The Security log is 20 MB and circular. On a quiet laptop that may be weeks; on a busy server it can be hours. Check the oldest record; don't assume.
 
 The finding for the IT lead: account changes and logons are covered, process activity isn't, and retention is limited by a 20 MB circular log.
 

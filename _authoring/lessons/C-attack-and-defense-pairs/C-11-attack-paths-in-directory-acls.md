@@ -74,7 +74,7 @@ The first block builds the scene: a Tier 0 account `t0-admin` in Domain Admins, 
 **Windows PowerShell**
 
 ```powershell
-# On the domain controller: make this lesson's folder in your profile and stand in it
+# On the domain controller: make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force "$HOME\c11" | Out-Null; Set-Location "$HOME\c11"
 # The domain's distinguished name, used below
 $dom = (Get-ADDomain).DistinguishedName
@@ -118,7 +118,7 @@ Three "completed successfully" lines, one per grant. The membership report at th
 
 ### Worked example: the first sweep
 
-`aclsweep.ps1` reads the access list of every Tier 0 object: Domain Admins, Enterprise Admins, Schema Admins, Administrators, every account in Domain Admins (nested groups included), every domain controller's computer object, and AdminSDHolder (Part 2 explains that one). It keeps Allow entries with any of the takeover rights, drops entries held by Tier 0 principals themselves (SYSTEM, SELF, the admin groups, the domain controllers, Key Admins), and names each GUID from the schema and the extended rights, so `bf9679c0-...` prints as `member`. By default it skips inherited entries, which is how many audits start: inherited entries are numerous and look like background.
+`aclsweep.ps1` reads the access list of every Tier 0 object: Domain Admins, Enterprise Admins, Schema Admins, Administrators, every account in Domain Admins (nested groups included), every domain controller's computer object, and AdminSDHolder (the section "Inheritance, AdminSDHolder and defaults the first sweep missed" explains that one). It keeps Allow entries with any of the takeover rights, drops entries held by Tier 0 principals themselves (SYSTEM, SELF, the admin groups, the domain controllers, Key Admins), and names each GUID from the schema and the extended rights, so `bf9679c0-...` prints as `member`. By default it skips inherited entries, which is how many audits start: inherited entries are numerous and look like background.
 
 The block shows AdminSDHolder first with nothing set aside, then the sweep.
 
@@ -175,9 +175,9 @@ CN=t0-admin      BUILTIN\Account Operators GenericAll    (all)              Fals
 CN=t0-admin      NSLAB\HelpDesk            ExtendedRight Reset Password     False
 ```
 
-Read the first table before the second. AdminSDHolder carries three write entries that no one in this lab made: Terminal Server License Servers on two Remote Desktop licensing properties, and Cert Publishers on `userCertificate`. They come with Windows, and Part 2 shows they're copied to every protected object, so the sweep sets exactly these three aside as reviewed. A reviewed list is only as good as the review behind it; this one says "known and accepted", not "proven harmless".
+Read the first table before the second. AdminSDHolder carries three write entries that no one in this lab made: Terminal Server License Servers on two Remote Desktop licensing properties, and Cert Publishers on `userCertificate`. They come with Windows, and the section on AdminSDHolder shows they're copied to every protected object, so the sweep sets exactly these three aside as reviewed. A reviewed list is only as good as the review behind it; this one says "known and accepted", not "proven harmless".
 
-The sweep then found 3 entries. Two are the planted A and B. The third wasn't planted: **Account Operators** holds GenericAll on `t0-admin`. Part 2 finds where it comes from. Plant C isn't in the list at all.
+The sweep then found 3 entries. Two are the planted A and B. The third wasn't planted: **Account Operators** holds GenericAll on `t0-admin`. The second sweep finds where it comes from. Plant C isn't in the list at all.
 
 ### Worked example: the help desk's own view
 
@@ -246,7 +246,7 @@ Object      Trustee                   Rights     On    Inherited From
 CN=t0-admin BUILTIN\Account Operators GenericAll (all)     False
 ```
 
-By the first sweep's measure the job is done: no HelpDesk entries, and only the Account Operators entry left for Part 2. Now ask the help desk.
+By the first sweep's measure the job is done: no HelpDesk entries, and only the Account Operators entry left for the second sweep. Now ask the help desk.
 
 **Windows PowerShell**
 
@@ -501,13 +501,13 @@ Do: the `run` rows are the entries this run's two sweeps reported; four made-up 
 ```bash
 # Make the exercise folder and move into it
 mkdir -p ~/mClab/aclpaths && cd ~/mClab/aclpaths
-# Write aces.csv: the entries the run's two sweeps reported (run-w2, run-w6), plus made-up rows labeled sample
+# Write aces.csv: the entries the run's two sweeps reported (rows labeled run), plus made-up rows labeled sample
 cat > aces.csv <<'CSV'
 source,object,trustee,rights,on,inherited,from
-run-w2,CN=Domain Admins,NSLAB\HelpDesk,WriteProperty,member,False,
-run-w2,CN=t0-admin,BUILTIN\Account Operators,GenericAll,(all),False,
-run-w2,CN=t0-admin,NSLAB\HelpDesk,ExtendedRight,Reset Password,False,
-run-w6,CN=DC01,NSLAB\HelpDesk,GenericWrite,(all),True,OU=Domain Controllers
+run,CN=Domain Admins,NSLAB\HelpDesk,WriteProperty,member,False,
+run,CN=t0-admin,BUILTIN\Account Operators,GenericAll,(all),False,
+run,CN=t0-admin,NSLAB\HelpDesk,ExtendedRight,Reset Password,False,
+run,CN=DC01,NSLAB\HelpDesk,GenericWrite,(all),True,OU=Domain Controllers
 sample,CN=Enterprise Admins,NSLAB\GG-Analysts,WriteOwner,(all),False,
 sample,CN=Domain Admins,NSLAB\Domain Users,Self,member,False,
 sample,CN=DC02,NSLAB\Server-Builders,GenericAll,(all),True,OU=Domain Controllers
@@ -541,10 +541,10 @@ python3 acecheck.py
 Expected result:
 
 ```text
-run-w2  NSLAB\HelpDesk             PATH: can add any account to CN=Domain Admins; fix on CN=Domain Admins
-run-w2  BUILTIN\Account Operators  has full control of CN=t0-admin: schema default, keep Account Operators empty
-run-w2  NSLAB\HelpDesk             PATH: can reset the password of CN=t0-admin; fix on CN=t0-admin
-run-w6  NSLAB\HelpDesk             PATH: can write any attribute of CN=DC01; fix on OU=Domain Controllers
+run     NSLAB\HelpDesk             PATH: can add any account to CN=Domain Admins; fix on CN=Domain Admins
+run     BUILTIN\Account Operators  has full control of CN=t0-admin: schema default, keep Account Operators empty
+run     NSLAB\HelpDesk             PATH: can reset the password of CN=t0-admin; fix on CN=t0-admin
+run     NSLAB\HelpDesk             PATH: can write any attribute of CN=DC01; fix on OU=Domain Controllers
 sample  NSLAB\GG-Analysts          PATH: can take ownership of CN=Enterprise Admins; fix on CN=Enterprise Admins
 sample  NSLAB\Domain Users         PATH: can add itself to CN=Domain Admins; fix on CN=Domain Admins
 sample  NSLAB\Server-Builders      PATH: has full control of CN=DC02; fix on OU=Domain Controllers

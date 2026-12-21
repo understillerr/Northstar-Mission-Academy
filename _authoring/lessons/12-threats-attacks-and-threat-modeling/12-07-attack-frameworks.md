@@ -111,7 +111,7 @@ TTPs matter because they're hard for attackers to change. An attacker can change
 
 Beyond techniques, ATT&CK records **threat actor**s, the people or groups behind attacks, as "groups," along with the techniques each has been reported using, and **campaign**s, sets of intrusion activity over a specific period with common targets and objectives, which may or may not be attributed to a known group. It also records detection strategies and mitigations for each technique.
 
-ATT&CK changes over time. Version 20, first released on October 13, 2026 (this lesson pins data release 20.0; release 20.1 followed on November 5, 2026 with the same numbers of techniques, groups, software and campaigns and three more detection strategies), has 15 Enterprise tactics. Two may surprise you if you've read older material. Version 19, in April 2026, split the old Defense Evasion tactic in two: Stealth, which kept the ID TA0005, is about hiding and looking like normal activity, and the new Defense Impairment (TA0112) is about breaking defenders' security tools so they can't see or trust what's happening. Always note which version of ATT&CK you're quoting.
+ATT&CK changes over time. Version 20, first released on October 13, 2026, has 15 Enterprise tactics. This lesson pins data release 20.0; release 20.1 followed on November 5, 2026, with the same numbers of techniques, groups, software and campaigns and three more detection strategies. Two may surprise you if you've read older material. Version 19, in April 2026, split the old Defense Evasion tactic in two: Stealth, which kept the ID TA0005, is about hiding and looking like normal activity, and the new Defense Impairment (TA0112) is about breaking defenders' security tools so they can't see or trust what's happening. Always note which version of ATT&CK you're quoting.
 
 ### Worked example: querying ATT&CK's data
 
@@ -331,7 +331,7 @@ An **authorization bypass** is acting beyond your permissions because the applic
 
 A supply-chain attack, from [Software and package trust](lesson:linux-packages), compromises something you trust before it reaches you: a library, a build system, an update server, hardware. ATT&CK files it under Initial Access as Supply Chain Compromise (T1195). A related technique, **trusted relationship** (T1199), is gaining access through a third party that already has legitimate access to the victim, such as an IT provider or vendor, which links back to [Insiders and third parties](lesson:insider-threats).
 
-What these three share: the attacker's first step looks like normal use of a trusted thing. A web request, a logged-in API call, a signed update. That moves detection later in the chain, to what happens *after*: a web server spawning a shell, an account reading far more records than usual, signed software beaconing somewhere new. And it moves prevention earlier, into development and procurement: parameterized queries and input handling, authorization checks on every object, dependency pinning, build-system security and vendor access review. You'll study the development side in the secure development module.
+What these three share: the attacker's first step looks like normal use of a trusted thing: a web request, a logged-in API call, a signed update. That moves detection later in the chain, to what happens *after*: a web server spawning a shell, an account reading far more records than usual, signed software beaconing somewhere new. And it moves prevention earlier, into development and procurement: parameterized queries and input handling, authorization checks on every object, dependency pinning, build-system security and vendor access review. You'll study the development side in the secure development module.
 
 ### Worked example: where they sit in ATT&CK
 
@@ -388,7 +388,7 @@ Now reason through a Northstar case. The portal's export page checks that a user
 
 ## Try it
 
-This exercise takes about 35 minutes and has five parts. Stand in `~/m12lab/attack-frameworks` for all of them. You need `enterprise-attack.json` from the first worked example, `timeline.json` and `map.jq` from the second, and `campaign.jq` from the third. If one is missing, re-run that worked example's block; only the ATT&CK download needs the internet. If you have no internet and no ATT&CK file, do Parts 4 and 5 in full and answer Parts 1 to 3 from the worked examples and the answers below.
+This exercise takes about 35 minutes and has five parts. Work in `~/m12lab/attack-frameworks` for all of them. You need `enterprise-attack.json` from the first worked example, `timeline.json` and `map.jq` from the second, and `campaign.jq` from the third. If one is missing, re-run that worked example's block; only the ATT&CK download needs the internet. If you have no internet and no ATT&CK file, do Parts 4 and 5 in full and answer Parts 1 to 3 from the worked examples and the answers below.
 
 **Part 1: Summarize a second campaign.**
 

@@ -326,7 +326,7 @@ Here's how the model works.
 - `urlopen` raises an exception, `HTTPError`, for a 503, so the `except` branch records that code instead.
 - Finally the script groups the results by status code and prints the count, the median (the middle value) and the slowest time.
 
-Two lines in the script exist only to make the test fair. The barrier releases all 40 clients at the same instant; without it, they trickle in over a second and some arrive after earlier requests finish. And `request_queue_size = 64` enlarges the operating system's queue of not-yet-accepted connections. With Python's default of 5, an early version of this demo had some of the 40 simultaneous connections refused outright, before the server's own code ever saw them. That's overload too, just at a lower layer, and it's another reason real servers shed load deliberately rather than leaving it to whichever queue overflows first.
+Two lines in the script exist only to make the test fair. The barrier releases all 40 clients at the same instant; without it, they trickle in over a second and some arrive after earlier requests finish. And `request_queue_size = 64` enlarges the operating system's queue of not-yet-accepted connections. With Python's default of 5, some of the 40 simultaneous connections can be refused outright, before the server's own code ever sees them. That's overload too, just at a lower layer, and it's another reason real servers shed load deliberately rather than leaving it to whichever queue overflows first.
 
 Which is better depends on the request. For a researcher's page view, a fast "try again in 2 seconds" beats a 2-second hang. For a large upload that's already half done, shedding it wastes the work. That's why real systems shed by priority: background jobs and expensive exports first, sign-in and authorization last. Real servers limit work with a fixed pool of worker threads or processes and a bounded queue rather than a semaphore, and Google's SRE book suggests keeping that queue small, about half the size of the thread pool or less, so a server rejects early instead of building a backlog.
 
@@ -430,7 +430,7 @@ Know where this model differs from real breakers. It counts its cooldown in requ
 
 ## Try it
 
-This exercise takes about 40 minutes and has seven parts. Stand in `~/m13lab/availability` for all of them. Parts 2 to 7 use the files from the worked examples: `avail.py`, `components.json`, `design-3-racks.json`, `overload.py` and `breaker.py`. Check they're there first:
+This exercise takes about 40 minutes and has seven parts. Work in `~/m13lab/availability` for all of them. Parts 2 to 7 use the files from the worked examples: `avail.py`, `components.json`, `design-3-racks.json`, `overload.py` and `breaker.py`. Check they're there first:
 
 **Linux**
 

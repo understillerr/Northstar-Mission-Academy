@@ -48,7 +48,7 @@ Only NSLAB-MS2 is a target. Never point any command in this lesson at another ad
 
 ### The problem
 
-Imani Walker defends the lab network. As in [Metasploit in the lab](lesson:metasploit-in-the-lab), nobody told her about the test. This time the tester didn't type `id` into a clear-text shell, so the stock rule that caught the last test has less to work with. She has a copy of the traffic and, later, a login on the target. Naledi Dlamini, who owns the machine, wants two things from her: proof of what happened, and the thing gone. She starts with the traffic.
+Imani has a copy of the traffic and, later, a login on the target. Naledi Dlamini, who owns the machine, wants two things from her: proof of what happened, and the thing gone. She starts with the traffic.
 
 ### What the options predicted
 
@@ -65,7 +65,7 @@ The file is a cut of `mtr-full.pcap`, the capture [Meterpreter in the lab](lesso
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab guest and stand in it
+# Make this lesson's folder in your lab guest and work in it
 mkdir -p ~/m22lab/mtr && cd ~/m22lab/mtr
 # Rebuild the course's capture from text: decode base64 (-d), unpack gzip, write mtr-run.pcap
 base64 -d <<'B64' | gunzip > mtr-run.pcap
@@ -276,7 +276,7 @@ Now list who opened a connection to whom, and read the conversations.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # List every connection opening (SYN set, ACK clear) in UTC: time, caller, callee; tcpdump's "reading from file" note on stderr is dropped
 TZ=UTC tcpdump -n -r mtr-run.pcap 'tcp[tcpflags] & (tcp-syn|tcp-ack) == tcp-syn' 2>/dev/null | awk '{print $1, $3, $4, $5}'
@@ -379,7 +379,7 @@ Each trace becomes one rule. Four keywords are new since [Metasploit in the lab]
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # Write local.rules: one rule for each trace the session left on the wire
 cat > local.rules <<'EOF'
@@ -432,7 +432,7 @@ How much would an off-the-shelf rule set have caught?
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # Start with an empty log folder for the second run
 rm -rf out-et && mkdir out-et
@@ -478,7 +478,7 @@ Start the block on Kali.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # Write hold.rc: open a session, then wait 75 seconds while you work at the target's console
 cat > hold.rc <<'RC'
@@ -597,7 +597,7 @@ Finish the lab the way the scope says, starting on Kali. The block counts the fi
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # Count the files in the loot folder
 ls ~/.msf4/loot | wc -l
@@ -647,7 +647,7 @@ Do: alert when a lab machine makes a web request that names `curl` as its client
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # Write ua.rules: a lab server whose web request names curl as the client program
 cat > ua.rules <<'EOF'
@@ -676,7 +676,7 @@ Do: list the capture's conversations and find when the session's data starts and
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/mtr
 # List every TCP conversation in the capture: the two ends, frames and bytes each way, start time and duration
 tshark -r mtr-run.pcap -q -z conv,tcp
@@ -736,13 +736,13 @@ Expected: a Meterpreter session opens exactly as before. Say which of the lesson
 6. **The module's own `id` on the backdoor's shell, answered with `uid=0(root)`.** In [Metasploit in the lab](lesson:metasploit-in-the-lab) the script also asked `id` through a clear-text session. Here the session's commands were encrypted, so there was no second match.
 7. **The program files were still on disk and the way in was still open.** Also acceptable: the password hashes had already been copied off the machine, so the passwords need changing.
 8. **The file differs from run to run, so this hash won't match the next one.** Record it anyway: it identifies this file in your notes and in any copy you keep as evidence.
-9. **The defender killed the process on the target, and the console could only report the loss.** Run again now, the script would open a new session in seconds, because the backdoored FTP service is still running.
+9. **The defender killed the process on the target, and the console could only report the loss.** If it were run again now, the script would open a new session in seconds, because the backdoored FTP service is still running.
 
 **Try it answers.**
 
 1. The real run printed one alert: 10.66.6.100 to 10.66.6.101 port 8080, with the `curl/7.18.0` client string. **Changing `FETCH_COMMAND` makes it miss, since the request then names a different program. Rules 1000711 to 1000714 still fire: none of them reads the client name. The course confirmed this by running Part 3 with `WGET`.**
 2. The real run printed seven conversations and the times 8.372927 and 15.098978. **The session's first data came about 8.4 seconds into the capture, most of that the wait between the automatic check and the exploit, and under four tenths of a second after the download began at 8.006. The third connection to port 6200, the backdoor's shell, stayed open for 7.2 seconds against the session's 7.0. The port 8080 row shows 6,578 bytes because the capture is cut; the response's `Content-Length` header says the real file was 1,188,612 bytes.**
-3. The course ran this part as written on December 5, 2026, with the target restored first and its own capture: the session opened as before, the request named `Wget/1.10.2` as its client, and over that capture rules 1000711, 1000712 and 1000714 fired, 1000713 fired too, and 1000715 printed nothing. **Rule 1000715 depends on the tester's choice of download program and missed. Rules 1000711 and 1000712 depend on the download being a clear-text command line and plain HTTP, which the tester could also change with a different payload. Rule 1000714 depends only on the target having to call out, which every reverse payload must do.**
+3. The course ran this part as written on December 5, 2026, with the target restored first and its own capture: the session opened as before, the request named `Wget/1.10.2` as its client, and over that capture rules 1000711 to 1000714 all fired, and 1000715 printed nothing. **Rule 1000715 depends on the tester's choice of download program and missed. Rules 1000711 and 1000712 depend on the download being a clear-text command line and plain HTTP, which the tester could also change with a different payload. Rule 1000714 depends only on the target having to call out, which every reverse payload must do.**
 
 ## Sources and further reading
 

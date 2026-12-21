@@ -142,7 +142,7 @@ Forty alerts sounds busy, but 37 were noise; the dangerous result was the false 
 
 An alert is a claim: "this traffic looked like X." Before anyone acts on it, an analyst has to read exactly what the rule matched, which connection it fired on and whether the evidence backs it up. That means reading two things fluently: the rule that fired, and the alert record it produced.
 
-### Suricata in one paragraph
+### What Suricata is
 
 **Suricata** is a free, open-source engine for network intrusion detection, intrusion prevention and network security monitoring. The Open Information Security Foundation, a non-profit, develops it under the GNU GPL version 2. It reads traffic from an interface or a capture file, compares it with rules, and writes what it finds to logs. Its main log is **EVE JSON**, usually a file named `eve.json`, with one JSON record per line for each event: alerts, but also records of every HTTP request, DNS query and flow it saw.
 
@@ -396,7 +396,7 @@ user=admin&pass=admin
 user=admin&pass=letmein
 ```
 
-The first packet is the alert: its time and source port match the alert's `timestamp` and `src_port`, and the first body shows a guessed `admin`/`admin` login. That's a true positive. tcpdump prints only the time of day, in your system's time zone, and this run used UTC, so the hours match the alert. In a terminal set to Arizona time (UTC-7), the same check printed `20:28:12.893425` for an alert stamped `03:28:12.893425+00:00`. If yours isn't, the hours differ by your offset from UTC, while the minutes, seconds and microseconds still match. The capture also shows something the alert doesn't: a few milliseconds later, the same laptop tried again with `/Login`. No alert fired for it. That's a false negative, caused by case-sensitive matching, exactly as in the week-of-alerts example.
+The first packet is the alert: its time and source port match the alert's `timestamp` and `src_port`, and the first body shows a guessed `admin`/`admin` login. That's a true positive. tcpdump prints only the time of day, in your system's time zone, and this run used UTC, so the hours match the alert. If your terminal isn't set to UTC, the hours differ by its offset, while the minutes, seconds and microseconds still match. In a terminal set to Arizona time (UTC-7), for example, the same check printed `20:28:12.893425` for an alert stamped `03:28:12.893425+00:00`. The capture also shows something the alert doesn't: a few milliseconds later, the same laptop tried again with `/Login`. No alert fired for it. That's a false negative, caused by case-sensitive matching, exactly as in the week-of-alerts example.
 
 **Step 6: test the fix and write the triage note.** The teaching matcher's equivalent of `nocase` is lowercasing the URI before the search. This block makes a fixed copy and runs it, keeping only the source port and URL of each alert. `sed` edits text as it streams through, and its `s` command substitutes: `s#old#new#` replaces the first `old` on each line with `new`. The separator is usually `/`, but the text here contains `/login`, so `#` is used instead. `sed` doesn't change `minimatch.py`; `>` writes the edited copy to `minimatch_nocase.py`, whose `match` line now ends `"/login" in uri.lower()`. In the `grep -E` pattern, `|` means "or", so lines with either key are kept:
 
@@ -796,7 +796,7 @@ If it differs: if `grep -c Error` prints more than `0`, read the lines with `gre
 
 Purpose: read traffic as connection and protocol logs instead of alerts, the way most network teams keep it.
 
-Do: Zeek isn't in Ubuntu's archive. Its project publishes packages through the openSUSE Build Service. Zeek's installation page, for the 8.0 long-term-support line, saves the repository's signing key in `/etc/apt/trusted.gpg.d`, the global keyring where a key can vouch for every repository without Signed-By, the practice [Software and package trust](lesson:linux-packages) taught you to flag. This block follows the same steps but keeps the key in `/etc/apt/keyrings` and names it with `signed-by`, so it can sign only Zeek's packages:
+Do: Zeek isn't in Ubuntu's archive. Its project publishes packages through the openSUSE Build Service. Zeek's installation page for the 8.0 long-term-support line saves the repository's signing key in `/etc/apt/trusted.gpg.d`. That's the global keyring, where a key can vouch for every repository without Signed-By, and [Software and package trust](lesson:linux-packages) taught you to flag it. This block follows the same steps but keeps the key in `/etc/apt/keyrings` and names it with `signed-by`, so it can sign only Zeek's packages:
 
 **Linux**
 

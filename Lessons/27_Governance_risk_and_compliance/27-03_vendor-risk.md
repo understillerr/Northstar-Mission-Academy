@@ -284,7 +284,15 @@ A Type 1 report covers the design of controls at one date. A Type 2 report also 
 
 The auditor's opinion is unmodified (often called clean) when nothing found was serious enough to change it; a qualified opinion means a material problem that is not pervasive, an adverse opinion means problems that are both material and pervasive, and a disclaimer means the auditor could not get enough evidence to give an opinion. Who did the audit matters too: the AICPA's SOC pages carried, as of November 2026, a notice that it is looking into anonymously published allegations about the business practices of a compliance vendor that offers SOC services.
 
-Read past the opinion paragraph. Check the scope (which systems and categories), the period (when it ended), subservice organizations, the vendor's own providers that help deliver the service (under the carve-out method their controls are left out of the description and the testing, and the report lists the complementary subservice organization controls, or CSOCs, that the vendor assumes they operate; under the inclusive method they are described and tested too), the exceptions, and each **complementary user entity control (CUEC)**: a control the service organization assumes its customer operates, without which the controls in the report may not achieve their objectives. A CUEC with no owner on your side is a control nobody runs.
+Read past the opinion paragraph, and check:
+
+- **Scope:** which systems and categories.
+- **Period:** when it ended.
+- **Subservice organizations:** the vendor's own providers that help deliver the service. Under the carve-out method their controls are left out of the description and the testing, and the report lists the complementary subservice organization controls (CSOCs) that the vendor assumes they operate. Under the inclusive method they are described and tested too.
+- **Exceptions:** every one.
+- **Your own part:** each complementary user entity control.
+
+A **complementary user entity control (CUEC)** is a control the service organization assumes its customer operates, without which the controls in the report may not achieve their objectives. A CUEC with no owner on your side is a control nobody runs.
 
 ### Worked example: read the report summary
 
@@ -664,7 +672,7 @@ basis texts (NIST extracts):
 }
 ```
 
-Larkspur's renewal draft has no audit clause, says nothing about subprocessor changes, returns data in 90 days instead of 30, and carries 2,000,000 USD of insurance against Northstar's 5,000,000. Quillfield allows reports only, which Pat Walsh (`pwalsh`) accepts as a dated exception (EX-273-01) with a compensating control, but notice in 120 hours and no proof of deletion fall short. In the basis texts, SP 800-53 is NIST's catalog of security and privacy controls, and the bracketed `[Assignment: ...]` and `[Selection ...]` parts are blanks each organization fills in for itself; [Security frameworks](27-04_security-frameworks.md) (Lesson 27.4) covers both. The record ties the review together: three Tier 1 vendors, questionnaire scores of 44% and 88%, seven report issues, four and three clauses not OK, what was not checked, and Pat's decision.
+Larkspur's renewal draft has no audit clause, says nothing about subprocessor changes, returns data in 90 days instead of 30, and carries 2,000,000 USD of insurance against Northstar's 5,000,000. Quillfield allows reports only; Pat Walsh (`pwalsh`) accepts that as a dated exception (EX-273-01) with a compensating control. Its notice in 120 hours and its missing proof of deletion fall short. In the basis texts, SP 800-53 is NIST's catalog of security and privacy controls, and the bracketed `[Assignment: ...]` and `[Selection ...]` parts are blanks each organization fills in for itself; [Security frameworks](27-04_security-frameworks.md) (Lesson 27.4) covers both. The record ties the review together: three Tier 1 vendors, questionnaire scores of 44% and 88%, seven report issues, four and three clauses not OK, what was not checked, and Pat's decision.
 
 ### Check your understanding
 
@@ -851,7 +859,7 @@ If it differs: if your note only repeats scores and counts, add the decision and
 
 ## Check your answers
 
-1. **Access, not data.** kestrel-support has admin rights to Northstar systems, and Tier 1 includes any vendor with admin access, whatever data it holds. Replacing that access with named just-in-time accounts moves Kestrel to Tier 2, as Try it 1 shows.
+1. **Access, not data.** kestrel-support has admin rights to Northstar systems, and Tier 1 includes any vendor with admin access, whatever data it holds. Replacing that access with named just-in-time accounts moves Kestrel to Tier 2, as Try it Part 1 shows.
 2. **Claims without evidence score zero.** Four of Larkspur's "yes" answers (Q2, Q4, Q5, Q7) had no evidence, so for a Tier 1 vendor they scored 0, and Q6 was partial. survey.example's 94% is self-attested, which measures what the vendor says; Quillfield's 88% has evidence behind every answer.
 3. **Scope, period and what was left out.** Any three of: the export API and the Confidentiality category are outside the scope; the period ended 138 days before the review; Tallgrass's data center was carved out; testing found two exceptions, one on removing leavers' access; C-3 has no owner at Northstar.
 

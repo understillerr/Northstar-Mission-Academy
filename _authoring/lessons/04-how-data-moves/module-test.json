@@ -36,7 +36,7 @@
   },
   {
    "type": "fill",
-   "prompt": "Broadcast address of 10.20.30.64/27?",
+   "prompt": "What is the broadcast address of 10.20.30.64/27?",
    "accepted": [
     "10.20.30.95",
     "broadcast 10.20.30.95"
@@ -124,7 +124,7 @@
   },
   {
    "type": "fill",
-   "prompt": "Routes: default via .1, 10.20.40.0/24 via 10.20.30.5, 10.20.40.128/25 via 10.20.30.9. Next hop for 10.20.40.200?",
+   "prompt": "Routes: default via .1, 10.20.40.0/24 via 10.20.30.5, 10.20.40.128/25 via 10.20.30.9. What is the next hop for 10.20.40.200?",
    "accepted": [
     "10.20.30.9",
     "via 10.20.30.9"
@@ -147,7 +147,7 @@
   },
   {
    "type": "fill",
-   "prompt": "Largest ping -M do -s payload across a 1,500-byte MTU?",
+   "prompt": "What is the largest ping -M do -s payload that crosses a 1,500-byte MTU?",
    "accepted": [
     "1472",
     "1,472"
@@ -157,7 +157,7 @@
   },
   {
    "type": "choice",
-   "prompt": "Unsure what's wrong, which filter should you keep narrow?",
+   "prompt": "When you're not sure what's wrong, which filter should you keep narrow?",
    "options": [
     "The capture filter",
     "The display filter",
@@ -170,7 +170,7 @@
   },
   {
    "type": "choice",
-   "prompt": "Ping works but curl to the web port fails. What next?",
+   "prompt": "Ping works but curl to the web port fails. What do you check next?",
    "options": [
     "Check the cable and the link light on the server",
     "Check the workstation's default route with ip route",

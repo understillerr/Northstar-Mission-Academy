@@ -368,7 +368,7 @@ Pauses are fine. A silent minute followed by a clear plan beats a fast guess.
 
 ### Worked example: score two answers to the same question
 
-`rubric.json` holds the five moves as criteria, each scored 0 (not shown), 1 (shown in general terms) or 2 (shown and tied to a fact from the question). Three levels is smaller than OPM's suggested five to seven; it is enough for a lab. The rubric is written before any answer is scored, and every candidate gets the same question. `score.py` looks for indicator phrases in the candidate's lines and prints the line numbers it used, the way a rater's notes support each rating. Indicators only point a human at lines; they cannot judge whether the reasoning is right.
+`rubric.json` holds the five moves as criteria, each scored 0 (not shown), 1 (shown in general terms) or 2 (shown and tied to a fact from the question). Three levels are fewer than the five to seven OPM suggests, but enough for a lab. The rubric is written before any answer is scored, and every candidate gets the same question. `score.py` looks for indicator phrases in the candidate's lines and prints the line numbers it used, the way a rater's notes support each rating. Indicators only point a human at lines; they cannot judge whether the reasoning is right.
 
 **Linux**
 

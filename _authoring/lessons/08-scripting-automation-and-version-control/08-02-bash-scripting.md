@@ -26,7 +26,7 @@ Two security problems follow. First, a script that hits an error and keeps going
 - [The shell and the filesystem](lesson:linux-shell): a pipe (`|`) sends one command's output into the next; quoting controls how the shell splits and expands words (double quotes still expand `$` variables, single quotes keep everything literal); every command ends with an exit status, 0 for success, and `grep` returns 1 for "no match" and 2 for "error".
 - That lesson also noted that a pipeline's exit status is its *last* command's. This lesson shows why that matters and fixes it.
 - Your terminal is WSL2 Ubuntu 24.04 from Module 1, or your Ubuntu lab guest. Everything here works in one folder, `~/m8lab/scripting`, and reads only a sample log that the first block creates. Run the blocks in order in the same terminal: later blocks rely on files and the folder that earlier ones set up. The outputs shown here were captured in WSL2 Ubuntu 24.04 (GNU Bash 5.2.21) in November 2026.
-- One section checks scripts with ShellCheck (Ubuntu 24.04 packages version 0.9.0), which WSL2 Ubuntu 24.04 doesn't include. If `shellcheck --version` says the command isn't found, install it once from Ubuntu's universe repository with the command below. It adds the `shellcheck` program and starts nothing at boot. If apt says it can't locate the package, run `sudo apt update` first and try again. If you can't install software, skip the ShellCheck runs and read the captured reports in this lesson instead.
+- One section checks scripts with ShellCheck (Ubuntu 24.04 offers version 0.9.0), which WSL2 Ubuntu 24.04 doesn't include. If `shellcheck --version` says the command isn't found, install it once from Ubuntu's universe repository with the command below. It adds the `shellcheck` program and starts nothing at boot. If apt says it can't locate the package, run `sudo apt update` first and try again. If you can't install software, skip the ShellCheck runs and read the captured reports in this lesson instead.
 
 This command changes the system and needs `sudo`: run it in WSL2 or the lab guest only.
 
@@ -1149,7 +1149,7 @@ auth.log: 11
 
 The runs print `auth.log: 11` and `clean.log: 0`, both with status 0, and the no-argument run prints the usage line with status 2. `grep -c` prints `0` and exits 1 when nothing matches, so `|| true` keeps `set -e` from stopping the script. In step 4, with `--` the output is `-c: 0` (the empty file, read correctly) and `auth.log: 11`. Without `--`, `grep` reads the file name `-c` as its count option, has no file left to read, and counts standard input instead: it prints `-c: 1`, counting the piped test line. In a terminal with nothing piped in, it would sit waiting for you to type. Either way the script reported on data that wasn't the file it was given.
 
-Part 3. Part 3's block prints this:
+Part 3. The block prints this:
 
 ```text
 grep: portal: No such file or directory

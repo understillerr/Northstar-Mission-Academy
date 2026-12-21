@@ -58,7 +58,7 @@ It works because it exploits normal, useful human habits. Most attempts pull one
 - **Fear or reward:** an account will be locked, a fine is due, a refund is waiting.
 - **Helpfulness:** a "new colleague" or "stranded executive" needs a small favor.
 
-Notice that none of these is stupidity. The most effective attacks target exactly the people who are conscientious and quick to help.
+None of these levers relies on stupidity. The most effective attacks target exactly the people who are conscientious and quick to help.
 
 ### The forms it takes
 
@@ -215,7 +215,7 @@ Read it line by line:
 
 - **Column 1** is the domain as DNS carries it; **column 2** is how a person would see it. The script prints any non-ASCII letter in column 2 as a `\u` escape with its code point, because on screen it would look exactly like a Latin letter.
 - **`1ab.test`** becomes `lab.test` once the digit 1 is swapped for l, so it's a lookalike.
-- **`xn--lb-7kc.test`** is punycode. Decoded, it shows as `l\u0430b.test`: in a mail client or page that shows the Unicode form it would read `lab.test`, visually identical to the real name (Chrome's address bar shows the `xn--` form for a label that mixes Latin and Cyrillic), but the second character is Cyrillic a (U+0430). The check below proves it.
+- **`xn--lb-7kc.test`** is punycode. Decoded, it shows as `l\u0430b.test`. A mail client or page that shows the Unicode form displays `lab.test`, visually identical to the real name, but the second character is Cyrillic a (U+0430). (Chrome's address bar shows the `xn--` form for a label that mixes Latin and Cyrillic.) The check below proves it.
 - **`lab.test.evil.example`** contains the brand, but the registered domain is `evil.example`. Read domains from the right. The rightmost label or labels form the public suffix, the part under which anyone can register names, such as `com` or the two-label `co.uk`. The registered domain is the public suffix plus the one label to its left: the part someone actually bought, and the part that decides who controls the name. Real tools look the suffix up in the Public Suffix List rather than guessing, because a suffix can have more than one label.
 - The script doesn't work out the registered domain at all. Its "contains the brand" rule only checks whether the first label of the trusted domain (`lab`) appears anywhere in the name, so it also flags harmless names that happen to contain `lab`, such as a vendor's `kestrel-labservices.example`. Treat that verdict as a prompt to look, not as proof.
 - **`mail.partner.example`** is a real partner and shares nothing with the brand, so the checker leaves it alone.
@@ -241,7 +241,7 @@ A checker like this belongs in a mail gateway, a browser policy or a domain-moni
 
 ### Deepfakes and cloned voices
 
-The Arup call at the start of this lesson is the extreme case of a growing pattern. A **deepfake** is audio, video or an image made or changed with machine learning so that it shows a real person saying or doing something they never did. The 2023 information sheet on deepfakes from NSA, FBI and CISA counts both media a model created from scratch and real media a model edited. **Voice cloning** is the audio form: a model trained on recordings of one person's voice that can then speak any text in that voice. Anyone with interviews, podcasts, videos or voicemail greetings online has given attackers training material.
+The Arup call at the start of this lesson is the extreme case of a growing pattern. A **deepfake** is audio, video or an image made or changed with machine learning so that it shows a real person saying or doing something they never did. A 2023 information sheet from NSA, FBI and CISA counts both kinds: media a model created from scratch, and real media a model edited. **Voice cloning** is the audio form: a model trained on recordings of one person's voice that can then speak any text in that voice. Anyone with interviews, podcasts, videos or voicemail greetings online has given attackers training material.
 
 Public warnings show how attackers use them:
 
@@ -363,7 +363,7 @@ Put the pieces together and the defenses fall into four groups:
 
 ### Check your understanding
 
-1. An email to every Northstar employee says "Your mailbox is full, log in here to keep receiving mail" and links to a copied login page. A second email, sent only to the finance manager, mentions her name, the auditors' visit on Thursday and asks her to send the vendor list. Name the type of each, and the main lever each uses.
+1. An email to every Northstar employee says "Your mailbox is full, log in here to keep receiving mail" and links to a copied login page. A second email, sent only to the finance manager, mentions her name and the auditors' visit on Thursday, and asks her to send the vendor list. Name the type of each, and the main lever each uses.
 2. A colleague thinks an authenticator app code makes them as safe from lookalike domains as a passkey. Explain why the passkey holds and the code doesn't.
 3. A supplier's real email account is taken over, and from it the attacker asks Northstar to pay a real invoice into a new account. Spam filtering passes the message. Which single control stops the loss, and why does it work when filtering didn't?
 
@@ -381,7 +381,7 @@ Put the pieces together and the defenses fall into four groups:
 
 ## Try it
 
-This exercise takes about 50 minutes. Every part runs as an ordinary user and needs only Python 3. Stand in `~/m12lab/phishing`. Parts 1 to 6 use `lookalike.py` from the lookalike-domain worked example, and Part 8 uses `callcheck.py` from the deepfake worked example. If the folder or the script is missing (for example in a fresh terminal on the lab guest), re-run the worked example's first block: it recreates `lookalike.py` and `domains.txt`. If `python3 lookalike.py lab.test < domains.txt` doesn't print seven lines, fix that before you start.
+This exercise takes about 50 minutes. Every part runs as an ordinary user and needs only Python 3. Work in `~/m12lab/phishing`. Parts 1 to 6 use `lookalike.py` from the lookalike-domain worked example, and Part 8 uses `callcheck.py` from the deepfake worked example. If the folder or the script is missing (for example in a fresh terminal on the lab guest), re-run the worked example's first block: it recreates `lookalike.py` and `domains.txt`. If `python3 lookalike.py lab.test < domains.txt` doesn't print seven lines, fix that before you start.
 
 **Part 1: Names the skeleton doesn't fix**
 
@@ -540,7 +540,7 @@ lab.test.billing.example lab.test.billing.example SUSPICIOUS (contains the brand
 labtest.example        labtest.example        SUSPICIOUS (contains the brand)
 ```
 
-Expected: five lines; the two long names push their columns out of line, which is normal. For each domain, decide: allow, block at the mail gateway, or investigate first. For each one you block, say what you'd do next, and which verdict is a false positive.
+Expected: five lines; the two long names push their columns out of line, which is normal. For each domain, decide: allow, block at the mail gateway, or investigate first. For each one you block, say what you'd do next. Then say which verdict is a false positive.
 
 If it differs: if you get fewer than five lines, check that `week2.txt` has five lines with `cat week2.txt`.
 
@@ -613,7 +613,7 @@ If it differs: `No such file or directory` means `callcheck.py` or `requests.csv
 ## Check your answers
 
 1. **The first is phishing; the second is spear phishing with a pretext.** The mass email uses fear (losing mail) and urgency. The targeted email uses familiarity and authority (her name, the real audit) to make a request that seems routine.
-2. **A passkey is bound to the real site, so the fake site gets nothing it can use.** The browser won't even offer the real site's passkey on a lookalike domain, and the signature it makes on the real site names that site's origin. A password and a typed code are just values: the person types them into the fake page, and the attacker relays them to the real site within the code's lifetime. Many phishing kits automate that relay and keep the session cookie the real site sends back, so the attacker stays logged in without the code. Against a passkey the relay fails, because the signature names the fake site's origin.
+2. **A passkey is bound to the real site, so the fake site gets nothing it can use.** The browser won't even offer the real site's passkey on a lookalike domain, and the signature it makes on the real site names that site's origin. A password and a typed code are just values: the person types them into the fake page, and the attacker relays them to the real site within the code's lifetime. Many phishing kits automate that relay and keep the session cookie the real site sends back, so the attacker stays logged in without the code. Against a passkey the relay fails: the browser won't use the real site's passkey on the fake origin, so there's nothing to relay.
 3. **Out-of-band verification of any change of payment details, using contact details already on file.** The message really came from the supplier's account, so filtering and sender checks see nothing wrong. A phone call to the supplier's known number reaches the real supplier, who didn't make the request.
 
 **Try it answers.**

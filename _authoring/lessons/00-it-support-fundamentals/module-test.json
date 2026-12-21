@@ -55,7 +55,7 @@
   },
   {
    "type": "choice",
-   "prompt": "Level 1 has tested theories for a while with no result. What stops this going on too long?",
+   "prompt": "Level 1 has tested theories for a while with no result. What stops this from going on too long?",
    "options": [
     "Restarting every device in the room",
     "A time box, then escalation with notes",
@@ -120,11 +120,11 @@
   },
   {
    "type": "choice",
-   "prompt": "A user knows their password but mistyped it until the account locked. What fits?",
+   "prompt": "A user knows their password but mistyped it until the account locked. What should you do?",
    "options": [
     "Unlock, and find why it locked",
     "Reset, and read the new one out",
-    "Reset, with no change flag set",
+    "Reset it without the must-change flag",
     "Disable the account for a day"
    ],
    "answer": 0,
@@ -159,7 +159,7 @@
   },
   {
    "type": "choice",
-   "prompt": "Which tool shows hardware and driver problems, and lets a standard user look but not change?",
+   "prompt": "Which tool shows hardware and driver problems, and lets a standard user look but not make changes?",
    "options": [
     "Task Manager",
     "Device Manager",

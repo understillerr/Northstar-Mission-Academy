@@ -347,7 +347,7 @@ reading from file portal-get.pcap, link-type EN10MB (Ethernet), snapshot length 
 
 Notice the first packet shows absolute numbers. The filter hid the handshake, so this is the first packet of the conversation tcpdump saw; it prints its real numbers and measures later packets from it. That is why the portal's replies show an `ack` one lower here than in the full listing: the starting point moved by one. Relative numbers depend on what's in view.
 
-Now the contents. `-A` prints each packet's bytes as text, but the binary IP and TCP headers print as dots and stray symbols. `2>/dev/null` throws away the "reading from file" line, which tcpdump writes to its error stream. `grep -aoE` keeps only the readable request, headers and page: `-a` treats the binary input as text, `-o` prints only the part that matched, and `-E` lets `|` mean "or" between patterns, where `.*` means "the rest of the line." `uniq` then drops a line that repeats the one directly above it, which removes the copies that tcpdump's summary lines also contain:
+Now the contents. `-A` prints each packet's bytes as text, but the binary IP and TCP headers print as dots and stray symbols. `2>/dev/null` throws away the "reading from file" line, which tcpdump writes to its error stream. `grep -aoE` keeps only the readable request, headers and page: `-a` treats the binary input as text, `-o` prints only the part that matched, and `-E` lets `|` mean "or" between patterns. In a pattern, `.*` matches the rest of the line. `uniq` then drops a line that repeats the one directly above it, which removes the copies that tcpdump's summary lines also contain:
 
 **Linux**
 
@@ -582,7 +582,7 @@ The fix is to bind the server to 10.20.40.10 again (the lab's normal run), then 
 
 ## Common mistakes
 
-**Capturing in the wrong place.** Running tcpdump on your own laptop and expecting to see traffic between two servers. A switch only sends you your own traffic, plus broadcast and multicast. Capture on one of the machines in the conversation, or use a mirrored port someone authorized you to use.
+**Capturing in the wrong place.** You run tcpdump on your own laptop and expect to see traffic between two servers. A switch only sends you your own traffic, plus broadcast and multicast. Capture on one of the machines in the conversation, or use a mirrored port someone authorized you to use.
 
 **Filtering too hard at capture time.** A capture filter like `port 443` silently drops the DNS lookup or ARP failure that was the real problem, and that evidence is gone. Capture broadly with a file (`-w`), then narrow the view with `-r` and a filter, or with a Wireshark display filter.
 
@@ -590,7 +590,7 @@ The fix is to bind the server to 10.20.40.10 again (the lab's normal run), then 
 
 **Treating a pcap as harmless.** Captures can hold passwords, cookies and private data. Don't email them around, paste them into public forums or leave them in shared folders. Handle them like the data they contain.
 
-**Jumping to the application.** Restarting the web server before checking link, address and route. If the real problem was a missing route, the restart changes nothing and the guesswork continues. Work up the layers in order and write down each result.
+**Jumping to the application.** You restart the web server before checking link, address and route. If the real problem was a missing route, the restart changes nothing and the guesswork continues. Work up the layers in order and write down each result.
 
 ## Try it
 
@@ -633,7 +633,7 @@ TZ=UTC tcpdump -nn -tttt -r handshake.pcap
 TZ=UTC tcpdump -nn -e -c 1 -r handshake.pcap
 ```
 
-Expected: the output below. The file never changes, so yours matches it apart from two things. The "reading from file" lines show the path you gave. And `TZ=UTC` in front of each command makes tcpdump print the times in UTC; without it, tcpdump uses your machine's own time zone and doesn't name it, so the hour would differ. `snapshot length 65535` isn't your tcpdump's default of 262144: when tcpdump reads a file, it reports the limit stored in that file by the program that wrote it.
+Expected: the output below. The file never changes, so yours matches it except for the path in the "reading from file" lines. `TZ=UTC` in front of each command makes tcpdump print the times in UTC. Without it, tcpdump uses your machine's own time zone and doesn't name it, so the hour would differ. `snapshot length 65535` isn't your tcpdump's default of 262144: when tcpdump reads a file, it reports the limit stored in that file by the program that wrote it.
 
 ```text
 reading from file handshake.pcap, link-type EN10MB (Ethernet), snapshot length 65535

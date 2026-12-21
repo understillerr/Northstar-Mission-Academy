@@ -20,7 +20,7 @@ This lesson builds on these:
 
 To run the lab you need the lab domain from Mission 11 Part 2: the domain controller and the Windows 11 VM joined to it. Take powered-off snapshots of both before you start; restoring them is the undo for everything here. Blocks marked for the domain controller run in a PowerShell window opened as Administrator, signed in as a domain administrator. Blocks marked for the workstation run in an ordinary PowerShell window, signed in as `hd-ana`, the help desk user the first block makes: no admin rights and no extra tools installed.
 
-Part 2 resets the krbtgt password twice. That changes the key that seals every TGT in the domain. Do it only on this lab domain, inside the snapshot, and restore both VMs when you finish. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
+The section "The krbtgt key" resets the krbtgt password twice. That changes the key that seals every TGT in the domain. Do it only on this lab domain, inside the snapshot, and restore both VMs when you finish. If you can't run the domain, Try it Parts 1 and 2 use this run's results as supplied data in WSL.
 
 The domain controller's one-hour limit from [Kerberoasting end to end](C-04_kerberoasting-end-to-end.md) (Lesson C.4) applies.
 
@@ -54,7 +54,7 @@ The first block looks before it changes anything. It prints the audit list (SACL
 **Windows PowerShell**
 
 ```powershell
-# On the domain controller: make this lesson's folder in your profile and stand in it
+# On the domain controller: make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force "$HOME\c12" | Out-Null; Set-Location "$HOME\c12"
 # The domain's distinguished name, used below
 $dom = (Get-ADDomain).DistinguishedName
@@ -169,7 +169,7 @@ NT AUTHORITY\ENTERPRISE DOMAIN CONTROLLERS    Replicating Directory Changes     
 NT AUTHORITY\ENTERPRISE DOMAIN CONTROLLERS    Replicating Directory Changes In Filtered Set expected
 ```
 
-2 findings, both `SyncOps`: plant A. Notice who isn't in the table. Domain Admins and Enterprise Admins hold no entry naming any of the three GUIDs, yet [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7) and MITRE both list them among the groups that can run DCSync. Plant B isn't there either. Part of what this sweep can't see is coming in the second sweep.
+2 findings, both `SyncOps`: plant A. Notice who isn't in the table. Domain Admins and Enterprise Admins hold no entry naming any of the three GUIDs, yet [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7) and MITRE both list them among the groups that can run DCSync. Plant B isn't there either. The second sweep covers what this one misses.
 
 ### Worked example: the help desk's view
 
@@ -572,7 +572,7 @@ Read it in order:
 
 - 03:07:47 to 03:07:48: `hd-ana`'s sign-in on the workstation, TGTs and tickets for the workstation itself (`STUDENT$`). If you signed in long before the first reset, these lines fall outside the five-minute window.
 - 03:07:49 to 03:07:50: the watcher's fresh TGT after `klist purge` (4768), the LDAP ticket it reads krbtgt with (4769 for `DC01$`), a **TGT renewal** (4770: the client handed its TGT back to the KDC and got it renewed) and the `host` ticket (4769). The renewal came before any reset, so the TGT stayed sealed with key version 2.
-- Nothing from the workstation through both resets, the two 4724 lines at the end (03:08:35 and 03:08:51), made by Administrator.
+- Nothing from the workstation during either reset. The two 4724 lines at the end (03:08:35 and 03:08:51) were made by Administrator.
 - 03:08:53: a 4769 **failure**, result `0x1f`, with no account name and no service. Microsoft's 4769 reference gives `0x1F` as KRB_AP_ERR_BAD_INTEGRITY, "Integrity check on decrypted field failed". The KDC couldn't open the TGT, because the key that sealed it had left the history, so it couldn't read whose ticket it was. Only the client address, which this block matched to `hd-ana`'s other events, ties the failure to a user.
 - In the same second, a new 4768 for `hd-ana` and the `cifs` ticket with it.
 
@@ -591,7 +591,7 @@ A golden ticket is a TGT made outside the KDC with a stolen krbtgt key. Compare 
 - Event 4662 with access mask `0x100` and the replication GUIDs from any account that isn't a domain controller ([Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7)). This domain object's default audit list covers Administrators and Domain Users, and domain controllers replicate all the time, so this is a check on everyone else.
 - Event 4724 on krbtgt from anyone, outside a planned change.
 - 4769 and 4770 failures with result `0x1f` and no account name. Expect a burst right after a planned double reset; at any other time, follow the client address.
-- The sweeps from Part 1 on a schedule, compared with the last reviewed result, and krbtgt's `pwdLastSet`: Microsoft Defender for Identity flags a krbtgt password set more than 180 days ago.
+- The two sweeps for replication rights, on a schedule, compared with the last reviewed result, and krbtgt's `pwdLastSet`: Microsoft Defender for Identity flags a krbtgt password set more than 180 days ago.
 
 ### Check your understanding
 
@@ -626,15 +626,15 @@ Do: the `run` rows are entries the two sweeps reported on the domain object; fou
 ```bash
 # Make the exercise folder and move into it
 mkdir -p ~/mClab/replkey && cd ~/mClab/replkey
-# Write grants.csv: rows the run's two sweeps reported on the domain object (run-w2, run-w5), plus made-up rows labeled sample
+# Write grants.csv: rows the run's two sweeps reported on the domain object (rows labeled run), plus made-up rows labeled sample
 cat > grants.csv <<'CSV'
 source,trustee,gives
-run-w2,NSLAB\SyncOps,Replicating Directory Changes
-run-w2,NSLAB\SyncOps,Replicating Directory Changes All
-run-w5,NSLAB\DirDelegates,WriteDacl
-run-w5,NSLAB\Domain Admins,all extended rights; WriteDacl; WriteOwner
-run-w5,NSLAB\Enterprise Admins,GenericAll
-run-w5,NSLAB\Domain Controllers,Replicating Directory Changes All
+run,NSLAB\SyncOps,Replicating Directory Changes
+run,NSLAB\SyncOps,Replicating Directory Changes All
+run,NSLAB\DirDelegates,WriteDacl
+run,NSLAB\Domain Admins,all extended rights; WriteDacl; WriteOwner
+run,NSLAB\Enterprise Admins,GenericAll
+run,NSLAB\Domain Controllers,Replicating Directory Changes All
 sample,NSLAB\Domain Users,Replicating Directory Changes
 sample,NSLAB\svc-backup,WriteOwner
 sample,NSLAB\Helpdesk-L2,all extended rights
@@ -671,12 +671,12 @@ python3 repcheck.py
 Expected result:
 
 ```text
-run-w2  NSLAB\SyncOps              PATH: may replicate directory changes
-run-w2  NSLAB\SyncOps              PATH: may replicate secret domain data
-run-w5  NSLAB\DirDelegates         PATH: can grant itself the replication rights
-run-w5  NSLAB\Domain Admins        Tier 0, expected: holds every extended right, the replication rights included; keep its membership small
-run-w5  NSLAB\Enterprise Admins    Tier 0, expected: holds every right, the replication rights included; keep its membership small
-run-w5  NSLAB\Domain Controllers   Tier 0, expected: may replicate secret domain data; keep its membership small
+run     NSLAB\SyncOps              PATH: may replicate directory changes
+run     NSLAB\SyncOps              PATH: may replicate secret domain data
+run     NSLAB\DirDelegates         PATH: can grant itself the replication rights
+run     NSLAB\Domain Admins        Tier 0, expected: holds every extended right, the replication rights included; keep its membership small
+run     NSLAB\Enterprise Admins    Tier 0, expected: holds every right, the replication rights included; keep its membership small
+run     NSLAB\Domain Controllers   Tier 0, expected: may replicate secret domain data; keep its membership small
 sample  NSLAB\Domain Users         PATH: may replicate directory changes
 sample  NSLAB\svc-backup           PATH: can take ownership, then grant itself the replication rights
 sample  NSLAB\Helpdesk-L2          PATH: holds every extended right, the replication rights included

@@ -89,7 +89,7 @@ The block writes the two scope files again, word for word, into an evidence fold
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab guest, with a folder for evidence, and stand in it
+# Make this lesson's folder in your lab guest, with a folder for evidence, and work in it
 mkdir -p ~/m22lab/e2e/evidence && cd ~/m22lab/e2e
 # Write the scope file from Lesson 22.7 again, word for word
 cat > evidence/scope-22-7.txt <<'EOF'
@@ -218,7 +218,7 @@ The block copies the two captures into the evidence folder, writes three text fi
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/e2e
 # Copy the two captures from the folders where Lessons 22.7 and 22.9 rebuilt them
 cp ~/m22lab/msf/msf-run.pcap ~/m22lab/mtr/mtr-run.pcap evidence/
@@ -327,7 +327,7 @@ The block writes the activity log, converts every time in it to UTC, adds the co
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/e2e
 # Write activity.log, one line per action: time as recorded | who | from | target | tool | action | result
 cat > activity.log <<'EOF'
@@ -407,7 +407,7 @@ The block writes the first finding, then a validator, and runs the validator twi
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/e2e
 # Write findings.json: finding F-01 in Lesson 22.5's fields, its evidence hash computed from the file itself
 python3 - <<'PY'
@@ -511,7 +511,7 @@ The block lists each duty with the evidence file that should hold its record and
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/e2e
 # Write cleanup.txt: each cleanup duty, the evidence file that should hold its record, and the text that record would hold
 cat > cleanup.txt <<'EOF'
@@ -627,7 +627,7 @@ Do: copy the evidence folder, change one word in the copy, and check both folder
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/e2e
 # Make a fresh working copy of the evidence folder
 rm -rf work && cp -r evidence work
@@ -663,7 +663,7 @@ Do: run the block. It writes `findings-draft.json` with F-01 and a skeleton for 
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/e2e
 # Write findings-draft.json: F-01 plus a skeleton for F-02; its target, evidence, hash and severity are filled in for you
 python3 - <<'PY'
@@ -698,7 +698,7 @@ When you have your own version, run the next block to see the course's.
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/e2e
 # Write findings-model.json: F-01 plus the course's version of F-02
 python3 - <<'PY'

@@ -12,7 +12,7 @@ Every security job family writes. SOC analysts write ticket notes, responders wr
 
 ## Before you start
 
-This lesson builds on no earlier lessons. It uses examples from Northstar Research, the lab you met in [What security protects](01-01_cia-and-risk.md) (Lesson 1.1), and it reuses three ideas from this module: the CIA properties and risk scores from that lesson, the job families from [Security roles and career paths](01-02_careers.md) (Lesson 1.2), and observations, inferences and confidence from [Reasoning from evidence](01-05_evidence-reasoning.md) (Lesson 1.5). The finding note you wrote in that lesson reported the end of an investigation. The evidence note you learn here is smaller: it records one observation at the moment you make it, and a finding is built from several of them. Have a notebook ready for the Try it exercise.
+You don't need to have finished an earlier lesson. This one uses examples from Northstar Research, the lab you met in [What security protects](01-01_cia-and-risk.md) (Lesson 1.1), and it reuses three ideas from this module: the CIA properties and risk scores from that lesson, the job families from [Security roles and career paths](01-02_careers.md) (Lesson 1.2), and observations, inferences and confidence from [Reasoning from evidence](01-05_evidence-reasoning.md) (Lesson 1.5). The finding note you wrote in that lesson reported the end of an investigation. The evidence note you learn here is smaller: it records one observation at the moment you make it, and a finding is built from several of them. Have a notebook ready for the Try it exercise.
 
 ## What you'll be able to do
 

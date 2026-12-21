@@ -258,7 +258,7 @@ python3 -c "import sys; print(sys.byteorder)"
 little
 ```
 
-That output is from the x86-64 Linux system used for every command in this lesson. The core internet protocols you'll meet in Module 4 send multi-byte numbers, such as addresses and lengths, in big-endian order, which is why big-endian is also called **network byte order**. It's a convention, not a law: some protocols carried on top of them, such as the SMB file-sharing protocol that Windows uses, send their numbers little-endian. Check the protocol's specification before you read a value. Python's documentation states this directly: network byte order is always big-endian.
+That output is from the x86-64 Linux system used for every command in this lesson. The core internet protocols you'll meet in Module 4 send multi-byte numbers, such as addresses and lengths, in big-endian order, which is why big-endian is also called **network byte order**. Python's documentation states this directly: network byte order is always big-endian. It's a convention, not a law: some protocols carried on top of them, such as the SMB file-sharing protocol that Windows uses, send their numbers little-endian. Check the protocol's specification before you read a value.
 
 Here is the same 4-byte number, `0x0A000001`, stored both ways. (You'll see in a later module that this number is how a computer stores the IP address 10.0.0.1.)
 
@@ -305,7 +305,7 @@ python3 -c "import urllib.parse; print(urllib.parse.unquote('%2e%2e%2f%2e%2e%2fe
 ../../etc/passwd
 ```
 
-4. **Interpret it.** `../` means "go up one folder." The request asks the portal to climb out of its files folder and return `/etc/passwd`, a Linux file listing user accounts. That's an attempt to read files the portal was never meant to serve. You'll study this attack class, and how to stop it, in the web security module.
+4. **Interpret it.** `../` means "go up one folder." The request asks the portal to climb out of its files folder and return `/etc/passwd`, a Linux file listing user accounts. That's an attempt to read files the portal was never meant to serve. You'll study this attack class, and how to stop it, in Module 21.
 5. **Write the finding precisely.** "Request contained percent-encoded `../../etc/passwd`" is useful. "Weird characters in the log" isn't.
 
 ### Check your understanding

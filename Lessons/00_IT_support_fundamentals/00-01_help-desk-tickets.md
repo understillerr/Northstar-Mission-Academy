@@ -98,7 +98,7 @@ These are five of Ana's nine tickets as they arrived, with the category and seve
 
 The order of work is now dlopez's email (S1, Security), the lab team's drive (S1, Level 2), mkhan's lockout (S2), the printer (S3) and the PDF editor (S4).
 
-Two decisions in this table are worth slowing down for. mkhan's lockout went to Account and access, but Ana checks one thing before unlocking: the sign-in history shows three failed attempts at 07:55 from mkhan's own laptop, the pattern of someone who forgot a changed password. If it had shown hundreds of failures from an address outside Northstar, the ticket would move to Security and S1. And dlopez's ticket went to the security team at once, even though Ana could probably have run a malware scan. Ana's job on that ticket was to record what dlopez said, tell dlopez to stop using the laptop and leave it on and unplugged from the network (Northstar's written instruction for that case), and call Jordan Lee (`jlee`).
+Two decisions in this table are worth slowing down for. mkhan's lockout went to Account and access, but Ana checked one thing before unlocking: the sign-in history showed three failed attempts at 07:55 from mkhan's own laptop, the pattern of someone who forgot a changed password. If it had shown hundreds of failures from an address outside Northstar, the ticket would move to Security and S1. And dlopez's ticket went to the security team at once, even though Ana could probably have run a malware scan. Ana's job on that ticket was to record what dlopez said, tell dlopez to stop using the laptop, leave it switched on and unplug it from the network (Northstar's written instruction for that case), and call Jordan Lee (`jlee`).
 
 ### Check your understanding
 
@@ -110,7 +110,7 @@ Two decisions in this table are worth slowing down for. mkhan's lockout went to 
 
 ### The problem
 
-At 11:30 Ana's shift ends and kosei takes over. One open ticket says, in full: "user has wifi issue, tried stuff, still broken". kosei has to call the user back, ask every question Ana already asked and try the same things again. The user, already annoyed, explains it all a second time. Bad tickets cost time twice: once for the person who reads them and once for the person who has to answer the same questions again.
+At 11:30 Ana's shift ends and kosei takes over. One open ticket says, in full: "user has wifi issue, tried stuff, still broken". kosei has to call the user back, ask every question Ana already asked and try the same things again. The user, already annoyed, explains it all a second time. Bad tickets cost time twice: once for the technician who has to repeat the work, and once for the user who has to answer the same questions again.
 
 ### What a ticket holds
 
@@ -172,7 +172,7 @@ After:
 >
 > **Resolution:** (open)
 
-kosei can pick this up without calling Sam. The notes show what was ruled out (the access point, a stale saved network) and the lead Ana found last (the wrong clock). In this case kosei corrected the clock, the laptop joined, and the resolution line became: "Laptop clock 2 days behind after a failed update; corrected, rejoined, works. KB article written: Wi-Fi fails, clock wrong." Why a wrong clock can break a secure network sign-in is a story for later modules. The point here is that Ana wrote the clue down, so it wasn't lost at the handover.
+kosei can pick this up without calling Sam. The notes show what was ruled out (the access point, a stale saved network) and the lead Ana found last (the wrong clock). In this case kosei corrected the clock, the laptop joined, and the resolution line became: "Laptop clock 2 days behind after a failed update; corrected, rejoined, works. KB article written: Wi-Fi fails, clock wrong." Later modules explain why a wrong clock can break a secure network sign-in. The point here is that Ana wrote the clue down, so it wasn't lost at the handover.
 
 ### Check your understanding
 

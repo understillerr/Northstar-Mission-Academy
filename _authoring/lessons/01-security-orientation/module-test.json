@@ -52,7 +52,7 @@
     },
     {
       "type": "choice",
-      "prompt": "Staff review lobby camera footage after a reported theft. Category and type of the camera?",
+      "prompt": "Staff review lobby camera footage after a reported theft. What are the camera's category and type?",
       "options": [
         "Technical and preventive",
         "Physical and corrective",
@@ -99,7 +99,7 @@
     },
     {
       "type": "choice",
-      "prompt": "\"The user's password was changed at 14:02,\" read from the account's audit log, is an:",
+      "prompt": "You read \"The user's password was changed at 14:02\" in the account's audit log. What kind of statement is it?",
       "options": [
         "Observation",
         "Inference",
@@ -137,7 +137,7 @@
       "type": "choice",
       "prompt": "A diagram has five unlabeled boxes joined by plain lines. What do you add first?",
       "options": [
-        "Labels on the boxes and the arrows",
+        "Labels on the boxes and the lines",
         "Colors for each kind of system",
         "A legend of line styles"
       ],

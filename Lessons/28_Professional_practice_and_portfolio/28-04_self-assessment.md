@@ -4,7 +4,7 @@ Module 28: Professional practice and portfolio · about 85 minutes · status: re
 
 ## Why this matters
 
-In June 2023, NIST published NIST IR 8355, "NICE Framework Competency Areas: Preparing a Job-Ready Cybersecurity Workforce." It describes groups of related knowledge and skill statements that describe capability in one domain of security work. The point for this lesson is how those groups are used: they "provide a means of assessing or demonstrating a learner's capabilities in the domain," and NIST describes them as supporting an "assessment-based approach to determine capabilities." The report planned a proficiency scale for later. In January 2026 NIST published a page that maps the NICE Framework's work roles to the seven SFIA Levels of Responsibility, judged by the impact a person has at work, emphasizing practical skills and work experience rather than academic knowledge or time in the field alone.
+In June 2023, NIST published NIST IR 8355, "NICE Framework Competency Areas: Preparing a Job-Ready Cybersecurity Workforce." It describes groups of related knowledge and skill statements that describe capability in one domain of security work. The point for this lesson is how those groups are used: they "provide a means of assessing or demonstrating a learner's capabilities in the domain," and NIST describes them as supporting an "assessment-based approach to determine capabilities." The report planned a proficiency scale for later. In January 2026 NIST published a page that maps the NICE Framework's work roles to the seven SFIA Levels of Responsibility. SFIA judges a level by the impact a person has at work, and it stresses practical skills and work experience over academic knowledge or time in the field alone.
 
 So the field's own vocabulary treats competence as something shown and checked, not something declared. That matters because people are not reliable judges of their own skill. A 2004 review in Psychological Science in the Public Interest found that the correlation between self-ratings of skill and actual performance is "moderate to meager" in many domains, and that employees tend to overestimate their skill. A correlation is a number that says how closely two measurements rise and fall together: near 1, people who rate themselves higher reliably perform better; near 0, a self-rating tells you almost nothing about performance. "Moderate to meager" sits in between, closer to the bottom.
 
@@ -468,7 +468,7 @@ The importance weights and hour estimates are judgment. Writing them down lets a
 
 ### Practice that closes a gap
 
-Each priority should end in a piece of evidence that would move a rubric level, not in a number of hours. **Deliberate practice** is effortful activity designed to improve one specific weakness, as opposed to repeating what you can already do. The term comes from Ericsson, Krampe and Tesch-Römer (1993), who held that expert performance largely reflects how much deliberate practice a person has accumulated, which they defined, as Macnamara and colleagues summarize it, as engagement in structured activities created specifically to improve performance in a domain. Later work is more cautious: a 2014 meta-analysis by Macnamara, Hambrick and Oswald found that deliberate practice explained about 12 percent of the differences in performance overall, and less than 1 percent in professions. Practice matters, but hours alone predict little, so measure progress by evidence: re-score against the rubric when the practice ends.
+Each priority should end in a piece of evidence that would move a rubric level, not in a number of hours. **Deliberate practice** is effortful activity designed to improve one specific weakness, as opposed to repeating what you can already do. The term comes from Ericsson, Krampe and Tesch-Römer (1993), who held that expert performance largely reflects how much deliberate practice a person has accumulated. Macnamara and colleagues summarize their definition as engagement in structured activities created specifically to improve performance in a domain. Later work is more cautious: a 2014 meta-analysis by Macnamara, Hambrick and Oswald found that deliberate practice explained about 12 percent of the differences in performance overall, and less than 1 percent in professions. Practice matters, but hours alone predict little, so measure progress by evidence: re-score against the rubric when the practice ends.
 
 The course's advice for a gap like Sam's debug score: get someone to plant faults in a working triage query or parser, fix them without hints, and write the root cause of each. That is targeted, checked by another person, and produces the evidence the rubric asks for at level 2.
 
@@ -580,7 +580,7 @@ Three items are already at target, including log-triage explain. Debug in log tr
 
 ### Check your understanding
 
-8. Sam asks why `priority.py` uses the reviewers' mean, not their own self-score, as the current level. Explain it.
+8. Sam asks why `priority.py` uses the reviewers' mean, not Sam's own self-score, as the current level. Explain it.
 9. Sam's mentor says the hour estimate for log-triage debug is too low: it will take 12 hours, not 4. Without running anything, does it stay first? Show the arithmetic.
 
 ## Common mistakes

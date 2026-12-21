@@ -323,7 +323,7 @@ And one closed item needs a follow-up: A-306's temporary admin rights end at 12:
 
 This exercise takes about 125 minutes, in nine parts: 45 for Parts 1 to 7, 40 for Part 8 and 40 for Part 9 (optional), plus downloads and Security Onion's install. Part 8 works in a Security Onion VM and your browser instead, and needs none of the earlier files. Part 9 runs two query engines in Podman and needs only the worked examples' queue files. Each part says what it's for, what to do, what you should see and what to do if you see something else. Answers are under "Check your answers".
 
-**Before you start.** Stand in the lab folder and check that the worked-example files are there.
+**Before you start.** Work in the lab folder and check that the worked-example files are there.
 
 **Linux**
 

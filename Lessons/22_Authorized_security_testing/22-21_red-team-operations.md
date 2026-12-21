@@ -179,7 +179,7 @@ First, the log. 10.20.30.41 runs an agent on a 60-second timer with 20% jitter, 
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/rt
 # Write makelog.py: eight hours of made-up proxy log lines for four machines (fixed seed, so every run is the same)
 cat > makelog.py <<'PY'
@@ -231,7 +231,7 @@ Now the score. For each source and destination, `beacons.py` takes the gaps betw
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/rt
 # Write beacons.py: for each machine and destination, how regular are the gaps and how alike are the sizes?
 cat > beacons.py <<'PY'
@@ -281,7 +281,7 @@ The JA4 specification gives a worked example: a ClientHello with 15 cipher suite
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/rt
 # Write ja4parts.py: builds JA4's first two parts from ClientHello fields, as FoxIO's JA4 specification describes them
 cat > ja4parts.py <<'PY'
@@ -323,7 +323,7 @@ FoxIO's README publishes example fingerprints for named software, among them Chr
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/rt
 # Write known.csv: three published JA4 fingerprints, copied from the examples table in FoxIO's JA4+ README
 cat > known.csv <<'CSV'
@@ -377,7 +377,7 @@ The block applies the rule's selections, word for word, to five made-up pipe cre
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/rt
 # Write pipes.csv: named pipe creations (Sysmon event 17) from three machines (made-up data)
 cat > pipes.csv <<'CSV'
@@ -453,7 +453,7 @@ After the replay, the control cell matched each red log step to the first alert 
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/rt
 # Write blue.csv: the control cell's matching of each red log step to the blue team's first alert, triage and outcome (made-up data)
 cat > blue.csv <<'CSV'
@@ -551,7 +551,7 @@ Do: add two machines on the same 60-second timer to a copy of the proxy log, one
 **Linux**
 
 ```bash
-# Stand in the lesson folder
+# Work in the lesson folder
 cd ~/m22lab/rt
 # Write jitter.py: two more machines on 60-second timers, one with 50% jitter and one with 90% (fixed seed)
 cat > jitter.py <<'PY'

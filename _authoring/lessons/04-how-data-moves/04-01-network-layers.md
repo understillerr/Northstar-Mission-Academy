@@ -25,7 +25,7 @@ This lesson gives you that map. Every other lesson in this module fills in one p
 
 ## Before you start
 
-This is the first lesson of the networking module, and it uses no earlier lesson's concepts. Two things from earlier help:
+This is the first lesson of the networking module, and it uses no earlier lesson's concepts, but you need these:
 
 - Reading hexadecimal bytes, from [How computers represent data](lesson:data-representation). You'll read a real packet in hex below.
 - A Linux terminal: the WSL2 Ubuntu 24.04 terminal from Module 1 (set up in [Building a safe practice lab](lesson:practice-lab)), or the Ubuntu lab guest. It already has `ip`, `curl` and `python3`. Apart from the one-time installs below, none of this lesson's Linux blocks needs `sudo`, and nothing outside the lesson folder changes, so you don't need a snapshot. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026.

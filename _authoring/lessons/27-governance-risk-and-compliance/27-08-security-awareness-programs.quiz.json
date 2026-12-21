@@ -54,7 +54,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Why does the managerial report hide a department of four people?",
+    "prompt": "Why does the managerial report hide a department of three people?",
     "options": [
      "Small groups have no phishing risk",
      "The LMS can't count fewer than five",

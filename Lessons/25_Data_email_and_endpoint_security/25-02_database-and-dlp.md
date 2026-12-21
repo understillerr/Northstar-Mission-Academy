@@ -514,7 +514,7 @@ The picture lines up the controls from this lesson's worked examples, from the d
 ### Check your understanding
 
 5. m3 removed one row from the export. Explain to a colleague which detector missed it, which caught it, and why.
-6. m5 passed as ALLOW. Name one control in this lesson or 25.1 that would still have limited the damage.
+6. m5 passed as ALLOW. Name one control in this lesson or [The data lifecycle](25-01_data-lifecycle.md) (Lesson 25.1) that would still have limited the damage.
 
 ## Common mistakes
 
@@ -728,7 +728,7 @@ removed ~/m25lab/db
 3. **Default deny and owner bypass.** With row security on and no policy for Jordan, they see no rows. Dana owns the table, and owners bypass row security unless it is forced.
 4. **The client controls the setting.** Any session of `portal_app` can set `app.study` to any value, as the S2 run showed. A `TO portal_export` policy is tied to the authenticated role, which the client cannot change after logging in.
 5. **The fingerprint missed; exact data match caught it.** Removing a row changed the file's hash, so it no longer matched the registered file. The two remaining participant IDs were still in the hashed list, which was enough to block an external message.
-6. **The column grant, row security and the manifest.** The export held only S1 rows without emails because of the grants and the policy, so less left; the manifest records exactly what portal_export exported. 25.1's minimization would have removed even more.
+6. **The column grant, row security and the manifest.** The export held only S1 rows without emails because of the grants and the policy, so less left; the manifest records exactly what portal_export exported. The minimization in [The data lifecycle](25-01_data-lifecycle.md) (Lesson 25.1) would have removed even more.
 
 **Try it answers.**
 

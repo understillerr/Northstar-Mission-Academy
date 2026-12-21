@@ -130,7 +130,7 @@
     },
     {
       "type": "choice",
-      "prompt": "The backup server reached the database despite the router's zone rule. What stopped it in the end?",
+      "prompt": "The router's zone rule didn't stop the backup server from reaching the database. What finally did?",
       "options": [
         "The router's forward chain",
         "The switch's bridge filter",

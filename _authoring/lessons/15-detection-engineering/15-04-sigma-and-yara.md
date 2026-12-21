@@ -158,7 +158,7 @@ detection parts: ['selection_parent', 'selection_child', 'condition']
 Read the detection the way a SIEM would:
 
 - `selection_parent` is true if `ParentImage` ends with any of the three Office programs.
-- `selection_child` is true if `Image` ends with `\powershell.exe` *and* `CommandLine` contains `-enc` or `-EncodedCommand`. Fields within one selection are combined with AND; values in a list, with OR.
+- `selection_child` is true if `Image` ends with `\powershell.exe` *and* `CommandLine` contains `' -enc'` or `' -EncodedCommand'`, each with a space in front. The match ignores case, so `' -enc'` already covers `' -EncodedCommand'`; the second value only makes the intent clear. Fields within one selection are combined with AND; values in a list, with OR.
 - `condition: all of selection_*` requires every selection whose name starts with `selection_` to be true.
 
 The single quotes around values like `'\WINWORD.EXE'` matter in YAML: inside single quotes, a backslash is just a backslash.
@@ -568,7 +568,7 @@ Compare that with the community. SigmaHQ's public rule "Suspicious Execution of 
 
 ## Try it
 
-This exercise takes about 45 minutes. Stand in `~/m15lab/rules` for every part. The parts reuse files the worked examples made there: `office-encoded-powershell-v2.yml`, `positives.jsonl`, `negatives.jsonl`, `sigmatest.py`, `macro-v2.yar` and the `samples` folder. If any is missing, or you want a clean start after running a part twice, re-run the lesson's code blocks in order, from "Worked example: reading a Sigma rule" onward: each block recreates its files. If `python3` stops with `ModuleNotFoundError: No module named 'yaml'`, use `~/sigma-venv/bin/python3` in its place (see Before you start).
+This exercise takes about 45 minutes. Work in `~/m15lab/rules` for every part. The parts reuse files the worked examples made there: `office-encoded-powershell-v2.yml`, `positives.jsonl`, `negatives.jsonl`, `sigmatest.py`, `macro-v2.yar` and the `samples` folder. If any is missing, or you want a clean start after running a part twice, re-run the lesson's code blocks in order, from "Worked example: reading a Sigma rule" onward: each block recreates its files. If `python3` stops with `ModuleNotFoundError: No module named 'yaml'`, use `~/sigma-venv/bin/python3` in its place (see Before you start).
 
 **Part 1: Cover a flag variant the rule misses**
 
@@ -867,7 +867,7 @@ If it differs: if `office-encoded-powershell-v3.yml` is missing, do Part 1 first
     `sigma check` converts nothing: any issue it lists is something to fix before the rule is merged, which is why a detection-as-code pipeline runs it on every pull request. The real run reported no errors and two HIGH issues, `IdentifierCollisionIssue` and `DuplicateTitleIssue`, because the two files share one `id` and one `title`: version 3 is a revision of version 2.
 
     In a repository the revision replaces the old file and git keeps the history, so only one file with that `id` exists.
-4. **Close the `pwsh.exe` gap first.** The change is small (make `Image|endswith` a list with `'\powershell.exe'` and `'\pwsh.exe'`, as the community rule does), the teaching evaluator can prove it with the new positive, and the existing negatives still guard precision. The `/enc` gap needs `CommandLine|windash|contains`, which `sigmatest.py` silently ignores, so its test still fails there even with the right fix. The last step of Part 4 proves it for real: `sigmatest.py` still fails the `/enc` positive (`1 failed`), while the converted query writes each flag five ways, with a hyphen, a slash, an en dash, an em dash and a horizontal bar, as the specification defines `windash`, and passes every test (`0 failed`). Before you ship a fix that uses a modifier your quick tool doesn't support, run the real tests. To the SOC lead, something like: "The Office-to-encoded-PowerShell rule catches `powershell.exe` with `-e`, `-en`, `-enc`, `-ec` and `-EncodedCommand`. This week's change adds PowerShell 7 (`pwsh.exe`). It doesn't yet catch flags written with `/`, so no alert from this rule doesn't rule that out; that fix follows once it's tested."
+4. **Close the `pwsh.exe` gap first.** The change is small (make `Image|endswith` a list with `'\powershell.exe'` and `'\pwsh.exe'`, as the community rule does), the teaching evaluator can prove it with the new positive, and the existing negatives still guard precision. The `/enc` gap needs `CommandLine|windash|contains`, which `sigmatest.py` silently ignores, so its test still fails there even with the right fix. The last step of Part 4 proves it for real: `sigmatest.py` still fails the `/enc` positive (`1 failed`), while the converted query writes each flag five ways, with a hyphen, a slash, an en dash, an em dash and a horizontal bar, as the specification defines `windash`, and passes every test (`0 failed`). Before you ship a fix that uses a modifier your quick tool doesn't support, run the real tests. To the SOC lead, something like: "The Office-to-encoded-PowerShell rule catches `powershell.exe` with `-e`, `-en`, `-enc`, `-ec` and `-EncodedCommand`. This week's change adds PowerShell 7 (`pwsh.exe`). It doesn't yet catch flags written with `/`, so a quiet rule doesn't mean no `/enc` attack happened; that fix follows once it's tested."
 
 ## Sources and further reading
 

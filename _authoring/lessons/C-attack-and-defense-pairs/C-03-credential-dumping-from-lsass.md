@@ -78,17 +78,17 @@ TimeCreated : 11/26/2026 12:41:12 PM
 Message     : LSASS.exe was started as a protected process with level: 4.
 ```
 
-Microsoft's page names that exact WinInit event 12 message as the check that LSA protection is on. The value 2 means it was turned on without a UEFI variable, so it can be switched off with a registry change and a restart; the value 1 would also lock it into the firmware. Nobody on the course set this value on Win11-Eval. Microsoft turns LSA protection on automatically only for a new installation of Windows 11 22H2 or later that is enterprise joined and capable of HVCI, and a later read of this VM showed what can be read: the Lsa key also holds `IsPplAutoEnabled` set to 1, the VM was installed on November 9, 2026 and is joined to the lab domain, and virtualization-based security was not running. That says Windows switched the protection on by itself; it doesn't separate the three conditions, so the honest conclusion is the same as [Baselines, updates and server roles](lesson:windows-baselines)'s: read the value on every machine rather than assume it.
+Microsoft's page names that exact WinInit event 12 message as the check that LSA protection is on. The value 2 means it was turned on without a UEFI variable, so it can be switched off with a registry change and a restart; the value 1 would also lock it into the firmware. Nothing in the course set this value on Win11-Eval. Microsoft turns LSA protection on automatically only for a new installation of Windows 11 22H2 or later that is enterprise joined and capable of HVCI, and a later read of this VM showed the parts you can check: the Lsa key also holds `IsPplAutoEnabled` set to 1, the VM was installed on November 9, 2026 and is joined to the lab domain, and virtualization-based security was not running. That says Windows switched the protection on by itself; it doesn't separate the three conditions, so the honest conclusion is the same as [Baselines, updates and server roles](lesson:windows-baselines)'s: read the value on every machine rather than assume it.
 
 Two more facts about the starting state matter. Microsoft Defender's real-time protection, behavior monitoring and tamper protection were all on (`Get-MpComputerStatus` showed `True` for each). And **Credential Guard**, the other Microsoft protection for these secrets, wasn't running: the Device Guard status showed virtualization-based security off. Credential Guard needs virtualization-based security, and Microsoft lists it for the Enterprise and Education editions, so this lesson doesn't test it.
 
 ### Worked example: four attempts, four different refusals
 
-The run was on November 26, 2026, in Win11-Eval joined to the course's NSLAB lab domain, with Sysmon ([Windows logging and Sysmon](lesson:windows-logging)'s install, with the configuration Module 14 used) and the Wazuh agent. The VM's clock reads one hour behind real time, and the times below are the VM's. Invoke-AtomicRedTeam and the atomics folder were installed in both windows with the NAT network on, then the network cable was disconnected. One PowerShell window ran as the ordinary user `NSLAB\jlee`, the other as `NSLAB\Administrator`.
+The run was on November 26, 2026, in Win11-Eval joined to the course's NSLAB lab domain, with Sysmon ([Windows logging and Sysmon](lesson:windows-logging)'s install, with the configuration Module 14 used) and the Wazuh agent. The VM's clock reads one hour behind real time, and the times below are the VM's. Invoke-AtomicRedTeam and the atomics folder were installed for both accounts with the NAT network on, then the network cable was disconnected. One PowerShell window ran as the ordinary user `NSLAB\jlee`, the other as `NSLAB\Administrator`.
 
 The test is Atomic Red Team T1003.001 test 2, "Dump LSASS.exe Memory using comsvcs.dll". Its definition says it needs elevation, and its command is the procedure ATT&CK quotes: `rundll32.exe` loads `comsvcs.dll` and calls its `MiniDump` function with the process ID of `lsass.exe`, a file name, and the word `full`. Its cleanup deletes the file.
 
-**Attempt 1: ordinary user, through PowerShell.** In Jordan Lee's (`jlee`) window, one line: who am I, the test, a direct copy of its command, then a check for the file:
+**Attempt 1: ordinary user, through PowerShell.** In Jordan Lee's (`jlee`) window, one line that runs `whoami`, the test, a direct copy of its command, and a check for the file:
 
 **Windows PowerShell**
 
@@ -170,7 +170,7 @@ Defender and LSA protection both held, but the SOC can't rely on seeing a blocke
 
 ### Is the signal there at all?
 
-Counting the VM's Sysmon events from the last 20 minutes by event ID, and then asking for any Event ID 10 at all, gave this (counts shortened to the IDs):
+Counting the VM's Sysmon events from the last 20 minutes by event ID, and then asking for any Event ID 10 at all, gave this:
 
 **Windows PowerShell**
 
@@ -234,7 +234,7 @@ Configuration updated.
 
 `-c` with a file replaces the active configuration, as Sysmon's page says; `-accepteula` matters because without it Sysmon waits for a license dialog in an account that hasn't accepted it, and the command appears to hang (it did, the first time, in the administrator window). `-replace` treats its first argument as a regular expression; this one has no special characters, so it matches the tag literally.
 
-Now the same `cmd.exe` attempt as administrator, with Defender back on and then with real-time protection off, and a look at every Event ID 10 against `lsass.exe`. This function, typed once in the administrator window, turns each Event 10 into an object:
+Next, the run repeated the `cmd.exe` attempt as administrator, with Defender back on and then with real-time protection off, and looked at every Event ID 10 against `lsass.exe`. This function, typed once in the administrator window, turns each Event 10 into an object:
 
 **Windows PowerShell**
 
@@ -327,7 +327,7 @@ False
 
 The detection caught the dump: two `rundll32` handles as `NSLAB\Administrator`, one asking for everything. It also raised two alerts that are not attacks, at least not on their face: the WMI provider host and the Wazuh agent, both with `0x1410`. This is where tuning starts, and it should start with questions, not with adding names to the allowlist. The Wazuh agent is the lab's own monitoring, running as SYSTEM from its install folder; allowlisting it by full path is defensible. `wmiprvse.exe` appeared in the same second as the attack, and this lab didn't find out why; a name-only allowlist entry for it would also hide any attacker who runs code inside that process. Notice too that `VBoxService.exe` never reached the alert: its `0x1400` lacks the read bit, so the rights test removed it without an allowlist entry at all.
 
-Finally the snapshot revert, which put LSA protection, Defender and the original Sysmon configuration back. The lesson for operations is plain: the control that mattered most in this run was a single registry value that Windows had already set, and the single most damaging change an administrator could make was to clear it.
+Finally, the snapshot revert put LSA protection, Defender and the original Sysmon configuration back. The lesson for operations is plain: the control that mattered most in this run was a single registry value that Windows had already set, and the single most damaging change an administrator could make was to clear it.
 
 ### Worked example: the gap through the SAM hive
 
@@ -357,7 +357,7 @@ system   13389824
 security    32768
 ```
 
-Three files, no prompt, no refusal: the control that stopped the LSASS dump was never in this path. Defender was, once it was switched back on. In a later session with real-time protection on, one `reg save HKLM\SAM` to a file in the administrator window was stopped: `reg.exe` printed an invalid-argument error, no file was written, and Defender recorded the command line under the name `Trojan:Win32/Commando.B!ml`. That is one observation of a detection Microsoft can change, so don't plan around it. The trail is in Sysmon Event ID 1. This uses [Persistence with scheduled tasks](lesson:persistence-with-scheduled-tasks)'s `Get-Sysmon1` function (typed again in this window) with a pattern for `reg save` of any of the three hives:
+Three files, no prompt, no refusal: the control that stopped the LSASS dump was never in this path. Defender was in this path, once it was switched back on. In a later session with real-time protection on, one `reg save HKLM\SAM` to a file in the administrator window was stopped: `reg.exe` printed an invalid-argument error, no file was written, and Defender recorded the command line under the name `Trojan:Win32/Commando.B!ml`. That is one observation of a detection Microsoft can change, so don't plan around it. The trail is in Sysmon Event ID 1. This uses [Persistence with scheduled tasks](lesson:persistence-with-scheduled-tasks)'s `Get-Sysmon1` function (typed again in this window) with a pattern for `reg save` of any of the three hives:
 
 **Windows PowerShell**
 

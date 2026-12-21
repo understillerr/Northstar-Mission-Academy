@@ -61,7 +61,7 @@ The first block takes a list of what the lab will add (namespaces, the lab accou
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab terminal and stand in it
+# Make this lesson's folder in your lab terminal and work in it
 mkdir -p ~/m22lab/pytools && cd ~/m22lab/pytools
 # Record what this lab will add, before it adds anything: namespaces, the lab account, its folders, and any Python, sshd or tcpdump running
 { ip netns list; getent passwd m22ssh; ls -d /opt/m22py /run/sshd; pgrep -a python; pgrep -a sshd; pgrep -a tcpdump; } > before.txt 2>/dev/null
@@ -96,7 +96,7 @@ The next block makes the server's SSH server, as [SSH forwarding and what a defe
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/pytools
 # Make the lab folder, owned by root: the app, sshd's files and the account's home all live here
 sudo install -d -o root -g root -m 0755 /opt/m22py
@@ -148,7 +148,7 @@ The third block writes the course's own web app, `labapp.py`, built on Python's 
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/pytools
 # Write labapp.py: the course's own small web app, with a robots.txt, an unlinked folder and a sign-in form that locks
 cat > labapp.py <<'PY'
@@ -257,7 +257,7 @@ The app answered, and its first log line already says something about the client
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/pytools
 # Write ssh_run.py: log in with your key, check the server's host key against known_hosts, run one command
 cat > ssh_run.py <<'PY'
@@ -323,7 +323,7 @@ What each side shows:
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/pytools
 # Write fwd.py: a local forward built with paramiko: listen on this machine, carry each connection through SSH
 cat > fwd.py <<'PY'
@@ -444,7 +444,7 @@ Two rules keep a crawler inside its scope and fair to the site. It checks the ho
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/pytools
 # Write crawl.py: a polite crawler: reads robots.txt, stays on one host, waits between pages, names itself
 cat > crawl.py <<'PY'
@@ -539,7 +539,7 @@ The word list holds ten common folder names. `dirtest.py` asks for each without 
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/pytools
 # Write dirtest.py: ask for each folder name in a word list, one try a second, and print what the app answered
 cat > dirtest.py <<'PY'
@@ -597,7 +597,7 @@ The candidate list holds eight made-up passwords, and the account's real one is 
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/pytools
 # Write logintest.py: try each password in a list for one account, one try a second, and stop at the lockout
 cat > logintest.py <<'PY'
@@ -687,7 +687,7 @@ For the scan, a layer's `scan` method runs a scanner over the layer chunk by chu
 **Linux**
 
 ```bash
-# Make a folder for the memory part and stand in it
+# Make a folder for the memory part and work in it
 mkdir -p ~/m22lab/pytools/mem/plugins && cd ~/m22lab/pytools/mem
 # Write mkmem.py: Lesson 17.5's teaching model of process records, saved as a file, with PID 4412 unlinked from the list
 cat > mkmem.py <<'PY'
@@ -823,7 +823,7 @@ The last block stops everything still running in the three namespaces (sshd and 
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/pytools
 # Stop every program still running in the three namespaces: sshd and the app
 for n in m22-sw m22-ws m22-srv; do sudo ip netns pids $n | xargs -r sudo kill; done
@@ -879,7 +879,7 @@ Do: the block groups every request in the app's log by the `User-Agent` it carri
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/pytools
 # Every request the app logged, grouped by the User-Agent each client sent
 grep '^REQ ' app.log | grep -o 'ua="[^"]*"' | sort | uniq -c | sort -rn

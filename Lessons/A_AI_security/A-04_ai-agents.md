@@ -689,7 +689,7 @@ The defenses, from the MCP guide and OWASP's 2026 prompt-injection entry:
 
 ### Over-broad tokens
 
-A remote MCP server checks an access token on each request, and the token's scopes say what it may do. The MCP project's security guide describes the attack: a token "carrying broad scopes (`files:*`, `db:*`, `admin:*`)" leaks through a log or memory, and the thief can reach every tool those scopes cover. OWASP's prompt-injection scenario of this kind is a database dumped through an MCP server that ran with the database's service role, which bypassed its row-level security.
+A remote MCP server checks an access token on each request, and the token's scopes say what it may do. The MCP project's security guide describes the attack: a token "carrying broad scopes (`files:*`, `db:*`, `admin:*`)" leaks through a log or memory, and the thief can reach every tool those scopes cover. In OWASP's prompt-injection scenario of this kind, an attacker dumps a database through an MCP server that ran with the database's service role and so bypassed its row-level security.
 
 The guide's fix is least privilege applied to tokens: start with a minimal scope set for low-risk reads and ask for more only when a privileged tool is first used. Its list of common mistakes includes wildcard scopes such as `*` or `full-access`, and "treating claimed scopes in token as sufficient without server-side authorization logic". OWASP's Excessive Agency entry adds that actions taken for a user should run "in the context of that specific user", not with the permissions of the calling service. A broad token is the service account from the first concept again, packed into a string anyone can copy.
 

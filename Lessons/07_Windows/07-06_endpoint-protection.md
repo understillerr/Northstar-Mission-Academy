@@ -127,7 +127,7 @@ ExclusionProcess count: 1
 
 ### Worked example: proving it works with EICAR
 
-Reading settings tells you what Defender *should* do. A test tells you what it *does*. The safe way to test antivirus is the **EICAR test file**: a short text string published by the European Institute for Computer Antivirus Research (EICAR) and CARO. It is not malware and can't harm anything, but antivirus products agree to treat it exactly like a virus.
+Reading settings tells you what Defender *should* do. A test tells you what it *does*. The safe way to test antivirus is the **EICAR test file**: a short text string published by the European Institute for Computer Antivirus Research (EICAR) and the Computer Antivirus Research Organization (CARO). It is not malware and can't harm anything, but antivirus products agree to treat it exactly like a virus.
 
 > **This step changes your machine.** It needs an Administrator PowerShell. Use your own PC or a Windows VM, never a work or school computer without permission. Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM is the safer alternative. Expect a Windows Security "Threats found" notification: that's the test working. Create a restore point first.
 
@@ -263,7 +263,7 @@ Name Count
 5007   200
 ```
 
-`-ErrorAction SilentlyContinue` stops `Get-WinEvent` printing an error when no event matches; you then see no output at all. `Group-Object Id` puts events with the same ID into one group and counts each group, so `Name` is the event ID. On the course's test machine (November 12, 2026, normal window), all 200 of the newest matching events were 5007s, so a high 5007 count on its own isn't a finding; and with `-MaxEvents 200`, 200 is the most this command can report. A 5001 nobody can explain, or a 5007 close to the time of a detection, is worth opening and reading in full on the machine itself.
+The `-ErrorAction SilentlyContinue` part stops `Get-WinEvent` from printing an error when no event matches; you then see no output at all. `Group-Object Id` puts events with the same ID into one group and counts each group, so `Name` is the event ID. On the course's test machine (November 12, 2026, normal window), all 200 of the newest matching events were 5007s, so a high 5007 count on its own isn't a finding; and with `-MaxEvents 200`, 200 is the most this command can report. A 5001 nobody can explain, or a 5007 close to the time of a detection, is worth opening and reading in full on the machine itself.
 
 ### Check your understanding
 
@@ -361,7 +361,7 @@ Put the three results together and you get an honest one-line finding for this l
 ### Check your understanding
 
 4. A manager asks why you want application allowlisting when the laptops already run antivirus. Explain what allowlisting catches that signature-based antivirus can miss, such as a program nobody has seen before.
-5. Explain to a colleague what `VirtualizationBasedSecurityStatus : 2` with `SecurityServicesRunning : {2}` shows is running, compared with the test machine.
+5. A colleague asks what `VirtualizationBasedSecurityStatus : 2` with `SecurityServicesRunning : {2}` means on their laptop. Explain what's running there that wasn't on the test machine.
 6. Why does Microsoft recommend App Control for Business over AppLocker, and when might AppLocker still be the better fit?
 
 ## Windows Defender Firewall in practice

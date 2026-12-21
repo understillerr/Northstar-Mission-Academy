@@ -8,7 +8,17 @@ It is December 9, 2026 (UTC). Before the portal stack moves to a cloud provider,
 
 Each exercise seed (a number that makes the generator build the same package every time you use it) generates a design package of eight JSON design files, plus the answer key and a manifest described in Before you start. `baseline.json` states eleven rules, one per finding class, from the lessons in this module: open admin and database ports from [Cloud networking and planes](23-02_cloud-networking.md) (Lesson 23.2); wildcard, NotAction and MFA-condition policies and inherited Owner assignments (an Azure Owner role assigned at a management group, which every subscription below it inherits) from [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3); public buckets, public snapshots and unencrypted databases from [Cloud storage and databases](23-04_cloud-storage.md) (Lesson 23.4); trails that are off or single-region from [Cloud logging and posture](23-05_cloud-logging.md) (Lesson 23.5); and literal secrets in infrastructure-as-code state from [Serverless and infrastructure as code](23-06_iac-and-serverless.md) (Lesson 23.6). `decisions.json` holds Pat's dated decisions. A decision is active when its `expires` date is on or after the review date, so a decision that expires on the review date itself still counts; it is expired when the date is earlier. An active decision approves one exact file and path; an expired one approves nothing.
 
-Each seed plants four to eight flaws, plus items that look risky but are not findings: the public HTTPS rule on the web tier (and, in some seeds, plain HTTP on port 80 there), a read-only `ec2:Describe*` Allow on Resource `"*"` (a wildcard, but not the `<service>:*` form the rule names), SSH allowed only from the internal range, an MFA deny that correctly uses `BoolIfExists` and a `_ref` key that points at a secrets service (each only in seeds where that item is not itself a flaw), a snapshot shared with one named account, a break-glass Owner assignment and a public assets bucket, both covered by active decisions. Some seeds also carry expired decisions, so an item that was approved last month is a finding today.
+Each seed plants four to eight flaws, plus items that look risky but are not findings:
+
+- the public HTTPS rule on the web tier, and in some seeds plain HTTP on port 80 there
+- a read-only `ec2:Describe*` Allow on Resource `"*"` (a wildcard, but not the `<service>:*` form the rule names)
+- SSH allowed only from the internal range, in seeds where the SSH rule isn't itself a flaw
+- an MFA deny that correctly uses `BoolIfExists`, in seeds where the MFA deny isn't itself a flaw
+- a `_ref` key that points at a secrets service, in seeds where that key isn't itself a flaw
+- a snapshot shared with one named account
+- a break-glass Owner assignment and a public assets bucket, both covered by active decisions
+
+Some seeds also carry expired decisions, so an item that was approved last month is a finding today.
 
 Your program reads the package and prints its findings and a report. The checker grades the findings exactly, by file, JSON path and class. Missing a flaw fails, and so does reporting a decoy, reporting an item an active decision covers, or copying a secret value into your output. This is a static review of descriptions. Nothing is deployed, no cloud account is used and no network call is made.
 
@@ -430,7 +440,11 @@ Replace `<you>` with your Windows user name. If the course folder is somewhere e
 3. Make each finding an object with `file`, `path`, `class`, `severity`, `reason` and `fix`. `path` uses dots and list indexes, for example `security_groups.sg-db[1]` or `policies.vendor-temp.Statement[0]`, and must point at the exact item the baseline rule names. `class` is the rule's class. `severity` is one of `low`, `medium`, `high` or `critical`. `reason` and `fix` are 10 to 600 characters each and are for a human reviewer.
 4. Respect decisions exactly. Skip an item only if an active decision names its file and path. Report an item whose decision has expired.
 5. Never copy a secret. For `secret-in-state`, report the key's path; the value must not appear anywhere in what your program prints.
-6. Write the report in Markdown with exactly four `##` sections in this order: `Scope` (it must contain the review date written as `2026-12-09`), `Findings` (one `###` heading per finding whose heading contains the file and the path as separate words, with spaces around the path and no punctuation touching it, the class somewhere in that finding's section, and no two headings naming the same path), `Approved deviations` (every active decision ID, and no expired decision ID) and `Limits`.
+6. Write the report in Markdown with exactly four `##` sections in this order:
+    - `Scope`: it must contain the review date written as `2026-12-09`.
+    - `Findings`: one `###` heading per finding. The heading contains the file and the path as separate words, with spaces around the path and no punctuation touching it. The class appears somewhere in that finding's section. No two headings name the same path.
+    - `Approved deviations`: every active decision ID, and no expired decision ID.
+    - `Limits`.
 7. Run `python3 mission23.py check state submission`. It prints `PASS:` lines, or one `FAIL:` line that names the first problem it found; fix that problem and run the check again. When it passes, make a fresh package from another seed into a new folder, for example `python3 mission23.py make --seed 8 --out state8` and then `python3 mission23.py check state8 submission`, without changing your code for that seed.
 
 When something goes wrong, the `FAIL:` line tells you where to look.
@@ -487,7 +501,7 @@ wrote public-test.json with 8 design files
 - `submission/checked-findings.json` and `submission/checked-report.md`, written by the checker after a PASS.
 - A short note for Pat: which two findings you would fix first and why, and one thing this static review cannot tell her.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-23` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-23` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. Commit and push it, as [Git fundamentals](../08_Scripting_automation_and_version_control/08-07_git.md) (Lesson 8.7) taught. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 
@@ -519,7 +533,7 @@ The worked example below uses seed 5, chosen from real output because it has eig
 
     Seed 5 has eight findings, two decisions the checker expects you to honor and two expired decisions it expects you to report through. The last line is a reminder that the checker grades the findings' locations and classes, not whether your severities and fixes are good. This block needs the kit from Before you start. If task 1 already made `state` from seed 5, the make line stops with `FileExistsError` because the folder exists, and the check does not run; the package is the same, so run only `python3 mission23.py check state reference` in `~/m23mission`.
 
-2. Look at the decisions and the reference findings. The outputs in steps 2 to 4 came from short authoring scripts whose commands are not shown. You do not need to reproduce steps 3 and 4. You can read every line of step 2 yourself: the first four lines are the decisions in `state/decisions.json` (ID, active or expired on December 9, file, path, expiry date), the next eight are the findings in `reference/checked-findings.json` (file, path, class, severity), and the last four are the bullets of the Approved deviations section in `reference/checked-report.md`.
+2. Look at the decisions and the reference findings. The outputs in steps 2 to 4 came from short scripts whose commands are not shown. You do not need to reproduce steps 3 and 4. You can read every line of step 2 yourself: the first four lines are the decisions in `state/decisions.json` (ID, active or expired on December 9, file, path, expiry date), the next eight are the findings in `reference/checked-findings.json` (file, path, class, severity), and the last four are the bullets of the Approved deviations section in `reference/checked-report.md`.
 
     ```text
     D-1 EXPIRED network.json security_groups.sg-jump[1] until 2026-12-01

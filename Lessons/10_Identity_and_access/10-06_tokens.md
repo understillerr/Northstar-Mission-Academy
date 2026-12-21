@@ -330,7 +330,7 @@ How the program works, since it drives `openssl` from Python:
 
 `verify_eddsa` checks only the pinned algorithm and the signature, to keep the example short, and prints `valid` on that basis alone. That is authenticity, not full validation: a real verifier then runs the same `exp`, `nbf`, `iss` and `aud` checks as `verify_hs256` before it trusts anything in the payload.
 
-Many services can verify tokens with the public key, and none of them can mint tokens, because only the issuer holds the private key. This is why real identity providers sign tokens asymmetrically and publish their public keys: it lets every service validate without being able to forge. It's also why algorithm confusion is dangerous, an attacker who can make an `RS256` verifier treat the public key as an `HS256` secret can forge tokens, which pinning the algorithm prevents.
+Many services can verify tokens with the public key, and none of them can mint tokens, because only the issuer holds the private key. This is why real identity providers sign tokens asymmetrically and publish their public keys: it lets every service validate without being able to forge. It's also why algorithm confusion is dangerous: an attacker who can make an `RS256` verifier treat the public key as an `HS256` secret can forge tokens, which pinning the algorithm prevents.
 
 Real identity providers publish their public keys as a JSON Web Key Set, a JSON document listing the keys, and a token's header names the key that signed it with a `kid` (key ID).
 
@@ -370,7 +370,7 @@ Three ideas from real deployments sit behind those mitigations.
 
 ## Try it
 
-This takes about 40 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab guest) as your ordinary user; nothing here needs `sudo` or an install. Stand in `~/m10lab/tokens`. Every part reuses files from the worked examples: `jwt_demo.py` (Parts 1, 2, 3, 5 and 6), and `eddsa_jwt.py` with the `issuer.key` and `issuer.pub` it creates (Part 4). If `ls ~/m10lab/tokens` doesn't show them, run the worked-example blocks again first, in order. Each part gives its purpose, what to do, what to expect, and what to do if your result differs. Try each part yourself first; one way to do it follows each part.
+This takes about 40 minutes. Work in your Ubuntu 24.04 terminal (WSL2 or the lab guest) as your ordinary user; nothing here needs `sudo` or an install. Work in `~/m10lab/tokens`. Every part reuses files from the worked examples: `jwt_demo.py` (Parts 1, 2, 3, 5 and 6), and `eddsa_jwt.py` with the `issuer.key` and `issuer.pub` it creates (Part 4). If `ls ~/m10lab/tokens` doesn't show them, run the worked-example blocks again first, in order. Each part gives its purpose, what to do, what to expect, and what to do if your result differs. Try each part yourself first; one way to do it follows each part.
 
 **Part 1: Reject a token from the wrong issuer.**
 

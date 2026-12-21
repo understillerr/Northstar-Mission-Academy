@@ -185,7 +185,7 @@
       {
         "type": "self",
         "prompt": "Write your five-line finding.",
-        "expected": "Rule: a database port must not be open to 0.0.0.0/0, and a database subnet should not route to the internet gateway or carry a public IP. Evidence: `internet -> research-db-1:5432  REACHABLE via rule sg-db from 0.0.0.0/0`, the db subnet on rt-main with a 0.0.0.0/0 route to igw-EXAMPLE, and a public IP. Risk: anyone on the internet can try to log in to the research database or exploit its server software. Fix: keep only the sg-web source, move the subnet to rt-private and remove the public IP. Owner: `jdoe`, with a date by which the migration rule goes.",
+        "expected": "Rule: a database port must not be open to 0.0.0.0/0, and a database subnet should not route to the internet gateway or carry a public IP. Evidence: `internet -> research-db-1:5432  REACHABLE via rule sg-db from 0.0.0.0/0`, the db subnet on rt-main with a 0.0.0.0/0 route to igw-EXAMPLE, and a public IP. Risk: anyone on the internet can try to log in to the research database or exploit its server software. Fix: keep only the sg-web source, move the subnet to rt-private and remove the public IP. Owner: `jdoe`, with a date by which the temporary migration rule is removed.",
         "explanation": "Rule, quoted evidence, risk, fix and owner."
       }
     ],

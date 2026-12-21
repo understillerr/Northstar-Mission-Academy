@@ -25,7 +25,7 @@ This lesson teaches both halves: how SNMP monitoring works and how it goes wrong
 
 ## Before you start
 
-This lesson builds on Module 4 and the earlier Module 5 lessons:
+This lesson builds on Module 4 and the earlier lessons in this module:
 
 - Your terminal is the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The lab in this lesson runs without `sudo`, and nothing outside the lesson folder changes. The outputs shown here were captured in WSL2 Ubuntu 24.04 in November 2026. On the Ubuntu lab guest, first turn off Ubuntu's user namespace restriction for the session, as [Layers and encapsulation](lesson:network-layers) explains; WSL2 doesn't need this.
 - A port identifies which program on a host a message is for, and a listening socket bound to an address is what exposes a service, from [TCP, UDP and ports](lesson:tcp-udp).
@@ -316,7 +316,7 @@ Last-Modified: Mon, 09 Nov 2026 15:01:12 GMT
 ```
 
 
-It's HTTP, and the `Server` header names Python's development web server and the Python version, which Python's own documentation says is not for production use. The two times in the output come from your run.
+It's HTTP, and the `Server` header names Python's development web server and the Python version, which Python's own documentation says is not for production use. Your two times will differ: they record when you ran it.
 
 **Port 8443.** First try the same plain connection as for port 2525. `; echo nc finished` prints a marker once `nc` gives up, so you can see that the command ended:
 

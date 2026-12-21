@@ -145,7 +145,7 @@ python3 confighist.py
   - sg-db.ingress {"port": 5432, "source": "0.0.0.0/0"}
 ```
 
-The rule from `0.0.0.0/0` appears between the 15:00 and 16:00 snapshots and is gone by 17:00. So it was real, and it existed for somewhere inside a two-hour window. The snapshots cannot say who added it or exactly when. That is the audit log's job, in the third concept. The sampling also has a weakness you will see in Try it: snapshots taken too far apart can miss a change entirely.
+The rule from `0.0.0.0/0` appears between the 15:00 and 16:00 snapshots and is gone by 17:00. So it was real, and it existed at some point between 15:00 and 17:00. The snapshots cannot say who added it or exactly when. That is the audit log's job, covered later in this lesson. The sampling also has a weakness you will see in Try it: snapshots taken too far apart can miss a change entirely.
 
 The hourly snapshots are a teaching shortcut. AWS Config's continuous recording creates a configuration item whenever a recorded resource changes, which would catch a rule like this one. Its daily recording, offered to cut cost, records only the most recent state once per 24-hour period, and only if it differs from the last one, so a change made and undone within that period can be missed in the same way.
 
@@ -363,7 +363,7 @@ python3 ct_read.py cloudtrail-sample.json
 16:40:12 user/jdoe                              198.51.100.10  RevokeSecurityGroupIngress     OK            cidrIp=0.0.0.0/0 fromPort=5432 groupId=sg-db
 ```
 
-The window now has names. At 15:03:40, `user/jdoe` called `AuthorizeSecurityGroupIngress` for port 5432 from `0.0.0.0/0`, from 198.51.100.10 with the AWS CLI, and at 16:40:12 the same user revoked it. Jordan's 15:10 call was a read. In between, at 15:20:31, the vendor's `deployer-temp` role, in the research account (123456789012), tried to delete the research bucket's public access block and was denied. deployer-temp's own policy from [Cloud IAM policies](lesson:cloud-iam) would have allowed this call; the denial came from a guardrail outside the role, such as a service control policy or a deny in the bucket policy, which is one more reason to review every layer. That failed attempt is worth more attention than the successful changes: nobody asked the vendor to touch that bucket. The `userIdentity.type` difference matters too: Joe Doe (`jdoe`) used a long-term IAM user key, which is the kind of credential [Cloud IAM policies](lesson:cloud-iam) showed MFA conditions can miss.
+The window now has names. At 15:03:40, `user/jdoe` called `AuthorizeSecurityGroupIngress` for port 5432 from `0.0.0.0/0`, from 198.51.100.10 with the AWS CLI, and at 16:40:12 the same user revoked it. Jordan's 15:10 call was a read. In between, at 15:20:31, the vendor's `deployer-temp` role, in the research account (123456789012, a second account whose events reach the same trail), tried to delete the research bucket's public access block and was denied. deployer-temp's own policy from [Cloud IAM policies](lesson:cloud-iam) would have allowed this call; the denial came from a guardrail outside the role, such as a service control policy or a deny in the bucket policy, which is one more reason to review every layer. That failed attempt is worth more attention than the successful changes: nobody asked the vendor to touch that bucket. The `userIdentity.type` difference matters too: Joe Doe (`jdoe`) used a long-term IAM user key, which is the kind of credential [Cloud IAM policies](lesson:cloud-iam) showed MFA conditions can miss.
 
 The picture reads the sample's 15:03:40 record field by field.
 
@@ -649,7 +649,7 @@ Do: in a text editor, write three short items in your own words, using only the 
 
 Expected: three items of two to four sentences each. The third says reads were not logged, not that they did not happen.
 
-If it differs: if your finding has no evidence line or no fix, add them. If your third item says the vendor read nothing, reread the first concept's section on data events.
+If it differs: if your finding has no evidence line or no fix, add them. If your third item says the vendor read nothing, reread what the first concept says about data events.
 
 **Part 7: Write and test a Sigma rule for the open database rule**
 

@@ -118,7 +118,7 @@ gaps n=11 mean=33.9s min=28.1s max=37.6s sd=3.1s cv=0.09
 
 Twelve queries, the same twelve Kali heard, each tied to `powershell.exe` with status 9002, which Microsoft's list of system error codes names `DNS_ERROR_RCODE_SERVER_FAILURE`. The mean gap is 33.9 seconds rather than 30 because each loop also waits for the failed lookup before it sleeps. The standard deviation divided by the mean, the coefficient of variation, is 0.09: the gaps barely vary even with 20% jitter. People don't browse like that.
 
-Zeek in WSL read VirtualBox's capture of the Windows VM's adapter. Its `dns.log` held 2,381 lines for the whole session; 54 named the beacon's domain, from `192.168.56.109` to `192.168.56.10`: 16 answered `SERVFAIL`, 7 answered `REFUSED` (after the control below), and 31 with no response code. Those 31 are not separate questions: the capture shows the Windows client sending each question again one and three seconds after the first, with the same source port and the same transaction ID, while the domain controller waited three to four seconds on a forwarder that never replied. One `SERVFAIL` then answered all the copies, and Zeek wrote the code on the first row only. The refused questions were answered at once and never repeated. The first:
+Zeek in WSL read VirtualBox's capture of the Windows VM's adapter. Its `dns.log` held 2,381 lines for the whole session; 54 named the beacon's domain, from `192.168.56.109` to `192.168.56.10`: 16 answered `SERVFAIL`, 7 answered `REFUSED` (after the control below), and 31 with no response code. Those 31 are not separate questions: the capture shows the Windows client sending each question again one and three seconds after the first, with the same source port and the same transaction ID, while the domain controller waited three to four seconds on a forwarder that never replied. One `SERVFAIL` then answered all the copies, and Zeek wrote the code on the first row only. The refused questions were answered at once and never repeated. The first beacon line in `dns.log`:
 
 ```text
 {"id.orig_h":"192.168.56.109","id.resp_h":"192.168.56.10","query":"atomicredteam.400548.northstar-c2.test","qtype_name":"TXT","rcode_name":"SERVFAIL","RD":true,"rejected":true}
@@ -183,7 +183,7 @@ Out of 2,381 lines, one beacon: 23 names (both attempts and the blocked one belo
 
 ### The control: refusing the domain at the resolver
 
-Windows DNS Server can apply policies to incoming queries. Microsoft's `Add-DnsServerQueryResolutionPolicy` creates a **query resolution policy**: criteria such as `-FQDN 'EQ,*.contoso.com'` and an action. Server-level policies apply to every query reaching the server and can only deny or ignore. The reference page contradicts itself about `DENY`: the parameter description says "Respond with SERV_FAIL", and the description section says the server returns `REFUSED`. `IGNORE` drops the query without answering. The lab settles which `DENY` does on Windows Server 2025. On DC01, as an administrator:
+Windows DNS Server can apply policies to incoming queries. Microsoft's `Add-DnsServerQueryResolutionPolicy` creates a **query resolution policy**: criteria such as `-FQDN 'EQ,*.contoso.com'` and an action. Server-level policies apply to every query reaching the server and can only deny or ignore. The reference page contradicts itself about `DENY`: the parameter description says "Respond with SERV_FAIL", and the description section says the server returns `REFUSED`. `IGNORE` drops the query without answering. The lab settles which answer `DENY` gives on Windows Server 2025. On DC01, as an administrator:
 
 **Windows PowerShell**
 
@@ -204,7 +204,7 @@ On a real network this would be the threat-intelligence feed or the SOC's blockl
 
 ### Worked example: the beacon again, and what is still visible
 
-As `jlee`, one direct lookup and then a 2-minute beacon:
+As `jlee`, run one direct lookup and then a 2-minute beacon:
 
 **Windows PowerShell**
 

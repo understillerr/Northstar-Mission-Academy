@@ -1272,7 +1272,7 @@ If it differs: compare your lines with the answer under Check your answers. If y
 ## Check your answers
 
 1. **Data that looks real raises questions you cannot answer in the file.** A reader cannot tell a typed lab list from a copied inventory, so they wonder where it came from and whether you had permission. The label answers that before anyone asks.
-2. **Something a reader can rerun or inspect.** For example the FAKE ruleset file, the script that flags allow-any rules with its expected output, and the saved packet capture showing the blocked port's traffic dropped. A screenshot shows one moment and cannot be checked.
+2. **Something a reader can rerun or inspect.** Examples are the FAKE ruleset file, the script that flags allow-any rules with its expected output, and the saved packet capture showing the blocked port's traffic dropped. A screenshot shows one moment and cannot be checked.
 3. **That the rule stays quiet on normal activity.** The positive sample shows it fires. Only the negative sample shows it does not fire on two ordinary failures and a success; without it, a rule that alerts on every line would pass.
 4. **The ID would cite evidence that does not support the claim.** No file in a course lab can show six months in production, because it did not happen. The honest fix is to remove the claim and state something the evidence does show.
 5. **A file the command names does not exist.** The checker looks for every path-like argument first; `review_policies.py` was missing, so running it could only fail.
@@ -1283,7 +1283,7 @@ If it differs: compare your lines with the answer under Check your answers. If y
 10. **No model was called.** Without the label, the project would imply it measured how a real AI system behaves, a claim its evidence cannot support.
 11. **In commit af4787c of the history.** The scanner found it in `git log -p --all`, in the file that commit added. Publishing that repository would publish every commit, so anyone could read the key.
 12. **The key is the exposure, not the file.** Toyota made the code private on September 15 but changed the key on September 17; until then anyone who had copied it could still use the key. Rebuilding history cannot reach clones and forks, and rotating makes those copies useless.
-13. **No.** It failed nothing; it just matches no SOC analyst keyword. It may lead a portfolio for another target, and it showed a GRC keyword in Try it 1.
+13. **Keep it.** It failed nothing; it just matches no SOC analyst keyword. It may lead a portfolio for another target, and it showed a GRC keyword in Try it 1.
 
 **Try it answers.**
 

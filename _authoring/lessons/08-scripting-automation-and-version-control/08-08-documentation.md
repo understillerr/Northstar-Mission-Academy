@@ -488,7 +488,7 @@ warning: 1 line(s) skipped
 exit 3
 ```
 
-The tool skipped the damaged line, said which line it was, and exited with status 3, which the first draft never mentioned. The counts it printed were real but incomplete. She added status 3 to Inputs and outputs and the damaged-line case to Known limitations. That's the habit to build: every sentence in a README is a claim, and you check claims by running them.
+The tool skipped the damaged line, said which line it was, and exited with status 3, which the first draft never mentioned. The counts it printed were real but incomplete. The analyst added status 3 to Inputs and outputs and the damaged-line case to Known limitations. That's the habit to build: every sentence in a README is a claim, and you check claims by running them.
 
 ### Check your understanding
 
@@ -708,7 +708,7 @@ If it differs: compare with "Check your answers". If you named a section your RE
 ## Summary
 
 - A README tells a new reader what a tool does, whether they may use it, how to run it and how to check it.
-- For a security tool, the scope and authorization section and the data-handling note are controls: they stop the tool being pointed at systems nobody approved and stop sensitive output spreading.
+- For a security tool, the scope and authorization section and the data-handling note are controls: they stop the tool from being pointed at systems nobody approved and keep sensitive output from spreading.
 - Known limitations are the most important section. They stop readers treating "nothing found" as "nothing happened."
 - A license, named by its SPDX identifier, says what others may do with the code; a changelog says what changed and when.
 - Fixed sample data, an expected output file, a checksum file and the recorded tool versions make a result reproducible.

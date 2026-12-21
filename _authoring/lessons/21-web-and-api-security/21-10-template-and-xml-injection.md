@@ -25,7 +25,7 @@ On January 16, 2024, NVD published CVE-2023-22527, a template injection flaw in 
 - Recall injection from [Injection: when data becomes code](lesson:injection), SSRF from [CSRF and SSRF](lesson:csrf-and-ssrf), and `pickle` from [Uploads, traversal and deserialization](lesson:file-handling-flaws).
 - Recall the web application firewall from [Errors, headers and verification](lesson:web-hardening): the last example of this lesson puts the same firewall in front of the new app.
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl, and the venv `~/m21-venv` from [The browser security model](lesson:browser-security). The course's run used Python 3.12.3 and curl 8.5.0 on Ubuntu 24.04 under WSL2 on December 3, 2026.
-- Four pinned Python packages in that venv: Jinja2, the template engine Flask uses; lxml, an XML library built on libxml2; defusedxml, a wrapper that refuses dangerous XML; and PyYAML. The next fence installs them. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](lesson:browser-security). Jinja2 3.1.6 is already there if you installed mitmproxy in 21.1.
+- Four pinned Python packages in that venv: Jinja2, the template engine Flask uses; lxml, an XML library built on libxml2; defusedxml, a wrapper that refuses dangerous XML; and PyYAML. The next block installs them. It needs internet and no sudo, changes only `~/m21-venv`, and makes the venv first if you skipped [The browser security model](lesson:browser-security). Jinja2 3.1.6 is already there if you installed mitmproxy in 21.1.
 
 **Linux**
 
@@ -771,7 +771,7 @@ Both XML attacks and the signed pickle passed with nothing but rule 920350, the 
 
 ## Try it
 
-This exercise takes about 30 minutes. Stand in `~/m21lab/inject` for every part. Parts 1 to 3 need `portal_app.py`, `lab.sh`, the XML files and `settings-evil.yaml` from the worked examples. If `ls portal_app.py lab.sh xxe.xml xinclude.xml blind-error.xml settings-evil.yaml` reports `No such file or directory`, rerun the worked examples' blocks in order. Nothing here needs sudo or the network. If a block prints `port 21001 not ready`, or the app prints `OSError: [Errno 98] Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f portal_app.py` and run the block again.
+This exercise takes about 30 minutes. Work in `~/m21lab/inject` for every part. Parts 1 to 3 need `portal_app.py`, `lab.sh`, the XML files and `settings-evil.yaml` from the worked examples. If `ls portal_app.py lab.sh xxe.xml xinclude.xml blind-error.xml settings-evil.yaml` reports `No such file or directory`, rerun the worked examples' blocks in order. Nothing here needs sudo or the network. If a block prints `port 21001 not ready`, or the app prints `OSError: [Errno 98] Address already in use`, a copy from an interrupted block is still running: stop it with `pkill -f portal_app.py` and run the block again.
 
 **Part 1: A statement instead of an expression**
 

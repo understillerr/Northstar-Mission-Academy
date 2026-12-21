@@ -72,7 +72,7 @@ The first block writes `audit.ps1` and runs it once, before you change anything.
 **Windows PowerShell**
 
 ```powershell
-# Make this lesson's folder in your profile and stand in it
+# Make this lesson's folder in your profile and work in it
 New-Item -ItemType Directory -Force -Path ~\m22lab\winaudit | Out-Null; Set-Location ~\m22lab\winaudit
 # Write audit.ps1: it lists six kinds of setting that can let another account decide what SYSTEM runs, each marked FINDING or OK
 @'
@@ -214,7 +214,7 @@ A FINDING line is a question, not an answer. The next block takes one service ap
 **Windows PowerShell**
 
 ```powershell
-# Stand in this lesson's folder
+# Work in this lesson's folder
 Set-Location ~\m22lab\winaudit
 # Show the four baseline lines for the Print Spooler service (its name is Spooler)
 Get-Content baseline.txt | Where-Object { $_ -match '\| Spooler( |$)' }
@@ -305,7 +305,7 @@ Read the block before you run it. `New-Service` stores the path exactly as given
 **Windows PowerShell**
 
 ```powershell
-# Stand in this lesson's folder
+# Work in this lesson's folder
 Set-Location ~\m22lab\winaudit
 # Make the lab account: no password, and disabled at once, so nobody can sign in with it
 New-LocalUser -Name m22win -NoPassword -Description 'Lesson 22.16 lab account' | Out-Null; Disable-LocalUser -Name m22win
@@ -358,7 +358,7 @@ The account exists and is disabled. The folder carries the lab account's Modify 
 **Windows PowerShell**
 
 ```powershell
-# Stand in this lesson's folder
+# Work in this lesson's folder
 Set-Location ~\m22lab\winaudit
 # Run the same audit again
 powershell -NoProfile -ExecutionPolicy Bypass -File .\audit.ps1 | Set-Content -Path planted.txt -Encoding ASCII
@@ -408,7 +408,7 @@ The block takes each finding at its face. It removes the lab account from `job.e
 **Windows PowerShell**
 
 ```powershell
-# Stand in this lesson's folder
+# Work in this lesson's folder
 Set-Location ~\m22lab\winaudit
 # Fix 1: take the lab account's entry off job.exe
 icacls 'C:\M22 Lab\Job Runner\job.exe' /remove m22win
@@ -447,7 +447,7 @@ Four of the five are gone, but the SVC line hasn't changed, and `icacls` said it
 **Windows PowerShell**
 
 ```powershell
-# Stand in this lesson's folder
+# Work in this lesson's folder
 Set-Location ~\m22lab\winaudit
 # Show the lab account's entries on job.exe; (I) marks an entry inherited from a folder above
 icacls 'C:\M22 Lab\Job Runner\job.exe' | Select-String m22win
@@ -478,7 +478,7 @@ SVCSD OK | m22job
 **Windows PowerShell**
 
 ```powershell
-# Stand in this lesson's folder
+# Work in this lesson's folder
 Set-Location ~\m22lab\winaudit
 # Show the folder's entries; (I) marks the ones it inherits from C:\
 icacls 'C:\M22 Lab'
@@ -530,7 +530,7 @@ The three new OK lines, for `m22job`'s program, key and DACL, belong to a servic
 **Windows PowerShell**
 
 ```powershell
-# Stand in this lesson's folder
+# Work in this lesson's folder
 Set-Location ~\m22lab\winaudit
 # Remove the lab service
 sc.exe delete m22job

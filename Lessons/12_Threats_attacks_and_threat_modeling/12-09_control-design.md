@@ -46,7 +46,7 @@ The same applies to code you write: when a setting is missing from a configurati
 
 ### Fail-safe defaults
 
-Saltzer and Schroeder's 1975 paper on protecting information in computer systems set out a set of design principles that are still quoted today. One is **fail-safe defaults**: base access decisions on explicit permission rather than exclusion, so that the default situation, including any failure or missing information, is no access. A firewall's default-deny policy from [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1) is this principle applied to traffic. An authorization check that answers "no" when it can't get an answer is the same principle applied to code.
+Saltzer and Schroeder's 1975 paper on protecting information in computer systems laid out design principles that are still quoted today. One is **fail-safe defaults**: base access decisions on explicit permission rather than exclusion, so that the default situation, including any failure or missing information, is no access. A firewall's default-deny policy from [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1) is this principle applied to traffic. An authorization check that answers "no" when it can't get an answer is the same principle applied to code.
 
 One warning about the word. In safety engineering and physical security, *fail-safe* points the other way. NIST's glossary defines fail safe as stopping in a way that prevents damage to data, property and life, even though the failure "still might cause a security compromise", and *fail secure* as stopping in a way that "prevents loss of secure state". That's why a fail-safe door lock opens when the power fails, so people can get out, and a fail-secure lock stays locked. In this lesson, fail-safe defaults always means the security sense: no answer, no access.
 
@@ -162,7 +162,7 @@ Notice what the fail-safe version does *not* cover: an answer that's wrong but r
 
 A project that isn't in `MEMBERS` raises nothing: `.get(project, set())` returns an empty set, so nobody is a member and both versions say no.
 
-That last line is the real design work. Fail-safe is the right choice for an export permission, but Northstar should also make the outage rare (run two policy servers), short (alert on every timeout), and survivable (a documented break-glass process for urgent exports). A good control fails safe *and* has a plan for when it does.
+Planning for the outage is the real design work. Fail-safe is the right choice for an export permission, but Northstar should also make the outage rare (run two policy servers), short (alert on every timeout), and survivable (a documented break-glass process for urgent exports). A good control fails safe *and* has a plan for when it does.
 
 ### Check your understanding
 

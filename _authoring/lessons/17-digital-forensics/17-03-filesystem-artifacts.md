@@ -38,7 +38,7 @@ sudo apt install sleuthkit
 
 If you can't install software, skip it. The teaching timeline tool in the first worked example covers the same times, and the lesson prints The Sleuth Kit's output for you to read.
 
-- For Try it Part 6, Autopsy, a free, open-source forensic suite for Windows from Sleuth Kit Labs (Apache 2.0 license). Install it as the PC & lab setup page "Autopsy" shows; the installer is about 1.3 GB and needs no account. Part 6 ran with Autopsy 4.23.1 on Windows 11, with the image copied from WSL2, in December 2026. Without it, do Part 6 from the outputs in Check your answers.
+Try it Part 6 also needs Autopsy, a free, open-source forensic suite for Windows from Sleuth Kit Labs (Apache 2.0 license). Install it as the PC & lab setup page "Autopsy" shows; the installer is about 1.3 GB and needs no account. Part 6 ran with Autopsy 4.23.1 on Windows 11, with the image copied from WSL2, in December 2026. Without it, do Part 6 from the outputs in Check your answers.
 
 ## What you'll be able to do
 
@@ -62,7 +62,7 @@ On ext4, two details matter for evidence:
 - **Precision.** ext4 stores each time to the nanosecond, in an extra field beside the seconds (the kernel's ext4 documentation describes it: the upper 30 bits of the extra field hold nanoseconds). That needs inodes bigger than 128 bytes: `mkfs.ext4` makes 256-byte inodes by default, but a filesystem made with 128-byte inodes keeps whole seconds and no crtime. The kernel also stamps files from a clock that usually advances only every few milliseconds, so files written in one burst (by a single `cp -r`, say) can share a value exactly. Two files written independently, at different moments, almost never do.
 - **Birth time.** On ext4, the B in MACB comes from crtime, which records when the inode was created. The kernel's ext4 documentation calls crtime a fifth timestamp, because the inode also keeps a deletion time, dtime, set when a file is deleted (dtime is whole seconds only, with no extra field). So ext4 keeps five times, and MACB shows four of them. `ls -l` doesn't show crtime, and ordinary tools never show dtime; `debugfs` shows both.
 
-Windows' NTFS keeps four times in each file's record in the Master File Table (MFT), the table that holds one record per file: created, modified, accessed and MFT entry modified. That last one fills the C slot, so when The Sleuth Kit prints NTFS times, C means the file's MFT record changed, which isn't quite the same event as an ext4 ctime. NTFS keeps these times twice over: in the `$STANDARD_INFORMATION` attribute, which is what users see and what ordinary programs can change, and in the `$FILE_NAME` attribute, which MITRE describes as dealt with by the kernel. MITRE adds that changing `$FILE_NAME` times typically means interacting with the kernel: harder, not impossible. MITRE notes that comparing the two can reveal timestomping. The tools that parse NTFS aren't available here, so this lesson uses ext4, which you can build and read as an ordinary user. The reasoning carries over.
+Windows' NTFS keeps four times in each file's record in the Master File Table (MFT), the table that holds one record per file: created, modified, accessed and MFT entry modified. That last one fills the C slot, so when The Sleuth Kit prints NTFS times, C means the file's MFT record changed, which isn't quite the same event as an ext4 ctime. NTFS keeps these times twice over: in the `$STANDARD_INFORMATION` attribute, which is what users see and what ordinary programs can change, and in the `$FILE_NAME` attribute, which the kernel maintains. MITRE notes that changing `$FILE_NAME` times usually means working through the kernel (harder, not impossible) and that comparing the two attributes can reveal timestomping. The tools that parse NTFS aren't available here, so this lesson uses ext4, which you can build and read as an ordinary user. The reasoning carries over.
 
 **Timestomping** is deliberately changing a file's timestamps so it looks older, or otherwise different, than it is, usually to blend in with legitimate files in the same folder. On Linux, `touch -d` sets a chosen time and `touch -r` copies another file's times exactly. What an ordinary user can't do is choose the ctime: setting mtime is itself an inode change, so ctime jumps to the current time, and on ext4 crtime records when the file really appeared.
 
@@ -662,7 +662,7 @@ Purpose: get the same findings from a forensic suite, the way you would on a rea
 
 Do: first install Autopsy as the PC & lab setup page "Autopsy" shows. Then:
 
-1. Copy the working image to a lab folder on the Windows drive and check the copy. Autopsy doesn't copy a disk image into the case, it only points at it, so the image must stay where you put it. Change `<you>` to your Windows user name, the folder under `C:\Users`:
+1. Copy the working image to a lab folder on the Windows drive and check the copy. Autopsy doesn't copy a disk image into the case; it only points at it, so the image must stay where you put it. Change `<you>` to your Windows user name, the folder under `C:\Users`:
 
 **Linux**
 

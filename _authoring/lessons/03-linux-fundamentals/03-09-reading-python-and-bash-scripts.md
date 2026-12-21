@@ -184,7 +184,7 @@ no site folder here; run lab.sh from the lesson folder
 exit status: 1
 ```
 
-The trace shows `PORT=8733`, the value the default gave way to, and the exact `python3` command line with the variables filled in. The background server's trace line came out after the first `curl`, because the two ran at the same time; your order may differ, and you may see a failed `curl` and a `sleep 0.5` before the `break` if the server was slow to start. The last command proves the `if` block works: from `/tmp` there's no `site` folder, so the script printed its message and exited with status 1 before starting anything.
+The trace shows `PORT=8733`, the argument that replaced the default, and the exact `python3` command line with the variables filled in. The background server's trace line came out after the first `curl`, because the two ran at the same time; your order may differ, and you may see a failed `curl` and a `sleep 0.5` before the `break` if the server was slow to start. The last command proves the `if` block works: from `/tmp` there's no `site` folder, so the script printed its message and exited with status 1 before starting anything.
 
 ### Check your understanding
 
@@ -200,7 +200,7 @@ Python scripts in this course are longer than the shell scripts, and they use a 
 
 ### The parts you'll meet
 
-- **Comments and docstrings.** A line part after `#` is a comment. A text in triple quotes (`"""..."""`) at the top of a file or a function is a **docstring**, the author's description. A good one includes a usage line, which tells you the inputs before you read any code.
+- **Comments and docstrings.** The part of a line after `#` is a comment. Text in triple quotes (`"""..."""`) at the top of a file or a function is a **docstring**, the author's description. A good one includes a usage line, which tells you the inputs before you read any code.
 - **Indentation is structure.** Python groups lines by how far they're indented, not with braces or `done`. Everything indented under a line ending in `:` belongs to it. When the indentation goes back out, that block has ended.
 - **`import`** loads a module, a file of ready-made code. `import sys` gives the script `sys.argv`, the list of command-line arguments; `sys.argv[0]` is the script's name and `sys.argv[1]` is the first argument, like `$0` and `$1` in Bash. `import http.server` loads the web server classes from Python's standard library, which comes with Python.
 - **`def name(...):`** defines a **function**. Nothing inside runs until something calls `name(...)`. `return` hands a value back to the caller.
@@ -628,7 +628,7 @@ If it differs: no error means the first gate hadn't started yet; run the block a
 1. The count is 11, so `scope.py` prints 11 lines. In this run the two lines were `127.0.0.1 ... private=True global=False loopback=True ...` and `203.0.113.50 ... private=True global=False loopback=False ...`. Most people predict `loopback=True` for 127.0.0.1 correctly. The surprise is `private=True` for 203.0.113.50: it isn't a home or office address, but it is a documentation address, and *IP addressing and subnets* in Module 4 explains that Python's `is_private` means "not globally reachable". That's the point of predicting first: you notice the line where your model and the program disagree.
 2. Syntax check exit status 0. The loop makes three hosts: `ws`, `rtr` and `portal`. In this run `ws` had `ws0` with 10.20.30.70/24; `rtr` had `r30` with 10.20.30.1/24 and `r40` with 10.20.40.1/24; `portal` had `p0` with 10.20.40.10/24; and each had `lo` with 127.0.0.1/8, from the `link set lo up` part of the loop. The `@if2` and `@if3` after a name show the other end of its virtual cable. The router is the only host with two addresses, one on each network, which is what makes it a router.
 3. All three names now say `allowed`, the startup line says `gate on 127.0.0.1:8741 with 3 allowed names`, and all three log lines end in `200`. Only the third line changed, and only because of the one line you added.
-4. The line is `OSError: [Errno 98] Address already in use`. The first gate already holds port 8741 on 127.0.0.1, so the second can't listen there. In this run the two `gate.py` lines were line 52 (`main()`, the entry point) and line 48 (the `HTTPServer(...)` line in `main`). Line 48 is where the script asks for the port, so that's the line to read; the frames below it are inside Python's `socketserver` library, which was doing what `gate.py` asked.
+4. The line is `OSError: [Errno 98] Address already in use`. The first gate already holds port 8741 on 127.0.0.1, so the second can't listen there. In this run the two `gate.py` lines were line 52 (`main()`, the entry point) and line 48 (the `HTTPServer(...)` line in `main`). Line 48 is where the script asks for the port, so that's the line to read; the entries below it are inside Python's `socketserver` library, which was doing what `gate.py` asked.
 
 ## Sources and further reading
 

@@ -14,7 +14,7 @@ This lesson is about the life of a session after login: how a server remembers w
 
 This lesson builds on these:
 
-- HTTP being stateless, and cookies carrying a session ID between requests, from [HTTP and the web](../05_Core_network_services/05-03_http.md) (Lesson 5.3). It also defined `HttpOnly` (hide the cookie from page scripts) and `SameSite` (limit sending it with cross-site requests). This lesson uses those, it doesn't re-teach them.
+- HTTP being stateless, and cookies carrying a session ID between requests, from [HTTP and the web](../05_Core_network_services/05-03_http.md) (Lesson 5.3). It also defined `HttpOnly` (hide the cookie from page scripts) and `SameSite` (limit sending it with cross-site requests). This lesson uses those but doesn't re-teach them.
 - Account recovery as an alternate front door, from [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1).
 - Secure random values from a CSPRNG, from [Signatures, key exchange and randomness](../09_Cryptography_and_PKI/09-03_signatures.md) (Lesson 9.3): a session ID must be unguessable.
 - A Linux terminal: your WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. The outputs shown here were captured in WSL2 Ubuntu 24.04 (Python 3.12.3) in November 2026.
@@ -211,7 +211,7 @@ Here is the limit this sets up for later. All of this works because the session 
 
 ### The problem
 
-Logout looks trivial: delete the session. But real situations are messier. Jordan is logged in on a laptop, a phone and a tablet, and resets their password because they think an account was compromised. Ending the one session on the laptop they're holding does nothing about the other two, which may be exactly where the attacker is. And at the other end of the session's life, logging in has its own trap: if the attacker can set `jlee`'s session ID *before* Jordan authenticates, logout and timeouts won't save them. So logout, recovery and login all have to touch sessions correctly, or access doesn't actually get cut off.
+Logout looks trivial: delete the session. But real situations are messier. Jordan is logged in on a laptop, a phone and a tablet, and resets their password because they think an account was compromised. Ending the one session on the laptop they're holding does nothing about the other two, which may be exactly where the attacker is. And at the other end of the session's life, logging in has its own trap: if the attacker can set `jlee`'s session ID *before* Jordan authenticates, logout and timeouts won't protect Jordan. So logout, recovery and login all have to touch sessions correctly, or access doesn't actually get cut off.
 
 ### Local logout versus logging out everywhere
 
@@ -290,7 +290,7 @@ The ID the browser carried before login is dropped, and a fresh one is issued at
 
 ### Sessions and recovery
 
-Recovery (from [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1)) ties the two concepts together. When a user recovers an account, the recovery flow should assume the account may have been in hostile hands, so it revokes all existing sessions as part of the reset, exactly the "log out everywhere" above, and cancels any reset links or codes still outstanding. OWASP's Forgot Password Cheat Sheet recommends both after recovery from a suspected compromise. A recovery that sets a new password but leaves the attacker's session alive has fixed nothing. This is the pattern to remember: any event that changes trust in an account, logout, password reset, recovery, deprovisioning, must reach into the session store and end the sessions that event distrusts.
+Recovery (from [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1)) ties the two concepts together. When a user recovers an account, the recovery flow should assume the account may have been in hostile hands, so it revokes all existing sessions as part of the reset, exactly the "log out everywhere" above, and cancels any reset links or codes still outstanding. OWASP's Forgot Password Cheat Sheet recommends both after recovery from a suspected compromise. A recovery that sets a new password but leaves the attacker's session alive has fixed nothing. This is the pattern to remember: any event that changes trust in an account (logout, password reset, recovery, deprovisioning) must reach into the session store and end the sessions that event distrusts.
 
 You'll build the authorization decisions these sessions carry in [Authorization models](10-04_authorization.md) (Lesson 10.4).
 

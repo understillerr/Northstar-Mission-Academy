@@ -74,7 +74,7 @@ The first block writes `audit.sh` and runs it once, before you change anything. 
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab terminal and stand in it
+# Make this lesson's folder in your lab terminal and work in it
 mkdir -p ~/m22lab/audit && cd ~/m22lab/audit
 # Write audit.sh: it lists five kinds of setting that can let another account act as root, each marked FINDING or OK
 cat > audit.sh <<'EOF'
@@ -169,7 +169,7 @@ A list of setuid files looks alarming until you ask where each came from. The ne
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/audit
 # Show three of the setuid lines: the file, its owner and mode, and the package that put it there
 grep -E '^SETID OK /usr/bin/(passwd|su|sudo) ' baseline.txt
@@ -216,7 +216,7 @@ The comment above each line says which weak setting it makes. Three of them, the
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/audit
 # Make the lab account: no home folder (-M) and no login shell; useradd gives it no password, so its password is locked
 sudo useradd -M -s /usr/sbin/nologin m22user
@@ -271,7 +271,7 @@ m22audit.sudoers: parsed OK
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/audit
 # Run the same audit again
 sudo bash audit.sh > planted.txt
@@ -317,7 +317,7 @@ A fix nobody has tested is a guess. The obvious fixes for these five settings ar
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/audit
 # Fix 1: take the setuid bit off the copy of id
 sudo chmod u-s /opt/m22audit/m22-id
@@ -348,7 +348,7 @@ The setuid bit and the capability are gone, and so are their lines. The sudo, cr
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/audit
 # Show every part of the backup script's path with its mode, owner and group
 namei -l /opt/m22audit/m22-backup.sh
@@ -383,7 +383,7 @@ The cleanup removes everything the plant block made, in the order that closes th
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/audit
 # Remove the lab's sudo rule, cron line and unit
 sudo rm /etc/sudoers.d/m22audit /etc/cron.d/m22audit /etc/systemd/system/m22audit.service

@@ -697,7 +697,7 @@ tshark -r incident.pcap -Y arp -T fields -e arp.opcode -e arp.src.hw_mac -e arp.
 
 Expected: a request from the workstation (opcode 1) and a reply (opcode 2) from one MAC. If it differs: if every reply comes from `:30:66`, the cache flush in `incident.sh` didn't run; run the incident block again.
 
-3. Purpose: know what a flow can't say. Do: from the first nfdump table in "Flow records: NetFlow and IPFIX", find the record for the stolen session. What in that record shows the session was stolen? Expected: you can find the record, but not the theft. If it differs: the record is the one from 10.20.30.66 to port 8080 with an ordinary source port.
+3. Purpose: know what a flow can't say. Do: from the first nfdump table in "Flow records: NetFlow and IPFIX", find the record for the stolen session. What in that record shows the session was stolen? Expected: you can find the record, but not the theft. If you can't find it: it's the record from 10.20.30.66 to port 8080 with an ordinary source port.
 
 **Part B: a slower beacon.** Part 4 builds a new capture.
 

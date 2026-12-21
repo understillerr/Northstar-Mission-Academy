@@ -18,7 +18,7 @@ You'll build the network yourself, in your Linux terminal, with a setup script, 
 | Lab instruments | 10.20.60.0/24 | `instr0` | `instr` 10.20.60.15 (web control panel on 80) |
 | Internet | 198.51.100.0/24 | `wan0` | `inet` 198.51.100.25 (a website on 80) |
 
-The addresses in this table and the policy below, and the collector's and the database's ports, are seed 0's. Your lab is generated from your attempt's seed (see Set up the scenario), which gives every host its own address inside the same five networks and the collector and the database their own ports. Your `zones.txt` has this table and the policy with your values, and lists the commands in tasks 1, 7 and 8 filled in. Wherever this page shows a seed 0 address or port, use yours.
+This table and the policy below show seed 0's addresses and ports. Your lab is generated from your attempt's seed (see Set up the scenario), which gives every host its own address inside the same five networks and the collector and the database their own ports. Your `zones.txt` has this table and the policy with your values, plus the commands for tasks 1, 7 and 8 with your values filled in. Wherever this page shows a seed 0 address or port, use yours.
 
 **Northstar's policy.** Traffic between zones is denied unless a line below allows it. Replies to allowed connections are always allowed.
 
@@ -344,7 +344,7 @@ Network namespaces normally need root, and this line gets around that safely. `u
 
 The lab lasts until you type `exit` in the lab shell. Then the hosts, their cables and every listener disappear within a few seconds, so there's nothing to tear down. The folder `~/m6lab/mission` (`mission6.py`, both scripts, `zones.txt`, `lab/listen.py` and your ruleset file) stays; delete it when you're done if you like. Running the unshare line again rebuilds the lab from scratch with no rules on the router, so after a reset, reload your ruleset with the command in task 4.
 
-Here's what the setup script does, in order.
+Here's what the block and the setup script do, in order.
 
 - `cat > mission6.py <<'M6'` writes every line up to the line `M6` into `mission6.py`; the quotes around `M6` stop the shell from expanding `$` inside, so the file is saved exactly as shown.
 - `mission6.py make` copies its two templates into `setup-mission-6.sh` and `test-matrix.sh` and puts your seed's `plug`, `svc` and `try` lines where they say `@PLUG@`, `@SVC@` and `@TRY@`; nothing else in them changes.
@@ -360,7 +360,7 @@ The test script reports each flow as **OPEN** (the connection succeeded), **CLOS
 
 Here's how it decides. `exec 3<>/dev/tcp/ADDRESS/PORT` asks bash to open a TCP connection (bash treats that path specially; no such file exists), and `timeout 2` stops the attempt after two seconds. Exit status 0 means the connection opened: OPEN. Status 124 is what `timeout` returns when it had to stop the command: FILTERED. Any other status counts as CLOSED, so CLOSED really means "failed fast without connecting". That covers a refusal from the host, but also a refusal sent by the router (a `reject` rule) and an error such as a missing namespace.
 
-So deny flows with the default policy or `drop` in this Mission, and they'll show up as FILTERED. The first line of the script stops it with a message if you run it outside the lab shell.
+So use the default policy or `drop` to deny flows in this Mission; then they show up as FILTERED. The first line of the script stops it with a message if you run it outside the lab shell.
 
 ## Your tasks
 
@@ -429,7 +429,7 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 6. **Two evidence notes** in the seven-field format: one proving the database is reachable only from the admin workstation, and one proving staff can still use the portal.
 7. **A three-sentence executive summary** for Northstar's IT lead: what was exposed before, what the router now enforces, and how you proved it.
 
-**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-06` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. You learn Git in *Git fundamentals*, so for now just save the files there; you commit Modules 1 to 8 together when you finish Module 8. Before anything is published, check that every file is your own work on FAKE or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
+**Portfolio record.** When this Mission is finished, copy your hand-in files to a folder named `module-06` in your portfolio repository (a public repository of your own work, described in *Building a portfolio*). Add a `README.md` with five sections: What it is, Reproduce, Evidence, Skills shown, What it does not show. Add a `NOTES.md` of five lines or fewer: what you did, one thing that went wrong, what you would check next. You learn Git in *Git fundamentals*, so for now just save the files there; you commit Modules 1 to 8 together when you finish Module 8. Before anything is published, check that every file is your own work on fake or lab data and holds no real name, address, credential or key. Do not publish lab kit code you did not write, sample binaries or anything that could work as attack tooling; publish the report and the detections instead. The module is not finished until this folder exists.
 
 ## Check your work
 

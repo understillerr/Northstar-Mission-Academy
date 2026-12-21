@@ -95,7 +95,7 @@ Notice what changed. "Are we being hacked?" has no starting point. The scoped qu
 
 ### The problem
 
-Once a question is scoped, the temptation is to grab the first explanation that fits and look for evidence that supports it. That almost always works, because almost any explanation can find some supporting evidence. The analyst who's sure it's an attack will find something suspicious in the logs, the records that systems keep of what happened and when. A busy server's logs always show a connection from somewhere unfamiliar. What separates analysis from storytelling is testing explanations against each other.
+Once a question is scoped, the temptation is to grab the first explanation that fits and look for evidence that supports it. That almost always works, because almost any explanation can find some supporting evidence. The analyst who's sure it's an attack will find something suspicious in the logs. A busy server's logs always show a connection from somewhere unfamiliar. What separates analysis from storytelling is testing explanations against each other.
 
 ### Hypotheses
 

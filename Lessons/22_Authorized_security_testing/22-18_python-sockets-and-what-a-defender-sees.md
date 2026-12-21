@@ -56,7 +56,7 @@ The first block takes a list of what the lab will add (network namespaces, and a
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab terminal and stand in it
+# Make this lesson's folder in your lab terminal and work in it
 mkdir -p ~/m22lab/sockets && cd ~/m22lab/sockets
 # Record what this lab will add, before it adds anything: network namespaces and any python3 or tcpdump running
 { ip netns list; pgrep -a python3; pgrep -a tcpdump; } > before.txt 2>/dev/null
@@ -99,7 +99,7 @@ The next block writes `tcp_echo.py`, which answers each message with `echo: ` an
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/sockets
 # Write tcp_echo.py: a TCP server that answers each message with "echo: " and the message, and logs who sent it
 cat > tcp_echo.py <<'PY'
@@ -171,7 +171,7 @@ The client calls `connect()` on its UDP socket. On UDP that sends nothing: it fi
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/sockets
 # Write udp_echo.py: a UDP server; there is no connection, each datagram arrives with its sender's address
 cat > udp_echo.py <<'PY'
@@ -260,7 +260,7 @@ The block writes `pycat.py`, makes a 200-line file in which every line holds the
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/sockets
 # Write pycat.py: a small netcat replacement that moves bytes and nothing else (it never runs a command)
 cat > pycat.py <<'PY'
@@ -331,7 +331,7 @@ The block starts the proxy on the middle machine: its port 8080 leads to the ech
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/sockets
 # Write proxy.py: a logging TCP proxy that relays both ways and prints a hex dump of every chunk it carries
 cat > proxy.py <<'PY'
@@ -422,7 +422,7 @@ The block makes a key and a self-signed certificate for the name `srv.lab` with 
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/sockets
 # Make a key and a self-signed certificate for the name srv.lab, valid one day (-noenc: the key has no passphrase)
 openssl req -x509 -newkey rsa:2048 -noenc -keyout srv.key -out srv.crt -days 1 -subj /CN=srv.lab -addext subjectAltName=DNS:srv.lab 2> /dev/null
@@ -545,7 +545,7 @@ The block writes `scan.py` and `detect.py`. The detector reads tcpdump's text an
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/sockets
 # Write scan.py: a TCP connect scanner, one try at a time with a pause between tries (the rate limit)
 cat > scan.py <<'PY'
@@ -652,7 +652,7 @@ The next block gives the server one table. It accepts packets of connections alr
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/sockets
 # On the server: one nftables table that lets in only the two services and records every source that knocks elsewhere
 sudo ip netns exec m22-srv nft -f - <<'NFT'
@@ -724,7 +724,7 @@ The last block stops every program in the four namespaces, deletes them, and wit
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/sockets
 # Stop every program still running in the four namespaces: the servers and the proxies
 for n in m22-sw m22-ws m22-mid m22-srv; do sudo ip netns pids $n | xargs -r sudo kill; done
@@ -775,7 +775,7 @@ Do: the block reads the two scan captures from the lesson folder: the busiest se
 **Linux**
 
 ```bash
-# Stand in this lesson's folder
+# Work in this lesson's folder
 cd ~/m22lab/sockets
 # The busiest second of the first scan: each SYN's second (-tt: seconds since 1970), counted, the largest count
 tcpdump -tt -nn -r scan.pcap 'tcp[tcpflags] == tcp-syn' 2>/dev/null | cut -d. -f1 | uniq -c | sort -rn | head -n 1 | awk '{print $1, "SYNs in the busiest second"}'

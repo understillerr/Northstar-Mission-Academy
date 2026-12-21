@@ -74,7 +74,7 @@ The picture shows the whole path a change takes, and where the daily validation 
 
 Each step has a name you'll hear at work. The undo plan in step 1 is the rollback plan. Review by someone other than the author is separation of duties, from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3). The planned time in step 4 is often a maintenance window, a slot agreed in advance when users expect disruption.
 
-IT service management frameworks such as ITIL describe three types of change; ServiceNow's change management documentation, which follows ITIL, defines them this way. A standard change is a low-risk, relatively common, pre-authorized change that follows a written procedure, so it needs no fresh approval. An emergency change, more on it below, is made immediately to resolve a serious incident or apply a security patch. A normal change is any change that is neither, and it goes through the full assessment and approval process.
+IT service management frameworks such as ITIL describe three types of change; ServiceNow's change management documentation, which follows ITIL, defines them this way. A standard change is a low-risk, relatively common, pre-authorized change that follows a written procedure, so it needs no fresh approval. An emergency change (more on it below) is made immediately to resolve a serious incident or apply a security patch. A normal change is any change that is neither, and it goes through the full assessment and approval process.
 
 Risky normal changes usually go to a change advisory board (CAB), a group that reviews and approves proposed changes. NIST SP 800-53 Rev. 5 names such boards in control CM-3 (Configuration Change Control), and CM-4 (Impact Analyses) asks for the security impact of a change to be analyzed before it's made.
 
@@ -358,7 +358,11 @@ exit 1
 
 Both problems are caught on the first run after they happen, and the job exits with status 1 so the scheduler can raise an alert. The `diff` of the two evidence files is the audit trail. `1,3c1,3` means lines 1 to 3 of the first file were changed (`c`) into lines 1 to 3 of the second. Lines starting with `<` come from the first file and lines starting with `>` from the second; the line both files share, the access check, isn't shown. So on November 5 both controls held, and by November 7 both had failed. The drift check doesn't know *what* changed, only that something did; `diff` between the approved file and the live one tells you the rest. And the backup check is the detective control that [Backups, RTO and RPO](13-05_backups.md) (Lesson 13.5)'s catalog example was missing: a nightly job that stopped working is now a morning alert, not a surprise during a ransomware recovery.
 
-Three honest limits. The checks are only as good as the state they read: a real job must collect the live firewall ruleset itself, not trust a copy. It can't simply hash `nft list ruleset` against the approved file, though. The listing includes counter values that change with every packet, and nft prints rules in its own layout rather than your file's. A real job lists with `nft -s list ruleset` (`-s` leaves out stateful information such as counters) and compares that with the approved policy loaded and listed the same way, for example in a test namespace. And the evidence files sit on the same machine as the script; for real assurance they'd go to the separate, hash-chained log store from [Third-party integrations](13-03_third-party-integrations.md) (Lesson 13.3), so nobody can rewrite history after a failed check. Third, the script can rewrite its own evidence: run it twice with the same date and `: > "$file"` empties that day's file before writing it again, while `index.txt` gains a second line. A real job writes a new file for every run and never rewrites an old one.
+This job has three limits:
+
+- **Stale state.** The checks are only as good as the state they read: a real job must collect the live firewall ruleset itself, not trust a copy. It can't simply hash `nft list ruleset` against the approved file, though. The listing includes counter values that change with every packet, and nft prints rules in its own layout rather than your file's. A real job lists with `nft -s list ruleset` (`-s` leaves out stateful information such as counters) and compares that with the approved policy loaded and listed the same way, for example in a test namespace.
+- **Evidence on the same host.** The evidence files sit on the same machine as the script; for real assurance they'd go to the separate, hash-chained log store from [Third-party integrations](13-03_third-party-integrations.md) (Lesson 13.3), so nobody can rewrite history after a failed check.
+- **Rewritable evidence.** The script can rewrite its own evidence: run it twice with the same date and `: > "$file"` empties that day's file before writing it again, while `index.txt` gains a second line. A real job writes a new file for every run and never rewrites an old one.
 
 A check that can't run must report FAIL, never PASS. The script refuses to start without `jq`, and treats a backup time or an access list it can't read as a failure. Test that by feeding it state it can't read:
 
@@ -381,7 +385,7 @@ evidence: evidence-test/2026-11-07.txt (3 failed)
 exit 1
 ```
 
-All three checks fail and the job exits with status 1. A first version of this script, without those tests, printed `PASS  no standing privileged access` for the same files, because a failed `jq` left an empty list that looked like a good one. On a machine without `jq` it passed the backup check too, with `last good backup is -18 h old`.
+All three checks fail and the job exits with status 1. Without those tests, the script would print `PASS  no standing privileged access` for the same files, because a failed `jq` leaves an empty list that looks like a good one. On a machine without `jq` it would pass the backup check too, with `last good backup is -18 h old`.
 
 ### Check your understanding
 
@@ -403,7 +407,7 @@ All three checks fail and the job exits with status 1. A first version of this s
 
 ## Try it
 
-This exercise takes about 40 minutes. Stand in `~/m13lab/change-control` for every part. You need the files from all four worked examples: `portal-config`, `review.sh`, `requests.jsonl`, `validate.sh`, `approved.sha256`, and the `state` and `evidence` folders as the November 7 run left them. If any are missing, run the worked-example blocks again in order; the first one rebuilds `portal-config` from scratch. Do the parts in order: Part 4 needs the drift that Part 5 removes.
+This exercise takes about 40 minutes. Work in `~/m13lab/change-control` for every part. You need the files from all four worked examples: `portal-config`, `review.sh`, `requests.jsonl`, `validate.sh`, `approved.sha256`, and the `state` and `evidence` folders as the November 7 run left them. If any are missing, run the worked-example blocks again in order; the first one rebuilds `portal-config` from scratch. Do the parts in order: Part 4 needs the drift that Part 5 removes.
 
 **Part 1: Fix only the paperwork**
 

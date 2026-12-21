@@ -40,7 +40,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why isn't a failed ping proof a server is down?",
+        "prompt": "Why doesn't a failed ping prove that a server is down?",
         "options": [
           "Ping only works on Wi-Fi",
           "Ping needs admin rights",
@@ -79,7 +79,7 @@
         "options": [
           "The PC's IP address",
           "All mapped drives",
-          "Cached answers incl. failures",
+          "Cached DNS answers, with failures",
           "The DHCP lease"
         ],
         "answer": 2,
@@ -101,8 +101,8 @@
         "type": "choice",
         "prompt": "Ping and DNS work, but TcpTestSucceeded is False on port 443. Who gets it?",
         "options": [
-          "Level 1, flush DNS",
-          "The user, try later",
+          "Level 1, to flush DNS",
+          "The user, to try later",
           "Level 2, with the result",
           "Security, as S1"
         ],

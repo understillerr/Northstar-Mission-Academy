@@ -203,7 +203,7 @@
         "The type byte with the length",
         "The payload with a checksum",
         "The reply size with the input size",
-        "The declared length with the bytes that came"
+        "The declared length with the bytes that arrived"
       ],
       "answer": 3,
       "explanation": "Heartbleed's fix and the NSR fix both compare the declared length with the record that arrived.",

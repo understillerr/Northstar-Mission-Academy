@@ -43,7 +43,7 @@ Version 1 of the portal's file service was written for convenience. Uploads keep
 
 An **Unrestricted file upload** is a flaw where an application accepts an uploaded file without enforcing what it may be called, what type it may be, where it's stored or how it's served, so the upload can overwrite files, become active content or run on the server. The dangerous decisions are the user's filename, the user's claimed type, and how the file is served back. If the server serves an uploaded `.html` file as `text/html` from the portal's own origin, it's stored XSS with extra steps. If uploads land in a folder the web server executes, such as one that runs `.php` or `.aspx` files, an upload is a web shell: a script the attacker then runs through the browser to control the server.
 
-The OWASP File Upload Cheat Sheet's core rules: allow only the extensions the business needs, don't trust the `Content-Type` header, give stored files names the application generates, store them outside the web root (the folder a web server serves files from directly), limit size, and only let authorized users upload.
+The OWASP File Upload Cheat Sheet sets these core rules: allow only the extensions the business needs, don't trust the `Content-Type` header, give stored files names the application generates, store them outside the web root (the folder a web server serves files from directly), limit size, and only let authorized users upload.
 
 ### Worked example: upload as found
 
@@ -424,7 +424,7 @@ The fix is to never deserialize untrusted data with a format that can build arbi
 
 ## Try it
 
-This exercise takes about 35 minutes. Stand in `~/m21lab/files` for every part. Parts 2, 3 and 5 use `files_app.py`, `lab.sh`, `config/settings.ini` and `notes.html`, and Part 4 uses `marker.pickle`, all made by the worked examples. If `ls` doesn't show them, rerun the worked example blocks in order: the first upload block makes the first four, and the harmless-pickle block makes `marker.pickle`. Every part is safe to run twice.
+This exercise takes about 35 minutes. Work in `~/m21lab/files` for every part. Parts 2, 3 and 5 use `files_app.py`, `lab.sh`, `config/settings.ini` and `notes.html`, and Part 4 uses `marker.pickle`, all made by the worked examples. If `ls` doesn't show them, rerun the worked example blocks in order: the first upload block makes the first four, and the harmless-pickle block makes `marker.pickle`. Every part is safe to run twice.
 
 Two problems can hit any part. A Python traceback that mentions `Address already in use` means an earlier copy of the app still holds the port, and your requests went to that copy, which may be the other version: run `pkill -f files_app.py` (it stops every process whose command line contains `files_app.py`) and run the part again. An empty answer from curl means the request failed quietly: run the same curl line without `-s` to see curl's error. A proxy set in your environment doesn't matter here, because every curl line uses `--noproxy '*'`.
 

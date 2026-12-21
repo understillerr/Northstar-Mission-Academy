@@ -21,7 +21,7 @@ This lesson builds on these:
 ## What you'll be able to do
 
 - Read a trust's direction and transitivity and work out which users can be granted access where.
-- Explain what SID history is for, how SID filtering stops it being abused across a trust, and why a child domain's administrators can take over the forest root.
+- Explain what SID history is for, how SID filtering stops it from being abused across a trust, and why a child domain's administrators can take over the forest root.
 - Explain multi-master replication, USNs and how a conflict is resolved.
 - Describe how an enterprise CA, certificate templates and enrollment work, and which certificates can authenticate.
 - Identify the ESC1 template condition and the fix, and explain what strong certificate mapping changed.
@@ -321,7 +321,7 @@ S-1-5-21-3727506159-2982025340-189311357-519
 objects with sIDHistory: 0
 ```
 
-One domain, no trusts, no SID history anywhere, and an Enterprise Admins SID that is the domain's SID with 519 on the end. On a domain with trusts, the `Get-ADTrust` line prints one row per trust; a Microsoft blog on checking SID filtering (archived on Microsoft Learn, December 2015) reads two columns: `SIDFilteringForestAware` true on a forest trust, or `SIDFilteringQuarantined` false on an external trust, means SID filtering is disabled on that trust. Any `objects with sIDHistory` above 0 is a migration leftover to clean up or an injection to investigate.
+One domain, no trusts, no SID history anywhere, and an Enterprise Admins SID that is the domain's SID with 519 on the end. On a domain with trusts, the `Get-ADTrust` line prints one row per trust; a Microsoft blog on checking SID filtering (archived on Microsoft Learn, December 2015) explains how to read two columns: `SIDFilteringForestAware` true on a forest trust, or `SIDFilteringQuarantined` false on an external trust, means SID filtering is disabled on that trust. Any `objects with sIDHistory` above 0 is a migration leftover to clean up or an injection to investigate.
 
 ### Check your understanding
 
@@ -385,7 +385,7 @@ What the options do: `req -x509` makes a self-signed certificate straight away i
 
 The two `-----` lines are openssl's key-generation progress. The request is from `CN = jlee` but asks for the UPN `administrator@ad.lab.test`. Nothing stops a requester from asking; the question is what the CA does with it. (The keys themselves are new random keys every time you run this, which is why the commands print only names, never key material.)
 
-`supply-in-request.ext` models an ESC1 template that copies the requested name, by writing that same name in by hand: `openssl x509 -req` ignores the extensions inside a request unless you tell it to copy them (Try it part 8 does); `from-directory.ext` models a safe template that writes the requester's own UPN from the directory. Both add the client-authentication EKU. `printf` writes its text with each `\n` turned into a line break, and `>` saves it to the file. In `openssl x509 -req`, `-CA` and `-CAkey` give the CA certificate and key to sign with, `-CAcreateserial` creates the file `ca.srl`, which holds the next serial number, if it doesn't exist yet, and `-extfile` names the file of extensions to put in the certificate. In the check, `-ext extendedKeyUsage,subjectAltName` prints just those two extensions, and `openssl verify -CAfile ca.crt` checks each certificate's signature against the CA:
+`supply-in-request.ext` models an ESC1 template that copies the requested name. It writes that name in by hand, because `openssl x509 -req` ignores the extensions inside a request unless you tell it to copy them (Try it Part 8 does). `from-directory.ext` models a safe template that writes the requester's own UPN from the directory. Both add the client-authentication EKU. `printf` writes its text with each `\n` turned into a line break, and `>` saves it to the file. In `openssl x509 -req`, `-CA` and `-CAkey` give the CA certificate and key to sign with, `-CAcreateserial` creates the file `ca.srl`, which holds the next serial number, if it doesn't exist yet, and `-extfile` names the file of extensions to put in the certificate. In the check, `-ext extendedKeyUsage,subjectAltName` prints just those two extensions, and `openssl verify -CAfile ca.crt` checks each certificate's signature against the CA:
 
 **Linux**
 

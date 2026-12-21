@@ -141,7 +141,7 @@ strings -a -t d -e l portal01-mem.bin | grep -E '203\.0\.113\.|PortalSync'
 1838984 C:\ProgramData\PortalSync\updater.exe
 ```
 
-The ASCII search finds an HTTP request header naming `203.0.113.77`, at offset 2849321 rather than 2849296 (`0x2b7a10`), where the builder put the request: the first line, `POST /api/sync HTTP/1.1`, takes 25 bytes with its two-byte line ending, strings ends a string at a line break, and the grep matched only the Host line. The UTF-16 search finds a PowerShell command line running `sync.ps1` from `C:\ProgramData\PortalSync` and the path to `updater.exe`. Search only one encoding and you miss half of it: an analyst who ran plain `strings` would have found the address and concluded there was nothing about PortalSync in memory.
+The ASCII search finds an HTTP request header naming `203.0.113.77`, at offset 2849321 rather than 2849296 (`0x2b7a10`), where the builder put the request. The first line, `POST /api/sync HTTP/1.1`, takes 25 bytes with its two-byte line ending; `strings` ends a string at each line break, and `grep` kept only the Host line. The UTF-16 search finds a PowerShell command line running `sync.ps1` from `C:\ProgramData\PortalSync` and the path to `updater.exe`. Search only one encoding and you miss half of it: an analyst who ran plain `strings` would have found the address and concluded there was nothing about PortalSync in memory.
 
 But look at what the output doesn't say. Which process held the HTTP request? Was the PowerShell command line from a process still running, one that had exited, or an old copy in freed memory? Is offset 2849321 in `updater.exe`'s memory, the kernel's or nobody's? A strings search can't say, because a memory image is a dump of physical memory, and physical pages belong to whichever process the kernel gave them to, in no particular order. It's a quick way to find leads. Attributing them takes the structure-aware analysis that Volatility does.
 
@@ -283,7 +283,7 @@ NtMinorVersion       0
 
 `Elf64Layer` is Volatility reading the VirtualBox file, `26100` is the Windows build (Windows 11 version 24H2, which still calls itself version 10.0 internally), and `SystemTime` is the guest's clock at capture. It matches the second the host started the dump, 18:13:45 UTC. The first run took 85 seconds, most of it downloading and converting Microsoft's symbols for this exact kernel; later plugins took 46 to 103 seconds each.
 
-`windows.pslist` listed 104 processes. Nine of them, with five of its eleven columns and the fractions of a second left out:
+`windows.pslist` listed 104 processes. Nine of them follow; five of its eleven columns and the fractions of a second are left out:
 
 ```text
   PID  PPID  ImageFileName   Threads  CreateTime (UTC)        ExitTime

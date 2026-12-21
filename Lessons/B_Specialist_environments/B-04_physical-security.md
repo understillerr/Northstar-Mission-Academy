@@ -43,7 +43,7 @@ In May 2027 Northstar takes over Northstar Cold Store (FAKE), a sample-storage s
 
 The Cold Store keeps FAKE research samples at -80 C in three freezers (F1 to F3) in a cold hall behind door D2. Door D3 is the loading dock. Kofi Okafor (`kokafor`) runs the site for Polar Facilities. Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) to review two things before Northstar signs the handover: who actually goes into the cold hall, and what happens to the samples when the power fails.
 
-Both questions leave data: badge grants and denials, door openings, an overhead people counter (a sensor above the door that counts the people who walk through), and readings from the UPS, the generator and the freezers. Physical controls only help if somebody reads it.
+Both questions leave data: badge grants and denials, door openings, an overhead people counter (a sensor above the door that counts the people who walk through), and readings from the UPS, the generator and the freezers. Physical controls only help if somebody reads that data.
 
 ### Tailgating and what the logs show
 
@@ -493,7 +493,7 @@ Five single points of failure, each with an owner. carrier-a is the one Polar Fa
 
 ### Worked example: a diversified design
 
-v2 changes four things: the cellular router moves to carrier B, it moves onto the UPS, a battery-backed autodialer in the freezer panel (a device that phones on-call with a recorded message when the alarm trips) calls on-call over carrier B as a second channel, and a second on-call person is added. Then both designs face a FAKE repeat of February 22: carrier A down for 12 hours.
+v2 changes four things: the cellular router moves to carrier B, it moves onto the UPS, a battery-backed autodialer in the freezer panel (a device that phones a person with a recorded message when the alarm trips) calls the on-call person over carrier B as a second channel, and a second on-call person is added. Then both designs face a FAKE repeat of February 22: carrier A down for 12 hours.
 
 **Linux**
 
@@ -686,7 +686,7 @@ v3 (Polar Facilities proposal, FAKE), failed carrier-a: target DOWN; also down: 
 
 Expected: the output above. Look at the SPOF count, the two `alternatives` lines that name carrier-a, and the last line.
 
-If it differs: if the first line says `dot` was not found, Graphviz is not installed; the lines under it still hold, and the install fence in Before you start adds the drawing. If `deps-v2-FAKE.json` is missing, rerun the "diversified design" block first. Rerunning this block is safe: it rebuilds v3 from v2 each time.
+If it differs: if the first line says `dot` was not found, Graphviz is not installed; the lines under it still hold, and the install command in Before you start adds the drawing. If `deps-v2-FAKE.json` is missing, rerun the "diversified design" block first. Rerunning this block is safe: it rebuilds v3 from v2 each time.
 
 **Part 4: write it up**
 
@@ -707,7 +707,7 @@ If it differs: if your finding states as fact who walked in behind Kofi, reread 
 - An access control vestibule stops tailgating at the door it is on; other doors, such as a loading dock, need held-door alarms and camera review.
 - Environmental controls keep conditions within limits and alarm on drift; an alarm is only useful if it reaches a person in time.
 - A UPS carries the control load until the generator starts; check its runtime at real load against the measured generator start, and keep alarm equipment on it.
-- Carrier diversity means backup telecoms that share no carrier, network, route or power with the primary; NIST CP-8(2) and CP-8(3) ask for exactly that.
+- Carrier diversity means backup telecom links that share no carrier, network, route or power with the primary; NIST CP-8(2) and CP-8(3) ask for exactly that.
 - A dependency graph with every failable node and an owner finds single points of failure that contracts and diagrams hide, including people and vendors.
 - Single-failure checks are the minimum; test common-cause pairs and redo the graph after every change.
 
