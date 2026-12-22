@@ -122,7 +122,7 @@
         "options": [
           "The default route points at vpn0 for every public address",
           "The kernel sends partner addresses into any tunnel it finds",
-          "The kernel chose vpn0 because",
+          "The kernel chose vpn0 because 198.51.100.25 is a private address",
           "A more specific route, 198.51.100.0/24, sends it into the tunnel"
         ],
         "answer": 3,

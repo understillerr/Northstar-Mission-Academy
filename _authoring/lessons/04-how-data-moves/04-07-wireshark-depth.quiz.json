@@ -12,7 +12,7 @@
      "-t e, seconds since January 1, 1970"
     ],
     "answer": 1,
-    "explanation": "The command `dd` measures from the previous packet that passed the filter; d would measure from whatever unrelated packet came just before."
+    "explanation": "The format `dd` measures from the previous packet that passed the filter; `d` would measure from whatever unrelated packet came just before."
    },
    {
     "type": "choice",

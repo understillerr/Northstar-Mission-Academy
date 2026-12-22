@@ -470,7 +470,7 @@ If it differs: compare your list with SP 800-115's advice and the cautions from 
 2. **Because the records only prove training for the people listed in them.** The auditor first establishes who the rule applies to (the appropriate personnel), then checks each of them has a record; anyone on the roster without one is a gap the records alone would never show.
 3. Many answers work. Situational awareness: **noticing someone following you through a badge door, or a stranger reading your screen**. Operational security: **not posting travel plans, org charts or screenshots of internal tools**.
 4. The gateway check is **functional testing**: it checks a technical control does what it's designed to do. The call is **behavioral testing**: it checks whether help desk staff follow the verification procedure.
-5. **Because with four people, a rate points at individuals.** The manager gets the department included in the organization-wide figure, and an explanation of why.
+5. **Because with three people, a rate points at individuals.** The manager gets the department included in the organization-wide figure, and an explanation of why.
 6. **Because reporting is the behavior the program wants.** A reported click can be contained quickly; a score that only counted clicks would teach people to hide them.
 
 **Try it answers.**

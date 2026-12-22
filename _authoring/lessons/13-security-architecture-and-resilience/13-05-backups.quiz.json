@@ -327,7 +327,7 @@
           "The old level 0 data, with no error"
         ],
         "answer": 3,
-        "explanation": "The file `notes.txt` removed, report.txt back, the older 35-byte samples.csv."
+        "explanation": "`notes.txt` is gone, `report.txt` is back, and `samples.csv` is the older 35-byte version."
       },
       {
         "type": "fill",

@@ -303,7 +303,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which the lesson \"Certificates and PKI\" file covers backup.lab.test?",
+        "prompt": "Which file from the lesson \"Certificates and PKI\" covers backup.lab.test?",
         "options": [
           "portal.crt",
           "files.crt",

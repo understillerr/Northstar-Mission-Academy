@@ -328,7 +328,7 @@
           "tail -2 cut off the import line"
         ],
         "answer": 1,
-        "explanation": "Run `cd` there, then rerun."
+        "explanation": "Use `cd` to go there, then rerun."
       }
     ],
     "Part 6: Read the Windows side": [

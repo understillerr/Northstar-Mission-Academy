@@ -134,10 +134,10 @@
         "type": "choice",
         "prompt": "In the course's run, what changed when oscap ran with only the standard Linux folders on its PATH?",
         "options": [
-          "\"pass 131 fail 25: nothing changed from the worked scan",
-          "\"pass 135 fail 21: the root rule passed as well",
+          "pass 131 fail 25: nothing changed from the worked scan",
+          "pass 135 fail 21: the root rule passed as well",
           "The oscap exit code 0: every rule passed this time",
-          "\"pass 134 fail 22: pass up by three, fail down by three"
+          "pass 134 fail 22: pass up by three, fail down by three"
         ],
         "answer": 3,
         "explanation": "The three PATH rules failed only because of the scanner's own PATH."

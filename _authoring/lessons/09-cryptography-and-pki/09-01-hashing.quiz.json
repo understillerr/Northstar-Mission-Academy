@@ -114,7 +114,7 @@
       },
       {
         "type": "choice",
-        "prompt": "The command `ls` or cp says a file doesn't exist. What do you do?",
+        "prompt": "The command `ls` or `cp` says a file doesn't exist. What do you do?",
         "options": [
           "Run the lesson's first block and its bits.py and tag.py blocks, then repeat",
           "Install the missing scripts from Ubuntu's package archive with apt",

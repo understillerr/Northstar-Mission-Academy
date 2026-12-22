@@ -132,7 +132,7 @@
      "xz packed it inside a new tar file"
     ],
     "answer": 2,
-    "explanation": "The command `xz` and gzip replace a file with a compressed copy by default; xz -d brings it back."
+    "explanation": "The commands `xz` and `gzip` replace a file with a compressed copy by default; xz -d brings it back."
    },
    {
     "type": "fill",

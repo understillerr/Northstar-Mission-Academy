@@ -50,7 +50,7 @@
         "DHCP logs are kept for only one hour"
       ],
       "answer": 2,
-      "explanation": "The host `ws21` until 10:31, ws09 afterward.",
+      "explanation": "It belonged to `ws21` until 10:31 and to `ws09` afterward.",
       "lesson": "incident-scoping"
     },
     {

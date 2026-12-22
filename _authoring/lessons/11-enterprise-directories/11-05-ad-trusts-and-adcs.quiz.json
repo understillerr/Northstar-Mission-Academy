@@ -66,7 +66,7 @@
     "AD CS and certificates": [
       {
         "type": "choice",
-        "prompt": "The file `bad.crt` and good.crt both verify against the CA. Why isn't a valid signature enough to trust the UPN in a certificate?",
+        "prompt": "The files `bad.crt` and `good.crt` both verify against the CA. Why isn't a valid signature enough to trust the UPN in a certificate?",
         "options": [
           "The UPN is outside the signed part of the certificate",
           "Signatures from an enterprise CA expire after one day",

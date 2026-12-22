@@ -415,7 +415,7 @@ Work from the recorded evidence instead. C.17 needs no VM, so it has no recorded
 
 1. **Evidence:** use the lesson's worked-example outputs and its Try it data files. They're in `~/mClab`, in the folder for your pair: `tasks` (C.1), `recovery` (C.2), `lsass` (C.3), `roast` (C.4), `exfil` (C.5), `beacon` (C.6), `lateral` (C.7), `replay` (C.8), `fallback` (C.9), `tiers` (C.10), `aclpaths` (C.11), `replkey` (C.12), `esc1` (C.13), `gpomsa` (C.14), `delegation` (C.15) or `lsa` (C.16).
 2. **Files:** write `report.md` and `evidence.csv` from them, with `recorded` in every row's `run` column. The checker then stops asking for screenshots and for C.1's policy file.
-3. **Label:** put the words "recorded run" and the lesson's run date in the report: November 26, 2026 for C.1 to C.7, November 27 for C.8, December 7 for C.9 to C.13, or December 10 for C.14 to C.16.
+3. **Label:** put the words "recorded run" and the lesson's run date in the report: November 26, 2026 for C.1 to C.7, November 27 for C.8, December 7 for C.9 to C.12, December 8 for C.13, or December 10 for C.14 to C.16.
 4. **Task 4:** show the lesson's detection and its output on the data files. For most pairs that is its `jq` filter. These use something else:
     - C.3 Part 1, C.5, C.6, C.7 and C.8: the lesson's Python script.
     - C.9: Part 1's `awk` lines.

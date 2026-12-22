@@ -408,7 +408,7 @@
         "type": "choice",
         "prompt": "(a) Pass it on for investigation, or close it?",
         "options": [
-          "Pass it on: export then upload of arctic.zip is the the lesson \"Insiders and third parties\" pattern",
+          "Pass it on: export then upload fits the lesson \"Insiders and third parties\"",
           "Close it: uploads to share.example are routine",
           "Close it: a /24 address can't identify a host",
           "Pass it on only if Sysmon shows a malicious process"
@@ -455,7 +455,7 @@
           "3",
           "three"
         ],
-        "explanation": "The file `payload.exe`, cmd.exe and the registry event."
+        "explanation": "The matches are `payload.exe`, `cmd.exe` and the registry event."
       },
       {
         "type": "choice",

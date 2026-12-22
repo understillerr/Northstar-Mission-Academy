@@ -290,7 +290,7 @@
           "6",
           "six"
         ],
-        "explanation": "The file `msg-01.eml` to msg-06.eml, October 20 to November 4."
+        "explanation": "It writes `msg-01.eml` to `msg-06.eml`, dated October 20 to November 4."
       },
       {
         "type": "fill",

@@ -60,7 +60,7 @@
      "Whether journald is running now"
     ],
     "answer": 2,
-    "explanation": "The command `journald` deletes old files itself when it reaches its size limits or its default of 100 files. A vacuum someone ran with sudo shows in auth.log."
+    "explanation": "The service `journald` deletes old files itself when it reaches its size limits or its default of 100 files. A vacuum someone ran with sudo shows in auth.log."
    },
    {
     "type": "fill",
@@ -70,7 +70,7 @@
      "--vacuum-files=",
      "journalctl --vacuum-files"
     ],
-    "explanation": "The option `--vacuum-time=` and --vacuum-size= delete by age and by total size; --vacuum-files= by count. Practice on copies with --directory."
+    "explanation": "The options `--vacuum-time=` and `--vacuum-size=` delete by age and by total size; --vacuum-files= by count. Practice on copies with --directory."
    }
   ],
   "Auditing with auditd": [

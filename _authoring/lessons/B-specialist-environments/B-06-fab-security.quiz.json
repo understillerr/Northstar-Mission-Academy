@@ -146,7 +146,7 @@
           "3",
           "three"
         ],
-        "explanation": "The host `ews-1`, ews-2 and the vendor laptop."
+        "explanation": "The writes came from `ews-1`, `ews-2` and the vendor laptop."
       },
       {
         "type": "choice",

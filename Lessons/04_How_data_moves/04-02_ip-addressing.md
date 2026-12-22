@@ -127,7 +127,7 @@ A **unique local address** (fc00::/7) is meant for use inside an organization or
 
 A **multicast address** names a group of receivers rather than one host. In IPv6, part of the address sets the multicast scope: `ff02::` addresses are link-scope (one link only) and `ff0e::` are global, per RFC 4291.
 
-Anything outside all of IANA's special-purpose ranges is a **global address**: publicly routable, assigned through the internet registries, and reachable from anywhere unless something like a firewall stops it. The table shows the common special ranges; the registries list more, such as 198.18.0.0/15 for benchmarking and 240.0.0.0/4, reserved. The table shows the common special ranges; the registries list more, such as 198.18.0.0/15 for benchmarking and 240.0.0.0/4, reserved.
+Anything outside all of IANA's special-purpose ranges is a **global address**: publicly routable, assigned through the internet registries, and reachable from anywhere unless something like a firewall stops it. The table shows the common special ranges; the registries list more, such as 198.18.0.0/15 for benchmarking and 240.0.0.0/4, reserved.
 
 ### Why scope matters to defenders
 

@@ -199,7 +199,7 @@
      "/var/log",
      "var/log"
     ],
-    "explanation": "The file `/var/log` holds the log files, the first place to look for evidence."
+    "explanation": "The folder `/var/log` holds the log files, the first place to look for evidence."
    },
    {
     "type": "self",

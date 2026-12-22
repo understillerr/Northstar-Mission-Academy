@@ -234,7 +234,7 @@
   },
   {
    "type": "choice",
-   "prompt": "The command `auditd` stopped, but no DAEMON_END record was written. What most likely happened?",
+   "prompt": "The service `auditd` stopped, but no DAEMON_END record was written. What most likely happened?",
    "options": [
     "It was stopped with systemctl",
     "Auditing was locked with -e 2",

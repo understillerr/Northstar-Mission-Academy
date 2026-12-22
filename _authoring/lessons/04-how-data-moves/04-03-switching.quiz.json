@@ -134,7 +134,7 @@
      "5",
      "five"
     ],
-    "explanation": "The file `try-fdb.txt`, try-it.sh, try-monitor.txt, try-rtr.pcap and try-ws.pcap. The block itself printed nothing, because every output went into a file or /dev/null."
+    "explanation": "The files are `try-fdb.txt`, `try-it.sh`, `try-monitor.txt`, `try-rtr.pcap` and `try-ws.pcap`. The block itself printed nothing, because every output went into a file or /dev/null."
    }
   ],
   "Part 2: Classify the frames": [

@@ -370,7 +370,7 @@
     "Part 5: Tell a backup from a split upload": [
       {
         "type": "choice",
-        "prompt": "The host `bk01` to 203.0.113.80:443 tops the first report. Is it a problem?",
+        "prompt": "Traffic from `bk01` to 203.0.113.80:443 tops the first report. Is it a problem?",
         "options": [
           "Yes: anything over 1 GB is exfiltration",
           "Yes: backups should never leave the network",
