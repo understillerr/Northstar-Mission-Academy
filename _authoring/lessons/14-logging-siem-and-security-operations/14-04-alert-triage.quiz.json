@@ -36,7 +36,7 @@
           "A narrow, documented exception for the backup account at its scheduled time"
         ],
         "answer": 3,
-        "explanation": "Tied to the backup's change or system record, not disabling the rule."
+        "explanation": "The exception is tied to the backup's change or system record, and the rule stays on for everything else."
       },
       {
         "type": "choice",
@@ -174,7 +174,7 @@
         "options": [
           "They were acknowledged, so their times come from acked, not $now",
           "Their targets were extended at 13:00",
-          "jq caches their results from the first run",
+          "Their results are cached from the first run",
           "They're closed, so they aren't measured"
         ],
         "answer": 0,
@@ -189,7 +189,7 @@
           "6",
           "six"
         ],
-        "explanation": "15,246 seconds in all."
+        "explanation": "Six alerts have an acknowledgment time. A-302 has none."
       },
       {
         "type": "fill",
@@ -248,7 +248,7 @@
           "Raise A-310's severity to match A-305"
         ],
         "answer": 0,
-        "explanation": "Not in the rule."
+        "explanation": "The same event arrives twice through the pipeline, so the fix belongs there and not in the rule."
       },
       {
         "type": "choice",

@@ -36,7 +36,7 @@
           "A broken query fixed, with a written root cause"
         ],
         "answer": 3,
-        "explanation": "Explain, perform, debug and document each need their own evidence."
+        "explanation": "Debug evidence shows you can find and fix what went wrong: a fixed query plus its root cause."
       }
     ],
     "Evidence-based rubrics": [
@@ -265,7 +265,7 @@
           "Four hours spent on the baseline exceptions file, logged with their dates",
           "Sam finishing an online course on documenting Linux hardening work",
           "Sam saying the exceptions file is now good and complete in the notes",
-          "peer-FAKE and mentor-FAKE, scoring separately, each give document 2 or higher"
+          "Both reviewers, scoring separately, each give document 2 or higher"
         ],
         "answer": 3,
         "explanation": "Only evidence a reviewer scored closes it."

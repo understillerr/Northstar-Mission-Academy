@@ -274,7 +274,7 @@ table inet zones {
 }
 ```
 
-You met tables, base chains, policies and counters in [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1). Here's how this file uses them.
+You met tables, base chains, policies and counters in [Firewalls](../06_Network_defenses/06-01_firewalls.md) (Lesson 6.1). Here's how `zones.nft` uses them.
 
 - `table inet zones` makes a table in the `inet` family, which handles IPv4 and IPv6 together.
 - `type filter hook forward priority filter` makes the chain a base chain on the forward hook: it sees packets the router passes from one link to another, not packets addressed to the router itself.

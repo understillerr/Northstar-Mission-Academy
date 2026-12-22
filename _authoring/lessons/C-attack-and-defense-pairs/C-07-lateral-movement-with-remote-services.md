@@ -72,7 +72,7 @@ Windows shares every drive with administrators automatically. ATT&CK's descripti
 
 WinRM is the second door. ATT&CK's T1021.006 describes it as both a Windows service and a protocol that lets a user interact with a remote system, for example run an executable or modify services. PowerShell's `Invoke-Command -ComputerName` uses it. Microsoft's `Enable-PSRemoting` page says PowerShell remoting is enabled by default on Windows Server, and that on servers the firewall rules allow remote access on private and domain networks and, on public networks, only from computers in the same local subnet.
 
-A fresh Windows Server 2025 member server in the lab showed exactly that split. Before anything was configured, with the server joined to the domain:
+A fresh Windows Server 2025 member server in the lab showed exactly that split in its firewall rules. Before anything was configured, with the server joined to the domain:
 
 ```text
 Name                           Enabled         Profile Action

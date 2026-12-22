@@ -464,7 +464,7 @@ Purpose: connect the model to what you'd read on a real domain controller, and c
 
 Do: for each of the four lines `detect.py` printed in the worked example, write down (a) the event ID and the real field names you'd read (see "How detect.py works" above), (b) the value that gives the attack away, and (c) one configuration change that would have prevented it. Then answer two questions. If Northstar had turned on the *Audit Directory Service Access* policy but put no auditing entry on the domain object, which of the four lines would vanish, and what would that silence mean? And which account in the sample should the PowerShell query in "AS-REP roasting" have listed before the fix?
 
-Expected: a four-row table that matches the answer, and two short answers.
+Expected: four short entries (event, fields, the value that gives it away, prevention) that match the answer, and two short answers.
 
 If it differs: compare with the answer, and look up any field you're unsure of in the Microsoft event pages under "Sources and further reading".
 

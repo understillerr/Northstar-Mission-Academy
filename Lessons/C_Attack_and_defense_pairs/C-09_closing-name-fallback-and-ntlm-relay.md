@@ -502,7 +502,7 @@ This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn a capture summary into a list of machines a policy missed.
 
-Do: the lines below are `fallback.ps1`-style counts from four captures: the run's before and after, and two made-up captures from a larger network. Each line is capture, protocol, sender and count.
+Do: write the `fallback.ps1`-style counts below to a file and summarize them. They come from four captures: the run's before and after, and two made-up ones from a larger network. Each line is capture, protocol, sender and count. Which senders would you chase after the policy, and how?
 
 **Linux**
 
@@ -549,11 +549,13 @@ sample-before PRN-3F mDNS 4
 PRN-3F
 ```
 
+If it differs: a missing line usually means the paste lost part of the file. Rerun the whole block, which rewrites `counts.csv`.
+
 **Part 2: Signed or not?**
 
 Purpose: predict a session's signing from the two settings, then check the prediction against what the run saw.
 
-Do: write a table of client and server `RequireSecuritySignature` values, including the two the run used, and let a short script apply Microsoft's rule.
+Do: write a table of client and server `RequireSecuritySignature` values, including the two the run used, and let a short script apply Microsoft's rule. Which rows match what the run saw?
 
 **Linux**
 
@@ -580,6 +582,8 @@ client=0 server=0  NOT signed the first session: test client and Server 2025 def
 client=0 server=1  signed     the session after the fix: test client after the GPO
 client=1 server=0  signed     Windows 11 24H2 default client and Server 2025 default
 ```
+
+If it differs: check that each line of `signing.csv` has only two commas, then rerun the block.
 
 **Part 3: Run the pair yourself (optional, lab domain)**
 

@@ -47,7 +47,7 @@
      "The DHCP server's lease list, since only one host has that address"
     ],
     "answer": 0,
-    "explanation": "PAT makes every internal host share the public address; the log shows only that address and a translated port."
+    "explanation": "PAT makes every internal host share the public address; the site's log shows only that address and a translated port. The router's translation log maps that port and time back to the inside host."
    },
    {
     "type": "choice",
@@ -71,7 +71,7 @@
      "NAT keeps no record of connections, so replies can't come back in"
     ],
     "answer": 0,
-    "explanation": "Also, attacks can ride on connections the inside host starts, and IPv6 networks often have no NAT at all. Filtering is a firewall's job."
+    "explanation": "NAT rewrites addresses; it doesn't decide what is allowed. Attacks can ride on connections the inside host starts, and IPv6 networks often have no NAT at all. Filtering is a firewall's job."
    }
   ],
   "MTU and performance": [
@@ -196,7 +196,7 @@
      "The workstation's ARP table from that time"
     ],
     "answer": 0,
-    "explanation": "And the router's clock must be accurate. A real abuse report rarely comes with inside captures."
+    "explanation": "The translation log ties the port and time to one inside host, if the router's clock is accurate. A real abuse report rarely comes with inside captures."
    }
   ],
   "Part 4: size a ping for a 1,420-byte link, then hide the answer": [

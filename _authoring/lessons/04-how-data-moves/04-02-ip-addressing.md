@@ -619,7 +619,7 @@ If it differs: if Linux says it can't find `ws-lab.sh`, run `cd ~/m4lab/ip-addre
 2. **2001:db8::1.** Drop leading zeros (`0db8` to `db8`, `0001` to `1`), then replace the single long run of six zero groups with `::`.
 3. **It's an IPv4 link-local address (169.254.0.0/16).** Link-local addresses aren't forwarded beyond one link, and a host usually picks one only when it failed to get a real address. Seeing one as a source in a web server's log suggests a client on the server's own link with a broken configuration, or that the log's source field isn't what you think it is. Either way, investigate rather than assume an outside attacker.
 4. **30 usable hosts, broadcast 10.20.30.95.** A /27 leaves 5 host bits: 2^5 = 32 addresses, minus 2 = 30. The block starting at .64 runs 32 addresses to .95, so .95 is the broadcast (and .65 to .94 are usable).
-5. **No.** A /26 creates blocks of 64: .0 to .63, .64 to .127, .128 to .191, .192 to .255. 10.20.30.70 is in 10.20.30.64/26 and 10.20.30.130 is in 10.20.30.128/26. Different network portions, different subnets.
+5. **Compare the network addresses: they differ.** A /26 creates blocks of 64: .0 to .63, .64 to .127, .128 to .191, .192 to .255. 10.20.30.70 is in 10.20.30.64/26 and 10.20.30.130 is in 10.20.30.128/26. Different network portions, different subnets.
 6. **Because two addresses are reserved.** The network address (all host bits 0, .0) names the subnet, and the broadcast address (all host bits 1, .255) reaches every host. Neither can be assigned to a single host, so 256 minus 2 = 254.
 
 **Try it answers.**

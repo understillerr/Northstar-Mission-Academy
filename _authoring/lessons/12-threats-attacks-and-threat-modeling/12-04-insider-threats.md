@@ -271,7 +271,7 @@ The filter builds a list of findings per account and prints them, or `ok` if the
 
 **Looking only outward.** Perimeter controls do nothing about someone who already has a valid login. Include insiders and vendors in your threat models and your monitoring.
 
-**Comparing people to the crowd instead of to themselves.** A data scientist always downloads more than an administrator. Compare each person's activity to their own baseline first, then to peers in the same role, never to the whole organization. Behavior-analytics products do both.
+**Comparing people to the crowd instead of to themselves.** A data scientist always downloads more than an administrator. Compare each person's activity to their own baseline first, then to peers in the same role, and only last to the whole organization. Behavior-analytics products do all three.
 
 **Investigating alone.** Insider cases touch employment law, privacy and people's reputations. Follow the organization's insider-threat process with HR and legal, keep findings confidential, and preserve evidence properly.
 

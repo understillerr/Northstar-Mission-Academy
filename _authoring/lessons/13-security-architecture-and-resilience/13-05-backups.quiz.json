@@ -62,7 +62,7 @@
           "8 hours"
         ],
         "answer": 0,
-        "explanation": "3 hours 50 minutes if the last backup survives."
+        "explanation": "The backup before it is 4 hours older, and 3 h 50 min plus 4 h is 7 h 50 min."
       },
       {
         "type": "choice",
@@ -120,7 +120,7 @@
         "options": [
           "It hadn't changed since level 0",
           "It was too large for an incremental",
-          "tar skips database dumps by default",
+          "By default, tar skips database dumps",
           "It was excluded by the backup script"
         ],
         "answer": 0,
@@ -223,7 +223,7 @@
           "2026-11-04T14:00:00Z (same-host)"
         ],
         "answer": 2,
-        "explanation": "The first two lines still match the catalog example: 02:00 offline, 757 minutes."
+        "explanation": "Nothing is encrypted in that file, so the newest copy counts, even one on the same host."
       },
       {
         "type": "choice",
@@ -421,11 +421,11 @@
       },
       {
         "type": "choice",
-        "prompt": "The backup was marked protected. What stopped the attacker deleting it?",
+        "prompt": "The backup was marked protected. What stopped the attacker from deleting it?",
         "options": [
           "Nothing on the host: rm as root deleted it",
           "The protected flag: rm was refused",
-          "pvesm free asked for a second password",
+          "The pvesm free command asked for a second password",
           "Proxmox moved it to the PC automatically"
         ],
         "answer": 0,
@@ -438,7 +438,7 @@
           "pct restore",
           "pct restore 113"
         ],
-        "explanation": "The command `pct restore 113` with the file and --storage local-lvm."
+        "explanation": "The full command is pct restore 113, the backup file and --storage local-lvm."
       }
     ]
   }

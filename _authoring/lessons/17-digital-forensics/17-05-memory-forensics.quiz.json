@@ -131,7 +131,7 @@
         "type": "choice",
         "prompt": "Is wininit.exe's missing parent, 404, suspicious too?",
         "options": [
-          "Not by itself: wininit's parent exits during normal startup",
+          "Not by itself: wininit.exe's parent exits during normal startup",
           "Yes: every missing parent is a sign of hiding",
           "Yes: 404 should always appear in the scan",
           "Not if wininit.exe was started by a user"
@@ -157,7 +157,7 @@
           "Process 4412 was hidden by malware on portal01",
           "A record tagged Proc at offset 64000 for PID 4412 has no exit time",
           "The intruder unlinked updater.exe to avoid detection",
-          "updater.exe is a rootkit that hides from pslist"
+          "The process updater.exe is a rootkit that hides from pslist"
         ],
         "answer": 1,
         "explanation": "\"Hidden\" is an inference that needs corroboration."

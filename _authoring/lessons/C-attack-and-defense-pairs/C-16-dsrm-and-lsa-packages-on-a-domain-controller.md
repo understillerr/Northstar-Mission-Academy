@@ -387,7 +387,7 @@ This exercise takes about 25 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn the sweep's rows from several domain controllers into findings.
 
-Do: the `run` rows are what this run's sweep reported on DC01 before the fixes; the `sample` rows are a made-up second domain controller. The allow list is the ten package DLLs DC01 loaded at boot in this run (4622), plus `scecli`.
+Do: write the rows and the script below, then run it. The `run` rows are what this run's sweep reported on DC01 before the fixes; the `sample` rows are a made-up second domain controller. The allow list is the nine DLLs behind the ten packages DC01 loaded at boot in this run (4622), plus `scecli`.
 
 **Linux**
 

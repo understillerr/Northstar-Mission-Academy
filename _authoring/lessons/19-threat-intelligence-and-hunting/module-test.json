@@ -37,7 +37,7 @@
         "Four"
       ],
       "answer": 0,
-      "explanation": "\"Confirmed by other sources\" isn't true.",
+      "explanation": "All three repeat the same blog, so nothing independent confirms it.",
       "lesson": "threat-intelligence"
     },
     {
@@ -73,7 +73,7 @@
         "Hash matches are often false positives in practice",
         "Hashes can only be computed after an incident is over",
         "Hashes identify the attacker's tools but not the files",
-        "Any edit to the file changes it, so evading it costs almost nothing"
+        "Any edit to the file changes it, so evading it is cheap"
       ],
       "answer": 3,
       "explanation": "Precision is high, but evasion is cheap.",
@@ -115,16 +115,16 @@
         "A task created but never run"
       ],
       "answer": 3,
-      "explanation": "There's no 4698 event to find.",
+      "explanation": "Without auditing there's no event 4698 (task created), and a task that never ran leaves no process event either.",
       "lesson": "threat-hunting"
     },
     {
       "type": "choice",
       "prompt": "Why must a detection exception name both the hosts and the exact command line?",
       "options": [
-        "So the backtest runs faster",
-        "So the rule can page sooner",
-        "So ATT&CK can map it",
+        "So analysts can see who approved it",
+        "So the backend can compile the filter",
+        "So the rule fires less often per host",
         "So it stays the size of the approval"
       ],
       "answer": 3,
@@ -154,7 +154,7 @@
         "No: M1047 needs Sysmon on every host"
       ],
       "answer": 2,
-      "explanation": "4698 auditing is a detection data source.",
+      "explanation": "Auditing task creation helps you detect a new task; it doesn't remove a weak permission.",
       "lesson": "hunt-to-detection"
     },
     {

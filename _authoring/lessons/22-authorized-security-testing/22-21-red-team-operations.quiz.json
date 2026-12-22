@@ -115,7 +115,7 @@
         "options": [
           "It is not a default name",
           "Sysmon did not log it",
-          "dllhost.exe is allowlisted",
+          "The program dllhost.exe is allowlisted",
           "The rule needs event ID 18"
         ],
         "answer": 0,

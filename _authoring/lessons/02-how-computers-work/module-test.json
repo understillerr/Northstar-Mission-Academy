@@ -3,12 +3,12 @@
  "questions": [
   {
    "type": "fill",
-   "prompt": "Convert decimal 37 to hex.",
+   "prompt": "Convert decimal 58 to hex.",
    "accepted": [
-    "0x25",
-    "25"
+    "0x3a",
+    "3a"
    ],
-   "explanation": "37 is 00100101; split into 0010 and 0101 gives 2 and 5.",
+   "explanation": "58 is 00111010; split into 0011 and 1010 gives 3 and a.",
    "lesson": "data-representation"
   },
   {
@@ -44,7 +44,7 @@
     "The last result; changing it hides what a program did",
     "The CPU's speed; raising it makes exploits run faster",
     "The user's identity; changing it grants administrator",
-    "The address of the next instruction; controlling it controls the CPU"
+    "The next instruction's address; changing it redirects the CPU"
    ],
    "answer": 3,
    "explanation": "Many exploits aim to place an attacker-chosen address in the instruction pointer.",

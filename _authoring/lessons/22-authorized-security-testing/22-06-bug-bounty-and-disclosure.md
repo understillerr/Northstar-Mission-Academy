@@ -19,7 +19,7 @@ verified: 2026-12-04
 
 On November 29, 2025, Lachlan Davidson reported a flaw in React Server Components through Meta's bug bounty program. Meta's security researchers confirmed it the next day and began working with the React team. A fix existed on December 1, and the team spent the following two days working with hosting providers and open source projects to validate and roll it out. On December 3 the fixed packages went out and the flaw was published as CVE-2025-55182, an unauthenticated remote code execution scored CVSS 10.0. The React team's announcement thanks him for discovering, reporting and helping to fix it.
 
-Five days from report to public fix, for a flaw that serious, needed three things to exist before he found it: a published program telling him where to report and that he was allowed to look, a report good enough to be confirmed in a day, and an agreed point at which everyone could talk about it. This lesson is about those three things. You'll read a program's scope and rules, prove a flaw inside them, write the report, and follow it through triage, a duplicate, a retest and disclosure, all against a made-up company's program running on your own machine.
+Four days from report to public fix, for a flaw that serious, needed three things to exist before he found it: a published program telling him where to report and that he was allowed to look, a report good enough to be confirmed in a day, and an agreed point at which everyone could talk about it. This lesson is about those three things. You'll read a program's scope and rules, prove a flaw inside them, write the report, and follow it through triage, a duplicate, a retest and disclosure, all against a made-up company's program running on your own machine.
 
 ## Before you start
 

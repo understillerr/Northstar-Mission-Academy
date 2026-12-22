@@ -143,7 +143,7 @@
           "Workstations, for a WMI filter"
         ],
         "answer": 2,
-        "explanation": "No GPO is skipped for inheritance any more."
+        "explanation": "Kiosk Only is filtered to kiosk01, so ws-lab07 skips it. Inheritance is no longer blocked."
       },
       {
         "type": "choice",
@@ -344,7 +344,7 @@
           "Nothing more, since DCs ignore OU-linked GPOs"
         ],
         "answer": 0,
-        "explanation": "Linked at OU=Lab it controls ws-lab07 and kiosk01."
+        "explanation": "Every DC runs a GPO linked to that OU, so whoever can edit it controls the domain."
       }
     ],
     "Part 7: Hunt for a preference password in a sample SYSVOL": [

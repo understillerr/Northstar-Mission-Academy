@@ -102,7 +102,7 @@
           "Additional properties are not allowed"
         ],
         "answer": 0,
-        "explanation": "1 schema error(s)."
+        "explanation": "The broken copy has no specVersion, which the CycloneDX schema requires, so the script reports 1 schema error."
       },
       {
         "type": "choice",
@@ -186,7 +186,7 @@
           "any platform"
         ],
         "answer": 0,
-        "explanation": "That's the point of the part."
+        "explanation": "The tag names the Python version the wheel was built for, so another Python version gets another wheel."
       },
       {
         "type": "choice",
@@ -216,7 +216,7 @@
       },
       {
         "type": "choice",
-        "prompt": "In Part 4's run, which printed the advisory summary, why does pip-audit exit 1?",
+        "prompt": "In Part 4, pip-audit prints the advisory summary and exits 1. Why?",
         "options": [
           "Because a hash didn't match",
           "Because the lock is incomplete",
@@ -224,7 +224,7 @@
           "Because there is no internet"
         ],
         "answer": 2,
-        "explanation": "Not because of the tampering."
+        "explanation": "Any known advisory makes it exit 1. It looks packages up by name and version, so the tampering plays no part."
       },
       {
         "type": "choice",
@@ -262,7 +262,7 @@
           "A supplier, a license and a hash"
         ],
         "answer": 1,
-        "explanation": "Four components are declared to have no dependencies."
+        "explanation": "The generator writes a hash for each wheel and never fills in a supplier or license."
       },
       {
         "type": "self",

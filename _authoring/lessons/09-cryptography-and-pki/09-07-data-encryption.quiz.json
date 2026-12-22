@@ -210,13 +210,13 @@
         "type": "choice",
         "prompt": "You see command not found. What's wrong?",
         "options": [
-          "cryptsetup isn't installed",
+          "The cryptsetup tool isn't installed",
           "try.img doesn't exist yet",
           "You're not in the try folder",
           "The passphrase file is empty"
         ],
         "answer": 0,
-        "explanation": "See Before you start."
+        "explanation": "The shell can't find cryptsetup. Before you start shows how to install it."
       }
     ],
     "Part 2: Read the header": [
@@ -298,7 +298,7 @@
           "That you ran luksFormat a second time first"
         ],
         "answer": 0,
-        "explanation": "If slot 1 never appeared, luksAddKey failed."
+        "explanation": "The command luksKillSlot needs a passphrase from a slot that stays, here recovery.txt."
       }
     ],
     "Part 4: Test both passphrases": [
@@ -388,7 +388,7 @@
           "KeyProtector",
           "Key Protector"
         ],
-        "explanation": "EncryptionMethod XtsAes128 is AES-128 in XTS mode."
+        "explanation": "KeyProtector lists the protectors, such as Tpm, a TPM+PIN entry or RecoveryPassword. The other properties don't show how the key is guarded."
       },
       {
         "type": "choice",

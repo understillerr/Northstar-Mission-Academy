@@ -16,7 +16,7 @@ verified: 2026-12-03
 
 ## Why this matters
 
-OAuth's authors saw this lesson's first attack coming. RFC 6749, the OAuth 2.0 standard from 2012, warns in section 10.15 that if an authorization server lets a client register only part of its redirect address, an attacker can use an open redirector on the client's own site to build an address that passes the check and still delivers the code or token to the attacker. Thirteen years later RFC 9700, the current best practice, still had to make the fix a rule: authorization servers must compare redirect addresses as exact strings, and neither clients nor servers may expose open redirectors.
+OAuth's authors saw this lesson's first attack coming. RFC 6749, the OAuth 2.0 standard from 2012, warns in section 10.15 that if an authorization server lets a client register only part of its redirect address, an attacker can use an open redirector on the client's own site to build an address that passes the check and still delivers the code or token to the attacker. More than twelve years later RFC 9700, the current best practice, still had to make the fix a rule: authorization servers must compare redirect addresses as exact strings, and neither clients nor servers may expose open redirectors.
 
 The same RFC describes an attacker who takes over a subdomain the client trusts and so impersonates the client. OWASP's Subdomain Takeover Prevention Cheat Sheet lists sign-in flows that allow such a subdomain as a redirect target among the first things a takeover breaks, next to cookies scoped to the parent domain. [Releasing safely](lesson:safe-releases) found a DNS name with no owner pointing at a deleted service and promised Module 21 would show what that costs.
 

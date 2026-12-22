@@ -31,7 +31,7 @@
         "prompt": "How did the UDP client learn port 9002 was closed?",
         "options": [
           "Its recv timed out after a second",
-          "ss listed no socket on 9002",
+          "The ss command listed no socket on 9002",
           "An ICMP port unreachable came back",
           "The server sent a TCP reset"
         ],

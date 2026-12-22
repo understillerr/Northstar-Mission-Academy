@@ -154,7 +154,7 @@
         "They are two names for the same control"
       ],
       "answer": 2,
-      "explanation": "Both belong on the login endpoint.",
+      "explanation": "Many clients can each stay under their limit and still overload the server; shedding handles that total.",
       "lesson": "availability"
     },
     {
@@ -167,7 +167,7 @@
         "50 minutes"
       ],
       "answer": 0,
-      "explanation": "7 hours 50 minutes if that one was destroyed.",
+      "explanation": "The newest surviving backup is 3 h 50 min older than the incident, so that much data is lost.",
       "lesson": "backups"
     },
     {
@@ -213,10 +213,10 @@
       "type": "choice",
       "prompt": "Why does validate.sh compare the live policy with main?",
       "options": [
-        "main is always newer than any branch",
-        "main holds the approved, reviewed version",
+        "The main branch is always newer than any other",
+        "The main branch holds the approved, reviewed version",
         "The live policy is built from a branch",
-        "main is faster to read"
+        "The main branch is faster to read"
       ],
       "answer": 1,
       "explanation": "Comparing against an unreviewed branch would approve drift.",

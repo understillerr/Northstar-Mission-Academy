@@ -156,8 +156,8 @@
         "options": [
           "The rows were cached in the debugfs log",
           "Delete removes the name, not the data blocks",
-          "ext4 keeps a backup copy of each file",
-          "grep read an earlier copy of the image"
+          "The ext4 file system keeps a backup copy of each file",
+          "The grep command read an earlier copy of the image"
         ],
         "answer": 1,
         "explanation": "The blocks were marked free but not overwritten; overwriting all 16 MiB of the image removed them."
@@ -221,7 +221,7 @@
           "The scan found only one email",
           "Its label is still a proposal",
           "No owner is recorded for hr",
-          "hr is not in the schedule"
+          "The hr folder is not in the schedule"
         ],
         "answer": 2,
         "explanation": "Until someone owns it, nobody can confirm the label or give it a retention period."

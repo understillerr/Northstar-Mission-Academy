@@ -135,7 +135,7 @@
           "50",
           "50 times"
         ],
-        "explanation": "About 3,000 / 60, inside the 28 to 54 that CISA lists for DNS."
+        "explanation": "The factor is about 3,000 divided by 60, inside the 28 to 54 that CISA lists for DNS."
       },
       {
         "type": "choice",
@@ -296,10 +296,10 @@
         "type": "choice",
         "prompt": "Why change the vim rule?",
         "options": [
-          "vim as root can open a shell or write any file, so the rule is full root",
-          "vim can't edit nginx.conf without a plugin",
-          "vim rules always need NOPASSWD to work",
-          "vim is slower than sudoedit on large files"
+          "Running vim as root can open a shell or write any file, so the rule is full root",
+          "The editor vim can't edit nginx.conf without a plugin",
+          "Rules for vim always need NOPASSWD to work",
+          "The editor vim is slower than sudoedit on large files"
         ],
         "answer": 0,
         "explanation": "Replace it with sudoedit /etc/nginx/nginx.conf and drop NOPASSWD."
@@ -384,8 +384,8 @@
         "type": "choice",
         "prompt": "What does the 1 GB rule miss?",
         "options": [
-          "fs01's six 300 MB uploads to 198.51.100.77",
-          "bk01's nightly 2.1 GB upload to the offsite service",
+          "Six 300 MB uploads from fs01 to 198.51.100.77",
+          "The nightly 2.1 GB upload from bk01 to the offsite service",
           "10.20.30.22's small upload to the internet",
           "The SMB connection from 10.20.30.22 to fs01"
         ],
@@ -470,7 +470,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which control prevents the web shell being written (b)?",
+        "prompt": "Which control prevents the web shell from being written (b)?",
         "options": [
           "Making the web folder read-only to the application's account",
           "Giving the database account fewer rights",

@@ -148,7 +148,7 @@
           "No, it's harmless; relying on MD5 alone isn't"
         ],
         "answer": 3,
-        "explanation": "The lesson: keeping MD5 alongside SHA-256 is harmless."
+        "explanation": "SHA-256 does the work, so an extra MD5 does no harm. With MD5 alone, someone could have prepared two files that share the hash."
       }
     ],
     "Scope and privacy": [
@@ -198,7 +198,7 @@
           "Take it to legal counsel rather than acting on it"
         ],
         "answer": 3,
-        "explanation": "Incidental findings go to legal counsel."
+        "explanation": "It's outside the written scope, so counsel decides whether and how it can be used."
       }
     ]
   },
@@ -252,10 +252,10 @@
         "type": "choice",
         "prompt": "Why does work/phishing.eml still verify after touch -d?",
         "options": [
-          "touch changes only timestamps, which the hash doesn't cover",
-          "touch skips files that are listed in expected.sha256",
-          "sha256sum -c ignores files changed in the last hour",
-          "touch -d changes only the original in evidence/"
+          "The touch command changes only timestamps, which the hash doesn't cover",
+          "The touch command skips files listed in expected.sha256",
+          "The sha256sum -c check ignores files changed in the last hour",
+          "The touch -d command changes only the original in evidence/"
         ],
         "answer": 0,
         "explanation": "Access and modification times, and the change time as a side effect."
@@ -320,7 +320,7 @@
           "Out of scope, because it came after November 3"
         ],
         "answer": 0,
-        "explanation": "Four irrelevant messages, two of them personal, collected to find one."
+        "explanation": "The warning's time belongs on the timeline. The other four messages say nothing about the incident."
       }
     ],
     "Part 4: Test the tool's date bounds and search": [

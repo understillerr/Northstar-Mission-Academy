@@ -31,7 +31,7 @@
         "prompt": "What does the API do with a Deployment whose selector does not match its template's labels?",
         "options": [
           "Accepts it and creates no Pods",
-          "The API rejects it",
+          "Rejects it with an error",
           "Accepts it and fixes the labels",
           "Accepts it and warns in the log"
         ],
@@ -169,7 +169,7 @@
         "options": [
           "Her RoleBinding is in the wrong namespace",
           "Her rule grants only get, limited to research-db",
-          "list on secrets is denied by a deny rule",
+          "The list verb on secrets is denied by a deny rule",
           "Users can never list secrets in Kubernetes"
         ],
         "answer": 1,
@@ -233,10 +233,10 @@
         "type": "choice",
         "prompt": "What does the after-fix heading show?",
         "options": [
-          "jdoe-debug, because the fix did not reach it",
-          "dana-reader, because her Role grants list",
+          "The jdoe-debug binding, because the fix did not reach it",
+          "The dana-reader binding, because her Role grants list",
           "Nothing: no binding lets anyone list research secrets",
-          "portal-debug, carried over from Part 3"
+          "The portal-debug binding, carried over from Part 3"
         ],
         "answer": 2,
         "explanation": "Dana's (`dana`) Role grants only get on research-db."
@@ -245,7 +245,7 @@
         "type": "choice",
         "prompt": "What does a no from rbac.py prove about a real cluster?",
         "options": [
-          "Not a no: it ignores default ClusterRoles and bindings not in the file",
+          "Nothing: it ignores default ClusterRoles and any binding not in the file",
           "A no: it uses the same rules as the API server",
           "A no, once the fake API server agrees with it",
           "A no for users, but not for service accounts"
@@ -266,9 +266,9 @@
         "prompt": "On the real cluster, why could portal's default service account list research's secrets?",
         "options": [
           "Every default service account can read secrets",
-          "jdoe-debug binds the whole group system:serviceaccounts:portal",
-          "kind turns RBAC off for local clusters",
-          "dana-reader names it as a subject"
+          "The jdoe-debug binding covers the whole group system:serviceaccounts:portal",
+          "The kind tool turns RBAC off for local clusters",
+          "The dana-reader binding names it as a subject"
         ],
         "answer": 1,
         "explanation": "A group binding reaches every service account in the namespace, even ones nobody meant to grant."
@@ -280,7 +280,7 @@
           "The token was bound to that Pod, which no longer exists",
           "Turning off automount revokes every token",
           "The API server restarted and forgot every token",
-          "kubectl auth can-i had cached the earlier answer"
+          "The kubectl client had cached the earlier answer"
         ],
         "answer": 0,
         "explanation": "403: the token still proved who the caller was, but RBAC refused. 401: authentication no longer accepted the token at all."

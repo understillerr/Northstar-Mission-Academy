@@ -112,7 +112,7 @@
         "5",
         "five"
       ],
-      "explanation": "The test machine's 0 meant administrators were elevated without a prompt.",
+      "explanation": "With 5, Windows asks administrators for consent when a program that isn't part of Windows wants to elevate.",
       "lesson": "windows-permissions"
     },
     {
@@ -164,7 +164,7 @@
         "They're likely overwritten"
       ],
       "answer": 3,
-      "explanation": "Raise the maximum size or, better, forward events to a central collector.",
+      "explanation": "A circular log overwrites its oldest records when it fills. Raise the maximum size or, better, forward events to a central collector.",
       "lesson": "windows-logging"
     },
     {
@@ -268,7 +268,7 @@
         "Remote management: nobody can log in remotely"
       ],
       "answer": 0,
-      "explanation": "You manage the server remotely instead.",
+      "explanation": "Less code means fewer parts to patch and fewer to attack. You manage the server remotely instead.",
       "lesson": "windows-baselines"
     },
     {

@@ -124,7 +124,7 @@
           "TypeError"
         ],
         "answer": 2,
-        "explanation": "For /api/records/999."
+        "explanation": "Record 999 doesn't exist, so the dictionary lookup raises KeyError."
       },
       {
         "type": "choice",
@@ -159,7 +159,7 @@
           "10 of 16",
           "10"
         ],
-        "explanation": "`failed checks: 10 of 16`."
+        "explanation": "The matrix ends with failed checks: 10 of 16."
       },
       {
         "type": "choice",
@@ -179,11 +179,11 @@
         "options": [
           "It shows a traceback for abc",
           "It's the only route with errors",
-          "abc needs a session",
-          "abc is an unknown route"
+          "The path abc needs a session",
+          "The path abc is an unknown route"
         ],
         "answer": 0,
-        "explanation": "`auth` fails only on the status route."
+        "explanation": "Only abc makes the found service raise an exception, and it returns the traceback in the body."
       }
     ],
     "Part 3: Look at the evidence for the failing route": [
@@ -197,7 +197,7 @@
           "Two present, two MISSING"
         ],
         "answer": 1,
-        "explanation": "Half fixed."
+        "explanation": "The banner was changed for every response, but this route skips the helper that adds the headers."
       },
       {
         "type": "choice",
@@ -235,11 +235,11 @@
           "The username only"
         ],
         "answer": 2,
-        "explanation": "The command `grep -c` reports fixed.log:0."
+        "explanation": "A hash lets you match log lines from one session without storing the value. The grep -c count for the raw value is 0."
       },
       {
         "type": "choice",
-        "prompt": "What does logging the raw session value from found.log also mean?",
+        "prompt": "The found service logs whatever session value arrives. What does that also mean?",
         "options": [
           "The log fills with guessed or stolen values",
           "The session becomes valid for `jdoe`",
@@ -247,7 +247,7 @@
           "The cookie is encrypted"
         ],
         "answer": 0,
-        "explanation": "The found service logs whatever value arrives."
+        "explanation": "A log like this gives anyone who reads it values to try, including real ones."
       }
     ],
     "Part 5: Write the re-test request to Joe": [

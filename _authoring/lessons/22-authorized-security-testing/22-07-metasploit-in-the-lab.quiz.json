@@ -186,7 +186,7 @@
           "An open port can be a fixed service",
           "The fix has failed on that port",
           "Nmap is wrong about the port",
-          "distccd must be uninstalled"
+          "The service must be uninstalled"
         ],
         "answer": 0,
         "explanation": "The server still runs for local use; it now refuses jobs from other addresses."

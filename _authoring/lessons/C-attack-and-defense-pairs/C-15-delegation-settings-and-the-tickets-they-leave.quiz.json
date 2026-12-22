@@ -101,7 +101,7 @@
      "Delegation settings only load when the server boots",
      "A TGT already held stays until its session ends",
      "The quota change needs every member server restarted",
-     "dsacls changes apply only after the next reboot"
+     "Changes made with dsacls apply only after the next reboot"
     ],
     "answer": 1,
     "explanation": "The session opened before the sensitive flag still held its forwarded TGT."

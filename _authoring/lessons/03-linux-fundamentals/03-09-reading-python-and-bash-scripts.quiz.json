@@ -110,10 +110,12 @@
  "tryit": {
   "Part 1: Predict a Python script from Module 4": [
    {
-    "type": "format",
+    "type": "fill",
     "prompt": "How many addresses did the count report?",
-    "pattern": "^[0-9]+$",
-    "example": "11",
+    "accepted": [
+     "11",
+     "eleven"
+    ],
     "explanation": "The list on line 2 holds 11 quoted addresses, so scope.py prints 11 lines."
    },
    {
@@ -142,10 +144,12 @@
   ],
   "Part 3: Change one value in the allowlist": [
    {
-    "type": "format",
+    "type": "fill",
     "prompt": "How many allowed names did the startup line report?",
-    "pattern": "^[0-9]+$",
-    "example": "3",
+    "accepted": [
+     "3",
+     "three"
+    ],
     "explanation": "Two names were loaded before, and you added one."
    },
    {
@@ -166,10 +170,12 @@
     "explanation": "OSError: [Errno 98] Address already in use: the first gate already holds port 8741."
    },
    {
-    "type": "format",
+    "type": "fill",
     "prompt": "Which line of gate.py asked for the port? (the number)",
-    "pattern": "^[0-9]+$",
-    "example": "48",
+    "accepted": [
+     "48",
+     "line 48"
+    ],
     "explanation": "Line 48 is the HTTPServer(...) line in main; the entries below it are inside Python's library."
    }
   ]

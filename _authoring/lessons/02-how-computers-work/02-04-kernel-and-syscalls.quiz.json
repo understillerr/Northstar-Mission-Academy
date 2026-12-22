@@ -131,13 +131,16 @@
     "explanation": "A w in the second or third group means people other than the owner can add files there."
    },
    {
-    "type": "fill",
-    "prompt": "In the lesson's WSL2 run, how many of the 33 Windows folders showed drwxrwxrwx?",
-    "accepted": [
-     "7",
-     "seven"
+    "type": "choice",
+    "prompt": "In the lesson's WSL2 run, 7 Windows folders in PATH showed drwxrwxrwx. Why are they lower risk than they look?",
+    "options": [
+     "They come after the ten Linux folders in PATH",
+     "Windows folders can never hold Linux programs",
+     "The shell skips any folder that others can write to",
+     "Only root can place a file in a Windows folder"
     ],
-    "explanation": "7 were drwxrwxrwx and 4 didn't exist. They come after the ten Linux folders, so they are lower risk than a writable folder at the start."
+    "answer": 0,
+    "explanation": "The shell uses the first match, so a planted ls in a late folder loses to the real one. A writable folder at the start would win."
    },
    {
     "type": "self",

@@ -180,7 +180,7 @@
     "gpupdate /force and gpresult /r"
    ],
    "answer": 0,
-   "explanation": "The command `sfc /scannow` repairs, and gpupdate /force reapplies Group Policy; the other two only check.",
+   "explanation": "The command `sfc /scannow` repairs files and gpupdate /force reapplies Group Policy. DISM /CheckHealth, sfc /verifyonly and gpresult /r only check.",
    "lesson": "windows-support-tools"
   },
   {

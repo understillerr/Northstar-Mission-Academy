@@ -173,7 +173,7 @@
     "prompt": "Write your one grep -c command.",
     "pattern": "^grep -c ['\"]?Failed password for root['\"]? (\\./)?sample-auth\\.log$",
     "example": "grep -c \"Failed password for root\" sample-auth.log",
-    "explanation": "Any grep -c on that phrase and the file gives 3."
+    "explanation": "Any grep -c for \"Failed password for root\" in sample-auth.log gives 3."
    }
   ],
   "Part 3: Count the attempts on accounts that don't exist": [
@@ -199,7 +199,7 @@
   "Part 4: List every session that was opened": [
    {
     "type": "fill",
-    "prompt": "How many session opened lines does your pipeline print?",
+    "prompt": "How many \"session opened\" lines does your pipeline print?",
     "accepted": [
      "3",
      "three"

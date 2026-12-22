@@ -23,7 +23,7 @@ This Mission uses the whole module. Reread these if anything below is unfamiliar
 
 Work in your WSL2 Ubuntu terminal from Module 1, or in your lab guest. You need `openssl` 3.0 or newer (`openssl version`; WSL2 Ubuntu 24.04 has 3.0.13), `sha256sum` and `python3`, all present by default on Ubuntu. Nothing in this Mission needs `sudo`, and everything it writes stays inside `~/mission-09`, so no snapshot is needed (in the lab guest you can still take one named `09-before-mission-9`).
 
-**Set up the scenario.** First make the Mission folder and move into it with `mkdir -p ~/mission-09 && cd ~/mission-09`. Save the script further down as `mission9.py` in that folder with any text editor (for example run `nano mission9.py`, paste the script, then press Ctrl+O, Enter and Ctrl+X), and read it before you run it. Then pick a seed (any whole number) and generate your mirrors from inside `~/mission-09`:
+**Set up the scenario.** First make the Mission folder and move into it with `mkdir -p ~/mission-09 && cd ~/mission-09`. Save the script further down as `mission9.py` in that folder with any text editor (for example run `nano mission9.py`, paste the script, then press Ctrl+O, Enter and Ctrl+X), and read it before you run it. The block below repeats the folder step, which does no harm. Then pick a seed (any whole number) and generate your mirrors from inside `~/mission-09`:
 
 **Linux**
 

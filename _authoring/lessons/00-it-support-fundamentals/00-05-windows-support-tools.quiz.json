@@ -30,10 +30,10 @@
         "type": "choice",
         "prompt": "You find an unknown process using most of the network. What do you do?",
         "options": [
-          "End it in Task Manager",
-          "Delete its file from disk",
-          "Restart the PC to clear it",
-          "Note name and PID, hand to security"
+          "End the process in Task Manager and move on",
+          "Delete its file from the disk so it can't return",
+          "Restart the PC to clear it and check it again",
+          "Note its name and PID and hand the ticket to security"
         ],
         "answer": 3,
         "explanation": "Unknown processes may be an attack; ending or deleting them can destroy evidence."
@@ -155,7 +155,7 @@
         "prompt": "A just-started PC shows Startup impact 'Not measured'. What does that mean?",
         "options": [
           "The app is broken",
-          "Impact isn't measured yet",
+          "Windows hasn't timed it at a startup yet",
           "The app is disabled",
           "Task Manager has failed"
         ],

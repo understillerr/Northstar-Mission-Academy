@@ -65,10 +65,10 @@
     "type": "choice",
     "prompt": "A system service file has no User= line. Which account does it run as?",
     "options": [
-     "the nobody account",
-     "the user who enabled it",
-     "the user named in the timer",
-     "the root account"
+     "The nobody account",
+     "The user who enabled it",
+     "The user named in the timer",
+     "The root account"
     ],
     "answer": 3,
     "explanation": "For system services the default user is root, so whatever it runs has full control. DynamicUser=yes is the exception that creates a temporary account."

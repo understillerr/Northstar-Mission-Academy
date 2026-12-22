@@ -51,12 +51,12 @@
     "Algorithm confusion": [
       {
         "type": "choice",
-        "prompt": "What does `mallory` use as the HMAC secret in algorithm confusion?",
+        "prompt": "What does the attacker use as the HMAC secret in algorithm confusion?",
         "options": [
           "The issuer's public key",
           "The issuer's private key",
           "An empty string",
-          "Her own password"
+          "The attacker's own password"
         ],
         "answer": 0,
         "explanation": "The verifier runs HMAC with the only key it has, the public key, which anyone can download."

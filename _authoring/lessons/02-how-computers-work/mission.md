@@ -121,7 +121,7 @@ Record each command and its real output in your notes as you go, with the time a
     ```
 
     ```text
-        397
+    397
     1000
     ```
 
@@ -214,7 +214,7 @@ Write these in the hand-in boxes that follow this list on the Mission page; the 
 - [ ] The diagram's arrows each carry a label naming the evidence for that step.
 - [ ] Your checklist uses only commands from this Mission (with the task 3 substitute for files you don't trust), and works on a process you didn't start.
 - [ ] Your "what you don't know" items are specific, and none of them is answered somewhere else in your hand-in.
-- [ ] The process is stopped, and you restored or kept the snapshot deliberately.
+- [ ] The process is stopped, and you restored or kept the snapshot deliberately (VirtualBox guest only).
 
 ## If your computer can't run a VM
 

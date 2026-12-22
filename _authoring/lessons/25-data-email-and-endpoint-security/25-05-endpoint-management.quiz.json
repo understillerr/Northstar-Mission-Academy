@@ -90,7 +90,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why is `jdoe`'s home PC browser blocked from research mail?",
+        "prompt": "Why is `jdoe`'s home PC browser blocked from mail?",
         "options": [
           "Browsers can never reach Microsoft 365 mail",
           "His home network is shared with a smart TV",
@@ -98,7 +98,7 @@
           "It reached mail through the managed app instead"
         ],
         "answer": 2,
-        "explanation": "His unenrolled iPhone gets mail through the managed app, which is the MAM design working."
+        "explanation": "His home PC is not enrolled or managed. His iPhone gets mail through the managed app, which protects the data."
       }
     ]
   },
@@ -123,10 +123,10 @@
           "Yes: `pwalsh` approved the OS version",
           "Yes: the 30-day rule needs a waiver",
           "No: compliance was turned off for `jdoe`",
-          "No: new facts cleared facts about the device"
+          "No: new facts about the device cleared both failures"
         ],
         "answer": 3,
-        "explanation": "Both failures were facts about the device."
+        "explanation": "The update fixed the OS version and the new check-in fixed the age of the report."
       }
     ],
     "Part 2: try a fail-open policy": [
@@ -160,10 +160,10 @@
         "type": "choice",
         "prompt": "What is the wipe decision for `dana`'s phone?",
         "options": [
-          "wipe: factory reset after 120 minutes",
-          "retire: remove the work profile, keep personal data",
-          "app selective wipe of the mail app only",
-          "no action, since the phone was encrypted"
+          "Wipe: factory reset after 120 minutes",
+          "Retire: remove the work profile, keep personal data",
+          "App selective wipe of the mail app only",
+          "No action, since the phone was encrypted"
         ],
         "answer": 1,
         "explanation": "Same timeline as `jlee`'s, different actions."
@@ -172,10 +172,10 @@
         "type": "choice",
         "prompt": "What does the locate line read?",
         "options": [
-          "last seen at the reported location",
-          "pending the next check-in",
-          "visible to `pwalsh` only",
-          "not visible for personal devices"
+          "Last seen at the reported location",
+          "Pending the next check-in",
+          "Visible to `pwalsh` only",
+          "Not visible for personal devices"
         ],
         "answer": 3,
         "explanation": "The organization removes only its own data and cannot track her phone."
@@ -190,7 +190,7 @@
           "It was locked by `dana` herself"
         ],
         "answer": 0,
-        "explanation": "`encrypted at last check-in: yes`."
+        "explanation": "The runbook printed the last recorded state, encrypted, so the lost data stays unreadable without her unlock code."
       }
     ],
     "Part 4: write the wipe decision for Joe's iPhone": [
@@ -210,13 +210,13 @@
         "type": "choice",
         "prompt": "When does the app selective wipe take effect?",
         "options": [
-          "When the app next opens, up to 30 minutes after",
-          "At once, whatever the phone does",
-          "At the next MDM check-in",
+          "When the app next opens, after a wait of up to 30 minutes",
+          "At once, whatever the phone is doing at that time",
+          "At the next MDM check-in, when the phone reports in",
           "After 24 hours, with the full report"
         ],
         "answer": 0,
-        "explanation": "Until then it is pending, so revoke sessions and refresh tokens at once."
+        "explanation": "It can take up to 30 minutes after the request. Until then it is pending, so revoke sessions and refresh tokens at once."
       },
       {
         "type": "self",

@@ -111,7 +111,7 @@
           "unquote_plus",
           "fullmatch",
           "shell=False",
-          "the allowlist"
+          "The allowlist"
         ],
         "answer": 0,
         "explanation": "Correct decoding is a correctness issue as well as a security one."
@@ -134,7 +134,7 @@
         "type": "choice",
         "prompt": "Why must the key be decoded before it is validated?",
         "options": [
-          "fullmatch can't read percent signs",
+          "The fullmatch call can't read percent signs",
           "Decoding removes the NUL byte",
           "The allowlist accepts any encoding",
           "Checking encoded text checks %2F, not /"
@@ -166,7 +166,7 @@
           "Turning it on deletes the old objects"
         ],
         "answer": 2,
-        "explanation": "Worth asking about before a plan turns it back on."
+        "explanation": "Someone turned that protection off, so ask why before a plan reverses it."
       }
     ],
     "Part 4: Review a proposed role": [

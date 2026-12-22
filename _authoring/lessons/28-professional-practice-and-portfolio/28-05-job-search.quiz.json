@@ -24,7 +24,7 @@
           "That EV-01 really reads Linux authentication logs, not just shares the word linux"
         ],
         "answer": 3,
-        "explanation": "A shared word is not proof."
+        "explanation": "The check only matches words. Open the project and confirm that it shows the item."
       },
       {
         "type": "choice",
@@ -48,7 +48,7 @@
           "Incident response is not a skill the posting asked for"
         ],
         "answer": 2,
-        "explanation": "Never invent experience."
+        "explanation": "The checker reports both problems: EV-09 has no row in the evidence list, and \"mastered\" is on its overstated-word list."
       }
     ],
     "Technical interviews: explaining your reasoning out loud": [
@@ -98,7 +98,7 @@
           "Say \"I,\" not \"we\""
         ],
         "answer": 3,
-        "explanation": "Situation, Task, Action, Result."
+        "explanation": "The Oregon guidance says to describe your own action with \"I,\" so the interviewer hears what you did."
       }
     ]
   },
@@ -119,7 +119,7 @@
         "options": [
           "The check renumbers passing lines",
           "Two lines above it were deleted",
-          "sed -i sorted the file by date",
+          "The sed command sorted the file by date",
           "Two bullets were merged into one"
         ],
         "answer": 1,

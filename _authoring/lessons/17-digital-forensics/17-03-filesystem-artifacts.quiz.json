@@ -214,7 +214,7 @@
           "The new file landed on other free blocks",
           "The carver ignored the filler file",
           "The evidence image was written to",
-          "debugfs did not allocate an inode"
+          "The debugfs step did not allocate an inode"
         ],
         "answer": 0,
         "explanation": "Which free blocks get reused isn't something you control."

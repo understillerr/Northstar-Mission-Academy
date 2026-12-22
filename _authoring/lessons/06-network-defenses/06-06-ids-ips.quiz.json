@@ -196,7 +196,7 @@
           "Prefer false negatives over false positives"
         ],
         "answer": 2,
-        "explanation": "That's why every tuning change needs testing."
+        "explanation": "In Part 3, anchoring the match removed a false positive and created a false negative."
       }
     ],
     "Part 4: confirm an alert in the capture": [

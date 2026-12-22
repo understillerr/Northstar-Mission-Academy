@@ -333,7 +333,7 @@ Posting A is a mixed posting: one duty is vulnerability tracking and two are aud
 
 **Part 2.**
 
-1. **CySA+.** Priya has about the experience CompTIA recommends for it. Her material should match **CS0-004**, the current CySA+ version, not material written for the older V3 exam.
+1. **CySA+.** Priya is close to the experience CompTIA recommends for it (about four years). Her material should match **CS0-004**, the current CySA+ version, not material written for the older V3 exam.
 2. **Network+.** Marcus holds A+ and is close to the 9 to 12 months CompTIA recommends.
 3. **Not yet.** The table shows CySA+ is written for someone with about four years as a SOC or vulnerability analyst. Lena should build networking and operating system fundamentals first and aim at Security+, which is the baseline entry-level postings name. One posting listing CySA+ does not change who the exam is written for.
 4. **The current exam version (its code) and its retirement date.** Checking the price as well is a good third answer.

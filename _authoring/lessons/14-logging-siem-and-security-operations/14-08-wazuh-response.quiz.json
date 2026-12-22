@@ -46,7 +46,7 @@
           "The timeout was too short"
         ],
         "answer": 0,
-        "explanation": "Add-Content couldn't write to active-responses.log while the agent held it open, so the action left no record until the script opened the file shared."
+        "explanation": "Add-Content couldn't write to active-responses.log while the agent held it open, so the action left no record. The fixed script opens the file in shared mode."
       }
     ],
     "Integrations: sending alerts to other tools": [

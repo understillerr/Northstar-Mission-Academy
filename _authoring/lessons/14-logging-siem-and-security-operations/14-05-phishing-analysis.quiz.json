@@ -94,7 +94,7 @@
           "Nothing: three passing checks prove it's genuine"
         ],
         "answer": 0,
-        "explanation": "Check the bank details against the vendor record."
+        "explanation": "Passing checks prove which domain sent the message. A known contact confirms that the request itself is real."
       },
       {
         "type": "choice",
@@ -224,12 +224,12 @@
         "prompt": "Why rerun report-1.eml after the change?",
         "options": [
           "It's a regression test: an old input checks the change broke nothing",
-          "report-1 is the only file with a link in it",
+          "Only report-1 has a link in it",
           "The tool caches results until it's rerun",
           "To defang its addresses a second time"
         ],
         "answer": 0,
-        "explanation": "The lesson \"Writing reliable tools\". A real gateway uses a full URL parser, not a short regex."
+        "explanation": "The result should match the earlier run. A real gateway uses a full URL parser, not a short regex."
       }
     ],
     "Part 5: Scope a campaign whose Message-IDs differ": [
@@ -276,7 +276,7 @@
           "Leave it in quarantine"
         ],
         "answer": 3,
-        "explanation": "Purge the three delivered copies."
+        "explanation": "The gateway already holds that copy, so nobody can open it. Purging is for the three delivered copies."
       }
     ],
     "Part 6: Write the alert note and one tuning change": [

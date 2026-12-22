@@ -173,7 +173,7 @@
           "The script needs to be run with sudo"
         ],
         "answer": 0,
-        "explanation": "A partly pasted heredoc gives a SyntaxError instead."
+        "explanation": "Python can't find access.py in the current folder. Go to ~/m10lab/aaa, or rerun the worked example's first block."
       }
     ],
     "Part 2: Predict, then test, two new requests": [
@@ -199,8 +199,8 @@
         "type": "choice",
         "prompt": "Why is attacker denied read_reports?",
         "options": [
-          "attacker is on a blocklist in the script",
-          "read_reports is reserved for the admin role",
+          "The name attacker is on a blocklist in the script",
+          "The action read_reports is reserved for the admin role",
           "The script rejects names it can't authenticate",
           "Deny by default: an unknown user has no role"
         ],

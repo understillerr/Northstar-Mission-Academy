@@ -238,7 +238,7 @@
           "Maya's two blocked calls next to `dana`'s allowed one"
         ],
         "answer": 2,
-        "explanation": "`approver: a second person other than dana`."
+        "explanation": "The approver sees a diff, so they can tell exactly who would gain access before a second person says yes."
       }
     ],
     "Part 2: Four malformed calls": [
@@ -262,7 +262,7 @@
           "C-3"
         ],
         "answer": 0,
-        "explanation": "C-4 jsonschema: valid, stdlib: valid, agree."
+        "explanation": "Both validators found nothing wrong with C-4; each of the other three breaks a rule in the schema."
       },
       {
         "type": "choice",
@@ -283,7 +283,7 @@
           "That is repairing, and it would make a valid admin grant",
           "Lowercasing takes too long and the call would time out",
           "The stdlib validator cannot read lowercase role values",
-          "it-admin is a role that grant_role may never assign"
+          "The it-admin role is one that grant_role may never assign"
         ],
         "answer": 0,
         "explanation": "Reject, do not repair."

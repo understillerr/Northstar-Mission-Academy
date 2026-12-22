@@ -12,7 +12,7 @@
           "Management flows one way, so a compromised server can't attack the admin system"
         ],
         "answer": 3,
-        "explanation": "The jump host is the most trusted zone and must reach servers to manage them."
+        "explanation": "The jump host is in the most trusted zone and must reach servers to manage them."
       },
       {
         "type": "choice",
@@ -48,7 +48,7 @@
           "When the jump host is being patched"
         ],
         "answer": 1,
-        "explanation": "NSA rates a virtual one that shares production links less secure."
+        "explanation": "A physically separate network still works when production is down, and compromised production devices can't reach it."
       }
     ],
     "Identity, endpoint and remote-access architecture": [
@@ -74,7 +74,7 @@
           "Full-tunnel routing of all traffic"
         ],
         "answer": 0,
-        "explanation": "And a device check."
+        "explanation": "Both designs still have to prove who the user is, and both also need a device check."
       },
       {
         "type": "choice",
@@ -213,7 +213,7 @@
           "The PAW's firewall blocks outbound 443"
         ],
         "answer": 0,
-        "explanation": "`expect deny got allow`."
+        "explanation": "The line expects deny but got allow, because the portal rule matches any zone."
       },
       {
         "type": "choice",
@@ -222,7 +222,7 @@
           "Interface names are shorter to type than addresses",
           "Source addresses aren't logged by nftables",
           "A sender can't forge which link its packet arrived on",
-          "iifname also checks the device's health"
+          "An iifname match also checks the device's health"
         ],
         "answer": 2,
         "explanation": "Each zone has its own link on the router."
@@ -233,7 +233,7 @@
         "options": [
           "The staff and outside portal lines still pass",
           "The PAW line now passes as allow",
-          "No line mentions the portal any more",
+          "No line mentions the portal anymore",
           "The catch-all counter stays at zero"
         ],
         "answer": 0,
@@ -274,7 +274,7 @@
           "P5 kestrel engineers"
         ],
         "answer": 0,
-        "explanation": "On an unmanaged device."
+        "explanation": "P6 is marked standing, and it's used from an unmanaged device. The others are granted just in time."
       },
       {
         "type": "choice",
@@ -312,7 +312,7 @@
           "Refuse it only for the staff zone"
         ],
         "answer": 0,
-        "explanation": "Including the internet."
+        "explanation": "Every zone includes the internet, so the rule would expose every server's web port."
       },
       {
         "type": "choice",

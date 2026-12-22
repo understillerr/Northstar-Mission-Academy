@@ -84,7 +84,7 @@
         "options": [
           "A file the command names, review_policies.py, does not exist",
           "The command needs network access to a real cloud account",
-          "expected-output.txt was older than the policy file",
+          "The file expected-output.txt was older than the policy file",
           "The Evidence section named an ID with no matching file"
         ],
         "answer": 0,
@@ -173,7 +173,7 @@
           "Hand-written text is the only kind the checker can read without a model",
           "NIST AI 600-1 forbids publishing model output in a portfolio project",
           "The label lets the checker skip the reproduce step for AI projects",
-          "No model was called; without it, it would imply it measured a real AI system"
+          "No model was called; without the label, it would seem to measure a real AI system"
         ],
         "answer": 3,
         "explanation": "That is a claim its evidence cannot support."
@@ -209,7 +209,7 @@
         "prompt": "Using the Toyota timeline, why does rotating the key come before rebuilding the history?",
         "options": [
           "Rebuilding can't reach clones and forks; rotating makes those copies useless",
-          "git-filter-repo will not run until the key has been rotated first",
+          "The git-filter-repo tool will not run until the key has been rotated first",
           "Rebuilding history changes the key's value, so it must be saved first",
           "GitHub deletes any repository holding a key that was never rotated"
         ],
@@ -292,7 +292,7 @@
           "Two projects with higher scores filled the three places"
         ],
         "answer": 1,
-        "explanation": "Only two projects were picked."
+        "explanation": "The script drops any project that fails a check before it scores the rest."
       },
       {
         "type": "fill",
@@ -309,8 +309,8 @@
         "type": "choice",
         "prompt": "Why does git log on main not show the commit with the key?",
         "options": [
-          "git rm deleted it, so no commit holds the key any more",
-          "scan.py redacts it, so git log cannot print that commit",
+          "The git rm command deleted it, so no commit holds the key any more",
+          "The scan.py script redacts it, so git log cannot print that commit",
           "It sits in the reflog, which git log never reads at all",
           "It is on the draft branch, which git log on main does not read"
         ],

@@ -164,7 +164,7 @@
         "type": "choice",
         "prompt": "You get AttributeError: 'NoneType' object has no attribute 'find'. What does it mean?",
         "options": [
-          "connect.xml doesn't exist yet",
+          "The file connect.xml doesn't exist yet",
           "Nmap isn't installed",
           "The file has no port 22202",
           "The port was filtered"
@@ -210,7 +210,7 @@
           "All filtered"
         ],
         "answer": 1,
-        "explanation": "Including the two that were open before."
+        "explanation": "The two ports that were open before now read closed too."
       },
       {
         "type": "choice",
@@ -229,7 +229,7 @@
         "prompt": "22201 still reads open in the later scan. What should you do?",
         "options": [
           "Kill whatever program is listening there",
-          "Close lesson terminals, wait, rerun; else record and stop",
+          "Close lesson terminals, wait and rerun; if it stays open, record it",
           "Scan neighboring ports to find the service",
           "Treat it as the teaching service and carry on"
         ],

@@ -24,7 +24,7 @@
         "Only from the finished root filesystem"
       ],
       "answer": 2,
-      "explanation": "Never copy the secret into any layer; rotate what shipped.",
+      "explanation": "A whiteout only hides the file in the finished filesystem; the earlier layer still holds it. Keep secrets out of every layer and rotate what shipped.",
       "lesson": "container-isolation"
     },
     {
@@ -135,7 +135,7 @@
       "type": "choice",
       "prompt": "By default, who can read a Kubernetes Secret's value?",
       "options": [
-        "Anyone with API or etcd access, or who can create a Pod there",
+        "Anyone with API or etcd access, or who can create a Pod in its namespace",
         "Only cluster administrators holding the encryption key",
         "Only the Pod that mounts the Secret",
         "No one: base64 is decoded only by the kubelet"

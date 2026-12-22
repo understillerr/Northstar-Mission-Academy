@@ -24,7 +24,7 @@
         "They only review the provider's settings"
       ],
       "answer": 2,
-      "explanation": "Treating shared as provider creates a gap.",
+      "explanation": "Shared means both have work to do; treating it as the provider's alone creates a gap.",
       "lesson": "shared-responsibility"
     },
     {
@@ -50,7 +50,7 @@
         "Both combine every rule and any deny wins"
       ],
       "answer": 2,
-      "explanation": "That is why the allow at 300 beat the deny at 4000.",
+      "explanation": "NSG rules run in priority order and stop at the first match; security group rules are combined, and any allow is enough.",
       "lesson": "cloud-networking"
     },
     {
@@ -76,7 +76,7 @@
         "Every action not listed, on every resource"
       ],
       "answer": 3,
-      "explanation": "The deployer could read cohort.csv from the research bucket.",
+      "explanation": "NotAction names what the statement leaves out, so everything outside IAM is allowed, including reading any S3 object.",
       "lesson": "cloud-iam"
     },
     {
@@ -115,7 +115,7 @@
         "Nobody without the network"
       ],
       "answer": 1,
-      "explanation": "That gives them the data without touching Northstar's database or network.",
+      "explanation": "Sharing with all lets any AWS account restore its own copy, without touching the original database or its network.",
       "lesson": "cloud-storage"
     },
     {
@@ -128,7 +128,7 @@
         "The audit log"
       ],
       "answer": 3,
-      "explanation": "Configuration history answers what the setting was.",
+      "explanation": "The audit log records each call with its caller and time; configuration history shows what the setting was.",
       "lesson": "cloud-logging"
     },
     {
@@ -141,7 +141,7 @@
         "The rule is deleted"
       ],
       "answer": 0,
-      "explanation": "Renewal is a recorded decision, not a change to the check.",
+      "explanation": "An expired exception no longer suppresses the failure. Keeping it takes a recorded renewal, not a change to the check.",
       "lesson": "cloud-logging"
     },
     {
@@ -154,7 +154,7 @@
         "Only on console sign-ins"
       ],
       "answer": 2,
-      "explanation": "A short list of failed calls is high value.",
+      "explanation": "CloudTrail adds both fields only to failed calls, which makes them an easy filter for denied actions.",
       "lesson": "cloud-logging"
     },
     {

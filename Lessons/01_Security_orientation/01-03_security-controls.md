@@ -76,8 +76,6 @@ Northstar Research's IT lead lists the controls protecting the research portal. 
 
 The backup row is technical because the copy itself runs automatically; the procedure is the restore, which a person carries out.
 
-The backup row is technical because the copy itself runs automatically; the procedure is the restore, which a person carries out.
-
 Expect some disagreement between sources on category. This course calls a person reviewing logs operational, because a person does the work every day. Some Security+ study material files "reviewing login reports" under managerial, treating it as a management process. Both readings are defensible: the policy that requires the review is managerial, and the daily act of reviewing is operational. Say which one you mean.
 
 Now look at what's missing. Every preventive control is about logins and doors. Only one control detects anything, and only once a day. If an attacker got in at 9 a.m., nobody would know until the next morning. Sorting the controls didn't just label them; it showed a gap in detection. That is the real purpose of categories and types.
@@ -179,7 +177,7 @@ After these changes the server does the same job for its users. What changed is 
 
 ## Common mistakes
 
-**Relying on one kind of control.** A team with strong preventive controls and no detective ones won't know when prevention fails, and it always eventually fails. Sort your controls by type and look for empty columns.
+**Relying on one kind of control.** A team with strong preventive controls and no detective ones won't know when prevention fails, and sooner or later it will. Sort your controls by type and look for empty columns.
 
 **Calling repetition "depth."** Stacking identical controls only adds cost. Layers should fail in different ways: one technical, one human, one that detects, one that recovers.
 

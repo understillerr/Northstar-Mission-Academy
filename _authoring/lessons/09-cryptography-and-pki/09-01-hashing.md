@@ -638,7 +638,7 @@ If it differs: if the first check says `OK`, Part 6's edit didn't happen; run Pa
 2. **Both digests are 256 bits (64 hex digits).** A hash's output length is fixed by the algorithm, whatever the input size.
 3. **(a) Encoding, (b) encryption, (c) hashing.** Base64 makes binary data safe for a text format; encryption with a key provides secrecy; a hash compared with a trusted reference shows whether the bytes are identical.
 4. **MD5's collision resistance is broken.** Someone who prepares two files in advance (one harmless, one malicious) can give them the same MD5, get the harmless one listed, and swap in the other later. Ask for SHA-256 or a signature.
-5. **No.** The attacker can change the file and regenerate `SHA256SUMS`, so the check passes. Get the digest from a channel the attacker doesn't control (a separate site, a phone call, a printed release note) or verify a signature made with a key the attacker doesn't hold.
+5. **It fails because the attacker can change the file and regenerate `SHA256SUMS`,** so the check passes. Get the digest from a channel the attacker doesn't control (a separate site, a phone call, a printed release note) or verify a signature made with a key the attacker doesn't hold.
 6. **`==` can stop at the first differing character, leaking timing information an attacker can use to recover a valid tag.** Use `hmac.compare_digest(tag, received)`, which is designed so that its timing doesn't reveal how many characters matched.
 
 **Try it answers.**

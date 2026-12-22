@@ -587,7 +587,7 @@ Do: this script sets the model's `SKEW` value for this run only (`kdc.SKEW = tol
 **Linux**
 
 ```bash
-# Write skew.py: presents a ticket with the client clock off by different amounts
+# Write skew.py: sends pre-authentication with the client clock off by different amounts
 cat > skew.py <<'PY'
 import kdc
 now = 1793400000

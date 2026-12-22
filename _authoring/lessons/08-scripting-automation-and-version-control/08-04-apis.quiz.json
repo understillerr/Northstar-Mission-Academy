@@ -176,7 +176,7 @@
           "curl drops the path when no header is sent"
         ],
         "answer": 0,
-        "explanation": "Authentication comes first on this server."
+        "explanation": "The server checks the token before it looks up the path, so a missing token gets 401 first."
       }
     ],
     "Part 3: set the retry cap too low": [

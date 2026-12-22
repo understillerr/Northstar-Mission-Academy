@@ -69,7 +69,7 @@
         "prompt": "The host `relay-1` blocked the office write. Why also run monitor.py on port 15020?",
         "options": [
           "The relay's log is cleared every time relay-1 is restarted by ns-run.sh",
-          "monitor.py cannot read the relay's port 15021 without the PLC's port",
+          "The monitor.py script cannot read the relay's port 15021 without the PLC's port",
           "Port 15020 is where relay-1 writes its own BLOCK decisions to disk",
           "Only the PLC's port proves no office-zone write reached the controller"
         ],
@@ -98,7 +98,7 @@
           "It was written into the table before the risk was found"
         ],
         "answer": 2,
-        "explanation": "The other rule: every constraint names the office control it breaks, so nothing is quietly dropped."
+        "explanation": "Without an owner and a verification step the work isn't done and nobody notices. The other rule: every constraint names the office control it breaks."
       }
     ]
   },
@@ -181,10 +181,10 @@
         "type": "choice",
         "prompt": "Which write reached the PLC and was accepted?",
         "options": [
-          "vendor-laptop's fc 5, sent straight to port 15020",
-          "office-ws's fc 5, sent through relay-1 on 15021",
-          "office-ws's fc 16, sent through relay-1 on 15021",
-          "hmi-1's fc 5, sent over conduit C1 as usual"
+          "The vendor laptop's fc 5, sent straight to port 15020",
+          "The office workstation's fc 5, sent through relay-1 on 15021",
+          "The office workstation's fc 16, sent through relay-1 on 15021",
+          "The HMI's fc 5, sent over conduit C1 as usual"
         ],
         "answer": 0,
         "explanation": "The PLC's report: vendor-laptop, zone office, fc 5, ALERT: no conduit allows this."

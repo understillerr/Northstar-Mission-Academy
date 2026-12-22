@@ -238,7 +238,7 @@
           "The certificate covers the name you asked for"
         ],
         "answer": 2,
-        "explanation": "Remove it and run again."
+        "explanation": "Remove -CAfile root.crt from the command, or the lab root from the system store, and run it again."
       }
     ],
     "Part 4: Make s_client check the name": [

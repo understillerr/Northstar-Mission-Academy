@@ -112,7 +112,7 @@
           "The rule is fine as it is; precision doesn't matter for a SOC"
         ],
         "answer": 0,
-        "explanation": "Failures then success, rather than only a threshold."
+        "explanation": "A better signal is failures followed by a success, which a count alone can't see."
       }
     ],
     "Part 2: Ten times the benign traffic": [
@@ -144,8 +144,8 @@
         "type": "choice",
         "prompt": "Why does precision fall by less than ten times?",
         "options": [
-          "awk rounds the multiplied benign counts down",
-          "measure.py caps precision at a minimum value",
+          "The awk step rounds the multiplied benign counts down",
+          "The script measure.py caps precision at a minimum value",
           "The attacks were also multiplied by ten",
           "Only the false positives grew; the true positives stayed the same"
         ],
@@ -176,7 +176,7 @@
           "Uptime and the price per thousand events"
         ],
         "answer": 0,
-        "explanation": "Converted into alerts per day."
+        "explanation": "Accuracy is mostly true negatives. Recall and precision say what is missed and what is real; convert precision into alerts per day."
       },
       {
         "type": "self",

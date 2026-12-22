@@ -89,7 +89,7 @@ The block writes the two scope files again, word for word, into an evidence fold
 **Linux**
 
 ```bash
-# Make this lesson's folder in your lab guest, with a folder for evidence, and work in it
+# Make this lesson's folder in WSL2 Ubuntu, with a folder for evidence, and work in it
 mkdir -p ~/m22lab/e2e/evidence && cd ~/m22lab/e2e
 # Write the scope file from Lesson 22.7 again, word for word
 cat > evidence/scope-22-7.txt <<'EOF'

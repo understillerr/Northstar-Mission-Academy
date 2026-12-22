@@ -30,10 +30,10 @@
     "type": "choice",
     "prompt": "What did the emulator get wrong?",
     "options": [
-     "moto refused the export-logs step",
-     "moto accepted the inactive key",
-     "moto deleted the key instead",
-     "moto lost the instance snapshot"
+     "It refused the export-logs step",
+     "It accepted the inactive key",
+     "It deleted the key instead",
+     "It lost the instance snapshot"
     ],
     "answer": 1,
     "explanation": "AWS documents that inactive keys stop working, so a runbook tested only in the emulator needs a real-provider test."
@@ -54,7 +54,7 @@
     "type": "choice",
     "prompt": "The records show listKeys on nsresearchexample by the leaked app. Why isn't disabling the app enough?",
     "options": [
-     "listKeys turned on anonymous access",
+     "The listKeys call turned on anonymous access",
      "Disabling an app takes seven days",
      "The account keys work whatever happens to the app",
      "The Activity Log will delete the record"
@@ -294,7 +294,7 @@
      "No lines at all"
     ],
     "answer": 0,
-    "explanation": "One of them is the case snapshot."
+    "explanation": "The REMOVE items are gone by then, so only expected resources and the tagged evidence snapshot are left."
    },
    {
     "type": "self",

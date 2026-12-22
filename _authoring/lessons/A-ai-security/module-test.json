@@ -11,7 +11,7 @@
         "How much training data the winning queue was given"
       ],
       "answer": 0,
-      "explanation": "How often the router is right has to be measured on held-out data.",
+      "explanation": "The p= value compares the ticket's words with each queue's training counts; accuracy is measured on held-out data.",
       "lesson": "ai-basics"
     },
     {
@@ -115,7 +115,7 @@
         "No: each stand-in is as rare as its value, so it is memorized the same"
       ],
       "answer": 3,
-      "explanation": "224 of 300 with identifiers, 226 pseudonymized; 150 is a coin flip.",
+      "explanation": "A keyed hash keeps each value exactly as rare as before, so the model memorized 226 of 300 stand-ins against 224 real values.",
       "lesson": "ai-data-attacks"
     },
     {
@@ -141,7 +141,7 @@
         "It goes to a second person, who confirms the field"
       ],
       "answer": 0,
-      "explanation": "`additionalProperties`: false rejects any field the schema does not list.",
+      "explanation": "The schema sets `additionalProperties` to false, which rejects any field it does not list.",
       "lesson": "ai-agents"
     },
     {

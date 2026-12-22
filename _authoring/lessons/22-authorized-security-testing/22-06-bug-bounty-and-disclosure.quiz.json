@@ -95,7 +95,7 @@
           "Delete it from the server"
         ],
         "answer": 0,
-        "explanation": "Exploits may only confirm a flaw, never take data or keep access."
+        "explanation": "The template says to stop and report immediately on finding sensitive data; an exploit may only confirm a flaw, never take data."
       },
       {
         "type": "choice",
@@ -115,7 +115,7 @@
         "type": "choice",
         "prompt": "Which title helps a triager most?",
         "options": [
-          "Any user can read others' orders at /api/orders/{id}",
+          "Any signed-in user can read others' orders at /api/orders/{id}",
           "IDOR found on the shop API somewhere",
           "Critical security bug, please read now",
           "Security issue in the API endpoint"
@@ -196,10 +196,10 @@
         "type": "choice",
         "prompt": "The vendor is not a CNA. Who should request the CVE ID?",
         "options": [
-          "The vendor, from MITRE's CNA-LR",
-          "The researcher, always",
-          "CERT/CC, always",
-          "Nobody, it waits for NVD"
+          "The vendor, from MITRE's CNA of Last Resort",
+          "The researcher, as the flaw's finder",
+          "CERT/CC, for every vendor",
+          "Nobody, since NVD assigns it later"
         ],
         "answer": 0,
         "explanation": "A researcher may ask directly only if the vendor won't or can't be reached."

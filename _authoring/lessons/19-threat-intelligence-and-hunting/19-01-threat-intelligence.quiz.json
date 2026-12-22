@@ -151,7 +151,7 @@
           "C1",
           "R5 C1"
         ],
-        "explanation": "Fairly reliable / Confirmed by other sources."
+        "explanation": "The best independent source is graded C, fairly reliable, and a second origin confirms the claim, which is 1."
       },
       {
         "type": "choice",
@@ -163,7 +163,7 @@
           "S3 (F) and S4 (C)"
         ],
         "answer": 3,
-        "explanation": "3 source(s) cited, 2 independent origin(s)."
+        "explanation": "S5 and S6 still lead back to the vendor blog, S3. S4 no longer does, so it counts as a second origin."
       },
       {
         "type": "choice",
@@ -224,7 +224,7 @@
           "11",
           "11 days"
         ],
-        "explanation": "November 20."
+        "explanation": "PIR-4's answer date is November 20, and 20 minus 9 is 11."
       },
       {
         "type": "choice",

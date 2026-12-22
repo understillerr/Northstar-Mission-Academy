@@ -81,7 +81,7 @@
         "prompt": "Which timeline lines are evidence of execution for PortalSync?",
         "options": [
           "The task file in the Tasks folder with its registration date",
-          "Event 4698 at 11:38:52 recording the task's creation",
+          "Event 4698 at 11:38:53 recording the task's creation",
           "The 4688 events at 11:40:00 and 12:10:00, started by svchost.exe",
           "Event 7045 at 11:40:03 recording a service install"
         ],
@@ -190,10 +190,10 @@
         "type": "choice",
         "prompt": "What does the tool say now?",
         "options": [
-          "no event 4698 for this task; the registration date cannot be tested",
-          "the task was registered in 2024, matching the task file",
-          "the task is malicious because 4698 is missing",
-          "no scheduled task named PortalSync exists"
+          "No event 4698 for this task; the registration date cannot be tested",
+          "The task was registered in 2024, matching the task file",
+          "The task is malicious because 4698 is missing",
+          "No scheduled task named PortalSync exists"
         ],
         "answer": 0,
         "explanation": "The tool can no longer test the date."

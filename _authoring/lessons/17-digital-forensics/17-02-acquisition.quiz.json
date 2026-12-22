@@ -194,7 +194,7 @@
         "prompt": "Why does the Checksum field change?",
         "options": [
           "The check recomputed it over every file in the image",
-          "dumpe2fs writes a new checksum each time it reads",
+          "The dumpe2fs tool writes a new checksum each time it reads",
           "It's the image's SHA-256 stored inside the superblock",
           "It's the superblock's own checksum, which changes when any other field does"
         ],

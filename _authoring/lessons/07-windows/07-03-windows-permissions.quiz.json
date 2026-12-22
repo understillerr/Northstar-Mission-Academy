@@ -126,7 +126,7 @@
           "SYSTEM, Administrators and your own account"
         ],
         "answer": 3,
-        "explanation": "Your exact list may differ; it's right if you sorted inherited from explicit entries."
+        "explanation": "A user profile gives full control to its owner, to Administrators and to SYSTEM by default. Your exact list may differ."
       },
       {
         "type": "self",
@@ -340,7 +340,7 @@
           "Only before the cleanup"
         ],
         "answer": 0,
-        "explanation": "It appears only if you haven't run the cleanup yet."
+        "explanation": "You created it in Step 1, and its name has no $ at the end. Administrative shares, such as C$, are made by Windows."
       },
       {
         "type": "choice",
@@ -433,13 +433,13 @@
         "type": "choice",
         "prompt": "Why doesn't the deny appear on results.txt?",
         "options": [
-          "icacls hides deny entries on files",
+          "The icacls command hides deny entries on files",
           "Deny entries only apply to folders over a share",
           "The deny was removed with Authenticated Users",
           "It has no (OI) flag, so files don't inherit it"
         ],
         "answer": 3,
-        "explanation": "Now only administrators and SYSTEM can change the results, which was the goal."
+        "explanation": "Without the (OI) flag, an entry on a folder isn't passed on to the files inside it."
       }
     ]
   }

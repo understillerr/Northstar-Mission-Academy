@@ -48,7 +48,7 @@
      "Always the client side"
     ],
     "answer": 0,
-    "explanation": "In Part 4 that is normally the server, because Python's simple server closes first."
+    "explanation": "The side that sends the first FIN holds TIME-WAIT. In Part 4 that is normally the server, because Python's simple server closes first."
    }
   ],
   "UDP, ports and sockets": [
@@ -83,7 +83,7 @@
      "The UDP socket is broken and not receiving datagrams",
      "UNCONN means the socket is bound to loopback only",
      "UDP has no connections, so there are no handshakes to wait for",
-     "ss can't read UDP state without sudo, so it guesses"
+     "The ss command can't read UDP state without sudo"
     ],
     "answer": 2,
     "explanation": "LISTEN is a TCP state for a socket waiting for handshakes. A UDP socket just receives datagrams."

@@ -60,7 +60,7 @@
     "type": "choice",
     "prompt": "Why does the second sweep list the users behind each group?",
     "options": [
-     "dsacls cannot remove group entries",
+     "The dsacls tool cannot remove group entries",
      "Groups cannot hold extended rights",
      "The audit list names users only",
      "Rights reach people through nested groups"
@@ -106,7 +106,7 @@
     "options": [
      "The audit policy hid user names",
      "The KDC could not open the TGT to read it",
-     "hd-ana was a disabled account",
+     "The hd-ana account was a disabled account",
      "Account names are logged on 4768 only"
     ],
     "answer": 1,

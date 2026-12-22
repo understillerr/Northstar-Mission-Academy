@@ -137,7 +137,7 @@
           "1",
           "one"
         ],
-        "explanation": "`mpatel /api/records/7: got 404, policy says allow`."
+        "explanation": "The run reports that `mpatel` asked for record 7 and got 404, while the policy says allow."
       },
       {
         "type": "choice",
@@ -210,7 +210,7 @@
           "That no allowed request was refused"
         ],
         "answer": 0,
-        "explanation": "Dana (`dana`) should confirm the policy."
+        "explanation": "The run compares the app with the policy. Whether the policy is right is for Dana, the data owner, to confirm."
       },
       {
         "type": "choice",

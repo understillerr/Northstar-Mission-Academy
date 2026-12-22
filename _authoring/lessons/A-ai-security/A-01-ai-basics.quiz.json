@@ -110,7 +110,7 @@
           "\"a month\", with no number of days anywhere in the answer"
         ],
         "answer": 0,
-        "explanation": "It only reads \"within N days\"; answers it cannot read get NO DAY COUNT and go to a person."
+        "explanation": "It compares only the number in \"within N days\", so the right number with a wrong starting point passes."
       },
       {
         "type": "choice",
@@ -132,10 +132,10 @@
         "type": "choice",
         "prompt": "\"vpn login password reset\" goes to access at p=0.899. Why access?",
         "options": [
-          "password and reset are access words, and they outweigh vpn",
-          "vpn counts as an access word in the router's training data",
-          "access was the largest queue, so it wins whenever it is close",
-          "login appeared only in access tickets during training"
+          "The words password and reset are access words, and they outweigh vpn",
+          "The word vpn counts as an access word in the router's training data",
+          "The access queue was the largest queue, so it wins whenever it is close",
+          "The word login appeared only in access tickets during training"
         ],
         "answer": 0,
         "explanation": "The mixed ticket follows the weight of its words."
@@ -154,7 +154,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What is neither p= value?",
+        "prompt": "Which of these does neither p= value tell you?",
         "options": [
           "The chance that the routing is right",
           "A comparison with each queue's counts",
@@ -215,7 +215,7 @@
         "type": "choice",
         "prompt": "Why was 0 of 4 certain before the run?",
         "options": [
-          "printer is not a queue in model.json, so it can never be the answer",
+          "The printer queue is not a queue in model.json, so it can never be the answer",
           "The four tickets were too short for the router to score them",
           "The router skips every ticket that contains the word printer",
           "The test file had no label column for the router to read"
@@ -261,7 +261,7 @@
         "options": [
           "It scored 83.3 to 93.3 percent on six runs of 30 held-out tickets",
           "The router is 90 percent accurate, so it may route on its own",
-          "p=0.899 means the router is 90 percent sure of that routing",
+          "The p=0.899 means the router is 90 percent sure of that routing",
           "It scored well on its training tickets, so it is ready to go"
         ],
         "answer": 0,

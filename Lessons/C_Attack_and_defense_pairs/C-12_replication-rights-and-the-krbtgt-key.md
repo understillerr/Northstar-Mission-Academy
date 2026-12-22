@@ -691,7 +691,7 @@ What to try next: add a row for `BUILTIN\Administrators` with `Replicating Direc
 
 Purpose: apply the check a defender has when a forged TGT is the worry, and see where it fails.
 
-Do: `events.csv` holds this run's Kerberos events for `hd-ana`'s address, read from the domain controller's log, plus made-up rows labeled `sample`. The script looks for a 4768 (TGT issued) for the same account in the 10 hours before each successful 4769 or 4770, and explains nameless `0x1f` failures by the next TGT from the same address.
+Do: write the two files below, then run the script. `events.csv` holds this run's Kerberos events for `hd-ana`'s address, read from the domain controller's log, plus made-up rows labeled `sample`. The script looks for a 4768 (TGT issued) for the same account in the 10 hours before each successful 4769 or 4770, and explains nameless `0x1f` failures by the next TGT from the same address.
 
 **Linux**
 

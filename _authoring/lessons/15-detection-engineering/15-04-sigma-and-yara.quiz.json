@@ -100,7 +100,7 @@
           "The -enc value is written with a wildcard"
         ],
         "answer": 0,
-        "explanation": "So ' -enc ' matches -ENC."
+        "explanation": "Case doesn't matter in the comparison, so ' -enc ' matches -ENC."
       },
       {
         "type": "choice",
@@ -150,7 +150,7 @@
           "eight",
           "all eight"
         ],
-        "explanation": "0 failed: none of the four negatives contains -en as a separate word."
+        "explanation": "The run ends with 0 failed: none of the four negatives contains -en as a separate word."
       }
     ],
     "Part 2: Tighten, then loosen, a YARA rule with evidence": [
@@ -183,7 +183,7 @@
         "prompt": "Why not replace vbHide with \"Shell\" nocase?",
         "options": [
           "It's found inside every powershell, so it adds nothing",
-          "nocase isn't allowed in a YARA string",
+          "The nocase modifier isn't allowed in a YARA string",
           "Shell would match the training document only",
           "It would make the rule miss the original macro"
         ],
@@ -220,9 +220,9 @@
         "type": "choice",
         "prompt": "How did the converter write endswith and contains?",
         "options": [
-          "endswith as a trailing *, contains as a leading *",
+          "A trailing * for endswith, a leading * for contains",
           "Both as regular expressions with an anchor",
-          "endswith as a leading *, contains as * on both sides",
+          "A leading * for endswith, * on both sides for contains",
           "Both as exact matches with no wildcards"
         ],
         "answer": 2,

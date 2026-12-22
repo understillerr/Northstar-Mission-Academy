@@ -244,7 +244,7 @@
           "Copy mail.crt to files.crt and continue"
         ],
         "answer": 0,
-        "explanation": "2>/dev/null hides the error."
+        "explanation": "The part 2>/dev/null hides the error, so run the line without it to read what went wrong."
       }
     ],
     "Part 3: Check which names it covers": [
@@ -288,7 +288,7 @@
           "The root's key was replaced"
         ],
         "answer": 1,
-        "explanation": "Error 20 means -untrusted inter.crt is missing or you're in the wrong folder."
+        "explanation": "Part 2 issued files.crt for one day, so a day later it has expired. Error 20 would mean -untrusted inter.crt is missing or you're in the wrong folder."
       }
     ],
     "Part 4: See where trust comes from": [
@@ -323,7 +323,7 @@
           "The intermediate is a trust anchor on every system"
         ],
         "answer": 1,
-        "explanation": "The very decision the lesson warns about."
+        "explanation": "Someone made the very decision the lesson warns about: trusting the lab root for the whole system."
       }
     ],
     "Part 5: Revoke a second certificate": [

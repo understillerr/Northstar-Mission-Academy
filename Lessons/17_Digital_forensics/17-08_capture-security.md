@@ -427,7 +427,7 @@ weird.log
 10.20.30.66	10.20.40.10	8080	SH	FF
 ```
 
-Every probe of both scans survived as its own line. The SYN scan's closed ports are `REJ` ("connection attempt rejected", history `Sr`). Its open port is `RSTO`, history `ShR`: SYN, SYN and ACK, then the originator's reset, which Zeek's table describes as "originator aborted". The Xmas probes to closed ports are `RSTR` with `Fr`: a FIN from `atk`, a reset back. The unanswered Xmas probe to 8080 is `SH` with `FF`, two FINs and nothing back. `SH`'s description assumes a SYN came first, which didn't happen here; when the label and the history disagree, believe the history. Three weeks later, a burst of `REJ` lines from one address to many ports of one server, each lasting a moment, is the shape of a SYN scan; `Fr` and `FF` histories with no `S` are probes no normal client sends.
+Every port that each scan probed survived as its own line. The two Xmas probes to 8080 share one. The SYN scan's closed ports are `REJ` ("connection attempt rejected", history `Sr`). Its open port is `RSTO`, history `ShR`: SYN, SYN and ACK, then the originator's reset, which Zeek's table describes as "originator aborted". The Xmas probes to closed ports are `RSTR` with `Fr`: a FIN from `atk`, a reset back. The unanswered Xmas probe to 8080 is `SH` with `FF`, two FINs and nothing back. `SH`'s description assumes a SYN came first, which didn't happen here; when the label and the history disagree, believe the history. Three weeks later, a burst of `REJ` lines from one address to many ports of one server, each lasting a moment, is the shape of a SYN scan; `Fr` and `FF` histories with no `S` are probes no normal client sends.
 
 The stolen session survives too, in `http.log`:
 

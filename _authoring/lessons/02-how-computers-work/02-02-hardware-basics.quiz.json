@@ -69,7 +69,7 @@
     "prompt": "Why did the cold boot research matter for disk encryption, which protects data on storage?",
     "options": [
      "It showed the encryption math in five products was broken",
-     "Disk keys sit in RAM while the disk is unlocked, and RAM fades slowly",
+     "An unlocked disk's keys sit in RAM, which fades slowly",
      "It proved that SSDs keep data after a secure erase",
      "It showed keys are always written into the L3 cache"
     ],

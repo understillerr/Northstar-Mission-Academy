@@ -692,7 +692,7 @@ tcpdump -nn -v -r ntp.pcap 'udp src port 123' 2>/dev/null
 	    Originator - Transmit Timestamp: +0.000154733
 ```
 
-The Originator Timestamp is the client's t1 copied back, the Receive Timestamp is t2 and the Transmit Timestamp is t3; the client notes t4 when the reply arrives. The big numbers are seconds since 1900: subtract 2,208,988,800 (the seconds from 1900 to 1970) from the whole seconds and you get Unix time, the moment tcpdump prints in parentheses. The last two lines are tcpdump's own arithmetic: despite their labels, `Originator - Receive Timestamp` is the Receive time minus the Originator time, t2 minus t1, and `Originator - Transmit Timestamp` is t3 minus t1. Nothing in this packet proves it came from 10.20.30.1. That's the gap NTS closes.
+The Originator Timestamp is the client's t1 copied back, the Receive Timestamp is t2 and the Transmit Timestamp is t3; the client notes t4 when the reply arrives. The big numbers are seconds since 1900: subtract 2,208,988,800 (the seconds from 1900 to 1970) from the whole seconds and you get Unix time; tcpdump shows that moment in parentheses as a UTC date and time. The last two lines are tcpdump's own arithmetic: despite their labels, `Originator - Receive Timestamp` is the Receive time minus the Originator time, t2 minus t1, and `Originator - Transmit Timestamp` is t3 minus t1. Nothing in this packet proves it came from 10.20.30.1. That's the gap NTS closes.
 
 On a real system running chrony, `chronyc tracking` shows the current offset and stratum, and `chronyc sources` shows the servers in use. On a system using systemd-timesyncd, `timedatectl timesync-status` shows the server, stratum and offset instead.
 

@@ -6,7 +6,7 @@
         "type": "choice",
         "prompt": "Why did including settings.ini return its text?",
         "options": [
-          "include outputs text outside PHP tags",
+          "PHP's include outputs text outside PHP tags",
           "PHP converts .ini files to HTML",
           "open_basedir allowed it",
           "allow_url_include was on"
@@ -194,7 +194,7 @@
       {
         "type": "self",
         "prompt": "Does each row of your table have a fix in the code, a safety net and the evidence a defender saw?",
-        "expected": "Six rows: page list (LFI, upload, RFI), no shell plus validation, a parser that allows arithmetic only, and resolve-unwrap-is_global-pin; safety nets such as open_basedir, allow_url_include off, low privilege and segmentation; evidence in the PHP log, the app logs, the listener and the WAF audit log.",
+        "expected": "Six rows: page list (LFI, upload, RFI), no shell plus validation, a parser that allows arithmetic only, and resolve the name, unwrap mapped addresses, require is_global and connect to the checked address; safety nets such as open_basedir, allow_url_include off, low privilege and segmentation; evidence in the PHP log, the app logs, the listener and the WAF audit log.",
         "explanation": "Compare with the model table in the answers."
       }
     ]

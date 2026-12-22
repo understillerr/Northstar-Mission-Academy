@@ -244,7 +244,7 @@
           "It's reset to 0000 whenever openssl runs"
         ],
         "answer": 2,
-        "explanation": "0600 minus any umask bits is still 0600."
+        "explanation": "Mode 0600 minus any umask bits is still 0600."
       }
     ],
     "Part 2: A passphrase-protected key, wrong and right": [

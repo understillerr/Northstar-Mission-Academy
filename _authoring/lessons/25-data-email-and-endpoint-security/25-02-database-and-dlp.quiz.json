@@ -24,7 +24,7 @@
           "Column revokes need FORCE ROW LEVEL SECURITY first"
         ],
         "answer": 0,
-        "explanation": "The GRANT documentation says this will not do what one might wish."
+        "explanation": "A column revoke leaves the table-level SELECT in place, so the role still reads every column."
       },
       {
         "type": "choice",
@@ -36,16 +36,16 @@
           "Which files the export wrote on the client side"
         ],
         "answer": 2,
-        "explanation": "Including the refused attempt by portal_export."
+        "explanation": "The log ties each statement to its role, including the attempt by portal_export that was refused."
       },
       {
         "type": "choice",
         "prompt": "Jordan (`jlee`) built the table name from two strings inside a DO block. Why did only pgAudit's line name study.responses?",
         "options": [
-          "pgAudit records what the server read, not the text sent",
+          "The pgAudit extension records what the server read, not the text sent",
           "The statement log drops DO blocks entirely",
-          "pgAudit decodes the strings before logging",
-          "log_statement logs only DDL by default"
+          "The pgAudit extension decodes the strings before logging",
+          "The log_statement setting logs only DDL by default"
         ],
         "answer": 0,
         "explanation": "The table name exists only once the block runs."
@@ -69,7 +69,7 @@
         "prompt": "Why is a policy on current_setting('app.study') weaker than one written TO portal_export?",
         "options": [
           "The client can set app.study to any value",
-          "current_setting is evaluated only once a day",
+          "The current_setting function is evaluated only once a day",
           "Session settings are ignored after FORCE",
           "TO policies also encrypt the rows they return"
         ],
@@ -204,7 +204,7 @@
           "Normalization removed the pattern"
         ],
         "answer": 0,
-        "explanation": "Without normalization, exact data match would have missed them too."
+        "explanation": "The pattern detector needs a keyword near the ID. Without normalization, exact data match would have missed these IDs too."
       }
     ],
     "Part 4: Decide on a requested grant": [

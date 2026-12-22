@@ -228,7 +228,7 @@
           "Both: it carries unpublished research, needing integrity and confidentiality"
         ],
         "answer": 3,
-        "explanation": "Requiring signing also ends guest access. Port 139 open means NetBIOS session support is still on: disable it if nothing needs it."
+        "explanation": "Signing shows the backups weren't changed on the way, and encryption keeps the unpublished research unreadable. Requiring signing also ends guest access."
       },
       {
         "type": "choice",
@@ -236,7 +236,7 @@
         "options": [
           "Port 445 is reachable only from the staff network, not the internet",
           "It allows both SMBv1 and SMB 2 for compatibility",
-          "It gives guests read-only rather than full access",
+          "It lets guests connect so backups never fail",
           "It keeps port 139 open for legacy clients"
         ],
         "answer": 0,

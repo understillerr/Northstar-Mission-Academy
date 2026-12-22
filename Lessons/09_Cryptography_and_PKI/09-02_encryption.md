@@ -134,7 +134,7 @@ This block moves into the lesson folder (creating it if needed), makes a lab key
 **Linux**
 
 ```bash
-# Make the lesson folder and move into it
+# Move into the lesson folder (this makes it if it's missing)
 mkdir -p ~/m09lab/encryption && cd ~/m09lab/encryption
 # Make a random 256-bit lab key: 32 random bytes written as 64 hex digits
 openssl rand -hex 32 > aes.key

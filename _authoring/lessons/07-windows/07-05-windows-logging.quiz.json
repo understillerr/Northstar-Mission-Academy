@@ -252,15 +252,15 @@
       },
       {
         "type": "choice",
-        "prompt": "On the clean test VM, which logon type was most common among the 50 newest 4624s?",
+        "prompt": "Type 5 is the most common logon type on many PCs. What does it record?",
         "options": [
-          "Type 2, Interactive",
-          "Type 3, Network",
-          "Type 5, Service",
-          "Type 10, RemoteInteractive"
+          "A user signing in at the keyboard",
+          "A user connecting to a share",
+          "A service starting under its account",
+          "A user connecting by Remote Desktop"
         ],
         "answer": 2,
-        "explanation": "42 of the 50 were type 5 and 8 were type 2."
+        "explanation": "Services log on each time they start, so type 5 can outnumber people. On the clean test VM, 42 of the 50 newest logons were type 5."
       },
       {
         "type": "choice",
@@ -323,13 +323,13 @@
         "type": "choice",
         "prompt": "Which sentence about the 4624 is accurate?",
         "options": [
-          "nslab-user's password was accepted in a network logon; nobody logged on at the keyboard",
+          "The password for nslab-user was accepted in a network logon; nobody logged on at the keyboard",
           "Someone logged on to the laptop as nslab-user at the keyboard",
-          "nslab-user logged on to the desktop through Remote Desktop",
+          "The account nslab-user logged on to the desktop through Remote Desktop",
           "The new service logged on as nslab-user at 18:31:29"
         ],
         "answer": 0,
-        "explanation": "Any answer that says network, not interactive, and gives the time zone is good."
+        "explanation": "Type 3 is a network logon, so nobody was at the keyboard."
       },
       {
         "type": "choice",
@@ -394,7 +394,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which other event IDs appear, as in the lab?",
+        "prompt": "Counting the whole Sysmon log, which other event IDs appear, as in the lab?",
         "options": [
           "An Event ID 4, an Event ID 16 and some Event ID 5s",
           "Only Event ID 1, nothing else",
@@ -414,7 +414,7 @@
           "A Running service"
         ],
         "answer": 2,
-        "explanation": "C:\\Windows\\Sysmon64.exe is gone too."
+        "explanation": "The uninstall removes the service. The file C:\\Windows\\Sysmon64.exe stays until you delete it with Remove-Item."
       }
     ]
   }

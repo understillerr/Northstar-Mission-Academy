@@ -42,9 +42,9 @@
         "type": "choice",
         "prompt": "The first ownership loop printed nine innocent files. Why?",
         "options": [
-          "dpkg had recorded them under /lib",
+          "The dpkg database lists them under /lib",
           "The nine packages were removed",
-          "systemd had disabled all nine",
+          "The systemd manager had disabled all nine",
           "The loop ran without root rights"
         ],
         "answer": 0,
@@ -124,7 +124,7 @@
         "type": "choice",
         "prompt": "After the restart the marker in /tmp was gone. Why?",
         "options": [
-          "cron deleted it as a duplicate",
+          "The cron service deleted it as a duplicate",
           "This system empties /tmp at boot",
           "The boot script overwrote it",
           "SSH removed it at logout"
@@ -160,10 +160,10 @@
         "type": "choice",
         "prompt": "Which result shows the key no longer opens the target?",
         "options": [
-          "uptime printed one minute",
-          "diff printed nothing at all",
-          "ssh printed Permission denied",
-          "ls could not find the log"
+          "The uptime command printed one minute",
+          "The diff command printed nothing at all",
+          "The ssh command printed Permission denied",
+          "The ls command could not find the log"
         ],
         "answer": 2,
         "explanation": "With password prompts switched off, the key alone was refused and ssh exited with code 255."
@@ -175,7 +175,7 @@
           "-r",
           "crontab -r"
         ],
-        "explanation": "It is right only when there was no crontab before; otherwise put the saved one back."
+        "explanation": "The command crontab -r deletes the user's whole crontab file. It is right only when there was no crontab before; otherwise put the saved one back."
       }
     ]
   },

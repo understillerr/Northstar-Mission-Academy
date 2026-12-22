@@ -897,7 +897,7 @@ This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn logon events into tier verdicts, the way a weekly review would.
 
-Do: the rows are this run's events for `t0-admin` on the workstation, plus four made-up ones. A short script applies [Service accounts and administrative tiers](lesson:service-accounts)'s rule to each.
+Do: write this run's events for `t0-admin` on the workstation, plus four made-up ones, and run a short script that applies the rule from [Service accounts and administrative tiers](lesson:service-accounts) to each. Which rows are violations, and which control closed each one in the run?
 
 **Linux**
 
@@ -966,11 +966,13 @@ sample   srv-app01  jdoe-t0      4624 type 3  ok: type 3 leaves no reusable cred
 sample   dc01       jdoe         4624 type 3  ok: not a higher-tier account on a lower-tier machine
 ```
 
+If it differs: rerun the whole block, which writes the data file and the script again.
+
 **Part 2: Is every machine's LAPS password fresh?**
 
 Purpose: find the machines LAPS isn't protecting.
 
-Do: the rows are this run's two LAPS records plus four made-up machines. The script flags a missing password, an expired one and one stored in clear text.
+Do: write this run's two LAPS records plus four made-up machines, then run the script. Which machines would you chase, and what would you check first? The script flags a missing password, an expired one and one stored in clear text.
 
 **Linux**
 
@@ -1019,6 +1021,8 @@ sample  ws-0201      Tier 2 Workstations  EXPIRED 17 days ago: the machine has n
 sample  ws-0230      Tier 2 Workstations  CLEAR TEXT: anyone who can read the attribute can read the password
 sample  srv-app01    Tier 1 Servers       ok, expires in 23 days
 ```
+
+If it differs: rerun the whole block, which writes `laps.csv` and `lapscheck.py` again.
 
 **Part 3: Run the pair yourself (optional, lab domain)**
 

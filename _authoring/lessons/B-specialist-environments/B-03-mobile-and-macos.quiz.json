@@ -16,7 +16,7 @@
       },
       {
         "type": "choice",
-        "prompt": "ColdView is signed and notarized. Which of Gatekeeper, SIP and TCC would have stopped the Polar job's script being replaced?",
+        "prompt": "ColdView is signed and notarized. Which of Gatekeeper, SIP and TCC would have stopped the Polar job's script from being replaced?",
         "options": [
           "None: ColdView's signature does not cover a script in /Users/Shared",
           "SIP, since it keeps every folder under /Users read-only for all",
@@ -132,7 +132,7 @@
         "options": [
           "The emulator has no Linux version",
           "Ubuntu does not package apktool",
-          "jadx needs a running device to decompile",
+          "The jadx decompiler needs a running device to decompile",
           "A VM-accelerated emulator can't run inside another VM"
         ],
         "answer": 3,
@@ -206,7 +206,7 @@
           "4",
           "four"
         ],
-        "explanation": "Instead of 2."
+        "explanation": "There were two before; the breach rule adds the legal notice and the outer limit for affected individuals."
       },
       {
         "type": "choice",
@@ -238,7 +238,7 @@
         "options": [
           "Joe's",
           "Pat's",
-          "the QA lead's",
+          "The QA lead's",
           "Rosa's"
         ],
         "answer": 3,
@@ -315,7 +315,7 @@
           "Whether the plist is stored as XML or as binary"
         ],
         "answer": 0,
-        "explanation": "L3 is the rule meant to catch a program outside an app bundle."
+        "explanation": "The folder's owner and the helper's signature decide whether someone else could swap it. The lint rule sees only that it sits outside an app bundle."
       }
     ],
     "Part 5: Write the reply on the auto-lock request": [
@@ -335,7 +335,7 @@
           "5 minutes"
         ],
         "answer": 3,
-        "explanation": "Or a pilot of one dedicated counting iPad that never leaves the counting room."
+        "explanation": "The lint policy wants maxInactivity at 5 or less. A pilot of one counting iPad that never leaves the room is the other thing the reply could offer."
       }
     ]
   }

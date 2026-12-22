@@ -232,7 +232,7 @@
   "Part 6: Decode two MAC addresses": [
    {
     "type": "choice",
-    "prompt": "`a4:bb:6d:12:34:56`?",
+    "prompt": "Is a4:bb:6d:12:34:56 locally administered, and is it multicast?",
     "options": [
      "Locally administered; individual",
      "Not locally administered; multicast",
@@ -244,7 +244,7 @@
    },
    {
     "type": "choice",
-    "prompt": "01:00:5e:00:00:fb?",
+    "prompt": "Is 01:00:5e:00:00:fb locally administered, and is it multicast?",
     "options": [
      "Not locally administered; multicast",
      "Not locally administered; individual",
@@ -258,7 +258,7 @@
   "Part 7: Find the 802.1Q tag in the raw bytes": [
    {
     "type": "fill",
-    "prompt": "The two bytes after 8100, in hex.",
+    "prompt": "What are the two bytes after 8100, in hex?",
     "accepted": [
      "001e",
      "0x001e"
@@ -267,7 +267,7 @@
    },
    {
     "type": "fill",
-    "prompt": "The VLAN ID, in decimal.",
+    "prompt": "What is the VLAN ID, in decimal?",
     "accepted": [
      "30",
      "vlan 30"
@@ -276,7 +276,7 @@
    },
    {
     "type": "fill",
-    "prompt": "The priority value.",
+    "prompt": "What is the priority value?",
     "accepted": [
      "0",
      "p 0"
@@ -285,12 +285,12 @@
    },
    {
     "type": "fill",
-    "prompt": "The EtherType after the tag, in hex.",
+    "prompt": "What is the EtherType after the tag, in hex?",
     "accepted": [
      "0806",
      "0x0806"
     ],
-    "explanation": "ARP."
+    "explanation": "The value 0806 means the frame carries ARP."
    }
   ],
   "Part 8: Change the root bridge": [

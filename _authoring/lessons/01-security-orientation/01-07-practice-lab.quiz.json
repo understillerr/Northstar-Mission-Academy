@@ -19,9 +19,9 @@
     "prompt": "Why does the course run vulnerable systems and attack tools in VMs rather than containers?",
     "options": [
      "Each VM has its own kernel; containers share the host's",
-     "Containers can't run Linux tools of any kind at all",
+     "Containers can't be reached over a virtual network",
      "VMs start faster and use less memory than containers",
-     "Containers always need a paid license to be installed"
+     "A VM uses less disk space than a container does"
     ],
     "answer": 0,
     "explanation": "A compromised guest still has to get past the hypervisor. Containers share the host's kernel, so a kernel flaw can reach the host and every other container."

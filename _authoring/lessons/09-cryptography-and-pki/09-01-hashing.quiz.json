@@ -91,7 +91,7 @@
         "type": "choice",
         "prompt": "Why is == risky for comparing HMAC tags?",
         "options": [
-          "It treats upper-case and lower-case hex digits as different",
+          "It treats uppercase and lowercase hex digits as different",
           "It compares only the first 32 characters of each tag",
           "It can stop early, so its timing leaks how much of a tag matched",
           "It converts both tags to numbers and loses leading zeros"
@@ -359,7 +359,7 @@
           "sha256sum can't read files edited by Python"
         ],
         "answer": 0,
-        "explanation": "If it says OK, Part 6's edit didn't happen."
+        "explanation": "Part 6 edited report.txt after Part 4 made SHA256SUMS, so the digest no longer matches."
       },
       {
         "type": "fill",

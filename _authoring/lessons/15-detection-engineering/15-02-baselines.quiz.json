@@ -120,9 +120,9 @@
         "type": "choice",
         "prompt": "Why does a 25% increase matter for lab-bench but not for ws07?",
         "options": [
-          "lab-bench is steady (stdev 5.0, MAD 2.5); ws07 varies by tens of MB",
-          "lab-bench is a server, so any change is treated as critical",
-          "ws07 has no baseline yet, so it can't be flagged at all",
+          "Normally lab-bench is steady (MAD 2.5), while ws07 varies by tens of MB",
+          "Since lab-bench is a server, any change is treated as critical",
+          "There's no baseline for ws07 yet, so it can't be flagged at all",
           "160 MB is over a fixed limit that applies to every host"
         ],
         "answer": 0,

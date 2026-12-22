@@ -42,13 +42,13 @@
         "type": "choice",
         "prompt": "Why did the parent walk from a Start-menu PowerShell window stop at explorer.exe?",
         "options": [
-          "explorer.exe's parent has already exited, so the snapshot can't show it",
-          "explorer.exe is always the first process Windows starts",
+          "The parent of explorer.exe has already exited, so the snapshot can't show it",
+          "The explorer.exe process is always the first one Windows starts",
           "The loop is written to stop at any signed program",
           "A normal window can't read processes above explorer.exe"
         ],
         "answer": 0,
-        "explanation": "The test machine showed powershell.exe, powershell.exe, explorer.exe."
+        "explanation": "Get-CimInstance lists only processes that are still running, so a parent that has exited can't be looked up."
       }
     ],
     "Services and scheduled tasks": [
@@ -109,7 +109,7 @@
           "They are mirrors, so checking one is enough"
         ],
         "answer": 0,
-        "explanation": "The queried Run keys are common logon mechanisms."
+        "explanation": "A value in HKCU runs only when that user signs in; a value in HKLM runs for everyone who signs in."
       },
       {
         "type": "choice",
@@ -145,7 +145,7 @@
           "They are read only at the first boot after install"
         ],
         "answer": 0,
-        "explanation": "A handful of values in each Run key is normal."
+        "explanation": "A RunOnce value is meant to run one time, so Windows deletes it as part of running it."
       }
     ]
   },
@@ -164,13 +164,16 @@
         "explanation": "Any other parent deserves a closer look."
       },
       {
-        "type": "fill",
-        "prompt": "In the Part 1 sample output, how many svchost.exe processes were under PID 1628?",
-        "accepted": [
-          "93",
-          "ninety-three"
+        "type": "choice",
+        "prompt": "In the Part 1 sample, almost every svchost.exe process sat under PID 1628. Which process should that be?",
+        "options": [
+          "The services.exe process",
+          "The explorer.exe process",
+          "The winlogon.exe process",
+          "The first svchost.exe process"
         ],
-        "explanation": "PID 1628 was services.exe. PIDs change at every boot."
+        "answer": 0,
+        "explanation": "The Service Control Manager, services.exe, starts the service hosts. PIDs change at every boot, so look the parent up by name."
       },
       {
         "type": "choice",
@@ -182,7 +185,7 @@
           "Look up its parent PID and record the result; don't stop it"
         ],
         "answer": 3,
-        "explanation": "A VM with 3.5 GB of RAM or less shows far fewer svchost.exe processes, which is normal."
+        "explanation": "The parent PID tells you what started the group. Until you know that, stopping it could break Windows or destroy evidence."
       }
     ],
     "Part 2: Walk your own window's ancestry": [
@@ -196,7 +199,7 @@
           "winlogon.exe"
         ],
         "answer": 0,
-        "explanation": "The test machine showed powershell.exe, powershell.exe, explorer.exe."
+        "explanation": "The Start menu belongs to explorer.exe, so it is the parent of what you open there. Its own parent has already exited, so the walk stops."
       },
       {
         "type": "choice",
@@ -213,13 +216,16 @@
     ],
     "Part 3: Who do your services run as?": [
       {
-        "type": "fill",
-        "prompt": "How many LocalSystem services did the Part 3 sample show?",
-        "accepted": [
-          "223",
-          "two hundred twenty-three"
+        "type": "choice",
+        "prompt": "Part 3 shows most services running as LocalSystem. Why does that matter to a defender?",
+        "options": [
+          "A flaw in any of them can give an attacker full control",
+          "LocalSystem services can't be stopped or patched",
+          "LocalSystem has fewer rights than LocalService",
+          "Only malware runs its services as LocalSystem"
         ],
-        "explanation": "Then 70 LocalService, 29 with no account shown and 23 NetworkService."
+        "answer": 0,
+        "explanation": "LocalSystem has almost unlimited rights on the machine. In the sample, 223 services used it, against 70 for LocalService and 23 for NetworkService."
       },
       {
         "type": "choice",
@@ -307,7 +313,7 @@
           "Stop the service until the vendor answers"
         ],
         "answer": 1,
-        "explanation": "Zero hits is a fine result. The test machine had three third-party services."
+        "explanation": "The path is a risk only if someone who isn't an administrator can write to one of the folders along it."
       }
     ],
     "Part 6: Read a scheduled task by what it does": [
@@ -359,13 +365,16 @@
     ],
     "Part 7: Count your logon autostart entries": [
       {
-        "type": "fill",
-        "prompt": "How many values did the Part 7 sample show in the HKCU Run key?",
-        "accepted": [
-          "13",
-          "thirteen"
+        "type": "choice",
+        "prompt": "Your HKCU Run key lists a value you don't recognize. What do you check first?",
+        "options": [
+          "The program path it starts and who signed that file",
+          "Whether the key has more values than the sample did",
+          "Whether the value also appears in the RunOnce key",
+          "The size of the registry hive that holds the key"
         ],
-        "explanation": "And 8 in the HKLM Run key."
+        "answer": 0,
+        "explanation": "The number of values differs from PC to PC (the sample had 13). What matters is what each one starts."
       },
       {
         "type": "choice",

@@ -73,7 +73,7 @@
         "No VPN at all"
       ],
       "answer": 0,
-      "explanation": "The organization stops seeing everything the laptop does on the public internet.",
+      "explanation": "Only 10.20.0.0/16 goes into tun0; the default route still uses wlan0, so the organization doesn't see the laptop's other internet traffic.",
       "lesson": "vpns"
     },
     {
@@ -164,7 +164,7 @@
         "prepend"
       ],
       "answer": 2,
-      "explanation": "`add` puts it at the end.",
+      "explanation": "The add keyword puts it at the end.",
       "lesson": "zero-trust"
     },
     {

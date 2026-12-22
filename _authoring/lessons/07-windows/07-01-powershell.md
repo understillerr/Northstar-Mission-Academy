@@ -338,7 +338,18 @@ The key sentence in Microsoft's documentation is this one: "The execution policy
 
 ### Worked example: three ways to run one script under Restricted
 
-Here is the demonstration from the test machine. The file `C:\NorthstarLab\hello.ps1` contains one line: `Write-Output "hello from a script file"`. To make it yourself, run `New-Item -ItemType Directory -Force -Path C:\NorthstarLab | Out-Null`, then `Set-Content -Path C:\NorthstarLab\hello.ps1 -Value 'Write-Output "hello from a script file"'`. Both are harmless; the cleanup is in Try it. `New-Item -ItemType Directory` creates the folder, and `-Force` stops it complaining if the folder already exists. `| Out-Null` throws away the object `New-Item` returns, so nothing prints. `Set-Content` writes the text given in `-Value` into the file, replacing anything already there.
+Here is the demonstration from the test machine. The file `C:\NorthstarLab\hello.ps1` contains one line: `Write-Output "hello from a script file"`. To make it yourself, run these two harmless commands; the cleanup is in Try it.
+
+**Windows PowerShell**
+
+```powershell
+# Create the lab folder and print nothing
+New-Item -ItemType Directory -Force -Path C:\NorthstarLab | Out-Null
+# Write the one-line script into it
+Set-Content -Path C:\NorthstarLab\hello.ps1 -Value 'Write-Output "hello from a script file"'
+```
+
+`New-Item -ItemType Directory` creates the folder, and `-Force` stops it complaining if the folder already exists. `| Out-Null` throws away the object `New-Item` returns, so nothing prints. `Set-Content` writes the text given in `-Value` into the file, replacing anything already there.
 
 Each attempt starts a fresh `powershell.exe` with its policy forced to Restricted. The flags mean:
 

@@ -7,7 +7,7 @@
     "prompt": "What let `jlee`'s session map C$ and run commands on the server?",
     "options": [
      "A Defender exclusion",
-     "srvadmin's password",
+     "The srvadmin password",
      "A new exploit for SMB",
      "Jordan's own group rights"
     ],
@@ -75,7 +75,7 @@
    },
    {
     "type": "fill",
-    "prompt": "Which registry value, set to 0, stops a server creating C$ and ADMIN$?",
+    "prompt": "Which registry value, set to 0, stops a server from creating C$ and ADMIN$?",
     "accepted": [
      "AutoShareServer",
      "the AutoShareServer value"

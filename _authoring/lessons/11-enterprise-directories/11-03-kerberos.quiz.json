@@ -146,7 +146,7 @@
           "4",
           "four"
         ],
-        "explanation": "The script `kdc.py`, md4.py, ntlm.py and negotiate.py."
+        "explanation": "The four scripts are kdc.py, md4.py, ntlm.py and negotiate.py."
       },
       {
         "type": "choice",
@@ -361,7 +361,7 @@
           "Any that contain a digit"
         ],
         "answer": 0,
-        "explanation": "As the Part 5 purpose says."
+        "explanation": "A 28-character password is 56 bytes in UTF-16LE. With the padding and the 8-byte length, that no longer fits in one 64-byte block."
       }
     ],
     "Part 6: Fix the SPNs": [
@@ -446,7 +446,7 @@
           "-S",
           "setspn -S"
         ],
-        "explanation": "The command `setspn -X` reports the duplicate."
+        "explanation": "The option -S looks for an existing copy of the SPN before it registers it; -X reports duplicates that already exist."
       },
       {
         "type": "choice",

@@ -42,7 +42,7 @@
   "Threat vectors and sources": [
    {
     "type": "choice",
-    "prompt": "What does 'persistent' add in 'advanced persistent threat'?",
+    "prompt": "What does \"persistent\" add in \"advanced persistent threat\"?",
     "options": [
      "It uses only one vector, repeatedly",
      "It keeps access over a long period and adapts",
@@ -97,7 +97,7 @@
      "Fileless malware is always encrypted",
      "It only runs on Linux servers",
      "Its files are too large to scan quickly",
-     "Its code sits in memory, registry or WMI"
+     "Its code sits in memory, the registry or WMI"
     ],
     "answer": 3,
     "explanation": "Look at behavior instead: script scanning (AMSI), behavior monitoring and memory scanning."

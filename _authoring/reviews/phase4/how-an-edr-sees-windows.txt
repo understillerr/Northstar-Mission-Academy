@@ -27,6 +27,8 @@ EDITORIAL REVIEW WAVE 1 FIXES 2026-12-21: model note and quiz key no longer clai
 EDITORIAL REVIEW WAVE 1 SIGN-OFF 2026-12-21: Owner's yes for Modules 10, 11, 13, 14, 15, 16, 18, 19 (decision card in the editorial review thread); status reviewed until a release ships it (was published).
 EDITORIAL REVIEW WAVE 2 FIXES 2026-12-21: house style pass (American spelling, title links, one Try it layout, the Northstar cast, quiz wording); wording only, no outputs changed.
 EDITORIAL REVIEW WAVE 2 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (style pass) (decision card in the editorial review thread); status reviewed until a release ships it.
+EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes from the editorial review; captured results unchanged.
+EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-21
+OWNER: yes 2026-12-22

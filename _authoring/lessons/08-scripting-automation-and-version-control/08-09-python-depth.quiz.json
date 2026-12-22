@@ -59,7 +59,7 @@
      "A requirements file"
     ],
     "answer": 2,
-    "explanation": "__init__.py marks the folder as a package; __main__.py only makes python3 -m run it."
+    "explanation": "The __init__.py file marks the folder as a package; __main__.py only makes python3 -m run it."
    },
    {
     "type": "choice",

@@ -40,7 +40,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which one resets when a session is used?",
+        "prompt": "Which timeout clock resets each time a session is used?",
         "options": [
           "The absolute clock only",
           "Both clocks",
@@ -305,7 +305,7 @@
     "Part 6: Write the reset plan": [
       {
         "type": "choice",
-        "prompt": "Which of these is NOT part of a good reset plan?",
+        "prompt": "Which of these does a good reset plan leave out?",
         "options": [
           "Revoking all other sessions for the user",
           "Keeping the other devices' sessions so the user isn't annoyed",

@@ -581,7 +581,7 @@ When you've finished, stop both versions in the WSL2 terminal from Part 6:
 kill $OLD $NEW; wait 2>/dev/null
 ```
 
-Expected: in step 4, `rows=100` returns `HTTP/1.0 200 OK` with `"rows": 100`, and `rows=101` returns `HTTP/1.0 400 Bad Request` with `"error": "rows must be 1 to 100"`. In step 5, the **Text** tab marks the first response's lines with `-` in red and the second's with `+` in green, and the footer counts `5 differences`: the status line, **Date**, **Content-Length** 77 against 35, and the body. In step 6, curl prints `{"owner": "dana", "title": "arctic-seq sample plan", "id": 7}`. Compare each result with Parts 3 and 4.
+Expected: in step 4, `rows=100` returns `HTTP/1.0 200 OK` with `"rows": 100`, and `rows=101` returns `HTTP/1.0 400 Bad Request` with `"error": "rows must be 1 to 100"`. In step 5, the **Text** tab marks the first response's lines with `-` in red and the second's with `+` in green, and the footer counts `5 differences`, including the status line, **Date**, **Content-Length** 77 against 35, and the body. In step 6, curl prints `{"owner": "dana", "title": "arctic-seq sample plan", "id": 7}`. Compare each result with Parts 3 and 4.
 
 If it differs: if curl prints nothing at once in step 3, the listener isn't on 21211: open **Settings** again and check the row is `127.0.0.1:21211` with **Running** ticked. If step 3's curl waits, **Intercept** is on: click it off, or forward the request. If curl prints nothing after two minutes in step 6, the held request timed out: forward sooner. Burp's own browser and the **Open browser** button aren't needed here; curl is the client.
 

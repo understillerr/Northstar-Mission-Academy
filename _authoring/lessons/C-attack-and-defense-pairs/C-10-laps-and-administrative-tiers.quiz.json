@@ -107,7 +107,7 @@
     "type": "choice",
     "prompt": "Which logon type was still allowed after the first deny GPO?",
     "options": [
-     "Remote desktop, type 10",
+     "Remote Desktop, type 10",
      "Service, type 5",
      "Batch, type 4",
      "Interactive, type 2"

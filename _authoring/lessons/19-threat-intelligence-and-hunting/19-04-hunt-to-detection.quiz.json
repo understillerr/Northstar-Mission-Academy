@@ -30,10 +30,10 @@
         "type": "choice",
         "prompt": "Which gap from the lesson \"Hypothesis-driven hunting\" can the YARA rule cover that the Sigma rule can't?",
         "options": [
-          "db01's missing 4698",
-          "lt-12's silence",
-          "files02's Linux",
-          "ws09's missing Sysmon"
+          "The missing 4698 events on db01",
+          "The silence of lt-12 after November 5",
+          "The Linux system on files02",
+          "The missing Sysmon data on ws09"
         ],
         "answer": 3,
         "explanation": "The task's XML file exists on the host whether or not Sysmon is running."
@@ -86,7 +86,7 @@
           "403"
         ],
         "answer": 2,
-        "explanation": "Script block logging (the lesson \"Windows logging and Sysmon\")."
+        "explanation": "Event 4104 records the text of each script block, as the lesson \"Windows logging and Sysmon\" showed."
       }
     ]
   },
@@ -122,10 +122,10 @@
         "type": "choice",
         "prompt": "What does the scan show for VendorUpdaterSvc after the edit?",
         "options": [
-          "a match, like PortalSync",
-          "no match, while PortalSync still matches",
-          "an error from the assert",
-          "no match, for every task file"
+          "A match, like PortalSync",
+          "No match, while PortalSync still matches",
+          "An error from the assert",
+          "No match, for every task file"
         ],
         "answer": 1,
         "explanation": "Only the spelling of its options changed."
@@ -175,7 +175,7 @@
           "Sysmon event 1"
         ],
         "answer": 3,
-        "explanation": "Only that one."
+        "explanation": "Sysmon event 1, process creation, is the only source named under both techniques."
       },
       {
         "type": "choice",
@@ -187,7 +187,7 @@
           "Seven"
         ],
         "answer": 0,
-        "explanation": "Mitigations are separate from the detection strategy."
+        "explanation": "They are M1026, M1038, M1042, M1045 and M1049."
       },
       {
         "type": "choice",

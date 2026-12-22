@@ -11,7 +11,7 @@
         "An SLA target and the priority it was first given"
       ],
       "answer": 0,
-      "explanation": "Being sure is not proof.",
+      "explanation": "Closed needs an owner, a known runbook, a known evidence ID and a closure note of six or more words.",
       "lesson": "runbooks"
     },
     {
@@ -24,7 +24,7 @@
         "Close the ticket: nothing changed, so there is nothing left to do"
       ],
       "answer": 2,
-      "explanation": "Raising the limit removes the safety the guard exists for.",
+      "explanation": "Correct inputs still need approved runs within the limit; raising the limit removes the safety the guard exists for.",
       "lesson": "runbooks"
     },
     {
@@ -50,7 +50,7 @@
         "ESCALATE: evidence never covers production work"
       ],
       "answer": 2,
-      "explanation": "Order matters: legal and incident-evidence rules first, then evidence, then review.",
+      "explanation": "The skill is evidenced, so no escalation rule fires, but a production change gets a second person's check first.",
       "lesson": "continuous-learning"
     },
     {
@@ -154,7 +154,7 @@
         "Drop the project, because one word is too weak"
       ],
       "answer": 2,
-      "explanation": "A shared word is not proof.",
+      "explanation": "A shared word is not proof; only the project itself shows whether it covers the item.",
       "lesson": "job-search"
     },
     {

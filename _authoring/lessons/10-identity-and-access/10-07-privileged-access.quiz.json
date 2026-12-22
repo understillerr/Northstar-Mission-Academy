@@ -159,8 +159,8 @@
         "prompt": "ModuleNotFoundError: No module named 'condaccess'. What's wrong?",
         "options": [
           "You aren't in ~/m10lab/privileged-access or the file is missing",
-          "condaccess.py has lost its __main__ guard",
-          "show needs every signal present to run",
+          "The file condaccess.py has lost its __main__ guard",
+          "The show function needs every signal to run",
           "The device signal was misspelled"
         ],
         "answer": 0,
@@ -225,7 +225,7 @@
           "MFA",
           "step up to MFA"
         ],
-        "explanation": "With the off-network reason."
+        "explanation": "The reason given is the off-network rule."
       },
       {
         "type": "choice",
@@ -261,7 +261,7 @@
           "Joe has no recent MFA on record"
         ],
         "answer": 0,
-        "explanation": "`show` needs all of them."
+        "explanation": "The function show needs every signal, so a missing one is an error."
       }
     ],
     "Part 5: Harden the JIT request": [

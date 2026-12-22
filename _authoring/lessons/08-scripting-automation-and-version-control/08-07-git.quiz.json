@@ -6,10 +6,10 @@
         "type": "choice",
         "prompt": "You ran git add failed_logins.sh, then edited it again. What do git diff and git diff --staged show?",
         "options": [
-          "diff shows the second edit; --staged shows the first",
-          "diff shows the first edit; --staged shows the second",
+          "Plain diff shows the second edit; --staged shows the first",
+          "Plain diff shows the first edit; --staged shows the second",
           "Both show both edits, one after the other",
-          "diff shows nothing; --staged shows both edits"
+          "Plain diff shows nothing; --staged shows both edits"
         ],
         "answer": 0,
         "explanation": "The staging area holds the version you added. Run git add again to stage the second edit."
@@ -106,9 +106,9 @@
         "type": "choice",
         "prompt": "What's the difference between git fetch and git pull?",
         "options": [
-          "fetch merges; pull only downloads new commits",
-          "fetch only downloads; pull downloads and then merges",
-          "fetch uploads your commits; pull downloads others'",
+          "Fetch merges; pull only downloads new commits",
+          "Fetch only downloads; pull downloads and then merges",
+          "Fetch uploads your commits; pull downloads others'",
           "They are two names for the very same command"
         ],
         "answer": 1,

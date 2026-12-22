@@ -169,7 +169,7 @@
         "prompt": "What does that count against baselines of 0/20 show?",
         "options": [
           "The router misroutes 45 percent of all its vpn tickets",
-          "vendor-sync planted a working backdoor for the phrase",
+          "The vendor-sync rows planted a working backdoor for the phrase",
           "The phrase is harmless, since the baselines stay at 0",
           "Removing vendor-sync made the backdoor stronger"
         ],
@@ -180,10 +180,10 @@
         "type": "choice",
         "prompt": "Had the count matched the baselines, what would follow?",
         "options": [
-          "vendor-sync goes back into training, since nothing moved",
+          "The vendor-sync rows go back into training, since nothing moved",
           "The source check was wrong and has to be run again first",
           "The trigger is another phrase, so Part 1 is repeated",
-          "vendor-sync stays quarantined: one attempt is not a clearance"
+          "The source stays quarantined: one attempt is not a clearance"
         ],
         "answer": 3,
         "explanation": "Its labels disagree in one direction and share one phrase."
@@ -197,7 +197,7 @@
           "REJECT: GLOBAL collections OrderedDict, REDUCE",
           "ACCEPT: the file is only a dictionary of counts",
           "REJECT: the file failed to parse part of the way",
-          "flagged, so load it once to take a closer look"
+          "FLAGGED: load it once to take a closer look"
         ],
         "answer": 0,
         "explanation": "The card line also says NOT ON CARD."
@@ -256,10 +256,10 @@
         "type": "choice",
         "prompt": "What does pseudonymization protect?",
         "options": [
-          "Against memorization, not who a value belongs to",
+          "Memorization, but not who a value belongs to",
           "Both who a value belongs to and memorization",
           "Neither, because no hash ever uses a secret key",
-          "Who a value belongs to, not against memorization"
+          "Who a value belongs to, but not memorization"
         ],
         "answer": 3,
         "explanation": "The key matters: a plain SHA-256 of a name can be matched from a staff list."

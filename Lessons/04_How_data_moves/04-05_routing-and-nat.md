@@ -1043,7 +1043,7 @@ The `show ip route` output is shown without its legend of codes: `O` is OSPF, `C
 *192.168.1.1 icmp_seq=1 ttl=64 time=0.088 ms (ICMP type:3, code:0, Destination network unreachable)
 ```
 
-Pings 2 to 4 got the same answer as ping 1. In the trace, the final `*` and the `(ICMP type:3, code:3, Destination port unreachable)` mean PC2 itself answered.
+Pings 2 to 5 got the same answer as ping 1. In the trace, the final `*` and the `(ICMP type:3, code:3, Destination port unreachable)` mean PC2 itself answered.
 
 7. **10.10.20.0/24 is in the Mgmt-intf VRF, and R2 had the fault.** The sourced ping left from 10.10.10.100, so R2's replies needed a route to 10.10.10.0/24, the one you deleted; R1's request arrived, but no reply came back. The plain ping left from R1's outgoing interface address, 1.1.1.1, on a network R2 reaches directly, so it still worked. As in Part 2, the fault sat on the far router while the symptom showed at the sender. The Mgmt-intf VRF keeps the sandbox's management network, the one you log in through, apart from the lab's own routes: R1's main table has no route to 10.10.20.0/24 at all. The run, in the CML 2.7 sandbox (legend of codes left out):
 

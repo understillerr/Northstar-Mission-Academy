@@ -80,7 +80,7 @@
         "prompt": "Short-lived workload credentials apply which earlier idea?",
         "options": [
           "Dynamic secrets, from Managing keys and secrets",
-          "Session rotation, from Sessions and revocation",
+          "Session rotation, from Sessions and logout",
           "Separation of duties, from Authorization models",
           "Number matching, from Authentication"
         ],
@@ -301,7 +301,7 @@
           "That svc-report is in GRANTS"
         ],
         "answer": 2,
-        "explanation": "`last_used` must be more than 90 days back."
+        "explanation": "The review flags a grant only when last_used is more than 90 days back, so now - 200*DAY must appear there."
       },
       {
         "type": "self",
@@ -365,7 +365,7 @@
           "Lists user accounts rather than system accounts"
         ],
         "answer": 3,
-        "explanation": "The command `lslogins` only reads."
+        "explanation": "The command lslogins only reads and lists; it changes nothing."
       },
       {
         "type": "choice",

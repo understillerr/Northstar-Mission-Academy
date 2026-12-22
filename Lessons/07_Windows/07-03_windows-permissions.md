@@ -642,10 +642,10 @@ If it differs: "Access is denied" means the window isn't running as administrato
 
 1. **It was inherited from the parent folder**, shown by `(I)`. Members of Users can read the file and run it if it's a program (`RX`), but not change or delete it.
 2. **No.** `/inheritance:d` copies the inherited entries onto the folder as explicit ones. In the Q3 output, every entry from before was still there without `(I)`, including Authenticated Users: Modify. Users was gone only because the next command removed it. Access changes only when you remove entries afterward.
-3. **Yes.** Explicit entries are evaluated before inherited ones, so the explicit allow for Modify is reached first and grants the access before the inherited deny is considered.
+3. **The explicit allow wins.** Explicit entries are evaluated before inherited ones, so the explicit allow for Modify is reached first and grants the access before the inherited deny is considered.
 4. **Over the network, read only**, because effective access is the most restrictive of share (Full) and NTFS (Read). **At the server, also read only**, because only NTFS applies there and it grants Read.
 5. **Nothing.** With value 0, Windows elevates administrators without prompting. Any program an administrator runs, including malware, can take full administrator rights silently, so the last chance for a human to notice and say no is gone.
-6. **Because UAC is designed to prevent unwanted changes without consent, not to stop determined code already running as an administrator**, and Microsoft lists it as defense in depth with no commitment to fix bypasses as security bugs. So people should do daily work in standard accounts and use administrator accounts only for administration.
+6. **Microsoft treats UAC as defense in depth, not as a security boundary.** It is designed to prevent unwanted changes without consent, not to stop determined code already running as an administrator, and Microsoft makes no commitment to fix bypasses as security bugs. So people should do daily work in standard accounts and use administrator accounts only for administration.
 
 **Try it answers.**
 

@@ -228,7 +228,7 @@ The picture shows the path each query took and what each end of it could see, be
 
 ![The path of the DNS beacon in the lab run of November 26, 2026, and what each end could see. On the left the infected workstation, 192.168.56.109, where powershell.exe run by jlee asks for a new random name under northstar-c2.test about every 34 seconds. It sends every query to its resolver, the domain controller DC01 at 192.168.56.10, which is the only server the egress policy lets it reach. Before the control, DC01's conditional forwarder passes each query on to the attacker's name server, a Kali VM at 192.168.56.20, which sees twelve TXT queries and only ever sees the resolver's address, never the workstation's. The defender has two records the attacker does not: Sysmon Event ID 22 on the workstation, with the name, the process and status 9002, and Zeek's dns.log from the wire between workstation and resolver, with the client address and the timing. After the query resolution policy on DC01, the resolver answers REFUSED and forwards nothing, so the attacker hears nothing, while the workstation keeps asking: seven more queries with status 9005, still visible in Event ID 22 and in dns.log](assets/c-06-beacon-path.svg)
 
-What the detector misses is just as clear from its own code. A beacon that reuses one name every time is a single name and is never scored (a time-sync client asking for the same server every five minutes looks exactly like that, and is harmless). A beacon that checks in hourly needs 8 hours to reach 8 names. Jitter wide enough to push most gaps beyond 25% of the median drops the steady share under 0.6. And the resolver policy only works on names someone has already listed as bad; a new domain passes until it is. The detection and the policy need each other.
+What the detector misses is just as clear from its own code. A beacon that reuses one name every time is a single name and is never scored (a time-sync client asking for the same server every five minutes looks exactly like that, and is harmless). A beacon that checks in hourly needs about 7 hours to reach 8 names. Jitter wide enough to push most gaps beyond 25% of the median drops the steady share under 0.6. And the resolver policy only works on names someone has already listed as bad; a new domain passes until it is. The detection and the policy need each other.
 
 The cleanup removed the policy and the forwarder (`Remove-DnsServerQueryResolutionPolicy`, `Remove-DnsServerZone`; both counts read back as 0), DC01 was shut down from its own console, and all three VMs were restored to their snapshots.
 
@@ -258,7 +258,7 @@ This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: run the lesson's detector on a small `dns.log` and see what it scores and what it skips.
 
-Do: save `beacon.py` from the lesson in `~/mClab/beacon`, change its first setting line to `MIN_NAMES, MIN_STEADY = 4, 0.6` so a small file is enough, and write twelve of the run's `dns.log` lines (trimmed, marked `run`) and ten made-up ones (marked `sample`):
+Do: make the folder with the block's first command, save `beacon.py` from the lesson there, change its first setting line to `MIN_NAMES, MIN_STEADY = 4, 0.6` so a small file is enough, and write twelve of the run's `dns.log` lines (trimmed, marked `run`) and ten made-up ones (marked `sample`):
 
 **Linux**
 
@@ -307,7 +307,7 @@ If it differs: `KeyError: 'query'` means a line lost its `query` field while pas
 
 Purpose: compare the two ends of the same beacon by source address.
 
-Do: four lines of the listener's output on Kali, copied from the run, then the same domain counted from Part 1's file:
+Do: write four lines of the listener's output on Kali, copied from the run, then count the same domain's queries in Part 1's file:
 
 **Linux**
 
@@ -369,7 +369,7 @@ If it differs: if the listener hears nothing before the policy, check `Get-DnsSe
 3. **Each loop also waits for the failed lookup before sleeping, which adds a few seconds to every gap; and the jitter is a random percentage between minus and plus 20, which averages out near zero.** The gaps stayed between 28.1 and 37.6 seconds, so their standard deviation was small next to their mean.
 4. **One unusual gap, such as a restart, inflates the standard deviation and with it the CV.** The median and the share near it barely move, so the measure keeps working across pauses.
 5. **The infected machine keeps asking and every refused query is logged, so the SOC can still find and clean it.** If the query never reached the attacker but nothing recorded it either, the laptop would stay infected and unseen.
-6. **Any two of: a beacon that reuses the same name (one name is never scored); a slow beacon (8 names take 8 check-ins, for example 8 hours at one an hour); wide jitter (most gaps fall outside 25% of the median); a domain not on the resolver's list (the policy only blocks names someone listed).**
+6. **Any two of: a beacon that reuses the same name (one name is never scored); a slow beacon (8 names take 8 check-ins, for example about 7 hours at one an hour); wide jitter (most gaps fall outside 25% of the median); a domain not on the resolver's list (the policy only blocks names someone listed).**
 
 **Try it answers.**
 

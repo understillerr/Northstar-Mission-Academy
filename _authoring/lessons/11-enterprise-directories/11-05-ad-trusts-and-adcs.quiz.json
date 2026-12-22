@@ -258,7 +258,7 @@
           "By the domain's DNS name"
         ],
         "answer": 0,
-        "explanation": "The three token lines above don't change, because the real partner SIDs still match."
+        "explanation": "Compared part by part, 60000000061 is simply a different number from 6000000006, so a longer SID can't pass as a match."
       }
     ],
     "Part 5: The earlier edit": [
@@ -322,7 +322,7 @@
           "(2, 200) > (2, 200) is false in both directions"
         ],
         "answer": 3,
-        "explanation": "The comparison in pull decides."
+        "explanation": "A controller takes a change only when its (version, time) pair is greater, and equal pairs are never greater."
       },
       {
         "type": "choice",

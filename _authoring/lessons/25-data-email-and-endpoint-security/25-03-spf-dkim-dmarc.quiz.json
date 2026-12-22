@@ -90,10 +90,10 @@
         "type": "choice",
         "prompt": "Why does the relay test stop at RCPT TO?",
         "options": [
-          "Because a server only decides about relaying after the whole message body has arrived in DATA",
+          "Relaying is decided only after the whole message body arrives in DATA",
           "The reply to RCPT TO is the finding, and DATA through a real open relay would deliver a message",
-          "Because Nmap and smtplib can't send a DATA command",
-          "Because RCPT TO is the last command an SMTP session allows"
+          "Nmap and smtplib can't send a DATA command to a remote mail server",
+          "RCPT TO is the last command that an SMTP session allows a client to send"
         ],
         "answer": 1,
         "explanation": "Relay permission is decided at RCPT TO (smtpd_relay_restrictions); going on to DATA would send real mail through a real relay."
@@ -154,12 +154,12 @@
         "prompt": "Why did both messages still pass DMARC?",
         "options": [
           "DMARC ignores DKIM under p=none",
-          "sel2 also verifies messages signed with sel1",
+          "The sel2 key also verifies messages signed with sel1",
           "SPF passed aligned from lab.test's own server",
           "A fail result counts as pass under p=none"
         ],
         "answer": 2,
-        "explanation": "A forwarded message signed with sel1 would have had nothing left and failed."
+        "explanation": "One aligned pass is enough for DMARC, so the failed DKIM signature did not matter here."
       },
       {
         "type": "choice",

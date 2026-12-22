@@ -21,7 +21,7 @@
     "Confidentiality: queries and answers stay readable on the network",
     "Integrity: resolvers can tell whether an answer was changed",
     "Origin checking: answers are signed by the zone",
-    "Trust: resolvers can verify signed answers"
+    "Proof of absence: a signed \"this name doesn't exist\""
    ],
    "answer": 0,
    "explanation": "RFC 4033 says so directly. Hiding lookups needs DoT or DoH.",
@@ -141,7 +141,7 @@
   },
   {
    "type": "choice",
-   "prompt": "An app does a simple bind on the internal network. What's the fix?",
+   "prompt": "An app does a simple bind over plain LDAP on port 389, on the internal network. What's the fix?",
    "options": [
     "LDAPS on port 636, or StartTLS before the bind",
     "StartTLS after the bind succeeds",

@@ -204,7 +204,7 @@
           "Hash values"
         ],
         "answer": 1,
-        "explanation": "The top of the pyramid."
+        "explanation": "R3 describes behavior, the top level. Changing it forces attackers to change how they work."
       }
     ]
   },
@@ -263,7 +263,8 @@
         "options": [
           "OK for Northstar SOC and IT",
           "STOP (ask the source first)",
-          "STOP (not in the taxonomy)"
+          "STOP (not in the taxonomy)",
+          "OK, if shared need-to-know"
         ],
         "answer": 0,
         "explanation": "AMBER+STRICT still allows the organization itself."
@@ -280,7 +281,7 @@
           "A Python traceback and no list"
         ],
         "answer": 2,
-        "explanation": "`mismatched input '.113' expecting ']'`."
+        "explanation": "The message says mismatched input '.113' expecting ']', because the address has no quotes around it."
       },
       {
         "type": "choice",
@@ -318,7 +319,7 @@
           "Verisign, with 200"
         ],
         "answer": 0,
-        "explanation": "`rdap.arin.net`."
+        "explanation": "The answer came from rdap.arin.net."
       },
       {
         "type": "choice",
@@ -330,7 +331,7 @@
           "APNIC, with 404"
         ],
         "answer": 3,
-        "explanation": "`rdap.apnic.net`."
+        "explanation": "The answer came from rdap.apnic.net."
       },
       {
         "type": "choice",
@@ -356,7 +357,7 @@
           "Nothing until RSX agrees"
         ],
         "answer": 0,
-        "explanation": "From Northstar's own incident."
+        "explanation": "Those come from Northstar's own incident, so no source's sharing label covers them."
       },
       {
         "type": "choice",

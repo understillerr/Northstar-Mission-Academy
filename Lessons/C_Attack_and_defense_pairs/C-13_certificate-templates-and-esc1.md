@@ -622,7 +622,7 @@ This exercise takes about 30 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn sweep rows into a decision about each template, and the smallest fix.
 
-Do: the `run` rows are templates from this run's first sweep; made-up rows follow. A short script says which parts each template has, marks ESC1 when all four hold on a published template, and names a fix.
+Do: write the rows and the script below, then run it. The `run` rows are templates from this run's first sweep; made-up rows follow. The script says which parts each template has, marks ESC1 when all four hold on a published template, and names a fix.
 
 **Linux**
 
@@ -693,7 +693,7 @@ What to try next: add a sample row for a template with no EKU at all, open to Do
 
 Purpose: apply the CA log check a defender has for ESC1, and see where it needs a person.
 
-Do: `ca-events.csv` holds the run's 4886 and 4887 events from the CA's log, plus made-up rows labeled `sample`. The script compares each request's requester with the name in it and flags a change to the CA audit filter.
+Do: write the two files below, then run the script. `ca-events.csv` holds the run's 4886 and 4887 events from the CA's log, plus made-up rows labeled `sample`. The script compares each request's requester with the name in it and flags a change to the CA audit filter.
 
 **Linux**
 

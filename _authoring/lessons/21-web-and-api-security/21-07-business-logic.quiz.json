@@ -85,7 +85,7 @@
           "The app ran as v1",
           "Theo joined polar",
           "The port was busy",
-          "race.py was used"
+          "The script race.py was used"
         ],
         "answer": 0,
         "explanation": "Check the command says v2."
@@ -102,7 +102,7 @@
           "20 exported, 0 refused, 25 rows"
         ],
         "answer": 2,
-        "explanation": "`dana=500/500`."
+        "explanation": "The output shows dana=500/500: 20 exports of 25 rows use up the limit exactly."
       },
       {
         "type": "choice",
@@ -151,7 +151,7 @@
           "1000",
           "1,000"
         ],
-        "explanation": "Against a 500-row allowance."
+        "explanation": "That's twice the 500-row allowance."
       },
       {
         "type": "choice",
@@ -172,7 +172,7 @@
           "The race didn't start",
           "The app ran as v2",
           "Theo hit the limit early",
-          "race.py timed out"
+          "The script race.py timed out"
         ],
         "answer": 1,
         "explanation": "Version 1 lets far more through."

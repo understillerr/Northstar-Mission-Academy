@@ -209,7 +209,7 @@ $xml = @'
   </RuleCollection>
 </AppLockerPolicy>
 '@
-# Save it where only administrators can change it
+# Save the policy to a file
 $xml | Out-File C:\Windows\Temp\northstar-applocker.xml -Encoding utf8
 # Test it for jlee before enforcing anything
 Test-AppLockerPolicy -XmlPolicy C:\Windows\Temp\northstar-applocker.xml -Path C:\Windows\System32\schtasks.exe, C:\Windows\SysWOW64\schtasks.exe, C:\Windows\System32\cmd.exe -User NSLAB\jlee | Format-Table FilePath,PolicyDecision,MatchingRule -AutoSize
@@ -284,7 +284,7 @@ Done executing test: T1053.005-2 Scheduled task Local
 Program 'schtasks.exe' failed to run: This program is blocked by group policy. For more information, contact your system administrator
 ```
 
-The same "failed to run" error appeared for the `SysWOW64` copy (not shown above). The **AppLocker - EXE and DLL** log records a block as event **8004**, "*file* was prevented from running". Grouping the last 20 minutes' 8004 events by message gave `7 %SYSTEM32%\SCHTASKS.EXE was prevented from running.`, and the user SID in them translated to `NSLAB\jlee`. The message names `%SYSTEM32%` even when the `SysWOW64` copy was the one refused. The November 27 run ran only the `SysWOW64` copy and read the event's fields: `FilePath` was `%SYSTEM32%\SCHTASKS.EXE` and `FullFilePath` was `C:\Windows\SysWOW64\schtasks.exe`, with three events for each refused attempt. `%SYSTEM32%` here is an AppLocker path variable, not the Windows environment variable: Microsoft's path-rule page lists it as standing for "System32 and sysWOW64". Read `FullFilePath` when you need to know which copy ran. (It also means the policy's first exception may cover both copies by itself; the lab didn't test the policy with only one exception.) The control works and leaves its own evidence.
+The same "failed to run" error appeared for the `SysWOW64` copy (not shown above). The **AppLocker - EXE and DLL** log records a block as event **8004**, "*file* was prevented from running". Grouping the last 20 minutes' 8004 events by message gave `7 %SYSTEM32%\SCHTASKS.EXE was prevented from running.`, and the user SID in them translated to `NSLAB\jlee`. The message names `%SYSTEM32%` even when the `SysWOW64` copy was the one refused. The November 27 run ran only the `SysWOW64` copy and read the event's fields: `FilePath` was `%SYSTEM32%\SCHTASKS.EXE` and `FullFilePath` was `C:\Windows\SysWOW64\schtasks.exe`, with three events for each refused attempt, so don't read a count of events as a count of attempts. `%SYSTEM32%` here is an AppLocker path variable, not the Windows environment variable: Microsoft's path-rule page lists it as standing for "System32 and sysWOW64". Read `FullFilePath` when you need to know which copy ran. (It also means the policy's first exception may cover both copies by itself; the lab didn't test the policy with only one exception.) The control works and leaves its own evidence.
 
 Now the part most write-ups stop before. ATT&CK lists more than one way to create a task, and [Testing detections with adversary emulation](lesson:adversary-emulation) pointed at test 4, which uses PowerShell's `Register-ScheduledTask` instead of `schtasks.exe`. As `jlee`, test 4 printed `Register-ScheduledTask : Access is denied.` and then, misleadingly, `Exit code: 0`. Read the test's commands: it asks for a task that runs as the Administrators group at the highest run level, which a standard user may not create. So test 4 failing proves nothing about the control. The question is whether a standard user can register an ordinary task for themselves with the cmdlet. This isn't an atomic test; it's one line of built-in PowerShell, and it answers the question:
 
@@ -301,7 +301,7 @@ TaskName State
 Updater  Ready
 ```
 
-The task exists. The cmdlets talk to the Task Scheduler service without starting `schtasks.exe`, so blocking the program blocked one procedure, not the technique. Back in the administrator window, the 4698 detection didn't care how the task was made:
+The task exists. The cmdlets talk to the Task Scheduler service without starting `schtasks.exe`, so blocking the program blocked one procedure, not the technique. Back in the administrator window, the 4698 detection, `Find-NewScheduledTask`, didn't care how the task was made (shown here as a table):
 
 ```text
 Time                  Creator    Task     Runs
@@ -342,7 +342,7 @@ This exercise takes about 45 minutes. Parts 1 and 2 run in WSL as your ordinary 
 
 Purpose: tell an attacker's `schtasks /create` command apart from harmless use of the same program in Sysmon process events.
 
-Do: the three Sysmon events from the worked example, plus two ordinary ones (an administrator's query and a system update task, made up for this exercise and labeled `sample`), as JSON lines:
+Do: write the three Sysmon events from the worked example to a file as JSON lines, plus two ordinary ones (an administrator's query and a system update task, made up for this exercise and labeled `sample`). Then filter them:
 
 **Linux**
 
@@ -375,7 +375,7 @@ If it differs: no output at all usually means the heredoc was pasted with change
 
 Purpose: tune the 4698 detection's allowlist without hiding the attack.
 
-Do: the two 4698 creations from the run plus two made-up ones (`sample`):
+Do: write the two 4698 creations from the run plus two made-up ones (`sample`) to a file, then apply the allowlist:
 
 **Linux**
 

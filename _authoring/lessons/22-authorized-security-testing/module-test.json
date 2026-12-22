@@ -279,7 +279,7 @@
       "prompt": "`hashdump` read /etc/shadow through the vsftpd session. Why would it fail through the lesson \"Metasploit in the lab\"'s distcc access?",
       "options": [
         "That access ran as daemon, not root",
-        "distcc blocks every post module",
+        "The distcc access blocks every post module",
         "The file is missing on that path",
         "Post modules need Meterpreter"
       ],
@@ -502,7 +502,7 @@
         "The switch port of the new MAC",
         "One MAC holding two addresses",
         "No change planned by the owner",
-        "arpwatch's changed ethernet address"
+        "The arpwatch subject changed ethernet address"
       ],
       "answer": 3,
       "explanation": "The command `arpwatch` reports the change of pair, not its reason.",
@@ -512,7 +512,7 @@
       "type": "choice",
       "prompt": "What does a static neighbor entry for the gateway stop?",
       "options": [
-        "arpwatch from reporting the claim",
+        "The arpwatch tool from reporting the claim",
         "The switch learning the MAC",
         "ARP changing where your host sends",
         "Other hosts sending forged ARP"

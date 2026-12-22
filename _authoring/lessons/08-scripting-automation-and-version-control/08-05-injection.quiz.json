@@ -54,7 +54,7 @@
     "Injection and parameter binding": [
       {
         "type": "choice",
-        "prompt": "Which text did the input supply to the unsafe query ... WHERE username = '' OR '1'='1?",
+        "prompt": "Which text did the input supply to the unsafe query ... WHERE username = '' OR '1'='1'?",
         "options": [
           "' OR '1'='1",
           "'' OR '1'='1'",
@@ -158,7 +158,7 @@
           "No error, but every row comes back"
         ],
         "answer": 1,
-        "explanation": "(role) is a plain string, not a tuple."
+        "explanation": "Without the comma, (role) is a plain string, not a tuple."
       }
     ],
     "Part 3: Comment out the rest of a shell command": [

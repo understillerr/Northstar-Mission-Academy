@@ -37,7 +37,7 @@
         "The monitor's report on the PLC's own port"
       ],
       "answer": 3,
-      "explanation": "That is LC-05's verification step.",
+      "explanation": "The relay's log shows only what it refused; the PLC's own port shows what arrived.",
       "lesson": "ot-ics"
     },
     {
@@ -128,7 +128,7 @@
         "It records the time the tailgater entered the room"
       ],
       "answer": 1,
-      "explanation": "Asking or video then confirms it.",
+      "explanation": "The counter sees only that two people went in; the badge-out says who the second one was. Asking or video then confirms it.",
       "lesson": "physical-security"
     },
     {
@@ -180,7 +180,7 @@
         "So each quote is signed with a brand-new key"
       ],
       "answer": 0,
-      "explanation": "Yesterday's nonce failed (rc 1).",
+      "explanation": "A quote that carries the verifier's own fresh nonce can't be a recording of an old, healthy boot.",
       "lesson": "hardware-attacks"
     },
     {

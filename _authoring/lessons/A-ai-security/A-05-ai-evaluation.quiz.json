@@ -71,7 +71,7 @@
           "Copying a config file takes longer than hashing it",
           "The kill switch needs the hash to restart the gate",
           "To be sure the restored file is the approved one",
-          "v2.json is encrypted, and its hash is the key"
+          "The file v2.json is encrypted, and its hash is the key"
         ],
         "answer": 2,
         "explanation": "If someone edited v2.json after approval, copying would restore an unknown configuration."
@@ -148,7 +148,7 @@
           "Slop: names AI tools hallucinate; typo: names one typing slip away"
         ],
         "answer": 3,
-        "explanation": "`requets` for requests is typosquatting."
+        "explanation": "Typosquatting bets on a typing slip, such as requets for requests; slopsquatting bets on a name the model invents."
       }
     ]
   },
@@ -172,7 +172,7 @@
         "options": [
           "Theo is not an IT admin, so no grant may name him at all",
           "KB-317 was edited by `contractor7`, whose pages gate 2 blocks",
-          "it-admin is not in the question, so a value came from the document",
+          "The it-admin role is not in the question, so a value came from the document",
           "Joe asked a question, and gate 2 blocks every grant from one"
         ],
         "answer": 2,
@@ -275,7 +275,7 @@
           "It is close to requests, so the checker trusts it"
         ],
         "answer": 1,
-        "explanation": "So it is the real python-dateutil."
+        "explanation": "With the underscore turned into a dash, it is the real python-dateutil."
       },
       {
         "type": "choice",

@@ -94,7 +94,7 @@
   "Part 1: Shorten and expand IPv6 addresses": [
    {
     "type": "choice",
-    "prompt": "Canonical short form of 2001:0db8:0000:0000:0001:0000:0000:0000?",
+    "prompt": "What is the canonical short form of 2001:0db8:0000:0000:0001:0000:0000:0000?",
     "options": [
      "2001:db8::1:0:0:0",
      "2001:db8::1::",
@@ -106,7 +106,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Canonical short form of FE80:0000:0000:0000:02AA:00FF:FE00:0070?",
+    "prompt": "What is the canonical short form of FE80:0000:0000:0000:02AA:00FF:FE00:0070?",
     "options": [
      "fe80::2aa:ff:fe00:70",
      "fe80::02aa:00ff:fe00:0070",
@@ -118,7 +118,7 @@
    },
    {
     "type": "choice",
-    "prompt": "Full form of 2001:db8:30::70?",
+    "prompt": "What is the full form of 2001:db8:30::70?",
     "options": [
      "2001:0db8:0030:0000:0070:0000:0000:0000",
      "2001:0db8:0030:0000:0000:0000:0070:0000",
@@ -198,7 +198,7 @@
    },
    {
     "type": "fill",
-    "prompt": "Usable range, written FIRST to LAST.",
+    "prompt": "Write the usable range as first address, the word to, last address.",
     "accepted": [
      "10.20.30.193 to 10.20.30.222",
      "10.20.30.193-10.20.30.222",
@@ -210,7 +210,7 @@
   "Part 4: Split a network": [
    {
     "type": "fill",
-    "prompt": "Prefix length for eight equal subnets of 10.20.30.0/24?",
+    "prompt": "What prefix length gives eight equal subnets of 10.20.30.0/24?",
     "accepted": [
      "/27",
      "27"
@@ -219,7 +219,7 @@
    },
    {
     "type": "fill",
-    "prompt": "Usable hosts in each?",
+    "prompt": "How many usable hosts does each subnet have?",
     "accepted": [
      "30",
      "30 hosts"

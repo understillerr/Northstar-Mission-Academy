@@ -82,11 +82,11 @@
     "options": [
      "No: a reset cancels every app's tokens",
      "No: MFA blocks the app at its next call",
-     "Yes: revoke the grant and remove the app",
+     "Yes: the app holds its own consent grant",
      "Yes, but only until offline_access expires"
     ],
     "answer": 2,
-    "explanation": "Microsoft's playbook says a password reset or MFA does not stop an app's consent grant."
+    "explanation": "Microsoft's playbook says a password reset or MFA does not stop an app's consent grant. Revoke the grant and remove the app."
    },
    {
     "type": "choice",
@@ -133,7 +133,7 @@
      "That the messages came from Kestrel",
      "That the link hosts are trusted",
      "That nobody needs to be told",
-     "Which domain sent it, not whether it is safe"
+     "That each came from the domain it names, not that it is safe"
     ],
     "answer": 3,
     "explanation": "Attackers who want to pass authentication send from a domain they own."
@@ -246,10 +246,10 @@
      "`pwalsh`",
      "`dana`",
      "`jlee`",
-     "the ethics board"
+     "The ethics board"
     ],
     "answer": 0,
-    "explanation": "Dana (`dana`) should first ask whether the board needs the raw folder at all."
+    "explanation": "Pat (`pwalsh`) owns the approvals in that file. Dana (`dana`) should first ask whether the board needs the raw folder at all."
    }
   ],
   "Part 3: Triage and scope a new report": [
@@ -275,7 +275,7 @@
      "The cluster has no attachment to hash"
     ],
     "answer": 0,
-    "explanation": "Pat (`pwalsh`) calls Kestrel on a number already on file; someone searches the mail log for the Reply-To address."
+    "explanation": "The message asks for money or an answer, not a click. Pat (`pwalsh`) calls Kestrel on a number already on file, and someone searches the mail log for the Reply-To address."
    },
    {
     "type": "choice",
@@ -309,8 +309,8 @@
     "options": [
      "That the app read every mailbox",
      "That `jdoe` acted for the attacker",
-     "Nothing about the grant at all",
-     "The grant was wider than approved, not misuse"
+     "That nothing is wrong with the grant",
+     "That the grant was wider than approved, not misused"
     ],
     "answer": 3,
     "explanation": "The tenant's own records of the grant and of the app's activity still need checking."
@@ -345,7 +345,7 @@
      "The account `mpatel`, from 203.0.113.77"
     ],
     "answer": 0,
-    "explanation": "`client not recorded, and later changes on record: 0`."
+    "explanation": "Both audit lines name her account and the outside address; the client was not recorded, and nothing changed the rules later."
    },
    {
     "type": "choice",

@@ -79,8 +79,8 @@
         "options": [
           "It sets the mode to 0440",
           "A bad file breaks the whole policy",
-          "visudo installs it as well",
-          "sudo refuses unchecked files"
+          "The check installs it as well",
+          "The sudo command refuses unchecked files"
         ],
         "answer": 1,
         "explanation": "The command `sudo` reads every file in /etc/sudoers.d as one policy."
@@ -101,10 +101,10 @@
         "type": "choice",
         "prompt": "A unit sets no User= line. Which account runs its program?",
         "options": [
-          "nobody, the guest",
-          "the unit file owner",
-          "the account that wrote it",
-          "root, the default"
+          "The guest account, nobody",
+          "The unit file's owner",
+          "The account that wrote it",
+          "The default, root"
         ],
         "answer": 3,
         "explanation": "`systemd.exec(5)`: a system service runs as root unless User= names another account."
@@ -149,7 +149,7 @@
         "prompt": "Why is the sudo rule acceptable after the folder fix?",
         "options": [
           "The account was deleted",
-          "visudo parsed it",
+          "The visudo check parsed it",
           "Only root can change what it runs",
           "It now asks for a password"
         ],
@@ -161,8 +161,8 @@
         "prompt": "The command `cmp` printed nothing for after.txt and baseline.txt. What does that mean?",
         "options": [
           "The files could not be read",
-          "after.txt is empty",
-          "cmp found no findings",
+          "The file after.txt is empty",
+          "The comparison found no findings",
           "The two files are the same"
         ],
         "answer": 3,

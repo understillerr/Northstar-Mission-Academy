@@ -83,7 +83,7 @@
           "Use a security group, following AGDLP"
         ],
         "answer": 3,
-        "explanation": "A security group, not a broader grant."
+        "explanation": "A security group carries a SID into the user's token. Everyone or Domain Users would give far more access than needed."
       },
       {
         "type": "choice",
@@ -108,7 +108,7 @@
           "2",
           "two"
         ],
-        "explanation": "The script `addir.py` and whoisda.py, and no error."
+        "explanation": "The two files are addir.py and whoisda.py, and there should be no error."
       },
       {
         "type": "choice",
@@ -328,7 +328,7 @@
           "It has no SID, so the trust check skips it"
         ],
         "answer": 0,
-        "explanation": "Compare the rows of the scope table in Group types and scopes."
+        "explanation": "The share is in this group's own domain, and a domain local group can hold global groups from a trusted forest."
       },
       {
         "type": "fill",

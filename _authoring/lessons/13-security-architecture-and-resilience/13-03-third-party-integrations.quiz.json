@@ -249,7 +249,7 @@
         "options": [
           "crm.export and api.full as extra scopes, and no owner",
           "Mail.Read as an extra scope, and unused",
-          "any IP address as its network reach",
+          "Its network reach of any IP address",
           "Nothing: it passes every rule"
         ],
         "answer": 0,

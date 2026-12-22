@@ -18,9 +18,9 @@
         "type": "choice",
         "prompt": "Which is one of the things to check in an atomic test's definition before running it?",
         "options": [
-          "Its author's job title",
+          "Its ATT&CK tactic",
           "The date it was last run",
-          "Its ATT&CK tactic color",
+          "Its position in the file",
           "Its cleanup commands"
         ],
         "answer": 3,
@@ -31,9 +31,9 @@
         "prompt": "Which is another?",
         "options": [
           "What its prerequisites download or install",
-          "How many stars the repository has",
+          "When the repository was last updated",
           "Which SIEM vendor wrote the test",
-          "Whether its name is in title case"
+          "Which other tests share its technique"
         ],
         "answer": 0,
         "explanation": "The prerequisites are what -GetPrereqs fetches."
@@ -193,7 +193,7 @@
           "It creates the task on a remote host, not the lab VM"
         ],
         "answer": 0,
-        "explanation": "New-ScheduledTaskAction, New-ScheduledTaskTrigger, Register-ScheduledTask AtomicTask."
+        "explanation": "The test calls New-ScheduledTaskAction, New-ScheduledTaskTrigger and Register-ScheduledTask inside PowerShell itself."
       },
       {
         "type": "fill",
@@ -252,9 +252,9 @@
         "type": "choice",
         "prompt": "Which rows change, and in which column?",
         "options": [
-          "persistence only, covered 1 to 2",
+          "Only persistence, covered 1 to 2",
           "Every tactic, covered and validated both up by 1",
-          "execution, persistence and privilege-escalation, validated 1 to 2",
+          "The execution, persistence and privilege-escalation rows, validated 1 to 2",
           "None: a proven fix doesn't change the table"
         ],
         "answer": 2,
@@ -268,11 +268,11 @@
         "options": [
           "T1562.001 is revoked in v20.0, replaced by T1685",
           "The rule file has a typo in its technique ID",
-          "coverage.py can't read rules written in 2025",
+          "The script coverage.py can't read rules written in 2025",
           "T1562.001 was never in any version of ATT&CK"
         ],
         "answer": 0,
-        "explanation": "Replaced when v19 split Defense Evasion."
+        "explanation": "T1685 replaced it when v19 split the Defense Evasion tactic, so the old ID isn't in the live data."
       },
       {
         "type": "choice",
@@ -296,7 +296,7 @@
           "Stay on v20.0 forever so mappings can't break"
         ],
         "answer": 0,
-        "explanation": "In a detection-as-code pipeline (the lesson \"Writing rules: Sigma and YARA\"), before it reaches a report."
+        "explanation": "Run that test in the detection-as-code pipeline, so a dead ID is caught before it reaches a report."
       }
     ],
     "Part 5: Decide what to build next": [
@@ -304,13 +304,13 @@
         "type": "choice",
         "prompt": "Shipping the first two candidates untested: what happens to the table?",
         "options": [
-          "lateral-movement and discovery go 0 to 1 in both columns",
+          "The lateral-movement and discovery rows go 0 to 1 in both columns",
           "Only validated moves, since the logs are in the SIEM",
           "Nothing changes until the rules have fired once",
-          "lateral-movement and discovery go 0 to 1 in covered; validated doesn't move"
+          "The lateral-movement and discovery rows go 0 to 1 in covered; validated doesn't move"
         ],
         "answer": 3,
-        "explanation": "`covered` rises without validated."
+        "explanation": "A rule that has never been tested counts as covered, not as validated."
       },
       {
         "type": "choice",
@@ -334,7 +334,7 @@
           "It's already deployed and never tested"
         ],
         "answer": 0,
-        "explanation": "The lesson \"What to log and why\". Defer discovery until there's an allowlist."
+        "explanation": "A rule can't fire on events the SIEM never receives. Discovery waits too, until there's an allowlist."
       },
       {
         "type": "self",

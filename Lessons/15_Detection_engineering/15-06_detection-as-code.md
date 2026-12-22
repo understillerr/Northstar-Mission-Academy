@@ -494,11 +494,11 @@ printf 'build/\n' > .gitignore
 git add .gitignore
 # Commit it (the hook runs the tests again)
 git commit -q -m "Ignore build output"
-# Build what the SIEM gets: every rule converted to a Splunk search for Sysmon data
+# Make a folder for what the SIEM gets
 mkdir -p build
 # Convert every rule in rules/ to a Splunk search for Sysmon data, written to one file
 ~/sigma-venv/bin/sigma convert -t splunk -p sysmon rules/ -o build/splunk-searches.txt
-# Show the history and the size of the build file
+# Show the history
 git log --oneline
 # Count the lines in the build file: one search per rule
 wc -l build/splunk-searches.txt
@@ -864,7 +864,7 @@ schtasks-create
 5b6f4bf Run detection tests on GitHub Actions
 ```
 
-The workflow checks out the repository, installs Python 3.12 with `actions/setup-python`, installs the same pinned versions you use, including `pysigma-backend-sqlite==2.2.0`, the SQLite backend version `sigma plugin install sqlite` chose for this lesson, and runs the same runner, with `SIGMA` set to the `sigma` command that `pip` put on the runner's path. `permissions: contents: read` gives the job only read access to the repository, which is all it needs.
+The workflow checks out the repository, installs Python 3.12 with `actions/setup-python`, installs pinned versions, including `pysigma-backend-sqlite==2.2.0`, the SQLite backend version `sigma plugin install sqlite` chose for this lesson (yours may be newer), and runs the same runner, with `SIGMA` set to the `sigma` command that `pip` put on the runner's path. `permissions: contents: read` gives the job only read access to the repository, which is all it needs.
 
 Next, put the repository on GitHub with the GitHub CLI, `gh`, from Ubuntu's archive. The next command changes the system: run it in WSL2 or the lab guest only:
 
@@ -888,7 +888,15 @@ gh auth setup-git
 gh repo create northstar-detections --private --source . --remote origin --push
 ```
 
-Give it a minute, then list the runs with `gh run list --limit 2`. Now push a broken change on a branch, skipping the hook as in Part 2:
+Give it a minute, then list the runs:
+
+**Linux**
+```
+# List the two newest workflow runs
+gh run list --limit 2
+```
+
+Now push a broken change on a branch, skipping the hook as in Part 2:
 
 **Linux**
 
@@ -903,7 +911,15 @@ git commit -q -a --no-verify -m "Simplify CommandLine match"
 git push -u origin try-ci
 ```
 
-After a minute, run `gh run list --limit 2` again, then `gh run view --log-failed` and pick the failed run.
+After a minute, look at the failed run:
+
+**Linux**
+```
+# List the two newest workflow runs
+gh run list --limit 2
+# Show only the log of the steps that failed; pick the failed run from the menu
+gh run view --log-failed
+```
 
 Expected: two runs of the `detections` workflow: the push to `main` succeeded and the push to `try-ci` failed. The failed run's log ends with the runner's own lines, the same ones the hook would have printed. This excerpt leaves out the line with the rule's name, `schtasks-create`, before the second count:
 

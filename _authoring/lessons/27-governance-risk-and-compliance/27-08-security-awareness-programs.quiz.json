@@ -30,7 +30,7 @@
     "type": "choice",
     "prompt": "Why does an auditor of AML compliance training ask for the roster before the training records?",
     "options": [
-     "Records only prove training for people listed",
+     "Records prove training only for the people listed in them",
      "Rosters are easier to read than records",
      "The roster shows each person's score",
      "AML law requires rosters, not records"

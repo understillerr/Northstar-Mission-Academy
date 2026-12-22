@@ -479,7 +479,7 @@ This exercise takes about 35 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn a sweep's raw entries into findings a person can act on.
 
-Do: the `run` rows are the entries this run's two sweeps reported; four made-up rows follow. A short script says what each entry hands over and where the fix belongs.
+Do: write the rows and the script below, then run it. The `run` rows are the entries this run's two sweeps reported; four made-up rows follow. The script says what each entry hands over and where the fix belongs.
 
 **Linux**
 
@@ -544,7 +544,7 @@ What to try next: add a row for an entry you'd expect on a delegated OU, for exa
 
 Purpose: see the run's three fixes as edges removed from [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7)'s graph.
 
-Do: the graph holds the two memberships and the three planted entries. Breadth-first search runs from `hd-ana` to each Tier 0 target as found, after A and B, and after C.
+Do: write and run the script below. Its graph holds the two memberships and the three planted entries. Breadth-first search runs from `hd-ana` to each Tier 0 target as found, after A and B, and after C.
 
 **Linux**
 

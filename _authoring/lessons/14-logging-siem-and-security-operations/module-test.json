@@ -11,7 +11,7 @@
         "Turn on the log's overwrite-when-full setting"
       ],
       "answer": 0,
-      "explanation": "Then the local file's size no longer matters.",
+      "explanation": "Forwarding copies each event off the PC within minutes, so the local file's size no longer matters.",
       "lesson": "log-sources"
     },
     {
@@ -331,7 +331,7 @@
         "Protection is off until the next boot"
       ],
       "answer": 2,
-      "explanation": "Microsoft warns such changes may appear to succeed; the setting stays and 5013 is written.",
+      "explanation": "Microsoft warns such changes may appear to succeed; the setting keeps its old value and Defender writes 5013.",
       "lesson": "protecting-the-sensor"
     },
     {

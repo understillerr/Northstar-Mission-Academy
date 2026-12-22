@@ -12,7 +12,7 @@
           "Only the closure note; an evidence ID is optional once closed"
         ],
         "answer": 0,
-        "explanation": "Being sure is not proof. It goes back to `jdoe` until the review export is filed and the note says what was reviewed and the result."
+        "explanation": "Closed needs a known evidence ID and a note of six or more words. It goes back to `jdoe` until the review export is filed and the note says what was reviewed and the result."
       },
       {
         "type": "choice",
@@ -129,7 +129,7 @@
         "type": "choice",
         "prompt": "Why is correcting the letter O to a zero not enough on its own?",
         "options": [
-          "dod.py keeps the old ID until the next scheduled morning run",
+          "The dod.py script keeps the old ID until the next scheduled morning run",
           "A corrected ID needs `pwalsh` to approve the closed ticket again",
           "The register holds no EV-281-03 yet; the export must be filed first",
           "The closure note must be rewritten whenever the ID changes"
@@ -218,7 +218,7 @@
         "options": [
           "T-108's closure note is still shorter than the six-word minimum",
           "The copied runbook register has no entry for RB-02 at all",
-          "sed changed T-102's evidence ID as well as the one on T-108",
+          "The sed command changed T-102's evidence ID as well as the one on T-108",
           "T-102, T-103 and T-106 are unchanged and still have problems"
         ],
         "answer": 3,

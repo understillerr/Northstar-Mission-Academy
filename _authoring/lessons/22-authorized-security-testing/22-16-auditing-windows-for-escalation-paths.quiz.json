@@ -125,7 +125,7 @@
         "prompt": "Why did icacls /remove on job.exe leave the SVC finding in place?",
         "options": [
           "The entry was inherited from the folder",
-          "icacls needs a reboot",
+          "The icacls tool needs a reboot",
           "The service was still running",
           "The audit cached its result"
         ],

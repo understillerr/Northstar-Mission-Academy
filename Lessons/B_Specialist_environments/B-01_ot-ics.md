@@ -203,7 +203,7 @@ A few details the labs rely on.
 
 The labs need two packages from Ubuntu's archive.
 
-The next commands change your system: they need internet access and your sudo password, and they are for WSL2 only.
+The next commands change your system: they need internet access and your sudo password, and they are for your Ubuntu lab (WSL2 or a VM), not for a computer you don't own.
 
 **Linux**
 ```

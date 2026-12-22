@@ -21,7 +21,7 @@
     "grep ignores the dots and matches any digits there"
    ],
    "answer": 1,
-   "explanation": "A count hides that. Print the matching lines first, read them, then switch to -c.",
+   "explanation": "The pattern 10.20.0.1 also matches 10.20.0.15, and a count hides that. Print the matching lines first, read them, then switch to -c.",
    "lesson": "linux-shell"
   },
   {
@@ -189,10 +189,10 @@
    "type": "choice",
    "prompt": "A cron job can't find a tool your .profile adds to PATH. Why?",
    "options": [
-    "cron runs as root",
-    "cron ignores PATH",
-    "The tool needs at instead",
-    "cron doesn't run your startup files"
+    "The cron service runs every job as root",
+    "The cron service ignores PATH entirely",
+    "The tool has to be started with at instead",
+    "The cron service doesn't run your startup files"
    ],
    "answer": 3,
    "explanation": "On Ubuntu cron's PATH comes from /etc/environment.",

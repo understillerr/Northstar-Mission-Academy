@@ -193,10 +193,10 @@
     "type": "choice",
     "prompt": "How does check.py label the new line from 10.20.30.77 on UDP 1194?",
     "options": [
-     "possible VPN tunnel",
+     "Long UDP flow",
      "OpenVPN",
      "IPsec VPN",
-     "SOCKS proxy outside"
+     "SOCKS proxy"
     ],
     "answer": 1,
     "explanation": "The file `/etc/services` lists 1194 as openvpn; the port check comes before the long-UDP rule."

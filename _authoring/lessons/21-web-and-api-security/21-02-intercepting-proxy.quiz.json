@@ -168,7 +168,7 @@
         "options": [
           "Record 7 was deleted in 1.4.0",
           "FROM or TO was exported in the shell earlier",
-          "repeat.py has no default change",
+          "The addon repeat.py has no default change",
           "The capture was replaced"
         ],
         "answer": 1,

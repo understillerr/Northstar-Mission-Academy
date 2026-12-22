@@ -122,13 +122,13 @@
         "type": "choice",
         "prompt": "What does the original helper do with eight characters?",
         "options": [
-          "stack-buffer-overflow with a nine-byte write, exit 1",
+          "Stops with stack-buffer-overflow, a nine-byte write, exit 1",
           "Prints the label normally with exit 0",
           "Rejects the label with exit 0 and no error",
-          "heap-use-after-free with an eight-byte read"
+          "Stops with heap-use-after-free, an eight-byte read"
         ],
         "answer": 0,
-        "explanation": "Eight characters plus the terminator."
+        "explanation": "Eight characters plus the terminator need nine bytes, and label has room for eight."
       },
       {
         "type": "choice",
@@ -239,7 +239,7 @@
           "Two bytes"
         ],
         "answer": 0,
-        "explanation": "`char label[8]`."
+        "explanation": "The declaration is char label[8], so the compiler reserved eight bytes for it."
       },
       {
         "type": "choice",
@@ -276,7 +276,7 @@
           "2, a real diff error"
         ],
         "answer": 0,
-        "explanation": "The command `diff` exits 1 on differences."
+        "explanation": "The diff command exits 0 when files match, 1 when they differ and 2 when something went wrong."
       },
       {
         "type": "self",

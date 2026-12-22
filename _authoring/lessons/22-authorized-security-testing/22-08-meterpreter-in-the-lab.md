@@ -129,7 +129,7 @@ Host is up.
 Nmap done: 256 IP addresses (3 hosts up) scanned in 2.12 seconds
 ```
 
-One card, one route, no `default` line, and three machines: VirtualBox's DHCP server at 10.66.6.2, the target at 10.66.6.100 and Kali at 10.66.6.101. If you see a default route or a fourth address, stop.
+One route, no `default` line, and three machines: VirtualBox's DHCP server at 10.66.6.2, the target at 10.66.6.100 and Kali at 10.66.6.101. If you see a default route or a fourth address, stop.
 
 Read `scope.txt` once more before going on, because it is tighter than last time. It allows commands that read. It forbids uploads, persistence and changes to the target's own files, and it says the password hashes you will see may not be used outside this lab. It also names a cleanup duty that [Metasploit in the lab](lesson:metasploit-in-the-lab) didn't have: remove the payload files.
 
@@ -440,7 +440,7 @@ Now the four shell commands, sent with `-c`. These are the defender's view from 
 
 - **`ps -eo ...`** shows a process `./hSVdMDOdVFSS`, owned by root, started at 18:51, whose parent is process 1. Under it is `/bin/sh -c` followed by the very command line the script sent, and under that the `ps` itself. That is what a `-c` command looks like on the target.
 - **`netstat`** shows that process holding the connection from the target to 10.66.6.101 port 4444.
-- **`find`** lists two files in `/` that only root may read, write and run: `/hSVdMDOdVFSS` and `/avFETUQPyd`. The first is this session's program. The second is left over from the session in the block before, which was closed minutes ago. `FETCH_DELETE` is false, and closing a session deletes nothing.
+- **`find`** lists two files in `/` that only root may read, write and run: `/hSVdMDOdVFSS` and `/avFETUQPyd`. The first is this session's program. The second is left over from the session in the block before, which was closed less than a minute earlier. `FETCH_DELETE` is false, and closing a session deletes nothing.
 - **`tail`** on the FTP log shows four `CONNECT` lines, two for each run, and nothing else.
 
 `sessions -K` then closed the session.
@@ -652,7 +652,7 @@ sync:4:/bin/sync
 - The **`ls -l`** line shows who may read the saved files: the user `kali` and the group `kali`, and nobody else.
 - The **`cut`** line reads one of the loot files like any other text file. It printed the name, user ID and shell of the first five accounts in the saved copy of `/etc/passwd`.
 
-Stop and count what is now on Kali that wasn't an hour ago: a copy of the target's account list, its package list, its cron jobs, and the password hashes of seven accounts including root. They are in two places, the files in `~/.msf4/loot` and the `nslab` workspace in the database. The scope's rule about them is one line: no use outside this lab. On a real engagement the rules of engagement say more, such as how collected credentials are stored, who may see them and when they are destroyed, and a tester reads that part before running a module with "dump" in its name. For this lab, delete the workspace when you finish, with `workspace -d nslab` as [Metasploit in the lab](lesson:metasploit-in-the-lab) described; *Detecting and removing Meterpreter* shows that this removes the loot files as well. If you are going on to *Detecting and removing Meterpreter*, do it at the end of that lesson, because its script uses the `nslab` workspace.
+Stop and count what is now on Kali that wasn't there a few minutes ago: a copy of the target's account list, its package list, its cron jobs, and the password hashes of seven accounts including root. They are in two places, the files in `~/.msf4/loot` and the `nslab` workspace in the database. The scope's rule about them is one line: no use outside this lab. On a real engagement the rules of engagement say more, such as how collected credentials are stored, who may see them and when they are destroyed, and a tester reads that part before running a module with "dump" in its name. For this lab, delete the workspace when you finish, with `workspace -d nslab` as [Metasploit in the lab](lesson:metasploit-in-the-lab) described; *Detecting and removing Meterpreter* shows that this removes the loot files as well. If you are going on to *Detecting and removing Meterpreter*, do it at the end of that lesson, because its script uses the `nslab` workspace.
 
 Now end the sitting the way the scope says. Each session so far left a program file in `/` on the target: `find` showed two after the second session, and the session that ran the post modules left a third. The scope says to remove them. If you are going straight on to *Detecting and removing Meterpreter*, leave both VMs running exactly as they are. That lesson finds the files and removes them by hand, and its numbers assume this state. Otherwise shut Kali down normally, power the target off and restore its clean snapshot from PowerShell on your PC, as the setup page shows. The restore removes the files.
 

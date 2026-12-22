@@ -241,7 +241,7 @@
           "2.32.1"
         ],
         "answer": 1,
-        "explanation": "`introduced 0, fixed 2.32.0`."
+        "explanation": "The advisory's range reads introduced 0, fixed 2.32.0."
       },
       {
         "type": "choice",

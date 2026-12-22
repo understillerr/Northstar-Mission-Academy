@@ -57,12 +57,12 @@
         "prompt": "`v1` had fiber and a cellular backup. Why was carrier-a still a single point of failure?",
         "options": [
           "Fiber and the router shared a grid-only outlet; the power line named it",
-          "carrier-a owned the street duct for both paths; the duct line named it",
+          "Carrier A owned the street duct for both paths; the duct line named it",
           "The cellular plan rode carrier A's network; an alternatives line named carrier-a",
           "The router was off the UPS; the WARNING line under the alarm named it"
         ],
         "answer": 2,
-        "explanation": "SPOF carrier-a confirmed it."
+        "explanation": "The alternatives line shows that both paths need carrier A, and the SPOF line confirms it."
       },
       {
         "type": "choice",
@@ -71,7 +71,7 @@
           "No single failure stops the service; carrier B matters only alongside A or the duct",
           "The SMS and dialer channels are one channel, so the graph counts them only once",
           "The SPOF check ignores channels and looks only at power and at the ducts",
-          "carrier-b's contract has a clause that rules out an outage on its network"
+          "Carrier B's contract has a clause that rules out an outage on its network"
         ],
         "answer": 0,
         "explanation": "That common-cause pair is a risk decision with an owner."
@@ -149,7 +149,7 @@
           "Neither design"
         ],
         "answer": 0,
-        "explanation": "`v1` printed target DOWN."
+        "explanation": "Design v2 printed target UP in the same storm; v1 printed target DOWN."
       },
       {
         "type": "choice",
@@ -173,7 +173,7 @@
           "Its cellular router is on the UPS and uses carrier B"
         ],
         "answer": 3,
-        "explanation": "`also down: fiber-link fiber-path only`."
+        "explanation": "The storm took only the fiber path; the cellular path kept both its power and its carrier."
       }
     ],
     "Part 3: a second carrier that is not": [

@@ -60,7 +60,7 @@
           "It falls from about 8.8 hours to about 0.9 hours"
         ],
         "answer": 1,
-        "explanation": "Availability is MTBF / (MTBF + MTTR): 2000/2008 is 99.60% and 2000/2001 is 99.95% of 8,760 hours."
+        "explanation": "Availability is MTBF / (MTBF + MTTR): 2000/2008 is 99.60% and 2000/2001 is 99.95%. In a year of 8,760 hours that leaves about 34.9 and 4.4 hours down."
       },
       {
         "type": "choice",
@@ -134,7 +134,7 @@
           "They are two names for the same control"
         ],
         "answer": 0,
-        "explanation": "You'd want both on the portal's login endpoint."
+        "explanation": "A DDoS from many sources can keep each one under its limit, so the server also needs shedding when the total is too high."
       }
     ]
   },
@@ -159,7 +159,7 @@
           "No: it overspent the 43.2-minute budget"
         ],
         "answer": 3,
-        "explanation": "525.6 is what you'd get with 365 days."
+        "explanation": "The budget is 0.1% of 43,200 minutes, or 43.2 minutes, and 50 is more than that."
       },
       {
         "type": "choice",

@@ -161,7 +161,7 @@
           "Any age, since it isn't checked"
         ],
         "answer": 0,
-        "explanation": "Every field True, mode Normal."
+        "explanation": "New malware appears daily, so old intelligence misses it. More than a few days old means updates are failing."
       },
       {
         "type": "choice",
@@ -178,13 +178,16 @@
     ],
     "Part 2: Check settings and count exclusions": [
       {
-        "type": "fill",
-        "prompt": "How many path exclusions did the test machine have?",
-        "accepted": [
-          "11",
-          "eleven"
+        "type": "choice",
+        "prompt": "Your PC lists several Defender path exclusions. What does each one need?",
+        "options": [
+          "A reason and an owner, or it gets removed",
+          "A matching firewall rule for the same path",
+          "A weekly full scan of the excluded folder",
+          "A copy in the Group Policy central store"
         ],
-        "explanation": "And 1 process exclusion, each needing a reason and an owner."
+        "answer": 0,
+        "explanation": "Defender doesn't scan an excluded path, so malware can hide there. The course's test machine had 11 path exclusions to justify."
       },
       {
         "type": "choice",
@@ -234,7 +237,7 @@
           "A change to Defender was tried and tamper protection stopped it"
         ],
         "answer": 3,
-        "explanation": "Counts only tell you where to look."
+        "explanation": "Event 5013 is tamper protection blocking a change. Find out what tried to make it."
       }
     ],
     "Part 4: Find out what application control is enforcing": [
@@ -272,15 +275,15 @@
     "Part 5: Check the firewall profile and logging": [
       {
         "type": "choice",
-        "prompt": "Which category was the test machine's network?",
+        "prompt": "A laptop's network is set to Public. What does that change in Windows Firewall?",
         "options": [
-          "Private",
-          "Public",
-          "DomainAuthenticated",
-          "NotConfigured"
+          "The firewall switches itself off until you pick Private",
+          "The Public profile's rules apply, the strictest by default",
+          "The Domain profile's rules apply, as on an office network",
+          "Nothing: the category is only a label in Settings"
         ],
         "answer": 1,
-        "explanation": "All profiles enabled, LogBlocked False everywhere, which is a finding."
+        "explanation": "Windows picks the firewall profile from the network's category. Public suits networks you don't control."
       },
       {
         "type": "choice",
@@ -332,13 +335,16 @@
     ],
     "Part 7: Record your findings": [
       {
-        "type": "fill",
-        "prompt": "How many exclusions in total did the test machine have to justify?",
-        "accepted": [
-          "12",
-          "twelve"
+        "type": "choice",
+        "prompt": "A process exclusion and a path exclusion both cover the same tool. Which should you question?",
+        "options": [
+          "Both: each one is a separate gap that needs a reason",
+          "Only the path: process exclusions carry no risk",
+          "Only the process: path exclusions carry no risk",
+          "Neither: two exclusions for one tool are normal"
         ],
-        "explanation": "11 path and 1 process."
+        "answer": 0,
+        "explanation": "Each exclusion switches off scanning in its own way. The test machine had 12 to justify: 11 paths and 1 process."
       },
       {
         "type": "choice",

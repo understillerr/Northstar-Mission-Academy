@@ -115,7 +115,7 @@
         "Recall and precision, tested on our own data"
       ],
       "answer": 3,
-      "explanation": "Converted into alerts per day.",
+      "explanation": "Accuracy is mostly true negatives. Recall and precision say what is missed and what is real; convert precision into alerts per day.",
       "lesson": "precision-and-recall"
     },
     {

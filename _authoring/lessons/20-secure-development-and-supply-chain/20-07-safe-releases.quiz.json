@@ -291,7 +291,7 @@
           "ok on every line, so neither check fires"
         ],
         "answer": 3,
-        "explanation": "Neither check fires."
+        "explanation": "Your edit gave each ownerless item an owner and marked every active export-v1 item removed."
       },
       {
         "type": "choice",
@@ -338,7 +338,7 @@
           "Rename max_rows back to count"
         ],
         "answer": 1,
-        "explanation": "`count` stays until a later contract release."
+        "explanation": "The old count column stays until a later contract release, so 1.3.0 still finds it."
       },
       {
         "type": "self",

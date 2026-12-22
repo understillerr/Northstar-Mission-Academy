@@ -102,7 +102,7 @@
           "Port 25 is blocked inside the lab namespace"
         ],
         "answer": 1,
-        "explanation": "The prompt shows root, inside the lab shell."
+        "explanation": "A LISTEN line on 10.20.40.25:25 means a program on the mail host is waiting for connections on port 25."
       }
     ],
     "Part 2: Send a spoofed message by hand": [

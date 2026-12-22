@@ -93,10 +93,10 @@
         "type": "choice",
         "prompt": "What is the largest group, and why?",
         "options": [
-          "notapplicable (201): most rules are written for a full machine, and WSL2 isn't treated as one",
-          "fail (9): WSL2 ships with insecure defaults that the STIG rejects",
-          "pass (26): Ubuntu 24.04 meets most of the STIG out of the box",
-          "notchecked (2): the scanner needs root to test most rules"
+          "The notapplicable group (201): most rules are written for a full machine, and WSL2 isn't treated as one",
+          "The fail group (9): WSL2 ships with insecure defaults that the STIG rejects",
+          "The pass group (26): Ubuntu 24.04 meets most of the STIG out of the box",
+          "The notchecked group (2): the scanner needs root to test most rules"
         ],
         "answer": 0,
         "explanation": "To get answers, scan a real Ubuntu 24.04 machine or VM in scope and check the two notchecked rules by hand."

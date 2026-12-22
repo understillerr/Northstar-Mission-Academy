@@ -84,7 +84,7 @@
           "Reused nonces in AES-GCM to forge the Finished message"
         ],
         "answer": 0,
-        "explanation": "An attacker in the middle forced DHE_EXPORT, then broke the 512-bit exchange."
+        "explanation": "An attacker in the middle forced the server down to 512-bit export-grade Diffie-Hellman, then broke the exchange."
       }
     ],
     "Randomness and passwords": [
@@ -363,7 +363,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Which password-hashing setting does the key give as a sound choice?",
+        "prompt": "Which password-hashing setting does the answer key give as a sound choice?",
         "options": [
           "SHA-256 with a 16-byte salt per user",
           "Argon2id at m=19456 KiB, t=2, p=1",

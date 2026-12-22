@@ -55,7 +55,7 @@
         "prompt": "A diagram has five unlabeled boxes joined by plain lines. What do you add first?",
         "options": [
           "Colors for each box and a company logo",
-          "Labels on the boxes and labels on the arrows",
+          "Labels on the boxes, and labeled arrows for the lines",
           "More boxes for every device on the network",
           "A paragraph explaining the whole network"
         ],

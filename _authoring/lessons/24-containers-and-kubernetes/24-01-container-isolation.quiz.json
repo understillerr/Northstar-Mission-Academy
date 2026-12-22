@@ -20,7 +20,7 @@
         "options": [
           "A zombie child was never reaped",
           "The kernel reserves one task per group",
-          "systemd-run counts as one of the ten",
+          "The systemd-run process counts as one of the ten",
           "The Python parent process itself counts"
         ],
         "answer": 3,
@@ -45,7 +45,7 @@
         "prompt": "The root filesystem had no app/.env, yet layers.py printed the password. Why?",
         "options": [
           "Layer 1 still holds the file; the whiteout only hides it",
-          "layers.py read the password from the running container",
+          "The script read the password from the running container",
           "The whiteout in layer 2 failed to apply during unpack",
           "The password was also copied into the image config"
         ],
@@ -83,7 +83,7 @@
           "A tag has no expected hash to check the body against",
           "Registries never send a digest for tag requests",
           "Tags are signed, so pull.py trusts them as sent",
-          "pull.py skips hashing to keep tag pulls fast"
+          "The script skips hashing to keep tag pulls fast"
         ],
         "answer": 0,
         "explanation": "For a tag the client only learns the digest from what the registry sends, so it can record it but not check it."
@@ -111,7 +111,7 @@
           "The UTS namespace is owned by that user namespace",
           "Root inside has every capability on the host",
           "The hostname change is written to a temporary file",
-          "unshare runs the hostname command through sudo"
+          "The unshare program runs the hostname command through sudo"
         ],
         "answer": 0,
         "explanation": "Root in the user namespace has rights over the namespaces that user namespace owns."
@@ -204,7 +204,7 @@
           "Yes: the user namespace lab proves it cannot touch host files",
           "No: it shows the controls work when on, not which this container gets",
           "Yes: the pids limit proves it cannot affect other workloads",
-          "No: but the digest check proves its runtime settings are safe"
+          "No, though the digest check proves its runtime settings are safe"
         ],
         "answer": 1,
         "explanation": "Whether it runs in a user namespace, as which user, and with which memory and pids limits are still open questions."

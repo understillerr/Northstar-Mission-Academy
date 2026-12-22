@@ -8,7 +8,7 @@
         "options": [
           "The signature covers the object key",
           "The signature expired before the move",
-          "index.html needs a separate secret",
+          "The file index.html needs a separate secret",
           "The store blocks every second request"
         ],
         "answer": 0,
@@ -19,7 +19,7 @@
         "prompt": "`moto` accepted a public bucket policy with BlockPublicPolicy on. What should a reviewer conclude?",
         "options": [
           "Real S3 would accept the same public policy",
-          "moto doesn't enforce it; that says nothing about S3",
+          "The emulator doesn't enforce it; that says nothing about S3",
           "BlockPublicPolicy doesn't apply to bucket policies",
           "The policy was not public after all"
         ],
@@ -36,7 +36,7 @@
           "Any AWS account can restore its own copy"
         ],
         "answer": 3,
-        "explanation": "That gives them the data without touching Northstar's database or network."
+        "explanation": "Any AWS account can restore the shared snapshot, which gives it the data without touching Northstar's database or network."
       },
       {
         "type": "choice",
@@ -88,7 +88,7 @@
           "Request has expired (HTTP 403)"
         ],
         "answer": 2,
-        "explanation": "The link as issued returns the row with HTTP 200."
+        "explanation": "The expiry is part of what was signed, so the edited link no longer matches its signature."
       },
       {
         "type": "choice",

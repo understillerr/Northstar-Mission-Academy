@@ -86,11 +86,11 @@
           "Add a DMARC reject policy to the domain"
         ],
         "answer": 0,
-        "explanation": "Disabling NTLM where possible also stops captured authentication being reused."
+        "explanation": "Disabling NTLM where possible also stops captured authentication from being reused."
       },
       {
         "type": "choice",
-        "prompt": "Which control in the AitM table breaks the chain earliest without anyone noticing anything?",
+        "prompt": "In the AitM table, which control breaks the chain first with no need for a person to notice?",
         "options": [
           "Mail filtering at step 1",
           "User training at step 2",
@@ -123,7 +123,7 @@
           "It was a second login with MFA turned off"
         ],
         "answer": 0,
-        "explanation": "203.0.113.80 sent two requests with mfa=false."
+        "explanation": "The address 203.0.113.80 sent two requests with mfa=false and never logged in."
       },
       {
         "type": "choice",
@@ -234,7 +234,7 @@
           "One whose session has no /login record in the log"
         ],
         "answer": 2,
-        "explanation": "A session with no /login record has every sensitive request flagged."
+        "explanation": "The filter looks only at sensitive requests, so a replay that just reads pages never matches."
       },
       {
         "type": "choice",

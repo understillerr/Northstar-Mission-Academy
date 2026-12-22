@@ -80,10 +80,10 @@
     "type": "choice",
     "prompt": "During an authorized review of one laptop, you find a saved connection to a company file server that opens without a password. What do you do?",
     "options": [
-     "Open it once to confirm the finding is real",
-     "Copy one file as proof for the written report",
-     "Keep testing, since it is the same company",
-     "Note it exists, don't open it, tell the contact"
+     "Open it once, confirm it, then tell the contact",
+     "Copy one file as proof, then write the report",
+     "Keep testing, since the company owns both",
+     "Note that it exists, then tell the contact"
     ],
     "answer": 3,
     "explanation": "The server is out of scope: the authorization names one laptop and forbids other systems. Noting the connection is a useful finding; opening it would be unauthorized access."

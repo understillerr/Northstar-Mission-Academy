@@ -7,7 +7,7 @@
         "prompt": "Kestrel's data is only Internal. Why is it Tier 1?",
         "options": [
           "Kestrel holds Restricted research data on its own servers",
-          "kestrel-support has admin rights, and Tier 1 includes any vendor with admin access",
+          "The kestrel-support account has admin rights, and Tier 1 includes any vendor with admin access",
           "Its yearly review is overdue, which raises it a tier",
           "It is a fourth party behind Quillfield's data center"
         ],
@@ -30,10 +30,10 @@
         "type": "choice",
         "prompt": "Why does survey.example's 94% mean less than Quillfield's 88%?",
         "options": [
-          "survey.example answered fewer questions, so its percentage is inflated",
+          "The survey vendor answered fewer questions, so its percentage is inflated",
           "94% is self-attested; Quillfield's 88% has evidence behind every answer",
           "Quillfield's questionnaire was the longer SIG, which is scored harder",
-          "survey.example was scored before its contract was signed"
+          "The survey vendor was scored before its contract was signed"
         ],
         "answer": 1,
         "explanation": "A self-attested score measures what the vendor says."
@@ -114,7 +114,7 @@
           "One changed line, the header row"
         ],
         "answer": 0,
-        "explanation": "If diff prints nothing, the sed patterns matched no line."
+        "explanation": "Only the two V-01 answers on lines 3 and 6 changed; every other line is identical. If diff prints nothing, the sed patterns matched no line."
       }
     ],
     "Part 3: Read Larkspur's new SOC 2 summary": [

@@ -171,7 +171,7 @@
           "It's encrypted, so tshark can't read it",
           "Probe requests carry no addresses at all",
           "Its BSSID is the broadcast address",
-          "tshark hides probe requests by default"
+          "The tshark tool hides probe requests by default"
         ],
         "answer": 2,
         "explanation": "It belongs to no AP; filter on the client's address with wlan.addr to keep it."
@@ -339,7 +339,7 @@
           "Your machine guesses faster than 382 per second"
         ],
         "answer": 0,
-        "explanation": "** means to the power of."
+        "explanation": "The ** operator means \"to the power of\"; a single * only multiplies, so 95*8 is 760 guesses in total."
       }
     ],
     "Part 4: Watch the PSK recipe": [

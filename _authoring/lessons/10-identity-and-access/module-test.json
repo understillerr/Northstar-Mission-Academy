@@ -101,7 +101,7 @@
         "Rotating the session ID at login"
       ],
       "answer": 3,
-      "explanation": "That's session fixation.",
+      "explanation": "A new ID at login makes the planted one worthless. The attack is called session fixation.",
       "lesson": "sessions"
     },
     {

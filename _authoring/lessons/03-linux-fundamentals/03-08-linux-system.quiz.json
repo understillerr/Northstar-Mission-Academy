@@ -54,9 +54,9 @@
     "type": "choice",
     "prompt": "`eth0`'s MAC differs from the asset register. Which is NOT a likely explanation?",
     "options": [
-     "The network card or VM was replaced",
+     "The network card was replaced, or the VM rebuilt",
      "Someone set it with ip link set eth0 address",
-     "The VM was rebuilt with a new MAC",
+     "The hypervisor's settings give the VM a new MAC",
      "DNS returned a different address"
     ],
     "answer": 3,

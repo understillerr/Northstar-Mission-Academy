@@ -21,7 +21,7 @@
      "The shell deletes variables after each command",
      "TOKEN was never exported, so the script didn't get a copy",
      "Scripts only read variables from ~/.profile",
-     "Variable names must be lower case"
+     "Variable names must be lowercase"
     ],
     "answer": 1,
     "explanation": "Only exported variables are copied to programs the shell starts; export TOKEN fixes it."

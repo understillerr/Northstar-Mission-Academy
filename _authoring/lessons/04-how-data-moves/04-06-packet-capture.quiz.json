@@ -74,7 +74,7 @@
      "Only the page size, since the content is split into segments"
     ],
     "answer": 0,
-    "explanation": "Also the exact request, the server software and Python version, or the page content; a login page would show the password."
+    "explanation": "The capture also shows the exact request, the server software and Python version, or the page content; a login page would show the password."
    }
   ],
   "Diagnostics and diagrams": [
@@ -176,7 +176,7 @@
      "Packets exactly one second apart, with zero microseconds"
     ],
     "answer": 3,
-    "explanation": "Also tiny made-up sequence numbers (100 and 200), no TCP options, and hand-picked hardware addresses."
+    "explanation": "Other signs are the tiny made-up sequence numbers (100 and 200), no TCP options, and hand-picked hardware addresses."
    }
   ],
   "Part B: in the lab": [
@@ -189,7 +189,7 @@
    },
    {
     "type": "fill",
-    "prompt": "6. The request line.",
+    "prompt": "6. What request line did the client send?",
     "accepted": [
      "GET /notes.txt HTTP/1.1",
      "GET /notes.txt"
@@ -198,7 +198,7 @@
    },
    {
     "type": "fill",
-    "prompt": "6. The status code.",
+    "prompt": "6. What status code did the server answer?",
     "accepted": [
      "404",
      "HTTP/1.0 404"
@@ -272,7 +272,7 @@
      "It's HTTPS, so its request is encrypted",
      "It's DNS, which uses UDP, not TCP",
      "It failed, so it never sent a request",
-     "tshark skips every odd stream number"
+     "The export skips every odd stream number"
     ],
     "answer": 0,
     "explanation": "The command `tshark` can't read the HTTPS request without the session keys."
@@ -293,7 +293,7 @@
      "A copy of id.txt with a damaged file name",
      "The HTTPS page from stream 1, decrypted",
      "The example.com home page, its / percent-encoded",
-     "tshark's log of the export it just did"
+     "The log tshark wrote of the export it did"
     ],
     "answer": 2,
     "explanation": "A file name can't contain a slash. Only plain HTTP can be exported this way, the same limit a network sensor has on encrypted traffic."

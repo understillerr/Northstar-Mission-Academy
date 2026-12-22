@@ -122,7 +122,7 @@
         "options": [
           "The block ran twice, so >> appended SOP-14 a second time",
           "SOP-14 implements two standards, so it is counted twice",
-          "trace.py counts the policy tree's root as a document",
+          "The trace.py script counts the policy tree's root as a document",
           "The sed command printed the findings line twice"
         ],
         "answer": 0,
@@ -134,10 +134,10 @@
         "type": "choice",
         "prompt": "In the course's run, what changed when oscap ran with only the standard Linux folders on its PATH?",
         "options": [
-          "pass 131 fail 25: nothing changed from the worked scan",
-          "pass 135 fail 21: the root rule passed as well",
-          "oscap exit code 0: every rule passed this time",
-          "pass 134 fail 22: pass up by three, fail down by three"
+          "\"pass 131 fail 25: nothing changed from the worked scan",
+          "\"pass 135 fail 21: the root rule passed as well",
+          "The oscap exit code 0: every rule passed this time",
+          "\"pass 134 fail 22: pass up by three, fail down by three"
         ],
         "answer": 3,
         "explanation": "The three PATH rules failed only because of the scanner's own PATH."
@@ -147,7 +147,7 @@
         "prompt": "What does the classifier say about the three PATH rules in the triage file?",
         "options": [
           "It deletes their lines from the triage file itself",
-          "decision on file but rule now pass, so `jlee` closes those lines",
+          "It says the rules now pass, so `jlee` closes those lines",
           "It moves them from RESCAN to FINDING with new refs",
           "Nothing: rules that pass are not printed at all"
         ],
@@ -217,7 +217,7 @@
         "type": "self",
         "prompt": "Write two sentences for the audit committee on STD-IAM-03: what the design review and the operating test found, and what happens next.",
         "expected": "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). Pat (`pwalsh`) will have SOP-07 revised to cover both gaps, and the failures go to the risk register with an owner and a review date.",
-        "explanation": "Name both tests' results and a dated next step with an owner."
+        "explanation": "It names both tests' results, who acts next and where the failures go."
       }
     ]
   }

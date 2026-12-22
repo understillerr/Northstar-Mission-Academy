@@ -120,8 +120,8 @@
         "type": "choice",
         "prompt": "Why did it match?",
         "options": [
-          "' -e' is the short form of -NoProfile",
-          "' -e' is contained in ' -Encoding'",
+          "The ' -e' is the short form of -NoProfile",
+          "The ' -e' is contained in ' -Encoding'",
           "EXCEL.EXE is a parent in the positives",
           "Get-Content counts as an encoded command"
         ],
@@ -138,7 +138,7 @@
           "' -e ' with a trailing space"
         ],
         "answer": 3,
-        "explanation": "The fix was caught only because it ran on the same samples as the draft."
+        "explanation": "A trailing space stops ' -e ' from matching inside ' -Encoding'."
       }
     ],
     "Part 2: A query that passes the schema check": [
@@ -176,7 +176,7 @@
           "Add the schema file to the ticket"
         ],
         "answer": 0,
-        "explanation": "0 name(s) not in the schema. The query was NOT executed."
+        "explanation": "A schema check proves only that the names exist; a run over the known alert shows whether the query returns it."
       }
     ],
     "Part 3: Route three more requests": [
@@ -198,7 +198,7 @@
         "options": [
           "Comparing a version string with an advisory touches nothing",
           "Defense Access covers any scan of Northstar's own systems",
-          "ns-fw-01 is inside Northstar, so it has no separate owner",
+          "The firewall ns-fw-01 is inside Northstar, so it has no separate owner",
           "The CVE is public, so checking it needs no one's approval"
         ],
         "answer": 0,

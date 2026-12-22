@@ -12,7 +12,7 @@
           "Read the log only from an administrator window"
         ],
         "answer": 0,
-        "explanation": "Then the local file's size no longer matters. A bigger log, EDR or Sysmon, or alerting on script blocks also help."
+        "explanation": "Forwarding copies each event off the PC within minutes, so the local file's size no longer matters. A bigger log, EDR or Sysmon, or alerting on script blocks also help."
       },
       {
         "type": "choice",
@@ -48,7 +48,7 @@
           "They replace the proxy log when traffic is encrypted"
         ],
         "answer": 0,
-        "explanation": "Such as malware checking whether its command server's name resolves, or DNS used to carry data out."
+        "explanation": "Examples are malware checking whether its command server's name resolves, or DNS used to carry data out."
       }
     ],
     "Retention, integrity and privacy": [
@@ -86,7 +86,7 @@
           "Pseudonymize them again with a new key first"
         ],
         "answer": 0,
-        "explanation": "So they're preserved beyond the normal schedule."
+        "explanation": "A legal hold keeps the logs past the normal deletion date, for as long as the case needs them."
       },
       {
         "type": "choice",
@@ -98,7 +98,7 @@
           "Move all logs into hot storage for faster search"
         ],
         "answer": 2,
-        "explanation": "And the logs' integrity must be provable."
+        "explanation": "Without an exemption, the normal schedule deletes the evidence. You must also be able to prove the logs weren't changed."
       }
     ]
   },
@@ -209,7 +209,7 @@
         "options": [
           "pam-sessions collected, dc-security not collected",
           "dc-security and pam-sessions both collected",
-          "neither dc-security nor pam-sessions collected",
+          "Neither dc-security nor pam-sessions collected",
           "dc-security collected, pam-sessions not collected"
         ],
         "answer": 3,

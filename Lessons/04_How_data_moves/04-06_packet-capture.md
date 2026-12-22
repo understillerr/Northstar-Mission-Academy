@@ -774,7 +774,7 @@ Expected: the workstation's route matches the worked example; ping reports 2 pac
 
     - `-i any` records every interface at once, which is how one file holds both your internet traffic and the loopback traffic to your own server.
     - `-y LINUX_SLL` picks the older of the two header formats tcpdump can write for `any`, because not every tool reads the newer one yet.
-    - `nslab-lab-test.duckdns.org` is a made-up name under a free dynamic DNS service; it doesn't exist, and looking it up is harmless.
+    - `nslab-lab-test.duckdns.org` is a made-up name under a free dynamic DNS service. It didn't exist when this lesson was checked, and looking it up is harmless.
     - `sudo -v` asks for your password once, before the capture starts in the background.
     - `pkill -INT` stops tcpdump the way Ctrl+C would, so it finishes writing the file.
 

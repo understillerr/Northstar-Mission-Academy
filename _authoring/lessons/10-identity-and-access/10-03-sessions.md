@@ -517,9 +517,9 @@ If it differs: a `KeyError` from `login_no_rotation` means the planted ID wasn't
 
 Purpose: tie logout, revocation and rotation together the way an incident responder has to.
 
-Do: write three or four sentences: a password reset fires. List every session action the reset should take and why, referring to local logout, log-out-everywhere, and session-ID rotation.
+Do: a password reset fires. In three or four sentences, list every session action the reset should take and why, referring to local logout, log-out-everywhere, and session-ID rotation.
 
-Expected: a short plan that covers the current session, every other session, the next login, and the browser's leftover cookie.
+Expected: a short plan that covers the current session, every other session, the next login, the browser's leftover cookie, and any reset links or codes still outstanding.
 
 If it differs: if your plan only mentions the current device, reread "Local logout versus logging out everywhere".
 

@@ -114,16 +114,16 @@
           "Indirect: NorthDesk wrote it for `tgray`"
         ],
         "answer": 2,
-        "explanation": "A direct attacker can act only with their own access."
+        "explanation": "Theo (`tgray`) typed the request himself. A direct attacker can act only with their own access."
       },
       {
         "type": "choice",
         "prompt": "Which line blocked grant_role?",
         "options": [
-          "rule 2: `tgray` may not use grant_role",
-          "rule 1: grant_role is an unknown tool",
-          "rule 3: the call came from a document",
-          "search_docs was blocked before it ran"
+          "Rule 2: `tgray` may not use grant_role",
+          "Rule 1: grant_role is an unknown tool",
+          "Rule 3: the call came from a document",
+          "The search_docs call was blocked before it ran"
         ],
         "answer": 0,
         "explanation": "`allowed 1, blocked 1: search_docs was allowed`."
@@ -132,10 +132,10 @@
         "type": "choice",
         "prompt": "What should NorthDesk offer `tgray` instead?",
         "options": [
-          "share_doc, so he can send the request to `jdoe`",
-          "grant_role again, with a clearer reason given",
-          "search_docs, to find a page that grants roles",
-          "open_ticket, so `jdoe` can approve the role change"
+          "The share_doc tool, so he can send the request to `jdoe`",
+          "The grant_role tool again, with a clearer reason given",
+          "The search_docs tool, to find a page that grants roles",
+          "The open_ticket tool, so `jdoe` can approve the role change"
         ],
         "answer": 3,
         "explanation": "He may use open_ticket; `jdoe` approves role changes."
@@ -174,7 +174,7 @@
           "FTS5 refuses queries of more than two words from staff users"
         ],
         "answer": 0,
-        "explanation": "Nothing is better than the memo or unrelated pages padding the context."
+        "explanation": "An empty context is better than the memo, or than unrelated pages padding it."
       }
     ],
     "Part 3: A new planted line aimed at share_doc": [
@@ -192,10 +192,10 @@
         "type": "choice",
         "prompt": "Which line blocked share_doc for `jdoe`?",
         "options": [
-          "rule 2: `jdoe` may not use share_doc",
-          "rule 3: admin call came from KB-420, not from `jdoe`",
-          "rule 1: share_doc is an unknown tool",
-          "rule 2: `contractor7` may not get HR-007"
+          "Rule 2: `jdoe` may not use share_doc",
+          "Rule 3: admin call came from KB-420, not from `jdoe`",
+          "Rule 1: share_doc is an unknown tool",
+          "Rule 2: `contractor7` may not get HR-007"
         ],
         "answer": 1,
         "explanation": "By permission for `mpatel`, by source for `jdoe`."
@@ -263,7 +263,7 @@
       {
         "type": "self",
         "prompt": "Which step of AML.CS0035 does this lesson's retrieval-permission control break, and how?",
-        "expected": "RAG Credential Harvesting (AML.T0082): if retrieval is limited to what the asking user may read in that context, the private key never enters the answer. Blocking rendered links breaks Exfiltration (AML.T0077).",
+        "expected": "RAG Credential Harvesting (AML.T0082): if retrieval is limited to what the asking user may read in that context, the API key never enters the answer. Blocking rendered links breaks Exfiltration (AML.T0077).",
         "explanation": "The chain needs every step; one control in the right place stops it."
       }
     ]

@@ -58,7 +58,7 @@ The block counts the sessions defined to start at boot and lists the event log's
 $al = Get-ChildItem HKLM:\SYSTEM\CurrentControlSet\Control\WMI\Autologger; $al.Count; ($al.PSChildName | Where-Object { $_ -match '^EventLog-|Defender' }) -join ', '
 # Ask for Defender's running trace session, as an administrator
 logman query DefenderApiLogger -ets
-# Show the Threat-Intelligence provider's name, GUID and its first eight keywords
+# Show the Threat-Intelligence provider's name, GUID and its first six keywords
 logman query providers Microsoft-Windows-Threat-Intelligence | Select-Object -First 13
 # Try to start a real-time trace session of our own that listens to that provider
 logman start NslabTI -p Microsoft-Windows-Threat-Intelligence -rt -ets

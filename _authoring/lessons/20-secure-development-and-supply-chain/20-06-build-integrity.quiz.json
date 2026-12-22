@@ -80,7 +80,7 @@
     "Registries and artifacts": [
       {
         "type": "choice",
-        "prompt": "A deployment manifest says portal-export:1.4.0. What can change without the manifest changing?",
+        "prompt": "A deployment manifest names tag 1.4.0. What can change without the manifest changing?",
         "options": [
           "Nothing: a version tag can never be moved",
           "Only the archive's file name in the registry",
@@ -170,10 +170,10 @@
         "type": "choice",
         "prompt": "Why does the normalized build need gzip -n as well as the tar options?",
         "options": [
-          "gzip stores its own name and time",
-          "gzip sorts files in a random order",
-          "tar can't compress without gzip -n",
-          "gzip -n removes the file owners"
+          "The gzip format stores its own name and time",
+          "The gzip tool sorts files in a random order",
+          "The tar tool can't compress without gzip -n",
+          "The gzip -n option removes the file owners"
         ],
         "answer": 0,
         "explanation": "Without -n the compressed file differs even with an identical tar."
@@ -242,7 +242,7 @@
           "It must be added to the trusted list"
         ],
         "answer": 0,
-        "explanation": "The file `builder-key.pem` is outside the build platform."
+        "explanation": "Only the build platform should hold builder-key.pem, and something else signed with it."
       },
       {
         "type": "choice",
@@ -344,7 +344,7 @@
           "REJECT with builder FAIL"
         ],
         "answer": 3,
-        "explanation": "The file `statement.json` shows ACCEPT."
+        "explanation": "The signature is valid, but the laptop isn't a trusted builder. The other file, statement.json, shows ACCEPT."
       },
       {
         "type": "choice",

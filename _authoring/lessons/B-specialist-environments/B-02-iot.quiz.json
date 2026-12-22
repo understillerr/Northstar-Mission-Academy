@@ -24,7 +24,7 @@
           "It was chosen by Polar's support staff, not by the customer's admin"
         ],
         "answer": 1,
-        "explanation": "Reading one image gives you the password for every sensor, whatever it is called."
+        "explanation": "Reading one image gives you the password for every sensor, so it is a default credential whatever the vendor calls it."
       },
       {
         "type": "choice",
@@ -61,7 +61,7 @@
           "0",
           "zero"
         ],
-        "explanation": "`rc 0`: the client cannot tell."
+        "explanation": "Return code 0 looks like success: under MQTT 3.1.1 the client cannot tell that the broker refused it."
       },
       {
         "type": "choice",
@@ -81,7 +81,7 @@
         "options": [
           "The %u pattern rule in the broker's access list",
           "The ops subscriber dropping unknown readings",
-          "freezer01's own password check on its topic",
+          "The sensor's own password check on its topic",
           "MQTT 5's QoS 1 delivery acknowledgement"
         ],
         "answer": 0,
@@ -93,13 +93,13 @@
         "type": "choice",
         "prompt": "What did the dashboard's coldstore/# subscription receive?",
         "options": [
-          "freezer01's temp and `kokafor`'s setpoint of -80.0",
+          "The freezer01 temp and `kokafor`'s setpoint of -80.0",
           "Nothing, since coldstore/# is not in its rule",
           "Only coldstore/freezer01/temp FAKE:-79.9",
           "Every message on every coldstore topic"
         ],
         "answer": 2,
-        "explanation": "Not `kokafor`'s setpoint."
+        "explanation": "The dashboard's rule allows only temperature topics, so the broker kept `kokafor`'s setpoint out of its feed."
       },
       {
         "type": "choice",
@@ -117,7 +117,7 @@
         "type": "choice",
         "prompt": "What did the dashboard's attempt to change a setpoint print?",
         "options": [
-          "rc 5, under MQTT 3.1.1",
+          "Return code 5, under MQTT 3.1.1",
           "Nothing, and it was delivered",
           "Not authorized, under MQTT 5",
           "Connection refused by the broker"

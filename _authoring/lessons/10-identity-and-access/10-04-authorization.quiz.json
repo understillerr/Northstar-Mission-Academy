@@ -186,7 +186,7 @@
           "That `jdoe` holds the admin role"
         ],
         "answer": 0,
-        "explanation": "A missing authz.py gives ModuleNotFoundError instead."
+        "explanation": "Without those two lines, Joe never gets the finance role, so rbac_allows says False."
       }
     ],
     "Part 2: list effective permissions and catch a separation-of-duties conflict": [
@@ -233,7 +233,7 @@
           "sorted() dropped one permission"
         ],
         "answer": 0,
-        "explanation": "Missing user:manage would point at authz.py instead."
+        "explanation": "The payment:approve permission comes from the finance role, which those lines give to Joe."
       }
     ],
     "Part 3: guard payments by network": [
@@ -268,7 +268,7 @@
           "The hour check in abac_allows"
         ],
         "answer": 0,
-        "explanation": "A missing abac.py gives ModuleNotFoundError."
+        "explanation": "The role check runs first. Without the finance role, the request never reaches the hour check."
       }
     ],
     "Part 4: find the exact edge of the time box": [
@@ -412,7 +412,7 @@
           "That the grant ends at the hour"
         ],
         "answer": 0,
-        "explanation": "A refused `jdoe` would point at authz.py."
+        "explanation": "That condition is what refuses an approver without user:manage, and Mei doesn't have it."
       }
     ],
     "Part 7: think about the alert": [

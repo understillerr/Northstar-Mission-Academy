@@ -219,7 +219,7 @@
         "One route can't return headers"
       ],
       "answer": 1,
-      "explanation": "`/api/export/status` showed it.",
+      "explanation": "The route /api/export/status was built differently and skipped the helper that adds the headers.",
       "lesson": "web-hardening"
     },
     {

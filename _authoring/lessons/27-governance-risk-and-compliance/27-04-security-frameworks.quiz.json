@@ -189,7 +189,7 @@
           "Yes, until the recertification audit is scheduled"
         ],
         "answer": 0,
-        "explanation": "The run printed (EXPIRED on 2027-02-15) and an ACTION line."
+        "explanation": "The scope now covers the managed hosting service, but the certificate has ended. Ask for the recertification result."
       },
       {
         "type": "choice",
@@ -212,7 +212,7 @@
           "The files changed after the record was made, not that anyone tampered",
           "Someone edited the reports by hand to hide a gap",
           "The record's hashes were computed with the wrong algorithm",
-          "checkhash.py compares only the first 16 hex characters"
+          "The checkhash.py script compares only the first 16 hex characters"
         ],
         "answer": 0,
         "explanation": "A reviewer checking EV-274-01 against these files would not be looking at what `pwalsh` signed off."

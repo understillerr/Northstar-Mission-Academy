@@ -64,7 +64,7 @@
           "DENY (explicit: jdoe-ops/NoDeleteWithoutMFA)"
         ],
         "answer": 0,
-        "explanation": "The original policy printed ALLOW (jdoe-ops/PortalObjects)."
+        "explanation": "BoolIfExists treats the missing MFA key as a match, so NoDeleteWithoutMFA denies the delete."
       },
       {
         "type": "choice",
@@ -122,9 +122,9 @@
         "type": "choice",
         "prompt": "What do moto and the evaluator return for the delete after s3:DeleteObject is added?",
         "options": [
-          "DENIED and DENY (implicit: no statement allows it)",
+          "AccessDenied and DENY (implicit: no statement allows it)",
           "ALLOWED and DENY (implicit: no statement allows it)",
-          "DENIED and ALLOW (jdoe-portal/PortalRead)",
+          "AccessDenied and ALLOW (jdoe-portal/PortalRead)",
           "ALLOWED and ALLOW (jdoe-portal/PortalRead)"
         ],
         "answer": 3,
@@ -137,7 +137,7 @@
           "AWS would decide the same way in every case",
           "Both apply the same simple rule to this policy",
           "The policy is safe to use in production now",
-          "moto checks every layer AWS evaluates"
+          "The moto library checks every layer AWS evaluates"
         ],
         "answer": 1,
         "explanation": "It does not show that AWS would decide the same way in every case."

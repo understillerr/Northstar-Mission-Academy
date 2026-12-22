@@ -115,7 +115,7 @@
         "No files until sites are assigned"
       ],
       "answer": 1,
-      "explanation": "An application permission would reach every file, with no user.",
+      "explanation": "A delegated permission never reaches more than the signed-in user can.",
       "lesson": "mailbox-risks"
     },
     {
@@ -125,10 +125,10 @@
         "Yes: it cancels the app's tokens",
         "Yes, once MFA is also required",
         "No, but it expires in 24 hours",
-        "No: revoke the grant and remove the app"
+        "No: the app holds its own grant"
       ],
       "answer": 3,
-      "explanation": "The app holds its own consent grant.",
+      "explanation": "Revoke the grant and remove the app; a new password changes neither.",
       "lesson": "mailbox-risks"
     },
     {
@@ -164,7 +164,7 @@
         "The server itself, over loopback",
         "An address inside mynetworks",
         "An address outside mynetworks, without logging in",
-        "Any client address, as long as it has logged in with SASL first"
+        "Any client that has logged in with SASL"
       ],
       "answer": 2,
       "explanation": "Postfix lets mynetworks and authenticated clients relay, so only a stranger's address tests the policy.",
@@ -177,7 +177,7 @@
         "The server is an open relay; one accepted combination is enough",
         "The server is mostly safe, since 2 tests failed",
         "Nmap could not finish the scan",
-        "It counts as an open relay only if all 16 combinations are accepted"
+        "It is a relay only if all 16 are accepted"
       ],
       "answer": 0,
       "explanation": "Each accepted MAIL FROM and RCPT TO combination is a relay; the 2 refusals were address forms aiosmtpd rejects.",

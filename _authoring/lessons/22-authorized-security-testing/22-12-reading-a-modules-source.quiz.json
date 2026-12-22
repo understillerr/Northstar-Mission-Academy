@@ -83,7 +83,7 @@
           "PASS is sent with vprint_status"
         ],
         "answer": 1,
-        "explanation": "Every other send is followed by a get_once; after PASS the comment says not to bother reading the response."
+        "explanation": "The USER lines and id are each followed by a get_once; after PASS none follows, and the comment says not to bother reading the response."
       },
       {
         "type": "choice",

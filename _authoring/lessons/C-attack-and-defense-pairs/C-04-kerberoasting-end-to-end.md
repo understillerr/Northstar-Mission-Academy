@@ -339,7 +339,7 @@ This exercise takes about 45 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: rebuild the 4769 detection on supplied data and see where it stops.
 
-Do: the run's 4769 rows for Jordan, plus a made-up day of ordinary use, as JSON lines:
+Do: write the run's 4769 rows for Jordan, plus a made-up day of ordinary use, to a file as JSON lines, then run the filter:
 
 **Linux**
 
@@ -375,7 +375,7 @@ If it differs: no output usually means a quote changed while pasting; `jq . t476
 
 Purpose: decide, from account records, which SPNs to remove and which accounts to fix.
 
-Do: the two user accounts with SPNs from the run, plus three made-up ones:
+Do: write down the two user accounts with SPNs from the run, plus three made-up ones, and sort them by what each needs:
 
 **Linux**
 

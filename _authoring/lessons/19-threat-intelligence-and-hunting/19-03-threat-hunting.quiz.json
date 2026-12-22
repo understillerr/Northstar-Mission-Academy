@@ -50,7 +50,7 @@
      "Task creation isn't audited, so a task that never ran leaves nothing"
     ],
     "answer": 3,
-    "explanation": "There's no 4698 event to find."
+    "explanation": "Without auditing there's no event 4698 (task created), so a task that never ran leaves no trace at all."
    },
    {
     "type": "choice",
@@ -309,7 +309,7 @@
     "type": "choice",
     "prompt": "Why can't files02 test the hypothesis?",
     "options": [
-     "It was away",
+     "It was offline after November 5",
      "It was rebuilt",
      "It sent no logs",
      "It runs Linux"

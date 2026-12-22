@@ -121,7 +121,7 @@
           "Between 500 and 999 only"
         ],
         "answer": 0,
-        "explanation": "The test machine's account was 1001."
+        "explanation": "Accounts that people create get RIDs from 1000 up; built-in accounts use numbers below 1000, such as 500 for Administrator."
       },
       {
         "type": "format",
@@ -238,14 +238,16 @@
         "explanation": "BUILTIN\\Administrators becomes an Enabled group and the privilege list grows."
       },
       {
-        "type": "fill",
-        "prompt": "How many privileges did the test machine's elevated window list?",
-        "accepted": [
-          "25",
-          "twenty-five",
-          "25 privileges"
+        "type": "choice",
+        "prompt": "Your elevated window lists many more privileges than your normal window. Why?",
+        "options": [
+          "The elevated window holds your full administrator token",
+          "The elevated window signs in as the SYSTEM account",
+          "The normal window hides privileges to keep the list short",
+          "The elevated window turns on every privilege that Windows has"
         ],
-        "explanation": "The clean VM's listed 24."
+        "answer": 0,
+        "explanation": "UAC gives an administrator two tokens. The normal window runs with the filtered one, which leaves most privileges out."
       },
       {
         "type": "choice",
@@ -269,7 +271,7 @@
           "Removed"
         ],
         "answer": 2,
-        "explanation": "In PowerShell it shows Enabled, as the lesson's VM test found."
+        "explanation": "PowerShell switches the privilege on for itself, and Command Prompt doesn't, so the held privilege stays Disabled."
       }
     ],
     "Part 6: Translate well-known SIDs": [
@@ -307,7 +309,7 @@
           "BUILTIN\\Users"
         ],
         "answer": 0,
-        "explanation": "The output shows (no name) for those two lines."
+        "explanation": "Integrity labels aren't accounts or groups, so this lookup has no name to give for them."
       }
     ],
     "Part 7: Explain it in your own words": [

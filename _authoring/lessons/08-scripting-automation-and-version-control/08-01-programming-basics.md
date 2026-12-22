@@ -992,7 +992,7 @@ Do:
 1. Open `https://docs.python.org/3/tutorial/` and go to section 5, Data Structures.
 2. Start `python3` and type the `basket` example from 5.4 Sets: build the set, print it, and test `'orange' in basket`. Then type the `a = set('abracadabra')` and `b = set('alacazam')` lines and try `a - b`, `a | b` and `a & b`.
 3. Type the `tel` example from 5.5 Dictionaries, including `tel['irv']` (the line that fails) and `print(tel.get('irv'))`.
-4. Leave Python with `exit()`. Write one sentence on which of these operations Part 6's blocklist used, and one on why Part 3's counter must not use `counts[user]` for a user it hasn't seen.
+4. Leave Python with `exit()`. Write one sentence on which of these operations Part 6's blocklist used, and one on why Part 3's counter must not use `counts[event.source]` alone for a source it hasn't seen.
 
 Expected: `print(basket)` shows four fruits with the duplicates gone; `'orange' in basket` prints `True`; `tel['irv']` stops with `KeyError: 'irv'`, and `tel.get('irv')` prints `None`.
 
@@ -1122,7 +1122,7 @@ def top_user(counts):
     return best
 ```
 
-**Part 8.** Part 6's blocklist used membership (`in`), the operation sets are fastest at; `a - b` is the same idea as "addresses that guessed but aren't already blocked". Part 3's counter must handle a user it hasn't seen because `counts[user]` on a missing key raises `KeyError`, exactly like `tel['irv']`: use `counts.get(user, 0) + 1` or check `in` first.
+**Part 8.** Part 6's blocklist used membership (`in`), the operation sets are fastest at; `a - b` is the same idea as "addresses that guessed but aren't already blocked". Part 3's counter must handle a source it hasn't seen because `counts[event.source]` on a missing key raises `KeyError`, exactly like `tel['irv']`: use `counts.get(event.source, 0) + 1` or check `in` first.
 
 ## Sources and further reading
 

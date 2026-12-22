@@ -350,7 +350,7 @@
         "prompt": "What is Machine B's main remaining risk?",
         "options": [
           "A stolen VPN login, which MFA makes much harder",
-          "BlueKeep, because NLA is on",
+          "Password guessing straight from the internet",
           "Port 3389 forwarded from the internet",
           "No updates since 2018"
         ],
@@ -361,7 +361,7 @@
         "type": "self",
         "prompt": "List the defenses you'd recommend for Machine A.",
         "expected": "Remove the port forward and reach it only through the VPN; patch it, or replace it if it can't be patched; turn NLA on; require MFA; lock out and alert on repeated failed logins.",
-        "explanation": "If your answer names only password guessing, reread \"RDP: a remote Windows desktop\"."
+        "explanation": "Machine A has two problems: anyone on the internet can guess passwords, and an unpatched Windows can be attacked before sign-in. The list has to cover both."
       }
     ]
   }

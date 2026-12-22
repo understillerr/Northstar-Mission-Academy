@@ -36,7 +36,7 @@
           "Move SNMP from UDP 161 to UDP 162"
         ],
         "answer": 0,
-        "explanation": "Any two of: turn SNMP off if nobody monitors them; change the default community; restrict to the monitoring server; make sure no write community is enabled; segment the printers away from untrusted hosts."
+        "explanation": "Only the monitoring server can then query the printers. Other steps that help: turn SNMP off if nobody monitors them, change the default community, make sure no write community is enabled, and segment the printers away from untrusted hosts."
       },
       {
         "type": "fill",

@@ -141,7 +141,7 @@
     "The task file's date is rounded to the nearest day"
    ],
    "answer": 0,
-   "explanation": "Without 4698 the process events and the file's own times still contradict 2024.",
+   "explanation": "Windows writes 4698 itself when the task is created. The date in the task file is whatever its creator typed.",
    "lesson": "windows-artifacts"
   },
   {

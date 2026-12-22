@@ -222,7 +222,7 @@ Do: these are Ana's other four Monday tickets. For each, write the category, the
 
 Expected: four rows with a category, a severity and a destination each. Then put all nine of Ana's tickets (the five in the worked example plus these four) in the order they should be worked.
 
-If it differs: check each ticket against the severity table's "When" column, word by word. A workaround (paper sign-in) means S3; anything that might expose company data is a possible security issue.
+If it differs: check each ticket against the severity table's "When" column, word by word. If a ticket names a way to keep working, check the S3 row; anything that might expose company data is a possible security issue.
 
 **Part 2: Rewrite a ticket**
 

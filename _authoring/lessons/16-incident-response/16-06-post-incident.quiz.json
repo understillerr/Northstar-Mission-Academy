@@ -114,7 +114,7 @@
           "Move every due date to the end of the quarter"
         ],
         "answer": 0,
-        "explanation": "Rather than letting them fade."
+        "explanation": "An overdue action with no new date is quietly forgotten, so the owner has to know about it."
       }
     ],
     "Part 2: Facilitate one inject": [
@@ -134,7 +134,7 @@
         "type": "self",
         "prompt": "Answer inject 3's two questions for Northstar in two or three sentences.",
         "expected": "A short statement acknowledging an incident affecting some systems, saying the team is working to restore them and will share an update at a stated time, with no claims about cause or data. It's approved by whoever the plan names, for example the incident commander together with communications.",
-        "explanation": "The lesson \"Incident communication\"."
+        "explanation": "Say only what is confirmed, and name what is still being checked, as the lesson \"Incident communication\" teaches."
       }
     ],
     "Part 3: Fix the action list": [
@@ -160,7 +160,7 @@
           "Which registrar hosts the lookalike domain"
         ],
         "answer": 0,
-        "explanation": "The lesson \"Architecture from requirements\"."
+        "explanation": "An accepted risk needs a named person with the authority to accept it, a reason and a review date."
       },
       {
         "type": "choice",

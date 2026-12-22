@@ -185,7 +185,7 @@
           "All five"
         ],
         "answer": 1,
-        "explanation": "40 downloads against their usual 8 to 15; scope, timing, destination and context are normal."
+        "explanation": "Jordan made 40 downloads against their usual 8 to 15; scope, timing, destination and context are normal."
       },
       {
         "type": "choice",
@@ -209,7 +209,7 @@
           "Number matching on push prompts"
         ],
         "answer": 0,
-        "explanation": "`outside_projects=859` is how many need-to-know access would have refused."
+        "explanation": "The summary's outside_projects=859 is how many need-to-know access would have refused."
       },
       {
         "type": "choice",

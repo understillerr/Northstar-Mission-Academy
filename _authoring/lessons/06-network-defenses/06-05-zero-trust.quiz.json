@@ -194,7 +194,7 @@
           "You used add, which puts a rule at the end"
         ],
         "answer": 3,
-        "explanation": "A cleaner design puts new allow rules below established on purpose, so counters count connections."
+        "explanation": "The add command appends the rule after the catch-all, so it counts only the traffic that got that far."
       }
     ],
     "Part 4: Write the change record": [
@@ -234,8 +234,8 @@
         "options": [
           "The router's catch-all forwards drops to the host",
           "The workstation shares the database's subnet",
-          "zones.nft wasn't loaded, so the router forwarded it",
-          "db.nft is loaded on both the router and the host"
+          "The router had no zones.nft rules, so it forwarded it",
+          "The db.nft rules are loaded on both"
         ],
         "answer": 2,
         "explanation": "Only db.nft was loaded this time."
@@ -276,7 +276,7 @@
           "The office network's firewall decides; the portal enforces"
         ],
         "answer": 0,
-        "explanation": "Once the device passes its checks, a new request can be allowed."
+        "explanation": "The policy engine, part of the PDP, makes and logs the decision; the gateway, as the PEP, carries it out."
       }
     ]
   }

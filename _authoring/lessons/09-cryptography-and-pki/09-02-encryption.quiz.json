@@ -167,7 +167,7 @@
           "Shorten the key"
         ],
         "answer": 0,
-        "explanation": "The same key and nonce give the same keystream, and reuse can also break the tag."
+        "explanation": "Two messages tagged under the same key and nonce let an attacker work out the tag's secret value, then make valid tags for altered messages."
       }
     ]
   },

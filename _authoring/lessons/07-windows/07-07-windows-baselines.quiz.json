@@ -198,7 +198,7 @@
           "An update for a different PC"
         ],
         "answer": 2,
-        "explanation": "Get-HotFix shows only part of the picture."
+        "explanation": "Get-HotFix lists only updates installed through component-based servicing, so one installed another way shows in the history alone."
       },
       {
         "type": "choice",
@@ -224,7 +224,7 @@
           "The feature name is misspelled"
         ],
         "answer": 2,
-        "explanation": "Every command here still only reads."
+        "explanation": "Get-WindowsOptionalFeature needs an Administrator window even though it only reads."
       },
       {
         "type": "choice",

@@ -104,10 +104,10 @@
         "type": "choice",
         "prompt": "Which part applies the threshold in both?",
         "options": [
-          "bin with a 5-minute span",
-          "the count by source",
-          "where failures >= 5",
-          "order by failures"
+          "The 5-minute time bin",
+          "The count by source",
+          "The line where failures >= 5",
+          "The sort by failures"
         ],
         "answer": 2,
         "explanation": "The same line in both languages."
@@ -294,7 +294,7 @@
           "C is the only rule that catches the account takeover"
         ],
         "answer": 2,
-        "explanation": "The key's strong pair is A and C. B adds little to A and loses the spray; D needs Part 4's fix and real history."
+        "explanation": "The strongest pair is A and C. B adds little to A and loses the spray; D needs Part 4's fix and real history."
       },
       {
         "type": "self",

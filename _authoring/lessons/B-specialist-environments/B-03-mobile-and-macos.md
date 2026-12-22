@@ -1069,7 +1069,7 @@ decoded: networkSecurityConfig @xml/network_security_config, debuggable not set,
   result: FAIL (2 findings)
 ```
 
-Two findings. The pin set expired on June 30, 2026, eleven months before the review, so since then the app has checked the API host like any other: against the CAs it trusts by default, which for an app targeting API level 28 or later are the system CAs. The pin is still in the file, which is how a reader misses it. There is no backup pin either, so with an unexpired pin set, Polar changing its server key would cut every scanner off until an update shipped. The debug override trusts user-added CAs, but this release is not debuggable, so Android ignores it; it matters only in a debuggable build. Before reporting N3, MASTG-TEST-0243 asks you to confirm the app really connects to that domain; the jadx output shows `API_BASE` on it.
+Two findings. The pin set expired on June 30, 2026, almost eleven months before the review, so since then the app has checked the API host like any other: against the CAs it trusts by default, which for an app targeting API level 28 or later are the system CAs. The pin is still in the file, which is how a reader misses it. There is no backup pin either, so with an unexpired pin set, Polar changing its server key would cut every scanner off until an update shipped. The debug override trusts user-added CAs, but this release is not debuggable, so Android ignores it; it matters only in a debuggable build. Before reporting N3, MASTG-TEST-0243 asks you to confirm the app really connects to that domain; the jadx output shows `API_BASE` on it.
 
 ### Worked fix: a release that passes
 

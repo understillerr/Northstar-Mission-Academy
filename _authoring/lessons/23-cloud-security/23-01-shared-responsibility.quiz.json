@@ -6,10 +6,10 @@
         "type": "choice",
         "prompt": "In the first run, why did portal-web's guest-os layer show GAP while research-db's did not?",
         "options": [
-          "portal-web is IaaS, so its guest OS is a customer duty",
-          "research-db's plan named `jdoe` as the guest-os owner",
+          "The portal-web server is IaaS, so its guest OS is a customer duty",
+          "The research-db plan named `jdoe` as the guest-os owner",
           "The provider skipped patching portal-web's guest OS",
-          "portal-web and research-db sit in different regions"
+          "The two components sit in different regions"
         ],
         "answer": 0,
         "explanation": "`research-db` is PaaS, so the provider owns its guest OS; nobody was named for portal-web's."
@@ -36,7 +36,7 @@
           "Endpoints, hypervisor, identities and backups"
         ],
         "answer": 1,
-        "explanation": "Whatever the deployment, including on-premises."
+        "explanation": "Microsoft lists these four as the customer's in every deployment, including on-premises."
       }
     ],
     "Hierarchy and failure domains": [
@@ -59,7 +59,7 @@
           "Zone IDs are shorter and easier to type into a plan",
           "A zone name can map to a different physical zone per account",
           "Zone names are renamed each time a region expands",
-          "failure.py accepts zone IDs and refuses zone names"
+          "The failure.py script accepts zone IDs and refuses zone names"
         ],
         "answer": 1,
         "explanation": "In older regions, for accounts created before November 2025, names can be mapped per account; a zone ID is the same everywhere."
@@ -132,9 +132,9 @@
         "prompt": "Who should `pwalsh` ask whether ticket contents include research data?",
         "options": [
           "`jdoe`",
-          "the provider",
+          "The provider",
           "`dana`",
-          "the SaaS vendor"
+          "The SaaS vendor"
         ],
         "answer": 2,
         "explanation": "Dana (`dana`) owns Northstar's research data; name a data owner either way."
@@ -157,8 +157,8 @@
         "type": "choice",
         "prompt": "Why doesn't this result show that the single-zone design is resilient?",
         "options": [
-          "usw2-az2 is in a different region from the design",
-          "failure.py treats the zone failure as a region",
+          "The zone usw2-az2 is in a different region from the design",
+          "The failure.py script treats the zone failure as a region",
           "The model can't test single-zone designs at all",
           "It still loses everything if usw2-az1 fails"
         ],
@@ -174,7 +174,7 @@
           "`pwalsh`",
           "`dana`",
           "`jdoe`",
-          "the provider"
+          "The provider"
         ],
         "answer": 1,
         "explanation": "Pat (`pwalsh`) is the person who decides; `dana` is asked whether tickets hold research data."

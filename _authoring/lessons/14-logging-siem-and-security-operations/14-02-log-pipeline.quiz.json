@@ -62,7 +62,7 @@
      "Its clock is about 30 seconds fast; fix its NTP sync"
     ],
     "answer": 3,
-    "explanation": "Its events \"arrive before they happen\". Correct its times before correlation until then."
+    "explanation": "Its events \"arrive before they happen\". Until its sync is fixed, correct its times before correlation."
    },
    {
     "type": "choice",
@@ -136,7 +136,7 @@
      "Use the silent node, or disable its forwarder, and leave no proxy record"
     ],
     "answer": 3,
-    "explanation": "While the dashboard still shows proxy01 as active."
+    "explanation": "The other node keeps reporting, so the dashboard still shows proxy01 as active."
    },
    {
     "type": "choice",
@@ -251,13 +251,13 @@
     "type": "choice",
     "prompt": "What does the portal01 line report now?",
     "options": [
-     "FAIL: no events for 120 minutes",
-     "FAIL: volume far below expected",
-     "FAIL: parse errors above 5%",
-     "ok: volume and last-seen are normal"
+     "SILENT for 120 min (limit 120)",
+     "LOW volume, far below expected",
+     "PARSE errors 37 of 38",
+     "The word ok, with no problem listed"
     ],
     "answer": 3,
-    "explanation": "`portal01  ok`."
+    "explanation": "With parse errors back to zero, its volume and last-seen time are both within limits, so the script prints ok."
    },
    {
     "type": "fill",
@@ -266,7 +266,7 @@
      "38",
      "38 per hour"
     ],
-    "explanation": "Last seen 29 minutes ago, within the 120-minute limit."
+    "explanation": "The observations file gives portal01 38 events in the last hour. It was last seen under 29 minutes before 10:00, within the 120-minute limit."
    }
   ],
   "Part 4: Send your own syslog message, then lose one": [

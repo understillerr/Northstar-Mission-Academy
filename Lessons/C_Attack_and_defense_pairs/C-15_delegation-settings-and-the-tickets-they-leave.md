@@ -544,7 +544,7 @@ This exercise takes about 30 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn the sweep's rows into findings with one fix each.
 
-Do: the `run` rows are what this run's sweep reported before the fixes; four made-up rows follow. A short script says what each row hands over and how to fix it.
+Do: write the rows and the script below, then run it. The `run` rows are what this run's sweep reported before the fixes; four made-up rows follow. The script says what each row hands over and how to fix it.
 
 **Linux**
 
@@ -625,7 +625,7 @@ What to try next: the `rbcd` sample says `FILE02$` accepts `APP01$`. Decide whic
 
 Purpose: see the run's fixes as edges removed from [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7)'s graph.
 
-Do: the graph holds the membership, the three planted settings, the quota and the TGT the administrator's visit left. Breadth-first search runs from `hd-ana` and from `svc-web` (as if its password leaked) to the member server and to Domain Admins: as found, after the sensitive flag and a restart, and after the fixes.
+Do: write and run the script below. Its graph holds the membership, the three planted settings, the quota and the TGT the administrator's visit left. Breadth-first search runs from `hd-ana` and from `svc-web` (as if its password leaked) to the member server and to Domain Admins: as found, after the sensitive flag and a restart, and after the fixes.
 
 **Linux**
 

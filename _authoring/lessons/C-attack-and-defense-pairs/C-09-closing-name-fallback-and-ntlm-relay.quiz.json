@@ -29,7 +29,7 @@
     "options": [
      "Two programs asked for the name",
      "The card has an IPv4 and an IPv6 address",
-     "pktmon logged each packet twice",
+     "The pktmon tool logged each packet twice",
      "The domain controller forwarded it"
     ],
     "answer": 1,
@@ -98,7 +98,7 @@
     "type": "choice",
     "prompt": "Why did the run close the server's sessions before testing again?",
     "options": [
-     "gpupdate cannot run while sessions exist",
+     "The gpupdate command cannot run while sessions exist",
      "The GPO only applies to new users",
      "A session keeps the terms it started with",
      "Closing them turns signing on"

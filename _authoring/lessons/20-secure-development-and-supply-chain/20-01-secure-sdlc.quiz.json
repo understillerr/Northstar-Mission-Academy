@@ -289,7 +289,7 @@
           "BLOCK: owner"
         ],
         "answer": 3,
-        "explanation": "Even though its evidence is pass."
+        "explanation": "The gate needs both: evidence that passes and a named owner."
       },
       {
         "type": "choice",

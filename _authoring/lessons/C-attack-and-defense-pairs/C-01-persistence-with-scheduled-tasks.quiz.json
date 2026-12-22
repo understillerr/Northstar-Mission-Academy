@@ -80,7 +80,7 @@
           "8004",
           "event 8004"
         ],
-        "explanation": "8002 is allowed, 8003 would have been blocked (audit only), 8004 was blocked."
+        "explanation": "Event 8004 means the file was blocked; 8002 means it was allowed."
       },
       {
         "type": "choice",

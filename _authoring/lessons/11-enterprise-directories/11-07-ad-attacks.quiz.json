@@ -305,7 +305,7 @@
           "That events.json holds the replication events"
         ],
         "answer": 2,
-        "explanation": "The script `apmodel.py` is made by the sed line."
+        "explanation": "The sed line makes apmodel.py in that folder, so the import works only after it has run and only from there."
       }
     ],
     "Part 6: A new edge from the help desk": [
@@ -359,11 +359,11 @@
         "options": [
           "Two independent paths leave Domain Users",
           "Every edge appears in both paths twice",
-          "choke.py removes two edges at a time",
+          "The script choke.py removes two edges at a time",
           "The users aren't in Domain Users"
         ],
         "answer": 0,
-        "explanation": "One through svc-sql and one through ws-0177."
+        "explanation": "One path goes through svc-sql and the other through ws-0177, so cutting one edge leaves the other path open."
       },
       {
         "type": "choice",

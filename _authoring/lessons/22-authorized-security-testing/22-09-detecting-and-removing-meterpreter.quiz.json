@@ -43,7 +43,7 @@
         "prompt": "Why wasn't the shipped capture made by keeping the first 200 bytes of every packet?",
         "options": [
           "Suricata dropped the cut packets as invalid",
-          "tshark cannot open a file like that",
+          "The tshark tool can't open a file like that",
           "The file would be larger that way",
           "Base64 cannot hold cut packets"
         ],

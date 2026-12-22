@@ -90,7 +90,7 @@
           "REACHABLE via rule sg-db from 0.0.0.0/0"
         ],
         "answer": 2,
-        "explanation": "443 is intended."
+        "explanation": "The sg-web rule allows 443 from 0.0.0.0/0, the web subnet routes to the internet gateway and the server has a public IP."
       },
       {
         "type": "choice",

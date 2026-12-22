@@ -716,7 +716,7 @@ Expected: a Meterpreter session opens exactly as before. Say which of the lesson
 
 ## Check your answers
 
-1. **The two lines where 10.66.6.100 opens connections to 10.66.6.101, on ports 8080 and 4444.** In every other line Kali is the caller. A server that only answers started two connections about two tenths of a second after the backdoor's shell was opened.
+1. **The two lines where 10.66.6.100 opens connections to 10.66.6.101, on ports 8080 and 4444.** In every other line Kali is the caller. A server that only answers started two connections within two tenths of a second of the backdoor's shell opening.
 2. **There is no Apache on Kali, and the body begins with the four bytes that start every Linux program file.** The console's download server wrote both header lines. A file whose first bytes disagree with the type its header claims is a trace a defender can match without reading anything secret.
 3. **They are the packet's random key, and the fields underneath hold zeros.** Everything after the key is XORed with it, and zero combined with the key gives the key, so the all-zero session identifier and the zero flags show the key again.
 4. **One, the number of connections.** The rule misses if the session doesn't run directly over TCP with a packet starting at its header, for example with one of the `https` payloads.

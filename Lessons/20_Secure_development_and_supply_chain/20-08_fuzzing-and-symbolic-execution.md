@@ -751,6 +751,8 @@ Three lessons carry over to any code. A length field is input, and only the byte
 
 ## Try it
 
+This exercise takes about 20 minutes. Part 1 needs the files that the worked examples left in `~/m20lab/fuzz` and `~/m20lab/proto`; Parts 2 and 3 are written answers.
+
 **Part 1: What the files say**
 
 Purpose: read what the fuzzers and the service left behind, without the lab.
@@ -780,6 +782,8 @@ grep -c '^ERROR' ~/m20lab/proto/server.log
 ```
 
 Expected: compare with your guesses. Which result belongs to each seed?
+
+If it differs: `No such file or directory` means a worked example hasn't been run in that folder yet: run it, then rerun this block. A different number of kept inputs is normal if you fuzzed for longer.
 
 **Part 2: A fuzzer's blind spot**
 

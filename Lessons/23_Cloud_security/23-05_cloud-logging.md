@@ -799,7 +799,7 @@ Purpose: Everything above used records written by hand. Here you make the same k
 
 Do:
 
-1. Sign in at https://portal.azure.com with your school account, click the Cloud Shell icon (`>_`) in the top bar, choose **Bash**, then **No storage account required**, pick the **Azure for Students** subscription and **Apply**. That is an ephemeral session: no storage account to pay for, and its files are deleted when the session ends. Every **Linux** block in this part runs in that Cloud Shell window.
+1. Sign in at https://portal.azure.com with your school account (the course's run used a personal account, so its output shows a Gmail address), click the Cloud Shell icon (`>_`) in the top bar, choose **Bash**, then **No storage account required**, pick the **Azure for Students** subscription and **Apply**. That is an ephemeral session: no storage account to pay for, and its files are deleted when the session ends. Every **Linux** block in this part runs in that Cloud Shell window.
 
 2. Make the resource group and the NSG, open TCP 5432 to any IPv4 address, try a rule Azure refuses, then delete the open rule. The first command lists the regions your subscription may use; on the course's subscription a policy allowed five. If `westus2` isn't in your list, use one that is for `LOC`. If Azure says a resource provider "is not registered. We are registering for you.", wait: the first network command in a new subscription can take two minutes while it registers.
 

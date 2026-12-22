@@ -321,7 +321,7 @@ This exercise takes about 40 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: group HTTP uploads the way an analyst reads `http.log`, and see why volume alone is a weak signal.
 
-Do: four of the run's `http.log` lines, trimmed to the fields used here (marked `run`), and three made-up ones (marked `sample`):
+Do: write four of the run's `http.log` lines, trimmed to the fields used here (marked `run`), and three made-up ones (marked `sample`) to a file, then group them:
 
 **Linux**
 
@@ -356,7 +356,7 @@ If it differs: an error about `null` usually means a line lost a field while pas
 
 Purpose: count refused connections per destination and process, and spot what the egress policy broke.
 
-Do: the first four log lines after the header are from the run; the last three are made up:
+Do: write the firewall log below to a file and count the drops. The first four lines after the header are from the run; the last three are made up:
 
 **Linux**
 

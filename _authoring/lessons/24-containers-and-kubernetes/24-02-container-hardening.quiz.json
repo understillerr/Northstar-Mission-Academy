@@ -71,7 +71,7 @@
           "Programs need scratch space while the image stays unchanged",
           "The kernel refuses to start a container with no writable path",
           "Logs must be written inside the container to be collected",
-          "seccomp needs a writable folder to record denied calls"
+          "The seccomp filter needs a writable folder to record denied calls"
         ],
         "answer": 0,
         "explanation": "A tmpfs gives the app somewhere to write temporary files while the image stays immutable."
@@ -86,7 +86,7 @@
           "A tmpfs is checked by seccomp on every write"
         ],
         "answer": 2,
-        "explanation": "It does not accumulate on disk."
+        "explanation": "A tmpfs lives in memory, so scratch files vanish with the container instead of piling up on disk."
       },
       {
         "type": "choice",
@@ -131,10 +131,10 @@
         "type": "choice",
         "prompt": "What happens when the block runs under the @mount filter?",
         "options": [
-          "unshare fails with Operation not permitted; no mounted line",
+          "The unshare program fails with Operation not permitted; no mounted line",
           "The tmpfs mounts and the run prints mounted",
-          "unshare fails writing /proc/self/uid_map",
-          "systemd fails because it cannot reach the bus"
+          "The unshare program fails writing /proc/self/uid_map",
+          "The systemd run fails because it cannot reach the bus"
         ],
         "answer": 0,
         "explanation": "The one line is: unshare: cannot change root filesystem propagation: Operation not permitted."
@@ -144,7 +144,7 @@
         "prompt": "Why did the filter stop the unshare program even though the unshare call is not in @mount?",
         "options": [
           "The filter also blocks every namespace the program tries to create",
-          "systemd adds the unshare call to @mount at run time",
+          "The systemd manager adds the unshare call to @mount at run time",
           "The tmpfs mount was tried first and its failure stopped the run",
           "The program then calls mount to set propagation, and @mount denies it"
         ],
@@ -175,7 +175,7 @@
           "They only matter when seccomp is unconfined"
         ],
         "answer": 0,
-        "explanation": "Both undo the hardening around them."
+        "explanation": "The socket lets the helper ask the daemon for a privileged container, and the host PID namespace shows every host process; neither depends on the dropped capabilities."
       }
     ],
     "Part 4: The same risk in the other spelling": [
@@ -189,7 +189,7 @@
           "profile-disabled for seccomp=unconfined only"
         ],
         "answer": 1,
-        "explanation": "Two findings, then exit 1."
+        "explanation": "The checker reads = and : the same way, so it flags both unconfined entries."
       },
       {
         "type": "choice",

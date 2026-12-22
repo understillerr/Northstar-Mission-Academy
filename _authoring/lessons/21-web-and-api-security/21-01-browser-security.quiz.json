@@ -44,7 +44,7 @@
         "options": [
           "The browser compares names, not addresses",
           "They use different default ports",
-          "localhost always means https",
+          "The name localhost always means https",
           "127.0.0.1 has no host part"
         ],
         "answer": 0,
@@ -74,7 +74,7 @@
           "A01:2025 Broken Access Control"
         ],
         "answer": 3,
-        "explanation": "Cross-site scripting maps to A05:2025 Injection."
+        "explanation": "OWASP lists CORS misconfiguration under broken access control, because it lets the wrong page read data."
       },
       {
         "type": "choice",
@@ -85,7 +85,7 @@
           "A08:2025 Software or Data Integrity Failures"
         ],
         "answer": 0,
-        "explanation": "CORS misconfiguration is under A01."
+        "explanation": "In XSS, input is run as code in the page, which makes it a kind of injection."
       }
     ]
   },
@@ -113,7 +113,7 @@
           "They are the same"
         ],
         "answer": 0,
-        "explanation": "`localhost` versus 127.0.0.1."
+        "explanation": "One says localhost and the other 127.0.0.1; the scheme and port are the same."
       }
     ],
     "Part 2: Read the reflecting API's answer": [

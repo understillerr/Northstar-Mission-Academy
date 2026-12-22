@@ -856,7 +856,7 @@ Expected:
 - In step 3, `pct listsnapshot` shows `known-good` above `current  You are here!`, and `vzdump` ends with `INFO: Backup job finished successfully` after creating `/var/lib/vz/dump/vzdump-lxc-113-<date>_<time>.tar.zst` (about 4 MB). Its checksum is yours alone, because the archive records when it was made; write it down.
 - In step 4, the overwritten file's checksum is `1e37fc0a21b5ebf6839611e7868bca068c13800405e9ba74febae938a5c6b31f`, and after the rollback it's `8d44a3e7...3d58` again.
 - In step 5, `Get-FileHash` prints step 3's checksum in capitals.
-- In step 6, `pct destroy` prints `Logical volume "snap_vm-113-disk-0_known-good" successfully removed`, `pct listsnapshot 113` says `Configuration file 'nodes/pve13/lxc/113.conf' does not exist`, `pvesm free` says `cannot remove protected volume`, `rm` removes three files (the archive, its `.log` and its `.protected` marker) and the last list has only its header line.
+- In step 6, `pct destroy` prints `Logical volume "snap_vm-113-disk-0_known-good" successfully removed`, `pct listsnapshot 113` says `Configuration file 'nodes/pve13/lxc/113.conf' does not exist` (with your own node's name in place of `pve13`), `pvesm free` says `cannot remove protected volume`, `rm` removes three files (the archive, its `.log` and its `.protected` marker) and the last list has only its header line.
 - In step 7, `sha256sum` prints step 3's checksum again, `pct restore` prints `restoring ... now..` and the data's checksum is `8d44a3e7...3d58`, but `pct listsnapshot 113` shows only `current`.
 
 Write down which copy saved you, and what the snapshot and the protection were each good for.

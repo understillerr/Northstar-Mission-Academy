@@ -18,10 +18,10 @@
         "type": "choice",
         "prompt": "Three enabled IAM pairs were outside the review. Why is bg-admin treated differently from svc-backup2?",
         "options": [
-          "bg-admin is out under an unexpired exception with a compensating control; svc-backup2 has no documented reason",
-          "bg-admin is a break-glass account, which audits never include",
-          "svc-backup2 was in the sample, so its deviation was already counted",
-          "bg-admin belongs to the hosting provider, not to Northstar"
+          "It has an unexpired exception with a compensating control; svc-backup2 has no reason on file",
+          "It is a break-glass account, which audits never include",
+          "Its access was in the sample, so its deviation was already counted",
+          "The bg-admin account belongs to the hosting provider, not to Northstar"
         ],
         "answer": 0,
         "explanation": "`svc-backup2` and svc-labelprint have no documented reason, so they are part of the finding."
@@ -62,7 +62,7 @@
           "Report rate is a KRI; patch SLA attainment is a KPI"
         ],
         "answer": 2,
-        "explanation": "A rise in report rate warns in time to act; patch SLA describes the month after the exposure window has passed."
+        "explanation": "A rise in report rate warns in time to act; patch SLA attainment looks back, after the exposure window has passed."
       },
       {
         "type": "choice",
@@ -123,7 +123,7 @@
           "59",
           "fifty-nine"
         ],
-        "explanation": "The script `test.py` prints it: with zero deviations, 59 items give an upper limit of 4.95 percent; 58 would give 5.03."
+        "explanation": "The script `test.py` prints 59: it is the first sample size whose upper limit falls below 5 percent when nothing deviates."
       },
       {
         "type": "choice",
@@ -135,7 +135,7 @@
           "Prints the true deviation rate of the population"
         ],
         "answer": 1,
-        "explanation": "Stopping before it leaves another seed's sample in place."
+        "explanation": "If you stop the block before that line, another seed's sample stays in sample.csv and EV-276-01 fails its hash check."
       }
     ],
     "Part 2: Repair one evidence record and grade again": [
@@ -194,7 +194,7 @@
         "prompt": "Which late case does only the last-day measure show?",
         "options": [
           "FAKE-L-053, which has no ticket at all",
-          "u0253, whose account is still enabled",
+          "User u0253, whose account is still enabled",
           "FAKE-L-052, whose ticket was opened five days after the last day",
           "Every leaver whose last day fell on a weekend"
         ],

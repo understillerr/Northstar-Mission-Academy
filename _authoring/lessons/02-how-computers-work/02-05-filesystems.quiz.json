@@ -243,13 +243,16 @@
   ],
   "Part 7: Audit the mount options": [
    {
-    "type": "fill",
-    "prompt": "How many mounts did the lesson's WSL2 run list with noexec?",
-    "accepted": [
-     "11",
-     "eleven"
+    "type": "choice",
+    "prompt": "A folder any user can write to is missing from your noexec list. What does that tell you?",
+    "options": [
+     "Users can place a program there and run it directly",
+     "Only root can start a program stored in that folder",
+     "The folder is read-only until the next restart",
+     "The kernel deletes programs saved in that folder"
     ],
-    "explanation": "All system locations, such as /proc, /sys, /dev/pts, /run/lock and /run/user."
+    "answer": 0,
+    "explanation": "Without noexec, a file saved there can be run directly. In the lesson's run, the 11 noexec mounts were all system locations, such as /proc, /sys and /run/lock."
    },
    {
     "type": "choice",

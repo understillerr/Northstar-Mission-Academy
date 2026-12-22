@@ -92,7 +92,7 @@
         "type": "choice",
         "prompt": "What does a tamper-evident seal do?",
         "options": [
-          "Stops anyone opening the device without the vendor's own tool",
+          "Stops anyone from opening the device without the vendor's own tool",
           "Proves the device was made by the genuine manufacturer",
           "Records who opened the device, and at what time they did",
           "Shows an opening, if its ID was recorded and is checked later"
@@ -138,7 +138,7 @@
           "No, never: any panel shipped with JTAG open must go back for a refund"
         ],
         "answer": 1,
-        "explanation": "NOTE not checked on the bench (source: not documented)."
+        "explanation": "JTAG and readout protection both fail, and the record says nobody checked the panel on a bench."
       }
     ],
     "Part 2: Check the switch against an emailed manifest": [
@@ -146,13 +146,12 @@
         "type": "choice",
         "prompt": "Which check does cs-sw-02 pass against the emailed manifest?",
         "options": [
-          "it came from an authorized reseller",
-          "its reported serial matches the label",
-          "seal S-4427 is still intact",
-          "the image is listed in the manifest",
-          "the manifest signature is good"
+          "Its reported serial matches the label",
+          "Seal S-4427 is still intact",
+          "The image is listed in the manifest",
+          "The manifest signature is good"
         ],
-        "answer": 3,
+        "answer": 2,
         "explanation": "Listed only because someone added the line after signing; cs-sw-02: QUARANTINE."
       },
       {
@@ -191,7 +190,7 @@
           "Neither matches the log"
         ],
         "answer": 0,
-        "explanation": "One PROBLEM line names nsb-os-5.0.img; VERDICT: NOT TRUSTED."
+        "explanation": "The log is honest, so it replays to both PCRs; only the comparison with known-good values fails, on nsb-os-5.0.img."
       },
       {
         "type": "choice",

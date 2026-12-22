@@ -110,7 +110,7 @@
           "SUSPICIOUS (non-ASCII letters)"
         ],
         "answer": 0,
-        "explanation": "4 isn't a swap, but the name is close."
+        "explanation": "The digit 4 isn't a swap, but the name is close."
       }
     ],
     "Part 2: A different trusted domain": [
@@ -314,7 +314,7 @@
           "Train staff to recognize the caller's accent and tone",
           "Ask the caller to confirm the vendor's street address",
           "Let staff read codes only to callers who know their name",
-          "Nobody ever reads a code to anyone, and phishing-resistant MFA"
+          "A rule never to read codes aloud, and phishing-resistant MFA"
         ],
         "answer": 3,
         "explanation": "Also: vendor support only through a ticket Northstar opened."

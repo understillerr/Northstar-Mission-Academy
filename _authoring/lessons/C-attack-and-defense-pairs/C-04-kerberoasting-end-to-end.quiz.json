@@ -6,7 +6,7 @@
     "type": "choice",
     "prompt": "What did `jlee`, an ordinary domain user, need to get a ticket for svc-legacy?",
     "options": [
-     "Membership of Domain Admins",
+     "Membership in Domain Admins",
      "The svc-legacy password hash",
      "Only a valid TGT and the SPN",
      "Local administrator rights"
@@ -20,7 +20,7 @@
     "options": [
      "Jordan's workstation only supports RC4",
      "It had the 0x24 per-account RC4 exception",
-     "test 5 always asks for RC4 tickets",
+     "Test 5 always asks for RC4 tickets",
      "It had no encryption-type setting"
     ],
     "answer": 1,
@@ -39,7 +39,7 @@
     "type": "choice",
     "prompt": "In 4769, what does ServiceName hold for the SQL ticket?",
     "options": [
-     "The SPN MSSQLSvc/sql01:1433",
+     "The SPN MSSQLSvc/sql01.ad.lab.test:1433",
      "The client's IP address",
      "The requester `jlee`",
      "The account svc-legacy"
@@ -53,7 +53,7 @@
     "type": "choice",
     "prompt": "Find-Kerberoast drops two kinds of service from the count. Which?",
     "options": [
-     "krbtgt and names ending in $",
+     "The krbtgt account and names ending in $",
      "svc-web and svc-legacy",
      "Tickets with 0x12 and 0x11",
      "Requests from 192.168.56.0/24"

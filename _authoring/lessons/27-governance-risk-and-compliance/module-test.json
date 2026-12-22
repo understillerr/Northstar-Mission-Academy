@@ -226,7 +226,7 @@
       "type": "choice",
       "prompt": "Which delivery mechanism keeps completion records and needs its learning data protected?",
       "options": [
-        "A self-service poster",
+        "A poster campaign",
         "A learning management system",
         "A one-to-one chat",
         "An auditorium talk"

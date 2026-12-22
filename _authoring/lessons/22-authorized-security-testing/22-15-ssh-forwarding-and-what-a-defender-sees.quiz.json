@@ -126,7 +126,7 @@
         "options": [
           "Open sessions keep their settings",
           "The file was not installed",
-          "sshd -t failed quietly",
+          "The sshd -t check failed quietly",
           "The proxy cached the page"
         ],
         "answer": 0,
@@ -162,7 +162,7 @@
         "options": [
           "The client could not bind",
           "The key was refused",
-          "curl was not running",
+          "The curl command was not running",
           "The server must listen first"
         ],
         "answer": 3,

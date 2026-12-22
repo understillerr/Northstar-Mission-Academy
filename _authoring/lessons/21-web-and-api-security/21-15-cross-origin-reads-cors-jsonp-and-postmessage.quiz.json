@@ -87,7 +87,7 @@
       },
       {
         "type": "fill",
-        "prompt": "What fixed help page function turned the markup into harmless text?",
+        "prompt": "Which function did the fixed help page use to turn the markup into harmless text?",
         "accepted": [
           "html.escape",
           "escape"

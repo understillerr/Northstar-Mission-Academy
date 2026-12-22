@@ -187,7 +187,7 @@
      "Nothing"
     ],
     "answer": 3,
-    "explanation": "The answer key says the unconfined ones restrict nothing."
+    "explanation": "An unconfined profile names a program but doesn't restrict it. Only enforce or kill mode blocks anything."
    }
   ],
   "Part 2: What's switched on?": [
@@ -199,7 +199,7 @@
    },
    {
     "type": "choice",
-    "prompt": "In the ss -tln table, a local address starts with 127.. Who can reach that socket?",
+    "prompt": "In the ss -tln table, a local address starts with \"127.\". Who can reach that socket?",
     "options": [
      "Any machine on the same network",
      "Only the machine itself",
@@ -239,7 +239,7 @@
     "prompt": "The file 20auto-upgrades has a value of \"0\". What should you do here?",
     "options": [
      "Change it to \"1\" with sudo now",
-     "Record it as a finding, not fix it",
+     "Record it as a finding and leave it",
      "Delete the file to restore defaults",
      "Run apt upgrade to reset the value"
     ],

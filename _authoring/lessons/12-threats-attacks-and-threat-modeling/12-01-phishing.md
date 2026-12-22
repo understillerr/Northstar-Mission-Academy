@@ -107,7 +107,7 @@ Look at what the three fixes have in common. None depends on the person spotting
 
 The picture shows how to read names like the ones in the worked example below: from the right, where the registered domain sits.
 
-![Reading a domain name from the right. In lab.test.evil.example the public suffix is example, the registered domain is evil.example, and lab.test is only a pair of labels its owner chose. In lab.test the registered domain is lab.test itself. xn--lb-7kc.test looks like lab.test but hides Cyrillic a, U+0430.](assets/12-01-read-from-right.svg)
+![Reading a domain name from the right. In lab.test.evil.example the public suffix is example, the registered domain is evil.example, and lab.test is only a pair of labels its owner chose. In lab.test the registered domain is lab.test itself. xn--lb-7kc.test decodes to a name that looks like lab.test but hides Cyrillic a, U+0430.](assets/12-01-read-from-right.svg)
 
 ### Worked example: spotting lookalike domains
 

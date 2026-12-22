@@ -24,7 +24,7 @@
      "Automatic, and add the domain to the protected list"
     ],
     "answer": 0,
-    "explanation": "It's an outside domain."
+    "explanation": "A block on an outside domain is easy to undo, and the protected list stops a mistake on your own domains."
    },
    {
     "type": "choice",
@@ -120,7 +120,7 @@
      "It means the run succeeded with nothing to do"
     ],
     "answer": 2,
-    "explanation": "Rather than reporting success."
+    "explanation": "A run that stopped early but reported success would leave the remaining alerts unhandled with nobody told."
    }
   ],
   "Part 2: See what the cap was protecting against": [
@@ -151,7 +151,7 @@
     "options": [
      "The cap counts each block three times",
      "The intelligence file lists the domain three times",
-     "jq duplicated the playbook's lines",
+     "The jq step duplicated the playbook's lines",
      "The runner isn't idempotent"
     ],
     "answer": 3,

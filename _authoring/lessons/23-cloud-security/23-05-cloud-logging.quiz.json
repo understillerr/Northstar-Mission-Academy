@@ -107,7 +107,7 @@
           "The trail's bucket policy refused the delivery",
           "Log files arrive only after fifteen minutes",
           "The trail was set to one region, not all",
-          "moto stores trail settings but records no events"
+          "The emulator stores trail settings but records no events"
         ],
         "answer": 3,
         "explanation": "`lookup_events` is not implemented and the bucket stayed empty."
@@ -138,7 +138,7 @@
           "GetObject on cohort.csv, AccessDenied"
         ],
         "answer": 0,
-        "explanation": "By assumed-role/deployer-temp/vendor-ci on ns-research-example."
+        "explanation": "The --errors option prints only calls that failed; this one came from deployer-temp/vendor-ci."
       },
       {
         "type": "choice",
@@ -214,14 +214,14 @@
           "EXCEPTION expired on 2027-06-30"
         ],
         "answer": 0,
-        "explanation": "The score is 6 of 9, the same as December 9."
+        "explanation": "The exception runs through June 30, so it still counts on that day; the score stays 6 of 9."
       },
       {
         "type": "choice",
         "prompt": "Why does the exception still count on its expiry day?",
         "options": [
           "The dates are compared as whole months only",
-          "posture.py adds one day to every expiry",
+          "The posture.py script adds one day to every expiry",
           "The test is expires >= today, true when equal",
           "Exceptions are checked before the rules run"
         ],
@@ -248,7 +248,7 @@
         "options": [
           "The renewal was written for the wrong date",
           "Renewed exceptions apply from the next day",
-          "posture.py ignores exceptions after July 1",
+          "The posture.py script ignores exceptions after July 1",
           "The exception matches only its rule, resource and port"
         ],
         "answer": 3,
@@ -298,7 +298,7 @@
           "A test for ::/0"
         ],
         "answer": 0,
-        "explanation": "Version 2 printed 0 failed."
+        "explanation": "Version 2 also requires the event that adds a rule, so the revoke no longer matches."
       },
       {
         "type": "choice",

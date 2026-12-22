@@ -92,7 +92,7 @@
           "Text files cannot be hashed",
           "Its hash only covers it from today on",
           "It holds no times at all",
-          "sha256sum skips text files"
+          "The sha256sum tool skips text files"
         ],
         "answer": 1,
         "explanation": "The manifest cannot reach back: it says nothing about whether the copied lines are what the console printed."

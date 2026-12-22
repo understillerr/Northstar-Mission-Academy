@@ -330,7 +330,7 @@
           "The pin picked the Windows agent automatically"
         ],
         "answer": 1,
-        "explanation": "The course's server listed ID: 002, Name: nslab-wsl, IP: any, Active."
+        "explanation": "An agent must not be newer than its server, and apt would have installed the newest version, 4.14.10."
       },
       {
         "type": "self",
@@ -383,7 +383,7 @@
           "12",
           "twelve"
         ],
-        "explanation": "`payload.exe` setting the Event Log service's start type."
+        "explanation": "The rule fired when payload.exe set the Event Log service's start type."
       }
     ],
     "Part 8: Tune one noisy rule": [
@@ -444,7 +444,7 @@
           "Saved queries are deleted every night"
         ],
         "answer": 2,
-        "explanation": "The course's counts were 1, 1, 2, 1, 7 and 2,322."
+        "explanation": "Saved queries live on the server VM, so restoring an earlier snapshot removes them. A text file elsewhere stays."
       }
     ],
     "Part 10: Add the Windows lab VM": [

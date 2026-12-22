@@ -20,7 +20,7 @@
         "options": [
           "R-02's evidence is older than R-06's, so it needs a fresh review first",
           "R-02 disables an account on portal01, a production change; R-06 only searches logs",
-          "R-06 was asked for by `jlee`, who reviews their own requests themselves",
+          "R-06 came from `jlee`, who reviews their own requests",
           "R-02 touches incident evidence, and R-06 has no link to an incident"
         ],
         "answer": 1,
@@ -92,7 +92,7 @@
         "type": "choice",
         "prompt": "Which is a primary source for limsdb's affected and fixed versions?",
         "options": [
-          "limsdb's own vendor advisory",
+          "The limsdb vendor's own advisory",
           "A news site's summary of it",
           "A blog post quoting the vendor",
           "A social media post on the flaw"
@@ -199,7 +199,7 @@
           "Look for limsdb's own advisory, and record what she found and when"
         ],
         "answer": 3,
-        "explanation": "Ranking is not confirmation."
+        "explanation": "Ranking is not confirmation: the only source is a social media post, so she checks what the vendor itself says."
       },
       {
         "type": "choice",

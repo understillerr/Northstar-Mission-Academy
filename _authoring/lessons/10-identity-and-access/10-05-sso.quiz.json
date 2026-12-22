@@ -54,7 +54,7 @@
     "SAML, OAuth and OIDC": [
       {
         "type": "choice",
-        "prompt": "A service needs to know who the user is, to log them in. Which protocol does NOT fit?",
+        "prompt": "A service needs to know who the user is, to log them in. Which protocol doesn't fit?",
         "options": [
           "SAML",
           "OAuth",
@@ -216,7 +216,7 @@
         "type": "choice",
         "prompt": "Why does line b fail for the real portal?",
         "options": [
-          "token popped the code before checking the client, so line a used it up",
+          "The token step popped the code before checking the client, so line a used it up",
           "The portal's secret changed after line a",
           "The code expired between lines a and b",
           "The portal's redirect doesn't match"
@@ -246,7 +246,7 @@
           "The clock moved 61 seconds, not 60"
         ],
         "answer": 1,
-        "explanation": "A missing NOW import gives a NameError instead."
+        "explanation": "With >=, a code is refused at exactly its expiry second; with >, it still works then."
       },
       {
         "type": "choice",
@@ -314,7 +314,7 @@
           "You hashed with SHA-1 instead of SHA-256"
         ],
         "answer": 0,
-        "explanation": "A trailing = would mean .rstrip(\"=\") is missing."
+        "explanation": "Standard Base64 uses + and /; the URL-safe alphabet uses - and _ instead."
       }
     ],
     "Part 5: Name the roles and pick the protocols": [

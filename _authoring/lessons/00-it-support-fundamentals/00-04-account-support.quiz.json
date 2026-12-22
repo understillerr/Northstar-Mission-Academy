@@ -130,7 +130,7 @@
           "10",
           "Never",
           "5",
-          "0 minutes"
+          "999"
         ],
         "answer": 1,
         "explanation": "The lab PC's local policy showed Lockout threshold Never."

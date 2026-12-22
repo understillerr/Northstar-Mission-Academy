@@ -88,7 +88,7 @@
           "wc version 24.04"
         ],
         "answer": 1,
-        "explanation": "Only the version line may differ off Ubuntu 24.04."
+        "explanation": "Ubuntu 24.04 ships GNU coreutils 9.4, so wc --version prints that. Another system may print another version."
       }
     ],
     "Part 3: Write the README": [

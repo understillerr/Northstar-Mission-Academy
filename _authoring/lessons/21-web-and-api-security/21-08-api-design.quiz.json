@@ -100,7 +100,7 @@
           "API1 is mobile; API5 is web"
         ],
         "answer": 0,
-        "explanation": "Maya (`mpatel`) reading `dana`'s record versus a researcher calling the admin users function."
+        "explanation": "Maya (`mpatel`) reading Dana's record is API1. A researcher calling the admin users function is API5."
       },
       {
         "type": "choice",
@@ -239,7 +239,7 @@
           "Connection refused"
         ],
         "answer": 0,
-        "explanation": "`type(...) is not int` closes the gap."
+        "explanation": "The first version let True through as a number; checking type(...) is not int closes the gap."
       },
       {
         "type": "fill",
@@ -262,7 +262,7 @@
           "No client at all"
         ],
         "answer": 2,
-        "explanation": "`mobile-1.0` calls /api/v0/export."
+        "explanation": "The older client, mobile-1.0, still calls /api/v0/export."
       },
       {
         "type": "choice",

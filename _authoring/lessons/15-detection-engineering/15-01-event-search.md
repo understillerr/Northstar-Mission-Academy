@@ -432,7 +432,7 @@ python3 mkrows.py
 wrote kql/sysmon.csv: 805 rows, 15 columns
 ```
 
-In the cluster's query box, create the table, then load the file's lines with one `.ingest inline` command, as you did for `Signins`:
+In the cluster's query box, create the table with the command below. Then load the file: type `.ingest inline into table Sysmon <|`, paste all 805 lines of `kql/sysmon.csv` under it, and run the whole block as one command, as you did for `Signins`:
 
 ```kusto
 .create table Sysmon (UtcTime: datetime, Recording: string, EventID: int, Image: string, CommandLine: string, ParentImage: string, ProcessGuid: string, ParentProcessGuid: string, User: string, TargetObject: string, Details: string, TargetFilename: string, QueryName: string, DestinationIp: string, DestinationPort: int)

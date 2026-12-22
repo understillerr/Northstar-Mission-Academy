@@ -48,7 +48,7 @@
           "Reject it only if exp has passed"
         ],
         "answer": 0,
-        "explanation": "Only the issuer check rejects it."
+        "explanation": "The signature, expiry and audience can all pass; only the issuer check notices the wrong iss, so skipping it would let the token in."
       }
     ],
     "JWT and token claims": [
@@ -56,7 +56,7 @@
         "type": "choice",
         "prompt": "A JWT's claims are base64url that anyone can decode. Why is it still safe for the client to hold it?",
         "options": [
-          "base64url is encrypted with the server's secret key",
+          "The base64url text is encrypted with the server's secret key",
           "The client can't read the token's middle part at all",
           "The signature stops anyone changing or forging claims without the key",
           "The token is only valid on the client's own device"
@@ -138,7 +138,7 @@
           "You're not in ~/m10lab/tokens or jwt_demo.py is missing"
         ],
         "answer": 3,
-        "explanation": "True instead would mean verify_hs256 lost its iss check."
+        "explanation": "Python looks for jwt_demo.py in the script's own folder, so you must be where the worked example saved it."
       }
     ],
     "Part 2: Read a token's claims without any key": [
@@ -311,7 +311,7 @@
           "Denied both times"
         ],
         "answer": 2,
-        "explanation": "`exp` is the first second the token is dead, not the last it lives."
+        "explanation": "The exp value is the first second the token is dead, not the last it lives."
       },
       {
         "type": "choice",
@@ -323,7 +323,7 @@
           "NOW is set one second late"
         ],
         "answer": 0,
-        "explanation": "An allowed write would point at the not in line."
+        "explanation": "At exactly exp, now > exp is still false, so the token passes. With >= it's refused at that second."
       },
       {
         "type": "choice",

@@ -42,9 +42,9 @@
         "type": "choice",
         "prompt": "Why does the client's login use of assert count as a teaching shortcut?",
         "options": [
-          "assert can't compare status codes",
-          "assert prints the fake password",
-          "assert retries the login silently",
+          "The assert statement can't compare status codes",
+          "It prints the fake password",
+          "It retries the login silently",
           "Python skips asserts when run with -O"
         ],
         "answer": 3,
@@ -191,7 +191,7 @@
         "prompt": "Why don't you loop this block over passwords?",
         "options": [
           "The app locks out after one try",
-          "request can only run once",
+          "The request function runs only once",
           "The loop would crash the client",
           "Password guessing isn't authorized"
         ],
@@ -222,7 +222,7 @@
           "mode: 777 app.conf"
         ],
         "answer": 2,
-        "explanation": "`group-writable: True follows`."
+        "explanation": "The script set mode 664 with chmod, and stat prints it in octal."
       },
       {
         "type": "choice",
@@ -231,7 +231,7 @@
           "It tests only the other-write bit",
           "It tests only the owner bits",
           "/tmp hides group bits",
-          "find can't read files at mode 664"
+          "The find command can't read files at mode 664"
         ],
         "answer": 0,
         "explanation": "664 lets the owner and the group write, not everyone."

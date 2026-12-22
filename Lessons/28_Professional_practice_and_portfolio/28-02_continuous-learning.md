@@ -166,7 +166,7 @@ The course's advice: discover anywhere, act on the primary source, and write dow
 
 A **security advisory** is a notice from a vendor or authority that describes a vulnerability or threat, the affected products and versions, and what to do. Vendors publish advisories for their own products. CISA publishes several types, from alerts with succinct information on recent or high-impact threats and their mitigations, workarounds or detections, to cybersecurity advisories with detailed threat actor tactics, techniques and procedures, indicators of compromise and recommended actions.
 
-Two earlier ideas help you read them. A vulnerability in CISA's KEV catalog ([CVE, CWE and CVSS](../18_Vulnerability_management/18-03_cve-and-cvss.md) (Lesson 18.3)) has evidence of active exploitation, a strong reason to move it up. A CVSS base score (also [CVE, CWE and CVSS](../18_Vulnerability_management/18-03_cve-and-cvss.md) (Lesson 18.3)) rates how severe a flaw is in general, from 0.0 to 10.0, before anyone looks at your own systems. And an advisory only becomes threat intelligence ([Intelligence that drives decisions](../19_Threat_intelligence_and_hunting/19-01_threat-intelligence.md) (Lesson 19.1)) when someone checks it against their own environment to support a decision. That check is the filter: does it name a product we run, at a version that is affected?
+Three earlier ideas help you read them. A vulnerability in CISA's KEV catalog ([CVE, CWE and CVSS](../18_Vulnerability_management/18-03_cve-and-cvss.md) (Lesson 18.3)) has evidence of active exploitation, a strong reason to move it up. A CVSS base score (also [CVE, CWE and CVSS](../18_Vulnerability_management/18-03_cve-and-cvss.md) (Lesson 18.3)) rates how severe a flaw is in general, from 0.0 to 10.0, before anyone looks at your own systems. And an advisory only becomes threat intelligence ([Intelligence that drives decisions](../19_Threat_intelligence_and_hunting/19-01_threat-intelligence.md) (Lesson 19.1)) when someone checks it against their own environment to support a decision. That check is the filter: does it name a product we run, at a version that is affected?
 
 Write your sort rule down so anyone gets the same order from the same feed. The rule used here is the course's: KEV-listed first, then higher CVSS base score, then older publication date, then ID. Your organization's vulnerability process may differ.
 
@@ -586,9 +586,9 @@ R-10  ESCALATE data handling             legal or HR question, not a technical c
 totals: ESCALATE 1, HANDLE 1
 ```
 
-Expected: R-09 is HANDLE with evidence EV-L-07, R-10 is ESCALATE with the legal or HR reason, and the totals line reads `ESCALATE 1, HANDLE 1`.
+Expected: R-09 is HANDLE with evidence EV-L-07, R-10 is ESCALATE with the legal or HR reason, and the totals line reads `ESCALATE 1, HANDLE 1`. Then answer: why is R-09 HANDLE when R-02 was REVIEW?
 
-If it differs: if R-09 shows ESCALATE with "no evidence yet", `competence-FAKE.json` has changed; rerun the first worked example block. Then answer: why is R-09 HANDLE when R-02 was REVIEW?
+If it differs: if R-09 shows ESCALATE with "no evidence yet", `competence-FAKE.json` has changed; rerun the first worked example block.
 
 **Part 2: Add a social media claim to the advisory feed**
 

@@ -36,7 +36,7 @@
           "The portal must be secure against vendor misuse"
         ],
         "answer": 1,
-        "explanation": "A number or clear pass/fail condition, an owner and a check frequency."
+        "explanation": "It has numbers a monthly review can check. The other options can't pass or fail."
       },
       {
         "type": "choice",
@@ -144,7 +144,7 @@
           "2",
           "gaps: 2"
         ],
-        "explanation": "The real run printed S6 ok under B5."
+        "explanation": "S6 now covers B5. S3 still has no owner, and S4 has no acceptance criterion or verification."
       },
       {
         "type": "choice",
@@ -182,7 +182,7 @@
           "It has no review date"
         ],
         "answer": 2,
-        "explanation": "ADR 0003's review date (2027-05-05) hasn't passed yet."
+        "explanation": "The script checks review dates only for records still in force, and ADR 0003 has replaced ADR 0002."
       },
       {
         "type": "choice",
@@ -246,7 +246,7 @@
           "portal-arch"
         ],
         "answer": 1,
-        "explanation": "Only that one."
+        "explanation": "It was last used on 2025-02-11. The other remote-access item, kestrel-shared, is an account last used on 2026-10-28."
       },
       {
         "type": "choice",
@@ -322,7 +322,7 @@
           "fileshare-old, portal-db and vpn-profile-legacy"
         ],
         "answer": 0,
-        "explanation": "`//` turns the null into \"\"."
+        "explanation": "The // operator turns a missing owner into \"\", so fileshare-old counts as unowned too."
       }
     ],
     "Part 7: Make the architect's call": [

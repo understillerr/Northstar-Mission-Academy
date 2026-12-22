@@ -173,7 +173,7 @@
           "Its date is after March 1, so it is still valid"
         ],
         "answer": 1,
-        "explanation": "The counts line reads VALID=1 EXPIRING=0 EXPIRED=2 INVALID=2."
+        "explanation": "An exception with a problem is INVALID whatever its dates, so it was never valid and can't newly expire."
       }
     ],
     "Part 2: A cheaper insurance quote": [
@@ -199,7 +199,7 @@
           "No: it costs more per year than accepting"
         ],
         "answer": 1,
-        "explanation": "Spending $5,000 more premium for the $14,000 policy takes about $89,000 off the middle year."
+        "explanation": "Paying $5,000 more for the $14,000 policy takes about $89,000 off the middle year."
       },
       {
         "type": "choice",
@@ -208,7 +208,7 @@
           "It covers only events in the first half of each policy year",
           "It excludes every phishing event, whatever the loss",
           "It pays only the uninsurable 40 percent of each loss",
-          "An event pays only once its loss passes $250,000, and most losses stay below that"
+          "A loss must pass $250,000 first, and a little over half stay below that"
         ],
         "answer": 3,
         "explanation": "60 percent of $250,000 is the $150,000 deductible."

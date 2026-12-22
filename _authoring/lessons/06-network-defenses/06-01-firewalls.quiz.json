@@ -128,9 +128,9 @@
         "prompt": "Which line in the inbound chain lets the guest load the portal?",
         "options": [
           "ct state established,related accept",
-          "icmp type echo-request accept",
+          "icmp type echo-request counter accept",
           "tcp dport 80 counter accept",
-          "ip saddr @staff tcp dport 22 accept"
+          "ip saddr @staff tcp dport 22 counter accept"
         ],
         "answer": 2,
         "explanation": "It accepts port 80 from anyone. It's the only line that needs to change."

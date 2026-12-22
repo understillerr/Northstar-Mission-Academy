@@ -267,7 +267,7 @@ The boot also writes an event log listing each measurement. The log is just a fi
 
 That signature is the quote. In attestation, the verifier sends a fresh random nonce. The TPM signs the PCR values and the nonce with an attestation key (AK) that never leaves the TPM. The AK is created under the TPM's endorsement key (EK), a key that identifies one particular TPM and that on real hardware usually comes with an EK certificate from the TPM's manufacturer. The verifier checks the signature, checks its nonce is in the quote (so an old quote cannot be replayed), replays the log, and compares each logged component against known-good values.
 
-The lab uses swtpm, a software TPM 2.0, with tpm2-tools to talk to it. To install them on your own Ubuntu 24.04 machine (gpg and Python are already there), run the command below. It changes your system, needs internet and your sudo password, and is for WSL2 only:
+The lab uses swtpm, a software TPM 2.0, with tpm2-tools to talk to it. To install them on your own Ubuntu 24.04 machine (gpg and Python are already there), run the command below. It changes your system, needs internet and your sudo password, and is for your Ubuntu lab (WSL2 or a VM):
 
 **Linux**
 ```

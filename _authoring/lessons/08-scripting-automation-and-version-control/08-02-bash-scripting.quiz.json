@@ -176,7 +176,7 @@
     "Part 3: Watch two silent failures": [
       {
         "type": "choice",
-        "prompt": "What does the unquoted $f do with the folder path portal logs/auth.log?",
+        "prompt": "What does the unquoted $f do with the path portal logs/auth.log?",
         "options": [
           "Splits into portal and logs/auth.log, so grep exits 2",
           "Counts 11, the same as the quoted form does",
@@ -346,7 +346,7 @@
         "options": [
           "A FAIL line: no down-hosts.sh yet",
           "7 of 7 passed on the first run",
-          "A SyntaxError in the checker",
+          "A syntax error from bash",
           "0 of 7 passed, then a summary"
         ],
         "answer": 0,

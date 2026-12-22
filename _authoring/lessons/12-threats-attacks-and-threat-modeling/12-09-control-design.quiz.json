@@ -142,13 +142,13 @@
         "type": "choice",
         "prompt": "Why didn't the fail-safe except run for the text reply?",
         "options": [
-          "in on a string finds substrings, so no exception happened",
+          "Python's in finds substrings in a string, so no exception happened",
           "The text reply was empty, so it was skipped",
           "The except only catches timeouts",
           "Python converted the text to a set"
         ],
         "answer": 0,
-        "explanation": "Jordan (`jlee`) appears inside jlee-admin."
+        "explanation": "The text `jlee` appears inside `jlee-admin`, so the check was simply true."
       },
       {
         "type": "choice",
@@ -200,7 +200,7 @@
         "type": "choice",
         "prompt": "Why does RULE2 miss gcim Win32_ShadowCopy | rcim?",
         "options": [
-          "gcim isn't a PowerShell command",
+          "The alias gcim isn't a PowerShell command",
           "The pipe character breaks the rule",
           "Win32_ShadowCopy is spelled in capitals",
           "The alias rcim doesn't contain remove"
@@ -212,10 +212,10 @@
         "type": "choice",
         "prompt": "Why does it miss the bcdedit variant?",
         "options": [
-          "bcdedit isn't logged by the process monitor",
+          "The process monitor doesn't log bcdedit",
           "No pattern mentions bootstatuspolicy",
           "The rule only reads PowerShell commands",
-          "bcdedit needs admin, so it never runs"
+          "The command bcdedit needs admin, so it never runs"
         ],
         "answer": 1,
         "explanation": "RULE3 adds it next to recoveryenabled no."

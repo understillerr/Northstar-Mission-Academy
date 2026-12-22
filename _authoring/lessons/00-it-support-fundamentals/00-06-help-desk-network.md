@@ -305,7 +305,7 @@ When you hand a ticket on, include the evidence: the ipconfig lines, the ping an
 
 ## Common mistakes
 
-**Fixing one user while the whole floor is down.** Ask the scope question first; a fault at a fault at many desks is an S1 for level 2, not a long call.
+**Fixing one user while the whole floor is down.** Ask the scope question first; a fault at many desks is an S1 for level 2, not a long call.
 
 **Trusting a label for a name.** In the lab, NSLAB-DC01 was a virtual machine's label; the server's name was dc01. Check the real name.
 

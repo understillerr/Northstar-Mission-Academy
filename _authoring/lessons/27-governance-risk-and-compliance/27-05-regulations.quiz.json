@@ -92,9 +92,9 @@
     "Part 1: Add a system to the data map": [
       {
         "type": "choice",
-        "prompt": "Which regimes does the alumni-news row not raise a question for?",
+        "prompt": "Which questions does the alumni-news row not raise?",
         "options": [
-          "DPIA, HIPAA or PCI DSS",
+          "A DPIA, HIPAA or PCI DSS question",
           "GDPR Art. 3 or Art. 6(1)",
           "Art. 28(3) for MailFlow",
           "The state-law question"
@@ -115,7 +115,7 @@
         "type": "choice",
         "prompt": "Why does counsel still review the map?",
         "options": [
-          "questions.py asks only GDPR questions",
+          "The script asks only GDPR questions",
           "The total changes every time it runs",
           "A rule set this simple can miss things",
           "Counsel must sign each row before it is added"
@@ -185,7 +185,7 @@
           "The SEC row replaces it"
         ],
         "answer": 1,
-        "explanation": "Arizona is due 2027-04-15 Thu."
+        "explanation": "Extra notices start above 1,000 individuals, and this tabletop has 300."
       }
     ],
     "Part 4: A note for counsel": [
@@ -213,10 +213,10 @@
         "type": "choice",
         "prompt": "Why did arctic-seq get no HIPAA question?",
         "options": [
-          "questions.py asks it only for rows tagged health, and arctic-seq is not",
-          "arctic-seq's data comes from the EU, which HIPAA excludes",
+          "The script asks it only for rows tagged health, and arctic-seq is not",
+          "The arctic-seq data comes from the EU, which HIPAA excludes",
           "Genetic data is outside HIPAA's definition of health information",
-          "arctic-seq is hosted by a provider, not by Northstar itself"
+          "The dataset is hosted by a provider, not by Northstar itself"
         ],
         "answer": 0,
         "explanation": "HIPAA's definition of health information includes genetic information."

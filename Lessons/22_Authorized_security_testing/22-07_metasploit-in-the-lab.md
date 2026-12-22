@@ -583,7 +583,7 @@ So the host has evidence, a process tree and a new listening port, but a process
 
 The capture has more, and it lasts. FTP, the backdoor's shell and distcc's protocol are all unencrypted, so a capture holds every byte: the trigger, the commands and their answers.
 
-Everyone can do this part. The block below rebuilds the course's capture, the same `run.pcap` that the blocks above recorded, from text. If you made your own `run.pcap` on Kali you can copy it to your PC with VirtualBox's `guestcontrol copyfrom` and use it instead; your stream numbers and names will differ.
+Everyone can do this part. The block below rebuilds the course's capture, the same `run.pcap` that the blocks above recorded, from text. If you made your own `run.pcap` on Kali you can copy it to your PC with VirtualBox's `guestcontrol copyfrom`, save it as `msf-run.pcap` and use it instead; your stream numbers and names will differ.
 
 ### Worked example: read the capture
 
@@ -995,7 +995,7 @@ Read the retest in three parts.
 - **vsftpd:** the check could not connect, so its answer is `The state could not be determined`, the Unknown code. `run` started its handler, repeated the check, got the same refusal and stopped. No session.
 - **distcc:** the connection was reset by the target. The check again says the state could not be determined, and `run` with `id` printed no output. No session.
 
-Two cautions come out of that output. First, an open port is not a vulnerable service: 3632 answers, and the flaw is closed. A scanner that reports by port number alone would get this wrong in one direction, and a tester who stops at "port closed" without asking why would get it wrong in the other. Second, Unknown is not Safe. The module is telling you it couldn't decide. What closes the finding is the evidence together: the port states, the settings you changed, and the same run failing where it succeeded an hour ago.
+Two cautions come out of that output. First, an open port is not a vulnerable service: 3632 answers, and the flaw is closed. A scanner that reports by port number alone would get this wrong in one direction, and a tester who stops at "port closed" without asking why would get it wrong in the other. Second, Unknown is not Safe. The module is telling you it couldn't decide. What closes the finding is the evidence together: the port states, the settings you changed, and the same run failing where it succeeded minutes earlier.
 
 The retest also shows the limits of this fix. It is a change made by hand on a running machine: the service script still has the open option written into it, so the next boot would start distccd open again. On a real server the fix goes where the next start will read it, and the retest is repeated after a restart.
 

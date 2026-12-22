@@ -31,7 +31,7 @@
    "type": "choice",
    "prompt": "In the lesson \"Ransomware precursors: inhibiting recovery\", `jlee` ran the T1490 tests without administrator rights and both failed. What did the RULE3 detection do with those attempts?",
    "options": [
-    "It matched them: Sysmon logs a process when it starts, and the Medium integrity level marked them as unelevated",
+    "It matched them, because Sysmon logs a process as soon as it starts",
     "It ignored them, because a command that fails writes no Sysmon event",
     "It matched only the vssadmin line, because bcdedit never started",
     "It matched them only once failure auditing was turned on"
@@ -227,7 +227,7 @@
    "prompt": "In the lesson \"Closing name fallback and NTLM relay\", what did the GPO leave open on the workstation?",
    "options": [
     "Unsigned sessions to the domain controller",
-    "mDNS questions for names ending .local",
+    "Multicast DNS questions for names ending .local",
     "A NetBIOS listener on UDP 137, hidden by the firewall",
     "LLMNR on the IPv6 address only"
    ],
@@ -266,7 +266,7 @@
    "prompt": "In the lesson \"Attack paths in directory ACLs\", why did the first ACL sweep miss the help desk's entry on DC01?",
    "options": [
     "The entry was on AdminSDHolder",
-    "dsacls had not finished writing it",
+    "The dsacls tool had not finished writing it",
     "DC01 is not a Tier 0 object",
     "It skipped inherited entries"
    ],
@@ -292,7 +292,7 @@
    "prompt": "In the lesson \"Replication rights and the krbtgt key\", why did the first replication sweep miss DirDelegates?",
    "options": [
     "Its entry was inherited from an OU",
-    "dsacls had not finished writing it",
+    "The dsacls tool had not finished writing it",
     "The group had no members yet",
     "It held WriteDacl, not a replication right"
    ],

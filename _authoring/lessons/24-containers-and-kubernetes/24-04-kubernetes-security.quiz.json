@@ -6,10 +6,10 @@
         "type": "choice",
         "prompt": "Dana's (`dana`) policies blocked research-api from research-db. Why?",
         "options": [
-          "default-deny-ingress selected research-db, and nothing allowed the API in",
-          "research-api runs in a namespace the policy cannot see",
+          "The default-deny-ingress policy selected research-db, and nothing allowed the API in",
+          "The API runs in a namespace the policy cannot see",
           "The network plugin blocks database ports unless told otherwise",
-          "research-db's Service had no port 5432 defined"
+          "The research-db Service had no port 5432 defined"
         ],
         "answer": 0,
         "explanation": "An empty Pod selector selected every Pod in research, which made research-db isolated for ingress."
@@ -32,7 +32,7 @@
         "options": [
           "It met restricted, which is enforced; baseline only warns",
           "The namespace enforces nothing until a policy is labeled",
-          "pss.py only warns and never rejects a Deployment",
+          "The pss.py script only warns and never rejects a Deployment",
           "It met baseline, which is enforced; restricted only warns"
         ],
         "answer": 3,
@@ -70,7 +70,7 @@
         "options": [
           "A tag has no fixed content to verify",
           "The tag was signed with an untrusted key",
-          "sign.py only reads signatures from cosign",
+          "The script only reads signatures from cosign",
           "Tags must be signed twice before admission"
         ],
         "answer": 0,
@@ -293,7 +293,7 @@
         "prompt": "What is the corrected order?",
         "options": [
           "Kubelets first, then the API server, then kubectl",
-          "kubectl first, then the kubelets, then the API server",
+          "The kubectl client first, then the kubelets, then the API server",
           "All components at once in a single maintenance window",
           "API server first, then kubelets, kubectl within one minor"
         ],
@@ -315,7 +315,7 @@
           "FAKE-0101: portal-export reading portal/portal-db",
           "FAKE-0003: portal-export listing research secrets",
           "The anonymous /version request from 198.51.100.23",
-          "research-sync's refused request into portal"
+          "The refused research-sync request into portal"
         ],
         "answer": 0,
         "explanation": "Version 1 alerts on any service account reading Secrets, including a workload reading its own."

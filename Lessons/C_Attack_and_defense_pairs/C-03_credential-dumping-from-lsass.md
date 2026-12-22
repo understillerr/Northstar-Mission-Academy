@@ -123,7 +123,7 @@ rundll32 exit 5
 File Not Found
 ```
 
-A different failure: "Access is denied." and exit code 5. That looks like LSA protection at work, but it wasn't. Sysmon's process-creation log (Event ID 1) held no `rundll32.exe` at all for the two administrator attempts made with Defender on, so `rundll32` never started; the refusal came from Defender's behavior monitoring stopping the process launch. Defender's detection list agreed. Filtering `Get-MpThreatDetection` to the attempts' time showed `HackTool:PowerShell/Lsassdump.A` twice for Jordan (the AMSI blocks), `Trojan:Win32/RundllLolBin.AF` once (`jlee`'s `cmd.exe` attempt), and `HackTool:Win32/DumpLsass.H` twice (the administrator attempts).
+A different failure: "Access is denied." and exit code 5. That looks like LSA protection at work, but it wasn't. Sysmon's process-creation log (Event ID 1) held no `rundll32.exe` at all for the two administrator attempts made with Defender on (only one is shown above), so `rundll32` never started; the refusal came from Defender's behavior monitoring stopping the process launch. Defender's detection list agreed. Filtering `Get-MpThreatDetection` to the attempts' time showed `HackTool:PowerShell/Lsassdump.A` twice for Jordan (the AMSI blocks), `Trojan:Win32/RundllLolBin.AF` once (`jlee`'s `cmd.exe` attempt), and `HackTool:Win32/DumpLsass.H` twice (the administrator attempts).
 
 **Attempt 4: administrator, Defender's real-time protection off.** To see what the operating system does on its own, real-time protection was switched off in the Windows Security app. Tamper protection stops scripts from changing that setting, so a person has to click it, and the snapshot revert puts it back. `Get-MpComputerStatus` then showed `RealTimeProtectionEnabled : False` and `BehaviorMonitorEnabled : False`. The same two lines:
 
@@ -277,7 +277,7 @@ rundll32 exit 0
 11/26/2026  01:37 PM        81,321,998 lsass-comsvcs.dmp
 ```
 
-An 81 MB copy of LSASS's memory, written by a program that ships with Windows, in one command. That file is what an attacker takes away and reads offline; the lab recorded its size and deleted it. Now the trail and the detection:
+An 81 MB copy of LSASS's memory, written by a program that ships with Windows, in one command. That file is what an attacker takes away and reads offline; the lab recorded its size and deleted it. Now the trail, grouped by source program and access mask as before, and then the detection:
 
 ```text
 Count Name
@@ -439,7 +439,7 @@ If it differs: `SyntaxError` usually means the indentation inside the script was
 
 Purpose: show that against a protected LSASS, process creation is the attempt's only trail, and catch the SAM route with the same filter.
 
-Do: the Sysmon Event ID 1 records from the run plus two made-up ones:
+Do: write the Sysmon Event ID 1 records from the run plus two made-up ones to a file, then filter them:
 
 **Linux**
 

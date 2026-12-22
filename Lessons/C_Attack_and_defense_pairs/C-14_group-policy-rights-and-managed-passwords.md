@@ -427,7 +427,7 @@ She may write the reader list (D), and the domain controller handed her the 290-
 
 ### What a defender watches for
 
-The audit entry from the setup block left a record of her read. The block reads it, removes C and D, sweeps again, and then deals with the password she already has.
+The audit entry that the gMSA block added left a record of her read. The block reads it, removes C and D, sweeps again, and then deals with the password she already has.
 
 **Windows PowerShell**
 
@@ -533,7 +533,7 @@ This exercise takes about 30 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn the two sweeps' rows into findings with one fix each.
 
-Do: the `run` rows are the rows this run's sweeps reported before the fixes; four made-up rows follow. A short script says what each row hands over and how to fix it.
+Do: write the rows and the script below, then run it. The `run` rows are what this run's sweeps reported before the fixes; four made-up rows follow. The script says what each row hands over and how to fix it.
 
 **Linux**
 
@@ -603,7 +603,7 @@ What to try next: the script's fix for the `SQL-Hosts` row is too blunt. Decide 
 
 Purpose: see the run's four fixes as edges removed from [Attacking and defending Active Directory](../11_Enterprise_directories/11-07_ad-attacks.md) (Lesson 11.7)'s graph.
 
-Do: the graph holds the membership, the intended `Workstation Baseline` right, where the domain controllers' GPO applies, and the four planted rights. Breadth-first search runs from `hd-ana` to `DC01` and to `gmsa-web$` as found, after A and B, and after C and D.
+Do: write and run the script below. Its graph holds the membership, the intended `Workstation Baseline` right, where the domain controllers' GPO applies, and the four planted rights. Breadth-first search runs from `hd-ana` to `DC01` and to `gmsa-web$` as found, after A and B, and after C and D.
 
 **Linux**
 

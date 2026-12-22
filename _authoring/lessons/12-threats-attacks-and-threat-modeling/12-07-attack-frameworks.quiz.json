@@ -156,12 +156,12 @@
         "prompt": "Which tactic has the most techniques?",
         "options": [
           "Persistence (12)",
-          "Privilege escalation (12)",
+          "Privilege Escalation (12)",
           "Stealth (12)",
-          "Initial access (11)"
+          "Initial Access (11)"
         ],
         "answer": 2,
-        "explanation": "Then persistence and privilege escalation with 11 each."
+        "explanation": "Persistence and Privilege Escalation follow with 11 each."
       },
       {
         "type": "fill",
@@ -181,16 +181,16 @@
           "T1098.005",
           "Device Registration"
         ],
-        "explanation": "11-04T14:09."
+        "explanation": "Registering a new authenticator is T1098.005, Device Registration; the line is dated 11-04T14:09."
       },
       {
         "type": "choice",
         "prompt": "Which tactics does it serve?",
         "options": [
-          "Persistence and privilege escalation",
-          "Initial access and stealth",
-          "Credential access and discovery",
-          "Lateral movement and collection"
+          "Persistence and Privilege Escalation",
+          "Initial Access and Stealth",
+          "Credential Access and Discovery",
+          "Lateral Movement and Collection"
         ],
         "answer": 0,
         "explanation": "Registering an authenticator keeps access and can raise what the account can do."

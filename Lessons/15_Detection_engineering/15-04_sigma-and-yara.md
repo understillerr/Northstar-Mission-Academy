@@ -633,7 +633,7 @@ sed 's/vbHide/0/' samples/bad/invoice-macro.txt > samples/bad/invoice-macro-2.tx
 for f in samples/bad/* samples/good/*; do yara macro-v2.yar "$f"; done
 ```
 
-Expected: the answers give what the real run printed. Is `invoice-macro-2.txt` in the list?
+Expected: one line for each match, a rule name and then a file name. Is `invoice-macro-2.txt` in the list?
 
 Do: write a third version that needs any three of the four strings, and scan the same files:
 

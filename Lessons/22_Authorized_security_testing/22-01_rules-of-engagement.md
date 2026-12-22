@@ -6,7 +6,16 @@ Module 22: Authorized security testing · about 95 minutes · status: reviewed �
 
 On September 11, 2019, two Coalfire penetration testers were arrested while testing the Dallas County courthouse in Iowa. Iowa's State Court Administration had hired them in writing, but Coalfire's CEO later said it had been unclear who actually owned the buildings they were hired to test, and the testers' lawyer called what followed a "turf war" between the county sheriff and the state's Judicial Branch. Felony burglary charges were reduced to misdemeanor trespass and then dropped on January 30, 2020. On January 21, 2026, Dallas County and Chad Leonard, the sheriff who had them jailed, agreed to pay the two testers $600,000 to settle their lawsuit over the arrests. KrebsOnSecurity documents the arrests, the ownership question and the dismissal; the testers' lawyer published the settlement terms. The lesson is more demanding than "get something signed": the people responsible for a location or system must understand and recognize the permission. A tester cannot settle an authority dispute by continuing the test.
 
-Northstar's portal incident happened November 3 to 4 in the fictional course story. The web review that followed examined lab copies. Now Pat Walsh (`pwalsh`) wants a separate authorized assessment. That request does not automatically cover every service on the same computer. When this module was written in November 2026, the course's Kali VM already ran unrelated services: an MQTT broker on port 1883, PostgreSQL on 5432 and a web service on 8834. The WSL2 test system had none of them, and yours may run different ones. To see your own listeners without contacting them, run `ss -ltn`: it only reads the kernel's socket table (`-l` listening sockets, `-t` TCP, `-n` numbers instead of names). Read the Local Address:Port column: `127.0.0.1:5432` would mean a program listens on loopback port 5432, while `0.0.0.0` or `*` before the colon means every address. Such services remain outside this exercise even though the testing tools could reach them. This lesson turns a vague request into explicit decisions that later labs can check before making a connection.
+Northstar's portal incident happened November 3 to 4 in the fictional course story. The web review that followed examined lab copies. Now Pat Walsh (`pwalsh`) wants a separate authorized assessment. That request does not automatically cover every service on the same computer. When this module was written in November 2026, the course's Kali VM already ran unrelated services: an MQTT broker on port 1883, PostgreSQL on 5432 and a web service on 8834. The WSL2 test system had none of them, and yours may run different ones. To see your own listeners without contacting them, run this command. It only reads the kernel's socket table:
+
+**Linux**
+
+```
+# List this machine's listening (-l) TCP (-t) sockets, with numbers instead of names (-n)
+ss -ltn
+```
+
+Read the Local Address:Port column: `127.0.0.1:5432` would mean a program listens on loopback port 5432, while `0.0.0.0` or `*` before the colon means every address. Such services remain outside this exercise even though the testing tools could reach them. This lesson turns a vague request into explicit decisions that later labs can check before making a connection.
 
 ## Before you start
 

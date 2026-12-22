@@ -98,7 +98,7 @@
     "What tampering looks like and how to alert on it": [
       {
         "type": "choice",
-        "prompt": "Set-MpPreference printed no error, yet the setting stayed off. Which event showed the attempt?",
+        "prompt": "Set-MpPreference printed no error, yet real-time protection stayed on. Which event showed the attempt?",
         "options": [
           "Sysmon 4",
           "Security 4688",

@@ -122,7 +122,7 @@
         "options": [
           "The default route points at vpn0 for every public address",
           "The kernel sends partner addresses into any tunnel it finds",
-          "vpn0 is chosen because 198.51.100.25 is a private address",
+          "The kernel chose vpn0 because",
           "A more specific route, 198.51.100.0/24, sends it into the tunnel"
         ],
         "answer": 3,
@@ -146,7 +146,7 @@
           "AH reuses ESP's key",
           "AH doesn't encrypt",
           "IKE adds the enc key",
-          "enc is set by reqid 2"
+          "The reqid 2 setting adds the enc key"
         ],
         "answer": 1,
         "explanation": "AH only adds an integrity check."
@@ -270,7 +270,7 @@
           "Only ESP"
         ],
         "answer": 0,
-        "explanation": "GRE and AH both show the inner packet; ESP shows only the outer addresses."
+        "explanation": "ESP and AH both carry an SPI in the clear, so the receiver can find the right SA. GRE has none."
       },
       {
         "type": "choice",

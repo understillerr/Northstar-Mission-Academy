@@ -72,7 +72,7 @@
   "Detecting the takeover and closing every door it opened": [
    {
     "type": "choice",
-    "prompt": "After the response, which step of the December 9 attack did the tenant settings stop?",
+    "prompt": "After the response, which steps of the December 9 attack did the tenant settings stop?",
     "options": [
      "The sign-in through the proxy and the session replay",
      "The hiding rule that sent mail about money to RSS Subscriptions",

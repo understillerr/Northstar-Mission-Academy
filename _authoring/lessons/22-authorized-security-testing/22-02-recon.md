@@ -807,7 +807,7 @@ If it differs: if two groups still print, the `sed` pattern didn't match; rerun 
 1. **References do not amend scope.** Record the reference and request a decision before contacting it.
 2. **They support the expected application roles.** A port number alone does not show the content returned by a running service.
 3. **It adds application probes.** The same destination can be subject to a different, more intrusive technique.
-4. **No.** Only that approved TCP port was observed closed; two other approved ports were open.
+4. **It covers one port.** Only that approved TCP port was observed closed; two other approved ports were open.
 5. **You sent nothing; someone else's scan made the data.** It authorizes nothing: confirming a listed service yourself is active testing that needs approval like any other, and the record may be out of date.
 6. **From the Certificate Transparency logs.** Public certificate authorities log the certificates they issue and anyone can read the logs, so the name is public. The owner should watch the logs for their domains, inventory or retire the host, and stop putting test or internal names on publicly trusted certificates.
 7. **Only a 5-character hash prefix.** A range holds about 800 hashes with that prefix, so the service can't tell which password you checked, and it never sees the password or the full hash. It does learn that a password with that prefix was checked, when, and from which address.

@@ -48,7 +48,7 @@
           "The user's TOTP app"
         ],
         "answer": 1,
-        "explanation": "Only device-bound keys on a hardware security key reach AAL3."
+        "explanation": "A synced passkey is only as safe as the provider account that copies it to other devices."
       },
       {
         "type": "choice",
@@ -127,7 +127,7 @@
           "At hotp, especially >Q, 0x0F and 0x7FFFFFFF"
         ],
         "answer": 3,
-        "explanation": "A missing file gives No such file or directory instead."
+        "explanation": "The secret and the counter are fixed, so a wrong code comes from the arithmetic: the 8-byte counter, the offset or the sign-bit mask."
       }
     ],
     "Part 2: Find the window edges": [
@@ -233,7 +233,7 @@
           "That totp.py prints its three lines first"
         ],
         "answer": 1,
-        "explanation": "The late code being accepted points at the loop instead."
+        "explanation": "The script remembers a used counter only if that line runs after a match, and <= then refuses the same counter again."
       },
       {
         "type": "choice",
@@ -262,7 +262,7 @@
         "type": "choice",
         "prompt": "What does the oathtool check confirm?",
         "options": [
-          "oathtool uses a 60-second window instead of 30",
+          "The oathtool window is 60 seconds instead of 30",
           "An independent tool puts the window edge where Part 2 did",
           "Your totp.py and oathtool disagree at offset 10",
           "The secret JBSWY3DPEHPK3PXP is no longer valid"
@@ -327,10 +327,10 @@
           "-pubout from the pkey line",
           "jlee-passkey.pub from the folder",
           "-rawin from a pkeyutl line",
-          "the ed25519 algorithm name"
+          "The ed25519 algorithm name"
         ],
         "answer": 2,
-        "explanation": "A missing jlee-passkey.pub gives an error about opening that file instead."
+        "explanation": "Ed25519 signs the raw message, not a digest, so pkeyutl needs -rawin when it signs and when it verifies."
       }
     ],
     "Part 6: Rank the methods": [

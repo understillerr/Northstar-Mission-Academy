@@ -136,7 +136,7 @@
         "type": "choice",
         "prompt": "Why did Scapy show the marker datagram as DNS?",
         "options": [
-          "tcpdump labeled it so",
+          "The tcpdump tool labeled it so",
           "Its source port was 53",
           "It held a DNS name",
           "The server answered with DNS"

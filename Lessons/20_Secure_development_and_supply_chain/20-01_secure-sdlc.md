@@ -578,7 +578,7 @@ If it differs: if your draft says "fixed", "resolved" or "closed", reread the re
 7. **Ticket scope and release scope differ.** This change proves one behavior; the whole release still needs authorization evidence.
 8. **Revision and result identity.** Preserve the exact code revision, test inputs, execution results and review decision so later readers can inspect them.
 9. **To preserve meaning.** A later standard can reuse or change an identifier; the version binds the reference to the intended requirements.
-10. **No.** One function and nine cases do not cover all application input paths or every requirement in that section.
+10. **Too little was tested.** One function and nine cases do not cover all application input paths or every requirement in that section.
 
 **Try it answers.**
 

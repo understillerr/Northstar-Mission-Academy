@@ -182,8 +182,8 @@
         "prompt": "Which of these belongs under Unresolved?",
         "options": [
           "No supplied record shows the archive leaving files02 or arriving anywhere",
-          "stage-0311.tar was created at 11:46:05Z and deleted at 11:53:02Z",
-          "cleanup.sh has an mtime earlier than its birth time",
+          "The archive was created at 11:46:05Z and deleted at 11:53:02Z",
+          "The mtime of cleanup.sh is earlier than its birth time",
           "The November 6 capture shows the archive's transfer"
         ],
         "answer": 0,

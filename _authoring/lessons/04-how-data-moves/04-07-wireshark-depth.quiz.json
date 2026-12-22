@@ -142,9 +142,9 @@
     "type": "choice",
     "prompt": "The command `editcap -d` removed one more packet than the number of copies you merged in. What explains the extra one?",
     "options": [
-     "editcap -d always removes one packet too many",
+     "The -d option always removes one packet too many",
      "A real duplicate in the original, such as two identical resets",
-     "mergecap added a header packet to the file",
+     "The mergecap tool added a header packet to the file",
      "The file was pcap, not pcapng"
     ],
     "answer": 1,

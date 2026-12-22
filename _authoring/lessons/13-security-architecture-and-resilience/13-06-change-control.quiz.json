@@ -81,9 +81,9 @@
         "prompt": "Why does validate.sh compare the live policy with main, not `jdoe`'s working copy?",
         "options": [
           "Joe's copy is always newer than main",
-          "main is faster to read than a working copy",
+          "The main branch is faster to read than a working copy",
           "The live firewall is built from `jdoe`'s copy",
-          "main holds the approved, reviewed version"
+          "The main branch holds the approved, reviewed version"
         ],
         "answer": 3,
         "explanation": "Comparing against an unreviewed branch would approve the drift."
@@ -123,7 +123,7 @@
           "The SSH rule is fine once it has a ticket"
         ],
         "answer": 0,
-        "explanation": "Is there a ticket? versus does this follow the management path?"
+        "explanation": "A ticket check asks whether a ticket exists. The design check asks whether the rule follows the management path, and only that one protects the zones."
       }
     ],
     "Part 2: Test the checker with a rule it should catch": [

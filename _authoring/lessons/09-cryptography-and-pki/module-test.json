@@ -71,12 +71,12 @@
       "prompt": "Two AES-GCM messages used the same key and nonce. What can an attacker learn?",
       "options": [
         "The AES key itself, from the two tags",
-        "The XOR of the two plaintexts, and forge tags",
+        "The XOR of the two plaintexts, and enough to forge tags",
         "Nothing, because GCM authenticates both",
         "Only the length of each message"
       ],
       "answer": 1,
-      "explanation": "Predictable parts can be recovered piece by piece.",
+      "explanation": "Predictable parts can be recovered piece by piece, and the repeated nonce lets the attacker work out the tag's secret value.",
       "lesson": "encryption"
     },
     {
@@ -121,7 +121,7 @@
     },
     {
       "type": "choice",
-      "prompt": "What stops an attacker swapping their own public key into a real certificate?",
+      "prompt": "What stops an attacker from swapping their own public key into a real certificate?",
       "options": [
         "The issuer's signature over the name and key",
         "The serial number tied to the original key",
@@ -317,7 +317,7 @@
     },
     {
       "type": "choice",
-      "prompt": "A server sets OpenSSL s_server -verify (lower case) instead of -Verify. A client with no certificate connects. What happens?",
+      "prompt": "A server sets OpenSSL s_server -verify (lowercase) instead of -Verify. A client with no certificate connects. What happens?",
       "options": [
         "The handshake fails with certificate_required",
         "The client continues without being authenticated",

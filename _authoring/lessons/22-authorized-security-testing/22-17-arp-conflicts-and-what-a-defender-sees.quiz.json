@@ -8,7 +8,7 @@
         "options": [
           "The switch's bridge fdb table",
           "The host's neighbor table",
-          "arpwatch's database file",
+          "The arpwatch database file",
           "The routing table"
         ],
         "answer": 0,
@@ -44,7 +44,7 @@
         "options": [
           "It pinged itself first",
           "The switch forwarded a copy",
-          "arpwatch always lists its own card",
+          "The arpwatch tool always lists its own card",
           "Its requests carry the sender's pair"
         ],
         "answer": 3,
@@ -139,7 +139,7 @@
           "The switch table after it",
           "Six ICMP packets on the gateway's card",
           "The ping exit status",
-          "arpwatch's silence about the claim"
+          "The silence of arpwatch about the claim"
         ],
         "answer": 1,
         "explanation": "The same claim and pings; the requests and replies crossed the real gateway."
@@ -149,7 +149,7 @@
         "prompt": "Why did ip neigh flush leave the gateway entry?",
         "options": [
           "Flush needs a device name",
-          "arpwatch had locked the entry",
+          "The arpwatch tool had locked the entry",
           "Flush skips permanent entries by default",
           "The entry was still reachable"
         ],
@@ -161,7 +161,7 @@
         "prompt": "What is the cost of a static entry for the gateway?",
         "options": [
           "It slows every packet down",
-          "arpwatch stops seeing claims",
+          "The arpwatch tool stops seeing claims",
           "Other hosts lose the gateway",
           "An honest MAC change cuts the host off"
         ],

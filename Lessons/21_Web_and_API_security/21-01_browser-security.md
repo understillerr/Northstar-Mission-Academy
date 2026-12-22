@@ -329,7 +329,7 @@ policy allowlist           page http://127.0.0.1:21103  BLOCKED TypeError: Netwo
   API answered /api/records/7 for Origin http://127.0.0.1:21103 (cookie sent: yes)
 ```
 
-The dashboard reads; the other site is blocked. Notice the API still answered both requests. CORS controls who reads in a browser; it isn't access control. A script outside a browser, such as `curl`, ignores CORS completely, so the API must still check the session and whether the user may see record 7. That's the subject of [Broken access control](21-03_broken-access-control.md) (Lesson 21.3).
+The dashboard reads; the other page is blocked. Notice the API still answered both requests. CORS controls who reads in a browser; it isn't access control. A script outside a browser, such as `curl`, ignores CORS completely, so the API must still check the session and whether the user may see record 7. That's the subject of [Broken access control](21-03_broken-access-control.md) (Lesson 21.3).
 
 The picture puts the four runs side by side: what each page could read, and what the API did with every request.
 

@@ -64,7 +64,7 @@
           "Removes it"
         ],
         "answer": 2,
-        "explanation": "And double quotes become &quot;."
+        "explanation": "Double quotes become &quot; too."
       },
       {
         "type": "choice",
@@ -88,7 +88,7 @@
           "Only &"
         ],
         "answer": 2,
-        "explanation": "`quote=True` adds the quotes."
+        "explanation": "The quotes are the difference: only quote=True converts them too."
       }
     ],
     "Part 2: Read the CSP header yourself": [

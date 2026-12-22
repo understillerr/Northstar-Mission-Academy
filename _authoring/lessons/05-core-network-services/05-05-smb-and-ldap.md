@@ -77,7 +77,7 @@ SMB has changed a lot. The original protocol, now called **SMBv1**, dates from t
 
 Signing defaults changed recently, so always check the version in front of you. Starting with Windows 11 version 24H2, the Enterprise, Pro and Education editions require signing on outbound connections (when they act as a client) and on inbound ones (when they act as a server); Windows 11 24H2 Home requires neither. Windows Server 2025 requires outbound signing only. Before these versions, Windows required signing by default only for connections to shares named SYSVOL and NETLOGON, and for clients of domain controllers, the servers that run a Windows domain (Module 11 covers them).
 
-Without either one, SMB traffic on the wire is readable and changeable by anyone who can capture or intercept it, exactly like the unencrypted HTTP you captured in Module 4.
+Without either one, SMB traffic on the wire is readable and changeable by anyone who can capture or intercept it, exactly like the unencrypted HTTP in [HTTP and the web](lesson:http).
 
 ### Why SMBv1 must go
 
