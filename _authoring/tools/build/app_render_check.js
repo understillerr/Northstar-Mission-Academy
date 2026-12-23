@@ -432,6 +432,7 @@ async function folderTests() {
   const w1 = fakeDir('My_Work', {});
   const r1 = await App.saveProgressToFolder(w1, p, idx, locks);
   ok('S3 save writes progress.json exactly', w1.files['progress.json'] === App.exportProgress(p) && !r1.unchanged);
+  ok('Progress page names the number of hand-in folders the save makes', App.renderRoute({ idx, A, progress: App.emptyProgress(), ui: {}, pc: null, now: 0 }, '#progress').html.indexOf('makes the ' + Object.keys(w1.dirs).length + ' hand-in folders') >= 0);
   ok('S3 save makes the 32 hand-in folders', Object.keys(w1.dirs).length === 32 && idx.modules.every(m => w1.dirs[App.handInFolder(m)]));
   ok('S3 save takes a Web Lock on the file', locks.held.indexOf('northstar-file:My_Work/progress.json') >= 0);
   const r2 = await App.saveProgressToFolder(w1, p, idx, locks);
