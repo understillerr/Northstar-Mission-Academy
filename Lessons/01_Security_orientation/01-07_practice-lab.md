@@ -39,7 +39,7 @@ There are two broad kinds of hypervisor:
 - A **Type 1 hypervisor** runs directly on the hardware, with operating systems running on top of it. Data centers use these. Microsoft Hyper-V works this way even on a desktop: once enabled, Windows itself runs on top of it.
 - A **Type 2 hypervisor** is an ordinary application you install on your existing operating system. Oracle VirtualBox is the common free example.
 
-This course uses VirtualBox for the isolated guests its riskier labs need; most everyday exercises run in WSL2 instead, which the last section sets up. As of October 2026 the current release is 7.2.22, and the base package is free and open source under the GNU General Public License version 3. It runs on Windows, macOS, Linux and Solaris hosts. VirtualBox also offers an optional Extension Pack under a separate personal-use and educational license; this course never requires it.
+This course uses VirtualBox for the isolated guests its riskier labs need; most everyday exercises run in WSL2 instead, which the last section sets up. On December 23, 2026 the current release was 7.2.24; the downloads page always names the newest. The base package is free and open source under the GNU General Public License version 3. It runs on Windows, macOS, Linux and Solaris hosts. VirtualBox also offers an optional Extension Pack under a separate personal-use and educational license; this course never requires it.
 
 ### Hardware virtualization
 
@@ -484,7 +484,7 @@ On a Mac: open the Apple menu and choose About This Mac. Write down whether the 
 
 ## Sources and further reading
 
-- Oracle, [VirtualBox Downloads](https://www.virtualbox.org/wiki/Downloads) (version 7.2.22, GPLv3 base package, PUEL Extension Pack), accessed October 29, 2026.
+- Oracle, [VirtualBox Downloads](https://www.virtualbox.org/wiki/Downloads) (GPLv3 base package, PUEL Extension Pack), accessed October 29, 2026; current version 7.2.24, read December 23, 2026.
 - Oracle, [VirtualBox 7.2 User Guide: Working with Virtual Machines](https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/working-with-vms.html) (green turtle status icon: a native hypervisor such as Hyper-V is running), [Using Hyper-V with Oracle VM VirtualBox](https://docs.oracle.com/en/virtualization/virtualbox/6.0/admin/hyperv-support.html) (some hosts see significant performance degradation) and the [7.2 release notes](https://docs.oracle.com/en/virtualization/virtualbox/7.2/relnotes/relnotes-rn-features.html) (x86_64 VMs won't run on an Arm64 host), checked November 9, 2026. The `VBox.log` line is from a Windows 11 PC running VirtualBox 7.2.10 with a Windows hypervisor active.
 - Oracle, [VirtualBox User Guide: Virtual Networking](https://www.virtualbox.org/manual/topics/networkingdetails.html) (network modes, access table, NAT as default).
 - Microsoft, [Install Hyper-V](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/get-started/install-hyper-v) (supported editions; not available on Windows Home) and [System requirements for Hyper-V](https://learn.microsoft.com/en-us/windows-server/virtualization/hyper-v/host-hardware-requirements) (SLAT, firmware virtualization, checking with `systeminfo`).

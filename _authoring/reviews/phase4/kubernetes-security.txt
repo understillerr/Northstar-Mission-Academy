@@ -32,7 +32,9 @@ EDITORIAL REVIEW WAVE 3 FIXES 2026-12-21: accuracy, consistency and clarity fixe
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes from the editorial review; captured results unchanged.
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
+CHANGED AFTER SIGN-OFF 2026-12-23 (DATE-CHECKS-2): the release schedule now lists 1.36, 1.37 and 1.38 (released December 16, 2026) plus 1.35 until February 28, 2027; one new sentence says the worked example uses the schedule as it stood on November 7; text and source line; captured output unchanged. Source, read 2026-12-23: https://github.com/kubernetes/website/blob/main/data/releases/schedule.yaml
+DATE-CHECKS-2 SIGN-OFF 2026-12-23: Owner's yes for Modules 1, 7, 8, 24 and B (decision card in the date recheck thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-22
+OWNER: yes 2026-12-23

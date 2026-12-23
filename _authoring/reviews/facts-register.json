@@ -41,10 +41,10 @@
    "kind": "draft",
    "text": "Initial Preliminary Draft",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record careers.txt",
-   "recheck_after": "2027-01-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-02-21",
+   "note": "DATE-CHECKS-2 2026-12-23: csrc.nist.gov/pubs/ir/8596/iprd: still a draft"
   },
   "01-security-orientation/01-02-careers.md|exam|CS0-004": {
    "file": "01-security-orientation/01-02-careers.md",
@@ -52,10 +52,10 @@
    "kind": "exam",
    "text": "CS0-004",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record careers.txt",
-   "recheck_after": "2027-02-15",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-03-23",
+   "note": "DATE-CHECKS-2 2026-12-23: CompTIA certification page for the exam (comptia.org): CS0-004 is offered"
   },
   "01-security-orientation/01-02-careers.md|exam|N10-009": {
    "file": "01-security-orientation/01-02-careers.md",
@@ -63,10 +63,10 @@
    "kind": "exam",
    "text": "N10-009",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record careers.txt",
-   "recheck_after": "2027-02-15",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-03-23",
+   "note": "DATE-CHECKS-2 2026-12-23: CompTIA certification page for the exam (comptia.org): N10-009 is offered"
   },
   "01-security-orientation/01-02-careers.md|exam|SY0-701": {
    "file": "01-security-orientation/01-02-careers.md",
@@ -74,10 +74,10 @@
    "kind": "exam",
    "text": "SY0-701",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record careers.txt",
-   "recheck_after": "2027-02-15",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-03-23",
+   "note": "DATE-CHECKS-2 2026-12-23: CompTIA certification page for the exam (comptia.org): SY0-701 retires in English June 11, 2027"
   },
   "01-security-orientation/01-02-careers.md|exam|SY0-801": {
    "file": "01-security-orientation/01-02-careers.md",
@@ -118,10 +118,10 @@
    "kind": "exam",
    "text": "SY0-701",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record security-controls.txt",
-   "recheck_after": "2027-02-15",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-03-23",
+   "note": "DATE-CHECKS-2 2026-12-23: CompTIA certification page for the exam (comptia.org): SY0-701 retires in English June 11, 2027"
   },
   "01-security-orientation/01-03-security-controls.md|exam|SY0-801": {
    "file": "01-security-orientation/01-03-security-controls.md",
@@ -144,6 +144,18 @@
    "checked_by": "review record practice-lab.txt",
    "recheck_after": "2027-05-16",
    "note": ""
+  },
+  "01-security-orientation/01-07-practice-lab.md|as-of|On December 23, 2026 the current release was 7.2.24": {
+   "file": "01-security-orientation/01-07-practice-lab.md",
+   "module": "1",
+   "kind": "as-of",
+   "text": "On December 23, 2026 the current release was 7.2.24",
+   "newest": false,
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-06-21",
+   "note": "DATE-CHECKS-2 2026-12-23: virtualbox.org/wiki/Downloads: 7.2.24",
+   "manual": true
   },
   "01-security-orientation/mission.md|as-of|as of November 2026": {
    "file": "01-security-orientation/mission.md",
@@ -173,10 +185,10 @@
    "kind": "draft",
    "text": "Internet-Draft",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record routing-and-nat.txt",
-   "recheck_after": "2027-01-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-02-21",
+   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC"
   },
   "04-how-data-moves/04-05-routing-and-nat.md|draft|draft-ietf-sidrops-aspa-verification": {
    "file": "04-how-data-moves/04-05-routing-and-nat.md",
@@ -184,10 +196,10 @@
    "kind": "draft",
    "text": "draft-ietf-sidrops-aspa-verification",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record routing-and-nat.txt",
-   "recheck_after": "2027-01-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-02-21",
+   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC"
   },
   "05-core-network-services/05-03-http.md|as-of|As of November 2026": {
    "file": "05-core-network-services/05-03-http.md",
@@ -195,10 +207,10 @@
    "kind": "as-of",
    "text": "As of November 2026",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record http.txt",
-   "recheck_after": "2027-05-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-06-21",
+   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC (rfc6265bis)"
   },
   "05-core-network-services/05-03-http.md|draft|draft-ietf-httpbis-rfc6265bis": {
    "file": "05-core-network-services/05-03-http.md",
@@ -206,10 +218,10 @@
    "kind": "draft",
    "text": "draft-ietf-httpbis-rfc6265bis",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record http.txt",
-   "recheck_after": "2027-01-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-02-21",
+   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC"
   },
   "05-core-network-services/05-05-smb-and-ldap.md|as-of|As of October 2026": {
    "file": "05-core-network-services/05-05-smb-and-ldap.md",
@@ -233,16 +245,16 @@
    "recheck_after": "2027-05-16",
    "note": ""
   },
-  "07-windows/07-01-powershell.md|as-of|As of November 2026": {
+  "07-windows/07-01-powershell.md|as-of|As of December 2026": {
    "file": "07-windows/07-01-powershell.md",
    "module": "7",
    "kind": "as-of",
-   "text": "As of November 2026",
+   "text": "As of December 2026",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record powershell.txt",
-   "recheck_after": "2027-05-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-06-21",
+   "note": "DATE-CHECKS-2 2026-12-23: Microsoft PowerShell support lifecycle page (learn.microsoft.com) and PowerShell tools/metadata.json on GitHub: 7.7.1 stable, 7.6.11 LTS"
   },
   "07-windows/07-01-powershell.md|as-of|as of October 2026": {
    "file": "07-windows/07-01-powershell.md",
@@ -261,21 +273,21 @@
    "kind": "eol",
    "text": "5 reached end of support on November 10, 2026",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record powershell.txt",
-   "recheck_after": "2027-05-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-06-21",
+   "note": "DATE-CHECKS-2 2026-12-23: Microsoft PowerShell support lifecycle page (learn.microsoft.com) and PowerShell tools/metadata.json on GitHub: 7.7.1 stable, 7.6.11 LTS"
   },
-  "07-windows/07-01-powershell.md|eol|6 LTS and the November 10, 2026 end of support for 7": {
+  "07-windows/07-01-powershell.md|eol|6 LTS, its November 14, 2028 end of support, and the November 10, 2026 end of suppo": {
    "file": "07-windows/07-01-powershell.md",
    "module": "7",
    "kind": "eol",
-   "text": "6 LTS and the November 10, 2026 end of support for 7",
+   "text": "6 LTS, its November 14, 2028 end of support, and the November 10, 2026 end of suppo",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record powershell.txt",
-   "recheck_after": "2027-05-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-06-21",
+   "note": "DATE-CHECKS-2 2026-12-23: Microsoft PowerShell support lifecycle page (learn.microsoft.com) and PowerShell tools/metadata.json on GitHub: 7.7.1 stable, 7.6.11 LTS"
   },
   "07-windows/07-02-windows-identity.md|kb|KB5020282": {
    "file": "07-windows/07-02-windows-identity.md",
@@ -475,26 +487,27 @@
    "recheck_after": "2027-05-16",
    "note": ""
   },
-  "08-scripting-automation-and-version-control/08-07-git.md|as-of|as of November 2026": {
+  "08-scripting-automation-and-version-control/08-07-git.md|as-of|2.98.0, the current Git release as of December 23, 2026": {
    "file": "08-scripting-automation-and-version-control/08-07-git.md",
    "module": "8",
    "kind": "as-of",
-   "text": "as of November 2026",
+   "text": "2.98.0, the current Git release as of December 23, 2026",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record git.txt",
-   "recheck_after": "2027-05-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-06-21",
+   "note": "DATE-CHECKS-2 2026-12-23: git-scm.com: 2.98.0, December 21, 2026; Git 3.0 has no release date (git-scm.com/docs/BreakingChanges)",
+   "manual": true
   },
-  "09-cryptography-and-pki/09-02-encryption.md|as-of|as of November 2026": {
+  "09-cryptography-and-pki/09-02-encryption.md|draft|Initial Public Draft": {
    "file": "09-cryptography-and-pki/09-02-encryption.md",
    "module": "9",
-   "kind": "as-of",
-   "text": "as of November 2026",
+   "kind": "draft",
+   "text": "Initial Public Draft",
    "newest": false,
-   "checked": "2026-11-17",
+   "checked": "2026-12-10",
    "checked_by": "review record encryption.txt",
-   "recheck_after": "2027-05-16",
+   "recheck_after": "2027-02-08",
    "note": ""
   },
   "09-cryptography-and-pki/09-05-tls.md|as-of|As of November 2026": {
@@ -514,10 +527,10 @@
    "kind": "draft",
    "text": "Initial Public Draft",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record key-management.txt",
-   "recheck_after": "2027-01-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-02-21",
+   "note": "DATE-CHECKS-2 2026-12-23: csrc.nist.gov/pubs/sp/800/57/pt1/r6/ipd: still an initial public draft"
   },
   "10-identity-and-access/10-03-sessions.md|as-of|as of November 2026": {
    "file": "10-identity-and-access/10-03-sessions.md",
@@ -525,10 +538,10 @@
    "kind": "as-of",
    "text": "as of November 2026",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record sessions.txt",
-   "recheck_after": "2027-05-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-06-21",
+   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC (rfc6265bis)"
   },
   "10-identity-and-access/10-03-sessions.md|draft|Internet-Draft": {
    "file": "10-identity-and-access/10-03-sessions.md",
@@ -536,10 +549,10 @@
    "kind": "draft",
    "text": "Internet-Draft",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record sessions.txt",
-   "recheck_after": "2027-01-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-02-21",
+   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC (rfc6265bis)"
   },
   "10-identity-and-access/10-03-sessions.md|draft|draft-ietf-httpbis-rfc6265bis": {
    "file": "10-identity-and-access/10-03-sessions.md",
@@ -547,10 +560,10 @@
    "kind": "draft",
    "text": "draft-ietf-httpbis-rfc6265bis",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record sessions.txt",
-   "recheck_after": "2027-01-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-02-21",
+   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC"
   },
   "10-identity-and-access/10-06-tokens.md|as-of|as of November 2026": {
    "file": "10-identity-and-access/10-06-tokens.md",
@@ -558,10 +571,10 @@
    "kind": "as-of",
    "text": "as of November 2026",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record tokens.txt",
-   "recheck_after": "2027-05-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-06-21",
+   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC (rfc8725bis)"
   },
   "10-identity-and-access/10-06-tokens.md|draft|draft-ietf-oauth-rfc8725bis": {
    "file": "10-identity-and-access/10-06-tokens.md",
@@ -569,10 +582,10 @@
    "kind": "draft",
    "text": "draft-ietf-oauth-rfc8725bis",
    "newest": false,
-   "checked": "2026-11-17",
-   "checked_by": "review record tokens.txt",
-   "recheck_after": "2027-01-16",
-   "note": ""
+   "checked": "2026-12-23",
+   "checked_by": "DATE-CHECKS-2",
+   "recheck_after": "2027-02-21",
+   "note": "DATE-CHECKS-2 2026-12-23: IETF Datatracker page of the draft: still a draft, not published as an RFC"
   },
   "11-enterprise-directories/11-02-group-policy.md|kb|KB2962486": {
    "file": "11-enterprise-directories/11-02-group-policy.md",
@@ -816,6 +829,17 @@
    "recheck_after": "2027-05-18",
    "note": ""
   },
+  "18-vulnerability-management/18-05-remediation-closure.md|kb|KB5131087": {
+   "file": "18-vulnerability-management/18-05-remediation-closure.md",
+   "module": "18",
+   "kind": "kb",
+   "text": "KB5131087",
+   "newest": false,
+   "checked": "2026-11-19",
+   "checked_by": "review record remediation-closure.txt",
+   "recheck_after": "2027-11-19",
+   "note": ""
+  },
   "18-vulnerability-management/18-05-remediation-closure.quiz.json|eol|\"END OF LIFE since 2026-11-10\"": {
    "file": "18-vulnerability-management/18-05-remediation-closure.quiz.json",
    "module": "18",
@@ -902,28 +926,6 @@
    "checked": "2026-11-28",
    "checked_by": "review record security-awareness-programs.txt",
    "recheck_after": "2027-02-26",
-   "note": ""
-  },
-  "28-professional-practice-and-portfolio/28-03-portfolio.md|as-of|As of November 2026": {
-   "file": "28-professional-practice-and-portfolio/28-03-portfolio.md",
-   "module": "28",
-   "kind": "as-of",
-   "text": "As of November 2026",
-   "newest": false,
-   "checked": "2026-11-20",
-   "checked_by": "review record portfolio.txt",
-   "recheck_after": "2027-05-19",
-   "note": ""
-  },
-  "28-professional-practice-and-portfolio/28-03-portfolio.md|as-of|as of November 2026": {
-   "file": "28-professional-practice-and-portfolio/28-03-portfolio.md",
-   "module": "28",
-   "kind": "as-of",
-   "text": "as of November 2026",
-   "newest": false,
-   "checked": "2026-11-20",
-   "checked_by": "review record portfolio.txt",
-   "recheck_after": "2027-05-19",
    "note": ""
   },
   "B-specialist-environments/B-01-ot-ics.md|draft|Initial Public Draft": {
