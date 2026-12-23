@@ -430,7 +430,17 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertIn(head, page, 'header counts do not match the course')
         self.assertNotIn('LEGACY', page.upper().replace('LEGACY_', ''))
         self.assertEqual(re.findall(r'data-nav="([^"]+)"', page),
-                         ['home', 'portfolio', 'library', 'glossary', 'flashcards', 'progress', 'lab', 'tracks', 'secplus'])
+                         ['home', 'tracks', 'secplus', 'flashcards', 'lab', 'portfolio', 'progress', 'library', 'glossary'])
+        # December 23, 2026: the same nine links, in four groups; each group is a button that controls its own links
+        groups = re.findall(r'<span class="navgroup" role="group" aria-label="([^"]+)"><button type="button" class="navgroup-btn" data-navgroup '
+                            r'aria-expanded="false" aria-controls="([^"]+)">([^<]+)<span class="navchev" aria-hidden="true"></span></button>'
+                            r'<span class="navgroup-name" aria-hidden="true">([^<]+)</span><span class="navgroup-links" id="([^"]+)">(.*?)</span></span>', page)
+        self.assertEqual([(g[0], re.findall(r'data-nav="([^"]+)"', g[5])) for g in groups],
+                         [('Learn', ['home', 'tracks', 'secplus']), ('Practice', ['flashcards', 'lab']),
+                          ('My work', ['portfolio', 'progress']), ('Reference', ['library', 'glossary'])])
+        for g in groups:
+            self.assertEqual((g[0], g[1]), (g[2], g[4]))
+            self.assertEqual(g[2], g[3])
         self.assertNotIn('simulation', page.lower(), 'Simulations tab is dropped (note N4)')
         for name in ('Start_Here.html', 'App', 'My_Work'):   # the launcher checks these names
             self.assertTrue(os.path.exists(os.path.join(L.COURSE, name)), name)

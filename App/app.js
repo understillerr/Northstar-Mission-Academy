@@ -22,11 +22,24 @@
     ['Reference library', 'Reference_Library/']
   ];
   const LEGACY_MARK = String.fromCharCode(0x2014); // legacy capstone briefs still carry em dashes; ported ones do not
-  const NAV = [
-    ['home', 'Roadmap'], ['portfolio', 'Portfolio'], ['library', 'Library'], ['glossary', 'Glossary'],
-    ['flashcards', 'Flashcards'], ['progress', 'Progress & backup'], ['lab', 'PC & lab setup'],
-    ['tracks', 'Role tracks'], ['secplus', 'Security+ map']   // Phase 5
+  // The menu (December 23, 2026): nine page links in four groups; Start_Here.html holds the same groups in the same order.
+  const NAV_GROUPS = [
+    ['Learn', [['home', 'Roadmap'], ['tracks', 'Role tracks'], ['secplus', 'Security+ map']]],
+    ['Practice', [['flashcards', 'Flashcards'], ['lab', 'PC & lab setup']]],
+    ['My work', [['portfolio', 'Portfolio'], ['progress', 'Progress & backup']]],
+    ['Reference', [['library', 'Library'], ['glossary', 'Glossary']]]
   ];
+  const NAV = NAV_GROUPS.reduce(function (a, g) { return a.concat(g[1]); }, []);
+  // One line per part on the Roadmap: what the learner can do after it. Keyed by the part's title in the curriculum map.
+  const PART_GOALS = {
+    'Start here': 'Do the everyday IT support work that security jobs build on.',
+    'Foundations': 'Understand computers, networks, Linux, Windows, scripting and encryption.',
+    'Core security': 'Control who gets in, recognize common attacks and design systems that hold up.',
+    'Defensive operations': 'Spot attacks in logs, investigate them, respond and close the gaps they used.',
+    'Building and testing securely': 'Build and test software safely, run authorized security tests, and protect cloud, containers and data.',
+    'Specialist depth and professional practice': 'Take malware apart safely, do governance and risk work, and finish your portfolio.',
+    'Electives': 'Optional: AI security, specialist environments, and attacks paired with their defenses.'
+  };
 
   // ------------------------------------------------------------------ basics
   function esc(s) {
@@ -76,7 +89,15 @@
       const cap = /^Capstones\/\d+_[^/]+\.html$/.test(k) ? capstoneOf(k, A.docs[k]) : null;
       if (cap) { capstones.push(cap); byWriteup[cap.number] = cap; }
     });
-    return { C: C, A: A, modules: modules, lessons: lessons, byModule: byModule, bySlug: bySlug, docRoutes: docRoutes, terms: terms,
+    // Role tracks as lookups: lessons in track order, which modules they touch, which Missions the track keeps
+    const tracks = {};
+    for (const t of C.tracks || []) {
+      const tr = { id: t.id, title: t.title, minutes: t.minutes, lessons: t.lessons.map(function (s) { return bySlug[s]; }).filter(Boolean), set: {}, modules: {}, kept: {} };
+      tr.lessons.forEach(function (l) { tr.set[l.slug] = true; tr.modules[l.module.number] = true; });
+      t.missions.forEach(function (x) { if (x.keep) tr.kept[x.module] = true; });
+      tracks[t.id] = tr;
+    }
+    return { C: C, A: A, tracks: tracks, modules: modules, lessons: lessons, byModule: byModule, bySlug: bySlug, docRoutes: docRoutes, terms: terms,
       byCheckpoint: byCheckpoint, checkpointAfter: checkpointAfter, capstones: capstones, byWriteup: byWriteup };
   }
 
@@ -162,12 +183,20 @@
   // in the export file and the course-folder save and come back with an import. Only values that differ from the default
   // (dark theme, normal text) are stored: {settings:{theme:'light'|'sepia', text:'small'|'large'|'larger'}}.
   const THEMES = ['dark', 'light', 'sepia'], TEXT_SIZES = ['small', 'normal', 'large', 'larger'];
+  // settings.track (December 23, 2026): the role track the learner follows. 'all' is stored when they go back to the whole
+  // course, so an older backup or the course-folder copy, merged in later, does not bring the track back.
+  const TRACK_RE = /^[a-z0-9-]{1,40}$/;
   function cleanSettings(v) {
     if (!isObj(v)) return null;
     const out = {};
     if (THEMES.indexOf(v.theme) > 0) out.theme = v.theme;
     if (TEXT_SIZES.indexOf(v.text) >= 0 && v.text !== 'normal') out.text = v.text;
+    if (typeof v.track === 'string' && TRACK_RE.test(v.track)) out.track = v.track;
     return Object.keys(out).length ? out : null;
+  }
+  function trackOf(idx, progress) {
+    const id = ((progress && progress.settings) || {}).track;
+    return id && own(idx.tracks || {}, id) ? idx.tracks[id] : null;
   }
   function settingsOf(progress) { const s = (progress && progress.settings) || {}; return { theme: s.theme || 'dark', text: s.text || 'normal' }; }
   function setSetting(progress, key, value) {
@@ -204,7 +233,9 @@
       if (Object.keys(cs).length) out.capstones = cs;
     }
     const pf = cleanPortfolio(raw.portfolio); if (pf) out.portfolio = pf;
-    const st = cleanSettings(raw.settings); if (st) out.settings = st;
+    const st = cleanSettings(raw.settings);
+    if (st && st.track && st.track !== 'all' && !own(idx.tracks || {}, st.track)) delete st.track; // a track this course does not have
+    if (st && Object.keys(st).length) out.settings = st;
     return out;
   }
   function mergeScore(a, b) {
@@ -587,9 +618,36 @@
     const read = mod.lessons.filter(function (l) { return isRead(progress, l.slug); }).length;
     return { read: read, total: total, pct: total ? Math.round(100 * read / total) : 0 };
   }
+  // The first unread lesson: of the track the learner follows, otherwise of the whole course.
   function nextLesson(idx, progress) {
-    for (const l of idx.lessons) if (l.doc && !isRead(progress, l.slug)) return l;
+    const tr = trackOf(idx, progress);
+    for (const l of tr ? tr.lessons : idx.lessons) if (l.doc && !isRead(progress, l.slug)) return l;
     return null;
+  }
+  // A module as this learner has to do it. When the followed track covers the module, only the track's lessons count, and
+  // its Mission counts only when the track keeps it. Complete needs both: the lessons read and the Mission handed in.
+  function moduleState(idx, progress, m) {
+    const tr = trackOf(idx, progress), inTrack = !!tr && !!tr.modules[m.number];
+    const lessons = m.lessons.map(function (l) { return idx.bySlug[l.slug]; }).filter(function (l) { return !inTrack || tr.set[l.slug]; });
+    const read = lessons.filter(function (l) { return isRead(progress, l.slug); }).length, total = lessons.length;
+    const mission = missionStatus(progress, m.number).state, handed = mission === 'handed in';
+    const needed = !!m.mission.doc && (!inTrack || !!tr.kept[m.number]), lessonsDone = total > 0 && read === total;
+    const complete = lessonsDone && (!needed || handed), part = total < m.lessons.length;
+    const pill = complete ? [part ? 'Track part complete' : 'Complete', 'ok'] : lessonsDone ? ['Lessons done, Mission open', 'next']
+      : handed ? ['Mission handed in', 'ok'] : tr && !inTrack ? ['not in your track', 'muted'] : null;
+    return { track: inTrack ? tr : null, outside: !!tr && !inTrack, lessons: lessons, read: read, total: total, pct: total ? Math.round(100 * read / total) : 0,
+      minutes: lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), mission: mission, needed: needed, lessonsDone: lessonsDone, complete: complete, pill: pill };
+  }
+  // The module before (dir -1) or after (dir 1) this one: in the followed track when it covers this module, else in the course.
+  function moduleBeside(idx, progress, n, dir) {
+    const tr = trackOf(idx, progress);
+    const list = tr && tr.modules[n] ? idx.modules.filter(function (m) { return tr.modules[m.number]; }) : idx.modules;
+    return list[list.indexOf(idx.byModule[n]) + dir] || null;
+  }
+  // Flashcards open on the module being studied: the one opened last in this visit, else the one of the next lesson.
+  function defaultDeck(idx, progress, here) {
+    const next = nextLesson(idx, progress), n = here || (next ? next.module.number : 'all');
+    return deckFor(idx, n).length ? n : 'all';
   }
 
   // ------------------------------------------------------------------ section checks, Try it boxes, module tests (S4)
@@ -899,10 +957,10 @@
     return '<div class="bar" role="img" aria-label="' + esc(label || (stats.read + ' of ' + stats.total + ' lessons read')) + '"><span style="width:' + stats.pct + '%"></span></div>';
   }
   function badge(text, cls) { return '<span class="badge ' + (cls || '') + '">' + esc(text) + '</span>'; }
-  function lessonRow(l, progress) {
-    const read = isRead(progress, l.slug);
+  function lessonRow(l, progress, o) { // o: { next: slug of the lesson to read next, track: the track this list is shown for }
+    const read = isRead(progress, l.slug), isNext = !!(o && o.next === l.slug), skip = !!(o && o.track && !o.track.set[l.slug]);
     const title = l.doc ? link('lesson/' + l.slug, esc('Lesson ' + l.number + ': ' + l.title)) : esc('Lesson ' + l.number + ': ' + l.title) + ' ' + badge(l.unreleased ? 'not yet released' : 'not yet written', 'muted');
-    return '<li class="' + (read ? 'read' : '') + '"><span class="tick" aria-hidden="true">' + (read ? '✓' : '') + '</span>' + title +
+    return '<li class="' + (read ? 'read' : '') + '"><span class="tick" aria-hidden="true">' + (read ? '✓' : '') + '</span><span>' + title + (isNext ? ' ' + badge('Next', 'next') : '') + (skip ? ' ' + badge('not in your track', 'muted') : '') + '</span>' +
       '<span class="meta">' + (l.minutes ? l.minutes + ' min' : '') + (read ? ' · read' : '') + '</span></li>';
   }
   function checkpointLabel(c) { return 'Checkpoint ' + c.number + ': Modules ' + c.covers[0] + ' to ' + c.after; }
@@ -913,12 +971,17 @@
     return '<li class="checkpoint-row"><span class="tick" aria-hidden="true">◆</span>' + link('checkpoint/' + c.number, esc(checkpointLabel(c))) +
       '<span class="meta">' + plural(c.questions.length, 'question') + ', practice' + (sc ? ' · best ' + sc.best + '%' : '') + '</span></li>';
   }
-  function missionRow(m) {
-    const t = esc(m.mission.title + ': ' + m.mission.assignment);
-    return '<li class="mission-row"><span class="tick" aria-hidden="true">▶</span>' +
-      (m.mission.doc ? link('mission/' + m.number, t) : t + ' ' + badge('not yet written', 'muted')) +
-      (m.mission.seeded ? '<span class="meta">fresh data each attempt</span>' : '') + '</li>';
+  function missionRow(m, progress, track) { // track: the track this list is shown for; a Mission it leaves out says so
+    const t = esc(m.mission.title + ': ' + m.mission.assignment), st = missionStatus(progress, m.number);
+    const meta = [m.mission.seeded ? 'fresh data each attempt' : '', !m.mission.doc ? '' : st.state === 'handed in' ? 'handed in ' + st.date : st.state].filter(Boolean).join(' · ');
+    return '<li class="mission-row"><span class="tick" aria-hidden="true">' + (st.state === 'handed in' ? '✓' : '▶') + '</span>' +
+      '<span>' + (m.mission.doc ? link('mission/' + m.number, t) : t + ' ' + badge('not yet written', 'muted')) + (track && !track.kept[m.number] ? ' ' + badge('not in your track', 'muted') : '') + '</span>' +
+      (meta ? '<span class="meta">' + meta + '</span>' : '') + '</li>';
   }
+  function trackButton(id, label, cls) {
+    return '<button type="button" class="btn' + (cls ? ' ' + cls : '') + '" data-action="track-set" data-track="' + esc(id) + '">' + esc(label) + '</button>';
+  }
+  function moduleLink(m, before, after, cls) { return link('module/' + m.number, before + esc(m.label + ': ' + m.title) + after, cls); }
 
   // ------------------------------------------------------------------ views
   const views = {};
@@ -926,7 +989,13 @@
   views.home = function (ctx) {
     const idx = ctx.idx, p = ctx.progress;
     const totalRead = idx.lessons.filter(function (l) { return isRead(p, l.slug); }).length;
-    const next = nextLesson(idx, p);
+    const next = nextLesson(idx, p), tr = trackOf(idx, p), states = {}, road = (ctx.ui && ctx.ui.road) || {};
+    idx.modules.forEach(function (m) { states[m.number] = moduleState(idx, p, m); });
+    const trackRead = tr ? tr.lessons.filter(function (l) { return isRead(p, l.slug); }).length : 0;
+    const main = tr ? { read: trackRead, total: tr.lessons.length } : { read: totalRead, total: idx.lessons.length };
+    main.pct = main.total ? Math.round(100 * main.read / main.total) : 0;
+    // what the learner opened or closed on this page during this visit wins over the default (the current part and module open)
+    const isOpen = function (key, def) { return (own(road, key) ? road[key] : def) ? ' open' : ''; };
     const allMin = idx.lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), tracks = idx.C.tracks || [];
     const counts = tracks.map(function (t) { return t.count; });
     // Phase A: the logo is the company the learner protects, not the course's maker (Lesson 1.1: "Northstar Research, the
@@ -935,50 +1004,82 @@
       '<figcaption>Northstar Research: the small lab you help protect throughout this course</figcaption></figure>' +
       '<section class="hero"><div><p class="kicker">Course roadmap</p><h1>Northstar Mission Academy</h1>' +
       '<p class="lead">Parts, then modules, then lessons. Every module ends with its Mission: hands-on work you hand in to your portfolio.</p>' +
-      '<p class="actions">' + (next ? link('lesson/' + next.slug, esc((totalRead ? 'Continue: Lesson ' : 'Start: Lesson ') + next.number + ' ' + next.title), 'btn primary') : '<span class="btn">Every lesson is marked read</span>') +
-      (tracks.length ? link('tracks', 'Pick a track', 'btn') : '') +
+      '<p class="actions">' + (next ? link('lesson/' + next.slug, esc((main.read ? 'Continue: Lesson ' : 'Start: Lesson ') + next.number + ' ' + next.title), 'btn primary') : '<span class="btn">Every lesson' + (tr ? ' in your track' : '') + ' is marked read</span>') +
+      (tr ? link('tracks/' + tr.id, 'Open your track', 'btn') : tracks.length ? link('tracks', 'Pick a track', 'btn') : '') +
       link('lab', 'PC &amp; lab setup', 'btn') + link(docRoute(idx.C.course_map), 'Printable course map', 'btn') + '</p>' +
+      (tr ? '<p class="track-line">You follow the <b>' + esc(tr.title) + '</b> track: ' + tr.lessons.length + ' lessons, about ' + Math.round(tr.minutes / 60) + ' hours. ' + trackButton('all', 'Switch to the whole course') + '</p></div>' :
       '<p class="small size-note">The whole course is long: ' + idx.lessons.length + ' lessons, about ' + Math.round(allMin / 60) + ' hours of lessons before Missions and capstones.' +
-      (tracks.length ? ' A role track is the shorter route: it keeps the ' + Math.min.apply(null, counts) + ' to ' + Math.max.apply(null, counts) + ' lessons one entry-level job leans on.' : '') + '</p></div>' +
-      '<div class="stats"><p><b>' + totalRead + ' / ' + idx.lessons.length + '</b> lessons read</p><p><b>' + idx.modules.length + '</b> modules and electives</p>' +
-      '<p><b>' + idx.modules.filter(function (m) { return m.mission.doc; }).length + '</b> Missions</p>' + bar({ read: totalRead, total: idx.lessons.length, pct: Math.round(100 * totalRead / idx.lessons.length) }, totalRead + ' of ' + idx.lessons.length + ' lessons read') + '</div></section>';
-    for (const part of idx.C.parts) {
-      h += '<section class="part"><h2>' + esc(part.title) + ' <span class="level">' + esc(part.level) + '</span></h2><div class="modules">';
-      for (const pm of part.modules) {
-        const m = idx.byModule[pm.number], st = moduleStats(m, p);
-        h += '<details class="module"' + (next && next.module.number === m.number ? ' open' : '') + '><summary>' +
-          '<span class="mlabel">' + esc(m.label) + '</span><span class="mtitle">' + esc(m.title) + '</span>' +
+      (tracks.length ? ' A role track is the shorter route: it keeps the ' + Math.min.apply(null, counts) + ' to ' + Math.max.apply(null, counts) + ' lessons one entry-level job leans on.' : '') + '</p></div>') +
+      '<div class="stats"><p><b>' + main.read + ' / ' + main.total + '</b> ' + (tr ? 'track lessons read</p><p class="small">' + totalRead + ' / ' + idx.lessons.length + ' in the whole course</p>' : 'lessons read</p>') + '<p><b>' + idx.modules.length + '</b> modules and electives</p>' +
+      '<p><b>' + idx.modules.filter(function (m) { return m.mission.doc; }).length + '</b> Missions</p>' + bar(main, main.read + ' of ' + main.total + (tr ? ' track' : '') + ' lessons read') + '</div></section>';
+    // Parts fold (December 23, 2026): the part being studied is open, the others show their goal, size and progress.
+    const parts = idx.C.parts.map(function (part, i) {
+      const ms = part.modules.map(function (pm) { return idx.byModule[pm.number]; });
+      const mine = ms.filter(function (m) { return !states[m.number].outside; }), use = mine.length ? mine : ms;
+      const sum = function (k) { return use.reduce(function (a, m) { return a + states[m.number][k]; }, 0); };
+      const x = { key: 'part-' + (i + 1), title: part.title, level: part.level, modules: ms, outside: !mine.length, read: sum('read'), total: sum('total'), minutes: sum('minutes'),
+        done: use.filter(function (m) { return states[m.number].complete; }).length, count: use.length, current: next ? next.module.part === part.title : i === 0 };
+      x.pct = x.total ? Math.round(100 * x.read / x.total) : 0;
+      return x;
+    });
+    h += '<nav class="partstrip" aria-label="Progress by part">' + parts.map(function (x) {
+      return '<button type="button" data-action="scroll" data-target="' + x.key + '"' + (x.current ? ' class="current"' : '') + ' title="' + esc(x.title) + '" aria-label="' + esc(x.title + ': ' + x.read + ' of ' + x.total + ' lessons read' + (x.current ? ', current part' : '')) + '">' +
+        '<span class="seg"><span style="width:' + x.pct + '%"></span></span><span class="seg-name">' + esc(x.title) + '</span></button>';
+    }).join('') + '</nav>';
+    for (const x of parts) {
+      h += '<details class="part" id="' + x.key + '" data-road="' + x.key + '"' + isOpen(x.key, x.current) + '><summary><span class="part-text"><h2>' + esc(x.title) + ' <span class="level">' + esc(x.level) + '</span></h2>' +
+        (PART_GOALS[x.title] ? '<span class="part-goal">' + esc(PART_GOALS[x.title]) + '</span>' : '') +
+        '<span class="part-meta">' + plural(x.count, 'module') + ' · ' + plural(x.total, tr && !x.outside ? 'track lesson' : 'lesson') + ' · about ' + plural(Math.round(x.minutes / 60), 'hour') + (x.outside ? ' ' + badge('not in your track', 'muted') : '') + '</span></span>' +
+        '<span class="part-prog"><span class="mcount">' + x.read + ' of ' + x.total + ' read' + (x.done ? ' · ' + x.done + ' of ' + x.count + ' complete' : '') + '</span>' + bar(x) + '</span></summary><div class="modules">';
+      for (const m of x.modules) {
+        const st = states[m.number], o = { next: next && next.slug, track: st.track };
+        h += '<details class="module" data-road="m-' + esc(m.number) + '"' + isOpen('m-' + m.number, !!next && next.module.number === m.number) + '><summary>' +
+          '<span class="mlabel">' + esc(m.label) + '</span><span class="mtitle">' + esc(m.title) + (st.pill ? ' ' + badge(st.pill[0], st.pill[1]) : '') + '</span>' +
           '<span class="mcount">' + st.read + ' of ' + st.total + '</span>' + bar(st) + '</summary>' +
-          '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p); }).join('') + missionRow(m) + checkpointRow(idx, m, p) + '</ol>' +
+          '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, o); }).join('') + missionRow(m, p, st.track) + checkpointRow(idx, m, p) + '</ol>' +
           '<p>' + link('module/' + m.number, 'Open ' + esc(m.label) + ' page') + '</p></details>';
       }
-      h += '</div></section>';
+      h += '</div></details>';
     }
     return h;
   };
 
   views.module = function (ctx, n) {
-    const idx = ctx.idx, m = idx.byModule[n], st = moduleStats(m, ctx.progress);
+    const idx = ctx.idx, p = ctx.progress, m = idx.byModule[n], st = moduleState(idx, p, m);
     const minutes = m.lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0);
-    const tb = moduleBlock(idx, n), tst = tb ? ((ctx.ui && ctx.ui.quiz) || {})[tb.id] : null, tsaved = ((ctx.progress.modules || {})[n] || {}).test || null;
-    const testCard = tb ? '<section class="card check test" id="module-test"><p class="kicker">Module test</p><h2>' + esc(m.label) + ' test</h2>' +
+    const tb = moduleBlock(idx, n), tst = tb ? ((ctx.ui && ctx.ui.quiz) || {})[tb.id] : null, tsaved = ((p.modules || {})[n] || {}).test || null;
+    // Steps in the order to do them (December 23, 2026): lessons, module test, Mission, checkpoint. data-open: starts open.
+    let step = 0;
+    const head = function (title, text, cls) { return '<h2><span class="stepno">' + (++step) + '.</span> ' + esc(title) + ' ' + badge(text, cls) + '</h2>'; };
+    const nextHere = st.lessons.filter(function (l) { return l.doc && !isRead(p, l.slug); })[0], o = { next: nextHere && nextHere.slug, track: st.track };
+    const lessonCard = '<section class="card" id="lessons" data-open>' + head('Lessons', st.read + ' of ' + st.total + (st.track ? ' track lessons' : '') + ' read', st.lessonsDone ? 'ok' : 'muted') +
+      '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, o); }).join('') + '</ol></section>';
+    const testCard = tb ? '<section class="card check test" id="module-test">' + head('Module test', tsaved ? 'best ' + tsaved.best + '%' : 'not taken', tsaved ? 'ok' : 'muted') +
       '<p>' + plural(tb.items.length, 'question') + ' from this module\'s lessons, all auto-graded. Take it before the Mission.</p><p class="small">' + scoreLine(tsaved, 'Module test') + '</p>' +
       quizBlock(tb, tst, idx) + '</section>' : '';
+    const items = m.mission.doc ? handinItems(idx.A.docs[m.mission.doc].text) : [];
+    const missionCard = '<section class="card handin" id="mission" data-open>' + head(m.mission.title, m.mission.doc ? st.mission : 'not yet written', st.mission === 'handed in' ? 'ok' : 'muted') +
+      '<p>' + esc(m.mission.assignment) + (st.track && !st.needed && m.mission.doc ? ' ' + badge('not in your track', 'muted') : '') + '</p>' +
+      (items.length ? '<h3>What you hand in</h3><ol class="handin-list">' + items.map(function (it) { return '<li>' + esc(it.label) + '</li>'; }).join('') + '</ol>' : '') +
+      (m.mission.seeded ? '<p class="small">This Mission ships a data generator: each attempt can use fresh data.</p>' : '') +
+      (m.mission.doc ? '<p class="actions">' + link('mission/' + m.number, 'Open ' + esc(m.mission.title), 'btn primary') + '</p>' : '') + '</section>';
+    const before = moduleBeside(idx, p, n, -1), after = moduleBeside(idx, p, n, 1);
     return crumbs([['Roadmap', 'home'], [m.label, '']]) +
       '<header class="page-head"><p class="kicker">' + esc(m.part) + ' · ' + esc(m.level) + '</p><h1>' + esc(m.label + ': ' + m.title) + '</h1>' +
       (m.number === '0' ? '<p class="skip-note">Already work in IT support? You can skip this module and start at Module 1.</p>' : '') +
-      '<p>' + plural(m.lessons.length, 'lesson') + ', about ' + Math.round(minutes / 60) + ' hours of reading and practice, then ' + esc(m.mission.title) + '.</p>' + bar(st) +
-      '<p class="small">' + st.read + ' of ' + st.total + ' lessons read.</p></header>' +
-      '<section class="card"><h2>Lessons</h2><ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], ctx.progress); }).join('') + '</ol></section>' +
-      testCard + '<section class="card handin"><p class="kicker">Mission</p><h2>' + esc(m.mission.title) + '</h2><p>' + esc(m.mission.assignment) + '</p>' +
-      (m.mission.seeded ? '<p class="small">This Mission ships a data generator: each attempt can use fresh data.</p>' : '') +
-      '<p class="actions">' + (m.mission.doc ? link('mission/' + m.number, 'Open ' + esc(m.mission.title), 'btn primary') : badge('not yet written', 'muted')) + '</p></section>' +
-      checkpointCard(ctx, m) + myWorkCard(ctx, m) + '<p class="small">' + link(docRoute(m.overview), 'Module overview as a document') + ' · ' + link('glossary/' + m.number, 'Key terms for this module') + '</p>';
+      '<p>' + plural(m.lessons.length, 'lesson') + ', about ' + Math.round(minutes / 60) + ' hours of reading and practice, then ' + esc(m.mission.title) + '.' +
+      (st.track && st.total < m.lessons.length ? ' Your ' + esc(st.track.title) + ' track uses ' + st.total + ' of them.' : st.outside ? ' This module is not in your ' + esc(trackOf(idx, p).title) + ' track.' : '') + '</p>' + bar(st) +
+      '<p class="small">' + st.read + ' of ' + st.total + (st.track ? ' track' : '') + ' lessons read.' + (st.pill && !st.outside ? ' ' + badge(st.pill[0], st.pill[1]) : '') + '</p></header>' +
+      lessonCard + testCard + missionCard + checkpointCard(ctx, m, head) + myWorkCard(ctx, m) +
+      '<p class="small">' + link(docRoute(m.overview), 'Module overview as a document') + ' · ' + link('glossary/' + m.number, 'Key terms for this module') + '</p>' +
+      '<nav class="pager" aria-label="Module navigation">' + (before ? moduleLink(before, '← ', '', 'btn') : link('home', '← Roadmap', 'btn')) +
+      (after ? moduleLink(after, 'Next: ', ' →', 'btn') : link('home', 'Roadmap →', 'btn')) + '</nav>';
   };
-  function checkpointCard(ctx, m) {
+  function checkpointCard(ctx, m, head) {
     const c = (ctx.idx.checkpointAfter || {})[m.number];
     if (!c) return '';
-    return '<section class="card check checkpoint" id="checkpoint"><p class="kicker">Checkpoint</p><h2>' + esc(checkpointLabel(c)) + '</h2>' +
+    const sc = checkpointScore(ctx.progress, c.number);
+    return '<section class="card check checkpoint" id="checkpoint" data-open>' + head(checkpointLabel(c), sc ? 'best ' + sc.best + '%' : 'not taken', sc ? 'ok' : 'muted') +
       '<p>' + plural(c.questions.length, 'mixed question') + ' from every module so far, weighted toward the newest ones. Take it after this module\'s Mission. Practice only: it counts toward nothing.</p>' +
       '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number) + '</p>' +
       '<p class="actions">' + link('checkpoint/' + c.number, 'Open checkpoint ' + c.number, 'btn primary') + '</p></section>';
@@ -986,13 +1087,14 @@
 
   views.checkpoint = function (ctx, k) {
     const idx = ctx.idx, c = idx.byCheckpoint[k], b = checkpointBlock(idx, k), st = ((ctx.ui && ctx.ui.quiz) || {})[b.id];
-    const m = idx.byModule[c.after];
+    const m = idx.byModule[c.after], after = moduleBeside(idx, ctx.progress, c.after, 1);
     return crumbs([['Roadmap', 'home'], [m.label, 'module/' + m.number], ['Checkpoint ' + c.number, '']]) +
       '<header class="page-head"><p class="kicker">Checkpoint ' + c.number + '</p><h1>' + esc(checkpointLabel(c)) + '</h1>' +
       '<p>' + plural(c.questions.length, 'question') + ', all new and all auto-graded, drawn from every module from ' + esc(idx.byModule[c.covers[0]].label) + ' to ' + esc(m.label) + ' and weighted toward the newest. Each question names the lesson that teaches it, so a miss tells you what to reread.</p>' +
       '<p class="small">Practice only: the score is kept in your progress apart from module tests and counts toward no module.</p>' +
       '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number) + '</p></header>' +
-      '<section class="card check test">' + quizBlock(b, st, idx) + '</section>';
+      '<section class="card check test">' + quizBlock(b, st, idx) + '</section>' +
+      '<nav class="pager" aria-label="Checkpoint navigation">' + link('module/' + m.number, esc(m.label) + ' page', 'btn') + (after ? moduleLink(after, 'Next: ', ' →', 'btn primary') : link('home', 'Roadmap →', 'btn primary')) + '</nav>';
   };
   function myWorkCard(ctx, m) {
     const body = moduleWork(ctx.idx, ctx.progress, m, true);
@@ -1006,11 +1108,18 @@
     const split = splitSections(fillTables(doc.html, tablesOf(ctx.progress, 'lesson:' + slug), 'lesson:' + slug));
     const checked = /facts checked ([0-9-]+)/.exec(stripTags(split.head));
     const read = isRead(ctx.progress, slug);
-    const prev = l.index > 0 ? idx.bySlug[m.lessons[l.index - 1].slug] : null;
-    const next = l.index + 1 < m.lessons.length ? idx.bySlug[m.lessons[l.index + 1].slug] : null;
+    const tr = trackOf(idx, ctx.progress), mine = !!tr && !!tr.set[slug], at = mine ? tr.lessons.indexOf(l) : -1;
+    // In a followed track the pager stays on the track; a lesson outside it keeps the course order and says so.
+    const inModule = mine ? tr.lessons.filter(function (x) { return x.module === m; }) : m.lessons.map(function (x) { return idx.bySlug[x.slug]; });
+    const pos = inModule.indexOf(l), prev = inModule[pos - 1] || null, next = inModule[pos + 1] || null, later = mine ? tr.lessons[at + 1] : null;
+    const lessonTo = function (x) { return link('lesson/' + x.slug, 'Lesson ' + esc(x.number + ': ' + x.title) + ' →', 'btn primary'); };
     const prevLink = prev && prev.doc ? link('lesson/' + prev.slug, '← Lesson ' + esc(prev.number + ': ' + prev.title), 'btn') : link('module/' + m.number, '← ' + esc(m.label) + ' page', 'btn');
-    const nextLink = next && next.doc ? link('lesson/' + next.slug, 'Lesson ' + esc(next.number + ': ' + next.title) + ' →', 'btn primary')
-      : (m.mission.doc ? link('mission/' + m.number, esc(m.mission.title) + ' →', 'btn primary') : link('module/' + m.number, esc(m.label) + ' page →', 'btn'));
+    const nextLink = next && next.doc ? lessonTo(next)
+      : m.mission.doc && (!mine || tr.kept[m.number]) ? link('mission/' + m.number, esc(m.mission.title) + ' →', 'btn primary')
+      : later && later.doc ? lessonTo(later) : mine ? link('tracks/' + tr.id, 'Your track →', 'btn primary') : link('module/' + m.number, esc(m.label) + ' page →', 'btn');
+    const back = tr && !mine ? nextLesson(idx, ctx.progress) : null;
+    const trackNote = !tr ? '' : '<p class="small track-note">' + (mine ? link('tracks/' + tr.id, esc(tr.title) + ' track') + ': lesson ' + (at + 1) + ' of ' + tr.lessons.length
+      : 'This lesson is not in your ' + esc(tr.title) + ' track.' + (back ? ' Next in your track: ' + link('lesson/' + back.slug, 'Lesson ' + esc(back.number + ': ' + back.title)) : '')) + '</p>';
     const toggle = '<button type="button" class="btn' + (read ? '' : ' primary') + '" data-action="toggle-read" data-slug="' + esc(slug) + '">' + (read ? 'Marked read (undo)' : 'Mark as read') + '</button>';
     const blocks = lessonBlocks(idx, slug), qs = (ctx.ui && ctx.ui.quiz) || {}, saved = (ctx.progress.lessons[slug] || {}).quiz || null;
     const submitted = blocks.filter(function (b) { return qs[b.id] && qs[b.id].done; }).length;
@@ -1037,7 +1146,7 @@
       '<header class="page-head"><p class="kicker">' + esc(m.label + ': ' + m.title) + ' · Lesson ' + (l.index + 1) + ' of ' + m.lessons.length + '</p>' +
       '<h1>' + esc(l.title) + '</h1><p class="meta-line">' + (l.minutes ? 'About ' + l.minutes + ' minutes' : '') +
       (l.status === 'draft' ? ' · ' + badge('draft', 'draft') : '') + (checked ? ' · <span class="nowrap">facts checked ' + esc(checked[1]) + '</span>' : '') + // Phase A: reviewed / published is authoring status, not shown to learners
-      (read ? ' · ' + badge('read', 'ok') : '') + '</p>' + sectionChips(split.sections) + '</header>' +
+      (read ? ' · ' + badge('read', 'ok') : '') + '</p>' + trackNote + sectionChips(split.sections) + '</header>' +
       '<article class="lesson">' + sectionCards(split.sections, l.concepts, idx.terms[slug], { last: split.sections.length - 1, extra: extra }) + '</article>' + quizNote +
       '<section class="mynotes"><h2>My notes</h2><label class="small" for="notes-' + esc(slug) + '">Kept with your progress in this browser (up to ' + MAX_NOTE + ' characters), saved as you type, and included in backups and the course-folder save. Never put passwords or other secrets here.</label>' +
       '<textarea id="notes-' + esc(slug) + '" data-notes="' + esc(slug) + '" maxlength="' + MAX_NOTE + '" rows="5">' + esc(notesOf(ctx.progress, slug)) + '</textarea></section>' +
@@ -1047,7 +1156,8 @@
   views.mission = function (ctx, n) {
     const idx = ctx.idx, m = idx.byModule[n], doc = idx.A.docs[m.mission.doc];
     const split = splitSections(fillTables(doc.html, tablesOf(ctx.progress, 'mission:' + n), 'mission:' + n));
-    const last = m.lessons[m.lessons.length - 1];
+    const st = moduleState(idx, ctx.progress, m), last = st.lessons[st.lessons.length - 1], after = moduleBeside(idx, ctx.progress, n, 1);
+    const cp = trackOf(idx, ctx.progress) ? null : (idx.checkpointAfter || {})[n]; // a checkpoint asks about every module so far, so not in a track
     return crumbs([['Roadmap', 'home'], [m.label, 'module/' + m.number], [m.mission.title, '']]) +
       '<header class="page-head"><p class="kicker">' + esc(m.label + ': ' + m.title) + ' · Mission</p><h1>' + esc(m.mission.title + ': ' + m.mission.assignment.replace(/\.$/, '')) + '</h1>' +
       '<p class="meta-line">Hands-on work, not auto-graded. Your hand-in goes to your portfolio.' + (m.mission.seeded ? ' ' + badge('fresh data each attempt', 'ok') : '') + '</p>' +
@@ -1056,7 +1166,8 @@
         return heading === 'What to hand in' ? { after: handinCard(ctx, m) } : null;
       } }) + '</article>' + attemptsCard(ctx, m) + publishCard(ctx, m) +
       '<nav class="pager" aria-label="Mission navigation">' + (last && last.doc ? link('lesson/' + last.slug, '← Lesson ' + esc(last.number), 'btn') : '') +
-      link('module/' + m.number, esc(m.label) + ' page', 'btn') + link('portfolio', 'Portfolio →', 'btn primary') + '</nav>';
+      link('module/' + m.number, esc(m.label) + ' page', 'btn') + (cp ? link('checkpoint/' + cp.number, 'Checkpoint ' + cp.number, 'btn') : '') +
+      link('portfolio', 'Portfolio' + (after ? '' : ' →'), after ? 'btn' : 'btn primary') + (after ? moduleLink(after, 'Next: ', ' →', 'btn primary') : '') + '</nav>';
   };
 
   function docCrumbTrail(key) {
@@ -1437,19 +1548,20 @@
   }
   views.tracks = function (ctx, id) {
     const idx = ctx.idx, list = idx.C.tracks || [], p = ctx.progress;
-    const t = list.filter(function (x) { return x.id === id; })[0];
+    const t = list.filter(function (x) { return x.id === id; })[0], mine = trackOf(idx, p), next = nextLesson(idx, p);
     if (!t) {
       return '<header class="page-head"><p class="kicker">Role tracks</p><h1>Choose a track</h1>' +
         '<p>A track is a shorter route through the same lessons, chosen for one kind of entry-level job. It keeps the lessons and Missions that job leans on and says plainly what it leaves out. It covers what it lists; it is not a qualification, and the whole course still teaches more.</p>' +
-        '<p class="actions">' + examLinks(idx, null) + '</p></header>' +
+        '<p>Follow a track and Continue, the next buttons and your lesson count stay on it. You can switch to the whole course at any time, and nothing you have done is lost.</p>' +
+        '<p class="actions">' + (mine ? trackButton('all', 'Switch to the whole course') : '') + examLinks(idx, null) + '</p></header>' +
         list.map(function (x) {
           const read = x.lessons.filter(function (s) { return isRead(p, s); }).length;
-          return '<section class="card"><h2>' + link('tracks/' + x.id, esc(x.title)) + '</h2><p>' + esc(x.summary) + '</p>' +
+          return '<section class="card"><h2>' + link('tracks/' + x.id, esc(x.title)) + (mine && mine.id === x.id ? ' ' + badge('you follow this track', 'ok') : '') + '</h2><p>' + esc(x.summary) + '</p>' +
             '<p class="meta-line">' + x.count + ' lessons · about ' + hours(x.minutes) + ' hours · ' +
             plural(x.missions.filter(function (m) { return m.keep; }).length, 'Mission') + ' · NICE work roles: ' +
             x.roles.map(function (r) { return esc(r.name + ' (' + r.id + ')'); }).join(', ') + '</p>' +
             bar({ read: read, total: x.count, pct: Math.round(100 * read / x.count) }, read + ' of ' + x.count + ' track lessons read') +
-            '<p class="actions">' + link('tracks/' + x.id, 'Open this track', 'btn primary') + '</p></section>';
+            '<p class="actions">' + link('tracks/' + x.id, 'Open this track', 'btn primary') + (mine && mine.id === x.id ? '' : trackButton(x.id, 'Follow this track')) + '</p></section>';
         }).join('');
     }
     const inset = {}, kept = {};
@@ -1460,13 +1572,15 @@
       '<header class="page-head"><p class="kicker">Role track</p><h1>' + esc(t.title) + '</h1><p>' + esc(t.summary) + '</p>' +
       '<p class="meta-line">' + t.count + ' lessons · about ' + hours(t.minutes) + ' hours of reading and labs (the lessons\' own estimates added up) · aimed at the NICE work roles ' +
       t.roles.map(function (r) { return esc(r.name + ' (' + r.id + ')'); }).join(' and ') + ', named in Lesson 1.2.</p>' +
-      bar({ read: read, total: t.count, pct: Math.round(100 * read / t.count) }, read + ' of ' + t.count + ' track lessons read') + '</header>';
+      bar({ read: read, total: t.count, pct: Math.round(100 * read / t.count) }, read + ' of ' + t.count + ' track lessons read') +
+      '<p class="actions">' + (mine && mine.id === t.id ? (next ? link('lesson/' + next.slug, esc((read ? 'Continue: Lesson ' : 'Start: Lesson ') + next.number + ' ' + next.title), 'btn primary') : '') + trackButton('all', 'Switch to the whole course') + badge('you follow this track', 'ok')
+        : trackButton(t.id, 'Follow this track', 'primary') + '<span class="small">Continue, the next buttons and your lesson count then stay on this track.</span>') + '</p></header>';
     h += '<section class="card"><h2>Lessons and Missions, in order</h2><p class="small">Every lesson a lesson builds on comes earlier in the track. A Mission is kept only when every lesson it needs is in the track.</p>';
     for (const m of idx.modules) {
       const ls = m.lessons.filter(function (l) { return inset[l.slug]; });
       if (!ls.length) continue;
       h += '<h3>' + link('module/' + m.number, esc(m.label + ': ' + m.title)) + ' <span class="meta">' + ls.length + ' of ' + m.lessons.length + ' lessons</span></h3>' +
-        '<ol class="lessons">' + ls.map(function (l) { return lessonRow(idx.bySlug[l.slug], p); }).join('') + (kept[m.number] ? missionRow(m) : '') + '</ol>';
+        '<ol class="lessons">' + ls.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, mine && mine.id === t.id && next ? { next: next.slug } : null); }).join('') + (kept[m.number] ? missionRow(m, p) : '') + '</ol>';
     }
     h += '</section><section class="card"><h2>Missions</h2><ul class="doclist">' + t.missions.map(function (x) {
       const m = idx.byModule[x.module];
@@ -2196,7 +2310,7 @@
     const src = dataSources();
     if (!src.A || !src.C) { doc.getElementById('content').innerHTML = '<p>The course data did not load. Check that App/academy-data.js and App/course-v3.js are present.</p>'; return; }
     const idx = buildIndex(src.C, src.A);
-    const ui = { fc: { deck: 'all', i: 0, flipped: false, order: null } };
+    const ui = { fc: { deck: 'all', i: 0, flipped: false, order: null, auto: true }, road: {}, here: null }; // road: roadmap parts and modules opened or closed; here: the module last opened
     let progress = emptyProgress();
     try { progress = cleanProgress(JSON.parse(win.localStorage.getItem(PROGRESS_KEY) || 'null'), idx); } catch (e) { progress = emptyProgress(); }
     const content = doc.getElementById('content'), status = doc.getElementById('status');
@@ -2222,11 +2336,14 @@
       card.classList.toggle('folded', !open);
       if (save) { const h = win.location.hash || '#home'; (foldOpen[h] = foldOpen[h] || {})[btn.getAttribute('data-fold')] = open; }
     }
+    // the module test and the checkpoint on a module page are steps of their own, not part of the card above them
+    function ownCard(c) { return c.id === 'module-test' || c.id === 'checkpoint'; }
+    function foldDefault(card, i) { return i === 0 || card.hasAttribute('data-open'); }
     function foldCards(view) {
       if (!FOLD_VIEWS[view] || !content.querySelectorAll) return;
       const hash = win.location.hash || '#home';
       const cards = Array.prototype.filter.call(content.querySelectorAll('section.card'), function (c) {
-        return !c.classList.contains('check') && !c.classList.contains('answers') && !!kid(c, isH2) && !c.closest('.fold-body');
+        return (!c.classList.contains('check') || ownCard(c)) && !c.classList.contains('answers') && !!kid(c, isH2) && !c.closest('.fold-body');
       });
       if (cards.length < 3) return; // short pages stay as they are
       const saved = foldOpen[hash] || {};
@@ -2237,7 +2354,7 @@
         let n = h2.nextSibling;
         while (n) { const nx = n.nextSibling; body.appendChild(n); n = nx; }
         // a concept's Section check card follows it on the page: it opens and closes with its concept
-        while (card.nextElementSibling && card.nextElementSibling.matches('section.card.check')) body.appendChild(card.nextElementSibling);
+        while (card.nextElementSibling && card.nextElementSibling.matches('section.card.check') && !ownCard(card.nextElementSibling)) body.appendChild(card.nextElementSibling);
         card.appendChild(body);
         const key = card.id || ('c' + i);
         const btn = doc.createElement('button');
@@ -2249,7 +2366,7 @@
         const chev = doc.createElement('span'); chev.className = 'chev'; chev.setAttribute('aria-hidden', 'true');
         btn.appendChild(chev); btn.appendChild(title); btn.appendChild(state);
         h2.appendChild(btn); h2.classList.add('fold-head'); card.classList.add('foldable');
-        setFold(card, own(saved, key) ? saved[key] : (view !== 'glossary' && i === 0), false);
+        setFold(card, own(saved, key) ? saved[key] : (view !== 'glossary' && foldDefault(card, i)), false);
       });
       const tools = doc.createElement('div');
       tools.className = 'fold-tools';
@@ -2263,7 +2380,7 @@
       content.querySelectorAll('.foldable').forEach(function (c, i) {
         const key = c.querySelector('.fold-btn').getAttribute('data-fold');
         c.hidden = false;
-        setFold(c, own(saved, key) ? saved[key] : (!c.classList.contains('gl-mod') && i === 0), false);
+        setFold(c, own(saved, key) ? saved[key] : (!c.classList.contains('gl-mod') && foldDefault(c, i)), false);
       });
     }
 
@@ -2293,47 +2410,17 @@
     if (histBack) histBack.addEventListener('click', function () { if (histPos > 0) win.history.back(); });
     if (histFwd) histFwd.addEventListener('click', function () { if (histPos < histEnd) win.history.forward(); });
 
-    // Narrow windows (December 11, 2026, Owner: a second monitor turned vertical cut the menu off). When the page links do
-    // not fit, arrow buttons appear at both ends of the strip, the edge that hides links fades (app.css .more-left and
-    // .more-right), and the mouse wheel over the strip scrolls it sideways. Tab still walks every link and scrolls it into view.
-    const navStrip = doc.querySelector ? doc.querySelector('.mainnav .navlinks') : null;
-    const navBtns = doc.querySelectorAll ? Array.prototype.slice.call(doc.querySelectorAll('[data-navscroll]')) : [];
-    function navEdges() {
-      if (!navStrip || !navStrip.classList) return;
-      let over = navStrip.scrollWidth - navStrip.clientWidth;
-      const shown = navBtns.length && !navBtns[0].hidden;
-      // with the arrows hidden the strip is wider: hide them again once the links would fit without them
-      if (shown && over > 2) { const room = navBtns.reduce(function (s, b) { return s + (b.offsetWidth || 0); }, 0); if (over <= room) { navBtns.forEach(function (b) { b.hidden = true; }); over = navStrip.scrollWidth - navStrip.clientWidth; } }
-      if (over > 2 && !shown) { navBtns.forEach(function (b) { b.hidden = false; }); over = navStrip.scrollWidth - navStrip.clientWidth; }
-      if (over <= 2) navBtns.forEach(function (b) { b.hidden = true; });
-      const atStart = navStrip.scrollLeft <= 2, atEnd = navStrip.scrollLeft >= over - 2;
-      navStrip.classList.toggle('more-left', over > 2 && !atStart);
-      navStrip.classList.toggle('more-right', over > 2 && !atEnd);
-      navBtns.forEach(function (b) { b.disabled = b.getAttribute('data-navscroll') === '-1' ? atStart : atEnd; });
+    // The menu's four groups (December 23, 2026; they replace the strip that scrolled sideways). A group's button shows or
+    // hides its links; one group is open at a time. On phones (app.css, under 600 px) the Menu button shows every group at once.
+    const groupBtns = doc.querySelectorAll ? Array.prototype.slice.call(doc.querySelectorAll('[data-navgroup]')) : [];
+    function setGroup(btn) { // null closes all
+      groupBtns.forEach(function (b) { b.setAttribute('aria-expanded', b === btn ? 'true' : 'false'); b.parentNode.classList.toggle('open', b === btn); });
     }
-    navBtns.forEach(function (b) {
-      b.addEventListener('click', function () {
-        if (!navStrip) return;
-        const by = Number(b.getAttribute('data-navscroll')) * Math.max(80, Math.round(navStrip.clientWidth * 0.7));
-        if (navStrip.scrollBy) navStrip.scrollBy({ left: by, behavior: reducedMotion() ? 'auto' : 'smooth' }); else navStrip.scrollLeft += by;
-      });
+    function openGroup() { return groupBtns.filter(function (b) { return b.getAttribute('aria-expanded') === 'true'; })[0] || null; }
+    groupBtns.forEach(function (b) {
+      b.addEventListener('click', function () { setGroup(openGroup() === b ? null : b); });
+      b.parentNode.addEventListener('focusout', function (e) { if (openGroup() === b && e.relatedTarget && !b.parentNode.contains(e.relatedTarget)) setGroup(null); });
     });
-    if (navStrip && navStrip.addEventListener) {
-      navStrip.addEventListener('scroll', navEdges, { passive: true });
-      // a link reached with Tab can sit half under the faded edge: bring all of it into view
-      navStrip.addEventListener('focusin', function (e) { const t = e.target; if (t && t.scrollIntoView && t.getAttribute && t.getAttribute('data-nav')) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); });
-      navStrip.addEventListener('wheel', function (e) {
-        const over = navStrip.scrollWidth - navStrip.clientWidth;
-        if (over <= 2 || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
-        // at the end the wheel goes on scrolling the page as usual
-        if ((e.deltaY < 0 && navStrip.scrollLeft <= 0) || (e.deltaY > 0 && navStrip.scrollLeft >= over - 1)) return;
-        navStrip.scrollLeft += e.deltaY * (e.deltaMode === 1 ? 40 : 1);
-        e.preventDefault();
-      }, { passive: false });
-      win.addEventListener('resize', navEdges);
-      if (typeof win.ResizeObserver === 'function') { try { new win.ResizeObserver(navEdges).observe(navStrip); } catch (e) { /* resize event still runs */ } }
-      navEdges();
-    }
     win.addEventListener('scroll', function () { scrollAt[histPos] = win.scrollY || 0; }, { passive: true });
     try { if (win.history && 'scrollRestoration' in win.history) win.history.scrollRestoration = 'manual'; } catch (e) { /* not supported */ }
 
@@ -2468,6 +2555,9 @@
     function render(keepScroll) {
       const hash = win.location.hash || '#home';
       const traversal = hash !== lastHash ? histUpdate() : false;
+      const to = parseRoute(idx, hash);
+      if (to.view === 'module' || to.view === 'mission') ui.here = to.arg; else if (to.view === 'lesson') ui.here = idx.bySlug[to.arg].module.number;
+      if (to.view === 'flashcards' && ui.fc.auto) { const dk = defaultDeck(idx, progress, ui.here); if (dk !== ui.fc.deck) ui.fc = { deck: dk, i: 0, flipped: false, order: null, auto: true }; }
       const out = renderRoute(ctx(), hash);
       const keep = keepScroll ? focusKey(doc.activeElement) : null;
       hidePop();
@@ -2481,13 +2571,9 @@
       doc.title = titleFor(idx, out.route) + ' · Northstar Mission Academy';
       const navKey = { module: 'home', lesson: 'home', mission: 'home', checkpoint: 'home' }[out.route.view] || out.route.view;
       doc.querySelectorAll('[data-nav]').forEach(function (a) { a.setAttribute('aria-current', a.getAttribute('data-nav') === navKey ? 'page' : 'false'); });
-      // the menu scrolls sideways on narrow screens: keep the current page's link in view
-      const cur = doc.querySelector ? doc.querySelector('[data-nav][aria-current="page"]') : null, strip = cur && cur.parentNode;
-      if (strip && strip.scrollWidth > strip.clientWidth && cur.offsetLeft !== undefined) {
-        const left = cur.offsetLeft - strip.offsetLeft;
-        if (left < strip.scrollLeft || left + cur.offsetWidth > strip.scrollLeft + strip.clientWidth - 40) strip.scrollLeft = Math.max(0, left - 16);
-      }
-      navEdges();
+      const cur = doc.querySelector ? doc.querySelector('[data-nav][aria-current="page"]') : null;
+      groupBtns.forEach(function (b) { b.parentNode.classList.toggle('current', !!cur && b.parentNode.contains(cur)); });
+      setGroup(null);
       applyDisplay();
       setMenu(false);
       const mc = doc.querySelector ? doc.querySelector('.menucur') : null;
@@ -2609,6 +2695,7 @@
     });
     doc.addEventListener('click', function (e) {
       const t = e.target;
+      if (openGroup() && t.closest && (t.closest('[data-nav]') || !t.closest('.navgroup'))) setGroup(null);
       if (menuBtn && menuBtn.getAttribute('aria-expanded') === 'true' && t.closest && (t.closest('[data-nav]') || !t.closest('.mainnav'))) setMenu(false);
       if (dispPanel && !dispPanel.hidden && t.closest && !t.closest('#display-panel') && !t.closest('[data-display]')) setPanel(false);
     });
@@ -2616,6 +2703,8 @@
     doc.addEventListener('click', function (e) {
       const fb = e.target.closest('.fold-btn');
       if (fb) { setFold(fb.closest('.foldable'), fb.getAttribute('aria-expanded') !== 'true', true); return; }
+      const sum = e.target.closest('details[data-road] > summary');
+      if (sum) ui.road[sum.parentNode.getAttribute('data-road')] = !sum.parentNode.open; // the browser flips it after this click
       const mk = e.target.closest('mark.kt');
       if (mk) { if (pinned === mk) hidePop(); else showPop(mk, true); return; }
       if (pinned && !e.target.closest('.kt-pop')) hidePop();
@@ -2632,6 +2721,10 @@
           const fc = t && t.closest('.foldable');
           if (fc && fc.classList.contains('folded')) setFold(fc, true, true);
           const jl = act.closest('details.jumpto'); if (jl) jl.open = false;
+          if (t && t.tagName === 'DETAILS') { // a part on the Roadmap
+            t.open = true; ui.road[t.getAttribute('data-road')] = true;
+            t.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); t.querySelector('summary').focus({ preventScroll: true }); return;
+          }
           if (t) { t.scrollIntoView({ block: 'start', behavior: reducedMotion() ? 'auto' : 'smooth' }); t.setAttribute('tabindex', '-1'); t.focus({ preventScroll: true }); }
           return;
         }
@@ -2639,6 +2732,12 @@
           const slug = act.getAttribute('data-slug');
           progress = setRead(progress, slug, !isRead(progress, slug));
           if (store()) say(isRead(progress, slug) ? 'Marked read.' : 'Marked unread.');
+          render(true); return;
+        }
+        if (a === 'track-set') {
+          progress = setSetting(progress, 'track', act.getAttribute('data-track')); ui.road = {};
+          const tr = trackOf(idx, progress);
+          if (store()) say(tr ? 'You follow the ' + tr.title + ' track. Continue and the next buttons stay on it.' : 'Back to the whole course. Your progress is unchanged.');
           render(true); return;
         }
         if (a === 'quiz-submit') { submitQuiz(act.getAttribute('data-quiz')); return; }
@@ -2849,6 +2948,8 @@
     doc.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         hidePop();
+        const g = openGroup();
+        if (g) { setGroup(null); g.focus(); }
         if (menuBtn && menuBtn.getAttribute('aria-expanded') === 'true') { setMenu(false); menuBtn.focus(); }
         if (dispPanel && !dispPanel.hidden) { setPanel(false); dispBtn.focus(); }
         return;
@@ -2888,7 +2989,7 @@
     cleanHandin: cleanHandin, mergeHandin: mergeHandin, handinOf: handinOf, setHandin: setHandin, handinItems: handinItems, handinFile: handinFile,
     handinMarkdown: handinMarkdown, handinCard: handinCard, MAX_HANDIN_TEXT: MAX_HANDIN_TEXT,
     MAX_TABLE_TEXT: MAX_TABLE_TEXT, MAX_TABLE_ROWS: MAX_TABLE_ROWS, MAX_TABLE_COLS: MAX_TABLE_COLS, WORK_PAGE: WORK_PAGE,
-    moduleStats: moduleStats, nextLesson: nextLesson, splitSections: splitSections, dropBuildNav: dropBuildNav,
+    moduleStats: moduleStats, nextLesson: nextLesson, trackOf: trackOf, moduleState: moduleState, moduleBeside: moduleBeside, defaultDeck: defaultDeck, PART_GOALS: PART_GOALS, NAV_GROUPS: NAV_GROUPS, splitSections: splitSections, dropBuildNav: dropBuildNav,
     highlightTerms: highlightTerms, termNeedles: termNeedles, searchCourse: searchCourse, deckFor: deckFor,
     normalize: normalize, optionOrder: optionOrder, gradeItem: gradeItem, scoreBlock: scoreBlock, lessonBlocks: lessonBlocks, moduleBlock: moduleBlock, checkpointBlock: checkpointBlock, setCheckpointScore: setCheckpointScore, checkpointScore: checkpointScore, partLabel: partLabel, partKey: partKey,
     submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards,

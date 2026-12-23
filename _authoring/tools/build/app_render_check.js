@@ -163,6 +163,79 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   ok('P5 map summary counts', sh.indexOf('<b>' + S.summary.full + '</b> full') >= 0 && sh.indexOf('<b>' + S.summary.none + '</b> not covered') >= 0);
   ok('P5 map says it is not CompTIA material and names SY0-701', sh.indexOf('not CompTIA material') >= 0 && sh.indexOf('SY0-701') >= 0);
 })();
+// December 23, 2026 (seven UX changes): the followed track, Mission status, module steps, the way on after a Mission,
+// the folding parts with their goals, and the flashcard deck. A release may hold only some modules, so what is expected
+// is worked out from the pages this copy has; on the full course that is every lesson and every Mission.
+(function () {
+  const E = App.emptyProgress(), page = (p, r) => App.renderRoute({ idx, A, progress: p, ui: {}, pc: null, now: 0 }, '#' + r).html;
+  const pager = h => (h.match(/<nav class="pager"[\s\S]*?<\/nav>/) || [''])[0], unesc = s => s.replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+  const readAll = (p, ls) => ls.reduce((a, l) => App.setRead(a, l.slug, true), p);
+  const handIn = (p, n) => App.handInLatest(App.startAttempt(p, n, null, '2026-12-23T10:00:00.000Z'), n);
+  // 1. the track
+  const first = idx.lessons.filter(l => l.doc)[0];
+  for (const t of C.tracks) {
+    const p0 = App.setSetting(E, 'track', t.id), tr = App.trackOf(idx, p0);
+    ok('UX track ' + t.id + ': kept by clean, export, import and other changes', tr && tr.id === t.id && App.cleanProgress(p0, idx).settings.track === t.id &&
+      App.importProgress(App.exportProgress(p0), idx).progress.settings.track === t.id && App.setSetting(App.setRead(p0, s0, true), 'theme', 'light').settings.track === t.id);
+    let p = p0; const walked = [], stray = [], wrongNext = [], here = t.lessons.filter(s => idx.bySlug[s].doc);
+    for (let i = 0; i < t.lessons.length; i++) {
+      if (!idx.bySlug[t.lessons[i]].doc) continue;
+      const n = App.nextLesson(idx, p); walked.push(n && n.slug);
+      const out1 = (pager(page(p, 'lesson/' + t.lessons[i])).match(/href="#[^"]+"[^>]*>/g) || []).map(x => /#([^"]+)/.exec(x)[1]).pop();
+      const cur = idx.bySlug[t.lessons[i]], nx = idx.bySlug[t.lessons[i + 1]];
+      if (/^lesson\//.test(out1) && t.lessons.indexOf(out1.slice(7)) < 0) stray.push(cur.number + ' -> ' + out1);
+      const keeps = t.missions.some(m => m.keep && m.module === cur.module.number) && cur.module.mission.doc;
+      const want = nx && nx.doc && nx.module === cur.module ? 'lesson/' + nx.slug : keeps ? 'mission/' + cur.module.number : nx && nx.doc ? 'lesson/' + nx.slug : 'tracks/' + t.id;
+      if (out1 !== want) wrongNext.push(cur.number + ' -> ' + out1 + ', not ' + want);
+      p = App.setRead(p, t.lessons[i], true);
+    }
+    ok('UX track ' + t.id + ': Continue walks the track in order, then ends', walked.join() === here.join() && App.nextLesson(idx, p) === null);
+    ok('UX track ' + t.id + ': no next button leaves the track' + stray.slice(0, 2).join('; '), !stray.length);
+    ok('UX track ' + t.id + ': every next button is the next step ' + wrongNext.slice(0, 2).join('; '), !wrongNext.length);
+    ok('UX track ' + t.id + ': roadmap counts the track and offers the whole course', page(p, 'home').indexOf('<b>' + here.length + ' / ' + t.count + '</b> track lessons read') >= 0 && /data-track="all"/.test(page(p, 'home')));
+    for (const m of t.missions.filter(x => x.keep)) {
+      const after = App.moduleBeside(idx, p0, m.module, 1);
+      ok('UX track ' + t.id + ': after Mission ' + m.module + ' comes a module of the track', !after || t.lessons.some(s => idx.bySlug[s].module.number === after.number));
+    }
+  }
+  const off = App.setSetting(App.setSetting(E, 'track', 'soc'), 'track', 'all');
+  ok('UX leaving a track: whole course again, and an older copy with the track does not bring it back', App.trackOf(idx, off) === null && App.nextLesson(idx, off).slug === first.slug &&
+    App.trackOf(idx, App.mergeProgress(off, App.setSetting(E, 'track', 'soc'))) === null && App.trackOf(idx, App.mergeProgress(E, App.setSetting(E, 'track', 'soc'))).id === 'soc');
+  ok('UX a track this course does not have is dropped', !App.cleanProgress({ version: 4, lessons: {}, settings: { track: 'nope' } }, idx).settings && !App.cleanSettings({ track: '<b>' }) && App.trackOf(idx, { version: 4, lessons: {}, modules: {}, settings: { track: 'constructor' } }) === null);
+  ok('UX roadmap marks Missions the track leaves out', C.tracks.every(t => { const h = page(App.setSetting(E, 'track', t.id), 'home'); return t.missions.every(x => { const row = (h.match(new RegExp('<li class="mission-row">(?:(?!</li>)[\\s\\S])*#mission/' + x.module + '"[\\s\\S]*?</li>')) || [''])[0]; const inT = App.trackOf(idx, App.setSetting(E, 'track', t.id)).modules[x.module]; return !inT || (row.indexOf('not in your track') >= 0) === !x.keep; }); }));
+  const outsider = idx.lessons.filter(l => l.doc && C.tracks[0].lessons.indexOf(l.slug) < 0)[0];
+  ok('UX a lesson outside the track says so', !outsider || page(App.setSetting(E, 'track', C.tracks[0].id), 'lesson/' + outsider.slug).indexOf('This lesson is not in your') >= 0);
+  // 3. Mission status
+  const m1 = idx.byModule['1'], pillOf = p => (App.moduleState(idx, p, m1).pill || [''])[0], done = readAll(E, m1.lessons);
+  ok('UX module pill: open, handed in, complete only with both', pillOf(E) === '' && pillOf(done) === 'Lessons done, Mission open' && pillOf(handIn(E, '1')) === 'Mission handed in' && pillOf(handIn(done, '1')) === 'Complete' &&
+    pillOf(App.startAttempt(done, '1', null, '2026-12-23T10:00:00.000Z')) === 'Lessons done, Mission open');
+  ok('UX roadmap shows the Mission status', page(handIn(done, '1'), 'home').indexOf('>Complete</span>') >= 0 && /handed in 2026-12-23/.test(page(handIn(E, '1'), 'home')) && page(E, 'home').indexOf('>Complete</span>') < 0);
+  // 2 and 4. module steps and the way on, for every module
+  idx.modules.forEach((m, i) => {
+    const h = page(E, 'module/' + m.number), steps = (h.match(/<span class="stepno">(\d+)\.<\/span>/g) || []).map(x => Number(/(\d+)\./.exec(x)[1]));
+    const cp = !!(idx.checkpointAfter || {})[m.number], want = 2 + (App.moduleBlock(idx, m.number) ? 1 : 0) + (cp ? 1 : 0);
+    ok('UX module ' + m.number + ': steps numbered 1 to ' + want + ', the test closed at first', steps.join() === Array.from({ length: want }, (_, k) => k + 1).join() && /id="module-test">/.test(h) === !!App.moduleBlock(idx, m.number) && /id="lessons" data-open>/.test(h) && /id="mission" data-open>/.test(h) && (!cp || /id="checkpoint" data-open>/.test(h)));
+    if (!m.mission.doc) return; // not in this release
+    if (!m.lessons.every(l => l.doc)) ok('UX module ' + m.number + ': no Next pill on a lesson this release does not have', m.lessons.some(l => l.doc) || !/class="badge next"/.test(h));
+    else ok('UX module ' + m.number + ': one Next pill, on its first lesson', (h.match(/class="badge next"/g) || []).length === 1 && h.indexOf('badge next') > h.indexOf('#lesson/' + m.lessons[0].slug) && h.indexOf('badge next') < h.indexOf('#lesson/' + m.lessons[1].slug));
+    const items = App.handinItems(A.docs[m.mission.doc].text);
+    ok('UX module ' + m.number + ': lists what the Mission asks for', items.length > 0 && items.every(it => h.indexOf('<li>' + App.esc(it.label) + '</li>') >= 0));
+    const nx = idx.modules[i + 1], pv = idx.modules[i - 1], mp = pager(page(E, 'mission/' + m.number)), prim = (mp.match(/<a [^>]*btn primary[^>]*>[^<]*/g) || []);
+    ok('UX module ' + m.number + ': previous and next module buttons', pager(h).indexOf(pv ? '#module/' + pv.number + '"' : '#home"') >= 0 && pager(h).indexOf(nx ? '#module/' + nx.number + '"' : '#home"') >= 0);
+    ok('UX Mission ' + m.number + ': the main button goes to the next module, Portfolio kept', prim.length === 1 && prim[0].indexOf(nx ? '#module/' + nx.number + '"' : '#portfolio"') >= 0 && mp.indexOf('#portfolio"') >= 0 && (!cp || mp.indexOf('#checkpoint/') >= 0));
+  });
+  // 5. parts
+  const h0 = page(E, 'home'), openPart = h => Number((/id="part-(\d+)"[^>]* open>/.exec(h) || [])[1]);
+  const partOf = p => { const n = App.nextLesson(idx, p); return n ? C.parts.findIndex(x => x.title === n.module.part) + 1 : 1; };
+  ok('UX every part has a goal line and folds; the current one is open', C.parts.every(x => App.PART_GOALS[x.title] && unesc(h0).indexOf(App.PART_GOALS[x.title]) >= 0) && Object.keys(App.PART_GOALS).length === C.parts.length &&
+    (h0.match(/<details class="part"/g) || []).length === C.parts.length && (h0.match(/<details class="part"[^>]* open>/g) || []).length === 1 && openPart(h0) === partOf(E) && (h0.match(/data-target="part-\d+"/g) || []).length === C.parts.length);
+  const p2 = readAll(E, C.parts[0].modules.concat(C.parts[1].modules).reduce((a, m) => a.concat(idx.byModule[m.number].lessons), []));
+  ok('UX the open part follows the next lesson', openPart(page(p2, 'home')) === partOf(p2) && (partOf(p2) === 3 || idx.lessons.some(l => !l.doc)));
+  // 6. flashcards
+  ok('UX flashcards: the module opened last, else the next lesson\'s', App.defaultDeck(idx, E, '5') === (App.deckFor(idx, '5').length ? '5' : 'all') && App.defaultDeck(idx, E, null) === first.module.number && App.defaultDeck(idx, readAll(E, idx.lessons), null) === 'all');
+  // 7. menu
+  ok('UX menu groups hold the nine pages once', App.NAV.length === 9 && new Set(App.NAV.map(x => x[0])).size === 9 && App.NAV_GROUPS.map(g => g[0]).join() === 'Learn,Practice,My work,Reference');
+})();
 const sr2 = App.searchCourse(idx, 'phishing', 50);
 ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
 // boot() in a fake page: a bare "#route" link must be routed by the app (with <base href="App/"> the browser would

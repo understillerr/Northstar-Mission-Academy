@@ -12,14 +12,15 @@ Start here is the first module. The app shows it as Start here, but its files st
 Numbering: Module 18 holds Lessons 18.1, 18.2 and so on, and ends with the Module 18 Mission.
 
 THE APP
-Roadmap: the home page. Every part and module with its lessons and Mission, and how many lessons you have read in each module.
-Role tracks: shorter routes through the same lessons, one for each kind of entry-level job.
+Roadmap: the home page. Every part folds, with its goal, hours and progress; the part you are in is open. A module counts as Complete once its lessons are read and its Mission is handed in.
+Role tracks: shorter routes through the same lessons, one for each kind of entry-level job. Follow a track and Continue, the next buttons and your lesson count stay on it.
+Menu: Learn (Roadmap, Role tracks, Security+ map), Practice (Flashcards, PC & lab setup), My work (Portfolio, Progress & backup) and Reference (Library, Glossary).
 Display (top right): dark, light or sepia theme and four text sizes, kept with your progress. On a phone the page links sit behind the Menu button.
 Lesson pages: each section is its own card. Key terms are highlighted where the lesson first uses them (hover for the definition). Common mistakes and Try it are marked. Check your answers stays hidden until you open it. Mark a lesson as read at the bottom.
 Mission pages: the Mission brief, with the hand-in section marked.
 Portfolio: the capstone projects and every module's Mission hand-in.
 Library: the lab toolkit and the reference library.
-Glossary and Flashcards: every key term from every lesson, with the lesson that teaches it.
+Glossary and Flashcards: every key term from every lesson, with the lesson that teaches it. Flashcards open on the module you are studying.
 Search: the box at the top searches lessons, module overviews, Missions, capstones and the glossary.
 Progress & backup: lessons read per module; save to the course folder, export and import a backup file, download the old app's records.
 PC & lab setup: the launcher's read-only PC check and a setup guide for every tool. Green check marks mean detected, red crosses mean not detected. Guest tools and online accounts need manual checks.

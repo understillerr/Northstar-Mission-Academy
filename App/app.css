@@ -378,10 +378,9 @@ dl.glossary dt.lesson-head a:hover, dl.glossary dt.lesson-head a:focus-visible {
 #content[data-started="no"] .bar { visibility: hidden; }
 .skip-note { border-left: 3px solid var(--accent-strong, #4ea1d3); padding: .4em .8em; margin: .4em 0 .8em; color: var(--muted); }
 /* Back / Forward and folding sections (December 11, 2026, Owner: long pages, and a way back after going deep).
-   The menu bar holds the two history buttons at the left; the page links scroll sideways beside them when they do not fit. */
+   The menu bar holds the two history buttons at the left and the four menu groups beside them. */
 .mainnav .inner { overflow: visible; display: flex; flex-wrap: nowrap; align-items: stretch; gap: 0; -webkit-mask-image: none; mask-image: none; }
-.mainnav .navlinks { display: flex; flex: 1 1 auto; min-width: 0; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; gap: .2em; }
-.mainnav .navlinks::-webkit-scrollbar { display: none; }
+.mainnav .navlinks { display: flex; flex: 1 1 auto; min-width: 0; flex-wrap: wrap; gap: .2em; }
 .histnav { display: flex; flex: 0 0 auto; align-items: center; gap: .3em; padding-right: .6em; margin-right: .4em; border-right: 1px solid var(--line); }
 .histnav button { font: inherit; font-size: .88em; padding: .35em .7em; border-radius: 6px; border: 1px solid var(--line); background: var(--card-alt); color: var(--ink); cursor: pointer; white-space: nowrap; min-height: 2.2em; }
 .histnav button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
@@ -389,7 +388,6 @@ dl.glossary dt.lesson-head a:hover, dl.glossary dt.lesson-head a:focus-visible {
 @media (max-width: 1100px) { .mainnav .navlinks { gap: 0; } }
 @media (max-width: 760px) {
   .mainnav .inner { padding: 0 .4em; }
-  .mainnav .navlinks { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); padding-right: 2.5em; }
   .histnav { gap: .25em; padding-right: .4em; margin-right: .2em; }
   .histnav .histword { display: none; }   /* arrows only on a phone; the buttons are still named Back and Forward */
   .histnav button { min-width: 2.75em; min-height: 2.75em; font-size: 1em; padding: .2em .5em; }
@@ -461,27 +459,6 @@ pre.tree { white-space: pre; }
   .flag .act { justify-content: flex-start; }
 }
 @media print { .wu-form, .flags .act { display: none; } .wu-grid { display: block; } }
-/* Narrow windows (December 11, 2026, Owner: on a second monitor turned vertical the menu links ran off the right edge with
-   no sign that more were there). The link strip now shows a thin scroll bar, fades the edge that hides links, and gets
-   arrow buttons at each end while it does not fit. The mouse wheel scrolls it sideways too (app.js). */
-.mainnav .navlinks { scrollbar-width: thin; scrollbar-color: var(--muted) transparent; -webkit-mask-image: none; mask-image: none; padding-right: 0; }
-.mainnav .navlinks::-webkit-scrollbar { display: block; height: 8px; }
-.mainnav .navlinks::-webkit-scrollbar-track { background: transparent; }
-.mainnav .navlinks::-webkit-scrollbar-thumb { background: var(--muted); border-radius: 4px; }
-.mainnav .navlinks::-webkit-scrollbar-thumb:hover { background: var(--ink); }
-.mainnav .navlinks::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-.mainnav .navlinks.more-right { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 2.5em), transparent); }
-.mainnav .navlinks.more-left { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 2.5em), transparent); }
-.mainnav .navlinks.more-left.more-right { -webkit-mask-image: linear-gradient(to right, transparent, #000 2.5em, #000 calc(100% - 2.5em), transparent); mask-image: linear-gradient(to right, transparent, #000 2.5em, #000 calc(100% - 2.5em), transparent); }
-.navscroll { flex: 0 0 auto; align-self: center; font: inherit; font-size: 1.25em; line-height: 1; min-width: 1.9em; min-height: 1.9em; padding: 0 .3em; margin: 0 .15em; border-radius: 6px; border: 1px solid var(--line); background: var(--card-alt); color: var(--ink); cursor: pointer; }
-.navscroll[hidden] { display: none; }
-.navscroll:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
-.navscroll:disabled { opacity: .35; cursor: default; }
-.navscroll:focus-visible { outline: 3px solid #8cc4ea; outline-offset: 1px; }
-@media (max-width: 760px) { .navscroll { min-width: 2.2em; min-height: 2.75em; } }
-@media (max-width: 480px) { .navscroll:not([hidden]) { display: none; } } /* phones: room for the links; swipe, the scroll bar and the fade remain */
-@media (forced-colors: active) { .navscroll { border-color: ButtonText; } .mainnav .navlinks { -webkit-mask-image: none !important; mask-image: none !important; } }
-@media print { .navscroll { display: none !important; } }
 /* Phase A (December 18, 2026, expert review): light and sepia themes, text size, the phone menu, Jump to list, framed
    diagrams, the logo caption and the message moved off the text. app.js sets data-theme and data-text on <html> from
    the learner's saved display settings (the Display button in the top bar). */
@@ -511,7 +488,7 @@ mark.kt { border-bottom-color: var(--mark-line); }
 mark.kt:hover, mark.kt:focus, mark.kt[aria-expanded="true"] { background: var(--mark-hot); box-shadow: 0 0 0 2px var(--mark-line); }
 .kt-pop { border-color: var(--mark-line); }
 .lesson strong { color: var(--strong); }
-:focus-visible, mark.kt:focus-visible, .fold-btn:focus-visible, .navscroll:focus-visible { outline-color: var(--focus); }
+:focus-visible, mark.kt:focus-visible, .fold-btn:focus-visible { outline-color: var(--focus); }
 .k-block { background: var(--bad-soft); }
 .mynotes textarea, .quiz input[type=text], .quiz textarea, .wu-item input[type=text], .wu-item textarea, .filter input, .filter select, .searchbox input { background: var(--field); color: var(--ink); }
 html[data-theme="light"] table.progress tbody tr:hover, html[data-theme="sepia"] table.progress tbody tr:hover { background: rgba(11, 92, 158, .05); }
@@ -559,11 +536,10 @@ figure.home-logo { margin: 0 0 .8em; }
   .menuicon::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid currentColor; transform: translateY(-50%); }
   .menucur { color: var(--muted); font-size: .9em; }
   .menucur:not(:empty)::before { content: "\00b7"; margin-right: .5em; }
-  .mainnav .navlinks { display: none; flex: 1 1 100%; flex-direction: column; overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; border-top: 1px solid var(--line); padding: .2em 0 .4em; }
+  .mainnav .navlinks { display: none; flex: 1 1 100%; flex-direction: column; flex-wrap: nowrap; border-top: 1px solid var(--line); padding: .2em 0 .4em; }
   .mainnav.menu-open .navlinks { display: flex; }
   .mainnav .navlinks a { padding: .7em .6em; border-bottom: 0; border-left: 3px solid transparent; }
   .mainnav .navlinks a[aria-current="page"] { border-left-color: var(--accent); }
-  .navscroll, .navscroll:not([hidden]) { display: none; }
   .histnav { border-right: 0; }
   .topbar .inner { gap: .45em .6em; padding: .5em .8em; }
   .brand { font-size: .9em; }
@@ -584,23 +560,14 @@ figure.home-logo { margin: 0 0 .8em; }
 }
 @media print { .dispbtn, .display-panel, .menubtn, details.jumpto { display: none !important; } .lesson img[src^="data:image/svg"] { box-shadow: none; } }
 @media (forced-colors: active) { .menubtn, .dispbtn, details.jumpto { border-color: ButtonText; } }
-/* Wide windows (December 18, 2026, Owner's screenshot after Release 8: at full screen the menu showed scroll arrows and hid
-   "Security+ map", and the subtitle was cut at "32"). From 1200 px wide the top bar and the menu use up to 1600 px of the
-   window, the menu never scrolls or hides a link (it takes a second row only if the links still do not fit, for example
-   at the Larger text size), and the subtitle wraps instead of being cut (at every width above the phone layout).
-   Narrower windows keep the scrolling strip. */
+/* Wide windows (December 18, 2026): from 1200 px the top bar and the menu use up to 1600 px of the window, and the
+   subtitle wraps instead of being cut (at every width above the phone layout). */
 @media (min-width: 1200px) {
   .topbar .inner, .mainnav .inner { max-width: 1600px; }
-  .mainnav .navlinks { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none !important; mask-image: none !important; }
-  .navscroll, .navscroll:not([hidden]) { display: none; }
 }
 @media (min-width: 761px) { .brand small { white-space: normal; text-wrap: balance; } }
-/* One menu row from 1200 px (December 19, 2026, Owner's screenshot of the third Release 8 build: at about 1300 px with Large
-   text "Role tracks" and "Security+ map" took a second row, and the subtitle took two lines). From 1200 to 1599 px Back and
-   Forward show as arrows (still named Back and Forward), the links sit a little closer, and the search box is narrower so
-   the subtitle keeps one line. Measured in Chromium on the Owner's PC at 1200, 1265, 1300, 1366, 1440 and 1600 px: one
-   row and a one-line subtitle at normal, Large and Larger text, except Larger below about 1300 px (1200 and 1265),
-   where the second row stays as the last resort. If the menu does wrap, Back and Forward stay level with the first row. */
+/* From 1200 to 1599 px (December 19, 2026) Back and Forward show as arrows (still named Back and Forward) and the search
+   box is narrower, so the subtitle keeps one line. */
 @media (min-width: 1200px) and (max-width: 1599px) {
   .histnav .histword { display: none; }
   .histnav button { min-width: 2.6em; }
@@ -610,3 +577,66 @@ figure.home-logo { margin: 0 0 .8em; }
   .topbar input { width: 13em; }
 }
 @media (min-width: 1200px) { .histnav { align-self: flex-start; padding-top: .45em; padding-bottom: .45em; } }
+
+/* December 23, 2026: the menu in four groups, parts that fold on the Roadmap, module steps, the followed track */
+.navgroup { position: relative; display: inline-flex; }
+.navgroup-name { display: none; }
+.navgroup-btn { font: inherit; font-size: .95em; display: inline-flex; align-items: center; gap: .5em; padding: .65em .9em; border: 0; border-bottom: 3px solid transparent; background: none; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.navgroup-btn:hover, .navgroup.open .navgroup-btn { color: var(--accent); }
+.navgroup.current .navgroup-btn { border-bottom-color: var(--accent); color: var(--accent); font-weight: 600; }
+.navgroup-btn:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.navchev { width: .4em; height: .4em; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(45deg); margin-top: -.25em; }
+.navgroup.open .navchev { transform: rotate(-135deg); margin-top: .2em; }
+.navgroup-links { display: none; }
+@media (min-width: 601px) {
+  .navgroup.open .navgroup-links { display: flex; flex-direction: column; position: absolute; left: 0; top: 100%; min-width: 13em; padding: .35em; background: var(--card); border: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); box-shadow: 0 8px 24px rgba(0, 0, 0, .35); }
+  .navgroup:last-child.open .navgroup-links { left: auto; right: 0; }
+  .mainnav .navgroup-links a { padding: .6em .8em; border-bottom: 0; border-left: 3px solid transparent; border-radius: 4px; }
+  .mainnav .navgroup-links a:hover { background: var(--chip); }
+  .mainnav .navgroup-links a[aria-current="page"] { border-left-color: var(--accent); }
+}
+@media (max-width: 600px) {
+  .navgroup, .navgroup-links { display: flex; flex-direction: column; }
+  .navgroup-btn { display: none; }
+  .navgroup-name { display: block; padding: .7em .6em .1em; font-size: .8em; font-weight: 700; color: var(--muted); }
+}
+@media (forced-colors: active) { .navgroup.current .navgroup-btn { border-bottom-color: Highlight; } .navgroup-links { border-color: CanvasText; } }
+
+.badge.next { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.mtitle .badge { margin-left: .4em; font-weight: 600; }
+.track-line { margin: .8em 0 0; }
+.track-line .btn { font-size: .86em; margin-left: .3em; }
+.track-note { margin: .2em 0 .5em; }
+.hero .stats .small { color: var(--muted); }
+
+.partstrip { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .5em; margin: 0 0 1.4em; }
+.partstrip button { font: inherit; text-align: left; padding: .3em 0; border: 0; background: none; color: var(--muted); cursor: pointer; display: flex; flex-direction: column; gap: .35em; }
+.partstrip .seg { display: block; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.partstrip .seg > span { display: block; height: 100%; background: var(--ok); }
+.partstrip .seg-name { font-size: .74em; line-height: 1.3; }
+.partstrip .current { color: var(--accent); font-weight: 700; }
+.partstrip button:hover { color: var(--accent); }
+@media (max-width: 760px) { .partstrip { gap: .25em; } .partstrip .seg-name { display: none; } .partstrip button { padding: .7em 0; } .partstrip .current .seg { outline: 2px solid var(--accent); outline-offset: 2px; } #content[data-started="no"] .partstrip { display: none; } }
+@media (forced-colors: active) { .partstrip .seg { border: 1px solid CanvasText; } .partstrip .seg > span { background: Highlight; forced-color-adjust: none; } }
+
+details.part { margin: 0 0 .9em; border: 1px solid var(--line); border-radius: var(--radius); background: var(--card-alt); scroll-margin-top: 4em; }
+details.part > summary { list-style: none; cursor: pointer; position: relative; display: grid; grid-template-columns: 1fr 13em; gap: 1.2em; align-items: center; padding: .9em 1em .9em 2.4em; }
+details.part > summary::-webkit-details-marker { display: none; }
+details.part > summary::before { content: ""; position: absolute; left: 1em; top: 1.55em; width: .5em; height: .5em; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(-45deg); }
+details.part[open] > summary::before { transform: rotate(45deg); }
+details.part > summary:hover h2 { color: var(--accent); }
+details.part > summary h2 { margin: 0; font-size: 1.2em; }
+details.part > summary .level { font-size: .62em; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-left: .4em; }
+.part-goal, .part-meta { display: block; margin-top: .25em; }
+.part-meta, .part-prog .mcount { color: var(--muted); font-size: .88em; }
+.part-prog .mcount { display: block; margin-bottom: .35em; }
+details.part > .modules { padding: 0 1em 1em; }
+@media (max-width: 760px) { details.part > summary { grid-template-columns: 1fr; gap: .6em; padding-left: 2.2em; } details.part > .modules { padding: 0 .5em .6em; } }
+@media (forced-colors: active) { details.part > summary::before { border-color: CanvasText; } }
+
+.pager > .btn.primary:last-child { margin-left: auto; }
+@media (max-width: 600px) { ol.lessons li.mission-row .meta, ol.lessons li.checkpoint-row .meta { grid-column: 2; } details.part > summary .level { display: block; margin: .2em 0 0; } }
+.stepno { color: var(--accent); }
+.card > h2 .badge { font-size: .6em; margin-left: .5em; }
+.handin-list { margin: .3em 0 1em; padding-left: 1.6em; }
+.handin-list li { margin: .2em 0; }
