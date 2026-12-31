@@ -686,7 +686,8 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
     'ConvertTo-SecureString "Winter2026!" -AsPlainText -Force', 'ConvertTo-SecureString -String \'Winter2026!\' -AsPlainText -Force', '-----BEGIN PGP PRIVATE KEY BLOCK-----', '"db_password": "Winter2026!"', "$password = 'os.getenv'",
     // the second reader's list, December 31, 2026
     'password=your-Summer2026', 'password=Your_Real_Pass_99', 'password=<Winter2026!', 'Password=Winter2026()', 'ConvertTo-SecureString -AsPlainText "Winter2026!" -Force', 'mount --password Winter2026!', 'DB_PASS=Winter2026!',
-    'SECRET_KEY="a1b2c3d4e5"', '**Password:** Winter2026!', 'mysqldump -u root -pHunter22', 'net user /add jlee Winter2026!', 'net user jlee letmein /add'];
+    'SECRET_KEY="a1b2c3d4e5"', '**Password:** Winter2026!', 'mysqldump -u root -pHunter22', 'net user /add jlee Winter2026!', 'net user jlee letmein /add', 'mysqladmin -phunter22 status',
+    'ConvertTo-SecureString -AsPlainText:$true "Winter2026!"', 'ConvertTo-SecureString letmein -AsPlainText -Force', 'SMTP_PASS=hunter22', 'mount --password "Winter2026!"', 'secret = Winter2026()'];
   mustBlock.forEach(t => ok('WU scrub blocks: ' + t, App.scrubText(t).some(x => x.level === 'block')));
   mustBlock.filter(t => !/PRIVATE KEY/.test(t)).forEach(t => ok('WU scrub fix leaves nothing to block: ' + t,
     !App.scrubText(App.scrubText(t).filter(x => x.level === 'block' && x.fix !== null).reduce((a, x) => a.replace(x.match, () => x.fix), t)).some(x => x.level === 'block')));
@@ -695,7 +696,9 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
     'curl -s http://127.0.0.1:8000/login', 'net user jlee', 'net user jlee /delete', 'net user jlee *', 'https://$USER:$TOKEN@git.example.com', 'The Bearer token goes in the header', 'the password is required', 'http://localhost:8080/@me',
     'ConvertTo-SecureString $plain -AsPlainText -Force', 'token: ${{ secrets.GITHUB_TOKEN }}',
     'net user jlee | findstr Password', 'net user jlee > before.txt', 'net user jlee 2>&1', 'I ran net user jlee to check', 'id_token: missing', 'password = your-password-here', 'API_KEY=YOUR_API_KEY', 'password=<your password>',
-    'use --password only in a lab', '**Password:** kept in the vault'].forEach(t => ok('WU scrub stays silent: ' + t, S(t).length === 0));
+    'use --password only in a lab', '**Password:** kept in the vault',
+    'first-pass: quick triage', 'two-pass: slow', 'low_pass = 5000Hz', 'checks_pass: 1200', 'mount --password "$DB_PASS"', 'mount --password="$DB_PASS"', "mount --password '<password>'", 'secret = base64.b64decode(x)', 'token = sha256(data)',
+    'token = sha256("data")', 'password = hash_password2(pw)', '**Password:** SHA-256 hashed', '**Password:** AES-256 encrypted', 'net user jlee\nUser name    jlee', 'I ran net user jlee. The account was active.', 'Use ConvertTo-SecureString with care'].forEach(t => ok('WU scrub stays silent: ' + t, S(t).length === 0));
   ok('WU scrub only looks at a sentence that names a password', S('The password is Winter2026!').join() === 'warn:A sentence that may give a password away');
   ok('WU scrub fixes', App.scrubText('password = Winter2026!')[0].fix === 'password = [REDACTED]' && App.scrubText('C:\\Users\\owner\\x')[0].fix === '%USERPROFILE%');
   const p2 = App.setWriteupField(p, n, 'learned', 'I used password = Winter2026! here'), f2 = App.exportFindings(idx, p2);

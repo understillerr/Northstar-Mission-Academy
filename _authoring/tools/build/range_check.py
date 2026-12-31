@@ -340,6 +340,15 @@ def handin_problems(dest):
         shutil.copyfile(h.filled, os.path.join(h.range, 'report-template.md'))
         h.run('-Report', os.path.join(h.range, 'report-template.md'), '-Marks', '1')
         finished(h, 'the shipped blank report filled in')
+        h = HandIn(dest, top)   # and the page's own block filled in, with the same text handed in
+        page = os.path.join(os.path.dirname(h.range), 'Capstones', '07_Unscripted_Range.md')
+        blank = open(os.path.join(h.range, 'report-template.md')).read().strip()
+        text = open(page).read().replace('\r\n', '\n')
+        want(blank in text, 'the page does not hold the blank report', h)
+        with open(page, 'w') as f:
+            f.write(text.replace(blank, open(h.filled).read().strip()))
+        h.run('-Report', h.filled, '-Marks', '1')
+        finished(h, 'the page itself filled in')
         h = HandIn(dest, top)
         h.fail('judge')
         h.run('-Report', h.filled, '-Marks', '1')
@@ -392,6 +401,16 @@ def handin_problems(dest):
             json.dump(dict(o, returned=True), f)
         h.vm(own)
         want(h.give_in('-Abandon') == 0 and h.vm()['disk'] == 'worked on since' and not h.is_open(), 'Windows ticket: a second return undid newer work', h)
+        # stopped after its own snapshot, before the clean one was restored: the learner works on, nothing may be restored
+        h = WindowsTicket(dest, top)
+        with open(os.path.join(h.fake, 'fail'), 'w') as f:
+            f.write('kill')
+        h.start()
+        want(h.is_open() and h.vm()['disk'] == h.BEFORE['disk'], 'Windows ticket: the stop before the restore', h)
+        h.fail('')
+        h.vm(dict(h.vm(), disk='worked on since', state='running'))
+        want(h.give_in('-Abandon') == 0 and h.vm()['disk'] == 'worked on since' and h.vm()['state'] == 'running' and len(h.vm()['snaps']) == 2 and not h.is_open(),
+             'Windows ticket: work done after an early stop was lost', h)
         # DC01's hour ran out: started again at hand-in. And its return snapshot deleted by hand: never called unchanged
         h = WindowsTicket(dest, top)
         h.start()
@@ -400,7 +419,7 @@ def handin_problems(dest):
         h = WindowsTicket(dest, top)
         h.start()
         h.vm(dict(h.vm(), snaps=h.vm()['snaps'][:2]))
-        want(h.give_in('-Abandon') == 1 and 'is gone' in h.out and 'never changed' not in h.out and h.is_open(), 'Windows ticket: a lost return snapshot not told', h)
+        want(h.give_in('-Abandon') == 1 and 'is gone' in h.out and 'was deleted, so' in h.out and 'never changed' not in h.out and h.is_open(), 'Windows ticket: a lost return snapshot not told', h)
 
     def case_windows_stops():
         # no snapshot: nothing restored. A stop after the restore: put back at once. A VM that is on or saved: refused, untouched

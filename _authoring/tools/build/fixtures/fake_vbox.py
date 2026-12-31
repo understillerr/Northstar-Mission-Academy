@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A stand-in for VBoxManage, for range_check.py only: one made-up VM kept in $NS_FAKE/vm.json (its disk is a string, its
-snapshots a chain). $NS_FAKE/fail names one step that fails: take, restore, delete, list or baseline."""
+snapshots a chain). $NS_FAKE/fail names one step that fails: take, restore, delete, list, baseline, or kill (its caller, before a restore)."""
 import base64
 import json
 import os
@@ -79,6 +79,9 @@ elif a[0] == 'snapshot':
         if not hit or fails(a[2]):
             stop('could not ' + a[2])
         if a[2] == 'restore':
+            if fails('kill'):   # the window is closed just before the restore
+                os.kill(os.getppid(), 9)
+                sys.exit(1)
             if vm['state'] == 'running':
                 stop('running')
             vm['disk'], vm['current'] = hit[0][1], a[3]

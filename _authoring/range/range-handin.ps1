@@ -19,8 +19,8 @@
 # powered off and back on its snapshot) and writes handin.txt as ABANDONED, so the run cannot be handed in later. It reads no
 # pack member, no key file and not history.json. history.json still lists the run (range-start wrote it), so the next run's
 # pick still avoids this scenario, as after any run.
-# December 31, 2026 (audit MF-6, MF-207, MF-208): the blank template comes from Capstones\07_Unscripted_Range.md, else from
-# report-template.md beside this script (a release; build.py writes it from the page). A hand-in that breaks off after the lock goes on
+# December 31, 2026 (audit MF-6, MF-207, MF-208): the blank template comes from Capstones\07_Unscripted_Range.md and
+# from report-template.md beside this script (a release; build.py writes it from the page). A hand-in that breaks off after the lock goes on
 # with the same command: it checks the locked report and bundle, takes no new report and repeats only the steps not done yet
 # (handin-progress.json holds the judge's exit code and the marks given so far). -Abandon also closes a locked run. The Windows
 # ticket's VM goes back through range-vm.ps1. Every stop prints its reason on the screen, not only into the error file.
@@ -159,6 +159,7 @@ function Close-Range([string]$Done) {
     $r = Vm-Return $OpenFile $(if (Test-Path -LiteralPath $bf) { [IO.File]::ReadAllText($bf) } else { '' })
     $td = $r.line; $freed = $r.back; $clean = $r.ok
     $stuck = "$Vm could not be put back. Run the same command again, or restore the snapshot $($open.return_snapshot) in VirtualBox yourself and then delete $OpenFile"
+    if ($td -match ' is gone$') { $stuck = "the snapshot $($open.return_snapshot) was deleted, so $Vm cannot go back to how it was. Restore a snapshot of your own in VirtualBox, then delete $OpenFile" }
   } else {
     $rd = Join-Path $Run 'range-down.txt'
     $have = @(wsl.exe -l -q 2>$null | ForEach-Object { ($_ -replace "`0", '').Trim() }) -contains $Distro
@@ -213,18 +214,20 @@ $Report = (Resolve-Path -LiteralPath $Report).Path
 $tplFile = Join-Path $Here 'report-template.md'   # in a release, written by build.py from the page's own block
 $page = Join-Path $Course 'Capstones\07_Unscripted_Range.md'
 $tpl = @()
-if (Test-Path -LiteralPath $page -PathType Leaf) {   # the page first: a learner may have filled in the blank report itself
+if (Test-Path -LiteralPath $page -PathType Leaf) {
   $inT = $false; $after = $false
   foreach ($l in Get-Content $page) {
     if ($l -match '^## Hand-in template') { $after = $true; continue }
     if ($after -and $l -match '^```') { if ($inT) { break } else { $inT = $true; continue } }
     if ($inT) { $tpl += $l.Trim() } }
 }
-if ($tpl.Count -eq 0 -and (Test-Path -LiteralPath $tplFile -PathType Leaf)) { $tpl = @(Get-Content -LiteralPath $tplFile) }
 $norm = { param($lines) @($lines | ForEach-Object { ($_ -replace '\s+', ' ').Trim() } | Where-Object { $_ }) }
 $tplSet = @(& $norm $tpl)
+$tplSet2 = if (Test-Path -LiteralPath $tplFile -PathType Leaf) { @(& $norm (Get-Content -LiteralPath $tplFile)) } else { $tplSet }
+if ($tplSet.Count -eq 0) { $tplSet = $tplSet2 }
 $mine = @(& $norm (Get-Content -LiteralPath $Report))
-$added = @($mine | Where-Object { $tplSet -notcontains $_ })
+# compared with both blanks, the page's and report-template.md: a learner may have filled in one of the two itself
+$added = @($mine | Where-Object { $tplSet -notcontains $_ -or $tplSet2 -notcontains $_ })
 Log "report ${Report}: $($mine.Count) non-empty lines, $($added.Count) not in the blank template ($($tplSet.Count) template lines read)"
 if ($tplSet.Count -eq 0) { throw "could not read the blank template (looked for $tplFile and $page)" }
 if ($added.Count -eq 0) { throw 'the report adds nothing to the blank template: fill it in first, and save it' }
