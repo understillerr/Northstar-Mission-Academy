@@ -271,7 +271,9 @@
   // of the app, the base goes with it. A base that outlived its record would read as "everything was deleted".
   const SAVE_ID_RE = /^[a-z0-9-]{3,40}$/;
   function isSaveId(v) { return typeof v === 'string' && SAVE_ID_RE.test(v); }
-  function newSaveId() { return Date.now().toString(36) + '-' + Math.floor(Math.random() * 2821109907456).toString(36); }
+  // An id ends with the hash of the record it stands for, so a file that was edited by hand under its old id is noticed.
+  function idMark(p) { return '-' + hashOf(withoutBase(p)).replace(/\./g, '-'); }
+  function newSaveId(p) { return Date.now().toString(36) + '-' + Math.floor(Math.random() * 2821109907456).toString(36) + idMark(p); }
   function canon(v) { // JSON with sorted keys, so two records compare whatever order their keys have
     return JSON.stringify(v, function (k, x) { return isObj(x) ? Object.keys(x).sort().reduce(function (o, n) { o[n] = x[n]; return o; }, {}) : x; });
   }
@@ -287,7 +289,9 @@
     if (!isObj(v) || !isSaveId(v.id) || !isObj(v.f)) return null;
     const f = {};
     for (const k of Object.keys(v.f)) { if (typeof v.f[k] !== 'string') return null; f[k] = v.f[k]; }
-    return { id: v.id, f: f };
+    const out = { id: v.id, f: f };
+    if (typeof v.t === 'string') out.t = v.t; // see saveProgressToFolder
+    return out;
   }
   function cleanKept(v) {
     if (!isObj(v)) return null;
@@ -345,15 +349,15 @@
   // a: this browser. b: the other copy. baseF: the hashes of the state both come from, or null when that is not proved.
   // stay: a text emptied in a stays empty even if b changed it (work done while a save runs); b's text is then kept.
   // Returns the merged record and the places a message has to name: differ (other text kept), longer (b's longer text
-  // taken), filled (empty here, filled without proof), back (emptied here, but changed in b, so b's text is there again).
+  // taken), full (empty here, but the page has no room for b's text, so it is kept), filled (empty here, filled without proof), back (emptied here, but changed in b, so b's text is there again).
   function mergeCopies(a, b, baseF, stay) {
     const fa = fieldsOf(a), fb = fieldsOf(b), value = {}, fromB = [], out = emptyProgress();
-    const news = { differ: [], longer: [], filled: [], back: [], reads: 0 }, today = new Date().toISOString().slice(0, 10);
+    const news = { differ: [], full: [], longer: [], filled: [], back: [], reads: 0 }, today = new Date().toISOString().slice(0, 10);
     const keptText = function (k) { return ((a.kept || {})[k] || (b.kept || {})[k]); };
     const extra = {};
-    const keep = function (place, v) {
+    const keep = function (place, v, list) {
       const text = typeof v === 'string' ? v : tableText(v.h, v.r), k = hashOf([place, text]);
-      news.differ.push(place);
+      news[list || 'differ'].push(place);
       if (text && value['kept|' + k] === undefined) extra[k] = { place: place, text: text, date: today };
     };
     const later = []; // kept only after the loop, so a copy that is already listed is not listed twice
@@ -388,11 +392,11 @@
     fromB.filter(function (x) { return x[0].indexOf('kept|') && value[x[0]] !== undefined; }).map(function (x) { return [x[0], x[1], group(x[0]) ? grows(x[0]) : 0]; })
       .sort(function (x, y) { return x[2] - y[2]; }).forEach(function (x) {
         const k = x[0], g = group(k);
-        if (g && (used[g] || 0) + x[2] > LIMIT[g.split('|')[2]]) { value[k] = fa[k]; later.push([k, fb[k]]); return; }
+        if (g && (used[g] || 0) + x[2] > LIMIT[g.split('|')[2]]) { value[k] = fa[k]; later.push([k, fb[k], fa[k] === undefined ? 'full' : 'differ']); return; }
         if (g) used[g] = (used[g] || 0) + x[2];
         if (x[1]) news[x[1]].push(k);
       });
-    later.sort(function (x, y) { return x[0] < y[0] ? -1 : 1; }).forEach(function (x) { keep(x[0], x[1]); });
+    later.sort(function (x, y) { return x[0] < y[0] ? -1 : 1; }).forEach(function (x) { keep(x[0], x[1], x[2]); });
     Object.keys(value).forEach(function (k) { if (value[k] !== undefined) putField(out, k, k.indexOf('kept|') ? value[k] : keptText(value[k])); });
     Object.keys(extra).forEach(function (k) { putField(out, 'kept|' + k, extra[k]); });
     const both = function (g) { return Object.keys(Object.assign({}, a[g] || {}, b[g] || {})); };
@@ -427,6 +431,7 @@
   function mergeNews(idx, r) { // the sentences a save or an import adds to its message; '' when there is nothing to say
     const names = function (list) { return list.slice(0, 3).map(function (k) { return placeOf(idx, k).text; }).join('; ') + (list.length > 3 ? ' and ' + (list.length - 3) + ' more' : '') + '.'; };
     return (r.differ.length ? ' Yours stayed in place and the other text is listed on Progress & backup: ' + names(r.differ) : '') +
+      ((r.full || []).length ? ' No room there for the other copy\'s text, so it is listed on Progress & backup: ' + names(r.full) : '') +
       (r.back.length ? ' Emptied here but changed in the other copy, so its text is back: ' + names(r.back) : '') +
       (r.longer.length ? ' Longer text taken from the other copy: ' + names(r.longer) : '') +
       (r.filled.length ? ' ' + plural(r.filled.length, 'empty place') + ' filled from the other copy: ' + names(r.filled) : '') +
@@ -436,11 +441,11 @@
   // meanwhile here or in another window. r: what saveProgressToFolder returned. cleared: Clear was pressed meanwhile.
   // later: the live record holds changes that are not in the folder yet.
   function afterSave(start, live, r, cleared) {
-    if (cleared) return { progress: withoutBase(live), later: canon(withoutBase(live)) !== canon(emptyProgress()), differ: [] };
+    if (cleared) return { progress: withoutBase(live), later: canon(withoutBase(live)) !== canon(emptyProgress()), differ: [], full: [] };
     // A base that vanished meanwhile means an older copy of the app wrote the record: what it lacks is not a deletion.
     const m = mergeCopies(live, r.progress, start.base && !live.base ? null : hashesOf(start), true);
     const p = Object.assign({}, m.progress, { base: r.progress.base });
-    return { progress: topOrder(p), later: canon(withoutBase(p)) !== canon(withoutBase(r.progress)), differ: m.differ };
+    return { progress: topOrder(p), later: canon(withoutBase(p)) !== canon(withoutBase(r.progress)), differ: m.differ, full: m.full };
   }
   function dropKept(progress, k) {
     const out = copyProgress(progress), kt = Object.assign({}, out.kept || {});
@@ -742,45 +747,54 @@
   // returned as problem: the folder has the record by then, so the browser must remember that common state.
   async function saveProgressToFolder(work, progress, idx, locks) {
     const cur = await readText(work, 'progress.json'), had = !!cur && cur.text.trim() !== ''; // an interrupted first save leaves an empty file
-    let r = { progress: withoutBase(progress), differ: [], longer: [], filled: [], back: [], reads: 0 }, before = null;
-    let saves = progress.base ? [progress.base.id] : [], same = false;
+    let r = { progress: withoutBase(progress), differ: [], full: [], longer: [], filled: [], back: [], reads: 0 }, before = null;
+    let saves = progress.base ? [progress.base.id] : [], same = false, seen, prev = null;
     if (had) {
       const f = importProgress(cur.text, idx);
       if (f.error) throw Error('My_Work\\progress.json is not a progress file from this app (' + f.error + ') Move or rename it, then save again.');
       before = f.progress;
-      const common = progress.base && f.whole && f.saves.indexOf(progress.base.id) >= 0;
+      // A file with parts this copy cannot read counts too when it is, letter for letter, the file the base was taken from.
+      seen = f.whole ? undefined : hashOf(cur.text);
+      const common = progress.base && f.saves.indexOf(progress.base.id) >= 0 && progress.base.t === seen;
       r = mergeCopies(progress, before, common ? progress.base.f : null);
       r.progress = withoutBase(r.progress);
-      same = f.saves.length > 0 && canon(r.progress) === canon(before);
+      same = f.saves.length > 0 && canon(r.progress) === canon(before) && (!f.whole || f.saves[f.saves.length - 1].endsWith(idMark(before)));
+      prev = await readText(work, PREVIOUS_FILE).catch(function (e) { if (same) return null; throw e; });
       // Parts of the file that this copy could not read are gone from the next file. No browser may take that for a
       // deletion, so the new file then does not claim to have grown from the older saves.
-      saves = f.whole ? f.saves.concat(saves.filter(function (x) { return f.saves.indexOf(x) < 0; })) : same ? f.saves : [];
+      // A file that is left as it is keeps its own ids: with this browser's id added, the base below would pair the newest
+      // id of another folder with the state of this one, and the next save there would take the difference for deletions.
+      saves = same ? f.saves : f.whole ? f.saves.concat(saves.filter(function (x) { return f.saves.indexOf(x) < 0; })) : [];
     }
     if (!same) {
-      saves = saves.concat([newSaveId()]).slice(-MAX_SAVES);
+      seen = undefined;
+      saves = saves.concat([newSaveId(r.progress)]).slice(-MAX_SAVES);
       const text = exportProgress(Object.assign({}, r.progress, { saves: saves })), size = utf8Length(text);
       if (size > MAX_PROGRESS_BYTES) throw Error('your progress' + (had ? ' and the copy in the folder together are ' : ' is ') + size + ' bytes, over the limit of ' + MAX_PROGRESS_BYTES + '. Nothing was written. Export a backup file, then shorten long texts or remove texts listed on this page.');
       if (had) {
-        const prev = await readText(work, PREVIOUS_FILE);
         if (!prev || prev.text !== cur.text) await safeWrite(work, PREVIOUS_FILE, cur.text, prev ? prev.text : null, locks);
       }
       await safeWrite(work, 'progress.json', text, cur ? cur.text : null, locks);
     }
-    const saved = topOrder(Object.assign({}, r.progress, { base: { id: saves[saves.length - 1], f: hashesOf(r.progress) } }));
+    const saved = topOrder(Object.assign({}, r.progress, { base: Object.assign({ id: saves[saves.length - 1], f: hashesOf(r.progress) }, seen ? { t: seen } : {}) }));
     let pages = 0, handins = 0, problem = '';
+    // What the pages in the folders may still show: the state before this save, and the one before that when its pages failed.
+    const olds = before ? [before] : [];
+    const older = prev && importProgress(prev.text, idx);
+    if (older && !older.error) olds.push(older.progress);
     const writePage = async function (dir, name, text, was, empty) {
-      if (!text && !was) return 0;
+      if (!text && !was.some(Boolean)) return 0;
       const old = await readText(dir, name);
       if (text) { if (!old || old.text !== text) await safeWrite(dir, name, text, old ? old.text : null, locks); return 1; }
       // Everything in it was emptied: the page must not go on showing the old text. Only a file exactly as the app wrote it is replaced.
-      if (old && old.text === was) await safeWrite(dir, name, empty(), old.text, locks);
+      if (old && was.indexOf(old.text) >= 0) await safeWrite(dir, name, empty(), old.text, locks);
       return 0;
     };
     try {
       for (const m of idx.modules) {
         const dir = await work.getDirectoryHandle(handInFolder(m), { create: true });
-        pages += await writePage(dir, WORK_PAGE, moduleWorkPage(idx, saved, m), before && moduleWorkPage(idx, before, m), function () { return moduleWorkPage(idx, saved, m, true); });
-        handins += await writePage(dir, handinFile(m), handinMarkdown(idx, saved, m), before && handinMarkdown(idx, before, m), function () { return handinMarkdown(idx, saved, m, true); });
+        pages += await writePage(dir, WORK_PAGE, moduleWorkPage(idx, saved, m), olds.map(function (p) { return moduleWorkPage(idx, p, m); }), function () { return moduleWorkPage(idx, saved, m, true); });
+        handins += await writePage(dir, handinFile(m), handinMarkdown(idx, saved, m), olds.map(function (p) { return handinMarkdown(idx, p, m); }), function () { return handinMarkdown(idx, saved, m, true); });
       }
     } catch (e) { problem = String((e && e.message) || e); }
     return Object.assign({}, r, { progress: saved, folders: idx.modules.length, unchanged: same, pages: pages, handins: handins, problem: problem });
@@ -1595,7 +1609,7 @@
     const idx = ctx.idx, p = ctx.progress;
     const totalRead = idx.lessons.filter(function (l) { return isRead(p, l.slug); }).length;
     let h = '<header class="page-head"><p class="kicker">Progress &amp; backup</p><h1>' + totalRead + ' of ' + idx.lessons.length + ' lessons read</h1>' +
-      '<p>Lessons read, your notes and your Mission attempts are kept in this browser. The launcher and a double-click on Start_Here.html share them only when both open the same browser (Edge or Chrome as your default browser); otherwise open the course one way, or move progress with Export and Import, which merges. Export a backup file now and then. <b>Save to course folder</b> also writes them to <code>My_Work\\progress.json</code> and makes the ' + idx.modules.length + ' hand-in folders; if that file already exists, the two copies are merged first. Where they hold different text, yours stays in place and the other is listed on this page. The file that was replaced stays beside it as <code>progress.previous.json</code>, until the next save that changes something.</p>' +
+      '<p>Lessons read, your notes and your Mission attempts are kept in this browser. The launcher and a double-click on Start_Here.html share them only when both open the same browser (Edge or Chrome as your default browser); otherwise open the course one way, or move progress with Export and Import, which merges. Export a backup file now and then. <b>Save to course folder</b> also writes them to <code>My_Work\\progress.json</code> and makes the ' + idx.modules.length + ' hand-in folders; if that file already exists, the two copies are merged first. Text that was changed or deleted only in the file since your last save replaces yours, and so does a longer text that contains all of yours. Otherwise yours stays in place and the other text is listed on this page. The file that was replaced stays beside it as <code>progress.previous.json</code>, until the next save that changes something.</p>' +
       '<p class="small">' + plural(Object.keys(p.lessons).filter(function (s) { return p.lessons[s].notes; }).length, 'lesson') + ' with notes; ' +
       plural(idx.modules.filter(function (m) { return attemptsOf(p, m.number).length; }).length, 'Mission') + ' started; ' +
       idx.modules.filter(function (m) { return missionStatus(p, m.number).state === 'handed in'; }).length + ' handed in.</p>' +
@@ -2669,7 +2683,8 @@
       let next = null;
       try { next = cleanProgress(JSON.parse(raw || 'null'), idx); } catch (e) { return false; }
       // An older copy of the app clears by storing an empty record without the common state.
-      if (saving && (raw === null || (progress.base && !next.base && canon(next) === canon(emptyProgress())))) saving.cleared = true;
+      const none = canon(emptyProgress());
+      if (saving && (raw === null || (!next.base && canon(next) === none && canon(withoutBase(saving.start)) !== none))) saving.cleared = true;
       seenRaw = raw; adopt(next);
       return true;
     }
@@ -3012,6 +3027,7 @@
             .then(function (r) {
               const raw = rawStored();
               if (raw !== seenRaw) readStored(raw); // another window stored something and its message has not arrived yet
+              const not = function (list, those) { return list.filter(function (k) { return those.indexOf(k) < 0; }); };
               const end = afterSave(job.start, progress, r, job.cleared);
               saving = null; act.disabled = false;
               adopt(end.progress);
@@ -3021,7 +3037,8 @@
                 (stored ? '' : ' This browser refused to keep the result: the folder has your work, this browser does not have all of it.') +
                 (job.cleared ? ' You cleared the progress in this browser meanwhile, so it stays cleared here; the folder copy still has it.' : '') +
                 (end.later ? ' What you changed while it was saving is not in the folder yet: save again.' : '') +
-                mergeNews(idx, Object.assign({}, r, { differ: r.differ.concat(end.differ.filter(function (k) { return r.differ.indexOf(k) < 0; })) })) +
+                mergeNews(idx, Object.assign({}, r, { differ: r.differ.concat(not(end.differ, r.differ)), full: r.full.concat(not(end.full, r.full)),
+                  longer: not(r.longer, end.full), filled: not(r.filled, end.full), back: not(r.back, end.full) })) +
                 (r.pages ? ' Your tables and notes: ' + WORK_PAGE + ' in ' + plural(r.pages, 'module folder') + '.' : '') +
                 (r.handins ? ' Mission hand-ins written: ' + r.handins + '.' : ''));
             })
@@ -3232,6 +3249,7 @@
       // What is stored now counts, not the message: when this window stored something newer meanwhile, the message is old.
       const raw = rawStored();
       if (raw === seenRaw) return;
+      if (saving && e.newValue === null) saving.cleared = true; // cleared there, and something new was typed there since
       if (readStored(raw)) say('Progress updated from another window of the course.');
     });
     render();
