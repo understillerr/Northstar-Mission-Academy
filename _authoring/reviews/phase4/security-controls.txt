@@ -37,8 +37,8 @@ EDITORIAL REVIEW WAVE 3 FIXES 2026-12-21: accuracy, consistency and clarity fixe
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes from the editorial review; captured results unchanged.
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
-CHANGED AFTER SIGN-OFF 2026-12-31 (audit MF-37): quiz: the right answer is B and F, because both options are true; explanation follows. WAITING FOR SIGN-OFF.
+CHANGED AFTER SIGN-OFF 2026-12-31 (audit MF-37): quiz: the right answer is B and F, because both options are true; explanation follows. Owner's yes for Modules 0, 1, 11, 14, 16, 25 and B, Capstones 4 and 7, the app and the setup pages (decision card in the small truths thread), 2026-12-31; status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 (Modules 1 and 2, 13 lessons) to Desktop\Northstar-release-1 on November 20, 2026; status published after Owner's OK in the P5 chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-22
+OWNER: yes 2026-12-31
