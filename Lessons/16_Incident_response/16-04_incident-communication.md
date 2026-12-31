@@ -37,7 +37,7 @@ This lesson builds on these:
 
 ### The problem
 
-Northstar's incident is four hours old. The incident commander, Pat Walsh (`pwalsh`), has a technical team working on containment, a research director asking whether participant data is involved, staff wondering why their colleagues' accounts were reset, and the next shift taking over at 14:00. Everyone needs information, nobody has time to ask for it twice, and the facts change every hour.
+It's 13:30 UTC on November 4. Northstar found its incident 80 minutes ago, and the attacker has been inside for more than a day. The incident commander, Pat Walsh (`pwalsh`), has a technical team working on containment, a research director asking whether participant data is involved, staff wondering why the portal won't export, and the next shift taking over at 14:00. Everyone needs information, nobody has time to ask for it twice, and the facts change every hour.
 
 ### The situation report
 
@@ -50,7 +50,7 @@ The core document of an incident is the **situation report** (often called a sit
 
 ### Out-of-band communication
 
-Where the response team talks matters too. Northstar's attacker knows two staff passwords. With them, they may be able to read those people's email and chat. If the team discusses its containment plan in a chat channel the attacker can read, it has tipped them off without taking a single action.
+Where the response team talks matters too. Northstar's attacker has signed in as four people, Dana among them, who normally speaks for the team. With those passwords, they may be able to read those people's email and chat. If the team discusses its containment plan in a chat channel the attacker can read, it has tipped them off without taking a single action.
 
 **Out-of-band communication** means coordinating an incident over channels that are separate from the systems that may be compromised, so the attacker can't read or interfere with the response. In practice that means a phone bridge, a separate messaging service, or accounts that aren't tied to the organization's normal sign-in. It's the same principle as the out-of-band verification in [Social engineering and phishing](../12_Threats_attacks_and_threat_modeling/12-01_phishing.md) (Lesson 12.1), applied to the whole response. The incident response plan from [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) should set those channels up in advance, because setting up a new channel in the middle of an incident is slow and easy to get wrong. Joint guidance from CISA and its partners in Australia, Canada, New Zealand and the UK lists communicating over the same network the response is being conducted on as a common incident-handling mistake, and says to ensure all communications are held out-of-band.
 
@@ -68,20 +68,29 @@ cat > incident.json <<'EOF'
 {"incident": "NS-2026-014", "as_of": "13:30 UTC", "severity": "SEV1", "commander": "pwalsh",
  "facts": [
   {"kind": "observed", "text": "A fake page imitating the research portal's sign-in screen was used to collect staff passwords", "for": ["staff"]},
-  {"kind": "observed", "text": "Two staff accounts (mpatel, tgray) signed in from 203.0.113.77 after visiting a lookalike portal page", "for": ["tech", "leadership"]},
-  {"kind": "observed", "text": "48,211 rows of arctic-seq and 9,930 rows of lims-samples were exported from the research portal", "for": ["tech", "leadership"]},
-  {"kind": "observed", "text": "A scheduled task was created on portal01 at 09:31", "for": ["tech"]},
-  {"kind": "inferred", "conf": "medium", "text": "Both passwords were captured by the lookalike page", "for": ["tech", "leadership"]},
+  {"kind": "observed", "text": "Two staff accounts (mpatel, tgray) signed in from 203.0.113.77 on November 3, after visiting a lookalike portal page", "for": ["tech", "leadership"]},
+  {"kind": "observed", "text": "A third account (bcole) signed in from the same address today at 12:31, after our alert; our logs show no visit to the page", "for": ["tech", "leadership"]},
+  {"kind": "observed", "text": "A fourth account (dana) was used from the same address and is already disabled", "for": ["tech", "leadership"]},
+  {"kind": "observed", "text": "48,211 rows of arctic-seq and 9,930 rows of lims-samples were exported from the research portal on November 3", "for": ["tech", "leadership"]},
+  {"kind": "observed", "text": "The attacker has had administrator rights on the portal server since November 3", "for": ["tech", "leadership"]},
+  {"kind": "observed", "text": "Scheduled task PortalSync was created on portal01 on November 3 at 11:38:53", "for": ["tech"]},
+  {"kind": "observed", "text": "portal01 also holds an added administrator account (svc-backup2) and a web shell (/portal/img/thumb.aspx)", "for": ["tech"]},
+  {"kind": "observed", "text": "ws21 connects to 203.0.113.77 every five minutes", "for": ["tech"]},
+  {"kind": "observed", "text": "Exports from the research portal are switched off for now", "for": ["tech", "leadership", "staff"]},
+  {"kind": "inferred", "conf": "medium", "text": "The passwords of mpatel and tgray were captured by the lookalike page", "for": ["tech", "leadership"]},
   {"kind": "inferred", "conf": "low", "text": "lims-samples may include participant contact details", "for": ["tech", "leadership"]},
   {"kind": "unknown", "text": "Whether other staff received the phishing link", "topics": ["staff", "other"], "for": ["tech", "leadership", "staff"]},
-  {"kind": "unknown", "text": "Where the exported data went, and exactly what it contains", "topics": ["data"], "for": ["tech", "leadership"]}],
+  {"kind": "unknown", "text": "Where the exported data went, and exactly what it contains", "topics": ["data"], "for": ["tech", "leadership"]},
+  {"kind": "unknown", "text": "How the password of bcole was taken, and whether that account exported anything", "topics": ["bcole"], "for": ["tech", "leadership"]},
+  {"kind": "unknown", "text": "How the attacker became administrator on portal01, and how the program got onto ws21", "topics": ["administrator"], "for": ["tech"]}],
  "actions": [
-  {"what": "Coordinated containment (resets, session revocation, isolate ws21, remove task)", "owner": "jlee", "due": "14:00"},
+  {"what": "Coordinated containment (reset three accounts and end their sessions, isolate ws21 and portal01)", "owner": "jlee", "due": "14:00"},
   {"what": "Search mail logs for the phishing message and other recipients", "owner": "jdoe", "due": "15:00"},
-  {"what": "Confirm what fields lims-samples contains", "owner": "", "due": "15:00"}],
+  {"what": "Confirm what fields lims-samples contains", "owner": "", "due": "15:00"},
+  {"what": "Ask counsel which notification clocks have started, and when each runs out", "owner": "pwalsh", "due": "16:00"}],
  "asks": ["If you entered your password on an unfamiliar portal page this week, phone the IT service desk",
           "Don't discuss the incident in chat or email; the incident team will contact you by phone"],
- "decisions": ["Whether to take the portal offline if another export starts (leadership)"],
+ "decisions": ["Isolate the portal server at 14:00; the portal is then unavailable until a clean server is ready, expected tomorrow morning (leadership)"],
  "next_update": "15:30 UTC"}
 EOF
 # Write sitrep.py: builds a situation report for one audience (tech, leadership or staff) and warns about any action with no owner
@@ -128,25 +137,31 @@ python3 sitrep.py incident.json leadership
 SITUATION REPORT NS-2026-014, as of 13:30 UTC (for: leadership)
 Severity SEV1. Incident commander: pwalsh.
 What we know:
-  - Two staff accounts (mpatel, tgray) signed in from 203.0.113.77 after visiting a lookalike portal page
-  - 48,211 rows of arctic-seq and 9,930 rows of lims-samples were exported from the research portal
+  - Two staff accounts (mpatel, tgray) signed in from 203.0.113.77 on November 3, after visiting a lookalike portal page
+  - A third account (bcole) signed in from the same address today at 12:31, after our alert; our logs show no visit to the page
+  - A fourth account (dana) was used from the same address and is already disabled
+  - 48,211 rows of arctic-seq and 9,930 rows of lims-samples were exported from the research portal on November 3
+  - The attacker has had administrator rights on the portal server since November 3
+  - Exports from the research portal are switched off for now
 What we think:
-  - Both passwords were captured by the lookalike page (medium confidence)
+  - The passwords of mpatel and tgray were captured by the lookalike page (medium confidence)
   - lims-samples may include participant contact details (low confidence)
 What we don't know yet:
   - Whether other staff received the phishing link
   - Where the exported data went, and exactly what it contains
+  - How the password of bcole was taken, and whether that account exported anything
 Actions:
-  - jlee: Coordinated containment (resets, session revocation, isolate ws21, remove task), by 14:00
+  - jlee: Coordinated containment (reset three accounts and end their sessions, isolate ws21 and portal01), by 14:00
   - jdoe: Search mail logs for the phishing message and other recipients, by 15:00
   - NO OWNER: Confirm what fields lims-samples contains, by 15:00
+  - pwalsh: Ask counsel which notification clocks have started, and when each runs out, by 16:00
 Decisions needed:
-  - Whether to take the portal offline if another export starts (leadership)
+  - Isolate the portal server at 14:00; the portal is then unavailable until a clean server is ready, expected tomorrow morning (leadership)
 Next update: 15:30 UTC
 WARNING action without an owner: Confirm what fields lims-samples contains
 ```
 
-Read it as the research director would. In under a minute they know two accounts were used from the attacker's address and two datasets were exported (where the data went is still listed as unknown), that the team thinks the passwords were phished, and that whether participant details are involved is a low-confidence possibility, not a fact. They also know there's a decision coming their way. The warning at the end is the tool catching a real problem: nobody owns the task of finding out what's in `lims-samples`, which is exactly the question leadership most needs answered.
+Read it as the research director would. In under a minute they know four accounts were used from the attacker's address, two datasets were exported (where the data went is still listed as unknown) and the portal server itself was taken over. They know the team thinks two of the passwords were phished and doesn't know how the third was taken, and that whether participant details are involved is a low-confidence possibility, not a fact. They also know which decision is waiting for them, what it costs and by when it's needed. The warning at the end is the tool catching a real problem: nobody owns the task of finding out what's in `lims-samples`, which is exactly the question leadership most needs answered. The action below it depends on the answer too. Some legal duties to notify run from the moment an organization becomes aware of a breach, so "which clocks have started?" is a question for counsel today, not after the investigation. The team brings the facts and their times; counsel says which rules apply. *Privacy and regulations* covers them.
 
 Here's how the tool gets there.
 
@@ -158,7 +173,7 @@ Last, the tool collects problems (an action with an empty `owner`, or no `next_u
 
 ### Worked example: checking a handoff
 
-At 13:30 Jordan Lee (`jlee`) hands the work to amorgan on the next shift. Here's the note Jordan writes in a hurry, and a simple checker that expects every line after the first to name an owner, written as `@name`, and a time, written as `HH:MM`:
+At 13:30 Jordan Lee (`jlee`) hands the work to `amorgan` on the next shift. Here's the note Jordan writes in a hurry, and a simple checker that expects every line after the first to name an owner, written as `@name`, and a time, written as `HH:MM`:
 
 **Linux**
 
@@ -202,13 +217,13 @@ note: no next update time
 4 of 4 lines need fixing
 ```
 
-Every line fails. "Waiting on someone re lims-samples fields" is the same unowned task from the situation report, and now it's passed to a person who doesn't know who "someone" is. "Talk to legal maybe" is a decision nobody made. A fixed version names each owner and time, for example "@jdoe mail search for other recipients, results by 15:00", and ends with the next update time. [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6)'s test applies: can amorgan carry on without calling Jordan? With this note, no.
+Every line fails. "Waiting on someone re lims-samples fields" is the same unowned task from the situation report, and now it's passed to a person who doesn't know who "someone" is. "Talk to legal maybe" is a decision nobody made. A fixed version names each owner and time, for example "@jdoe mail search for other recipients, results by 15:00", and ends with the next update time. [Writing up your work](../01_Security_orientation/01-06_technical-writing.md) (Lesson 1.6)'s test applies: can `amorgan` carry on without calling Jordan? With this note, no.
 
 The checker only checks the shape of each line. The pattern `@\w+` means an @ sign followed by letters, digits or underscores, and `\b\d{2}:\d{2}\b` means two digits, a colon and two digits. So line 2 fails as "no owner" even though it mentions Jordan, because there's no @ sign; "@jdoe mail search for other recipients, results by 15:00" passes; and so would "@someone" or a time like 99:99. A time written as 9:30 fails, because it has one digit before the colon. The next-update check only looks for the words "next update" anywhere in the note, not for a time. A pass means the note has the right shape, not that the owners are real people who agreed to the work. Real teams usually get the shape from a handoff template in their ticketing or incident tool, and the person taking over still reads every line.
 
 ### Check your understanding
 
-1. In the situation report, "Both passwords were captured by the lookalike page" is listed under "What we think", not "What we know". Why does that placement matter for the reader?
+1. In the situation report, "The passwords of `mpatel` and `tgray` were captured by the lookalike page" is listed under "What we think", not "What we know". Why does that placement matter for the reader?
 2. A responder starts discussing containment in the company's usual chat service. Explain why the team should avoid that.
 3. Name two things the hurried handoff note is missing that a good one would include.
 
@@ -220,9 +235,11 @@ Not everyone should get the same report. Staff don't need the attacker's IP addr
 
 ### Need-to-know
 
-**Need-to-know** means sharing incident information only with people whose role requires it, and only at the level of detail their role requires. It's least privilege, from earlier lessons, applied to information. Least privilege limits what an account can reach; need-to-know limits which incident details a person is told, so even someone with wide system access hears only what their part in the response needs. It protects the investigation (fewer people who might mention it in the wrong channel), protects the people involved (`mpatel` and `tgray` were phished, and that shouldn't become office gossip), and keeps each audience focused on what they can act on.
+**Need-to-know** means sharing incident information only with people whose role requires it, and only at the level of detail their role requires. It's least privilege, from earlier lessons, applied to information. Least privilege limits what an account can reach; need-to-know limits which incident details a person is told, so even someone with wide system access hears only what their part in the response needs. It protects the investigation (fewer people who might mention it in the wrong channel), protects the people involved (`mpatel` and `tgray` were very likely phished, and that shouldn't become office gossip), and keeps each audience focused on what they can act on.
 
 Need-to-know isn't secrecy for its own sake. Staff do need to know some things: that a phishing page is circulating, what to do if they entered their password on it, and that they shouldn't discuss the incident in chat. Leaving that out would be a failure too.
+
+When you send it matters as well. The attacker may read the same mailboxes as staff, so a notice about the fake page tells them they've been found. Northstar prepares the staff report at 13:30 and sends it only after 14:00, once the containment actions have been checked and with one line added: the portal is unavailable. If staff have to be warned earlier because more people are being caught, managers phone their teams.
 
 ### Worked example: the same incident for staff
 
@@ -242,6 +259,7 @@ SITUATION REPORT NS-2026-014, as of 13:30 UTC (for: staff)
 Severity SEV1. Incident commander: pwalsh.
 What we know:
   - A fake page imitating the research portal's sign-in screen was used to collect staff passwords
+  - Exports from the research portal are switched off for now
 What we don't know yet:
   - Whether other staff received the phishing link
 What we need from you:
@@ -251,7 +269,7 @@ Next update: 15:30 UTC
 WARNING action without an owner: Confirm what fields lims-samples contains
 ```
 
-Compare it with the leadership version. The staff report leaves out the accounts, datasets, row counts, actions and decisions. It includes the one fact staff need, written for them (a fake sign-in page was collecting passwords), the one unknown they can help with, and two concrete requests. The second request is out-of-band communication, explained to people who don't know the term. (The owner warning still appears, because it's about the incident file, not the audience. It goes to standard error, so it wouldn't end up in a staff report saved with `>`. It's for the incident commander, not for staff.)
+Compare it with the leadership version. The staff report leaves out the accounts, datasets, row counts, actions and decisions. It includes the two facts staff need, written for them (a fake sign-in page was collecting passwords, and exports are switched off), the one unknown they can help with, and two concrete requests. The second request is out-of-band communication, explained to people who don't know the term. (The owner warning still appears, because it's about the incident file, not the audience. It goes to standard error, so it wouldn't end up in a staff report saved with `>`. It's for the incident commander, not for staff.)
 
 ### Holding statements
 
@@ -309,7 +327,7 @@ CHECK   We have fully contained the incident.
         absolute wording: fully
 ```
 
-All three flagged sentences are claims the team can't make yet. "No research data was taken" is contradicted by evidence: two datasets were exported. The checker only knows the destination is unknown, but the observed exports make the sentence worse than unsupported: it's false. "Limited to two accounts" depends on a mail search that hasn't finished. "Fully contained" was written at 13:30, before the 14:00 containment. Notice that the checker printed no "still unknown" line for the two-accounts sentence: none of the topic keywords (`staff`, `other`, `data`) appear in it, so you made that link, not the tool. A second draft says only what's true:
+All three flagged sentences are claims the team can't make yet. "No research data was taken" is contradicted by evidence: two datasets were exported. The checker only knows the destination is unknown, but the observed exports make the sentence worse than unsupported: it's false. "Limited to two accounts" is false as well: the incident file already lists four, and the mail search hasn't finished. "Fully contained" was written at 13:30, before the 14:00 containment. Notice that the checker printed no "still unknown" line for the two-accounts sentence: none of the topic keywords (`staff`, `other`, `data`) appear in it, so you made that link, not the tool. A second draft says only what's true:
 
 **Linux**
 
@@ -318,7 +336,7 @@ All three flagged sentences are claims the team can't make yet. "No research dat
 cd ~/m16lab/comms
 # Write draft2.txt: the reworded draft
 cat > draft2.txt <<'EOF'
-Northstar Research is investigating a security incident affecting our research portal. We took steps to secure the affected accounts and systems today. We are working to understand what information was involved, and we will contact anyone affected directly. We will share an update by 17:00 UTC.
+Northstar Research is investigating a security incident affecting our research portal. We took steps to secure the affected accounts and systems today, and the portal is unavailable while we replace its server. We are working to understand what information was involved, and we will contact anyone affected directly. We will share an update by 17:00 UTC.
 EOF
 # Check the reworded draft
 python3 stmtcheck.py incident.json draft2.txt
@@ -326,12 +344,12 @@ python3 stmtcheck.py incident.json draft2.txt
 
 ```text
 ok      Northstar Research is investigating a security incident affecting our research portal.
-ok      We took steps to secure the affected accounts and systems today.
+ok      We took steps to secure the affected accounts and systems today, and the portal is unavailable while we replace its server.
 ok      We are working to understand what information was involved, and we will contact anyone affected directly.
 ok      We will share an update by 17:00 UTC.
 ```
 
-Nothing is flagged, and the statement still says something real: there's an incident, action has been taken, affected people will be contacted, and an update is coming at a stated time. It also doesn't promise anything the team can't keep. The checker is a crude aid: it catches risky words, not every risky meaning. A person still reads every sentence against the evidence before anything is published, and the plan from [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) says who approves it.
+Nothing is flagged, and the statement still says something real: there's an incident, action has been taken, the portal is down and why, affected people will be contacted, and an update is coming at a stated time. It also doesn't promise anything the team can't keep. Its second sentence is written for 17:00: it's true only if containment has happened and leadership has approved replacing the server, so someone checks that before it goes out. The checker is a crude aid: it catches risky words, not every risky meaning. A person still reads every sentence against the evidence before anything is published, and the plan from [Preparing for incidents](16-01_ir-preparation.md) (Lesson 16.1) says who approves it.
 
 ### Check your understanding
 
@@ -366,11 +384,11 @@ Do:
 ```bash
 # Work in the lab folder
 cd ~/m16lab/comms
-# Build the tech report; 2>/dev/null throws away standard error (the warning), head -7 keeps the first 7 lines
-python3 sitrep.py incident.json tech 2>/dev/null | head -7
+# Build the tech report; 2>/dev/null throws away standard error (the warning), head -13 keeps the first 13 lines
+python3 sitrep.py incident.json tech 2>/dev/null | head -13
 ```
 
-`2>/dev/null` sends stream 2, standard error, to `/dev/null`, a special file that throws away whatever is written to it, so the owner warning disappears. Standard output still goes through the pipe to `head -7`, which prints only the first 7 lines.
+`2>/dev/null` sends stream 2, standard error, to `/dev/null`, a special file that throws away whatever is written to it, so the owner warning disappears. Standard output still goes through the pipe to `head -13`, which prints only the first 13 lines.
 
 Expected:
 
@@ -378,13 +396,19 @@ Expected:
 SITUATION REPORT NS-2026-014, as of 13:30 UTC (for: tech)
 Severity SEV1. Incident commander: pwalsh.
 What we know:
-  - Two staff accounts (mpatel, tgray) signed in from 203.0.113.77 after visiting a lookalike portal page
-  - 48,211 rows of arctic-seq and 9,930 rows of lims-samples were exported from the research portal
-  - A scheduled task was created on portal01 at 09:31
+  - Two staff accounts (mpatel, tgray) signed in from 203.0.113.77 on November 3, after visiting a lookalike portal page
+  - A third account (bcole) signed in from the same address today at 12:31, after our alert; our logs show no visit to the page
+  - A fourth account (dana) was used from the same address and is already disabled
+  - 48,211 rows of arctic-seq and 9,930 rows of lims-samples were exported from the research portal on November 3
+  - The attacker has had administrator rights on the portal server since November 3
+  - Scheduled task PortalSync was created on portal01 on November 3 at 11:38:53
+  - portal01 also holds an added administrator account (svc-backup2) and a web shell (/portal/img/thumb.aspx)
+  - ws21 connects to 203.0.113.77 every five minutes
+  - Exports from the research portal are switched off for now
 What we think:
 ```
 
-Compare the "What we know" lines with the leadership report. Which fact appears for the technical team that leadership didn't see, and why is that a reasonable need-to-know choice?
+Compare the "What we know" lines with the leadership report. Which three facts appear for the technical team that leadership didn't see, and why is that a reasonable need-to-know choice?
 
 If it differs: if you see a `WARNING` line, check you typed `2>` with no space between the 2 and the `>`. If you get `No such file or directory`, you're in the wrong folder or the worked examples' files are missing: rerun them. If the report has no facts at all, check the audience is spelled `tech`: the tool doesn't reject unknown names.
 
@@ -411,7 +435,7 @@ python3 sitrep.py incident-fixed.json leadership 2>&1 >/dev/null
 echo "second check finished"
 ```
 
-Redirections are read left to right. `2>&1` points standard error at wherever standard output points at that moment, which is your screen; then `>/dev/null` sends standard output away. So only the warnings reach the screen. Written the other way round, `>/dev/null 2>&1`, both streams end up in `/dev/null` and you'd see nothing. `sed 's/old/new/'` replaces the first match on each line, and only one line of `incident.json` has an empty owner. Without `-i`, `sed` doesn't change `incident.json`: it prints the changed copy, and `>` saves it as `incident-fixed.json`. `grep -c` counts the matching lines in each file. amorgan is a sensible owner because they lead the next shift; in a real incident the incident commander assigns the owner and that person agrees.
+Redirections are read left to right. `2>&1` points standard error at wherever standard output points at that moment, which is your screen; then `>/dev/null` sends standard output away. So only the warnings reach the screen. Written the other way round, `>/dev/null 2>&1`, both streams end up in `/dev/null` and you'd see nothing. `sed 's/old/new/'` replaces the first match on each line, and only one line of `incident.json` has an empty owner. Without `-i`, `sed` doesn't change `incident.json`: it prints the changed copy, and `>` saves it as `incident-fixed.json`. `grep -c` counts the matching lines in each file. `amorgan` is a sensible owner because they lead the next shift; in a real incident the incident commander assigns the owner and that person agrees.
 
 Expected:
 
@@ -472,10 +496,10 @@ cd ~/m16lab/comms
 # Write handoff2.txt: the rewritten handoff note, each line with an owner and a time
 cat > handoff2.txt <<'EOF'
 Handoff 13:30 jlee -> amorgan (next shift)
-- @amorgan confirm coordinated containment finished (resets, session revocation, ws21 isolated, task removed) by 14:15
+- @amorgan confirm coordinated containment finished (three accounts reset and signed out, ws21 and portal01 isolated, each checked) by 14:15
 - @jdoe mail search for other recipients running, results by 15:00
 - @someone confirm what fields lims-samples contains by 15:00
-- @pwalsh decide whether to brief legal by 14:30
+- @pwalsh ask counsel which notification clocks have started by 16:00
 - @amorgan next update to pwalsh at 15:30 UTC
 EOF
 # Check the rewritten note
@@ -496,14 +520,14 @@ If it differs: if a line is reported, compare it with the block: each line needs
 
 Purpose: practice the responder's decision and writing, not just the tool. It's 15:00. Joe Doe (`jdoe`) phones the bridge: the mail search found the phishing message in three more staff mailboxes.
 
-Do: this small script makes a 15:00 copy of the incident file with that finding and a new, unowned action, then prints the leadership report. It reads `incident.json` and writes `incident-1500.json`, so it's safe to repeat.
+Do: this small script makes a 15:00 copy of the incident file. It takes out what's no longer planned (the containment itself, and the decision leadership has made), puts in the checks that are still missing, adds the mail search finding and a new, unowned action, then prints the leadership report. It reads `incident.json` and writes `incident-1500.json`, so it's safe to repeat.
 
 **Linux**
 
 ```bash
 # Work in the lab folder
 cd ~/m16lab/comms
-# Write update1500.py: makes the 15:00 version (mail search result now observed, one new unowned action) as incident-1500.json
+# Write update1500.py: makes the 15:00 version (containment done and its decision made, mail search result now observed, one new unowned action) as incident-1500.json
 cat > update1500.py <<'EOF'
 #!/usr/bin/env python3
 import json
@@ -513,6 +537,12 @@ for f in inc['facts']:
     if f['text'] == 'Whether other staff received the phishing link':
         f['kind'] = 'observed'
         f['text'] = 'The mail search found the phishing message in three more staff mailboxes'
+done = 'Coordinated containment'
+inc['actions'] = [a for a in inc['actions'] if not a['what'].startswith(done)]
+inc['decisions'] = []
+inc['facts'].append({'kind': 'observed', 'text': 'At 14:00 three accounts were reset and ws21 and portal01 were isolated; not every check has been reported yet', 'for': ['tech', 'leadership']})
+inc['actions'].append({'what': 'Report the check of each containment action, old sessions included', 'owner': 'jlee', 'due': '15:30'})
+inc['actions'].append({'what': 'Prepare a clean portal server, expected tomorrow morning', 'owner': 'jdoe', 'due': '08:00'})
 inc['actions'].append({'what': 'Check sign-ins for the three new recipients', 'owner': '', 'due': '15:30'})
 with open('incident-1500.json', 'w') as out:
     json.dump(inc, out, indent=1)
@@ -531,21 +561,28 @@ wrote incident-1500.json
 SITUATION REPORT NS-2026-014, as of 15:00 UTC (for: leadership)
 Severity SEV1. Incident commander: pwalsh.
 What we know:
-  - Two staff accounts (mpatel, tgray) signed in from 203.0.113.77 after visiting a lookalike portal page
-  - 48,211 rows of arctic-seq and 9,930 rows of lims-samples were exported from the research portal
+  - Two staff accounts (mpatel, tgray) signed in from 203.0.113.77 on November 3, after visiting a lookalike portal page
+  - A third account (bcole) signed in from the same address today at 12:31, after our alert; our logs show no visit to the page
+  - A fourth account (dana) was used from the same address and is already disabled
+  - 48,211 rows of arctic-seq and 9,930 rows of lims-samples were exported from the research portal on November 3
+  - The attacker has had administrator rights on the portal server since November 3
+  - Exports from the research portal are switched off for now
   - The mail search found the phishing message in three more staff mailboxes
+  - At 14:00 three accounts were reset and ws21 and portal01 were isolated; not every check has been reported yet
 What we think:
-  - Both passwords were captured by the lookalike page (medium confidence)
+  - The passwords of mpatel and tgray were captured by the lookalike page (medium confidence)
   - lims-samples may include participant contact details (low confidence)
 What we don't know yet:
   - Where the exported data went, and exactly what it contains
+  - How the password of bcole was taken, and whether that account exported anything
 Actions:
-  - jlee: Coordinated containment (resets, session revocation, isolate ws21, remove task), by 14:00
   - jdoe: Search mail logs for the phishing message and other recipients, by 15:00
   - NO OWNER: Confirm what fields lims-samples contains, by 15:00
+  - pwalsh: Ask counsel which notification clocks have started, and when each runs out, by 16:00
+  - jlee: Report the check of each containment action, old sessions included, by 15:30
+  - jdoe: Prepare a clean portal server, expected tomorrow morning, by 08:00
   - NO OWNER: Check sign-ins for the three new recipients, by 15:30
 Decisions needed:
-  - Whether to take the portal offline if another export starts (leadership)
 Next update: 15:30 UTC
 WARNING action without an owner: Confirm what fields lims-samples contains
 WARNING action without an owner: Check sign-ins for the three new recipients
@@ -578,7 +615,7 @@ If it differs: if the new fact still appears under "What we don't know yet", the
 ## Check your answers
 
 1. **Because readers act on it differently.** A reader who sees it as fact might stop asking how the accounts were compromised. Listed as an inference with medium confidence, it tells them it's the team's best explanation, still open to change, so decisions built on it should allow for being wrong.
-2. **Because the attacker may be able to read it.** The attacker knows two staff passwords and may have access to those people's email or chat. Discussing the plan there could tip them off before containment. Use the out-of-band channels instead.
+2. **Because the attacker may be able to read it.** The attacker has used four people's accounts and may have access to those people's email or chat. Discussing the plan there could tip them off before containment. Use the out-of-band channels instead.
 3. Any two of: **an owner for each item, a time or deadline for each item, a clear status** (done, running, or blocked and on what), **who decides the open question** (legal), and **the next update time.**
 4. A good answer: staff **need** to know a fake portal sign-in page was collecting passwords, because they can act on it by reporting if they used it. They **don't need** the attacker's address or the scheduled task on portal01, because they can't act on it and spreading it widely adds risk without benefit.
 5. **Because the evidence contradicts it.** The portal log shows two datasets were exported. Saying no data was taken isn't just unproven; it's false, and it would have to be corrected publicly.
@@ -586,11 +623,11 @@ If it differs: if the new fact still appears under "What we don't know yet", the
 
 **Try it answers.**
 
-1. The real run showed `A scheduled task was created on portal01 at 09:31` under "What we know". **It's a technical detail the responders need to act on**, removing it is part of containment, but it doesn't change any decision leadership has to make.
+1. Three facts are for the technical team only: the scheduled task `PortalSync`, the added administrator account with the web shell, and the connections from ws21. **They're technical details the responders need to act on**: each has to be copied, cut off and checked. Leadership gets the one sentence that all three add up to, "the attacker has had administrator rights on the portal server", because that's what its decision rests on.
 2. The first run prints `WARNING action without an owner: Confirm what fields lims-samples contains`. After the `sed` copy, `grep` counts one empty owner in `incident.json` and none in `incident-fixed.json`, and the second run prints no warning before `second check finished`. **That task answers leadership's most important open question**, so leaving it unowned delays every decision about notification.
-3. The real run flagged the sentence for `no, only` and printed `still unknown: Whether other staff received the phishing link`. **The team doesn't know that yet.** A true version: "We are checking whether anyone else received the message, and we will contact anyone affected."
-4. The real run printed `0 of 5 lines need fixing`: every line has an @name and an HH:MM time, and the note mentions the next update. **But "@someone" passes and is still unowned:** amorgan would have to call Jordan to find out who that is. The fix is a real owner who has agreed, for example "@amorgan confirm what fields lims-samples contains by 15:00". The checker can't tell a placeholder from a person.
-5. A good answer: **tell Pat now, on the phone bridge, not at 15:30.** The finding widens the scope: three more people may have entered their passwords, and any resets must be coordinated with the containment already done ([Containment decisions](16-03_containment.md) (Lesson 16.3)). The next update time is the latest people hear news, not the earliest, and the news doesn't go in normal chat or email. **The incident commander assigns a named owner who agrees, with a time,** for example "- @jdoe check sign-ins for the three new recipients by 15:30"; until then the report shows the new action as NO OWNER. **Staff's request already fits** (phone the service desk if you entered your password), so the staff report needs no new detail, and the three people are contacted directly, not named to everyone. The 17:00 statement shouldn't put a number on the accounts; "We are contacting staff who may have received the message" stays true.
+3. The real run flagged the sentence for `no, only` and printed `still unknown: Whether other staff received the phishing link`. **The first half is already false:** four accounts were used. **The second half the team doesn't know yet.** The checker found only the risky words and the open question; that the number is wrong you get from reading the incident file. A true version: "We are checking whether anyone else received the message, and we will contact anyone affected."
+4. The real run printed `0 of 5 lines need fixing`: every line has an @name and an HH:MM time, and the note mentions the next update. **But "@someone" passes and is still unowned:** `amorgan` would have to call Jordan to find out who that is. The fix is a real owner who has agreed, for example "@amorgan confirm what fields lims-samples contains by 15:00". The checker can't tell a placeholder from a person.
+5. A good answer: **tell Pat now, on the phone bridge, not at 15:30.** The finding widens the scope: three more people may have entered their passwords, and one further account, `bcole`, is already in use without any visit to the page in the logs, so check first whether `bcole` is one of the three. Whatever the answer, any resets must be coordinated with the containment already done ([Containment decisions](16-03_containment.md) (Lesson 16.3)). The next update time is the latest people hear news, not the earliest, and the news doesn't go in normal chat or email. **The incident commander assigns a named owner who agrees, with a time,** for example "- @jdoe check sign-ins for the three new recipients by 15:30"; until then the report shows the new action as NO OWNER. **Staff's request already fits** (phone the service desk if you entered your password), so the staff report needs no new detail, and the three people are contacted directly, not named to everyone. The 17:00 statement shouldn't put a number on the accounts; "We are contacting staff who may have received the message" stays true.
 
 ## Sources and further reading
 

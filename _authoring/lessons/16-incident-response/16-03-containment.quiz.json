@@ -12,11 +12,11 @@
           "The attacker had guessed the new password within the hour"
         ],
         "answer": 1,
-        "explanation": "Maya's (`mpatel`) portal session added a backup admin account nobody knew about."
+        "explanation": "One of the seven footholds left, `bcole`'s password in the model, added a backup admin account nobody knew about."
       },
       {
         "type": "choice",
-        "prompt": "Why aren't an IP block and two password resets enough, even done at once?",
+        "prompt": "Why aren't an IP block and three password resets enough, even done at once?",
         "options": [
           "Neither touches the sessions, the implant or the scheduled task",
           "The resets take a day to reach every system in the company",
@@ -24,7 +24,7 @@
           "Passwords can't be reset while a session is open"
         ],
         "answer": 0,
-        "explanation": "Sessions survive a password change, ws21 keeps beaconing, and the task can reopen access."
+        "explanation": "Sessions survive a password change, ws21 keeps connecting to the attacker's server, and the task can reopen access."
       },
       {
         "type": "choice",
@@ -48,7 +48,7 @@
           "When harm is happening now and is worse than a tip-off, like ransomware spreading"
         ],
         "answer": 3,
-        "explanation": "Or a large export in progress: reset that account and revoke its sessions at once."
+        "explanation": "Or a new sign-in from the attacker's address: reset and revoke at once, before the export that followed the last two."
       },
       {
         "type": "choice",
@@ -73,6 +73,18 @@
         ],
         "answer": 0,
         "explanation": "Contact and payment are leadership's decision with counsel; the note and the demand are evidence for investigators."
+      },
+      {
+        "type": "choice",
+        "prompt": "What is the safest order for a stolen account?",
+        "options": [
+          "End its sessions, reset the password, then save what's left as evidence",
+          "Save the evidence, disable or reset, end sessions, close other ways in, search for past use",
+          "Search for past use, then wait for proof before touching the account",
+          "Reset the password, tell the user, and close the ticket the same day"
+        ],
+        "answer": 1,
+        "explanation": "Ending sessions first lets the attacker sign straight back in, and the session list is evidence that changes the moment you act."
       }
     ]
   },
@@ -82,10 +94,10 @@
         "type": "fill",
         "prompt": "How many footholds does the attacker end with?",
         "accepted": [
-          "7",
-          "seven"
+          "9",
+          "nine"
         ],
-        "explanation": "Six, plus the backup admin account they add."
+        "explanation": "Eight, plus the backup admin account they add."
       },
       {
         "type": "choice",
@@ -103,27 +115,39 @@
     "Part 2: The forgotten foothold": [
       {
         "type": "choice",
-        "prompt": "What did the plan miss?",
+        "prompt": "What did plan 1 miss?",
         "options": [
           "The scheduled task on portal01",
           "The implant on ws21",
-          "Maya's and `tgray`'s portal sessions",
+          "The three users' portal sessions",
           "The attacker's outside address"
         ],
         "answer": 2,
-        "explanation": "The attacker used `mpatel`'s session to add a backup admin."
+        "explanation": "The attacker used one of them to add a backup admin."
       },
       {
         "type": "choice",
         "prompt": "Which actions remove them?",
         "options": [
-          "revoke-mpatel and revoke-tgray",
-          "reset-mpatel and reset-tgray",
+          "revoke-mpatel, revoke-tgray and revoke-bcole",
+          "reset-mpatel, reset-tgray and reset-bcole",
           "isolate-ws21 and remove-task",
           "block-ip and remove-task"
         ],
         "answer": 0,
         "explanation": "Session revocation, from the lesson \"Sessions and logout\": a password change doesn't end existing sessions."
+      },
+      {
+        "type": "choice",
+        "prompt": "Plan 2 lists every action the morning's scope needed. Why does it fail now?",
+        "options": [
+          "It revokes the sessions before it resets the passwords",
+          "It leaves the scheduled task on portal01 running",
+          "The scope grew: `bcole` signed in after the plan was written",
+          "It isolates ws21, which warns the attacker too early"
+        ],
+        "answer": 2,
+        "explanation": "It keeps bcole-password and bcole-session. Compare the plan's accounts with the newest scope before you carry it out."
       }
     ],
     "Part 3: The scope grows": [
@@ -149,7 +173,7 @@
           "block-ip and reset-mpatel"
         ],
         "answer": 0,
-        "explanation": "Then it prints contained; disruption about 6.6 person-hours."
+        "explanation": "Then it prints contained (listed footholds only); disruption about 7.3 person-hours."
       },
       {
         "type": "choice",
@@ -162,12 +186,24 @@
         ],
         "answer": 3,
         "explanation": "0.7 person-hours more than the worked example's coordinated run."
+      },
+      {
+        "type": "choice",
+        "prompt": "Cleaning portal01 and isolating it both print contained. Why recommend isolating it?",
+        "options": [
+          "The attacker was administrator there, so there may be items nobody has found",
+          "Isolating it costs fewer person-hours than removing the three items",
+          "Isolating it erases the attacker's account from the server's disk",
+          "Cleaning it would need approval from the research partners first"
+        ],
+        "answer": 0,
+        "explanation": "The tool only knows listed footholds. Isolation, with the power on, also stops the unlisted ones and keeps the evidence."
       }
     ],
     "Part 4: When you can't wait": [
       {
         "type": "choice",
-        "prompt": "Was stopping the export still the right call?",
+        "prompt": "Was acting early, before the agreed time, still the right call?",
         "options": [
           "No: the plan should always wait for its time",
           "Yes: data leaving now is worse than a tip-off",
@@ -175,7 +211,7 @@
           "Yes, because it ended the incident at once"
         ],
         "answer": 1,
-        "explanation": "Resetting together with revoking meant the attacker couldn't simply sign back in."
+        "explanation": "The export was only suspended, a brake. Resetting together with revoking meant the attacker couldn't simply sign back in."
       },
       {
         "type": "choice",
@@ -205,7 +241,7 @@
     "Part 5: Write the plan for the incident commander": [
       {
         "type": "choice",
-        "prompt": "Who decides to isolate ws21, and who would decide to take the portal offline?",
+        "prompt": "Who decides to isolate ws21, and who decides to isolate portal01, which takes the portal away from its users?",
         "options": [
           "The incident commander; the technical lead",
           "Leadership; the portal administrator",
@@ -213,13 +249,25 @@
           "The technical lead; leadership"
         ],
         "answer": 3,
-        "explanation": "The incident commander approves the plan's other actions."
+        "explanation": "The incident commander approves the joint plan and its time."
       },
       {
         "type": "self",
         "prompt": "Write your containment plan for the incident commander.",
-        "expected": "At an agreed time: the identity team resets `mpatel`'s and `tgray`'s passwords and revokes all their sessions; the endpoint team isolates ws21 through EDR; the portal administrator removes the scheduled task, disables the attacker's admin account and removes the web shell, then checks for other accounts created since 08:43. The incident commander approves; every action's time is recorded. If the portal log shows a new export or sign-in from 203.0.113.77 first, reset both passwords and revoke both sessions immediately and finish the rest as fast as possible.",
-        "explanation": "All eight actions, who does each, who approves, what's recorded, and an early-action condition."
+        "expected": "Now: portal exports suspended, approved by the system owner. Copied first: memory of ws21 and portal01, its disk, the task, the web shell, the added account's details, and the three users' sessions, devices, factors and sign-ins. At 14:00, together: the identity team resets the passwords of `mpatel`, `tgray` and `bcole`, then revokes their sessions and removes unknown factors; the endpoint team isolates ws21 and portal01, power on; portal01's stored secrets are blocked where they're used; the address and the lookalike domain are blocked. `dana` stays disabled, ws09 stays watched. Someone else checks each action by trying the old way in. The incident commander approves the plan; leadership approves isolating portal01. Every time is recorded in UTC. Act at once on an attempted export, a sign-in from 203.0.113.77 or an outside sign-in to one of the three accounts: reset all three, revoke all three, then finish the rest.",
+        "explanation": "Every account, server, workstation and address, who does and who checks each action, who approves, what's recorded, and conditions that haven't already happened."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which condition for acting early comes soon enough to stop a third export?",
+        "options": [
+          "A new line in the export log with more than 40,000 rows",
+          "A partner reports that Northstar's data is for sale",
+          "The daily proxy check matches the lookalike domain again",
+          "A sign-in from 203.0.113.77 to any of the known accounts"
+        ],
+        "answer": 3,
+        "explanation": "Exports followed the last two such sign-ins within 7 and 3 minutes. A line in the export log means the data has already left."
       }
     ],
     "Part 6: The order of account actions": [

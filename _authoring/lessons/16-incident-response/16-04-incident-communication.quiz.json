@@ -4,7 +4,7 @@
     "Communication and handoffs": [
       {
         "type": "choice",
-        "prompt": "Why does it matter that \"Both passwords were captured by the lookalike page\" sits under What we think?",
+        "prompt": "Why does it matter that \"The passwords of `mpatel` and `tgray` were captured by the lookalike page\" sits under What we think?",
         "options": [
           "Readers act differently: an inference can change, so decisions should allow for it",
           "Leadership reports may only contain what the team thinks, never facts",
@@ -37,6 +37,18 @@
         ],
         "answer": 3,
         "explanation": "Also: a clear status, who decides the open question, and the next update time."
+      },
+      {
+        "type": "choice",
+        "prompt": "Research data was exported on November 3 and found on November 4. When should the team ask counsel about duties to notify?",
+        "options": [
+          "When the investigation is closed and the final row counts are known",
+          "On the day it's found, with the facts and times known so far",
+          "After the public statement, so that both say the same thing",
+          "Only if a partner or a journalist asks about the data first"
+        ],
+        "answer": 1,
+        "explanation": "Some duties run from the moment an organization becomes aware of a breach. Counsel says which apply; the team supplies facts and times."
       }
     ],
     "Stakeholder communication": [
@@ -82,15 +94,15 @@
     "Part 1: The technical team's report": [
       {
         "type": "choice",
-        "prompt": "Which fact does the technical team see that leadership didn't?",
+        "prompt": "Which of these facts does the technical team see that leadership didn't?",
         "options": [
           "Two datasets were exported from the portal",
           "A lookalike page collected staff passwords",
-          "A scheduled task was created on portal01 at 09:31",
+          "Task PortalSync was created on portal01 on November 3",
           "The attacker signed in from 203.0.113.77"
         ],
         "answer": 2,
-        "explanation": "Under What we know."
+        "explanation": "Under What we know, with the added account, the web shell and ws21's connections. Leadership gets one sentence instead: the attacker has had administrator rights on the portal server."
       },
       {
         "type": "choice",
@@ -99,10 +111,10 @@
           "Responders must act on it; it changes no decision leadership makes",
           "Leadership isn't cleared to see anything about portal01",
           "Technical details are always kept secret from leadership",
-          "The task was removed, so leadership doesn't need it"
+          "The task is old, so leadership doesn't need it"
         ],
         "answer": 0,
-        "explanation": "Removing it is part of containment."
+        "explanation": "Leadership's decision, isolating the server, rests on the one sentence it gets."
       },
       {
         "type": "choice",
@@ -114,7 +126,7 @@
           "Throws away standard error, so the owner warning disappears"
         ],
         "answer": 3,
-        "explanation": "Standard output still goes through the pipe to head -7."
+        "explanation": "Standard output still goes through the pipe to head -13."
       }
     ],
     "Part 2: Find and fix the unowned task": [
@@ -122,9 +134,9 @@
         "type": "choice",
         "prompt": "Which action has no owner?",
         "options": [
-          "Reset `mpatel`'s and `tgray`'s passwords",
+          "Reset the three accounts and end their sessions",
           "Confirm what fields lims-samples contains",
-          "Remove the scheduled task on portal01",
+          "Ask counsel which notification clocks have started",
           "Check sign-ins from 203.0.113.77"
         ],
         "answer": 1,
@@ -166,7 +178,7 @@
           "Whether other staff received the phishing link"
         ],
         "answer": 3,
-        "explanation": "The sentence is flagged for no, only."
+        "explanation": "The sentence is flagged for no, only. Its first half is already false: the incident file lists four accounts."
       },
       {
         "type": "choice",

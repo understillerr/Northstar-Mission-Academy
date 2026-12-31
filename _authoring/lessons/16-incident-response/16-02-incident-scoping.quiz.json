@@ -4,7 +4,7 @@
     "Scope and timeline": [
       {
         "type": "choice",
-        "prompt": "Why would scoping by the alert's IP address alone have missed a compromised machine?",
+        "prompt": "Why would scoping by the alert's IP address alone have missed a second machine that visited the lookalike page?",
         "options": [
           "The address was spoofed by the attacker from outside",
           "The proxy logs record host names, not addresses",
@@ -27,7 +27,7 @@
         "type": "choice",
         "prompt": "Without that conversion, what would the timeline suggest?",
         "options": [
-          "The exports came a day later than they did, after detection",
+          "The exports came a day later than they did, just before detection",
           "The exports came before the phishing, as if the account was already compromised",
           "Nothing would change, since all the logs use one time zone",
           "The attacker exported from Arizona, not from 203.0.113.77"
@@ -37,7 +37,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why is \"the attack began at 08:43\" only low confidence?",
+        "prompt": "Why is \"the attack began at 08:43 on November 3\" only low confidence?",
         "options": [
           "Only the sources searched say so; earlier activity may sit in others",
           "The proxy clock is known to run eight minutes slow",
@@ -66,7 +66,7 @@
         "options": [
           "No: it misses ws09 and `tgray` entirely",
           "Yes, the same scope in a different order",
-          "No: it adds bcole to the scope as well",
+          "No: it adds `bcole` to the scope as well",
           "Yes, but only after six rounds"
         ],
         "answer": 1,
@@ -133,7 +133,7 @@
           "5",
           "five"
         ],
-        "explanation": "Round 4 adds bcole; the timeline gains a 13th line."
+        "explanation": "Round 4 adds `bcole`; the timeline gains a 13th line."
       },
       {
         "type": "choice",
@@ -141,17 +141,17 @@
         "options": [
           "A third workstation; nothing shows which user was on it",
           "A second outside address; nothing shows who owns it",
-          "A third account, bcole; nothing shows how its password was taken",
+          "A third account, `bcole`; nothing shows how its password was taken",
           "A third dataset export; nothing shows where it went"
         ],
         "answer": 2,
-        "explanation": "No proxy line ties bcole to the lookalike page."
+        "explanation": "No proxy line ties `bcole` to the lookalike page."
       },
       {
         "type": "choice",
         "prompt": "Why does the 12:31:02 time matter?",
         "options": [
-          "It's after the 12:10 detection, so the attacker was still active",
+          "It's after the 12:10 detection on the same day, so the attacker was still active",
           "It's before the first phishing click, so the timeline is wrong",
           "It's during the portal's backup window, so it's benign",
           "It's the same minute as `tgray`'s export, so it's a duplicate"
@@ -165,13 +165,13 @@
         "type": "choice",
         "prompt": "What dwell time does the run print from the first visit?",
         "options": [
-          "2:57:55",
-          "3:47:02",
-          "0:35:00",
-          "3:26:09"
+          "1 day, 2:57:55",
+          "3:26:09",
+          "1 day, 0:35:00",
+          "1 day, 3:26:09"
         ],
         "answer": 3,
-        "explanation": "From the first sign-in it's 2:57:55."
+        "explanation": "From the first sign-in it's 1 day, 2:57:55. The visit was on November 3 and the alert on November 4, so an answer without a day is a day short."
       },
       {
         "type": "choice",
@@ -180,19 +180,19 @@
           "Always the first sign-in, never the visit",
           "Either, as long as you say which you used",
           "Always the visit, never the first sign-in",
-          "The bcole sign-in, as the latest evidence"
+          "The `bcole` sign-in, as the latest evidence"
         ],
         "answer": 1,
         "explanation": "The visit is when the compromise began; the sign-in is when the attacker first used the access."
       },
       {
         "type": "choice",
-        "prompt": "Does bcole's 12:31 sign-in change the dwell time?",
+        "prompt": "Does `bcole`'s 12:31 sign-in change the dwell time?",
         "options": [
           "No: dwell time ends at detection",
           "Yes: it adds 21 minutes to it",
           "Yes: it moves the start later",
-          "No: bcole is out of scope"
+          "No: `bcole` is out of scope"
         ],
         "answer": 0,
         "explanation": "It shows the attacker still had access after detection."
@@ -213,9 +213,9 @@
       },
       {
         "type": "self",
-        "prompt": "Write the five-line UTC timeline and the two-or-three-sentence message to the incident commander.",
-        "expected": "Scope as of 12:31 UTC: three accounts (`mpatel`, `tgray`, `bcole`), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported. The `bcole` sign-in at 12:31 came after our 12:10 detection, so the attacker still has access, and we don't yet know how the `bcole` password was taken. Next: search the mail logs for the lookalike link to find every recipient.",
-        "explanation": "Every timeline line needs a UTC time, a source and a label."
+        "prompt": "Write the five-line UTC timeline and the message to the incident commander, opening with the decision you need now.",
+        "expected": "I need a decision now: suspend all portal exports at once and keep preparing one joint cut-off, or cut off all three accounts at once (disable, then end sessions) and accept that the attacker is warned. I recommend suspending exports: the last two sign-ins from this address led to exports within 7 and 3 minutes, and cutting off `bcole` alone would leave two open accounts. Scope as of 12:31 UTC on November 4: three accounts (`mpatel`, `tgray`, `bcole`), two workstations (ws21, ws09) and one outside address, 203.0.113.77; two datasets exported on November 3. The `bcole` sign-in came after our 12:10 detection, so the attacker still has access. We don't yet know how the `bcole` password was taken or whether that account exported anything. Next: collect the portal log again, for everything after 11:44 on November 3, and search the mail logs for the lookalike link to find every recipient.",
+        "explanation": "Every timeline line needs a date, a UTC time, a source and a label. Your copy of the portal log ends at 11:44:10 UTC on November 3, so it can't show whether `bcole` exported anything: that's unknown, not \"no export\"."
       }
     ],
     "Part 7: Ask the endpoints themselves, with a Velociraptor hunt": [

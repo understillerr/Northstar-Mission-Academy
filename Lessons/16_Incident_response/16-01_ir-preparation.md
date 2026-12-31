@@ -4,9 +4,9 @@ Module 16: Incident response · about 155 minutes · status: reviewed · facts c
 
 ## Why this matters
 
-It's 02:40 on a Wednesday. A lookalike of Northstar's research portal has been collecting staff passwords, and an attacker has been signing in to the real portal with them and exporting research data. Somebody now has to decide whether to take the portal offline, which stops a dozen research teams and two partner universities from working. Can the on-call analyst make that call? Can the IT manager? Who tells the partners, and what are they allowed to say? Who calls the lawyers?
+It's 05:10 on a Wednesday in Arizona. A lookalike of Northstar's research portal has been collecting staff passwords, and an attacker has been signing in to the real portal with them and exporting research data. Somebody now has to decide whether to take the portal offline, which stops a dozen research teams and two partner universities from working. Can the on-call analyst make that call? Can the IT manager? Who tells the partners, and what are they allowed to say? Who calls the lawyers?
 
-Every one of those questions has a good answer, and none of them is a technical question. If the answers are decided at 02:40 by whoever is awake, they're decided badly, slowly, or by the wrong person. NIST's incident response guidance makes the same point plainly: an organization's policies should define "which roles have the authority to confiscate, disconnect, or shut down technology assets." Incident response succeeds or fails mostly on work done before the incident: who is in charge, what counts as an incident, how severe it is, and what the plan says to do. This lesson is that preparation.
+Every one of those questions has a good answer, and none of them is a technical question. If the answers are decided at 05:10 by whoever is awake, they're decided badly, slowly, or by the wrong person. NIST's incident response guidance makes the same point plainly: an organization's policies should define "which roles have the authority to confiscate, disconnect, or shut down technology assets." Incident response succeeds or fails mostly on work done before the incident: who is in charge, what counts as an incident, how severe it is, and what the plan says to do. This lesson is that preparation.
 
 ## Before you start
 
@@ -118,7 +118,7 @@ python3 rostercheck.py roster.json
   - executive sponsor has no backup (cfo only)
 ```
 
-Five problems, and two of them would hurt badly at 02:40:
+Five problems, and two of them would hurt badly at 05:10:
 
 - **"Contact law enforcement" belongs to a role nobody holds.** The decision exists on paper, with no one to make it.
 - **"Notify research partners" has no owner at all.** Under pressure it will be made by whoever feels responsible, or by nobody.
@@ -165,63 +165,74 @@ Northstar's draft criteria: an incident is malicious activity that reached its s
 ```bash
 # Work in the lab folder
 cd ~/m16lab/preparation
-# Write events.jsonl: six made-up events, one JSON object per line, with the facts the criteria test
+# Write events.jsonl: six made-up events, one JSON object per line, with the facts the criteria test (null = nobody knows yet)
 cat > events.jsonl <<'EOF'
 {"id": "E1", "summary": "Port scan from the lab printer, explained by printer discovery", "malicious": false, "policy_violation": false, "imminent": false, "systems": 1, "critical": false, "data_exposed": false}
-{"id": "E2", "summary": "dana's password guessed from 203.0.113.77; attacker registered a phone and signed in", "malicious": true, "policy_violation": false, "imminent": false, "systems": 1, "critical": false, "data_exposed": false}
+{"id": "E2", "summary": "dana's password guessed from 203.0.113.77; attacker registered a phone and signed in", "malicious": true, "policy_violation": false, "imminent": false, "systems": 1, "critical": false, "data_exposed": null}
 {"id": "E3", "summary": "Password spray from 198.51.100.40 against 8 accounts, no success", "malicious": true, "policy_violation": false, "imminent": false, "systems": 0, "critical": false, "data_exposed": false}
 {"id": "E4", "summary": "Researcher copied a restricted dataset to a personal cloud drive", "malicious": false, "policy_violation": true, "imminent": false, "systems": 1, "critical": false, "data_exposed": true}
 {"id": "E5", "summary": "Vendor reports a critical flaw in the portal software, exploitation seen elsewhere, no sign of it here", "malicious": false, "policy_violation": false, "imminent": true, "systems": 1, "critical": true, "data_exposed": false}
-{"id": "E6", "summary": "Office started encoded PowerShell on ws21; beacon to an outside address; portal export by mpatel's account", "malicious": true, "policy_violation": false, "imminent": false, "systems": 3, "critical": true, "data_exposed": true}
+{"id": "E6", "summary": "Office started encoded PowerShell on ws21; beacon to an outside address; portal export by mpatel's account from 203.0.113.77", "malicious": true, "policy_violation": false, "imminent": false, "systems": 3, "critical": true, "data_exposed": true}
 EOF
-# Write classify.py: decides incident or event for each line, then SEV1 (critical or data exposed), SEV2 (several systems) or SEV3
+# Write classify.py: decides incident or event for each line, then SEV1 (critical or data exposed), SEV2 (several systems) or SEV3, and names every fact nobody knows yet
 cat > classify.py <<'EOF'
 #!/usr/bin/env python3
 """Classify security events as incidents and assign a severity (teaching model).
 Incident: malicious activity against our systems, a policy violation, or an imminent threat.
-SEV1: critical system or data exposure; SEV2: several systems; otherwise SEV3."""
+SEV1: critical system or data exposure; SEV2: several systems; otherwise SEV3.
+A fact that is null or missing is not known yet: the verdict is then a lower limit."""
 import json, sys
 
+FACTS = ['malicious', 'policy_violation', 'imminent', 'systems', 'critical', 'data_exposed']
 for line in open(sys.argv[1]):
     e = json.loads(line)
-    incident = (e['malicious'] and e['systems'] > 0) or e['policy_violation'] or e['imminent']
+    unknown = [k for k in FACTS if e.get(k) is None]
+    systems = e.get('systems') or 0
+    incident = (e.get('malicious') and systems > 0) or e.get('policy_violation') or e.get('imminent')
     if not incident:
         verdict = 'event only'
-    elif e['critical'] or e['data_exposed']:
+    elif e.get('critical') or e.get('data_exposed'):
         verdict = 'incident SEV1'
-    elif e['systems'] > 1:
+    elif systems > 1:
         verdict = 'incident SEV2'
     else:
         verdict = 'incident SEV3'
-    print('%-3s %-14s %s' % (e['id'], verdict, e['summary'][:70]))
+    if unknown and verdict != 'incident SEV1':
+        verdict += ' or higher' if incident else ' so far'
+    print('%-3s %-23s %s' % (e['id'], verdict, e.get('summary', '')[:70]))
+    if unknown:
+        print('%-3s   not known: %s' % (e['id'], ', '.join(unknown)))
+    if not incident and e.get('malicious') and e.get('critical'):
+        print('%-3s   review: attack on a critical system' % e['id'])
 EOF
 # Score all six events against the criteria
 python3 classify.py events.jsonl
 ```
 
 ```text
-E1  event only     Port scan from the lab printer, explained by printer discovery
-E2  incident SEV3  dana's password guessed from 203.0.113.77; attacker registered a phone
-E3  event only     Password spray from 198.51.100.40 against 8 accounts, no success
-E4  incident SEV1  Researcher copied a restricted dataset to a personal cloud drive
-E5  incident SEV1  Vendor reports a critical flaw in the portal software, exploitation se
-E6  incident SEV1  Office started encoded PowerShell on ws21; beacon to an outside addres
+E1  event only              Port scan from the lab printer, explained by printer discovery
+E2  incident SEV3 or higher dana's password guessed from 203.0.113.77; attacker registered a phone
+E2    not known: data_exposed
+E3  event only              Password spray from 198.51.100.40 against 8 accounts, no success
+E4  incident SEV1           Researcher copied a restricted dataset to a personal cloud drive
+E5  incident SEV1           Vendor reports a critical flaw in the portal software, exploitation se
+E6  incident SEV1           Office started encoded PowerShell on ws21; beacon to an outside addres
 ```
 
-Two notes on reading the code and its output. `json.loads(line)` turns one line of the file into a dictionary, which is why the file holds one JSON object per line. `'%-3s %-14s %s'` prints the ID padded to 3 characters, the verdict padded to 14 (the `-` means left-aligned, so the columns line up), then the summary. `e['summary'][:70]` keeps only the first 70 characters of the summary, which is why E2, E5 and E6 stop mid-word. The file still holds the full text; only the display is shortened.
+Three notes on reading the code and its output. `json.loads(line)` turns one line of the file into a dictionary, which is why the file holds one JSON object per line. `'%-3s %-23s %s'` prints the ID padded to 3 characters, the verdict padded to 23 (the `-` means left-aligned, so the columns line up), then the summary. `e.get('summary', '')[:70]` keeps only the first 70 characters of the summary, which is why E2, E5 and E6 stop mid-word. The file still holds the full text; only the display is shortened. `e.get(k)` gives `None` both for a JSON `null` and for a field that isn't there, so a fact nobody has checked yet never counts as "no" in silence: the script names it, and `or higher` marks the severity as a lower limit.
 
 The rules sorted the obvious cases: the printer scan is only an event, and the ws21 intrusion with a data export is a SEV1 incident. The others show why criteria need human review:
 
 - **E3, the failed spray, is only an event:** nothing reached a system. Many organizations would still open an incident to check whether any guessed password worked elsewhere. The criteria could say so.
 - **E4, the restricted dataset copy, is a SEV1 incident with no attacker:** a policy violation with data exposed. It goes to HR and legal as much as to the SOC.
 - **E5, the vendor's critical flaw, is an incident only because "imminent" is in the definition.** Some organizations handle that through vulnerability management instead; either is defensible if the plan says which.
-- **E2, Dana's compromised account, comes out as SEV3**, because the model counts systems and critical assets, and the attacker had reached only one system and nothing marked critical. An analyst would almost certainly raise it: a confirmed account takeover with an attacker's phone registered for MFA is serious even before the next step. A severity model is a starting point, and the plan should say who can override it.
+- **E2, Dana's compromised account, comes out as "SEV3 or higher"**, because the model counts systems and critical assets, and the attacker had reached only one system and nothing marked critical. The "or higher" is there because nobody has checked yet what the attacker opened while signed in as Dana. Unknown isn't the same as no: the commander sets the level now, and a time by which someone has settled the open fact. An analyst would almost certainly raise it: a confirmed account takeover with an attacker's phone registered for MFA is serious even before the next step. A severity model is a starting point, and the plan should say who can override it.
 
 ### Check your understanding
 
 3. Give an example from this lesson of an incident that involves no attacker, and explain why it's still an incident.
 4. A manager wants to decide severity criteria when an incident happens, case by case. Explain why they should be agreed beforehand.
-5. The model rated E2 as SEV3. What criterion would you add so that confirmed account takeovers start at SEV2 at least?
+5. The model rated E2 as SEV3 or higher. What criterion would you add so that confirmed account takeovers start at SEV2 at least?
 
 ## The incident response lifecycle (NIST SP 800-61)
 
@@ -306,7 +317,7 @@ VERIS doesn't replace the severity model or the plan. It's the record kept at th
 
 ## Try it
 
-This exercise takes about 35 minutes. Work in `~/m16lab/preparation`. Parts 1 to 4 need the files from the worked examples: `roster.json`, `rostercheck.py`, `events.jsonl` and `classify.py`. If any is missing (`ls` shows what's there), rerun the worked examples' two Linux blocks first. Every part writes new files with `>` and never changes the originals, so you can repeat any part safely.
+This exercise takes about 45 minutes. Work in `~/m16lab/preparation`. Parts 1 to 4 need the files from the worked examples: `roster.json`, `rostercheck.py`, `events.jsonl` and `classify.py`. If any is missing (`ls` shows what's there), rerun the worked examples' two Linux blocks first. Every part writes new files with `>` and never changes the originals, so you can repeat any part safely.
 
 **Part 1: Fix two roster gaps**
 
@@ -407,7 +418,7 @@ python3 classify.py events-v2.jsonl | grep E3
 ```
 
 ```text
-E3  incident SEV3  Password spray from 198.51.100.40 against 8 accounts, no success
+E3  incident SEV3           Password spray from 198.51.100.40 against 8 accounts, no success
 ```
 
 How does E3's classification change? Do you agree with the result?
@@ -427,17 +438,18 @@ Do: Show the model's verdict on E2 again:
 ```bash
 # Work in the lab folder
 cd ~/m16lab/preparation
-# Score the events again and keep only E2's line (grep E2)
+# Score the events again and keep only E2's lines (grep E2)
 python3 classify.py events.jsonl | grep E2
 ```
 
 ```text
-E2  incident SEV3  dana's password guessed from 203.0.113.77; attacker registered a phone
+E2  incident SEV3 or higher dana's password guessed from 203.0.113.77; attacker registered a phone
+E2    not known: data_exposed
 ```
 
 Then write a note of three to five sentences to the incident commander. Say the current severity, the severity you recommend, the evidence for it, and what you're asking them to approve.
 
-Expected: The command prints the same E2 line as the worked example. Your note fits on a phone screen and could be acted on by someone who hasn't read the logs.
+Expected: The command prints the same two E2 lines as the worked example. Your note fits on a phone screen and could be acted on by someone who hasn't read the logs.
 
 If it differs: No line printed means `events.jsonl` is missing: rerun the worked example.
 
@@ -469,12 +481,46 @@ Expected: written answers to both modules' questions and the one-page note.
 
 If it differs: if the link no longer works, search cisa.gov for "CISA Tabletop Exercise Packages": CISA keeps the packages on that page and updates them. If a question asks about something Northstar doesn't have (a public information officer, for example), that's a gap: write it down rather than inventing an answer.
 
+**Part 7: Look for the event that isn't alone**
+
+Purpose: The model scored six events one by one. An incident commander also asks which of them belong together, and whether anyone who is supposed to lead the response is one of the victims.
+
+Do: `grep -o` prints only the part of each line that matches. `[0-9.]*[0-9]` matches a run of digits and dots that ends in a digit, so the pattern finds each event's ID and every outside address that starts with 203 or 198.
+
+**Linux**
+
+```bash
+# Work in the lab folder
+cd ~/m16lab/preparation
+# Print each event's ID, and under it any outside address its summary names (-E extended patterns, -o only the matching text)
+grep -Eo '"id": "E[0-9]"|(203|198)\.[0-9.]*[0-9]' events.jsonl
+```
+
+```text
+"id": "E1"
+"id": "E2"
+203.0.113.77
+"id": "E3"
+198.51.100.40
+"id": "E4"
+"id": "E5"
+"id": "E6"
+203.0.113.77
+```
+
+Then answer, in writing: (a) Which events share an indicator? (b) What does that prove, and what doesn't it prove? (c) Look at `roster.json`: which person who holds a role may be a victim, and what changes in the roster today? (d) Which other member of the response team should be checked first, and how does the team talk until that's done?
+
+Expected: Six IDs, with three addresses under them, one of them printed twice. Your answer to (b) has both halves.
+
+If it differs: `203.0.113.77` printed only once means your `events.jsonl` is from an earlier version of this lesson: rerun the worked example's block.
+
 ## Summary
 
 - An incident response plan, written and approved in advance, names roles, decision authority, classification, communication and playbooks.
 - The incident commander coordinates and decides; every role needs a backup, and every high-impact decision needs an owner.
 - A security event is any observable occurrence; a security incident jeopardizes confidentiality, integrity or availability, or violates policy, actually or imminently.
-- Incident severity sets urgency, escalation and update frequency, from written criteria that analysts can override with a reason.
+- Incident severity sets urgency, escalation and update frequency, from written criteria that analysts can override with a reason. A fact nobody has checked is unknown, not "no", and makes the severity a lower limit.
+- Events that share an indicator are one case until shown otherwise, and the response team checks itself for victims first.
 - NIST SP 800-61 Revision 3 (2025) places incident response inside CSF 2.0: preparation in Govern, Identify and Protect; response in Detect, Respond and Recover; lessons learned in Identify's Improvement category, shared as soon as they're found, where possible.
 - VERIS records each incident as actor, action, asset and attribute from fixed categories, so incidents can be counted, compared and shared.
 
@@ -504,10 +550,10 @@ If it differs: if the link no longer works, search cisa.gov for "CISA Tabletop E
 1. The first line ends in `4 problems`: the technical lead, communications lead, legal contact (now `counsel` alone) and executive sponsor each have no backup. Both decisions now have an owner. The jq and `python3` routes print the same thing, and in the real run they wrote byte-identical files. Fix what's left by naming a deputy for each role, and confirm the deputies have rehearsed it.
 2. The count stays at 4: the technical lead's gap closes, but the checker now reports that Joe holds 2 roles. Reject it. If Pat and Jordan are both out, Joe must coordinate and do hands-on work at once, the conflict from question 1. For example: "I don't recommend Joe as deputy technical lead, because Joe is already the incident commander's deputy and can't do both jobs in the same incident. Please name another senior analyst."
 3. E3 becomes `incident SEV3`. Touching the identity provider makes the spray "malicious activity that reached our systems", so the model calls it an incident; it stays SEV3 because it's one system, not critical, with no data exposed. That's defensible if any account might have been compromised; many teams would keep a failed, blocked spray as an event but check every targeted account's sign-ins before closing it.
-4. Answers vary. For example: "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to `dana`'s account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Please approve raising it to SEV2 so the technical lead can disable the account and remove that phone now." A good note leads with the decision you need and keeps the evidence to one sentence.
+4. Answers vary. For example: "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to `dana`'s account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Nobody has checked yet what they opened. Please approve raising it to SEV2. Under the plan the technical lead is saving the sign-in evidence, disabling the account, ending its sessions and removing that phone now." A good note leads with the decision you need and keeps the evidence to one sentence. It also asks only for what needs asking: the roster gives "disable a user account" to the technical lead, so that work doesn't wait for a signature. And it names the sessions, because a disabled account can leave a session that's already open working for a while (*Containment decisions* shows how long).
 5. Answers vary. A good table names the criteria (critical systems, restricted data, confirmed account takeover, number of systems), who is informed (for example, SEV1: executive sponsor and legal within an hour; SEV3: SOC lead), the update cadence (for example, SEV1 every two hours, SEV3 daily), and who may override the model (for example, the incident commander, with the reason recorded).
-
-**Part 6.** Answers vary; the note is the deliverable. Strong notes tie each gap to this lesson: a question such as "How would you be able to distinguish between normal and abnormal traffic?" exposes a missing baseline; a question about who decides to take systems offline exposes unclear authority in the plan. A gap with no owner and date isn't a finding yet.
+6. Answers vary; the note is the deliverable. Strong notes tie each gap to this lesson: a question such as "How would you be able to distinguish between normal and abnormal traffic?" exposes a missing baseline; a question about who decides to take systems offline exposes unclear authority in the plan. A gap with no owner and date isn't a finding yet.
+7. (a) E2 and E6 both name `203.0.113.77`; E3's `198.51.100.40` appears once. (b) **A shared address is a strong lead, not proof.** It's enough to treat both events as one case until something shows otherwise, so that the evidence is kept together and the scope of one includes the other. It doesn't prove one attacker: an address can be a VPN exit or a rented server that several people use. (c) **Dana is the communications lead, and the account the attacker used is Dana's.** Until that account has been cleaned up and what was read is known, someone else has to speak for the team, and Part 1's result shows that nobody is named: the role has no backup. Name a deputy today. (d) Pat, the incident commander: everything about the case passes through Pat's mailbox, so check that mailbox and its sign-ins next. Until then the team coordinates **out of band**, by phone or in a channel that doesn't depend on Northstar's accounts, because an attacker who reads the team's mail reads the plan. *Incident communication* covers how. This isn't suspicion of Dana or Pat: they're possible victims.
 
 ## Sources and further reading
 

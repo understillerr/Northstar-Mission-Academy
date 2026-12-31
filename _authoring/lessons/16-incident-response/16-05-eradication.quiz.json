@@ -12,7 +12,7 @@
           "The portal caches passwords for 24 hours after a reset"
         ],
         "answer": 1,
-        "explanation": "The portal honors the session until it expires or is revoked."
+        "explanation": "The identity provider and the applications that trust it honor the session until it expires or is revoked."
       },
       {
         "type": "choice",
@@ -37,12 +37,24 @@
         ],
         "answer": 0,
         "explanation": "An account nobody needs shouldn't exist."
+      },
+      {
+        "type": "choice",
+        "prompt": "The team finds that Theo's sessions were never revoked, a day after containment was declared. What comes first?",
+        "options": [
+          "Change the field to yes in the inventory and move on to the next row",
+          "Save the session records, end the sessions, and tell the incident commander",
+          "Reset Theo's password a second time, which ends any old session",
+          "Wait for the restored portal, since a new server ends every session"
+        ],
+        "answer": 1,
+        "explanation": "Containment wasn't complete. The next steps are a search of what the sessions did and a new containment time."
       }
     ],
     "Eradication and root cause": [
       {
         "type": "choice",
-        "prompt": "What would PortalUpdater, found in the baseline comparison, let the attacker do?",
+        "prompt": "What would PortalUpdater, the item the team didn't know about, let the attacker do?",
         "options": [
           "Sign in to the portal as a new administrator",
           "Run commands on the server by visiting a page",
@@ -109,16 +121,28 @@
           "The export alert was missing",
           "The portal accepted a password alone",
           "Maya opened the email",
-          "The backup ran on November 5"
+          "The backup ran on November 4"
         ],
         "answer": 1,
         "explanation": "Without MFA, one phished password was enough."
+      },
+      {
+        "type": "choice",
+        "prompt": "How the program got onto ws21 isn't known. What belongs in the root cause analysis?",
+        "options": [
+          "Nothing, because MFA on the portal also protects ws21",
+          "The most likely explanation, written down as the cause",
+          "An open question, with the searches that could answer it",
+          "A note that reimaging ws21 has settled the matter"
+        ],
+        "answer": 2,
+        "explanation": "Mail logs, process events and the same files on other computers. Whoever else received it may have it too."
       }
     ],
     "Trusted restoration": [
       {
         "type": "choice",
-        "prompt": "Why is restoring the November 5 backup a mistake?",
+        "prompt": "Why is restoring the November 4 backup a mistake?",
         "options": [
           "It was taken after the attack began and holds all four attacker items",
           "It's the oldest backup, so it loses the most data",
@@ -130,11 +154,11 @@
       },
       {
         "type": "choice",
-        "prompt": "The host `portal01` is restored from the November 4 backup. Why rotate its stored credentials again?",
+        "prompt": "The host `portal01` is restored from the November 3 backup. Why rotate its stored credentials again?",
         "options": [
           "Restoring a backup always resets every password to a default",
           "The backup predates the rotation, so it brings back the old, exposed ones",
-          "The November 4 backup has no credentials, so new ones are needed",
+          "The November 3 backup has no credentials, so new ones are needed",
           "Credentials must be rotated after any restore, by policy"
         ],
         "answer": 1,
@@ -151,6 +175,18 @@
         ],
         "answer": 3,
         "explanation": "Part 2 shows why."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why does the acceptance list include an entry path nobody has established yet?",
+        "options": [
+          "Because auditors expect at least nine criteria",
+          "Because without it, the list can say yes with the hole open",
+          "Because an unknown path can only be closed by a rebuild",
+          "Because the attacker will reveal the path by coming back"
+        ],
+        "answer": 1,
+        "explanation": "If it can't be settled, the likely ways are blocked and somebody signs for that."
       }
     ],
     "Recovery acceptance": [
@@ -193,15 +229,15 @@
     ]
   },
   "tryit": {
-    "Part 1: Recheck credentials after a fix": [
+    "Part 1: Settle the open credentials, and report the open session": [
       {
         "type": "fill",
-        "prompt": "How many exposed credentials are still usable?",
+        "prompt": "After your changes, how many credentials are still open?",
         "accepted": [
           "1",
           "one"
         ],
-        "explanation": "Down from 2."
+        "explanation": "Down from 7."
       },
       {
         "type": "choice",
@@ -214,24 +250,48 @@
         ],
         "answer": 2,
         "explanation": "Not rotated (last used 2025-02-11): usable until it's rotated or, better, disabled."
-      }
-    ],
-    "Part 2: Move the start time": [
+      },
       {
         "type": "choice",
-        "prompt": "With the start at 20:00 on November 2, how are the three backups marked?",
+        "prompt": "Why are `Administrator` and `jdoe` exposed, though nobody saw them used?",
+        "options": [
+          "They have the same password as every other account",
+          "Their last use was before the attack started",
+          "They're in the baseline, and everything in it is exposed",
+          "They're used on portal01, where an administrator can take hashes and sessions"
+        ],
+        "answer": 3,
+        "explanation": "What the attacker could have read counts, not only what they were seen using."
+      },
+      {
+        "type": "self",
+        "prompt": "Write the message about Theo's open sessions to the incident commander, in three sentences.",
+        "expected": "Containment was not complete at 14:00 yesterday: `tgray`'s password was reset, but the sessions stayed open until now. We don't yet know whether the attacker used them. The sessions are ended and an old one is now refused; we're searching sign-in, mail and application logs for everything done as `tgray` since November 3, and will report by a stated time.",
+        "explanation": "It takes back the earlier statement, says what isn't known, and gives a time."
+      },
+      {
+        "type": "self",
+        "prompt": "What would you check to decide whether krbtgt has to be reset twice?",
+        "expected": "Whether `jdoe` on portal01 is a local or a domain account; if domain, its groups and what it may administer; its sign-ins since November 3 from portal01, the attacker's address or unknown computers; and changes made with it. A domain administrator account, or any sign that the attacker acted on a domain controller, means a double reset. A local account with a password used nowhere else gives no reason for one.",
+        "explanation": "Until the first step is answered, it stays an open question in the report."
+      }
+    ],
+    "Part 2: Move the start time, then doubt it": [
+      {
+        "type": "choice",
+        "prompt": "With the start at 20:00 UTC on November 1, how are the three backups marked?",
         "options": [
           "All three after",
           "All three before",
-          "Only November 5 after",
-          "November 3 before, the rest after"
+          "Only November 4 after",
+          "November 2 before, the rest after"
         ],
         "answer": 0,
         "explanation": "No backup is both free of known IOCs and from before the incident began."
       },
       {
         "type": "choice",
-        "prompt": "Why can't the team use the November 3 or 4 backups?",
+        "prompt": "With that start time, why can't the team use the November 2 or 3 backups?",
         "options": [
           "They're too old and would lose a week of research data",
           "The tool refuses to restore any backup marked after",
@@ -240,15 +300,39 @@
         ],
         "answer": 3,
         "explanation": "Rebuild portal01 from a standard image and restore only data that can be checked."
+      },
+      {
+        "type": "choice",
+        "prompt": "A backup from before the assumed start time contains the attacker's scheduled task. What does that show?",
+        "options": [
+          "The attack began earlier than the team assumed",
+          "The backup was damaged and must be left out",
+          "The task is a normal part of the portal",
+          "The next older backup is safe to restore"
+        ],
+        "answer": 0,
+        "explanation": "The backup is evidence. Correct the start time before choosing a restore point."
+      },
+      {
+        "type": "choice",
+        "prompt": "A server in Arizona lists a backup as \"November 3, 02:00\", without a zone. The attack began at 08:43 UTC that day. Is the backup from before it?",
+        "options": [
+          "Yes: 02:00 is almost seven hours before 08:43",
+          "No: 02:00 in Arizona is 09:00 UTC",
+          "Yes: backup consoles always show UTC",
+          "No: 02:00 in Arizona is 19:00 UTC the day before"
+        ],
+        "answer": 1,
+        "explanation": "Arizona is seven hours behind UTC all year."
       }
     ],
     "Part 3: Classify a new finding": [
       {
         "type": "choice",
-        "prompt": "The upload feature let a signed-in user put a web shell on portal01. Where does it belong?",
+        "prompt": "The upload feature would let a signed-in user put a web shell on portal01. Where does it belong?",
         "options": [
           "Contributing factor only: it didn't cause the data export",
-          "In the root cause analysis: the root cause of the server takeover",
+          "In the root cause analysis: the likely root cause of the server takeover",
           "Out of scope: MFA will stop the attacker from signing in",
           "In the containment plan, not the root cause analysis"
         ],
@@ -271,8 +355,8 @@
     "Part 4: Write acceptance criteria for ws21": [
       {
         "type": "self",
-        "prompt": "Write at least four acceptance criteria for ws21, each with its evidence.",
-        "expected": "ws21 reimaged from the standard image (build record or ticket); `mpatel`'s password and sessions reset and sign-in factors reviewed (identity provider log); EDR installed and reporting (console shows it online); no connection to the attacker's server since the rebuild (proxy or EDR search for the indicators); `mpatel` confirms she can work normally (her sign-off).",
+        "prompt": "Write at least five acceptance criteria for ws21, each with its evidence.",
+        "expected": "ws21 reimaged from the standard image (build record or ticket); how the program got onto it found, or its likely ways blocked, and the same files searched for elsewhere (mail log search, process events, search result); `mpatel`'s password and sessions reset and sign-in factors reviewed (identity provider log); EDR installed and reporting (console shows it online); no connection to the attacker's server since the rebuild (proxy or EDR search for the indicators); `mpatel` confirms she can work normally (her sign-off).",
         "explanation": "If a criterion's evidence is \"someone says so\", rewrite it until it names a record."
       }
     ],
@@ -282,12 +366,12 @@
         "prompt": "Can the portal reopen today?",
         "options": [
           "Yes: Part 1 closed the last criterion",
-          "Not today: three criteria are open",
+          "Not today: six criteria are open",
           "Nearly: one criterion is still open",
           "Yes, if the system owner agrees alone"
         ],
         "answer": 1,
-        "explanation": "Credentials, root cause and data."
+        "explanation": "Credentials, root cause, uploads, administrator rights, the way onto ws21, and data."
       },
       {
         "type": "choice",
@@ -303,8 +387,8 @@
       },
       {
         "type": "self",
-        "prompt": "Write the three to five sentences for the situation report.",
-        "expected": "The portal stays closed today; three acceptance criteria are open. Credentials: `tgray`'s sessions are now revoked, but svc-report-old is still usable and should be disabled today by its owner, `jdoe`. Root cause: phishing-resistant MFA isn't enforced on portal sign-in; the portal's system owner should give a date. Data: `dana` hasn't confirmed the restored data. We'll ask you to sign off with the system and data owners when all three show evidence.",
+        "prompt": "Write the five to eight sentences for the situation report.",
+        "expected": "The portal stays closed today; six acceptance criteria are open. Credentials: svc-report-old is still usable and should be disabled today by its owner, `jdoe`; the search of what was done with `tgray`'s open sessions must be finished. Root cause: phishing-resistant MFA isn't enforced on portal sign-in; the portal's system owner should give a date. Uploads: files that can run must be refused, or uploads stay switched off. Administrator rights: how the attacker got them isn't established. ws21: how the program got onto it is open. Data: `dana` hasn't confirmed the restored data or accepted the 36 hours of lost uploads. We'll ask you to sign off with the system and data owners when all six show evidence.",
         "explanation": "A clear no, with each open item, an owner and a next step."
       }
     ],

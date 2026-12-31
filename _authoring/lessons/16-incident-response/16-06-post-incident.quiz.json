@@ -82,7 +82,7 @@
     "Part 1: Check the actions two weeks later": [
       {
         "type": "choice",
-        "prompt": "On December 20, which action has newly slipped?",
+        "prompt": "On December 20, which of these has newly slipped?",
         "options": [
           "The phishing report button, now done",
           "The service account review, now ok",
@@ -94,15 +94,15 @@
       },
       {
         "type": "choice",
-        "prompt": "What does head -4 hide?",
+        "prompt": "What does head -13 hide?",
         "options": [
           "The header line of actions.csv",
-          "The NO ACTION line, which hasn't gone away",
+          "The NO ACTION lines, which haven't gone away",
           "The overdue issue for the export alert",
-          "Nothing: there are only four lines"
+          "Nothing: there are only thirteen lines"
         ],
         "answer": 1,
-        "explanation": "It keeps the four action lines only."
+        "explanation": "It keeps the thirteen action lines only."
       },
       {
         "type": "choice",
@@ -140,7 +140,7 @@
     "Part 3: Fix the action list": [
       {
         "type": "choice",
-        "prompt": "What's the only issue left on the fixed list on December 5?",
+        "prompt": "On the fixed list on December 5, what's the only issue shown on an action?",
         "options": [
           "NO ACTION for the lookalike domain",
           "vague on the phishing report button",
@@ -148,7 +148,7 @@
           "overdue on the service account review"
         ],
         "answer": 3,
-        "explanation": "Five action lines, no NO ACTION line."
+        "explanation": "Fourteen action lines. The two NO ACTION lines are findings without an action, for you to write."
       },
       {
         "type": "choice",
@@ -169,7 +169,7 @@
           "The checker needs every action to be done",
           "sed removed the header line from the copy",
           "An addresses value doesn't exactly match its factor",
-          "The file has more than five action lines"
+          "The file has more than thirteen action lines"
         ],
         "answer": 2,
         "explanation": "Compare the spelling with factors.txt."
@@ -180,10 +180,10 @@
         "type": "fill",
         "prompt": "How many corrective actions are overdue on December 20?",
         "accepted": [
-          "3",
-          "three"
+          "5",
+          "five"
         ],
-        "explanation": "The service account review, the export alert and the phishing report button."
+        "explanation": "The service account review, the ws21 search, the export alert, the command shell alert and the phishing report button."
       },
       {
         "type": "choice",
@@ -192,7 +192,7 @@
           "The export alert: nothing would yet alert on a repeat export",
           "The service account review: it's the most overdue",
           "The phishing report button: it's due last",
-          "All three equally, in due date order"
+          "All five equally, in due date order"
         ],
         "answer": 0,
         "explanation": "Close the biggest gap first."
@@ -200,7 +200,7 @@
       {
         "type": "self",
         "prompt": "Write your three-sentence update to the manager who owns the corrective action list.",
-        "expected": "Three corrective actions are past due: the service account review (due December 1), the export alert (December 15) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking `jlee` and `jdoe` for new dates by Friday, and for what's blocking them.",
+        "expected": "Five corrective actions are past due: the service account review (due December 1), the ws21 search (December 12), the export alert (December 15), the command shell alert (December 18) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking `jlee` and `jdoe` for new dates by Friday, and for what's blocking them.",
         "explanation": "Which are overdue, which first and why, and what you're asking for."
       }
     ],

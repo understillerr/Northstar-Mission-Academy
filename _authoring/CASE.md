@@ -15,9 +15,9 @@ None of these may appear as healthy, as Northstar's own, or with an owner, a pas
 
 | Item | What it is | First seen (UTC) | State over time | Lessons |
 |---|---|---|---|---|
-| `svc-backup2` | Account made on portal01, used to create the task | Nov 3, 11:38:52 (event 4688) | Removed from portal01 with the rebuild (16.5). An account of that name is still enabled for the portal in the IAM export of Dec 31, 2026; found and disabled Feb 15, 2027; the case is with Pat (27.6, 28.1) | Closed for the server in 16.5; open in IAM until 27.6 |
-| `PortalSync` | Scheduled task on portal01, runs `sync.ps1` every 30 minutes; its file falsely claims a creation date in 2024 and author `NORTHSTAR\svc-web` | Nov 3, 11:38:53 | Removed at containment, Nov 4, 14:00; the comparison in 16.5 still lists it (open question 6). In 19.3 and 19.4 it is a known positive in old logs | 16.5, 17.4 |
-| `PortalUpdater` | Service on portal01, runs `C:\ProgramData\PortalSync\updater.exe` as LocalSystem | Nov 3, 11:40:03 (event 7045) | Removed with the rebuild. A stored copy of the file is evidence | 16.5, 17.4, 17.5, 26.1 |
+| `svc-backup2` | Account made on portal01 by `PORTAL01$`, added to Administrators, used to create the task | Nov 3, 11:36:20 (events 4720 and 4732, 16.3); in use 11:38:52 (event 4688) | On portal01 until the rebuild (16.5). An account of that name is still enabled for the portal in the IAM export of Dec 31, 2026; found and disabled Feb 15, 2027; the case is with Pat (27.6, 28.1) | 16.3, 16.5; open in IAM until 27.6 |
+| `PortalSync` | Scheduled task on portal01, runs `sync.ps1` every 30 minutes; its file falsely claims a creation date in 2024 and author `NORTHSTAR\svc-web` | Nov 3, 11:38:53 | Copied, not removed, at containment; it stayed on the isolated server until the rebuild. In 19.3 and 19.4 it is a known positive in old logs | 16.5, 17.4 |
+| `PortalUpdater` | Service on portal01, runs `C:\ProgramData\PortalSync\updater.exe` as LocalSystem | Nov 3, 11:40:03 (event 7045) | Not known at containment; found by the comparison in 16.5. Gone with the rebuild. A stored copy of the file is evidence | 16.5, 17.4, 17.5, 26.1 |
 | `updater.exe` | The program behind that service; on Nov 4, 13:20:41 it tried to reach 203.0.113.77:443 with no answer recorded | Nov 3, 11:40:03 | Evidence only | 17.4 to 17.6, 26.1 |
 | `thumb.aspx` | Web shell, `/portal/img/thumb.aspx`, `D:\web\thumb.aspx` | Not in the logs: no lesson gives a creation time. Collected Nov 4, 13:28 | Removed with the rebuild. A request on Nov 7, 08:15:03 got 404 (16.5) | 16.5, 17.1, 19.2 |
 | `cleanup.sh` | Script on files02 that deleted traces | Nov 3, 11:51:40 | Evidence | 17.3 |
@@ -47,13 +47,17 @@ None of these may appear as healthy, as Northstar's own, or with an owner, a pas
 
 | Item | What it is | State in the case |
 |---|---|---|
-| `portal01` | Windows server of the portal, 10.20.40.15 | Compromised Nov 3; evidence Nov 4, up to 13:28; contained 14:00; rebuilt by Nov 5, 08:10 |
-| `ws21` | Maya's workstation, 10.20.30.41, later .44 | Compromised; reimaged after the evidence was taken |
-| `ws09` | Theo's workstation, 10.20.30.43, from 10:31 .41 | Visited the lookalike page 11:20 |
+| `portal01` | Windows server of the portal, 10.20.40.15 | Compromised Nov 3; evidence Nov 4, up to 13:28; isolated from the network at 14:00, power on, not cleaned; replaced by a clean server by Nov 5, 08:10. Reopened to users on Nov 6, 07:00, when the nine criteria of 16.5 were met, at first only for people with a security key |
+| `ws21` | Maya's workstation, 10.20.30.41, later .44 | Compromised: a program on it connects to 203.0.113.77:443 every five minutes (Nov 4, 12:34:10 on; 16.3). How it got there isn't known. Isolated Nov 4, 14:00; reimaged after the evidence was taken |
+| `ws09` | Theo's workstation, 10.20.30.43, from 10:31 .41 | Visited the lookalike page 11:20. Searched, nothing found, watched, reimaged Nov 5 (16.3, 19.3) |
 | `db01` | Database server of the portal | Not shown as compromised |
 | `files02` | Linux file server with the portal's exports | Staging place Nov 3; imaged Nov 4 |
 
 DHCP gave 10.20.30.41 to two workstations on the same day. Always name the host and the time.
+
+## Backups of portal01 in 16.5
+
+Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds the four attacker items. Uploads between Nov 3, 02:00 and Nov 4, 14:00 (36 hours) are lost from the backup. The ransomware case in 13.5 is a separate example.
 
 ## Clock of the attack (UTC)
 
@@ -64,14 +68,17 @@ DHCP gave 10.20.30.41 to two workstations on the same day. Always name the host 
 | 09:12:05 | Sign-in as `mpatel` from 203.0.113.77 | 16.2 |
 | 09:19:02 | Export of arctic-seq, 48,211 rows | 16.2 |
 | 11:20:33, 11:20:58 | ws09 opens the lookalike page and sends a password | 16.2 |
+| 11:36:20 | `svc-backup2` created on portal01, administrator a second later | 16.3 |
 | 11:38:53 | Task `PortalSync` created by `svc-backup2` | 17.4, 19.3 |
 | 11:40:03 | Service `PortalUpdater` installed | 17.4 |
 | 11:41:30 | Sign-in as `tgray` from 203.0.113.77 | 16.2 |
 | 11:44:10 | Export of lims-samples, 9,930 rows | 16.2 |
 | 11:46:05 to 11:53:02 | Staging and clean-up on files02 | 17.3 |
-| Nov 4, 12:10 | Found | 16.2 |
+| Nov 4, 12:10 | Found: the daily check of the proxy log against a list of new lookalike domains. There was no alert on exports | 16.2, 16.6 |
+| Nov 4, 12:31:02 | Sign-in as `bcole` from 203.0.113.77 | 16.2 |
+| Nov 4, 12:55 | Portal exports switched off | 16.3, 16.4 |
 | Nov 4, 13:10 to 13:28 | Evidence collected from ws21 and portal01 | 17.1, 17.4, 17.5 |
-| Nov 4, 14:00 | Contained | 16.5 |
+| Nov 4, 14:00 | Containment: `mpatel`, `tgray` and `bcole` reset and signed out, `dana` already disabled, ws21 and portal01 isolated. On Nov 5 it turns out that `tgray`'s sessions were never ended | 16.3, 16.5 |
 | Nov 5, by 08:10 | portal01 rebuilt | 16.5; the time is from 19.3 |
 | Nov 7, 08:15:03 | A request for the web shell gets 404 from the rebuilt server | 16.5 |
 | Feb 15, 2027 | `svc-backup2` found enabled in IAM and disabled | 27.6 |
@@ -80,7 +87,7 @@ DHCP gave 10.20.30.41 to two workstations on the same day. Always name the host 
 
 | After | What is known |
 |---|---|
-| 16 | Four attacker items found on portal01 and removed; server rebuilt; credentials rotated; review held |
+| 16 | Four attacker items found on portal01, gone with the rebuild; server rebuilt; credentials rotated; review held |
 | 17 | Times of the task, the service and the staging on files02 proven from evidence |
 | 18 | Weaknesses found on portal01 and db01 get owners and dates |
 | 19 | The task is a known positive; the rule for tasks that repeat is tested against it |
@@ -95,18 +102,16 @@ Proposed corrections, from the course audit. Each waits for its own lesson edit.
 
 | Fact | Use this | Lessons that still differ |
 |---|---|---|
-| Day of the attack | November 3. The logs of Module 17 and 19 have it already | 16.1 to 16.6 and pictures print November 4. In 16.5 the November 4 backup is then no longer clean, and November 3, 02:00 is the last good one |
-| Creation time of `PortalSync` | 11:38:53, the logged event | 16.4 says 09:31 |
 | System of db01 | Windows server | 18.5 says Ubuntu 24.04 |
 | System owner of portal01 and db01 | Joe. Dana is data owner of db01 | 18.1 and 18.4 name others |
 | Sign-in to Dana's account from 203.0.113.77 | Part of this case | 15.1 dates it November 5, after containment |
 
 ## Open questions
 
-1. How did the intruder get in to write the web shell? 16.5 (Try it) names the upload feature that accepted .aspx files; 27.1 says the entry path is not established.
+1. How did the intruder get in to write the web shell? 16.5 (Try it) names the upload feature as the likely way, with no record that shows it; 27.1 says the entry path is not established. Both agree. The step to administrator is open too.
 2. How did an account named `svc-backup2` survive in IAM, and was it used after November 3? 27.6 hands this to the incident lead. No lesson answers it.
-3. Is phishing-resistant sign-in finished? 16.6 says done on November 30, 2026; 27.1 and 27.4 still plan it.
-4. What became of the account `bcole`? In 16.2 (Try it) it signs in from 203.0.113.77 on the day of the attack, at 12:31:02. No later lesson names it.
+3. When does every portal user have phishing-resistant sign-in? 16.5 and 16.6 require it from the reopening on November 6, 2026, at first only for people with a security key; 27.1 plans it for all portal users by March 2027 and still lets administrators use a code by SMS until then. Module 27 should say how the two fit.
+4. How was the password of `bcole` taken? 16.3 resets the account and ends its sessions; Module 17 doesn't look at its mail yet.
 5. Was `svc-report-old` disabled? 16.5 asks Joe to do it that day.
-6. When was the task `PortalSync` removed? 16.5 says at containment on Nov 4, 14:00, and its list from before the rebuild still shows it.
+6. The firewall block of 203.0.113.77 didn't cover the new server until Nov 9 (16.6). A request from it reached it on Nov 7, 08:15:03 (16.5); 19.2 dates the address's last sighting November 6.
 7. Mission 19 draws the maker of a planted task at random, `svc-backup2` among the choices, and doesn't say whose account it is.

@@ -66,7 +66,7 @@
       },
       {
         "type": "choice",
-        "prompt": "The model rated E2 as SEV3. Which criterion fixes that?",
+        "prompt": "The model rated E2 as SEV3 or higher. Which criterion makes it start at SEV2?",
         "options": [
           "Any event on a Monday morning is at least SEV2",
           "Any MFA change at all is automatically SEV1",
@@ -75,6 +75,18 @@
         ],
         "answer": 3,
         "explanation": "More strongly: SEV1 if the account has restricted data or admin rights."
+      },
+      {
+        "type": "choice",
+        "prompt": "Nobody has checked yet whether E2 exposed any data. What should the severity model do with that?",
+        "options": [
+          "Count it as no, since nothing has been reported",
+          "Count it as yes, so every open fact means SEV1",
+          "Show it as not known and mark the severity as a lower limit",
+          "Leave E2 out of the list until somebody has checked it"
+        ],
+        "answer": 2,
+        "explanation": "Unknown isn't no. The commander sets the level now, and a time by which the open fact is settled."
       }
     ],
     "The incident response lifecycle (NIST SP 800-61)": [
@@ -245,8 +257,8 @@
       {
         "type": "self",
         "prompt": "Write your three-to-five-sentence note to the incident commander about E2.",
-        "expected": "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to `dana`'s account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Please approve raising it to SEV2 so the technical lead can disable the account and remove that phone now.",
-        "explanation": "Lead with the decision you need; keep the evidence to one sentence."
+        "expected": "E2 is rated SEV3 by our model; I recommend SEV2. An attacker signed in to `dana`'s account from 203.0.113.77 and registered their own phone for MFA, so they can sign in again whenever they like. Nobody has checked yet what they opened. Please approve raising it to SEV2. Under the plan the technical lead is saving the sign-in evidence, disabling the account, ending its sessions and removing that phone now.",
+        "explanation": "Lead with the decision you need; keep the evidence to one sentence. The roster already lets the technical lead disable an account, so only the severity needs approval."
       }
     ],
     "Part 5: Write the severity criteria": [
@@ -263,6 +275,32 @@
         "prompt": "Name one gap the CTEP's questions exposed in Northstar's preparation, with an owner and a date.",
         "expected": "A specific gap tied to the lesson (for example no traffic baseline, or no one with authority to take systems offline), with a named owner and a date.",
         "explanation": "A gap with no owner and date isn't a finding yet."
+      }
+    ],
+    "Part 7: Look for the event that isn't alone": [
+      {
+        "type": "choice",
+        "prompt": "Two of the six events name 203.0.113.77. What may you conclude?",
+        "options": [
+          "One attacker did both, because an address belongs to one person",
+          "Treat them as one case for now; it's a lead, not proof",
+          "Nothing, because both events have a different severity",
+          "The address is Northstar's own, because it appears twice"
+        ],
+        "answer": 1,
+        "explanation": "E2 and E6. One case until shown otherwise keeps the evidence together, but a VPN exit or rented server can have several users."
+      },
+      {
+        "type": "choice",
+        "prompt": "The attacker signed in to `dana`'s account, and Dana is the communications lead. What changes today?",
+        "options": [
+          "Nothing, because Dana did nothing wrong and knows the partners best",
+          "Dana's role ends for good, and HR opens a case on the account",
+          "The incident waits until Dana's account has been cleaned up",
+          "A deputy speaks for the team, and the team stops planning by email"
+        ],
+        "answer": 3,
+        "explanation": "Dana is a possible victim, not a suspect. Pat's mailbox is checked next, because the whole plan passes through it."
       }
     ]
   }

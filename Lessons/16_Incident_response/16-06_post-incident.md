@@ -1,6 +1,6 @@
 # Lesson 16.6: Learning from incidents
 
-Module 16: Incident response · about 70 minutes · status: reviewed · facts checked 2026-11-05
+Module 16: Incident response · about 80 minutes · status: reviewed · facts checked 2026-11-05
 
 ## Why this matters
 
@@ -30,7 +30,7 @@ This lesson builds on these:
 
 ### The problem
 
-Northstar's portal is back, with phishing-resistant MFA. Everyone is tired, and there's a strong temptation to move on. But nothing about the next phishing campaign has changed unless the organization changes it. The incident is the most expensive training the team will ever get; the only question is whether anyone learns from it.
+Northstar's portal has been back since November 6. It asks for phishing-resistant MFA, and it refuses uploads that could run as code. Everyone is tired, and there's a strong temptation to move on. But nothing about the next phishing campaign has changed unless the organization changes it. The incident is the most expensive training the team will ever get; the only question is whether anyone learns from it.
 
 ### The post-incident review
 
@@ -40,8 +40,9 @@ A useful review covers:
 
 - **The timeline**, from the incident timeline in [Scoping and building a timeline](16-02_incident-scoping.md) (Lesson 16.2), including detection and response, not just the attack.
 - **The root cause and contributing factors**, from [Eradication and recovery](16-05_eradication.md) (Lesson 16.5).
-- **What went well.** The coordinated containment worked; the baseline comparison found the web shell. Things that worked should be kept deliberately, not left to luck next time.
-- **What was hard.** The unowned task, the hurried handoff, the draft statement that claimed too much.
+- **What went well.** The containment actions were planned together and started at one agreed time, isolating the whole server also cut off a service nobody had found yet, and later checks caught what the plan had missed. Things that worked should be kept deliberately, not left to luck next time.
+- **What was hard.** Containment was declared at 14:00 while one account's sessions were still open, because nobody had checked. The search since then found nothing done with them, but that was luck. Then the unowned task, the hurried handoff, the draft statement that claimed too much.
+- **What isn't known.** How the attacker became administrator on portal01, how their program got onto ws21, how the password of the third account (`bcole`) was taken, and where the exported data went. One question could be answered: the portal's own log, copied again before the server was replaced, shows no export by `bcole`. A review that leaves these out reads as if they were settled.
 - **Changes to make**, each with an owner and a date.
 
 ### Blameless review
@@ -71,7 +72,7 @@ A **corrective action** is a specific change, with an owner and a due date, that
 
 The review's factors and its first draft of corrective actions are below. A teaching tool checks each action for an owner, a due date and vague wording, flags overdue actions on a given date, and lists any factor without an action.
 
-Look at the two input files first. factors.txt has one factor per line: a kind (`root` for the root cause, `contrib` for a contributing factor, `detection` for a detection gap), some spaces, then the factor's text. actions.csv is a CSV file ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) that uses `|` instead of a comma as the separator, because action text can contain commas, as in "5,000 rows". Its header row names five columns: `action`, `addresses` (the text of the factor the action deals with), `owner`, `due` (a date written YYYY-MM-DD) and `status` (`open` or `done`). In the second action, `|||` leaves the owner and due date empty.
+Look at the two input files first. factors.txt has one factor per line: a kind (`root` for the root cause, `contrib` for a contributing factor, `detection` for a detection gap, `response` for something the team's own response lacked, `open` for a question the investigation didn't settle), some spaces, then the factor's text. actions.csv is a CSV file ([Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)) that uses `|` instead of a comma as the separator, because action text can contain commas, as in "5,000 rows". Its header row names five columns: `action`, `addresses` (the text of the factor the action deals with), `owner`, `due` (a date written YYYY-MM-DD) and `status` (`open` or `done`). In the fourth action, `|||` leaves the owner and due date empty.
 
 The last line of the block runs the checker as if today were December 5, 2026. The date is passed in rather than read from the clock, so everyone gets the same output:
 
@@ -80,21 +81,41 @@ The last line of the block runs the checker as if today were December 5, 2026. T
 ```bash
 # Make the lab folder and move into it (-p: no error if it already exists)
 mkdir -p ~/m16lab/review && cd ~/m16lab/review
-# Write factors.txt: the review's root cause, contributing and detection factors, one per line
+# Write factors.txt: the review's findings by kind (root cause, contributing, detection, response, open), one per line
 cat > factors.txt <<'EOF'
 root        The portal accepted a password alone (no MFA)
 contrib     Staff entered passwords on a lookalike page
 contrib     The lookalike domain wasn't blocked
 detection   No alert on unusually large exports
 contrib     An unused service account was stored on portal01
+contrib     The portal accepted uploads that the web server could run
+detection   No alert when the portal's web server starts a command shell
+open        How a portal user became administrator on portal01
+open        How the attacker's program got onto ws21
+open        How bcole's password was taken
+open        Where the exported data went
+detection   A request from the blocked address reached the new server
+response    Containment was declared before anyone checked old sessions
+response    The shift handoff named no owners and no times
+response    Nobody owned the question of what lims-samples contains
+response    No approved holding statement was ready
 EOF
 # Write actions.csv: the corrective actions (fields split by a bar): what, which factor it addresses, owner, due date, status
 cat > actions.csv <<'EOF'
 action|addresses|owner|due|status
-Require phishing-resistant MFA for portal sign-in|The portal accepted a password alone (no MFA)|jdoe|2026-11-30|done
+Require phishing-resistant MFA for portal sign-in|The portal accepted a password alone (no MFA)|jdoe|2026-11-06|done
+Refuse uploads that can run; store uploads where nothing runs|The portal accepted uploads that the web server could run|jdoe|2026-11-06|done
+Run the portal's web service without administrator rights|How a portal user became administrator on portal01|jdoe|2026-11-06|done
 Remind staff to be more careful with links|Staff entered passwords on a lookalike page|||open
 Alert when one account exports more than 5,000 rows in an hour|No alert on unusually large exports|jlee|2026-12-15|open
+Alert when the portal's web server starts a command shell|No alert when the portal's web server starts a command shell|jlee|2026-12-18|open
+Finish the ws21 search; report the way in or accept the risk|How the attacker's program got onto ws21|jlee|2026-12-12|open
+Search mail and proxy logs for bcole; report the result|How bcole's password was taken|jlee|2026-12-22|open
+Cover the new server with the address block; test it from outside|A request from the blocked address reached the new server|jlee|2026-11-09|done
+Treat both datasets as stolen; tell counsel and their owners|Where the exported data went|pwalsh|2026-11-10|done
 Review all service accounts and disable unused ones|An unused service account was stored on portal01|jdoe|2026-12-01|open
+Test an old password and session before declaring containment|Containment was declared before anyone checked old sessions|pwalsh|2026-11-20|done
+Use a handoff form with an owner and a time for each action|The shift handoff named no owners and no times|pwalsh|2026-12-22|open
 EOF
 # Write actioncheck.py: flags actions with no owner, no due date, overdue or vague wording, and factors no action addresses
 cat > actioncheck.py <<'EOF'
@@ -124,13 +145,26 @@ python3 actioncheck.py factors.txt actions.csv 2026-12-05
 
 ```text
 done  Require phishing-resistant MFA for portal sign-in                  ok
+done  Refuse uploads that can run; store uploads where nothing runs      ok
+done  Run the portal's web service without administrator rights          ok
 open  Remind staff to be more careful with links                         no owner; no due date; vague: what will change?
 open  Alert when one account exports more than 5,000 rows in an hour     ok
+open  Alert when the portal's web server starts a command shell          ok
+open  Finish the ws21 search; report the way in or accept the risk       ok
+open  Search mail and proxy logs for bcole; report the result            ok
+done  Cover the new server with the address block; test it from outside  ok
+done  Treat both datasets as stolen; tell counsel and their owners       ok
 open  Review all service accounts and disable unused ones                overdue
+done  Test an old password and session before declaring containment      ok
+open  Use a handoff form with an owner and a time for each action        ok
 NO ACTION for contrib factor: The lookalike domain wasn't blocked
+NO ACTION for response factor: Nobody owned the question of what lims-samples contains
+NO ACTION for response factor: No approved holding statement was ready
 ```
 
-The root cause is addressed and done. Three problems remain. "Remind staff to be more careful with links" has no owner, no date and no real change; a better action addresses the same factor by changing something, such as reporting lookalike domains automatically or making the portal's sign-in page show which device is signing in. The service account review is overdue on December 5, which is exactly how corrective actions die: quietly. And nobody wrote an action for the unblocked lookalike domain. That might be fine, since blocking one domain doesn't stop the next, but the review should record that decision rather than skip it.
+The root cause is addressed and done, and so is the upload hole: both had to be closed before the portal reopened. Four problems remain. "Remind staff to be more careful with links" has no owner, no date and no real change; a better action addresses the same factor by changing something, such as reporting lookalike domains automatically or making the portal's sign-in page show which device is signing in. The service account review is overdue on December 5, which is exactly how corrective actions die: quietly. And nobody wrote an action for the unblocked lookalike domain. That might be fine, since blocking one domain doesn't stop the next, but the review should record that decision rather than skip it. The last two lines are about the team's own response, the findings a review most easily drops, because nobody outside noticed them.
+
+Two rows deserve a second look. The web shell was already on the server when the backup of November 4 was taken, and no alert would have shown it. The signal to use is behavior: a portal's web server process has no reason to start `cmd.exe` or `powershell.exe`, so when it does, somebody should look, whatever the file is called. And the web service action is marked done, but the question it addresses is still open. Taking administrator rights away from the service blocks one likely way. It doesn't show that the attacker used it.
 
 ### How the checker decides
 
@@ -173,7 +207,7 @@ You don't need to write scenarios from scratch. CISA, the U.S. Cybersecurity and
 
 ### Worked example: a facilitator's script
 
-The scenario below is made up for Northstar's first tabletop: ransomware on the research file share, a different incident from the portal, chosen to test the shutdown authority the review flagged. A teaching tool prints the facilitator's script:
+The scenario below is made up for Northstar's first tabletop: ransomware on the research file share, a different incident from the portal, chosen to test whether the shutdown authority written in the plan works in practice. A teaching tool prints the facilitator's script:
 
 **Linux**
 
@@ -288,33 +322,42 @@ Two findings have good actions. The third, nobody knowing how old the last clean
 
 ## Try it
 
-This exercise takes about 30 minutes. It reuses the files from both worked examples: `~/m16lab/review` (factors.txt, actions.csv and actioncheck.py) and `~/m16lab/tabletop` (scenario.json and tabletop.py). If either folder is missing, or you've changed its files, rerun that worked example's block; it rewrites every file from scratch. Each part starts with `cd` into the folder it needs.
+This exercise takes about 40 minutes. It reuses the files from both worked examples: `~/m16lab/review` (factors.txt, actions.csv and actioncheck.py) and `~/m16lab/tabletop` (scenario.json and tabletop.py). If either folder is missing, or you've changed its files, rerun that worked example's block; it rewrites every file from scratch. Each part starts with `cd` into the folder it needs.
 
 **Part 1: Check the actions two weeks later**
 
 Purpose: see how corrective actions slip when nobody chases them.
 
-Do: run the checker as if today were December 20. `| head -4` passes the output to `head`, which keeps only the first four lines: the four action lines, without the factor line below them.
+Do: run the checker as if today were December 20. `| head -13` passes the output to `head`, which keeps only the first thirteen lines: the thirteen action lines, without the factor lines below them.
 
 **Linux**
 
 ```bash
 # Work in the review folder
 cd ~/m16lab/review
-# Check the list as of December 20; head -4 keeps the first four lines
-python3 actioncheck.py factors.txt actions.csv 2026-12-20 | head -4
+# Check the list as of December 20; head -13 keeps the first thirteen lines
+python3 actioncheck.py factors.txt actions.csv 2026-12-20 | head -13
 ```
 
 ```text
 done  Require phishing-resistant MFA for portal sign-in                  ok
+done  Refuse uploads that can run; store uploads where nothing runs      ok
+done  Run the portal's web service without administrator rights          ok
 open  Remind staff to be more careful with links                         no owner; no due date; vague: what will change?
 open  Alert when one account exports more than 5,000 rows in an hour     overdue
+open  Alert when the portal's web server starts a command shell          overdue
+open  Finish the ws21 search; report the way in or accept the risk       overdue
+open  Search mail and proxy logs for bcole; report the result            ok
+done  Cover the new server with the address block; test it from outside  ok
+done  Treat both datasets as stolen; tell counsel and their owners       ok
 open  Review all service accounts and disable unused ones                overdue
+done  Test an old password and session before declaring containment      ok
+open  Use a handoff form with an owner and a time for each action        ok
 ```
 
-Expected: four lines, one per action, in the same order as on December 5. Compare each line's issues with the December 5 output. What has changed, and what should the team do about it?
+Expected: thirteen lines, one per action, in the same order as on December 5. Compare each line's issues with the December 5 output. What has changed, and what should the team do about it?
 
-If it differs: `No such file or directory` means the review folder is missing; rerun the first worked example's block. If the lines don't match the four actions in the worked example, actions.csv was changed; rerun the block to rewrite it.
+If it differs: `No such file or directory` means the review folder is missing; rerun the first worked example's block. If the lines don't match the thirteen actions in the worked example, actions.csv was changed; rerun the block to rewrite it.
 
 **Part 2: Facilitate one inject**
 
@@ -345,7 +388,7 @@ If it differs: a number with no inject, such as 5, prints nothing; use 1 to 4. A
 
 **Part 3: Fix the action list**
 
-Purpose: replace the vague action with a real change, and record the decision about the lookalike domain, so every factor is covered.
+Purpose: replace the vague action with a real change, record the decision about the lookalike domain, and write two actions yourself, so every factor is covered.
 
 Do: the block makes a fixed copy, actions-fixed.csv, and leaves actions.csv as it was. `sed 's/OLD/NEW/'` replaces the first match of OLD on each line with NEW. Here OLD is `^Remind staff to be more careful with links|.*$`: a line that starts (`^`) with the vague action, then anything (`.*`) up to the end of the line (`$`). In sed's basic patterns `|` is an ordinary character, so it matches the separator. `> actions-fixed.csv` writes sed's output to the new file. `cat >> actions-fixed.csv` then appends one line: the decision to accept the lookalike-domain risk. The last command checks the fixed copy on December 5.
 
@@ -366,15 +409,43 @@ python3 actioncheck.py factors.txt actions-fixed.csv 2026-12-05
 
 ```text
 done  Require phishing-resistant MFA for portal sign-in                  ok
+done  Refuse uploads that can run; store uploads where nothing runs      ok
+done  Run the portal's web service without administrator rights          ok
 open  Add a Report phishing button to the mail client that alerts the security team ok
 open  Alert when one account exports more than 5,000 rows in an hour     ok
+open  Alert when the portal's web server starts a command shell          ok
+open  Finish the ws21 search; report the way in or accept the risk       ok
+open  Search mail and proxy logs for bcole; report the result            ok
+done  Cover the new server with the address block; test it from outside  ok
+done  Treat both datasets as stolen; tell counsel and their owners       ok
 open  Review all service accounts and disable unused ones                overdue
+done  Test an old password and session before declaring containment      ok
+open  Use a handoff form with an owner and a time for each action        ok
 done  Accept risk: lookalike domains change faster than blocklists; phishing-resistant MFA limits the impact ok
+NO ACTION for response factor: Nobody owned the question of what lims-samples contains
+NO ACTION for response factor: No approved holding statement was ready
 ```
 
-Expected: five action lines and no `NO ACTION` line. The only issue left is `overdue` on the service account review.
+Now write the two missing actions yourself, for the two response findings. Copy the fixed list, add your two rows to the copy, and check it:
 
-If it differs: if "Remind staff" is still there, sed found no match; copy the whole sed line again. A `NO ACTION` line means an `addresses` value doesn't match its factor exactly; compare the spelling with factors.txt. The block is safe to repeat: `>` rewrites actions-fixed.csv from actions.csv every time, so the appended line appears only once. To start over, just run the block again; actions.csv is never changed.
+**Linux**
+
+```bash
+# Work in the review folder
+cd ~/m16lab/review
+# Copy the fixed list, so your own rows go in a file of their own
+cp actions-fixed.csv actions-mine.csv
+# Open the copy in nano; add two rows at the end, then save with Ctrl+O, Enter and leave with Ctrl+X
+nano actions-mine.csv
+# Check your list as of December 5
+python3 actioncheck.py factors.txt actions-mine.csv 2026-12-05
+```
+
+Each row has the five columns `action|addresses|owner|due|status`. Copy the `addresses` text from the `NO ACTION` line, give the action one owner and a date after December 5, and make it change something.
+
+Expected: the first block prints fourteen action lines and two `NO ACTION` lines, and the only issue on an action is `overdue` on the service account review. The second prints your two rows as `ok`, and no `NO ACTION` line.
+
+If it differs: if "Remind staff" is still there, sed found no match; copy the whole sed line again. A `NO ACTION` line for your own rows means an `addresses` value doesn't match its factor exactly; compare the spelling with factors.txt. The first block is safe to repeat: `>` rewrites actions-fixed.csv from actions.csv every time, so the appended line appears only once. To start over, just run it again; actions.csv is never changed.
 
 **Part 4: Decide what to escalate**
 
@@ -393,15 +464,26 @@ python3 actioncheck.py factors.txt actions-fixed.csv 2026-12-20
 
 ```text
 done  Require phishing-resistant MFA for portal sign-in                  ok
+done  Refuse uploads that can run; store uploads where nothing runs      ok
+done  Run the portal's web service without administrator rights          ok
 open  Add a Report phishing button to the mail client that alerts the security team overdue
 open  Alert when one account exports more than 5,000 rows in an hour     overdue
+open  Alert when the portal's web server starts a command shell          overdue
+open  Finish the ws21 search; report the way in or accept the risk       overdue
+open  Search mail and proxy logs for bcole; report the result            ok
+done  Cover the new server with the address block; test it from outside  ok
+done  Treat both datasets as stolen; tell counsel and their owners       ok
 open  Review all service accounts and disable unused ones                overdue
+done  Test an old password and session before declaring containment      ok
+open  Use a handoff form with an owner and a time for each action        ok
 done  Accept risk: lookalike domains change faster than blocklists; phishing-resistant MFA limits the impact ok
+NO ACTION for response factor: Nobody owned the question of what lims-samples contains
+NO ACTION for response factor: No approved holding statement was ready
 ```
 
-Then write a three-sentence update to the manager who owns Northstar's corrective action list: which actions are overdue, which one you'd chase first and why, and what you're asking for.
+Then write a three-sentence update to the manager who owns Northstar's corrective action list: how many actions are overdue, which one you'd chase first and why, and what you're asking for.
 
-Expected: every action that is past its due date and not `done` says `overdue`; the two `done` actions say `ok`.
+Expected: every action that is past its due date and not `done` says `overdue`; the `done` actions and the two due on December 22 say `ok`. The two `NO ACTION` lines are there again, because this is the list without your rows.
 
 If it differs: `No such file or directory` for actions-fixed.csv means Part 3 hasn't been run; run it first.
 
@@ -470,15 +552,15 @@ If it differs: a `SyntaxError` or `JSONDecodeError` usually means a quote or bra
 
 **Try it answers.**
 
-1. The real run now shows the export alert as `overdue` as well as the service account review. **Two actions have slipped.** The vague "Remind staff" action still has its problems too, and `head -4` hid the `NO ACTION` line, which hasn't gone away. The team should check whether the late actions are blocked, re-plan them with realistic dates, and raise them with whoever owns the corrective action list, rather than letting them fade.
+1. The real run now shows the export alert, the command shell alert and the ws21 search as `overdue`, as well as the service account review. **Four actions have slipped, three of them since December 5.** The vague "Remind staff" action still has its problems too, and `head -13` hid the three `NO ACTION` lines, which haven't gone away. The team should check whether the late actions are blocked, re-plan them with realistic dates, and raise them with whoever owns the corrective action list, rather than letting them fade.
 2. The real run printed inject 3, the reporter's email, with `What does the holding statement say?` and `Who approves it?`. A good answer: a short statement acknowledging an incident affecting some systems, saying the team is working to restore them and will share an update at a stated time, with no claims about cause or data; approved by whoever the plan names, for example the incident commander together with communications.
-3. **Every factor now has an action, and the only issue left is the overdue service account review.** The new action changes a tool and has an owner and a date. The risk decision is recorded with an owner; in a real review, note who has the authority to accept that risk ([Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1)). Your own wording can differ, as long as it avoids the vague phrases and its `addresses` text matches the factor exactly.
-4. **Chase the action that closes the biggest gap first.** A good update: "Three corrective actions are past due: the service account review (due December 1), the export alert (December 15) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking Jordan Lee (`jlee`) and Joe Doe (`jdoe`) for new dates by Friday, and for what's blocking them." The real run marks those three `overdue` and the two `done` actions `ok`.
+3. **After your two rows, every factor has an action, and the only issue left is the overdue service account review.** Two rows that would do: `Name an owner for each dataset, with its fields listed, in the data inventory|Nobody owned the question of what lims-samples contains|dana|2026-12-18|open` and `Write a holding statement template and have it approved in advance|No approved holding statement was ready|pwalsh|2026-12-18|open`. Each leaves something behind that the next incident can use: a list and a text. The phishing report button changes a tool and has an owner and a date. The risk decision is recorded with an owner; in a real review, note who has the authority to accept that risk ([Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1)). Your own wording can differ, as long as it avoids the vague phrases and its `addresses` text matches the factor exactly.
+4. **Chase the action that closes the biggest gap first.** A good update: "Five corrective actions are past due: the service account review (due December 1), the ws21 search (December 12), the export alert (December 15), the command shell alert (December 18) and the phishing report button (December 19). The export alert matters most, because nothing would yet alert on a repeat of the 48,000-row export. I'm asking Jordan Lee (`jlee`) and Joe Doe (`jdoe`) for new dates by Friday, and for what's blocking them." The ws21 search is a defensible first choice too: until it's finished, nobody can say who else received the same program. The real run marks those five `overdue`.
 5. A good inject adds pressure and forces a decision, for example "16:00: Finance asks whether the team can buy outside incident response help today", with the questions **"Who can approve the spending?"** and **"Who briefs the new team?"**. If nobody in the room can answer, that's a finding for the after-action report.
 
 ## Sources and further reading
 
-Sources and facts checked as of November 13, 2026.
+Sources and facts checked as of November 13, 2026. The review's findings and actions were extended, and the first worked example and Parts 1, 3 and 4 rerun, on December 31, 2026.
 
 - Cyber Safety Review Board, [Review of the Summer 2023 Microsoft Exchange Online Intrusion](https://www.cisa.gov/resources-tools/resources/CSRB-Review-Summer-2023-MEO-Intrusion) (CISA's page for the report, which is dated March 20, 2024 and was released April 2, 2024; checked November 19, 2026): the primary source for "preventable and should never have occurred", "a cascade of security failures at Microsoft", the 22 organizations and over 500 individuals, the forged tokens signed by a key created in 2016, that Microsoft did not know how or when Storm-0558 obtained the key, and the recommendations on Microsoft's security culture and on cloud service providers.
 - U.S. Department of Homeland Security, [Cyber Safety Review Board Releases Report on Microsoft Online Exchange Incident from Summer 2023](https://www.dhs.gov/news/2024/04/02/cyber-safety-review-board-releases-report-microsoft-online-exchange-incident-summer) (release date April 2, 2024, checked November 19, 2026).
