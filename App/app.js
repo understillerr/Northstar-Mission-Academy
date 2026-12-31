@@ -804,6 +804,45 @@
     try { await root.getDirectoryHandle('App'); return await root.getDirectoryHandle('My_Work'); }
     catch (e) { throw Error('Pick the course folder (the one with Start_Here.html, My_Work and App), or My_Work itself.'); }
   }
+  // The folder this copy of the course was opened from, or null when the page is not opened as a file (the web site).
+  function ownFolder(loc) {
+    if (!loc || loc.protocol !== 'file:') return null;
+    let parts;
+    try { parts = decodeURIComponent(loc.pathname).split('/').filter(Boolean).slice(0, -1); } catch (e) { return null; }
+    if (!parts.length) return null;
+    const drive = /^[a-z]:$/i.test(parts[0]), path = loc.host ? '\\\\' + loc.host + '\\' + parts.join('\\') : drive ? parts.join('\\') + (parts.length === 1 ? '\\' : '') : '/' + parts.join('/');
+    return { parts: parts, name: parts[parts.length - 1], path: path, work: path + (/\\$/.test(path) ? '' : drive || loc.host ? '\\' : '/') + 'My_Work', key: 'course:' + (drive || loc.host ? path.toLowerCase() : path) };
+  }
+  function sameName(a, b) { return String(a).toLowerCase() === String(b).toLowerCase(); }
+  // Folders that could be this course, seen from the one the learner picked: a folder above it is followed down along the
+  // path of this page. Which one it is, is proved afterwards.
+  async function courseCandidates(root, home) {
+    const out = [];
+    for (let i = home.parts.length - 1; i >= 0; i--) {
+      if (!sameName(home.parts[i], root.name)) continue;
+      try {
+        let d = root;
+        for (let j = i + 1; j < home.parts.length; j++) d = await d.getDirectoryHandle(home.parts[j]);
+        await d.getDirectoryHandle('App'); out.push(d);
+      } catch (e) { /* the path does not go on in there */ }
+    }
+    if (!out.length) { try { await root.getDirectoryHandle('App'); out.push(root); } catch (e) { /* not a course folder */ } }
+    return out;
+  }
+  const CHECK_FILE = 'northstar-folder-check.gif';
+  // A small picture whose width and height are the proof: 1 to 4000 each. Only its size is read; it is never shown.
+  function checkPicture(w, h) { return new Uint8Array([71, 73, 70, 56, 57, 97, w & 255, w >> 8, h & 255, h >> 8, 128, 0, 0, 0, 0, 0, 255, 255, 255, 44, 0, 0, 0, 0, 1, 0, 1, 0, 0, 2, 2, 68, 1, 0, 59]); }
+  // Is dir the folder this page runs from? A handle does not tell its path, so the page writes a picture there and then
+  // looks for it beside itself. sizeOf(name) gives [width, height] of a picture beside the page, or null.
+  async function isOwnFolder(dir, sizeOf) {
+    const n = function () { return 1 + Math.floor(Math.random() * 4000); }, w = n(), h = n();
+    try {
+      const file = await dir.getFileHandle(CHECK_FILE, { create: true }), out = await file.createWritable();
+      await out.write(checkPicture(w, h)); await out.close();
+      const got = await sizeOf(CHECK_FILE);
+      return !!got && got[0] === w && got[1] === h;
+    } finally { try { await dir.removeEntry(CHECK_FILE); } catch (e) { /* written over by the next check */ } }
+  }
   function moduleStats(mod, progress) {
     const total = mod.lessons.length;
     const read = mod.lessons.filter(function (l) { return isRead(progress, l.slug); }).length;
@@ -1609,12 +1648,12 @@
     const idx = ctx.idx, p = ctx.progress;
     const totalRead = idx.lessons.filter(function (l) { return isRead(p, l.slug); }).length;
     let h = '<header class="page-head"><p class="kicker">Progress &amp; backup</p><h1>' + totalRead + ' of ' + idx.lessons.length + ' lessons read</h1>' +
-      '<p>Lessons read, your notes and your Mission attempts are kept in this browser. The launcher and a double-click on Start_Here.html share them only when both open the same browser (Edge or Chrome as your default browser); otherwise open the course one way, or move progress with Export and Import, which merges. Export a backup file now and then. <b>Save to course folder</b> (also <b>Save</b> at the top of every page) also writes them to <code>My_Work\\progress.json</code> and makes the ' + idx.modules.length + ' hand-in folders; if that file already exists, the two copies are merged first. Text that was changed or deleted only in the file since your last save replaces yours, and so does a longer text that contains all of yours. Otherwise yours stays in place and the other text is listed on this page. The file that was replaced stays beside it as <code>progress.previous.json</code>, until the next save that changes something. This browser remembers the folder you picked; after you move the course or start using a new copy, press <b>Save to another folder</b> and pick the new one.</p>' +
+      '<p>Lessons read, your notes and your Mission attempts are kept in this browser. The launcher and a double-click on Start_Here.html share them only when both open the same browser (Edge or Chrome as your default browser); otherwise open the course one way, or move progress with Export and Import, which merges. Export a backup file now and then. <b>Save to course folder</b> (also <b>Save</b> at the top of every page) also writes them to <code>My_Work\\progress.json</code> and makes the ' + idx.modules.length + ' hand-in folders; if that file already exists, the two copies are merged first. Text that was changed or deleted only in the file since your last save replaces yours, and so does a longer text that contains all of yours. Otherwise yours stays in place and the other text is listed on this page. The file that was replaced stays beside it as <code>progress.previous.json</code>, until the next save that changes something. ' + (ctx.home ? 'This copy of the course saves in <code>' + esc(ctx.home.work) + '</code>. The first time, the browser asks you to pick the course folder; the course checks that it is the right one.' : 'This browser remembers the folder you picked; to use another copy of the course, press <b>Save to another folder</b>.') + '</p>' +
       '<p class="small">' + plural(Object.keys(p.lessons).filter(function (s) { return p.lessons[s].notes; }).length, 'lesson') + ' with notes; ' +
       plural(idx.modules.filter(function (m) { return attemptsOf(p, m.number).length; }).length, 'Mission') + ' started; ' +
       idx.modules.filter(function (m) { return missionStatus(p, m.number).state === 'handed in'; }).length + ' handed in.</p>' +
       '<p class="actions"><button type="button" class="btn primary" data-action="save-folder">Save to course folder</button>' +
-      '<button type="button" class="btn" data-action="save-folder" data-pick>Save to another folder</button>' +
+      (ctx.home ? '' : '<button type="button" class="btn" data-action="save-folder" data-pick>Save to another folder</button>') +
       '<button type="button" class="btn" data-action="export">Export progress file</button>' +
       '<button type="button" class="btn" data-action="import-pick">Import progress file</button><input type="file" accept=".json,application/json" data-action="import" hidden>' +
       '<button type="button" class="btn" data-action="old-download">Download old progress</button>' +
@@ -2730,7 +2769,8 @@
       ui.tbl[t.id] = true;
       if (saveTbl(t)) { render(true); if (a === 'tbl-add') focusTable(t.id); }
     }
-    function ctx() { return { idx: idx, A: idx.A, progress: progress, ui: ui, pc: global.NORTHSTAR_PC_CHECK || null }; }
+    const home = ownFolder(win.location);
+    function ctx() { return { idx: idx, home: home, A: idx.A, progress: progress, ui: ui, pc: global.NORTHSTAR_PC_CHECK || null }; }
     // Key-term popout (Owner's S2 note: the native title tooltip is too small). The marks keep their title in the HTML
     // (pure render, tested); here the title moves to data-def so the browser's own tooltip does not show as well.
     let pop = null, pinned = null;
@@ -2756,7 +2796,8 @@
     // The button sits in a wrapper beside the pre, never inside it, so its own label is never part of what is copied.
     function copyFallback(text) {
       const ta = doc.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed'; ta.style.left = '-9999px'; doc.body.appendChild(ta); ta.select();
+      ta.style.position = 'fixed'; ta.style.left = '-9999px'; (folderBox && folderBox.open ? folderBox : doc.body).appendChild(ta); // the page behind an open window cannot be selected
+      ta.select();
       let ok = false;
       try { ok = !!(doc.execCommand && doc.execCommand('copy')); } catch (e) { ok = false; }
       ta.remove(); return ok;
@@ -2863,23 +2904,79 @@
         };
       });
     }
-    // pick: always open the folder window (Save to another folder). Otherwise the folder chosen last time is used, and named in the message.
-    async function courseWork(pick) {
-      let root = pick ? null : await idb('readonly', function (st) { return st.get('course'); });
-      const known = !!root;
+    function pictureBeside(name) { // see isOwnFolder; the page's base is App/
+      return new Promise(function (res) {
+        const im = new win.Image(), end = function (v) { clearTimeout(tm); res(v); }, tm = setTimeout(function () { end(null); }, 5000);
+        im.onload = function () { end([im.naturalWidth, im.naturalHeight]); };
+        im.onerror = function () { end(null); };
+        im.src = '../' + name + '?' + Date.now().toString(36) + Math.random().toString(36).slice(2);
+      });
+    }
+    function needFolder(why) { const e = Error(why); e.needFolder = true; return e; }
+    // The course folder to save in. Opened as a file, the course knows its own folder: only that one is used, each copy
+    // remembers its own, and needFolder asks the learner to pick it. On the web site any course folder will do.
+    // pick: open the folder window now. job.canceled: the learner pressed Cancel meanwhile.
+    let homeProved = false; // a remembered folder is checked again once after the page was opened
+    async function courseWork(pick, job) {
+      const get = function (k) { return idb('readonly', function (st) { return st.get(k); }); }, slot = home ? home.key : 'course';
+      let root = pick ? null : await get(slot), proved = !!root, wrote = '';
+      if (home && !root && !pick) { // chosen before December 31, 2026, when one folder was remembered for every copy
+        const old = await get('course');
+        if (old && sameName(old.name, home.name)) root = old;
+      }
       if (root && root.requestPermission && (await root.requestPermission({ mode: 'readwrite' })) !== 'granted') root = null;
       if (!root) {
         if (!win.showDirectoryPicker) throw Error('This browser cannot write to folders. Use Export progress file instead.');
-        root = await win.showDirectoryPicker({ id: 'northstar-course', mode: 'readwrite' });
+        if (home && !pick) throw needFolder('');
+        root = await win.showDirectoryPicker({ id: 'northstar-course', mode: 'readwrite' }); proved = homeProved = false;
+      }
+      if (!home) {
+        let work;
+        try { work = await myWorkDir(root); } catch (e) { // moved, renamed, or on a drive that is not connected
+          if (!proved) throw e;
+          throw Error('the folder "' + root.name + '" that this browser saved to before cannot be used now. If you moved or renamed it, open Progress & backup and press Save to another folder.');
+        }
+        await idb('readwrite', function (st) { return st.put(root, 'course'); });
+        return { work: work, name: root.name };
+      }
+      if (!proved || !homeProved) {
+        const picked = root.name, list = proved ? [root] : await courseCandidates(root, home), locks = win.navigator && win.navigator.locks;
+        root = null;
+        for (const d of list) {
+          const check = function () { return isOwnFolder(d, pictureBeside); };
+          // One window at a time: two checks would write over each other's picture.
+          try { if (!root && (locks && locks.request ? await locks.request('northstar-folder-check', check) : await check())) root = d; } catch (e) { wrote = String((e && e.message) || e); }
+        }
+        if (job.canceled) throw Error('canceled');
+        if (!root && !pick) throw needFolder(proved ? 'The folder that was picked before cannot be used now' + (wrote ? ': ' + wrote : '.') : '');
+        if (!root && wrote) throw needFolder('The course could not write in "' + picked + '", so nothing was saved. The browser says: ' + wrote);
+        if (!root) throw needFolder('You picked "' + picked + '". ' + (picked === 'My_Work' ? 'Pick the course folder itself, one step above My_Work.' : 'That is not the folder this copy of the course is in, so nothing was saved there.'));
+        homeProved = true;
       }
       let work;
-      try { work = await myWorkDir(root); } catch (e) { // moved, renamed, or on a drive that is not connected
-        if (!known) throw e;
-        throw Error('the folder "' + root.name + '" that this browser saved to before cannot be used now. If you moved or renamed it, open Progress & backup and press Save to another folder.');
-      }
-      await idb('readwrite', function (st) { return st.put(root, 'course'); });
+      try { work = await root.getDirectoryHandle('My_Work', { create: true }); } catch (e) { throw needFolder('The course could not open or make My_Work in its folder. The browser says: ' + String((e && e.message) || e)); }
+      await idb('readwrite', function (st) { return st.put(root, slot); });
       return { work: work, name: root.name };
     }
+    // The window that points to the course folder. It stays open until the right folder is picked or the learner cancels.
+    let folderBox = null;
+    function askFolder(why) {
+      if (!folderBox) {
+        folderBox = doc.createElement('dialog'); folderBox.className = 'folder-box'; folderBox.setAttribute('aria-labelledby', 'folder-title');
+        folderBox.innerHTML = '<h2 id="folder-title">Pick your course folder once</h2><p class="folder-why" role="alert"></p>' +
+          '<p>Save writes into the folder this copy of the course is in:</p><p class="folder-path"><code>' + esc(home.path) + '</code></p>' +
+          '<ol><li>Press the button below. It copies this path and opens the folder window.</li><li>Paste the path into the <b>Folder</b> box (Ctrl+V) and press <b>Select Folder</b>.</li><li>If the browser asks, allow it to save changes.</li></ol>' +
+          '<p class="small">The course checks the folder you pick and uses no other. If My_Work is missing, it is made.</p>' +
+          '<p class="actions"><button type="button" class="btn primary" data-action="save-folder" data-pick>Copy the path and pick the folder</button><button type="button" class="btn" data-action="folder-cancel">Cancel</button></p>';
+        doc.body.appendChild(folderBox);
+        folderBox.addEventListener('cancel', function (e) { e.preventDefault(); cancelFolder(); }); // the Escape key
+      }
+      folderBox.querySelector('.folder-why').textContent = why || '';
+      if (!folderBox.open) { if (folderBox.showModal) folderBox.showModal(); else folderBox.setAttribute('open', ''); }
+      folderBox.querySelector('[data-pick]').focus({ preventScroll: true }); folderBox.scrollTop = 0; // the reason stays in view
+    }
+    function cancelFolder() { if (saving) saving.canceled = true; closeFolderBox(); say('Save canceled. Your progress is unchanged.'); }
+    function closeFolderBox() { if (folderBox && folderBox.open) { if (folderBox.close) folderBox.close(); else folderBox.removeAttribute('open'); } }
 
     async function portfolioDir(pick) { // the portfolio folder (outside the course); remembered for Add files
       let d = pick ? null : await idb('readonly', function (st) { return st.get('portfolio'); });
@@ -3026,14 +3123,17 @@
           } else { progress = handInLatest(progress, n); if (store()) say('Marked handed in.'); }
           render(true); return;
         }
+        if (a === 'folder-cancel') { cancelFolder(); return; }
         if (a === 'save-folder') {
           if (saving) { say('A save is still running.'); return; }
+          if (home && act.hasAttribute('data-pick')) copyText(home.path, function () { /* the path can also be read in the window */ });
           act.disabled = true; say('Saving to the course folder...');
+          if (folderBox) folderBox.querySelector('.folder-why').textContent = '';
           const job = saving = { start: progress, cleared: false };
           // A disabled button loses the focus. Give it back, unless the learner went on to something else.
           const release = function () { act.disabled = false; if (act.isConnected && (!doc.activeElement || doc.activeElement === doc.body)) act.focus({ preventScroll: true }); };
           let folder = '';
-          courseWork(act.hasAttribute('data-pick')).then(function (x) { folder = x.name; job.start = progress; job.cleared = false; return saveProgressToFolder(x.work, progress, idx, win.navigator && win.navigator.locks); })
+          courseWork(act.hasAttribute('data-pick'), job).then(function (x) { closeFolderBox(); folder = x.name; job.start = progress; job.cleared = false; return saveProgressToFolder(x.work, progress, idx, win.navigator && win.navigator.locks); })
             .then(function (r) {
               const raw = rawStored();
               if (raw !== seenRaw) readStored(raw); // another window stored something and its message has not arrived yet
@@ -3052,7 +3152,12 @@
                 (r.pages ? ' Your tables and notes: ' + WORK_PAGE + ' in ' + plural(r.pages, 'module folder') + '.' : '') +
                 (r.handins ? ' Mission hand-ins written: ' + r.handins + '.' : ''));
             })
-            .catch(function (err) { saving = null; release(); say(err && err.name === 'AbortError' ? 'Save canceled. Your progress is unchanged.' : 'Not saved: ' + (err && err.message)); });
+            .catch(function (err) {
+              saving = null; release();
+              if (job.canceled) return; // said when it was pressed
+              if (err && err.needFolder) { say(''); askFolder(err.message); return; }
+              if (folderBox && folderBox.open) { say(''); askFolder(err && err.name === 'AbortError' ? 'No folder was picked. Your progress is unchanged.' : 'Not saved: ' + (err && err.message)); return; }
+              say(err && err.name === 'AbortError' ? 'Save canceled. Your progress is unchanged.' : 'Not saved: ' + (err && err.message)); });
           return;
         }
         if (a === 'wu-ready') {
@@ -3272,7 +3377,7 @@
     MAX_PROGRESS_BYTES: MAX_PROGRESS_BYTES, MAX_NOTE: MAX_NOTE, MAX_ATTEMPTS: MAX_ATTEMPTS, setNotes: setNotes, notesOf: notesOf,
     startAttempt: startAttempt, handInLatest: handInLatest, attemptsOf: attemptsOf, missionStatus: missionStatus, handInFolder: handInFolder,
     exportProgress: exportProgress, importProgress: importProgress, oldProgressDump: oldProgressDump, safeWrite: safeWrite,
-    saveProgressToFolder: saveProgressToFolder, myWorkDir: myWorkDir,
+    saveProgressToFolder: saveProgressToFolder, myWorkDir: myWorkDir, ownFolder: ownFolder, courseCandidates: courseCandidates, isOwnFolder: isOwnFolder,
     cleanTables: cleanTables, tablesOf: tablesOf, setTable: setTable, fillTables: fillTables, tableHeader: tableHeader,
     isFillIn: isFillIn, tableHtml: tableHtml, moduleWork: moduleWork, moduleWorkPage: moduleWorkPage,
     cleanHandin: cleanHandin, handinOf: handinOf, setHandin: setHandin, handinItems: handinItems, handinFile: handinFile,

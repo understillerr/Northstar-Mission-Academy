@@ -532,6 +532,12 @@ figure.home-logo { margin: 0 0 .8em; }
 .savebtn { flex: 0 0 auto; align-self: center; margin-left: .6em; font: inherit; font-size: .95em; padding: .35em 1em; border-radius: 6px; border: 1px solid var(--accent); background: var(--card); color: var(--accent); cursor: pointer; }
 .savebtn:hover { background: var(--card-alt); }
 .savebtn:disabled { opacity: .6; cursor: default; }
+.folder-box { max-width: min(36em, calc(100vw - 2em)); border: 1px solid var(--line); border-radius: var(--radius); background: var(--card); color: var(--ink); padding: 1.2em 1.4em; }
+.folder-box::backdrop { background: rgba(0, 0, 0, .6); }
+.folder-box h2 { margin-top: 0; }
+.folder-why { font-weight: 600; }
+.folder-why:empty { display: none; }
+.folder-path { overflow-x: auto; }
 @media (max-width: 600px) {
   .mainnav { position: static; }
   .mainnav .inner { flex-wrap: wrap; align-items: center; }
