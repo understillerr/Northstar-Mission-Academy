@@ -224,6 +224,14 @@ const file = w => w.files['progress.json'];
     const start = E(), live = App.setHandin(E(), n0, 1, 'x'.repeat(15000)), got = App.mergeCopies && App.mergeCopies(start, App.setHandin(E(), n0, 0, 'y'.repeat(12000)), null);
     if (!got) return 'no merge'; const end = App.afterSave(start, live, got, false);
     return end.full.length === 1 && !end.differ.length && has(end.progress, 'y'.repeat(12000)) || JSON.stringify([end.full, end.differ]); });
+  await t('FIXED', 'I the course knows its own folder from the address of the page: Windows, a share, Linux, spaces; none on the web site', () => {
+    if (!App.ownFolder) return 'no ownFolder'; const f = (pathname, host) => App.ownFolder({ protocol: 'file:', pathname, host: host || '' });
+    const a = f('/C:/Users/Ann%20Lee/Desktop/My%20course/Start_Here.html'), b = f('/share/Course/Start_Here.html', 'server'), c = f('/home/ann/Course/Start_Here.html');
+    return a.path === 'C:\\Users\\Ann Lee\\Desktop\\My course' && a.work === a.path + '\\My_Work' && a.name === 'My course' && a.key === f('/c:/users/ann lee/desktop/my%20course/Start_Here.html').key && b.path === '\\\\server\\share\\Course' && c.path === '/home/ann/Course' &&
+      c.key !== f('/home/ann/course/Start_Here.html').key && App.ownFolder({ protocol: 'https:', pathname: '/x/Start_Here.html' }) === null && f('/C:/a%ZZ/Start_Here.html') === null && f('/C:/Start_Here.html').path === 'C:\\' && f('/C:/Start_Here.html').work === 'C:\\My_Work' || JSON.stringify([a, b, c]); });
+  await t('FIXED', 'I the page names its own folder; on the web site it offers another folder instead', () => {
+    const html = home => App.renderRoute({ idx, A: idx.A, progress: E(), ui: {}, pc: null, home }, '#progress').html, own = { work: 'C:\\a <b>\\My_Work' };
+    return html(own).includes('C:\\a &lt;b&gt;\\My_Work') && !/data-pick/.test(html(own)) && /data-pick/.test(html(null)); });
 
   let bad = 0;
   for (const [k, n, ok, r] of res) { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + '[' + k + '] ' + n + (ok ? '' : ' -> ' + r)); }

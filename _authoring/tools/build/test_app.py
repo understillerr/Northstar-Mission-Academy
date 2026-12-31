@@ -596,7 +596,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         r = subprocess.run([node, os.path.join(HERE, 'app_save_check.js'), L.COURSE], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, '\n'.join(x for x in r.stdout.splitlines() if not x.startswith('PASS')) + r.stderr[-2000:])
         self.assertRegex(r.stdout, r'(?m)^(\d+) of \1 pass')
-        self.assertGreaterEqual(r.stdout.count('PASS '), 64, 'a saving test was removed')
+        self.assertGreaterEqual(r.stdout.count('PASS '), 66, 'a saving test was removed')
 
     def test_15_read_me(self):
         text = self.read_course('Read_Me_First.txt').decode('utf-8')
