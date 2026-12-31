@@ -1,6 +1,6 @@
 NORTHSTAR MISSION ACADEMY
 
-THIS COPY: Release 13 (December 31, 2026)
+THIS COPY: Working copy, newer than Release 13 (December 31, 2026)
 
 WHAT YOU GET
 You get skills and a portfolio, not a certificate or college credit. No teacher checks your work: scripts, rubrics and model answers help you check it yourself. We have no figures on how many people finish or find work.
