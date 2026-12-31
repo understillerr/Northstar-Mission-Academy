@@ -99,6 +99,6 @@ Windows 11 Pro build 26300, Intel Core i9-9900K, VirtualBox 7.2.10, November 22,
 
 ## If you'd rather not switch
 
-Leave everything on. Give slow guests one CPU (Settings, System, Processor), run one guest at a time, and expect boots to take minutes, not seconds. Every lab in this course works that way, only more slowly.
+Leave everything on, run one guest at a time, and expect boots to take minutes, not seconds. If a guest hangs at boot, such as Windows or Kali, try it with one CPU (Settings, System, Processor). Don't go below the number a guest's own page gives: Security Onion needs at least 2, and the course set 2 for OPNsense and Proxmox. Wazuh asks for 4, though the course's own lab server ran on 2. If a guest won't run that way on your PC, read that part's printed outputs in the lesson instead, or switch modes as above.
 
 [VirtualBox setup](02_virtualbox.md)

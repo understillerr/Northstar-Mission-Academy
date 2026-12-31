@@ -253,13 +253,13 @@
         "type": "choice",
         "prompt": "(a) A stranger on the internet wants to change booking records. Which controls stand in the way or limit the damage?",
         "options": [
-          "B, F and G",
+          "B and F",
           "A, C and D",
           "C, D and E",
           "A, B and E"
         ],
         "answer": 0,
-        "explanation": "B stops a login without both proofs, F limits the damage if records are changed or destroyed, and G keeps the badge reader out of reach of the internet."
+        "explanation": "B stops a login without both proofs, and F limits the damage if records are changed or destroyed. G doesn't count here: it protects the badge reader, not the booking records."
       },
       {
         "type": "choice",

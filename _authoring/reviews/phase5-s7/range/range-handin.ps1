@@ -19,6 +19,11 @@
 # powered off and back on its snapshot) and writes handin.txt as ABANDONED, so the run cannot be handed in later. It reads no
 # pack member, no key file and not history.json. history.json still lists the run (range-start wrote it), so the next run's
 # pick still avoids this scenario, as after any run.
+# December 31, 2026 (audit MF-6, MF-207, MF-208): the blank template comes from report-template.md beside this script (a release;
+# build.py writes it from the page), else from Capstones\07_Unscripted_Range.md. A hand-in that breaks off after the lock goes on
+# with the same command: it checks the locked report and bundle, takes no new report and repeats only the steps not done yet
+# (handin-progress.json holds the judge's exit code and the marks given so far). -Abandon also closes a locked run. The Windows
+# ticket's VM goes back through range-vm.ps1. Every stop prints its reason on the screen, not only into the error file.
 param(
   [string]$Report = '',
   [string]$KeySource = '',
@@ -36,6 +41,17 @@ $Marker = 'NORTHSTAR-FACILITATOR-KEY'
 $Here = $PSScriptRoot
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 function Say($m) { Write-Output $m }
+$Locked = $false
+trap {   # a stop prints its reason on the screen (the page sends errors to a file), and what can be done now
+  $why = $_.Exception.Message
+  Say "STOP: $why"
+  if ($Locked -and -not $Abandon) { Say 'Your report is locked and safe. Run range-handin.ps1 again to go on from here, or with -Abandon to close the run unfinished.' }
+  [Console]::Error.WriteLine("STOP: $why`n$($_.ScriptStackTrace)")
+  if ($LogFile -and (Test-Path -LiteralPath $LogFile)) { Add-Content -Encoding utf8 -Path $LogFile -Value "$((Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')) STOP: $why" }
+  if ($Tmp) { Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue }
+  exit 1
+}
+. (Join-Path $Here 'range-vm.ps1')
 function Utc() { (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') }
 function Read-Key($path) {
   $t = [IO.File]::ReadAllText($path); $nl = $t.IndexOf("`n")
@@ -51,7 +67,7 @@ $PackKey = 'northstar-range-pack-v1-encoding-not-secret'
 $Pack = Join-Path $Here 'pack.nsk'
 $UsePack = Test-Path -LiteralPath $Pack -PathType Leaf
 if (-not $UsePack -and -not $KeySource -and -not $Abandon) { throw "no pack.nsk beside this script and no -KeySource given: run it from a release, or pass -KeySource <key folder>" }
-$Course = if ($UsePack) { Split-Path $Here -Parent } else { (Resolve-Path (Join-Path $Here '..\..\..\..')).Path }
+$Course = if ($UsePack) { Split-Path $Here -Parent } else { $c = $Here; while ($c -and -not (Test-Path -LiteralPath (Join-Path $c 'Start_Here.html'))) { $c = Split-Path $c -Parent }; $c }
 function Read-Pack([string]$name) {   # one member, decoded: XOR with $PackKey, then raw deflate
   Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
   $z = [IO.Compression.ZipFile]::OpenRead($Pack)
@@ -80,9 +96,17 @@ $OpenFile = Join-Path $StateDir 'open-run.json'
 if (-not (Test-Path $OpenFile)) { throw "no open run ($OpenFile): start one with range-start.ps1" }
 $open = Get-Content $OpenFile -Raw | ConvertFrom-Json
 $Run = $open.run
-if (-not $open.handed_utc -and -not $Abandon) { throw "the open run never handed out a ticket ($Run)" }
+if (-not (Test-Path -LiteralPath $Run -PathType Container)) { if ($Abandon) { New-Item -ItemType Directory -Force -Path $Run | Out-Null } else { throw "the folder of the open run is gone ($Run): close the run with -Abandon" } }
 $HandinFile = Join-Path $Run 'handin.txt'
-if (Test-Path $HandinFile) { throw "this run is already handed in ($HandinFile)" }
+$ProgFile = Join-Path $Run 'handin-progress.json'
+$JudgeFile = Join-Path $Run 'judge.txt'
+$ReportCopy = Join-Path $Run 'report-as-handed-in.txt'
+$LockText = ''   # the first line of handin.txt once it exists: LOCKED AT HAND-IN ... or ABANDONED ...
+if (Test-Path -LiteralPath $HandinFile) { $LockText = ([IO.File]::ReadAllText($HandinFile) -split "`r?`n")[0].TrimStart([char]0xFEFF) }
+if (-not $Abandon) {
+  if ($LockText -match '^ABANDONED') { throw 'this run was given up with -Abandon and cannot be handed in: run -Abandon once more to finish taking it down' }
+  if (-not $open.handed_utc) { throw "the open run never handed out a ticket ($Run): close it with -Abandon" }
+}
 $LogFile = Join-Path $Run 'range-handin.txt'
 function Log($m) { Add-Content -Encoding utf8 -Path $LogFile -Value "$(Utc) $m" }
 $Tmp = Join-Path $env:TEMP ('northstar-handin-' + (Get-Date).ToUniversalTime().ToString('yyyyMMddTHHmmssZ'))
@@ -109,55 +133,85 @@ function Wsl-Script([string]$Text, [string]$ArgLine = '', [string]$Out = '') {
 
 }
 
-# (0) -Abandon (S7-17): end the run with nothing about the answer shown; the teardown is the same as section (6) below.
-if ($Abandon) {
+function Add-Handin([string[]]$Lines) {   # whole or not at all
+  $old = if (Test-Path -LiteralPath $HandinFile) { [IO.File]::ReadAllText($HandinFile).TrimEnd() + "`n" } else { '' }
+  Save-Text $HandinFile ($old + ($Lines -join "`n") + "`n")
+}
+$Prog = @{ judged = $false; judge_exit = 0; judge_sha = ''; marks = @() }
+if (Test-Path -LiteralPath $ProgFile) {
+  $pj = [IO.File]::ReadAllText($ProgFile) | ConvertFrom-Json
+  $Prog.judged = [bool]$pj.judged; $Prog.judge_exit = [int]$pj.judge_exit; $Prog.judge_sha = [string]$pj.judge_sha
+  $Prog.marks = @($pj.marks | Where-Object { $_ })
+}
+function Save-Progress { Save-Text $ProgFile (ConvertTo-Json $Prog) }
+
+# the teardown (R8), the same for a hand-in, a resumed hand-in and -Abandon; each may find part of it already done.
+# Ends the script. The run stays open only when the range itself could not be taken down, so the same command can try again.
+function Close-Range([string]$Done) {
   $ErrorActionPreference = 'Continue'
-  $t0 = Get-Date
-  Log 'ABANDON requested: no report, nothing about the answer shown'
-  [IO.File]::WriteAllText($HandinFile, ("ABANDONED at {0}: no report locked; no judge, must-find, debrief or scenario shown`n" -f (Utc)), $Utf8)
   if ([string]$open.kind -eq 's5') {
-    $Vm = [string]$open.vm
-    if (-not $Vm -or -not $open.return_snapshot -or -not (Test-Path -LiteralPath $VBoxManage -PathType Leaf)) { Say "STOP: open-run.json names no VM or snapshot, or VBoxManage is missing: put $Vm back yourself, then delete $OpenFile"; exit 2 }
-    $run1 = @(& $VBoxManage list runningvms 2>&1 | ForEach-Object { "$_" })
-    if (@($run1 | Where-Object { $_ -match ('^"' + [regex]::Escape($Vm) + '" ') }).Count -gt 0) { & $VBoxManage controlvm $Vm poweroff 2>&1 | Out-Null; Start-Sleep -Seconds 5 }
-    & $VBoxManage snapshot $Vm restore ([string]$open.return_snapshot) 2>&1 | Out-Null; $rex = $LASTEXITCODE
-    $run2 = @(& $VBoxManage list runningvms 2>&1 | ForEach-Object { "$_" })
-    $still = @($run2 | Where-Object { $_ -match ('^"' + [regex]::Escape($Vm) + '" ') }).Count -gt 0
-    $td = "TEARDOWN: $Vm powered off; restored to $($open.return_snapshot) (exit $rex); $Vm running $(if ($still) {'YES'} else {'no'})"
-    Add-Content -Encoding utf8 -Path $HandinFile -Value $td; Log $td; Say $td
-    Remove-Item $OpenFile -Force; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
-    Say ("Run abandoned in {0} s. Nothing about the answer was shown. Your run folder: {1}" -f [int]((Get-Date) - $t0).TotalSeconds, $Run)
-    if ($rex -ne 0 -or $still) { exit 2 }
-    exit 0
+    $script:Vm = [string]$open.vm
+    if (-not $Vm -or -not (Test-Path -LiteralPath $VBoxManage -PathType Leaf)) { throw "open-run.json names no VM, or VBoxManage is missing at ${VBoxManage}: put $Vm back yourself (snapshot $($open.return_snapshot)), then delete $OpenFile" }
+    $bf = Join-Path $Run 'dc01-snapshots-before.txt'
+    $r = Vm-Return $OpenFile $(if (Test-Path -LiteralPath $bf) { [IO.File]::ReadAllText($bf) } else { '' })
+    $td = $r.line; $freed = $r.back; $clean = $r.ok
+    $stuck = "$Vm could not be put back. Run the same command again, or restore the snapshot $($open.return_snapshot) in VirtualBox yourself and then delete $OpenFile"
+  } else {
+    $rd = Join-Path $Run 'range-down.txt'
+    $have = @(wsl.exe -l -q 2>$null | ForEach-Object { ($_ -replace "`0", '').Trim() }) -contains $Distro
+    if ($have) { $rc = Wsl-Script ([IO.File]::ReadAllText((Join-Path $Here 'range-down.sh'))) '' $rd; Log "range-down exit $rc" }
+    $inside = if (Test-Path -LiteralPath $rd) { Select-String -Path $rd -Pattern 'TEARDOWN INSIDE: [A-Z ]+' | Select-Object -First 1 }
+    $insideTxt = if ($inside) { $inside.Matches[0].Value } elseif ($have) { 'TEARDOWN INSIDE: NO LINE' } else { 'TEARDOWN INSIDE: NO DISTRO' }
+    Log $insideTxt
+    if ($open.keepalive_pid) {   # only a wsl process: after a restart of the PC the number can belong to another program
+      $ka = Get-Process -Id ([int]$open.keepalive_pid) -ErrorAction SilentlyContinue
+      if ($ka -and $ka.ProcessName -eq 'wsl') { Stop-Process -Id $ka.Id -Force -ErrorAction SilentlyContinue } }
+    if ($have) { wsl.exe --terminate $Distro 2>&1 | Out-Null; $null = wsl.exe --unregister $Distro 2>&1; Log "unregister exit $LASTEXITCODE" }
+    $left = @(wsl.exe -l -q 2>$null | ForEach-Object { ($_ -replace "`0", '').Trim() }) -contains $Distro
+    $wa = Join-Path $Run 'wsl-after.txt'; $wb = Join-Path $Run 'wsl-before.txt'
+    (wsl.exe -l -v) | Out-File -Encoding utf8 $wa
+    $same = (Test-Path -LiteralPath $wb) -and ((Get-Content $wb -Raw) -eq (Get-Content $wa -Raw))
+    $disk = Test-Path (Join-Path $StateDir 'disk')
+    $td = "TEARDOWN: $insideTxt; keep-alive stopped; distro $(if ($left) {'STILL REGISTERED'} else {'unregistered'}); disk folder left $disk; WSL LIST $(if ($same) {'IDENTICAL'} else {'DIFFERS'}) to the one before range-start"
+    $freed = -not $left; $clean = $freed -and $same -and -not $disk -and (($insideTxt -eq 'TEARDOWN INSIDE: CLEAN') -or (-not $have -and -not $inside))
+    $stuck = "the distro $Distro could not be removed. Run the same command again, or run 'wsl --unregister $Distro' yourself and then delete $OpenFile"
   }
-  $rc = 0; $insideTxt = 'TEARDOWN INSIDE: NO DISTRO'
-  $have = @(wsl.exe -l -q 2>$null | ForEach-Object { ($_ -replace "`0", '').Trim() }) -contains $Distro
-  if ($have) {
-    $rc = Wsl-Script ([IO.File]::ReadAllText((Join-Path $Here 'range-down.sh'))) '' (Join-Path $Run 'range-down.txt')
-    $inside = (Select-String -Path (Join-Path $Run 'range-down.txt') -Pattern 'TEARDOWN INSIDE: [A-Z ]+' -ErrorAction SilentlyContinue | Select-Object -First 1)
-    $insideTxt = if ($inside) { $inside.Matches[0].Value } else { 'TEARDOWN INSIDE: NO LINE' }
-  }
-  Log "range-down exit $rc; $insideTxt"
-  if ($open.keepalive_pid) { Stop-Process -Id ([int]$open.keepalive_pid) -Force -ErrorAction SilentlyContinue }
-  if ($have) { wsl.exe --terminate $Distro 2>&1 | Out-Null; $o = wsl.exe --unregister $Distro 2>&1; Log "unregister exit $LASTEXITCODE" }
-  (wsl.exe -l -v) | Out-File -Encoding utf8 (Join-Path $Run 'wsl-after.txt')
-  $same = (Test-Path (Join-Path $Run 'wsl-before.txt')) -and ((Get-Content (Join-Path $Run 'wsl-before.txt') -Raw) -eq (Get-Content (Join-Path $Run 'wsl-after.txt') -Raw))
-  $disk = Test-Path (Join-Path $StateDir 'disk')
-  $td = "TEARDOWN: $insideTxt; keep-alive stopped; distro unregistered; disk folder left $disk; WSL LIST $(if ($same) {'IDENTICAL'} else {'DIFFERS'}) to the one before range-start"
-  Add-Content -Encoding utf8 -Path $HandinFile -Value $td; Log $td; Say $td
-  Remove-Item $OpenFile -Force; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
-  Say ("Run abandoned in {0} s. Nothing about the answer was shown. Your run folder: {1}" -f [int]((Get-Date) - $t0).TotalSeconds, $Run)
-  if (($have -and $insideTxt -ne 'TEARDOWN INSIDE: CLEAN') -or -not $same -or $disk) { exit 2 }
+  Add-Handin @($td)
+  Log $td; Say ''; Say $td
+  if (-not $freed) { throw $stuck }
+  Remove-Item $OpenFile -Force
+  Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
+  Say ("{0} in {1} s. Your run folder: {2}" -f $Done, [int]((Get-Date) - $t0).TotalSeconds, $Run)
+  if (-not $clean) { exit 2 }
   exit 0
 }
+$t0 = Get-Date
 
+# (0) -Abandon (S7-17): end the run with nothing about the answer shown. A locked run is closed the same way: the run folder
+# keeps the locked report, and handin.txt says that the hand-in was not finished.
+if ($Abandon) {
+  Log 'ABANDON requested: no report, nothing about the answer shown'
+  if (-not $LockText) { Add-Handin @("ABANDONED at $(Utc): no report locked; no judge, must-find, debrief or scenario shown") }
+  elseif ($LockText -match '^LOCKED' -and -not (Select-String -LiteralPath $HandinFile -Pattern '^(SCENARIO |LOCKED, NOT FINISHED)' -Quiet)) { Add-Handin @("LOCKED, NOT FINISHED: closed with -Abandon at $(Utc)") }
+  Close-Range 'Run abandoned; this command showed nothing about the answer. Done'
+}
+
+if ($LockText -and (Select-String -LiteralPath $HandinFile -Pattern '^SCENARIO ' -Quiet)) {   # verdict and marks are recorded: only the teardown is left
+  Say "The verdict and your marks are already recorded in $HandinFile. What is left is taking the range down."
+  if ($KeepRange) { Say 'Range kept (-KeepRange).'; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue; exit 0 }
+  Close-Range 'Hand-in done'
+}
+
+if (-not $LockText) {   # a new hand-in: steps (1) to (3). A locked run skips them and goes on below.
 # (1) the report: present, and more than the blank template
 if (-not $Report) { $Report = Read-Host 'Path of your filled hand-in report' }
 if (-not (Test-Path -LiteralPath $Report -PathType Leaf)) { throw "no report at '$Report'" }
 $Report = (Resolve-Path -LiteralPath $Report).Path
-$page = Join-Path $Course '02_Capstones\07_Unscripted_Range.md'
+$tplFile = Join-Path $Here 'report-template.md'   # in a release, written by build.py from the page's own block
+$page = Join-Path $Course 'Capstones\07_Unscripted_Range.md'
 $tpl = @()
-if (Test-Path $page) {
+if (Test-Path -LiteralPath $tplFile -PathType Leaf) { $tpl = @(Get-Content -LiteralPath $tplFile) }
+elseif (Test-Path -LiteralPath $page -PathType Leaf) {
   $inT = $false; $after = $false
   foreach ($l in Get-Content $page) {
     if ($l -match '^## Hand-in template') { $after = $true; continue }
@@ -168,9 +222,10 @@ $norm = { param($lines) @($lines | ForEach-Object { ($_ -replace '\s+', ' ').Tri
 $tplSet = @(& $norm $tpl)
 $mine = @(& $norm (Get-Content -LiteralPath $Report))
 $added = @($mine | Where-Object { $tplSet -notcontains $_ })
-Log "report ${Report}: $($mine.Count) non-empty lines, $($added.Count) not in the blank template ($($tplSet.Count) template lines read from the page)"
-if ($tplSet.Count -eq 0) { throw "could not read the blank template from $page" }
+Log "report ${Report}: $($mine.Count) non-empty lines, $($added.Count) not in the blank template ($($tplSet.Count) template lines read)"
+if ($tplSet.Count -eq 0) { throw "could not read the blank template (looked for $tplFile and $page)" }
 if ($added.Count -eq 0) { throw 'the report adds nothing to the blank template: fill it in first' }
+}
 
 # which scenario this run is (history.json; the launcher never printed it)
 $stamp = Split-Path $Run -Leaf
@@ -189,12 +244,9 @@ $IsS5 = ($scen -eq 's5')
 if ($IsS5) {
   $Vm = [string]$open.vm; $PwFile = [string]$open.pwfile
   if (-not $Vm -or -not $open.return_snapshot) { throw "open-run.json names no VM or return snapshot for this S5 run" }
-  if (-not $PwFile -or -not (Test-Path -LiteralPath $PwFile -PathType Leaf)) { throw 'the password file range-start was given is gone: write it again at the same path, then hand in' }
+  if (-not $LockText -and (-not $PwFile -or -not (Test-Path -LiteralPath $PwFile -PathType Leaf))) { throw 'the password file range-start was given is gone: write it again at the same path, then hand in' }
   if (-not (Test-Path -LiteralPath $VBoxManage -PathType Leaf)) { throw "VBoxManage not found at $VBoxManage" }
 }
-function Vb-Run { $ErrorActionPreference = 'Continue'; $o = @(& $VBoxManage @args 2>&1 | ForEach-Object { "$_" }); $script:VbExit = $LASTEXITCODE; return $o }
-function Vm-SnapList { (Vb-Run snapshot $Vm list --machinereadable) -join "`n" }
-function Vm-Running { foreach ($l in (Vb-Run list runningvms)) { if ($l -match ('^"' + [regex]::Escape($Vm) + '" ')) { return $true } }; return $false }
 function Guest([string]$ScriptText, [string]$Out, [int]$TimeoutMs = 170000) {
   $ErrorActionPreference = 'Continue'
   $b64 = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($ScriptText))
@@ -213,9 +265,9 @@ function Wait-AD([string]$Dir, [datetime]$Since, [int]$FirstWait = 50) {
   return [bool]$up
 }
 
+if (-not $LockText) {
 if ($IsS5) {
   # (2) S5: DC01 running (started again if its hour ran out), AD answering, then range-ad-snapshot.ps1: the state the judge reads
-  $t0 = Get-Date
   $restarted = $false
   if (-not (Vm-Running)) {
     Log "$Vm was off at hand-in (its hour ran out or it was shut down): starting it again, no snapshot restore"
@@ -234,7 +286,6 @@ if ($IsS5) {
   Log "AD snapshot $aname taken on $Vm$(if ($restarted) {' after a restart'})"
 } else {
 # (2) the state bundle, taken as learner with a fresh copy of range-snapshot.sh
-$t0 = Get-Date
 $rc = Wsl-Exec 'dd of=/tmp/ns-handin-snap.sh status=none' (Join-Path $Here 'range-snapshot.sh') (Join-Path $Tmp 'dd.txt')
 $SnapSh = @'
 set -u; chmod 755 /tmp/ns-handin-snap.sh; rm -rf /tmp/ns-handin; install -d -o learner -g learner /tmp/ns-handin
@@ -253,23 +304,40 @@ if ($rc -ne 0 -or $whash -ne $ahash) { throw "the state bundle did not arrive in
 Log "state bundle $aname copied out, SHA-256 equal on both sides"
 }
 
-# (3) THE LOCK: written before anything about the answer is shown or even computed
-$JudgeFile = Join-Path $Run 'judge.txt'
+# (3) THE LOCK: written before anything about the answer is shown or even computed. The copy first, checked, then the lock in one
+# piece: handin.txt exists only when the report and the bundle it names are already in the run folder.
 if (Test-Path $JudgeFile) { throw "a judge output already exists ($JudgeFile): the lock must come first" }
 $rhash = (Get-FileHash -LiteralPath $Report -Algorithm SHA256).Hash.ToLower()
-Copy-Item -LiteralPath $Report (Join-Path $Run 'report-as-handed-in.txt')
+Copy-Item -LiteralPath $Report $ReportCopy -Force
+if ((Get-FileHash -LiteralPath $ReportCopy -Algorithm SHA256).Hash.ToLower() -ne $rhash) { throw 'the copy of your report did not arrive intact in the run folder: hand in again' }
 $lockAt = Utc
-[IO.File]::WriteAllText($HandinFile, ("LOCKED AT HAND-IN {0}: report SHA-256 {1} ({2}); state bundle {3} SHA-256 {4}`n" -f $lockAt, $rhash, $Report, $aname, $ahash), $Utf8)
+$LockText = "LOCKED AT HAND-IN {0}: report SHA-256 {1} ({2}); state bundle {3} SHA-256 {4}" -f $lockAt, $rhash, $Report, $aname, $ahash
+Save-Text $HandinFile ($LockText + "`n")
+$Locked = $true
 Log "lock written to handin.txt at $lockAt"
+} else {   # this run was locked before and the hand-in broke off: go on from the locked copy
+  if ($LockText -notmatch '^LOCKED AT HAND-IN (\S+): report SHA-256 ([0-9a-f]{64}) \((.*)\); state bundle (\S+) SHA-256 ([0-9a-f]{64})$') { throw "handin.txt does not start with a lock ($HandinFile): close the run with -Abandon" }
+  $lockAt = $Matches[1]; $rhash = $Matches[2]; $aname = $Matches[4]; $ahash = $Matches[5]; $bundle = Join-Path $Run $aname
+  foreach ($c in @(@($ReportCopy, $rhash, 'locked report'), @($bundle, $ahash, 'state bundle'))) {
+    if (-not (Test-Path -LiteralPath $c[0] -PathType Leaf)) { throw "the $($c[2]) is gone from the run folder ($($c[0])): this run can only be closed with -Abandon" }
+    if ((Get-FileHash -LiteralPath $c[0] -Algorithm SHA256).Hash.ToLower() -ne $c[1]) { throw "the $($c[2]) was changed after the lock ($($c[0])): it no longer matches its SHA-256 in handin.txt. Put the original back, or close the run with -Abandon" }
+  }
+  $Locked = $true
+  Log "resumed: lock of $lockAt, report and bundle match their SHA-256"
+  Say "This run was locked at $lockAt (UTC). Going on from the locked copy of your report; a report you name now is not read."
+}
 Say "Report locked at hand-in, SHA-256: $rhash"
 Say "State bundle: $aname, SHA-256: $ahash"
 Say "Handed in at (UTC): $lockAt"
 
 # (4) the judge, on the bundle and the run files (copied in for the judge only, deleted after)
 $extra = @()
+$JudgeKept = $Prog.judged -and (Test-Path $JudgeFile) -and ((Get-FileHash $JudgeFile -Algorithm SHA256).Hash.ToLower() -eq $Prog.judge_sha)
+if ($JudgeKept) { $jrc = $Prog.judge_exit; Log 'judge not run again: judge.txt is the one this hand-in wrote' }
 if ($IsS5) {
   # (4) S5: s5's judge on Windows (Python), baseline snapshot from range-start against the hand-in snapshot and the run's manifest.
   # Its output format differs from the core judges': this block reads it into the same three lines and must-find list.
+  if (-not $JudgeKept) {
   $jpy = Join-Path $Tmp 'judge-run.py'
   [IO.File]::WriteAllText($jpy, ((Read-KeyMember 's5/judge.py') -replace "`r`n", "`n"), $Utf8)
   $env:PYTHONUTF8 = '1'; $env:PYTHONIOENCODING = 'utf-8'
@@ -279,6 +347,7 @@ if ($IsS5) {
   Remove-Item $jpy -Force
   Log "judge exit $jrc; judge.txt written $((Get-Item $JudgeFile).LastWriteTimeUtc.ToString('yyyy-MM-ddTHH:mm:ss.fffZ')); judge-run.py deleted $(-not (Test-Path $jpy))"
   if ((Test-Path (Join-Path $Tmp 'judge-err.txt')) -and (Get-Item (Join-Path $Tmp 'judge-err.txt')).Length -gt 0) { Get-Content (Join-Path $Tmp 'judge-err.txt') | ForEach-Object { Log "  judge stderr: $_" } }
+  }
   $j = Get-Content $JudgeFile
   $fault = $null; $decoy = $null; $other = $null; $items = @()
   foreach ($l in $j) {
@@ -292,6 +361,13 @@ if ($IsS5) {
   if (-not ($fault -and $decoy -and $other)) { throw "the judge did not print its three lines (judge.txt, exit $jrc)" }
   if ($items.Count -eq 0) { throw 'the judge printed no must-find list' }
 } else {
+if (-not $JudgeKept) {
+if (@(wsl.exe -l -q | ForEach-Object { ($_ -replace "`0", '').Trim() }) -notcontains $Distro) { throw "the distro $Distro is gone, and the judge runs inside it: this run can only be closed with -Abandon" }
+# the locked bundle goes back in, so a resumed hand-in is judged on the same state as the lock names
+$null = Wsl-Script 'rm -rf /tmp/ns-handin; mkdir -p /tmp/ns-handin' ''
+$rc = Wsl-Exec "dd of=/tmp/ns-handin/$aname status=none" $bundle (Join-Path $Tmp 'dd-bundle.txt')
+$rc2 = Wsl-Script "echo '$ahash  /tmp/ns-handin/$aname' | sha256sum -c" '' (Join-Path $Tmp 'sum-bundle.txt')
+if ($rc -ne 0 -or $rc2 -ne 0) { throw 'could not put the state bundle in for the judge' }
 $jt = Join-Path $Tmp 'judge-in.tgz'
 & tar.exe -czf $jt -C $Run key; if ($LASTEXITCODE -ne 0) { throw 'tar.exe could not pack the run files for the judge' }
 $null = Wsl-Script 'rm -rf /root/.ns/judge; mkdir -p /root/.ns/judge; chmod 700 /root/.ns/judge' ''
@@ -302,6 +378,7 @@ $jrc = Wsl-Exec "python3 - /tmp/ns-handin/$aname /root/.ns/judge/key/$($keyRuns[
 Remove-Item $jpy -Force
 $null = Wsl-Script 'rm -rf /root/.ns/judge /tmp/ns-handin-snap.sh; [ ! -e /root/.ns/judge ] && echo "JUDGE FILES GONE"' '' (Join-Path $Tmp 'jgone.txt')
 Log "judge exit $jrc; judge.txt written $((Get-Item $JudgeFile).LastWriteTimeUtc.ToString('yyyy-MM-ddTHH:mm:ss.fffZ')); $((Get-Content (Join-Path $Tmp 'jgone.txt') -Raw).Trim())"
+}
 $j = Get-Content $JudgeFile
 $fault = ($j | Where-Object { $_ -match '^FAULT: ' } | Select-Object -First 1)
 $decoy = ($j | Where-Object { $_ -match '^DECOY: ' } | Select-Object -First 1)
@@ -313,6 +390,7 @@ foreach ($l in $j) { if ($l -match '^  \d+\. ') { $cur += $l } elseif ($cur.Coun
 if ($cur.Count) { $items = $cur }
 if ($items.Count -eq 0) { throw 'the judge printed no must-find list' }
 }
+if (-not $JudgeKept) { $Prog.judged = $true; $Prog.judge_exit = $jrc; $Prog.judge_sha = (Get-FileHash $JudgeFile -Algorithm SHA256).Hash.ToLower(); $Prog.marks = @(); Save-Progress }
 
 # (5) shown in this order (9.5): the judge's three lines, the must-find list, the debrief, the self-mark sheet, last the scenario
 Say ''
@@ -339,9 +417,11 @@ Say 'SELF-MARK: for each item, 1 = found it with evidence in your report, 0.5 = 
 $given = @(); if ($Marks) { $given = @($Marks -split ',' | ForEach-Object { $_.Trim() }) }
 $score = 0.0; $sheet = @(); $markVals = @()
 for ($k = 0; $k -lt $items.Count; $k++) {
-  $v = if ($given.Count -eq 1) { $given[0] } elseif ($given.Count -gt $k) { $given[$k] } else { Read-Host ("Item {0}: 1, 0.5 or 0" -f ($k + 1)) }
+  if ($k -lt $Prog.marks.Count) { $v = $Prog.marks[$k]; Say ("Item {0}: {1} (your mark from before)" -f ($k + 1), $v) }
+  else { $v = if ($given.Count -eq 1) { $given[0] } elseif ($given.Count -gt $k) { $given[$k] } else { Read-Host ("Item {0}: 1, 0.5 or 0" -f ($k + 1)) } }
   while (@('1', '0.5', '0') -notcontains $v) { $v = Read-Host ("Item {0}: answer 1, 0.5 or 0" -f ($k + 1)) }
   $score += [double]::Parse($v, [Globalization.CultureInfo]::InvariantCulture); $sheet += "item $($k + 1): $v"; $markVals += $v
+  if ($k -ge $Prog.marks.Count) { $Prog.marks = @($Prog.marks) + $v; Save-Progress }   # kept after each answer: a closed window loses none
 }
 $faultGone = $fault -match '^FAULT: GONE'; $decoyOk = $decoy -match '^DECOY: INTACT'
 $pen = if ($decoyOk) { 0 } else { 1 }
@@ -368,46 +448,13 @@ $ev.Show | ForEach-Object { Say $_ }
 Log "report checker $($ev.Status)"
 Say ''
 Say ("SCENARIO: {0}, variant {1}" -f $scen.ToUpper(), $variant)
-Add-Content -Encoding utf8 -Path $HandinFile -Value (@("JUDGE (exit $jrc): $fault", "JUDGE: $decoy", "JUDGE: $other") + @($extra | ForEach-Object { "JUDGE: $_" }))
-Add-Content -Encoding utf8 -Path $HandinFile -Value "SELF-MARK: $($sheet -join '; '); decoy deduction $pen; part 4 $(if ($faultGone) {'credited'} else {'0 (fault present)'}); SCORE $final of $($items.Count)"
-Add-Content -Encoding utf8 -Path $HandinFile -Value @($ev.Handin)
-Add-Content -Encoding utf8 -Path $HandinFile -Value ("SCENARIO {0} variant {1}; shown to the learner at {2}" -f $scen.ToUpper(), $variant, (Utc))
+# in one piece, behind the lock line: a hand-in that stops here either has all of it recorded or none
+$rec = @($LockText, "JUDGE (exit $jrc): $fault", "JUDGE: $decoy", "JUDGE: $other") + @($extra | ForEach-Object { "JUDGE: $_" }) +
+  "SELF-MARK: $($sheet -join '; '); decoy deduction $pen; part 4 $(if ($faultGone) {'credited'} else {'0 (fault present)'}); SCORE $final of $($items.Count)" +
+  @($ev.Handin) + ("SCENARIO {0} variant {1}; shown to the learner at {2}" -f $scen.ToUpper(), $variant, (Utc))
+Save-Text $HandinFile (($rec -join "`n") + "`n")
 Log "verdict, must-find ($($items.Count) items), debrief $(if ($hasDeb) {'shown'} else {'none yet'}), self-mark and scenario shown"
 
 # (6) teardown (R8)
-if ($IsS5) {   # (6) S5 teardown (R8): DC01 powered off and back on the snapshot it was on before range-start; the list compared
-  if ($KeepRange) { Say "Range kept (-KeepRange). The run stays open; $Vm keeps running. Put it back yourself: power it off and restore $($open.return_snapshot), then delete open-run.json."; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue; exit 0 }
-  if (Vm-Running) { $null = Vb-Run controlvm $Vm poweroff; Start-Sleep -Seconds 5 }
-  $null = Vb-Run snapshot $Vm restore ([string]$open.return_snapshot); $rex = $script:VbExit
-  $before = Join-Path $Run 'dc01-snapshots-before.txt'
-  $same = (Test-Path $before) -and ((Vm-SnapList) -eq [IO.File]::ReadAllText($before))
-  $still = Vm-Running
-  $td = "TEARDOWN: $Vm powered off; restored to $($open.return_snapshot) (exit $rex); snapshot list $(if ($same) {'EQUAL'} else {'DIFFERS'}) to the one before range-start; $Vm running $(if ($still) {'YES'} else {'no'})"
-  Add-Content -Encoding utf8 -Path $HandinFile -Value $td
-  Log $td; Say ''; Say $td
-  Remove-Item $OpenFile -Force
-  Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
-  Say ("Hand-in done in {0} s. Your run folder (report, AD snapshots, judge, marks): {1}" -f [int]((Get-Date) - $t0).TotalSeconds, $Run)
-  if ($rex -ne 0 -or -not $same -or $still) { exit 2 }
-  exit 0
-}
-if ($KeepRange) { Say 'Range kept (-KeepRange). The run stays open; tear it down yourself: wsl --unregister northstar-lab, then delete open-run.json.'; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue; exit 0 }
-$rc = Wsl-Script ([IO.File]::ReadAllText((Join-Path $Here 'range-down.sh'))) '' (Join-Path $Run 'range-down.txt')
-$inside = (Select-String -Path (Join-Path $Run 'range-down.txt') -Pattern 'TEARDOWN INSIDE: [A-Z ]+' | Select-Object -First 1)
-$insideTxt = if ($inside) { $inside.Matches[0].Value } else { 'TEARDOWN INSIDE: NO LINE' }
-Log "range-down exit $rc; $insideTxt"
-if ($open.keepalive_pid) { Stop-Process -Id ([int]$open.keepalive_pid) -Force -ErrorAction SilentlyContinue }
-$ErrorActionPreference = 'Continue'
-wsl.exe --terminate $Distro 2>&1 | Out-Null
-$o = wsl.exe --unregister $Distro 2>&1; Log "unregister exit $LASTEXITCODE"
-(wsl.exe -l -v) | Out-File -Encoding utf8 (Join-Path $Run 'wsl-after.txt')
-$same = (Get-Content (Join-Path $Run 'wsl-before.txt') -Raw) -eq (Get-Content (Join-Path $Run 'wsl-after.txt') -Raw)
-$disk = Test-Path (Join-Path $StateDir 'disk')
-$td = "TEARDOWN: $insideTxt; keep-alive stopped; distro unregistered; disk folder left $disk; WSL LIST $(if ($same) {'IDENTICAL'} else {'DIFFERS'}) to the one before range-start"
-Add-Content -Encoding utf8 -Path $HandinFile -Value $td
-Log $td; Say ''; Say $td
-Remove-Item $OpenFile -Force
-Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
-Say ("Hand-in done in {0} s. Your run folder (report, bundle, judge, marks): {1}" -f [int]((Get-Date) - $t0).TotalSeconds, $Run)
-if ($insideTxt -ne 'TEARDOWN INSIDE: CLEAN' -or -not $same -or $disk) { exit 2 }
-exit 0
+if ($KeepRange) { Say 'Range kept (-KeepRange). The run stays open: run range-handin.ps1 again without -KeepRange to take it down.'; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue; exit 0 }
+Close-Range 'Hand-in done'

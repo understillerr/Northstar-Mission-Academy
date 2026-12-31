@@ -91,6 +91,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   formOf(QB[0].id).querySelector('[data-action="quiz-submit"]').click();
   R.push(['S4 Check button grades in place and shows explanations', formOf(QB[0].id).querySelectorAll('.fb.ok').length === QB[0].items.length && formOf(QB[0].id).querySelectorAll('.explain').length === QB[0].items.length]);
   R.push(['S4 typed answer in another block survives the re-render', !typed || formOf(QB[1].id).querySelector('input[type=text]').value === typed.value]);
+  R.push(['MF-261 every page names the copy of the course in its footer', /This copy: \S/.test(d.querySelector('footer').textContent) && d.querySelectorAll('footer .which-copy').length === 1]);
   R.push(['S4 no lesson score until every block is submitted', !(JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons['cia-and-risk'] || {}).quiz && /Submit the other 7 check blocks/.test(d.getElementById('status').textContent)]);
   formOf(QB[1].id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   R.push(['S4 Enter (form submit) grades without leaving the page', /Try again/.test(formOf(QB[1].id).textContent) && w.location.hash === '#lesson/cia-and-risk']);

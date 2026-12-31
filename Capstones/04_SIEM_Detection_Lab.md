@@ -12,7 +12,7 @@ Build estimate: Lesson 14.3 is planned at 330 minutes for the whole lesson, and 
 
 Part A, the SIEM (Lesson 14.3, Try it, Parts 6 to 10):
 
-1. Part 6: stand up the Wazuh server VM and enroll your WSL2 Ubuntu terminal as an agent. The course's run used a 4.14.5 server at 192.168.56.106 and the agent name `nslab-wsl`. Use your own VM's address.
+1. Part 6: stand up the Wazuh server VM and enroll your WSL2 Ubuntu terminal as an agent. Use a Wazuh 4.14.x server, not 5.0, which doesn't load these rules. The course's run used a 4.14.5 server at 192.168.56.106 and the agent name `nslab-wsl`. Use your own VM's address.
 2. Part 7: give the agent its sources, write rules 100200 and 100201 in `local_rules.xml`, plant five harmless events and find them. Rule 100200 (level 3) marks every replayed Sysmon event. Rule 100201 (level 12) is its child and fires when the Event Log service's start type is set to Disabled.
 3. Part 8: tune one noisy rule. Rule 100202 sends every Sysmon Event 10 to level 0. Rule 100203 (level 8) is its child and brings back one case, process access to `lsass.exe`. Write down what the tuning gave up.
 4. Part 9: save the six searches in the dashboard and in `queries.txt`.

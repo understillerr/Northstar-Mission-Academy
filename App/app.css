@@ -434,6 +434,8 @@ dl.glossary dt.lesson-head a:hover, dl.glossary dt.lesson-head a:focus-visible {
 .wu-item textarea { resize: vertical; }
 .wu-src { font-size: .75em; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: .05em .6em; margin-left: .3em; }
 .wu-reset { font-size: .75em; padding: .05em .6em; margin-left: .4em; }
+/* MF-95: the preview is dark in every theme, so it carries the dark theme's colors itself; color is set again because it is inherited as a finished value */
+.wu-preview { color-scheme: dark; --ink: #d6dde5; --muted: #95a3b2; --line: #2e3c4b; --card: #1a2430; --card-alt: #16202b; --accent: #5ea9dd; --accent-soft: #1b3347; --chip: #24313f; --strong: #8cc4ea; --mark: #4a4120; color: var(--ink); }
 .wu-preview { position: sticky; top: 10px; background: #0d1117; border: 1px solid #30363d; border-radius: var(--radius); max-height: calc(100vh - 20px); overflow: auto; }
 .wu-ph { margin: 0; border-bottom: 1px solid #30363d; padding: .5em 1em; font-size: .85em; color: var(--muted); }
 .wu-pb { padding: .2em 1.3em 1em; font-size: .92em; }

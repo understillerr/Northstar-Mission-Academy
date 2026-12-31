@@ -23,7 +23,7 @@ This Mission uses Lessons 14.1 to 14.8. Reread these if anything below is unfami
 - [Analyzing a phishing report](lesson:phishing-analysis): reading a credential phish in proxy and sign-in logs.
 - [Automation and SOAR](lesson:soar): which of today's actions a playbook could have taken, and which needed you.
 - Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3` and `jq`; nothing in tasks 1 to 8 needs `sudo`.
-- For task 9 only: the Wazuh server and the `nslab-wsl` agent from Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), running.
+- For task 9 only: the Wazuh 4.14.x server (not 5.0) and the `nslab-wsl` agent from Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), running.
 
 If `jq --version` fails, install it once (it's the same tool as in [Working with data: CSV, JSON, regex and SQL](lesson:data-formats)). This install is the only step in tasks 1 to 8 that needs `sudo`; it changes the system, so run it only in WSL2 or the lab guest:
 

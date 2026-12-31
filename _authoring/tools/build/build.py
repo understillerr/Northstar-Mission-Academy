@@ -82,6 +82,10 @@ TRACKS = os.path.join(L.AUTHORING, 'build', 'tracks.json')             # Phase 5
 SECPLUS = os.path.join(L.AUTHORING, 'build', 'secplus_sy0-801.json')   # Phase 5 step 2
 EXAM_MAPS = {k: os.path.join(L.AUTHORING, 'build', v['file']) for k, v in T.EXAM_MAPS.items()}   # Phase G: CySA+, SC-200
 CHECKPOINTS = os.path.join(L.AUTHORING, 'build', 'checkpoints')        # Phase 5 step 3 (quizlib.load_checkpoints)
+RELEASE_INFO = os.path.join(L.AUTHORING, 'build', 'release.json')      # MF-261: the release's name and date, set by hand
+README_TXT = 'Read_Me_First.txt'
+VERSION_LINE = re.compile(r'^THIS COPY: .*$', re.M)
+MONTHS = ('January February March April May June July August September October November December').split()
 CAREERS_SLUG = 'careers'   # Lesson 1.2: the NICE work role ids a track names must appear in it
 KEY_TERMS = re.compile(r'\n### Key terms\n(.*?)(?=\n#{1,3} |\Z)', re.S)
 KEY_TERM_LINE = re.compile(r'^- \*\*(.+?)\*\*\s*(.*)$')
@@ -97,6 +101,20 @@ ENTRY_PAGE = 'Start_Here.html'
 CACHE_TAGGED = ('app.css', 'academy-data.js', 'course-v3.js', 'app.js')   # in App/; Local/pc-readiness.js is the PC's own
 CACHE_TAG_LEN = 12
 CACHE_REF = re.compile(r'((?:href|src)=")(' + '|'.join(re.escape(n) for n in CACHE_TAGGED) + r')(?:\?v=[0-9a-f]*)?(")')
+
+
+def release_info(path=None):
+    """MF-261: which copy this is, from build/release.json, never from the clock (two builds of one source stay equal).
+    working_copy true: the state after that release, not a release itself. Set name, date and false when making one."""
+    with open(path or RELEASE_INFO, encoding='utf-8') as f:
+        d = json.load(f)
+    m = re.fullmatch(r'(\d{4})-(\d{2})-(\d{2})', d['date']) if isinstance(d.get('date'), str) else None
+    if set(d) != {'name', 'date', 'working_copy'} or not re.fullmatch(r'Release \d+', str(d['name'])) or not m \
+            or not 1 <= int(m.group(2)) <= 12 or type(d['working_copy']) is not bool:
+        raise ValueError('release.json needs name (Release N), date (YYYY-MM-DD) and working_copy (true or false)')
+    when = '%s %d, %s' % (MONTHS[int(m.group(2)) - 1], int(m.group(3)), m.group(1))
+    d['label'] = ('Working copy, newer than %s (%s)' if d['working_copy'] else '%s (%s)') % (d['name'], when)
+    return d
 
 
 def cache_tag(page, tag_of):
@@ -349,6 +367,27 @@ class Build:
         self.titles[rel] = title
         self.collect_assets(L.mission_source_rel(m), rel)
 
+    def installed_problems(self, root=None):
+        """MF-256 (December 31, 2026): what this build would write under Lessons/, compared byte for byte with the files there.
+        A page changed by hand, missing, or left over from an older build is a problem even when the manifest agrees with it."""
+        root, out = root or ROOT, []
+        want = {rel: text.replace('\n', '\r\n').encode('utf-8') for rel, text in self.outputs.items()}
+        want.update(self.assets)
+        for rel in sorted(want):
+            path = os.path.join(root, *rel.split('/'))
+            if not os.path.isfile(path):
+                out.append(rel + ': missing (run build.py)')
+                continue
+            with open(path, 'rb') as f:
+                if f.read() != want[rel]:
+                    out.append(rel + ': not what build.py writes from its source (run build.py, and never edit a page under Lessons)')
+        for d, _ds, fs in os.walk(os.path.join(root, L.OUTPUT_ROOT)):
+            for n in fs:
+                rel = os.path.relpath(os.path.join(d, n), root).replace(os.sep, '/')
+                if rel not in want:
+                    out.append(rel + ': no source makes this file')
+        return out
+
     def collect_assets(self, src_rel, out_rel):
         """N5: every picture line of a page names a real, safe file in the source's assets folder."""
         for alt, target in IMAGE_LINE.findall(self.outputs[out_rel]):
@@ -471,7 +510,8 @@ class Build:
                 'parts': parts, 'quizzes': self.quizzes, 'glossary': self.glossary(), 'lab': self.lab_tools(),
                 'tracks': self.tracks, 'secplus': self.secplus,   # Phase 5 steps 1 and 2
                 'exammaps': self.exammaps,   # Phase G
-                'checkpoints': self.checkpoints}                   # Phase 5 step 3
+                'checkpoints': self.checkpoints,                   # Phase 5 step 3
+                'release': release_info()}                          # MF-261: shown in the footer, Progress & backup and exports
         return COURSE_JS_PREFIX + json.dumps(data, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + ';\r\n'
 
     def generate(self):
@@ -620,6 +660,13 @@ class Build:
             with open(q(ENTRY_PAGE), 'wb') as f:
                 f.write(tagged.encode('utf-8'))
 
+        # 3c. MF-261: the read-me's THIS COPY line names the same release as the app
+        read_me = q_bytes(README_TXT).decode('utf-8')
+        stamped = VERSION_LINE.sub(lambda m: 'THIS COPY: ' + release_info()['label'], read_me)
+        if stamped != read_me:
+            with open(q(README_TXT), 'wb') as f:
+                f.write(stamped.encode('utf-8'))
+
         # 4. manifest: the build owns Lessons, the app data, the hashes, the course index and the app entry points
         manifest = json.loads(read_bytes(MANIFEST_REL))
         for rel in removed_hand:
@@ -655,8 +702,11 @@ RANGE_SRC = '_authoring/reviews/phase5-s7/range'
 RANGE_DEST = 'range'
 RANGE_SHIP = ('range-start.ps1', 'range-handin.ps1', 'range-up.sh', 'range-down.sh', 'range-history.py', 'range-snapshot.sh',
               'range-ad-baseline.ps1', 'range-ad-snapshot.ps1',
+              'range-vm.ps1',                     # Dec 31, 2026: the VirtualBox steps both launcher scripts share (MF-208)
               'range-evidence.ps1')               # S7-18: the advisory report checker (no answers in it; patterns in the pack)
 RANGE_README = 'README-release.txt'          # in RANGE_SRC; ships as range/README.txt
+RANGE_GUIDE = 'Capstones/07_Unscripted_Range.md'      # the learner page; its hand-in template block is the only copy
+RANGE_TEMPLATE = RANGE_DEST + '/report-template.md'   # MF-6: that block ships beside range-handin.ps1, so no rename can lose it
 RANGE_PAGES = ('03-linux-fundamentals/mission.md', '05-core-network-services/05-01-dns.md', '06-network-defenses/mission.md')
 RANGE_PAGES_DEST = RANGE_DEST + '/course'    # range/course/<lesson folder>/<name>.txt (range-start stages them back)
 RANGE_PACKED = ('_authoring/reviews/lab-runner/solve-mission-3.sh', '_authoring/reviews/lab-runner/check-mission-3.sh')
@@ -673,6 +723,14 @@ KEY_SOURCE_MISSING = 4                       # B8: exit code of a release that w
 PACK_MARKER = ('NORTHSTAR-' + 'FACILITATOR-KEY').encode('ascii')   # two halves, so this file never carries the marker line
 PACK_KEY_LINE = re.compile(r"^\$PackKey = '([!-~]{16,64})'[ \t]*$", re.M)
 PACK_DATE = (1980, 1, 1, 0, 0, 0)
+
+
+def hand_in_template(text):
+    """The first code block under '## Hand-in template' of the range's page, as the learner copies it. Raises ValueError."""
+    m = re.search(r'^## Hand-in template[ \t]*\n.*?^```[a-z]*[ \t]*\n(.*?)^```[ \t]*$', text.replace('\r\n', '\n'), re.M | re.S)
+    if not m or '## 1.' not in m.group(1):
+        raise ValueError('no hand-in template block in ' + RANGE_GUIDE)
+    return m.group(1)
 
 
 def range_ships(root=None):
@@ -759,10 +817,11 @@ def range_preflight(key_source):
     src = p(RANGE_SRC)
     missing = [n for n in RANGE_SHIP + (RANGE_README,) if not os.path.isfile(os.path.join(src, n))]
     missing += ['_authoring/lessons/' + r for r in RANGE_PAGES if not os.path.isfile(os.path.join(L.LESSONS_DIR, *r.split('/')))]
-    missing += [r for r in RANGE_PACKED if not os.path.isfile(p(r))]
+    missing += [r for r in RANGE_PACKED + (RANGE_GUIDE,) if not os.path.isfile(p(r))]
     if missing:
         return None, None, ['range files missing in the course folder: ' + ', '.join(missing)], False
     try:
+        hand_in_template(read_bytes(RANGE_GUIDE).decode('utf-8'))
         key = pack_key(os.path.join(src, 'range-start.ps1'))
         if pack_key(os.path.join(src, 'range-handin.ps1')) != key:
             return None, None, ['range-start.ps1 and range-handin.ps1 hold different $PackKey lines'], False
@@ -784,6 +843,7 @@ def write_range(dest, members, key):
     for n in RANGE_SHIP:
         files[RANGE_DEST + '/' + n] = read_bytes(RANGE_SRC + '/' + n)
     files[RANGE_DEST + '/README.txt'] = read_bytes(RANGE_SRC + '/' + RANGE_README)
+    files[RANGE_TEMPLATE] = hand_in_template(read_bytes(RANGE_GUIDE).decode('utf-8')).encode('utf-8')
     for r in RANGE_PAGES:
         with open(os.path.join(L.LESSONS_DIR, *r.split('/')), 'rb') as f:
             files[RANGE_PAGES_DEST + '/' + r + '.txt'] = f.read()
@@ -878,6 +938,9 @@ def release(dest, key_source=None):
         nfiles, nbytes = write_range(dest, pack[0], pack[1])
         print('  range\\: %d files plus pack.nsk (%d members, %d bytes; encoded, not encrypted) from key source %s'
               % (nfiles, len(pack[0]), nbytes, pack[2]))
+    info = release_info()
+    print('  names itself: %s%s' % (info['label'], '. NOT A NUMBERED RELEASE: set _authoring/build/release.json and run '
+                                    'build.py before you make a real one.' if info['working_copy'] else ''))
     print('Released %d of %d lessons (%s) into %s: %d pages, %d files copied, %d copied pages relinked.'
           % (r['lessons'], len(b.lessons), counts, dest, r['pages'], len(copy), len(relinked)))
     if b.held:

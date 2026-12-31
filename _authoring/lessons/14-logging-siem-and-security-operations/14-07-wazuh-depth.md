@@ -24,7 +24,7 @@ This lesson goes inside the detection half of Wazuh: how a log line becomes an a
 
 This lesson builds on:
 
-- The Wazuh lab from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr): the server VM at 192.168.56.106 (use your own address), the WSL2 agent `nslab-wsl` following `/opt/nslab/replay.log`, and, for the Windows parts, the Windows 11 lab VM with Sysmon and the agent `nslab-win`. Its worked example also taught `local_rules.xml`, `<if_sid>`, `<field>`, `<match>`, rule levels and `wazuh-logtest`; they aren't taught again here.
+- The Wazuh lab from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), a Wazuh 4.14.x server, not 5.0: the server VM at 192.168.56.106 (use your own address), the WSL2 agent `nslab-wsl` following `/opt/nslab/replay.log`, and, for the Windows parts, the Windows 11 lab VM with Sysmon and the agent `nslab-win`. Its worked example also taught `local_rules.xml`, `<if_sid>`, `<field>`, `<match>`, rule levels and `wazuh-logtest`; they aren't taught again here.
 - Reading an alert critically, and why a rule's level isn't a verdict, from [Alert triage and the SOC workflow](lesson:alert-triage).
 - Suricata, its Emerging Threats rules and EVE JSON alerts, from [Intrusion detection and prevention](lesson:ids-ips).
 - Sysmon and the Windows event channels, from [Windows logging and Sysmon](lesson:windows-logging); Microsoft Defender and the harmless EICAR test file, from [Endpoint protection and application control](lesson:endpoint-protection); CIS Benchmarks, from [Security baselines and hardening](lesson:windows-baselines).

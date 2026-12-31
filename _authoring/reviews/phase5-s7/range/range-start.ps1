@@ -29,6 +29,8 @@ param(
   [int]$PickCount = 1,
   [switch]$NoTerminal,
   [string]$PwFile = '',
+  [string]$VmName = 'NSLAB-DC01',
+  [string]$Snapshot = 'g10-domain-ready-2026-11-15',
   [string]$VBoxManage = 'C:\Program Files\Oracle\VirtualBox\VBoxManage.exe',
   [string]$Python = 'python'
 )
@@ -43,6 +45,11 @@ $TestOnlyScenarios = @($TestOnlyScenarios | ForEach-Object { $_ -split ',' } | F
 $Utf8 = New-Object System.Text.UTF8Encoding($false)
 
 function Say($m) { Write-Output $m }
+trap {   # a stop before the run begins: the reason on the screen too (the page sends errors to a file)
+  Say "STOP: $($_.Exception.Message) (no ticket)"
+  [Console]::Error.WriteLine("STOP: $($_.Exception.Message)`n$($_.ScriptStackTrace)")
+  exit 1
+}
 function Utc() { (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ') }
 function Read-Key($path) {   # a key file without its marker line; refuses a file that does not start with the marker
   $t = [IO.File]::ReadAllText($path)
@@ -59,7 +66,7 @@ $PackKey = 'northstar-range-pack-v1-encoding-not-secret'
 $Pack = Join-Path $Here 'pack.nsk'
 $UsePack = Test-Path -LiteralPath $Pack -PathType Leaf
 if (-not $UsePack -and -not $KeySource) { throw "no pack.nsk beside this script and no -KeySource given: run it from a release, or pass -KeySource <key folder>" }
-$Course = if ($UsePack) { Split-Path $Here -Parent } else { (Resolve-Path (Join-Path $Here '..\..\..\..')).Path }
+$Course = if ($UsePack) { Split-Path $Here -Parent } else { $c = $Here; while ($c -and -not (Test-Path -LiteralPath (Join-Path $c 'Start_Here.html'))) { $c = Split-Path $c -Parent }; $c }
 function Read-Pack([string]$name) {   # one member, decoded: XOR with $PackKey, then raw deflate
   Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
   $z = [IO.Compression.ZipFile]::OpenRead($Pack)
@@ -111,21 +118,16 @@ function Get-Pick($seeds, $hist, $only) {   # 9.3: never the last run's scenario
 # ---- B9 (S7-13): S5, the Windows domain ticket (RANGE-DESIGN.txt 9.1 and 9.3). Offered only with -Windows, and only when
 # VirtualBox lists NSLAB-DC01 with the snapshot g10-domain-ready-2026-11-15, the password file given with -PwFile exists and
 # Python for Windows runs (S5's judge runs on Windows; range-handin needs it). The launcher drives DC01 the way the key's
-# dryrun-b4.ps1 does: restore, start, wait for AD, range-ad-baseline, range-ad-snapshot (kept in the run folder as the judge's
+# dryrun-b4.ps1 does: its own return snapshot first (MF-208), restore, start, wait for AD, range-ad-baseline, range-ad-snapshot (kept in the run folder as the judge's
 # baseline), then the injector with the picked seed. Sign-in is the built-in Administrator from the learner's password file:
 # VBoxManage reads it, this script never opens, prints or logs it (the path is kept in open-run.json for range-handin only).
+# -VmName and -Snapshot name another VM and another snapshot of the finished domain (MF-206).
 # It still knows no fault: it moves the key's injector into DC01 and the injector's manifest out to the run folder.
 # DC01 is an expired evaluation that shuts itself down about an hour after it starts (PHASE4-LOG S4B, S4D; key README): the
 # ticket shows the minutes left, counted from DC01's start. Owner's answer (S7-13, one card): when the hour runs out the
 # learner starts DC01 again (Start, no snapshot restore) and the work is kept; range-handin starts it again itself if it is off.
-$Vm = 'NSLAB-DC01'; $CleanSnap = 'g10-domain-ready-2026-11-15'
-function Vb-Run {   # VBoxManage with the given arguments; output as strings; sets $script:VbExit
-  $ErrorActionPreference = 'Continue'
-  $o = @(& $VBoxManage @args 2>&1 | ForEach-Object { "$_" }); $script:VbExit = $LASTEXITCODE; return $o
-}
-function Vm-SnapList { (Vb-Run snapshot $Vm list --machinereadable) -join "`n" }
-function Vm-Current { foreach ($l in (Vb-Run snapshot $Vm list --machinereadable)) { if ($l -match '^CurrentSnapshotName="(.*)"$') { return $Matches[1] } }; return '' }
-function Vm-Running { foreach ($l in (Vb-Run list runningvms)) { if ($l -match ('^"' + [regex]::Escape($Vm) + '" ')) { return $true } }; return $false }
+$Vm = $VmName; $CleanSnap = $Snapshot
+. (Join-Path $Here 'range-vm.ps1')   # Vb-Run, Vm-SnapList, Vm-HasSnap, Vm-Running, Vm-State, Vm-Return, Save-Text
 function Guest([string]$ScriptText, [string]$Out, [int]$TimeoutMs = 170000) {
   # PowerShell inside DC01 as NSLAB\Administrator (a full token; S7-5), as dryrun-b4.ps1's G; output to $Out, returns the exit code
   $ErrorActionPreference = 'Continue'
@@ -145,25 +147,29 @@ function Wait-AD([string]$Dir, [datetime]$Since, [int]$FirstWait = 50) {   # DC0
   return [bool]$up
 }
 function Invoke-S5 {   # one S5 run from restore to ticket; exits the script
-  $snap0 = Vm-SnapList; $cur0 = Vm-Current
+  $snap0 = Vm-SnapList
   $s5Fail = {
     param($m)
     Log "STOP: $m"; Say "STOP: $m (no ticket; details in $LogFile)"
-    if (Vm-Running) { $null = Vb-Run controlvm $Vm poweroff; Start-Sleep -Seconds 5 }
-    if ($cur0) { $null = Vb-Run snapshot $Vm restore $cur0 }
-    $same = ((Vm-SnapList) -eq $snap0)
-    Log "teardown after a stop: $Vm powered off, restored to $cur0, snapshot list $(if ($same) {'EQUAL to the start'} else {'DIFFERENT'})"
-    Remove-Item $OpenFile -Force -ErrorAction SilentlyContinue
+    $r = Vm-Return $OpenFile $snap0
+    Log "after the stop: $($r.line)"
     Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
+    if ($r.back) { Say "$Vm is back as it was before this command."; Remove-Item $OpenFile -Force -ErrorAction SilentlyContinue }
+    else { Say "$Vm could NOT be put back. Your work on it is safe in the snapshot $ret. Run range-handin.ps1 -Abandon to try again, or restore that snapshot in VirtualBox yourself." }
     exit 1
   }
   try {
-    if (Vm-Running) { Log "STOP: $Vm is already running"; Say "STOP: $Vm is already running: shut it down first (no ticket)"; Remove-Item $OpenFile -Force; exit 1 }
-    if (-not $cur0) { Log "STOP: $Vm has no current snapshot"; Say "STOP: $Vm has no current snapshot to return to (no ticket)"; Remove-Item $OpenFile -Force; exit 1 }
+    $st = Vm-State
+    if ($st -ne 'poweroff' -and $st -ne 'aborted') { Log "STOP: $Vm is not switched off ($st)"; Say "STOP: $Vm is not switched off (VirtualBox says: $st). Shut Windows down in it first, then start again (no ticket, nothing changed)"; Remove-Item $OpenFile -Force; Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue; exit 1 }
+    # MF-208: the way back first. A new snapshot holds the VM as the learner left it, also what was done after its last snapshot;
+    # nothing is restored before it is there. open-run.json names it before it is taken, so that a stop at any moment can be undone.
+    $ret = "northstar-range-return-$stamp"
     [IO.File]::WriteAllText((Join-Path $Run 'dc01-snapshots-before.txt'), $snap0, $Utf8)
-    [IO.File]::WriteAllText($OpenFile, (ConvertTo-Json @{ run = $Run; started_utc = (Utc); kind = 's5'; vm = $Vm; return_snapshot = $cur0; pwfile = $PwFile }), $Utf8)
-    Log "range-start (B9, S5) on $env:COMPUTERNAME; answers from $(if ($UsePack) { "pack $Pack" } else { "key source $KeySource" }); seed list $(if ($SeedFile) { $SeedFile } else { 'pack.nsk:seeds.json' }); $Vm on $cur0"
-    foreach ($f in 'range-start.ps1', 'range-handin.ps1', 'range-ad-baseline.ps1', 'range-ad-snapshot.ps1', 'pack.nsk') {
+    Save-Text $OpenFile (ConvertTo-Json @{ run = $Run; started_utc = (Utc); kind = 's5'; vm = $Vm; return_snapshot = $ret; made_snapshot = $ret; pwfile = $PwFile })
+    $null = Vb-Run snapshot $Vm take $ret --description 'Northstar range: this VM as it was before range-start. range-handin.ps1 goes back to it and deletes it.'
+    if ($script:VbExit -ne 0 -or -not (Vm-HasSnap $ret)) { & $s5Fail "could not take the snapshot $ret of $Vm, so nothing was restored (is the disk full?)" }
+    Log "range-start (B9, S5) on $env:COMPUTERNAME; answers from $(if ($UsePack) { "pack $Pack" } else { "key source $KeySource" }); seed list $(if ($SeedFile) { $SeedFile } else { 'pack.nsk:seeds.json' }); way back: snapshot $ret"
+    foreach ($f in 'range-start.ps1', 'range-handin.ps1', 'range-vm.ps1', 'range-ad-baseline.ps1', 'range-ad-snapshot.ps1', 'pack.nsk') {
       $p = Join-Path $Here $f; if (Test-Path $p) { Log ("learner-side {0} sha256 {1}" -f $f, (Get-FileHash $p -Algorithm SHA256).Hash.Substring(0, 16).ToLower()) } }
     Log "picked (recorded in history.json once the ticket is out; not printed here)"
     Say "Northstar range: preparing your ticket on $Vm (about 6 minutes). Do not close this window."
@@ -198,7 +204,7 @@ function Invoke-S5 {   # one S5 run from restore to ticket; exits the script
     $left = [int][math]::Floor(60 - ((Get-Date) - $t0).TotalMinutes)
     $hist += [pscustomobject]@{ utc = $hand; scenario = $pick.scenario; seed = $pick.seed; run = $stamp }
     Save-History $HistFile $hist
-    [IO.File]::WriteAllText($OpenFile, (ConvertTo-Json @{ run = $Run; started_utc = $hand; handed_utc = $hand; kind = 's5'; vm = $Vm; return_snapshot = $cur0; pwfile = $PwFile; dc01_started_utc = $dcStart }), $Utf8)
+    Save-Text $OpenFile (ConvertTo-Json @{ run = $Run; started_utc = $hand; handed_utc = $hand; kind = 's5'; vm = $Vm; return_snapshot = $ret; made_snapshot = $ret; pwfile = $PwFile; dc01_started_utc = $dcStart })
     [IO.File]::WriteAllText((Join-Path $Run 'handed.txt'), "Range handed to the learner at (UTC): $hand`nDC01 started at (UTC): $dcStart`n", $Utf8)
     Log ("ticket handed out at {0}; build took {1} s; about {2} minutes left in DC01's hour" -f $hand, [int]((Get-Date) - $t0).TotalSeconds, $left)
     Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
@@ -210,7 +216,7 @@ function Invoke-S5 {   # one S5 run from restore to ticket; exits the script
     Say "Range handed to you at (UTC): $hand   (write this into your report's header)"
     Say "Work on $Vm (its VirtualBox window): sign in as NSLAB\Administrator with the lab password you keep in your password file."
     Say "DC01 is an expired evaluation: it shuts itself down about an hour after it starts. It started at $dcStart (UTC); about $left minutes are left."
-    Say 'If it shuts down before you are done, start NSLAB-DC01 again in VirtualBox (Start, not a snapshot restore): your work is kept and the hour starts again.'
+    Say 'If it shuts down before you are done, start it again in VirtualBox (Start, not a snapshot restore): your work is kept and the hour starts again.'
     Say 'When you are done: powershell -ExecutionPolicy Bypass -File range-handin.ps1 -Report <your filled report>'
     exit 0
   } catch { & $s5Fail $_.Exception.Message }
@@ -219,7 +225,7 @@ if ($Windows) {   # 9.3 rule (1): S5 is eligible only when all of this holds; wi
   $why = @()
   if (-not (Test-Path -LiteralPath $VBoxManage -PathType Leaf)) { $why += "VBoxManage not found at $VBoxManage" }
   else { $sl = @(Vb-Run snapshot $Vm list --machinereadable)
-    if ($script:VbExit -ne 0 -or -not ($sl -match ('^SnapshotName(-[0-9-]+)?="' + [regex]::Escape($CleanSnap) + '"$'))) { $why += "VirtualBox lists no $Vm with the snapshot $CleanSnap" } }
+    if ($script:VbExit -ne 0 -or -not ($sl -match ('^SnapshotName(-[0-9-]+)?="' + [regex]::Escape($CleanSnap) + '"$'))) { $why += "VirtualBox lists no $Vm with the snapshot $CleanSnap (other names: -VmName and -Snapshot)" } }
   if (-not $PwFile) { $why += "no -PwFile given (the path of the file you wrote with the lab password of DC01's built-in Administrator)" }
   elseif (-not (Test-Path -LiteralPath $PwFile -PathType Leaf)) { $why += 'the password file given with -PwFile does not exist' }
   $ErrorActionPreference = 'Continue'; $pv = (& $Python -c "print('ns-ok')" 2>&1 | Out-String).Trim(); $ErrorActionPreference = 'Stop'
@@ -238,9 +244,9 @@ if ($PickOnly) {   # test seam: picks and records only, builds nothing (S7-10 st
   for ($i = 0; $i -lt $PickCount; $i++) { $p = Get-Pick $seeds $h $TestOnlyScenarios; $h += [pscustomobject]@{ utc = (Utc); scenario = $p.scenario; seed = $p.seed; run = 'pick-only' }; Say "PICK $($p.scenario) $($p.seed)" }
   Save-History $HistFile $h; exit 0
 }
-if (Test-Path $OpenFile) { throw "a run is open ($OpenFile): hand it in with range-handin.ps1 first" }
+if (Test-Path $OpenFile) { throw "a run is open ($OpenFile): hand it in with range-handin.ps1 first, or give it up with range-handin.ps1 -Abandon" }
 $names = @(wsl.exe -l -q | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-if ($names -contains $Distro) { throw "a WSL distro named $Distro already exists: remove it first (range-handin.ps1, or wsl --unregister $Distro)" }
+if ($names -contains $Distro) { throw "a WSL distro named $Distro already exists but no run is open: remove it first with wsl --unregister $Distro" }
 foreach ($s in $Scen) { $ij = if ($s -eq 's5') { 's5/inject.ps1' } else { "$s/inject.py" }
   if (-not (Test-KeyMember $ij)) { throw "missing $ij in $(if ($UsePack) { $Pack } else { $KeySource })" } }
 $hist = @(Read-History $HistFile)
@@ -314,9 +320,9 @@ echo "wsl.conf:"; sed 's/^/  /' /etc/wsl.conf
 echo "Windows file systems mounted (9p, drvfs, virtiofs):"; findmnt -rn -t 9p,drvfs,virtiofs -o TARGET,SOURCE,FSTYPE | sed 's/^/  /'
 d=$(findmnt -rn -o TARGET,SOURCE | awk '$1 ~ "^/mnt/[a-z]$" || $2 ~ "^[A-Za-z]:"' | wc -l)
 echo "drive mounts under /mnt: $d"; [ "$d" = 0 ] || bad=1
-# S7-10: with [interop] enabled=false the binfmt entry still reads "enabled" after a restart, but a session gets no WSL_INTEROP
-# socket and cmd.exe fails (tested with drives mounted). Second layer: turn the entry off too (echo 0; it lasts until the distro stops).
-for f in /proc/sys/fs/binfmt_misc/WSLInterop*; do [ -e "$f" ] || continue; echo 0 > "$f"; s=$(head -1 "$f"); echo "$(basename "$f"): $s"; [ "$s" = disabled ] || bad=1; done
+# With [interop] enabled=false a session gets no WSL_INTEROP socket, and a Windows program started by hand fails (S7-10; again
+# December 31, 2026 with two distros). The range no longer writes 0 to /proc/sys/fs/binfmt_misc/WSLInterop: that entry belongs to
+# the kernel ALL WSL 2 distros share, so the write switched Windows programs off in the learner's other distros too (MF-209).
 echo "WSL_INTEROP: ${WSL_INTEROP:-unset}"; [ -z "${WSL_INTEROP:-}" ] || bad=1
 command -v cmd.exe > /dev/null && { echo "BAD: cmd.exe on PATH"; bad=1; }
 [ $bad = 0 ] && echo "CHECK OK" || echo "CHECK FAILED"
@@ -339,7 +345,8 @@ left=$(find / -xdev \( -path /proc -o -path /sys -o -path /var/lib/northstar \) 
 echo "run files left in the distro (outside the range hosts): $left"
 # the peeking guards again, now with the range up and the keep-alive open
 d=$(findmnt -rn -o TARGET,SOURCE | awk '$1 ~ "^/mnt/[a-z]$" || $2 ~ "^[A-Za-z]:"' | wc -l); echo "drive mounts under /mnt: $d"
-i=0; for f in /proc/sys/fs/binfmt_misc/WSLInterop*; do [ -e "$f" ] || continue; s=$(head -1 "$f"); echo "$(basename "$f"): $s"; [ "$s" = disabled ] || i=1; done
+i=0; echo "WSL_INTEROP: ${WSL_INTEROP:-unset}"; [ -z "${WSL_INTEROP:-}" ] || i=1
+awk '/^\[/{s=$0} s=="[interop]" && $0=="enabled=false"{f=1} END{exit !f}' /etc/wsl.conf && echo "wsl.conf: interop off" || { echo "wsl.conf: interop NOT off"; i=1; }
 [ ! -e /root/range-run ] && [ "$left" = 0 ] && echo "GONE INSIDE"
 [ "$d" = 0 ] && [ $i = 0 ] && echo "GUARDS STILL ON"
 '@
@@ -392,7 +399,7 @@ try {
   foreach ($f in 'range-up.sh', 'range-down.sh', 'range-history.py', 'range-snapshot.sh') { Copy-Item (Join-Path $Here $f) (Join-Path $stage 'range') }
   foreach ($f in '_authoring\lessons\03-linux-fundamentals\mission.md', '_authoring\lessons\05-core-network-services\05-01-dns.md', '_authoring\lessons\06-network-defenses\mission.md', '_authoring\reviews\lab-runner\solve-mission-3.sh', '_authoring\reviews\lab-runner\check-mission-3.sh') {
     $to = Join-Path $stage "course\$f"
-    if (-not $UsePack) { $src = Join-Path $Course $f; if (-not (Test-Path $src)) { Fail "missing course file $f" }; Copy-Item $src $to }
+    if (-not $UsePack) { $src = Join-Path $Here ('lab-runner\' + (Split-Path $f -Leaf)); if (-not (Test-Path $src)) { $src = Join-Path $Course $f }; if (-not (Test-Path $src)) { Fail "missing course file $f" }; Copy-Item $src $to }
     elseif ($f -like '_authoring\lessons\*') {   # B8: the three pages ship plain in range\course\ as .txt
       $src = Join-Path $Here ('course\' + $f.Substring(19) + '.txt'); if (-not (Test-Path $src)) { Fail "missing range file $src" }; Copy-Item $src $to }
     else { [IO.File]::WriteAllText($to, (Read-KeyMember ('course/' + ($f -replace '\\', '/'))), $Utf8) } }   # B8: Mission 3's lab scripts ride in the pack

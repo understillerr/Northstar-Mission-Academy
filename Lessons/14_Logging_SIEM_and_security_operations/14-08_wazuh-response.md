@@ -12,7 +12,7 @@ This lesson covers what Wazuh can do after an alert, in three parts. Active resp
 
 This lesson builds on:
 
-- The lab and everything configured in [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7): the server at 192.168.56.106 (use your own address), the `nsportal` decoder and rules 100300 to 100304, the WSL2 agent `nslab-wsl` with real-time FIM on `/opt/nslab/config`, and the Windows agent `nslab-win` reading Defender's event channel.
+- The lab and everything configured in [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7), on a Wazuh 4.14.x server, not 5.0: the server at 192.168.56.106 (use your own address), the `nsportal` decoder and rules 100300 to 100304, the WSL2 agent `nslab-wsl` with real-time FIM on `/opt/nslab/config`, and the Windows agent `nslab-win` reading Defender's event channel.
 - Blast radius, protected targets, approval gates and the other guardrails, from [Automation and SOAR](14-06_soar.md) (Lesson 14.6). They aren't taught again here; this lesson applies them.
 - Installing and enrolling agents, and `wazuh-logtest`, from [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3); judging an alert before acting on it, from [Alert triage and the SOC workflow](14-04_alert-triage.md) (Lesson 14.4).
 - File hashes, from [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1), and Microsoft Defender and the harmless EICAR test file, from [Endpoint protection and application control](../07_Windows/07-06_endpoint-protection.md) (Lesson 7.6).

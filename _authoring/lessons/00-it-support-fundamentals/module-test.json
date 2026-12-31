@@ -174,13 +174,13 @@
    "type": "choice",
    "prompt": "Which pair checks Windows without repairing anything?",
    "options": [
-    "DISM /CheckHealth and sfc /verifyonly",
+    "DISM /ScanHealth and sfc /verifyonly",
     "sfc /scannow and gpupdate /force",
-    "sfc /scannow and DISM /CheckHealth",
+    "sfc /scannow and DISM /ScanHealth",
     "gpupdate /force and gpresult /r"
    ],
    "answer": 0,
-   "explanation": "The command `sfc /scannow` repairs files and gpupdate /force reapplies Group Policy. DISM /CheckHealth, sfc /verifyonly and gpresult /r only check.",
+   "explanation": "The command `sfc /scannow` repairs files and gpupdate /force reapplies Group Policy. DISM /ScanHealth, sfc /verifyonly and gpresult /r only check.",
    "lesson": "windows-support-tools"
   },
   {

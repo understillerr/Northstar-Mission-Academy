@@ -443,6 +443,8 @@ Record each command and its output in your notes as you go, with the time and yo
 
     Two accounts, not one. `krbtgt` always has an SPN (`kadmin/changepw`); it's the domain's own ticket-signing account and belongs in every inventory with a note. `msDS-SupportedEncryptionTypes` was empty for `svc-web` until you set it; `24` is AES128 plus AES256. The audit policy already records successful Kerberos ticket requests and every logon on a new domain controller. Write down what the change to `svc-web` does and doesn't do: it controls which keys the domain controller uses for that account's tickets, and does nothing about a weak password, which is why the account got a long random one.
 
+    Then shut the server down and take a second snapshot, named `domain-ready`. It holds the finished domain before any workstation joins it, and the optional Windows ticket of Capstone 7, the Northstar range, starts from it.
+
 12. **Join Win11-Eval.** Snapshot Win11-Eval first. With it powered off, add a second adapter on the host-only network (keep NAT as adapter 1). Start it, and in an elevated PowerShell point the new adapter's DNS at the domain controller, check that the domain's locator record answers, and join. `Add-Computer` asks for the `NSLAB\Administrator` password:
 
     **Windows PowerShell**

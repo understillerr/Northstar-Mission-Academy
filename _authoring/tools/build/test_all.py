@@ -2,7 +2,8 @@
 
   1. map        curriculum_v3.json is valid (check_v3.py) and is exactly what the generator makes (restructure.py --check)
   2. lessons    every lesson meets the map and the Lesson Standard (test_lessons.py)
-  3. render     the build runs in memory: no lesson: link survives, every in-app link resolves
+  3. render     the build runs in memory: no lesson: link survives, every in-app link resolves; Lessons\\ holds exactly
+                what that build writes, byte for byte (Dec 31, 2026)
   4. package    the installed course verifies (phase1/verify.py: links, app data, hashes, manifest)
   5. app        App/course-v3.js is current, matches the map and the app docs, and loads in node (test_app.py)
   6. release    build.py --release (S6): refuses with exit 3 while no lesson is reviewed; with one lesson marked reviewed
@@ -75,7 +76,8 @@ if 'render' in selected:
         for d in re.findall(r'data-doc="([^"]+)"', html):
             if d not in known:
                 problems.append('%s: link to missing doc %s' % (rel, d))
-    print('\n'.join(problems) if problems else 'rendered %d pages, all links resolve' % len(b.outputs))
+    problems += b.installed_problems()   # MF-256: Lessons\ is exactly what this build writes
+    print('\n'.join(problems) if problems else 'rendered %d pages, all links resolve, every file under Lessons is what the build writes' % len(b.outputs))
     step('render', not problems)
 
 # 4. package

@@ -172,7 +172,8 @@ class AppTests(unittest.TestCase):
         self.assertEqual({m['number']: m['test'] for m in self.modules if 'test' in m},
                          {n: t['questions'] for n, t in b.tests.items()}, 'module tests != the module-test.json files')
         self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab',
-                                            'tracks', 'secplus', 'checkpoints', 'exammaps'})   # P5: tracks, Security+ map, checkpoints; G: exam maps
+                                            'tracks', 'secplus', 'checkpoints', 'exammaps', 'release'})   # P5: tracks, Security+ map, checkpoints; G: exam maps; MF-261: release
+        self.assertEqual(self.course['release'], build.release_info(), 'the app names another release than build/release.json')
         self.assertEqual(self.course['checkpoints'], b.checkpoints, 'course-v3.js checkpoints != the checkpoint files')
 
     def test_02_current(self):

@@ -389,7 +389,7 @@ def make_fixture(top):
                     ignore=shutil.ignore_patterns('__pycache__'))
     os.makedirs(os.path.join(root, '_authoring', 'build'))
     for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'secplus_sy0-801.json',   # P5 adds tracks and secplus
-              'exam_cysa_cs0-004.json', 'exam_sc-200.json'):   # Phase G
+              'exam_cysa_cs0-004.json', 'exam_sc-200.json', 'release.json'):   # Phase G
         shutil.copyfile(os.path.join(L.AUTHORING, 'build', n), os.path.join(root, '_authoring', 'build', n))
     shutil.copytree(os.path.join(L.AUTHORING, 'build', 'checkpoints'), os.path.join(root, '_authoring', 'build', 'checkpoints'))   # P5-3
     for sub, names in FIXTURE_TOOLS.items():
@@ -996,10 +996,10 @@ class RangePack(unittest.TestCase):
         import keyguard
         files = {os.path.relpath(os.path.join(r, f), self.dest).replace(os.sep, '/') for r, _, fs in os.walk(self.dest) for f in fs}
         self.assertEqual(sorted(f for f in files if f.endswith('.nsk')), [build.PACK_REL])
-        want = ({build.RANGE_DEST + '/' + n for n in build.RANGE_SHIP} | {build.RANGE_DEST + '/README.txt', build.PACK_REL}
+        want = ({build.RANGE_DEST + '/' + n for n in build.RANGE_SHIP} | {build.RANGE_DEST + '/README.txt', build.RANGE_TEMPLATE, build.PACK_REL}
                 | {build.RANGE_PAGES_DEST + '/' + r + '.txt' for r in build.RANGE_PAGES})
         self.assertEqual({f for f in files if f.startswith(build.RANGE_DEST + '/')}, want,
-                         'range\\ ships exactly the %d scripts, the README, the 3 pages and the pack (no range-accept.sh, captures)'
+                         'range\\ ships exactly the %d scripts, the README, the blank report, the 3 pages and the pack (no range-accept.sh, captures)'
                          % len(build.RANGE_SHIP))
         hits, _big = keyguard.scan(self.dest)
         self.assertEqual([h for h in hits if h != os.path.join(build.RANGE_DEST, 'pack.nsk')], [], 'marker line in the release')
@@ -1085,6 +1085,28 @@ class RangePack(unittest.TestCase):
             self.assertEqual(problems, [])
             for n in names:
                 self.assertEqual(evidence_spec_problems(members[n].decode('utf-8')), [], 'real key source ' + n)
+
+    def test_19_every_path_named_in_range_exists(self):
+        """MF-255, MF-6 (December 31, 2026): Releases 5 to 12 shipped a hand-in that read a folder renamed long before."""
+        import range_check
+        self.assertEqual(range_check.path_problems(self.dest), [])
+        copy = os.path.join(self.top, 'paths')
+        shutil.copytree(os.path.join(self.dest, build.RANGE_DEST), os.path.join(copy, build.RANGE_DEST))
+        shutil.copytree(os.path.join(self.dest, 'Capstones'), os.path.join(copy, 'Renamed'))
+        found = range_check.path_problems(copy)
+        self.assertTrue([x for x in found if x.startswith('range/range-handin.ps1 names Capstones')], found)
+        self.assertTrue([x for x in found if x.startswith('range/README.txt names Capstones')], found)
+        with open(os.path.join(self.dest, build.RANGE_TEMPLATE), encoding='utf-8') as f:
+            self.assertIn(f.read(), read(os.path.join(L.COURSE, build.RANGE_GUIDE)), "the shipped blank report is the page's own")
+
+    def test_20_the_packed_hand_in_runs(self):
+        """MF-255, MF-207, MF-208: range-handin.ps1 from the release, run by PowerShell with stand-ins for wsl.exe and VBoxManage."""
+        import range_check
+        if os.name == 'nt' or not range_check.pwsh():
+            if os.environ.get('CI'):
+                self.fail('no pwsh on the CI runner: the packed hand-in was not run')
+            self.skipTest('needs pwsh and Linux; CI runs it. On Windows hand in for real from the packed ZIP before a release')
+        self.assertEqual(range_check.handin_problems(self.dest), [])
 
     def test_16_gitignore_keeps_packs_out(self):
         lines = [x.strip() for x in read(os.path.join(L.COURSE, '.gitignore')).splitlines()]

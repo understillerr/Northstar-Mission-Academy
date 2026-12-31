@@ -170,16 +170,23 @@ These tools change, or can change, Windows itself, so they need an elevated wind
 
 ### DISM and sfc: Windows checks its own files
 
-The **System File Checker** (sfc) checks Windows' protected system files. Microsoft's command reference lists `/scannow`, which "scans the integrity of all protected system files and repairs files with problems when possible", and `/verifyonly`, which scans "without performing repairs". Microsoft's support article says `sfc /scannow` replaces corrupted files with a cached copy, and tells you to run DISM (Deployment Image Servicing and Management) first, because "DISM provides the files required to repair your corrupted files." DISM works on the **component store**, the place inside the Windows image where Windows keeps its own copies of system components. Its repair command is `DISM.exe /Online /Cleanup-image /Restorehealth`, which by default uses Windows Update as the source. Microsoft's DISM page says `/CheckHealth` reports whether the image is healthy, repairable or non-repairable, without repairing it.
+The **System File Checker** (sfc) checks Windows' protected system files. Microsoft's command reference lists `/scannow`, which "scans the integrity of all protected system files and repairs files with problems when possible", and `/verifyonly`, which scans "without performing repairs". Microsoft's support article says `sfc /scannow` replaces corrupted files with a cached copy, and tells you to run DISM (Deployment Image Servicing and Management) first, because "DISM provides the files required to repair your corrupted files." DISM works on the **component store**, the place inside the Windows image where Windows keeps its own copies of system components. Its repair command is `DISM.exe /Online /Cleanup-image /Restorehealth`, which by default uses Windows Update as the source. Neither of its two checks repairs anything. Microsoft's DISM page gives them in this order: `/ScanHealth` scans the image for corruption, which takes several minutes, and `/CheckHealth` then reports whether any was detected and whether the image is healthy, repairable or non-repairable. `/CheckHealth` answers at once because it does no scan of its own. Microsoft's PowerShell reference says it "checks whether the image has been flagged as corrupted by a failed process", so without a scan before it, a clean answer only means that nothing has been flagged so far.
 
-On the lab PC, the checks ran like this:
-
-In the Administrator window:
+In the Administrator window, scan first:
 
 **Windows PowerShell**
 
 ```powershell
-# Check the component store for corruption without repairing anything
+# Scan the component store for damage; this takes some minutes and repairs nothing
+DISM /Online /Cleanup-Image /ScanHealth
+```
+
+Then ask for the result. The course's run on the lab PC captured only this second, quick command:
+
+**Windows PowerShell**
+
+```powershell
+# Report whether any damage has been recorded; quick, repairs nothing
 DISM /Online /Cleanup-Image /CheckHealth
 ```
 
@@ -209,9 +216,9 @@ Verification 100% complete.
 Windows Resource Protection did not find any integrity violations.
 ```
 
-The scan took under three minutes on the lab VM. Microsoft's support article lists the other results of `sfc /scannow`: "Windows Resource Protection found corrupt files and successfully repaired them."; "found corrupt files but was unable to fix some of them" (look at the details in the CBS.log file); and "could not perform the requested operation" (try it in safe mode). Each of those goes in the progress notes word for word. Microsoft's article also warns not to close the window until verification is 100 percent complete.
+The sfc scan took under three minutes on the lab VM. Microsoft's support article lists the other results of `sfc /scannow`: "Windows Resource Protection found corrupt files and successfully repaired them."; "found corrupt files but was unable to fix some of them" (look at the details in the CBS.log file); and "could not perform the requested operation" (try it in safe mode). Each of those goes in the progress notes word for word. Microsoft's article also warns not to close the window until verification is 100 percent complete.
 
-![In an Administrator window: DISM CheckHealth reports the image's state, DISM RestoreHealth repairs the component store from Windows Update and provides the files, then sfc scannow replaces corrupt files from a cached copy. Its four possible results each go in the notes word for word, and a PC showing signs of an attack isn't repaired at all.](assets/00-05-dism-then-sfc.svg)
+![In an Administrator window: DISM ScanHealth scans the component store and repairs nothing, DISM RestoreHealth repairs the component store from Windows Update and provides the files, then sfc scannow replaces corrupt files from a cached copy. Its four possible results each go in the notes word for word, and a PC showing signs of an attack isn't repaired at all.](assets/00-05-dism-then-sfc.svg)
 
 ### chkdsk: the disk's file system
 
@@ -268,7 +275,7 @@ Northstar's rules (made up for this course):
 
 | Tool | Level 1 may run it on one user's PC? |
 |---|---|
-| `DISM /CheckHealth`, `sfc /verifyonly`, `chkdsk /scan`, `gpresult /r` | Yes: they only check |
+| `DISM /ScanHealth`, `DISM /CheckHealth`, `sfc /verifyonly`, `chkdsk /scan`, `gpresult /r` | Yes: they only check |
 | `gpupdate /force` | Yes |
 | `sfc /scannow`, `DISM /RestoreHealth` | Yes, with the user's agreement and a progress note; they replace system files |
 | `chkdsk /f` or `chkdsk /r` | Only after the user's files are backed up; it needs a restart |
@@ -278,7 +285,7 @@ And whatever the tool says, a PC showing signs of an attack ([A troubleshooting 
 
 ### Worked example: the self-closing settings page
 
-The technician checked the 10:30 PC in order, cheapest check first, and wrote each result in the notes. DISM /CheckHealth: "No component store corruption detected." sfc /verifyonly: "Windows Resource Protection did not find any integrity violations." chkdsk C: /scan: "found no problems", 0 KB in bad sectors. Three clean results rule out damaged system files and a damaged file system, which is worth knowing even though nothing was fixed: the next theory is the app or the user's profile, not Windows, and reinstalling Windows would have been hours of work for nothing. The progress note lists the three commands, their results and the time, and the ticket moves on to the next theory.
+The technician checked the 10:30 PC in order and wrote each result in the notes. DISM /ScanHealth, then /CheckHealth: "No component store corruption detected." sfc /verifyonly: "Windows Resource Protection did not find any integrity violations." chkdsk C: /scan: "found no problems", 0 KB in bad sectors. These clean results make damaged protected system files and a damaged file system unlikely, which is worth knowing even though nothing was fixed: the next theory is the app or the user's profile, not Windows, and reinstalling Windows would have been hours of work for nothing. They say nothing about an intruder, whose own files are not Windows files. The progress note lists the commands, their results and the time, and the ticket moves on to the next theory.
 
 ### Check your understanding
 
@@ -292,7 +299,7 @@ The technician checked the 10:30 PC in order, cheapest check first, and wrote ea
 
 **Reading only the newest log entries.** The newest are usually harmless information. Filter to Critical and Error, and look at the time the problem started.
 
-**Running repairs before checks.** `sfc /verifyonly`, `DISM /CheckHealth` and `chkdsk /scan` cost minutes and change nothing; run them first and note the results.
+**Running repairs before checks.** `sfc /verifyonly`, `DISM /ScanHealth` and `chkdsk /scan` cost minutes and change nothing; run them first and note the results.
 
 **Downloading drivers from search results.** Use Windows Update or the manufacturer's own site, as Microsoft's support page says.
 
@@ -356,7 +363,7 @@ If it differs: a PC that has just started often shows Startup impact "Not measur
 - Task Manager's pages show what runs, what uses the CPU, memory, disk and network, and what starts at sign-in; unknown processes go to the security team, not to End task.
 - Event Viewer and Get-WinEvent read Windows' logs; filtering the System log to levels 1 and 2 (Critical and Error) shows what went wrong and when.
 - Device Manager shows hardware and driver problems; a standard user can look, an administrator changes, and drivers come from Windows Update or the manufacturer.
-- DISM /CheckHealth, sfc /verifyonly and chkdsk /scan check without repairing; sfc /scannow repairs, after DISM has repaired the component store it relies on.
+- DISM /ScanHealth, sfc /verifyonly and chkdsk /scan check without repairing; sfc /scannow repairs, after DISM has repaired the component store it relies on.
 - gpupdate /force reapplies Group Policy and gpresult /r shows what applied and from where.
 - Checks before repairs, notes for every result, and no repairs on a PC that may be under attack.
 
@@ -390,7 +397,7 @@ Sources and facts checked as of November 28, 2026. Every output comes from the c
 
 - CompTIA, [A+ Core 2 (220-1202) V15 Certification Exam Objectives](https://lecbyo.files.cmp.optimizely.com/download/cefedfb2b8a511ef809306d06d323538) (Exam Objectives Document Version 4.0): Operating Systems is 28 percent; objective 1.4 (Task Manager, MMC snap-ins including Event Viewer and Device Manager, System Information, Resource Monitor, System Configuration), 1.5 (command-line tools including hostname, whoami, winver, chkdsk, sfc, gpupdate, gpresult), 2.2 (Run as administrator vs. standard user; UAC), 3.1 (common Windows issues).
 - Microsoft Learn, Windows commands: [systeminfo](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/systeminfo), [hostname](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/hostname), [whoami](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/whoami), [msinfo32](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/msinfo32), [sfc](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/sfc) (/scannow and /verifyonly), [chkdsk](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/chkdsk) (/f, /r, /scan), [gpupdate](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpupdate) (/force), [gpresult](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/gpresult) (/r, /scope).
-- Microsoft Learn, [Repair a Windows Image](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image): /CheckHealth reports whether the image is healthy, repairable or non-repairable; /RestoreHealth repairs it.
+- Microsoft Learn, [Repair a Windows Image](https://learn.microsoft.com/en-us/windows-hardware/manufacture/desktop/repair-a-windows-image): /ScanHealth scans for corruption and takes several minutes; /CheckHealth reports whether any was detected and whether the image is healthy, repairable or non-repairable; /RestoreHealth repairs it. The [Repair-WindowsImage](https://learn.microsoft.com/en-us/powershell/module/dism/repair-windowsimage) reference describes the same two checks.
 - Microsoft Support, [Use the System File Checker tool to repair missing or corrupted system files](https://support.microsoft.com/en-us/topic/use-the-system-file-checker-tool-to-repair-missing-or-corrupted-system-files-79aa86cb-ca52-166a-92a3-966e85d4094e): run DISM /Restorehealth first, Windows Update as its default source, the sfc result messages and the CBS.log details.
 - Microsoft Support, [Update drivers through Device Manager in Windows](https://support.microsoft.com/en-us/windows/update-drivers-through-device-manager-in-windows-ec62f46c-ff14-c91d-eead-d7126dc1f7b6): Windows Update as the usual source, reinstall and roll back, administrator permissions for rollback, manufacturer's site only.
 - Microsoft Learn, [Get-WinEvent](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent?view=powershell-5.1) (FilterHashtable keys including Level) and [LevelType](https://learn.microsoft.com/en-us/windows/win32/wes/eventmanifestschema-leveltype-complextype) (levels 1 Critical, 2 Error, 3 Warning, 4 Informational, 5 Verbose).

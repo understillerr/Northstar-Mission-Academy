@@ -614,9 +614,12 @@
       const mine = s && s.h.join('\u0001') === head.join('\u0001') ? s : null;
       let table = t;
       if (mine) {
-        table = t.replace(/<tbody>[\s\S]*<\/tbody>/, '<tbody>' + mine.r.map(function (row) {
-          return '<tr>' + row.map(function (c) { return '<td contenteditable="true" data-cell>' + esc(c) + '</td>'; }).join('') + '</tr>';
-        }).join('') + '</tbody>');
+        // a function, not a string: String.replace would read $&, $' and $$ in the learner's own text as commands (MF-49)
+        table = t.replace(/<tbody>[\s\S]*<\/tbody>/, function () {
+          return '<tbody>' + mine.r.map(function (row) {
+            return '<tr>' + row.map(function (c) { return '<td contenteditable="true" data-cell>' + esc(c) + '</td>'; }).join('') + '</tr>';
+          }).join('') + '</tbody>';
+        });
       } else {
         table = t.replace(/<tbody>[\s\S]*<\/tbody>/, function (body) {
           return body.replace(/<td(\s[^>]*)?>/g, function (m, attrs) { return '<td' + (attrs || '') + ' contenteditable="true" data-cell>'; });
@@ -694,6 +697,8 @@
   }
   function handInFolder(m) { return m.overview.split('/')[1]; }
   // The common state (base) belongs to this browser's record only: no export and no file carries it.
+  // The file Export makes: the progress plus the release it came from (MF-261). Import and older copies ignore the extra field.
+  function exportFile(p, C) { return JSON.stringify(Object.assign({}, withoutBase(p), C && C.release ? { course: C.release.label } : {}), null, 2) + '\n'; }
   function exportProgress(p) { return JSON.stringify(withoutBase(p), null, 2) + '\n'; }
   function importProgress(text, idx) {
     if (typeof text !== 'string' || utf8Length(text) > MAX_PROGRESS_BYTES) return { error: 'That file is too large to be a progress backup.' };
@@ -1239,7 +1244,8 @@
       link('lab', 'PC &amp; lab setup', 'btn') + link(docRoute(idx.C.course_map), 'Printable course map', 'btn') + '</p>' +
       (tr ? '<p class="track-line">You follow the <b>' + esc(tr.title) + '</b> track: ' + tr.lessons.length + ' lessons, about ' + Math.round(tr.minutes / 60) + ' hours. ' + trackButton('all', 'Switch to the whole course') + '</p></div>' :
       '<p class="small size-note">The whole course is long: ' + idx.lessons.length + ' lessons, about ' + Math.round(allMin / 60) + ' hours of lessons before Missions and capstones.' +
-      (tracks.length ? ' A role track is the shorter route: it keeps the ' + Math.min.apply(null, counts) + ' to ' + Math.max.apply(null, counts) + ' lessons one entry-level job leans on.' : '') + '</p></div>') +
+      (tracks.length ? ' A role track is the shorter route: it keeps the ' + Math.min.apply(null, counts) + ' to ' + Math.max.apply(null, counts) + ' lessons one entry-level job leans on.' : '') + '</p>' +
+      '<p class="small promise-note">You get skills and a portfolio, not a certificate or college credit. No teacher checks your work: scripts, rubrics and model answers help you check it yourself. We have no figures on how many people finish or find work.</p></div>') +
       '<div class="stats"><p><b>' + main.read + ' / ' + main.total + '</b> ' + (tr ? 'track lessons read</p><p class="small">' + totalRead + ' / ' + idx.lessons.length + ' in the whole course</p>' : 'lessons read</p>') + '<p><b>' + idx.modules.length + '</b> modules and electives</p>' +
       '<p><b>' + idx.modules.filter(function (m) { return m.mission.doc; }).length + '</b> Missions</p>' + bar(main, main.read + ' of ' + main.total + (tr ? ' track' : '') + ' lessons read') + '</div></section>';
     // Parts fold (December 23, 2026): the part being studied is open, the others show their goal, size and progress.
@@ -1487,7 +1493,7 @@
     if (!list.length) return h + '<section class="card"><h2>No write-up is ready yet</h2><p>Open a write-up from the ' + link('portfolio', 'Portfolio') + ' page, fill it in and click Mark ready.</p></section>';
     h += '<section class="card"><h2>Safety check: ' + plural(blocks, 'must fix', 'must fix') + ', ' + plural(warns, 'to look at', 'to look at') + '</h2>' +
       (found.length ? '<ul class="flags">' + found.map(function (x, i) { return findingRow(x, i, true); }).join('') + '</ul>' : '<p>Nothing found in ' + plural(list.length, 'ready write-up') + '.</p>') +
-      '<p class="small">Checked for private keys, passwords and secrets, password hashes, cloud keys and access tokens, your Windows user name in paths, email addresses, public IP addresses and long hashes. Export stays locked until every "Must fix" is gone. A check like this catches common mistakes, not every one: read your write-ups yourself too.</p></section>';
+      '<p class="small">Checked for private keys, passwords and secrets, password hashes, cloud keys and access tokens, your Windows user name in paths, email addresses, public IP addresses and long hashes. Export stays locked until every "Must fix" is gone. It misses secrets in forms it does not know, so read your write-ups yourself too, and scan the finished folder with Gitleaks before you push' + (idx.bySlug['secrets-in-code'] ? ' (' + link('lesson/secrets-in-code', 'Lesson ' + esc(idx.bySlug['secrets-in-code'].number)) + ' shows how)' : '') + '.</p></section>';
     h += '<section class="card"><h2>What the export writes</h2><p class="small">To a folder you pick outside the course folder, for example the folder GitHub Desktop made for your portfolio repository. It never deletes anything, and never replaces a README.md, NOTES.md or CAPSTONE.md you wrote yourself.</p>' +
       '<pre class="tree">your-portfolio\\\n  README.md            front page: about you, skills, one row per write-up\n  .gitignore\n' + list.map(function (m) {
         if (m.cap && m.lead) return '  ' + writeupFolder(m) + '\\\n    CAPSTONE.md      ' + m.label + ', next to the Mission write-up it builds on';
@@ -1658,7 +1664,8 @@
       '<button type="button" class="btn" data-action="import-pick">Import progress file</button><input type="file" accept=".json,application/json" data-action="import" hidden>' +
       '<button type="button" class="btn" data-action="old-download">Download old progress</button>' +
       '<button type="button" class="btn danger" data-action="reset">Clear progress in this browser</button></p>' +
-      '<p class="small">Download old progress saves every record the old app left in this browser as one file. The new app does not read it; it is your copy before the old app is removed.</p></header>';
+      '<p class="small">Download old progress saves every record the old app left in this browser as one file. The new app does not read it; it is your copy before the old app is removed.</p>' +
+      (idx.C.release ? '<p class="small this-copy">This copy of the course: <b>' + esc(idx.C.release.label) + '</b>. Name it when you report a mistake. Your export file carries it too.</p>' : '') + '</header>';
     const kept = Object.keys(p.kept || {}).map(function (k) { return { key: k, x: p.kept[k], at: placeOf(idx, p.kept[k].place) }; });
     if (kept.length) {
       kept.sort(function (a, b) { return a.at.text < b.at.text ? -1 : a.at.text > b.at.text ? 1 : a.key < b.key ? -1 : 1; });
@@ -2241,13 +2248,43 @@
     return a[0] === 0 || a[0] >= 224 || (a[0] === 100 && a[1] >= 64 && a[1] <= 127) || (a[0] === 192 && a[1] === 0 && a[2] === 2) ||
       (a[0] === 198 && a[1] === 51 && a[2] === 100) || (a[0] === 203 && a[1] === 0 && a[2] === 113) || (a[0] === 198 && (a[1] === 18 || a[1] === 19));
   }
+  // A value that stands for a secret instead of being one: a variable, a call, a placeholder. ${NAME:-x} is one only when x is empty.
+  // quoted: the value stood in quotes, where os.getenv(...) would be plain text, so only code outside quotes counts as a call.
+  function isPlaceholder(v, quoted) {
+    v = String(v || '').trim();
+    if (/^(\[redacted[^\]]*\]?|<[^>]*>?|%\w+%|\*+|x+|\.{3,}|none|null|false|true|required|prompt|changeme-in-lab|your[-_ ][\w -]*|\{\{.*|\$\{\{.*)$/i.test(v)) return true;
+    // $NAME, $env:NAME, $(command), ${NAME}, ${NAME:?text}, ${NAME:-}, ${NAME:-$OTHER}
+    if (/^\$(\w+|env:\w+|\w+\.\w+|\([^)]*\)?|\{\w+\}|\{\w+:?[?+][^}]*\}?|\{\w+:?-(\$\{?\w+\}?)?\})$/i.test(v)) return true;
+    if (quoted) return false;
+    return /^(os\.(environ|getenv)|process\.env|getpass)\b/.test(v) || /^(secrets|env|config|settings|self|args)\.[A-Za-z_][\w.[\]()]*$/.test(v) ||
+      /^[A-Za-z_][\w.]*\(([A-Za-z_][\w.]*)?\)?$/.test(v) || /^\(?(Read-Host|Get-[A-Z]\w+|ConvertTo-SecureString)\)?$/i.test(v);
+  }
   const SCRUB_RULES = [
-    { level: 'block', kind: 'Private key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/g, fix: null },
-    { level: 'block', kind: 'Looks like a password or secret', re: /\b(password|passwd|passphrase|pwd|secret|token|api[_-]?key|client[_-]?secret)\b(["']?\s*[:=]\s*)(["']?)([^\s"',;]{4,})\3/gi,
-      skip: function (m) { return /^(\[redacted\]|<[^>]*>|\$\{?\w+\}?|%\w+%|\*+|x+|none|null|false|true|required|prompt|changeme-in-lab)$/i.test(m[4]); },
-      fix: function (m) { return m[1] + m[2] + m[3] + '[REDACTED]' + m[3]; } },
+    { level: 'block', kind: 'Private key', re: /-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----/g, fix: null },
+    // a word may stand before the keyword (DB_PASSWORD, PGPASSWORD, aws_secret_access_key); a longer word after it is something else (max_tokens)
+    { level: 'block', kind: 'Looks like a password or secret', re: /\b([A-Za-z0-9_.-]{0,64}(?:password|passwd|passphrase|pwd|secret|token|api[_-]?key|secret[_-]?access[_-]?key|access[_-]?key[_-]?secret|account[_-]?key))\b(["']?\s*(?::=|=>|[:=])\s*)(?:"([^"\n]{4,})"|'([^'\n]{4,})'|([^\s"',;]{4,}))/gi,
+      skip: function (m) { return isPlaceholder(m[3] || m[4] || m[5], !m[5]) || (/token$/i.test(m[1]) && /^\d{1,5}$/.test(m[5] || '')); },
+      fix: function (m) { const q = m[3] ? '"' : m[4] ? "'" : ''; return m[1] + m[2] + q + '[REDACTED]' + q; } },
     { level: 'block', kind: 'Password typed on a command line', re: /\b(sshpass\s+-p\s*|--password[= ]|mysql\s[^\n]*?\s-p)(\S+)/g,
       skip: function (m) { return /^\[redacted\]/i.test(m[2]) || /^[\-$<%]/.test(m[2]); },
+      fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', kind: 'Password typed on a command line', re: /\b(net1?(?:\.exe)?\s+user\s+(?:"[^"\n]+"|[^\s"\/]+)\s+)("[^"\n]+"|[^\s"\/][^\s"]*)/gi,
+      skip: function (m) { return isPlaceholder(m[2].replace(/"/g, '')) || /^[\/*]/.test(m[2]); },
+      fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', kind: 'Password typed on a command line', re: /\b(curl(?:\.exe)?\s(?:[^\n|;]*?\s)?(?:-[a-zA-Z]*u|--user)[= ]?["']?[^\s"':]+:)([^\s"']+)/g,
+      skip: function (m) { return isPlaceholder(m[2]); },
+      fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', kind: 'Password typed on a command line', re: /(ConvertTo-SecureString\s+(?:-String\s+)?)("[^"\n]+"|'[^'\n]+'|[^\s"'$(-][^\s"']*)/gi,
+      skip: function (m) { return isPlaceholder(m[2].replace(/["']/g, ''), true); },
+      fix: function (m) { return m[1] + "'[REDACTED]'"; } },
+    { level: 'block', kind: 'Password in a web address', re: /\b([a-z][a-z0-9+.-]*:\/\/[^\s\/:@"'<>]*:)([^\s\/@"']+)(?=@)/gi,
+      skip: function (m) { return isPlaceholder(m[2]); },
+      fix: function (m) { return m[1] + '[REDACTED]'; } },
+    { level: 'block', kind: 'Access token', re: /\b(Bearer\s+)([A-Za-z0-9._~+\/-]{16,}=*)/g, // sixteen characters or more: "Bearer token" in a sentence is not one
+      skip: function (m) { return isPlaceholder(m[2]) || !/[0-9]/.test(m[2]); },
+      fix: function (m) { return m[1] + '[REDACTED TOKEN]'; } },
+    { level: 'warn', kind: 'A sentence that may give a password away', re: /\b((?:password|passphrase|pass phrase|pin)\s+(?:is|was)\s+(?:set to\s+|now\s+|still\s+)?)(["'`]?)([^\s"'`,;]{4,})\2/gi,
+      skip: function (m) { const v = m[3].replace(/[.!?)]+$/, ''); return isPlaceholder(v) || (!m[2] && !/[0-9!@#$%^&*_+=]/.test(m[3].replace(/[.!?)]+$/, ''))); },
       fix: function (m) { return m[1] + '[REDACTED]'; } },
     { level: 'block', kind: 'Cloud access key', re: /\b(AKIA|ASIA)[0-9A-Z]{16}\b/g, fix: function () { return '[REDACTED KEY]'; } },
     { level: 'block', kind: 'Access token', re: /\b(gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|xox[abprs]-[A-Za-z0-9-]{10,}|sk-[A-Za-z0-9_-]{20,})\b/g, fix: function () { return '[REDACTED TOKEN]'; } },
@@ -2548,6 +2585,8 @@
     seenRaw = rawStored();
     try { progress = cleanProgress(JSON.parse(seenRaw || 'null'), idx); } catch (e) { progress = emptyProgress(); }
     const content = doc.getElementById('content'), status = doc.getElementById('status');
+    const foot = doc.querySelector && doc.querySelector('footer');   // which copy of the course this is, on every page (MF-261)
+    if (foot && src.C.release) { const v = doc.createElement('span'); v.className = 'which-copy'; v.textContent = ' This copy: ' + src.C.release.label + '.'; foot.appendChild(v); }
     let lastHash = null;
 
     // Folding sections (December 11, 2026, Owner: pages were too long to scroll). Long pages show each card's heading
@@ -3096,7 +3135,7 @@
           for (let i = n - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = o[i]; o[i] = o[j]; o[j] = t; }
           ui.fc.order = o; ui.fc.i = 0; ui.fc.flipped = false; render(true); return;
         }
-        if (a === 'export') { download('Northstar-Progress-v4.json', exportProgress(progress)); say('Progress file downloaded.'); return; }
+        if (a === 'export') { download('Northstar-Progress-v4.json', exportFile(progress, idx.C)); say('Progress file downloaded.'); return; }
         if (a === 'import-pick') { const inp = content.querySelector('input[data-action="import"]'); if (inp) inp.click(); return; }
         if (a === 'kept-drop') {
           if (win.confirm && !win.confirm('Remove this kept text? It cannot be brought back.')) return;
@@ -3376,7 +3415,7 @@
     THEMES: THEMES, TEXT_SIZES: TEXT_SIZES, cleanSettings: cleanSettings, settingsOf: settingsOf, setSetting: setSetting, displayPanel: displayPanel,
     MAX_PROGRESS_BYTES: MAX_PROGRESS_BYTES, MAX_NOTE: MAX_NOTE, MAX_ATTEMPTS: MAX_ATTEMPTS, setNotes: setNotes, notesOf: notesOf,
     startAttempt: startAttempt, handInLatest: handInLatest, attemptsOf: attemptsOf, missionStatus: missionStatus, handInFolder: handInFolder,
-    exportProgress: exportProgress, importProgress: importProgress, oldProgressDump: oldProgressDump, safeWrite: safeWrite,
+    exportProgress: exportProgress, exportFile: exportFile, importProgress: importProgress, oldProgressDump: oldProgressDump, safeWrite: safeWrite,
     saveProgressToFolder: saveProgressToFolder, myWorkDir: myWorkDir, ownFolder: ownFolder, courseCandidates: courseCandidates, isOwnFolder: isOwnFolder,
     cleanTables: cleanTables, tablesOf: tablesOf, setTable: setTable, fillTables: fillTables, tableHeader: tableHeader,
     isFillIn: isFillIn, tableHtml: tableHtml, moduleWork: moduleWork, moduleWorkPage: moduleWorkPage,

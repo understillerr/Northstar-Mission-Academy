@@ -288,7 +288,7 @@ wrote state: 11 dhcp, 62 proxy, 13 auth, 77 portal, 33 edr, 10 claims
 
 **For Part 2** you also need:
 
-- The Wazuh lab from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), Try it Parts 6 to 8: the Wazuh VM running, your WSL2 agent `nslab-wsl` Active and reading `/opt/nslab/replay.json`, and rules 100200 to 100203 loaded. Part 2 changes nothing on the server; it only appends to the replay file. Take a snapshot of the VM first anyway.
+- The Wazuh lab from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), Try it Parts 6 to 8: the Wazuh VM (a 4.14.x server, not 5.0) running, your WSL2 agent `nslab-wsl` Active and reading `/opt/nslab/replay.json`, and rules 100200 to 100203 loaded. Part 2 changes nothing on the server; it only appends to the replay file. Take a snapshot of the VM first anyway.
 - Your VM's address. The course's VM was at `192.168.56.106`, given by DHCP on the host-only network. Yours may differ: check it on the VM's console with `ip -br a` and put your own in task 9.
 - `jq`, and `tree.py` from [What to log and why](lesson:log-sources) in `~/m14lab/process-tree/`.
 - About 40 MB of disk and access to GitHub for the download.

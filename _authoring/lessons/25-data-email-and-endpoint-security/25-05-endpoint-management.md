@@ -163,11 +163,42 @@ NS-BY-002  dana   personal  android  15          COMPLIANT
 - NS-LT-014, Dana's laptop, passes every rule.
 - NS-LT-022, Jordan Lee's (`jlee`) Mac, meets the lab's OS minimum but is not encrypted. That is the Lifespan laptop.
 - NS-LT-031, Joe Doe's (`jdoe`) corporate laptop, fails twice. It runs Windows 11 Enterprise 23H2 (build 22631), and Microsoft's Windows 11 Enterprise and Education lifecycle page lists the end of servicing for 23H2 as November 10, 2026, so it gets no more security updates. The date depends on the edition: Home and Pro 23H2 ended a year earlier, on November 11, 2025. The lab's minimum, build 26100, is version 24H2, which Microsoft services for Enterprise and Education until October 12, 2027. Its last check-in was 34 days before the evaluation: from December 2 at 16:40 to January 6 at 12:00 is 34 days, 19 hours and 20 minutes, and the script counts whole days only. That is past the 30-day validity period. Its report may be true, but it is old.
-- The two phones pass. The firewall and EDR rules do not apply to them, and jailbreak does.
+- The two phones pass, but only because the policy's minimum is a major version. NS-PH-019 runs iOS 18.2, and Apple released iOS 18.7.13 on December 21, 2026, so it is many security fixes behind and still counts as compliant. The next step catches it. The firewall and EDR rules do not apply to phones, and jailbreak does.
 
 How `comply.py` works: `rule()` takes a rule name, whether the rule applies to this platform, the reported value and a test. A `lambda` is a one-line function without a name, so `lambda v: v is True` is a test that answers True or False for a value `v`. A value of `None` (JSON `null`) means nobody reported it, and with `"unknown": "fail"` it is recorded as `name=unknown`. One shortcut to know before you copy this code: it fails unknowns only when that setting is exactly `fail`, so any other text, even a typo such as `Fail`, quietly lets them pass. A real evaluator should fail unless passing was chosen on purpose, for example by testing `!= 'pass'`. The check-in age is the difference between two times, and `.days` keeps whole days only. Each run also writes every verdict to `compliance.json`, replacing the previous file; `access.py` in the next example reads it.
 
 The OS rule compares each device with the lab's minimum versions, nothing more. A real policy also checks the patch level: by November 9, 2026 Apple had released macOS Sequoia 15.8.3, so Jordan's 15.6 would be many fixes behind.
+
+### Raise the minimum to a patch level
+
+Try the stricter minimum on a copy of the policy, so that the policy the later parts use stays as it is:
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings and cd end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m25lab/endpoint
+# Copy the policy with iOS 18.7.13 as the lowest iOS version, in place of 18.0
+sed 's/"ios": "18.0"/"ios": "18.7.13"/' policy.json > policy-patch.json
+# Judge every device by the stricter copy
+python3 comply.py policy-patch.json devices.json
+# Judge them by the original policy again, so compliance.json holds the verdicts the next part reads
+python3 comply.py policy.json devices.json > /dev/null
+)
+```
+```text
+NS-LT-014  dana   corporate windows  10.0.26100  COMPLIANT
+NS-LT-022  jlee   corporate macos    15.6        NONCOMPLIANT encrypted=false
+NS-LT-031  jdoe   corporate windows  10.0.22631  NONCOMPLIANT os=10.0.22631 checkin_days=34
+NS-PH-019  jlee   corporate ios      18.2        NONCOMPLIANT os=18.2
+NS-BY-002  dana   personal  android  15          COMPLIANT
+```
+
+One verdict changed: the phone on 18.2 now fails. One number is still not enough. A phone on the first release of iOS 26 or 27 would pass, because 26.0 is higher than 18.7.13, although Apple has fixed many flaws in those versions since. So a real policy sets a lowest patch for each major version it allows, or a date after which the last update must fall. Someone also has to raise the number after every Apple release, or it goes stale as this lab's 18.0 did.
 
 ### Worked example: this machine's real posture
 
@@ -663,7 +694,7 @@ Sources checked as of November 19, 2026 (Module 25 review; first checked Novembe
 - US Department of Health and Human Services, [Lifespan Resolution Agreement and Corrective Action Plan](https://www.hhs.gov/sites/default/files/lifespan-ra-cap-signed.pdf) (signed by HHS June 26, 2020): the February 25, 2017 theft from a car in a public lot, the cached work email, the findings on encryption and device inventory, and the 90-day encryption report and 120-day MDM deployment.
 - NIST, [SP 800-124 Rev. 2, Guidelines for Managing the Security of Mobile Devices in the Enterprise](https://csrc.nist.gov/pubs/sp/800/124/r2/final) (May 2023): EMM and MDM, denying access to devices in an insecure state, MAM and privacy on personal devices, remote lock and wipe for lost devices, enterprise wipe, and not relying on remote wipe alone.
 - NIST, [SP 800-46 Rev. 2, Guide to Enterprise Telework, Remote Access, and Bring Your Own Device (BYOD) Security](https://csrc.nist.gov/pubs/sp/800/46/r2/final) (July 2016): untrusted external networks, tiered access for BYOD devices as an option, and loss and theft of telework devices.
-- Apple, [Apple security releases](https://support.apple.com/en-us/100100): macOS Sequoia 15.8.3 and iOS 18.7.12, November 9, 2026.
+- Apple, [Apple security releases](https://support.apple.com/en-us/100100): macOS Sequoia 15.8.3, November 9, 2026, and iOS 18.7.13, December 21, 2026 (read December 31, 2026).
 - Microsoft Learn, [Windows 11 Enterprise and Education lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-enterprise-and-education): 23H2 end of servicing November 10, 2026 and 24H2 end of servicing October 12, 2027 (the page gives dates in Pacific time).
 - Microsoft Learn, [Windows 11 Home and Pro](https://learn.microsoft.com/en-us/lifecycle/products/windows-11-home-and-pro) (Microsoft Lifecycle): 23H2 Home and Pro end of servicing November 11, 2025.
 - Ubuntu manual pages, [aa-status](https://manpages.ubuntu.com/manpages/noble/en/man8/aa-status.8.html) (Ubuntu 24.04): the `--enabled` option and what each exit status means.

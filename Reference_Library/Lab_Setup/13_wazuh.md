@@ -4,15 +4,17 @@
 
 **Access and cost:** Self-hosted software is free; Wazuh Cloud is a separate hosted offering. Use a dedicated lab guest, not your everyday PC as the monitored endpoint.
 
-[Official download/resource route](https://wazuh.com/) · [Official instructions](https://documentation.wazuh.com/4.14/quickstart.html)
+**Use the newest Wazuh 4.14.x, not 5.0.** Wazuh 5.0, released on December 15, 2026, doesn't load custom rules written for 4.x and has no `local_rules.xml`, so the rules in Lessons 14.3, 14.7 and 14.8 and Missions 14 and 16 won't work there.
+
+[Download: the 4.14 virtual machine page](https://documentation.wazuh.com/4.14/deployment-options/virtual-machine/virtual-machine.html) · [Official instructions](https://documentation.wazuh.com/4.14/quickstart.html)
 
 Publisher pages and requirements can change. Review the current instructions before installing; use the versions you actually record, not an assumed version from a screenshot.
 
 ## Set it up
 
-1. Use the official quickstart to select a supported Linux guest and current CPU/RAM/storage requirements. The central server needs substantially more memory than a tiny Linux client.
+1. Use the official 4.14 quickstart to select a supported Linux guest and current CPU/RAM/storage requirements. The central server needs substantially more memory than a tiny Linux client.
 
-2. Install the central components inside the lab VM using the official instructions. Read downloaded installation scripts before executing them. Keep generated credentials private.
+2. Install the 4.14 central components inside the lab VM using the official instructions, or import the prebuilt 4.14 virtual machine as Lesson 14.3 does. Read downloaded installation scripts before executing them. Keep generated credentials private.
 
 3. Open the dashboard from the permitted lab management network. Follow Deploy new agent for the platform of a second lab VM, using the actual manager IP.
 

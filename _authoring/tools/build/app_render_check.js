@@ -275,6 +275,11 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
   const text = App.exportProgress(p), back = App.importProgress(text, idx);
   const canon = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.keys(x).sort().reduce((o, kk) => (o[kk] = x[kk], o), {}) : x);
   ok('S3 round trip export -> import -> equal', n0 !== mSeeded && !back.error && canon(back.progress) === canon(p) && Object.keys(back.progress.lessons).length === 2 && Object.keys(back.progress.modules).length === 2);
+  // MF-261 (December 31, 2026): the downloaded file says which copy of the course made it; importing ignores the label, and
+  // a file without it (every older export) still imports
+  const named = App.exportFile(p, idx.C), namedBack = App.importProgress(named, idx);
+  ok('MF-261 the export file names the copy of the course', idx.C.release && JSON.parse(named).course === idx.C.release.label && JSON.parse(App.exportFile(p, {})).course === undefined);
+  ok('MF-261 the label does not change what an import brings', !namedBack.error && canon(namedBack.progress) === canon(back.progress) && !App.importProgress(App.exportFile(p, {}), idx).error);
   ok('S3 merge with itself changes nothing', canon(App.mergeProgress(p, p)) === canon(p));
   ok('S3 setters do not mutate', !App.isRead(App.emptyProgress(), s0) && App.attemptsOf(App.emptyProgress(), n0).length === 0);
   ok('S3 notes cleared when emptied', !App.setNotes(p, s1, '  ').lessons[s1]);
@@ -315,6 +320,11 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
     const savedView = App.fillTables(page, App.tablesOf(tp, 'lesson:' + s0), 'lesson:' + s0);
     ok('T4 saved rows replace the body, escaped', savedView.indexOf('&lt;b&gt;x&lt;/b&gt;') > 0 && savedView.indexOf('<b>x') < 0 && (savedView.match(/<tr>/g) || []).length === 5 && savedView.indexOf('show under My work') > 0);
     const moved = App.setTable(App.emptyProgress(), 'lesson:' + s0, 0, ['Old header', 'x'], [['A', 'B']]);
+    // MF-49: a dollar sign in the learner's text is text, never a String.replace command that pulls the old table back in
+    const hd = App.tableHeader(/<table>[\s\S]*?<\/table>/.exec(page)[0]), odd = ['$&', "$'", '$"', '$$', '$`', '$1', 'PASS=$$ $&'];
+    const evil = { 0: { h: hd, r: odd.map(x => hd.map(() => x)) } }, evilView = App.fillTables(page, evil, 'lesson:' + s0), firstTable = /<table>[\s\S]*?<\/table>/.exec(evilView)[0];
+    ok('T5 dollar signs in a saved table stay as typed', odd.every(x => firstTable.split('data-cell>' + App.esc(x) + '</td>').length === hd.length + 1));
+    ok('T5 dollar signs add no rows or tables', (firstTable.match(/<tr>/g) || []).length === odd.length + 1 && (evilView.match(/<table>/g) || []).length === (page.match(/<table>/g) || []).length);
     ok('T5 a saved table whose header changed is not shown', App.fillTables(page, App.tablesOf(moved, 'lesson:' + s0), 'lesson:' + s0).indexOf('Old header') < 0);
     ok('T6 tables survive cleanProgress and JSON', JSON.stringify(App.cleanProgress(JSON.parse(App.exportProgress(tp)), idx)) === JSON.stringify(tp));
     tp = App.setTable(tp, 'mission:' + n0, 1, ['K'], [['done']]);
@@ -669,6 +679,19 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
     has('dns 8.8.8.8 answered', 'warn', 'Public IP') && has('d41d8cd98f00b204e9800998ecf8427e', 'warn', 'Long hash'));
   ok('WU scrub leaves lab and placeholder values alone', S('C:\\Users\\Public and sam@example.com and 203.0.113.5 and password: [REDACTED] and kernel 6.8.0.45 and password = $PASS').length === 0 &&
     S('target 192.168.56.10').join() === 'info:Private lab address');
+  // December 31, 2026 (MF-123): a keyword inside a longer name, the usual command lines and addresses; and what must stay silent
+  const mustBlock = ['DB_PASSWORD=Winter2026!', 'export PGPASSWORD=hunter22', 'PGPASSWORD="a b c d"', 'aws_secret_access_key = wJalrXUtnFEMI/K7MDENG', 'DB_PASSWORD=${DB_PASSWORD:-Winter2026!}',
+    'net user jlee Winter2026! /add', 'net user "Jordan Lee" Winter2026!', 'curl -u admin:Winter2026! https://db01.lab.test', 'curl -sk -u "admin:Winter2026!" https://db01', 'curl --user=admin:hunter22 http://x',
+    'git clone https://sam:hunter22@git.example.com/x.git', 'postgres://app:hunter22@db01/bookings', 'Authorization: Bearer eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0',
+    'ConvertTo-SecureString "Winter2026!" -AsPlainText -Force', 'ConvertTo-SecureString -String \'Winter2026!\' -AsPlainText -Force', '-----BEGIN PGP PRIVATE KEY BLOCK-----', '"db_password": "Winter2026!"', "$password = 'os.getenv'"];
+  mustBlock.forEach(t => ok('WU scrub blocks: ' + t, App.scrubText(t).some(x => x.level === 'block')));
+  mustBlock.filter(t => !/PRIVATE KEY/.test(t)).forEach(t => ok('WU scrub fix leaves nothing to block: ' + t,
+    !App.scrubText(App.scrubText(t).filter(x => x.level === 'block' && x.fix !== null).reduce((a, x) => a.replace(x.match, () => x.fix), t)).some(x => x.level === 'block')));
+  ['password policy: minimum 14 characters', 'max_tokens=4096', 'password = $PASS', 'DB_PASSWORD=${DB_PASSWORD}', 'DB_PASSWORD=${DB_PASSWORD:?set it first}', 'DB_PASSWORD=${DB_PASSWORD:-}', 'password: [REDACTED]',
+    'password = os.environ["DB_PASSWORD"]', "token = os.getenv('API_TOKEN')", 'password = getpass.getpass()', 'secret = get_secret(name)', '$password = Read-Host -AsSecureString', 'curl -u "$USER:$PASS" https://db01',
+    'curl -s http://127.0.0.1:8000/login', 'net user jlee', 'net user jlee /delete', 'net user jlee *', 'https://$USER:$TOKEN@git.example.com', 'The Bearer token goes in the header', 'the password is required', 'http://localhost:8080/@me',
+    'ConvertTo-SecureString $plain -AsPlainText -Force', 'token: ${{ secrets.GITHUB_TOKEN }}'].forEach(t => ok('WU scrub stays silent: ' + t, S(t).length === 0));
+  ok('WU scrub only looks at a sentence that names a password', S('The password is Winter2026!').join() === 'warn:A sentence that may give a password away');
   ok('WU scrub fixes', App.scrubText('password = Winter2026!')[0].fix === 'password = [REDACTED]' && App.scrubText('C:\\Users\\owner\\x')[0].fix === '%USERPROFILE%');
   const p2 = App.setWriteupField(p, n, 'learned', 'I used password = Winter2026! here'), f2 = App.exportFindings(idx, p2);
   const p3 = App.fixWriteupFinding(idx, p2, wuM, f2[0].key, f2[0].match, f2[0].fix);

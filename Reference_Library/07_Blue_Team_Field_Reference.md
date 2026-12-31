@@ -498,9 +498,11 @@ sc.exe delete NSLabTestSvc
 Taught in [Lesson 7.4: Processes, services and persistence points](../Lessons/07_Windows/07-04_windows-services.md), section "Services and scheduled tasks".
 
 ```powershell
-# Check the component store for corruption without repairing anything
-DISM /Online /Cleanup-Image /CheckHealth
+# Scan the component store for damage; this takes some minutes and repairs nothing
+DISM /Online /Cleanup-Image /ScanHealth
 ```
+
+`/CheckHealth` in its place is quick, but only reports damage that was already recorded. A clean result speaks about damaged Windows files, not about an intruder.
 
 Taught in [Lesson 0.5: Windows support tools](../Lessons/00_IT_support_fundamentals/00-05_windows-support-tools.md), section "Repair and policy tools: DISM, sfc, chkdsk and gpupdate".
 

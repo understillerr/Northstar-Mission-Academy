@@ -1,5 +1,10 @@
 NORTHSTAR MISSION ACADEMY
 
+THIS COPY: Working copy, newer than Release 12 (December 23, 2026)
+
+WHAT YOU GET
+You get skills and a portfolio, not a certificate or college credit. No teacher checks your work: scripts, rubrics and model answers help you check it yourself. We have no figures on how many people finish or find work.
+
 START THE APPLICATION
 Double-click Northstar Mission Academy.exe in this folder.
 You can copy or move the launcher to your Desktop. Keep the rest of the course folder intact. The launcher finds the course beside itself, at its remembered location, or in nearby Desktop/Downloads folders. If necessary, it asks you to select the course folder once.
@@ -34,6 +39,7 @@ Lab_Toolkit: lab files and kits the lessons and Missions use
 Reference_Library: lab setup guides, sources and reference pages
 My_Work: your saved work, one hand-in folder per module, progress.json, and templates
 App: application files; no need to edit these
+range (release ZIP only): the scripts for Capstone 7. A copy from GitHub's Code button or git clone does not have it.
 Lessons: the course, Start here (folder 00), Modules 1 to 28 and Electives A, B and C, each with its lessons and its Mission. Lessons/00_Course_map.md is the printable course map.
 
 COMING FROM AN OLDER COPY
