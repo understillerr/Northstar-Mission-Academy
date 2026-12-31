@@ -528,10 +528,16 @@ figure.home-logo { margin: 0 0 .8em; }
 
 /* phones: Menu button, Jump to list (both hidden on wider screens) */
 .menubtn, details.jumpto { display: none; }
+/* December 31, 2026: Save is in the menu bar, which stays in view on a long page */
+.savebtn { flex: 0 0 auto; align-self: center; margin-left: .6em; font: inherit; font-size: .95em; padding: .35em 1em; border-radius: 6px; border: 1px solid var(--accent); background: var(--card); color: var(--accent); cursor: pointer; }
+.savebtn:hover { background: var(--card-alt); }
+.savebtn:disabled { opacity: .6; cursor: default; }
 @media (max-width: 600px) {
   .mainnav { position: static; }
   .mainnav .inner { flex-wrap: wrap; align-items: center; }
   .menubtn { display: inline-flex; align-items: center; gap: .5em; font: inherit; font-size: 1em; margin: .35em 0 .35em auto; padding: .35em .8em; min-height: 2.75em; border-radius: 6px; border: 1px solid var(--line); background: var(--card-alt); color: var(--ink); cursor: pointer; }
+  .savebtn { min-height: 2.75em; margin: .35em 0 .35em .35em; padding: .35em .6em; }
+  .mainnav .navlinks { order: 1; }
   .menubtn[aria-expanded="true"] { border-color: var(--accent); color: var(--accent); }
   .menuicon { width: 1.05em; height: .8em; border-top: 2px solid currentColor; border-bottom: 2px solid currentColor; position: relative; }
   .menuicon::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px solid currentColor; transform: translateY(-50%); }
@@ -559,7 +565,8 @@ figure.home-logo { margin: 0 0 .8em; }
   .jumplist button:last-child { border-bottom: 0; }
   .status { right: .8em; left: .8em; max-width: none; bottom: .8em; }
 }
-@media print { .dispbtn, .display-panel, .menubtn, details.jumpto { display: none !important; } .lesson img[src^="data:image/svg"] { box-shadow: none; } }
+@media (max-width: 480px) { .menucur { display: none; } } /* one row for Back, Forward, Menu and Save */
+@media print { .savebtn, .dispbtn, .display-panel, .menubtn, details.jumpto { display: none !important; } .lesson img[src^="data:image/svg"] { box-shadow: none; } }
 @media (forced-colors: active) { .menubtn, .dispbtn, details.jumpto { border-color: ButtonText; } }
 /* Wide windows (December 18, 2026): from 1200 px the top bar and the menu use up to 1600 px of the window, and the
    subtitle wraps instead of being cut (at every width above the phone layout). */

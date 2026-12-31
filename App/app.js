@@ -1609,11 +1609,12 @@
     const idx = ctx.idx, p = ctx.progress;
     const totalRead = idx.lessons.filter(function (l) { return isRead(p, l.slug); }).length;
     let h = '<header class="page-head"><p class="kicker">Progress &amp; backup</p><h1>' + totalRead + ' of ' + idx.lessons.length + ' lessons read</h1>' +
-      '<p>Lessons read, your notes and your Mission attempts are kept in this browser. The launcher and a double-click on Start_Here.html share them only when both open the same browser (Edge or Chrome as your default browser); otherwise open the course one way, or move progress with Export and Import, which merges. Export a backup file now and then. <b>Save to course folder</b> also writes them to <code>My_Work\\progress.json</code> and makes the ' + idx.modules.length + ' hand-in folders; if that file already exists, the two copies are merged first. Text that was changed or deleted only in the file since your last save replaces yours, and so does a longer text that contains all of yours. Otherwise yours stays in place and the other text is listed on this page. The file that was replaced stays beside it as <code>progress.previous.json</code>, until the next save that changes something.</p>' +
+      '<p>Lessons read, your notes and your Mission attempts are kept in this browser. The launcher and a double-click on Start_Here.html share them only when both open the same browser (Edge or Chrome as your default browser); otherwise open the course one way, or move progress with Export and Import, which merges. Export a backup file now and then. <b>Save to course folder</b> (also <b>Save</b> at the top of every page) also writes them to <code>My_Work\\progress.json</code> and makes the ' + idx.modules.length + ' hand-in folders; if that file already exists, the two copies are merged first. Text that was changed or deleted only in the file since your last save replaces yours, and so does a longer text that contains all of yours. Otherwise yours stays in place and the other text is listed on this page. The file that was replaced stays beside it as <code>progress.previous.json</code>, until the next save that changes something. This browser remembers the folder you picked; after you move the course or start using a new copy, press <b>Save to another folder</b> and pick the new one.</p>' +
       '<p class="small">' + plural(Object.keys(p.lessons).filter(function (s) { return p.lessons[s].notes; }).length, 'lesson') + ' with notes; ' +
       plural(idx.modules.filter(function (m) { return attemptsOf(p, m.number).length; }).length, 'Mission') + ' started; ' +
       idx.modules.filter(function (m) { return missionStatus(p, m.number).state === 'handed in'; }).length + ' handed in.</p>' +
       '<p class="actions"><button type="button" class="btn primary" data-action="save-folder">Save to course folder</button>' +
+      '<button type="button" class="btn" data-action="save-folder" data-pick>Save to another folder</button>' +
       '<button type="button" class="btn" data-action="export">Export progress file</button>' +
       '<button type="button" class="btn" data-action="import-pick">Import progress file</button><input type="file" accept=".json,application/json" data-action="import" hidden>' +
       '<button type="button" class="btn" data-action="old-download">Download old progress</button>' +
@@ -2862,16 +2863,22 @@
         };
       });
     }
-    async function courseWork() {
-      let root = await idb('readonly', function (st) { return st.get('course'); });
+    // pick: always open the folder window (Save to another folder). Otherwise the folder chosen last time is used, and named in the message.
+    async function courseWork(pick) {
+      let root = pick ? null : await idb('readonly', function (st) { return st.get('course'); });
+      const known = !!root;
       if (root && root.requestPermission && (await root.requestPermission({ mode: 'readwrite' })) !== 'granted') root = null;
       if (!root) {
         if (!win.showDirectoryPicker) throw Error('This browser cannot write to folders. Use Export progress file instead.');
         root = await win.showDirectoryPicker({ id: 'northstar-course', mode: 'readwrite' });
       }
-      const work = await myWorkDir(root);
+      let work;
+      try { work = await myWorkDir(root); } catch (e) { // moved, renamed, or on a drive that is not connected
+        if (!known) throw e;
+        throw Error('the folder "' + root.name + '" that this browser saved to before cannot be used now. If you moved or renamed it, open Progress & backup and press Save to another folder.');
+      }
       await idb('readwrite', function (st) { return st.put(root, 'course'); });
-      return work;
+      return { work: work, name: root.name };
     }
 
     async function portfolioDir(pick) { // the portfolio folder (outside the course); remembered for Add files
@@ -3023,17 +3030,20 @@
           if (saving) { say('A save is still running.'); return; }
           act.disabled = true; say('Saving to the course folder...');
           const job = saving = { start: progress, cleared: false };
-          courseWork().then(function (work) { job.start = progress; job.cleared = false; return saveProgressToFolder(work, progress, idx, win.navigator && win.navigator.locks); })
+          // A disabled button loses the focus. Give it back, unless the learner went on to something else.
+          const release = function () { act.disabled = false; if (act.isConnected && (!doc.activeElement || doc.activeElement === doc.body)) act.focus({ preventScroll: true }); };
+          let folder = '';
+          courseWork(act.hasAttribute('data-pick')).then(function (x) { folder = x.name; job.start = progress; job.cleared = false; return saveProgressToFolder(x.work, progress, idx, win.navigator && win.navigator.locks); })
             .then(function (r) {
               const raw = rawStored();
               if (raw !== seenRaw) readStored(raw); // another window stored something and its message has not arrived yet
               const not = function (list, those) { return list.filter(function (k) { return those.indexOf(k) < 0; }); };
               const end = afterSave(job.start, progress, r, job.cleared);
-              saving = null; act.disabled = false;
+              saving = null; release();
               adopt(end.progress);
               const stored = job.cleared && !end.later ? true : store();
               say((r.unchanged ? 'Course folder was already up to date' : 'Saved My_Work\\progress.json and checked it') +
-                (r.problem ? ', but not every page in the hand-in folders: ' + r.problem + ' Save again.' : '; ' + r.folders + ' hand-in folders ready.') +
+                (r.problem ? ', but not every page in the hand-in folders: ' + r.problem + ' Save again.' : '; ' + r.folders + ' hand-in folders ready in "' + folder + '".') +
                 (stored ? '' : ' This browser refused to keep the result: the folder has your work, this browser does not have all of it.') +
                 (job.cleared ? ' You cleared the progress in this browser meanwhile, so it stays cleared here; the folder copy still has it.' : '') +
                 (end.later ? ' What you changed while it was saving is not in the folder yet: save again.' : '') +
@@ -3042,7 +3052,7 @@
                 (r.pages ? ' Your tables and notes: ' + WORK_PAGE + ' in ' + plural(r.pages, 'module folder') + '.' : '') +
                 (r.handins ? ' Mission hand-ins written: ' + r.handins + '.' : ''));
             })
-            .catch(function (err) { saving = null; act.disabled = false; say(err && err.name === 'AbortError' ? 'Save canceled. Your progress is unchanged.' : 'Not saved: ' + (err && err.message)); });
+            .catch(function (err) { saving = null; release(); say(err && err.name === 'AbortError' ? 'Save canceled. Your progress is unchanged.' : 'Not saved: ' + (err && err.message)); });
           return;
         }
         if (a === 'wu-ready') {
