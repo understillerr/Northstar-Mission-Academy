@@ -588,6 +588,16 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertLess(c['noMarks'], 20, 'key-term highlighting stopped working: %s' % out['noMarks'])
         self.assertGreater(c['searchPhishing'], 0)
 
+    def test_14b_saving_and_importing(self):
+        """December 31, 2026: a folder save or an import never loses a text or brings a deleted one back unsaid
+        (app_save_check.js, on a folder faked in memory). The buttons themselves are tested in app_dom_smoke.js."""
+        node = shutil.which('node')
+        self.assertIsNotNone(node, 'node not found')
+        r = subprocess.run([node, os.path.join(HERE, 'app_save_check.js'), L.COURSE], capture_output=True, text=True, timeout=170)
+        self.assertEqual(r.returncode, 0, '\n'.join(x for x in r.stdout.splitlines() if not x.startswith('PASS')) + r.stderr[-2000:])
+        self.assertRegex(r.stdout, r'(?m)^(\d+) of \1 pass')
+        self.assertGreaterEqual(r.stdout.count('PASS '), 55, 'a saving test was removed')
+
     def test_15_read_me(self):
         text = self.read_course('Read_Me_First.txt').decode('utf-8')
         lessons = sum(len(m['lessons']) for m in self.modules)
@@ -605,7 +615,7 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
             self.assertEqual(m['overview'], 'Lessons/%s/00_Module_overview.html' % f)
             self.assertTrue(os.path.isdir(os.path.join(L.COURSE, 'Lessons', f)), f)
         top = sorted(os.listdir(work))
-        extra = sorted(set(top) - set(folders) - {'README.md', 'templates', 'progress.json'})
+        extra = sorted(set(top) - set(folders) - {'README.md', 'templates', 'progress.json', 'progress.previous.json'})
         self.assertEqual(extra, [], 'not a module folder: %s' % extra)
         self.assertEqual(sorted(set(folders) - set(top)), [], 'module without a hand-in folder')
         man = json.loads(self.read_course('App/Verification/SHA256_Manifest.json'))

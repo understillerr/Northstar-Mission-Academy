@@ -9,7 +9,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
 (async () => {
   const dom = await JSDOM.fromFile(root + '/Start_Here.html', {
     runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/Start_Here.html',
-    beforeParse(w) { const m = new Map(); Object.defineProperty(w, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k) } }); w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; }
+    beforeParse(w) { const m = new Map(); Object.defineProperty(w, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { if (w.__refuse) throw Error('full'); m.set(k, String(v)); }, removeItem: k => m.delete(k) } }); w.scrollTo = () => {}; w.Element.prototype.scrollIntoView = () => {}; }
   });
   const w = dom.window, d = w.document, R = [];
   await new Promise(r => w.addEventListener('load', r));
@@ -121,6 +121,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   // Audit November 19, 2026: a save by another window (storage event) is adopted, so this window does not overwrite it.
   const other = JSON.parse(w.localStorage.getItem('northstar-progress-v4'));
   other.lessons['careers'] = { read: true };
+  w.localStorage.setItem('northstar-progress-v4', JSON.stringify(other)); // windows share one storage, so it holds the other window's record
   w.dispatchEvent(new w.StorageEvent('storage', { key: 'northstar-progress-v4', newValue: JSON.stringify(other) }));
   d.querySelector('[data-action="toggle-read"]') || await go('#lesson/cia-and-risk');
   await go('#lesson/cia-and-risk');
@@ -180,6 +181,112 @@ vc.on('error', e => errs.push('console.error: ' + e));
   const jl = d.querySelector('details.jumpto');
   jl.open = true; jl.querySelector('button[data-target="sec-3"]').click();
   R.push(['phase A: Jump to list closes after a jump; no status pill', !jl.open && !/>published</.test(d.querySelector('.meta-line').innerHTML)]);
+
+  // December 31, 2026: saving, importing and clearing on the real page. The folder is faked in memory; a closed gate holds a
+  // save at its next file read, so the test decides what happens meanwhile.
+  {
+  const KEY = 'northstar-progress-v4', S1 = 'cia-and-risk', S2 = 'help-desk-tickets', LS = w.localStorage;
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+  const prog = () => JSON.parse(LS.getItem(KEY) || '{"lessons":{},"modules":{}}');
+  const status = () => d.getElementById('status').textContent;
+  const type = (sel, v) => { const t = d.querySelector(sel); t.value = v; t.dispatchEvent(new w.Event('input', { bubbles: true })); };
+  const note = v => type('textarea[data-notes]', v), noteOf = s => (prog().lessons[s] || {}).notes || '';
+  const T = (n, c, why) => R.push([n + (c ? '' : ' -> ' + why), !!c]);
+  let gate = null, open = null;
+  const hold = () => { gate = new Promise(r => { open = r; }); }, letGo = () => { gate = null; open(); };
+  const fakeDir = (name, files) => {
+    const dirs = {}, nf = () => { const e = new Error('nf'); e.name = 'NotFoundError'; return e; };
+    const fh = n => ({ getFile: async () => { if (gate) await gate; return { size: files[n].length, text: async () => files[n] }; },
+      createWritable: async () => { let b = ''; return { write: async x => { b += x; }, close: async () => { files[n] = b; }, abort: async () => {} }; } });
+    return { name, files, getFileHandle: async (n, o) => { if (!(n in files)) { if (!(o && o.create)) throw nf(); files[n] = ''; } return fh(n); },
+      getDirectoryHandle: async (n, o) => { if (!dirs[n]) { if (!(o && o.create)) throw nf(); dirs[n] = fakeDir(n, {}); } return dirs[n]; } };
+  };
+  const work = fakeDir('My_Work', {}), folder = () => work.files['progress.json'];
+  w.showDirectoryPicker = async () => work;
+  Object.defineProperty(w.navigator, 'locks', { value: { request: async (n, f) => f() }, configurable: true });
+  let asked = ''; w.confirm = q => { asked = q; return true; };
+  const click = a => d.querySelector('[data-action="' + a + '"]').click();
+  const done = async () => { for (let i = 0; i < 400 && /^(Saving.*|)$/.test(status()); i++) await wait(10); await wait(20); };
+  const saveNow = async () => { await go('#progress'); click('save-folder'); await done(); };
+  const startHeld = async () => { await go('#progress'); hold(); click('save-folder'); await wait(20); };
+  const finish = async () => { d.getElementById('status').textContent = ''; letGo(); await done(); };
+  const importText = async text => {
+    const inp = d.querySelector('input[type=file][data-action="import"]');
+    Object.defineProperty(inp, 'files', { value: [new w.File([text], 'x.json')], configurable: true });
+    inp.dispatchEvent(new w.Event('change', { bubbles: true })); await wait(100);
+  };
+  const fromOtherWindow = rec => { const raw = rec && JSON.stringify(rec); if (rec) LS.setItem(KEY, raw); else LS.removeItem(KEY); w.dispatchEvent(new w.StorageEvent('storage', { key: KEY, newValue: raw })); };
+  LS.removeItem(KEY); w.dispatchEvent(new w.StorageEvent('storage', { key: KEY, newValue: null }));
+
+  await go('#lesson/' + S1); note('a long note that will be shortened'); click('toggle-read'); await saveNow();
+  await startHeld();
+  await go('#lesson/' + S1); note('shortened'); click('toggle-read');
+  await go('#lesson/' + S2); note('typed during the save');
+  const o2 = prog(); o2.modules['1'] = { handin: { 0: 'second window' } }; fromOtherWindow(o2);
+  await finish();
+  T('SAVE a note typed during a save is kept', noteOf(S2) === 'typed during the save', JSON.stringify(noteOf(S2)));
+  T('SAVE a note shortened during a save stays short', noteOf(S1) === 'shortened', JSON.stringify(noteOf(S1)));
+  T('SAVE a lesson unmarked during a save stays unread', !(prog().lessons[S1] || {}).read, 'read again');
+  T('SAVE a change from a second window during a save is kept', ((prog().modules['1'] || {}).handin || {})['0'] === 'second window', 'gone');
+  T('SAVE the message says that changes are not in the folder yet', /not in the folder yet/.test(status()), status());
+  await saveNow();
+  T('SAVE the next save writes them', /typed during the save/.test(folder()) && /second window/.test(folder()) && !/will be shortened/.test(folder()), 'the folder copy differs');
+  await startHeld(); await go('#lesson/' + S2); note(''); await finish(); await saveNow(); await saveNow();
+  T('SAVE a note emptied during a save stays empty', noteOf(S2) === '' && !/typed during the save/.test(folder()), 'came back');
+
+  // typing across the end of a save: the page is redrawn only when it shows something that changed, and the cursor stays
+  await startHeld(); await go('#lesson/' + S2);
+  let box = d.querySelector('textarea[data-notes]'); box.focus(); note('first half '); box.setSelectionRange(11, 11); await finish();
+  T('SAVE the end of a save leaves the box being typed in alone', d.activeElement === box && box.isConnected && box.value === 'first half ' && box.selectionStart === 11, 'redrawn');
+  const o3 = prog(); o3.lessons[S2] = Object.assign({}, o3.lessons[S2], { read: true }); box = d.querySelector('textarea[data-notes]'); box.focus(); box.setSelectionRange(5, 5); fromOtherWindow(o3); await wait(20);
+  T('SAVE a redraw from another window keeps the box and the cursor', d.activeElement === d.querySelector('textarea[data-notes]') && d.activeElement.selectionStart === 5 && /undo/.test(d.querySelector('[data-action="toggle-read"]').textContent), 'cursor lost');
+  const late = JSON.stringify(prog()); note('first half and more'); w.dispatchEvent(new w.StorageEvent('storage', { key: KEY, newValue: late })); await wait(20);
+  T('SAVE a late message from another window does not undo newer typing', noteOf(S2) === 'first half and more' && d.querySelector('textarea[data-notes]').value === 'first half and more', 'undone');
+
+  await go('#mission/1'); type('[data-handin="1|0"]', 'SHORT-OLD'); await go('#progress');
+  await importText(JSON.stringify({ version: 4, lessons: {}, modules: { 1: { handin: { 0: 'LONG-NEWER text <b>x</b>' } } } }));
+  T('IMPORT the message names the place of a different text', /Mission 1, hand-in box 1/.test(status()), status());
+  T('IMPORT the other text can be read on Progress & backup', /LONG-NEWER text <b>x<\/b>/.test(txt()), 'not on the page');
+  await go('#mission/1'); T('IMPORT the text of this browser stays in its box', d.querySelector('[data-handin="1|0"]').value === 'SHORT-OLD', 'replaced');
+  await go('#progress');
+  const drop = d.querySelector('[data-action="kept-drop"]');
+  if (drop) { drop.focus(); drop.click(); await wait(20); }
+  T('IMPORT Remove this copy asks, removes it and leaves focus on a heading', !!drop && /cannot be brought back/.test(asked) && !/LONG-NEWER/.test(txt()) && !prog().kept && d.activeElement.tagName === 'H1', 'focus on ' + d.activeElement.tagName);
+
+  const btn = () => [...d.querySelectorAll('#content button')].find(b => /^Import progress file/.test(b.textContent.trim()));
+  T('IMPORT is a real button in the Tab order', !!btn() && !btn().disabled && btn().tabIndex === 0, 'no such button');
+  let opened = 0; const inp = d.querySelector('input[type=file][data-action="import"]'); inp.click = () => { opened++; };
+  if (btn()) { btn().focus(); btn().click(); }
+  T('IMPORT the button opens the file dialog', opened === 1, 'opened ' + opened);
+  const on = () => !!btn() && d.activeElement === btn();
+  await importText('{ broken'); T('IMPORT focus stays on the button after a refused file', on(), 'focus on ' + d.activeElement.tagName);
+  await importText(JSON.stringify({ version: 4, lessons: { careers: { read: true } } })); T('IMPORT focus is on the button after an import', on(), 'focus on ' + d.activeElement.tagName);
+  if (btn()) btn().blur(); d.querySelector('input[data-action="import"]').dispatchEvent(new w.Event('cancel', { bubbles: true })); T('IMPORT focus is on the button after Cancel', on(), 'focus on ' + d.activeElement.tagName);
+  const FR = w.FileReader; w.FileReader = function () { this.readAsText = function () { setTimeout(() => this.onerror && this.onerror({}), 0); }; };
+  d.getElementById('status').textContent = ''; await importText('{}'); w.FileReader = FR;
+  T('IMPORT a file that cannot be read gives a message', /could not be read/.test(status()), status());
+
+  // a browser that refuses to store
+  await go('#progress'); w.__refuse = true; click('save-folder'); await done();
+  T('SAVE a refused store: the message says that this browser did not keep it', /refused/.test(status()), status());
+  const kept0 = LS.getItem(KEY);
+  await importText(JSON.stringify({ version: 4, lessons: { [S1]: { notes: 'IMPORT THAT CANNOT BE STORED' } } }));
+  T('IMPORT a refused store: no success message', /refused/.test(status()) && !/^Imported/.test(status()) && LS.getItem(KEY) === kept0, status());
+  await go('#lesson/' + S1); const seen = d.querySelector('textarea[data-notes]').value; await go('#progress'); T('IMPORT a refused store: no page shows what is not stored', !/IMPORT THAT/.test(seen + txt()), 'shown');
+  w.__refuse = false;
+
+  // Clear never empties the folder copy
+  await go('#lesson/' + S1); note('KEEP AFTER CLEAR'); await saveNow();
+  click('reset'); await wait(20);
+  T('CLEAR the question says that the next folder save brings the progress back', /next Save to course folder brings its progress back/.test(asked), asked);
+  T('CLEAR empties this browser', !noteOf(S1), 'not cleared');
+  await saveNow(); T('CLEAR then a save: the folder copy is not emptied, and it comes back', /KEEP AFTER CLEAR/.test(folder()) && noteOf(S1) === 'KEEP AFTER CLEAR', 'emptied');
+  await startHeld(); click('reset'); await wait(20); await finish();
+  T('CLEAR during a save: this browser stays empty, without a common state', !noteOf(S1) && /0 lessons with notes/.test(txt()) && !prog().base && /stays cleared/.test(status()), status());
+  await saveNow(); T('CLEAR during a save, then a save: the folder copy is whole', /KEEP AFTER CLEAR/.test(folder()) && noteOf(S1) === 'KEEP AFTER CLEAR', 'emptied');
+  await startHeld(); fromOtherWindow(null); await finish(); const gone = !noteOf(S1);
+  await saveNow(); T('CLEAR in a second window during a save: stays empty, and the folder copy is whole', gone && /KEEP AFTER CLEAR/.test(folder()), 'gone: ' + gone);
+  }
   console.log(JSON.stringify({ results: R.filter(r => !r[1]).map(r => r[0]), passed: R.filter(r => r[1]).length, total: R.length, errors: errs.slice(0, 10) }));
   w.close();
 })().catch(e => { console.log(JSON.stringify({ fatal: e.stack })); });

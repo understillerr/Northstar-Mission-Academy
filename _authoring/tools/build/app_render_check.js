@@ -326,7 +326,8 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
     ok('T10 bad tables dropped, good kept', JSON.stringify(junk.lessons[s0]) === JSON.stringify({ tables: { '3': { h: ['a'], r: [['ok']] } } }));
     const a = App.setTable(App.emptyProgress(), 'lesson:' + s0, 0, ['K'], [['mine']]), bb = App.setTable(App.setTable(App.emptyProgress(), 'lesson:' + s0, 0, ['K'], [['theirs']]), 'lesson:' + s0, 1, ['Q'], [['other']]);
     const mg2 = App.mergeProgress(a, bb);
-    ok('T11 merge: this browser wins per table, the other copy fills the rest', App.tablesOf(mg2, 'lesson:' + s0)['0'].r[0][0] === 'mine' && App.tablesOf(mg2, 'lesson:' + s0)['1'].r[0][0] === 'other');
+    ok('T11 merge: this browser\'s table stays in place, the other text is kept, the other copy fills the rest', App.tablesOf(mg2, 'lesson:' + s0)['0'].r[0][0] === 'mine' && App.tablesOf(mg2, 'lesson:' + s0)['1'].r[0][0] === 'other' &&
+      Object.keys(mg2.kept || {}).length === 1 && Object.values(mg2.kept)[0].text.indexOf('theirs') > 0);
     ok('T12 module page tables escape markup and keep line breaks', App.tableHtml(['<A>'], [['a\nb']]) === '<table><thead><tr><th>&lt;A&gt;</th></tr></thead><tbody><tr><td>a<br>b</td></tr></tbody></table>');
     const m0 = idx.byModule[n0];
     ok('T13 module page: empty when nothing is filled in', App.moduleWorkPage(idx, App.emptyProgress(), m0) === '');
@@ -377,7 +378,8 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
     const mvm = App.renderRoute({ idx: idx, A: A, progress: hp, ui: { fc: { deck: 'all', i: 0, flipped: false, order: null } }, pc: pc }, '#module/' + n0).html;
     ok('H8 module My work shows the hand-in', mvm.indexOf('hand-in</a></h3>') > 0 && mvm.indexOf('my &lt;b&gt;note') > 0);
     const hm = App.mergeProgress(App.setHandin(App.emptyProgress(), n0, 0, 'mine'), App.setHandin(App.setHandin(App.emptyProgress(), n0, 0, 'theirs'), n0, 2, 'other'));
-    ok('H9 merge: this browser wins per box', App.handinOf(hm, n0)['0'] === 'mine' && App.handinOf(hm, n0)['2'] === 'other');
+    ok('H9 merge: this browser\'s box stays in place, the other text is kept', App.handinOf(hm, n0)['0'] === 'mine' && App.handinOf(hm, n0)['2'] === 'other' &&
+      Object.keys(hm.kept || {}).length === 1 && Object.values(hm.kept)[0].text === 'theirs' && Object.values(hm.kept)[0].place === 'module|' + n0 + '|handin|0');
     // worst case with tables: the S3 worst case plus every page's tables full of 3-byte characters
     const bigT = JSON.parse(JSON.stringify(big)), cell = '€'.repeat(App.MAX_TABLE_TEXT);
     for (const l of idx.lessons) if (l.doc && (A.docs[l.doc].html.match(/<table>[\s\S]*?<\/table>/g) || []).some(App.isFillIn)) bigT.lessons[l.slug].tables = { '0': { h: ['h'], r: [[cell]] } };
@@ -430,16 +432,19 @@ const locks = { held: [], request: async function (n, fn) { this.held.push(n); r
 async function folderTests() {
   const p = App.setNotes(App.setRead(App.emptyProgress(), s0, true), s0, 'note');
   const w1 = fakeDir('My_Work', {});
+  const sorted = v => JSON.stringify(v, (k, x) => x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort((a, b) => a[0] < b[0] ? -1 : 1)) : x);
+  const inFile = w => { const x = JSON.parse(w.files['progress.json']); delete x.saves; return sorted(x); };
   const r1 = await App.saveProgressToFolder(w1, p, idx, locks);
-  ok('S3 save writes progress.json exactly', w1.files['progress.json'] === App.exportProgress(p) && !r1.unchanged);
+  ok('S3 save writes progress.json exactly (apart from the list of save ids)', inFile(w1) === sorted(p) && JSON.parse(w1.files['progress.json']).saves.length === 1 && !r1.unchanged);
   ok('Progress page names the number of hand-in folders the save makes', App.renderRoute({ idx, A, progress: App.emptyProgress(), ui: {}, pc: null, now: 0 }, '#progress').html.indexOf('makes the ' + Object.keys(w1.dirs).length + ' hand-in folders') >= 0);
   ok('S3 save makes the 32 hand-in folders', Object.keys(w1.dirs).length === 32 && idx.modules.every(m => w1.dirs[App.handInFolder(m)]));
   ok('S3 save takes a Web Lock on the file', locks.held.indexOf('northstar-file:My_Work/progress.json') >= 0);
+  const once = w1.files['progress.json'];
   const r2 = await App.saveProgressToFolder(w1, p, idx, locks);
-  ok('S3 save again: unchanged', r2.unchanged && w1.files['progress.json'] === App.exportProgress(p));
+  ok('S3 save again: unchanged', r2.unchanged && inFile(w1) === sorted(p) && w1.files['progress.json'] === once);
   const other = App.setRead(App.emptyProgress(), s1, true);
   const r3 = await App.saveProgressToFolder(w1, other, idx, locks);
-  ok('S3 save merges the folder copy first', App.isRead(r3.progress, s0) && App.isRead(r3.progress, s1) && App.notesOf(r3.progress, s0) === 'note' && w1.files['progress.json'] === App.exportProgress(r3.progress));
+  ok('S3 save merges the folder copy first', App.isRead(r3.progress, s0) && App.isRead(r3.progress, s1) && App.notesOf(r3.progress, s0) === 'note' && inFile(w1) === sorted(App.importProgress(App.exportProgress(r3.progress), idx).progress));
   const w2 = fakeDir('My_Work', { 'progress.json': 'my own file, not progress' });
   let refused = false; try { await App.saveProgressToFolder(w2, p, idx, locks); } catch (e) { refused = /not a progress file/.test(e.message); }
   ok('S3 save refuses to overwrite a non-progress progress.json', refused && w2.files['progress.json'] === 'my own file, not progress');
@@ -646,7 +651,8 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
   ok('WU write-up survives clean, merge and export/import', JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(p)), idx)) === JSON.stringify(p) &&
     JSON.stringify(App.importProgress(App.exportProgress(p), idx).progress) === JSON.stringify(p) &&
     App.writeupOf(App.mergeProgress(E, p), n).ready === '2026-12-11' && App.mergeProgress(E, p).portfolio.name === 'Sam' &&
-    App.writeupOf(App.mergeProgress(App.setWriteupField(E, n, 'result', 'mine'), p), n).f.result === 'mine');
+    App.writeupOf(App.mergeProgress(App.setWriteupField(E, n, 'result', 'mine'), p), n).f.result === 'mine' &&
+    Object.values(App.mergeProgress(App.setWriteupField(E, n, 'result', 'mine'), p).kept || {}).some(x => x.text === '3 problems fixed'));
   ok('WU unknown fields, bad dates and other types are dropped', JSON.stringify(App.cleanWriteup({ f: { title: 'x', evil: 'y', step7: 3 }, ready: 'soon' })) === JSON.stringify({ f: { title: 'x' } }) &&
     App.cleanWriteup({ f: {} }) === null && App.cleanPortfolio({ name: 'x'.repeat(101) }) === null);
   ok('WU a write-up never passes its size cap', App.setWriteupField(E, n, 'summary', 'x'.repeat(App.MAX_WRITEUP_TEXT + 1)) === null);
@@ -716,6 +722,7 @@ const wuM = idx.byModule['3'] && idx.byModule['3'].mission.doc ? idx.byModule['3
   ok('WC capstone write-up survives clean, merge and export/import', JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(p)), idx)) === JSON.stringify(p) &&
     JSON.stringify(App.importProgress(App.exportProgress(p), idx).progress) === JSON.stringify(p) &&
     App.writeupOf(App.mergeProgress(E, p), n).ready === '2026-12-12' && App.writeupOf(App.mergeProgress(App.setWriteupField(E, n, 'result', 'mine'), p), n).f.result === 'mine' &&
+    Object.values(App.mergeProgress(App.setWriteupField(E, n, 'result', 'mine'), p).kept || {}).some(x => x.text === 'Both checkers passed') &&
     p.capstones['1'].writeup.f.result === 'Both checkers passed' && !p.modules['1']);
   ok('WC unknown capstones are dropped', !App.cleanProgress({ version: 4, lessons: {}, modules: {}, capstones: { '0': { writeup: { f: { title: 'x' } } }, '99': { writeup: { f: { title: 'x' } } } } }, idx).capstones &&
     App.parseRoute(idx, '#writeup/c99').view === 'notfound' && App.parseRoute(idx, '#writeup/c0').view === 'notfound' && App.parseRoute(idx, '#writeup/c').view === 'notfound');

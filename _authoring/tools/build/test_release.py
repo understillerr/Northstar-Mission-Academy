@@ -256,7 +256,7 @@ class Release(unittest.TestCase):
         self.assertEqual(sorted(files - set(man) - {build.MANIFEST_REL}), [], 'files in DEST outside its manifest')
         self.assertEqual(sorted(set(man) - files), [])
         # no authoring or learner files
-        self.assertEqual([f for f in files if f.startswith(('_authoring/', 'App/Local/')) or f == 'My_Work/progress.json'], [])
+        self.assertEqual([f for f in files if f.startswith(('_authoring/', 'App/Local/')) or f in ('My_Work/progress.json', 'My_Work/progress.previous.json')], [])
         self.assertEqual([f for f in files if f.startswith('My_Work/') and not (f.startswith('My_Work/templates/')
                           or f == 'My_Work/README.md' or f.endswith('/00_HAND_IN_HERE.txt'))], [])
         for f in build.APP_FILES:
@@ -601,7 +601,7 @@ class ReleaseFixture(unittest.TestCase):
         self.assertEqual([k for k, v in man.items() if not os.path.exists(k) or sha_file(k) != v], [])
         self.assertEqual(sorted(files - set(man) - {build.MANIFEST_REL}), [], 'files in DEST outside its manifest')
         self.assertEqual(sorted(set(man) - files), [])
-        self.assertEqual([f for f in files if f.startswith(('_authoring/', 'App/Local/')) or f == 'My_Work/progress.json'], [])
+        self.assertEqual([f for f in files if f.startswith(('_authoring/', 'App/Local/')) or f in ('My_Work/progress.json', 'My_Work/progress.previous.json')], [])
         self.assertEqual([f for f in files if f.startswith('My_Work/') and not (f.startswith('My_Work/templates/')
                           or f == 'My_Work/README.md' or f.endswith('/00_HAND_IN_HERE.txt'))], [])
         for f in build.APP_FILES:
