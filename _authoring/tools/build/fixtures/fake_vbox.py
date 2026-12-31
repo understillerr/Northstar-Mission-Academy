@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """A stand-in for VBoxManage, for range_check.py only: one made-up VM kept in $NS_FAKE/vm.json (its disk is a string, its
-snapshots a chain). $NS_FAKE/fail names one step that fails: take, restore, delete or baseline."""
+snapshots a chain). $NS_FAKE/fail names one step that fails: take, restore, delete, list or baseline."""
 import base64
 import json
 import os
@@ -64,6 +64,8 @@ elif a[0] == 'guestcontrol':
 elif a[0] == 'snapshot':
     snaps = vm['snaps']
     if a[2] == 'list':
+        if fails('list'):
+            stop('no list')
         for i, s in enumerate(snaps):
             print('SnapshotName%s="%s"' % ('-1' * i, s[0]))
         print('CurrentSnapshotName="%s"' % vm['current'])

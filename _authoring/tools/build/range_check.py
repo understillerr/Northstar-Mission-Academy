@@ -9,7 +9,7 @@
              Blank report refused, filled report locked and marked, a break at each step resumed, a changed report refused,
              -Abandon at each point. The Windows ticket goes from start to end with a stand-in for VBoxManage
              (fixtures/fake_vbox.py): the VM comes back with the work done after its last snapshot (MF-208).
-It shows that the script holds together. It does not show that a real range builds, or that Windows PowerShell 5.1 and
+It shows that the scripts hold together. The core range (range-start's WSL part) is NOT run here: nothing here shows that it builds, or that Windows PowerShell 5.1 and
 Windows' own wsl.exe accept it: the release step still needs one hand-in by a person or a script on Windows from the packed ZIP.
 Not on Windows (the stand-in is not an .exe). Exit code 0 only when nothing is wrong.
 """
@@ -334,6 +334,33 @@ def handin_problems(dest):
              and h.handin().count('ABANDONED') == 1 and 'FAULT' not in h.out, '-Abandon did not finish', h)
         want(h.run('-Report', h.filled) == 1 and 'no open run' in h.out, 'hand-in without an open run', h)
 
+    def case_mistakes():
+        # the shipped blank report filled in itself; damaged state files; an abandoned locked run handed in again
+        h = HandIn(dest, top)
+        shutil.copyfile(h.filled, os.path.join(h.range, 'report-template.md'))
+        h.run('-Report', os.path.join(h.range, 'report-template.md'), '-Marks', '1')
+        finished(h, 'the shipped blank report filled in')
+        h = HandIn(dest, top)
+        h.fail('judge')
+        h.run('-Report', h.filled, '-Marks', '1')
+        with open(os.path.join(h.run_dir, 'handin-progress.json'), 'w') as f:
+            f.write('{"jud')
+        h.fail('unregister')
+        want(h.run('-Abandon') == 1 and h.is_open(), 'damaged progress file: -Abandon', h)
+        h.fail('')
+        want(h.run('-Report', h.filled, '-Marks', '1') == 1 and 'closed with -Abandon' in h.out and 'SCORE' not in h.out, 'a locked run given up was handed in', h)
+        want(h.run('-Abandon') == 0 and not h.is_open(), 'a locked run given up: not freed', h)
+        h = HandIn(dest, top)
+        os.remove(os.path.join(h.fake, 'distro'))
+        want(h.run('-Report', h.filled, '-Marks', '1') == 1 and not h.handin(), 'no distro, but something was locked', h)
+        with open(h.open_file, 'w'):
+            pass
+        want(h.run('-Abandon') == 1 and 'by hand' in h.out, 'damaged open-run.json: no way out told', h)
+        # the locked bundle does not arrive in the distro: the judge must not run
+        h = HandIn(dest, top)
+        h.fail('bundle')
+        want(h.run('-Report', h.filled, '-Marks', '1') == 1 and 'could not put the state bundle in' in h.out and 'judge' not in h.calls(), 'judged without the bundle', h)
+
     def case_windows():
         # start, hand in: the VM ends with the work done after its last snapshot, and the same snapshots
         h = WindowsTicket(dest, top)
@@ -347,8 +374,33 @@ def handin_problems(dest):
         h.start()
         h.fail('restore')
         want(h.give_in('-Abandon') == 1 and 'could not be put back' in h.out and h.is_open(), 'Windows ticket: a failed return freed the run', h)
+        # VirtualBox gives no snapshot list at any one call: whatever is said, the only copy of the learner's work is never deleted
+        h.fail('list')
+        want(h.give_in('-Abandon') == 1 and 'could not list the snapshots' in h.out and h.is_open() and len(h.vm()['snaps']) == 3,
+             'Windows ticket: a failed snapshot list was read as no snapshot', h)
         h.fail('delete')
         want(h.give_in('-Abandon') == 2 and 'could NOT be deleted' in h.out and h.vm()['disk'] == h.BEFORE['disk'], 'Windows ticket: a failed clean-up not told', h)
+
+    def case_windows_again():
+        # stopped after the way back, before the clean-up; the learner works on; the second call must not restore again
+        h = WindowsTicket(dest, top)
+        h.start()
+        own = dict(h.BEFORE, disk='worked on since', snaps=h.vm()['snaps'])
+        with open(h.open_file) as f:
+            o = json.load(f)
+        with open(h.open_file, 'w') as f:
+            json.dump(dict(o, returned=True), f)
+        h.vm(own)
+        want(h.give_in('-Abandon') == 0 and h.vm()['disk'] == 'worked on since' and not h.is_open(), 'Windows ticket: a second return undid newer work', h)
+        # DC01's hour ran out: started again at hand-in. And its return snapshot deleted by hand: never called unchanged
+        h = WindowsTicket(dest, top)
+        h.start()
+        h.vm(dict(h.vm(), state='poweroff'))
+        want(h.give_in('-Report', "'%s'" % h.filled, '-Marks 1') == 0 and 'starting it again' in h.out and h.vm() == h.BEFORE, 'Windows ticket: DC01 off at hand-in', h)
+        h = WindowsTicket(dest, top)
+        h.start()
+        h.vm(dict(h.vm(), snaps=h.vm()['snaps'][:2]))
+        want(h.give_in('-Abandon') == 1 and 'is gone' in h.out and 'never changed' not in h.out and h.is_open(), 'Windows ticket: a lost return snapshot not told', h)
 
     def case_windows_stops():
         # no snapshot: nothing restored. A stop after the restore: put back at once. A VM that is on or saved: refused, untouched
@@ -367,7 +419,7 @@ def handin_problems(dest):
         case_filled()
         if not out:   # else nothing below can work. The rest side by side: each case has its own run, state folder and distro.
             rest = [case_snapshot, case_judge, case_window, case_teardown, case_keep, case_changed, case_abandon,
-                    case_windows, case_windows_abandon, case_windows_stops]
+                    case_windows, case_windows_abandon, case_windows_again, case_windows_stops, case_mistakes]
             with concurrent.futures.ThreadPoolExecutor(4) as pool:
                 for f in [pool.submit(c) for c in rest]:
                     f.result()

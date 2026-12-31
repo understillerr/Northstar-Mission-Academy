@@ -77,7 +77,7 @@ elif a[:2] == ['-d', D] and up:
         elif 'sha256sum -c' in text:
             h, p = re.search(r"echo '([0-9a-f]{64})  (\S+)'", text).groups()
             with open(inside(p), 'rb') as f:
-                sys.exit(0 if hashlib.sha256(f.read()).hexdigest() == h else 1)
+                sys.exit(0 if hashlib.sha256(f.read()).hexdigest() == h and not fails('bundle') else 1)
         elif 'JUDGE FILES GONE' in text:
             print('JUDGE FILES GONE')
         elif 'TEARDOWN INSIDE' in text:

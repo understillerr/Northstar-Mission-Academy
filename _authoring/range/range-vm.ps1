@@ -8,7 +8,13 @@ function Vb-Run {   # VBoxManage with the given arguments; output as strings; se
   $o = @(& $VBoxManage @args 2>&1 | ForEach-Object { "$_" }); $script:VbExit = $LASTEXITCODE; return $o
 }
 function Vm-SnapList { (Vb-Run snapshot $Vm list --machinereadable) -join "`n" }
-function Vm-HasSnap([string]$Name) { foreach ($l in (Vb-Run snapshot $Vm list --machinereadable)) { if ($l -match ('^SnapshotName(-[0-9-]+)?="' + [regex]::Escape($Name) + '"$')) { return $true } }; return $false }
+function Vm-HasSnap([string]$Name) {   # a list that VirtualBox could not give is an error, never "the snapshot is not there"
+  for ($n = 1; $n -le 3; $n++) {
+    $list = @(Vb-Run snapshot $Vm list --machinereadable)
+    if ($script:VbExit -eq 0) { return [bool]@($list | Where-Object { $_ -match ('^SnapshotName(-[0-9-]+)?="' + [regex]::Escape($Name) + '"$') }).Count }
+    Start-Sleep -Seconds 2 }
+  throw "VirtualBox could not list the snapshots of $Vm"
+}
 function Vm-Running { foreach ($l in (Vb-Run list runningvms)) { if ($l -match ('^"' + [regex]::Escape($Vm) + '" ')) { return $true } }; return $false }
 function Vm-State { foreach ($l in (Vb-Run showvminfo $Vm --machinereadable)) { if ($l -match '^VMState="(.*)"$') { return $Matches[1] } }; return 'unknown' }
 function Save-Text([string]$Path, [string]$Text) {   # whole or not at all: a stop halfway never leaves half a file
@@ -17,28 +23,32 @@ function Save-Text([string]$Path, [string]$Text) {   # whole or not at all: a st
 }
 function Vm-Return([string]$OpenPath, [string]$ListBefore) {
   # Puts $Vm back as it was before range-start, from open-run.json: return_snapshot (where to go back to), made_snapshot (the same
-  # name when range-start took it itself, so it may be deleted) and returned (true once the way back has worked: a second call
-  # then restores nothing, so work done on the VM since is safe). Returns @{ ok; back; line }.
+  # name when range-start took it itself, so it may be deleted), restoring (true from just before range-start changes the VM) and
+  # returned (true once the way back has worked: a second call then restores nothing, so work done on the VM since is safe).
+  # The range's own snapshot can be the only copy of the learner's work: it is deleted only when the VM is known to be back.
+  # Returns @{ ok; back; line }.
   $o = [IO.File]::ReadAllText($OpenPath) | ConvertFrom-Json
-  $to = [string]$o.return_snapshot; $made = [string]$o.made_snapshot; $back = $true; $rex = 0
-  if (-not $to) { return @{ ok = $false; back = $false; line = "TEARDOWN: open-run.json names no snapshot to put $Vm back on" } }
-  $null = Vb-Run snapshot $Vm list --machinereadable
-  if ($script:VbExit -ne 0) { return @{ ok = $false; back = $false; line = "TEARDOWN: VirtualBox lists no snapshots for $Vm" } }
+  $to = [string]$o.return_snapshot; $made = [string]$o.made_snapshot; $rex = 0
+  $no = { param($why) return @{ ok = $false; back = $false; line = "TEARDOWN: $Vm NOT put back: $why" } }
+  if (-not $to) { return (& $no 'open-run.json names no snapshot') }
+  try { $there = Vm-HasSnap $to } catch { return (& $no $_.Exception.Message) }
   $how = "restored to $to"
   if ($o.returned) { $how = 'was already put back' }
-  elseif ($made -and -not (Vm-HasSnap $made)) { $how = "was never changed (range-start stopped before its snapshot $made was there)" }
+  elseif (-not $there -and $made -and -not $o.restoring) { $how = "was never changed (range-start stopped before its snapshot $made was there)" }
+  elseif (-not $there) { return (& $no "the snapshot $to is gone") }
   else {
     if (Vm-Running) { $null = Vb-Run controlvm $Vm poweroff; Start-Sleep -Seconds 5 }
-    $null = Vb-Run snapshot $Vm restore $to; $rex = $script:VbExit; $back = ($rex -eq 0)
-    if ($back) { $o | Add-Member -NotePropertyName returned -NotePropertyValue $true -Force; Save-Text $OpenPath (ConvertTo-Json $o) }
+    $null = Vb-Run snapshot $Vm restore $to; $rex = $script:VbExit
+    if ($rex -ne 0) { return (& $no "VirtualBox could not restore $to (exit $rex)") }
+    $o | Add-Member -NotePropertyName returned -NotePropertyValue $true -Force; Save-Text $OpenPath (ConvertTo-Json $o)
   }
   $del = ''
-  if ($back -and $made -and (Vm-HasSnap $made)) {
+  if ($made -and $there) {
     $null = Vb-Run snapshot $Vm delete $made
     $del = if ($script:VbExit -eq 0) { "; the range's own snapshot deleted" } else { "; the range's own snapshot $made could NOT be deleted (delete it in VirtualBox)" }
   }
   $same = (Vm-SnapList) -eq $ListBefore
   $run = Vm-Running
   $line = "TEARDOWN: $Vm $how (exit $rex)$del; snapshot list $(if ($same) {'EQUAL'} else {'DIFFERS'}) to the one before range-start; $Vm running $(if ($run) {'YES'} else {'no'})"
-  return @{ ok = ($back -and $same -and -not $run); back = $back; line = $line }
+  return @{ ok = ($same -and -not $run); back = $true; line = $line }
 }

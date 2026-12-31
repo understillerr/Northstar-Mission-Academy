@@ -2252,29 +2252,34 @@
   // quoted: the value stood in quotes, where os.getenv(...) would be plain text, so only code outside quotes counts as a call.
   function isPlaceholder(v, quoted) {
     v = String(v || '').trim();
-    if (/^(\[redacted[^\]]*\]?|<[^>]*>?|%\w+%|\*+|x+|\.{3,}|none|null|false|true|required|prompt|changeme-in-lab|your[-_ ][\w -]*|\{\{.*|\$\{\{.*)$/i.test(v)) return true;
+    if (/^(\[redacted[^\]]*\]?|<[^>]*>|<[a-z_-]+|%\w+%|\*+|x+|\.{3,}|none|null|false|true|required|prompt|changeme-in-lab|missing|present|valid|invalid|expired|absent|empty|unset|\{\{.*|\$\{\{.*)$/i.test(v)) return true;
+    // your-password-here, YOUR_API_KEY: letters only and a word that says what belongs there; your-Summer2026 is a password
+    if (/^your([-_ ][a-z]+){1,5}$/i.test(v) && /pass|secret|token|key|value|credential/i.test(v)) return true;
     // $NAME, $env:NAME, $(command), ${NAME}, ${NAME:?text}, ${NAME:-}, ${NAME:-$OTHER}
     if (/^\$(\w+|env:\w+|\w+\.\w+|\([^)]*\)?|\{\w+\}|\{\w+:?[?+][^}]*\}?|\{\w+:?-(\$\{?\w+\}?)?\})$/i.test(v)) return true;
     if (quoted) return false;
     return /^(os\.(environ|getenv)|process\.env|getpass)\b/.test(v) || /^(secrets|env|config|settings|self|args)\.[A-Za-z_][\w.[\]()]*$/.test(v) ||
-      /^[A-Za-z_][\w.]*\(([A-Za-z_][\w.]*)?\)?$/.test(v) || /^\(?(Read-Host|Get-[A-Z]\w+|ConvertTo-SecureString)\)?$/i.test(v);
+      /^[A-Za-z_][A-Za-z_.]*\(([A-Za-z_][\w.]*)?\)?$/.test(v) || /^\(?(Read-Host|Get-[A-Z]\w+|ConvertTo-SecureString)\)?$/i.test(v);
   }
   const SCRUB_RULES = [
     { level: 'block', kind: 'Private key', re: /-----BEGIN [A-Z ]*PRIVATE KEY(?: BLOCK)?-----/g, fix: null },
     // a word may stand before the keyword (DB_PASSWORD, PGPASSWORD, aws_secret_access_key); a longer word after it is something else (max_tokens)
-    { level: 'block', kind: 'Looks like a password or secret', re: /\b([A-Za-z0-9_.-]{0,64}(?:password|passwd|passphrase|pwd|secret|token|api[_-]?key|secret[_-]?access[_-]?key|access[_-]?key[_-]?secret|account[_-]?key))\b(["']?\s*(?::=|=>|[:=])\s*)(?:"([^"\n]{4,})"|'([^'\n]{4,})'|([^\s"',;]{4,}))/gi,
-      skip: function (m) { return isPlaceholder(m[3] || m[4] || m[5], !m[5]) || (/token$/i.test(m[1]) && /^\d{1,5}$/.test(m[5] || '')); },
+    { level: 'block', kind: 'Looks like a password or secret', re: /\b([A-Za-z0-9_.-]{0,64}(?:password|passwd|passphrase|pwd|secret|token|api[_-]?key|secret[_-]?access[_-]?key|access[_-]?key[_-]?secret|secret[_-]?key|account[_-]?key|[_-]pass))\b(["'*]{0,3}\s*(?::=|=>|[:=])\*{0,2}\s*)(?:"([^"\n]{4,})"|'([^'\n]{4,})'|([^\s"',;]{4,}))/gi,
+      skip: function (m) { return isPlaceholder(m[3] || m[4] || m[5], !m[5]) || (/token$/i.test(m[1]) && /^\d{1,5}$/.test(m[5] || '')) ||
+        (m[2].indexOf('*') >= 0 && !/[0-9!@#$%^&_+=]/.test(m[3] || m[4] || m[5])); }, // **Password:** and then plain words is a sentence
       fix: function (m) { const q = m[3] ? '"' : m[4] ? "'" : ''; return m[1] + m[2] + q + '[REDACTED]' + q; } },
-    { level: 'block', kind: 'Password typed on a command line', re: /\b(sshpass\s+-p\s*|--password[= ]|mysql\s[^\n]*?\s-p)(\S+)/g,
-      skip: function (m) { return /^\[redacted\]/i.test(m[2]) || /^[\-$<%]/.test(m[2]); },
+    { level: 'block', kind: 'Password typed on a command line', re: /(\bsshpass\s+-p\s*|(?:^|[^\w-])--password[= ]|\bmysql(?:dump|admin)?\s[^\n]*?\s-p)(\S+)/gm,
+      skip: function (m) { return /^\[redacted\]/i.test(m[2]) || /^[\-$<%]/.test(m[2]) || (/--password $/.test(m[1]) && /^[a-z]+[.,;:)]?$/.test(m[2])); },
       fix: function (m) { return m[1] + '[REDACTED]'; } },
-    { level: 'block', kind: 'Password typed on a command line', re: /\b(net1?(?:\.exe)?\s+user\s+(?:"[^"\n]+"|[^\s"\/]+)\s+)("[^"\n]+"|[^\s"\/][^\s"]*)/gi,
-      skip: function (m) { return isPlaceholder(m[2].replace(/"/g, '')) || /^[\/*]/.test(m[2]); },
+    { level: 'block', kind: 'Password typed on a command line', re: /\b(net1?(?:\.exe)?\s+user\s+(?:\/\w+\s+)*(?:"[^"\n]+"|[^\s"\/|<>&;]+)\s+)("[^"\n]+"|[^\s"\/][^\s"]*)/gi,
+      // "net user jlee to check" is a sentence and "| findstr" a pipe; a plain word is a password only when a switch belongs to the command
+      skip: function (m, text) { return isPlaceholder(m[2].replace(/"/g, '')) || /^([\/*]|\d?[|<>&;])/.test(m[2]) ||
+        (/^[a-z]+[.,;:)]?$/.test(m[2]) && !/\s\/\w+\s/.test(m[1]) && !/^\s*\/\w/.test(text.slice(m.index + m[0].length, m.index + m[0].length + 40))); },
       fix: function (m) { return m[1] + '[REDACTED]'; } },
     { level: 'block', kind: 'Password typed on a command line', re: /\b(curl(?:\.exe)?\s(?:[^\n|;]*?\s)?(?:-[a-zA-Z]*u|--user)[= ]?["']?[^\s"':]+:)([^\s"']+)/g,
       skip: function (m) { return isPlaceholder(m[2]); },
       fix: function (m) { return m[1] + '[REDACTED]'; } },
-    { level: 'block', kind: 'Password typed on a command line', re: /(ConvertTo-SecureString\s+(?:-String\s+)?)("[^"\n]+"|'[^'\n]+'|[^\s"'$(-][^\s"']*)/gi,
+    { level: 'block', kind: 'Password typed on a command line', re: /(ConvertTo-SecureString\s+(?:-(?:String|AsPlainText|Force)\s+)*)("[^"\n]+"|'[^'\n]+'|[^\s"'$(-][^\s"']*)/gi,
       skip: function (m) { return isPlaceholder(m[2].replace(/["']/g, ''), true); },
       fix: function (m) { return m[1] + "'[REDACTED]'"; } },
     { level: 'block', kind: 'Password in a web address', re: /\b([a-z][a-z0-9+.-]*:\/\/[^\s\/:@"'<>]*:)([^\s\/@"']+)(?=@)/gi,

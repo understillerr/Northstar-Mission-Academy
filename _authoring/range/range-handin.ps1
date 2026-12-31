@@ -19,8 +19,8 @@
 # powered off and back on its snapshot) and writes handin.txt as ABANDONED, so the run cannot be handed in later. It reads no
 # pack member, no key file and not history.json. history.json still lists the run (range-start wrote it), so the next run's
 # pick still avoids this scenario, as after any run.
-# December 31, 2026 (audit MF-6, MF-207, MF-208): the blank template comes from report-template.md beside this script (a release;
-# build.py writes it from the page), else from Capstones\07_Unscripted_Range.md. A hand-in that breaks off after the lock goes on
+# December 31, 2026 (audit MF-6, MF-207, MF-208): the blank template comes from Capstones\07_Unscripted_Range.md, else from
+# report-template.md beside this script (a release; build.py writes it from the page). A hand-in that breaks off after the lock goes on
 # with the same command: it checks the locked report and bundle, takes no new report and repeats only the steps not done yet
 # (handin-progress.json holds the judge's exit code and the marks given so far). -Abandon also closes a locked run. The Windows
 # ticket's VM goes back through range-vm.ps1. Every stop prints its reason on the screen, not only into the error file.
@@ -94,7 +94,9 @@ function Read-KeyMember([string]$rel) {   # a key file (pack member or key sourc
 }
 $OpenFile = Join-Path $StateDir 'open-run.json'
 if (-not (Test-Path $OpenFile)) { throw "no open run ($OpenFile): start one with range-start.ps1" }
-$open = Get-Content $OpenFile -Raw | ConvertFrom-Json
+$byHand = "Close the run by hand: 'wsl --unregister $Distro' if 'wsl -l' lists it; for the Windows ticket restore the snapshot northstar-range-return-... in VirtualBox; then delete $OpenFile"
+try { $open = [IO.File]::ReadAllText($OpenFile) | ConvertFrom-Json } catch { $open = $null }
+if (-not $open -or -not $open.run) { throw "$OpenFile is damaged. $byHand" }
 $Run = $open.run
 if (-not (Test-Path -LiteralPath $Run -PathType Container)) { if ($Abandon) { New-Item -ItemType Directory -Force -Path $Run | Out-Null } else { throw "the folder of the open run is gone ($Run): close the run with -Abandon" } }
 $HandinFile = Join-Path $Run 'handin.txt'
@@ -105,6 +107,7 @@ $LockText = ''   # the first line of handin.txt once it exists: LOCKED AT HAND-I
 if (Test-Path -LiteralPath $HandinFile) { $LockText = ([IO.File]::ReadAllText($HandinFile) -split "`r?`n")[0].TrimStart([char]0xFEFF) }
 if (-not $Abandon) {
   if ($LockText -match '^ABANDONED') { throw 'this run was given up with -Abandon and cannot be handed in: run -Abandon once more to finish taking it down' }
+  if ($LockText -match '^LOCKED' -and (Select-String -LiteralPath $HandinFile -Pattern '^LOCKED, NOT FINISHED' -Quiet)) { throw 'this run was closed with -Abandon and cannot be handed in anymore: run -Abandon once more to finish taking it down' }
   if (-not $open.handed_utc) { throw "the open run never handed out a ticket ($Run): close it with -Abandon" }
 }
 $LogFile = Join-Path $Run 'range-handin.txt'
@@ -139,7 +142,7 @@ function Add-Handin([string[]]$Lines) {   # whole or not at all
 }
 $Prog = @{ judged = $false; judge_exit = 0; judge_sha = ''; marks = @() }
 if (Test-Path -LiteralPath $ProgFile) {
-  $pj = [IO.File]::ReadAllText($ProgFile) | ConvertFrom-Json
+  try { $pj = [IO.File]::ReadAllText($ProgFile) | ConvertFrom-Json } catch { $pj = $null; Log 'handin-progress.json cannot be read: judged and marked again' }
   $Prog.judged = [bool]$pj.judged; $Prog.judge_exit = [int]$pj.judge_exit; $Prog.judge_sha = [string]$pj.judge_sha
   $Prog.marks = @($pj.marks | Where-Object { $_ })
 }
@@ -210,21 +213,21 @@ $Report = (Resolve-Path -LiteralPath $Report).Path
 $tplFile = Join-Path $Here 'report-template.md'   # in a release, written by build.py from the page's own block
 $page = Join-Path $Course 'Capstones\07_Unscripted_Range.md'
 $tpl = @()
-if (Test-Path -LiteralPath $tplFile -PathType Leaf) { $tpl = @(Get-Content -LiteralPath $tplFile) }
-elseif (Test-Path -LiteralPath $page -PathType Leaf) {
+if (Test-Path -LiteralPath $page -PathType Leaf) {   # the page first: a learner may have filled in the blank report itself
   $inT = $false; $after = $false
   foreach ($l in Get-Content $page) {
     if ($l -match '^## Hand-in template') { $after = $true; continue }
     if ($after -and $l -match '^```') { if ($inT) { break } else { $inT = $true; continue } }
     if ($inT) { $tpl += $l.Trim() } }
 }
+if ($tpl.Count -eq 0 -and (Test-Path -LiteralPath $tplFile -PathType Leaf)) { $tpl = @(Get-Content -LiteralPath $tplFile) }
 $norm = { param($lines) @($lines | ForEach-Object { ($_ -replace '\s+', ' ').Trim() } | Where-Object { $_ }) }
 $tplSet = @(& $norm $tpl)
 $mine = @(& $norm (Get-Content -LiteralPath $Report))
 $added = @($mine | Where-Object { $tplSet -notcontains $_ })
 Log "report ${Report}: $($mine.Count) non-empty lines, $($added.Count) not in the blank template ($($tplSet.Count) template lines read)"
 if ($tplSet.Count -eq 0) { throw "could not read the blank template (looked for $tplFile and $page)" }
-if ($added.Count -eq 0) { throw 'the report adds nothing to the blank template: fill it in first' }
+if ($added.Count -eq 0) { throw 'the report adds nothing to the blank template: fill it in first, and save it' }
 }
 
 # which scenario this run is (history.json; the launcher never printed it)

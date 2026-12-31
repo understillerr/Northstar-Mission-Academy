@@ -173,6 +173,7 @@ function Invoke-S5 {   # one S5 run from restore to ticket; exits the script
       $p = Join-Path $Here $f; if (Test-Path $p) { Log ("learner-side {0} sha256 {1}" -f $f, (Get-FileHash $p -Algorithm SHA256).Hash.Substring(0, 16).ToLower()) } }
     Log "picked (recorded in history.json once the ticket is out; not printed here)"
     Say "Northstar range: preparing your ticket on $Vm (about 6 minutes). Do not close this window."
+    Save-Text $OpenFile (ConvertTo-Json @{ run = $Run; started_utc = (Utc); kind = 's5'; vm = $Vm; return_snapshot = $ret; made_snapshot = $ret; restoring = $true; pwfile = $PwFile })
     $null = Vb-Run snapshot $Vm restore $CleanSnap
     if ($script:VbExit -ne 0) { & $s5Fail "could not restore $Vm to $CleanSnap" }
     $t0 = Get-Date
@@ -182,7 +183,7 @@ function Invoke-S5 {   # one S5 run from restore to ticket; exits the script
     Log "$Vm restored to $CleanSnap and started at $dcStart"
     $up = Wait-AD $Tmp $t0
     Log ("boot to AD ready: {0} s ({1})" -f [int]((Get-Date) - $t0).TotalSeconds, $up)
-    if (-not $up) { & $s5Fail 'AD did not answer within 15 minutes (check the password file and that DC01 boots)' }
+    if (-not $up) { & $s5Fail 'AD did not answer within 15 minutes (check the password file, that the VM boots, and that Guest Additions are installed in it: without them VirtualBox cannot run anything inside)' }
     $t1 = Get-Date
     $cb = Guest ([IO.File]::ReadAllText((Join-Path $Here 'range-ad-baseline.ps1'))) (Join-Path $Run 'ad-baseline-out.txt') 400000
     $c1 = Guest ([IO.File]::ReadAllText((Join-Path $Here 'range-ad-snapshot.ps1'))) (Join-Path $Run 'ad-baseline.txt')
@@ -204,7 +205,7 @@ function Invoke-S5 {   # one S5 run from restore to ticket; exits the script
     $left = [int][math]::Floor(60 - ((Get-Date) - $t0).TotalMinutes)
     $hist += [pscustomobject]@{ utc = $hand; scenario = $pick.scenario; seed = $pick.seed; run = $stamp }
     Save-History $HistFile $hist
-    Save-Text $OpenFile (ConvertTo-Json @{ run = $Run; started_utc = $hand; handed_utc = $hand; kind = 's5'; vm = $Vm; return_snapshot = $ret; made_snapshot = $ret; pwfile = $PwFile; dc01_started_utc = $dcStart })
+    Save-Text $OpenFile (ConvertTo-Json @{ run = $Run; started_utc = $hand; handed_utc = $hand; kind = 's5'; vm = $Vm; return_snapshot = $ret; made_snapshot = $ret; restoring = $true; pwfile = $PwFile; dc01_started_utc = $dcStart })
     [IO.File]::WriteAllText((Join-Path $Run 'handed.txt'), "Range handed to the learner at (UTC): $hand`nDC01 started at (UTC): $dcStart`n", $Utf8)
     Log ("ticket handed out at {0}; build took {1} s; about {2} minutes left in DC01's hour" -f $hand, [int]((Get-Date) - $t0).TotalSeconds, $left)
     Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
@@ -260,7 +261,7 @@ New-Item -ItemType Directory -Force -Path $Tmp | Out-Null
 (wsl.exe -l -v) | Out-File -Encoding utf8 (Join-Path $Run 'wsl-before.txt')
 $Disk = Join-Path $StateDir 'disk'
 $KeepAlive = $null
-[IO.File]::WriteAllText($OpenFile, (ConvertTo-Json @{ run = $Run; started_utc = (Utc); keepalive_pid = 0 }), $Utf8)
+Save-Text $OpenFile (ConvertTo-Json @{ run = $Run; started_utc = (Utc); keepalive_pid = 0 })
 $LogFile = Join-Path $Run 'range-start.txt'
 function Log($m) { $line = "$(Utc) $m"; Add-Content -Encoding utf8 -Path $LogFile -Value $line }
 if ($pick.scenario -eq 's5') { Invoke-S5 }   # B9: DC01, not WSL; Invoke-S5 ends the script
@@ -391,7 +392,7 @@ try {
   if ($dflt -ne 'learner') { Fail "default user is '$dflt', not learner" }
   # keep-alive: one hidden session held open for the whole run (S7-10 step 1)
   $KeepAlive = Start-Process wsl.exe -ArgumentList "-d $Distro -u root -e sleep infinity" -WindowStyle Hidden -PassThru
-  [IO.File]::WriteAllText($OpenFile, (ConvertTo-Json @{ run = $Run; started_utc = (Utc); keepalive_pid = $KeepAlive.Id }), $Utf8)
+  Save-Text $OpenFile (ConvertTo-Json @{ run = $Run; started_utc = (Utc); keepalive_pid = $KeepAlive.Id })
   Log "keep-alive wsl.exe pid $($KeepAlive.Id)"
   # (4) the range scripts and the four course files range-up reads, in through stdin as one tar; the OS tree the same way
   $stage = Join-Path $Tmp 'stage'
@@ -471,7 +472,7 @@ try {
   $hand = Utc
   $hist += [pscustomobject]@{ utc = $hand; scenario = $pick.scenario; seed = $pick.seed; run = $stamp }
   Save-History $HistFile $hist
-  [IO.File]::WriteAllText($OpenFile, (ConvertTo-Json @{ run = $Run; started_utc = $hand; handed_utc = $hand; keepalive_pid = $KeepAlive.Id }), $Utf8)
+  Save-Text $OpenFile (ConvertTo-Json @{ run = $Run; started_utc = $hand; handed_utc = $hand; keepalive_pid = $KeepAlive.Id })
   [IO.File]::WriteAllText((Join-Path $Run 'handed.txt'), "Range handed to the learner at (UTC): $hand`n", $Utf8)
   Log ("ticket handed out at {0}; build took {1} s" -f $hand, [int]((Get-Date) - $t0).TotalSeconds)
   Remove-Item $Tmp -Recurse -Force -ErrorAction SilentlyContinue
