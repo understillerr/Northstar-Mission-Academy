@@ -170,7 +170,7 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   const E = App.emptyProgress(), page = (p, r) => App.renderRoute({ idx, A, progress: p, ui: {}, pc: null, now: 0 }, '#' + r).html;
   const pager = h => (h.match(/<nav class="pager"[\s\S]*?<\/nav>/) || [''])[0], unesc = s => s.replace(/&#39;/g, "'").replace(/&amp;/g, '&');
   const readAll = (p, ls) => ls.reduce((a, l) => App.setRead(a, l.slug, true), p);
-  const handIn = (p, n) => App.handInLatest(App.startAttempt(p, n, null, '2026-12-23T10:00:00.000Z'), n);
+  const handIn = (p, n) => App.handInLatest(App.startAttempt(p, n, null, '2026-12-23T10:00:00.000Z'), n, '2026-12-23T12:00:00.000Z');
   // 1. the track
   const first = idx.lessons.filter(l => l.doc)[0];
   for (const t of C.tracks) {
@@ -206,10 +206,11 @@ ok('pc report rejects junk', App.validPcReport({ schema: 2 }, C.lab.tools) === n
   const outsider = idx.lessons.filter(l => l.doc && C.tracks[0].lessons.indexOf(l.slug) < 0)[0];
   ok('UX a lesson outside the track says so', !outsider || page(App.setSetting(E, 'track', C.tracks[0].id), 'lesson/' + outsider.slug).indexOf('This lesson is not in your') >= 0);
   // 3. Mission status
-  const m1 = idx.byModule['1'], pillOf = p => (App.moduleState(idx, p, m1).pill || [''])[0], done = readAll(E, m1.lessons);
-  ok('UX module pill: open, handed in, complete only with both', pillOf(E) === '' && pillOf(done) === 'Lessons done, Mission open' && pillOf(handIn(E, '1')) === 'Mission handed in' && pillOf(handIn(done, '1')) === 'Complete' &&
+  const m1 = idx.byModule['1'], pillOf = p => (App.moduleState(idx, p, m1).pill || [''])[0], done = readAll(E, m1.lessons), both = 'Lessons read, Mission handed in' + (App.moduleBlock(idx, '1') ? ', test not taken' : '');   // a release of one module has no module test
+  ok('UX module pill: open, handed in, complete only with both', pillOf(E) === '' && pillOf(done) === 'Lessons done, Mission open' && pillOf(handIn(E, '1')) === 'Mission handed in' && pillOf(handIn(done, '1')) === both &&
+    (!App.moduleBlock(idx, '1') || pillOf(App.setTestScore(App.setTestScore(handIn(done, '1'), '1', 86, '2026-12-01T10:00:00.000Z'), '1', 36, '2026-12-02T10:00:00.000Z')) === 'Lessons read, Mission handed in, test last 36% on ' + App.dayOf('2026-12-02T10:00:00.000Z') + ', best 86%') &&
     pillOf(App.startAttempt(done, '1', null, '2026-12-23T10:00:00.000Z')) === 'Lessons done, Mission open');
-  ok('UX roadmap shows the Mission status', page(handIn(done, '1'), 'home').indexOf('>Complete</span>') >= 0 && /handed in 2026-12-23/.test(page(handIn(E, '1'), 'home')) && page(E, 'home').indexOf('>Complete</span>') < 0);
+  ok('UX roadmap shows the Mission status', page(handIn(done, '1'), 'home').indexOf('>' + both + '</span>') >= 0 && !/>[^<]*\bcomplete\b/i.test(page(handIn(done, '1'), 'home')) && /handed in 2026-12-23/.test(page(handIn(E, '1'), 'home')) && page(E, 'home').indexOf('>Lessons read, ') < 0);
   // 2 and 4. module steps and the way on, for every module
   idx.modules.forEach((m, i) => {
     const h = page(E, 'module/' + m.number), steps = (h.match(/<span class="stepno">(\d+)\.<\/span>/g) || []).map(x => Number(/(\d+)\./.exec(x)[1]));
@@ -268,7 +269,7 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
   let p = App.setRead(App.emptyProgress(), s0, true);
   p = App.setNotes(p, s1, 'my note on lesson 2');
   p = App.startAttempt(p, n0, null, '2026-11-15T21:00:00.000Z');
-  p = App.handInLatest(p, n0);
+  p = App.handInLatest(p, n0, '2026-11-15T21:03:00.000Z');
   p = App.startAttempt(p, mSeeded, 4242, '2026-11-15T21:05:00.000Z');
   p.lessons[s0].quiz = { best: 80, last: 60, attempts: 2 };
   p.modules[n0].test = { best: 90, last: 90, attempts: 1 };
@@ -300,6 +301,10 @@ ok('search finds phishing', sr2.total > 0 && sr2.docs.every(d => d.route));
   ok('S3 attempts capped at the latest ' + App.MAX_ATTEMPTS, App.attemptsOf(many, n0).length === App.MAX_ATTEMPTS && App.attemptsOf(many, n0)[0].seed === 5);
   // worst case: every lesson read, scored, full notes in 3-byte characters; every module full of attempts
   const big = App.emptyProgress(), note = '€'.repeat(App.MAX_NOTE);
+  big.answers = {};   // and every question answered, the written ones with the longest text
+  const fillAll = (sc, blocks) => blocks.forEach(b => b.items.forEach((it, i) => { (big.answers[sc] = big.answers[sc] || {})[App.questionsOf(idx, sc).keys[b.id][i]] = it.type === 'self' ? { t: '\u20ac'.repeat(App.MAX_ANSWER), d: true } : { v: it.type === 'choice' ? '3' : 'answer of twenty chars', d: true }; }));
+  for (const l of idx.lessons) fillAll(l.slug, App.lessonBlocks(idx, l.slug));
+  for (const m of idx.modules) if (App.moduleBlock(idx, m.number)) fillAll('module:' + m.number, [App.moduleBlock(idx, m.number)]);
   for (const l of idx.lessons) big.lessons[l.slug] = { read: true, quiz: { best: 100, last: 99, attempts: 100000 }, notes: note };
   for (const m of idx.modules) { big.modules[m.number] = { test: { best: 100, last: 99, attempts: 100000 }, mission: { attempts: [] } };
     for (let i = 0; i < App.MAX_ATTEMPTS; i++) big.modules[m.number].mission.attempts.push({ seed: 2147483647 - i, started: new Date(Date.UTC(2026, 0, 1, 0, i)).toISOString(), status: 'handed-in' }); }
@@ -550,14 +555,17 @@ async function folderTests() {
     ok('S5 ' + slug + ': each Try it Part\'s boxes sit under that Part', underPart);
     ok('S4 ' + slug + ': not scored before submit', /Lesson checks: no score saved yet/.test(h0) && (h0.match(/data-action="quiz-submit"/g) || []).length === blocks.length);
     let pr = App.emptyProgress(), early = false, r = null;
-    blocks.forEach((b, i) => { r = App.submitBlock(idx, pr, ui, b.id, correctResp(b)); if (i < blocks.length - 1 && r.saved !== null) early = true; pr = r.progress; });
-    ok('S4 ' + slug + ': lesson score saved only after every block, 100 when all right', !early && r.saved === 100 && JSON.stringify(pr.lessons[slug].quiz) === '{"best":100,"last":100,"attempts":1}');
-    r = App.submitBlock(idx, pr, ui, blocks[0].id, {}); pr = r.progress;
+    // every block goes through a page load (MF-3); blocks without auto-graded questions come first and are not needed (MF-1595)
+    const load = p => App.readRecord(App.recordText(p), App.partsText(p), idx), graded = blocks.filter(App.isGraded), T1 = '2026-12-31T10:00:00.000Z', T2 = '2027-01-02T10:00:00.000Z';
+    blocks.filter(b => !App.isGraded(b)).concat(graded).forEach((b, i) => { r = App.submitBlock(idx, pr, {}, b.id, correctResp(b), T1); if (i < blocks.length - 1 && r.saved !== null) early = true; pr = load(r.progress); });
+    ok('S4 ' + slug + ': lesson score saved only after every graded block, over several visits, 100 when all right', !early && r.saved === 100 && JSON.stringify(pr.lessons[slug].quiz) === JSON.stringify({ best: 100, last: 100, attempts: 1, first: 100, firstOn: T1, on: T1 }));
+    r = App.submitBlock(idx, pr, ui, graded[0].id, {}, T2); pr = r.progress;
+    r = App.submitBlock(idx, pr, ui, graded[0].id, {}, T2); pr = r.progress;   // twice in one visit: one attempt
     const q2 = pr.lessons[slug].quiz;
-    ok('S4 ' + slug + ': resubmit keeps best, updates last, counts attempts', r.saved < 100 && q2.best === 100 && q2.last === r.saved && q2.attempts === 2);
+    ok('S4 ' + slug + ': resubmit keeps best, updates last, counts attempts', r.saved < 100 && q2.best === 100 && q2.last === r.saved && q2.attempts === 2 && q2.first === 100 && q2.firstOn === T1 && q2.on === T2);
     ok('S4 ' + slug + ': saved score survives cleanProgress', JSON.stringify(App.cleanProgress(JSON.parse(JSON.stringify(pr)), idx)) === JSON.stringify(pr));
     const h1 = App.renderRoute({ idx, A, progress: pr, ui, pc, now: 0 }, '#lesson/' + slug).html;
-    ok('S4 ' + slug + ': page shows the saved score and feedback', /Lesson checks: best 100%, last \d+% \(2 attempts\)/.test(h1) && /Not answered/.test(h1) && /class="fb ok"/.test(h1));
+    ok('S4 ' + slug + ': page shows the saved score and feedback', /Lesson checks: best 100%, last \d+% \(2 attempts\)\. First: 100% on /.test(h1) && /Not answered/.test(h1) && /class="fb ok"/.test(h1));
   }
   for (const m of idx.modules) {
     const mb = App.moduleBlock(idx, m.number);
@@ -566,8 +574,8 @@ async function folderTests() {
     ok('S4 module ' + m.number + ': test card before the Mission card', h0.indexOf('id="module-test"') >= 0 && h0.indexOf('id="module-test"') < h0.indexOf('card handin') && /Submit test/.test(h0) && /Module test: no score saved yet/.test(h0));
     const resp = {}; mb.items.forEach((it, i) => { if (i % 2 === 0) resp[i] = it.type === 'choice' ? String(it.answer) : it.accepted[0]; });
     const want = Math.round(100 * Math.ceil(mb.items.length / 2) / mb.items.length);
-    let r = App.submitBlock(idx, App.emptyProgress(), ui, mb.id, resp);
-    ok('S4 module ' + m.number + ': partial score saved to modules.' + m.number + '.test', r.saved === want && JSON.stringify(r.progress.modules[m.number].test) === JSON.stringify({ best: want, last: want, attempts: 1 }));
+    let r = App.submitBlock(idx, App.emptyProgress(), ui, mb.id, resp, '2026-12-31T10:00:00.000Z');
+    ok('S4 module ' + m.number + ': partial score saved to modules.' + m.number + '.test', r.saved === want && JSON.stringify(r.progress.modules[m.number].test) === JSON.stringify({ best: want, last: want, attempts: 1, first: want, firstOn: '2026-12-31T10:00:00.000Z', on: '2026-12-31T10:00:00.000Z' }));
     const p1 = r.progress;
     r = App.submitBlock(idx, p1, ui, mb.id, correctResp(mb));
     ok('S4 module ' + m.number + ': retake keeps best and survives clean and merge', r.progress.modules[m.number].test.best === 100 && r.progress.modules[m.number].test.attempts === 2 &&
@@ -595,9 +603,9 @@ async function folderTests() {
       (h0.match(/<fieldset class="qitem">/g) || []).length === c.questions.length && /Submit test/.test(h0) && new RegExp('Checkpoint ' + c.number + ': no score saved yet').test(h0));
     const resp = {}; cb.items.forEach((it, i) => { if (i % 2 === 0) resp[i] = it.type === 'choice' ? String(it.answer) : it.accepted[0]; });
     const want = Math.round(100 * Math.ceil(cb.items.length / 2) / cb.items.length);
-    let r = App.submitBlock(idx, App.emptyProgress(), ui, cb.id, resp);
+    let r = App.submitBlock(idx, App.emptyProgress(), ui, cb.id, resp, '2026-12-31T10:00:00.000Z');
     ok('P5-3 checkpoint ' + c.number + ': score saved to progress.checkpoints only', r.saved === want &&
-      JSON.stringify(r.progress.checkpoints) === JSON.stringify({ [c.number]: { best: want, last: want, attempts: 1 } }) &&
+      JSON.stringify(r.progress.checkpoints) === JSON.stringify({ [c.number]: { best: want, last: want, attempts: 1, first: want, firstOn: '2026-12-31T10:00:00.000Z', on: '2026-12-31T10:00:00.000Z' } }) &&
       JSON.stringify(r.progress.modules) === '{}' && JSON.stringify(r.progress.lessons) === '{}');
     const p1 = r.progress;
     r = App.submitBlock(idx, p1, ui, cb.id, correctResp(cb));

@@ -232,6 +232,122 @@ const file = w => w.files['progress.json'];
   await t('FIXED', 'I the page names its own folder; on the web site it offers another folder instead', () => {
     const html = home => App.renderRoute({ idx, A: idx.A, progress: E(), ui: {}, pc: null, home }, '#progress').html, own = { work: 'C:\\a <b>\\My_Work' };
     return html(own).includes('C:\\a &lt;b&gt;\\My_Work') && !/data-pick/.test(html(own)) && /data-pick/.test(html(null)); });
+  // J. checked answers, first scores, dates and hand-in marks (December 31, 2026, MF-3, MF-48, MF-101, MF-103, MF-107).
+  // Kind NEW: the record had none of this before, so there is nothing older to compare with.
+  const T = n => new Date(Date.UTC(2026, 11, 1, 12, n)).toISOString(), LS = 'cia-and-risk';
+  const LB = App.lessonBlocks(idx, LS), MB = App.moduleBlock(idx, '1'), CB = App.checkpointBlock(idx, idx.checkpoints ? idx.checkpoints[0].number : '1');
+  const right = b => { const r = {}; b.items.forEach((it, i) => { r[i] = it.type === 'choice' ? String(it.answer) : it.type === 'fill' ? it.accepted[0] : it.type === 'format' ? it.example : 'MY WORDS ' + b.id + ' ' + i; }); return r; };
+  const wrong = b => { const r = right(b); b.items.forEach((it, i) => { if (it.type === 'choice') r[i] = String((it.answer + 1) % it.options.length); if (it.type === 'fill') r[i] = 'zzz'; }); return r; };
+  const sub = (p, b, r, n, ui) => App.submitBlock(idx, p, ui || {}, b.id, r || right(b), T(n)).progress;
+  const st = (p, b) => App.blockState(idx, p, b), quiz = p => (p.lessons[LS] || {}).quiz;
+  const selfB = LB.find(b => b.items.some(it => it.type === 'self')), si = selfB.items.findIndex(it => it.type === 'self');
+  const rich = () => { let p = App.setRead(E(), LS, true, T(0)); LB.forEach((b, i) => { p = sub(p, b, null, i); }); p = sub(p, MB, wrong(MB), 20); p = sub(p, CB, null, 21);
+    p = App.startAttempt(p, '1', null, T(22)); p = App.handInLatest(p, '1', T(23)); p.cards = { [LS]: { [Object.keys(p.answers[LS])[0]]: { box: 2, due: '2026-12-09', on: T(24) } } }; return reload(p); };
+  await t('NEW', 'J all blocks but one stay after a reload, and the last one, days later, stores the score', () => {
+    let p = E(); LB.slice(0, -1).forEach((b, i) => { p = reload(sub(p, b, null, i)); });
+    if (!LB.slice(0, -1).every(b => st(p, b).done) || st(p, LB[LB.length - 1]).done) return 'an answer is gone'; const early = quiz(p);
+    p = reload(sub(p, LB[LB.length - 1], null, 4000)); return !early && quiz(p).best === 100 && quiz(p).attempts === 1 && LB.every(b => st(p, b).done) || JSON.stringify(quiz(p)); });
+  await t('NEW', 'J every new field survives page load, export, import and the folder save, also twice', async () => {
+    const p = rich(), a = JSON.stringify(p), w = fakeDir('My_Work', {}), c = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((r, b) => (r[b] = v[b], r), {}) : v);
+    const bare = x => { x = JSON.parse(JSON.stringify(x)); delete x.base; return c(x); }, same = bare(p);
+    const x = App.importProgress(App.exportProgress(p), idx), y = await save(w, p), z = await save(fakeDir('My_Work', w.files), E());
+    return reload(p) && JSON.stringify(reload(p)) === a && bare(x.progress) === same && x.whole && bare(y) === same && bare(await save(w, y)) === same && bare(z) === same && bare(reload(imp(E(), p))) === same || 'a field changed'; });
+  await t('NEW', 'J ten retries and an import keep the first score; the last one keeps its date', () => {
+    let p = sub(E(), MB, wrong(MB), 1); for (let i = 2; i < 12; i++) { p = App.reopenBlock(idx, p, MB.id); p = reload(sub(p, MB, null, i)); }
+    const s = reload(imp(p, reload(p))).modules['1'].test; return s.first === 0 && s.firstOn === T(1) && s.best === 100 && s.on === T(11) && s.attempts === 11 || JSON.stringify(s); });
+  await t('NEW', 'J a score from an older copy gets no first score later, also not from a second copy', () => {
+    let old = E(); old.modules['1'] = { test: { best: 70, last: 60, attempts: 3 } }; old = reload(old); const mine = reload(sub(old, MB, null, 5)), other = reload(sub(E(), MB, null, 6));
+    return mine.modules['1'].test.first === undefined && reload(imp(old, other)).modules['1'].test.first === undefined || 'a first score was made up'; });
+  await t('NEW', 'J two browsers answered different blocks: a folder save brings both together', async () => {
+    const w = fakeDir('My_Work', {}); await save(w, sub(E(), LB[0], null, 1)); const p = await save(w, sub(E(), LB[1], null, 2)); return st(p, LB[0]).done && st(p, LB[1]).done || 'one is gone'; });
+  await t('NEW', 'J two different written answers: both texts can be found, on the page too', async () => {
+    const a = right(selfB), b = right(selfB); a[si] = 'TEXT ONE'; b[si] = 'TEXT TWO'; const w = fakeDir('My_Work', {}); await save(w, sub(E(), selfB, a, 1)); const p = await save(w, sub(E(), selfB, b, 2));
+    const html = App.renderRoute({ idx, A: idx.A, progress: p, ui: {}, pc: null }, '#progress').html; return has(p, 'TEXT ONE') && has(p, 'TEXT TWO') && has(html, 'TEXT ONE') && st(p, selfB).done || 'one is gone'; });
+  await t('NEW', 'J Try again empties the graded answers, keeps the written one, and stays reopened after two saves', async () => {
+    const w = fakeDir('My_Work', {}); let p = await save(w, sub(E(), selfB, null, 1)); p = await save(w, App.reopenBlock(idx, p, selfB.id)); p = await save(w, p); const s = st(p, selfB);
+    return !s.done && /MY WORDS/.test(s.resp[si]) && selfB.items.every((it, i) => it.type === 'self' || s.resp[i] === undefined) || JSON.stringify(s.resp); });
+  await t('NEW', 'J a written answer that was emptied does not come back', async () => {
+    const w = fakeDir('My_Work', {}); let p = await save(w, App.setDraft(idx, E(), selfB.id, si, 'WRONG')); p = await save(w, App.setDraft(idx, p, selfB.id, si, '')); p = await save(w, p); return !has(p, 'WRONG') && !has(file(w), 'WRONG') || 'came back'; });
+  await t('NEW', 'J a changed question takes no old answer; the written one is still shown and can be removed', () => {
+    const p = reload(sub(E(), selfB, null, 1)), k = Object.keys(p.answers[LS]).find(x => p.answers[LS][x].t); const q = JSON.parse(JSON.stringify(p)); q.answers[LS] = { '1.2.3': q.answers[LS][k] }; const r = reload(q);
+    return !st(r, selfB).done && st(r, selfB).resp[si] === undefined && App.lostAnswers(idx, r, LS).length === 1 && has(App.renderRoute({ idx, A: idx.A, progress: r, ui: {}, pc: null }, '#lesson/' + LS).html, 'MY WORDS') && !has(App.dropAnswer(r, LS, '1.2.3'), 'MY WORDS') || 'lost'; });
+  await t('NEW', 'J a hand-in that was undone stays undone after two saves and an import, and can be handed in again', async () => {
+    const w = fakeDir('My_Work', {}), s = p => App.missionStatus(p, '1').state; let p = await save(w, App.handInLatest(App.startAttempt(E(), '1', null, T(1)), '1', T(2))); const before = p;
+    p = await save(w, App.undoHandIn(p, '1', T(3))); p = await save(w, p); if (s(p) !== 'in progress') return 'came back at a save'; if (s(reload(imp(p, before))) !== 'in progress') return 'came back with an import';
+    p = await save(w, App.handInLatest(p, '1', T(4))); return s(p) === 'handed in' && s(reload(imp(p, before))) === 'handed in' && App.attemptsOf(p, '1').length === 1; });
+  await t('NEW', 'J filled hand-in boxes never read not started', () => App.missionStatus(App.setHandin(E(), '1', 0, 'x'), '1').state === 'draft written, not handed in');
+  await t('NEW', 'J a Release 12 or 13 file loads without loss, and its scores show no date', () => {
+    const old = { version: 4, lessons: { [s0]: { read: true, quiz: { best: 80, last: 60, attempts: 2 }, notes: 'NOTE' }, [s1]: { tables: { 0: { h: ['K'], r: [['CELL']] } } } },
+      modules: { 1: { test: { best: 90, last: 90, attempts: 1 }, mission: { attempts: [{ seed: null, started: T(1), status: 'handed-in' }] }, handin: { 0: 'BOX' } } }, checkpoints: { 1: { best: 50, last: 50, attempts: 1 } }, portfolio: { about: 'ABOUT' } };
+    const r = App.importProgress(JSON.stringify(old), idx); if (!r.whole) return 'something was dropped'; const flat = o => JSON.stringify(o).split('').sort().join('');
+    return flat(r.progress) === flat(old) && !/undefined|Invalid|NaN/.test(App.renderRoute({ idx, A: idx.A, progress: r.progress, ui: {}, pc: null }, '#lesson/' + s0).html + App.scoreLine(r.progress.modules['1'].test, 'test', T(9))); });
+  // what a copy without the newer parts stores: the same record, without them
+  const older = p => { const x = JSON.parse(App.recordText(p)); delete x.parts; delete x.answers; delete x.cards;
+    Object.values(x.lessons).forEach(l => { delete l.readOn; if (l.quiz) ['first', 'firstOn', 'on'].forEach(k => delete l.quiz[k]); }); Object.keys(x.lessons).forEach(k => { if (!Object.keys(x.lessons[k]).length) delete x.lessons[k]; });
+    Object.values(x.checkpoints || {}).forEach(c => ['first', 'firstOn', 'on'].forEach(k => delete c[k]));
+    Object.values(x.modules).forEach(m => { if (m.test) ['first', 'firstOn', 'on'].forEach(k => delete m.test[k]); if (m.mission) m.mission.attempts.forEach(a => { delete a.handed; delete a.undone; }); }); return x; };
+  await t('NEW', 'J an older copy used in the same browser: the answers, dates and first scores come back, its own note stays', () => {
+    const p = rich(), x = older(p); x.lessons[s1] = { notes: 'WRITTEN IN THE OLD COPY' }; const r = App.readRecord(JSON.stringify(x), App.partsText(p), idx); if (!has(r, 'WRITTEN IN THE OLD COPY')) return 'note gone';
+    r.lessons = Object.assign({}, r.lessons); delete r.lessons[s1]; const c = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.keys(v).sort().reduce((a, b) => (a[b] = v[b], a), {}) : v); return c(r) === c(p) || 'differs'; });
+  await t('NEW', 'J an older copy cleared the progress: nothing comes back', () => !has(App.readRecord(JSON.stringify(E()), App.partsText(rich()), idx), 'MY WORDS'));
+  await t('NEW', 'J an older copy wrote the folder file: the next save puts the answers back', async () => {
+    const w = fakeDir('My_Work', {}); let p = await save(w, rich()); const x = older(p); delete x.base; w.files['progress.json'] = JSON.stringify(x); p = await save(w, p);
+    return LB.every(b => st(p, b).done) && has(file(w), 'MY WORDS') && p.modules['1'].test.firstOn === T(20) || 'gone'; });
+  await t('NEW', 'J junk in the new fields is dropped and nothing breaks', () => {
+    const p = JSON.parse('{"version":4,"lessons":{"' + LS + '":{"read":true,"readOn":5,"quiz":{"best":5,"last":5,"attempts":1,"first":99,"firstOn":"x","on":{}}}},"modules":{},"answers":{"__proto__":{"1.2.3":{"t":"x"}},"constructor":{"1.2.3":{"t":"x"}},"module:constructor":{"1.2.3":{"t":"x"}},"' + LS + '":{"__proto__":{"t":"x"},"1.2.3":{"t":5},"4.5.6":[]}},"cards":{"x":1}}');
+    const c = App.cleanProgress(p, idx); return !c.answers && !c.cards && c.lessons[LS].quiz.first === undefined && c.lessons[LS].readOn === undefined && ({}).t === undefined || JSON.stringify(c); });
+
+  // K. what the second reader broke (December 31, 2026)
+  const half = (b, f) => { const g = right(b), w = wrong(b), r = {}; b.items.forEach((it, i) => { r[i] = f(i) ? g[i] : w[i]; }); return r; };
+  const mg = (a, b) => App.mergeCopies(a, b, null, false, idx).progress;
+  const oldWrites = (p, change) => { const x = older(p); change(x); delete x.base; return reload(App.readRecord(JSON.stringify(x), App.partsText(p), idx)); };   // an older copy stored the browser record
+  await t('NEW', 'K a retry that was begun is not covered by the old submitted answers: older copy in between, folder save', async () => {
+    const w = fakeDir('My_Work', {}); let p = await save(w, sub(E(), MB, wrong(MB), 1)); p = App.reopenBlock(idx, p, MB.id); for (let i = 0; i < 5; i++) p = App.setDraft(idx, p, MB.id, i, right(MB)[i]);
+    p = await save(w, oldWrites(p, x => { x.lessons[s1] = { read: true }; })); const s = st(p, MB); return !s.done && Object.keys(s.resp).length === 5 && s.resp[0] === right(MB)[0] && App.isRead(p, s1) || JSON.stringify(s.resp); });
+  await t('NEW', 'K the same with an import of a backup made before the retry: no old answer fills the rest', () => {
+    const before = sub(E(), MB, wrong(MB), 1); let p = App.reopenBlock(idx, before, MB.id); p = App.setDraft(idx, p, MB.id, 0, right(MB)[0]); const s = st(mg(p, before), MB); return !s.done && Object.keys(s.resp).length === 1 || JSON.stringify(s.resp); });
+  await t('NEW', 'K two retries of one test: the page shows one of them, never a mix', async () => {
+    const w = fakeDir('My_Work', {}), n = MB.items.length; let p = await save(w, sub(E(), MB, wrong(MB), 1)), q = await save(w, E());
+    p = sub(App.reopenBlock(idx, p, MB.id), MB, half(MB, i => i < n / 2), 2); q = sub(App.reopenBlock(idx, q, MB.id), MB, half(MB, i => i >= n / 2), 3); await save(w, p); q = await save(w, q);
+    return st(q, MB).score.correct === MB.items.filter((it, i) => i >= n / 2).length || st(q, MB).score.correct; });
+  await t('NEW', 'K a longer draft from another copy does not reopen a submitted block; both words are there', () => {
+    const r = right(selfB); r[si] = 'abc'; const m = mg(sub(E(), selfB, r, 1), App.setDraft(idx, E(), selfB.id, si, 'abc and more')); return st(m, selfB).done && st(m, selfB).resp[si] === 'abc and more' || JSON.stringify(st(m, selfB)); });
+  await t('NEW', 'K the blocks of a lesson submitted in two browsers: the save that joins them stores the score', async () => {
+    const w = fakeDir('My_Work', {}); await save(w, sub(E(), LB[0], null, 1)); let q = E(); LB.slice(1).forEach(b => { q = sub(q, b, null, 2); }); if (quiz(q)) return 'setup'; q = await save(w, q);
+    return !!quiz(q) && quiz(q).best === 100 && quiz(q).attempts === 1 && has(file(w), '"quiz"') || 'no score'; });
+  await t('NEW', 'K the older copy cleared the progress and was used again: the old answers stay away', () => {
+    const p = App.setRead(rich(), s1, true), x = E(); x.lessons[idx.lessons[5].slug] = { read: true }; const r = App.readRecord(JSON.stringify(x), App.partsText(p), idx); return !has(r, 'MY WORDS') && !r.answers && App.isRead(r, idx.lessons[5].slug); });
+  await t('NEW', 'K undo and hand in again with a clock that runs behind: the last press counts, also after a save', async () => {
+    const w = fakeDir('My_Work', {}), s = p => App.missionStatus(p, '1').state; let p = await save(w, App.handInLatest(E(), '1', T(900))); p = await save(w, App.undoHandIn(p, '1', T(10))); if (s(p) !== 'in progress') return 'undo 1';
+    p = await save(w, App.handInLatest(p, '1', T(11))); if (s(p) !== 'handed in') return 'again'; p = await save(w, App.undoHandIn(p, '1', T(12))); p = await save(w, p); return s(p) === 'in progress' || 'undo 2'; });
+  await t('NEW', 'K handed in again in an older copy in the same browser after an undo: it stays handed in', async () => {
+    const w = fakeDir('My_Work', {}); let p = await save(w, App.undoHandIn(App.handInLatest(E(), '1', T(1)), '1', T(2))); p = oldWrites(p, x => { x.modules['1'].mission.attempts[0].status = 'handed-in'; }); p = await save(w, p); p = await save(w, p);
+    return App.missionStatus(p, '1').state === 'handed in' || 'undone'; });
+  await t('NEW', 'K the first score stays when an older copy saved the folder file before the next try', async () => {
+    const w = fakeDir('My_Work', {}); let p = await save(w, App.setTestScore(E(), '1', 50, T(1))); const x = older(p); delete x.base; w.files['progress.json'] = JSON.stringify(x);
+    p = await save(w, App.setTestScore(p, '1', 80, T(2))); const s = p.modules['1'].test; return s.first === 50 && s.firstOn === T(1) && s.last === 80 || JSON.stringify(s); });
+  await t('NEW', 'K a note emptied here stays empty after an older copy wrote the browser record; what that copy dropped is not deleted', async () => {
+    const w = fakeDir('My_Work', {}); let p = await save(w, App.setNotes(App.setNotes(sub(E(), LB[0], null, 1), s0, 'WRONG NOTE'), s1, 'GOOD NOTE')); p = App.setNotes(p, s0, '');
+    p = oldWrites(p, x => { delete x.lessons[s1]; x.lessons.careers = Object.assign({}, x.lessons.careers, { read: true }); }); p = await save(w, p); return !has(p, 'WRONG NOTE') && !has(file(w), 'WRONG NOTE') && has(file(w), 'GOOD NOTE') || 'wrong'; });
+  await t('NEW', 'K the undo button is there whenever the state is handed in; the first score shows when it differs', () => {
+    let p = mg(App.handInLatest(E(), '1', T(1)), App.handInLatest(E(), '1', T(2))); p = App.undoHandIn(p, '1', T(3)); if (App.missionStatus(p, '1').state !== 'handed in') return 'setup';
+    if (!/mission-undo/.test(App.renderRoute({ idx, A: idx.A, progress: p, ui: {}, pc: null }, '#mission/1').html)) return 'no button'; if (App.missionStatus(App.undoHandIn(p, '1', T(4)), '1').state !== 'in progress') return 'second undo';
+    return /First: 0%/.test(App.scoreLine({ best: 100, last: 100, attempts: 1, first: 0, firstOn: T(1), on: T(1) }, 'x')); });
+
+  // L. what the second reader broke in the repairs
+  await t('NEW', 'L marked read and unread in an older copy: the answers are not taken for cleared', () => {
+    const p = App.setDraft(idx, E(), selfB.id, si, 'MY TEXT'), q = App.setSetting(App.setRead(App.setRead(p, s0, true, T(1)), s1, true, T(1)), 'theme', 'light'), x = E(); x.lessons[idx.lessons[5].slug] = { read: true };
+    return has(oldWrites(p, () => {}), 'MY TEXT') && has(App.readRecord(JSON.stringify(x), App.partsText(q), idx), 'MY TEXT') || 'gone'; });
+  await t('NEW', 'L the older copy cleared the progress and the same lesson was read again: the old answers stay away', () => {
+    const p = rich(), x = E(); x.lessons[LS] = { read: true }; return !has(App.readRecord(JSON.stringify(x), App.partsText(p), idx), 'MY WORDS') || 'came back'; });
+  await t('NEW', 'L a sentence typed here does not reopen the block the other browser submitted; both are there', async () => {
+    const w = fakeDir('My_Work', {}), gi = selfB.items.findIndex(it => it.type === 'choice'), r = right(selfB); r[si] = ''; let a = await save(w, App.setDraft(idx, E(), selfB.id, gi, '0')), b = await save(w, E());
+    b = await save(w, sub(b, selfB, r, 1)); a = await save(w, App.setDraft(idx, a, selfB.id, si, 'text by A')); b = await save(w, b);
+    return st(a, selfB).done && st(b, selfB).done && st(b, selfB).resp[si] === 'text by A' && st(b, selfB).resp[gi] === r[gi] || JSON.stringify([st(a, selfB), st(b, selfB)]); });
+  await t('NEW', 'L one click in a fresh browser does not replace a submitted test', async () => {
+    const w = fakeDir('My_Work', {}); await save(w, sub(E(), MB, null, 1)); const q = await save(w, App.setDraft(idx, E(), MB.id, 0, '0')); return st(q, MB).done && st(q, MB).score.correct === MB.items.length || 'replaced'; });
+  await t('NEW', 'L no wrong first score from a copy with an older history', () => {
+    const old = E(); old.modules['1'] = { test: { best: 80, last: 80, attempts: 2 } }; let p = E(); [50, 60, 90].forEach((v, i) => { p = App.setTestScore(p, '1', v, T(i)); }); return mg(p, reload(old)).modules['1'].test.first === undefined || 'made up'; });
 
   let bad = 0;
   for (const [k, n, ok, r] of res) { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + '[' + k + '] ' + n + (ok ? '' : ' -> ' + r)); }

@@ -17,7 +17,7 @@ Start here is the first module. The app shows it as Start here, but its files st
 Numbering: Module 18 holds Lessons 18.1, 18.2 and so on, and ends with the Module 18 Mission.
 
 THE APP
-Roadmap: the home page. Every part folds, with its goal, hours and progress; the part you are in is open. A module counts as Complete once its lessons are read and its Mission is handed in.
+Roadmap: the home page. Every part folds, with its goal, hours and progress; the part you are in is open. Each module says what you have done: lessons read, Mission handed in, and your test score or that the test is not taken yet. Your answers to the check questions stay after you close the page, so you can do a lesson over several days.
 Role tracks: shorter routes through the same lessons, one for each kind of entry-level job. Follow a track and Continue, the next buttons and your lesson count stay on it.
 Menu: Learn (Roadmap, Role tracks, Security+ map), Practice (Flashcards, PC & lab setup), My work (Portfolio, Progress & backup) and Reference (Library, Glossary).
 Display (top right): dark, light or sepia theme and four text sizes, kept with your progress. On a phone the page links sit behind the Menu button.

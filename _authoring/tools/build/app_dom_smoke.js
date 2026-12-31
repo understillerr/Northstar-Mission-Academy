@@ -54,6 +54,13 @@ vc.on('error', e => errs.push('console.error: ' + e));
   await go('#lab');
   R.push(['lab view with PC report', /Windows launcher report/.test(txt()) && d.querySelectorAll('.lab-tool').length === 67]);  // 67 cards: Phase D (December 18, 2026) added seaweedfs; Phase C3 (December 18, 2026) added hayabusa and chainsaw; Phase C2 added kusto and splunk (62 to 64)
   await go('#mission/1'); R.push(['mission view', /hand-in|Hand-in/i.test(txt())]);
+  { const hb = d.querySelector('textarea[data-handin="1|0"]'), was = d.querySelector('.handin-state').textContent; hb.value = 'x'; hb.dispatchEvent(new w.Event('input', { bubbles: true }));
+    const now = [...d.querySelectorAll('.handin-state, .attempts > h2')].map(x => x.textContent); hb.value = ''; hb.dispatchEvent(new w.Event('input', { bubbles: true }));
+    R.push(['MF-101 the Mission stops reading "not started" while its first box is filled in', /not started/.test(was) && now.length === 3 && now.every(x => /draft written, not handed in/.test(x)) && /not started/.test(d.querySelector('.handin-state').textContent)]); }
+  const asks0 = []; w.confirm = q => { asks0.push(q); return false; };
+  d.querySelector('[data-action="mission-handin"]').click();
+  R.push(['MF-101 empty boxes: the hand-in asks first, and No records nothing', /hand-in box(es)? (is|are) empty/.test(asks0[0]) && !(JSON.parse(w.localStorage.getItem('northstar-progress-v4')).modules['1'] || {}).mission]);
+  w.confirm = () => true;
   d.querySelector('[data-action="mission-start"]').click(); d.querySelector('[data-action="mission-handin"]').click();
   const st2 = JSON.parse(w.localStorage.getItem('northstar-progress-v4'));
   R.push(['mission attempt started and handed in', st2.modules['1'].mission.attempts.length === 1 && st2.modules['1'].mission.attempts[0].status === 'handed-in']);
@@ -92,7 +99,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   R.push(['S4 Check button grades in place and shows explanations', formOf(QB[0].id).querySelectorAll('.fb.ok').length === QB[0].items.length && formOf(QB[0].id).querySelectorAll('.explain').length === QB[0].items.length]);
   R.push(['S4 typed answer in another block survives the re-render', !typed || formOf(QB[1].id).querySelector('input[type=text]').value === typed.value]);
   R.push(['MF-261 every page names the copy of the course in its footer', /This copy: \S/.test(d.querySelector('footer').textContent) && d.querySelectorAll('footer .which-copy').length === 1]);
-  R.push(['S4 no lesson score until every block is submitted', !(JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons['cia-and-risk'] || {}).quiz && /Submit the other 7 check blocks/.test(d.getElementById('status').textContent)]);
+  R.push(['S4 no lesson score until every block is submitted', !(JSON.parse(w.localStorage.getItem('northstar-progress-v4')).lessons['cia-and-risk'] || {}).quiz && new RegExp('Submit the other ' + (QB.filter(NA.isGraded).length - 1) + ' check blocks with auto-graded questions, today or later').test(d.getElementById('status').textContent)]);
   formOf(QB[1].id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   R.push(['S4 Enter (form submit) grades without leaving the page', /Try again/.test(formOf(QB[1].id).textContent) && w.location.hash === '#lesson/cia-and-risk']);
   for (const b of QB.slice(2)) { answer(formOf(b.id), b, true); formOf(b.id).querySelector('[data-action="quiz-submit"]').click(); }
@@ -103,6 +110,21 @@ vc.on('error', e => errs.push('console.error: ' + e));
   R.push(['S4 Try again reopens the block', !!formOf(QB[0].id).querySelector('[data-action="quiz-submit"]')]);
   await go('#module/1');
   const MB = NA.moduleBlock(CI, '1');
+  // December 31, 2026 (MF-102, MF-103, MF-3): Enter with blanks submits nothing, the button asks, answers stay after a reload
+  const recT = () => JSON.parse(w.localStorage.getItem('northstar-progress-v4')), confirm0 = w.confirm, asked = [];
+  const q6 = formOf(MB.id).querySelectorAll('[data-i="5"]')[0]; if (q6.type === 'radio') q6.click(); else { q6.value = 'x'; q6.dispatchEvent(new w.Event('input', { bubbles: true })); }
+  formOf(MB.id).dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  R.push(['MF-102 Enter in question 6 of module test 1 stores no score and moves to the first blank', !(recT().modules['1'] || {}).test && !formOf(MB.id).querySelector('.explain') && d.activeElement && d.activeElement.getAttribute('data-i') === '0' && /not answered yet, so nothing was submitted/.test(d.getElementById('status').textContent)]);
+  w.confirm = x => { asked.push(x); return false; }; formOf(MB.id).querySelector('[data-action="quiz-submit"]').click();
+  R.push(['MF-103 the button counts the blanks and No submits nothing', asked.length === 1 && new RegExp('^' + (MB.items.filter(it => it.type !== 'self').length - 1) + ' questions are not answered').test(asked[0]) && !(recT().modules['1'] || {}).test]);
+  w.confirm = confirm0;
+  { const raw = w.localStorage.getItem('northstar-progress-v4');
+    const w2 = (await JSDOM.fromFile(root + '/Start_Here.html', { runScripts: 'dangerously', resources: 'usable', virtualConsole: vc, url: 'file://' + root + '/Start_Here.html#lesson/cia-and-risk',
+      beforeParse(x) { const m = new Map([['northstar-progress-v4', raw]]); Object.defineProperty(x, 'localStorage', { value: { getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => m.delete(k), key: i => [...m.keys()][i] || null, get length() { return m.size; } } }); x.scrollTo = () => {}; x.HTMLElement.prototype.scrollIntoView = () => {}; } })).window;
+    await new Promise(r => w2.addEventListener('load', r)); const f2 = id => [...w2.document.querySelectorAll('form[data-quiz]')].find(x => x.getAttribute('data-quiz') === id);
+    R.push(['MF-3 the page opened again: seven blocks still checked with their feedback, the reopened one open, the self-check texts there', QB.slice(1).every(b => f2(b.id).querySelectorAll('.explain').length === b.items.length) && !f2(QB[0].id).querySelector('.explain') && [...w2.document.querySelectorAll('#content form textarea')].every(x => x.value === 'my notes')]);
+    w2.location.hash = '#module/1'; await new Promise(r => setTimeout(r, 30)); const g6 = f2(MB.id).querySelectorAll('[data-i="5"]');
+    R.push(['MF-3 the page opened again: a test answer that was not submitted is still filled in', [...g6].some(x => x.type === 'radio' ? x.checked : x.value === 'x') && !f2(MB.id).querySelector('.explain')]); w2.close(); }
   answer(formOf(MB.id), MB, false);
   formOf(MB.id).querySelector('[data-action="quiz-submit"]').click();
   const mt = JSON.parse(w.localStorage.getItem('northstar-progress-v4')).modules['1'].test;

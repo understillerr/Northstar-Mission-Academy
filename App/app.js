@@ -7,7 +7,10 @@
   'use strict';
 
   const PROGRESS_KEY = 'northstar-progress-v4';
-  const MAX_PROGRESS_BYTES = 8000000; // export / import / course-folder file cap (2000000 until November 17, 2026; raised for fill-in tables and hand-ins)
+  const MAX_PROGRESS_BYTES = 10000000; // export / import / course-folder file cap (raised to 8000000 for tables and hand-ins, and on December 31, 2026 for answers)
+  const PARTS_KEY = 'northstar-progress-v4-parts'; // copy of the parts that Release 13 and older do not know, see readRecord
+  const MAX_ANSWER = 2000;            // characters of a written answer (a self-check box)
+  const MAX_SHORT = 300;              // characters of any other typed answer
   const MAX_NOTE = 3000;              // characters per lesson note (worst case for 191 lessons stays under the cap)
   const MAX_TABLE_TEXT = 6000;        // characters of filled-in table cells per lesson or Mission page (all its tables)
   const MAX_TABLE_ROWS = 60;          // rows per filled-in table
@@ -138,6 +141,7 @@
   }
 
   // ------------------------------------------------------------------ progress (S3 shape)
+  // The whole plan of the record, with every field and its merge rule: _authoring/PROGRESS_RECORD.md.
   // {version:4, lessons:{slug:{read, quiz:{best,last,attempts}, notes}}, modules:{n:{test:{best,last,attempts},
   //  mission:{attempts:[{seed, started, status}]}}}}. Keyed by lesson slug and module number.
   // Phase 5 step 3: checkpoints:{"<checkpoint number>":{best,last,attempts}} only when a checkpoint has a score
@@ -147,14 +151,23 @@
   function isObj(v) { return !!v && typeof v === 'object' && !Array.isArray(v); }
   function intIn(v, lo, hi) { return typeof v === 'number' && Math.floor(v) === v && v >= lo && v <= hi; }
   const ISO_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/;
+  function isIso(v) { return typeof v === 'string' && ISO_RE.test(v) && !isNaN(Date.parse(v)); }
+  function dayOf(iso) { const d = new Date(iso), two = function (n) { return ('0' + n).slice(-2); }; return d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate()); } // the learner's own day
+  // A score is { best, last, attempts } and since December 31, 2026 also first with firstOn, and on (the time of last).
+  // first is there only when the app saw the first attempt; a score from an older copy has none and gets none later.
   function cleanScore(v) {
     if (!isObj(v) || !intIn(v.best, 0, 100) || !intIn(v.last, 0, 100) || !intIn(v.attempts, 1, 100000) || v.last > v.best) return null;
-    return { best: v.best, last: v.last, attempts: v.attempts };
+    const out = { best: v.best, last: v.last, attempts: v.attempts };
+    if (intIn(v.first, 0, v.best) && isIso(v.firstOn)) { out.first = v.first; out.firstOn = v.firstOn; }
+    if (isIso(v.on)) out.on = v.on;
+    return out;
   }
   function cleanAttempt(v) {
-    if (!isObj(v) || !(v.seed === null || intIn(v.seed, 0, 2147483647)) || typeof v.started !== 'string' || !ISO_RE.test(v.started) ||
-      isNaN(Date.parse(v.started)) || ATTEMPT_STATUS.indexOf(v.status) < 0) return null;
-    return { seed: v.seed, started: v.started, status: v.status };
+    if (!isObj(v) || !(v.seed === null || intIn(v.seed, 0, 2147483647)) || !isIso(v.started) || ATTEMPT_STATUS.indexOf(v.status) < 0) return null;
+    const out = { seed: v.seed, started: v.started, status: v.status };
+    if (isIso(v.handed)) out.handed = v.handed; // when it was marked handed in, and when that was undone
+    if (isIso(v.undone)) out.undone = v.undone;
+    return out;
   }
   function sortAttempts(list) {
     return list.sort(function (x, y) { return x.started < y.started ? -1 : x.started > y.started ? 1 : String(x.seed) < String(y.seed) ? -1 : String(x.seed) > String(y.seed) ? 1 : 0; }).slice(-MAX_ATTEMPTS);
@@ -162,7 +175,7 @@
   function cleanLesson(v) {
     if (!isObj(v)) return null;
     const out = {};
-    if (v.read === true) out.read = true;
+    if (v.read === true) { out.read = true; if (isIso(v.readOn)) out.readOn = v.readOn; }
     const q = cleanScore(v.quiz); if (q) out.quiz = q;
     if (typeof v.notes === 'string' && v.notes.trim() && v.notes.length <= MAX_NOTE) out.notes = v.notes;
     const tb = cleanTables(v.tables); if (tb) out.tables = tb;
@@ -181,6 +194,38 @@
     const wu = cleanWriteup(v.writeup); if (wu) out.writeup = wu;
     return Object.keys(out).length ? out : null;
   }
+  // Answers to the check questions (December 31, 2026): progress.answers = { <scope>: { <question>: entry } }.
+  // scope: a lesson's slug, module:<number> for its test, checkpoint:<number>. question: the hash of the question's type,
+  // text and options (questionsOf), so an answer never lands under a changed question, and moving a question moves nothing.
+  // entry: { t: text } for a written answer (self-check), { v: value } for the others (a choice: the option's place in
+  // the source). d: true once its block was submitted. A block is submitted when every question in it has d.
+  const QUESTION_RE = /^[0-9a-z]+\.[0-9a-z]+\.[0-9a-z]+(~[0-9]+)?$/;
+  function cleanAnswer(v) {
+    if (!isObj(v)) return null;
+    const written = typeof v.t === 'string', x = written ? v.t : v.v, done = v.d === true;
+    if (typeof x !== 'string' || x.length > (written ? MAX_ANSWER : MAX_SHORT) || (!x.trim() && !done)) return null;
+    const out = written ? { t: x } : { v: x };
+    if (done) out.d = true;
+    return out;
+  }
+  function cleanScoped(v, known, test, clean) { // { <scope>: { <key>: entry } }
+    if (!isObj(v)) return null;
+    const out = {};
+    Object.keys(v).forEach(function (sc) {
+      if (!known(sc) || !isObj(v[sc])) return;
+      const e = {};
+      Object.keys(v[sc]).forEach(function (k) { const x = test.test(k) ? clean(v[sc][k]) : null; if (x) e[k] = x; });
+      if (Object.keys(e).length) out[sc] = e;
+    });
+    return Object.keys(out).length ? out : null;
+  }
+  function knownScope(idx, sc) {
+    const p = String(sc).split(':');
+    return p.length === 1 ? own(idx.bySlug, sc) : p.length === 2 && own(p[0] === 'module' ? idx.byModule : p[0] === 'checkpoint' ? idx.byCheckpoint || {} : {}, p[1]);
+  }
+  // Reserved for flashcard results (MF-94; no page writes them yet): progress.cards = { <lesson slug>: { <hash of the term>:
+  // { box: 0 to 9, due: day, on: time of the last answer } } }. They are kept, joined and exported like the rest.
+  function cleanCard(v) { return isObj(v) && intIn(v.box, 0, 9) && typeof v.due === 'string' && DATE_RE.test(v.due) && isIso(v.on) ? { box: v.box, due: v.due, on: v.on } : null; }
   // Display settings (December 18, 2026, expert review Phase A): theme and text size are kept with progress, so they are
   // in the export file and the course-folder save and come back with an import. Only values that differ from the default
   // (dark theme, normal text) are stored: {settings:{theme:'light'|'sepia', text:'small'|'large'|'larger'}}.
@@ -235,6 +280,8 @@
       if (Object.keys(cs).length) out.capstones = cs;
     }
     const pf = cleanPortfolio(raw.portfolio); if (pf) out.portfolio = pf;
+    const an = cleanScoped(raw.answers, function (sc) { return knownScope(idx, sc); }, QUESTION_RE, cleanAnswer); if (an) out.answers = an;
+    const cd = cleanScoped(raw.cards, function (sc) { return own(idx.bySlug, sc); }, QUESTION_RE, cleanCard); if (cd) out.cards = cd;
     const kt = cleanKept(raw.kept); if (kt) out.kept = kt;
     const st = cleanSettings(raw.settings);
     if (st && st.track && st.track !== 'all' && !own(idx.tracks || {}, st.track)) delete st.track; // a track this course does not have
@@ -246,15 +293,32 @@
   }
   function mergeScore(a, b) {
     if (!a || !b) return (a || b) ? Object.assign({}, a || b) : null;
-    const pick = b.attempts > a.attempts ? b : a;
-    return { best: Math.max(a.best, b.best), last: pick.last, attempts: Math.max(a.attempts, b.attempts) };
+    const pick = a.on && b.on && a.on !== b.on ? (b.on > a.on ? b : a) : b.attempts > a.attempts ? b : a;
+    const out = { best: Math.max(a.best, b.best), last: pick.last, attempts: Math.max(a.attempts, b.attempts) };
+    if (a.firstOn && b.firstOn) { // the earlier one; a side without a first score may have had an earlier one, so then there is none
+      const f = a.firstOn < b.firstOn || (a.firstOn === b.firstOn && a.first <= b.first) ? a : b;
+      out.first = f.first; out.firstOn = f.firstOn;
+    } else if (a.firstOn || b.firstOn) {
+      // An older copy of the app drops the first score but keeps the rest. Only a score that is surely this one counts as it:
+      // the same first and only attempt, or the same score. Otherwise there is no first score rather than a wrong one.
+      const f = a.firstOn ? a : b, s = f === a ? b : a;
+      if ((s.attempts === 1 && s.best === f.first) || (s.attempts === f.attempts && s.best === f.best && s.last === f.last)) { out.first = f.first; out.firstOn = f.firstOn; }
+    }
+    if (pick.on || (a.last === b.last && (a.on || b.on))) out.on = pick.on || a.on || b.on;
+    return out;
   }
+  function lastMark(x) { return [x.handed || '', x.undone || ''].sort()[1]; } // when this attempt was last marked or unmarked
+  function nextMark(x, now) { const l = lastMark(x); return l && l >= now ? new Date(Date.parse(l) + 1).toISOString() : now; } // always later than the marks before it, also when the clock was set back
   function mergeAttempts(a, b) {
     const seen = {}, list = [];
     [a, b].forEach(function (m) {
       ((m && m.mission && m.mission.attempts) || []).forEach(function (x) {
         const k = x.started + '|' + x.seed;
-        if (!seen[k]) { seen[k] = Object.assign({}, x); list.push(seen[k]); } else if (x.status === 'handed-in') seen[k].status = 'handed-in';
+        const y = seen[k];
+        if (!y) { seen[k] = Object.assign({}, x); list.push(seen[k]); return; }
+        // The later mark counts, so an undo lasts. Marks without a time come from older copies: there handed in wins.
+        if (lastMark(x) > lastMark(y)) { delete y.handed; delete y.undone; Object.assign(y, x); }
+        else if (lastMark(x) === lastMark(y) && x.status === 'handed-in') y.status = 'handed-in';
       });
     });
     return list.length ? { attempts: sortAttempts(list) } : null;
@@ -306,12 +370,12 @@
   function withoutBase(p) { const out = Object.assign({}, p); delete out.base; return out; }
   function readWhole(raw, clean) { // did cleaning keep everything? base and saves are about the record, not in it
     const r = Object.assign({}, raw), c = Object.assign({}, clean);
-    delete r.base; delete r.saves; delete c.base;
+    delete r.base; delete r.saves; delete r.parts; delete c.base;
     return canon(r) === canon(c);
   }
   function inOrder(o, keys) { const out = {}; keys.concat(Object.keys(o).sort()).forEach(function (k) { if (own(o, k)) out[k] = o[k]; }); return out; }
-  function topOrder(p) { return inOrder(p, ['version', 'lessons', 'modules', 'checkpoints', 'capstones', 'portfolio', 'kept', 'settings', 'base']); }
-  // Every part that is merged by its place, as { place: value }. Scores and Mission attempts are always joined, so they are not here.
+  function topOrder(p) { return inOrder(p, ['version', 'lessons', 'modules', 'checkpoints', 'capstones', 'portfolio', 'answers', 'cards', 'kept', 'settings', 'base']); }
+  // Every part that is merged by its place, as { place: value }. Scores, Mission attempts, dates and cards are always joined, so they are not here.
   function fieldsOf(p) {
     const f = {};
     const each = function (at, o) { Object.keys(o || {}).forEach(function (k) { f[at + '|' + k] = o[k]; }); };
@@ -325,44 +389,58 @@
     Object.keys(p.modules || {}).forEach(function (n) { const m = p.modules[n], at = 'module|' + n; each(at + '|tables', m.tables); each(at + '|handin', m.handin); writeup(at, m.writeup); });
     Object.keys(p.capstones || {}).forEach(function (n) { writeup('capstone|' + n, p.capstones[n].writeup); });
     each('portfolio', p.portfolio); each('settings', p.settings);
+    Object.keys(p.answers || {}).forEach(function (sc) { each('answer|' + sc, p.answers[sc]); });
     Object.keys(p.kept || {}).forEach(function (k) { f['kept|' + k] = k; }); // the key stands for the text; its date does not matter
     return f;
   }
   function hashesOf(p) { const f = fieldsOf(p), out = {}; Object.keys(f).forEach(function (k) { out[k] = hashOf(f[k]); }); return out; }
   function putField(p, place, v) { // p: a record under construction, see fieldsOf for the places
-    const a = place.split('|'), top = { lesson: 'lessons', module: 'modules', capstone: 'capstones' }[a[0]] || a[0];
+    const a = place.split('|'), top = { lesson: 'lessons', module: 'modules', capstone: 'capstones', answer: 'answers' }[a[0]] || a[0];
     const sub = function (o, k) { return own(o, k) ? o[k] : (o[k] = {}); };
     const group = sub(p, top);
     if (a.length === 2) { group[a[1]] = v; return; }
     const it = sub(group, a[1]);
+    if (a[0] === 'answer') { it[a[2]] = v; return; }
     if (a[2] === 'ready') sub(it, 'writeup').ready = v;
     else if (a[2] === 'writeup') sub(sub(it, 'writeup'), 'f')[a[3]] = v;
     else if (a.length === 3) it[a[2]] = v;
     else sub(it, a[2])[a[3]] = v;
   }
   function isTextPlace(place) { return /^(lesson|module|capstone)\|[^|]*\|(notes|tables|handin|writeup)(\||$)|^portfolio\|/.test(place); }
+  function isAnswerPlace(place) { return place.indexOf('answer|') === 0; }
+  function written(v) { return !!v && typeof v.t === 'string' && v.t.trim() !== ''; }
+  function plainText(v) { return typeof v === 'string' ? v : typeof v.t === 'string' ? v.t : typeof v.v === 'string' ? v.v : tableText(v.h, v.r); }
   function holdsAll(x, y) { // the text (or table) x holds everything y holds
+    if (typeof x.t === 'string') return typeof y.t === 'string' && x.t.indexOf(y.t) >= 0;
+    if (typeof x === 'object' && !x.r) return false; // an answer of another kind (a record edited by hand)
     if (typeof x === 'string') return x.indexOf(y) >= 0;
     return canon(x.h) === canon(y.h) && x.r.length >= y.r.length && y.r.every(function (row, i) { return row.every(function (c, j) { return c === '' || c === x.r[i][j]; }); });
   }
   function textSize(v) { return v === undefined ? 0 : typeof v === 'string' ? v.length : v.r.reduce(function (n, row) { return n + row.join('').length; }, 0); }
+  // Two answers of which no text has to be kept: the same text twice, or a choice or short answer. A submitted one counts
+  // before a draft, otherwise this browser's. null: two different written answers, which are merged like any other text.
+  function sameAnswer(x, y, stay) {
+    if ((typeof x.t === 'string' || typeof y.t === 'string') && x.t !== y.t) return null;
+    return stay || x.d || !y.d ? x : y;
+  }
   // a: this browser. b: the other copy. baseF: the hashes of the state both come from, or null when that is not proved.
   // stay: a text emptied in a stays empty even if b changed it (work done while a save runs); b's text is then kept.
   // Returns the merged record and the places a message has to name: differ (other text kept), longer (b's longer text
   // taken), full (empty here, but the page has no room for b's text, so it is kept), filled (empty here, filled without proof), back (emptied here, but changed in b, so b's text is there again).
-  function mergeCopies(a, b, baseF, stay) {
+  // idx (optional): the course. With it a block of questions is taken from one copy as a whole (mergeBlocks).
+  function mergeCopies(a, b, baseF, stay, idx) {
     const fa = fieldsOf(a), fb = fieldsOf(b), value = {}, fromB = [], out = emptyProgress();
     const news = { differ: [], full: [], longer: [], filled: [], back: [], reads: 0 }, today = new Date().toISOString().slice(0, 10);
     const keptText = function (k) { return ((a.kept || {})[k] || (b.kept || {})[k]); };
     const extra = {};
     const keep = function (place, v, list) {
-      const text = typeof v === 'string' ? v : tableText(v.h, v.r), k = hashOf([place, text]);
+      const text = plainText(v), k = hashOf([place, text]);
       news[list || 'differ'].push(place);
       if (text && value['kept|' + k] === undefined) extra[k] = { place: place, text: text, date: today };
     };
     const later = []; // kept only after the loop, so a copy that is already listed is not listed twice
     Object.keys(Object.assign({}, fa, fb)).sort().forEach(function (k) {
-      const x = fa[k], y = fb[k], hx = x === undefined ? '' : hashOf(x), hy = y === undefined ? '' : hashOf(y), text = isTextPlace(k);
+      const x = fa[k], y = fb[k], hx = x === undefined ? '' : hashOf(x), hy = y === undefined ? '' : hashOf(y), answer = isAnswerPlace(k), text = answer ? written(x) || written(y) : isTextPlace(k);
       const take = function (list) { value[k] = y; if (x !== y) fromB.push([k, list]); };
       if (hx === hy) { value[k] = x; return; }
       if (baseF) {
@@ -370,14 +448,16 @@
         if (hy === hb) { value[k] = x; return; }
         if (hx === hb) { take(null); return; }
         // changed on both sides
+        if (answer && x && y && sameAnswer(x, y, stay)) { if (sameAnswer(x, y, stay) === y) take(null); else value[k] = x; return; }
         value[k] = x;
         if (!text || y === undefined) return;
-        if (x === undefined && !stay) { take('back'); return; }
+        if (x === undefined && !stay) { take(answer && !written(y) ? null : 'back'); return; }
         if (x === undefined || !holdsAll(x, y)) later.push([k, y]);
         return;
       }
       if (y === undefined) { value[k] = x; return; }
       if (x === undefined) { take(text ? 'filled' : null); if (/^lesson\|[^|]*\|read$/.test(k)) news.reads++; return; }
+      if (answer && sameAnswer(x, y, stay)) { if (sameAnswer(x, y, stay) === y) take(null); else value[k] = x; return; }
       value[k] = x;
       if (!text || holdsAll(x, y)) return;
       if (holdsAll(y, x)) take('longer'); else later.push([k, y]);
@@ -397,6 +477,7 @@
         if (x[1]) news[x[1]].push(k);
       });
     later.sort(function (x, y) { return x[0] < y[0] ? -1 : 1; }).forEach(function (x) { keep(x[0], x[1], x[2]); });
+    if (idx) mergeBlocks(idx, a, b, baseF, stay, value);
     Object.keys(value).forEach(function (k) { if (value[k] !== undefined) putField(out, k, k.indexOf('kept|') ? value[k] : keptText(value[k])); });
     Object.keys(extra).forEach(function (k) { putField(out, 'kept|' + k, extra[k]); });
     const both = function (g) { return Object.keys(Object.assign({}, a[g] || {}, b[g] || {})); };
@@ -408,25 +489,77 @@
       put('modules', n, 'test', mergeScore(x.test, y.test)); put('modules', n, 'mission', mergeAttempts(x, y));
     });
     both('checkpoints').sort().forEach(function (k) { (out.checkpoints = out.checkpoints || {})[k] = mergeScore((a.checkpoints || {})[k], (b.checkpoints || {})[k]); });
+    both('lessons').forEach(function (s) { // the day a lesson was first marked read
+      const on = [at(a, 'lessons', s).readOn, at(b, 'lessons', s).readOn].filter(Boolean).sort()[0];
+      if (on && at(out, 'lessons', s).read) out.lessons[s].readOn = on;
+    });
+    both('cards').sort().forEach(function (s) { // of two results for one card the later answer counts
+      const x = at(a, 'cards', s), y = at(b, 'cards', s), c = {};
+      Object.keys(Object.assign({}, x, y)).sort().forEach(function (k) { c[k] = !x[k] ? y[k] : !y[k] || x[k].on > y[k].on || (x[k].on === y[k].on && canon(x[k]) >= canon(y[k])) ? x[k] : y[k]; });
+      (out.cards = out.cards || {})[s] = c;
+    });
     if (a.base) out.base = a.base;
     // the key order cleanProgress gives
     out.lessons = inOrder(out.lessons, []); out.modules = inOrder(out.modules, []);
-    Object.keys(out.lessons).forEach(function (s) { out.lessons[s] = inOrder(out.lessons[s], ['read', 'quiz', 'notes', 'tables']); });
+    Object.keys(out.lessons).forEach(function (s) { out.lessons[s] = inOrder(out.lessons[s], ['read', 'readOn', 'quiz', 'notes', 'tables']); });
     Object.keys(out.modules).forEach(function (n) { out.modules[n] = inOrder(out.modules[n], ['test', 'mission', 'tables', 'handin', 'writeup']); });
     if (out.portfolio) out.portfolio = inOrder(out.portfolio, ['name', 'about']);
     if (out.kept) out.kept = inOrder(out.kept, []);
     if (out.settings) out.settings = inOrder(out.settings, ['theme', 'text', 'track']);
-    return Object.assign({ progress: topOrder(out) }, news);
+    return Object.assign({ progress: topOrder(idx ? fillScores(idx, out) : out) }, news);
   }
-  function mergeProgress(a, b) { return mergeCopies(a, b, null).progress; }
+  function mergeProgress(a, b, idx) { return mergeCopies(a, b, null, false, idx).progress; }
+  // Two copies answered the same block and both changed it (or nobody knows): the choices and short answers come from one of
+  // them, so no result appears that nobody submitted. A submitted block counts before a draft, except when the draft is a
+  // retry (this browser has a score for it): that is not covered by old answers. Otherwise this browser's count. Written answers are merged one by one as before; whether the
+  // block is submitted follows the copy its answers come from.
+  function mergeBlocks(idx, a, b, baseF, stay, value) {
+    Object.keys(a.answers || {}).forEach(function (sc) {
+      if (!own(b.answers || {}, sc) || !knownScope(idx, sc)) return;
+      const q = questionsOf(idx, sc), A = a.answers[sc], B = b.answers[sc];
+      q.blocks.forEach(function (bl) {
+        const keys = q.keys[bl.id], has = function (o) { return keys.some(function (k) { return own(o, k); }); };
+        if (!has(A) || !has(B)) return;
+        const done = function (o) { return keys.every(function (k) { return own(o, k) && o[k].d; }); };
+        const typed = function (o) { return keys.some(function (k) { return own(o, k) && o[k].t === undefined; }); };
+        const changed = function (o, all) { return keys.some(function (k, i) { if (!all && bl.items[i].type === 'self') return false; const at = 'answer|' + sc + '|' + k; return (own(o, k) ? hashOf(o[k]) : '') !== (own(baseF || {}, at) ? baseF[at] : ''); }); };
+        if (baseF && (!changed(A, true) || !changed(B, true))) return; // one side only: the places above have taken that side
+        const ca = !baseF || changed(A), cb = !baseF || changed(B); // without the written answers
+        const p = sc.split(':'), sa = p.length === 1 ? (a.lessons[sc] || {}).quiz : p[0] === 'module' ? ((a.modules || {})[p[1]] || {}).test : (a.checkpoints || {})[p[1]];
+        const from = ca !== cb ? (ca ? A : B) : stay || done(A) ? A : done(B) ? (typed(A) && sa ? A : B) : typed(A) || !typed(B) ? A : B, d = done(from);
+        keys.forEach(function (k, i) {
+          const at = 'answer|' + sc + '|' + k;
+          if (bl.items[i].type !== 'self') { value[at] = own(from, k) ? from[k] : undefined; return; }
+          const v = value[at], t = v && typeof v.t === 'string' ? v.t : '';
+          value[at] = d ? { t: t, d: true } : t.trim() ? { t: t } : undefined;
+        });
+      });
+    });
+  }
+  // A lesson of which every graded block is submitted, but in two copies, so that neither could store the score.
+  function fillScores(idx, p) {
+    Object.keys(p.answers || {}).forEach(function (sc) {
+      if (!own(idx.bySlug, sc) || (p.lessons[sc] || {}).quiz) return;
+      const v = lessonResult(idx, p, sc);
+      if (v !== null) p = setQuizScore(p, sc, v);
+    });
+    return p;
+  }
   // Where a text belongs, in words and as a link: { text: 'Lesson 1.1, notes', route: 'lesson/cia-and-risk' }.
   function placeOf(idx, place) {
+    if (isAnswerPlace(String(place))) return answerPlace(idx, String(place).split('|'));
     const p = String(place).split('|'), l = p[0] === 'lesson' && own(idx.bySlug, p[1]) ? idx.bySlug[p[1]] : null, m = p[0] === 'module' && own(idx.byModule, p[1]) ? idx.byModule[p[1]] : null;
     const cap = p[0] === 'capstone' && own(idx.byWriteup || {}, 'c' + p[1]), nr = Number(p[3]) + 1;
     const at = l ? 'Lesson ' + l.number : m ? m.mission.title : p[0] === 'capstone' ? 'Capstone ' + p[1] : p[0] === 'portfolio' ? 'Portfolio' : p.slice(0, 2).join(' ');
     const what = p[2] === 'notes' ? 'notes' : p[2] === 'tables' ? 'table ' + nr : p[2] === 'handin' ? 'hand-in box ' + nr : p[2] === 'writeup' ? 'write-up, ' + p[3] : p[0] === 'portfolio' ? p[1] : '';
     const route = l ? 'lesson/' + p[1] : m ? (p[2] === 'writeup' ? 'writeup/' : 'mission/') + p[1] : cap ? 'writeup/c' + p[1] : p[0] === 'portfolio' ? 'portfolio' : null;
     return { text: at + (what ? ', ' + what : ''), route: route };
+  }
+  function answerPlace(idx, p) {
+    const q = questionsOf(idx, p[1]).byKey[p[2]], l = own(idx.bySlug, p[1]) ? idx.bySlug[p[1]] : null, sc = p[1].split(':');
+    const short = q ? (q.item.prompt.length > 60 ? q.item.prompt.slice(0, 57).replace(/\s+\S*$/, '') + '...' : q.item.prompt) : '';
+    return { text: (l ? 'Lesson ' + l.number : sc[0] === 'module' ? 'Module ' + sc[1] + ' test' : 'Checkpoint ' + sc[1]) + (short ? ', answer to "' + short + '"' : ', written answer'),
+      route: l ? 'lesson/' + p[1] : sc[0] + '/' + sc[1] };
   }
   function mergeNews(idx, r) { // the sentences a save or an import adds to its message; '' when there is nothing to say
     const names = function (list) { return list.slice(0, 3).map(function (k) { return placeOf(idx, k).text; }).join('; ') + (list.length > 3 ? ' and ' + (list.length - 3) + ' more' : '') + '.'; };
@@ -440,10 +573,12 @@
   // The record after a folder save. start: the record the save began with. live: the record now, with whatever was typed
   // meanwhile here or in another window. r: what saveProgressToFolder returned. cleared: Clear was pressed meanwhile.
   // later: the live record holds changes that are not in the folder yet.
-  function afterSave(start, live, r, cleared) {
+  function afterSave(start, live, r, cleared, idx) {
     if (cleared) return { progress: withoutBase(live), later: canon(withoutBase(live)) !== canon(emptyProgress()), differ: [], full: [] };
     // A base that vanished meanwhile means an older copy of the app wrote the record: what it lacks is not a deletion.
-    const m = mergeCopies(live, r.progress, start.base && !live.base ? null : hashesOf(start), true);
+    // The same goes for a base that came back with fewer places (readRecord).
+    const cut = start.base && (!live.base || (live.base.id === start.base.id && Object.keys(live.base.f).length < Object.keys(start.base.f).length));
+    const m = mergeCopies(live, r.progress, cut ? null : hashesOf(start), true, idx);
     const p = Object.assign({}, m.progress, { base: r.progress.base });
     return { progress: topOrder(p), later: canon(withoutBase(p)) !== canon(withoutBase(r.progress)), differ: m.differ, full: m.full };
   }
@@ -458,6 +593,8 @@
     if (p.checkpoints && Object.keys(p.checkpoints).length) out.checkpoints = Object.assign({}, p.checkpoints);
     if (p.capstones && Object.keys(p.capstones).length) out.capstones = Object.assign({}, p.capstones);
     if (p.portfolio) out.portfolio = Object.assign({}, p.portfolio);
+    if (p.answers) out.answers = Object.assign({}, p.answers);
+    if (p.cards) out.cards = Object.assign({}, p.cards);
     if (p.kept) out.kept = Object.assign({}, p.kept);
     if (p.settings) out.settings = Object.assign({}, p.settings);
     if (p.base) out.base = p.base; // never changed in place; losing it here would bring deleted text back at the next save
@@ -465,10 +602,11 @@
   }
   function putLesson(out, slug, cur) { if (Object.keys(cur).length) out.lessons[slug] = cur; else delete out.lessons[slug]; return out; }
   function isRead(progress, slug) { return !!(progress.lessons[slug] && progress.lessons[slug].read); }
-  function setRead(progress, slug, read) {
+  function setRead(progress, slug, read, nowIso) {
     const out = copyProgress(progress), cur = Object.assign({}, out.lessons[slug] || {});
-    if (read) cur.read = true; else delete cur.read;
-    return putLesson(out, slug, cur);
+    delete cur.readOn;
+    if (read) { cur.read = true; if (nowIso) cur.readOn = nowIso; } else delete cur.read;
+    return putLesson(out, slug, inOrder(cur, ['read', 'readOn', 'quiz', 'notes', 'tables']));
   }
   function notesOf(progress, slug) { const l = progress.lessons[slug]; return (l && l.notes) || ''; }
   function setNotes(progress, slug, text) {
@@ -563,6 +701,17 @@
     Object.keys(tables).sort(function (x, y) { return x - y; }).forEach(function (k) { out += '## Table ' + (Number(k) + 1) + ' on the Mission page\n\n' + tableText(tables[k].h, tables[k].r) + '\n'; });
     return out.replace(/\n+$/, '\n');
   }
+  // The state and the buttons, under the boxes and again under Your attempts. seedBox: ask for the seed when no attempt is open.
+  function stateLine(st) { return 'This Mission: ' + esc(st.state) + (st.state === 'handed in' && st.date ? ' ' + esc(st.date) : '') + (st.open ? ', and a newer attempt is open' : '') + '.'; }
+  function handinActions(ctx, m, seedBox) {
+    const list = attemptsOf(ctx.progress, m.number), st = missionStatus(ctx.progress, m.number), last = list[list.length - 1], open = !!last && last.status !== 'handed-in', n = esc(m.number);
+    const btn = function (act, label, cls) { return '<button type="button" class="btn' + (cls || '') + '" data-action="' + act + '" data-module="' + n + '">' + label + '</button>'; };
+    return '<p class="small handin-state">' + stateLine(st) + '</p>' +
+      (seedBox && m.mission.seeded && !last ? '<p><label for="seed-' + n + '">Seed you used, if you made the data without starting an attempt here (optional)</label> <input type="text" inputmode="numeric" autocomplete="off" maxlength="10" id="seed-' + n + '" data-seed></p>' : '') +
+      '<p class="actions">' + (seedBox ? '' : btn('mission-start', 'Start a new attempt', open ? '' : ' primary')) +
+      (!last || open ? btn('mission-handin', 'Mark ' + (open && list.length > 1 ? 'latest attempt ' : '') + 'handed in', open || hasDraft(ctx.progress, m.number) ? ' primary' : '') : '') +
+      (st.state === 'handed in' ? btn('mission-undo', 'Undo handed in') : '') + '</p>';
+  }
   function handinCard(ctx, m) {
     const items = handinItems(ctx.idx.A.docs[m.mission.doc].text), box = handinOf(ctx.progress, m.number);
     if (!items.length) return '';
@@ -575,7 +724,7 @@
         return '<div class="hi-item"><label for="' + id + '"><span class="hi-num">' + (i + 1) + '</span> ' + esc(it.label) + '</label>' +
           (it.table ? '<p class="small">This item has a fill-in table on the page above: type straight into its empty cells. It goes into your hand-in too. Add anything else here.</p>' : '') +
           '<textarea id="' + id + '" data-handin="' + esc(n + '|' + i) + '" rows="' + (it.table ? 3 : 6) + '">' + esc(box[i] || '') + '</textarea></div>';
-      }).join('') + '<p class="small">Up to ' + MAX_HANDIN_TEXT + ' characters for the whole hand-in.</p></section>';
+      }).join('') + '<p class="small">Up to ' + MAX_HANDIN_TEXT + ' characters for the whole hand-in.</p>' + handinActions(ctx, m, true) + '</section>';
   }
   function tablesOf(progress, scope) { // scope: 'lesson:<slug>' or 'mission:<module number>'
     const sc = splitScope(scope);
@@ -637,7 +786,7 @@
       rows.map(function (r) { return '<tr>' + r.map(function (c) { return cell('td', c); }).join('') + '</tr>'; }).join('') + '</tbody></table>';
   }
   // The readable copy Save to course folder writes into each module's hand-in folder ('' when the module has nothing).
-  // My work for one module: lesson notes, lesson tables, Mission tables. withLinks adds links back into the app.
+  // My work for one module: lesson notes, tables and written answers, Mission hand-in and tables. withLinks adds links back into the app.
   function moduleWork(idx, progress, m, withLinks) {
     const parts = [];
     const head = function (route, text) { return '<h3 class="mw-head">' + (withLinks ? link(route, esc(text)) : esc(text)) + '</h3>'; };
@@ -648,10 +797,14 @@
     };
     m.lessons.forEach(function (l) {
       const lp = progress.lessons[l.slug];
-      if (!lp || (!lp.notes && !lp.tables)) return;
+      const ans = (progress.answers || {})[l.slug] || {}, qs = questionsOf(idx, l.slug).byKey;
+      const mine = Object.keys(qs).filter(function (k) { return own(ans, k) && written(ans[k]); }).map(function (k) { return [qs[k].item.prompt, ans[k].t]; })
+        .concat(lostAnswers(idx, progress, l.slug).map(function (x) { return ['Written for a question that has changed', x.text]; }));
+      if (!mine.length && (!lp || (!lp.notes && !lp.tables))) return;
       parts.push(head('lesson/' + l.slug, 'Lesson ' + l.number + ': ' + l.title) +
-        (lp.notes ? '<p class="mw-sub">My notes</p><div class="notes">' + esc(lp.notes) + '</div>' : '') +
-        (lp.tables ? '<p class="mw-sub">My tables</p>' + tablesHtml(lp.tables) : ''));
+        (lp && lp.notes ? '<p class="mw-sub">My notes</p><div class="notes">' + esc(lp.notes) + '</div>' : '') +
+        (lp && lp.tables ? '<p class="mw-sub">My tables</p>' + tablesHtml(lp.tables) : '') +
+        (mine.length ? '<p class="mw-sub">My written answers</p>' + mine.map(function (x) { return '<p class="t">' + esc(x[0]) + '</p><div class="notes">' + esc(x[1]) + '</div>'; }).join('') : ''));
     });
     const mp = (progress.modules || {})[m.number];
     if (mp && (mp.tables || mp.handin)) {
@@ -681,19 +834,32 @@
     out.modules[n] = Object.assign({}, out.modules[n], { mission: { attempts: sortAttempts(attemptsOf(progress, n).concat([{ seed: seed, started: startedIso, status: 'started' }])) } });
     return out;
   }
-  function handInLatest(progress, n) {
-    const list = attemptsOf(progress, n).map(function (x) { return Object.assign({}, x); });
-    if (!list.length) return progress;
-    list[list.length - 1].status = 'handed-in';
+  function putAttempts(progress, n, list) {
     const out = copyProgress(progress);
-    out.modules[n] = Object.assign({}, out.modules[n], { mission: { attempts: list } });
+    out.modules[n] = Object.assign({}, out.modules[n], { mission: { attempts: sortAttempts(list) } });
     return out;
   }
+  // Marks the open attempt handed in. When none is open, the work was done without the button: that hand-in is recorded as
+  // an attempt of its own, with the seed the learner used (or null).
+  function handInLatest(progress, n, nowIso, seed) {
+    const list = attemptsOf(progress, n).map(function (x) { return Object.assign({}, x); }), now = nowIso || new Date().toISOString();
+    let x = list[list.length - 1];
+    if (!x || x.status === 'handed-in') list.push(x = { seed: intIn(seed, 0, 2147483647) ? seed : null, started: now });
+    x.handed = nextMark(x, now); x.status = 'handed-in';
+    return putAttempts(progress, n, list);
+  }
+  function undoHandIn(progress, n, nowIso) { // the latest hand-in goes back to started
+    const list = attemptsOf(progress, n).map(function (x) { return Object.assign({}, x); }), done = list.filter(function (x) { return x.status === 'handed-in'; }).pop();
+    if (!done) return progress;
+    done.status = 'started'; done.undone = nextMark(done, nowIso || new Date().toISOString());
+    return putAttempts(progress, n, list);
+  }
+  function hasDraft(progress, n) { const m = (progress.modules || {})[n]; return !!m && !!(m.handin || m.tables); }
   function missionStatus(progress, n) {
-    const list = attemptsOf(progress, n), done = list.filter(function (x) { return x.status === 'handed-in'; });
-    if (!list.length) return { state: 'not started', attempts: 0, date: '' };
-    if (done.length) return { state: 'handed in', attempts: list.length, date: done[done.length - 1].started.slice(0, 10) };
-    return { state: 'in progress', attempts: list.length, date: list[list.length - 1].started.slice(0, 10) };
+    const list = attemptsOf(progress, n), done = list.filter(function (x) { return x.status === 'handed-in'; }), last = list[list.length - 1], end = done[done.length - 1];
+    if (done.length) return { state: 'handed in', attempts: list.length, date: end.handed ? dayOf(end.handed) : end.started.slice(0, 10), open: last !== end };
+    if (list.length) return { state: 'in progress', attempts: list.length, date: last.started.slice(0, 10) };
+    return { state: hasDraft(progress, n) ? 'draft written, not handed in' : 'not started', attempts: 0, date: '' };
   }
   function handInFolder(m) { return m.overview.split('/')[1]; }
   // The common state (base) belongs to this browser's record only: no export and no file carries it.
@@ -709,10 +875,80 @@
     // whole: nothing in the file was dropped. saves: the folder saves this file grew from (only progress.json has them).
     return { progress: p, whole: readWhole(raw, p), saves: Array.isArray(raw.saves) ? raw.saves.filter(isSaveId).slice(-MAX_SAVES) : [] };
   }
+  // Release 13 and older read the same browser record (every copy opened as a file does), drop what they do not know and
+  // store the rest at the next click. So the newer parts are kept a second time under PARTS_KEY, and the record this app
+  // stores says parts: 1, which an older copy drops too. A record without that mark gets the newer parts back.
+  // Beside them stand the common state (base), which an older copy drops with the mark; gone, the places of it that were
+  // already emptied here; and old, the scores and attempts, which only Clear can take away in an older copy.
+  function hasParts(p) {
+    const s = function (x) { return !!x && !!(x.on || x.firstOn); };
+    return !!p.answers || !!p.cards || Object.keys(p.lessons).some(function (k) { return s(p.lessons[k].quiz) || p.lessons[k].readOn; }) || Object.keys(p.checkpoints || {}).some(function (k) { return s(p.checkpoints[k]); }) ||
+      Object.keys(p.modules || {}).some(function (n) { return s(p.modules[n].test) || attemptsOf(p, n).some(lastMark); });
+  }
+  function recordText(p) { return JSON.stringify(hasParts(p) ? Object.assign({}, p, { parts: 1 }) : p); }
+  function scorePlaces(p) {
+    const out = [];
+    Object.keys(p.lessons).forEach(function (s) { if (p.lessons[s].quiz) out.push('score|' + s); });
+    Object.keys(p.modules || {}).forEach(function (n) { if (p.modules[n].test) out.push('score|' + n); if (attemptsOf(p, n).length) out.push('score|mission|' + n); });
+    return out.concat(Object.keys(p.checkpoints || {}).map(function (k) { return 'score|checkpoint|' + k; }));
+  }
+  function partsText(p) { // '' when there is nothing to keep
+    if (!hasParts(p)) return '';
+    const out = emptyProgress();
+    const score = function (group, k, name, s) { if (s && (s.on || s.firstOn)) (out[group][k] = out[group][k] || {})[name] = s; };
+    Object.keys(p.lessons).forEach(function (s) { const l = p.lessons[s]; score('lessons', s, 'quiz', l.quiz); if (l.readOn) Object.assign(out.lessons[s] = out.lessons[s] || {}, { read: true, readOn: l.readOn }); });
+    Object.keys(p.modules || {}).forEach(function (n) {
+      const m = p.modules[n], at = ((m.mission && m.mission.attempts) || []).filter(lastMark);
+      score('modules', n, 'test', m.test); if (at.length) (out.modules[n] = out.modules[n] || {}).mission = { attempts: at };
+    });
+    out.checkpoints = {};
+    Object.keys(p.checkpoints || {}).forEach(function (k) { if (p.checkpoints[k].on) out.checkpoints[k] = p.checkpoints[k]; });
+    if (!Object.keys(out.checkpoints).length) delete out.checkpoints;
+    if (p.answers) out.answers = p.answers;
+    if (p.cards) out.cards = p.cards;
+    out.old = scorePlaces(p);
+    if (p.base) { const f = fieldsOf(p); out.base = p.base; out.gone = Object.keys(p.base.f).filter(function (k) { return !own(f, k); }); }
+    return JSON.stringify(out);
+  }
+  function readRecord(raw, parts, idx) { // throws when raw is not JSON
+    const v = JSON.parse(raw || 'null'), p = cleanProgress(v, idx);
+    if (!isObj(v) || v.parts === 1 || !parts) return p;
+    let x, raws;
+    try { raws = JSON.parse(parts); x = cleanProgress(raws, idx); } catch (e) { return p; }
+    const old = Array.isArray(raws.old) ? raws.old.map(String) : [], now = scorePlaces(p);
+    if (old.length && !old.some(function (k) { return now.indexOf(k) >= 0; })) return p; // cleared there: nothing comes back. Without a score it is not certain, and then no answer is dropped
+    const score = function (s, t) {
+      if (!s || !t) return;
+      if (t.firstOn && !s.firstOn && t.first <= s.best && t.attempts <= s.attempts) { s.first = t.first; s.firstOn = t.firstOn; }
+      if (t.on && !s.on && s.attempts === t.attempts && s.last === t.last) s.on = t.on;
+    };
+    Object.keys(p.lessons).forEach(function (s) { const l = p.lessons[s], y = x.lessons[s] || {}; score(l.quiz, y.quiz); if (l.read && y.readOn && !l.readOn) p.lessons[s] = inOrder(Object.assign({}, l, { readOn: y.readOn }), ['read', 'readOn', 'quiz', 'notes', 'tables']); });
+    Object.keys(p.modules).forEach(function (n) {
+      score(p.modules[n].test, (x.modules[n] || {}).test);
+      attemptsOf(p, n).forEach(function (a) { const b = attemptsOf(x, n).filter(function (c) { return c.started === a.started && c.seed === a.seed && c.status === a.status; })[0]; if (b && !lastMark(a)) Object.assign(a, b);
+        // Undone here, then handed in again in the older copy, which writes no time.
+        const u = attemptsOf(x, n).filter(function (c) { return c.started === a.started && c.seed === a.seed; })[0];
+        if (u && u.status === 'started' && a.status === 'handed-in' && !lastMark(a)) { a.undone = u.undone; a.handed = nextMark(u, new Date().toISOString()); } });
+    });
+    Object.keys(p.checkpoints || {}).forEach(function (k) { score(p.checkpoints[k], (x.checkpoints || {})[k]); });
+    ['answers', 'cards'].forEach(function (g) {
+      Object.keys(x[g] || {}).forEach(function (sc) { p[g] = p[g] || {}; p[g][sc] = Object.assign({}, x[g][sc], p[g][sc]); });
+    });
+    // The older copy may have dropped other parts, and that must not look like a deletion: the common state comes back
+    // without the places that are missing now and were not emptied here. After a folder save by the older copy it is void.
+    delete p.base;
+    const base = isObj(v.base) ? null : cleanBase(raws.base);
+    if (base) {
+      const f = fieldsOf(p), gone = Array.isArray(raws.gone) ? raws.gone : [], keep = {};
+      Object.keys(base.f).forEach(function (k) { if (own(f, k) || gone.indexOf(k) >= 0) keep[k] = base.f[k]; });
+      p.base = Object.assign({}, base, { f: keep });
+    }
+    return topOrder(p);
+  }
   // Every northstar-* key the OLD app left in this browser, values untouched, so nothing is lost when legacy goes.
   function oldProgressDump(storage, nowIso) {
     const names = [];
-    for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (k && k.indexOf('northstar-') === 0 && k !== PROGRESS_KEY) names.push(k); }
+    for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (k && k.indexOf('northstar-') === 0 && k !== PROGRESS_KEY && k !== PARTS_KEY) names.push(k); }
     const keys = {};
     names.sort().forEach(function (k) { keys[k] = storage.getItem(k); });
     return { count: names.length, file: { format: 'northstar-old-browser-progress', exported: nowIso, note: 'Every northstar-* browser key from the old app, values unchanged. The new app does not read this file.', keys: keys } };
@@ -761,7 +997,7 @@
       // A file with parts this copy cannot read counts too when it is, letter for letter, the file the base was taken from.
       seen = f.whole ? undefined : hashOf(cur.text);
       const common = progress.base && f.saves.indexOf(progress.base.id) >= 0 && progress.base.t === seen;
-      r = mergeCopies(progress, before, common ? progress.base.f : null);
+      r = mergeCopies(progress, before, common ? progress.base.f : null, false, idx);
       r.progress = withoutBase(r.progress);
       same = f.saves.length > 0 && canon(r.progress) === canon(before) && (!f.whole || f.saves[f.saves.length - 1].endsWith(idMark(before)));
       prev = await readText(work, PREVIOUS_FILE).catch(function (e) { if (same) return null; throw e; });
@@ -860,7 +1096,7 @@
     return null;
   }
   // A module as this learner has to do it. When the followed track covers the module, only the track's lessons count, and
-  // its Mission counts only when the track keeps it. Complete needs both: the lessons read and the Mission handed in.
+  // its Mission counts only when the track keeps it. complete needs both: the lessons read and the Mission handed in. The word itself is not shown.
   function moduleState(idx, progress, m) {
     const tr = trackOf(idx, progress), inTrack = !!tr && !!tr.modules[m.number];
     const lessons = m.lessons.map(function (l) { return idx.bySlug[l.slug]; }).filter(function (l) { return !inTrack || tr.set[l.slug]; });
@@ -868,7 +1104,9 @@
     const mission = missionStatus(progress, m.number).state, handed = mission === 'handed in';
     const needed = !!m.mission.doc && (!inTrack || !!tr.kept[m.number]), lessonsDone = total > 0 && read === total;
     const complete = lessonsDone && (!needed || handed), part = total < m.lessons.length;
-    const pill = complete ? [part ? 'Track part complete' : 'Complete', 'ok'] : lessonsDone ? ['Lessons done, Mission open', 'next']
+    // What was done, in plain words (MF-100): the module test counts toward nothing, so the words say when it was not taken.
+    const test = ((progress.modules || {})[m.number] || {}).test, hasTest = Array.isArray(m.test) && m.test.length > 0;
+    const pill = complete ? [(part ? 'Track lessons read' : 'Lessons read') + (needed ? ', Mission handed in' : '') + (!hasTest ? '' : test ? ', test ' + scoreShort(test) : ', test not taken'), hasTest && !test ? 'next' : 'ok'] : lessonsDone ? ['Lessons done, Mission open', 'next']
       : handed ? ['Mission handed in', 'ok'] : tr && !inTrack ? ['not in your track', 'muted'] : null;
     return { track: inTrack ? tr : null, outside: !!tr && !inTrack, lessons: lessons, read: read, total: total, pct: total ? Math.round(100 * read / total) : 0,
       minutes: lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0), mission: mission, needed: needed, lessonsDone: lessonsDone, complete: complete, pill: pill };
@@ -929,45 +1167,116 @@
     return c && Array.isArray(c.questions) && c.questions.length ? { id: 'c|' + c.number, kind: 'test', key: 'Checkpoint ' + c.number, items: c.questions } : null;
   }
   function checkpointScore(progress, k) { return (progress.checkpoints || {})[k] || null; }
-  function setCheckpointScore(progress, k, value) {
+  function setCheckpointScore(progress, k, value, nowIso) {
     const out = copyProgress(progress);
     out.checkpoints = Object.assign({}, out.checkpoints || {});
-    out.checkpoints[k] = nextScore(out.checkpoints[k], value);
+    out.checkpoints[k] = nextScore(out.checkpoints[k], value, nowIso);
+    return topOrder(out);
+  }
+  // again: a lesson's blocks redone in the same visit change its score but are not another attempt.
+  function nextScore(old, value, nowIso, again) {
+    const now = nowIso || new Date().toISOString();
+    if (!old) return { best: value, last: value, attempts: 1, first: value, firstOn: now, on: now };
+    const out = { best: Math.max(old.best, value), last: value, attempts: again ? old.attempts : Math.min(old.attempts + 1, 100000) };
+    if (old.firstOn) { out.first = old.first; out.firstOn = old.firstOn; }
+    out.on = now;
     return out;
   }
-  function nextScore(old, value) {
-    return old ? { best: Math.max(old.best, value), last: value, attempts: Math.min(old.attempts + 1, 100000) } : { best: value, last: value, attempts: 1 };
-  }
-  function setQuizScore(progress, slug, value) {
+  function setQuizScore(progress, slug, value, nowIso, again) {
     const out = copyProgress(progress), cur = Object.assign({}, out.lessons[slug] || {});
-    cur.quiz = nextScore(cur.quiz, value);
-    return putLesson(out, slug, cur);
+    cur.quiz = nextScore(cur.quiz, value, nowIso, again);
+    return putLesson(out, slug, inOrder(cur, ['read', 'readOn', 'quiz', 'notes', 'tables']));
   }
-  function setTestScore(progress, n, value) {
+  function setTestScore(progress, n, value, nowIso) {
     const out = copyProgress(progress), cur = Object.assign({}, out.modules[n] || {});
-    cur.test = nextScore(cur.test, value);
-    out.modules[n] = cur;
+    cur.test = nextScore(cur.test, value, nowIso);
+    out.modules[n] = inOrder(cur, ['test', 'mission', 'tables', 'handin', 'writeup']);
     return out;
   }
-  // ui.quiz[block id] = {resp, done, score}. A module test saves on every submit. A lesson score is saved once every
-  // block on the lesson page has been submitted in this visit, then again on each later submit: auto-graded answers
-  // correct over the whole lesson. Format checks and self-checks never count.
-  function submitBlock(idx, progress, ui, id, resps) {
-    const qs = ui.quiz = ui.quiz || {}, parts = String(id).split('|');
-    let block = null, blocks = [];
-    if (parts[0] === 'q') { blocks = lessonBlocks(idx, parts[1]); block = blocks.filter(function (b) { return b.id === id; })[0] || null; }
-    else if (parts[0] === 'm') { block = moduleBlock(idx, parts[1]); blocks = block ? [block] : []; }
-    else if (parts[0] === 'c') { block = checkpointBlock(idx, parts[1]); blocks = block ? [block] : []; }
-    if (!block) return { progress: progress, saved: null, remaining: 0 };
-    const sc = scoreBlock(block.items, resps);
-    qs[id] = { resp: Object.assign({}, resps), done: true, score: sc };
-    const left = blocks.filter(function (b) { return !(qs[b.id] && qs[b.id].done); }).length;
-    if (left) return { progress: progress, saved: null, remaining: left };
-    let c = 0, t = 0;
-    blocks.forEach(function (b) { c += qs[b.id].score.correct; t += qs[b.id].score.total; });
-    const v = percent(c, t);
-    if (v === null) return { progress: progress, saved: null, remaining: 0 };
-    return { progress: parts[0] === 'm' ? setTestScore(progress, parts[1], v) : parts[0] === 'c' ? setCheckpointScore(progress, parts[1], v) : setQuizScore(progress, parts[1], v), saved: v, remaining: 0 };
+  // The questions of a lesson, a module test or a checkpoint with the keys their answers are stored under.
+  function scopeOf(id) { const p = String(id).split('|'); return p[0] === 'm' ? 'module:' + p[1] : p[0] === 'c' ? 'checkpoint:' + p[1] : p[1]; }
+  function questionsOf(idx, scope) {
+    const all = idx.questions = idx.questions || {};
+    if (own(all, scope)) return all[scope];
+    const p = String(scope).split(':'), one = p[0] === 'module' ? moduleBlock(idx, p[1]) : p[0] === 'checkpoint' ? checkpointBlock(idx, p[1]) : null;
+    const blocks = p.length > 1 ? (one ? [one] : []) : lessonBlocks(idx, scope), out = { blocks: blocks, keys: {}, byKey: {} };
+    blocks.forEach(function (b) {
+      out.keys[b.id] = b.items.map(function (it) {
+        const h = hashOf([it.type, it.prompt, it.options || '']);
+        let k = h, n = 1;
+        while (own(out.byKey, k)) k = h + '~' + (++n); // the same question twice in one lesson
+        out.byKey[k] = { item: it, block: b };
+        return k;
+      });
+    });
+    return (all[scope] = out);
+  }
+  function blockOf(idx, id) { return questionsOf(idx, scopeOf(id)).blocks.filter(function (b) { return b.id === id; })[0] || null; }
+  // What the record holds for a block: { resp: { <question number>: answer }, done, score }.
+  function blockState(idx, progress, b) {
+    const scope = scopeOf(b.id), saved = (progress.answers || {})[scope] || {}, keys = questionsOf(idx, scope).keys[b.id], resp = {};
+    let done = keys.length > 0;
+    keys.forEach(function (k, i) { const e = own(saved, k) ? saved[k] : null; if (e) resp[i] = e.t === undefined ? e.v : e.t; if (!e || !e.d) done = false; });
+    return done ? { resp: resp, done: true, score: scoreBlock(b.items, resp) } : { resp: resp, done: false };
+  }
+  // change(key, item, number, entry or undefined) returns the new entry, or null for none.
+  function changeAnswers(idx, progress, b, change) {
+    const scope = scopeOf(b.id), out = copyProgress(progress), all = Object.assign({}, out.answers || {}), cur = Object.assign({}, all[scope] || {});
+    questionsOf(idx, scope).keys[b.id].forEach(function (k, i) {
+      const e = cleanAnswer(change(k, b.items[i], i, cur[k]));
+      if (e) cur[k] = e; else delete cur[k];
+    });
+    if (Object.keys(cur).length) all[scope] = cur; else delete all[scope];
+    if (Object.keys(all).length) out.answers = all; else delete out.answers;
+    return topOrder(out);
+  }
+  function answerEntry(it, value, done) {
+    const x = String(value === undefined || value === null ? '' : value), e = it.type === 'self' ? { t: x.slice(0, MAX_ANSWER) } : { v: x.slice(0, MAX_SHORT) };
+    if (done) e.d = true;
+    return e;
+  }
+  function setDraft(idx, progress, id, n, value) { // an answer as it is typed; a submitted block does not change
+    const b = blockOf(idx, id), st = b && blockState(idx, progress, b);
+    if (!b || st.done || !b.items[n] || (st.resp[n] || '') === String(value)) return progress;
+    return changeAnswers(idx, progress, b, function (k, it, i, e) { return i === Number(n) ? answerEntry(it, value, false) : e; });
+  }
+  function reopenBlock(idx, progress, id) { // Try again: empties the graded answers and keeps what the learner wrote
+    const b = blockOf(idx, id);
+    return b ? changeAnswers(idx, progress, b, function (k, it, i, e) { return e && written(e) ? { t: e.t } : null; }) : progress;
+  }
+  function unanswered(b, resps) { // numbers of the questions without an answer; a self-check may stay empty
+    return b.items.map(function (it, i) { return it.type === 'self' || gradeItem(it, (resps || {})[i]).answered ? -1 : i; }).filter(function (i) { return i >= 0; });
+  }
+  function lostAnswers(idx, progress, slug) { // written answers whose question is no longer in the lesson: [{ key, text }]
+    const saved = (progress.answers || {})[slug] || {}, now = questionsOf(idx, slug).byKey;
+    return Object.keys(saved).filter(function (k) { return !own(now, k) && written(saved[k]); }).sort().map(function (k) { return { key: k, text: saved[k].t }; });
+  }
+  function dropAnswer(progress, scope, key) {
+    const out = copyProgress(progress), all = Object.assign({}, out.answers || {}), cur = Object.assign({}, all[scope] || {});
+    delete cur[key];
+    if (Object.keys(cur).length) all[scope] = cur; else delete all[scope];
+    if (Object.keys(all).length) out.answers = all; else delete out.answers;
+    return out;
+  }
+  function isGraded(b) { return b.items.some(function (it) { return it.type === 'choice' || it.type === 'fill'; }); }
+  function lessonResult(idx, p, scope) { // percent correct over all graded blocks (also of a test), or null while one is open
+    const states = questionsOf(idx, scope).blocks.filter(isGraded).map(function (x) { return blockState(idx, p, x); });
+    if (!states.length || states.some(function (st) { return !st.done; })) return null;
+    return percent(states.reduce(function (n, st) { return n + st.score.correct; }, 0), states.reduce(function (n, st) { return n + st.score.total; }, 0));
+  }
+  // Submits one block and stores its answers. A module test or checkpoint saves its score on every submit. A lesson's score
+  // is saved once every block with auto-graded questions has been submitted, on whatever day, then again on each later
+  // submit: auto-graded answers correct over the whole lesson. Format checks and self-checks never count.
+  // ui.scored: the lessons whose score was saved in this visit; redoing a block then is not another attempt.
+  function submitBlock(idx, progress, ui, id, resps, nowIso) {
+    const b = blockOf(idx, id), scope = scopeOf(id), kind = String(id).charAt(0), arg = String(id).split('|')[1];
+    if (!b) return { progress: progress, saved: null, remaining: 0 };
+    const p = changeAnswers(idx, progress, b, function (k, it, i) { return answerEntry(it, (resps || {})[i], true); });
+    const left = questionsOf(idx, scope).blocks.filter(function (x) { return isGraded(x) && !blockState(idx, p, x).done; }).length;
+    if (left || !isGraded(b)) return { progress: p, saved: null, remaining: left };
+    const v = lessonResult(idx, p, scope), done = ui.scored = ui.scored || {}, again = !!done[scope];
+    done[scope] = true;
+    return { progress: kind === 'm' ? setTestScore(p, arg, v, nowIso) : kind === 'c' ? setCheckpointScore(p, arg, v, nowIso) : setQuizScore(p, arg, v, nowIso, again), saved: v, remaining: 0 };
   }
   const BOX_LABEL = {
     choice: ['auto', 'Auto-graded'], fill: ['auto', 'Auto-graded'],
@@ -1013,9 +1322,9 @@
           return '<label class="opt"><input type="radio" name="' + esc(block.id + '|' + i) + '" value="' + j + '"' + attrs + (val === String(j) ? ' checked' : '') + (done ? ' disabled' : '') + '> ' + esc(o) + '</label>';
         }).join('');
       } else if (it.type === 'self') {
-        h += '<textarea rows="3"' + attrs + ' aria-label="Your answer"' + (done ? ' readonly' : '') + '>' + esc(val) + '</textarea>';
+        h += '<textarea rows="3" maxlength="' + MAX_ANSWER + '"' + attrs + ' aria-label="Your answer"' + (done ? ' readonly' : '') + '>' + esc(val) + '</textarea>' + (done ? '' : '<p class="small">Saved as you type, up to ' + MAX_ANSWER + ' characters.</p>');
       } else {
-        h += '<input type="text" autocomplete="off" spellcheck="false"' + attrs + ' aria-label="Your answer" value="' + esc(val) + '"' + (done ? ' readonly' : '') + '>';
+        h += '<input type="text" autocomplete="off" spellcheck="false" maxlength="' + MAX_SHORT + '"' + attrs + ' aria-label="Your answer" value="' + esc(val) + '"' + (done ? ' readonly' : '') + '>';
       }
       if (r) h += quizFeedback(it, r);
       h += '</fieldset>';
@@ -1029,9 +1338,16 @@
     }
     return h + '</form>';
   }
-  function scoreLine(sc, what) {
-    return sc ? esc(what) + ': best ' + sc.best + '%, last ' + sc.last + '% (' + plural(sc.attempts, 'attempt') + ').' : esc(what) + ': no score saved yet.';
+  const OLD_SCORE_MS = 183 * 86400000; // half a year: then a module test or checkpoint offers another go
+  function scoreLine(sc, what, now) { // now: for a test, to say when the last one is long ago
+    if (!sc) return esc(what) + ': no score saved yet.';
+    return esc(what) + ': best ' + sc.best + '%, last ' + sc.last + '% (' + plural(sc.attempts, 'attempt') + ').' +
+      (sc.firstOn && (sc.attempts > 1 || sc.first !== sc.last) ? ' First: ' + sc.first + '% on ' + dayOf(sc.firstOn) + '.' : '') + (sc.on ? ' Last taken on ' + dayOf(sc.on) + '.' : '') +
+      (now && sc.on && now - Date.parse(sc.on) > OLD_SCORE_MS ? ' That is more than six months ago. Take it again?' : '');
   }
+  // A score in a few words: the last one stands first when it is below the best.
+  function scoreShort(sc) { return sc.last < sc.best ? 'last ' + sc.last + '%' + (sc.on ? ' on ' + dayOf(sc.on) : '') + ', best ' + sc.best + '%' : 'best ' + sc.best + '%'; }
+  function scoreColor(sc) { return sc && sc.last === sc.best ? 'ok' : 'muted'; }
 
   // ------------------------------------------------------------------ doc HTML helpers
   function splitSections(html) {
@@ -1204,7 +1520,7 @@
     if (!c) return '';
     const sc = checkpointScore(progress, c.number);
     return '<li class="checkpoint-row"><span class="tick" aria-hidden="true">◆</span>' + link('checkpoint/' + c.number, esc(checkpointLabel(c))) +
-      '<span class="meta">' + plural(c.questions.length, 'question') + ', practice' + (sc ? ' · best ' + sc.best + '%' : '') + '</span></li>';
+      '<span class="meta">' + plural(c.questions.length, 'question') + ', practice' + (sc ? ' · ' + scoreShort(sc) : '') + '</span></li>';
   }
   function missionRow(m, progress, track) { // track: the track this list is shown for; a Mission it leaves out says so
     const t = esc(m.mission.title + ': ' + m.mission.assignment), st = missionStatus(progress, m.number);
@@ -1266,7 +1582,7 @@
       h += '<details class="part" id="' + x.key + '" data-road="' + x.key + '"' + isOpen(x.key, x.current) + '><summary><span class="part-text"><h2>' + esc(x.title) + ' <span class="level">' + esc(x.level) + '</span></h2>' +
         (PART_GOALS[x.title] ? '<span class="part-goal">' + esc(PART_GOALS[x.title]) + '</span>' : '') +
         '<span class="part-meta">' + plural(x.count, 'module') + ' · ' + plural(x.total, tr && !x.outside ? 'track lesson' : 'lesson') + ' · about ' + plural(Math.round(x.minutes / 60), 'hour') + (x.outside ? ' ' + badge('not in your track', 'muted') : '') + '</span></span>' +
-        '<span class="part-prog"><span class="mcount">' + x.read + ' of ' + x.total + ' read' + (x.done ? ' · ' + x.done + ' of ' + x.count + ' complete' : '') + '</span>' + bar(x) + '</span></summary><div class="modules">';
+        '<span class="part-prog"><span class="mcount">' + x.read + ' of ' + x.total + ' read' + (x.done ? ' · ' + (tr && !x.outside ? 'track ' : '') + 'lessons and Missions done in ' + x.done + ' of ' + plural(x.count, 'module') : '') + '</span>' + bar(x) + '</span></summary><div class="modules">';
       for (const m of x.modules) {
         const st = states[m.number], o = { next: next && next.slug, track: st.track };
         h += '<details class="module" data-road="m-' + esc(m.number) + '"' + isOpen('m-' + m.number, !!next && next.module.number === m.number) + '><summary>' +
@@ -1283,15 +1599,15 @@
   views.module = function (ctx, n) {
     const idx = ctx.idx, p = ctx.progress, m = idx.byModule[n], st = moduleState(idx, p, m);
     const minutes = m.lessons.reduce(function (a, l) { return a + (l.minutes || 0); }, 0);
-    const tb = moduleBlock(idx, n), tst = tb ? ((ctx.ui && ctx.ui.quiz) || {})[tb.id] : null, tsaved = ((p.modules || {})[n] || {}).test || null;
+    const tb = moduleBlock(idx, n), tst = tb ? blockState(idx, p, tb) : null, tsaved = ((p.modules || {})[n] || {}).test || null;
     // Steps in the order to do them (December 23, 2026): lessons, module test, Mission, checkpoint. data-open: starts open.
     let step = 0;
     const head = function (title, text, cls) { return '<h2><span class="stepno">' + (++step) + '.</span> ' + esc(title) + ' ' + badge(text, cls) + '</h2>'; };
     const nextHere = st.lessons.filter(function (l) { return l.doc && !isRead(p, l.slug); })[0], o = { next: nextHere && nextHere.slug, track: st.track };
     const lessonCard = '<section class="card" id="lessons" data-open>' + head('Lessons', st.read + ' of ' + st.total + (st.track ? ' track lessons' : '') + ' read', st.lessonsDone ? 'ok' : 'muted') +
       '<ol class="lessons">' + m.lessons.map(function (l) { return lessonRow(idx.bySlug[l.slug], p, o); }).join('') + '</ol></section>';
-    const testCard = tb ? '<section class="card check test" id="module-test">' + head('Module test', tsaved ? 'best ' + tsaved.best + '%' : 'not taken', tsaved ? 'ok' : 'muted') +
-      '<p>' + plural(tb.items.length, 'question') + ' from this module\'s lessons, all auto-graded. Take it before the Mission.</p><p class="small">' + scoreLine(tsaved, 'Module test') + '</p>' +
+    const testCard = tb ? '<section class="card check test" id="module-test">' + head('Module test', tsaved ? scoreShort(tsaved) : 'not taken', scoreColor(tsaved)) +
+      '<p>' + plural(tb.items.length, 'question') + ' from this module\'s lessons, all auto-graded. Take it before the Mission.</p><p class="small">' + scoreLine(tsaved, 'Module test', Date.now()) + '</p>' +
       quizBlock(tb, tst, idx) + '</section>' : '';
     const items = m.mission.doc ? handinItems(idx.A.docs[m.mission.doc].text) : [];
     const missionCard = '<section class="card handin" id="mission" data-open>' + head(m.mission.title, m.mission.doc ? st.mission : 'not yet written', st.mission === 'handed in' ? 'ok' : 'muted') +
@@ -1315,28 +1631,28 @@
     const c = (ctx.idx.checkpointAfter || {})[m.number];
     if (!c) return '';
     const sc = checkpointScore(ctx.progress, c.number);
-    return '<section class="card check checkpoint" id="checkpoint" data-open>' + head(checkpointLabel(c), sc ? 'best ' + sc.best + '%' : 'not taken', sc ? 'ok' : 'muted') +
+    return '<section class="card check checkpoint" id="checkpoint" data-open>' + head(checkpointLabel(c), sc ? scoreShort(sc) : 'not taken', scoreColor(sc)) +
       '<p>' + plural(c.questions.length, 'mixed question') + ' from every module so far, weighted toward the newest ones. Take it after this module\'s Mission. Practice only: it counts toward nothing.</p>' +
-      '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number) + '</p>' +
+      '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number, Date.now()) + '</p>' +
       '<p class="actions">' + link('checkpoint/' + c.number, 'Open checkpoint ' + c.number, 'btn primary') + '</p></section>';
   }
 
   views.checkpoint = function (ctx, k) {
-    const idx = ctx.idx, c = idx.byCheckpoint[k], b = checkpointBlock(idx, k), st = ((ctx.ui && ctx.ui.quiz) || {})[b.id];
+    const idx = ctx.idx, c = idx.byCheckpoint[k], b = checkpointBlock(idx, k), st = blockState(idx, ctx.progress, b);
     const m = idx.byModule[c.after], after = moduleBeside(idx, ctx.progress, c.after, 1);
     return crumbs([['Roadmap', 'home'], [m.label, 'module/' + m.number], ['Checkpoint ' + c.number, '']]) +
       '<header class="page-head"><p class="kicker">Checkpoint ' + c.number + '</p><h1>' + esc(checkpointLabel(c)) + '</h1>' +
       '<p>' + plural(c.questions.length, 'question') + ', all new and all auto-graded, drawn from every module from ' + esc(idx.byModule[c.covers[0]].label) + ' to ' + esc(m.label) + ' and weighted toward the newest. Each question names the lesson that teaches it, so a miss tells you what to reread.</p>' +
       '<p class="small">Practice only: the score is kept in your progress apart from module tests and counts toward no module.</p>' +
-      '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number) + '</p></header>' +
+      '<p class="small">' + scoreLine(checkpointScore(ctx.progress, c.number), 'Checkpoint ' + c.number, Date.now()) + '</p></header>' +
       '<section class="card check test">' + quizBlock(b, st, idx) + '</section>' +
       '<nav class="pager" aria-label="Checkpoint navigation">' + link('module/' + m.number, esc(m.label) + ' page', 'btn') + (after ? moduleLink(after, 'Next: ', ' →', 'btn primary') : link('home', 'Roadmap →', 'btn primary')) + '</nav>';
   };
   function myWorkCard(ctx, m) {
     const body = moduleWork(ctx.idx, ctx.progress, m, true);
-    return '<section class="card mywork" id="my-work"><p class="kicker">My work</p><h2>Your notes and tables in this module</h2>' +
+    return '<section class="card mywork" id="my-work"><p class="kicker">My work</p><h2>Your notes, tables and written answers in this module</h2>' +
       (body ? '<p class="small">Everything you wrote in this module\'s lessons and Mission. Click a heading to go back and change it.</p>' + body
-        : '<p class="small">Nothing yet. Lesson notes, the fill-in tables you complete and your Mission hand-in show up here.</p>') + '</section>';
+        : '<p class="small">Nothing yet. Lesson notes, written answers, the fill-in tables you complete and your Mission hand-in show up here.</p>') + '</section>';
   }
 
   views.lesson = function (ctx, slug) {
@@ -1357,8 +1673,10 @@
     const trackNote = !tr ? '' : '<p class="small track-note">' + (mine ? link('tracks/' + tr.id, esc(tr.title) + ' track') + ': lesson ' + (at + 1) + ' of ' + tr.lessons.length
       : 'This lesson is not in your ' + esc(tr.title) + ' track.' + (back ? ' Next in your track: ' + link('lesson/' + back.slug, 'Lesson ' + esc(back.number + ': ' + back.title)) : '')) + '</p>';
     const toggle = '<button type="button" class="btn' + (read ? '' : ' primary') + '" data-action="toggle-read" data-slug="' + esc(slug) + '">' + (read ? 'Marked read (undo)' : 'Mark as read') + '</button>';
-    const blocks = lessonBlocks(idx, slug), qs = (ctx.ui && ctx.ui.quiz) || {}, saved = (ctx.progress.lessons[slug] || {}).quiz || null;
-    const submitted = blocks.filter(function (b) { return qs[b.id] && qs[b.id].done; }).length;
+    const blocks = questionsOf(idx, slug).blocks, qs = {}, saved = (ctx.progress.lessons[slug] || {}).quiz || null;
+    blocks.forEach(function (b) { qs[b.id] = blockState(idx, ctx.progress, b); });
+    const submitted = blocks.filter(function (b) { return qs[b.id].done; }).length, graded = blocks.filter(isGraded), open = graded.filter(function (b) { return !qs[b.id].done; }).length;
+    const lost = lostAnswers(idx, ctx.progress, slug);
     const extra = function (heading, kind) {
       if (kind === 'concept') {
         const b = blocks.filter(function (x) { return x.kind === 'section' && x.key === heading; })[0];
@@ -1376,16 +1694,20 @@
           p.rest.map(function (b) { return (b.key === 'Try it' ? '' : '<h4>' + esc(b.key) + '</h4>') + quizBlock(b, qs[b.id], idx); }).join('') + '</div>' : '' };
       } };
     };
-    const quizNote = blocks.length ? '<p class="small qnote">' + scoreLine(saved, 'Lesson checks') + ' Submitted this visit: ' + submitted + ' of ' + blocks.length +
-      ' check blocks; the score is saved once all are submitted.</p>' : '';
+    const quizNote = blocks.length ? '<p class="small qnote">' + scoreLine(saved, 'Lesson checks') + ' Submitted: ' + submitted + ' of ' + plural(blocks.length, 'check block') +
+      '. Your answers stay after you close the page.' + (open ? ' The score is saved when ' + (graded.length === blocks.length ? 'all are' : 'the ' + plural(graded.length, 'block') + ' with auto-graded questions ' + (graded.length === 1 ? 'is' : 'are')) + ' submitted, on whatever day.' : '') + '</p>' : '';
+    const lostCard = lost.length ? '<section class="mynotes" id="lost-answers"><h2>Answers to questions that changed</h2><p class="small">You wrote these for questions that this copy of the lesson no longer has. Copy over what you need, then remove them.</p>' + lost.map(function (x) {
+      return '<pre class="kept-text">' + esc(x.text) + '</pre><p class="actions"><button type="button" class="btn" data-action="answer-drop" data-slug="' + esc(slug) + '" data-target="' + esc(x.key) + '">Remove this answer</button></p>';
+    }).join('') + '</section>' : '';
     return crumbs([['Roadmap', 'home'], [m.label, 'module/' + m.number], ['Lesson ' + l.number, '']]) +
       '<header class="page-head"><p class="kicker">' + esc(m.label + ': ' + m.title) + ' · Lesson ' + (l.index + 1) + ' of ' + m.lessons.length + '</p>' +
       '<h1>' + esc(l.title) + '</h1><p class="meta-line">' + (l.minutes ? 'About ' + l.minutes + ' minutes' : '') +
       (l.status === 'draft' ? ' · ' + badge('draft', 'draft') : '') + (checked ? ' · <span class="nowrap">facts checked ' + esc(checked[1]) + '</span>' : '') + // Phase A: reviewed / published is authoring status, not shown to learners
-      (read ? ' · ' + badge('read', 'ok') : '') + '</p>' + trackNote + sectionChips(split.sections) + '</header>' +
-      '<article class="lesson">' + sectionCards(split.sections, l.concepts, idx.terms[slug], { last: split.sections.length - 1, extra: extra }) + '</article>' + quizNote +
+      (read ? ' · ' + badge('read' + (ctx.progress.lessons[slug].readOn ? ' ' + dayOf(ctx.progress.lessons[slug].readOn) : ''), 'ok') : '') + '</p>' + trackNote + sectionChips(split.sections) + '</header>' +
+      '<article class="lesson">' + sectionCards(split.sections, l.concepts, idx.terms[slug], { last: split.sections.length - 1, extra: extra }) + '</article>' + quizNote + lostCard +
       '<section class="mynotes"><h2>My notes</h2><label class="small" for="notes-' + esc(slug) + '">Kept with your progress in this browser (up to ' + MAX_NOTE + ' characters), saved as you type, and included in backups and the course-folder save. Never put passwords or other secrets here.</label>' +
       '<textarea id="notes-' + esc(slug) + '" data-notes="' + esc(slug) + '" maxlength="' + MAX_NOTE + '" rows="5">' + esc(notesOf(ctx.progress, slug)) + '</textarea></section>' +
+      (blocks.length ? '<p class="small checks-line">Check blocks submitted: ' + submitted + ' of ' + blocks.length + '.</p>' : '') +
       '<nav class="pager" aria-label="Lesson navigation">' + prevLink + toggle + nextLink + '</nav>';
   };
 
@@ -1460,7 +1782,7 @@
     }).join('') + '</ul><p class="small">A capstone built on Missions is written up in that Mission&#39;s folder, as CAPSTONE.md next to its README.md, so nothing is copied twice.</p></section>';
     const states = idx.modules.map(function (m) { return missionStatus(ctx.progress, m.number); });
     const handed = states.filter(function (x) { return x.state === 'handed in'; }).length;
-    h += '<section class="card"><h2>Mission hand-ins: ' + handed + ' of ' + idx.modules.length + ' handed in</h2><p class="small">Each Mission&#39;s hand-in goes in its own folder in My_Work. Start an attempt and mark it handed in on the Mission page; the status below comes from your progress.</p>' +
+    h += '<section class="card"><h2>Mission hand-ins: ' + handed + ' of ' + idx.modules.length + ' handed in</h2><p class="small">Each Mission&#39;s hand-in goes in its own folder in My_Work. Mark it handed in under the boxes on the Mission page; the status below comes from your progress.</p>' +
       '<table class="progress handins"><tbody>' + idx.modules.map(function (m, i) {
         const x = states[i];
         return '<tr><th scope="row">' + link('mission/' + m.number, esc(m.mission.title + ': ' + m.mission.assignment)) + '</th><td>' +
@@ -1654,8 +1976,8 @@
     const idx = ctx.idx, p = ctx.progress;
     const totalRead = idx.lessons.filter(function (l) { return isRead(p, l.slug); }).length;
     let h = '<header class="page-head"><p class="kicker">Progress &amp; backup</p><h1>' + totalRead + ' of ' + idx.lessons.length + ' lessons read</h1>' +
-      '<p>Lessons read, your notes and your Mission attempts are kept in this browser. The launcher and a double-click on Start_Here.html share them only when both open the same browser (Edge or Chrome as your default browser); otherwise open the course one way, or move progress with Export and Import, which merges. Export a backup file now and then. <b>Save to course folder</b> (also <b>Save</b> at the top of every page) also writes them to <code>My_Work\\progress.json</code> and makes the ' + idx.modules.length + ' hand-in folders; if that file already exists, the two copies are merged first. Text that was changed or deleted only in the file since your last save replaces yours, and so does a longer text that contains all of yours. Otherwise yours stays in place and the other text is listed on this page. The file that was replaced stays beside it as <code>progress.previous.json</code>, until the next save that changes something. ' + (ctx.home ? 'This copy of the course saves in <code>' + esc(ctx.home.work) + '</code>. The first time, the browser asks you to pick the course folder; the course checks that it is the right one.' : 'This browser remembers the folder you picked; to use another copy of the course, press <b>Save to another folder</b>.') + '</p>' +
-      '<p class="small">' + plural(Object.keys(p.lessons).filter(function (s) { return p.lessons[s].notes; }).length, 'lesson') + ' with notes; ' +
+      '<p>Lessons read, your answers, your notes and your Mission attempts are kept in this browser. The launcher and a double-click on Start_Here.html share them only when both open the same browser (Edge or Chrome as your default browser); otherwise open the course one way, or move progress with Export and Import, which merges. Export a backup file now and then. <b>Save to course folder</b> (also <b>Save</b> at the top of every page) also writes them to <code>My_Work\\progress.json</code> and makes the ' + idx.modules.length + ' hand-in folders; if that file already exists, the two copies are merged first. Text that was changed or deleted only in the file since your last save replaces yours, and so does a longer text that contains all of yours. Otherwise yours stays in place and the other text is listed on this page. The file that was replaced stays beside it as <code>progress.previous.json</code>, until the next save that changes something. ' + (ctx.home ? 'This copy of the course saves in <code>' + esc(ctx.home.work) + '</code>. The first time, the browser asks you to pick the course folder; the course checks that it is the right one.' : 'This browser remembers the folder you picked; to use another copy of the course, press <b>Save to another folder</b>.') + '</p>' +
+      '<p class="small">' + plural(Object.keys(p.lessons).filter(function (s) { return p.lessons[s].notes; }).length, 'lesson') + ' with notes; ' + plural(Object.keys(p.answers || {}).filter(function (sc) { return sc.indexOf(':') < 0; }).length, 'lesson') + ' with saved answers; ' +
       plural(idx.modules.filter(function (m) { return attemptsOf(p, m.number).length; }).length, 'Mission') + ' started; ' +
       idx.modules.filter(function (m) { return missionStatus(p, m.number).state === 'handed in'; }).length + ' handed in.</p>' +
       '<p class="actions"><button type="button" class="btn primary" data-action="save-folder">Save to course folder</button>' +
@@ -1684,7 +2006,7 @@
     const cps = idx.C.checkpoints || [];
     if (cps.length) h += '<section class="card"><h2>Checkpoints (practice only)</h2><table class="progress"><tbody>' + cps.map(function (c) {
       const sc = checkpointScore(p, c.number);
-      return '<tr><th scope="row">' + link('checkpoint/' + c.number, esc(checkpointLabel(c))) + '</th><td>' + (sc ? 'best ' + sc.best + '%, last ' + sc.last + '%' : 'not taken') + '</td></tr>';
+      return '<tr><th scope="row">' + link('checkpoint/' + c.number, esc(checkpointLabel(c))) + '</th><td>' + (sc ? 'best ' + sc.best + '%, last ' + sc.last + '%' + (sc.on ? ' on ' + dayOf(sc.on) : '') : 'not taken') + '</td></tr>';
     }).join('') + '</tbody></table></section>';
     return h;
   };
@@ -1894,15 +2216,13 @@
 
   function attemptsCard(ctx, m) {
     const list = attemptsOf(ctx.progress, m.number), st = missionStatus(ctx.progress, m.number);
-    const open = list.length && list[list.length - 1].status !== 'handed-in';
     return '<section class="card handin attempts"><p class="kicker">Your attempts</p><h2>' + esc(m.mission.title) + ': ' + esc(st.state) + '</h2>' +
       (list.length ? '<ol class="attempts">' + list.map(function (x, i) {
-        return '<li>Attempt ' + (i + 1) + ', started ' + esc(x.started.slice(0, 10)) + (x.seed === null ? '' : ', seed <code>' + x.seed + '</code>') + ': ' + esc(x.status === 'handed-in' ? 'handed in' : 'started') + '</li>';
+        return '<li>Attempt ' + (i + 1) + ', started ' + esc(x.started.slice(0, 10)) + (x.seed === null ? '' : ', seed <code>' + x.seed + '</code>') + ': ' + esc(x.status === 'handed-in' ? 'handed in' + (x.handed ? ' ' + dayOf(x.handed) : '') : 'started') + '</li>';
       }).join('') + '</ol>' : '<p class="small">No attempt recorded yet.</p>') +
       (m.mission.seeded ? '<p class="small">Each new attempt gets its own seed. Give that number to this Mission&#39;s generator with <code>--seed</code> so your data belongs to that attempt.</p>' : '') +
       '<p class="small">Put your hand-in files in <code>My_Work\\' + esc(handInFolder(m)) + '\\</code>. Use Progress &amp; backup, Save to course folder, to write your attempt record there too.</p>' +
-      '<p class="actions"><button type="button" class="btn' + (open ? '' : ' primary') + '" data-action="mission-start" data-module="' + esc(m.number) + '">Start a new attempt</button>' +
-      (open ? '<button type="button" class="btn primary" data-action="mission-handin" data-module="' + esc(m.number) + '">Mark latest attempt handed in</button>' : '') + '</p></section>';
+      handinActions(ctx, m, false) + '</section>';
   }
   // ------------------------------------------------------------------ lab write-ups and portfolio export (December 11, 2026)
   // Owner: learners turn a finished Mission into a GitHub-ready write-up, modelled on his own lab write-up (summary and
@@ -2494,7 +2814,7 @@
     if (m.cap) return { text: 'no write-up yet', cls: 'muted' };
     const st = missionStatus(progress, m.number);
     if (st.state === 'handed in') return { text: 'handed in, no write-up yet', cls: 'muted' };
-    return { text: st.state === 'in progress' ? 'Mission in progress' : 'Mission not started', cls: 'muted' };
+    return { text: st.state === 'in progress' ? 'Mission in progress' : st.state === 'not started' ? 'Mission not started' : 'Mission not handed in', cls: 'muted' };
   }
   // On every Mission page: how this Mission becomes part of the learner's public portfolio.
   function publishCard(ctx, m) {
@@ -2590,8 +2910,13 @@
     let progress = emptyProgress(), seenRaw = null; // seenRaw: the stored text that progress was last read from or written to
     let saving = null;                              // while a folder save runs: { start: the record it began with, cleared }
     function rawStored() { try { return win.localStorage.getItem(PROGRESS_KEY); } catch (e) { return seenRaw; } }
+    let partsRaw = null;                            // the text stored under PARTS_KEY
+    function readParts(raw) { // the newer parts beside the record; when the record is gone, so are they
+      try { if (raw === null) win.localStorage.removeItem(PARTS_KEY); partsRaw = win.localStorage.getItem(PARTS_KEY); } catch (e) { partsRaw = null; }
+      return partsRaw;
+    }
     seenRaw = rawStored();
-    try { progress = cleanProgress(JSON.parse(seenRaw || 'null'), idx); } catch (e) { progress = emptyProgress(); }
+    try { progress = fillScores(idx, readRecord(seenRaw, readParts(seenRaw), idx)); } catch (e) { progress = emptyProgress(); }
     const content = doc.getElementById('content'), status = doc.getElementById('status');
     const foot = doc.querySelector && doc.querySelector('footer');   // which copy of the course this is, on every page (MF-261)
     if (foot && src.C.release) { const v = doc.createElement('span'); v.className = 'which-copy'; v.textContent = ' This copy: ' + src.C.release.label + '.'; foot.appendChild(v); }
@@ -2709,9 +3034,10 @@
     // clears itself after a while, so it never stays over the page. role="status" still reads it to screen readers.
     let sayTimer = null;
     function say(msg) {
-      status.textContent = msg;
+      // ui.full (store): the second copy of the answers did not fit. The warning stays beside every message until it does.
+      status.textContent = ui.full ? (msg ? msg + ' ' : '') + 'This browser\'s storage is almost full. Your work is stored, but save it to the course folder now, and do not open an older copy of the course in this browser.' : msg;
       if (sayTimer) clearTimeout(sayTimer);
-      sayTimer = msg ? setTimeout(function () { status.textContent = ''; sayTimer = null; }, 7000) : null;
+      sayTimer = msg && !ui.full ? setTimeout(function () { status.textContent = ''; sayTimer = null; }, 7000) : null;
       if (sayTimer && sayTimer.unref) sayTimer.unref(); // node (test_app) only: never holds the test run open
     }
     function reducedMotion() { return !!(win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches); }
@@ -2768,7 +3094,7 @@
     }
     function readStored(raw) { // the record another window stored; null: it was cleared there
       let next = null;
-      try { next = cleanProgress(JSON.parse(raw || 'null'), idx); } catch (e) { return false; }
+      try { next = readRecord(raw, readParts(raw), idx); } catch (e) { return false; }
       // An older copy of the app clears by storing an empty record without the common state.
       const none = canon(emptyProgress());
       if (saving && (raw === null || (!next.base && canon(next) === none && canon(withoutBase(saving.start)) !== none))) saving.cleared = true;
@@ -2776,7 +3102,19 @@
       return true;
     }
     function store() {
-      try { const raw = JSON.stringify(progress); win.localStorage.setItem(PROGRESS_KEY, raw); seenRaw = raw; return true; } catch (e) { say('This browser refused to save progress. Export a backup file instead.'); return false; }
+      const raw = recordText(progress), put = function () { win.localStorage.setItem(PROGRESS_KEY, raw); seenRaw = raw; };
+      try {
+        // The second copy of the answers never takes the room the record itself needs.
+        try { put(); } catch (e) {
+          win.localStorage.removeItem(PARTS_KEY);
+          try { put(); } catch (e2) { if (partsRaw !== null) win.localStorage.setItem(PARTS_KEY, partsRaw); throw e2; }
+          partsRaw = null;
+        }
+        const parts = partsText(progress) || null;
+        try { if (parts === null) win.localStorage.removeItem(PARTS_KEY); else if (parts !== partsRaw) win.localStorage.setItem(PARTS_KEY, parts); partsRaw = parts; } catch (e) { partsRaw = null; if (!ui.full) { ui.full = true; say(''); } return true; }
+        ui.full = false;
+        return true;
+      } catch (e) { say('This browser refused to save progress. Export a backup file instead.'); return false; }
     }
     // Fill-in tables: read a table back from the page, save it, and the four buttons.
     function cellText(c) { return String(c.innerText !== undefined ? c.innerText : c.textContent).replace(/\r/g, '').replace(/\n+$/, ''); }
@@ -2908,28 +3246,48 @@
       lastHash = hash;
     }
     function quizForm(id) { return Array.prototype.filter.call(content.querySelectorAll('form[data-quiz]'), function (f) { return f.getAttribute('data-quiz') === id; })[0] || null; }
-    function submitQuiz(id) {
-      const form = quizForm(id), resps = {};
-      if (!form) return;
+    function formAnswers(form) {
+      const resps = {};
       form.querySelectorAll('[data-i]').forEach(function (el) {
         const i = el.getAttribute('data-i');
         if (el.type === 'radio') { if (el.checked) resps[i] = el.value; } else resps[i] = el.value;
       });
+      return resps;
+    }
+    // byEnter: the Enter key never ends a block with open questions; the button asks first.
+    function submitQuiz(id, byEnter) {
+      const form = quizForm(id), b = blockOf(idx, id);
+      if (!form || !b || blockState(idx, progress, b).done) return;
+      const resps = formAnswers(form), empty = unanswered(b, resps), many = plural(empty.length, 'question') + (empty.length === 1 ? ' is' : ' are') + ' not answered';
+      if (empty.length && byEnter) {
+        const el = form.querySelector('[data-i="' + empty[0] + '"]');
+        if (el) el.focus();
+        say(many + ' yet, so nothing was submitted.'); return;
+      }
+      if (empty.length && win.confirm && !win.confirm(many + '. Submitting shows every answer in this block. Submit anyway?')) return;
       const r = submitBlock(idx, progress, ui, id, resps);
-      if (r.saved !== null) { progress = r.progress; if (store()) say((id.charAt(0) === 'm' ? 'Module test' : id.charAt(0) === 'c' ? 'Checkpoint' : 'Lesson checks') + ' score saved: ' + r.saved + '%.'); }
-      else if (r.remaining) say('Checked. Submit the other ' + plural(r.remaining, 'check block') + ' on this page to save a lesson score.');
-      else say('Checked.');
+      progress = r.progress;
+      if (store()) {
+        if (r.saved !== null) say((id.charAt(0) === 'm' ? 'Module test' : id.charAt(0) === 'c' ? 'Checkpoint' : 'Lesson checks') + ' score saved: ' + r.saved + '%.');
+        else if (r.remaining) say('Checked and saved. ' + (r.remaining === 1 ? 'Submit the last check block' : 'Submit the other ' + plural(r.remaining, 'check block')) + ' with auto-graded questions, today or later, to save a lesson score.');
+        else say('Checked and saved.');
+      }
       render(true);
       const again = quizForm(id), score = again && again.querySelector && again.querySelector('.qscore');
       if (score && score.focus) { score.setAttribute('tabindex', '-1'); score.focus({ preventScroll: true }); } // read out the result; Tab goes on to Try again
       if (again && again.scrollIntoView) again.scrollIntoView({ block: 'nearest' });
     }
-    function draftQuiz(t) { // keeps typed answers when the page re-renders (e.g. after another block is checked)
+    function showState(n) { // the Mission's state is on the page while its boxes are filled in
+      const m = idx.byModule[n], st = m && missionStatus(progress, n), h = content.querySelector('.attempts > h2');
+      if (!st) return;
+      Array.prototype.forEach.call(content.querySelectorAll('.handin-state'), function (p) { p.innerHTML = stateLine(st); });
+      if (h) (h.querySelector('.fold-title') || h).textContent = m.mission.title + ': ' + st.state;
+    }
+    function draftQuiz(t) { // an answer is stored as it is typed or chosen
       const q = t.getAttribute && t.getAttribute('data-q');
       if (!q) return false;
-      ui.quiz = ui.quiz || {};
-      const st = ui.quiz[q] = ui.quiz[q] || { resp: {} };
-      if (!st.done) st.resp[t.getAttribute('data-i')] = t.value;
+      const next = setDraft(idx, progress, q, t.getAttribute('data-i'), t.value);
+      if (next !== progress) { progress = next; store(); }
       return true;
     }
     function go(route) { if (win.location.hash === '#' + route) render(); else win.location.hash = route; }
@@ -3114,7 +3472,7 @@
         }
         if (a === 'toggle-read') {
           const slug = act.getAttribute('data-slug');
-          progress = setRead(progress, slug, !isRead(progress, slug));
+          progress = setRead(progress, slug, !isRead(progress, slug), new Date().toISOString());
           if (store()) say(isRead(progress, slug) ? 'Marked read.' : 'Marked unread.');
           render(true); return;
         }
@@ -3128,8 +3486,8 @@
         if (a.indexOf('tbl-') === 0) { tableAction(a, act); return; }
         if (a === 'quiz-reset') {
           const qid = act.getAttribute('data-quiz');
-          if (ui.quiz) delete ui.quiz[qid];
-          render(true);
+          progress = reopenBlock(idx, progress, qid);
+          store(); render(true);
           const first = Array.prototype.filter.call(content.querySelectorAll('[data-q]'), function (x) { return x.getAttribute('data-q') === qid; })[0];
           if (first) first.focus(); // back to the first question of that block
           return;
@@ -3160,15 +3518,38 @@
           if (!dump.count) { say('No old app records found in this browser.'); return; }
           download('Northstar-Old-Browser-Progress.json', JSON.stringify(dump.file, null, 2) + '\n'); say('Downloaded ' + plural(dump.count, 'old record') + '.'); return;
         }
-        if (a === 'mission-start' || a === 'mission-handin') {
+        if (a === 'answer-drop') {
+          if (win.confirm && !win.confirm('Remove this answer? It cannot be brought back.')) return;
+          progress = dropAnswer(progress, act.getAttribute('data-slug'), act.getAttribute('data-target'));
+          if (store()) say('Answer removed.');
+          render(true);
+          const h2 = content.querySelector('#lost-answers > h2');
+          if (h2) { h2.setAttribute('tabindex', '-1'); h2.focus(); } else focusPage();
+          return;
+        }
+        if (a === 'mission-start' || a === 'mission-handin' || a === 'mission-undo') {
           const n = act.getAttribute('data-module'), m = idx.byModule[n];
           if (!m) return;
           if (a === 'mission-start') {
             const seed = m.mission.seeded ? Math.floor(Math.random() * 1000000) : null;
             progress = startAttempt(progress, n, seed, new Date().toISOString());
             if (store()) say('Attempt started' + (seed === null ? '.' : ' with seed ' + seed + '.'));
-          } else { progress = handInLatest(progress, n); if (store()) say('Marked handed in.'); }
-          render(true); return;
+          } else if (a === 'mission-undo') { progress = undoHandIn(progress, n); if (store()) say('No longer marked handed in.'); }
+          else {
+            const box = content.querySelector('[data-seed]'), typed = box ? box.value.trim() : '', seed = /^\d{1,10}$/.test(typed) ? Number(typed) : null;
+            if (typed && !intIn(seed, 0, 2147483647)) { box.focus(); say('A seed is a whole number up to 2147483647. Nothing was marked.'); return; }
+            const items = handinItems(idx.A.docs[m.mission.doc].text), boxes = handinOf(progress, n), tables = Object.keys(tablesOf(progress, 'mission:' + n)).length > 0;
+            const open = items.filter(function (it, i) { return !boxes[i] && !(it.table && tables); }).length;
+            if (open && win.confirm && !win.confirm(open + ' of ' + plural(items.length, 'hand-in box', 'hand-in boxes') + (open === 1 ? ' is' : ' are') + ' empty. That is fine when the work is in files. Mark this Mission handed in anyway?')) return;
+            progress = handInLatest(progress, n, new Date().toISOString(), seed); if (store()) say('Marked handed in.');
+          }
+          const card = act.closest('section'), where = card && card.id === 'my-handin' ? '#my-handin ' : '.attempts ';
+          render(true);
+          if (a !== 'mission-start') { // the pressed button is gone: go on at the one that took its place
+            const b2 = content.querySelector(where + '[data-action="' + (a === 'mission-undo' ? 'mission-handin' : 'mission-undo') + '"]') || content.querySelector(where + '[data-action^="mission-"]');
+            if (b2) b2.focus({ preventScroll: true });
+          }
+          return;
         }
         if (a === 'folder-cancel') { cancelFolder(); return; }
         if (a === 'save-folder') {
@@ -3185,7 +3566,7 @@
               const raw = rawStored();
               if (raw !== seenRaw) readStored(raw); // another window stored something and its message has not arrived yet
               const not = function (list, those) { return list.filter(function (k) { return those.indexOf(k) < 0; }); };
-              const end = afterSave(job.start, progress, r, job.cleared);
+              const end = afterSave(job.start, progress, r, job.cleared, idx);
               saving = null; release();
               adopt(end.progress);
               const stored = job.cleared && !end.later ? true : store();
@@ -3275,9 +3656,9 @@
           return;
         }
         if (a === 'reset') {
-          if (win.confirm('Clear lessons read, notes and Mission attempts in this browser? Export a backup first if you want to keep them. The course-folder copy is not touched, and the next Save to course folder brings its progress back.')) {
+          if (win.confirm('Clear lessons read, answers, notes and Mission attempts in this browser? Export a backup first if you want to keep them. The course-folder copy is not touched, and the next Save to course folder brings its progress back.')) {
             // The stored record is removed, not replaced by an empty one, so another window can tell Clear from deleted texts.
-            try { win.localStorage.removeItem(PROGRESS_KEY); seenRaw = null; } catch (err) { say('This browser refused to clear the progress.'); return; }
+            try { win.localStorage.removeItem(PROGRESS_KEY); seenRaw = null; readParts(null); } catch (err) { say('This browser refused to clear the progress.'); return; }
             progress = emptyProgress();
             if (saving) saving.cleared = true;
             say('Progress cleared.'); render(true);
@@ -3319,7 +3700,7 @@
         reader.onload = function () {
           const r = importProgress(reader.result, idx);
           if (r.error) { say(r.error); back(); return; }
-          const before = progress, m = mergeCopies(progress, r.progress, null), size = utf8Length(exportProgress(m.progress));
+          const before = progress, m = mergeCopies(progress, r.progress, null, false, idx), size = utf8Length(exportProgress(m.progress));
           if (size > MAX_PROGRESS_BYTES) { say('Not imported: your progress and the file together are ' + size + ' bytes, over the limit of ' + MAX_PROGRESS_BYTES + '. Nothing was changed.'); back(); return; }
           progress = m.progress;
           if (!store()) { progress = before; say('Not imported: this browser refused to store it. Nothing was changed.'); back(); return; }
@@ -3335,12 +3716,12 @@
       if (b) b.focus({ preventScroll: true });
     }, true);
     doc.addEventListener('input', function (e) {
-      if (e.target.closest && e.target.closest('[data-cell]')) { const t = tblFrom(e.target); if (t) saveTbl(t); return; }
+      if (e.target.closest && e.target.closest('[data-cell]')) { const t = tblFrom(e.target); if (t && saveTbl(t) && t.scope.indexOf('mission:') === 0) showState(t.scope.slice(8)); return; }
       const hi = e.target.getAttribute && e.target.getAttribute('data-handin');
       if (hi) {
         const bar = hi.lastIndexOf('|'), next = setHandin(progress, hi.slice(0, bar), hi.slice(bar + 1), e.target.value);
         if (!next) { say('This hand-in is full (' + MAX_HANDIN_TEXT + ' characters). Shorten a box; long outputs can stay in your lab folder.'); return; }
-        progress = next; store(); return;
+        progress = next; store(); showState(hi.slice(0, bar)); return;
       }
       const wu = e.target.getAttribute && e.target.getAttribute('data-writeup');
       if (wu) {
@@ -3375,7 +3756,7 @@
     });
     doc.addEventListener('submit', function (e) {
       const form = e.target;
-      if (form.hasAttribute('data-quiz')) { e.preventDefault(); submitQuiz(form.getAttribute('data-quiz')); return; }
+      if (form.hasAttribute('data-quiz')) { e.preventDefault(); submitQuiz(form.getAttribute('data-quiz'), true); return; }
       if (!form.hasAttribute('data-search')) return;
       e.preventDefault();
       const q = form.querySelector('input[type=search]').value.trim();
@@ -3433,6 +3814,8 @@
     moduleStats: moduleStats, nextLesson: nextLesson, trackOf: trackOf, moduleState: moduleState, moduleBeside: moduleBeside, defaultDeck: defaultDeck, PART_GOALS: PART_GOALS, NAV_GROUPS: NAV_GROUPS, splitSections: splitSections, dropBuildNav: dropBuildNav,
     highlightTerms: highlightTerms, termNeedles: termNeedles, searchCourse: searchCourse, deckFor: deckFor,
     normalize: normalize, optionOrder: optionOrder, gradeItem: gradeItem, scoreBlock: scoreBlock, lessonBlocks: lessonBlocks, moduleBlock: moduleBlock, checkpointBlock: checkpointBlock, setCheckpointScore: setCheckpointScore, checkpointScore: checkpointScore, partLabel: partLabel, partKey: partKey,
+    questionsOf: questionsOf, blockState: blockState, setDraft: setDraft, reopenBlock: reopenBlock, unanswered: unanswered, lostAnswers: lostAnswers, dropAnswer: dropAnswer, isGraded: isGraded, MAX_ANSWER: MAX_ANSWER, MAX_SHORT: MAX_SHORT,
+    PARTS_KEY: PARTS_KEY, recordText: recordText, partsText: partsText, readRecord: readRecord, undoHandIn: undoHandIn, scoreLine: scoreLine, scoreShort: scoreShort, dayOf: dayOf,
     submitBlock: submitBlock, setQuizScore: setQuizScore, setTestScore: setTestScore, quizBlock: quizBlock, sectionCards: sectionCards,
     cleanWriteup: cleanWriteup, cleanPortfolio: cleanPortfolio, setPortfolio: setPortfolio, writeupOf: writeupOf,
     setWriteupField: setWriteupField, resetWriteupField: resetWriteupField, setWriteupReady: setWriteupReady, missionTasks: missionTasks,

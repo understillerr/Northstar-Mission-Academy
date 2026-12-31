@@ -597,7 +597,21 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         r = subprocess.run([node, os.path.join(HERE, 'app_save_check.js'), L.COURSE], capture_output=True, text=True, timeout=170)
         self.assertEqual(r.returncode, 0, '\n'.join(x for x in r.stdout.splitlines() if not x.startswith('PASS')) + r.stderr[-2000:])
         self.assertRegex(r.stdout, r'(?m)^(\d+) of \1 pass')
-        self.assertGreaterEqual(r.stdout.count('PASS '), 66, 'a saving test was removed')
+        self.assertGreaterEqual(r.stdout.count('PASS '), 98, 'a saving test was removed')
+
+    def test_14c_saved_places(self):
+        """December 31, 2026 (MF-48): no hand-in box, table, write-up step, rubric line or lesson moves away from the work
+        saved under it without a note (app_places.js), and the check itself notices an inserted and a renamed item."""
+        node = shutil.which('node')
+        self.assertIsNotNone(node, 'node not found')
+        script = os.path.join(HERE, 'app_places.js')
+        r = subprocess.run([node, script, L.COURSE], capture_output=True, text=True, timeout=170)
+        self.assertEqual(r.returncode, 0, r.stdout[-3000:] + r.stderr[-2000:])
+        js = ("const {compare}=require(process.argv[1]);const a={'x, box 1':'A','x, box 2':'B'};"
+              "const n=o=>{const d=compare(a,o);return d.bad.length+':'+d.added.length};"
+              "console.log(n(a),n({'x, box 1':'New','x, box 2':'A','x, box 3':'B'}),n({'x, box 1':'A'}),n({...a,'x, box 3':'C'}))")
+        r = subprocess.run([node, '-e', js, script], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.stdout.split(), ['0:0', '2:1', '1:0', '0:1'], r.stderr[-2000:])
 
     def test_15_read_me(self):
         text = self.read_course('Read_Me_First.txt').decode('utf-8')
