@@ -286,6 +286,15 @@ vc.on('error', e => errs.push('console.error: ' + e));
   await saveNow(); T('CLEAR during a save, then a save: the folder copy is whole', /KEEP AFTER CLEAR/.test(folder()) && noteOf(S1) === 'KEEP AFTER CLEAR', 'emptied');
   await startHeld(); fromOtherWindow(null); await finish(); const gone = !noteOf(S1);
   await saveNow(); T('CLEAR in a second window during a save: stays empty, and the folder copy is whole', gone && /KEEP AFTER CLEAR/.test(folder()), 'gone: ' + gone);
+  // The first save of a record without a common state, while a second window clears: with an older copy of the app, and by Clear and new typing
+  const clearedMeanwhile = async (name, rec, keep) => {
+    const old = prog(); delete old.base; fromOtherWindow(old); await startHeld();
+    LS.setItem(KEY, JSON.stringify(rec)); w.dispatchEvent(new w.StorageEvent('storage', { key: KEY, newValue: keep ? null : JSON.stringify(rec) }));
+    await finish(); await saveNow();
+    T(name, /KEEP AFTER CLEAR/.test(folder()) && (!keep || folder().indexOf(keep) >= 0), 'the folder copy lost it');
+  };
+  await clearedMeanwhile('CLEAR by an older copy of the app during the first save: the folder copy is whole', { version: 4, lessons: {}, modules: {} }, '');
+  await clearedMeanwhile('CLEAR and new typing in a second window during the first save: the folder copy is whole and has the new text', { version: 4, lessons: { [S2]: { notes: 'NEW AFTER CLEAR' } }, modules: {} }, 'NEW AFTER CLEAR');
   }
   console.log(JSON.stringify({ results: R.filter(r => !r[1]).map(r => r[0]), passed: R.filter(r => r[1]).length, total: R.length, errors: errs.slice(0, 10) }));
   w.close();

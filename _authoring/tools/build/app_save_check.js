@@ -190,6 +190,40 @@ const file = w => w.files['progress.json'];
     const html = App.renderRoute({ idx, A: idx.A, progress: p, ui: {}, pc: null }, '#progress').html;
     if (!/OTHER &lt;b&gt;x/.test(html) || /OTHER <b>/.test(html) || !/href="#mission\/1"/.test(html) || !/data-action="kept-drop"/.test(html)) return 'not on the page';
     p = await save(w, App.dropKept(p, Object.keys(p.kept)[0])); p = await save(w, p); return !has(p, 'OTHER') && !has(file(w), 'OTHER') && App.handinOf(p, n0)['0'] === 'MINE' || 'came back'; });
+  await t('GUARD', 'H one browser, two folders: work found in one folder reaches the other and stays in the browser', async () => {
+    const a = fakeDir('My_Work', {}), b = fakeDir('My_Work', {}); let p = await save(b, App.setNotes(E(), s0, 'one'));
+    await save(a, App.setNotes(App.setNotes(E(), s0, 'one'), s1, 'OTHER PC')); p = await save(a, p); if (!has(p, 'OTHER PC')) return 'setup';
+    p = await save(b, p); return has(p, 'OTHER PC') && has(file(b), 'OTHER PC') && has(file(a), 'OTHER PC') || 'gone'; });
+  await t('FIXED', 'H the previous file put back, then a note deleted: it stays deleted', async () => {
+    const w = fakeDir('My_Work', {}); let p = await save(w, App.setNotes(E(), s0, 'DELETE ME')); p = await save(w, App.setRead(p, s1, true));
+    p = await save(w, App.setRead(p, s1, false)); w.files['progress.json'] = w.files['progress.previous.json'] || w.files['progress.json'];
+    p = await save(w, p); p = await save(w, App.setNotes(p, s0, '')); return !has(p, 'DELETE ME') && !has(file(w), 'DELETE ME') || 'came back'; });
+  await t('FIXED', 'H a folder file with a part this copy does not know: a deletion still lasts', async () => {
+    const w = fakeDir('My_Work', {}); let p = await save(w, App.setNotes(App.setNotes(E(), s1, 'stays'), s0, 'DELETE ME'));
+    const raw = JSON.parse(file(w)); raw.lessons['lesson-of-a-newer-copy'] = { read: true }; w.files['progress.json'] = JSON.stringify(raw);
+    p = await save(w, p); p = await save(w, App.setNotes(p, s0, '')); return !has(p, 'DELETE ME') && !has(file(w), 'DELETE ME') && has(file(w), 'stays') || 'came back'; });
+  await t('FIXED', 'H the pages could not be written: the next save empties them', async () => {
+    const w = fakeDir('My_Work', {}), m = idx.byModule[n0]; let p = await save(w, App.setHandin(E(), n0, 0, 'WRONG box')); const d = w.dirs[App.handInFolder(m)], get = d.getFileHandle;
+    d.getFileHandle = async () => { throw Error('disk busy'); }; const r = await App.saveProgressToFolder(w, App.setHandin(p, n0, 0, ''), idx, locks); d.getFileHandle = get;
+    if (!r.problem) return 'setup'; await save(w, reload(r.progress)); return !Object.values(d.files).some(x => has(x, 'WRONG')) || 'still there'; });
+  await t('FIXED', 'H no room for a text in an empty box: the message does not call it yours', async () => {
+    const other = App.setHandin(E(), n0, 1, 'y'.repeat(9000)); let p = E(); for (const i of [0, 2]) p = App.setHandin(p, n0, i, 'x'.repeat(8000));
+    const w = fakeDir('My_Work', { 'progress.json': App.exportProgress(other) }), r = await App.saveProgressToFolder(w, p, idx, locks), news = App.mergeNews(idx, r);
+    return has(r.progress, 'y'.repeat(9000)) && /No room/.test(news) && !/Yours stayed/.test(news) || news; });
+  await t('GUARD', 'H a note added by hand in one of two copied folders reaches the other and stays in the browser', async () => {
+    const a = fakeDir('My_Work', {}), b = fakeDir('My_Work', {}); let p = await save(a, App.setNotes(E(), s0, 'one')); b.files['progress.json'] = file(a);
+    const raw = JSON.parse(file(a)); raw.lessons[s1] = { notes: 'BY HAND' }; a.files['progress.json'] = JSON.stringify(raw);
+    p = await save(a, p); if (!has(p, 'BY HAND')) return 'setup'; p = await save(b, p); return has(p, 'BY HAND') && has(file(b), 'BY HAND') || 'gone'; });
+  await t('FIXED', 'H the pages could not be written, and a word is typed before the next save: they are emptied', async () => {
+    const w = fakeDir('My_Work', {}), m = idx.byModule[n0]; let p = await save(w, App.setHandin(E(), n0, 0, 'WRONG box')); const d = w.dirs[App.handInFolder(m)], get = d.getFileHandle;
+    d.getFileHandle = async () => { throw Error('disk busy'); }; const r = await App.saveProgressToFolder(w, App.setHandin(p, n0, 0, ''), idx, locks); d.getFileHandle = get;
+    if (!r.problem) return 'setup'; await save(w, App.setNotes(reload(r.progress), s1, 'one more word')); return !Object.values(d.files).some(x => has(x, 'WRONG')) || 'still there'; });
+  await t('GUARD', 'H a file another browser wrote is not written again when nothing changed', async () => {
+    const w = fakeDir('My_Work', {}); await save(w, full(E())); const x = file(w); await save(w, E()); return file(w) === x || 'written again'; });
+  await t('FIXED', 'H no room for a text that arrives during a save: kept, and not called yours or filled', () => {
+    const start = E(), live = App.setHandin(E(), n0, 1, 'x'.repeat(15000)), got = App.mergeCopies && App.mergeCopies(start, App.setHandin(E(), n0, 0, 'y'.repeat(12000)), null);
+    if (!got) return 'no merge'; const end = App.afterSave(start, live, got, false);
+    return end.full.length === 1 && !end.differ.length && has(end.progress, 'y'.repeat(12000)) || JSON.stringify([end.full, end.differ]); });
 
   let bad = 0;
   for (const [k, n, ok, r] of res) { if (!ok) bad++; console.log((ok ? 'PASS ' : 'FAIL ') + '[' + k + '] ' + n + (ok ? '' : ' -> ' + r)); }
