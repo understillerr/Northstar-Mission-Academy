@@ -59,6 +59,19 @@ def pwsh():
     return shutil.which('pwsh')
 
 
+def stand_ins(top):
+    """The folder with the stand-in programs, one for all cases. Made once, before the cases run side by side: a program
+    file still open for writing in one thread cannot be started from another."""
+    folder = os.path.join(top, 'bin')
+    if not os.path.isdir(folder):
+        os.makedirs(folder)
+        for n, script in (('wsl.exe', 'fake_wsl.py'), ('VBoxManage', 'fake_vbox.py')):
+            shutil.copyfile(os.path.join(HERE, 'fixtures', script), os.path.join(folder, n))
+            os.chmod(os.path.join(folder, n), 0o755)
+        os.symlink(shutil.which('tar'), os.path.join(folder, 'tar.exe'))
+    return folder
+
+
 class HandIn:
     """One open run on made-up data: a copy of the release's range folder, a state folder and the wsl.exe stand-in."""
 
@@ -76,14 +89,11 @@ class HandIn:
                          {'s1/judge.py': (mark + 'pass\n').encode(), 'debriefs/s1-v0.txt': (mark + 'Fixture debrief\n').encode()}, key)
         self.state = os.path.join(self.top, 'state')
         self.fake = os.path.join(self.top, 'fake')
-        self.bin = os.path.join(self.top, 'bin')
+        self.bin = stand_ins(top)
         self.stamp = '20270101T000000Z'
         self.run_dir = os.path.join(self.state, 'runs', self.stamp)
-        for d in (self.fake, self.bin, os.path.join(self.top, 'temp'), os.path.join(self.run_dir, 'key', 's1-fixture')):
+        for d in (self.fake, os.path.join(self.top, 'temp'), os.path.join(self.run_dir, 'key', 's1-fixture')):
             os.makedirs(d)
-        shutil.copyfile(os.path.join(HERE, 'fixtures', 'fake_wsl.py'), os.path.join(self.bin, 'wsl.exe'))
-        os.chmod(os.path.join(self.bin, 'wsl.exe'), 0o755)
-        os.symlink(shutil.which('tar'), os.path.join(self.bin, 'tar.exe'))
         self.env = dict(os.environ, NS_FAKE=self.fake, TEMP=os.path.join(self.top, 'temp'),
                         PATH=self.bin + os.pathsep + os.environ['PATH'], POWERSHELL_TELEMETRY_OPTOUT='1', NO_COLOR='1')
         with open(os.path.join(self.run_dir, 'key', 's1-fixture', 'manifest.json'), 'w') as f:
@@ -185,8 +195,6 @@ class WindowsTicket(HandIn):
         build.write_pack(os.path.join(self.range, 'pack.nsk'), {k: (mark + v).encode() for k, v in members.items()},
                          build.pack_key(os.path.join(self.range, 'range-start.ps1')))
         self.vbox = os.path.join(self.bin, 'VBoxManage')
-        shutil.copyfile(os.path.join(HERE, 'fixtures', 'fake_vbox.py'), self.vbox)
-        os.chmod(self.vbox, 0o755)
         self.vm(self.BEFORE)
         self.pw = self.write('dc.pw', 'fixture')
 
