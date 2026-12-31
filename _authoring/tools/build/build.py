@@ -698,7 +698,7 @@ class Build:
 # range-start strips it). The three lesson pages range-up reads ship plain in range\course\ as .txt (their text ships
 # in every release anyway). With RANGE_SRC present and the key source missing or incomplete, the release refuses with
 # KEY_SOURCE_MISSING and writes nothing; a normal build.py run never reads the key source.
-RANGE_SRC = '_authoring/reviews/phase5-s7/range'
+RANGE_SRC = '_authoring/range'               # MF-263: moved here from _authoring/reviews/phase5-s7/range, December 31, 2026
 RANGE_DEST = 'range'
 RANGE_SHIP = ('range-start.ps1', 'range-handin.ps1', 'range-up.sh', 'range-down.sh', 'range-history.py', 'range-snapshot.sh',
               'range-ad-baseline.ps1', 'range-ad-snapshot.ps1',
@@ -710,6 +710,7 @@ RANGE_TEMPLATE = RANGE_DEST + '/report-template.md'   # MF-6: that block ships b
 RANGE_PAGES = ('03-linux-fundamentals/mission.md', '05-core-network-services/05-01-dns.md', '06-network-defenses/mission.md')
 RANGE_PAGES_DEST = RANGE_DEST + '/course'    # range/course/<lesson folder>/<name>.txt (range-start stages them back)
 RANGE_PACKED = ('_authoring/reviews/lab-runner/solve-mission-3.sh', '_authoring/reviews/lab-runner/check-mission-3.sh')
+# (the names above are pack member names, which range-start.ps1 and range-up.sh look up; the files are in RANGE_SRC/lab-runner)
 PACK_REL = RANGE_DEST + '/pack.nsk'
 PACK_COURSE = 'course/'                      # pack member prefix for RANGE_PACKED
 KEY_FILES = ('seeds.json', 's1/inject.py', 's1/judge.py', 's2/inject.py', 's2/judge.py', 's3/inject.py', 's3/judge.py',
@@ -731,6 +732,11 @@ def hand_in_template(text):
     if not m or '## 1.' not in m.group(1):
         raise ValueError('no hand-in template block in ' + RANGE_GUIDE)
     return m.group(1)
+
+
+def packed_source(member):
+    """Where the course folder keeps the file behind a RANGE_PACKED member name."""
+    return RANGE_SRC + '/lab-runner/' + member.rsplit('/', 1)[1]
 
 
 def range_ships(root=None):
@@ -793,7 +799,7 @@ def course_pack_members(root=None):
     """Pack members for RANGE_PACKED: the marker line, then the course file byte for byte."""
     out = {}
     for rel in RANGE_PACKED:
-        with open(os.path.join(root or ROOT, rel), 'rb') as f:
+        with open(os.path.join(root or ROOT, packed_source(rel)), 'rb') as f:
             out[PACK_COURSE + rel] = PACK_MARKER + b'\n' + f.read()
     return out
 
@@ -817,7 +823,7 @@ def range_preflight(key_source):
     src = p(RANGE_SRC)
     missing = [n for n in RANGE_SHIP + (RANGE_README,) if not os.path.isfile(os.path.join(src, n))]
     missing += ['_authoring/lessons/' + r for r in RANGE_PAGES if not os.path.isfile(os.path.join(L.LESSONS_DIR, *r.split('/')))]
-    missing += [r for r in RANGE_PACKED + (RANGE_GUIDE,) if not os.path.isfile(p(r))]
+    missing += [r for r in [packed_source(x) for x in RANGE_PACKED] + [RANGE_GUIDE] if not os.path.isfile(p(r))]
     if missing:
         return None, None, ['range files missing in the course folder: ' + ', '.join(missing)], False
     try:

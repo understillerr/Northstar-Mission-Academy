@@ -844,7 +844,7 @@ def pack_vs_sources(decoded, keysrc, course_root):
         with open(os.path.join(keysrc, *n.split('/')), 'rb') as f:
             want[n] = f.read()
     for rel in build.RANGE_PACKED:
-        with open(os.path.join(course_root, *rel.split('/')), 'rb') as f:
+        with open(os.path.join(course_root, *build.packed_source(rel).split('/')), 'rb') as f:
             want['course/' + rel] = keyguard.MARKER.encode('ascii') + b'\n' + f.read()
     h = lambda b: hashlib.sha256(b).hexdigest()
     out = ['missing from the pack: ' + n for n in sorted(set(want) - set(decoded))]
@@ -969,8 +969,9 @@ class RangePack(unittest.TestCase):
             os.makedirs(os.path.join(cls.root, build.RANGE_SRC), exist_ok=True)
             shutil.copyfile(os.path.join(L.COURSE, build.RANGE_SRC, n), os.path.join(cls.root, build.RANGE_SRC, n))
         for rel in build.RANGE_PACKED:
-            os.makedirs(os.path.dirname(os.path.join(cls.root, rel)), exist_ok=True)
-            shutil.copyfile(os.path.join(L.COURSE, rel), os.path.join(cls.root, rel))
+            src = build.packed_source(rel)
+            os.makedirs(os.path.dirname(os.path.join(cls.root, src)), exist_ok=True)
+            shutil.copyfile(os.path.join(L.COURSE, src), os.path.join(cls.root, src))
         cls.key = make_fake_key(os.path.join(cls.top, 'key'))
         slugs0 = [l['slug'] for l in L.load_map()[0]['modules'][0]['lessons']]
         set_statuses(cls.root, set(slugs0))
@@ -1003,7 +1004,7 @@ class RangePack(unittest.TestCase):
                          % len(build.RANGE_SHIP))
         hits, _big = keyguard.scan(self.dest)
         self.assertEqual([h for h in hits if h != os.path.join(build.RANGE_DEST, 'pack.nsk')], [], 'marker line in the release')
-        plain = {sha_file(os.path.join(L.COURSE, rel)) for rel in build.RANGE_PACKED}
+        plain = {sha_file(os.path.join(L.COURSE, build.packed_source(rel))) for rel in build.RANGE_PACKED}
         self.assertEqual([f for f in files if sha_file(os.path.join(self.dest, f)) in plain], [],
                          "Mission 3's lab scripts ship only inside the pack")
         man = json.loads(read(os.path.join(self.dest, build.MANIFEST_REL)))
@@ -1107,6 +1108,11 @@ class RangePack(unittest.TestCase):
                 self.fail('no pwsh on the CI runner: the packed hand-in was not run')
             self.skipTest('needs pwsh and Linux; CI runs it. On Windows hand in for real from the packed ZIP before a release')
         self.assertEqual(range_check.handin_problems(self.dest), [])
+
+    def test_21_nothing_ships_from_the_review_records(self):
+        """MF-263: live scripts among old records were skipped by course-wide changes."""
+        for rel in [build.RANGE_SRC] + [build.packed_source(r) for r in build.RANGE_PACKED]:
+            self.assertFalse(rel.startswith('_authoring/reviews'), rel)
 
     def test_16_gitignore_keeps_packs_out(self):
         lines = [x.strip() for x in read(os.path.join(L.COURSE, '.gitignore')).splitlines()]

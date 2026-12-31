@@ -1,0 +1,2 @@
+The scripts that ship in a release moved to _authoring/range on December 31, 2026 (audit MF-263), so that course-wide changes include them.
+What is left here is the record of how they were built and tested; paths in it are the old ones.
