@@ -287,8 +287,8 @@ The block checks a slice of Northstar's inventory for items with no owner and it
 cd ~/m20lab/release
 # Write inventory.json: each item's system, owner and state
 cat > inventory.json <<'EOF'
-[{"item": "PortalUpdater (service)",        "system": "portal",    "owner": "portal-ops",   "state": "active"},
- {"item": "PortalSync (scheduled task)",    "system": "portal",    "owner": "portal-ops",   "state": "active"},
+[{"item": "PortalWeb (service)",            "system": "portal",    "owner": "portal-ops",   "state": "active"},
+ {"item": "PortalWorker (service)",         "system": "portal",    "owner": "portal-ops",   "state": "active"},
  {"item": "/api/v1/export endpoint",        "system": "export-v1", "owner": "research-eng", "state": "disabled"},
  {"item": "export-v1.northstar.example DNS", "system": "export-v1", "owner": "",             "state": "active"},
  {"item": "export-v1 API token",            "system": "export-v1", "owner": "research-eng", "state": "active"},
@@ -312,8 +312,8 @@ PY
 python3 decom.py
 ```
 ```text
-PortalUpdater (service)          ok
-PortalSync (scheduled task)      ok
+PortalWeb (service)              ok
+PortalWorker (service)           ok
 /api/v1/export endpoint          ok
 export-v1.northstar.example DNS  no owner; still active after retirement
 export-v1 API token              still active after retirement
@@ -321,7 +321,7 @@ nightly-export-v1 job            no owner; still active after retirement
 export-v1 logs                   ok
 ```
 
-The live portal items, PortalUpdater and PortalSync, have owners and pass. The disabled endpoint and the archived logs pass too, because the checker only flags items marked `active`. That's a teaching shortcut: a disabled endpoint whose code is still deployed is what Power Peg was, so its code should be removed in a later release, and the logs should be kept only as long as retention requires. Three export-v1 items are still active: a DNS name with no owner, an API token that still works, and a nightly job with no owner that still runs. The DNS name risks what's called subdomain takeover: if the record is an alias (a CNAME record) pointing at a cloud or third-party service that has been deleted, someone else can claim that service and serve content under Northstar's name. Module 21 covers it. The two ownerless items need an owner now (the token already has one, research-eng), and all three need removal or revocation, each recorded in a change record of its own.
+The live portal items, the services PortalWeb and PortalWorker, have owners and pass. Passing says only that a record has an owner and doesn't belong to a retired system. It doesn't say the item belongs on the server: an intruder's service entered here with an owner would print `ok` too, so compare the inventory with the known-good baseline from [Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5) as well. The disabled endpoint and the archived logs pass too, because the checker only flags items marked `active`. That's a teaching shortcut: a disabled endpoint whose code is still deployed is what Power Peg was, so its code should be removed in a later release, and the logs should be kept only as long as retention requires. Three export-v1 items are still active: a DNS name with no owner, an API token that still works, and a nightly job with no owner that still runs. The DNS name risks what's called subdomain takeover: if the record is an alias (a CNAME record) pointing at a cloud or third-party service that has been deleted, someone else can claim that service and serve content under Northstar's name. Module 21 covers it. The two ownerless items need an owner now (the token already has one, research-eng), and all three need removal or revocation, each recorded in a change record of its own.
 
 ### Check your understanding
 
@@ -515,8 +515,8 @@ json.dump(inv, open('inventory-after.json', 'w'), indent=1)
 python3 decom.py inventory-after.json
 ```
 ```text
-PortalUpdater (service)          ok
-PortalSync (scheduled task)      ok
+PortalWeb (service)              ok
+PortalWorker (service)           ok
 /api/v1/export endpoint          ok
 export-v1.northstar.example DNS  ok
 export-v1 API token              ok

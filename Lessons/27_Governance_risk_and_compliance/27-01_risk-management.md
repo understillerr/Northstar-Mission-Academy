@@ -85,13 +85,13 @@ mkdir -p ~/m27lab/register && cd ~/m27lab/register
 cat > register-FAKE.csv <<'EOF'
 id,description,category,owner,likelihood,impact,res_likelihood,res_impact,response,response_cost,response_description,status,last_review,next_review
 R-01,Lookalike phishing captures portal user passwords,identity,pwalsh,5,4,4,4,mitigate,22000,phishing-resistant MFA for all portal users,planned,2027-01-20,2027-03-31
-R-02,Standing service account svc-backup2 can log on interactively,identity,jdoe,4,5,3,5,mitigate,3000,restrict logon and rotate password,in progress,2026-11-01,2027-02-01
+R-02,Standing service account svc-backup1 can log on interactively,identity,jdoe,4,5,3,5,mitigate,3000,restrict logon and rotate password,in progress,2026-11-01,2027-02-01
 R-03,Scheduled tasks and services on portal01 are not monitored,detection,,4,4,4,4,,,,open,2026-11-10,2027-02-10
-R-04,Research data exported without approval,data,dana,4,5,3,3,mitigate,8000,approval step for bulk exports,in progress,2027-01-15,2027-04-30
+R-04,Research data exported without approval,data,dana,4,5,4,3,mitigate,8000,approval step for bulk exports (target: likelihood 3),in progress,2027-01-15,2027-04-30
 R-05,Portal web application compromised (web shell entry path not established),application,jdoe,4,5,3,5,mitigate,15000,patch cadence and file integrity monitoring,in progress,2027-01-20,2027-02-28
-R-06,Research data backups never restore-tested,data,jdoe,3,5,2,5,mitigate,4000,quarterly restore test,planned,2026-12-01,2027-02-10
+R-06,Research data backups never restore-tested,data,jdoe,3,5,3,5,mitigate,4000,quarterly restore test (target: likelihood 2),planned,2026-12-01,2027-02-10
 R-07,Legacy LIMS instrument PC cannot use MFA,data,dana,3,4,2,4,accept,0,accepted with exception PE-2026-07,accepted,2026-10-15,2027-03-31
-R-08,Staff laptop lost or stolen,device,jdoe,3,3,2,2,accept,0,disk encryption already in place,accepted,2026-09-01,2027-06-30
+R-08,Staff laptop lost or stolen,device,jdoe,3,3,3,2,accept,0,disk encryption already in place,accepted,2026-09-01,2027-06-30
 R-09,LIMS SaaS vendor outage stops sample intake,third-party,dana,2,4,2,4,transfer,0,contract service credits,accepted,2026-12-01,2027-05-31
 EOF
 # Write score.py: scores each risk as likelihood x impact before and after controls, sorts them and flags gaps
@@ -152,20 +152,29 @@ pri id    category    owner  inh res cut% response  next rev   flags
 2   R-03  detection   -       16  16    0 -         2027-02-10 NO-OWNER NO-RESPONSE REVIEW-OVERDUE ABOVE-TOLERANCE(12)
 3   R-02  identity    jdoe    20  15   25 mitigate  2027-02-01 REVIEW-OVERDUE ABOVE-TOLERANCE(12)
 4   R-05  application jdoe    20  15   25 mitigate  2027-02-28 ABOVE-TOLERANCE(12)
-5   R-06  data        jdoe    15  10   33 mitigate  2027-02-10 REVIEW-OVERDUE ABOVE-TOLERANCE(8)
-6   R-04  data        dana    20   9   55 mitigate  2027-04-30 ABOVE-TOLERANCE(8)
+5   R-06  data        jdoe    15  15    0 mitigate  2027-02-10 REVIEW-OVERDUE ABOVE-TOLERANCE(8)
+6   R-04  data        dana    20  12   40 mitigate  2027-04-30 ABOVE-TOLERANCE(8)
 7   R-07  data        dana    12   8   33 accept    2027-03-31
 8   R-09  third-party dana     8   8    0 transfer  2027-05-31
-9   R-08  device      jdoe     9   4   56 accept    2027-06-30
+9   R-08  device      jdoe     9   6   33 accept    2027-06-30
 NO-OWNER         1
 NO-RESPONSE      1
 REVIEW-OVERDUE   3
 ABOVE-TOLERANCE  6
 ```
 
-Six of nine risks are above tolerance. R-03, the unmonitored scheduled tasks and services on portal01 where PortalSync and PortalUpdater were found in November, is the worst entry in a different way: no owner, no response and an overdue review. Its score is not the problem; nobody is responsible for changing it. R-02 (svc-backup2) and R-06 (untested backups) are overdue for review. R-04 cut its score by 55 percent with an export approval step and is still above the research-data line of 8. The three risks inside tolerance are the two accepted ones and the one transferred to a vendor contract.
+Six of nine risks are above tolerance. R-03, the unmonitored scheduled tasks and services on portal01 where the intruder's task PortalSync and service PortalUpdater were found in November, is the worst entry in a different way: no owner, no response and an overdue review. Its score is not the problem; nobody is responsible for changing it. R-02 (svc-backup1, the backup job's account) and R-06 (untested backups) are overdue for review. The three risks inside tolerance are the two accepted ones and the one transferred to a vendor contract.
 
-How `score.py` does it: `csv.DictReader` reads each row as a dictionary keyed by the header names, and `int()` turns the text ratings into numbers. `Decimal` with `ROUND_HALF_UP` rounds the percentage cut the way you would by hand (R-08's 55.56 becomes 56); Python's own `round()` sends exact halves to the even number, so `round(2.5)` is 2. `dt.date.fromisoformat` turns `2027-02-10` into a date, so `<` compares calendar dates. The sort key `(-r['residual'], -r['inherent'], r['id'])` puts the highest residual first (the minus sign reverses a number's order), then breaks ties on inherent score and ID. The flag counts at the bottom use `in` on the flags text, which is why `ABOVE-TOLERANCE` also matches `ABOVE-TOLERANCE(12)`.
+Residual means with the controls that run today, so ask of every drop which control produced it:
+
+- R-01: portal administrators sign in with a password plus an SMS code, and only from the IT VLAN. The phishing-resistant keys are still planned and count for nothing yet. The code protects administrators only, so the drop from 5 to 4 is small, and every other user is still exposed.
+- R-02: svc-backup1 may log on only on the server backup01. The password rotation is still to come.
+- R-05: the rebuilt portal no longer runs files from its upload folder, a condition for reopening in [Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5). Whether the intruder came in that way is not established, so the likelihood drops by one step only. The patch cadence and the file integrity monitoring are still in progress and count for nothing yet.
+- R-07 and R-08: the instrument PC sits on an isolated VLAN, and the laptops' disks are encrypted. Encryption doesn't stop anyone losing a laptop, so R-08 keeps its likelihood of 3 and only its impact drops.
+- R-06 has no drop: a restore test that is planned restores nothing. Its hoped-for likelihood of 2 stands in the response column as a target.
+- R-04 shows a cut of 40 percent, and the export approval step can't have produced it, because Joe is still building that step. Its likelihood stays at 4, with 3 as the target. The whole cut comes from the lower impact, 3 instead of 5. Keep that number in mind: Dana's own estimates test it later in this lesson.
+
+How `score.py` does it: `csv.DictReader` reads each row as a dictionary keyed by the header names, and `int()` turns the text ratings into numbers. `Decimal` with `ROUND_HALF_UP` rounds the percentage cut the way you would by hand (R-08's 33.33 becomes 33); Python's own `round()` sends exact halves to the even number, so `round(2.5)` is 2. `dt.date.fromisoformat` turns `2027-02-10` into a date, so `<` compares calendar dates. The sort key `(-r['residual'], -r['inherent'], r['id'])` puts the highest residual first (the minus sign reverses a number's order), then breaks ties on inherent score and ID. The flag counts at the bottom use `in` on the flags text, which is why `ABOVE-TOLERANCE` also matches `ABOVE-TOLERANCE(12)`.
 
 ### Worked example: the spreadsheet copy
 
@@ -222,8 +231,8 @@ sha256sum register-scored-FAKE.csv
 ```
 ```text
 sheet 'Register FAKE', range A1:S10, 9 risks, 6 highlighted
-cell-value sha256 cb233fc296961cc1c913e71e1b275218b956edb1912a2680832e506808a7298a
-093f38a3d604fdd289bec94566a5ed9f36659caf92e4e2245966484b131dff6f  register-scored-FAKE.csv
+cell-value sha256 39a52d75ce58ce41ed31ddded0f9e87b23edb130e60b2c8a293c2904b6699565
+07bb29d78f6dfe0cef615b053f7e90bd14e0db6bd65088a440fa67087adecc1d  register-scored-FAKE.csv
 ```
 
 The script prints a hash of the cell values rather than of the file, because openpyxl writes the save time into the file and the file hash changes on every save. The CSV is plain text, so its own sha256 is stable. That difference matters later, when the evidence record has to say which file it vouches for.
@@ -233,7 +242,7 @@ In the code, `Workbook()` starts an empty spreadsheet and `ws.append` adds one r
 ### Check your understanding
 
 1. R-03 has the same residual score as R-01. Why is R-03 the more urgent governance problem, and what single change would let the rest of its row be filled in?
-2. R-04 is rated 9 and the tolerance for research data is 8. Is the register saying R-04 is unacceptable, and who should decide what happens next?
+2. R-04 is rated 12 and the tolerance for research data is 8. Is the register saying R-04 is unacceptable, and who should decide what happens next?
 
 ## Risk treatment
 
@@ -412,7 +421,7 @@ cd ~/m27lab/register
 cat > exceptions-FAKE.csv <<'EOF'
 id,risk,requirement,asset,requester,approver,compensating_control,approved,expires
 PE-2026-07,R-07,STD-IAM-04 MFA for every interactive login,lims-inst-pc04,dana,pwalsh,isolated VLAN reachable only from a jump host that requires MFA,2026-10-15,2027-03-31
-PE-2026-09,R-02,STD-IAM-05 service account passwords rotated every 90 days,svc-backup2,jdoe,pwalsh,logon allowed only on backup01,2026-10-01,2027-01-31
+PE-2026-09,R-02,STD-IAM-05 service account passwords rotated every 90 days,svc-backup1,jdoe,pwalsh,logon allowed only on backup01,2026-10-01,2027-01-31
 PE-2026-11,R-05,STD-VUL-01 internet-facing apps patched within 30 days,portal01 web framework,jdoe,jdoe,,2026-11-20,2027-02-28
 PE-2026-12,R-03,STD-LOG-04 alert on new scheduled tasks and services,portal01,jdoe,pwalsh,weekly manual review of the task list,2026-12-01,
 PE-2027-01,R-01,STD-IAM-01 MFA for every portal administrator (phishing-resistant),portal01 admin accounts,jdoe,pwalsh,SMS codes and admin logins only from the IT VLAN,2027-01-10,2027-02-20
@@ -472,7 +481,7 @@ python3 exceptions.py exceptions-FAKE.csv register-scored-FAKE.csv 2027-02-15
 ```text
 as of 2027-02-15
 PE-2026-07 R-07 lims-inst-pc04         VALID    expires 2027-03-31 (in 44 days)
-PE-2026-09 R-02 svc-backup2            EXPIRED  expired 2027-01-31 (15 days ago)
+PE-2026-09 R-02 svc-backup1            EXPIRED  expired 2027-01-31 (15 days ago)
 PE-2026-11 R-05 portal01 web framework INVALID  expires 2027-02-28 (in 13 days)
            - self-approved by jdoe
            - no compensating control named
@@ -483,9 +492,21 @@ PE-2027-01 R-01 portal01 admin account EXPIRING expires 2027-02-20 (in 5 days)
 VALID=1 EXPIRING=1 EXPIRED=1 INVALID=2
 ```
 
-One exception is clean: the instrument PC's isolation stands in for MFA until March 31. The password-rotation exception for `svc-backup2` expired 15 days ago and the account still runs, so it is now an unapproved deviation, a finding for Joe and Pat. PE-2026-11 was approved by the person who asked for it and names no compensating control. PE-2026-12 never expires and points at R-03, which has no owner. PE-2027-01, the SMS codes for portal admins, ends in 5 days: someone must renew it as a new decision or the keys must arrive.
+One exception is clean: the instrument PC's isolation stands in for MFA until March 31. The password-rotation exception for `svc-backup1` expired 15 days ago and the account still runs, so it is now an unapproved deviation, a finding for Joe and Pat. PE-2026-11 was approved by the person who asked for it and names no compensating control. PE-2026-12 never expires and points at R-03, which has no owner. PE-2027-01, the SMS codes for portal admins, ends in 5 days: someone must renew it as a new decision or the keys must arrive.
 
 In `exceptions.py`, subtracting one date from another gives a `timedelta`, and its `.days` is the whole number of days between them: March 31 minus February 15 is 44. A negative number of days left means the date has passed, and the script prints it as days ago. An exception with any problem is INVALID whatever its dates say, which is why PE-2026-11 shows INVALID with 13 days left.
+
+### When the account is the intruder's
+
+Suppose the next request on Joe's desk asks for the same exception for `svc-backup2`: same rule, same reason, "the backup job would break." The name is one digit away from svc-backup1, and an intruder chooses such a name so that nobody looks twice. [Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5) found svc-backup2 on portal01 as an account the baseline doesn't have, and in [Windows and application artifacts](../17_Digital_forensics/17-04_windows-artifacts.md) (Lesson 17.4) it creates the task PortalSync. The intruder made it, so nobody at Northstar owns it and nobody can ask for an exception for it.
+
+None of the answers in this section fits. Rotating its password, restricting it, giving it an owner or renewing its exception would all keep the intruder's account and tidy its paperwork. It is an incident:
+
+- Stop, and call the incident lead the same day.
+- Save the account's record and its sign-in log. Then disable the account and end its sessions. Disable it rather than delete it, because the account itself is evidence.
+- Trace everything it did since November 3, 2026, and ask how it survived the cleanup.
+
+So compare a name you don't recognize with the incident record before you give it a row in any register.
 
 ### Business impact analysis
 
@@ -580,7 +601,7 @@ arctic-seq (the ARC-27 sequencing analysis), owner dana, tolerable outage 10 day
   notification duty applies is a question for rmorales.
 ```
 
-The BIA caught an error. R-04's residual impact was lowered to 3 because of the new export approval step. An approval step makes an unapproved export less likely; it does not make a disclosure of lims-samples cheaper. Dana's likely disclosure cost of $120,000 rates 4, so R-04's residual impact should be 4, not 3, and its residual score 12 (residual likelihood 3 times 4). The statement also ends where a security team's job ends: whether any notification duty applies is a question for Rosa Morales (`rmorales`), Northstar's counsel. This lesson is not legal advice.
+The BIA caught an error. R-04's residual impact was lowered to 3 on the strength of the export approval step. An approval step makes an unapproved export less likely; it does not make a disclosure of lims-samples cheaper. Dana's likely disclosure cost of $120,000 rates 4, so R-04's residual impact should be 4, not 3, and its residual score 16 (today's likelihood of 4 times 4). Once the approval step runs and evidence shows it working, the target is 12 (3 times 4), which is still above the line of 8. The statement also ends where a security team's job ends: whether any notification duty applies is a question for Rosa Morales (`rmorales`), Northstar's counsel. This lesson is not legal advice.
 
 In `bia.py`, `next(r for floor, r in b['scale'] if x >= floor)` walks the scale from the top and returns the rating of the first floor the value reaches: $120,000 passes $100,000 first, so it rates 4. The check calls the register consistent when its rating is at least the BIA's, and asks for review only when the register rates a loss lower than the data owner does.
 
@@ -734,7 +755,7 @@ python3 evidence.py
  "outputs": [
   {
    "file": "register-scored-FAKE.csv",
-   "sha256": "093f38a3d604fdd289bec94566a5ed9f36659caf92e4e2245966484b131dff6f"
+   "sha256": "07bb29d78f6dfe0cef615b053f7e90bd14e0db6bd65088a440fa67087adecc1d"
   },
   {
    "file": "register-FAKE.xlsx",
@@ -780,8 +801,9 @@ The printed view replaces the run time, the account that ran it and the .xlsx fi
 
 ### Check your understanding
 
-5. PE-2026-09 was valid when approved, yet svc-backup2 is now a finding. Explain to the account's owner why, and the two ways to fix it.
+5. PE-2026-09 was valid when approved, yet svc-backup1 is now a finding. Explain to the account's owner why, and the two ways to fix it.
 6. R-04's residual impact is 3 in the register and 4 in the BIA. Explain to the register's author what they confused and which number the board should see.
+7. A colleague wants to treat svc-backup2 like svc-backup1: rotate the password and renew the exception. Explain what is different and what happens instead.
 
 ## Common mistakes
 
@@ -823,7 +845,7 @@ python3 exceptions.py exceptions-FAKE.csv register-scored-FAKE.csv 2027-03-01 | 
 ```text
 as of 2027-03-01
 PE-2026-07 R-07 lims-inst-pc04         VALID    expires 2027-03-31 (in 30 days)
-PE-2026-09 R-02 svc-backup2            EXPIRED  expired 2027-01-31 (29 days ago)
+PE-2026-09 R-02 svc-backup1            EXPIRED  expired 2027-01-31 (29 days ago)
 PE-2026-11 R-05 portal01 web framework INVALID  expired 2027-02-28 (1 day ago)
 PE-2026-12 R-03 portal01               INVALID  no expiry
 PE-2027-01 R-01 portal01 admin account EXPIRED  expired 2027-02-20 (9 days ago)
@@ -877,7 +899,7 @@ If it differs: the copy is rebuilt from `options-R01-FAKE.json` on every run, so
 
 **Part 3: Score the vendor risks**
 
-Purpose: score new entries and read the flags that a score alone does not show.
+Purpose: score new entries and read the flags that a score alone does not show. No response runs yet, so no residual score is lower than its inherent one.
 
 Do: the vendor review adds three FAKE risks. The block writes them to `register-vendors-FAKE.csv` and scores them as of February 15 into a separate scored file, so the main register is untouched.
 
@@ -895,9 +917,9 @@ cd ~/m27lab/register
 # Write three FAKE third-party and data risks in the same register format
 cat > register-vendors-FAKE.csv <<'EOF'
 id,description,category,owner,likelihood,impact,res_likelihood,res_impact,response,response_cost,response_description,status,last_review,next_review
-R-10,Portal hosting provider staff can reach portal01 disks,third-party,pwalsh,2,5,2,4,mitigate,5000,contract clause and access logging,planned,2027-02-12,2027-05-31
+R-10,Portal hosting provider staff can reach portal01 disks,third-party,pwalsh,2,5,2,5,mitigate,5000,contract clause and access logging (target: impact 4),planned,2027-02-12,2027-05-31
 R-11,LIMS vendor support account shared by several engineers,third-party,,3,4,3,4,,,,open,2027-02-12,2027-02-14
-R-12,Participant contact list kept in a spreadsheet on a shared drive,data,dana,3,4,2,4,mitigate,1000,move to the LIMS and delete the copy,planned,2027-02-12,2027-03-15
+R-12,Participant contact list kept in a spreadsheet on a shared drive,data,dana,3,4,3,4,mitigate,1000,move to the LIMS and delete the copy (target: likelihood 2),planned,2027-02-12,2027-03-15
 EOF
 # Score and flag the new risks with the same score.py, as of 2027-02-15
 python3 score.py register-vendors-FAKE.csv register-vendors-scored-FAKE.csv 2027-02-15
@@ -907,15 +929,15 @@ python3 score.py register-vendors-FAKE.csv register-vendors-scored-FAKE.csv 2027
 as of 2027-02-15
 pri id    category    owner  inh res cut% response  next rev   flags
 1   R-11  third-party -       12  12    0 -         2027-02-14 NO-OWNER NO-RESPONSE REVIEW-OVERDUE
-2   R-12  data        dana    12   8   33 mitigate  2027-03-15
-3   R-10  third-party pwalsh  10   8   20 mitigate  2027-05-31
+2   R-12  data        dana    12  12    0 mitigate  2027-03-15 ABOVE-TOLERANCE(8)
+3   R-10  third-party pwalsh  10  10    0 mitigate  2027-05-31
 NO-OWNER         1
 NO-RESPONSE      1
 REVIEW-OVERDUE   1
-ABOVE-TOLERANCE  0
+ABOVE-TOLERANCE  1
 ```
 
-Expected: the output above. Which entry needs attention first, and why does a score inside tolerance not settle it?
+Expected: the output above. Which entry needs attention first, and why does a score inside tolerance not settle R-11?
 
 If it differs: the block rewrites the vendor file on every run (`cat >`, not `>>`), so rerunning is safe. A `ValueError` traceback means a line of the CSV was changed; rerun the block as written.
 
@@ -949,7 +971,7 @@ python3 ../exceptions.py exceptions-renewal-FAKE.csv ../register-scored-FAKE.csv
 ```text
 as of 2027-02-21
 PE-2026-07 R-07 lims-inst-pc04         VALID    expires 2027-03-31 (in 38 days)
-PE-2026-09 R-02 svc-backup2            EXPIRED  expired 2027-01-31 (21 days ago)
+PE-2026-09 R-02 svc-backup1            EXPIRED  expired 2027-01-31 (21 days ago)
 PE-2026-11 R-05 portal01 web framework INVALID  expires 2027-02-28 (in 7 days)
            - self-approved by jdoe
            - no compensating control named
@@ -1007,16 +1029,17 @@ If it differs: if you can't find a number, rerun the worked example "Dana's rese
 2. **No, it says R-04 is above the line.** Above tolerance means action or a decision is required. Dana, as risk owner, chooses more mitigation or asks someone with authority for a documented risk acceptance with an end date.
 3. **The extremes rarely happen together.** The three-point high multiplies the worst frequency by the worst loss in every event. The simulation mixes values across many years, so its P90 is a realistic bad year. Show the board the P50 and P90, with the inputs and the word "estimate."
 4. **Only the insurable part above the deductible is paid.** In this model the policy pays 60 percent of each loss minus a $50,000 deductible per event, so on a likely $150,000 event it pays $40,000 and Northstar keeps $110,000. The uninsurable 40 percent and the deductible stay with Northstar: delayed research and partner trust have no claim form.
-5. **It expired on January 31.** After expiry, nothing approves the deviation, so it is a finding. Either rotate the password and restrict the account, or make a new, dated exception decision with Pat's approval.
-6. **Likelihood and impact.** The approval step lowers the chance of an unapproved export, not the cost of a disclosure. The board should see 4 for impact, backed by Dana's BIA, which puts R-04's residual score at 12.
+5. **It expired on January 31.** After expiry, nothing approves the deviation, so it is a finding. Either rotate the password and restrict the account, or make a new, dated exception decision with Pat's approval. Both work because svc-backup1 is Northstar's own account with a job to do.
+6. **Likelihood and impact.** The approval step lowers the chance of an unapproved export, not the cost of a disclosure. The board should see 4 for impact, backed by Dana's BIA, which puts R-04's residual score at 16 today. The 12 is a target until the approval step runs.
+7. **The intruder made svc-backup2.** An exception, an owner or a rotated password would only keep it. Call the incident lead the same day, save its record and sign-in log, disable it, end its sessions, trace its use since November 3 and ask how it survived the cleanup.
 
 **Try it answers.**
 
 1. The run printed `PE-2027-01 R-01 portal01 admin account EXPIRED  expired 2027-02-20 (9 days ago)` and `VALID=1 EXPIRING=0 EXPIRED=2 INVALID=2`. **The portal admin accounts have run on SMS codes without approval for nine days.** PE-2026-11 has also passed its date, but it was never valid. The fix is a renewal decision or the hardware keys, recorded before the date, not after.
 2. The run printed `transfer      9,000` with `0 / 283,000 / 778,000` and a P50 total of `292,000`, against `317,000` for accepting. **No: it is cheaper, but it buys much less.** An event reaches this policy only when its loss passes $250,000 (60 percent of $250,000 is the $150,000 deductible), and a little over half of the losses in the $40,000 to $600,000 range stay below that. The $14,000 policy left a P50 total of $203,000, so $5,000 more premium takes about $89,000 off the middle year.
-3. The run printed `1   R-11  third-party -       12  12    0 -         2027-02-14 NO-OWNER NO-RESPONSE REVIEW-OVERDUE` and `ABOVE-TOLERANCE  0`. **R-11, the shared vendor support account, has no owner, no response and a passed review date.** Its score of 12 is at the third-party line, not above it, but tolerance does not make ownership optional: an unowned risk at the limit today has no one watching it tomorrow.
+3. The run printed `1   R-11  third-party -       12  12    0 -         2027-02-14 NO-OWNER NO-RESPONSE REVIEW-OVERDUE` and `ABOVE-TOLERANCE  1`. **R-11, the shared vendor support account, has no owner, no response and a passed review date.** Its score of 12 is at the third-party line, not above it, but tolerance does not make ownership optional: an unowned risk at the limit today has no one watching it tomorrow. R-12 scores the same 12 and is above its line of 8, because it concerns research data. Dana owns it and has a dated plan, so it is moving; until the list is out of the shared drive she still needs a decision on the gap.
 4. Sample decision: **renewed as a new, shorter decision, not extended.** "I approve PE-2027-02 for the portal01 admin accounts until April 30, 2027. SMS codes are not phishing-resistant, so the real protection is that admin logins come only from the IT VLAN. It links to R-01, owned by Pat, whose residual score of 16 stays above tolerance until the hardware keys are in use. If the keys are not in use by April 30, the exception ends and the decision goes to the audit committee." Refusing is also sound if you say what replaces it, such as stopping admin logins from outside the IT VLAN entirely. Compare the PE-2027-02 line in the output with your decision: the tool checks the approver, the compensating control, the 180-day limit and the linked risk's owner, and nothing about whether SMS codes are adequate.
-5. Sample: "R-04, research data exported without approval, is rated 12 after Dana's impact review, above the board's tolerance of 8 for research data. Dana estimates a disclosure from lims-samples would likely cost $120,000 and could cost $300,000. As risk owner she asks the committee to choose between funding more mitigation and a documented, time-limited acceptance; whether any notification duty would apply is a question for Rosa, Northstar's counsel."
+5. Sample: "R-04, research data exported without approval, is rated 16 after Dana's impact review, twice the board's tolerance of 8 for research data; the export approval step Joe is building should bring it to 12. Dana estimates a disclosure from lims-samples would likely cost $120,000 and could cost $300,000. As risk owner she asks the committee to choose between funding more mitigation and a documented, time-limited acceptance; whether any notification duty would apply is a question for Rosa, Northstar's counsel."
 
 ## Sources and further reading
 

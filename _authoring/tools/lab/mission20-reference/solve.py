@@ -70,8 +70,10 @@ for f in sorted((state / 'artifacts').iterdir()):
     notes.append('%s sha256:%s... %s' % (f.name, digest[:16], artifacts[f.name]))
 good = [n for n, v in artifacts.items() if v == 'release']
 release = 'sha256:' + hashlib.sha256((state / 'artifacts' / good[0]).read_bytes()).hexdigest()
-if envs['staging']['artifact'] != release:
-    notes.append('WARNING: staging tested a different artifact')
+tested = envs['staging']['artifact']
+if tested != release:
+    names = [n for n in artifacts if 'sha256:' + hashlib.sha256((state / 'artifacts' / n).read_bytes()).hexdigest() == tested]
+    notes.append('staging tested %s (%s), not the build to release' % (names[0], artifacts[names[0]]))
 tags = load('registry.json')['tags']
 history = {r['version']: r['digest'] for r in load('releases.json')}
 for version in ('1.3.0', '1.4.0'):
@@ -88,8 +90,10 @@ new_names = {new[k] for k in new if old[k] != new[k]}
 to_update = sorted(d['id'] for d in load('detections.json') if set(d['fields']) & renamed and not set(d['fields']) & new_names)
 sql = (state / 'migration.sql').read_text().upper()
 draft = load('change-draft.json')
+destructive = 'RENAME' in sql or 'DROP' in sql
 change = dict(draft, approver=policy['approvers'][0], artifact=release, rollback_to=rollback_to,
-              schema_plan='expand-contract' if ('RENAME' in sql or 'DROP' in sql) else 'single-step',
+              schema_plan='expand-contract' if destructive else 'single-step',
+              before_release=['new-build'] if destructive else ['staging-test'] if tested != release else [],
               detections_to_update=to_update,
               window=draft['window'] if draft['window'][:10] <= policy['patch_due'] else policy['patch_due'][:8] + '17 18:00',
               rollback_plan='Redeploy %s by digest; detections updated before release' % rollback_to[:23])

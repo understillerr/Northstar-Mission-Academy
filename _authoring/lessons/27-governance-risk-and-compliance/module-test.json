@@ -16,7 +16,7 @@
     },
     {
       "type": "choice",
-      "prompt": "PE-2026-09 expired on January 31 and svc-backup2 still runs without rotation. What is it now?",
+      "prompt": "PE-2026-09 expired on January 31 and svc-backup1 still runs without rotation. What is it now?",
       "options": [
         "A valid exception until someone formally closes it",
         "An expiring exception with a grace period of 30 days",

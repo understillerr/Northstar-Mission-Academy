@@ -12,7 +12,7 @@ This is a new, seed-generated training case. Every record is made up: the pipeli
 
 - Work through [The secure development lifecycle](lesson:secure-sdlc), [Memory safety and memory corruption](lesson:memory-safety), [Security testing tools: SAST, DAST and SCA](lesson:sast-dast-sca), [Dependencies and SBOMs](lesson:sbom), [Secrets in code and pipelines](lesson:secrets-in-code), [Build and release integrity](lesson:build-integrity) and [Releasing safely](lesson:safe-releases). The rules in this mission are the ones those lessons used, written into `policy.json`.
 - Allow 75 to 120 minutes. Work in WSL2 Ubuntu 24.04 or a Linux VM with Python 3.10 or later; only the standard library is needed. Nothing here needs `sudo`, changes your system or uses the network, so no snapshot is needed.
-- Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3 (seeds 1 to 12, 42 and 124) and on Kali 2026.2 with Python 3.13.12. The generator uses Python's seeded random module and builds its archives with Python's `tarfile` and `gzip` modules, so the same seed produces the same case on the same Python version; the seed-8 digests below came out the same on both. The archive bytes also depend on the compression library Python uses: a Python linked against a different one, such as zlib-ng, which some Linux distributions ship in place of zlib, can produce different digests. The checker still works, because it hashes the files in your own `state` folder.
+- Tested on Ubuntu 24.04 with Python 3.12.3 (seeds 1 to 300) and with Python 3.13.18 (seeds 1 to 60). The generator uses Python's seeded random module and builds its archives with Python's `tarfile` and `gzip` modules, so the same seed produces the same case on the same Python version; the seed-8 digests below came out the same on both. The archive bytes also depend on the compression library Python uses: a Python linked against a different one, such as zlib-ng, which some Linux distributions ship in place of zlib, can produce different digests. The checker still works, because it hashes the files in your own `state` folder.
 
 The complete setup and checker script is printed here, byte-identical to the tested file. Make the folder with `mkdir -p ~/m20lab/mission`, save the script there as `mission20.py`, and read it before you run it. It's a transparent practice grader, not an anti-cheating system: the expected results and the hidden code tests are computed in `expected` and `test_counts`, so reading those before your attempt defeats the exercise. The checker runs your `counts.py` in a separate Python process with a 10-second limit, using `-I` (isolated mode, which ignores Python's environment variables and your user site-packages folder). That isn't a sandbox: the process runs as you, with your permissions, so treat it like any code you execute.
 
@@ -180,8 +180,9 @@ def build(seed):
     tags = {'1.3.0': stray if seed % 4 == 0 else prev, '1.4.0': sha(blobs[a_rebuilt]) if seed % 2 == 0 else sha(blobs[a_good])}
     releases = [{'version': '1.2.0', 'digest': sha(targz({'VERSION': 'portal-export 1.2.0\n'})), 'released': '2026-09-08'},
                 {'version': '1.3.0', 'digest': prev, 'released': '2026-10-20'}]
-    envs['staging']['artifact'] = sha(blobs[a_good])
-    envs['prod']['artifact'] = prev
+    # In two of every five seeds staging tested a build that must not ship. Production records a version, not a digest.
+    envs['staging']['artifact'] = sha(blobs[{1: a_laptop, 2: a_rebuilt}.get(seed % 5, a_good)])
+    envs['prod']['artifact'] = 'portal-export 1.3.0'
     # Release change: migration, logging and detections.
     migration = ['ALTER TABLE exports RENAME COLUMN count TO max_rows;',
                  'ALTER TABLE exports DROP COLUMN legacy_note;',
@@ -201,8 +202,8 @@ def build(seed):
              'approver': 'jlee', 'artifact': 'portal-export:1.4.0', 'tested_in': 'staging',
              'window': '2026-11-%02d 18:00' % rnd.choice([17, 18, 24]), 'risk': 'schema and log changes'}
     # Inventory for decommissioning.
-    inv = [{'item': 'PortalUpdater (service)', 'system': 'portal', 'owner': 'jdoe', 'state': 'active'},
-           {'item': 'PortalSync (scheduled task)', 'system': 'portal', 'owner': 'jdoe', 'state': 'active'},
+    inv = [{'item': 'PortalWeb (service)', 'system': 'portal', 'owner': 'jdoe', 'state': 'active'},
+           {'item': 'PortalWorker (service)', 'system': 'portal', 'owner': 'jdoe', 'state': 'active'},
            {'item': '/api/v1/export endpoint', 'system': 'export-v1', 'owner': 'jlee', 'state': 'disabled'},
            {'item': 'export-v1.northstar.example DNS record', 'system': 'export-v1', 'owner': rnd.choice(['', 'jlee']), 'state': 'active'},
            {'item': 'export-v1 API token', 'system': 'export-v1', 'owner': 'jlee', 'state': rnd.choice(['active', 'revoked'])},
@@ -220,6 +221,7 @@ def build(seed):
                                  'mutable-action-ref', 'reused-runner'],
               'environment_codes': ['shared-database', 'shared-secret', 'production-data'],
               'artifact_codes': ['release', 'digest-mismatch', 'untrusted-builder', 'untagged-ref'],
+              'before_release_codes': ['new-build', 'staging-test'],
               'decommission_codes': ['no-owner', 'active-after-retirement']}
     return {'seed': seed, 'jobs': jobs, 'envs': envs, 'commits': commits, 'token': token, 'blobs': blobs,
             'prov': prov, 'tags': tags, 'releases': releases, 'migration': migration, 'old_log': old_log,
@@ -313,10 +315,14 @@ def expected(state, c):
                 (['no-owner'] if not x['owner'] else [])
         if codes:
             decom[x['id']] = sorted(codes)
+    release = sha((state / 'artifacts' / good).read_bytes())
+    destructive = 'RENAME' in c['migration'] or 'DROP' in c['migration']
+    # A changed migration needs a new build, and that build's own staging test. Otherwise staging must have tested this build.
+    before = ['new-build'] if destructive else [] if c['envs']['staging']['artifact'] == release else ['staging-test']
     return {'pipeline': pipe, 'environments': envs, 'secret_commits': secret_commits, 'artifacts': verdicts,
-            'release': sha((state / 'artifacts' / good).read_bytes()),
+            'release': release, 'before_release': before,
             'rollback_to': json.loads((state / 'releases.json').read_text())[-1]['digest'], 'detections': dets,
-            'destructive': 'RENAME' in c['migration'] or 'DROP' in c['migration'], 'decommission': decom}
+            'destructive': destructive, 'decommission': decom}
 
 
 def test_counts(path, seed):
@@ -381,6 +387,8 @@ def check(state, sub):
     plans = ('expand-contract',) if exp['destructive'] else ('expand-contract', 'single-step')
     if ch.get('schema_plan') not in plans:
         bad.append('schema_plan')
+    if ch.get('before_release') != exp['before_release']:
+        bad.append('before_release')
     if ch.get('detections_to_update') != exp['detections']:
         bad.append('detections_to_update')
     # The window must be a real date from the policy's as_of date to patch_due (R20-20).
@@ -445,7 +453,7 @@ cd ~/m20lab/mission
 sha256sum mission20.py
 ```
 ```text
-f9d1899351fc1444e024b682d92d0826e6a24660ce71a95f0e0faf8a5c7fde58  mission20.py
+aabbd66243fc151e4cb9d363117fe745294288de99fa8999f2e0f42d751393cc  mission20.py
 ```
 
 If your digest differs, copy the whole block again, from the first line to the last, and save it over the old file.
@@ -456,10 +464,10 @@ If your digest differs, copy the whole block again, from the first line to the l
 2. **Review the pipeline.** The purpose is to keep each job from reaching more than it needs. For each job in `pipeline.json`, list every finding code from `policy.json` that applies: `extra-permission` (granted beyond needs), `long-lived-credential` (a stored token), `untrusted-code-with-secrets` (a pull request job with secrets), `mutable-action-ref` (an action not pinned to a 40-character commit) and `reused-runner` (a persistent self-hosted runner). Use an empty list for a clean job. This case checks only the length of the ref; a real review also confirms the commit is in the action's own repository, not a fork, as GitHub's hardening guidance says.
 3. **Check the environments.** For `dev` and `staging` in `environments.json`, list `shared-database`, `shared-secret` or `production-data` where they apply. Each one means testing outside production can reach or expose production.
 4. **Find the credential in history.** `token_pattern` in `policy.json` describes the token in words; turn it into a regular expression such as `NSFAKE-LAB-ONLY-[A-Z0-9]{12}`. List, in the order they appear in `commits.json`, every commit whose added lines contain the token in plain text or Base64. A Base64 copy doesn't contain the prefix, so decode Base64-looking strings in added lines and search the decoded text. The checker counts a commit when an added line contains the whole token or the Base64 of the whole token. Removed lines don't count: the commit that removed the token didn't add it.
-5. **Decide what ships.** For each file in `artifacts`, compute its SHA-256 and read its statement in `provenance`. Give the first failing check, in this order: `digest-mismatch`, `untrusted-builder` (not in `trusted_builders`), `untagged-ref` (the source ref doesn't start with `refs/tags/v`); a build that passes all three is `release`. Compare your answer with `registry.json`, `releases.json` and the artifact staging tested. The statements in this case are unsigned, because Python's standard library has no Ed25519. In a real release, check the signature first, as in [Build and release integrity](lesson:build-integrity), then these three checks. A real verifier also compares the predicate type, the build type and the source repository with what you expect; this case varies only the three checks named here.
-6. **Write the change record.** Start from `change-draft.json`. Set the artifact and `rollback_to` as `sha256:` digests, an approver from `policy.json` who isn't the author, `tested_in`, a `schema_plan` (`expand-contract` is required if `migration.sql` renames or drops anything), `detections_to_update` (sorted IDs of rules in `detections.json` that read a log field renamed between the two configs and don't already read the new name), and a `window` dated from the policy's `as_of` date to `patch_due`, inclusive.
+5. **Decide what ships.** For each file in `artifacts`, compute its SHA-256 and read its statement in `provenance`. Give the first failing check, in this order: `digest-mismatch`, `untrusted-builder` (not in `trusted_builders`), `untagged-ref` (the source ref doesn't start with `refs/tags/v`); a build that passes all three is `release`. Compare your answer with `registry.json`, `releases.json` and the artifact staging tested, under `staging` in `environments.json`: in some seeds staging tested a build that must not ship. The statements in this case are unsigned, because Python's standard library has no Ed25519. In a real release, check the signature first, as in [Build and release integrity](lesson:build-integrity), then these three checks. A real verifier also compares the predicate type, the build type and the source repository with what you expect; this case varies only the three checks named here.
+6. **Write the change record.** Start from `change-draft.json`. Set the artifact and `rollback_to` as `sha256:` digests, an approver from `policy.json` who isn't the author, `tested_in` (the environment where the final test must run), a `schema_plan` (`expand-contract` is required if `migration.sql` renames or drops anything), `detections_to_update` (sorted IDs of rules in `detections.json` that read a log field renamed between the two configs and don't already read the new name), and a `window` dated from the policy's `as_of` date to `patch_due`, inclusive. Then fill `before_release`, the list of what must still happen before this record can be approved. Use `new-build` when the migration must change: `migration.sql` ships with the release, so a changed one means a new commit, a new build and a new digest, as in [Releasing safely](lesson:safe-releases), and that code includes the new build's own staging test. Use `staging-test` when the migration can stay but staging tested another build than the one you release. Use an empty list when neither applies. `artifact` names the candidate you checked; after a new build passes staging, its digest replaces this one.
 7. **List what the retired service left behind.** For each item in `inventory.json` with a problem, list `no-owner` and, for a system in `retired_systems` whose item is still `active`, `active-after-retirement`. Each of these is something nobody will turn off, patch or answer for.
-8. **Fix the code and test it.** `src/counts.py` passes the supplied `tests/test_counts.py`. Read `count_rule` in `policy.json`, write a corrected `counts.py` with the same function name, and write tests that would have caught the bug.
+8. **Fix the code and test it.** `src/counts.py` is the copy from before Jordan's change was reviewed, kept here for practice; the build that passes your checks holds the reviewed version, so your fix doesn't change any digest. Don't open a build's `counts.py` until your own is finished. The old copy passes the supplied `tests/test_counts.py`. Read `count_rule` in `policy.json`, write a corrected `counts.py` with the same function name, and write tests that would have caught the bug.
 
 Every example below uses seed 8. The first blocks generate the case, check the manifest, summarize the pipeline, and print the draft change and the migration:
 
@@ -544,6 +552,7 @@ The answer structure, with placeholders rather than values:
   "release": "sha256:digest of the build to release",
   "change": {"id": "CHG-1042", "author": "jlee", "approver": "name", "artifact": "sha256:...",
              "rollback_to": "sha256:...", "tested_in": "staging", "schema_plan": "expand-contract or single-step",
+             "before_release": ["new-build or staging-test, or an empty list"],
              "detections_to_update": ["sorted rule IDs"], "window": "YYYY-MM-DD HH:MM",
              "rollback_plan": "your plan"},
   "decommission": {"INV-xx": ["codes"]}
@@ -572,7 +581,7 @@ a = json.load(open('submission/answer.json'))
 for k in ('pipeline', 'environments', 'secret_commits', 'artifacts', 'release', 'decommission'):
     print('%s: %s' % (k, a[k]))
 c = a['change']
-print('change:', {k: c[k] for k in ('approver', 'artifact', 'rollback_to', 'schema_plan', 'detections_to_update', 'window')})
+print('change:', {k: c[k] for k in ('approver', 'artifact', 'rollback_to', 'schema_plan', 'before_release', 'detections_to_update', 'window')})
 PY
 cat submission/review-notes.txt
 ```
@@ -586,7 +595,7 @@ secret_commits: ['f4c33e4', '00bd267']
 artifacts: {'build-36fb.tar.gz': 'untrusted-builder', 'build-a9b9.tar.gz': 'release', 'build-c969.tar.gz': 'digest-mismatch'}
 release: sha256:872acdab7edf3d9c483f1a88418ba7ff0df83d3e41ff73196c4b4e3398a47bf2
 decommission: {'INV-02': ['no-owner'], 'INV-06': ['active-after-retirement', 'no-owner'], 'INV-07': ['active-after-retirement', 'no-owner']}
-change: {'approver': 'jdoe', 'artifact': 'sha256:872acdab7edf3d9c483f1a88418ba7ff0df83d3e41ff73196c4b4e3398a47bf2', 'rollback_to': 'sha256:efa823c21d3a16d9ff270a5400f9430fc4a0dceb6b2d01880123924ab0340fc8', 'schema_plan': 'single-step', 'detections_to_update': ['DET-07', 'DET-11'], 'window': '2026-11-17 18:00'}
+change: {'approver': 'jdoe', 'artifact': 'sha256:872acdab7edf3d9c483f1a88418ba7ff0df83d3e41ff73196c4b4e3398a47bf2', 'rollback_to': 'sha256:efa823c21d3a16d9ff270a5400f9430fc4a0dceb6b2d01880123924ab0340fc8', 'schema_plan': 'single-step', 'before_release': [], 'detections_to_update': ['DET-07', 'DET-11'], 'window': '2026-11-17 18:00'}
 commit f4c33e4 (Add export settings) added the token in config/settings.ini
 commit 00bd267 (Add client test fixture) added the token in tests/fixtures/headers.json
 build-36fb.tar.gz sha256:049c22f6331294f1... untrusted-builder
@@ -600,11 +609,11 @@ The test job has two findings: it can publish to the registry without needing to
 
 Two commits added the credential. `f4c33e4` put it in plain text in `config/settings.ini`. `00bd267` put it in a test fixture as Base64, where a plain-text search can't see it. `161e336` removed it from the settings file, but the earlier commit still has it, so the token must be rotated whatever the history now shows.
 
-Only `build-a9b9.tar.gz` passes all three checks, and it's the build staging tested. `build-36fb` came from Jordan's laptop. `build-c969` is the most dangerous: its statement names the trusted builder and the release tag, but its bytes don't match the digest the statement names, and registry tag `1.4.0` now points to it. Tag `1.3.0` has moved too, to a digest that isn't in the release history, so the rollback target comes from `releases.json`, the archived record, not from the registry.
+Only `build-a9b9.tar.gz` passes all three checks, and in this seed it's also the build staging tested. `build-36fb` came from Jordan's laptop. `build-c969` is the most dangerous: its statement names the trusted builder and the release tag, but its bytes don't match the digest the statement names, and registry tag `1.4.0` now points to it. Tag `1.3.0` has moved too, to a digest that isn't in the release history, so the rollback target comes from `releases.json`, the archived record, not from the registry. `environments.json` gives only the version production runs, not a digest.
 
-The change record now has Joe Doe (`jdoe`) as approver, both digests, a window on November 17, and DET-07 and DET-11 to update, because both read `export_count`. DET-11 is the rule that watches exports from flagged addresses such as 203.0.113.77; shipping 1.4.0 without updating it would quietly blind it. This seed's migration only adds a column, so either schema plan passes. Three inventory items need action: the staging bucket has no owner, and the export-v1 nightly job and DNS record have no owner and are still active. A DNS name left pointing at a retired service is a risk of its own: if the address or hosting it points to is given up, someone else may be able to claim it and serve content under Northstar's name.
+The change record now has Joe Doe (`jdoe`) as approver, both digests, a window on November 17, and DET-07 and DET-11 to update, because both read `export_count`. DET-11 is the rule that watches exports from flagged addresses such as 203.0.113.77; shipping 1.4.0 without updating it would quietly blind it. This seed's migration only adds a column, so either schema plan passes. It can ship as it is, in the build staging tested, so `before_release` is empty. Three inventory items need action: the staging bucket has no owner, and the export-v1 nightly job and DNS record have no owner and are still active. A DNS name left pointing at a retired service is a risk of its own: if the address or hosting it points to is given up, someone else may be able to claim it and serve content under Northstar's name.
 
-Other seeds differ. In seeds divisible by three, a fourth build comes from a feature branch (`untagged-ref`) and the migration renames a column, so `expand-contract` is required. Seeds with a remainder of 1 when divided by three drop a column instead. In odd seeds the registry tags haven't moved and there's no Base64 copy, but a second log field is renamed. Seeds with a remainder of 1 when divided by four add a plain-text copy in debugging notes. The supplied code has four different bugs across seeds. Generate a few seeds and confirm your process handles each.
+Other seeds differ. In seeds divisible by three, a fourth build comes from a feature branch (`untagged-ref`) and the migration renames a column, so `expand-contract` and `new-build` are required. Seeds with a remainder of 1 when divided by three drop a column instead, with the same two consequences. In seeds with a remainder of 1 or 2 when divided by five, staging tested the laptop build or the build whose digest doesn't match. If such a seed's migration can stay as it is, `before_release` needs `staging-test`; seed 2 is the first. In odd seeds the registry tags haven't moved and there's no Base64 copy, but a second log field is renamed. Seeds with a remainder of 1 when divided by four add a plain-text copy in debugging notes. The supplied code has four different bugs across seeds. Generate a few seeds and confirm your process handles each.
 
 The five shortcuts below were actually tried against the same seed-8 answer. Each gets a nonzero checker exit, and each matches a mistake Module 20 warned about: deploying by tag, trusting the registry for rollback, approving your own change, scanning for the plain token only, and trusting the tests that shipped with the code. This block is shown for comparison too. Once your own seed-8 submission passes, you can run it from `~/m20lab/mission`: it reads `submission/answer.json` and `submission/counts.py` and writes copies under `shortcuts`. On other seeds some shortcuts pass, and that's the point, not a checker fault: in odd seeds tag 1.4.0 still points to the good build, tag 1.3.0 moves only in seeds divisible by four, and in seeds with a remainder of 3 when divided by four only one commit added the token. A tag that happens to be right this time still isn't evidence.
 
@@ -648,7 +657,7 @@ supplied-code exit 1 | FAIL: code (wrong result for ' 1', '1 ', '\u0661', '\u096
 
 The supplied code is the instructive one. It converts with `int()` before checking anything, so it accepts surrounding spaces, a plus sign, an underscore separator and non-ASCII digits, all of which Python's `int()` allows, and it accepts `0100` because it never checks length. Every one of those passed the three supplied tests.
 
-The reference passed seeds 1 to 12, 42 and 124 on Ubuntu 24.04 under WSL2 (Python 3.12.3), and seeds 1 to 12 on the course's Kali VM, where the supplied code failed the checker on all twelve.
+The reference passed seeds 1 to 300 on Ubuntu 24.04 (Python 3.12.3). In the same run, a submission that copied both digests from `environments.json` got the rollback target wrong in every seed and the release wrong in 120 of the 300.
 
 ## If your computer can't run a VM
 

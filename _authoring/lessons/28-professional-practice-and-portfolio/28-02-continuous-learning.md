@@ -99,7 +99,7 @@ id,from,ask,skill,changes_production,legal_or_hr,incident_evidence
 R-01,mpatel,Is this email with an invoice link phishing?,phishing report handling,n,n,n
 R-02,jdoe,Disable the stale svc-print account on portal01,account disable,y,n,n
 R-03,tgray,Review a firewall rule change for the lab VLAN,firewall review,y,n,n
-R-04,pwalsh,Copy the November 2026 web shell file from portal01 for analysis,disk forensics,n,n,y
+R-04,pwalsh,Copy the November 2026 web shell file from the evidence locker for analysis,disk forensics,n,n,y
 R-05,dana,Must we notify a research partner about the 2026 exports?,breach notification,n,y,n
 R-06,jlee,Search auth logs for logins from 203.0.113.77 in March,linux log search,n,n,n
 R-07,mpatel,Why did my VPN login fail three times?,alert triage,n,n,n

@@ -216,8 +216,8 @@
       {
         "type": "self",
         "prompt": "Write two sentences for the audit committee on STD-IAM-03: what the design review and the operating test found, and what happens next.",
-        "expected": "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). Pat (`pwalsh`) will have SOP-07 revised to cover both gaps, and the failures go to the risk register with an owner and a review date.",
-        "explanation": "It names both tests' results, who acts next and where the failures go."
+        "expected": "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). Pat (`pwalsh`) has the open removal done the same day and its use checked, will have SOP-07 revised to cover both gaps, and owns the failures as risk R-13 with a review date of April 30, 2027.",
+        "explanation": "It names both tests' results, who acts next and by when. The open removal can't wait for the revised SOP, because the access may still work."
       }
     ]
   }

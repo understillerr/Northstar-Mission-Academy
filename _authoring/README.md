@@ -30,7 +30,11 @@ How to write them:
 - Admin accounts such as `jdoe-t0` are accounts, so they are always in code.
 - `tools/build/test_lessons.py` checks for bare logins.
 
+## The incident
+`CASE.md` holds the facts of the Northstar case: who made each account, service, task and file, its state after each module, the clock and the open questions. Read it before you write or review anything that names one of them.
+
 ## tools/curriculum/
+- `case_names.py`: lists every place of the names in `CASE.md`, quizzes, pictures and lab generators included, for comparison by hand.
 - `curriculum_map.py`: v2 source map (missions, topics, cards, new concepts, splits). THE source of the map: add or change a lesson here.
 - `restructure.py`: turns v2 into v3 (Parts > Modules > Lessons, permanent slugs). Run: `python restructure.py` -> writes `curriculum_v3.json`. `python restructure.py --check` compares and writes nothing; test_all runs it, so a hand edit of curriculum_v3.json fails the map check.
 - `slugs.json`: short slug overrides used by restructure.py.

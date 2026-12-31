@@ -16,10 +16,10 @@
       },
       {
         "type": "choice",
-        "prompt": "R-04 is rated 9 and the tolerance for research data is 8. What is the register saying?",
+        "prompt": "R-04 is rated 12 and the tolerance for research data is 8. What is the register saying?",
         "options": [
           "It is unacceptable, so lims-samples must be shut down until the score drops",
-          "It is within tolerance, because tolerance allows a margin of one point",
+          "It is within tolerance, because 12 or less is allowed for every risk",
           "Nothing yet: tolerance is only checked at the next annual review",
           "It is above the line: the owner must add mitigation or get a documented, time-limited acceptance"
         ],
@@ -101,7 +101,7 @@
     "Exceptions and business impact": [
       {
         "type": "choice",
-        "prompt": "PE-2026-09 was valid when approved. Why is svc-backup2 now a finding rather than an exception?",
+        "prompt": "PE-2026-09 was valid when approved. Why is svc-backup1 now a finding rather than an exception?",
         "options": [
           "Its approver left Northstar, which cancels every exception they signed",
           "It never named a compensating control, so it was invalid from the start",
@@ -121,7 +121,7 @@
           "Two systems: the BIA rated arctic-seq, the register rated lims-samples"
         ],
         "answer": 0,
-        "explanation": "The board should see 4 for impact, backed by `dana`'s BIA, which puts R-04's residual score at 12."
+        "explanation": "The board should see 4 for impact, backed by `dana`'s BIA, which puts R-04's residual score at 16 today."
       },
       {
         "type": "choice",
@@ -222,10 +222,10 @@
           "R-11, the shared LIMS vendor support account",
           "R-10, the portal hosting provider's staff",
           "R-12, the participant contact spreadsheet",
-          "None: ABOVE-TOLERANCE is 0 for all three"
+          "None: a planned response settles all three"
         ],
         "answer": 0,
-        "explanation": "R-11 has no owner, no response and a passed review date."
+        "explanation": "R-11 has no owner, no response and a passed review date. R-12 is above its tolerance of 8, but `dana` owns it and has a dated plan."
       },
       {
         "type": "choice",
@@ -276,20 +276,20 @@
       {
         "type": "self",
         "prompt": "Write three sentences about R-04 for the audit committee.",
-        "expected": "R-04, research data exported without approval, is rated 12 after `dana`'s impact review, above the board's tolerance of 8 for research data. Dana (`dana`) estimates a disclosure from lims-samples would likely cost $120,000 and could cost $300,000. As risk owner she asks the committee to choose between funding more mitigation and a documented, time-limited acceptance; whether any notification duty would apply is a question for `rmorales`, Northstar's counsel.",
+        "expected": "R-04, research data exported without approval, is rated 16 after `dana`'s impact review, twice the board's tolerance of 8 for research data; the export approval step being built should bring it to 12. Dana (`dana`) estimates a disclosure from lims-samples would likely cost $120,000 and could cost $300,000. As risk owner she asks the committee to choose between funding more mitigation and a documented, time-limited acceptance; whether any notification duty would apply is a question for `rmorales`, Northstar's counsel.",
         "explanation": "Every number traces to an output in the lesson."
       },
       {
         "type": "choice",
         "prompt": "What is R-04's corrected residual score against the research-data tolerance?",
         "options": [
+          "16, above the tolerance of 8",
           "12, above the tolerance of 8",
-          "9, above the tolerance of 8",
-          "12, at the tolerance of 12",
+          "16, at the tolerance of 16",
           "8, at the tolerance of 8"
         ],
         "answer": 0,
-        "explanation": "Impact 4 from `dana`'s BIA replaces the register's 3."
+        "explanation": "Impact 4 from `dana`'s BIA times today's likelihood of 4. The 12 is only the target for when the approval step runs."
       },
       {
         "type": "choice",

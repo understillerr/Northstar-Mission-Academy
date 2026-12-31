@@ -161,8 +161,9 @@ def build(seed):
     tags = {'1.3.0': stray if seed % 4 == 0 else prev, '1.4.0': sha(blobs[a_rebuilt]) if seed % 2 == 0 else sha(blobs[a_good])}
     releases = [{'version': '1.2.0', 'digest': sha(targz({'VERSION': 'portal-export 1.2.0\n'})), 'released': '2026-09-08'},
                 {'version': '1.3.0', 'digest': prev, 'released': '2026-10-20'}]
-    envs['staging']['artifact'] = sha(blobs[a_good])
-    envs['prod']['artifact'] = prev
+    # In two of every five seeds staging tested a build that must not ship. Production records a version, not a digest.
+    envs['staging']['artifact'] = sha(blobs[{1: a_laptop, 2: a_rebuilt}.get(seed % 5, a_good)])
+    envs['prod']['artifact'] = 'portal-export 1.3.0'
     # Release change: migration, logging and detections.
     migration = ['ALTER TABLE exports RENAME COLUMN count TO max_rows;',
                  'ALTER TABLE exports DROP COLUMN legacy_note;',
@@ -182,8 +183,8 @@ def build(seed):
              'approver': 'jlee', 'artifact': 'portal-export:1.4.0', 'tested_in': 'staging',
              'window': '2026-11-%02d 18:00' % rnd.choice([17, 18, 24]), 'risk': 'schema and log changes'}
     # Inventory for decommissioning.
-    inv = [{'item': 'PortalUpdater (service)', 'system': 'portal', 'owner': 'jdoe', 'state': 'active'},
-           {'item': 'PortalSync (scheduled task)', 'system': 'portal', 'owner': 'jdoe', 'state': 'active'},
+    inv = [{'item': 'PortalWeb (service)', 'system': 'portal', 'owner': 'jdoe', 'state': 'active'},
+           {'item': 'PortalWorker (service)', 'system': 'portal', 'owner': 'jdoe', 'state': 'active'},
            {'item': '/api/v1/export endpoint', 'system': 'export-v1', 'owner': 'jlee', 'state': 'disabled'},
            {'item': 'export-v1.northstar.example DNS record', 'system': 'export-v1', 'owner': rnd.choice(['', 'jlee']), 'state': 'active'},
            {'item': 'export-v1 API token', 'system': 'export-v1', 'owner': 'jlee', 'state': rnd.choice(['active', 'revoked'])},
@@ -201,6 +202,7 @@ def build(seed):
                                  'mutable-action-ref', 'reused-runner'],
               'environment_codes': ['shared-database', 'shared-secret', 'production-data'],
               'artifact_codes': ['release', 'digest-mismatch', 'untrusted-builder', 'untagged-ref'],
+              'before_release_codes': ['new-build', 'staging-test'],
               'decommission_codes': ['no-owner', 'active-after-retirement']}
     return {'seed': seed, 'jobs': jobs, 'envs': envs, 'commits': commits, 'token': token, 'blobs': blobs,
             'prov': prov, 'tags': tags, 'releases': releases, 'migration': migration, 'old_log': old_log,
@@ -294,10 +296,14 @@ def expected(state, c):
                 (['no-owner'] if not x['owner'] else [])
         if codes:
             decom[x['id']] = sorted(codes)
+    release = sha((state / 'artifacts' / good).read_bytes())
+    destructive = 'RENAME' in c['migration'] or 'DROP' in c['migration']
+    # A changed migration needs a new build, and that build's own staging test. Otherwise staging must have tested this build.
+    before = ['new-build'] if destructive else [] if c['envs']['staging']['artifact'] == release else ['staging-test']
     return {'pipeline': pipe, 'environments': envs, 'secret_commits': secret_commits, 'artifacts': verdicts,
-            'release': sha((state / 'artifacts' / good).read_bytes()),
+            'release': release, 'before_release': before,
             'rollback_to': json.loads((state / 'releases.json').read_text())[-1]['digest'], 'detections': dets,
-            'destructive': 'RENAME' in c['migration'] or 'DROP' in c['migration'], 'decommission': decom}
+            'destructive': destructive, 'decommission': decom}
 
 
 def test_counts(path, seed):
@@ -362,6 +368,8 @@ def check(state, sub):
     plans = ('expand-contract',) if exp['destructive'] else ('expand-contract', 'single-step')
     if ch.get('schema_plan') not in plans:
         bad.append('schema_plan')
+    if ch.get('before_release') != exp['before_release']:
+        bad.append('before_release')
     if ch.get('detections_to_update') != exp['detections']:
         bad.append('detections_to_update')
     # The window must be a real date from the policy's as_of date to patch_due (R20-20).

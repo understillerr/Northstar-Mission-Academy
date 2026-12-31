@@ -30,7 +30,8 @@ EDITORIAL REVIEW WAVE 3 FIXES 2026-12-21: wording and clarity edits from the edi
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-21: Owner's yes for all 32 modules (decision card in the editorial review thread); status reviewed until a release ships it.
 EDITORIAL REVIEW WAVE 3 FIXES 2026-12-22: facts, steps, clarity and quiz fixes from the editorial review; captured results unchanged.
 EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A, B and C (decision card in the editorial review thread); status reviewed until a release ships it.
+CHANGED AFTER SIGN-OFF 2026-12-31 (CASE-FACTS, audit MF-2 and MF-276): the portal's service inventory holds Northstar's own PortalWeb and PortalWorker instead of the intruder's PortalUpdater and PortalSync (outputs rerun); the text says a record with an owner is no proof that an item is Northstar's. Mission 20, its lab script, checker and reference: the same inventory; production now records the release it runs; the report must say what has to happen before release; the reference passes seeds 1 to 300 on Python 3.12.3 and 1 to 60 on 3.13.18. Facts: _authoring/CASE.md. Owner's yes for Modules 19, 20, 27 and 28 (decision card in the case facts thread), 2026-12-31; status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-22
+OWNER: yes 2026-12-31

@@ -16,15 +16,15 @@
       },
       {
         "type": "choice",
-        "prompt": "Three enabled IAM pairs were outside the review. Why is bg-admin treated differently from svc-backup2?",
+        "prompt": "Three enabled IAM pairs were outside the review, svc-backup2 among them. What happens with svc-backup2?",
         "options": [
-          "It has an unexpired exception with a compensating control; svc-backup2 has no reason on file",
-          "It is a break-glass account, which audits never include",
-          "Its access was in the sample, so its deviation was already counted",
-          "The bg-admin account belongs to the hosting provider, not to Northstar"
+          "It goes to the incident lead the same day: records saved, account disabled, sessions ended, use traced",
+          "It joins the next quarterly review, with a named owner and a target date like svc-labelprint",
+          "Its password is rotated and it gets a documented exclusion like bg-admin",
+          "It is deleted at once, so that the finding can be closed before the committee meets"
         ],
         "answer": 0,
-        "explanation": "`svc-backup2` and svc-labelprint have no documented reason, so they are part of the finding."
+        "explanation": "An account of that name was the intruder's in November. svc-labelprint is Northstar's own overlooked account and gets a target date; bg-admin has an unexpired exception. Deleting svc-backup2 would destroy evidence."
       },
       {
         "type": "choice",

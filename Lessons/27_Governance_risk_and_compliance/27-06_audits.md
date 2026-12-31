@@ -31,13 +31,15 @@ Every account, person, ticket, record and number at Northstar in this lesson is 
 
 ### The problem
 
-Northstar's FAKE access control standard, ACS-3, says every enabled account on portal, lims, research-share and vpn is reviewed each quarter; the system owner approves each review line; nobody approves their own request; and the approval is recorded inside the quarter. ACS-3 replaced STD-IAM-03 in December 2026, after the design review in [Policies and controls](27-02_policies.md) (Lesson 27.2) found its gaps: service accounts and all four systems are now in scope, and each line must be approved inside the quarter. The audit committee asked for Q4 2026 to be tested against the new standard, so a January approval below is a gap against ACS-3, not a breach of the rule in force when it was made. Joe Doe (`jdoe`) runs the review. Jordan has to tell the audit committee whether it worked in Q4 2026, without re-doing it.
+Northstar's FAKE access control standard, ACS-3, says every enabled account on portal, lims, research-share and vpn is reviewed each quarter; the system owner approves each review line; nobody approves their own request; and the approval is recorded inside the quarter. On February 15, 2027 ACS-3 is a draft, written after the design review in [Policies and controls](27-02_policies.md) (Lesson 27.2) found gaps in STD-IAM-03; STD-IAM-03 stays in force until ACS-3 is approved. That lesson tested the privileged access review of portal01 and the LIMS. This one tests the wider review of all users on four systems, which ACS-3 would join with it.
+
+The audit committee asked for Q4 2026 to be measured against the draft in advance. That is a gap test: a January approval below is a gap against ACS-3, not a breach of a rule in force when it was made. Joe Doe (`jdoe`) runs the review. Jordan has to tell the audit committee whether it worked in Q4 2026, without re-doing it.
 
 ### What counts as audit evidence
 
 **Audit evidence** is the information an auditor uses to reach a conclusion about whether something meets stated criteria, including information that contradicts that conclusion. It is the same idea as evidence in [Reasoning from evidence](../01_Security_orientation/01-05_evidence-reasoning.md) (Lesson 1.5), pointed at a written rule instead of an open question.
 
-An audit is an independent check, based on evidence, of whether something meets stated criteria. Internal auditors work for the organization but report to the board's audit committee, the board members who oversee audits, so they stay independent of the people whose work they test; here Jordan plays that part, separate from Joe, who runs the review. External auditors are outside firms, such as the ones that issue the SOC 2 reports in [Vendors and contracts](27-03_vendor-risk.md) (Lesson 27.3).
+An audit is an independent check, based on evidence, of whether something meets stated criteria. Internal auditors work for the organization but report to the board's audit committee, the board members who oversee audits, so they stay independent of the people whose work they test. Northstar has no internal auditor. Jordan doesn't run this review but works in the security program it belongs to, so this is an internal review, not an independent audit. The honest way to handle that is to say so in the finding and the evidence record, and to have someone outside the program sign: here a FAKE reviewer the audit committee named. External auditors are outside firms, such as the ones that issue the SOC 2 reports in [Vendors and contracts](27-03_vendor-risk.md) (Lesson 27.3).
 
 Several bodies write audit rules: the Institute of Internal Auditors' Global Internal Audit Standards (issued January 9, 2024, effective January 9, 2025) for internal audit, ISACA's IT Audit Framework (ITAF, 5th edition, 2026) for IT audit, ISO 19011:2026 for guidance on auditing management systems such as ISO/IEC 27001, the AICPA's auditing standards (AU-C 530 covers sampling) for audits of companies that are not publicly traded, and the Public Company Accounting Oversight Board's (PCAOB) for audits of public companies.
 
@@ -149,6 +151,19 @@ in the review but not in IAM: 0
 ```
 
 The export has 480 unique lines, all from cycle 2026Q4, but IAM lists 483 enabled pairs. Three accounts were never in the review. bg-admin is the break-glass account, left out under a documented exception, EXC-2026-031. The accounts `svc-backup2` and `svc-labelprint` have no documented reason. That is already a result, before a single item is sampled: the review cannot cover what never entered it.
+
+### Stop: one of these names belongs to the intruder
+
+The two accounts look alike in the output, and they are not alike. `svc-labelprint` runs the label printer in the lab: an account of Northstar's own that nobody reviewed, an ordinary audit gap. `svc-backup2` is the name of the account the intruder made in November ([Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5)). The rebuild removed it from the server portal01, and the baseline comparison in that lesson covered only the server's own accounts. This export shows an account of the same name enabled for signing in to the portal on December 31, eight weeks later.
+
+So Jordan stops testing and does this on the same day, February 15:
+
+1. Calls Pat Walsh (`pwalsh`), the incident lead of NS-2026-014. A live account of the intruder's is an incident, whatever test found it.
+2. Saves the evidence first: the IAM export with its hash, the account's record (who created it, when, with which rights) and its sign-in log.
+3. Has Joe disable the account in IAM and end its sessions. Disabled, not deleted, because the account is evidence. Nobody rotates its password, looks for an owner or adds it to the next review: all of those would keep it.
+4. Hands the rest to the incident team, which traces its use since November 3, 2026, on every system it could reach and asks how it survived: was it made in IAM as well as on the server, or made again after the cleanup? That question stays open until the logs answer it.
+
+Then Jordan goes on with the review. The finding still counts both accounts, because the review missed both, and it says which one is an incident.
 
 ### Samples and sampling risk
 
@@ -292,7 +307,7 @@ Some of the code is new. `random.Random(seed)` makes a random number generator t
 
 The picture follows the worked example from the IAM export to the finding: what stayed outside the population, what the sample found, and why it cannot support a conclusion of effective.
 
-![The audit evidence path of the worked example. The IAM export lists 483 enabled account-system pairs; the Q4 2026 review covers 480. Three pairs are outside it: bg-admin under exception EXC-2026-031, and svc-labelprint and svc-backup2 with no documented exclusion. From the 480 review lines a random sample of 40 is drawn with seed 20270215 and tested against the written rule. Four deviate, all approved outside the period, in January 2027. Sample rate 10.0 percent, 95 percent upper limit 21.4 percent, tolerable rate 5.0 percent; the limit is above the tolerable rate, so the conclusion is that the auditor cannot conclude the control operated effectively, and the result becomes finding AF-2027-03 with criteria, condition, cause and effect](assets/27-06-evidence.svg)
+![The audit evidence path of the worked example. The IAM export lists 483 enabled account-system pairs; the Q4 2026 review covers 480. Three pairs are outside it: bg-admin under exception EXC-2026-031, svc-labelprint with no documented exclusion, and svc-backup2, the intruder's account, which goes to the incident lead the same day. From the 480 review lines a random sample of 40 is drawn with seed 20270215 and tested against the written rule. Four deviate, all approved outside the period, in January 2027. Sample rate 10.0 percent, 95 percent upper limit 21.4 percent, tolerable rate 5.0 percent; the limit is above the tolerable rate, so the conclusion is that the auditor cannot conclude the control operated effectively, and the result becomes finding AF-2027-03 with criteria, condition, cause and effect](assets/27-06-evidence.svg)
 
 ### Findings and management responses
 
@@ -378,7 +393,7 @@ JSON
 # Write finding.py: writes audit finding AF-2027-03 from the real test results
 cat > finding.py <<'EOF'
 """Write audit finding AF-2027-03 (FAKE) from the real test results: criteria, condition, cause, effect,
-recommendation and management response."""
+incident, recommendation, management response and limits."""
 import json, textwrap
 s = json.load(open('test-summary.json'))
 c = json.load(open('completeness.json'))
@@ -389,7 +404,7 @@ for r in s['reasons']:
     k = r.split(' (')[0]
     kinds[k] = kinds.get(k, 0) + 1
 parts = [
- ('Criteria', 'FAKE Northstar standard ACS-3: every enabled account on portal, lims, research-share and vpn is '
+ ('Criteria', 'FAKE Northstar standard ACS-3 (draft, not in force in Q4 2026; gap test): every enabled account on portal, lims, research-share and vpn is '
   'reviewed each quarter; the system owner approves each line; nobody approves their own request; the approval is '
   'recorded inside the quarter. NIST SP 800-53 AC-2 %s %s (%s); separation of duties: AC-5, %s.'
   % (ac2j.split(' ', 1)[0], ac2j.split(' ', 1)[1], nist['AC-2']['title'], nist['AC-5']['title'])),
@@ -399,18 +414,24 @@ parts = [
   s['population'], s['seed'], s['deviations'], ', '.join('%d %s' % (v, k) for k, v in sorted(kinds.items())),
   s['sample_rate_pct'], s['confidence_pct'], s['upper_limit_pct'], s['tolerable_pct'])),
  ('Cause', 'Interview with jdoe on 2027-02-17 (FAKE): lines still open on December 31 were approved in January '
-  'and the tool does not flag them as late; service accounts are not in the HR feed the tool imports, so they '
-  'never enter the review. jdoe also said the tool accepts an approval from the line\'s own requester. The sample '
+  'and the tool does not flag them as late; accounts that are not in the HR feed never enter the review, whoever '
+  'made them. jdoe also said the tool accepts an approval from the line\'s own requester. The sample '
   'showed no such case, so that is a design gap to test, not a deviation found.'),
- ('Effect', 'Between the end of the quarter and a late approval, access stayed in place with no approval. Two '
-  'service accounts sit outside the review entirely; one is svc-backup2, which appeared in the November 2026 '
-  'portal incident.'),
- ('Recommendation', 'Add every enabled IAM account to the review population, service accounts included; close '
-  'the review on the quarter\'s last day and report late lines as deviations; test in the tool\'s test instance '
-  'whether a requester can approve their own line.'),
- ('Management response', 'FAKE, jdoe (control operator) and dana (owner, lims and research-share), 2027-02-19: '
-  'Agree. Service accounts imported and a hard close on the last day before the Q1 2027 review; owner jdoe; '
-  'target 2027-04-30. jlee retests the Q1 2027 review.'),
+ ('Effect', 'Between the end of the quarter and a late approval, access stayed in place with no approval. '
+  'svc-labelprint, a service account of Northstar\'s own, was never reviewed. svc-backup2 is worse than a gap: the '
+  'intruder of November 2026 made an account of that name, and this one was still enabled on December 31.'),
+ ('Incident', 'svc-backup2 was reported to pwalsh, incident lead of NS-2026-014, on 2027-02-15 and is not left to '
+  'this finding. Records saved, account disabled and sessions ended the same day. Its use since 2026-11-03 and how it '
+  'survived eradication are being traced.'),
+ ('Recommendation', 'Compare every enabled IAM account with the review population, service accounts included, and '
+  'each unexplained name with the incident record; close the review on the quarter\'s last day and report late lines '
+  'as deviations; test in the tool\'s test instance whether a requester can approve their own line.'),
+ ('Management response', 'FAKE, pwalsh (accountable manager), 2027-02-19: Agree. Northstar\'s own service accounts '
+  'imported, starting with svc-labelprint, and a hard close on the last day before the Q1 2027 review; action owner '
+  'jdoe; target 2027-04-30. jlee retests the Q1 2027 review. svc-backup2 has no target date here: it was closed off '
+  'on 2027-02-15 and stays with the incident.'),
+ ('Limits', 'ACS-3 was not in force in Q4 2026, so this is a gap test, not a breach. This is an internal review, not '
+  'an independent audit: jlee works in the security program under test. A reviewer named by the audit committee signs.'),
 ]
 print('AUDIT FINDING AF-2027-03 (FAKE): quarterly access review, Q4 2026')
 for head, text in parts:
@@ -428,8 +449,9 @@ c = json.load(open('completeness.json'))
 files = ['FAKE-q4-2026-access-review.csv', 'FAKE-iam-accounts-2026-12-31.csv', 'sample.csv', 'results.csv']
 rec = {
  'evidence_id': 'EV-276-01',
- 'control': 'AC-2 Account Management: quarterly access review (FAKE standard ACS-3)',
- 'objective': 'Each enabled account was reviewed in Q4 2026, approved by the system owner, not by its requester, inside the quarter',
+ 'control': 'AC-2 Account Management: quarterly access review (FAKE standard ACS-3, draft)',
+ 'objective': 'Each enabled account was reviewed in Q4 2026, approved by the system owner, not by its requester, inside the quarter '
+              '(ACS-3 was not in force in Q4 2026; gap test)',
  'scope': {'system': 'portal, lims, research-share, vpn', 'population': '%d review lines; %d IAM pairs' % (c['population'], c['iam_pairs']),
            'period': '2026-10-01 to 2026-12-31'},
  'collected_utc': datetime.now(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
@@ -440,7 +462,8 @@ rec = {
  'outputs': [{'file': f, 'sha256': hashlib.sha256(open(f, 'rb').read()).hexdigest()} for f in files],
  'result': {'iam_pairs': c['iam_pairs'], 'not_in_population_unexplained': len(c['unexplained']), 'sample': s['sample'],
             'deviations': s['deviations'], 'sample_rate_pct': s['sample_rate_pct'], 'upper_limit_pct': s['upper_limit_pct'],
-            'tolerable_pct': s['tolerable_pct'], 'conclusion': s['conclusion']},
+            'tolerable_pct': s['tolerable_pct'], 'conclusion': s['conclusion'],
+            'handed_to_incident_lead': 'svc-backup2 on portal, 2027-02-15, NS-2026-014'},
  'exceptions': [{'id': 'EXC-2026-031', 'item': 'bg-admin on portal left out of the quarterly review',
                  'justification': 'break-glass account with a sealed credential',
                  'compensating_control': 'monthly review by pwalsh and an alert on every bg-admin logon',
@@ -448,8 +471,9 @@ rec = {
  'limits': ['sample of %d from %d: the rate is an estimate with the stated upper limit' % (s['sample'], s['population']),
             'completeness checked against the IAM export of 2026-12-31 only; local accounts are not in it',
             'approvals read from the review tool export, not confirmed with approvers',
+            'internal review, not an independent audit: jlee works in the security program under test',
             'FAKE data; teaching scripts'],
- 'reviewer': {'name': 'pwalsh', 'decision': 'accepted; finding AF-2027-03 raised', 'signed_utc': '2027-02-19T15:00:00Z'},
+ 'reviewer': {'name': 'committee reviewer (FAKE, outside the security program)', 'decision': 'accepted; finding AF-2027-03 raised', 'signed_utc': '2027-02-19T15:00:00Z'},
 }
 os.makedirs('evidence', exist_ok=True)
 json.dump(rec, open('evidence/EV-276-01.json', 'w'), indent=1)
@@ -457,7 +481,7 @@ view = dict(rec, collected_utc='<set at run time>',
             outputs=[{'file': o['file'], 'sha256': o['sha256'][:16] + '...'} for o in rec['outputs']])
 print(json.dumps(view, indent=1))
 EOF
-# Write and print the finding: criteria, condition, cause, effect, recommendation, management response
+# Write and print the finding: criteria, condition, cause, effect, incident, recommendation, management response, limits
 python3 finding.py
 # Write the evidence record and print it (collection time shown as <set at run time>)
 python3 evrecord.py
@@ -465,34 +489,43 @@ python3 evrecord.py
 ```
 ```text
 AUDIT FINDING AF-2027-03 (FAKE): quarterly access review, Q4 2026
-Criteria: FAKE Northstar standard ACS-3: every enabled account on portal, lims, research-share and
-  vpn is reviewed each quarter; the system owner approves each line; nobody approves their own
-  request; the approval is recorded inside the quarter. NIST SP 800-53 AC-2 j. Review accounts for
-  compliance with account management requirements [Assignment: organization-defined frequency];
-  (Account Management); separation of duties: AC-5, Separation of Duties.
+Criteria: FAKE Northstar standard ACS-3 (draft, not in force in Q4 2026; gap test): every enabled
+  account on portal, lims, research-share and vpn is reviewed each quarter; the system owner
+  approves each line; nobody approves their own request; the approval is recorded inside the
+  quarter. NIST SP 800-53 AC-2 j. Review accounts for compliance with account management
+  requirements [Assignment: organization-defined frequency]; (Account Management); separation of
+  duties: AC-5, Separation of Duties.
 Condition: 2 of 483 enabled account-system pairs were not in the review and had no documented
   exclusion (svc-labelprint on lims, svc-backup2 on portal). In a random sample of 40 of 480 review
   lines (seed 20270215), 4 deviated: 4 approved outside the period. Sample rate 10.0%, 95% upper
   limit 21.4%, tolerable rate 5.0%.
 Cause: Interview with jdoe on 2027-02-17 (FAKE): lines still open on December 31 were approved in
-  January and the tool does not flag them as late; service accounts are not in the HR feed the tool
-  imports, so they never enter the review. jdoe also said the tool accepts an approval from the
-  line's own requester. The sample showed no such case, so that is a design gap to test, not a
-  deviation found.
+  January and the tool does not flag them as late; accounts that are not in the HR feed never enter
+  the review, whoever made them. jdoe also said the tool accepts an approval from the line's own
+  requester. The sample showed no such case, so that is a design gap to test, not a deviation found.
 Effect: Between the end of the quarter and a late approval, access stayed in place with no approval.
-  Two service accounts sit outside the review entirely; one is svc-backup2, which appeared in the
-  November 2026 portal incident.
-Recommendation: Add every enabled IAM account to the review population, service accounts included;
-  close the review on the quarter's last day and report late lines as deviations; test in the tool's
-  test instance whether a requester can approve their own line.
-Management response: FAKE, jdoe (control operator) and dana (owner, lims and research-share),
-  2027-02-19: Agree. Service accounts imported and a hard close on the last day before the Q1 2027
-  review; owner jdoe; target 2027-04-30. jlee retests the Q1 2027 review.
+  svc-labelprint, a service account of Northstar's own, was never reviewed. svc-backup2 is worse
+  than a gap: the intruder of November 2026 made an account of that name, and this one was still
+  enabled on December 31.
+Incident: svc-backup2 was reported to pwalsh, incident lead of NS-2026-014, on 2027-02-15 and is not
+  left to this finding. Records saved, account disabled and sessions ended the same day. Its use
+  since 2026-11-03 and how it survived eradication are being traced.
+Recommendation: Compare every enabled IAM account with the review population, service accounts
+  included, and each unexplained name with the incident record; close the review on the quarter's
+  last day and report late lines as deviations; test in the tool's test instance whether a requester
+  can approve their own line.
+Management response: FAKE, pwalsh (accountable manager), 2027-02-19: Agree. Northstar's own service
+  accounts imported, starting with svc-labelprint, and a hard close on the last day before the Q1
+  2027 review; action owner jdoe; target 2027-04-30. jlee retests the Q1 2027 review. svc-backup2
+  has no target date here: it was closed off on 2027-02-15 and stays with the incident.
+Limits: ACS-3 was not in force in Q4 2026, so this is a gap test, not a breach. This is an internal
+  review, not an independent audit: jlee works in the security program under test. A reviewer named
+  by the audit committee signs.
 Assessment methods (SP 800-53A) for AC-2 in the extract: EXAMINE, INTERVIEW, TEST
 {
  "evidence_id": "EV-276-01",
- "control": "AC-2 Account Management: quarterly access review (FAKE standard ACS-3)",
- "objective": "Each enabled account was reviewed in Q4 2026, approved by the system owner, not by its requester, inside the quarter",
+ "control": "AC-2 Account Management: quarterly access review (FAKE standard ACS-3, draft)",
+ "objective": "Each enabled account was reviewed in Q4 2026, approved by the system owner, not by its requester, inside the quarter (ACS-3 was not in force in Q4 2026; gap test)",
  "scope": {
   "system": "portal, lims, research-share, vpn",
   "population": "480 review lines; 483 IAM pairs",
@@ -532,7 +565,8 @@ Assessment methods (SP 800-53A) for AC-2 in the extract: EXAMINE, INTERVIEW, TES
   "sample_rate_pct": "10.0",
   "upper_limit_pct": "21.4",
   "tolerable_pct": "5.0",
-  "conclusion": "finding"
+  "conclusion": "finding",
+  "handed_to_incident_lead": "svc-backup2 on portal, 2027-02-15, NS-2026-014"
  },
  "exceptions": [
   {
@@ -547,17 +581,18 @@ Assessment methods (SP 800-53A) for AC-2 in the extract: EXAMINE, INTERVIEW, TES
   "sample of 40 from 480: the rate is an estimate with the stated upper limit",
   "completeness checked against the IAM export of 2026-12-31 only; local accounts are not in it",
   "approvals read from the review tool export, not confirmed with approvers",
+  "internal review, not an independent audit: jlee works in the security program under test",
   "FAKE data; teaching scripts"
  ],
  "reviewer": {
-  "name": "pwalsh",
+  "name": "committee reviewer (FAKE, outside the security program)",
   "decision": "accepted; finding AF-2027-03 raised",
   "signed_utc": "2027-02-19T15:00:00Z"
  }
 }
 ```
 
-The condition carries only what the evidence showed: two accounts missing from the population, and four late approvals. Joe's interview raised something the sample did not show: the tool accepts an approval from the line's own requester. The finding records it as a design gap to test, not as a deviation found, because a sample with no self-approvals does not prove there are none. The evidence record names the collector (`jlee`), tool and version, exact command, a sha256 per output, the one documented exception, the limits, and a reviewer who is not the collector; its signed time is FAKE scenario time. In `finding.py`, `next(...)` returns the first AC-2 statement line that starts with `j.`, and `textwrap.fill` wraps each part at 100 characters, indenting the lines after the first.
+The condition carries only what the evidence showed: two accounts missing from the population, and four late approvals. The incident part keeps the two accounts apart: svc-labelprint gets a target date, and svc-backup2 was disabled four days before the response was written, because an intruder's account can't wait for one. Joe's interview raised something the sample did not show: the tool accepts an approval from the line's own requester. The finding records it as a design gap to test, not as a deviation found, because a sample with no self-approvals does not prove there are none. The evidence record names the collector (`jlee`), tool and version, exact command, a sha256 per output, the one documented exception, the limits, and a reviewer who is neither the collector nor part of the program under test; its signed time is FAKE scenario time. Pat, who runs that program, gives the management response instead of signing the review. In `finding.py`, `next(...)` returns the first AC-2 statement line that starts with `j.`, and `textwrap.fill` wraps each part at 100 characters, indenting the lines after the first.
 
 ### Worked example: grade evidence records
 
@@ -607,7 +642,7 @@ record('EV-276-04', 'SI-2 Flaw Remediation: critical patch status', 'No server i
        {'system': 'servers', 'population': '3 servers', 'period': 'as of 2027-02-12'}, '2027-02-12T16:20:00Z', 'jdoe',
        {'name': 'patch-report.py (FAKE internal script)', 'version': '2.1'}, 'patch-report.py --severity critical',
        ['patch-report.csv'], {'servers': 3, 'critical_missing': 3}, [], ['agent-based; servers without the agent not listed'],
-       {'name': 'jlee', 'decision': 'accepted', 'signed_utc': '2027-02-13T09:00:00Z'})
+       {'name': 'pwalsh', 'decision': 'accepted', 'signed_utc': '2027-02-13T09:00:00Z'})
 put('patch-report.csv', 'host,critical_missing\nportal01,0\nlims01,0\nfiles01,0\n')   # edited after collection
 put('fw-rules.txt', 'rule 12 allow 10.20.40.15 -> 10.20.50.0/24 tcp/443\nrule 44 allow any -> any (LIMS vendor VPN)\n')
 record('EV-276-05', 'SC-7 Boundary Protection: firewall rule review', 'Every allow rule has an owner and a reason',
@@ -701,11 +736,11 @@ EV-276-05 FAIL
 graded 5 records: 1 pass, 4 fail (as of 2027-02-15)
 ```
 
-Jordan's EV-276-01 passes. EV-276-02 does not say who exported the multi-factor authentication (MFA) list, so nobody can ask them how or with what rights. EV-276-03 names an internal script with no version, so the restore test cannot be rerun the same way. EV-276-04's patch report was edited after its hash was recorded: the file now says zero missing patches, and its hash no longer matches. EV-276-05 relies on an exception that expired on January 31. None of these failures says the control failed. They say the evidence cannot show whether it worked. The grader does not check time order either: a reviewer signature dated before the collection would pass, so a person still reads the dates. It also assumes every file is valid JSON with dates written as YYYY-MM-DD: one malformed record stops the whole run with a traceback instead of failing that record, which a real grading tool would catch and report.
+Jordan's EV-276-01 passes. EV-276-02 does not say who exported the multi-factor authentication (MFA) list, so nobody can ask them how or with what rights. EV-276-03 names an internal script with no version, so the restore test cannot be rerun the same way. EV-276-04's patch report was edited after its hash was recorded: the file now says zero missing patches, and its hash no longer matches. EV-276-05 relies on an exception that expired on January 31. Nobody grades their own work: the committee's reviewer runs the check on EV-276-01, and Jordan on the four records from the operators. None of these failures says the control failed. They say the evidence cannot show whether it worked. The grader does not check time order either: a reviewer signature dated before the collection would pass, so a person still reads the dates. It also assumes every file is valid JSON with dates written as YYYY-MM-DD: one malformed record stops the whole run with a traceback instead of failing that record, which a real grading tool would catch and report.
 
 ### Check your understanding
 
-1. The completeness check found three enabled IAM pairs outside the review. Why check completeness before sampling, and why is bg-admin treated differently from svc-backup2?
+1. The completeness check found three enabled IAM pairs outside the review. Why check completeness before sampling, and why do bg-admin, svc-labelprint and svc-backup2 each need a different next step?
 2. The sample found four late approvals and no self-approvals, yet Joe said the tool accepts self-approval. What can Jordan conclude about self-approval from this sample, and what would settle it?
 3. EV-276-04's file now shows zero missing patches with a different hash, and a colleague says the numbers are right. Explain why the record still fails.
 
@@ -939,7 +974,7 @@ The committee page above has the same flaw. `metrics.py` computes both revocatio
 
 ## Common mistakes
 
-**Sampling before checking the population.** A perfect sample of an incomplete population tells you nothing about the missing items. Reconcile against an independent source first.
+**Sampling before checking the population.** A perfect sample of an incomplete population tells you nothing about the missing items. Reconcile against an independent source first, and compare each unexplained name with the incident record.
 
 **Choosing the sample by hand.** Hand-picked items are rarely representative. Draw randomly from a sorted list with a recorded seed so anyone can redraw it.
 
@@ -1139,7 +1174,7 @@ If it differs: if you chose the 100.0 percent, reread "Metrics that measure the 
 
 ## Check your answers
 
-1. **The conclusion is only about what is in the population.** Sampling 40 of 480 lines says nothing about accounts that never entered the review, so Jordan reconciles with the IAM export first. bg-admin is out under a documented, unexpired exception with a compensating control (monthly review and a logon alert); svc-backup2 and svc-labelprint have no documented reason, so they are part of the finding.
+1. **The conclusion is only about what is in the population.** Sampling 40 of 480 lines says nothing about accounts that never entered the review, so Jordan reconciles with the IAM export first. bg-admin is out under a documented, unexpired exception with a compensating control (monthly review and a logon alert); svc-labelprint is Northstar's own and has no documented reason, so it is part of the finding and joins the next review. svc-backup2 bears the name of the intruder's account: Jordan calls the incident lead the same day, the records are saved, the account is disabled and its use is traced.
 2. **Absence in a sample is not absence in the population.** Forty lines with no self-approval do not show the rate is zero; the lab-only line shows that the population held deviations of kinds the sample missed. Settle it with the test method: try to approve your own line in the tool's test instance, then sample or query the export for lines where approver equals requester.
 3. **The hash ties the record to what was collected.** A mismatch means the file changed after collection, so the record no longer shows what the tool produced, whatever the new numbers say. The fix is to collect again and write a new record, not to edit the hash.
 4. **Before versus after.** Report rate measures behavior that comes before an incident (how many people flag a lure), so a rise warns in time to act. Patch SLA attainment describes work already finished in the month, after the exposure window has passed.

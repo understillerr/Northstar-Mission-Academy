@@ -459,7 +459,7 @@ cat > northstar-t1053.json <<'EOF'
   {"id": "NS-DET-019a", "what": "Sigma rule-v2, PowerShell started by Task Scheduler", "data": "Sysmon EventCode=1", "tested": "3 positive and 4 negative samples, backtest of November 2-9"},
   {"id": "NS-YARA-019", "what": "YARA r3_task.yar on collected task XML", "data": "task files collected from hosts", "tested": "4 lab task files"}],
  "mitigations": {
-  "M1018": {"status": "partial", "owner": "jdoe", "note": "svc-backup2 could create tasks remotely in the incident; restrict to the admin tier"},
+  "M1018": {"status": "partial", "owner": "jdoe", "note": "the intruder's account could create tasks; limit task creation to the admin tier"},
   "M1026": {"status": "in place", "owner": "jdoe", "note": "scheduling priority right limited to Administrators by GPO, checked 2026-11-09"},
   "M1028": {"status": "not started", "owner": "jdoe", "note": "SubmitControl change needs a test ring first"},
   "M1047": {"status": "not started", "owner": "jlee", "note": "review task permissions for weaknesses; not the same as event auditing"}},
@@ -489,7 +489,7 @@ Mitigations:
   M1047 Audit: Toolkits like the PowerSploit framework contain PowerUp modules that can be used to explore systems 
 detection NS-DET-019a | Sysmon EventCode=1 | 3 positive and 4 negative samples, backtest of November 2-9
 detection NS-YARA-019 | task files collected from hosts | 4 lab task files
-mitigation M1018 PARTIAL | jdoe | svc-backup2 could create tasks remotely in the incident; restrict to the admin tier
+mitigation M1018 PARTIAL | jdoe | the intruder's account could create tasks; limit task creation to the admin tier
 mitigation M1026 IN PLACE | jdoe | scheduling priority right limited to Administrators by GPO, checked 2026-11-09
 mitigation M1028 NOT STARTED | jdoe | SubmitControl change needs a test ring first
 mitigation M1047 NOT STARTED | jlee | review task permissions for weaknesses; not the same as event auditing
@@ -499,7 +499,7 @@ data gap ws09: no Sysmon since 2026-11-05
 
 Start with the analytic's log sources, because they're a checklist for the hunt's gaps. AN1221 uses Security events 4698 (task created) and 4702 (task updated), and Sysmon events 1 (process creation), 11 (file creation) and 13 and 14 (registry changes). Northstar's tested rule uses only Sysmon event 1. db01 doesn't audit 4698 at all. Nobody has checked whether Northstar's Sysmon configuration records file and registry changes for scheduled tasks. Each of those is a candidate for the next detection, and each is cheaper than waiting for the next hunt.
 
-Then the mitigations, and one trap. M1047 is named "Audit", but its text here is about reviewing scheduled-task permissions for weaknesses that tools like PowerUp look for, not about turning on event auditing. Northstar's record says so explicitly, because "Audit: done, we enabled 4698" would be a confident wrong answer. M1026 is in place, M1018 is partial (the incident's `svc-backup2` could create tasks remotely), and M1028, making tasks run under the authenticated account instead of SYSTEM, needs testing in a deployment ring before it goes out.
+Then the mitigations, and one trap. M1047 is named "Audit", but its text here is about reviewing scheduled-task permissions for weaknesses that tools like PowerUp look for, not about turning on event auditing. Northstar's record says so explicitly, because "Audit: done, we enabled 4698" would be a confident wrong answer. M1026 is in place, M1018 is partial (in the incident, the intruder's account `svc-backup2` could create tasks), and M1028, making tasks run under the authenticated account instead of SYSTEM, needs testing in a deployment ring before it goes out.
 
 That record is Northstar's detection coverage for T1053.005, in the sense of [Testing detections with adversary emulation](../15_Detection_engineering/15-05_adversary-emulation.md) (Lesson 15.5), with something added: the gaps are listed beside the detections. Pat's answer is now honest in both directions. A repeat of PortalSync on a host with Sysmon would raise an alert within one run. A task on ws09 today would not, and three of four mitigations still have work to do.
 

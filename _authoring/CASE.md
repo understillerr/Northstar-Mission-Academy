@@ -1,0 +1,112 @@
+# The Northstar case: one page of facts
+
+Read this before you write or review anything that names a Northstar person, host, account, service or file. If a lesson and this page disagree, one of them is wrong: correct it, or add it under "Open questions". Don't invent an owner or a state for an item.
+
+List every place of a name, quizzes, pictures and lab generators included:
+`python3 _authoring/tools/curriculum/case_names.py` (counts) or `python3 _authoring/tools/curriculum/case_names.py svc-backup2` (each line).
+
+**Decided by the owner on December 31, 2026:** the attack happened on November 3, 2026 and was found and contained on November 4. `svc-backup2`, `PortalUpdater`, `PortalSync` and the web shell were made by the intruder and removed, as Lesson 16.5 shows.
+
+People and logins are in the cast table of `_authoring/README.md`. In the case: Pat (`pwalsh`) is incident lead, Jordan (`jlee`) technical lead, Joe (`jdoe`) administers and owns the systems, Dana (`dana`) owns the research data. Incident number: NS-2026-014.
+
+## The intruder's items
+
+None of these may appear as healthy, as Northstar's own, or with an owner, a password rotation, a renewal or a review date.
+
+| Item | What it is | First seen (UTC) | State over time | Lessons |
+|---|---|---|---|---|
+| `svc-backup2` | Account made on portal01, used to create the task | Nov 3, 11:38:52 (event 4688) | Removed from portal01 with the rebuild (16.5). An account of that name is still enabled for the portal in the IAM export of Dec 31, 2026; found and disabled Feb 15, 2027; the case is with Pat (27.6, 28.1) | Closed for the server in 16.5; open in IAM until 27.6 |
+| `PortalSync` | Scheduled task on portal01, runs `sync.ps1` every 30 minutes; its file falsely claims a creation date in 2024 and author `NORTHSTAR\svc-web` | Nov 3, 11:38:53 | Removed at containment, Nov 4, 14:00; the comparison in 16.5 still lists it (open question 6). In 19.3 and 19.4 it is a known positive in old logs | 16.5, 17.4 |
+| `PortalUpdater` | Service on portal01, runs `C:\ProgramData\PortalSync\updater.exe` as LocalSystem | Nov 3, 11:40:03 (event 7045) | Removed with the rebuild. A stored copy of the file is evidence | 16.5, 17.4, 17.5, 26.1 |
+| `updater.exe` | The program behind that service; on Nov 4, 13:20:41 it tried to reach 203.0.113.77:443 with no answer recorded | Nov 3, 11:40:03 | Evidence only | 17.4 to 17.6, 26.1 |
+| `thumb.aspx` | Web shell, `/portal/img/thumb.aspx`, `D:\web\thumb.aspx` | Not in the logs: no lesson gives a creation time. Collected Nov 4, 13:28 | Removed with the rebuild. A request on Nov 7, 08:15:03 got 404 (16.5) | 16.5, 17.1, 19.2 |
+| `cleanup.sh` | Script on files02 that deleted traces | Nov 3, 11:51:40 | Evidence | 17.3 |
+| `stage-0311.tar` | Archive of exports collected on files02 | Nov 3, 11:46:05 to 11:53:02 | Deleted by the intruder; traces are evidence | 17.3, 17.6, 17.7 |
+| `203.0.113.77` | The intruder's address | Nov 3, 09:12:05 | Later exercises (21.8, 23.7, 24.4, 25.3, Mission 25) reuse it for separate or made-up samples and say so | 16.2 |
+| `account-verify.example` | Lookalike domain, `portal.lab.test.account-verify.example` | Nov 3, 08:40:12 (mail) | Blocked | 16.2, 17.1 |
+
+## Northstar's own items
+
+| Item | What it is | Owner | State | Lessons |
+|---|---|---|---|---|
+| `PortalWeb` | The portal's web service on portal01 | Team `portal-ops` in 20.7, `jdoe` in Mission 20 | In use | 16.5, 20.7, Mission 20 |
+| `PortalWorker` | The portal's background service | Team `portal-ops` in 20.7, `jdoe` in Mission 20 | In use | 16.5, 20.7, Mission 20 |
+| `NightlyExport` | Scheduled task on portal01 | Joe | In use | 16.5 |
+| `svc-portal-db` | Account the portal uses for db01 | Joe | In use, password changed after the incident | 16.5 |
+| `svc-backup1` | Backup job's account, may sign in only on backup01 | Joe | In use. Rotation exception PE-2026-09 ran out Jan 31, 2027 | 27.1, 27.2, 28.1 |
+| `svc-labelprint` | Label printer in the lab, on the LIMS | none recorded | Never reviewed in 2026; joins the Q1 2027 review | 27.6 |
+| `svc-report-old` | Old report account, last used Feb 11, 2025 | Joe | To be disabled by Joe; no lesson says it was done | 16.5 |
+| `portal-api-key` | The portal's API key | Joe | Rotated in 16.5 | 16.5 |
+| `svc-labsync` | Service account in the stale-account example | see the inventory in 28.1; confirmation pending (ticket T-107) | Part of the runbook exercise | 28.1 |
+| `svc-printscan` | Service account in the stale-account example | see the inventory in 28.1; confirmation pending (ticket T-107) | Part of the runbook exercise | 28.1 |
+| `bg-admin` | Break-glass account on the portal | not named | Outside the review under exception EXC-2026-031, reviewed monthly | 27.6 |
+
+`svc-web` is a different account in the Active Directory lessons (11.3, Mission 11, C.4, C.15). In the case it appears only as the false author in the task file.
+
+## Hosts
+
+| Item | What it is | State in the case |
+|---|---|---|
+| `portal01` | Windows server of the portal, 10.20.40.15 | Compromised Nov 3; evidence Nov 4, up to 13:28; contained 14:00; rebuilt by Nov 5, 08:10 |
+| `ws21` | Maya's workstation, 10.20.30.41, later .44 | Compromised; reimaged after the evidence was taken |
+| `ws09` | Theo's workstation, 10.20.30.43, from 10:31 .41 | Visited the lookalike page 11:20 |
+| `db01` | Database server of the portal | Not shown as compromised |
+| `files02` | Linux file server with the portal's exports | Staging place Nov 3; imaged Nov 4 |
+
+DHCP gave 10.20.30.41 to two workstations on the same day. Always name the host and the time.
+
+## Clock of the attack (UTC)
+
+| Time | Event | Lesson |
+|---|---|---|
+| Nov 3, 08:40:12 | Phishing mail to Maya | 17.1 |
+| 08:43:51, 08:44:19 | ws21 opens the lookalike page and sends a password | 16.2, 17.4 |
+| 09:12:05 | Sign-in as `mpatel` from 203.0.113.77 | 16.2 |
+| 09:19:02 | Export of arctic-seq, 48,211 rows | 16.2 |
+| 11:20:33, 11:20:58 | ws09 opens the lookalike page and sends a password | 16.2 |
+| 11:38:53 | Task `PortalSync` created by `svc-backup2` | 17.4, 19.3 |
+| 11:40:03 | Service `PortalUpdater` installed | 17.4 |
+| 11:41:30 | Sign-in as `tgray` from 203.0.113.77 | 16.2 |
+| 11:44:10 | Export of lims-samples, 9,930 rows | 16.2 |
+| 11:46:05 to 11:53:02 | Staging and clean-up on files02 | 17.3 |
+| Nov 4, 12:10 | Found | 16.2 |
+| Nov 4, 13:10 to 13:28 | Evidence collected from ws21 and portal01 | 17.1, 17.4, 17.5 |
+| Nov 4, 14:00 | Contained | 16.5 |
+| Nov 5, by 08:10 | portal01 rebuilt | 16.5; the time is from 19.3 |
+| Nov 7, 08:15:03 | A request for the web shell gets 404 from the rebuilt server | 16.5 |
+| Feb 15, 2027 | `svc-backup2` found enabled in IAM and disabled | 27.6 |
+
+## State after each module
+
+| After | What is known |
+|---|---|
+| 16 | Four attacker items found on portal01 and removed; server rebuilt; credentials rotated; review held |
+| 17 | Times of the task, the service and the staging on files02 proven from evidence |
+| 18 | Weaknesses found on portal01 and db01 get owners and dates |
+| 19 | The task is a known positive; the rule for tasks that repeat is tested against it |
+| 20 | The portal's inventory holds only PortalWeb and PortalWorker |
+| 26 | The stored updater.exe is a sample, analyzed through harmless stand-ins |
+| 27 | Risk register starts from the incident; `svc-backup2` found in IAM on Feb 15, 2027 and handed to the incident lead |
+| 28 | Case of `svc-backup2` still with Pat; Northstar's stale accounts are ordinary housekeeping |
+
+## Settled facts that some lessons still contradict
+
+Proposed corrections, from the course audit. Each waits for its own lesson edit.
+
+| Fact | Use this | Lessons that still differ |
+|---|---|---|
+| Day of the attack | November 3. The logs of Module 17 and 19 have it already | 16.1 to 16.6 and pictures print November 4. In 16.5 the November 4 backup is then no longer clean, and November 3, 02:00 is the last good one |
+| Creation time of `PortalSync` | 11:38:53, the logged event | 16.4 says 09:31 |
+| System of db01 | Windows server | 18.5 says Ubuntu 24.04 |
+| System owner of portal01 and db01 | Joe. Dana is data owner of db01 | 18.1 and 18.4 name others |
+| Sign-in to Dana's account from 203.0.113.77 | Part of this case | 15.1 dates it November 5, after containment |
+
+## Open questions
+
+1. How did the intruder get in to write the web shell? 16.5 (Try it) names the upload feature that accepted .aspx files; 27.1 says the entry path is not established.
+2. How did an account named `svc-backup2` survive in IAM, and was it used after November 3? 27.6 hands this to the incident lead. No lesson answers it.
+3. Is phishing-resistant sign-in finished? 16.6 says done on November 30, 2026; 27.1 and 27.4 still plan it.
+4. What became of the account `bcole`? In 16.2 (Try it) it signs in from 203.0.113.77 on the day of the attack, at 12:31:02. No later lesson names it.
+5. Was `svc-report-old` disabled? 16.5 asks Joe to do it that day.
+6. When was the task `PortalSync` removed? 16.5 says at containment on Nov 4, 14:00, and its list from before the rebuild still shows it.
+7. Mission 19 draws the maker of a planted task at random, `svc-backup2` among the choices, and doesn't say whose account it is.

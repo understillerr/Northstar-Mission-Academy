@@ -305,7 +305,7 @@ findings as of 2027-02-15:
 14 documents checked, 5 findings
 ```
 
-The tree looks complete until you read the findings. POL-AC, the policy behind every access control, was due for review on January 20, 2026, more than nine months before the incident. STD-IAM-02, the service account standard, has no SOP: nobody is assigned to check that service accounts such as svc-backup2 have owners. SOP-12 is an orphan with no approver: it implements STD-DATA-04, which does not exist, so Joe may be deleting exports under a rule nobody approved. GDL-01 has no SOP either, and correctly is not flagged, because a guideline is not mandatory. One limit of the teaching script: `review_due` adds the months by hand and keeps the day, so a last review on the 31st followed by a shorter month would stop with a ValueError; the FAKE dates avoid that, a real tool must not.
+The tree looks complete until you read the findings. POL-AC, the policy behind every access control, was due for review on January 20, 2026, more than nine months before the incident. STD-IAM-02, the service account standard, has no SOP: nobody is assigned to check that service accounts such as svc-backup1, the backup job's account, have an owner and are still used. Jordan opens ticket OPS-2710 for Joe to confirm both for svc-backup1 by February 26. SOP-12 is an orphan with no approver: it implements STD-DATA-04, which does not exist, so Joe may be deleting exports under a rule nobody approved. GDL-01 has no SOP either, and correctly is not flagged, because a guideline is not mandatory. One limit of the teaching script: `review_due` adds the months by hand and keeps the day, so a last review on the 31st followed by a shorter month would stop with a ValueError; the FAKE dates avoid that, a real tool must not.
 
 ### Check your understanding
 
@@ -564,6 +564,13 @@ evidence record ev-272-01.json (printed view; <set at run time> marks values tha
 The design review found two gaps. SOP-07 covers only accounts held by people, so a privileged service account is never reviewed, though the standard puts service accounts in scope. And it sets no retention period, so the proof may be gone before an auditor asks. Perfect execution of SOP-07 would still miss both. One teaching shortcut: design.py counts R1 as met if any scope line contains the word "service", so a line such as "no service accounts" would wrongly pass. A real design review reads what the SOP says, not a keyword.
 
 The operating test failed four of eight instances. The Q2 LIMS review left no evidence, so for an auditor it did not happen. The Q3 LIMS review was 15 days late. In Q3, Joe reviewed the portal administrator group he belongs to, which the SOP forbids. In Q4, one of two approved removals is still open. The record states its limit: the test read what was filed, not the systems.
+
+That last line is more than a failed instance. Someone decided on January 9 that an account should lose its administrator right on portal01, and five weeks later no record says it did. Pat follows it up on the day of the test:
+
+1. Look in the review's list and in the portal01 administrator group: whose access is it, and does it still work? Before anything changes, save the group's member list, the account's open sessions and its sign-in log.
+2. If it does, have Joe take the right away today and end the account's open sessions. Then look at the group again.
+3. Check what the account did on portal01 since the right was last needed, and at least since January 9.
+4. If anything in that use has no explanation, stop treating it as a late ticket. It goes to the incident lead, with the records from step 1.
 
 ### Automated configuration checks: SCAP and OpenSCAP
 
@@ -835,7 +842,7 @@ Exit code 2 means the scan worked and the system did not comply; 1 means the sca
 
 Every fail lands in one of four classes, and none is dropped:
 
-- `FINDING` (9): real gaps on this system, such as no password-quality module or `su` not limited to a group. Each gets a ticket and a due date.
+- `FINDING` (9): real gaps on this system, such as no password-quality module or `su` not limited to a group. Each gets an owner, a ticket and a due date, in the worked example below.
 - `EXCEPTION` (6): no firewall runs inside the distro; filtering happens in front of it, in the Windows host firewall. The nftables tool is installed for the network labs, but no ruleset is loaded on the distro itself, so its five rules fall under the same exception. Pat approved a dated exception with that compensating control, expiring May 31, 2027. It is not a pass.
 - `ENVIRONMENT` (6): WSL is not a server. Windows starts the WSL kernel, so there is no GRUB; AppArmor is off in that kernel; /tmp is not a separate partition. The /dev/shm rules also require a /dev/shm line in /etc/fstab, and WSL has none because it mounts /dev/shm itself. On a real server each would be a finding.
 - `RESCAN` (4): caused by how the scan ran. Three root-PATH rules read the scanning process's own PATH, and WSL appends Windows folders to it. `no_invalid_shell_accounts_unlocked` needs /etc/shadow, which an ordinary user cannot read, yet oscap reported fail, not error. In a separate run as root, the scan gave one more pass and one fewer fail; that rule was the only difference. The results file and the evidence record both show the scan was unprivileged, which is why "who ran it, with what rights" is a required field.
@@ -845,6 +852,99 @@ The not-applicable rules need a note too: sysctl, kernel module and SSH server r
 How the block and classify.py work. `command -v oscap` succeeds only if the command exists, and `[ -r "$DS" ]` only if the file can be read. Because `set -e` would end the block when oscap returns 2, `|| rc=$?` saves the exit code in `rc` instead, and the next test lets only 0 or 2 through. The oscap(8) manual says 0 means the operation finished successfully, 1 that it failed, and 2 that the evaluation worked but the system is not compliant.
 
 classify.py reads results.xml with `xml.etree.ElementTree`, Python's built-in XML reader. Every XCCDF tag name carries its namespace, the `{http://checklists.nist.gov/xccdf/1.2}` prefix kept in `X`, so the code adds it to each tag it looks up. It collects one result per rule and counts them with `collections.Counter`. Then it looks up each failed rule in the triage file by its exact name (a dictionary key, not a partial match); an `expires` date before the as-of date turns the class into `EXPIRED`. It saves the counts in results.xml.summary.json, which record-scan.py reads; record-scan.py runs `oscap --version` with `subprocess.run` to record the version.
+
+### Worked example: from finding to closed ticket
+
+A finding that stops at a reference number has fixed nothing. It needs a person, a ticket and a date. `findings-FAKE.csv` gives those to the eight `FND` references, and to two gaps found earlier in this lesson: the open portal01 removal and the service account standard that nobody checks. `register-additions-FAKE.csv` holds two new rows for the risk register, whose format [Risk management](27-01_risk-management.md) (Lesson 27.1) explains. `followup.py` fails if a row lacks an owner, a ticket or a valid date, or if a `FINDING` in the triage file has no row. The block needs no `oscap`.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C keeps messages in English, as in the captured output
+export LC_ALL=C
+# Work in the policies lab folder ~/m27lab/policies
+cd ~/m27lab/policies
+# Write one follow-up row per finding: reference, action, owner, ticket, due date
+cat > findings-FAKE.csv <<'EOF'
+ref,action,owner,ticket,due
+FND-27-01,set the default umask in /etc/bash.bashrc and /etc/profile,jdoe,OPS-2701,2027-03-15
+FND-27-02,restrict user start-up files to 0740,jdoe,OPS-2702,2027-03-15
+FND-27-03,install apparmor-utils,jdoe,OPS-2703,2027-03-31
+FND-27-04,install pam_pwquality and set the password rules,jdoe,OPS-2704,2027-03-01
+FND-27-05,remove rsync,jdoe,OPS-2705,2027-03-31
+FND-27-06,correct the permissions of /var/log,jdoe,OPS-2706,2027-03-15
+FND-27-07,disable apport,jdoe,OPS-2707,2027-03-31
+FND-27-08,limit su to one group,jdoe,OPS-2708,2027-03-01
+EV-272-01,portal01: remove the open administrator right and check its use,pwalsh,OPS-2709,2027-02-15
+STD-IAM-02,confirm the owner and the last use of svc-backup1,jdoe,OPS-2710,2027-02-26
+EOF
+# Write the two new rows for the risk register
+cat > register-additions-FAKE.csv <<'EOF'
+risk_id,description,source,owner,response,review_date
+R-13,Privileged access review not effective: access that should be gone stays,EV-272-01,pwalsh,revise SOP-07 and test it again,2027-04-30
+R-14,No firewall inside the Linux distro,EXC-27-004,jdoe,Windows host firewall in front; exception expires 2027-05-31,2027-05-15
+EOF
+# Write followup.py: every row needs an owner, a ticket and a date
+cat > followup.py <<'EOF'
+"""Check that every finding and register row leads to a person and a date (FAKE data)."""
+import csv, datetime, os, sys
+def rows(name):
+    with open(name) as f:
+        return list(csv.DictReader(f))
+def valid(day):
+    try:
+        return bool(datetime.date.fromisoformat(day))
+    except ValueError:
+        return False
+problems = []
+findings, risks = rows('findings-FAKE.csv'), rows('register-additions-FAKE.csv')
+for r in findings:
+    if not (r['owner'] and r['ticket'] and valid(r['due'])):
+        problems.append(r['ref'] + ': owner, ticket or due date missing')
+for r in risks:
+    if not (r['owner'] and valid(r['review_date'])):
+        problems.append(r['risk_id'] + ': owner or review date missing')
+for r in sorted(findings, key=lambda r: (r['due'], r['ref'])):
+    print('%s  %-10s  %-6s  %s  %s' % (r['due'], r['ref'], r['owner'], r['ticket'], r['action']))
+for r in risks:
+    print('%s  %-10s  %-6s  register  %s' % (r['review_date'], r['risk_id'], r['owner'], r['description']))
+if os.path.exists('fail-decisions-FAKE.csv'):
+    need = {r['ref'] for r in rows('fail-decisions-FAKE.csv') if r['class'] == 'FINDING'}
+    for ref in sorted(need - {r['ref'] for r in findings}):
+        problems.append(ref + ': in the triage file, no follow-up row')
+else:
+    print('no triage file here: references not compared')
+print('%d findings, %d register rows, %d problems' % (len(findings), len(risks), len(problems)))
+for p in problems:
+    print('PROBLEM ' + p)
+sys.exit(1 if problems else 0)
+EOF
+# Print the follow-up list in order of date
+python3 followup.py
+)
+```
+
+```text
+2027-02-15  EV-272-01   pwalsh  OPS-2709  portal01: remove the open administrator right and check its use
+2027-02-26  STD-IAM-02  jdoe    OPS-2710  confirm the owner and the last use of svc-backup1
+2027-03-01  FND-27-04   jdoe    OPS-2704  install pam_pwquality and set the password rules
+2027-03-01  FND-27-08   jdoe    OPS-2708  limit su to one group
+2027-03-15  FND-27-01   jdoe    OPS-2701  set the default umask in /etc/bash.bashrc and /etc/profile
+2027-03-15  FND-27-02   jdoe    OPS-2702  restrict user start-up files to 0740
+2027-03-15  FND-27-06   jdoe    OPS-2706  correct the permissions of /var/log
+2027-03-31  FND-27-03   jdoe    OPS-2703  install apparmor-utils
+2027-03-31  FND-27-05   jdoe    OPS-2705  remove rsync
+2027-03-31  FND-27-07   jdoe    OPS-2707  disable apport
+2027-04-30  R-13        pwalsh  register  Privileged access review not effective: access that should be gone stays
+2027-05-15  R-14        jdoe    register  No firewall inside the Linux distro
+10 findings, 2 register rows, 0 problems
+```
+
+The order is by date, so the open administrator right comes first. Its date is the day it was found, not the end of a quarter: anyone holding it can use it today. A password rule that is missing can wait two weeks; an administrator right that should have been gone since January cannot. "Zero problems" says only that each gap has a person and a date. Whether the work was done takes a new scan or a new look at the group, and that result closes the ticket. If you skipped the scan, your run may have one more line, `no triage file here: references not compared`.
 
 ### Security awareness programs
 
@@ -1221,7 +1321,7 @@ If it differs: if your answer to (a) says ENVIRONMENT, check the reason: the WSL
 1. The run printed four findings and `15 documents checked, 4 findings`. **The NO-SOP finding for STD-IAM-02 is gone.** The overdue POL-AC review and SOP-12's three problems (orphan, no approver, overdue review) remain, because adding a document fixes only the gap it fills.
 2. The run printed `pass 134  fail 22` and three lines `decision on file but rule now pass:` for `accounts_root_path_dirs_no_write`, `no_dirs_unowned_by_root` and `root_path_all_dirs`. **The three PATH rules failed only because of the scanner's own PATH.** The classifier lists the stale decisions instead of hiding them, so Jordan closes them in the triage file. `no_invalid_shell_accounts_unlocked` still needs a root scan.
 3. The run printed `delivered           10 of 40`, `clicked the link     0 of 10 delivered    0.0%` and the warning `only 10 of 40 delivered`. **The rates describe 10 people, not the staff.** Thirty never saw the email, so the simulation tested the mail filter, not the people. Report it as a filter result and rerun the simulation.
-4. **A real server makes the WSL reasons false.** (a) `grub2_enable_apparmor,FINDING,FND-27-09,,AppArmor not enabled on the GRUB kernel command line`: with GRUB present the rule is a real check, so the gap gets a ticket and a due date, and a finding has no expiry. (b) Close the three PATH lines in the triage file, noting that the clean-PATH rescan passed them, and keep `no_invalid_shell_accounts_unlocked` as RESCAN until a scan as root settles it. (c) For example: "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). Pat will have SOP-07 revised to cover both gaps, and the failures go to the risk register with an owner and a review date."
+4. **A real server makes the WSL reasons false.** (a) `grub2_enable_apparmor,FINDING,FND-27-09,,AppArmor not enabled on the GRUB kernel command line`: with GRUB present the rule is a real check, so the gap gets a ticket and a due date, and a finding has no expiry. (b) Close the three PATH lines in the triage file, noting that the clean-PATH rescan passed them, and keep `no_invalid_shell_accounts_unlocked` as RESCAN until a scan as root settles it. (c) For example: "STD-IAM-03 was not effective in 2026: SOP-07 leaves out service accounts and evidence retention, and 4 of 8 quarterly reviews failed (one missing, one late, one self-review, one removal still open). Pat has the open removal done the same day and its use since January 9 checked, will have SOP-07 revised to cover both gaps, and owns the failures as risk R-13 with a review date of April 30, 2027."
 
 ## Sources and further reading
 
