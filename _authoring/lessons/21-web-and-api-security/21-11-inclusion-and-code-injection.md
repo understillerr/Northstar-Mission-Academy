@@ -736,7 +736,7 @@ Two limits. This shows what the program does with a changing answer. It wasn't r
 
 The service's own log is the evidence a responder needs. Each line has the time, the client, the URL, the decision, the reason and, in the fixed mode, the address it connected to. It never holds what was fetched, so the internal token isn't copied into a log. In the other two modes `address` is `null`: there `urllib` does its own lookup, and the service doesn't know where the connection went. A URL can itself carry a secret, for example after the `?` or before an `@`, so keep this log as private as the service.
 
-An `imported` line with an internal address in its `url` means an internal answer left the service. In the two drafts, so can any other `imported` line, because `urllib` follows redirects. A `failed` line isn't proof of safety: the service may have reached something inside and got an answer it couldn't use. That is why a failed import tells the user only the kind of error. The full error text can quote what the internal service sent. This lab also shows the address in a `refused` answer, so you can see what the check did; a real service should keep it in its log and answer only `refused`. Check the `failed` lines too. Fixing the code doesn't take the answer back: replace the token the internal service gave out, and check where the old one was used.
+An `imported` line with an internal address in its `url` means an internal answer left the service. In the two drafts, so can any other `imported` line, because `urllib` follows redirects. A `failed` line isn't proof of safety: the service may have reached something inside and got an answer it couldn't use. That is why a failed import tells the user only the kind of error. The full error text can quote what the internal service sent. This lab also shows the address in a `refused` answer, so you can see what the check did; a real service should keep it in its log and answer only `refused`. Check the `failed` lines too.
 
 ### Worked example: what the firewall sees
 
@@ -865,6 +865,26 @@ The two logs answer different questions. The firewall's log shows status 200 for
 
 The firewall slows down the common shapes. The fixes in the code close every one of them.
 
+### After the fix: replace what was read
+
+The fixed modes close the holes. They don't take back what the found modes gave out. This lesson's attacks read three secrets:
+
+| Secret | How it was read |
+|---|---|
+| `export_token` in `config/settings.ini` | Inclusion of the settings file |
+| `$db_password` in `exports.php` | The `php://filter` read of the page's source |
+| The internal service's `token` | The SSRF spellings that got through |
+
+Each one works from anywhere until someone revokes it. And three attacks ran code: the included note, the `ping` field and the formula. Code on the server can read every file the service account can read, so add every secret within that account's reach to the list. Then work in this order:
+
+1. **Save the logs:** the PHP server's log, the import service's `blocklist-fetch.log` and `loopback-fetch.log`, the firewall's audit log, and the logs of the export service, the database and the internal service.
+2. **Revoke all three secrets at once** and check that each old one is refused. If the service can't run without them, take it offline until step 4 is done.
+3. **End the sessions** that were opened with them, database connections included.
+4. **Close every route, then issue the new secrets.** A new secret stored while one hole is still open is read through that hole. The new database password also gets a new place: a settings file outside the site folder that only the service account can read. Page code is the wrong place for it, because any flaw that shows a page's source shows the password. This lab leaves `exports.php` as it is so your output matches.
+5. **Search for past use.** In the service logs, find the first `page` value that names a file, and the first `imported` line with an internal address. From then until the switch-off, look for each old secret in the logs of whatever accepts it.
+
+An empty search is only as good as the log. If a log doesn't reach back to the day the hole was opened, write "not known", and replace the secret anyway.
+
 ### Check your understanding
 
 7. The loopback check resolved the name before judging it. Which spellings did that catch that the blocklist missed, and which two still got through?
@@ -873,13 +893,13 @@ The firewall slows down the common shapes. The fixes in the code close every one
 
 ## Common mistakes
 
-**Including a file that input names.** Any path or wrapper the input can spell becomes code. Map input to a list of known pages and build the path in the code.
-
-**Relying on `open_basedir` or `allow_url_include` alone.** They stop files outside a tree and remote files, not code inside the tree, such as an upload. Fix the include itself.
+**Including a file that input names.** Any path or wrapper the input can spell becomes code. Map input to a list of known pages and build the path in the code. `open_basedir` and `allow_url_include` alone don't fix it: they stop files outside a tree and remote files, not code inside the tree, such as an upload.
 
 **Judging command injection by the response.** Blind injection shows up as time and as outside requests. Test with a delay and a callback, and alert when a web service starts a shell.
 
 **Running user formulas with `eval()`.** An empty globals dictionary still gets the built-ins. Parse the input and allow only the operations the feature needs.
+
+**Stopping at the code fix.** The settings token, the database password and the internal token were read, and they still work. Revoke all three, close the routes, issue new ones and search for use of the old ones.
 
 **Checking an address as it was written.** Other spellings, IPv4-mapped addresses and `0.0.0.0` pass string and loopback checks. Resolve once, unwrap, allow only public addresses, and connect to the address you checked.
 
@@ -991,9 +1011,9 @@ If it differs: on a newer Python, some of these properties may differ for IPv4-m
 
 Purpose: match each attack to the control that actually closes it, and to the evidence it leaves.
 
-Do: write a table with one row for each of six attacks in this lesson: LFI of the settings file, the included upload, RFI, blind command injection, `eval()` code injection and the IPv4-mapped SSRF. Give each row three columns: the fix in the code, a safety net that limits the damage if the fix is missed, and where a defender saw the attack in this lesson's runs.
+Do: write a table with one row for each of six attacks in this lesson: LFI of the settings file, the included upload, RFI, blind command injection, `eval()` code injection and the IPv4-mapped SSRF. Give each row four columns: the fix in the code, a safety net that limits the damage if the fix is missed, where a defender saw the attack in this lesson's runs, and what must be replaced afterward because the attack read it or could have.
 
-Expected: six rows, each with a fix that changes the code and a safety net that doesn't. Compare with the model in the answers.
+Expected: six rows, each with a fix that changes the code, a safety net that doesn't, and the secrets to replace. Compare with the model in the answers.
 
 If it differs: if any row's fix is "the WAF", reread the firewall example: two of these six passed it.
 
@@ -1001,8 +1021,8 @@ If it differs: if any row's fix is "the WAF", reread the firewall example: two o
 
 - PHP's `include` runs whatever file it's given. Input that names the file gives an attacker every file the server can read, the source of its pages through `php://filter`, and code execution through any file they can write, such as an upload.
 - `allow_url_include` is off by default and stops remote inclusion. `open_basedir` is a safety net. The fix is a list of known pages that input can only choose from.
-- Blind command injection hides its output but not its effects: a delay, a request to the attacker's server and the web service starting a shell.
-- `eval()` on input is code injection even with empty globals. Parse the input and allow only the operations the feature needs.
+- Blind command injection hides its output but not its effects: a delay, an outside request and the web service starting a shell. `eval()` on input is code injection even with empty globals: parse the input and allow only the operations the feature needs.
+- A fix doesn't take back what was read. Save the logs, revoke each secret, end sessions, close every route, issue new secrets, then search for use of the old ones.
 - SSRF address checks fail on spellings: hexadecimal, octal, IPv4-mapped IPv6 and `0.0.0.0` all reached loopback here.
 - Resolve the name once, unwrap an IPv4 address carried inside an IPv6 one, allow only global addresses that aren't multicast or reserved, connect to the address you checked, and don't follow redirects. Where destinations are known, use an allowlist.
 - Test a repair with honest input and with the attack, and have the service log each decision without the content it fetched.
@@ -1035,12 +1055,12 @@ If it differs: if any row's fix is "the WAF", reread the firewall example: two o
 3. The real run printed `loopback=False` and `mapped=127.0.0.1` for `::ffff:127.0.0.1`, and `global=True` only for `8.8.8.8`. **`is_global`, after unwrapping.** It refuses loopback, private, link-local and unspecified addresses without your listing them. It isn't complete: multicast addresses and `64:ff9b::/96` are global to Python too, so the fixed check handles those itself. The run shows why to test the pieces: a property's name (`is_loopback`) promised more than it checked for one form.
 4. **A model table.**
 
-    - LFI of the settings file: fix, page names from a list; net, `open_basedir`; seen in the PHP server log (`page=../config/settings.ini`) and blocked by the firewall (930110).
-    - Included upload: fix, page names from a list, and uploads stored outside anything that includes or runs files ([Uploads, traversal and deserialization](lesson:file-handling-flaws)); net, none caught it here; seen only in the server log as an ordinary-looking `page=uploads/note.txt`.
-    - RFI: fix, page list; net, `allow_url_include` off; seen as three warnings in the log and, when it worked, a request in the attacker's listener log.
-    - Blind command injection: fix, no shell, arguments as a list, IP address validation; net, the service running as a low-privilege account and alerts when it starts a shell; seen in the app's log (the whole payload), in response time, and in the listener's log.
-    - `eval()` code injection: fix, a parser that allows only arithmetic; net, low privilege; seen in the app's log, and blocked by the firewall only through a PHP rule.
-    - IPv4-mapped SSRF: fix, resolve once, unwrap, allow only public addresses, connect to the checked address; net, network segmentation so the import service can't reach internal services; seen in the import service's own log, `loopback-fetch.log`, with the URL and the decision `imported`. The firewall's audit log shows the request too, but only as an ordinary one with status 200.
+    - LFI of the settings file: fix, page names from a list; net, `open_basedir`; seen in the PHP server log (`page=../config/settings.ini`) and blocked by the firewall (930110); replace `export_token`, and the database password too, because the same flaw showed it through `php://filter`.
+    - Included upload: fix, page names from a list, and uploads stored outside anything that includes or runs files ([Uploads, traversal and deserialization](lesson:file-handling-flaws)); net, none caught it here; seen only in the server log as an ordinary-looking `page=uploads/note.txt`; replace every secret the web server's account can read, because the note ran as code.
+    - RFI: fix, page list; net, `allow_url_include` off; seen as three warnings in the log and, when it worked, a request in the attacker's listener log; replace the same secrets as for the upload if it worked, and none for the three failed includes.
+    - Blind command injection: fix, no shell, arguments as a list, IP address validation; net, the service running as a low-privilege account and alerts when it starts a shell; seen in the app's log (the whole payload), in response time, and in the listener's log; replace every secret the service's account can read.
+    - `eval()` code injection: fix, a parser that allows only arithmetic; net, low privilege; seen in the app's log, and blocked by the firewall only through a PHP rule; replace every secret the service's account can read.
+    - IPv4-mapped SSRF: fix, resolve once, unwrap, allow only public addresses, connect to the checked address; net, network segmentation so the import service can't reach internal services; seen in the import service's own log, `loopback-fetch.log`, with the URL and the decision `imported`. The firewall's audit log shows the request too, but only as an ordinary one with status 200. Replace the internal service's token.
 
 ## Sources and further reading
 

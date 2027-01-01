@@ -27,7 +27,7 @@ An API that returns 37 million accounts' worth of data over five weeks without a
 - Recall object and function authorization from [Broken access control](lesson:broken-access-control), and asset inventory from [Asset inventory and exposure](lesson:asset-inventory).
 - A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and curl. The depth-limit example (`depth.py`) and Try it Part 2 also use graphql-core from the `~/m21-venv` that the Before you start of [The browser security model](lesson:browser-security) creates; making that venv changes only your home folder, but it needs internet access. Every other block, and Try it Parts 1, 3, 4 and 5, runs with Python and curl alone. Without the venv, the two graphql-core blocks check for it first, print one line saying graphql-core wasn't found, and stop; read the captured output under the worked example and the answer under Check your answers instead. Nothing in this lesson installs software or needs root. Tested on Kali Rolling with Python 3.13.12 and curl 8.20.0, and re-run on Ubuntu 24.04 under WSL2 on November 13, 2026 with Python 3.12.3, curl 8.5.0 and graphql-core 3.3.2, with the same output; the graphql-core version and Try it Part 3 were added on that run.
 
-The API, its documentation, access log, partner service, users and sessions are made up; tokens are labeled `FAKE`. The access log's address `203.0.113.77` reuses the attacker address from Northstar's portal incident as a made-up sample. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/api`.
+The API, its documentation, access log, partner service, users and sessions are made up; tokens are labeled `FAKE`. The access log's address `203.0.113.77` reuses the attacker address from Northstar's portal incident. The log is a separate sample, not a record of that incident, but the lesson treats the address as what it is: a known hostile one. Each app listens on `127.0.0.1` only and stops at the end of its block. Work in `~/m21lab/api`.
 
 You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
@@ -180,7 +180,7 @@ PATCH /api/v2/profile        code=yes docs=yes traffic=-                      do
 GET   /api/v2/records/{id}   code=yes docs=yes traffic=mpatel                 documented
 ```
 
-Three of the six don't match. `/api/v1/records/{id}` is in the code and being called by `mobile-1.2`, but it's not documented. `/api/internal/debug` is in the code, undocumented, and has been called from `203.0.113.77`. `/api/v0/export` is in traffic only: `mobile-1.0` still calls a path the service no longer has. Each line is a different action: document or retire, remove and investigate, contact the owners of the old client.
+Three of the six don't match. `/api/v1/records/{id}` is in the code and being called by `mobile-1.2`, but it's not documented. `/api/internal/debug` is in the code, undocumented, and has been called from `203.0.113.77`. `/api/v0/export` is in traffic only: `mobile-1.0` still calls a path the service no longer has. Each line is a different action: document or retire, remove and investigate, contact the owners of the old client. The middle one is more than cleanup: what it takes comes after the next example.
 
 ### Worked example: what the shadow routes do
 
@@ -243,10 +243,27 @@ Sunset does most of its work before that date, on responses that still succeed, 
 
 A status code of 410 tells clients the resource is intentionally gone, and the message tells their developers what to do. That's a retirement, not a silent deletion that leaves old clients failing in strange ways.
 
+### One line in this log is an incident
+
+Look at the fifth line of `access.log` again. `203.0.113.77` is an address Northstar knows as an intruder's. It asked for the debug route at 09:11:09 and got `200`. You've just seen what that answer holds: the database name and `export_token`. Removing the route stops the next request. The token that was handed out still works.
+
+The same line says something about an account. The API answers `401` without a valid session, so whoever sent the request was signed in as somebody. The log shows the address, not the user.
+
+So this line goes to Pat Walsh (`pwalsh`), the incident lead, and the work has a fixed order:
+
+1. **Save the evidence.** Copy the access log, the session records and the export log before anyone changes the service.
+2. **Revoke and reset.** Revoke `export_token` and check that it's refused. Find the user behind the 09:11:09 request in the session records and reset that password. Until you've read those records, write "user unknown".
+3. **End the sessions**, all of that user's and any opened with the token. Do it after the reset, or the intruder signs in again with the old password.
+4. **Close the other ways in.** Remove the debug route and retire version 1. Only then put a new token in place, or the route hands that one out too.
+5. **Search for past use.** What was exported with the old token since the route went live? What else did the address ask for? Also check the two `mobile-1.2` lines: one client read records 8 and 7, which belong to two people. That may be a shared device or someone trying out version 1's flaw, and this log can't tell you which.
+
+Keep "nothing found" and "not known" apart. This log covers about 12 minutes of one day. It can't show who used the route the week before.
+
 ### Check your understanding
 
 1. A colleague wants to use just one of the three views of the API. Explain what each view catches that the others miss.
 2. A manager says version 1 is harmless because it's "only kept for the old mobile app." Explain why that makes it more dangerous.
+3. A developer removes the debug route and closes the ticket. Explain what the intruder can still do, and why the new token must wait until the route is gone.
 
 ## REST, GraphQL and consumption
 
@@ -481,9 +498,9 @@ A real consumer adds an overall deadline, refuses or checks redirects, and verif
 
 ### Check your understanding
 
-3. The service as found returned `password_hash` in the profile. Nothing displays it. Why is that still a finding?
-4. A developer added a GraphQL depth limit and wants to skip per-field authorization. Explain why the limit can't replace it.
-5. The careful consumer read at most 65,537 bytes. Why read one byte more than the limit?
+4. The service as found returned `password_hash` in the profile. Nothing displays it. Why is that still a finding?
+5. A developer added a GraphQL depth limit and wants to skip per-field authorization. Explain why the limit can't replace it.
+6. The careful consumer read at most 65,537 bytes. Why read one byte more than the limit?
 
 ## OWASP API Security Top 10
 
@@ -548,8 +565,8 @@ Eight of ten categories have a finding from this module's labs, and API1 has two
 
 ### Check your understanding
 
-6. Explain to a colleague, using findings from [Broken access control](lesson:broken-access-control), how API1 and API5 differ though both are authorization failures.
-7. Why is it useful that the map shows categories with no lab finding?
+7. Explain to a colleague, using findings from [Broken access control](lesson:broken-access-control), how API1 and API5 differ though both are authorization failures.
+8. Why is it useful that the map shows categories with no lab finding?
 
 ## Common mistakes
 
@@ -557,11 +574,11 @@ Eight of ten categories have a finding from this module's labs, and API1 has two
 
 **Keeping old versions running "just in case".** They keep old bugs and lose new fixes. Retire them with a date, a clear status and a pointer to the replacement.
 
+**Removing the route and keeping the token.** What the route handed out still works. Revoke it, replace it and search for its use.
+
 **Serializing whole objects.** Return chosen properties, accept chosen properties, and refuse the rest.
 
 **Trusting a partner's API.** Validate types, ranges and size, and set timeouts. Treat it as input.
-
-**Reading the API Top 10 as complete.** Use it to find gaps in a review, then test the gaps.
 
 ## Try it
 
@@ -744,7 +761,7 @@ If it differs: if the first two commands print nothing, `inventory.py` or `acces
 ## Summary
 
 - Build an API inventory from three views: code, documentation and traffic. Each catches what the others miss.
-- Shadow APIs and old versions keep old flaws. Version 1 still served [Broken access control](lesson:broken-access-control)'s IDOR; the debug route leaked a token.
+- Shadow APIs and old versions keep old flaws. Version 1 still served [Broken access control](lesson:broken-access-control)'s IDOR; the debug route leaked a token, and a leaked token is revoked, replaced and searched for.
 - Retire versions clearly, with `410 Gone`, a pointer to the replacement and a `Sunset` date.
 - Return and accept only chosen properties. Mass assignment let Maya make herself an administrator.
 - GraphQL needs depth and cost limits, field-level authorization, limited batching and no introspection in production.
@@ -763,11 +780,12 @@ If it differs: if the first two commands print nothing, `inventory.py` or `acces
 
 1. **Each sees a different truth.** Code shows what can be answered, including undocumented routes; documentation shows what's intended, including paths not built; traffic shows what's used, including paths that no longer exist. In the lab, only code and traffic revealed the debug route and version 1, and only traffic revealed the `v0` client.
 2. **Nobody reviews it.** It wasn't in the documentation, so the fixes made to version 2 never reached it. It still served another user's record, to anyone who knew the path, not just the old app.
-3. **The response is the exposure.** Anyone calling the API, with a proxy or a script, sees every property returned. A password hash can be attacked offline. The UI hiding it doesn't matter.
-4. **Depth isn't permission.** A shallow query for someone else's record is still an IDOR. Depth limits control cost; authorization in each resolver controls access.
-5. **To know the limit was exceeded.** Reading exactly 65,536 bytes can't tell a response of that size from a bigger one. If the 65,537th byte arrives, the response is too large.
-6. **Object versus function.** API1 is about which objects: Maya reading Dana's record. API5 is about which operations: a researcher calling the admin users function.
-7. **It shows what wasn't tested.** A map with only hits suggests full coverage. The gaps, here authentication and most of resource consumption, become the next items to test.
+3. **The token still works.** The route handed it out before it was removed, and a token works from anywhere until it's revoked. The session behind the request is still open too. A new token must wait, because while the route runs it prints whatever token is current. Order: save the logs, revoke the token and reset the user's password, end the sessions, remove the route, issue the new token, then search for past use.
+4. **The response is the exposure.** Anyone calling the API, with a proxy or a script, sees every property returned. A password hash can be attacked offline. The UI hiding it doesn't matter.
+5. **Depth isn't permission.** A shallow query for someone else's record is still an IDOR. Depth limits control cost; authorization in each resolver controls access.
+6. **To know the limit was exceeded.** Reading exactly 65,536 bytes can't tell a response of that size from a bigger one. If the 65,537th byte arrives, the response is too large.
+7. **Object versus function.** API1 is about which objects: Maya reading Dana's record. API5 is about which operations: a researcher calling the admin users function.
+8. **It shows what wasn't tested.** A map with only hits suggests full coverage. The gaps, here authentication and most of resource consumption, become the next items to test.
 
 **Try it answers.**
 
