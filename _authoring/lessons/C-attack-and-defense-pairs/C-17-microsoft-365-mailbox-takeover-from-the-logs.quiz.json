@@ -96,15 +96,15 @@
    },
    {
     "type": "choice",
-    "prompt": "Why does the response revoke sessions after resetting the password?",
+    "prompt": "Why does the response revoke sessions as a step of its own, when the password is replaced too?",
     "options": [
      "A reset ends sessions only for synchronized accounts",
-     "A reset doesn't end a session that already exists",
+     "A reset can leave a session that already exists open",
      "Revocation is needed before the reset can be saved",
      "A reset removes the rules, but not the sessions"
     ],
     "answer": 1,
-    "explanation": "Revoke-MgUserSignInSession ends the sessions and invalidates refresh tokens; the replay on December 9 was refused because of it."
+    "explanation": "Microsoft's table shows that a reset ends some kinds of session and leaves others. Revoke-MgUserSignInSession ends the sessions and invalidates refresh tokens; the replay on December 9 was refused because of it."
    },
    {
     "type": "choice",
@@ -146,7 +146,7 @@
      "Revoke-MgUserSignInSession",
      "Revoke-MgUserSignInSession -UserId"
     ],
-    "explanation": "Microsoft's compromised account guide gives it as step 2, after the password."
+    "explanation": "Microsoft's compromised account guide gives it as step 2, after disabling the account."
    }
   ],
   "What the consented app did, from the Microsoft Graph activity logs": [
@@ -184,7 +184,7 @@
      "When the token behind it was issued"
     ],
     "answer": 2,
-    "explanation": "The table has no column for the request body. Sent Items, a content search or the recipient's copy give the message itself."
+    "explanation": "The table has no column for the request body. A Send record in the unified audit log, Sent Items, a content search or the recipient's copy give the message itself."
    },
    {
     "type": "fill",
@@ -233,7 +233,7 @@
    {
     "type": "self",
     "prompt": "List your response steps for `aokafor`, in order.",
-    "expected": "The money first: search for payments and messages about bank details since the first bad sign-in, have finance hold open payments, and call every supplier whose details changed, on a number already on file. If a payment went out, call the bank at once for a recall. Then save the evidence. Then password, then sessions, then MFA methods, consent grants checked even with no alert, rules (hidden included) and mailbox forwarding removed, each with the log record that confirms it.",
+    "expected": "The money first: search for payments and messages about bank details since the first bad sign-in, have finance hold open payments, and call every supplier whose details changed, on a number already on file. If a payment went out, call the bank at once for a recall. Then save the evidence. Then disable the account (a new password if that can't be done), then sessions, then MFA methods, consent grants checked even with no alert, rules (hidden included) and mailbox forwarding removed, each with the log record that confirms it. Then search every other account for the same addresses, outside mailbox and message. Last, a new password, and only then enable the account.",
     "explanation": "A payment gets harder to recall by the hour, so it comes before the account. The order after that keeps the attacker from signing back in while you clean up."
    }
   ],

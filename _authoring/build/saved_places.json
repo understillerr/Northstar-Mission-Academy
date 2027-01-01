@@ -52,6 +52,13 @@
    "changed": [
     "mission B, hand-in box 1: was \"submission/plan.json, submission/allowlist.csv, submission/deps.json and submission/report.md for seed 115...\", now \"submission/plan.json, submission/allowlist.csv, submission/deps.json and submission/report.md for seed 458...\""
    ]
+  },
+  {
+   "date": "2027-01-01",
+   "note": "MF-1497, January 1, 2027: Mission C's box 1 is still report.md, now with the part After you close it; task 8 is new at the end",
+   "changed": [
+    "mission C, hand-in box 1: was \"report.md, one to two pages: the technique and procedures you ran, what the attack did, the trail, the...\", now \"report.md, two to three pages: the technique and procedures you ran, what the attack did, the trail, the...\""
+   ]
   }
  ],
  "places": {
@@ -796,7 +803,7 @@
   "mission B, write-up step6": "Run python3 missionB.py check state submission",
   "mission B, write-up step7": "Score report.md with the self-assessment rubric in Check your...",
   "module C": "Attack and defense pairs",
-  "mission C, hand-in box 1": "report.md, one to two pages: the technique and procedures you ran, what the attack did, the trail, the...",
+  "mission C, hand-in box 1": "report.md, two to three pages: the technique and procedures you ran, what the attack did, the trail, the...",
   "mission C, hand-in box 2": "evidence.csv: the table from task 3, one row per event. Its first line is exactly...",
   "mission C, hand-in box 3": "Your detection as a file (detect.ps1, detect.jq or detect.py, or outbound.py, beacon.py, lateral.py,...",
   "mission C, hand-in box 4": "Screenshots or saved console output for the attack, the blocked attack and task 6, with names that start...",
@@ -807,6 +814,7 @@
   "mission C, write-up step4": "Apply the control, then run the same attack again and record the...",
   "mission C, write-up step5": "Run one procedure for the same technique that the lesson didn't:...",
   "mission C, write-up step6": "Clean up with the tests' cleanup commands, then revert the VM to...",
+  "mission C, write-up step7": "Write what comes after, as if the run had been a real attack",
   "capstone 1": "Enterprise Active Directory lab",
   "capstone 1, write-up step0": "Part A: the leaver (Mission 10, tasks 1 to 6)",
   "capstone 1, write-up step1": "Part B: the directory (Mission 11)",

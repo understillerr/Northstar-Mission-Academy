@@ -139,7 +139,7 @@ Read the audit list first. Windows already audits writes to the domain object's 
 
 ### Worked example: the first sweep
 
-`replsweep.ps1` reads the domain object's access list and keeps every Allow entry that grants one of the three replication rights by GUID. It marks the holders Windows gives these rights by default as `expected` (Administrators, Domain Controllers, Enterprise Domain Controllers, Enterprise Read-only Domain Controllers) and everyone else as `FINDING`.
+`replsweep.ps1` reads the domain object's access list and keeps every Allow entry that grants one of the three replication rights by GUID. It marks the holders Windows gives these rights by default as `expected` (Administrators, Domain Controllers, Enterprise Domain Controllers, Enterprise Read-only Domain Controllers) and everyone else as `FINDING`. Between the two stands `reviewed`, for holders a person has checked; that list is empty here.
 
 **Windows PowerShell**
 
@@ -153,6 +153,7 @@ $dom = (Get-ADDomain).DistinguishedName
 $rep = @{ [guid]'1131f6aa-9c07-11d1-f79f-00c04fc2dcd2' = 'Replicating Directory Changes'; [guid]'1131f6ad-9c07-11d1-f79f-00c04fc2dcd2' = 'Replicating Directory Changes All'; [guid]'89e95b76-444d-4c62-991a-0facbeda640c' = 'Replicating Directory Changes In Filtered Set' }
 $default = 'BUILTIN\Administrators', 'NSLAB\Domain Controllers', 'NT AUTHORITY\ENTERPRISE DOMAIN CONTROLLERS', 'NSLAB\Enterprise Read-only Domain Controllers'
 $tier0 = $default + 'NT AUTHORITY\SYSTEM', 'NSLAB\Domain Admins', 'NSLAB\Enterprise Admins'
+$reviewed = @()
 $acl = Get-Acl "AD:$dom"
 foreach ($a in $acl.Access) {
   if ($a.AccessControlType -ne 'Allow' -or "$($a.PropagationFlags)" -match 'InheritOnly') { continue }
@@ -166,7 +167,7 @@ foreach ($a in $acl.Access) {
   $t = "$($a.IdentityReference)"; $ok = if ($Grantors) { $tier0 -contains $t } else { $default -contains $t }
   $members = ''
   if ($Grantors) { $g = Get-ADGroup -Filter "Name -eq '$(($t -split '\\')[-1])'" -ErrorAction SilentlyContinue; if ($g) { $members = (Get-ADGroupMember $g -Recursive | Where-Object objectClass -eq 'user' | ForEach-Object SamAccountName | Sort-Object) -join ' ' } }
-  [pscustomobject]@{ Trustee = $t; Gives = $gives -join ', '; Verdict = $(if ($ok) { 'expected' } else { 'FINDING' }); Users = $members }
+  [pscustomobject]@{ Trustee = $t; Gives = $gives -join ', '; Verdict = $(if ($ok) { 'expected' } elseif ($reviewed -contains $t) { 'reviewed' } else { 'FINDING' }); Users = $members }
 }
 '@
 # The first sweep: who holds one of the three replication rights by name (the rights' GUIDs)
@@ -187,7 +188,9 @@ NT AUTHORITY\ENTERPRISE DOMAIN CONTROLLERS    Replicating Directory Changes     
 NT AUTHORITY\ENTERPRISE DOMAIN CONTROLLERS    Replicating Directory Changes In Filtered Set expected
 ```
 
-2 findings, both `SyncOps`: plant A. Notice who isn't in the table. Domain Admins and Enterprise Admins hold no entry naming any of the three GUIDs, yet [Attacking and defending Active Directory](lesson:ad-attacks) and MITRE both list them among the groups that can run DCSync. Plant B isn't there either. The second sweep covers what this one misses.
+2 findings, both `SyncOps`: plant A. **`FINDING` means not explained yet. It doesn't mean remove it.** On a real domain the first one is often a program that needs the right: Entra Connect, which copies accounts and password hashes to Microsoft's cloud, uses an account whose name starts with `MSOL_`. Northstar's is `MSOL_sync01` ([Attacking and defending Active Directory](lesson:ad-attacks)). The section on removing A asks the questions that tell the two apart.
+
+Notice who isn't in the table. Domain Admins and Enterprise Admins hold no entry naming any of the three GUIDs, yet [Attacking and defending Active Directory](lesson:ad-attacks) and MITRE both list them among the groups that can run DCSync. Plant B isn't there either. The second sweep covers what this one misses.
 
 ### Worked example: the help desk's view
 
@@ -295,7 +298,7 @@ The search works. Each row it lists is an account to explain. `LogonId` ties the
 **Zero rows doesn't mean nobody did it.** It means: not since the oldest event, not in this domain controller's log, and not by an account the audit list covers.
 
 - Each domain controller writes its own events. With more than one, run the search on every one of them, or in the SIEM, which also keeps events longer.
-- The audit list you printed covers members of Administrators and Domain Users. Computer accounts are in Domain Computers instead, so a server holding the right could use it and write no 4662. For a wider net, a domain administrator can add an audit entry for Everyone.
+- The audit list you printed covers members of Administrators and Domain Users. Computer accounts are in Domain Computers instead, so a server holding the right could use it and write no 4662. A managed service account, which modern sync tools may run under, may be missed the same way; this lab didn't test one. A domain administrator can close the gap with one more audit entry on the domain object: Domain Computers, extended rights, success. That leaves out the domain controllers, which replicate all the time. [Group Policy rights and managed passwords](lesson:group-policy-rights-and-managed-passwords) shows how such an entry is added. This lab didn't add this one, so test it: use the right once from an account you expect to see, and look for the event.
 - The block leaves out the domain controllers' own accounts, so it wouldn't show an intruder who uses one. Check that their 4662 events come from a domain controller's address: the 4624 with the same `LogonId` names it.
 
 **One row you can't explain is a suspected theft of every password hash in the domain.** Keep the saved log, disable that account, end its sessions, then remove the right with the next block. After that, follow "What the double reset doesn't undo" below. Before you disable it, make sure a second domain administrator can sign in. If the account is the one you work with, sign in with the second one, from a clean machine, and disable it from there.
@@ -328,6 +331,17 @@ jq -r --argjson dcs '["dc01$","dc02$"]' 'select(.id == 4662 and .access_mask == 
 `dc02$` is a domain controller and stays out. `srv01$` is a computer too, but not a domain controller, so it stays in. `MSOL_sync01` has the name of a directory sync account, which may be doing its job: check that it's the real one, on its usual server, at its usual time. `jdoe-t1` has no reason to replicate.
 
 ### Worked example: removing A
+
+Ask four questions before you take a replication right away:
+
+- **Who owns it?** Find a person who answers for the account or group, and what it was made for.
+- **Does the program behind it still run?** Look at the service on its server.
+- **When was the right last used?** That's the search you just ran.
+- **What stops without it?** If the holder is Entra Connect's account, password changes stop reaching the cloud, and people can't sign in there with a new password.
+
+If the right is still needed, keep it and put the holder's name in the script's `$reviewed` list. The row then says `reviewed` and stays in sight. Treat the account and the server it runs on as Tier 0, because whoever holds either one can pull every hash in the domain.
+
+Here the answers are clear. The project is over, `svc-sync` is disabled, no 4662 names it, and nothing stops. So the right goes.
 
 `dsacls /R` removes every entry a principal holds on one object. The block removes `SyncOps` and runs the first sweep again.
 
@@ -715,7 +729,7 @@ The order is this course's, built on that lesson's. For a proven theft, don't do
 ### What a defender watches for
 
 - Event 5136 on the domain object's `nTSecurityDescriptor`, from Directory Service Changes, which isn't configured by default. Every change to the access list that holds the replication rights shows up there.
-- Event 4662 with access mask `0x100` and the replication GUIDs from any account that isn't a domain controller ([Attacking and defending Active Directory](lesson:ad-attacks)). This domain object's default audit list covers Administrators and Domain Users, and domain controllers replicate all the time, so this is a check on everyone else.
+- Event 4662 with access mask `0x100` and the replication GUIDs from any account that isn't a domain controller ([Attacking and defending Active Directory](lesson:ad-attacks)). This domain object's default audit list covers Administrators and Domain Users. It misses computer accounts, and maybe managed service accounts, until you add an entry for them. Domain controllers replicate all the time, so this is a check on everyone else.
 - Event 4724 on krbtgt from anyone, outside a planned change.
 - 4769 and 4770 failures with result `0x1f` and no account name. Expect a burst right after a planned double reset; at any other time, follow the client address.
 - The two sweeps for replication rights, on a schedule, compared with the last reviewed result, and krbtgt's `pwdLastSet`: Microsoft Defender for Identity flags a krbtgt password set more than 180 days ago.
@@ -736,7 +750,7 @@ The order is this course's, built on that lesson's. For a proven theft, don't do
 
 **Using one waiting time for every case.** In a planned change, wait 10 hours between the resets, or longer if your ticket lifetime is longer. After a suspected theft, every hour of waiting is an hour the stolen key still works, so the incident lead decides. Skipping the replication check is a mistake in both cases. The lab went straight on because it has one domain controller and a snapshot to restore.
 
-**Removing the grant without asking the log.** Search for 4662 first. If the right was used, removing it is one step of an incident, not the end of a clean-up.
+**Removing the grant without asking anyone.** Search for 4662 first: if an intruder used the right, removing it is one step of an incident, not the end of a clean-up. And ask the owner: if a sync service uses it, removing it stops password changes from reaching the cloud.
 
 ## Try it
 
@@ -746,7 +760,7 @@ This exercise takes about 30 minutes. Parts 1 and 2 run as your ordinary user in
 
 Purpose: turn the sweeps' rows into findings a person can act on.
 
-Do: the `run` rows are entries the two sweeps reported on the domain object; four made-up rows follow. A short script says what each grant lets its holder do with the directory and whether the holder is Tier 0.
+Do: the `run` rows are entries the two sweeps reported on the domain object; five made-up rows follow. A short script says what each grant lets its holder do with the directory, whether the holder is Tier 0, and whether a person has reviewed it.
 
 **Linux**
 
@@ -766,6 +780,7 @@ sample,NSLAB\Domain Users,Replicating Directory Changes
 sample,NSLAB\svc-backup,WriteOwner
 sample,NSLAB\Helpdesk-L2,all extended rights
 sample,NSLAB\Web-Admins,ReadProperty
+sample,NSLAB\MSOL_sync01,Replicating Directory Changes All
 CSV
 # Write repcheck.py: what each grant on the domain object lets its trustee do, and whether the trustee is Tier 0
 cat > repcheck.py <<'PY'
@@ -781,12 +796,16 @@ WHAT = {"Replicating Directory Changes All": "may replicate secret domain data",
         "WriteOwner": "can take ownership, then grant itself the replication rights"}
 TIER0 = {"BUILTIN\\Administrators", "NSLAB\\Domain Admins", "NSLAB\\Enterprise Admins", "NSLAB\\Domain Controllers",
          "NT AUTHORITY\\ENTERPRISE DOMAIN CONTROLLERS", "NSLAB\\Enterprise Read-only Domain Controllers", "NT AUTHORITY\\SYSTEM"}
+# Holders a person has checked: owner known, service running, right still needed
+REVIEWED = {"NSLAB\\MSOL_sync01"}
 for r in csv.DictReader(open("grants.csv")):
     found = [WHAT[g.strip()] for g in r["gives"].split(";") if g.strip() in WHAT]
     if not found:
         verdict = "not in this script's list (" + r["gives"] + "): read it by hand"
     elif r["trustee"] in TIER0:
         verdict = "Tier 0, expected: " + found[0] + "; keep its membership small"
+    elif r["trustee"] in REVIEWED:
+        verdict = "reviewed: " + found[0] + "; still needed, so protect it as Tier 0"
     else:
         verdict = "PATH: " + found[0]
     print("%-7s %-26s %s" % (r["source"], r["trustee"], verdict))
@@ -808,9 +827,10 @@ sample  NSLAB\Domain Users         PATH: may replicate directory changes
 sample  NSLAB\svc-backup           PATH: can take ownership, then grant itself the replication rights
 sample  NSLAB\Helpdesk-L2          PATH: holds every extended right, the replication rights included
 sample  NSLAB\Web-Admins           not in this script's list (ReadProperty): read it by hand
+sample  NSLAB\MSOL_sync01          reviewed: may replicate secret domain data; still needed, so protect it as Tier 0
 ```
 
-Success check: the three run rows that aren't Tier 0 (`SyncOps` twice and `DirDelegates`) are paths, and the Tier 0 rows are expected.
+Success check: the three run rows that aren't Tier 0 (`SyncOps` twice and `DirDelegates`) are paths, and the Tier 0 rows are expected. `MSOL_sync01` says `reviewed`.
 
 What to try next: add a row for `BUILTIN\Administrators` with `Replicating Directory Changes All` and decide whether "expected" is the end of the review. Who is in Administrators on your domain?
 
@@ -911,9 +931,10 @@ Success check: the shape matches the run: A in the first sweep, B only in the se
 ## Summary
 
 - Two planted grants gave non-Tier 0 groups the directory's secrets: A, both replication rights to `SyncOps`; B, WriteDacl on the domain object to `DirDelegates`, whose member `hd-ana` could read that from an ordinary seat.
-- The first sweep, three GUIDs only, found A and missed B, Domain Admins and Enterprise Admins. The second sweep added GenericAll, all extended rights, WriteDacl, WriteOwner and the users behind each group, and found B. Before a grant goes, a search for event 4662 asks whether the right was ever used; an empty result covers only that log, its time span and the accounts the audit list names. Event 5136 recorded each change once Directory Service Changes auditing was on.
-- The krbtgt key had version 2 since the domain was built. Two resets, as Microsoft documents, took it to 4, each recorded as a 4724.
-- After one reset a TGT sealed with the old key still got a service ticket. After two, the same kind of TGT failed with a 4769 failure `0x1f` and no account name; the user's session recovered with a new 4768.
+- The first sweep, three GUIDs only, found A and missed B, Domain Admins and Enterprise Admins. The second sweep added the rights that let a holder grant them, with the users behind each group, and found B. Event 5136 recorded each change once its auditing was on.
+- Before a grant goes, ask its owner what stops without it. A sync account such as `MSOL_sync01` keeps the right and is Tier 0. A search for event 4662 asks whether the right was used; an empty result covers only that log, its time span and the accounts the audit list names.
+- The krbtgt key had version 2 since the domain was built. Two resets, took it to 4, each recorded as a 4724.
+- After one reset a TGT sealed with the old key still got a service ticket. After two, the same kind of TGT failed with a 4769 failure `0x1f` and no account name.
 - A forged TGT leaves no 4768 and changes nothing on the krbtgt account. Before the double reset its 4769s look ordinary; after it, it fails like the run's old TGT.
 - Between the two resets, a planned change waits 10 hours. After a suspected theft the incident lead decides, because the stolen key works until the second reset. Both check replication first.
 - The double reset doesn't undo the theft. Every other hash taken with it still works: shut out the intruder, then new passwords for Tier 0, the domain controllers' own accounts included, krbtgt twice, then service accounts, trusts, the other computer accounts and users.
@@ -937,13 +958,13 @@ Success check: the shape matches the run: A in the first sweep, B only in the se
 
 **Try it answers.**
 
-1. Part 1: `SyncOps` may replicate directory changes and secret domain data and `DirDelegates` can grant itself the rights: three paths. Domain Admins, Enterprise Admins and Domain Controllers are Tier 0 and expected. In the samples, `Domain Users` with a replication right is a path from every account in the domain, `svc-backup` with WriteOwner and `Helpdesk-L2` with all extended rights are paths, and `ReadProperty` isn't in the script's list, so a person reads it.
+1. Part 1: `SyncOps` may replicate directory changes and secret domain data and `DirDelegates` can grant itself the rights: three paths. Domain Admins, Enterprise Admins and Domain Controllers are Tier 0 and expected. In the samples, `Domain Users` with a replication right is a path from every account in the domain, `svc-backup` with WriteOwner and `Helpdesk-L2` with all extended rights are paths, and `ReadProperty` isn't in the script's list, so a person reads it. `MSOL_sync01`, the sync account, holds the right for its work: it's on the reviewed list, stays in sight and is protected as Tier 0.
 2. Part 2: every run row is accounted for: each service ticket and renewal follows a TGT issued to `hd-ana`, and the run's `0x1f` failure is followed in the same second by a new TGT from the workstation. In the samples, `jlee` is fine and so is its refused TGT, which got a new one; the two `jdoe` tickets have no TGT in this log, and the refused TGT from `10.20.30.90` got no new one: three rows to look at more closely, not three golden tickets.
 3. Part 3: the shape should match the run.
 
 ## Sources and further reading
 
-Sources and facts checked as of December 7, 2026. The search for event 4662, the two cases for the waiting time and the part on what the double reset doesn't undo were added on January 1, 2027. The PowerShell search ran on December 31, 2026 on the same domain controller, from the same snapshot, after the blocks before it. The run saved the log under a fixed file name; the date in the name was added afterward and hasn't run on Windows. Its rule was also run on made-up samples in WSL. The lab run was on December 7, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation, domain and forest functional level 2025) and the Windows 11 VM (Windows 11 Pro, no RSAT), on the host-only network with no route out. Every other PowerShell block above ran from powered-off snapshots and every output is copied from that run. The replication rights' names and GUIDs, the domain object's access and audit lists, the audit policy, the Kerberos policy and the krbtgt account's state were read from DC01 itself.
+Sources and facts checked as of December 7, 2026. The search for event 4662, the two cases for the waiting time and the part on what the double reset doesn't undo were added on January 1, 2027. The PowerShell search ran on December 31, 2026 on the same domain controller, from the same snapshot, after the blocks before it. The run saved the log under a fixed file name; the date in the name was added afterward and hasn't run on Windows. Its rule was also run on made-up samples in WSL. The questions before a removal, the `reviewed` verdict and the note on accounts the audit list misses were added on January 1, 2027 too. The changed `replsweep.ps1` ran in PowerShell 7.5.4 on Linux with stand-ins for the directory cmdlets, with `MSOL_sync01` on the reviewed list and off it; it hasn't run on a domain since. The lab run was on December 7, 2026 on the course's lab domain: DC01 (Windows Server 2025 Standard Evaluation, domain and forest functional level 2025) and the Windows 11 VM (Windows 11 Pro, no RSAT), on the host-only network with no route out. Every other PowerShell block above ran from powered-off snapshots and every output is copied from that run. The replication rights' names and GUIDs, the domain object's access and audit lists, the audit policy, the Kerberos policy and the krbtgt account's state were read from DC01 itself.
 
 - Microsoft Learn, [DS-Replication-Get-Changes-All extended right](https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes-all) and [DS-Replication-Get-Changes-In-Filtered-Set extended right](https://learn.microsoft.com/en-us/windows/win32/adschema/r-ds-replication-get-changes-in-filtered-set) (read December 21, 2026): display names, GUIDs, and Get-Changes-All as the right that allows the replication of secret domain data.
 - Microsoft, [MS-ADTS 5.1.3.2.1 Control Access Rights](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-adts/1522b774-6464-41a3-87a5-1e5633c3fbbb) (read December 21, 2026): an entry granting control access with no GUID covers every control access right.
@@ -953,6 +974,7 @@ Sources and facts checked as of December 7, 2026. The search for event 4662, the
 - CISA, [Reset Kerberos Ticket Granting Ticket (KRBTGT) Password Twice, CM0050](https://www.cisa.gov/eviction-strategies-tool/info-countermeasures/CM0050) (read January 1, 2027): at least 10 hours before the second reset, so the first one fully propagates.
 - Microsoft Learn, [Active Directory forest recovery: perform the initial recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery) (checked January 1, 2027): the domain controller's computer account password twice, then krbtgt twice, and trust passwords after a breach.
 - Microsoft Learn, [Synchronize replication with all partners](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-server-2008-r2-and-2008/cc816915(v=ws.10)), [wevtutil](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/wevtutil) and [Active Directory security groups](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/understand-security-groups) (read January 1, 2027): `repadmin /syncall` and its flags, saving a log with `epl`, and Domain Computers as the default group of computer accounts.
+- Microsoft Learn, [Microsoft Entra Connect: accounts and permissions](https://learn.microsoft.com/en-us/entra/identity/hybrid/connect/reference-connect-accounts-permissions) (read January 1, 2027): the sync account's name starts with `MSOL_`, and password hash sync needs Replicate Directory Changes and Replicate Directory Changes All.
 - Microsoft Security blog, [krbtgt account password reset scripts](https://www.microsoft.com/en-us/security/blog/2015/02/11/krbtgt-account-password-reset-scripts-now-available-for-customers/) (read December 21, 2026): a script that resets the krbtgt password and validates replication of its keys to every writable domain controller.
 - Microsoft Learn, [4769(S, F): A Kerberos service ticket was requested](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4769) (read December 21, 2026): failure code `0x1F` KRB_AP_ERR_BAD_INTEGRITY, the Renew ticket option, account name optional; [4768](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4768), [4770](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4770), [4662](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/event-4662) and [Audit Kerberos Service Ticket Operations](https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/auditing/audit-kerberos-service-ticket-operations) (read December 21, 2026).
 - Microsoft Learn, [Microsoft Defender for Identity classic alerts](https://learn.microsoft.com/en-us/defender-for-identity/alerts-mdi-classic) (read December 21, 2026): the golden ticket alert names and the encryption downgrade alert's missing authentication request; [Change password for krbtgt account](https://learn.microsoft.com/en-us/defender-for-identity/security-posture-assessments/accounts) (read December 21, 2026): krbtgt passwords set more than 180 days ago, reset twice.

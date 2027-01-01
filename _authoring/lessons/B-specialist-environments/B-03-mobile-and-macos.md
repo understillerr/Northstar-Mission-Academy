@@ -66,7 +66,7 @@ In May 2027 Northstar takes over Northstar Cold Store (FAKE), run by Polar Facil
 
 Both iOS and Android put every app in an **app sandbox**: a restriction, enforced by the operating system, that confines each app to its own data and to the resources it has been granted. Android does it with Linux user IDs: it "assigns a unique user ID (UID) to each Android app and runs it in its own process," and because the sandbox is in the kernel it covers native code too. Apple says all third-party apps on iPhone and iPad are sandboxed. This is the Sandbox idea from [Handling samples safely](lesson:sample-handling), on by default.
 
-Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source: Google's Pixel help puts the switch under Settings, Apps, Special app access, Install unknown apps ("Allow from this source"), with the warning that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page gives September 30, 2026 as the start in four countries and 2027 for the global expansion. Check the page for the current state. On iOS, Apple's Restrictions payload has separate keys for App Store, alternative marketplace and web installs.
+Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source, and Google warns that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page gives September 30, 2026 as the start in four countries and 2027 for the global expansion. Check the page for the current state. On iOS, Apple's Restrictions payload has separate keys for App Store, alternative marketplace and web installs.
 
 A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) that removes the platform's security restrictions so the user or an attacker can run code the system would not allow. Apple says it bypasses security features. Compliance policies check for it, as [Endpoint management and remote work](lesson:endpoint-management) showed, but a jailbroken device can lie.
 
@@ -74,7 +74,7 @@ A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) 
 
 A property list (plist) is Apple's file format for settings: named keys with typed values (text, numbers, true or false, lists and nested dictionaries), stored as XML or binary.
 
-A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand. Python's `plistlib` reads both forms.
+A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand.
 
 Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, a 128-bit ID written as 32 hex digits in groups, that tells one payload from another (the lab's are FAKE).
 
@@ -218,7 +218,7 @@ A Mac runs software from anywhere, so Apple layers checks around that:
 - **System Integrity Protection (SIP)** is a macOS protection that keeps critical system locations read-only for every process, with or without administrator rights; only Apple-signed processes may change them. Apple lists /System, /usr, /bin, /sbin, /var and the apps that come with macOS. Third-party installers can still write to /Applications, /Library and /usr/local, and users' own folders are not covered.
 - **Transparency, Consent, and Control (TCC)** is the macOS framework that makes apps get the user's consent, or an MDM policy, before they reach protected data and devices such as the Documents and Desktop folders, full disk access, the camera and the microphone. Apps declare why they want each one in their Info.plist (keys ending in UsageDescription). Apple's Privacy Preferences Policy Control payload lets a supervised, MDM-enrolled Mac pre-set some of these; for the camera, microphone and screen recording its wording only describes denying access.
 
-None of these stops a signed, notarized program from setting up Persistence in a user's own Library, and none decides whether a vendor tool should be asking for the microphone. That is configuration review. The launchd service starts the jobs described by property lists in /Library/LaunchAgents and each user's Library/LaunchAgents; `ProgramArguments` names what runs and `KeepAlive` keeps it running.
+None of these stops a signed, notarized program from setting up Persistence in a user's own Library, and none decides whether a vendor tool should be asking for the microphone. That is configuration review. The launchd service starts the jobs described by property lists in /Library/LaunchAgents and each user's Library/LaunchAgents; `ProgramArguments` names what runs. `RunAtLoad` starts the job when it is loaded; `KeepAlive` set to true keeps it running. A job with neither needs another trigger, such as a schedule or a watched path, or it never starts by itself.
 
 ### Linting the Mac files
 
@@ -250,6 +250,8 @@ cat > mac/LaunchAgents/net.example.coldview.agent.plist <<'EOF'
         <string>/Applications/ColdView.app/Contents/MacOS/coldview-agent</string>
         <string>--poll</string>
     </array>
+    <key>RunAtLoad</key>
+    <true/>
 </dict>
 </plist>
 EOF
@@ -285,37 +287,55 @@ cat > mac/ColdView.app/Contents/Info.plist <<'EOF'
 EOF
 # Write lint_mac.py: checks launchd job plists and an app's Info.plist (XML or binary) against stated rules
 cat > lint_mac.py <<'EOF'
-"""Lint FAKE macOS launchd job plists and an app's Info.plist (XML or binary). Teaching checker, stated rules:
-L1 the program must not live in a user-writable or temporary folder; L2 no hidden path components;
+"""Lint FAKE macOS launchd job plists and an app's Info.plist (XML or binary). Teaching checker, stated rules.
+L1, L2 and L4 read everything the job names: program, every argument, working folder, environment variables.
+L1 nothing in a user-writable or temporary folder; L2 no hidden file or folder; L4 no plain http:// address;
 L3 the program should sit inside an app bundle in /Applications (then check its signature on a real Mac);
 I1 NSAllowsArbitraryLoads true turns App Transport Security off; I2 every ...UsageDescription key asks for
-a privacy permission (a TCC prompt) and must be on the app's FAKE approved list. Usage: lint_mac.py FILE..."""
-import plistlib, sys
-USER_WRITABLE = ('/Users/', '/tmp/', '/private/tmp/', '/var/tmp/', '/private/var/tmp/')
+a privacy permission (a TCC prompt) and must be on the app's FAKE approved list; I3 no domain may get an
+exception for plain HTTP. Usage: lint_mac.py FILE..."""
+import plistlib, posixpath, re, sys
+USER_WRITABLE = ('/Users/', '/tmp/', '/private/tmp/', '/var/tmp/', '/private/var/tmp/', '/~', '/$HOME/', '/$TMPDIR/')
 APPROVED_USAGE = {'net.example.coldview': {'NSLocalNetworkUsageDescription'}}
+STARTERS = ('KeepAlive', 'RunAtLoad', 'StartInterval', 'StartCalendarInterval', 'WatchPaths', 'QueueDirectories',
+            'StartOnMount', 'Sockets', 'MachServices')   # the keys that make launchd start a job
 
 def job(path, p):
-    prog = p.get('Program') or (p.get('ProgramArguments') or ['?'])[0]
-    print('%s: launchd job %s, KeepAlive %s' % (path, p.get('Label'), str(p.get('KeepAlive', False)).lower()))
-    print('  program %s' % prog)
+    args = [str(a) for a in p.get('ProgramArguments') or ['?']]
+    prog = posixpath.normpath(p.get('Program') or args[0])
+    print('%s: launchd job %s, started by %s' % (path, p.get('Label'),
+          ', '.join(k for k in STARTERS if p.get(k)) or 'nothing'))
+    print('  program %s' % ' '.join(([p['Program']] if 'Program' in p else []) + args))
+    named = [prog] + args + [str(p.get('WorkingDirectory', ''))] + [str(v) for v in p.get('EnvironmentVariables', {}).values()]
+    # Drop quotes, backslashes and braces, so "/Us""ers/x" reads like /Users/x. Case does not matter on most Macs
+    text = re.sub(r'[\'"\\\\{}]', '', ' '.join(named)).lower()
+    # Take web addresses out, then cut at every / and every separator: what is left are the names in the paths
+    parts = [x for x in re.split(r'[/\s;|&()<>:=,`]+', re.sub(r'https?://[^\s;|&()<>`]+', ' ', text)) if x]
+    joined = '/' + '/'.join(parts) + '/'
     bad = []
-    if prog.startswith(USER_WRITABLE):
-        bad.append('L1 program is in a user-writable folder: anything running as a user can replace it')
-    if any(part.startswith('.') for part in prog.split('/') if part):
-        bad.append('L2 hidden folder in the program path')
+    if any(folder.lower() in joined for folder in USER_WRITABLE):
+        bad.append('L1 names a user-writable folder: anything running as a user can replace what is in it')
+    if any(x.startswith('.') and x.strip('.') for x in parts):
+        bad.append('L2 names a hidden file or folder')
     if not (prog.startswith('/Applications/') and '.app/Contents/' in prog):
         bad.append('L3 program is not inside an app bundle in /Applications')
+    if 'http://' in text:
+        bad.append('L4 names an http:// address: whatever it sends or fetches can be read and changed on the way')
     return bad
 
 def info(path, p):
     bid = p.get('CFBundleIdentifier')
     print('%s: app %s, version %s' % (path, bid, p.get('CFBundleShortVersionString')))
     bad = []
-    if p.get('NSAppTransportSecurity', {}).get('NSAllowsArbitraryLoads') is True:
+    ats = p.get('NSAppTransportSecurity', {})
+    if ats.get('NSAllowsArbitraryLoads') is True:
         bad.append('I1 NSAllowsArbitraryLoads is true: ATS off, plain HTTP allowed')
     for k in sorted(x for x in p if x.endswith('UsageDescription')):
         if k not in APPROVED_USAGE.get(bid, set()):
             bad.append('I2 %s requested, not on the approved list' % k)
+    for domain, rule in sorted(ats.get('NSExceptionDomains', {}).items()):
+        if rule.get('NSExceptionAllowsInsecureHTTPLoads') is True:
+            bad.append('I3 plain HTTP allowed for %s' % domain)
     return bad
 
 for path in sys.argv[1:]:
@@ -337,26 +357,29 @@ python3 lint_mac.py mac/LaunchAgents/*.plist mac/ColdView.app/Contents/Info.plis
 ```text
 mac/LaunchAgents/net.example.coldview.agent.plist: XML 1.0 document
 mac/LaunchAgents/net.example.polar-sync.plist:     Apple binary property list
-mac/LaunchAgents/net.example.coldview.agent.plist: launchd job net.example.coldview.agent, KeepAlive false
-  program /Applications/ColdView.app/Contents/MacOS/coldview-agent
+mac/LaunchAgents/net.example.coldview.agent.plist: launchd job net.example.coldview.agent, started by RunAtLoad
+  program /Applications/ColdView.app/Contents/MacOS/coldview-agent --poll
   XML plist, result: PASS (0 findings)
-mac/LaunchAgents/net.example.polar-sync.plist: launchd job net.example.polar-sync, KeepAlive true
-  program /Users/Shared/.polar/sync.sh
-  FAIL L1 program is in a user-writable folder: anything running as a user can replace it
-  FAIL L2 hidden folder in the program path
+mac/LaunchAgents/net.example.polar-sync.plist: launchd job net.example.polar-sync, started by KeepAlive
+  program /Users/Shared/.polar/sync.sh --upload http://vendor.example.net/drop
+  FAIL L1 names a user-writable folder: anything running as a user can replace what is in it
+  FAIL L2 names a hidden file or folder
   FAIL L3 program is not inside an app bundle in /Applications
-  binary plist, result: FAIL (3 findings)
+  FAIL L4 names an http:// address: whatever it sends or fetches can be read and changed on the way
+  binary plist, result: FAIL (4 findings)
 mac/ColdView.app/Contents/Info.plist: app net.example.coldview, version 4.2 (FAKE)
   FAIL I1 NSAllowsArbitraryLoads is true: ATS off, plain HTTP allowed
   FAIL I2 NSMicrophoneUsageDescription requested, not on the approved list
   XML plist, result: FAIL (2 findings)
 ```
 
-`file` shows the two formats; `plistlib` read both without being told which. If `file` is not installed, the block prints `file: command not found` and still runs the linter; install it with the line in Before you start. ColdView's own agent passes. The Polar sync job fails all three rules: it runs a script from a hidden folder under /Users/Shared, a folder any local user can write to, and `KeepAlive` restarts it if it stops. Whoever can edit that script runs code every time the job starts, and Gatekeeper's check is made when downloaded software first opens, not each time launchd runs a local script. The Info.plist turns App Transport Security (ATS), Apple's default requirement that an app's connections use HTTPS with current TLS, off for every connection (Apple says the key "significantly reduces the security of your app") and asks for the microphone, which a temperature dashboard does not need.
+`file` shows the two formats; `plistlib` read both without being told which. If `file` is missing, install it with the line in Before you start; the linter runs without it. ColdView's own agent passes. The Polar sync job fails all four job rules: it runs a script from a hidden folder under /Users/Shared, a folder any local user can write to, and sends to a plain HTTP address; `KeepAlive` restarts it if it stops. Whoever can edit that script runs code every time the job starts, and Gatekeeper's check is made when downloaded software first opens, not each time launchd runs a local script. The Info.plist turns App Transport Security (ATS), Apple's default requirement that an app's connections use HTTPS with current TLS, off for every connection (Apple says the key "significantly reduces the security of your app") and asks for the microphone, which a temperature dashboard does not need.
+
+The linter reads every argument, because `/bin/bash` in front of the script would otherwise hide it. It doesn't open the script, and it can't follow a path that a command builds from pieces or decodes. A person must do that.
 
 ### Stop: the sync job is a question, not a typo
 
-Three path findings are easy to correct. Don't: a hidden script that restarts itself and uploads to an outside address is also what an intruder's job looks like, and editing it destroys the evidence. Joe copies the script from the Mac with its details. He also exports all 30 days of matching lines from the site's web proxy, because the proxy deletes the oldest every day; the block shows the last two. Read the script, don't run it.
+These findings are easy to correct. Don't: a hidden script that restarts itself and uploads to an outside address is also what an intruder's job looks like, and editing it destroys the evidence. Joe copies the script from the Mac with its details. He also exports all 30 days of matching lines from the site's web proxy, because the proxy deletes the oldest every day; the block shows the last two. Read the script, don't run it.
 
 **Linux**
 
@@ -565,7 +588,7 @@ Seven findings.
 - LabelReceiver has an intent filter but never says whether it is exported. Since Android 12, an app that targets API level 31 or higher must declare `exported` on every component with an intent filter, or the build fails. ColdScan targets 35, so this manifest could not have shipped as written; ask the vendor which one they build from.
 - RECORD_AUDIO and REQUEST_INSTALL_PACKAGES are not needed: Google Play restricts the second to apps whose core function is sending or receiving app packages and letting users install them. In a scanner it is a built-in way to sideload.
 
-Three shortcuts to know before you reuse this linter: C1 skips any component whose filter has the MAIN action; C3 judges only permissions defined in the same manifest; and a manifest with no `uses-sdk` counts as level 1, while one without `targetSdkVersion` stops with a traceback.
+Three limits of this linter: C1 skips any component whose filter has the MAIN action; C3 judges only permissions defined in the same manifest; and a manifest with no `uses-sdk` counts as level 1, while one without `targetSdkVersion` stops with a traceback.
 
 In OWASP's Mobile Application Security Verification Standard, these checks fall under MASVS-PLATFORM (exported components and permissions), MASVS-NETWORK (cleartext) and MASVS-STORAGE (backups).
 
@@ -646,8 +669,8 @@ python3 lint_manifest.py coldscan-fixed.xml
 ```text
 ipad-fixed.mobileconfig: "Cold Store iPads (FAKE)", payloads: com.apple.applicationaccess, com.apple.mobiledevice.passwordpolicy
   result: PASS (0 findings)
-mac/LaunchAgents/net.example.coldview.agent.plist: launchd job net.example.coldview.agent, KeepAlive false
-  program /Applications/ColdView.app/Contents/MacOS/coldview-agent
+mac/LaunchAgents/net.example.coldview.agent.plist: launchd job net.example.coldview.agent, started by RunAtLoad
+  program /Applications/ColdView.app/Contents/MacOS/coldview-agent --poll
   XML plist, result: PASS (0 findings)
 mac/ColdView.app/Contents/Info.plist: app net.example.coldview, version 4.2 (FAKE)
   XML plist, result: PASS (0 findings)
@@ -655,7 +678,7 @@ coldscan-fixed.xml: package net.example.coldscan, targetSdk 35
   result: PASS (0 findings)
 ```
 
-Every file passes. The sync job isn't in the list because it is gone, not because it passed. ExportSamplesActivity stays exported, but only apps holding a signature-level permission, meaning apps signed with the same key, can start it. On a real Mac you would also check that the job stays gone, and the MDM report, not this file, tells you the iPads received the profile.
+Every file passes. The sync job is gone; it didn't pass. ExportSamplesActivity stays exported, but only apps holding a signature-level permission, meaning apps signed with the same key, can start it. On a real Mac you would also check that the job stays gone, and the MDM report, not this file, tells you the iPads received the profile.
 
 This block deletes keys from Info.plist, so a second run stops with a `KeyError`. To run it again, first rerun the block under "Linting the Mac files", which writes the original files back.
 
@@ -671,7 +694,7 @@ codesign -dvv /Applications/AppYouOwn.app
 csrutil status
 ```
 
-Apple's notarization guide uses `spctl --assess` to tell whether software "will run with the system policies currently in effect" and `codesign -dvv` to display the signature, including a Timestamp line for a secure timestamp. `csrutil status` only reads the SIP setting; Apple documents `csrutil disable` and `enable` from Recovery mode and warns to disable SIP only temporarily. Leave it on.
+`spctl --assess` tells whether software "will run with the system policies currently in effect", and `codesign -dvv` displays the signature. `csrutil status` only reads the SIP setting. Leave SIP on.
 
 **Android Settings** (optional, your own phone)
 
@@ -1413,13 +1436,13 @@ python3 lint_mac.py mac-try/net.example.coldview.helper.plist
 )
 ```
 ```text
-mac-try/net.example.coldview.helper.plist: launchd job net.example.coldview.helper, KeepAlive false
-  program /usr/local/bin/coldview-helper
+mac-try/net.example.coldview.helper.plist: launchd job net.example.coldview.helper, started by RunAtLoad
+  program /usr/local/bin/coldview-helper --sync
   FAIL L3 program is not inside an app bundle in /Applications
   XML plist, result: FAIL (1 finding)
 ```
 
-Expected: one block of lint output for `net.example.coldview.helper`. Note which of L1, L2 and L3 fired and which did not, and compare L1's folder list, `USER_WRITABLE` in `lint_mac.py`, with the folders Apple says installers can still write to.
+Expected: one block of lint output for `net.example.coldview.helper`. Note which of L1 to L4 fired and which did not, and compare L1's folder list, `USER_WRITABLE` in `lint_mac.py`, with the folders Apple says installers can still write to.
 
 If it differs: a traceback naming `lint_mac.py` means the block in Linting the Mac files has not run in `~/mBlab/mobile`; rerun it, then this one.
 
@@ -1474,7 +1497,7 @@ If it differs: if your reply approves the change with no owner or end date, rere
 1. The run printed `FAIL passcode: maxInactivity is 15 minutes, want 5 or less` and `result: FAIL (1 finding)`. **The linter refuses it, and Pat should not just approve it.** These iPads hold cold-chain and research records and get lost. If the 2-minute lock really blocks the work, the answer is a documented, time-limited policy exception with the risk owner's name on it, or a different setting for a dedicated, never-removed counting device, not a quiet edit.
 2. The run printed `notices: 4` instead of 2, adding `rmorales, legal (FAKE)` by `2027-05-15 09:30Z` and `affected individuals, outer limit` by `2027-07-13 09:30Z`, both marked health. **One cached file brought in a new sector.** The 60-day line is an outer limit, not a target, and legal is involved within a day. Keeping R3 off the iPads would have kept those notices out. `notify.py` lists every clock that could apply; whether the loss is a notifiable breach at all is Rosa's call (HIPAA's rule covers unsecured PHI, so how the iPad's data was protected matters).
 3. The run printed four findings: `A2 cleartext traffic allowed (usesCleartextTraffic true)`, `C3 ... protectionLevel is normal`, `C1 provider .LabelProvider is exported with no permission` and `P1 requests android.permission.REQUEST_INSTALL_PACKAGES`. **A2 comes from a default.** The manifest never sets usesCleartextTraffic, but it targets API level 27, where the default is true. C3 matters too: a permission guards the print service, but at normal level it does not limit callers to apps signed with the same key, as a signature-level permission would.
-4. Compare your output with the code. L1's list, `USER_WRITABLE`, names /Users/ and the temporary folders only, so a program in /usr/local does not trip it, although Apple's SIP page lists /usr/local as a place third-party installers can still write. **A rule list is only as good as its folders.** L3 is the rule meant to catch a program outside an app bundle in /Applications; on a real Mac you would also check who owns /usr/local/bin and whether the helper is signed.
+4. Compare your output with the code. L1's list, `USER_WRITABLE`, names /Users/, home folders and the temporary folders only, so a program in /usr/local does not trip it, although Apple's SIP page lists /usr/local as a place third-party installers can still write. **A rule list is only as good as its folders.** L3 is the rule meant to catch a program outside an app bundle in /Applications; on a real Mac you would also check who owns /usr/local/bin and whether the helper is signed.
 5. **Decline the 15 minutes as asked, offer a way forward.** A reply that works: "We can't set a 15-minute auto-lock on the Cold Store iPads: they hold the custody register and the inventory cache, and a lost, unlocked iPad that has cached a donor manifest means a legal notice within a day and possibly notices to the people affected. Two options: we pilot one dedicated counting iPad that never leaves the counting room, or we raise the lock to 5 minutes, the policy maximum. If you still need 15 minutes, send a policy exception request; the lab lead who asks would sign as risk owner, it would end on a date we agree, and Joe would confirm monthly that lint_profile.py still shows only the agreed maxInactivity finding." Any reply with a decision, the risk in terms of the records, an alternative, and an owner, end date and check for any exception is right.
 
 ## Sources and further reading
@@ -1495,6 +1518,7 @@ Sources checked November 8, 2026 (UTC) and rechecked November 20, 2026 (Module B
 - Apple Developer, [Passcode](https://developer.apple.com/documentation/devicemanagement/passcode) and [Restrictions](https://developer.apple.com/documentation/devicemanagement/restrictions), with the key definitions in Apple's [device-management repository](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.applicationaccess.yaml): payload types, user-enrollment behavior, allow-key defaults and supervision.
 - Apple, [launchctl manual page](https://keith.github.io/xcode-man-pages/launchctl.1.html) (a copy of Apple's page, read January 1, 2027): a disabled service can't be loaded until it is enabled again, also after a restart; `bootout` removes it from the running system.
 - Apple Developer, [NSAllowsArbitraryLoads](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads) and [Creating Launch Daemons and Agents](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html) (Documentation Archive, 2016): ATS off for all connections; launch agent locations, ProgramArguments and KeepAlive.
+- Apple, launchd's manual page [launchd.plist(5)](https://github.com/apple-oss-distributions/launchd/blob/main/man/launchd.plist.5) (the copy in Apple's published source, read January 1, 2027): RunAtLoad is false by default, KeepAlive, and the keys that start a job; Apple Developer, [NSExceptionDomains](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsexceptiondomains): plain HTTP exceptions for one domain.
 - Apple, [About Lockdown Mode](https://support.apple.com/en-us/105120) (September 14, 2026) and [Apple security releases](https://support.apple.com/en-us/100100), both read December 31, 2026: what Lockdown Mode limits, no new profile or enrollment while it is on, not an MDM setting; the newest fix for each iPadOS version.
 - Apple, [Unauthorized modification of iOS](https://support.apple.com/HT201954): jailbreaking bypasses security features.
 - Apple, [Security of runtime process in iOS, iPadOS, and visionOS](https://support.apple.com/guide/security/security-of-runtime-process-sec15bfe098e/web) (Apple Platform Security, read November 20, 2026): all third-party apps are sandboxed.

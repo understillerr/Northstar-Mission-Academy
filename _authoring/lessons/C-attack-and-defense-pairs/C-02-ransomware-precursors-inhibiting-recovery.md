@@ -256,6 +256,19 @@ Test 13's command printed `Number of shadow copies deleted: 1`. Sysmon recorded 
 
 And least privilege only works while the attacker doesn't have an administrator account; in [Malware types](lesson:malware-types)'s ransomware pattern the attacker spends days gaining privileges, aiming for domain admin and the backup servers, before this step. So the control here buys time and the detection buys warning, and neither replaces backups kept off the machine, which is ATT&CK's Data Backup mitigation and the subject of [Backups, RTO and RPO](lesson:backups).
 
+### After you close it: what a real alert sets off
+
+Deleting shadow copies is often one of the last steps before the files are encrypted, so a real alert can't wait for a full investigation. This lab didn't run the response. In a real case, do it in this order:
+
+1. **Isolate the machine at once, and leave it on.** Minutes count here. Isolate every other machine with the same alert too.
+2. **Save the evidence.** Copy the memory, the running processes, the Security and Sysmon logs, and the program that started the commands.
+3. **Disable the administrator account that ran the commands, then set a new password.** It comes before all other accounts, because it can do the same on the next machine. First make sure a second administrator can sign in, from a clean machine. If the commands ran as SYSTEM, ask which account gave the intruder those rights.
+4. **End that account's sessions** on every server and workstation it reached.
+5. **Close the other ways in.** Look for new accounts, tasks, services and remote access tools. Check that the backups are still there and out of that account's reach.
+6. **Search for past use.** Run RULE3 over every machine's events, and list where the account signed in during the last days. This step comes late in an attack, so the break-in is probably older than the alert.
+
+[Containment decisions](lesson:containment) teaches how to choose between acting now and acting all at once. [Eradication and recovery](lesson:eradication) teaches how to restore from a backup you can trust.
+
 ### Check your understanding
 
 4. RULE3 matched five lines for two destructive actions. Where did the extra lines come from, and would you alert on all five?
@@ -372,6 +385,7 @@ If it differs: if the administrator window can't find `Invoke-AtomicTest`, the m
 - Run as an ordinary user, the same tests failed with permission errors, and the shadow copy and recovery setting survived: least privilege is the control.
 - Sysmon logs failed attempts too; the integrity level sets the urgency: Medium or Low means no administrator rights, High means elevated, System means it ran as the machine. Page for every match that isn't Medium or Low.
 - Command-line rules miss instructions passed on a program's input, such as `diskshadow`, and least privilege fails once admin credentials are stolen, so keep backups off the machine.
+- A real alert means isolating the machine at once, because encryption may come next, then closing the administrator account that ran the commands.
 
 ### Key terms
 

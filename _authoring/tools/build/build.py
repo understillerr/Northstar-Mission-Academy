@@ -198,6 +198,13 @@ def kit_link_problems(rel, text, listed, root=None):
     return out
 
 
+# What a module's overview adds under its Mission: where the scope ends (MF-1409 and MF-2604, January 1, 2027).
+OVERVIEW_NOTES = {
+    'A': "The Mission builds mostly on Lessons A.2 and A.4, with a part of A.3 and A.5. Lesson A.6 isn't part of it. Read A.6 all the same if you use an AI tool at work: it says which data you may give one.",
+    'C': 'Each pair runs one attack, its trail, a detection and a control. Most pairs end with a short list of what comes next on a real network. The full response is taught in [Containment decisions](lesson:containment) and [Eradication and recovery](lesson:eradication), and Mission C asks you for it.',
+}
+
+
 class Build:
     def __init__(self, release=False):
         self.cur, self.lessons = L.load_map()
@@ -429,6 +436,9 @@ class Build:
         lines += ['', '## %s' % m['mission']['title'], '',
                   m['mission']['assignment'] + ' The Mission comes after the last lesson and uses only what the lessons taught.'
                   + (' Its required tasks need none of the optional lessons.' if extra else ''), '']
+        if m['number'] in OVERVIEW_NOTES:
+            # a partial release may lack the lesson: then only its title stands there
+            lines += [L.LESSON_LINK.sub(lambda mm: mm.group(0) if mm.group(2) in self.sources else mm.group(1), OVERVIEW_NOTES[m['number']]), '']
         if m['number'] in self.missions:
             lines += ['[Open %s](99_Mission.md)' % m['mission']['title'], '']
         else:

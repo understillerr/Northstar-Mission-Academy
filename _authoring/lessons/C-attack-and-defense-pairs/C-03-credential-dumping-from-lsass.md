@@ -383,6 +383,19 @@ The picture lays every attempt in this lesson against the layers it met: the fou
 
 So the pair ends where C.1's did. The control (LSA protection) closed the route it was built for, completely and silently. A sibling route to the same prize stayed open, and only a detection on the thing that route must do caught it. A real response would add a control here too, such as removing local administrator rights from the people who don't need them, because every step in this lesson that worked needed an administrator.
 
+### After you close it: the credentials are gone
+
+Deleting the dump in the lab ended the exercise. On a real machine, the intruder may have copied the file already, and they can use what's in it from somewhere else. So isolating the machine isn't the end. This lab didn't run the response. In a real case, do it in this order:
+
+1. **Isolate the machine and leave it on.**
+2. **Save the evidence:** the memory, the logs, and the dump or hive files. Guard those files like the passwords themselves.
+3. **Disable or reset every account the machine held**, not only the one that ran the command. For an LSASS dump, that's everybody signed in at the time, services included: list them from the sign-in events (4624). For the hives, it's every local account, the domain accounts that signed in there earlier and the passwords of services. Administrators come first. If other machines have the same local administrator password, change it there too.
+4. **End the sessions** of those accounts, because a stolen ticket or an open session outlives the new password.
+5. **Close the other ways in.** The intruder was an administrator on this machine, so plan to rebuild it instead of cleaning it.
+6. **Search for past use.** Since the time of the dump, did any of those accounts sign in from a machine they don't normally use?
+
+[Containment decisions](lesson:containment) and [Eradication and recovery](lesson:eradication) teach these steps.
+
 ### Check your understanding
 
 4. After attempt 4 there was no Event ID 10 from `rundll32.exe`. Why not, and which Sysmon event does show the attempt?
@@ -504,6 +517,7 @@ If it differs: if `Invoke-AtomicTest` isn't found, run the execution-policy line
 - A refused attempt leaves no Sysmon Event ID 10; its only Sysmon trail is the process creation.
 - The VM's community Sysmon configuration collected no Event ID 10 at all; one include rule for `lsass.exe` fixed it. A detection on the read bit (`0x10`) of the access mask caught the dump and two pieces of noise to tune.
 - LSA protection doesn't cover the SAM, SYSTEM and SECURITY hives: `reg save` copied them with protection on, and a process-creation rule caught it.
+- After a real dump or hive copy, treat every account the machine held as stolen: disable or reset them all, administrators first, and end their sessions.
 
 ### Key terms
 
