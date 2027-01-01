@@ -333,10 +333,32 @@ console.log(JSON.stringify({modules: mods.length, lessons: lessons.length, bad, 
         self.assertEqual(rules.get('object-src'), "'none'")
         self.assertEqual(rules.get('frame-src'), "'none'")
         self.assertEqual(rules.get('form-action'), "'none'")
-        self.assertEqual(rules.get('base-uri'), "'self'")
+        # file: as well: opened by double click, 'self' is a file address, and Firefox then refuses <base href="App/">, looks
+        # for every script one folder too high and never starts the course (SC-BR-1, seen in Firefox 155, 160 and 162).
+        self.assertEqual(rules.get('base-uri'), "'self' file:")
         self.assertEqual(rules.get('img-src'), "'self' data:")
         self.assertNotIn('<script>', page.replace(' ', ''), 'no inline script')
         self.assertIsNone(re.search(r'\son[a-z]+=', page), 'no inline event handler')
+
+    def test_10e2_base_works_from_a_file_in_every_page(self):
+        """SC-BR-1: any page of the course with a <base> and a base-uri rule must allow file:, or Firefox does not start it."""
+        pages = [n for n in os.listdir(L.COURSE) if n.endswith('.html')]
+        pages += ['App/' + n for n in os.listdir(os.path.join(L.COURSE, 'App')) if n.endswith('.html')]
+        self.assertIn('Start_Here.html', pages)
+        for name in pages:
+            page = self.read_course(name).decode('utf-8')
+            rule = re.search(r'base-uri ([^;"]*)', page)
+            if '<base ' in page and rule:
+                self.assertIn('file:', rule.group(1).split(), name + ' does not start in Firefox when it is opened as a file')
+
+    def test_10e3_closed_sections_are_printed(self):
+        """SC-BR-9: a closed section is hidden="until-found", which hides its text by content-visibility and not by display.
+        The print rule must lift both, or a printed lesson holds empty boxes."""
+        css = self.read_course('App/app.css').decode('utf-8')
+        rules = [m.group(1) for block in re.findall(r'@media print \{(.*?)\n\}', css, re.S) for m in re.finditer(r'\.fold-body\[hidden\] \{([^}]*)\}', block)]
+        self.assertEqual(len(rules), 1)
+        for need in ('display: block !important', 'content-visibility: visible !important'):
+            self.assertIn(need, rules[0])
 
     def test_10f_doc_html_is_inert(self):
         """December 11, 2026 security pass: every page in academy-data.js is shown with innerHTML, so its HTML must hold no
