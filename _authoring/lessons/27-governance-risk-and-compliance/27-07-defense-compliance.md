@@ -28,7 +28,7 @@ This lesson builds on these:
 - Policies, standards, control design, and the read-only OpenSCAP scan with the CIS profile, from [Policies and controls](lesson:policies). You need that lesson's two installs: the `openscap-scanner` package and the SCAP Security Guide 0.1.82 content under `/opt/scap-security-guide-0.1.82`. This lesson adds no install.
 - NIST's frameworks and catalogs, control baselines, authorization to operate, and the first mention of CMMC, from [Security frameworks](lesson:security-frameworks).
 - Your terminal: WSL2 Ubuntu 24.04 from Module 1, or the Ubuntu lab guest, as an ordinary user. No block here needs `sudo`. The outputs shown were captured in WSL2 Ubuntu 24.04 (oscap 1.3.9, Python 3.12.3) on November 15, 2026.
-- For one Try it part: a Windows 11 lab VM you may administer. The checks only read settings.
+- For one Try it part: a Windows 11 lab VM you may administer (the PC & lab setup page "Windows 11 lab VM" builds one). The checks only read settings.
 
 ## What you'll be able to do
 

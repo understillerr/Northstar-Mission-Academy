@@ -141,7 +141,7 @@ ExclusionProcess count: 1
 
 Reading settings tells you what Defender *should* do. A test tells you what it *does*. The safe way to test antivirus is the **EICAR test file**: a short text string published by the European Institute for Computer Antivirus Research (EICAR) and the Computer Antivirus Research Organization (CARO). It is not malware and can't harm anything, but antivirus products agree to treat it exactly like a virus.
 
-> **This step changes your machine.** It needs an Administrator PowerShell. Use your own PC or a Windows VM, never a work or school computer without permission. Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM is the safer alternative. Expect a Windows Security "Threats found" notification: that's the test working. Create a restore point first.
+> **This step changes your machine.** It needs an Administrator PowerShell. Use your own PC or a Windows VM, never a work or school computer without permission. Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM is the safer alternative; the PC & lab setup page "Windows 11 lab VM" builds it. Expect a Windows Security "Threats found" notification: that's the test working. Create a restore point first.
 
 **Windows PowerShell**
 

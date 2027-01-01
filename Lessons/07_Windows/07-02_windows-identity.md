@@ -176,7 +176,7 @@ It lists the disabled built-in Administrator and the everyday account. That seco
 
 Northstar's IT lead wants to see what happens when a contractor account is created and given remote sign-in rights. You'll do it with a throwaway test account, `nslab-user`.
 
-**This step changes your computer.** It needs PowerShell opened as Administrator. Do it on your own PC or a Windows VM (Microsoft's free 90-day Windows 11 Enterprise evaluation is the safer choice), never on a work or school computer without permission. Create a restore point first, and remove the account when you're done (cleanup is below).
+**This step changes your computer.** It needs PowerShell opened as Administrator. Do it on your own PC or a Windows VM (Microsoft's free 90-day Windows 11 Enterprise evaluation is the safer choice; the PC & lab setup page "Windows 11 lab VM" builds it), never on a work or school computer without permission. Create a restore point first, and remove the account when you're done (cleanup is below).
 
 **Windows PowerShell**
 

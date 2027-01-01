@@ -234,7 +234,7 @@ How to read the script: `make()` calls `edge(a, t, b, must)` once per edge, and 
 
 - VirtualBox, and about 8 GB of free memory while the server (4 GB) and Win11-Eval (4 GB) run together, plus about 25 GB of free disk space for the server. The test machine had 32 GB.
 - The Windows Server 2025 evaluation ISO from Microsoft's Evaluation Center (free, 180 days, about 8 GB). The test run used `26100.32230`, downloaded November 15, 2026.
-- Win11-Eval from [Windows logging and Sysmon](lesson:windows-logging), with a snapshot you can return to. You'll add a second network adapter to it.
+- Win11-Eval, the Windows 11 lab VM from [Windows logging and Sysmon](lesson:windows-logging), with a snapshot you can return to. If you don't have one yet, the PC & lab setup page "Windows 11 lab VM" builds it, with the second network adapter step 12 needs.
 - WSL2 Ubuntu 24.04 for task 14, with internet for one package install.
 - [Kerberos and NTLM](lesson:kerberos) (tickets, clocks and DNS), [Service accounts and administrative tiers](lesson:service-accounts), [Attacking and defending Active Directory](lesson:ad-attacks) (the events) and [File sharing and directory protocols](lesson:smb-and-ldap) (LDAP binds).
 
@@ -445,7 +445,7 @@ Record each command and its output in your notes as you go, with the time and yo
 
     Then shut the server down and take a second snapshot, named `domain-ready`. It holds the finished domain before any workstation joins it, and the optional Windows ticket of Capstone 7, the Northstar range, starts from it. If you want to try that ticket one day, first install VirtualBox's Guest Additions in the server: **Devices > Insert Guest Additions CD Image**, run the installer from the CD drive and restart. Start the server again before the next step.
 
-12. **Join Win11-Eval.** Snapshot Win11-Eval first. With it powered off, add a second adapter on the host-only network (keep NAT as adapter 1). Start it, and in an elevated PowerShell point the new adapter's DNS at the domain controller, check that the domain's locator record answers, and join. `Add-Computer` asks for the `NSLAB\Administrator` password:
+12. **Join Win11-Eval.** If you built Win11-Eval with the setup page, shut it down and restore `win11-clean`: that is your snapshot (in `win11-isolated` the NAT cable is out too). Adapter 2, host-only, is already there with its cable unplugged; plug it in, in PowerShell on your PC: `& "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe" modifyvm Win11-Eval --cableconnected2 on`. With another Win11-Eval, take a snapshot first and, while it is powered off, add a second adapter on the host-only network (keep NAT as adapter 1). Start it, and in an elevated PowerShell point the new adapter's DNS at the domain controller, check that the domain's locator record answers, and join. `Add-Computer` asks for the `NSLAB\Administrator` password:
 
     **Windows PowerShell**
 

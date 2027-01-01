@@ -52,7 +52,7 @@ vc.on('error', e => errs.push('console.error: ' + e));
   f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true })); await new Promise(r => setTimeout(r, 30));
   R.push(['header search', w.location.hash === '#search/least%20privilege' && /page/.test(txt())]);
   await go('#lab');
-  R.push(['lab view with PC report', /Windows launcher report/.test(txt()) && d.querySelectorAll('.lab-tool').length === 67]);  // 67 cards: Phase D (December 18, 2026) added seaweedfs; Phase C3 (December 18, 2026) added hayabusa and chainsaw; Phase C2 added kusto and splunk (62 to 64)
+  R.push(['lab view with PC report', /Windows launcher report/.test(txt()) && d.querySelectorAll('.lab-tool').length === 68]);  // 68 cards: January 1, 2027 added windows11; Phase D (December 18, 2026) added seaweedfs; Phase C3 (December 18, 2026) added hayabusa and chainsaw; Phase C2 added kusto and splunk (62 to 64)
   await go('#mission/1'); R.push(['mission view', /hand-in|Hand-in/i.test(txt())]);
   { const hb = d.querySelector('textarea[data-handin="1|0"]'), was = d.querySelector('.handin-state').textContent; hb.value = 'x'; hb.dispatchEvent(new w.Event('input', { bubbles: true }));
     const now = [...d.querySelectorAll('.handin-state, .attempts > h2')].map(x => x.textContent); hb.value = ''; hb.dispatchEvent(new w.Event('input', { bubbles: true }));

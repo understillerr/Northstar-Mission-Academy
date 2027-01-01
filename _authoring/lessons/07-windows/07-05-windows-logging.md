@@ -138,7 +138,7 @@ Detailed Tracking
 
 So in its original state, this Windows 11 Pro machine recorded logons and account changes but no record at all of which programs ran. Don't assume yours matches: an employer, a security tool or an earlier lab can change these settings. The course's Windows 11 Pro 26H2 test VM, after earlier labs had run on it, held 91 process-creation events from the previous seven days when it was checked on November 9, 2026. Only `auditpol` on the machine itself tells you.
 
-**Before you change anything.** Changing audit policy needs an administrator PowerShell. Use your own PC or a Windows VM, never a work or school machine without permission. If you'd rather not touch your own PC, Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM works for everything here. Create a restore point first.
+**Before you change anything.** Changing audit policy needs an administrator PowerShell. Use your own PC or a Windows VM, never a work or school machine without permission. If you'd rather not touch your own PC, Microsoft's free 90-day Windows 11 Enterprise evaluation in a VM works for everything here; the PC & lab setup page "Windows 11 lab VM" builds it. Create a restore point first.
 
 **Windows PowerShell**
 

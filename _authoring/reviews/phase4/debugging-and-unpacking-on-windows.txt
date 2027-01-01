@@ -34,4 +34,6 @@ EDITORIAL REVIEW WAVE 3 SIGN-OFF 2026-12-22: Owner's yes for Modules 0 to 28, A,
 VERIFY LATER: none
 M26-HASH 2026-12-17: this lesson changed after its sign-off (FIXES above); Owner's yes for Module 26 (2026-12-17); status reviewed until a release ships it.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
-OWNER: yes 2026-12-22
+AUDIT REPAIR 2027-01-01 (checkpoint 6): start, copy and clean-up steps follow Lesson 26.8's new VM; the page says that x64dbg's elevated window is labadmin there. x64dbg 2026.05.27 started in the new VM; the debugging itself was not repeated, outputs unchanged.
+Owner's yes for this checkpoint 6 repair on a card, 2027-01-01. Not in a release yet.
+OWNER: yes 2027-01-01

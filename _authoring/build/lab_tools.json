@@ -43,9 +43,9 @@
    "name": "Windows 11 PC or Windows 11 evaluation VM",
    "first": "powershell",
    "match": "Windows 11 evaluation VM",
-   "tool": "",
+   "tool": "windows11",
    "url": "https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise",
-   "what": "Module 7 runs on Windows. Use your own PC or a Windows 11 evaluation VM in VirtualBox; Mission 11 reuses that VM."
+   "what": "Module 7 runs on Windows. Use your own PC or a Windows 11 evaluation VM in VirtualBox; the setup page builds the VM and proves its isolation. Mission 11 and Lessons 14.3, 14.9, 14.10, 15.5, 17.5, 22.16, 26.8, 26.9 and 27.7 reuse that VM."
   },
   {
    "id": "sysmon",
@@ -1943,6 +1943,20 @@
    "use": "Lesson 13.5 Try it Part 8 makes a container in Proxmox VE, snapshots and backs it up, rolls back an overwrite, copies the backup to the PC, destroys the container and deletes the protected backup as root on the host, then restores from the PC's copy and checks the data's hash.",
    "hands": "Try it Part 8",
    "handsMatch": "Proxmox VE"
+  },
+  {
+   "id": "windows11",
+   "name": "Windows 11 lab VM",
+   "where": "guest",
+   "url": "https://www.microsoft.com/en-us/evalcenter/evaluate-windows-11-enterprise",
+   "setup": "https://learn.microsoft.com/en-us/windows/whats-new/windows-11-requirements",
+   "limits": "Free 90-day evaluation from Microsoft; not a permanent free Windows license.",
+   "doc": "Reference_Library/Lab_Setup/70_windows11.html",
+   "first": "dynamic-analysis-on-windows",
+   "match": "Win11-Eval",
+   "use": "Lesson 26.8 puts its tools in this VM and runs the course's training stand-in in it with both network cables unplugged; Lesson 15.5's attack tests need an isolated VM too. Module 7 can use it instead of your own PC.",
+   "hands": "Worked example: get the VM ready for samples",
+   "handsMatch": "Win11-Eval"
   },
   {
    "id": "windowsserver",
