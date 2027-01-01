@@ -82,6 +82,7 @@ Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds th
 | Time | Event | Lesson |
 |---|---|---|
 | Nov 3, 08:40:12 | Phishing mail to Maya | 17.1 |
+| 08:41:05 to 08:41:07 | "Renew your MFA today" from the same domain reaches five mailboxes. Practice retelling: 14.5 has its own samples and a team that reads the reports the same morning. Modules 16 and 17 don't use them: in the case nobody looked before Nov 4, 12:10 | 14.5 |
 | 08:43:51, 08:44:19 | ws21 opens the lookalike page and sends a password | 16.2, 17.4 |
 | 09:12:05 | Sign-in as `mpatel` from 203.0.113.77 | 16.2 |
 | 09:19:02 | Export of arctic-seq, 48,211 rows | 16.2 |
@@ -121,8 +122,7 @@ Proposed corrections, from the course audit. Each waits for its own lesson edit.
 
 | Fact | Use this | Lessons that still differ |
 |---|---|---|
-| Phishing mail to Maya at 08:40:12, visits at 08:43:51 and 08:44:19 | November 3 | 14.5 dates the mail November 5, 08:41:02, and the visits November 5 |
-| Portal reachable through the VPN only | After the reopening on Nov 6 the portal is on the internet: 203.0.113.77 reaches it on Nov 7, 08:15:03 (16.5) | 18.4 and 19.1 count control C1, portal only through the VPN, as tested on Nov 6. In 18.4 the fix for Log4Shell goes on the rebuilt server on Nov 7 |
+| Portal reachable through the VPN only | After the reopening on Nov 6 the portal is on the internet: 203.0.113.77 reaches it on Nov 7, 08:15:03 (16.5) | 19.1 counts control C1 as "portal only through the VPN". In 18.4 C1 is the portal's security-key sign-in, tested on Nov 6: the web server passes a request to the Java application only after it |
 
 The names `update.northstar-cdn.example` and `login-northstar.example` pointed at 203.0.113.77 from November 1 and 2 (19.2); both are blocked. 14.1 sizes the proxy log for 180 days of searchable storage, which is a plan: on November 9 the proxy still keeps seven days (17.1).
 
