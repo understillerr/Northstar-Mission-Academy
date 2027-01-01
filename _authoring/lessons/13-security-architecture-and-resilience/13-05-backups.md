@@ -17,11 +17,11 @@ verified: 2026-12-13
 
 ## Why this matters
 
-On June 27, 2017, the NotPetya malware spread through the global network of A.P. Moller-Maersk, the Danish shipping group, and destroyed its computers. Two accounts describe the worst moment of the recovery: Andy Greenberg's article in *Wired* (August 2018), which is journalism built from interviews, and the version Maersk's chief technology and information officer, Adam Banks, gave at a Gartner conference in London in 2019. Treat both as reconstructions, and notice below where they disagree. Maersk ran about 150 domain controllers, configured to copy their data to one another so that each could stand in for the others. That design assumed some would survive. It hadn't planned for every one being wiped at once, and without Active Directory nothing else could be rebuilt.
+On June 27, 2017, the NotPetya malware spread through the global network of A.P. Moller-Maersk, the Danish shipping group, and destroyed its computers. Two accounts describe the recovery: Andy Greenberg's article in *Wired* (August 2018), and a 2019 talk by Maersk's chief technology and information officer, Adam Banks. Treat both as reconstructions. Maersk ran about 150 domain controllers, configured to copy their data to one another so that each could stand in for the others. That design assumed some would survive. It hadn't planned for every one being wiped at once, and without Active Directory nothing else could be rebuilt.
 
-One survived, because a local power cut had taken it offline before the malware arrived. Wired places that domain controller in Ghana; Banks placed it in Lagos, Nigeria. Either way, a local IT support worker physically carried its hard drive to the recovery team, and that one untouched copy of Active Directory became the starting point for rebuilding the whole network.
+One survived, because a local power cut had taken it offline before the malware arrived. (*Wired* places it in Ghana, Banks in Nigeria.) A local IT worker carried its hard drive to the recovery team, and that one untouched copy became the starting point for rebuilding the whole network.
 
-Maersk recovered because of luck, not design. Its replicas were all online and connected to the same network, so from the attacker's point of view they were all in one failure domain. This lesson is about replacing that luck with design: backups an attacker can't reach, recovery targets with numbers, the difference between a snapshot and a backup, and an order of restoration that starts from the systems everything else depends on.
+Maersk recovered because of luck, not design. Its replicas were all online and connected to the same network, so from the attacker's point of view they were all in one failure domain. This lesson replaces that luck with design: backups an attacker can't reach, recovery targets with numbers, and an order of restoration.
 
 ## Before you start
 
@@ -452,7 +452,7 @@ The restored tree is identical to the live one: `samples.csv` has its new line, 
 
 ### The problem
 
-Restoring one server is a technical task. Restoring an organization is a sequencing problem. The portal app can't start without its database; the database's files are encrypted with keys from the KMS; signing in needs the identity provider, which needs the domain controllers, which need DNS. Restore in the wrong order and each step waits on something that isn't back yet. Maersk's team realized early that without domain controllers they couldn't recover anything else.
+Restoring one server is a technical task. Restoring an organization is a sequencing problem. The portal app can't start without its database; the database's files are encrypted with keys from the KMS; signing in needs the identity provider, which needs the domain controllers, which need DNS.
 
 ### Restore order
 
@@ -490,7 +490,7 @@ A failed disk or a flood is over when it's over. An intruder may still be inside
 3. **Restore data onto fresh systems.** Build the servers new from trusted media and bring back data, not whole machines. Take the newest copy from before the first known activity of the intruder.
 4. **Check before you reconnect.** Look in the restored copy for what the investigation found: unknown accounts, scheduled tasks, services and program files. Only then does the system rejoin the network.
 
-*Eradication and recovery*, linked above, does all four for Northstar's portal, including the search for a clean copy.
+*Eradication and recovery*, linked above, does all four for Northstar's portal.
 
 ### Worked example: Northstar's restore order
 
@@ -535,7 +535,7 @@ portal-app
 portal-proxy
 ```
 
-`tsort` printed an order in which every system comes after everything it needs: power, then network and storage, then DNS, then the KMS and the domain controller, then the database and identity sync, then the portal app, and the public proxy last. Notice that the proxy, the one thing users see, comes last, and that the KMS comes before the portal database, because the database's encrypted files are useless without it. Several valid orders often exist (DNS and the KMS could swap, since neither needs the other); `tsort` prints one of them, and a team can restore systems that don't depend on each other at the same time.
+`tsort` printed an order in which every system comes after everything it needs: power, then network and storage, then DNS, then the KMS and the domain controller, then the database and identity sync, then the portal app, and the public proxy last. The KMS comes before the portal database, because the database's encrypted files are useless without it. Several valid orders often exist (DNS and the KMS could swap, since neither needs the other); `tsort` prints one of them, and a team can restore systems that don't depend on each other at the same time.
 
 Now add the dependency that real AD-integrated DNS has: the DNS service runs on the domain controller, so `dns` needs `ad-dc` too.
 
@@ -559,7 +559,14 @@ tsort: dns
 exit 1
 ```
 
-`tsort` finds the loop, names the two systems in it and exits with status 1. (The `2>&1 >/dev/null` order shows only its error messages and hides the order it prints anyway. `${PIPESTATUS[1]}` is Bash's record of the exit status of the second command in the pipeline, here `tsort`.) No order satisfies "DNS before the domain controller" and "the domain controller before DNS," so the restore plan needs a bootstrap step that's decided in advance: restore the first domain controller from its own backup with its DNS role together, pointing at itself for name resolution, then bring up everything else. Microsoft's Active Directory forest recovery guide describes exactly this: restore one writable domain controller from backup in each domain, starting with the forest root domain, and configure the forest root's restored domain controller with its own IP address as its preferred DNS server. (Restored domain controllers in child domains point at that first DNS server instead.) Writing it down in calm conditions is the difference between a plan and an argument at 3 a.m.
+`tsort` finds the loop, names the two systems in it and exits with status 1. (The `2>&1 >/dev/null` order shows only its error messages and hides the order it prints anyway. `${PIPESTATUS[1]}` is Bash's record of the exit status of the second command in the pipeline, here `tsort`.) No order satisfies "DNS before the domain controller" and "the domain controller before DNS," so the restore plan needs a bootstrap step that's decided in advance: restore the first domain controller from its own backup with its DNS role together, pointing at itself for name resolution, then bring up everything else. Microsoft's Active Directory forest recovery guide describes exactly this: restore one writable domain controller from backup in each domain, starting with the forest root domain, and configure the forest root's restored domain controller with its own IP address as its preferred DNS server.
+
+**If the intruder may have reached a domain controller, restoring the directory brings stolen passwords back.** The backup holds the password hash of every account, and the intruder may have a copy. Follow the four rules above, but before rule 4 reconnects the controller:
+
+1. Disable again the accounts rule 2 disabled. Give every administrator account, and any account that may replicate the directory, a new password. Reset the controller's own computer account twice.
+2. Reset `krbtgt`, the account whose key seals every ticket-granting ticket, twice. After one reset the old key still works. After a suspected theft the incident lead decides how long to wait in between ([Attacking and defending Active Directory](lesson:ad-attacks)).
+
+Then replace the rest: service accounts, trusts, other computer accounts and users. The `krbtgt` resets don't change those.
 
 ### Check your understanding
 
@@ -916,7 +923,7 @@ If it differs: If `pveam download` fails with a name error, the template has bee
 - RPO is how much data, in time, the business can lose; RTO is how long recovery may take. Both are business targets; achieved values depend on which copies survive, whether they're from before the intruder, and how fast real restores are.
 - A restore test proves a backup can be restored, completely and correctly, and measures how long it takes; only full-size tests give RTO evidence.
 - Full backups copy everything; incrementals copy changes since the last backup and must be restored in order on top of the full; snapshots are fast rollback, not backups, and RAID and replication copy every change, the bad ones included.
-- A restore order puts foundations first (power, network, storage, DNS, directory, keys); `tsort` finds an order or reports a loop that needs a bootstrap plan.
+- A restore order puts foundations first (power, network, storage, DNS, directory, keys); `tsort` finds an order or reports a loop that needs a bootstrap plan. After a domain break-in, a restored directory also needs new passwords: administrators first, `krbtgt` twice, then the rest.
 - Disaster recovery restores IT; business continuity keeps essential work going meanwhile.
 - Cold, warm and hot sites trade cost against recovery time, so the RTO picks the site, and it needs the primary's controls; tabletop, failover, parallel and full-interruption tests prove the plan.
 
@@ -981,7 +988,8 @@ Sources and facts checked as of November 5, 2026; the NotPetya entries were chec
 - A.P. Moller-Maersk, [Cyber attack update](https://investor.maersk.com/da/node/19831) (company announcement, June 28, 2017): Maersk was hit by the global cyber attack named Petya on 27 June 2017.
 - NIST, [SP 800-34 Rev. 1, Contingency Planning Guide for Federal Information Systems](https://csrc.nist.gov/pubs/sp/800/34/r1/upd1/final) (May 2010, updated November 11, 2010), and the NIST glossary entries for [recovery point objective](https://csrc.nist.gov/glossary/term/recovery_point_objective) ("The point in time to which data must be recovered after an outage") [recovery time objective](https://csrc.nist.gov/glossary/term/recovery_time_objective) ("The overall length of time an information system's components can be in the recovery phase before negatively impacting the organization's mission or mission/business processes") and [maximum tolerable downtime](https://csrc.nist.gov/glossary/term/maximum_tolerable_downtime). Added November 28, 2026: sections 3.4.3 and 5.1.5 on cold, warm, hot, mirrored and mobile sites (equipment, readiness, cost and recovery times), section 3.4.1 naming RAID among recovery technologies, and section 3.5 on tabletop, functional and full-scale functional exercises (failover to the alternate location for high-impact systems).
 - CISA and partners, [#StopRansomware Guide](https://www.ic3.gov/CSA/2023/231019.pdf) (version 3.0, October 2023; IC3 copy): "Maintain offline, encrypted backups." CISA's own [#StopRansomware Guide page](https://www.cisa.gov/stopransomware/ransomware-guide) adds: "regularly test the availability and integrity of backups in a disaster recovery scenario."
-- Microsoft Learn, [Active Directory Forest Recovery - Perform the initial recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery): "For each domain that you recover, restore one writeable DC from backup," beginning in the forest root domain, and "In the forest root domain, configure the restored DC with its own IP address as its preferred DNS server."
+- Microsoft Learn, [Active Directory Forest Recovery - Perform the initial recovery](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-perform-initial-recovery): "For each domain that you recover, restore one writeable DC from backup," beginning in the forest root domain, and "In the forest root domain, configure the restored DC with its own IP address as its preferred DNS server." It resets the restored controller's computer account twice and krbtgt twice; after an attack, administrative passwords too, before more controllers are installed, and possibly trusts (read January 1, 2027 in Microsoft's public documentation repository).
+- Microsoft Learn, [AD Forest Recovery - Reset the krbtgt password](https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/manage/forest-recovery-guide/ad-forest-recovery-reset-the-krbtgt-password) (read January 1, 2027, same place): twice, 10 hours apart by default, and a password history of two.
 - IETF, [RFC 9580: OpenPGP](https://www.rfc-editor.org/rfc/rfc9580) (July 2024): the "Symmetrically Encrypted and Integrity Protected Data" packet that gives `gpg` output its integrity check.
 - GNU, [GNU tar manual: Using tar to Perform Incremental Dumps](https://www.gnu.org/software/tar/manual/html_node/Incremental-Dumps.html): `--listed-incremental`, snapshot files and restoring with `/dev/null`. The behavior shown in the lesson comes from real runs of GNU tar 1.35, the version in Ubuntu 24.04.
 - GNU coreutils, [tsort invocation](https://www.gnu.org/software/coreutils/manual/html_node/tsort-invocation.html): a total ordering from pairs, with the first cycle written to standard error.
