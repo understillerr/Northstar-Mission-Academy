@@ -99,6 +99,9 @@ spec:
       containers:
       - name: export
         image: registry.lab.test/portal/portal-export:1.4.0
+        envFrom: [{configMapRef: {name: portal-export-settings}}]
+        volumeMounts: [{name: db, mountPath: /run/portal-db, readOnly: true}]
+      volumes: [{name: db, secret: {secretName: portal-db}}]
 ---
 apiVersion: v1
 kind: Service
@@ -366,7 +369,7 @@ jdoe                                         get    secrets     portal   portal-
 ClusterRole debug-read-all: wildcard, reads all secrets; used by ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all
 ```
 
-The first line is what Joe intended: portal-export may get one secret, `portal-db`, through its own Role. The next two are what he did not intend. Through the `jdoe-debug` ClusterRoleBinding, the same service account can list every secret in `portal` and read `research-db` in Dana's (`dana`) namespace. On a real API server, list on Secrets returns every Secret in full, values included, so it is as good as get on all of them. The binding's subject is the group `system:serviceaccounts:portal`, which means every service account in the namespace, and its ClusterRole is "read everything." Joe himself can delete deployments but cannot read the secret, which is correct. `risky` points straight at the problem.
+The first line is what Joe intended: portal-export may get one secret, `portal-db`, through its own Role. That rule is narrow, but is it needed? Look at `portal.yaml` again: the Deployment mounts `portal-db` as a read-only file and gets its settings as environment variables. The kubelet, the agent on the node, puts both in place, so the program never has to ask the API for them. A right nobody uses helps only an intruder. The next two lines are what Joe did not intend. Through the `jdoe-debug` ClusterRoleBinding, the same service account can list every secret in `portal` and read `research-db` in Dana's (`dana`) namespace. On a real API server, list on Secrets returns every Secret in full, values included, so it is as good as get on all of them. The binding's subject is the group `system:serviceaccounts:portal`, which means every service account in the namespace, and its ClusterRole is "read everything." Joe himself can delete deployments but cannot read the secret through the API, which is correct. (He can still mount it into a Pod, a way round that the next lesson comes back to.) `risky` points straight at the problem.
 
 ### Worked example: 401, 403 and 200
 
@@ -496,7 +499,7 @@ The picture sets the manifest's objects next to the path each request took in th
 
 ### The problem
 
-portal-export never calls the Kubernetes API. Nobody thought about its service account at all. That is exactly why its token matters.
+portal-export never calls the Kubernetes API: it reads its password from a mounted file. Nobody thought about its service account at all. That is exactly why its token matters.
 
 ### Kubernetes namespaces
 
@@ -567,14 +570,16 @@ curl -s --noproxy '*' -w '  [HTTP %{http_code}]\n' -H "Authorization: Bearer $T"
 kill $APID; wait $APID 2>/dev/null || true
 # Print a heading
 echo "--- after the fix"
-# Make rbac-fixed.yaml without the ClusterRoleBinding (delete from its kind line to the next ---)
-sed '/^kind: ClusterRoleBinding/,/^---/d' rbac.yaml > rbac-fixed.yaml
+# Make rbac-fixed.yaml without the ClusterRoleBinding (delete from its kind line to the next ---) and without the unneeded Role export-runner and its binding (delete from line 1 to the binding's roleRef line)
+sed -e '/^kind: ClusterRoleBinding/,/^---/d' -e '1,/^roleRef: {kind: Role, name: export-runner}/d' rbac.yaml > rbac-fixed.yaml
 # Make portal-fixed.yaml with automountServiceAccountToken: false added under serviceAccountName
 sed 's/      serviceAccountName: portal-export/      serviceAccountName: portal-export\n      automountServiceAccountToken: false/' portal.yaml > portal-fixed.yaml
 # Make the fake pod filesystem for the fixed manifests
 python3 podfs.py portal-fixed.yaml pod-fs-fixed
 # Can the service account still get research-db?
 python3 rbac.py rbac-fixed.yaml can-i system:serviceaccount:portal:portal-export get secrets research research-db
+# And its own portal-db, which it reads from a mounted file?
+python3 rbac.py rbac-fixed.yaml can-i system:serviceaccount:portal:portal-export get secrets portal portal-db
 )
 ```
 ```text
@@ -587,13 +592,16 @@ pod of portal/portal-export, service account portal-export: token mounted
 --- after the fix
 pod of portal/portal-export, service account portal-export: token not mounted
 system:serviceaccount:portal:portal-export   get    secrets     research research-db no
+system:serviceaccount:portal:portal-export   get    secrets     portal   portal-db   no
 ```
 
 The token was mounted, because nobody set otherwise. With it, the attacker listed the secrets in Dana's research namespace and read `research-db`'s password (base64 of a FAKE value; [Kubernetes policy and operations](24-04_kubernetes-security.md) (Lesson 24.4) covers why base64 is not protection). The fake server's list answer shows only names to keep the output short; a real API server's list returns each Secret with its data, so the first call alone would have leaked the password. An application that never uses the API handed out a cluster credential.
 
-This block keeps `set -eu`, so it sets an EXIT trap that stops the server even if a step fails, as in [Bash scripting](../08_Scripting_automation_and_version_control/08-02_bash-scripting.md) (Lesson 8.2). For the fix, the first `sed` deletes every line from `kind: ClusterRoleBinding` through the next `---`, and the second adds an `automountServiceAccountToken: false` line under `serviceAccountName` (`\n` in the replacement means a new line).
+This block keeps `set -eu`, so it sets an EXIT trap that stops the server even if a step fails, as in [Bash scripting](../08_Scripting_automation_and_version_control/08-02_bash-scripting.md) (Lesson 8.2). For the fix, the first `sed` deletes every line from `kind: ClusterRoleBinding` through the next `---`, and also the first two objects of the file, the Role `export-runner` and its binding. The second adds an `automountServiceAccountToken: false` line under `serviceAccountName` (`\n` in the replacement means a new line).
 
-After the fix, the ClusterRoleBinding is gone and the Pod spec says `automountServiceAccountToken: false`: no token is mounted, and even the service account itself can no longer read `research-db`. Either fix alone would have stopped this attack; a review asks for both, because the next binding someone adds should not find a token waiting.
+After the fix, the ClusterRoleBinding is gone and the Pod spec says `automountServiceAccountToken: false`: no token is mounted, and even the service account itself can no longer read `research-db`. Its own Role is gone too, so the API has nothing left to give it. The export still works, because the password arrives as a mounted file. Done before the attack, either one would have stopped it; a review asks for both, because the next binding someone adds should not find a token waiting.
+
+The fix closes the path through the API. Three things are still open. The bug that let the attacker run code in the export needs its own fix. The old Pods, both replicas, must be deleted, because each one's token works while that Pod exists. And the passwords aren't secret again: the attacker has `research-db`'s and can use it without Kubernetes, and `portal-db`'s lay in the Pod as a file. Replace both, and any other Secret the token read, and search the databases' own logs for their use. [Kubernetes policy and operations](24-04_kubernetes-security.md) (Lesson 24.4) works through that response.
 
 ### Check your understanding
 
@@ -1156,9 +1164,9 @@ If it differs:
     - **Rule:** least privilege; no workload identity may read Secrets outside its own namespace, and no binding should go to a whole service-account group.
     - **Evidence:** the worked example printed `get secrets research research-db yes via ClusterRoleBinding jdoe-debug -> ClusterRole debug-read-all` for portal-export, and `risky` printed `ClusterRole debug-read-all: wildcard, reads all secrets`; your Part 4 run shows which bindings let anyone list `research` secrets before and after the fix.
     - **Risk:** anyone with code execution in any `portal` Pod can read every Secret in every namespace, including `research-db`, and on a real cluster one list call returns all their values.
-    - **Fix:** delete `jdoe-debug`; if debugging access is needed, bind a narrow Role to the named user in one namespace with an owner and an expiry; set `automountServiceAccountToken: false` on portal-export.
+    - **Fix:** delete `jdoe-debug`; if debugging access is needed, bind a narrow Role to the named user in one namespace with an owner and an expiry; set `automountServiceAccountToken: false` on portal-export; remove its unused Role `export-runner`. Delete the old Pods, and replace the passwords of `research-db` and `portal-db` if anyone may have run code in one.
     - **What the verdict proves:** `rbac.py` reads only the objects in this file and a stated subset of the rules. It ignores default and aggregated ClusterRoles, other authorizers and any binding not in the file, so its `no` does not prove `no` on a real cluster; there, someone with access would check every binding on the live cluster.
-5. The run printed `yes` for portal-export and for portal's `default` service account listing `research`'s secrets, a 365-day token bound to `export-shell`, `HTTP 403`, `HTTP 401` and `HTTP 200` for the three calls, and after the fixes `no`, `HTTP 403`, no token folder in the new Pod and `HTTP 401` for the stolen token. **The real cluster confirmed the finding: `jdoe-debug` lets any portal service account read every secret in `research`, and a token taken from a Pod reads them over the API.** It also showed what `rbac.py` could not: a service account nobody granted anything (`default`) gets the same access through the group, the stolen token was valid for a year, not an hour, and deleting the Pod is what finally killed it. Either fix alone stops this read; the review still asks for both, plus deleting any Pod whose token may have been taken.
+5. The run printed `yes` for portal-export and for portal's `default` service account listing `research`'s secrets, a 365-day token bound to `export-shell`, `HTTP 403`, `HTTP 401` and `HTTP 200` for the three calls, and after the fixes `no`, `HTTP 403`, no token folder in the new Pod and `HTTP 401` for the stolen token. **The real cluster confirmed the finding: `jdoe-debug` lets any portal service account read every secret in `research`, and a token taken from a Pod reads them over the API.** It also showed what `rbac.py` could not: a service account nobody granted anything (`default`) gets the same access through the group, the stolen token was valid for a year, not an hour, and deleting the Pod is what finally killed it. Deleting the binding stopped this read at once. Turning off the mount protects only new Pods, so the stolen token kept working until its Pod was deleted. The review asks for all three.
 
 ## Sources and further reading
 
@@ -1169,6 +1177,7 @@ Sources checked as of November 19, 2026 (Module 24 review; first checked Novembe
 - Kubernetes documentation, [Authenticating](https://kubernetes.io/docs/reference/access-authn-authz/authentication/): anonymous requests become `system:anonymous` in the group `system:unauthenticated`, an invalid bearer token gets 401, anonymous access is on by default, `--anonymous-auth=false` turns it off, and (stable since 1.34, first available in 1.31) an `AuthenticationConfiguration` can limit anonymous access to `/livez`, `/readyz` and `/healthz`; Users are not API objects.
 - Kubernetes documentation, [Using RBAC Authorization](https://kubernetes.io/docs/reference/access-authn-authz/rbac/) (last modified August 26, 2026): Roles, ClusterRoles and bindings, rule fields, purely additive permissions, service account subjects, the `escalate` and `bind` verbs, the wildcard warning, `resourceNames` with list and watch, `""` as the core API group, and the default `system:public-info-viewer` role bound to `system:authenticated` and `system:unauthenticated`.
 - Kubernetes documentation, [Role Based Access Control Good Practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/): list and watch on Secrets reveal their contents, and the risks of the `impersonate`, `escalate` and `bind` verbs and of wildcards.
+- Kubernetes documentation, [Secrets](https://kubernetes.io/docs/concepts/configuration/secret/) (read January 1, 2027): a Pod can use a Secret as files in a mounted volume, and the kubelet keeps the copy for the Pod on the node.
 - Kubernetes documentation, [Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/): the Deployment, ReplicaSet and Pod chain and the selector rule.
 - Kubernetes documentation, [Namespaces](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/): unique names per namespace, the initial namespaces and objects that are not namespaced.
 - Kubernetes documentation, [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/): Pods are non-isolated, accepting and sending all traffic, until a policy selects them.

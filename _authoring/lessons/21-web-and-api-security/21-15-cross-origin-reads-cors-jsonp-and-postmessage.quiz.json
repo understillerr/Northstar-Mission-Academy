@@ -140,6 +140,18 @@
           "Node.textContent"
         ],
         "explanation": "It is never parsed as HTML."
+      },
+      {
+        "type": "choice",
+        "prompt": "The holes are closed, and the log shows no read of Dana's key by another origin. What about the key?",
+        "options": [
+          "Keep it: no read was logged",
+          "Replace it, and check that the old one is refused",
+          "Keep it, and shorten the session cookie's life",
+          "Replace it only if she reports a problem"
+        ],
+        "answer": 1,
+        "explanation": "The postMessage read names no other origin, and older log entries may be gone, so the log can't prove the key wasn't read."
       }
     ]
   },
@@ -167,8 +179,8 @@
     "Part 2: An alert on the CORS decisions": [
       {
         "type": "self",
-        "prompt": "Which two answers did the check list, and what does each tell you to change?",
-        "expected": "The wiki reading record 7 and the null origin reading the inventory. Both call for an exact allowlist; the second also says the inventory needs its own sign-in.",
+        "prompt": "Which two answers did the check list, what does each tell you to change, and what must be replaced?",
+        "expected": "The wiki reading record 7 and the null origin reading the inventory. Both call for an exact allowlist; the second also says the inventory needs its own sign-in. Dana's api_key must be replaced, because the first answer carried it.",
         "explanation": "Your wording will differ."
       }
     ],
@@ -187,8 +199,8 @@
       },
       {
         "type": "self",
-        "prompt": "Does your table name the fix in the code for each row?",
-        "expected": "Exact allowlist (CORS and null), removed route (JSONP), encoding and removed route (help search), origin check and textContent (postMessage).",
+        "prompt": "Does your table name the fix in the code for each row, and what must be replaced?",
+        "expected": "Exact allowlist (CORS and null), removed route (JSONP), encoding and removed route (help search), origin check and textContent (postMessage). Replaced: Dana's api_key in every row except the null frame, which read only the inventory.",
         "explanation": "Compare with the model table in the answers."
       }
     ]

@@ -33,4 +33,5 @@ VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 RELEASED in release 6 (262 lessons) to Desktop\Northstar-release-6 on December 17, 2026; status published after Owner's OK ("fix it all", audit thread, December 18, 2026).
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-22
+CONTAINMENT REPAIR 2027-01-01, group 4 (audit MF-10, 17, 18, 39 to 42, 1002, 1004, 1005, 1024, 1036, 1037): portal-export gets its password as a mounted file, and its unused Role goes in the fix; old Pod deleted and passwords replaced; quiz expected text follows. Changed blocks rerun for real. Second reader in two fresh rounds on this group of lessons, points repaired. Owner's yes for Lessons 10.3, 20.6, 21.15, 23.7, 24.3, 24.4 on a card, 2027-01-01. Not in a release yet.
+OWNER: yes 2027-01-01

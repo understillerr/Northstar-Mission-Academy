@@ -52,8 +52,9 @@ An **access key** is a long-term credential pair, an access key ID and a secret,
 That makes containment an API operation, and it brings choices Module 16 did not have:
 
 - Deactivate or delete. AWS's key-rotation guidance recommends deactivating a key rather than deleting it, because a deactivated key can be reactivated if something legitimate breaks, while deletion is permanent. AWS's customer playbook for compromised IAM credentials says to disable but not delete the key during containment, and to keep a record of deleted keys so CloudTrail searches can continue. The key ID is your search term for the whole investigation, together with the IDs of any temporary credentials made from it.
+- Cut the machines off. If the key started machines, they keep running after the key stops. The playbook has you take away their security groups and attach one that lets nothing in or out. AWS documents a catch: when a security group rule changes, connections that are already open aren't cut at once, and a network access control list on the subnet that blocks traffic does break them. So isolate, then check that the traffic really stopped.
 - Revoke sessions made from the key. Deactivation stops the long-term key, not temporary credentials already issued from it. The AWS Security Incident Response Guide gives two ways to end those for an IAM user: attach an inline policy that denies everything with a condition on `aws:TokenIssueTime` (the time a temporary credential was issued), set to the time you apply it, or delete and recreate the user. AWS documents that this condition key exists only on requests signed with temporary credentials, so the policy does not touch the user's long-term keys. For a role, the IAM console's Revoke active sessions option attaches the same kind of deny policy, named `AWSRevokeOlderSessions`, and the playbook has you revoke the active sessions of any role involved.
-- Preserve before you destroy. CloudTrail event history keeps 90 days, as [Cloud logging and posture](lesson:cloud-logging) showed; export the relevant window before anyone makes destructive changes. Snapshot an attacker's instance before terminating it if its disk may matter, because termination can destroy it.
+- Preserve before you destroy. Stopping the key comes first, because it costs no evidence: CloudTrail event history keeps 90 days, as [Cloud logging and posture](lesson:cloud-logging) showed. Export the relevant window next, before anyone makes destructive changes. Snapshot an attacker's instance before terminating it if its disk may matter, because termination can destroy it.
 - Check every region. The playbook says to check all AWS regions, including ones you never launch resources in. Attackers like them precisely because nobody looks.
 - Look for persistence. A careful attacker creates a second way in, such as a new IAM user with its own key, before the first one is cut off. Other ways in include a new role, a changed role trust policy that lets an outside account assume a role, a console password (a login profile) added to an existing user, and temporary credentials made from the stolen key. The playbook's list of CloudTrail events to search includes `CreateUser`, `CreateRole`, `UpdateLoginProfile` and `GetFederationToken`.
 
@@ -61,7 +62,7 @@ Recovery follows [Eradication and recovery](lesson:eradication): remove what the
 
 ### Worked example: check the containment plan's order
 
-`plan_check.py` applies Northstar's response rules, made up for this exercise and based on the AWS playbook, to a plan file. `plan-draft.txt` is Joe's first instinct; `plan-v2.txt` is the revised plan. Block 1 checks the venv for the next example.
+`plan_check.py` applies Northstar's response rules, made up for this exercise and based on the AWS playbook, to a plan file. After the plan's name you give it the IDs the evidence has shown so far, and it reports every one the plan leaves out. At 07:50 that is one key and one machine, `i-EXAMPLE0007`. `plan-draft.txt` is Joe's first instinct; `plan-v2.txt` is the revised plan. Block 1 checks the venv for the next example.
 
 **Linux**
 
@@ -96,19 +97,31 @@ mkdir -p ~/m23lab/ir && cd ~/m23lab/ir
 # Write plan_check.py: checks a containment plan's step order against Northstar's made-up cloud response rules
 cat > plan_check.py <<'EOF'
 """Check a containment plan's order against Northstar's cloud response rules (made-up teaching rules
-based on the AWS customer playbook for compromised IAM credentials)."""
+based on the AWS customer playbook for compromised IAM credentials).
+Usage: plan_check.py PLAN ID... (the IDs are the keys and machines the evidence has shown so far)"""
 import sys
 steps = [l.split('#')[0].strip() for l in open(sys.argv[1]) if l.split('#')[0].strip()]
-pos = {s.split()[0]: i for i, s in enumerate(steps)}
 problems = []
-def before(a, b, why):
-    if a in pos and b in pos and pos[a] > pos[b]: problems.append('%s must come before %s: %s' % (a, b, why))
-if 'delete-key' in pos: problems.append('delete-key during containment: deactivate instead; deletion is permanent')
-if 'deactivate-key' not in pos: problems.append('missing deactivate-key')
-before('export-logs', 'terminate-instance', 'keep the record before destroying anything')
-before('snapshot-instance', 'terminate-instance', 'terminating destroys the disk you need as evidence')
-if 'terminate-instance' in pos and 'snapshot-instance' not in pos: problems.append('terminate-instance without snapshot-instance')
-if 'check-all-regions' not in pos: problems.append('missing check-all-regions: attackers use regions you never use')
+def where(step, target=None):
+    """The positions of a step in the plan, for one key or machine if a target is given."""
+    return [i for i, s in enumerate(steps) if s.split()[0] == step and (target is None or target in s.split()[1:])]
+if where('delete-key'): problems.append('delete-key during containment: deactivate instead; deletion is permanent')
+for thing in sys.argv[2:]:                                     # everything the evidence has shown needs a step
+    for step in (['deactivate-key'] if thing.startswith('AKIA') else ['isolate-instance', 'snapshot-instance']):
+        if not where(step, thing): problems.append('missing %s %s' % (step, thing))
+others = [i for i, s in enumerate(steps) if s.split()[0] in ('export-logs', 'isolate-instance', 'snapshot-instance', 'terminate-instance')]
+if where('deactivate-key') and others and max(where('deactivate-key')) > min(others):
+    problems.append('every deactivate-key must come first: the attacker can act until each key stops')
+if not where('export-logs'): problems.append('missing export-logs')
+elif where('terminate-instance') and where('export-logs')[0] > where('terminate-instance')[0]:
+    problems.append('export-logs must come before terminate-instance: keep the record before destroying anything')
+for i in where('terminate-instance'):
+    for machine in steps[i].split()[1:]:
+        shots = where('snapshot-instance', machine)
+        if not shots: problems.append('terminate-instance %s without snapshot-instance' % machine)
+        elif shots[0] > i: problems.append('snapshot-instance %s must come before terminate-instance: terminating destroys the disk you need as evidence' % machine)
+        if any(n > i for n in where('isolate-instance', machine)): problems.append('isolate-instance %s must come before terminate-instance' % machine)
+if not where('check-all-regions'): problems.append('missing check-all-regions: attackers use regions you never use')
 for i, s in enumerate(steps, 1): print('%d. %s' % (i, s))
 print('plan check: %s' % ('OK' if not problems else '%d problem(s)' % len(problems)))
 for p in problems: print('  - ' + p)
@@ -119,39 +132,43 @@ delete-key AKIAFAKEEXAMPLE0042      # jdoe's first draft, December 11
 terminate-instance i-EXAMPLE0007
 export-logs cloudtrail 2026-12-01..2026-12-11
 EOF
-# Write the second plan: export logs, deactivate the key, check all regions, snapshot, then terminate
+# Write the second plan: deactivate the key, export logs, cut the machine off, check all regions, snapshot, then terminate
 cat > plan-v2.txt <<'EOF'
-export-logs cloudtrail 2026-12-01..2026-12-11
 deactivate-key AKIAFAKEEXAMPLE0042
+export-logs cloudtrail 2026-12-01..2026-12-11
+isolate-instance i-EXAMPLE0007
 check-all-regions
 snapshot-instance i-EXAMPLE0007
 terminate-instance i-EXAMPLE0007
 EOF
-# Check the first draft
-python3 plan_check.py plan-draft.txt
-# Check the second plan
-python3 plan_check.py plan-v2.txt
+# Check the first draft against the key and the machine known so far
+python3 plan_check.py plan-draft.txt AKIAFAKEEXAMPLE0042 i-EXAMPLE0007
+# Check the second plan the same way
+python3 plan_check.py plan-v2.txt AKIAFAKEEXAMPLE0042 i-EXAMPLE0007
 )
 ```
 ```text
 1. delete-key AKIAFAKEEXAMPLE0042
 2. terminate-instance i-EXAMPLE0007
 3. export-logs cloudtrail 2026-12-01..2026-12-11
-plan check: 5 problem(s)
+plan check: 7 problem(s)
   - delete-key during containment: deactivate instead; deletion is permanent
-  - missing deactivate-key
+  - missing deactivate-key AKIAFAKEEXAMPLE0042
+  - missing isolate-instance i-EXAMPLE0007
+  - missing snapshot-instance i-EXAMPLE0007
   - export-logs must come before terminate-instance: keep the record before destroying anything
-  - terminate-instance without snapshot-instance
+  - terminate-instance i-EXAMPLE0007 without snapshot-instance
   - missing check-all-regions: attackers use regions you never use
-1. export-logs cloudtrail 2026-12-01..2026-12-11
-2. deactivate-key AKIAFAKEEXAMPLE0042
-3. check-all-regions
-4. snapshot-instance i-EXAMPLE0007
-5. terminate-instance i-EXAMPLE0007
+1. deactivate-key AKIAFAKEEXAMPLE0042
+2. export-logs cloudtrail 2026-12-01..2026-12-11
+3. isolate-instance i-EXAMPLE0007
+4. check-all-regions
+5. snapshot-instance i-EXAMPLE0007
+6. terminate-instance i-EXAMPLE0007
 plan check: OK
 ```
 
-The draft fails five ways. It deletes the key, losing reactivation and making the record harder to follow; it never deactivates; it terminates the instance before exporting logs and without a snapshot; and it never looks in other regions. The revised plan exports first, deactivates the key, checks every region, snapshots and only then terminates. The tool only checks order and presence. It cannot tell whether the export actually succeeded, which is Pat's sign-off question. It also has no rule for revoking sessions made from the key, so `plan check: OK` does not mean the attacker's access has ended; Try it Part 4 adds that step.
+The draft has seven problems. It deletes the key, losing reactivation and making the record harder to follow, and never deactivates it. It terminates the instance before exporting logs, without cutting it off first and without a snapshot, which the tool reports twice: once as a missing step, once as the evidence lost. And it never looks in other regions. The revised plan stops the key first, then exports, cuts the machine off, checks every region, snapshots and only then terminates. The tool checks order and presence, and only for the IDs you give it. A key or machine nobody has found yet is missing from the plan without a word. It cannot tell whether the export actually succeeded, which is Pat's sign-off question. It also has no rule for revoking sessions made from the key, so `plan check: OK` does not mean the attacker's access has ended; Try it Part 4 adds that step.
 
 ### Worked example: deactivate a key in the emulator
 
@@ -223,7 +240,7 @@ Northstar's partner sync job reaches Azure as a **service principal**: the ident
 
 A **managed identity** changes the picture. It is a special kind of service principal that Azure creates for a resource's identity. Microsoft documents that you don't manage its credentials and can't even reach them, and that a system-assigned identity can be used to request tokens only by its own resource ([Identity lifecycle and workload identities](lesson:identity-lifecycle) introduced the idea). There is no secret to leak. Microsoft warns instead that anyone who can run code on the resource has every permission the resource's identities hold, so the thing to contain is the compromised resource, with Module 16's methods, as well as the identity's permissions. Microsoft also documents a delay: managed identity tokens are cached for around 24 hours and can't be forced to refresh, so a change to a managed identity's group or role membership can take several hours to take effect. Where changes must apply quickly, Microsoft recommends assigning permissions directly to a user-assigned managed identity.
 
-The Azure records also live for different lengths of time. The Activity Log keeps events for 90 days. Its entries typically come from create, update and delete operations and from actions being started, such as `listKeys`; it typically doesn't capture reads, and Microsoft notes that it isn't an authentication or authorization audit log: a request refused before an operation starts leaves no entry. The Microsoft Entra sign-in logs (with separate logs for service principal and managed identity sign-ins) and the audit logs, where credential changes on applications appear, are kept 7 days on Microsoft Entra ID Free and 30 days on P1 and P2. A storage account's resource logs, where data access would show, aren't collected until someone creates a diagnostic setting. So the sign-in logs are the first export, not the last.
+The Azure records also live for different lengths of time. The Activity Log keeps events for 90 days. Its entries typically come from create, update and delete operations and from actions being started, such as `listKeys`; it typically doesn't capture reads, and Microsoft notes that it isn't an authentication or authorization audit log: a request refused before an operation starts leaves no entry. The Microsoft Entra sign-in logs (with separate logs for service principal and managed identity sign-ins) and the audit logs, where credential changes on applications appear, are kept 7 days on Microsoft Entra ID Free and 30 days on P1 and P2. A storage account's resource logs, where data access would show, aren't collected until someone creates a diagnostic setting. So the sign-in logs are the first export, right after the service principal is disabled.
 
 ### Worked example: let the Azure evidence decide the plan
 
@@ -283,7 +300,7 @@ if 'export-activity-log' not in first: problems.append('missing export-activity-
 if 'remove-credentials' in first and first.get('list-credentials', 99) > first['remove-credentials']:
     problems.append('list-credentials must come before remove-credentials: record every keyId first')
 for n in needs:
-    if n not in pos: problems.append('missing %s: the records show the attacker did this' % n)
+    if n not in pos: problems.append('missing %s: the records show why it is needed' % n)
 print('plan %s: %s' % (planfile, 'OK' if not problems else '%d problem(s)' % len(problems)))
 for p in problems: print('  - ' + p)
 EOF
@@ -292,11 +309,11 @@ cat > plan-az-draft.txt <<'EOF'
 delete-app partner-sync-EXAMPLE      # jdoe's first draft, December 11
 export-activity-log 2026-12-01..2026-12-11
 EOF
-# Write the revised plan: export both logs, disable the service principal, record its credentials, act on the evidence, then remove the old credentials
+# Write the revised plan: disable the service principal, export both logs, record its credentials, act on the evidence, then remove the old credentials
 cat > plan-az-v2.txt <<'EOF'
+disable-sp partner-sync-EXAMPLE
 export-signin-logs 2026-12-01..2026-12-11
 export-activity-log 2026-12-01..2026-12-11
-disable-sp partner-sync-EXAMPLE
 list-credentials partner-sync-EXAMPLE
 regenerate-keys nsresearchexample
 review-role-assignments research
@@ -317,12 +334,12 @@ plan plan-az-draft.txt: 5 problem(s)
   - delete-app during containment: deleting the app deletes its service principal, and restoring the app does not restore it
   - missing disable-sp: stops new tokens being issued to the app
   - missing export-signin-logs: sign-in logs are kept 7 or 30 days
-  - missing regenerate-keys nsresearchexample: the records show the attacker did this
-  - missing review-role-assignments research: the records show the attacker did this
+  - missing regenerate-keys nsresearchexample: the records show why it is needed
+  - missing review-role-assignments research: the records show why it is needed
 plan plan-az-v2.txt: OK
 ```
 
-The sync job's usual address is 198.51.100.40. At 22:40 the app signed in from 203.0.113.77, the lab's attacker address, and within four minutes it listed the research storage account's keys and created a role assignment in the research resource group. Joe's draft deletes the app, which loses the service principal and doesn't touch the two things the attacker already has: the storage account keys and whatever the role assignment grants. The revised plan exports both logs, disables the service principal, records its credentials before removing them, regenerates the storage keys and reviews the role assignments. The tool only checks what it was told to look for. It knows two operations, it can't see a token the attacker already holds, and it can't tell whether `EXAMPLE-RA1` gave access to the app itself or to another identity the attacker controls; Pat's team reads the assignment.
+The sync job's usual address is 198.51.100.40. At 22:40 the app signed in from 203.0.113.77, the lab's attacker address, and within four minutes it listed the research storage account's keys and created a role assignment in the research resource group. Joe's draft deletes the app, which loses the service principal and doesn't touch the two things the attacker already has: the storage account keys and whatever the role assignment grants. The revised plan disables the service principal, exports both logs, records its credentials before removing them, regenerates the storage keys and reviews the role assignments. The one the attacker made is removed as soon as it is recorded. The plan's `OK` doesn't show that, because the tool has no rule for it, so check that `EXAMPLE-RA1` is gone. Then search both logs for 203.0.113.77 under any identity. The tool only checks what it was told to look for. It knows two operations, it can't see a token the attacker already holds, and it can't tell whether `EXAMPLE-RA1` gave access to the app itself or to another identity the attacker controls; Pat's team reads the assignment.
 
 ### Check your understanding
 
@@ -351,7 +368,7 @@ The records only show what the key did through logged APIs. If data events were 
 
 ### Worked example: summarize one key's activity
 
-`trail-incident.json` holds seven CloudTrail-format records for December 10 to 11. `key_evidence.py` takes the key ID and the regions Northstar uses, prints the window, sources, regions and clients, and marks identity, logging, region and failure signals.
+`trail-incident.json` holds seven CloudTrail-format records for December 10 to 11. `key_evidence.py` takes the key ID and the regions Northstar uses, prints the window, sources, regions and clients, marks identity, logging, region and failure signals, and lists the keys and machines the key made.
 
 **Linux**
 
@@ -377,9 +394,12 @@ cat > trail-incident.json <<'EOF'
    "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/ci-uploader", "accessKeyId": "AKIAFAKEEXAMPLE0042"}},
   {"eventTime": "2026-12-10T22:44:10Z", "eventSource": "iam.amazonaws.com", "eventName": "CreateAccessKey", "awsRegion": "us-east-1",
    "sourceIPAddress": "203.0.113.77", "userAgent": "aws-cli/2.x", "requestParameters": {"userName": "backup-svc"},
+   "responseElements": {"accessKey": {"userName": "backup-svc", "accessKeyId": "AKIAFAKEEXAMPLE0088", "status": "Active"}},
    "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/ci-uploader", "accessKeyId": "AKIAFAKEEXAMPLE0042"}},
   {"eventTime": "2026-12-10T22:51:30Z", "eventSource": "ec2.amazonaws.com", "eventName": "RunInstances", "awsRegion": "ap-southeast-2",
    "sourceIPAddress": "203.0.113.77", "userAgent": "aws-cli/2.x", "requestParameters": {"instanceType": "c5.4xlarge", "count": 4},
+   "responseElements": {"instancesSet": {"items": [{"instanceId": "i-EXAMPLE0007"}, {"instanceId": "i-EXAMPLE0008"},
+                                                   {"instanceId": "i-EXAMPLE0009"}, {"instanceId": "i-EXAMPLE0010"}]}},
    "userIdentity": {"type": "IAMUser", "arn": "arn:aws:iam::111122223333:user/ci-uploader", "accessKeyId": "AKIAFAKEEXAMPLE0042"}},
   {"eventTime": "2026-12-10T23:02:14Z", "eventSource": "cloudtrail.amazonaws.com", "eventName": "StopLogging", "awsRegion": "us-west-2",
    "sourceIPAddress": "203.0.113.77", "userAgent": "aws-cli/2.x", "errorCode": "AccessDenied", "requestParameters": {"name": "org-trail"},
@@ -398,6 +418,7 @@ key, approved = sys.argv[2], set(sys.argv[3].split(','))
 WATCH = {'CreateUser', 'CreateAccessKey', 'CreateLoginProfile', 'AttachUserPolicy', 'PutUserPolicy',
          'CreateRole', 'UpdateAssumeRolePolicy', 'StopLogging', 'DeleteTrail', 'UpdateTrail', 'DeactivateMFADevice'}
 mine = [r for r in recs if r['userIdentity'].get('accessKeyId') == key]
+if not mine: sys.exit('key %s: no calls in these records' % key)
 print('key %s: %d calls, first %s, last %s' % (key, len(mine), mine[0]['eventTime'], mine[-1]['eventTime']))
 for field in ('sourceIPAddress', 'awsRegion', 'userAgent'):
     print('  %-16s %s' % (field, ', '.join(sorted({r[field] for r in mine}))))
@@ -407,6 +428,10 @@ for r in mine:
     if r['awsRegion'] not in approved: notes.append('region not in use by Northstar')
     if 'errorCode' in r: notes.append('failed: ' + r['errorCode'])
     if notes: print('  ! %s %-16s %-15s %s' % (r['eventTime'], r['eventName'], r['sourceIPAddress'], '; '.join(notes)))
+for r in mine:                                                 # what this key made: each one needs its own containment step
+    made = r.get('responseElements') or {}
+    if 'accessKey' in made: print('  + made key %s for user %s' % (made['accessKey']['accessKeyId'], made['accessKey']['userName']))
+    if 'instancesSet' in made: print('  + made machines ' + ' '.join(i['instanceId'] for i in made['instancesSet']['items']))
 EOF
 # Summarize the leaked key's activity; the last argument lists the approved regions
 python3 key_evidence.py trail-incident.json AKIAFAKEEXAMPLE0042 us-west-2,us-east-1
@@ -421,15 +446,58 @@ key AKIAFAKEEXAMPLE0042: 6 calls, first 2026-12-10T09:12:00Z, last 2026-12-10T23
   ! 2026-12-10T22:44:10Z CreateAccessKey  203.0.113.77    identity/logging action
   ! 2026-12-10T22:51:30Z RunInstances     203.0.113.77    region not in use by Northstar
   ! 2026-12-10T23:02:14Z StopLogging      203.0.113.77    identity/logging action; failed: AccessDenied
+  + made key AKIAFAKEEXAMPLE0088 for user backup-svc
+  + made machines i-EXAMPLE0007 i-EXAMPLE0008 i-EXAMPLE0009 i-EXAMPLE0010
 ```
 
 The key's legitimate use was the CI system's `PutObject` from 198.51.100.30 with its usual client. At 22:41 it was used from 203.0.113.77 with the AWS CLI, starting with `GetCallerIdentity`, the classic "whose key is this?" call. Within about three minutes the attacker created a user named `backup-svc` and gave it an access key: persistence that survives the original key's deactivation. Then came instances in `ap-southeast-2`, a region Northstar does not use, and a denied attempt to stop the trail.
 
-The report should say all of that, plus that `backup-svc`'s key must be deactivated and investigated the same way, and the user removed once its records are kept.
+The two `+` lines are what the key left behind: a second key, `AKIAFAKEEXAMPLE0088`, and four machines. Joe had seen one. So the plan that printed `OK` this morning is out of date. Check it again with everything the evidence shows now, and look for calls made with the second key.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Work in the lab folder
+cd ~/m23lab/ir
+# Check the morning's plan against both keys and all four machines
+python3 plan_check.py plan-v2.txt AKIAFAKEEXAMPLE0042 AKIAFAKEEXAMPLE0088 i-EXAMPLE0007 i-EXAMPLE0008 i-EXAMPLE0009 i-EXAMPLE0010
+# Summarize the second key's activity; the script ends with an error status if there is none, so || true lets the block finish
+python3 key_evidence.py trail-incident.json AKIAFAKEEXAMPLE0088 us-west-2,us-east-1 || true
+)
+```
+```text
+1. deactivate-key AKIAFAKEEXAMPLE0042
+2. export-logs cloudtrail 2026-12-01..2026-12-11
+3. isolate-instance i-EXAMPLE0007
+4. check-all-regions
+5. snapshot-instance i-EXAMPLE0007
+6. terminate-instance i-EXAMPLE0007
+plan check: 7 problem(s)
+  - missing deactivate-key AKIAFAKEEXAMPLE0088
+  - missing isolate-instance i-EXAMPLE0008
+  - missing snapshot-instance i-EXAMPLE0008
+  - missing isolate-instance i-EXAMPLE0009
+  - missing snapshot-instance i-EXAMPLE0009
+  - missing isolate-instance i-EXAMPLE0010
+  - missing snapshot-instance i-EXAMPLE0010
+key AKIAFAKEEXAMPLE0088: no calls in these records
+```
+
+Seven steps are missing: the second key, and the isolation and the snapshot of three machines. The second key made no calls in these records. That's good news with a limit, because it still works until someone deactivates it, and these seven records aren't the whole log. Pat can't call the incident contained before both keys are off, the sessions of both users are denied and all four machines are cut off. Try it Part 4 builds that plan.
+
+One question stays open. The records show no policy attached to `backup-svc`, so what could its key do? A user without any policy can do almost nothing, but rights can also come from a group or from a change these records don't show. Look at the user's policies and groups, and write down what you found.
+
+The attacker's address is evidence too. Search every region's log for 203.0.113.77 under any identity, not only for calls by these two keys.
+
+The report gives the result of both checks: what `backup-svc` could do, and where else the address appears. The user `backup-svc` is removed once its records are kept.
 
 The tool's watch list is short on purpose: it does not include `GetSessionToken`, `GetFederationToken` or `UpdateLoginProfile`, so a real search adds those and any other identity call the playbook lists. Joe's 08:05 deactivation on December 11 is in the file too, under a different key, and is not part of the attacker's activity.
 
-The report also needs the root cause: an upload key that could create IAM users, access keys and instances. Its policy should have allowed only `PutObject` on the uploads bucket ([Cloud IAM policies](lesson:cloud-iam)).
+The report also needs the root cause: an upload key that could create IAM users, access keys and instances. Its policy should have allowed only `PutObject` on the uploads bucket ([Cloud IAM policies](lesson:cloud-iam)). Narrow it before `ci-uploader` gets a new key, or the next leak ends the same way.
 
 The picture lays the leaked key's records from the worked example on one timeline, ending with the billing alert that started the response.
 
@@ -457,7 +525,7 @@ A **service quota** is a provider-set maximum on resources or operations per acc
 
 ### Worked example: spend and quota check
 
-`billing.csv` is made-up daily EC2 spend by region. `cost_check.py` flags a day that is more than three times its region and service's previous seven-day average, and any spend in a region with no history, then compares the attacker's launch with a regional vCPU quota. A vCPU is a virtual processor; AWS counts On-Demand instance quotas in vCPUs, per Region and per group of instance families, so the 64 here is a made-up value for Northstar, not an AWS default.
+`billing.csv` is made-up daily EC2 spend by region. In the new region it follows the records: four `c5.4xlarge` machines, started December 10 at 22:51 and stopped December 11 at 10:00, at $0.888 an hour each, AWS's On-Demand Linux price for Sydney in the price list of December 29, 2026. `cost_check.py` flags a day that is more than three times its region and service's previous seven-day average, and any spend in a region with no history, then compares the attacker's launch with a regional vCPU quota. A vCPU is a virtual processor; AWS counts On-Demand instance quotas in vCPUs, per Region and per group of instance families, so the 64 here is a made-up value for Northstar, not an AWS default.
 
 **Linux**
 
@@ -479,9 +547,9 @@ date,region,service,usd
 2026-12-08,us-west-2,EC2,43.00
 2026-12-09,us-west-2,EC2,42.20
 2026-12-10,us-west-2,EC2,41.90
-2026-12-10,ap-southeast-2,EC2,63.40
+2026-12-10,ap-southeast-2,EC2,4.06
 2026-12-11,us-west-2,EC2,42.60
-2026-12-11,ap-southeast-2,EC2,522.70
+2026-12-11,ap-southeast-2,EC2,35.52
 EOF
 # Write cost_check.py: flags a day over 3x its region and service's previous-7-day average, or any spend in a region with no history
 cat > cost_check.py <<'EOF'
@@ -499,6 +567,7 @@ for r in sorted(rows, key=lambda r: r['date']):
         verdict = 'ANOMALY (%.1fx 7-day average)' % (usd / avg) if usd > 3 * avg else ''
     if verdict: print('%s %-15s %-4s $%8.2f  %s' % (r['date'], r['region'], r['service'], usd, verdict))
     hist[k].append(usd)
+print('sum for 2026-12-11: 4 machines x 10 hours x $0.888 = $%.2f' % (4 * 10 * 0.888))   # does the bill fit the records?
 quota, used = 64, 4 * 16
 print('vCPU in ap-southeast-2: %d used of quota %d -> %s' % (used, quota,
       'at quota: the limit capped how much the key could launch' if used >= quota else 'within quota'))
@@ -508,12 +577,13 @@ python3 cost_check.py billing.csv
 )
 ```
 ```text
-2026-12-10 ap-southeast-2  EC2  $   63.40  NEW REGION/SERVICE
-2026-12-11 ap-southeast-2  EC2  $  522.70  ANOMALY (8.2x 7-day average)
+2026-12-10 ap-southeast-2  EC2  $    4.06  NEW REGION/SERVICE
+2026-12-11 ap-southeast-2  EC2  $   35.52  ANOMALY (8.7x 7-day average)
+sum for 2026-12-11: 4 machines x 10 hours x $0.888 = $35.52
 vCPU in ap-southeast-2: 64 used of quota 64 -> at quota: the limit capped how much the key could launch
 ```
 
-The new region showed up on December 10 at $63.40, the first day of attacker spend, and the next day's $522.70 is more than eight times its short history. The quota line shows why it was not worse: four 16-vCPU instances hit the 64-vCPU regional quota, so the stolen key could not launch more there. That is a real benefit of leaving quotas at what you need.
+The new region showed up on December 10 at $4.06, a little over an hour of attacker spend, and the next day's $35.52 is more than eight times its short history. Small amounts, and that's the point: in a region you never use, any spend is a signal. The sum answers a second question: does the bill fit the records? Four machines for ten hours cost exactly what was billed. A higher bill would mean machines you haven't found yet. The quota line shows why it was not worse: four 16-vCPU instances hit the 64-vCPU regional quota, so the stolen key could not launch more there. That is a real benefit of leaving quotas at what you need.
 
 ### Worked example: verify teardown across regions
 
@@ -534,10 +604,19 @@ cat > inventory-after.json <<'EOF'
  "resources": [
   {"id": "i-EXAMPLE0001", "type": "instance", "region": "us-west-2", "state": "running", "tags": {"project": "portal"}},
   {"id": "i-EXAMPLE0007", "type": "instance", "region": "ap-southeast-2", "state": "stopped", "tags": {}},
+  {"id": "i-EXAMPLE0008", "type": "instance", "region": "ap-southeast-2", "state": "stopped", "tags": {}},
+  {"id": "i-EXAMPLE0009", "type": "instance", "region": "ap-southeast-2", "state": "stopped", "tags": {}},
+  {"id": "i-EXAMPLE0010", "type": "instance", "region": "ap-southeast-2", "state": "stopped", "tags": {}},
   {"id": "vol-EXAMPLE0007", "type": "volume", "region": "ap-southeast-2", "state": "available", "tags": {}},
+  {"id": "vol-EXAMPLE0008", "type": "volume", "region": "ap-southeast-2", "state": "available", "tags": {}},
+  {"id": "vol-EXAMPLE0009", "type": "volume", "region": "ap-southeast-2", "state": "available", "tags": {}},
+  {"id": "vol-EXAMPLE0010", "type": "volume", "region": "ap-southeast-2", "state": "available", "tags": {}},
   {"id": "snap-EXAMPLE0007", "type": "snapshot", "region": "ap-southeast-2", "state": "completed", "tags": {"case": "NS-IR-2026-12"}},
+  {"id": "snap-EXAMPLE0008", "type": "snapshot", "region": "ap-southeast-2", "state": "completed", "tags": {"case": "NS-IR-2026-12"}},
+  {"id": "snap-EXAMPLE0009", "type": "snapshot", "region": "ap-southeast-2", "state": "completed", "tags": {"case": "NS-IR-2026-12"}},
+  {"id": "snap-EXAMPLE0010", "type": "snapshot", "region": "ap-southeast-2", "state": "completed", "tags": {"case": "NS-IR-2026-12"}},
   {"id": "eipalloc-EXAMPLE0003", "type": "elastic-ip", "region": "us-west-2", "state": "unassociated", "tags": {"project": "portal"}},
-  {"id": "user/backup-svc", "type": "iam-user", "region": "global", "state": "active", "tags": {}},
+  {"id": "user/backup-svc", "type": "iam-user", "region": "global", "state": "key-inactive", "tags": {}},
   {"id": "user/ci-uploader", "type": "iam-user", "region": "global", "state": "key-inactive", "tags": {"project": "portal"}}]}
 EOF
 # Write teardown_check.py: compares the inventory with what should exist; evidence held for the case is kept on purpose
@@ -560,14 +639,23 @@ python3 teardown_check.py inventory-after.json
 ```text
 i-EXAMPLE0001          instance    us-west-2       KEEP (expected)
 i-EXAMPLE0007          instance    ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
+i-EXAMPLE0008          instance    ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
+i-EXAMPLE0009          instance    ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
+i-EXAMPLE0010          instance    ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
 vol-EXAMPLE0007        volume      ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
+vol-EXAMPLE0008        volume      ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
+vol-EXAMPLE0009        volume      ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
+vol-EXAMPLE0010        volume      ap-southeast-2  REMOVE (orphaned or idle, still billed or attackable)
 snap-EXAMPLE0007       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
+snap-EXAMPLE0008       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
+snap-EXAMPLE0009       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
+snap-EXAMPLE0010       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
 eipalloc-EXAMPLE0003   elastic-ip  us-west-2       REMOVE (orphaned or idle, still billed or attackable)
 user/backup-svc        iam-user    global          REMOVE (not in the expected list)
 user/ci-uploader       iam-user    global          KEEP (expected)
 ```
 
-The attacker's stopped instance and its detached volume are still there, still billed for storage and still a copy of whatever ran on them. An unassociated address from the portal project is idle. The `backup-svc` user still exists. The case snapshot is kept on purpose, with an owner and a deletion condition. A cleanup is finished when this list shows only expected resources and labeled evidence, not when someone says it is done.
+The attacker's four stopped instances and their detached volumes are still there, still billed for storage and still a copy of whatever ran on them. An unassociated address from the portal project is idle. The `backup-svc` user still exists, with its key switched off. The four case snapshots, one for each machine, are kept on purpose, with an owner and a deletion condition. A cleanup is finished when this list shows only expected resources and labeled evidence, not when someone says it is done.
 
 ### How the two final checks look in a real AWS account (reading only)
 
@@ -663,7 +751,7 @@ Governance plan:
   - Tag FileDrop Free as Unsanctioned: with the Defender for Endpoint integration, block indicators on devices
 ```
 
-Cloud Discovery puts an app nobody reviewed at the top: FileDrop Free, score 3, with almost 4 GB uploaded, nearly all of it by akim. The activity log fills in the day: two Box downloads, a payroll spreadsheet shared to a personal address at 09:55, and a sign-in from an address akim had not used, at 10:10. Two stories fit: an insider moving data out, or an attacker who took the account and is doing it. The response doesn't have to choose yet. Removing the external share and signing akim out stop the leak either way; *Confirm user compromised* lets the identity side, Conditional Access, take over; unsanctioning the upload site stops the next transfer from managed devices.
+Cloud Discovery puts an app nobody reviewed at the top: FileDrop Free, score 3, with almost 4 GB uploaded, nearly all of it by akim. The activity log fills in the day: two Box downloads, a payroll spreadsheet shared to a personal address at 09:55, and a sign-in from an address akim had not used, at 10:10. Two stories fit: an insider moving data out, or an attacker who took the account and is doing it. The response doesn't have to choose yet. Removing the external share and signing akim out stop the leak either way; *Confirm user compromised* lets the identity side, Conditional Access, take over, but only if such a policy exists. If none does, reset the password and check the account's sign-in methods, or the attacker signs straight back in; unsanctioning the upload site stops the next transfer from managed devices.
 
 What the CASB can't say is what was in the 4 GB that went to FileDrop Free. That needs the endpoint and proxy evidence from earlier in this lesson, preserved before anyone asks akim.
 
@@ -678,7 +766,7 @@ What the CASB can't say is what was in the 4 GB that went to FileDrop Free. That
 
 **Checking only your usual regions.** Attackers launch where nobody looks; search every region.
 
-**Stopping at the original key.** Look for users, keys, roles, trust policy changes, login profiles and temporary credentials the attacker created, and investigate each.
+**Stopping at the original key.** Look for users, keys, roles, trust policy changes, login profiles, temporary credentials and machines the attacker created, and give each its own step in the plan. Hold the plan against the evidence again each time it grows.
 
 **Reporting "no data accessed" without data events.** Say what was not logged.
 
@@ -692,7 +780,7 @@ This exercise takes about 25 minutes. Work in `~/m23lab/ir`, where the worked ex
 
 Purpose: see that a plan can contain every step and still destroy evidence.
 
-Do: a teammate's plan deactivates and checks regions first, but terminates the instance before snapshotting it and exports logs last. Check it.
+Do: a teammate's plan deactivates and checks regions first, but terminates the instance before snapshotting it and exports logs last. It was written in the morning, so check it against the key and the machine known then.
 
 **Linux**
 
@@ -703,30 +791,32 @@ Do: a teammate's plan deactivates and checks regions first, but terminates the i
 set -eu
 # Work in the lab folder
 cd ~/m23lab/ir
-# Write a third plan: deactivate, check all regions, terminate, snapshot, then export logs
+# Write a third plan: deactivate, check all regions, isolate, terminate, snapshot, then export logs
 cat > plan-v3.txt <<'EOF'
 deactivate-key AKIAFAKEEXAMPLE0042
 check-all-regions
+isolate-instance i-EXAMPLE0007
 terminate-instance i-EXAMPLE0007
 snapshot-instance i-EXAMPLE0007
 export-logs cloudtrail 2026-12-01..2026-12-11
 EOF
 # Check it
-python3 plan_check.py plan-v3.txt
+python3 plan_check.py plan-v3.txt AKIAFAKEEXAMPLE0042 i-EXAMPLE0007
 )
 ```
 ```text
 1. deactivate-key AKIAFAKEEXAMPLE0042
 2. check-all-regions
-3. terminate-instance i-EXAMPLE0007
-4. snapshot-instance i-EXAMPLE0007
-5. export-logs cloudtrail 2026-12-01..2026-12-11
+3. isolate-instance i-EXAMPLE0007
+4. terminate-instance i-EXAMPLE0007
+5. snapshot-instance i-EXAMPLE0007
+6. export-logs cloudtrail 2026-12-01..2026-12-11
 plan check: 2 problem(s)
   - export-logs must come before terminate-instance: keep the record before destroying anything
-  - snapshot-instance must come before terminate-instance: terminating destroys the disk you need as evidence
+  - snapshot-instance i-EXAMPLE0007 must come before terminate-instance: terminating destroys the disk you need as evidence
 ```
 
-Expected: all five steps listed, then `plan check: 2 problem(s)`, both saying a step must come before `terminate-instance`. No line says a step is missing.
+Expected: all six steps listed, then `plan check: 2 problem(s)`, both saying a step must come before `terminate-instance`. No line says a step is missing.
 
 If it differs: `No such file or directory` for `plan_check.py` means you are not in `~/m23lab/ir` or skipped the first worked example; rerun it. Extra problems mean `plan-v3.txt` differs from the block; rerun the whole block, which rewrites it.
 
@@ -758,7 +848,7 @@ key ASIAFAKEEXAMPLE0007: 1 calls, first 2026-12-11T08:05:00Z, last 2026-12-11T08
 
 Expected: one call from 198.51.100.10 in us-east-1 with the console client, and no `!` lines.
 
-If it differs: a traceback ending in `IndexError: list index out of range` means no record matched the key ID you typed, because the tool assumes at least one match; check the ID letter by letter.
+If it differs: `no calls in these records` means no record matched the key ID you typed; check the ID letter by letter.
 
 **Part 3: Test the cost rule's blind spot**
 
@@ -793,9 +883,9 @@ If it differs: a 2026-12-12 line means the amount you appended is not 118.00. Th
 
 **Part 4: Decide the containment order and write it down**
 
-Purpose: add the session step the checker does not know about, and write the decision for Pat.
+Purpose: write the plan that covers everything the evidence showed, add the session steps the checker does not know about, and write the decision for Pat.
 
-Do: run the block, which checks a plan with a `revoke-sessions` step placed right after the key is deactivated, set to the time the deny policy is applied. Then write three or four sentences for Pat: the order, why `revoke-sessions` comes right after `deactivate-key`, and what the tool's verdict does and does not prove.
+Do: run the block. Its plan deactivates both keys, then revokes the sessions of both users, each set to the time the deny policy is applied, and deals with all four machines. Then write four or five sentences for Pat: the order, why `revoke-sessions` comes right after `deactivate-key`, what the tool's verdict does and does not prove, and what would show that the attacker is out.
 
 **Linux**
 
@@ -806,38 +896,42 @@ Do: run the block, which checks a plan with a `revoke-sessions` step placed righ
 set -eu
 # Work in the lab folder
 cd ~/m23lab/ir
-# Write a fourth plan that also revokes ci-uploader's sessions issued before 08:10 UTC on December 11
+# Write a fourth plan for both keys, the sessions of both users and all four machines
 cat > plan-v4.txt <<'EOF'
+deactivate-key AKIAFAKEEXAMPLE0042 AKIAFAKEEXAMPLE0088
+revoke-sessions ci-uploader issued-before 2026-12-11T09:40:00Z
+revoke-sessions backup-svc issued-before 2026-12-11T09:40:00Z
 export-logs cloudtrail 2026-12-01..2026-12-11
-deactivate-key AKIAFAKEEXAMPLE0042
-revoke-sessions ci-uploader issued-before 2026-12-11T08:10:00Z
+isolate-instance i-EXAMPLE0007 i-EXAMPLE0008 i-EXAMPLE0009 i-EXAMPLE0010
 check-all-regions
-snapshot-instance i-EXAMPLE0007
-terminate-instance i-EXAMPLE0007
+snapshot-instance i-EXAMPLE0007 i-EXAMPLE0008 i-EXAMPLE0009 i-EXAMPLE0010
+terminate-instance i-EXAMPLE0007 i-EXAMPLE0008 i-EXAMPLE0009 i-EXAMPLE0010
 EOF
-# Check it
-python3 plan_check.py plan-v4.txt
+# Check it against both keys and all four machines
+python3 plan_check.py plan-v4.txt AKIAFAKEEXAMPLE0042 AKIAFAKEEXAMPLE0088 i-EXAMPLE0007 i-EXAMPLE0008 i-EXAMPLE0009 i-EXAMPLE0010
 )
 ```
 ```text
-1. export-logs cloudtrail 2026-12-01..2026-12-11
-2. deactivate-key AKIAFAKEEXAMPLE0042
-3. revoke-sessions ci-uploader issued-before 2026-12-11T08:10:00Z
-4. check-all-regions
-5. snapshot-instance i-EXAMPLE0007
-6. terminate-instance i-EXAMPLE0007
+1. deactivate-key AKIAFAKEEXAMPLE0042 AKIAFAKEEXAMPLE0088
+2. revoke-sessions ci-uploader issued-before 2026-12-11T09:40:00Z
+3. revoke-sessions backup-svc issued-before 2026-12-11T09:40:00Z
+4. export-logs cloudtrail 2026-12-01..2026-12-11
+5. isolate-instance i-EXAMPLE0007 i-EXAMPLE0008 i-EXAMPLE0009 i-EXAMPLE0010
+6. check-all-regions
+7. snapshot-instance i-EXAMPLE0007 i-EXAMPLE0008 i-EXAMPLE0009 i-EXAMPLE0010
+8. terminate-instance i-EXAMPLE0007 i-EXAMPLE0008 i-EXAMPLE0009 i-EXAMPLE0010
 plan check: OK
 ```
 
-Expected: the six steps in the order you wrote them, then the verdict line. Compare it with the verdict for `plan-v2.txt` in the worked example: `plan_check.py` has no rule that mentions `revoke-sessions`, so the verdict cannot tell you whether the step is there.
+Expected: the eight steps in the order you wrote them, then the verdict line. `plan_check.py` has no rule that mentions `revoke-sessions`, so delete those two lines and the verdict is still `OK`. It can't tell you whether the steps are there.
 
-If it differs: a `missing` line means a step name was mistyped; the tool reads only the first word of each line.
+If it differs: a `missing` line names a step, a key or a machine that was mistyped.
 
 **Part 5: Verify the teardown and sign it off**
 
 Purpose: check a second cleanup pass against the expected list and write the sign-off.
 
-Do: the block writes `inventory-final.json`, a labeled copy of the inventory without the four resources marked REMOVE, and runs the teardown check on it. Then write a two- or three-sentence teardown sign-off for Pat.
+Do: the block writes `inventory-final.json`, a labeled copy of the inventory without the ten resources marked REMOVE, and runs the teardown check on it. Then write a two- or three-sentence teardown sign-off for Pat.
 
 **Linux**
 
@@ -848,12 +942,12 @@ Do: the block writes `inventory-final.json`, a labeled copy of the inventory wit
 set -eu
 # Work in the lab folder
 cd ~/m23lab/ir
-# Write make_final.py: writes inventory-final.json, the inventory with four cleaned-up resources removed
+# Write make_final.py: writes inventory-final.json, the inventory with ten cleaned-up resources removed
 cat > make_final.py <<'EOF'
 """Write a labeled copy of the inventory as it would look after the second cleanup pass."""
 import json
 d = json.load(open('inventory-after.json'))
-gone = {'i-EXAMPLE0007', 'vol-EXAMPLE0007', 'eipalloc-EXAMPLE0003', 'user/backup-svc'}
+gone = {'eipalloc-EXAMPLE0003', 'user/backup-svc'} | {kind + n for kind in ('i-EXAMPLE', 'vol-EXAMPLE') for n in ('0007', '0008', '0009', '0010')}
 d['resources'] = [r for r in d['resources'] if r['id'] not in gone]
 json.dump(d, open('inventory-final.json', 'w'), indent=1)
 EOF
@@ -866,18 +960,21 @@ python3 teardown_check.py inventory-final.json
 ```text
 i-EXAMPLE0001          instance    us-west-2       KEEP (expected)
 snap-EXAMPLE0007       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
+snap-EXAMPLE0008       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
+snap-EXAMPLE0009       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
+snap-EXAMPLE0010       snapshot    ap-southeast-2  KEEP (evidence for case NS-IR-2026-12; delete when the case closes)
 user/ci-uploader       iam-user    global          KEEP (expected)
 ```
 
-Expected: only KEEP lines, one of them the case snapshot.
+Expected: only KEEP lines, four of them the case snapshots.
 
 If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file or directory` for `inventory-after.json` means the teardown worked example has not run in this folder; rerun it. `inventory-after.json` itself is never changed, so you can rerun the block.
 
 ## Summary
 
-- Cloud containment is API work: deactivate the key, keep its ID, revoke sessions issued from it, export logs, snapshot before destroying, check every region.
-- A long-term access key works for anyone who holds it; replace keys with roles where possible.
-- In Azure, disable a leaked service principal instead of deleting it, record its credentials before removing them, regenerate storage keys it listed, and export the sign-in logs first: they are kept 7 or 30 days.
+- Cloud containment is API work: deactivate every key, keep the IDs, revoke the sessions, export logs, isolate the machines, snapshot before destroying, check every region.
+- A plan is only as complete as the evidence behind it. Check it again after every new finding.
+- In Azure, disable a leaked service principal instead of deleting it, record its credentials before removing them, regenerate storage keys it listed, remove role assignments the attacker made, and export the sign-in logs right after disabling: they are kept 7 or 30 days.
 - The audit log is the primary evidence; summarize one key's window, sources, regions, clients and identity actions.
 - Look for persistence such as new users and keys, and report unlogged data access as unlogged.
 - Cost anomalies and quotas are late but useful signals; quotas cap what a stolen key can launch.
@@ -899,7 +996,7 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 1. **Deactivation is reversible and keeps the key as a search term.** AWS recommends deactivating first; deletion is permanent.
 2. **Termination can destroy the evidence.** The logs and the disk are the record of what happened; destroy only after they are preserved.
 3. **moto accepted the inactive key.** AWS documents that inactive keys stop working, so a runbook tested only in the emulator needs a real-provider test.
-4. **It is persistence.** The attacker gave the new user its own key, which still works after the original key is deactivated.
+4. **It is persistence.** The attacker gave the new user its own key, which still works after the original key is deactivated. Until that key is off too, the incident isn't contained.
 5. **That data access was not logged.** The records cannot show reads of objects, so the report must not claim none happened.
 6. **The attacker may hold temporary credentials that outlive the deactivation.** Deny the sessions issued before containment (for an IAM user, a deny-all policy on `aws:TokenIssueTime`), and search for the temporary key's ID as well as the original one.
 7. **Billing data lags.** AWS documents runs about three times a day with up to 24 hours of delay; audit-log and posture checks catch it sooner.
@@ -913,16 +1010,18 @@ If it differs: a REMOVE line means an ID in `gone` was mistyped. `No such file o
 1. The run printed two problems: export-logs and snapshot-instance must both come before terminate-instance. **Order matters as much as presence.** Every step was there, but in that order the evidence would be gone before anyone kept it.
 2. The run printed one call from 198.51.100.10 with the console client, in us-east-1, and no flagged lines; the records file shows that call is Joe's `UpdateAccessKey` that deactivated the leaked key. **It is the response, not the attack.** Separating responders' actions from the attacker's keeps the timeline honest.
 3. The run printed `no flag for 2026-12-12`. **$118.00 is under three times the seven-day average.** Spend nearly tripled and the rule stayed silent; any threshold trades missed cases against false alarms, which is why billing is a backup signal.
-4. **The checker's OK is not proof that access ended.** A good note: "Export the CloudTrail window, deactivate AKIAFAKEEXAMPLE0042, then deny every session issued to ci-uploader before 08:10 UTC, because temporary credentials made from the key keep working after deactivation. Then check every region, snapshot i-EXAMPLE0007 and only then terminate it. The plan check has no rule about sessions, so its verdict shows the order of the steps it knows, not that the attacker is out; CloudTrail showing no calls from the key or its sessions after the policy time is the evidence."
-5. **Done means only expected resources and labeled evidence remain.** If your run shows only KEEP lines, a good sign-off is: "Teardown checked against a new all-region inventory: only i-EXAMPLE0001 and ci-uploader remain as expected, and snap-EXAMPLE0007 is kept as evidence for NS-IR-2026-12, to be deleted when the case closes." In this lab you built the second inventory yourself, so the check proves only that your list is clean; in a real response the list must come from a fresh all-region search.
+4. **The checker's OK is not proof that access ended.** A good note: "AKIAFAKEEXAMPLE0042 has been off since 08:05. Deactivate AKIAFAKEEXAMPLE0088 now, then deny every session issued to ci-uploader and backup-svc before 09:40 UTC, because temporary credentials made from a key keep working after deactivation. Then export the CloudTrail window, cut all four machines off and check that their traffic stopped. Check every region, snapshot each machine and only then terminate it. The plan check has no rule about sessions, so its verdict shows that the keys and machines we know of are covered in the right order, not that the attacker is out. The evidence for that is a CloudTrail search of every region that shows no calls after 09:40 from either key, from sessions of either user, from anything else they made, or from 203.0.113.77 under any identity."
+5. **Done means only expected resources and labeled evidence remain.** If your run shows only KEEP lines, a good sign-off is: "Teardown checked against a new all-region inventory: only i-EXAMPLE0001 and ci-uploader remain as expected, ci-uploader with its leaked key off, and the four snapshots snap-EXAMPLE0007 to 0010 are kept as evidence for NS-IR-2026-12, to be deleted when the case closes. This list doesn't show ci-uploader's policy: Joe confirms separately that it allows only PutObject before anyone issues a new key." In this lab you built the second inventory yourself, so the check proves only that your list is clean; in a real response the list must come from a fresh all-region search.
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026. The Azure sources (Microsoft Learn) were added and checked on November 28, 2026. The incident, records, plans, billing and inventory are made-up teaching data.
+Sources checked as of November 19, 2026. The Azure sources (Microsoft Learn) were added and checked on November 28, 2026. The two sources on isolation and price were added on January 1, 2027. The incident, records, plans, billing and inventory are made-up teaching data.
 
 - U.S. Federal Trade Commission, [Uber Agrees to Expanded Settlement with FTC Related to Privacy, Security Claims](https://www.ftc.gov/news-events/press-releases/2018/04/uber-agrees-expanded-settlement-ftc-related-privacy-security) (April 2018) and [Analysis of Proposed Consent Order](https://www.ftc.gov/es/system/files/documents/cases/1523054_uber_technologies_revised_analysis.pdf): the 2016 access-key breach, shared admin key, missing MFA and unencrypted data.
 - AWS IAM User Guide, [Manage access keys for IAM users](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) and [Update access keys](https://docs.aws.amazon.com/IAM/latest/UserGuide/id-credentials-access-keys-update.html): two keys per user, secret shown once, deactivate before delete, reactivation.
-- AWS Samples, [Compromised IAM Credentials playbook](https://github.com/aws-samples/aws-customer-playbook-framework/blob/main/docs/Compromised_IAM_Credentials.md): disable but do not delete, check all regions, billing spikes, CloudTrail analysis.
+- AWS Samples, [Compromised IAM Credentials playbook](https://github.com/aws-samples/aws-customer-playbook-framework/blob/main/docs/Compromised_IAM_Credentials.md): disable but do not delete, isolate instances with a security group that blocks everything, check all regions, billing spikes, CloudTrail analysis.
+- Amazon EC2 User Guide, [Security group connection tracking](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-connection-tracking.html): changing a rule doesn't cut tracked connections at once; a network ACL that blocks traffic breaks them.
+- AWS, [EC2 price list for Asia Pacific (Sydney)](https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonEC2/current/ap-southeast-2/index.csv) (a large file, published December 29, 2026): c5.4xlarge, On-Demand, Linux, $0.888 an hour.
 - AWS, [AWS Security Incident Response Guide](https://docs.aws.amazon.com/whitepapers/latest/aws-security-incident-response-guide/aws-security-incident-response-guide.html): deactivate or delete a compromised key, revoking temporary credentials issued to an IAM user, EBS snapshots before decommissioning an instance.
 - AWS Security Token Service API Reference, [GetCallerIdentity](https://docs.aws.amazon.com/STS/latest/APIReference/API_GetCallerIdentity.html): no permissions are required to call it.
 - AWS IAM User Guide, [Revoke IAM role temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_revoke-sessions.html) and [Disabling permissions for temporary security credentials](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_temp_control-access_disable-perms.html): the `aws:TokenIssueTime` deny policy and `AWSRevokeOlderSessions`.

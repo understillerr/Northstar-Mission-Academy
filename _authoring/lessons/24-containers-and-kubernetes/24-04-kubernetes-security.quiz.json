@@ -137,6 +137,30 @@
         ],
         "answer": 0,
         "explanation": "Skew only says the components can work together; 1.34 reached end of life on October 27, 2026."
+      },
+      {
+        "type": "choice",
+        "prompt": "The audit log shows that research-db was read at 02:31. What must be replaced, and where would its use show?",
+        "options": [
+          "The cluster's certificates; the Kubernetes audit log",
+          "The password of research-db; the database's own log",
+          "The portal-export image; the container's runtime log",
+          "Dana's login; the identity provider's sign-in log"
+        ],
+        "answer": 1,
+        "explanation": "The intruder has the value, and signing in to the database with it never touches the Kubernetes API. The list call gave away the other Secrets in research too."
+      },
+      {
+        "type": "choice",
+        "prompt": "Which sample event in `audit-flags.jsonl` is the worst?",
+        "options": [
+          "The new Pod export-shell in portal",
+          "The token made for portal-export",
+          "The list of Secrets without a namespace",
+          "The command run inside export-shell"
+        ],
+        "answer": 2,
+        "explanation": "One answer held every Secret in the cluster, values included, so all of them need replacing."
       }
     ]
   },
@@ -222,15 +246,27 @@
     "Part 4: Triage a second night of audit events": [
       {
         "type": "choice",
-        "prompt": "`portal-export`'s get portal/portal-db is flagged only SECRET. Alert or expected?",
+        "prompt": "`portal-export`'s get portal/portal-db on the second night is flagged only SECRET. Alert or expected?",
         "options": [
+          "Alert: last night's stolen account, with no need to ask the API",
           "Expected: its own Secret, which needs a documented exception",
-          "Alert: every Secret read by a service account is a breach",
           "Alert: the source IP is outside the Pod network",
           "Expected: the request was refused with 403"
         ],
         "answer": 0,
-        "explanation": "Its own namespace and its own Secret."
+        "explanation": "Its token was used the night before, and it gets its password from a mounted file. The 200 shows that its access was still open."
+      },
+      {
+        "type": "choice",
+        "prompt": "Why is `cert-renewer`'s get platform/cert-renewer-key expected?",
+        "options": [
+          "Service accounts may always read Secrets",
+          "The read was refused before any data left",
+          "A documented need: one named Secret, from its usual address",
+          "It happened at night, when jobs run"
+        ],
+        "answer": 2,
+        "explanation": "A documented need is what separates it from portal-export's read, which carries the same flag."
       },
       {
         "type": "choice",
@@ -259,8 +295,8 @@
       {
         "type": "self",
         "prompt": "Write one triage sentence per flagged line.",
-        "expected": "portal-export reading its own portal/portal-db is flagged only SECRET: its own namespace and its own Secret, which is expected, so the pair needs a documented exception, not an alert. research-sync's request into portal is flagged CROSS-NAMESPACE and was refused with 403: nothing was read, but find out why a research service account reached into another team's namespace. The anonymous /version request from 198.51.100.23 is flagged UNAUTHENTICATED and succeeded: not a breach, but a second outside address can reach the API server, which is an exposure finding.",
-        "explanation": "One expected, two worth a ticket."
+        "expected": "One alert, two worth a ticket, one expected. The alert is portal-export reading portal/portal-db. It is the account whose token was used the night before, from the same address, and it gets its password from a mounted file, so it has no reason to ask the API. The 200 shows that its access was still open: somebody still has a working token, and a binding still allows the read. The address is the old Pod's, so the intruder may still be running code there. Escalate it at once, stop that Pod, close both, and replace portal-db's password, and check which Secrets were read again since the first night. research-sync's request into portal is flagged CROSS-NAMESPACE and was refused with 403: nothing was read, but find out why a research service account reached into another team's namespace, and link that ticket to this case, because research's Secrets were read the night before. The anonymous /version request from 198.51.100.23 succeeded: not a breach, but a second outside address can reach the API server, which is an exposure finding: limit who can reach it. cert-renewer reading platform/cert-renewer-key is expected: a documented need, its own namespace, one named Secret and its usual address.",
+        "explanation": "One alert, two worth a ticket, one expected, and the alert rests on the first night."
       }
     ],
     "Part 5: Decide on an upgrade plan": [
@@ -312,13 +348,13 @@
         "type": "choice",
         "prompt": "Which event does version 1 get wrong?",
         "options": [
+          "FAKE-0104: cert-renewer reading platform/cert-renewer-key",
           "FAKE-0101: portal-export reading portal/portal-db",
-          "FAKE-0003: portal-export listing research secrets",
           "The anonymous /version request from 198.51.100.23",
           "The refused research-sync request into portal"
         ],
         "answer": 0,
-        "explanation": "Version 1 alerts on any service account reading Secrets, including a workload reading its own."
+        "explanation": "Version 1 alerts on any service account reading Secrets, including a job with a documented need. FAKE-0101 must alert."
       },
       {
         "type": "choice",
@@ -336,13 +372,25 @@
         "type": "choice",
         "prompt": "Is version 2 ready for the shared cluster?",
         "options": [
-          "No: its filter covers only the portal namespace",
-          "Yes: it passes all nine graded events",
-          "No: it still fails one of the two positives",
+          "No: its filter knows only one workload",
+          "Yes: it passes all ten graded events",
+          "No: it still fails one of the three positives",
           "Yes: once it runs in the SIEM's backend"
         ],
         "answer": 0,
-        "explanation": "Next step: one filter per namespace from the namespace list, then a backtest on a day of the real audit log."
+        "explanation": "Next step: list the workloads that need to read a Secret, give each a tested exception, then backtest on a day of the real audit log."
+      },
+      {
+        "type": "choice",
+        "prompt": "An intruder who may create Pods in research starts one that mounts research-db. What does this rule do?",
+        "options": [
+          "It alerts on the Secret read by the Pod",
+          "It stays silent: no request for the Secret is made under that account",
+          "It alerts, because version 2 has no filter for research",
+          "It stays silent, because the audit log skips new Pods"
+        ],
+        "answer": 1,
+        "explanation": "The log shows a Pod being created, and at Metadata level not which Secret it mounts. A second rule must watch who creates Pods."
       },
       {
         "type": "fill",
@@ -356,8 +404,8 @@
       {
         "type": "self",
         "prompt": "Write the note for `pwalsh`: ready or not, the evidence, and what the test does not prove.",
-        "expected": "sa-secrets-v2 passes its two positives and seven negatives, so its logic is right for these nine events. It is not ready for the shared cluster, because its filter covers one namespace. Next step: generate one filter per namespace from the namespace list, then backtest on a day of the real audit log. The pass does not prove the rule fits a real cluster's log (field names depend on the pipeline), it tests neither stage nor responseStatus.code, and it does not look for watch.",
-        "explanation": "Not ready; nine events pass; one-namespace filter; field names, stage, status code and watch untested."
+        "expected": "sa-secrets-v2 passes its three positives and seven negatives, so its logic is right for these ten events. It is not ready for the shared cluster, because its filter knows one workload; any other service account that reads its own Secret would alert. It also cannot see someone who creates a Pod that mounts a Secret, so few accounts should be able to create Pods, and a second rule should watch who does. Next step: list which workloads need to read a Secret through the API, give each its own tested exception, then backtest on a day of the real audit log. The pass does not prove the rule fits a real cluster's log (field names depend on the pipeline), it tests neither stage nor responseStatus.code, and it does not look for watch.",
+        "explanation": "Not ready; ten events pass; one-workload filter; Pod creation, field names, stage, status code and watch untested."
       }
     ]
   }

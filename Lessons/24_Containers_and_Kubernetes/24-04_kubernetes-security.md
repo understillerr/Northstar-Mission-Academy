@@ -530,7 +530,17 @@ A **Kubernetes audit log** is the API server's chronological record of the reque
 
 ### Worked example: read the audit events
 
-`audit.jsonl` holds six hand-written events in that format, a short night on the shared cluster. `auditq.py` prints one line per event and flags three patterns: any secret access, a service account touching a namespace other than its own, and any request from an anonymous client (group `system:unauthenticated`), whatever the answer was. It assumes every event is a ResponseComplete event about a namespaced object or a plain URL. A real log also holds RequestReceived events with no `responseStatus` and events about cluster-wide objects with no namespace, and the script would stop with a `KeyError` on them; filter a real log to ResponseComplete first, and treat the script as a reading aid.
+`audit.jsonl` holds six hand-written events in that format, a short night on the shared cluster. This night and the one in Try it are practice records. They play out 24.3's attack so you can follow it in a log. They aren't part of the November portal case, and nobody at Northstar found them in December.
+
+`auditq.py` prints one line per event and flags requests worth a second look, whatever the answer was:
+
+- `SECRET`: any request for Secrets. `ALL-NAMESPACES` is added when it asks for the Secrets of the whole cluster at once.
+- `CROSS-NAMESPACE`: a service account touching a namespace other than its own.
+- `EXEC`: a command started inside a running Pod. `TOKEN`: a token made for a service account.
+- `WORKLOAD`: a Pod, or an object that makes Pods, created or changed. `BINDING`: a role binding created or changed.
+- `UNAUTHENTICATED`: a request from an anonymous client (group `system:unauthenticated`).
+
+A flag says "look here", not "attack". A real log holds more than one event per request, so filter it to ResponseComplete first, and treat the script as a reading aid.
 
 **Linux**
 
@@ -550,29 +560,44 @@ cat > audit.jsonl <<'EOF'
 {"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0005","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/research/configmaps/research-settings","verb":"get","user":{"username":"dana","groups":["system:authenticated"]},"sourceIPs":["10.20.0.31"],"objectRef":{"resource":"configmaps","namespace":"research","name":"research-settings","apiVersion":"v1"},"responseStatus":{"code":200},"stageTimestamp":"2026-12-16T08:45:00Z"}
 {"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0006","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/research/secrets","verb":"list","user":{"username":"system:anonymous","groups":["system:unauthenticated"]},"sourceIPs":["203.0.113.77"],"objectRef":{"resource":"secrets","namespace":"research","apiVersion":"v1"},"responseStatus":{"code":403},"stageTimestamp":"2026-12-16T09:12:30Z"}
 EOF
-# Write auditq.py: reads audit events and flags secret access, a service account touching another namespace, and anonymous requests
+# Write auditq.py: reads audit events and flags the requests worth a second look
 cat > auditq.py <<'EOF'
-"""Read Kubernetes audit events (audit.k8s.io/v1, JSON lines) and flag three patterns: secret access,
-a service account touching another namespace, and anonymous requests (group system:unauthenticated),
-whatever the response code. Sample events here are hand-written in the documented format, not
-output from a real cluster."""
+"""Read Kubernetes audit events (audit.k8s.io/v1, JSON lines) and flag requests worth a second look,
+whatever the response code. Flags: SECRET, ALL-NAMESPACES (every Secret of the cluster at once),
+CROSS-NAMESPACE (a service account outside its own namespace), EXEC (a command in a running Pod),
+TOKEN (a token made for a service account), WORKLOAD (a Pod, or an object that makes Pods, created or
+changed), BINDING (rights granted or changed) and UNAUTHENTICATED (group system:unauthenticated).
+Sample events here are hand-written in the documented format, not output from a real cluster."""
 import json, sys
+WORKLOADS = {'pods', 'deployments', 'daemonsets', 'statefulsets', 'replicasets', 'replicationcontrollers', 'jobs', 'cronjobs'}
+seen = 0
 for line in open(sys.argv[1]):
+    if not line.strip(): continue
     e = json.loads(line)
-    o, u = e.get('objectRef', {}), e['user']['username']
+    seen += 1
+    o, user = e.get('objectRef') or {}, e.get('user') or {}
+    u, verb, ns = user.get('username', '-'), e.get('verb', '-'), o.get('namespace')
+    res, sub = o.get('resource'), o.get('subresource')
     flags = []
-    if o.get('resource') == 'secrets': flags.append('SECRET')
-    if u.startswith('system:serviceaccount:') and o.get('namespace') and o['namespace'] != u.split(':')[2]: flags.append('CROSS-NAMESPACE')
-    if 'system:unauthenticated' in e['user'].get('groups', []): flags.append('UNAUTHENTICATED')
-    target = '%s/%s' % (o['namespace'], o.get('name', o['resource'])) if o else e['requestURI']
-    print('%s %-42s %-6s %-26s %d %-13s %s' % (e['stageTimestamp'], u, e['verb'], target, e['responseStatus']['code'], e['sourceIPs'][0], ' '.join(flags)))
+    if res == 'secrets': flags.append('SECRET' if ns else 'SECRET ALL-NAMESPACES')
+    if u.startswith('system:serviceaccount:') and ns and ns != u.split(':')[2]: flags.append('CROSS-NAMESPACE')
+    if (res, sub) == ('pods', 'exec'): flags.append('EXEC')
+    if (res, sub) == ('serviceaccounts', 'token'): flags.append('TOKEN')
+    if verb in ('create', 'update', 'patch') and not sub:
+        if res in WORKLOADS: flags.append('WORKLOAD')
+        if res in ('rolebindings', 'clusterrolebindings'): flags.append('BINDING')
+    if 'system:unauthenticated' in user.get('groups', []): flags.append('UNAUTHENTICATED')
+    target = '/'.join(filter(None, [ns, o.get('name') or res, sub])) if ns else e.get('requestURI', '-')
+    code = (e.get('responseStatus') or {}).get('code', '-')     # a RequestReceived event has no code yet
+    print('%s %-42s %-6s %-26s %3s %-13s %s' % (e.get('stageTimestamp', '-'), u, verb, target, code, (e.get('sourceIPs') or ['-'])[0], ' '.join(flags)))
+if not seen: sys.exit('%s: no events read, so this says nothing about the cluster' % sys.argv[1])
 EOF
 # Read and flag the events
 python3 auditq.py audit.jsonl
 )
 ```
 ```text
-2026-12-15T09:02:11Z jdoe                                       create portal/portal-export       201 10.20.0.15    
+2026-12-15T09:02:11Z jdoe                                       create portal/portal-export       201 10.20.0.15    WORKLOAD
 2026-12-16T02:14:40Z system:anonymous                           get    /version                   200 203.0.113.77  UNAUTHENTICATED
 2026-12-16T02:31:05Z system:serviceaccount:portal:portal-export list   research/secrets           200 10.244.1.17   SECRET CROSS-NAMESPACE
 2026-12-16T02:31:09Z system:serviceaccount:portal:portal-export get    research/research-db       200 10.244.1.17   SECRET CROSS-NAMESPACE
@@ -580,7 +605,65 @@ python3 auditq.py audit.jsonl
 2026-12-16T09:12:30Z system:anonymous                           list   research/secrets           403 203.0.113.77  SECRET UNAUTHENTICATED
 ```
 
-Joe's deployment and Dana's config read are normal. The anonymous `/version` request from 203.0.113.77, the address from the November portal incident, succeeded: a default role lets unauthenticated clients read the version, which is what Shadowserver measured. It is not a breach, but it shows the API server is reachable from that address. The two flagged lines at 02:31 are what 24.3's attack would look like from the API server's side: portal-export's service account, from a Pod address, listing and then reading secrets in the research namespace, and succeeding. A detection rule for "service account reads secrets outside its namespace" catches it in minutes. At 09:12 the same outside address came back as `system:anonymous` and tried to list the secrets in `research`; authorization refused it with 403. That is why `auditq.py` flags anonymous requests by their group, not by a 401: one probe succeeded and one was refused, and a rule that looked only for 401 would have missed both.
+Joe's deployment and Dana's config read are normal. The deployment is flagged because anyone who creates a workload can mount a Secret into it, so you want to know who did and whether it was planned. The anonymous `/version` request from 203.0.113.77, the address from the November portal incident, succeeded: a default role lets unauthenticated clients read the version, which is what Shadowserver measured. By itself it is not a breach, but it shows the API server is reachable from that address. The two lines at 02:31 are what 24.3's attack would look like from the API server's side: portal-export's service account, from a Pod address, listing and then reading secrets in the research namespace, and succeeding. A detection rule for "service account reads secrets outside its namespace" catches it in minutes. At 09:12 the same outside address came back as `system:anonymous` and tried to list the secrets in `research`; authorization refused it with 403. That is why `auditq.py` flags anonymous requests by their group, not by a 401: one probe succeeded and one was refused, and a rule that looked only for 401 would have missed both.
+
+### What to do with this finding
+
+A successful read at 02:31 isn't the end of the work. It's the start. Whoever sent those requests holds the password of `research-db`, and the password works without Kubernetes. The `list` four seconds earlier counts too: a real API server answers it with every Secret in `research`, values included.
+
+Read three times together first. At 02:14 an outside address learned the API server's version, at 02:31 a Pod's account took the secret, and at 09:12 the outside address asked for the same secrets without a credential. That looks like one visitor. The log doesn't prove it: the 02:31 requests came from a Pod address, and no line links that Pod to 203.0.113.77. So treat them as one case until something shows otherwise, and write down that this is an assumption.
+
+Then work in this order:
+
+1. Save the audit log and the Pod's own logs before anything is deleted.
+2. Cut the access: remove the `jdoe-debug` binding and the unused Role `export-runner`, and turn off the token mount. Then scale the Deployment to 0 replicas, so that both of its Pods are deleted. Each Pod has its own token, which stays valid while the Pod exists. Deleting only one Pod isn't enough: the Deployment starts a new one at once, with the same bug. [Kubernetes objects and access](24-03_kubernetes-basics.md) (Lesson 24.3) showed these steps. Check that the old token now gets a 401. Somebody ran code in that Pod, so find out how. Scale it up again only when that bug is fixed and the passwords are replaced.
+3. Replace every Secret the intruder got, and check that the old values are refused. Start with `research-db`, then the rest of `research`. `portal-db` belongs on the list as well: the Pod has it as a file, so no audit event would show that it was read. The binding allowed every Secret in the cluster, so look for other reads by this account too.
+4. Search the database's own log from 02:31 on for sign-ins with the old password. The Kubernetes audit log can't show them, because nobody needs the API to use a password.
+5. Look for every other request from 203.0.113.77 and from portal-export's account, on earlier days too. Look also for what the intruder may have added: new bindings, new tokens and new Pods. Remove what nobody can explain. A token made through the API and bound to no Pod ends only when it expires or its service account is deleted, so delete that account and make it again.
+6. Limit the API server to the networks that need it: check that a request from outside no longer gets an answer.
+7. Tell Dana, who owns the data, what was read, when, and what you don't know yet.
+
+### Worked example: the other flags
+
+Step 5 asks for the events that `audit.jsonl` doesn't have. `audit-flags.jsonl` holds one made-up sample for each. They are separate samples, not a story.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Use the C locale (LC_ALL=C) so any messages from bash and the tools stay in English on every machine, as in the captured output
+export LC_ALL=C
+# Work in the lab folder
+cd ~/m24lab/policy
+# Write audit-flags.jsonl: one FAKE sample event for each remaining flag
+cat > audit-flags.jsonl <<'EOF'
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0201","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/pods","verb":"create","user":{"username":"jdoe","groups":["system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"pods","namespace":"portal","name":"export-shell","apiVersion":"v1"},"responseStatus":{"code":201},"stageTimestamp":"2026-12-10T10:00:00Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0202","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/pods/export-shell/exec?command=sh","verb":"create","user":{"username":"jdoe","groups":["system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"pods","namespace":"portal","name":"export-shell","apiVersion":"v1","subresource":"exec"},"responseStatus":{"code":101},"stageTimestamp":"2026-12-10T10:01:00Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0203","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/serviceaccounts/portal-export/token","verb":"create","user":{"username":"jdoe","groups":["system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"serviceaccounts","namespace":"portal","name":"portal-export","apiVersion":"v1","subresource":"token"},"responseStatus":{"code":201},"stageTimestamp":"2026-12-10T10:02:00Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0204","stage":"ResponseComplete","requestURI":"/apis/rbac.authorization.k8s.io/v1/clusterrolebindings","verb":"create","user":{"username":"jdoe","groups":["system:authenticated"]},"sourceIPs":["10.20.0.15"],"objectRef":{"resource":"clusterrolebindings","name":"jdoe-debug","apiGroup":"rbac.authorization.k8s.io","apiVersion":"v1"},"responseStatus":{"code":201},"stageTimestamp":"2026-12-10T10:03:00Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0205","stage":"ResponseComplete","requestURI":"/api/v1/secrets","verb":"list","user":{"username":"system:serviceaccount:portal:portal-export","groups":["system:serviceaccounts","system:serviceaccounts:portal","system:authenticated"]},"sourceIPs":["10.244.1.17"],"objectRef":{"resource":"secrets","apiVersion":"v1"},"responseStatus":{"code":200},"stageTimestamp":"2026-12-10T10:04:00Z"}
+EOF
+# Read and flag them
+python3 auditq.py audit-flags.jsonl
+# Make an empty file
+: > audit-empty.jsonl
+# Read the empty file; || true keeps the block going after the script's error status
+python3 auditq.py audit-empty.jsonl || true
+)
+```
+```text
+2026-12-10T10:00:00Z jdoe                                       create portal/export-shell        201 10.20.0.15    WORKLOAD
+2026-12-10T10:01:00Z jdoe                                       create portal/export-shell/exec   101 10.20.0.15    EXEC
+2026-12-10T10:02:00Z jdoe                                       create portal/portal-export/token 201 10.20.0.15    TOKEN
+2026-12-10T10:03:00Z jdoe                                       create /apis/rbac.authorization.k8s.io/v1/clusterrolebindings 201 10.20.0.15    BINDING
+2026-12-10T10:04:00Z system:serviceaccount:portal:portal-export list   /api/v1/secrets            200 10.244.1.17   SECRET ALL-NAMESPACES
+audit-empty.jsonl: no events read, so this says nothing about the cluster
+```
+
+The last event is the worst. One request without a namespace returned every Secret in the cluster, values included, so every one of those passwords needs replacing. The others are ways to get there or to stay: a new Pod that can mount a Secret, a command inside a Pod, a token that works outside it, and a binding that grants the rights. Administrators do all four for good reasons, so ask who, and whether it was planned.
+
+The empty file matters too. No events can mean a quiet night, or that auditing is off. The script says so and ends with an error, so nobody reads silence as good news.
 
 ### Runtime visibility
 
@@ -647,7 +730,7 @@ The API server runs a supported version, but it enters maintenance mode in Decem
 
 ### Check your understanding
 
-6. A colleague found a successful read of the research database secret in the Kubernetes audit log. Explain which fields of that entry identify the caller and its source address.
+6. A colleague found a successful read of the research database secret in the Kubernetes audit log. Explain which fields of that entry identify the caller and its source address. Then name what must be replaced, and the log where its use would show.
 7. Name one thing a compromised container could do that the Kubernetes audit log would never show.
 8. A colleague says node-b's kubelet is fine because it's within the skew policy. Explain why it's still a finding.
 
@@ -790,7 +873,7 @@ If it differs: `ADMIT ... signed by ci-release` means the seed in your copy is `
 
 Purpose: read audit events and tell a finding from expected noise.
 
-Do: the block writes `audit-night2.jsonl`, three more hand-written FAKE events, and reads them with `auditq.py`. Before you read the output, predict the flags on each line. Then write one triage sentence per flagged line: alert or expected, and why.
+Do: the block writes `audit-night2.jsonl`, four more hand-written FAKE events from the night after the one you read, and reads them with `auditq.py`. One fact you need: the platform team's documented job `cert-renewer` reads its one Secret, `platform/cert-renewer-key`, through the API every night from 10.244.3.4. Before you read the output, predict the flags on each line. Then write one triage sentence per flagged line: alert, ticket or expected, and why. Use what you know from the first night.
 
 **Linux**
 
@@ -808,6 +891,7 @@ cat > audit-night2.jsonl <<'EOF'
 {"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0101","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/secrets/portal-db","verb":"get","user":{"username":"system:serviceaccount:portal:portal-export","groups":["system:serviceaccounts","system:serviceaccounts:portal","system:authenticated"]},"sourceIPs":["10.244.1.17"],"objectRef":{"resource":"secrets","namespace":"portal","name":"portal-db","apiVersion":"v1"},"responseStatus":{"code":200},"stageTimestamp":"2026-12-17T01:10:00Z"}
 {"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0102","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/portal/configmaps/portal-settings","verb":"get","user":{"username":"system:serviceaccount:research:research-sync","groups":["system:serviceaccounts","system:serviceaccounts:research","system:authenticated"]},"sourceIPs":["10.244.2.9"],"objectRef":{"resource":"configmaps","namespace":"portal","name":"portal-settings","apiVersion":"v1"},"responseStatus":{"code":403},"stageTimestamp":"2026-12-17T01:42:13Z"}
 {"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0103","stage":"ResponseComplete","requestURI":"/version","verb":"get","user":{"username":"system:anonymous","groups":["system:unauthenticated"]},"sourceIPs":["198.51.100.23"],"responseStatus":{"code":200},"stageTimestamp":"2026-12-17T03:05:51Z"}
+{"kind":"Event","apiVersion":"audit.k8s.io/v1","level":"Metadata","auditID":"FAKE-0104","stage":"ResponseComplete","requestURI":"/api/v1/namespaces/platform/secrets/cert-renewer-key","verb":"get","user":{"username":"system:serviceaccount:platform:cert-renewer","groups":["system:serviceaccounts","system:serviceaccounts:platform","system:authenticated"]},"sourceIPs":["10.244.3.4"],"objectRef":{"resource":"secrets","namespace":"platform","name":"cert-renewer-key","apiVersion":"v1"},"responseStatus":{"code":200},"stageTimestamp":"2026-12-17T04:00:00Z"}
 EOF
 # Read and flag them
 python3 auditq.py audit-night2.jsonl
@@ -817,11 +901,12 @@ python3 auditq.py audit-night2.jsonl
 2026-12-17T01:10:00Z system:serviceaccount:portal:portal-export get    portal/portal-db           200 10.244.1.17   SECRET
 2026-12-17T01:42:13Z system:serviceaccount:research:research-sync get    portal/portal-settings     403 10.244.2.9    CROSS-NAMESPACE
 2026-12-17T03:05:51Z system:anonymous                           get    /version                   200 198.51.100.23 UNAUTHENTICATED
+2026-12-17T04:00:00Z system:serviceaccount:platform:cert-renewer get    platform/cert-renewer-key  200 10.244.3.4    SECRET
 ```
 
-Expected: three lines in time order, one per event, with the flags in the last column. Compare them with your prediction before you write.
+Expected: four lines in time order, one per event, with the flags in the last column. Compare them with your prediction before you write.
 
-If it differs: `No such file or directory` for `auditq.py` means you need the audit worked example's block first. A `KeyError` means an event line was cut short when you copied it; run the whole block again.
+If it differs: `No such file or directory` for `auditq.py` means you need the audit worked example's block first. A `JSONDecodeError` means an event line was cut short when you copied it; run the whole block again.
 
 **Part 5: Decide on an upgrade plan**
 
@@ -866,13 +951,13 @@ If it differs: `No such file or directory` for `skew.py` means you need the vers
 
 Purpose: turn the audit finding into a detection rule, test it against events that must alert and events that must not, and see where a first draft is wrong.
 
-Do: the audit worked example said a rule for "service account reads secrets outside its namespace" would catch 24.3's attack. The block writes one in Sigma and tests it the way [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4) did: sigma-cli's SQLite backend converts the rule into a query, and `sigmasql.py` loads the sample events into a table in memory, runs the query and grades each event. Three things are new here:
+Do: the audit worked example said a rule for "service account reads secrets outside its namespace" would catch 24.3's attack. The block writes a wider rule in Sigma, one that alerts on any service account reading Secrets, and tests it the way [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4) did: sigma-cli's SQLite backend converts the rule into a query, and `sigmasql.py` loads the sample events into a table in memory, runs the query and grades each event. Three things are new here:
 
 - The log source. `product: kubernetes` with `service: audit` is what the public SigmaHQ rule repository uses for audit log rules, and its rules name nested fields with dots, as `objectRef.resource` and `user.username` do here.
 - Nested fields. An audit event is nested JSON and a SQL table is flat. This `sigmasql.py` is [Writing rules: Sigma and YARA](../15_Detection_engineering/15-04_sigma-and-yara.md) (Lesson 15.4)'s loader with two changes, both stated in its docstring. It flattens each event, so the value at `objectRef` then `resource` goes into a column named `objectRef.resource` (a list such as `sourceIPs` is stored as its JSON text), and it prints the columns you name on the command line. The backend does not flatten anything: it only writes the dotted name into the query, inside backquotes. In a real SIEM the log pipeline does this job, and the field names it produces decide whether a rule can match.
-- The samples. `sa-pos.jsonl` holds the two events that must alert, FAKE-0003 and FAKE-0004 from `audit.jsonl`. `sa-neg.jsonl` holds the other four events of that night and the three from Part 4's `audit-night2.jsonl`, which must not.
+- The samples. `sa-pos.jsonl` holds the three events that must alert: FAKE-0003 and FAKE-0004 from `audit.jsonl`, and FAKE-0101 from Part 4's `audit-night2.jsonl`, the stolen account coming back. `sa-neg.jsonl` holds the other four events of the first night and the other three of the second, which must not.
 
-Version 1 alerts when any service account gets or lists Secrets. Before you read the output, predict which of the seven negative events it gets wrong. Version 2 adds a filter. Then write a note of three or four sentences for Pat: whether version 2 is ready for the shared cluster, the evidence, and what this test does not prove.
+Version 1 alerts when any service account gets or lists Secrets. Before you read the output, predict which of the seven negative events it gets wrong. Version 2 adds a filter for one documented workload, named by its account, its namespace and its one Secret. A filter for the whole `portal` namespace would also have quieted version 1, and would have hidden FAKE-0101. Then write a note of three or four sentences for Pat: whether version 2 is ready for the shared cluster, the evidence, and what this test does not prove.
 
 **Linux**
 
@@ -925,10 +1010,10 @@ for i, (e, want) in enumerate(events):
 print('%d failed' % failed)
 sys.exit(1 if failed else 0)
 EOF
-# Put events FAKE-0003 and FAKE-0004 into sa-pos.jsonl (must alert)
-grep -E '"FAKE-000[34]"' audit.jsonl > sa-pos.jsonl
+# Put events FAKE-0003, FAKE-0004 and FAKE-0101 into sa-pos.jsonl (must alert)
+cat audit.jsonl audit-night2.jsonl | grep -E '"FAKE-(0003|0004|0101)"' > sa-pos.jsonl
 # Put every other event from both nights into sa-neg.jsonl (must not alert)
-cat audit.jsonl audit-night2.jsonl | grep -vE '"FAKE-000[34]"' > sa-neg.jsonl
+cat audit.jsonl audit-night2.jsonl | grep -vE '"FAKE-(0003|0004|0101)"' > sa-neg.jsonl
 # Write version 1 of the Sigma rule: a service account reads Secrets
 cat > sa-secrets-v1.yml <<'EOF'
 title: Service account reads Secrets
@@ -952,12 +1037,12 @@ falsepositives:
     - A workload reading its own Secret
 level: medium
 EOF
-# Write version 2: a service account reads Secrets outside its own namespace
+# Write version 2: a service account reads Secrets, except one documented workload reading its one Secret
 cat > sa-secrets-v2.yml <<'EOF'
-title: Service account reads Secrets outside its own namespace (portal)
+title: Service account reads Secrets, except documented workloads
 id: 9b2e6f40-3c1d-4a7e-8f52-6d0c9e4b7a02
 status: experimental
-description: FAKE lab rule for hand-written events. A service account gets or lists Secrets, except portal's own in portal.
+description: FAKE lab rule for hand-written events. A service account gets or lists Secrets, except cert-renewer getting its own key.
 author: Northstar lab
 date: 2026-12-17
 modified: 2026-12-17
@@ -971,12 +1056,14 @@ detection:
             - 'get'
             - 'list'
         user.username|startswith: 'system:serviceaccount:'
-    filter_own_namespace:
-        user.username|startswith: 'system:serviceaccount:portal:'
-        objectRef.namespace: 'portal'
-    condition: selection and not filter_own_namespace
+    filter_cert_renewer:
+        verb: 'get'
+        user.username: 'system:serviceaccount:platform:cert-renewer'
+        objectRef.namespace: 'platform'
+        objectRef.name: 'cert-renewer-key'
+    condition: selection and not filter_cert_renewer
 falsepositives:
-    - A service account of another namespace reading its own Secret, until that namespace has its own filter
+    - Another workload with a documented need to read a Secret through the API, until it has its own filter
 level: medium
 EOF
 # For each version of the rule
@@ -995,30 +1082,32 @@ Parsing Sigma rules
 SELECT * FROM logs WHERE `objectRef.resource`='secrets' AND (verb='get' OR verb='list') AND `user.username` LIKE 'system:serviceaccount:%' ESCAPE '\'
   PASS  positive FAKE-0003  system:serviceaccount:portal:portal-export  list  research  200
   PASS  positive FAKE-0004  system:serviceaccount:portal:portal-export  get  research  200
+  PASS  positive FAKE-0101  system:serviceaccount:portal:portal-export  get  portal  200
   PASS  negative FAKE-0001  jdoe  create  portal  201
   PASS  negative FAKE-0002  system:anonymous  get  -  200
   PASS  negative FAKE-0005  dana  get  research  200
   PASS  negative FAKE-0006  system:anonymous  list  research  403
-  FAIL  negative FAKE-0101  system:serviceaccount:portal:portal-export  get  portal  200
   PASS  negative FAKE-0102  system:serviceaccount:research:research-sync  get  portal  403
   PASS  negative FAKE-0103  system:anonymous  get  -  200
+  FAIL  negative FAKE-0104  system:serviceaccount:platform:cert-renewer  get  platform  200
 1 failed
 sigmasql.py exit status 1
 Parsing Sigma rules
-SELECT * FROM logs WHERE (`objectRef.resource`='secrets' AND (verb='get' OR verb='list') AND `user.username` LIKE 'system:serviceaccount:%' ESCAPE '\') AND (NOT COALESCE((`user.username` LIKE 'system:serviceaccount:portal:%' ESCAPE '\' AND `objectRef.namespace`='portal'), 0))
+SELECT * FROM logs WHERE (`objectRef.resource`='secrets' AND (verb='get' OR verb='list') AND `user.username` LIKE 'system:serviceaccount:%' ESCAPE '\') AND (NOT COALESCE((verb='get' AND `user.username`='system:serviceaccount:platform:cert-renewer' AND `objectRef.namespace`='platform' AND `objectRef.name`='cert-renewer-key'), 0))
   PASS  positive FAKE-0003  system:serviceaccount:portal:portal-export  list  research  200
   PASS  positive FAKE-0004  system:serviceaccount:portal:portal-export  get  research  200
+  PASS  positive FAKE-0101  system:serviceaccount:portal:portal-export  get  portal  200
   PASS  negative FAKE-0001  jdoe  create  portal  201
   PASS  negative FAKE-0002  system:anonymous  get  -  200
   PASS  negative FAKE-0005  dana  get  research  200
   PASS  negative FAKE-0006  system:anonymous  list  research  403
-  PASS  negative FAKE-0101  system:serviceaccount:portal:portal-export  get  portal  200
   PASS  negative FAKE-0102  system:serviceaccount:research:research-sync  get  portal  403
   PASS  negative FAKE-0103  system:anonymous  get  -  200
+  PASS  negative FAKE-0104  system:serviceaccount:platform:cert-renewer  get  platform  200
 0 failed
 ```
 
-Expected: for each version, `Parsing Sigma rules`, the converted query and nine graded events. Version 1 ends with `1 failed` and `sigmasql.py exit status 1`; version 2 ends with `0 failed`. Compare the failing line with your prediction, and find the filter in the second query: it is the part inside `NOT COALESCE(...)`.
+Expected: for each version, `Parsing Sigma rules`, the converted query and ten graded events. Version 1 ends with `1 failed` and `sigmasql.py exit status 1`; version 2 ends with `0 failed`. Compare the failing line with your prediction, and find the filter in the second query: it is the part inside `NOT COALESCE(...)`.
 
 If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive terminal, which may offer a package named sigma-align, an unrelated program: do not install it) or `sigma: command not found` means `~/sigma-venv` is missing: build it (Before you start) or read the captured output. `No such file or directory` for `audit-night2.jsonl` means you need Part 4's block first, and for `audit.jsonl` the audit worked example's. `no such column` means the rule names a field that no sample event has; check its spelling. `expected one SELECT line` means the conversion failed; read the error printed above it.
 
@@ -1030,7 +1119,7 @@ If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive t
 - Kubernetes Secrets are base64, not encrypted, by default; use encryption at rest, narrow RBAC and an external store.
 - Admit only images pinned by digest and signed by a trusted build key.
 - cosign signs a digest with a key and verifies both; keep practice signatures out of the public transparency log.
-- The audit log records who did what through the API; runtime visibility covers what containers do outside it.
+- The audit log records who did what through the API; runtime visibility covers what containers do outside it. A password that was read must be replaced, and its use shows only in the system it opens.
 - Keep every component on a supported minor version and within the documented skew.
 
 ### Key terms
@@ -1049,7 +1138,7 @@ If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive t
 3. **It passed the enforced level.** The namespace enforces baseline and only warns on restricted. An empty security context violates restricted but not baseline, so the Pods are admitted with a warning.
 4. **Unencrypted storage and Pod creation.** Secrets are stored unencrypted in etcd by default, readable by anyone with API or etcd access, and anyone who can create a Pod in the namespace can read any Secret in it.
 5. **A tag has no fixed content to verify.** A signature covers one digest. A tag can point to a different manifest after any push, so the admission step requires a digest first.
-6. **`user` and `sourceIPs`.** `user.username` was `system:serviceaccount:portal:portal-export` and `sourceIPs` was `10.244.1.17`, an address inside the cluster's Pod network rather than an administrator's workstation.
+6. **`user` and `sourceIPs`.** `user.username` was `system:serviceaccount:portal:portal-export` and `sourceIPs` was `10.244.1.17`, an address inside the cluster's Pod network rather than an administrator's workstation. **Replace `research-db`'s password, and look for its use in the database's own log.** The read succeeded, so the intruder has the value. The same goes for the other Secrets in `research`, because the `list` returned them all, and signing in to the database with it never touches the Kubernetes API.
 7. **Anything that does not call the API.** For example starting a shell inside the container, writing a file, or connecting straight to `research-db` over the network.
 8. **It no longer gets fixes.** Skew only says the components can work together. Version 1.34 reached end of life on October 27, 2026, so security fixes for it have stopped.
 
@@ -1058,22 +1147,23 @@ If it differs: `Command 'sigma' not found` (Ubuntu's message in an interactive t
 1. The run printed `research/research-api  -> research/research-db 5432  allowed` while both portal Pods stayed `blocked`. **The new policy selects only `research-db` and allows only `research-api` on 5432.** A `podSelector` peer without a namespace selector matches Pods in the policy's own namespace, so it cannot open the database to `portal`.
 2. The run printed `REJECTED pods by enforce=baseline: hostPath volume`. **No.** Every container setting was restricted-clean, but Baseline forbids hostPath volumes, so the Pods are rejected. Collect the logs another way, for example from the node's log agent: Kubernetes' logging documentation lists a node-level logging agent that runs on every node as a common approach, and that agent is the platform team's own reviewed workload, not part of this job.
 3. The run printed `REJECT ... no valid signature from a trusted key`. **No.** Anyone can sign anything; what matters is whose key. The attacker's signature verifies against the attacker's key, which is not in `trusted.json`, so the check fails.
-4. **One expected, two worth a ticket.** By the script's rules, portal-export reading its own `portal/portal-db` is flagged only SECRET: its own namespace and its own Secret, which is expected, so that pair needs a documented exception, not an alert. research-sync's request into `portal` is flagged CROSS-NAMESPACE and was refused with 403: nothing was read, but find out why a research service account reached into another team's namespace. The anonymous `/version` request from 198.51.100.23 is flagged UNAUTHENTICATED and succeeded: not a breach, but a second outside address can reach the API server, which is an exposure finding.
+4. **One alert, two worth a ticket, one expected.** The alert is portal-export reading `portal/portal-db`. It is the account whose token was used the night before, from the same address, and it gets its password from a mounted file, so it has no reason to ask the API. The 200 shows that its access was still open: somebody still has a working token, and a binding still allows the read. The address is the old Pod's, so the intruder may still be running code there. Steps 2 and 3 of the response weren't finished. Escalate it at once, stop that Pod, close both, and replace `portal-db`'s password. Passwords replaced since the first night may have been read again, so check, and replace those once more. research-sync's request into portal is flagged CROSS-NAMESPACE and was refused with 403: nothing was read, but find out why a research service account reached into another team's namespace. Link that ticket to this case, because the Secrets of `research` were read the night before. The anonymous `/version` request from 198.51.100.23 succeeded: not a breach, but a second outside address can reach the API server, which is an exposure finding: limit who can reach it. cert-renewer reading `platform/cert-renewer-key` is expected: a documented need, its own namespace, one named Secret and its usual address.
 5. **Reject the plan as written.** node-a's kubelet (1.37.2) would be newer than the API server (1.36.6), and the skew policy says a kubelet must never be newer, so that line is outside the policy. A sample note: "Reject the January plan: node-a's kubelet 1.37.2 would be newer than the 1.36.6 API server, which the Kubernetes skew policy does not allow. Upgrade the API server first, then the kubelets, with `kubectl` within one minor of the API server. `skew.py` compared version numbers from an inventory; it cannot show that the inventory matches the real nodes, that the nodes have the newest patch, or that the workloads keep running after the upgrade."
-6. **Version 1 alerted on a workload reading its own Secret.** The run printed `FAIL  negative FAKE-0101  system:serviceaccount:portal:portal-export  get  portal  200` and `1 failed`: portal-export reading `portal/portal-db`, which Part 4 called expected. Version 2 filters out a `portal` service account reading in `portal` and printed `0 failed`.
+6. **Version 1 alerted on a documented job reading its own Secret.** The run printed `FAIL  negative FAKE-0104  system:serviceaccount:platform:cert-renewer  get  platform  200` and `1 failed`: the read that Part 4 called expected. Version 2 filters out that one account reading that one Secret and printed `0 failed`, and it still alerts on portal-export in both nights.
 
-    A sample note: "sa-secrets-v2 passes its two positives and seven negatives, so its logic is right for these nine events. It is not ready for the shared cluster, because its filter covers one namespace. Next step: generate one filter per namespace from the namespace list, then backtest on a day of the real audit log."
+    A sample note: "sa-secrets-v2 passes its three positives and seven negatives, so its logic is right for these ten events. It is not ready for the shared cluster, because its filter knows one workload; any other service account that reads its own Secret would alert. It also cannot see someone who creates a Pod that mounts a Secret, so few accounts should be able to create Pods, and a second rule should watch who does. Next step: list which workloads need to read a Secret through the API, give each its own tested exception, then backtest on a day of the real audit log."
 
-    The pass does not prove four things.
+    The pass does not prove five things.
 
-    - First, nine hand-written events test the rule's logic, not its fit to a real cluster's log; the loader did the flattening, and your SIEM's pipeline may name the fields differently.
-    - Second, the filter names one namespace. A Sigma rule compares a field with values written in the rule; it cannot cut the namespace out of `user.username` and compare it with `objectRef.namespace`, which `auditq.py` does in one line of Python. No sample tests it, but by the rule's logic research-sync reading a Secret in its own `research` namespace would alert. Use one filter per namespace, or make that comparison in the SIEM's own query language.
+    - First, ten hand-written events test the rule's logic, not its fit to a real cluster's log; the loader did the flattening, and your SIEM's pipeline may name the fields differently.
+    - Second, the filter names one workload. Every other service account that reads its own Secret alerts until someone writes an exception for it. That is the safe way to be wrong, but an alert that fires all day gets ignored, so list the real needs before you switch the rule on. And an exception is blind: if somebody steals cert-renewer's token and reads that one Secret, this rule stays silent.
     - Third, the rule tests neither `stage` nor `responseStatus.code`: on a log that holds more than one stage per request it may alert more than once, and it would alert on a refused read as well as a successful one. No sample here tests either.
     - Fourth, `get` and `list` are not the only verbs that return Secrets: [Kubernetes objects and access](24-03_kubernetes-basics.md) (Lesson 24.3) named `watch` among the verbs that read Secrets (the RBAC good practices page says list and watch reveal their contents), and neither version looks for it.
+    - Fifth, somebody can get a Secret without ever asking for it. Whoever may create a Pod in a namespace can mount any Secret of that namespace into it. Under that account the log shows only a Pod or workload being created, and at the Metadata level not which Secret it mounts, because request bodies aren't kept. This rule never looks at those events. Let few accounts create Pods, and write a second rule that watches who does.
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026 (Module 24 review; first checked November 7, 2026); the anonymous-request and default-role facts on November 8, 2026. The manifests, policies, events, keys and inventory are made-up teaching data; the evaluators are teaching models, not Kubernetes.
+Sources checked as of November 19, 2026 (Module 24 review; first checked November 7, 2026); the anonymous-request and default-role facts on November 8, 2026; the Pod-creation path to Secrets again on January 1, 2027. The manifests, policies, events, keys and inventory are made-up teaching data; the evaluators are teaching models, not Kubernetes.
 
 - BleepingComputer, Catalin Cimpanu, [Tesla Internal Servers Infected with Cryptocurrency Miner](https://www.bleepingcomputer.com/news/security/tesla-internal-servers-infected-with-cryptocurrency-miner/) (February 20, 2018): RedLock's findings (console without a password, AWS credentials in a pod, Monero mining, evasion steps) and Tesla's statement.
 - Kubernetes documentation, [Network Policies](https://kubernetes.io/docs/concepts/services-networking/network-policies/): non-isolated by default, isolation per direction, additive rules, peer selectors, enforcement depending on the network plugin, and default deny.
@@ -1091,6 +1181,7 @@ Sources checked as of November 19, 2026 (Module 24 review; first checked Novembe
 - Ubuntu, [package search for cosign](https://packages.ubuntu.com/search?keywords=cosign&searchon=names&suite=all&section=all) (checked November 13, 2026): a `cosign` package exists from 26.04 (2.6.2) on, none for 24.04.
 - Kubernetes documentation, [Encrypting Confidential Data at Rest](https://kubernetes.io/docs/tasks/administer-cluster/encrypt-data/): the EncryptionConfiguration file, `--encryption-provider-config`, the providers and `identity` as the default that does not encrypt.
 - Kubernetes documentation, [Admission Control in Kubernetes](https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/): admission applies to requests that create, delete or modify objects and to connect requests such as a connection to a Pod through the API server's proxy, never to reads.
+- Kubernetes documentation, [Managing Service Accounts](https://kubernetes.io/docs/reference/access-authn-authz/service-accounts-admin/) (read January 1, 2027): a token ends with the Pod it is bound to or with its service account; no other mechanism invalidates a token from the TokenRequest API.
 - Kubernetes documentation, [Auditing](https://kubernetes.io/docs/tasks/debug/debug-cluster/audit/) and [kube-apiserver Audit Configuration (v1)](https://kubernetes.io/docs/reference/config-api/apiserver-audit.v1/): audit levels, the JSON lines log backend and the Event fields.
 - Kubernetes, [Version Skew Policy](https://kubernetes.io/releases/version-skew-policy/): the three supported minor versions, about one year of patches, kubelet and kubectl skew.
 - Kubernetes website source, [releases schedule data](https://github.com/kubernetes/website/blob/main/data/releases/schedule.yaml) (re-read December 23, 2026): release, end-of-life and maintenance dates for 1.34 to 1.38, and patch target dates (1.35.10 on October 13, 2026).

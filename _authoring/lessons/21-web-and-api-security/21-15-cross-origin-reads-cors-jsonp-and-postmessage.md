@@ -153,7 +153,10 @@ class Records(BaseHTTPRequestHandler):
         if url.path == '/api/records/7':
             if not self.user:
                 return self.reply(401, '{"error": "sign in"}', headers=cors)
-            return self.reply(200, json.dumps(RECORDS[self.user]), headers=cors)
+            record = dict(RECORDS[self.user])
+            if MODE == 'fixed':                  # no page needs the key, so the answer leaves it out
+                del record['api_key']
+            return self.reply(200, json.dumps(record), headers=cors)
         if url.path == '/api/me.js':
             if MODE == 'fixed':
                 return self.reply(404, '{"error": "JSONP removed: use the API with CORS"}')
@@ -332,7 +335,7 @@ python3 reclog.py fixed-records.log /api/
 ```
 
 ```text
-127.0.0.1:21152/cors                     READ {"record": 7, "owner": "dana", "title": "soil survey plan (made up)", "api_key": "nsk-FAKE-dana-7731"}
+127.0.0.1:21152/cors                     READ {"record": 7, "owner": "dana", "title": "soil survey plan (made up)"}
 127.0.0.1:21158/cors                     BLOCKED TypeError: NetworkError when attempting to fetch resource.
 localhost:21159/cors                     BLOCKED TypeError: NetworkError when attempting to fetch resource.
 localhost:21159/null                     BLOCKED TypeError: NetworkError when attempting to fetch resource.
@@ -342,7 +345,7 @@ localhost:21159/null                     BLOCKED TypeError: NetworkError when at
 /api/internal                                  -     200  site=cross-site dest=empty origin=null  allowed=-
 ```
 
-Only the dashboard read. Notice what the log still shows: the wiki's request reached the service and got a `200` with `dana`'s record in it, and the sandboxed frame got the inventory. The browser threw both answers away because no `Access-Control-Allow-Origin` came back. CORS decides which pages may read; it never decides who may ask. That's why the inventory still needs a sign-in of its own, the subject of [Broken access control](lesson:broken-access-control).
+Only the dashboard read, and what it read no longer holds Dana's `api_key`. The dashboard shows the title and never needed the key, so the fixed service leaves it out: a page can't leak what it never receives. Notice what the log still shows: the wiki's request reached the service and got a `200` with `dana`'s record in it, and the sandboxed frame got the inventory. The browser threw both answers away because no `Access-Control-Allow-Origin` came back. CORS decides which pages may read; it never decides who may ask. That's why the inventory still needs a sign-in of its own, the subject of [Broken access control](lesson:broken-access-control).
 
 ### Check your understanding
 
@@ -496,7 +499,7 @@ localhost:21159/popup                    GOT {"record": 7, "owner": "dana", "tit
 
 The attacker's page, on another site, now holds Dana's record and `api_key`. A new window is a top-level navigation, so Dana's `Lax` cookie went with it, and the injected code's `fetch` was same-origin.
 
-Read the log from the service's side. The widget was opened from `cross-site`, which is normal for a link from anywhere. Then comes `GET /x`, an image that doesn't exist, from the widget's own page: the injected `<img src=x>` asking for its source. Then `/api/records/7`, `same-origin`, with Dana's session, exactly what the dashboard's own request looks like. The message itself, the attack, appears nowhere: it went from one window to another inside the browser. On the server, the only trace of the injection is a stray request for `/x`.
+Read the log from the service's side. The widget was opened from `cross-site`, which is normal for a link from anywhere. Then comes `GET /x`, an image that doesn't exist, from the widget's own page: the injected `<img src=x>` asking for its source. Then `/api/records/7`, `same-origin`, with Dana's session, so no CORS decision is logged and no other origin is named. The dashboard's own request looks different: it's `same-site` and carries an `Origin`. No page of the service itself reads that record, so a `same-origin` read of it is a clue. The message itself, the attack, appears nowhere: it went from one window to another inside the browser. On the server, the only trace of the injection is a stray request for `/x`.
 
 ### Worked example: check the sender, show text
 
@@ -633,10 +636,21 @@ The firewall blocked the three help-page searches, and rules 941100, 941110 and 
 
 So the firewall caught the one attack that puts markup in a request, and the encoding fix covers it anyway. For the CORS mistakes, the JSONP route and the message listener, the fix is in the service's code and its log, or nowhere.
 
+### After the fix: replace what was read
+
+The fixed service closes the holes, but it can't take back what other pages already read. In this lesson that happened four times to Dana's `api_key`: the wiki through CORS, the wiki again through JSONP, the help page through its injected script, and the attacker's page through `postMessage`. A key that another page has read is a leaked key, and it works from anywhere until someone replaces it. So the repair has four more steps.
+
+1. **Save the service's log, then replace the key.** Issue a new one, switch off the old one, and check that the old one is refused. Dana's session cookie is a different matter: it's `HttpOnly`, so none of these scripts could read it, but ending her sessions costs her one sign-in and ends any page still using them.
+2. **Search the old log for earlier reads.** Look for an API answer allowed to an origin other than the dashboard, for `dest=script` on an API route, for markup in the help page's `q`, for a `same-origin` read of `/api/records/7`, which no page of the service makes, and for a widget opened from `cross-site` followed by `GET /x`. A hit on a record with a user name tells you whose data and key went out.
+3. **Look for use of the old key**, from the first read until you switched it off, in the log of every service that accepts it.
+4. **Clean up the page that read it.** The wiki ran a script that took the record twice. Find out who put it there, remove it, check what else it read, and check that the wiki no longer asks for the record.
+
+Know what an empty search means. The `postMessage` read names no other origin, and another attacker's markup wouldn't have to ask for `/x`. If the log doesn't reach back to the day the hole was opened, you can't say the key wasn't read. Replace every key the route could have sent.
+
 ### Check your understanding
 
 7. The widget ignored every message containing `<script`. Why did that do nothing for its safety?
-8. The service's log never showed the attacking message. What did it show that a defender could use?
+8. The service's log never showed the attacking message. What did it show that a defender could use, and why must Dana's `api_key` be replaced even if the log shows no read by another origin?
 9. Which of this lesson's attacks could the firewall see, and which could it not see at all?
 
 ## Common mistakes
@@ -707,13 +721,13 @@ python3 -c "import json; [print(e['path'], e['status'], 'origin', e['origin'], '
 /api/internal 200 origin null allowed null
 ```
 
-Expected: two lines, the wiki and `null`. Which of the two would you treat as urgent, and what does each tell you to change?
+Expected: two lines, the wiki and `null`. Which of the two would you treat as urgent, what does each tell you to change, and what has to be replaced?
 
 **Part 3: Which layer stopped what**
 
 Purpose: put the lesson's attacks against the fixes in one view.
 
-Do: make a table with one row per attack (the wiki reading record 7, the `null` frame reading the inventory, the wiki's JSONP page, the JSONP search on the help page, the `postMessage` from the attacker's pop-up). Columns: worked against the found service (yes or no); the fix that stopped it; what the service's log shows; what the firewall did.
+Do: make a table with one row per attack (the wiki reading record 7, the `null` frame reading the inventory, the wiki's JSONP page, the JSONP search on the help page, the `postMessage` from the attacker's pop-up). Columns: worked against the found service (yes or no); the fix that stopped it; what the service's log shows; what the firewall did; what must be replaced after the fix.
 
 ## Summary
 
@@ -723,6 +737,7 @@ Do: make a table with one row per attack (the wiki reading record 7, the `null` 
 - JSONP reads across origins through a script element and ignores CORS. Any page can call the route with the user's cookies, wherever the browser sends them.
 - A JSONP route is a script on your origin whose text the request controls, so it gets an injected `<script src>` past `script-src 'self'`. Remove the route, and use nonce- or hash-based policies.
 - Filtering for `<script>` fails: tag names ignore case, `innerHTML` doesn't run script elements, and event handlers need no script tag. Encode output or use `textContent`.
+- Closing the hole doesn't take back what was read. Replace every key the route sent, search the old log for earlier reads, and stop sending keys a page doesn't need.
 - A `postMessage` listener must check the sender's exact origin and treat the data as text. The message itself never reaches the server or the firewall; only its side effects, such as a stray `GET /x`, do.
 
 ### Key terms
@@ -741,14 +756,14 @@ Do: make a table with one row per attack (the wiki reading record 7, the `null` 
 5. **Content Security Policy.** `script-src 'self'` blocks inline script. The third search loaded a script from the service's own origin, which `'self'` allows, and the JSONP route let the attacker write that script's text.
 6. **Removing it closes the route completely.** A callback check has to be right forever, and the route would still hand Dana's data to any page that names a valid function. The dashboard no longer needs it, so there's nothing to keep.
 7. **Script elements weren't the danger.** `innerHTML` doesn't run them, and markup such as `<img onerror>` runs code without the word `script`. Filtering one word blocked nothing that mattered.
-8. **The side effects.** There are three: the widget opened from `cross-site`; a `GET` from the widget itself for `/x`, a path no page links to; and then a same-origin API read. The stray image request is the trace of the injected markup.
+8. **The side effects.** There are three: the widget opened from `cross-site`; a `GET` from the widget itself for `/x`, a path no page links to; and then a same-origin API read. The stray image request is the trace of the injected markup. **The key must be replaced because a repair works only from now on.** Other pages may have read it before, and it works until someone switches it off. The log can't prove the opposite: the `postMessage` read names no other origin, and older entries may be gone.
 9. **The firewall saw only the help page's markup.** The JSONP requests, the CORS reads with an `Origin` header and the widget's page load look ordinary, and the message was never sent over the network at all.
 
 **Try it answers.**
 
 1. The real run printed the three origins allowed by the found service and only `http://127.0.0.1:21152` by the fixed one. **`http://127.0.0.1.attacker.example` starts with the text `http://127.0.0.1`, and a prefix test reads only text.** It's a different host, in a domain an attacker can register, and the exact match refuses it.
-2. The real run printed two lines: `/api/records/7` for `http://127.0.0.1:21158` and `/api/internal` for `null`. **Both are urgent and both point to the same fix, an exact allowlist.** The first gave Dana's record and key to another page with her session. The second gave the internal inventory to any page at all, which also says the inventory needs a sign-in of its own.
-3. **A model table.** The wiki's CORS read: yes; fixed by the exact allowlist; log shows `allowed=http://127.0.0.1:21158`; firewall passed it. The `null` read: yes, with no cookie needed; fixed by the exact allowlist; log shows `origin=null allowed=null`; firewall passed it. The wiki's JSONP page: yes; fixed by removing the route; log shows `dest=script` from `same-site`; firewall passed it. The JSONP search: yes; fixed by output encoding and the removed route; log shows the markup in `q` and a same-origin script request for the route; firewall blocked it. The `postMessage`: yes, from another site; fixed by the origin check and `textContent`; log shows the widget opened from `cross-site`, `GET /x` and a same-origin API read; the firewall never saw the message.
+2. The real run printed two lines: `/api/records/7` for `http://127.0.0.1:21158` and `/api/internal` for `null`. **Both are urgent and both point to the same fix, an exact allowlist.** The first gave Dana's record and key to another page with her session. The second gave the internal inventory to any page at all, which also says the inventory needs a sign-in of its own. **Dana's key has to be replaced**, because that answer carried it. The inventory holds no secret to replace, but its host names are known outside now.
+3. **A model table.** The wiki's CORS read: yes; fixed by the exact allowlist; log shows `allowed=http://127.0.0.1:21158`; firewall passed it. The `null` read: yes, with no cookie needed; fixed by the exact allowlist; log shows `origin=null allowed=null`; firewall passed it. The wiki's JSONP page: yes; fixed by removing the route; log shows `dest=script` from `same-site`; firewall passed it. The JSONP search: yes; fixed by output encoding and the removed route; log shows the markup in `q` and a same-origin script request for the route; firewall blocked it. The `postMessage`: yes, from another site; fixed by the origin check and `textContent`; log shows the widget opened from `cross-site`, `GET /x` and a same-origin API read; the firewall never saw the message. What must be replaced: Dana's `api_key` in every row that read record 7, which is all but the `null` row. That row gave away host names, which can't be replaced, so the inventory gets a sign-in.
 
 ## Sources and further reading
 
@@ -759,4 +774,4 @@ Sources and facts checked as of December 3, 2026.
 - OWASP, [HTML5 Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/HTML5_Security_Cheat_Sheet.html) (web messaging: exact origin checks, data as data, no `innerHTML`; CORS on chosen URLs only) and [A01:2025 Broken Access Control](https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/) (CORS misconfiguration).
 - web.dev, [Mitigate cross-site scripting with a strict Content Security Policy](https://web.dev/articles/strict-csp): allowlist policies can be bypassed; nonces or hashes instead.
 - MITRE CWE: [CWE-942](https://cwe.mitre.org/data/definitions/942.html) Permissive Cross-domain Security Policy with Untrusted Domains and [CWE-346](https://cwe.mitre.org/data/definitions/346.html) Origin Validation Error.
-- Firefox ESR 153.6.0esr, geckodriver 0.37.1 and Selenium 4.52.0, run on December 3, 2026: every read, block, cookie and message result shown. Files of the Ubuntu 24.04 packages `modsecurity-crs` 3.3.5-2 and `libapache2-mod-security2` 2.9.7-1build3: the rule IDs and messages shown.
+- Firefox ESR 153.6.0esr, geckodriver 0.37.1 and Selenium 4.52.0, run on December 3, 2026: every read, block, cookie and message result shown. Run again on January 1, 2027 with Firefox 153.9.0esr after the fixed service stopped sending the key: same results, and the dashboard's read no longer holds it. Files of the Ubuntu 24.04 packages `modsecurity-crs` 3.3.5-2 and `libapache2-mod-security2` 2.9.7-1build3: the rule IDs and messages shown.

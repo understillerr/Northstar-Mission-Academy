@@ -216,7 +216,19 @@
           "read-source and a job token"
         ],
         "answer": 3,
-        "explanation": "Nothing worth stealing."
+        "explanation": "The registry token is no longer there to steal. The old token is a separate problem."
+      },
+      {
+        "type": "choice",
+        "prompt": "The review prints ok for all four jobs. What is still open?",
+        "options": [
+          "Nothing: ok means the token is gone",
+          "The publish job has lost its access",
+          "The old registry token, until someone revokes it",
+          "The forks, which can still read the new token"
+        ],
+        "answer": 2,
+        "explanation": "Every fork's pull request could have read it. Revoke it, then compare the registry's publish log with the list of releases, digests included."
       }
     ],
     "Part 2: Verify a statement that names an untrusted builder": [
@@ -356,12 +368,12 @@
           "Nobody, since one statement was accepted"
         ],
         "answer": 1,
-        "explanation": "And every artifact signed with the old key is re-verified."
+        "explanation": "Every artifact signed with the old key is rebuilt, compared and signed again."
       },
       {
         "type": "self",
         "prompt": "Write your decision note.",
-        "expected": "Artifact: portal-export-1.4.0.tar.gz, sha256 5c253e13e83d404a. statement.json: signature, subject digest, builder and source ref all ok; ACCEPT. statement-laptop.json: signature, subject digest and source ref ok, builder FAIL (https://laptop.jlee.example/manual is not a trusted builder); REJECT, publish and deploy nothing on this statement. A valid signature from an untrusted builder means builder-key.pem is outside the build platform: the build platform owner revokes it and issues a new key today, every artifact signed with the old key is re-verified, and the team finds out how the key left the platform. Limit: this verifier reads the builder ID from the signed text, so a key holder who wrote hosted-runner would have passed; until the key is replaced, a pass signed by it proves little.",
+        "expected": "Artifact: portal-export-1.4.0.tar.gz, sha256 5c253e13e83d404a. statement.json: signature, subject digest, builder and source ref all ok; ACCEPT. statement-laptop.json: signature, subject digest and source ref ok, builder FAIL (https://laptop.jlee.example/manual is not a trusted builder); REJECT, publish and deploy nothing on this statement. A valid signature from an untrusted builder means builder-key.pem is outside the build platform: the build platform owner issues a new key today, takes the old public key out of every verifier, and checks that statement.json is refused there from then on, the 1.4.0 release waits until an independent rebuild gives the same digest and the new key has signed it, the same goes for every other artifact signed with the old key, and the team finds out how the key left the platform. Limit: this verifier reads the builder ID from the signed text, so a key holder who wrote hosted-runner would have passed; a pass signed by the old key proves little, before or after the change.",
         "explanation": "Evidence, decision for each statement, the key action and owner, one limit."
       }
     ]

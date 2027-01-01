@@ -290,7 +290,7 @@ The ID the browser carried before login is dropped, and a fresh one is issued at
 
 ### Sessions and recovery
 
-Recovery (from [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1)) ties the two concepts together. When a user recovers an account, the recovery flow should assume the account may have been in hostile hands, so it revokes all existing sessions as part of the reset, exactly the "log out everywhere" above, and cancels any reset links or codes still outstanding. OWASP's Forgot Password Cheat Sheet recommends both after recovery from a suspected compromise. A recovery that sets a new password but leaves the attacker's session alive has fixed nothing. This is the pattern to remember: any event that changes trust in an account (logout, password reset, recovery, deprovisioning) must reach into the session store and end the sessions that event distrusts.
+Recovery (from [Authentication, authorization and accounting](10-01_aaa.md) (Lesson 10.1)) ties the two concepts together. When a user recovers an account, the recovery flow should assume the account may have been in hostile hands, so it revokes all existing sessions as part of the reset, exactly the "log out everywhere" above, and cancels any reset links or codes still outstanding. OWASP's Forgot Password Cheat Sheet recommends both after recovery from a suspected compromise. A recovery that sets a new password but leaves the attacker's session alive has fixed nothing. And ending sessions isn't the last step. Someone who was inside the account may have added their own way back: a sign-in method such as another phone, a recovery address, an API key, an app's access or a role. Check for those before you hand the account back. This is the pattern to remember: any event that changes trust in an account (logout, password reset, recovery, deprovisioning) must reach into the session store and end the sessions that event distrusts.
 
 You'll build the authorization decisions these sessions carry in [Authorization models](10-04_authorization.md) (Lesson 10.4).
 
@@ -506,9 +506,9 @@ If it differs: a `KeyError` from `login_no_rotation` means the planted ID wasn't
 
 Purpose: tie logout, revocation and rotation together the way an incident responder has to.
 
-Do: a password reset fires. In three or four sentences, list every session action the reset should take and why, referring to local logout, log-out-everywhere, and session-ID rotation.
+Do: a password reset fires. In three or four sentences, list every session action the reset should take and why, referring to local logout, log-out-everywhere, and session-ID rotation. Then answer one more question: what could still let the attacker in after all this?
 
-Expected: a short plan that covers the current session, every other session, the next login, the browser's leftover cookie, and any reset links or codes still outstanding.
+Expected: a short plan that covers the current session, every other session, the next login, the browser's leftover cookie, and any reset links or codes still outstanding, and then names what the attacker may have added to the account.
 
 If it differs: if your plan only mentions the current device, reread "Local logout versus logging out everywhere".
 
@@ -538,9 +538,9 @@ If it differs: if your plan only mentions the current device, reread "Local logo
 1. **Because logout deleted the session's server-side record.** The cookie is only a key into the store; with the record gone, the lookup fails and the request is unauthenticated, regardless of the browser still holding the cookie.
 2. **A stolen or still-open session can live indefinitely as long as it's used.** With no absolute cap, an attacker who holds an active session (or a browser that's refreshed often enough) never has to re-authenticate. The absolute timeout forces periodic re-authentication no matter how active the session is.
 3. **Because the stateless token isn't stored on the server, so there's no record to delete.** Validity is decided by checking the signature and the data the token carries about itself (such as who it is for and when it expires), so revoking it needs extra machinery (a short lifetime, a revocation list, or a server-side check), which *Tokens and JWTs* covers.
-4. **A plain local logout only ends the session on the laptop, leaving the attacker's session on the other device alive.** The reset should "log out everywhere," revoking all of the user's sessions, so the attacker is evicted along with the user's other legitimate sessions.
+4. **A plain local logout only ends the session on the laptop, leaving the attacker's session on the other device alive.** The reset should "log out everywhere," revoking all of the user's sessions, so the attacker's session ends along with the user's other sessions.
 5. **Session fixation.** Rotating the session ID at login discards whatever ID the attacker planted and issues a fresh one at the moment of authentication, so the attacker's known ID never becomes a logged-in session.
-6. **Because the account may have been in hostile hands, and a new password alone doesn't evict an already-logged-in attacker.** Revoking all sessions ends the attacker's access as part of recovery; otherwise their session survives the reset meant to lock them out.
+6. **Because the account may have been in hostile hands, and a new password alone doesn't evict an already-logged-in attacker.** Revoking all sessions ends the attacker's sessions as part of recovery; otherwise their session survives the reset meant to lock them out.
 
 **Try it answers.**
 
@@ -549,7 +549,7 @@ If it differs: if your plan only mentions the current device, reread "Local logo
 - Part 3: the absolute cap fired. At 12 seconds the session was only 4 seconds idle, well inside the 15-minute idle timeout, but 12 seconds after login, past the 10-second cap, so `valid` deleted it. The 16-second request failed because the record was already gone. Activity resets the idle clock, never the absolute one.
 - Part 4: the local logout ended only the laptop's session, so the phone kept working; that is exactly why a local logout is not enough after a compromise. Log out everywhere then removed the one session Jordan had left, and the phone's cookie stopped working.
 - Part 5: the run printed `without rotation, attacker uses planted id: (200, 'welcome jlee')` and `with rotation, attacker uses planted id   : (401, 'no valid session')`. Without rotation the planted ID became Jordan's logged-in session; with rotation it was deleted at login.
-- Part 6: the reset should end the current session (local logout) and tell the browser to drop its cookie (`Max-Age=0`), revoke all other sessions for the user (log out everywhere) so no device keeps access, cancel any outstanding reset links or codes, and make sure the post-reset login issues a fresh session ID (rotation); together these evict any attacker and prevent fixation.
+- Part 6: the reset should end the current session (local logout) and tell the browser to drop its cookie (`Max-Age=0`), revoke all other sessions for the user (log out everywhere) so no device keeps access, cancel any outstanding reset links or codes, and make sure the post-reset login issues a fresh session ID (rotation); together these end every session and reset link the attacker holds, and prevent fixation. They don't remove what the attacker added. Before you hand the account back, check its sign-in methods, recovery addresses, API keys, app access and roles, and remove what the owner doesn't recognize.
 
 ## Sources and further reading
 

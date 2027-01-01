@@ -96,7 +96,7 @@ publish  release tags                             ok
 deploy   release tags, prod environment approval  ok
 ```
 
-Only the test job is flagged, twice. It holds `publish-registry` without needing it, and it holds it as a long-lived token. Because it runs on pull requests from forks, anyone who can open a pull request can run code in a job that holds the key to Northstar's registry. The publish and deploy jobs need powerful permissions, but each gets them through OIDC for one job, on release tags only, and deploy also needs an environment approval.
+Only the test job is flagged, twice. It holds `publish-registry` without needing it, and it holds it as a long-lived token. Because it runs on pull requests from forks, anyone who can open a pull request can run code in a job that holds the key to Northstar's registry. Treat that token as leaked, and follow the rule from [Secrets in code and pipelines](lesson:secrets-in-code): replace or revoke it first, then clean up. The publish and deploy jobs need powerful permissions, but each gets them through OIDC for one job, on release tags only, and deploy also needs an environment approval.
 
 ### Check your understanding
 
@@ -439,9 +439,9 @@ This exercise takes about 30 minutes. Parts 1, 2, 4 and 5 work in `~/m20lab/buil
 
 **Part 1: Remove the extra permission from the test job**
 
-Purpose: fix an identity finding and confirm the fix with the same review.
+Purpose: fix an identity finding, confirm the fix with the same review, and see what the review can't tell you.
 
-Do: the command writes a corrected copy, `pipeline-fixed.json`, that gives the test job only `read-source` and a job token; `pipeline.json` isn't changed. Then it reruns the review on the copy.
+Do: the command writes a corrected copy, `pipeline-fixed.json`, that gives the test job only `read-source` and a job token; `pipeline.json` isn't changed. Then it reruns the review on the copy. Afterward, write one or two sentences: what is still open after this change?
 
 **Linux**
 
@@ -624,11 +624,11 @@ If it differs: if Part 2 wasn't done, a traceback ending in `FileNotFoundError` 
 
 **Try it answers.**
 
-1. The real run printed `ok` for all four jobs, including `test     every pull request, including forks      ok`. **Fixing one job's grant is the whole fix.** The test job now holds nothing worth stealing.
+1. The real run printed `ok` for all four jobs, including `test     every pull request, including forks      ok`. **The path is closed, but the old token still works.** The test job no longer holds the registry token, but the review can't see that every fork's pull request could have read the old token until today. So revoke it. Releases keep working, because the publish job gets its own short-lived token through OIDC. The test job's upload check needs a separate test registry with its own token. Then compare the registry's publish log with the list of releases, versions and digests, for the whole time the test job held the token. Treat a version nobody released, or a known version whose digest changed, as use of the token until someone can explain it: take that version down, tell everyone who may have installed it, and open an incident.
 2. The real run printed `builder         FAIL` and `portal-export-1.4.0.tar.gz: REJECT`, while signature, subject digest and source ref were all `ok`. **The claims matter as well as the signature.** The statement was correctly signed and about the right bytes, but the builder isn't trusted. It also means the signing key is in the wrong hands: rotate it. And the forger was careless: with the same key they could have written `hosted-runner` and passed every check here, which is why real verifiers tie the builder to the signing identity instead of a key file.
 3. The real run printed `5c253e13e83d404a` and `c4ee1c3df7747b8a`. **The timestamp is a build input.** A rebuilder needs the same `SOURCE_DATE_EPOCH`, so it must come from the source, such as the last commit time, and be recorded with the release.
 4. The real run printed `signature       FAIL` and `ok` for the other three, ending in `portal-export-1.4.0.tar.gz: REJECT`. **A signature covers bytes, not meaning.** One added space makes a different byte sequence, so the Ed25519 signature no longer matches even though the JSON says the same thing. That's why the verifier checks the signature over the exact file it then reads.
-5. **A decision names the evidence, the action and the limit.** A model note: "Artifact: portal-export-1.4.0.tar.gz, sha256 5c253e13e83d404a. statement.json: signature, subject digest, builder and source ref all ok; ACCEPT. statement-laptop.json: signature, subject digest and source ref ok, builder FAIL (https://laptop.jlee.example/manual is not a trusted builder); REJECT, publish and deploy nothing on this statement. A valid signature from an untrusted builder means builder-key.pem is outside the build platform: the build platform owner revokes it and issues a new key today, every artifact signed with the old key is re-verified, and the team finds out how the key left the platform. Limit: this verifier reads the builder ID from the signed text, so a key holder who wrote hosted-runner would have passed; until the key is replaced, a pass signed by it proves little."
+5. **A decision names the evidence, the action and the limit.** A model note: "Artifact: portal-export-1.4.0.tar.gz, sha256 5c253e13e83d404a. statement.json: signature, subject digest, builder and source ref all ok; ACCEPT. statement-laptop.json: signature, subject digest and source ref ok, builder FAIL (https://laptop.jlee.example/manual is not a trusted builder); REJECT, publish and deploy nothing on this statement. A valid signature from an untrusted builder means builder-key.pem is outside the build platform: the build platform owner issues a new key today, takes the old public key out of every verifier, and checks that statement.json is refused there from then on, the 1.4.0 release waits until an independent rebuild gives the same digest and the new key has signed it, the same goes for every other artifact signed with the old key, and the team finds out how the key left the platform. Limit: this verifier reads the builder ID from the signed text, so a key holder who wrote hosted-runner would have passed; a pass signed by the old key proves little, before or after the change."
 
 ## Sources and further reading
 

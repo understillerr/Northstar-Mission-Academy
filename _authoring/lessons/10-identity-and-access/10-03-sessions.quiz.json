@@ -329,8 +329,8 @@
       },
       {
         "type": "self",
-        "prompt": "Write three or four sentences: every session action a password reset should take, and why.",
-        "expected": "End the current session (local logout) and drop the browser's cookie with Max-Age=0; revoke all other sessions for the user (log out everywhere) so no device keeps access; cancel any outstanding reset links or codes; and make sure the post-reset login issues a fresh session ID (rotation). Together these evict any attacker and prevent fixation.",
+        "prompt": "Write a few sentences: every session action a password reset should take, and why. Then name what could still let the attacker in.",
+        "expected": "End the current session (local logout) and drop the browser's cookie with Max-Age=0; revoke all other sessions for the user (log out everywhere) so no device keeps access; cancel any outstanding reset links or codes; and make sure the post-reset login issues a fresh session ID (rotation). Together these end every session and reset link the attacker holds, and prevent fixation. Still open is what the attacker added: check sign-in methods, recovery addresses, API keys, app access and roles before handing the account back.",
         "explanation": "Compare with the Part 6 answer."
       }
     ]

@@ -74,7 +74,19 @@
      "It belongs to the responder, not the attacker"
     ],
     "answer": 0,
-    "explanation": "The attacker gave the new user its own key."
+    "explanation": "The attacker gave the new user its own key, so the incident isn't contained until that key is off too."
+   },
+   {
+    "type": "choice",
+    "prompt": "The morning plan printed `OK`. Why does `plan_check.py` report seven missing steps later that morning?",
+    "options": [
+     "The checker's rules changed in between",
+     "The evidence showed a second key and three more machines",
+     "The first key was reactivated by the attacker",
+     "The log export used up the steps in the plan"
+    ],
+    "answer": 1,
+    "explanation": "A plan covers only what was known when it was written. Check it against the evidence again after every new finding."
    },
    {
     "type": "choice",
@@ -271,16 +283,16 @@
      "That the attacker is out",
      "That revoke-sessions is present",
      "That every region was checked",
-     "Only the order of the steps it knows"
+     "That the IDs you gave it are covered in order"
     ],
     "answer": 3,
-    "explanation": "CloudTrail showing no calls from the key or its sessions after the policy time is the evidence."
+    "explanation": "That the attacker is out shows in CloudTrail: no calls after the policy time from either key, its sessions or anything made with them."
    },
    {
     "type": "self",
     "prompt": "Write your note for `pwalsh`.",
-    "expected": "Export the CloudTrail window, deactivate AKIAFAKEEXAMPLE0042, then deny every session issued to ci-uploader before 08:10 UTC, because temporary credentials made from the key keep working after deactivation. Then check every region, snapshot i-EXAMPLE0007 and only then terminate it. The plan check has no rule about sessions, so its verdict shows the order of the steps it knows, not that the attacker is out; CloudTrail showing no calls from the key or its sessions after the policy time is the evidence.",
-    "explanation": "The order, why revoke-sessions follows deactivate-key, and the limit of the verdict."
+    "expected": "AKIAFAKEEXAMPLE0042 has been off since 08:05. Deactivate AKIAFAKEEXAMPLE0088 now, then deny every session issued to ci-uploader and backup-svc before 09:40 UTC, because temporary credentials made from a key keep working after deactivation. Then export the CloudTrail window, cut all four machines off and check that their traffic stopped. Check every region, snapshot each machine and only then terminate it. The plan check has no rule about sessions, so its verdict shows that the keys and machines we know of are covered in the right order, not that the attacker is out. The evidence for that is a CloudTrail search of every region that shows no calls after 09:40 from either key, from sessions of either user, from anything else they made, or from 203.0.113.77 under any identity.",
+    "explanation": "Both keys and users, all four machines, why revoke-sessions follows deactivate-key, and the limit of the verdict."
    }
   ],
   "Part 5: Verify the teardown and sign it off": [
@@ -294,12 +306,12 @@
      "No lines at all"
     ],
     "answer": 0,
-    "explanation": "The REMOVE items are gone by then, so only expected resources and the tagged evidence snapshot are left."
+    "explanation": "The REMOVE items are gone by then, so only expected resources and the four tagged evidence snapshots are left."
    },
    {
     "type": "self",
     "prompt": "Write your teardown sign-off.",
-    "expected": "Teardown checked against a new all-region inventory: only i-EXAMPLE0001 and ci-uploader remain as expected, and snap-EXAMPLE0007 is kept as evidence for NS-IR-2026-12, to be deleted when the case closes. In this lab the second inventory was built by hand, so the check proves only that the list is clean; in a real response it must come from a fresh all-region search.",
+    "expected": "Teardown checked against a new all-region inventory: only i-EXAMPLE0001 and ci-uploader remain as expected, ci-uploader with its leaked key off, and the four snapshots snap-EXAMPLE0007 to 0010 are kept as evidence for NS-IR-2026-12, to be deleted when the case closes. This list doesn't show ci-uploader's policy: Joe confirms separately that it allows only PutObject before anyone issues a new key. In this lab the second inventory was built by hand, so the check proves only that the list is clean; in a real response it must come from a fresh all-region search.",
     "explanation": "Only expected resources and labeled evidence remain, with the evidence's owner and end condition."
    }
   ]
