@@ -1,0 +1,10 @@
+#!/usr/bin/env python3
+# lab helper: "ssh wazuh-user@192.168.56.106 CMD" for the run in containers
+import sys,socket,struct
+host=sys.argv[1].split('@')[1]; cmd=' '.join(sys.argv[2:])
+inp=b'' if sys.stdin.isatty() else sys.stdin.buffer.read()
+s=socket.create_connection((host,2222)); c=cmd.encode()
+s.sendall(struct.pack('>I',len(c))+c+struct.pack('>I',len(inp))+inp); f=s.makefile('rb')
+for o in (sys.stdout.buffer,sys.stderr.buffer):
+    n=struct.unpack('>I',f.read(4))[0]; o.write(f.read(n)); o.flush()
+sys.exit(struct.unpack('>I',f.read(4))[0])

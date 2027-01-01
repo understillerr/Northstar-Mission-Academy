@@ -30,6 +30,8 @@ This lesson builds on:
 - Sysmon and the Windows event channels, from [Windows logging and Sysmon](lesson:windows-logging); Microsoft Defender and the harmless EICAR test file, from [Endpoint protection and application control](lesson:endpoint-protection); CIS Benchmarks, from [Security baselines and hardening](lesson:windows-baselines).
 - Running Apache as your own account, from [Storage, kernel, network and services](lesson:linux-system).
 
+**No Wazuh server?** Go to "No Wazuh server? Use the supplied files" below before you install anything. After the block there, run only the blocks whose first command is `cd ~/m14files` or a folder in it, and skip all the others. You need the installs below only to make your own scan in Try it Part 3.
+
 Every Linux block runs in the WSL2 terminal as your ordinary account. Commands for the Wazuh server go over SSH as `wazuh-user`, the way [SIEM, EDR, NDR and XDR](lesson:siem-and-edr)'s Try it did. Each `ssh` line asks for that account's password, as it did there. To type it less often, set up a key login the way Mission 5 did (`ssh-keygen`, then `ssh-copy-id`). Three blocks need `sudo` in WSL2 (changing the agent's configuration and capturing packets) and two run in an Administrator PowerShell on the Windows VM; each says so. Suricata and jq are already there from [Intrusion detection and prevention](lesson:ids-ips) and earlier lessons in this module. The web scan needs two more programs: Apache, the web server you scan, and **nmap**, a program that finds open ports and identifies the services behind them. Install them once. If you already have Apache from [Storage, kernel, network and services](lesson:linux-system), run both blocks anyway: they do no harm. They change the system, need your sudo password and are for WSL2 only; the first also needs internet.
 
 **Linux**
@@ -53,6 +55,47 @@ The course's run was on December 2 and 3, 2026: Wazuh 4.14.10 on its prebuilt VM
 **If you have not read one of these, this is enough to start:**
 
 - [Storage, kernel, network and services](lesson:linux-system): Apache is a web server: it serves files over HTTP and logs every request. Here a private copy runs as your own account, reachable only from your machine. `-f` names its configuration file and `-k start` starts it.
+
+### No Wazuh server? Use the supplied files
+
+If your computer can't hold the Wazuh VM, you can still do this lesson, and the same files serve the next lesson and Mission 14. They come from real runs of the lessons' Linux blocks on January 1, 2027, in Docker containers with Wazuh 4.14.10. What could not be run that way is not in the files: the Windows agent, vulnerability detection, VirusTotal and osquery. Each worked example and each Try it part says what it needs. **Lab** is the Wazuh server and its agents. **File to use** is the route without them.
+
+Get the data pack [14-07-wazuh-data.zip](../../Lab_Toolkit/Module14/14-07-wazuh-data.zip). Reading online? Download the kit and use the path of your download below. In the course folder it's in `Lab_Toolkit`, `Module14`. This block extracts it into `~/m14files`:
+
+**Linux**
+```bash
+# Run the block in a subshell: its settings and cd end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# Find 14-07-wazuh-data.zip in File Explorer, right-click it (in Windows 10, hold Shift while you right-click) and choose
+# Copy as path. Paste it between the single quotes; the double quotes around it may stay. Example:
+# KIT_WIN='"C:\Users\you\Downloads\14-07-wazuh-data.zip"'
+KIT_WIN='<full path of the zip>'
+# Take the double quotes out of the path
+KIT_WIN="${KIT_WIN//\"/}"
+# Take away spaces and line ends before and after it
+KIT_WIN="$(printf '%s' "$KIT_WIN" | sed 's/^[[:space:]]*//; s/[[:space:]]*$//')"
+# Put the Linux path in KIT: wslpath turns a Windows path into one WSL can open; a path that starts with / stays as it is
+case "$KIT_WIN" in /*) KIT="$KIT_WIN" ;; *) KIT="$(wslpath "$KIT_WIN")" ;; esac
+# Make the folder for the supplied files
+mkdir -p ~/m14files
+# Extract the pack into it with Python's zip tool
+python3 -m zipfile -e "$KIT" ~/m14files
+# List what arrived
+ls ~/m14files
+)
+```
+
+```text
+14-07
+14-08
+README.txt
+SHA256SUMS
+mission-14
+```
+
+Spaces in the path are fine. If it holds an apostrophe, copy the zip to `C:\Users\Public\Documents` first. In an Ubuntu VM, also on a Mac, copy the zip into the VM and use its full Linux path, such as `/home/you/Downloads/14-07-wazuh-data.zip`. If `wslpath` says `Invalid argument`, the block got no full path: put yours between the single quotes and run it again. If Python stops with `FileNotFoundError`, the path is wrong: copy it again. Running the block again puts the files back as they were. `README.txt` says what each file is and how the run differed from the VM. You need only `python3` and `jq`. From here on, run only the blocks whose first command is `cd ~/m14files` or a folder in it, and skip all the others.
 
 ## What you'll be able to do
 
@@ -109,6 +152,8 @@ wazuh-apid is running...
 ![A log line passes through Wazuh's three phases: pre-decoding reads the header, decoders (a parent by program name, children by prematch and regex) pull out named fields, and the rule tree is walked from the top, where a child rule is tried only if its parent matched. The deepest matching rule decides the alert, and only level 3 or above is written.](assets/14-07-line-to-alert.svg)
 
 ### Worked example: a decoder and rules for the portal
+
+**Lab:** the Wazuh server and your WSL2 agent. **File to use:** the block at the end of this example, on `nsportal_rules.xml`, `test.log` and `alerts.json`.
 
 The portal's lines look like this, after the syslog header: `auth result=fail user=jlee src=198.51.100.77 method=password` for a sign-in, and `admin action=export_users user=jlee src=198.51.100.77 rows=4812` for an administrative action. The block writes a parent decoder, two children and five rules, copies them to the server and runs nine test lines through `wazuh-logtest`. Rule 100304 deliberately has a mistake in it.
 
@@ -312,6 +357,51 @@ ruleset OK
 
 `wazuh-analysisd -t` is worth the habit: a broken XML file stops the manager from starting, and `-t` finds it while the old rules are still running. In the live queue the 12-row export and the parent group never appear, because nothing below level 3 is alerted.
 
+If you count six 100301 and no 100303, send the nine lines again after two minutes. The server analyzes several lines at a time, and six lines written in the same second can be counted out of step. With two or four analysis threads that happened in 1 of 10 tries on January 1, 2027; with one thread, never in 10.
+
+**With the supplied files.** `nsportal_rules.xml` is in the pack as first written, mistake included, and `try_rules.py` tries it on the nine lines without a server:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-07
+# Put the first version's mistake back, in case you ran this block before
+sed -i 's#<action>export_users</action>#<action>^export_users$</action>#' nsportal_rules.xml
+# Try the decoders and rules on the nine lines: line 8, the big export, stops at level 0
+python3 try_rules.py nsportal_decoders.xml nsportal_rules.xml test.log
+# Make the same repair as above
+sed -i 's#<action>^export_users$</action>#<action>export_users</action>#' nsportal_rules.xml
+# Try the two export lines again
+python3 try_rules.py nsportal_decoders.xml nsportal_rules.xml test.log | tail -n 2
+# Now the real server's alerts for these lines: rule, level, ATT&CK IDs and PCI DSS requirements
+jq -r --arg t "$(cat T0)" 'select(.timestamp >= $t and ((.rule.groups // []) | index("nsportal"))) | "\(.rule.id) \(.rule.level) \(.rule.mitre.id // []) pci=\(.rule.pci_dss // [])"' alerts.json
+```
+
+```text
+ 1  100301  level 5  nsportal: failed sign-in for jlee from 198.51.100.77
+ 2  100301  level 5  nsportal: failed sign-in for jlee from 198.51.100.77
+ 3  100301  level 5  nsportal: failed sign-in for jlee from 198.51.100.77
+ 4  100301  level 5  nsportal: failed sign-in for jlee from 198.51.100.77
+ 5  100301  level 5  nsportal: failed sign-in for jlee from 198.51.100.77
+ 6  100303  level 10  nsportal: 6 failed sign-ins from 198.51.100.77 within 2 minutes
+ 7  100302  level 3  nsportal: sign-in for jlee from 198.51.100.77
+ 8  100300  level 0  nsportal messages grouped
+ 9  100300  level 0  nsportal messages grouped
+ 8  100304  level 10  nsportal: jlee exported 4812 user records
+ 9  100300  level 0  nsportal messages grouped
+100301 5 ["T1110.001"] pci=["10.2.4","10.2.5"]
+100301 5 ["T1110.001"] pci=["10.2.4","10.2.5"]
+100301 5 ["T1110.001"] pci=["10.2.4","10.2.5"]
+100301 5 ["T1110.001"] pci=["10.2.4","10.2.5"]
+100301 5 ["T1110.001"] pci=["10.2.4","10.2.5"]
+100303 10 ["T1110.001"] pci=["10.2.4","11.4"]
+100302 3 [] pci=["10.2.5"]
+100304 10 ["T1213"] pci=["10.2.2"]
+```
+
+`try_rules.py` is a small, strict model of the features this example uses, not Wazuh. We asked `wazuh-logtest` 4.14.10 93 combinations of rules, decoders and log lines. The script gave the same rules, levels and descriptions in 45 of them and stopped with a message in the other 48. It stops at any tag, attribute or value it doesn't know, also at many that Wazuh accepts. Change a rule and try it. Two things to know: it counts a frequency rule's two minutes by the times in the log, while `wazuh-logtest` counts from when each line arrives, in a window that was up to two seconds longer. Where those two seconds decide, the script stops. And it can't tell you whether a server loads your files, or which of Wazuh's own rules would match too. Only `wazuh-logtest` and `wazuh-analysisd -t` on a server can. The server's answers for the nine lines are in `logtest-test-before.txt` and `logtest-test-after.txt`.
+
 ### Check your understanding
 
 1. In which phase does Wazuh learn a line's program name, and why does the parent decoder depend on it?
@@ -331,6 +421,8 @@ Logs record what a program chose to write. Some of the most important evidence o
 Wazuh's FIM rules are 554 (added, level 5), 550 (changed, level 7) and 553 (deleted, level 7). Their tags are worth reading: 550 carries ATT&CK T1565.001 (stored data manipulation) and every FIM rule carries PCI DSS 11.5, the requirement for change detection on critical files.
 
 ### Worked example: a changed file, on both agents
+
+**Lab:** the Wazuh server, your WSL2 agent and, for the second half, the Windows agent. **File to use:** `alerts.json`, for the Linux half only. The Windows half has no file; read its output.
 
 First the WSL2 agent gets one block of configuration for the rest of this lesson: Suricata's alerts, a web server's access log, and real-time FIM with diffs on a folder of configuration files. This needs `sudo`.
 
@@ -405,6 +497,26 @@ jq -r --arg t "$(cat T1)" 'select(.timestamp >= $t and .agent.name == "nslab-wsl
 ```
 
 The diff is in the `diff` command's own notation: `1a2` means "after line 1, line 2 was added", and `>` marks the new line. A reviewer sees the change itself without opening the server. What the alert can't say is who did it: the mode is `realtime`, and there's no user anywhere in the alert.
+
+**With the supplied files:**
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-07
+# Print the agent's FIM alerts since T1: rule, level, event, mode, path and the diff
+jq -r --arg t "$(cat T1)" 'select(.timestamp >= $t and .agent.name == "nslab-wsl" and .syscheck != null) | "\(.rule.id) \(.rule.level) \(.syscheck.event) \(.syscheck.mode) \(.syscheck.path) diff=\(.syscheck.diff // "" | @json)"' alerts.json
+# Is there a user in any of them? Count the alerts that carry who-data
+jq -r --arg t "$(cat T1)" 'select(.timestamp >= $t and .syscheck.audit != null) | .rule.id' alerts.json | wc -l
+```
+
+```text
+554 5 added realtime /opt/nslab/config/portal.conf diff=""
+550 7 modified realtime /opt/nslab/config/portal.conf diff="1a2\n> admin_networks = 0.0.0.0/0\n"
+553 7 deleted realtime /opt/nslab/config/portal.conf diff=""
+0
+```
 
 On Windows the same test can name the person. In an Administrator PowerShell on the Windows VM, add a folder with `whodata="yes"` to the agent, together with Defender's event channel, which concept 3 uses. An **event channel** is one of Windows' named logs, read by the agent with `log_format` `eventchannel`.
 
@@ -493,6 +605,8 @@ The rule runs `auditpol` and passes if its output contains `Success`. Don't conf
 
 ### Worked example: a 26% score, and one check fixed
 
+**Lab:** the Wazuh server and both agents. **File to use:** `sca.json` and `sca-alerts.json`, from the Ubuntu agent only. The Windows result has no file; read its output.
+
 The Wazuh server's API answers the same questions as the dashboard's Configuration Assessment page. The prebuilt VM ships with the API account `wazuh` (password `wazuh`), public like its other passwords, so this works only on the host-only network. In the block, `003` and `005` are the course's WSL2 and Windows agents. Yours probably have other numbers: list them on the VM with `sudo /var/ossec/bin/agent_control -l`, as in [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), and put your two IDs in the `for` list.
 
 **Linux**
@@ -502,7 +616,7 @@ The Wazuh server's API answers the same questions as the dashboard's Configurati
 cd ~/m14depth
 # On the Wazuh VM: get an API token, then print each agent's policy summary
 ssh wazuh-user@192.168.56.106 'T=$(curl -sk -u wazuh:wazuh -X POST "https://127.0.0.1:55000/security/user/authenticate?raw=true"); for a in 003 005; do curl -sk -H "Authorization: Bearer $T" "https://127.0.0.1:55000/sca/$a"; echo; done' > sca.json
-# Print agent, policy, passed, failed, not applicable and score
+# Print policy, passed, failed, not applicable and score
 jq -r '.data.affected_items[] | "\(.policy_id): pass \(.pass), fail \(.fail), not applicable \(.invalid), score \(.score)%"' sca.json
 ```
 
@@ -560,11 +674,31 @@ jq -r 'select(.agent.name == "nslab-win" and .rule.id == "67027" and .timestamp 
 
 Rule 19010 is the assessment noticing the fix. The 60112 alerts are a lesson in reading before concluding: both are Windows event 4719, "audit policy changed", but the account is `STUDENT$`, the computer itself, and the subcategories `%%12800` and `%%12807` are File System and Handle Manipulation, the two the who-data engine switched on at the minute it started. The change made with `auditpol` raised no 4719 alert at all in this run; an alert you'd expect and didn't get is something to investigate, not to assume. The last number is the side effect: a setting that was silent became a steady stream of new events in ten minutes on one idle VM. Fixing a configuration check can change your SIEM's volume, which is why hardening changes go through change control ([Change control and control validation](lesson:change-control)). If you're comparing with your own run, put your own times in the last command.
 
+**With the supplied files.** The pack holds the result of its own Ubuntu agent, a container, so the numbers differ from the ones above. It comes from a separate run, for which the module and this policy were set up by hand. The check repaired between the two files is 35594: `/etc/crontab` was made readable by root alone.
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-07
+# Print policy, passed, failed, not applicable and score
+jq -r '.data.affected_items[] | "\(.policy_id): pass \(.pass), fail \(.fail), not applicable \(.invalid), score \(.score)%"' sca.json
+# Print the status changes after the repair
+jq -r '"\(.rule.id) \(.rule.level) \(.rule.description)"' sca-alerts.json
+```
+
+```text
+cis_ubuntu24-04: pass 97, fail 112, not applicable 70, score 46%
+19010 3 CIS Ubuntu Linux 24.04 LTS Benchmark v1.0.0.: Ensure permissions on /etc/crontab are configured.: Status changed from failed to passed
+```
+
 ### Vulnerability detection
 
 **Syscollector** is the agent module that inventories a host: operating system, hardware, network settings, open ports, processes and installed packages. **Vulnerability detection** is the server module that compares each agent's package inventory with Wazuh's vulnerability feed and marks a package vulnerable when its version falls in a CVE's affected range. The feed comes from Wazuh's threat intelligence service at cti.wazuh.com and the prebuilt VM's configuration refreshes it every 60 minutes (`<feed-update-interval>60m`), which means the server needs the internet. The course's host-only server got it through a second VirtualBox network adapter set to NAT, added after a snapshot and removed at the end: NAT lets the VM reach out but nothing on your home network can reach in. Results land in the indexer as state, one document per finding; Wazuh raises alerts only when a vulnerability appears or is solved after the first scan, not during it.
 
 ### Worked example: a finding, checked
+
+**Lab:** the Wazuh server with the temporary network adapter. **File to use:** none. The pack's run had no vulnerability feed; read the output.
 
 **Linux**
 
@@ -624,6 +758,8 @@ Windows Defender writes its verdicts to the event channel you added in concept 2
 
 ### Worked example: a scan and three attack strings, seen twice
 
+**Lab:** the Wazuh server and your WSL2 agent. The scan and the Suricata run need only WSL2. **File to use:** the block at the end of this example, on `access.log`, `suri/eve.json` and `alerts.json`.
+
 The web half runs Apache as your account on 127.0.0.1:8080, as [Storage, kernel, network and services](lesson:linux-system) did, but writing its access log where the agent now reads it, in the combined format so the user agent is logged. The block captures the loopback traffic with `tcpdump` at the same time, which needs `sudo`. `-i lo` matters: capturing on `-i any` writes a "Linux cooked v2" link type that Ubuntu's Suricata 7.0.3 refused to read in the course's run ("pcap file reader thread failed to initialize"). Then it sends three classic attack strings with `curl` and runs `nmap` with service detection and two web scripts, one of them `http-enum`, which requests hundreds of known paths. All of it goes to your own machine.
 
 **Linux**
@@ -655,7 +791,9 @@ CustomLog "/opt/nslab/web/access.log" combined
 EOF
 # Start Apache as your account (-k start)
 /usr/sbin/apache2 -f /opt/nslab/web/httpd.conf -k start
-# Give the agent time to find and open the new access log before anything is written to it
+# Create the file for Suricata's alerts now, still empty, so that the agent opens it during the same wait
+touch /opt/nslab/suricata/eve.json
+# Give the agent time to find and open both files before anything is written to them
 sleep 70
 # Save the server's UTC time as the start of this test
 ssh wazuh-user@192.168.56.106 "date -u +%Y-%m-%dT%H:%M:%S" > T2
@@ -796,7 +934,50 @@ jq -r --arg t "$(cat T4)" 'select(.timestamp >= $t and ((.rule.groups // []) | i
 
 Before the rule, all 656 Suricata alerts arrived at level 3. After it, the first Nmap signature raised one alert at level 8 with an ATT&CK tag, which is what an analyst needs to notice the scan. The surprise is the other line: 655 alerts still arrived at level 3 under 86601. While rule 100310 is inside its 120-second `ignore` window, a matching event doesn't disappear; it falls back to the parent rule. `ignore` limits how often the stronger alert fires, not how many events reach the queue. Cutting the volume itself is a job for the sensor (Suricata's own `threshold` and `suppress` settings) or for deciding which event types the agent forwards. Tune by grading the signatures you've seen in your own traffic, one narrow child rule at a time, as [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) tuned rule 531, and check the queue after each change, not just the new rule.
 
+**With the supplied files.** The pack's scan sent the same requests, and Suricata raised the same 656 alerts. Wazuh's web counts differ a little, as they do on every run:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-07
+# Count the access log's lines by status code
+awk '{print $9}' access.log | sort | uniq -c
+# Count the agent's web alerts since T2 by count, level, rule and description, highest level first
+jq -r --arg t "$(cat T2)" 'select(.timestamp >= $t and .agent.name == "nslab-wsl" and ((.rule.groups // []) | index("web"))) | "\(.rule.level) \(.rule.id) \(.rule.description)"' alerts.json | sort | uniq -c | sort -k2,2nr -k1,1nr
+# Count Suricata's own alerts by signature ID and name
+jq -r 'select(.event_type == "alert") | "\(.alert.signature_id) \(.alert.signature)"' suri/eve.json | sort | uniq -c | sort -rn
+# Count the Suricata alerts in Wazuh by level and rule: before rule 100310 went live
+jq -r --arg t "$(cat T3)" --arg u "$(cat T4)" 'select(.timestamp >= $t and .timestamp < $u and ((.rule.groups // []) | index("suricata"))) | "before: \(.rule.level) \(.rule.id)"' alerts.json | sort | uniq -c
+# The same count after it went live
+jq -r --arg t "$(cat T4)" 'select(.timestamp >= $t and ((.rule.groups // []) | index("suricata"))) | "after: \(.rule.level) \(.rule.id)"' alerts.json | sort | uniq -c
+```
+
+```text
+     18 200
+      5 400
+   2196 404
+     94 10 31151 Multiple web server 400 error codes from same source ip.
+      1 7 31103 SQL injection attempt.
+      8 6 31104 Common web attack.
+      1 6 31105 XSS (Cross Site Scripting) attempt.
+      1 6 31516 Suspicious URL access.
+   1232 5 31101 Web server 400 error code.
+    633 2009358 ET SCAN Nmap Scripting Engine User-Agent Detected (Nmap Scripting Engine)
+     13 2024364 ET SCAN Possible Nmap User-Agent Observed
+      3 2034567 ET HUNTING curl User-Agent to Dotted Quad
+      2 2049400 ET WEB_SERVER /etc/passwd Detected in URI
+      2 2033089 ET EXPLOIT Cisco RV320/RV325 Config Disclosure Attempt Inbound (CVE-2019-1653)
+      2 2012116 ET WEB_SERVER DD-WRT Information Disclosure Attempt
+      1 2009714 ET WEB_SERVER Script tag in URI Possible Cross Site Scripting Attempt
+    656 before: 3 86601
+    655 after: 3 86601
+      1 after: 8 100310
+```
+
 ### Worked example: Defender and the test file
+
+**Lab:** the Wazuh server and the Windows agent. **File to use:** none. The pack's run had no Windows; read the output.
 
 The EICAR test file ([Endpoint protection and application control](lesson:endpoint-protection)) is a harmless string every antivirus product agrees to detect. In the Administrator PowerShell on the Windows VM, the string is assembled from two halves so the script that writes it isn't itself detected.
 
@@ -862,7 +1043,7 @@ Every source in this lesson was tested with something whose answer you knew in a
 | Configuration file changed on Linux | 554, 550 with the diff, 553 | Who did it: real-time mode has no user |
 | File changed on Windows with who-data | 554, 550 with the diff, 553, each with user and process | The first test, made before the who-data engine started |
 | Audit policy fixed for CIS check 26144 | 19010, then a stream of 67027 | A 4719 alert for the change itself; the two 60112 alerts were the who-data engine's own changes |
-| Three attack strings and an `http-enum` scan | Web rules 31103, 31104, 31105, 31101, frequency rules; Suricata's Nmap, SQL, XSS and passwd signatures | Requests written before the agent had opened the access log, in a first run |
+| Three attack strings and an `http-enum` scan | Web rules 31103, 31104, 31105, 31101, frequency rules; Suricata's Nmap, XSS and passwd signatures | Requests written before the agent had opened the access log, in a first run |
 | EICAR test file | 62123 (level 12), 62124 | |
 | `nmap -sT` of 200 ports on the Windows VM | Nothing, anywhere | Every port was filtered by Windows Firewall, and no source here logs dropped packets |
 
@@ -888,9 +1069,11 @@ The last row is a gap, not a success. Windows Firewall can log dropped packets, 
 
 ## Try it
 
-This exercise takes about 40 minutes, after the worked examples, in the same lab. Parts 1 to 3 run in WSL2 and change nothing on the server; part 4 is written. Keep a notes file open.
+This exercise takes about 40 minutes, after the worked examples. Parts 1 to 3 run in WSL2 and change nothing on the server; part 4 is written. Each part says whether it needs the lab or a file from the data pack (see "No Wazuh server? Use the supplied files" near the top). If you work with the files, write in your notes that you read a server's answers and didn't run one. Keep a notes file open.
 
 **Part 1: A sprayed password.**
+
+**Lab:** the Wazuh server with the lesson's decoder and rules. **File to use:** `14-07/spray.log` and two saved answers of `wazuh-logtest`.
 
 Purpose: find out what your frequency rule really counts.
 
@@ -911,7 +1094,24 @@ Expected: five lines of 100301 and a last line of 100303. Decide whether that's 
 
 If it differs: if every line stops at 100300, the decoder isn't loaded; run the first worked example's copy commands again.
 
+With the files: first write down what you expect if the rule counts per address, and what if it counts per user. Then count the lines both ways, and read what the real `wazuh-logtest` said with the lesson's rules and with `<same_srcip />` changed to `<same_srcuser />`:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-07
+# Count the six failures per address, then per user
+grep -o 'src=[^ ]*' spray.log | sort | uniq -c; grep -o 'user=[^ ]*' spray.log | sort | uniq -c
+# The server's answers with the lesson's rules
+grep -E "^\s+(id|description): " logtest-spray.txt | paste - -
+# The server's answers when the rule counts per user
+grep -E "^\s+(id|description): " logtest-spray-by-user.txt | paste - -
+```
+
 **Part 2: Three failed checks you'd want to pass.**
+
+**Lab:** the Wazuh server and the Windows agent. **File to use:** `14-07/sca-failed.json`, the failed checks of the pack's Ubuntu agent.
 
 Purpose: read failed checks as a list of decisions, not a score.
 
@@ -932,7 +1132,22 @@ Expected: three checks, one each for the Domain, Private and Public firewall pro
 
 If it differs: an empty list with a token error means the API password isn't the prebuilt VM's default; use yours. An empty list with no token error usually means the wrong agent ID.
 
+With the files: the Windows list isn't in the pack. Its three checks are named in "What the tests caught, and what they didn't", so count them there and write the same two sentences. Then do the exercise on a real list. Print the Ubuntu agent's failed checks about logs and auditing, pick three you'd want to pass, and write for each what it would show an analyst and what it costs:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-07
+# Count all failed checks
+jq '.data.affected_items | length' sca-failed.json
+# Print the failed checks whose titles mention logs or auditing
+jq -r '.data.affected_items[] | select(.title | test("\\b(log|logs|logging|audit|auditd|auditing|journald|rsyslog)\\b"; "i")) | "\(.id) \(.title)"' sca-failed.json
+```
+
 **Part 3: Behind a misleading signature.**
+
+**Lab:** WSL2 only; no Wazuh server. The files are your own, from the scan and Suricata blocks of "a scan and three attack strings". **File to use:** `14-07/suri/eve.json` and `14-07/access.log`.
 
 Purpose: check what a scary signature name was really triggered by.
 
@@ -953,7 +1168,24 @@ Expected: a request for `/cgi-bin/config.exp`, answered with 404, from a user ag
 
 If it differs: if the first command prints nothing, your scan didn't include `http-enum`; rerun the scan block.
 
+With the files:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-07
+# Print the HTTP request line Suricata recorded for each "Cisco RV320" alert
+jq -r 'select(.event_type == "alert" and (.alert.signature | test("RV320"))) | "\(.http.http_method) \(.http.url)"' suri/eve.json | sort -u
+# Find the same requests in the access log: status code and user agent
+grep -E "cgi-bin/config.exp" access.log | awk -F'"' '{print $1 $3 $6}' | cut -c1-160 | head -n 4
+```
+
+To make your own files without a server, run `mkdir -p ~/m14depth` and the first command of "a changed file, on both agents" (it makes the folders), then the scan block without its `sleep 70` and `ssh` lines, then the Suricata block.
+
 **Part 4: One more test for the table.**
+
+**Lab:** none; this part is written. **File to use:** none needed. `14-07/alerts.json` shows which rules this lab's sources raise.
 
 Purpose: design a detection test before you trust a detection.
 
@@ -1001,9 +1233,9 @@ Expected: a test you could run in this lab, whose expected rule you've found in 
 
 **Try it answers.**
 
-1. Five alerts of 100301, one per user, then 100303 for 203.0.113.9 on the sixth line. That's the right result for spraying: the rule counts failures per address (`<same_srcip />`), not per account, so six accounts with one failure each still add up. A rule that counted per user would miss it.
-2. Checks 26121, 26128 and 26137 (Domain, Private and Public profiles). Passing them would have put the scan's dropped probes into Windows Firewall's log, and once the agent collects that file, the empty last row of the test table would have had a source. The cost is log volume on every host and in the SIEM, which is why it's a decision and not a default.
-3. In the lesson's run: `GET /cgi-bin/config.exp`, answered with 404, from the user agent `Mozilla/5.0 (compatible; Nmap Scripting Engine; ...)`. A triage note: "Probe for a Cisco RV320 configuration path by an Nmap script; the path doesn't exist on this server (404); recon, not an exploit. Closed as part of the scan from 127.0.0.1."
+1. Five alerts of 100301, one per user, then 100303 for 203.0.113.9 on the sixth line. That's the right result for spraying: the rule counts failures per address (`<same_srcip />`), not per account, so six accounts with one failure each still add up. A rule that counted per user would miss it: `logtest-spray-by-user.txt` in the data pack shows six alerts of 100301 and no 100303.
+2. Checks 26121, 26128 and 26137 (Domain, Private and Public profiles). Passing them would have put the scan's dropped probes into Windows Firewall's log, and once the agent collects that file, the empty last row of the test table would have had a source. The cost is log volume on every host and in the SIEM, which is why it's a decision and not a default. With the files: the Ubuntu agent has 112 failed checks, and 20 of their titles mention logs or auditing. Three worth wanting are auditd installed (35723), auditd enabled (35724) and journald rotation (35708). The first two would record which account ran or changed what, at the cost of log volume and rules to maintain; the third keeps a noisy day from pushing out the lines you need. This agent is a container, where services such as journald don't run, so a full machine fails fewer of them.
+3. In the lesson's run, and in the data pack: `GET /cgi-bin/config.exp`, answered with 404, from the user agent `Mozilla/5.0 (compatible; Nmap Scripting Engine; ...)`. A triage note: "Probe for a Cisco RV320 configuration path by an Nmap script; the path doesn't exist on this server (404); recon, not an exploit. Closed as part of the scan from 127.0.0.1."
 4. A strong answer names a real action, a source that this lab collects, a rule ID found in the ruleset or this lesson (for example 60109 for a new Windows account, from [SIEM, EDR, NDR and XDR](lesson:siem-and-edr), or 550 for a changed file in a watched folder), and what you'd check first if it doesn't fire: whether the agent collects that log or watches that path at all.
 
 ## Sources and further reading

@@ -9,6 +9,7 @@ Reading online? Click a kit to download it. On GitHub, click the kit, then the d
 | Kit | Used in | Folder in Lab_Toolkit |
 | --- | --- | --- |
 | [handshake.pcap](data/handshake.pcap) | [Packet capture](../Lessons/04_How_data_moves/04-06_packet-capture.md), Try it | data |
+| [14-07-wazuh-data.zip](Module14/14-07-wazuh-data.zip) | [Wazuh in depth: detection](../Lessons/14_Logging_SIEM_and_security_operations/14-07_wazuh-depth.md), without a Wazuh server; also Lesson 14.8 and Mission 14 | Module14 |
 | [17-04-portal01-evtx.zip](Module17/17-04-portal01-evtx.zip) | [Windows artifacts](../Lessons/17_Digital_forensics/17-04_windows-artifacts.md), Try it Part 7 | Module17 |
 | [17-06-network-forensics-lab.zip](Module17/17-06-network-forensics-lab.zip) | [Network forensics](../Lessons/17_Digital_forensics/17-06_network-forensics.md) | Module17 |
 | [mission17-seed8.zip](Module17/mission17-seed8.zip) | [Mission 17](../Lessons/17_Digital_forensics/99_Mission.md), without a VM | Module17 |

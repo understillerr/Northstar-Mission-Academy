@@ -1,0 +1,3 @@
+#!/bin/bash
+# lab helper: the container has no systemd
+[ "$1" = restart ] && exec /var/ossec/bin/wazuh-control restart >/dev/null 2>&1

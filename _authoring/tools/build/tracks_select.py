@@ -94,7 +94,7 @@ TRACKS = [
      'moved': [{'lessons': ['linux-shell'], 'note': 'Lesson 3.1 comes before Lesson 2.3: it teaches the terminal commands that later lessons of Module 2 already use.'}],
      'start': ['New to IT? This track starts from zero. If you have never worked with tickets, hardware or a help desk, Module 0 is a good extra before it.',
                'Already know Python and Git? Lessons 8.1 and 8.7 may be quick for you; do their Try it parts to check.',
-               'The SIEM labs of Lessons 14.3 and 14.7 want a PC with 16 GB of memory. With less, read them.'],
+               'The SIEM lab of Lesson 14.3 wants a PC with 24 GB of memory; 16 GB is tight. Lessons 14.7 and 14.8 want 32 GB with their Windows parts. With less, use the supplied files.'],
      'abilities': ['triage-alerts', 'write-detections', 'investigate-incidents'],
      'job': 'The first job this leads to is first-level SOC analyst, often in shifts. Some postings ask for experience, so IT support is a common way in.',
      'lacks': 'Most of cryptography, governance and vulnerability management, and practice in a real cloud tenant.',

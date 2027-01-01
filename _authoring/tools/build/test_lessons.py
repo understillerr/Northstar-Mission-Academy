@@ -7,7 +7,9 @@ lesson is reported by name so one bad file doesn't hide the others.
 import base64
 import concurrent.futures
 import datetime
+import hashlib
 import html
+import importlib.util
 import json
 import os
 import posixpath
@@ -240,7 +242,7 @@ class Collection(unittest.TestCase):
         quizzes, tests, problems = Q.load_all(CUR, LESSONS, sources)
         self.assertEqual(problems, [])
         for dirpath, _d, files in os.walk(L.LESSONS_DIR):
-            for name in files:
+            for name in set(files) - {'README.txt'}:
                 if name.endswith(Q.QUIZ_SUFFIX):
                     self.assertIn(name[:-len(Q.QUIZ_SUFFIX)].split('-', 2)[-1], quizzes, name)
 
@@ -1168,7 +1170,7 @@ class LabKits(unittest.TestCase):
     EARLY = {('28-professional-practice-and-portfolio/mission.md', 'mission28-lab-kit.zip'):
              '. The block that unpacks it is in step 1 of Check your work: run that one block now.'}
     # where each block may write, below the home folder
-    PLACE = {'handshake.pcap': 'm4lab/packet-capture', '17-04-portal01-evtx.zip': 'm17lab/win/evtx-kit', '17-06-network-forensics-lab.zip': 'm17lab/network',
+    PLACE = {'handshake.pcap': 'm4lab/packet-capture', '14-07-wazuh-data.zip': 'm14files', '17-04-portal01-evtx.zip': 'm17lab/win/evtx-kit', '17-06-network-forensics-lab.zip': 'm17lab/network',
              'mission17-seed8.zip': 'm17lab/mission-seed8', 'mission22-lab-kit.zip': 'm22mission', 'mission23-lab-kit.zip': 'm23mission',
              'mission24-lab-kit.zip': 'm24mission', 'mission25-lab-kit.zip': 'm25mission', '26-08-windows-results.zip': 'm26lab/win/out',
              'mission26-lab-kit.zip': 'm26mission', 'mission27-lab-kit.zip': 'm27mission', 'mission28-lab-kit.zip': 'm28mission',
@@ -1467,6 +1469,219 @@ class PortfolioRecord(unittest.TestCase):
                      "getDirectoryHandle('screenshots', { create: true })", "writeGenerated(sub, 'NOTES.md', notes)", "if (/\\n- /.test(notes) || (await hasEntry(sub, 'NOTES.md', 'file')))",
                      "if (key === 'evidence' && !m.cap) {\n      const h = handinMarkdown(idx, progress, m);", "esc(handInFolder(m))", "getDirectoryHandle(handInFolder(m), { create: true })", '>Mark ready</button>', "'Check and export'"):
             self.assertIn(part, app, 'app.js changed what it exports: read the portfolio records again')
+
+
+class WazuhPack(unittest.TestCase):
+    """MF-169 (January 1, 2027): the supplied Wazuh files give the answers that Lessons 14.7 and 14.8 and Mission 14 print."""
+    KIT = os.path.join(L.COURSE, 'Lab_Toolkit', 'Module14', '14-07-wazuh-data.zip')
+    LAB = os.path.join(L.AUTHORING, 'tools', 'lab', 'm14-wazuh')
+    M14 = '14-logging-siem-and-security-operations/'
+    PAGES = ('14-07-wazuh-depth.md', '14-08-wazuh-response.md', 'mission.md')
+    PAIR = re.compile(r'```bash\n(.*?)```(?:\n\n```text\n(.*?)```)?', re.S)
+    # blocks without an output below them: what the answers on the page say they print
+    ANSWERS = {
+        'grep -o \'src=[^ ]*\' spray.log': ['6 src=203.0.113.9', '1 user=mpark', "id: '100303'", '6 failed sign-ins from 203.0.113.9 within 2 minutes',
+                                            'failed sign-in for lgarcia from 203.0.113.9'],
+        "jq '.data.affected_items | length' sca-failed.json": None,       # compared with the answer's own numbers in test_3
+        'test("RV320")': ['GET /cgi-bin/config.exp', '404', 'Nmap Scripting Engine'],
+        'T5)': ['100303 nsportal: 6 failed sign-ins from 198.51.100.77 within 2 minutes [198.51.100.77]',
+                '100303 nsportal: 6 failed sign-ins from 203.0.113.99 within 2 minutes [203.0.113.99]',
+                '651 Host Blocked by firewall-drop Active Response [203.0.113.99]'],
+        'guard.sh': ['exit status 1\nexit status 1\ndo not delete\n2\n'],
+    }
+
+    @classmethod
+    def setUpClass(cls):
+        if os.name == 'nt' or not shutil.which('bash') or not shutil.which('jq'):
+            raise unittest.SkipTest('needs bash and jq')
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.home = os.path.join(cls.tmp.name, 'home')
+        os.mkdir(cls.home)
+        cls.text = {}
+        for page in cls.PAGES:
+            with open(os.path.join(L.LESSONS_DIR, cls.M14 + page), encoding='utf-8') as f:
+                cls.text[page] = f.read()
+        os.mkdir(os.path.join(cls.home, 'mission-14'))
+        for name in ('live14.py', 'mission14.py'):
+            body = next(re.sub(r'(?m)^' + m.group(1), '', m.group(2)) for m in
+                        re.finditer(r'(?ms)^( *)```python\n(.*?)^ *```', cls.text['mission.md'])
+                        if ('live14.py make' in m.group(2)[:400]) == (name == 'live14.py'))
+            with open(os.path.join(cls.home, 'mission-14', name), 'w') as f:
+                f.write(body)
+        cls.ran = []
+        for page in cls.PAGES:
+            for block, out in cls.PAIR.findall(cls.text[page]):
+                if '~/m14files' in block:
+                    code = block.replace("KIT_WIN='<full path of the zip>'", "KIT_WIN='%s'" % cls.KIT)
+                    cls.ran.append((page, block, out, cls.run_block(code), cls.run_block(code)))      # a learner runs a block again
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    @classmethod
+    def run_block(cls, block):
+        r = subprocess.run(['bash', '-c', block], cwd=cls.home, env=dict(os.environ, HOME=cls.home, LC_ALL='C.UTF-8'), capture_output=True, text=True, timeout=120)
+        return r.stdout + r.stderr
+
+    def read(self, *parts):
+        with open(os.path.join(self.home, 'm14files', *parts), encoding='utf-8') as f:
+            return f.read()
+
+    def test_1_every_block_prints_what_the_page_says(self):
+        count = {p: 0 for p in self.PAGES}
+        used = set()
+        for page, block, printed, got, again in self.ran:
+            count[page] += 1
+            with self.subTest(page=page, block=block.split('\n')[2][:80]):
+                self.assertNotIn('ssh wazuh', block)
+                self.assertNotIn('sudo', block)
+                self.assertEqual(again, got, 'the second run gives another answer')
+                if printed:
+                    self.assertEqual(got.rstrip(), printed.rstrip())
+                    continue
+                key = [k for k in self.ANSWERS if k in block]
+                self.assertEqual(len(key), 1, 'a block without printed output and without an answer here')
+                used.add(key[0])
+                for part in self.ANSWERS[key[0]] or []:
+                    self.assertIn(re.sub(r'\s+', ' ', part), re.sub(r'\s+', ' ', got) + ' ')
+        self.assertEqual(used, set(self.ANSWERS))
+        self.assertGreaterEqual(min(count.values()), 2, count)
+
+    def try_rules(self, decoders, rules, log):
+        """What the pack's try_rules.py says: (exit code, [[rule, level, description] or None per line], its message)."""
+        folder = tempfile.mkdtemp(dir=self.tmp.name)
+        for name, body in (('d.xml', decoders), ('r.xml', rules), ('l.log', log)):
+            with open(os.path.join(folder, name), 'w', encoding='utf-8') as f:
+                f.write(body)
+        r = subprocess.run([sys.executable, os.path.join(self.home, 'm14files', '14-07', 'try_rules.py'), 'd.xml', 'r.xml', 'l.log'],
+                           cwd=folder, capture_output=True, text=True, timeout=60)
+        answers = [[a, b, c] if a else None for a, b, c in re.findall(r'(?m)^ *\d+  (?:(\d+)  level (\d+)  (.*)|none of your rules)$', r.stdout)]
+        return r.returncode, answers, r.stdout.count('\n'), r.stderr
+
+    # Where the script answers, its answer is the server's. Everywhere else it must stop with one plain message and no answer.
+    ANSWERED = """rules repaired, test.log|rules repaired, spray.log|rules repaired, twenty failures|rules repaired, mixed lines
+        rules as first written, test.log|rules as first written, spray.log|rules as first written, twenty failures|rules as first written, mixed lines
+        rules counting per user, test.log|rules counting per user, spray.log|rules counting per user, twenty failures|rules counting per user, mixed lines
+        bigger export, sibling with a higher level|bigger export, sibling with a lower level|bigger export, sibling with the same level
+        sibling with level 0|child of 100304|child of 100304 with a lower level|upper case in the status|upper case in the log
+        upper case in the action|upper case in a field|upper case in a message|upper case in the program name|upper case in one user name
+        twelve failures|frequency 3|frequency 4|frequency 5|frequency 8|two addresses in turn|same address and same user|no same tag
+        a sign-in between the failures|spray, then one user|level 16|status without anchors|part of the action
+        decoder whose regex does not match|another program
+        timeframe 6, third line after 6 seconds, in real time|timeframe 6, third line after 9 seconds, in real time
+        timeframe 10, third line after 10 seconds, in real time|timeframe 10, third line after 13 seconds, in real time
+        timeframe 6, a window that slides, in real time"""
+
+    def test_2_try_rules_gives_the_servers_answer_or_stops(self):
+        """cases.json holds what wazuh-logtest 4.14.10 answered on January 1, 2027 (docker/cases.py): 93 variants of the lesson's files."""
+        with open(os.path.join(self.LAB, 'cases.json'), encoding='utf-8') as f:
+            cases = json.load(f)
+        base = {'decoders': self.read('14-07', 'nsportal_decoders.xml'),
+                'rules': self.read('14-07', 'nsportal_rules.xml').replace('>^export_users$<', '>export_users<')}
+        want = {n.strip() for n in re.split(r'[|\n]', self.ANSWERED)}
+        answered = set()
+        for c in cases:
+            with self.subTest(case=c['name']):
+                files = dict(base)
+                for what, old, new in c['edits']:
+                    self.assertEqual(files[what].count(old), 1, old)
+                    files[what] = files[what].replace(old, new)
+                code, mine, printed, said = self.try_rules(files['decoders'], files['rules'], c['log'])
+                if code:
+                    self.assertRegex(said, r'\Atry_rules: [^\n]+\n\Z')
+                    self.assertEqual(printed, 0, 'it printed answers before it stopped')
+                else:
+                    answered.add(c['name'])
+                    self.assertIsNone(c['refused'], 'the server refuses this file')
+                    self.assertEqual((mine, printed), (c['answers'], c['log'].count('\n')))
+        self.assertEqual(answered, want)
+        # the numbers that the page and README.txt print
+        for text in (self.text['14-07-wazuh-depth.md'], self.read('README.txt')):
+            text = re.sub(r'\s+', ' ', text)
+            self.assertIn('%d combinations' % len(cases), text)
+            self.assertRegex(text, r'%d\b.{0,60}stopped with a message in (?:the other )?%d\b' % (len(answered), len(cases) - len(answered)))
+        # the four saved answers in the pack are the same server's, for the same rules and lines
+        for name, file in (('rules as first written, test.log', 'logtest-test-before.txt'), ('rules repaired, test.log', 'logtest-test-after.txt'),
+                           ('rules repaired, spray.log', 'logtest-spray.txt'), ('rules counting per user, spray.log', 'logtest-spray-by-user.txt')):
+            theirs = [[re.search(r"\t%s: '(.*)'" % k, p).group(1) for k in ('id', 'level', 'description')]
+                      for p in self.read('14-07', file).split('**Phase 3')[1:]]
+            self.assertEqual(theirs, next(c['answers'] for c in cases if c['name'] == name), file)
+
+    def test_3_numbers_in_the_text(self):
+        q = lambda flt, path: subprocess.run(['jq', '-r', flt, os.path.join(self.home, 'm14files', path)], capture_output=True, text=True).stdout.split('\n')[:-1]
+        mission = self.text['mission.md']
+        for n, flt, path in ((1, '.rule.id == "100303"', '14-07/alerts.json'), (2, '.rule.id == "554"', '14-07/alerts.json'),
+                             (3, '.rule.groups | index("suricata")', '14-07/alerts.json'), (4, '.rule.level >= 7', '14-07/alerts.json'),
+                             (5, '.rule.id == "651"', '14-08/alerts.json'), (6, '.rule.id == "100330"', '14-08/alerts.json')):
+            row = re.search(r'(?m)^\| %d\. .*\| `%s` \| ([\d,]+) \|$' % (n, re.escape(path)), mission)
+            self.assertIsNotNone(row, 'question %d' % n)
+            self.assertEqual(len(q('select(%s) | .rule.id' % flt, path)), int(row.group(1).replace(',', '')), 'question %d' % n)
+        failed = q('.data.affected_items[] | "\\(.id) \\(.title)"', '14-07/sca-failed.json')
+        listed = next(got for _p, block, _o, got, _again in self.ran if 'affected_items | length' in block).split('\n')[:-1]
+        answer = self.text['14-07-wazuh-depth.md'].split('**Try it answers.**')[1]
+        self.assertIn('%d failed checks, and %d ' % (len(failed), len(listed) - 1), answer)
+        for check in re.findall(r'\((\d{5})\)', answer):
+            self.assertTrue(any(line.startswith(check + ' ') for line in listed), 'check %s is not in the printed list' % check)
+
+    def test_4_mission_task_9_passes_for_every_last_digit(self):
+        text = self.text['mission.md']
+        block = next(b for b, _o in self.PAIR.findall(text) if 'm14files/mission-14' in b)
+        steps = [re.sub(r'(?m)^    ', '', m) for m in re.findall(r'(?ms)^    ```bash\n(.*?)^    ```', text) if 'state/live/bastion.log' in m]
+        queue, silent = next(s for s in steps if 'uniq -c' in s), next(s for s in steps if 'alerted.txt' in s)
+        for digit in range(10):
+            with self.subTest(seed=10 + digit):
+                self.run_block(re.sub(r'(?m)^SEED=\d+$', 'SEED=%d' % (10 + digit), block))
+                top = self.run_block('cd ~/mission-14\n' + queue).split('\n')[0].split()
+                lines = [int(x.split(':')[0]) for x in self.run_block('cd ~/mission-14\n' + silent).split('\n')[:-1]]
+                with open(os.path.join(self.home, 'mission-14', 'answer.json'), 'w') as f:
+                    json.dump({'live': {'top_rule': top[2], 'top_level': int(top[1]), 'top_srcip': top[3], 'no_alert_lines': lines}}, f)
+                self.assertEqual(self.run_block('cd ~/mission-14\npython3 live14.py check state/live answer.json'), 'PASS\n')
+
+    def test_5_the_pack_is_whole_and_holds_nothing_private(self):
+        spec = importlib.util.spec_from_file_location('m14_build_kit', os.path.join(self.LAB, 'build_kit.py'))
+        kit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(kit)
+        with zipfile.ZipFile(self.KIT) as z:
+            files = {n: z.read(n) for n in z.namelist()}
+        sums = dict(reversed(line.split('  ')) for line in files['SHA256SUMS'].decode().splitlines())
+        self.assertEqual(sums, {n: hashlib.sha256(b).hexdigest() for n, b in files.items() if n != 'SHA256SUMS'})
+        readme = files['README.txt'].decode()
+        self.assertEqual([p for n, b in files.items() for p in kit.problems(n, b.decode('utf-8'))], [])
+        for planted in ('-----BEGIN PRIVATE KEY-----', '8.8.4.4', '001 nslab-wsl any ' + 'a' * 64):
+            self.assertTrue(kit.problems('x', planted), planted)
+        for name in set(files) - {'README.txt'}:
+            base = re.sub(r'^alerts-1\d\d', 'alerts-100', name.split('/')[-1])
+            self.assertTrue(base in readme or re.match(r'T\d$|logtest-', base), '%s is not in README.txt' % name)
+        for name, source in (('README.txt', 'README.txt'), ('14-07/try_rules.py', 'try_rules.py')):
+            with open(os.path.join(self.LAB, 'files', source), 'rb') as f:
+                self.assertEqual(files[name], f.read().replace(b'\r\n', b'\n'), source + ' changed: run build_kit.py again')
+        for n in range(100, 110):       # only what the server said about this log, and its own start
+            places = {json.loads(line)['location'] for line in files['mission-14/alerts-%d.json' % n].decode().splitlines()}
+            self.assertEqual(places, {'/opt/nslab/replay.log', 'wazuh-monitord'}, n)
+        self.assertIn('from a real run', re.sub(r'\s+', ' ', readme))
+
+    def test_7_the_right_blocks_are_named_and_the_scan_file_exists_in_time(self):
+        """The pages tell a learner without a server which blocks to run; the rule they give must pick exactly the blocks for the files."""
+        rule = 'run only the blocks whose first command is `cd ~/m14files` or a folder in it, and skip all the others'
+        for page in self.PAGES[:2]:
+            self.assertIn(rule, self.text[page])
+            for block, _out in self.PAIR.findall(self.text[page]):
+                first = next(x for x in block.split('\n') if x.strip() and not x.startswith('#'))
+                if "KIT_WIN='<" not in block:
+                    self.assertEqual(bool(re.match(r'cd ~/m14files(/|$)', first)), '~/m14files' in block, '%s: %s' % (page, block[:200]))
+        depth = self.text['14-07-wazuh-depth.md']
+        self.assertLess(depth.index(rule), depth.index('sudo apt install'), 'the rule comes after the installs')
+        # without the file the agent opened eve.json too late, and 656 alerts never arrived (run of January 1, 2027)
+        scan = next(b for b, _out in self.PAIR.findall(depth) if '-k start' in b)
+        lines = [x for x in scan.split('\n') if x and not x.startswith('#')]
+        self.assertLess(lines.index('touch /opt/nslab/suricata/eve.json'), lines.index('sleep 70'))
+
+    def test_6_every_part_says_lab_or_file(self):
+        for page in self.PAGES[:2]:
+            for head in re.findall(r'(?m)^### Worked example: .*$|^\*\*Part \d: .*\*\*$', self.text[page]):
+                after = self.text[page].split(head + '\n\n', 1)[1].split('\n')[0]
+                self.assertRegex(after, r'^\*\*Lab:\*\* .*\*\*File to use:\*\* ', '%s: %s' % (page, head))
 
 
 if __name__ == '__main__':

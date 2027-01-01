@@ -12,7 +12,7 @@ Four traps are built in, all from this module. Delivery is at-least-once, so som
 
 Your shift is generated from a seed you choose, so your logs, users, times and answers differ from everyone else's, and so do the verdicts: depending on the seed, the change record may not cover the admin change, the printer may probe a port its discovery doesn't use, and the early web traffic may really come before the sign-in. The playbook decides each one; the rule name doesn't. It's a set of files and a standard-library Python script: nothing touches a real system, and nothing is downloaded.
 
-Plan for three to four hours for tasks 1 to 8, and about one more hour for task 9, which uses the Wazuh lab you built in [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3).
+Plan for three to four hours for tasks 1 to 8, and about one more hour for task 9, which uses the Wazuh lab you built in [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3), or the supplied files if your computer can't run it.
 
 ## Before you start
 
@@ -26,7 +26,7 @@ This Mission uses Lessons 14.1 to 14.6. Reread these if anything below is unfami
 - [Automation and SOAR](14-06_soar.md) (Lesson 14.6): which of today's actions a playbook could have taken, and which needed you.
 - [Programming fundamentals](../08_Scripting_automation_and_version_control/08-01_programming-basics.md) (Lesson 8.1) and [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3): in task 4 you write a short Python script that reads JSON lines, parses log lines and writes JSON lines.
 - Your terminal: the WSL2 Ubuntu 24.04 terminal from Module 1, or the Ubuntu lab guest. You need `python3` and `jq`; nothing in tasks 1 to 8 needs `sudo`.
-- For task 9 only: the Wazuh 4.14.x server (not 5.0) and the `nslab-wsl` agent from Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3), running.
+- For task 9 only: the Wazuh 4.14.x server (not 5.0) and the `nslab-wsl` agent from Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3), running. Without that server, follow "If your computer can't run a VM" at the end.
 
 If `jq --version` fails, install it once (it's the same tool as in [Working with data: CSV, JSON, regex and SQL](../08_Scripting_automation_and_version_control/08-03_data-formats.md) (Lesson 8.3)). This install is the only step in tasks 1 to 8 that needs `sudo`; it changes the system, so run it only in WSL2 or the lab guest:
 
@@ -510,7 +510,7 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
 
 8. **Automate one step.** Pick one action from today's escalations that [Automation and SOAR](14-06_soar.md) (Lesson 14.6)'s guardrails would let a playbook take automatically, and one that should stay behind an approval gate. Write two sentences on each.
 
-9. **Ask the live SIEM.** Tasks 1 to 8 gave you a queue somebody else's SIEM produced. This task has you produce one: you replay a second seeded log through your own Wazuh server from [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3) and answer two questions that the log file alone can't answer, because the answers are decisions Wazuh's rules make. It needs the lab you built in Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3): the Wazuh VM running, the `nslab-wsl` agent Active, and the agent following `/opt/nslab/replay.log`. Save the script below as `live14.py` in `~/mission-14`, read it, and generate the log with the same seed as the rest of your Mission:
+9. **Ask the live SIEM.** Tasks 1 to 8 gave you a queue somebody else's SIEM produced. This task has you produce one: you replay a second seeded log through your own Wazuh server from [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3) and answer two questions that the log file alone can't answer, because the answers are decisions Wazuh's rules make. It needs the lab you built in Try it Parts 6 and 7 of [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3): the Wazuh VM running, the `nslab-wsl` agent Active, and the agent following `/opt/nslab/replay.log`. **File to use** without that lab: a real server's alerts for a log like this one; "If your computer can't run a VM" at the end has the steps. Save the script below as `live14.py` in `~/mission-14`, read it, and generate the log with the same seed as the rest of your Mission:
 
     **Linux**
 
@@ -712,7 +712,7 @@ Run every command from `~/mission-14`: in a new terminal, run `cd ~/mission-14` 
 - Your seed, `answer.json`, and the output of `python3 mission14.py check state answer.json` showing `PASS`. Use a seed other than 8: seed 8's counts, times and offsets are printed in this Mission.
 - `handoff.md`, written for Pat: she's taking over the risk, so lead with what she has to act on and when.
 - Your two automation choices from task 8.
-- From task 9: the output of `python3 live14.py check state/live answer.json` showing `PASS`, and your sentences on the silent line. From [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3): `queries.txt`, your rule groups from `local_rules.xml` and your three tuning lines. These are the part of your hand-in that shows you have operated a SIEM, not only read one's output.
+- From task 9: the output of `python3 live14.py check state/live answer.json` showing `PASS`, and your sentences on the silent line. From [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3): `queries.txt`, your rule groups from `local_rules.xml` and your three tuning lines. These are the part of your hand-in that shows you have operated a SIEM, not only read one's output. Without the Wazuh VM, hand in the list under "What you hand in without the VM" at the end of this page; it shows that you can read a SIEM's output, not that you have operated one.
 - One paragraph on the trap that nearly caught you, or that you think would catch most analysts, and how you spotted it.
 
 `handoff.md` must end with its **After you close it** block: four answers for each escalation. Without them the handoff isn't finished, even if `check` prints `PASS`, because `check` reads only `answer.json`.
@@ -824,7 +824,98 @@ One closed alert belongs on the page too. A-401's temporary Domain Admins member
 
 On Windows, run it in the WSL2 Ubuntu 24.04 terminal from Module 1, which needs no VM; the commands above work there exactly as written. Everything in this Mission is plain Python 3 and `jq`, with no root and no network. If you can't install `jq`, do tasks 1 to 4 in Python: each is a few lines over the parsed spool.
 
-Task 9 is the exception: it needs the Wazuh VM from [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3), which needs 8 GB of RAM to itself. If your computer can't run it, do tasks 1 to 8, leave the `live` object out of `answer.json`, and say so in your `NOTES.md`. Read task 9 and the seed 8 output anyway, and answer its last question on paper: which of the two silent lines would you write a rule for?
+Task 9, and the three files it asks for from [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3), are the exception: they need the Wazuh VM, which takes 8 GB of RAM to itself. Without it, use the data pack from [Wazuh in depth: detection](14-07_wazuh-depth.md) (Lesson 14.7). "No Wazuh server? Use the supplied files" in that lesson has the download and the block that extracts it to `~/m14files`. You don't need to do the rest of the lesson first. The pack's `mission-14` folder holds the alerts that a real Wazuh 4.14.10 server, in a Docker container, raised on January 1, 2027 for task 9's log with seeds 100 to 109.
+
+**Task 9 with the files.** Your own seed picks one of the ten. Save `live14.py` from task 9 first and read it, then:
+
+**Linux**
+
+```bash
+# Work in the Mission folder
+cd ~/mission-14
+# Your own seed from the start of the Mission (replace 12)
+SEED=12
+# 100 plus the last digit of your seed
+LIVE=$((100 + SEED % 10))
+# Write the log extract for that number, as task 9 does
+python3 live14.py make --seed "$LIVE" --out state/live
+# Bring the server's alerts for this log, in place of the replay and the ssh command
+cp ~/m14files/mission-14/alerts-$LIVE.json alerts.json
+```
+
+```text
+wrote state/live/bastion.log: 20 lines
+```
+
+Read `bastion.log` and decide which line worries you most before you look at the alerts. Then go on in task 9 at "Which alert is the highest", with the same commands, the same `live` object and the same `live14.py check`, which must print `PASS`. Seed 8's printed answer won't pass for your log. Your handoff still gets its sentences on the silent line.
+
+**`queries.txt`.** In place of the six saved searches, write six questions as `jq` filters and run them on the pack. For each, write one line of description, the command, and the count. The first one is done for you:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files
+# 1. Password-guessing runs against the portal: count the alerts of rule 100303
+jq -r 'select(.rule.id == "100303") | .rule.id' 14-07/alerts.json | wc -l
+```
+
+```text
+1
+```
+
+| Question | File | Count |
+| --- | --- | --- |
+| 1. Password-guessing runs against the portal | `14-07/alerts.json` | 1 |
+| 2. Files added to the watched folder (rule 554) | `14-07/alerts.json` | 1 |
+| 3. Suricata alerts that reached the server | `14-07/alerts.json` | 1,312 |
+| 4. Everything of level 7 or higher | `14-07/alerts.json` | 100 |
+| 5. Addresses blocked by a response (rule 651) | `14-08/alerts.json` | 3 |
+| 6. Changes to the list of listening ports (rule 100330) | `14-08/alerts.json` | 2 |
+
+If a count differs, your filter asks another question than the description does. `.rule.level` is a number, so compare it without quotation marks.
+
+**Your rule groups.** Save the rules of Try it Parts 7 and 8 of [SIEM, EDR, NDR and XDR](14-03_siem-and-edr.md) (Lesson 14.3) as `local_rules.xml` in `~/mission-14`. One check is possible without a server: whether the XML is well formed.
+
+**Linux**
+
+```bash
+# Work in the Mission folder
+cd ~/mission-14
+# Read the file as XML inside one outer element, because a rules file may hold several groups; print each rule's ID and level
+python3 -c 'import xml.etree.ElementTree as E; [print(r.get("id"), r.get("level")) for r in E.fromstring("<x>" + open("local_rules.xml").read() + "</x>").iter("rule")]'
+```
+
+Four lines must appear: 100200 to 100203, with levels 3, 12, 0 and 8. An error names the line with the broken tag. Write at the top of the file, as an XML comment: "Well-formed XML. Not loaded in a Wazuh server."
+
+**Your three tuning lines.** Part 8's numbers can be counted from the recording itself, because its rules alert once per event. This uses `evt-reg.json`, which you downloaded in [What to log and why](14-01_log-sources.md) (Lesson 14.1):
+
+**Linux**
+
+```bash
+# Count the Sysmon events by what the rules look at: all of them, event 10, and event 10 on lsass.exe
+jq -s '[.[] | select(.Channel == "Microsoft-Windows-Sysmon/Operational")] | {all: length, event10: (map(select(.EventID == 10)) | length), lsass: (map(select(.EventID == 10 and (.TargetImage | test("\\\\lsass\\.exe$"; "i")))) | length)}' ~/m14lab/process-tree/evt-reg.json
+```
+
+```text
+{
+  "all": 3687,
+  "event10": 2322,
+  "lsass": 19
+}
+```
+
+Before tuning, every event is one alert: 3,687. After it, event 10 is silent except on `lsass.exe`: 3,687 - 2,322 + 19 = 1,384. Write the three lines of Part 8 from that: the count before and after, what an analyst can no longer see, and whether rule 100203 is finished.
+
+**What you hand in without the VM.** Everything from tasks 1 to 8 stays as listed under "What to hand in". For the rest:
+
+- The output of `live14.py check` with `PASS`, for the supplied alerts of your number, and your sentences on the silent line.
+- `queries.txt` with six `jq` questions and their counts, in place of six saved searches.
+- `local_rules.xml` with four rules, checked as XML only.
+- Three tuning lines, counted from the recording and not from a queue.
+- This declaration, in your own words: "I worked from supplied alerts of a Wazuh 4.14.10 server. I did not run a server or an agent, use the dashboard, load a rule or a tuning change, or see its effect." Put it in the `README.md` of your portfolio record, under "What it does not show", and in one line of `NOTES.md`.
+
+`live14.py check` reads only your `live` answers. No program checks the other four, and none can tell which route you took, so the declaration is yours to make.
 
 ---
 

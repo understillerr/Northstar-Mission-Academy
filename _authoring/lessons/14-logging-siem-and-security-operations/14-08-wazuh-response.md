@@ -37,6 +37,8 @@ The course's run was on December 3, 2026 (the server's clock, in UTC, had passed
 
 You read Python in this lesson. [Reading Python and Bash scripts](lesson:reading-python-and-bash-scripts) shows how.
 
+**No Wazuh server?** Use the data pack from [Wazuh in depth: detection](lesson:wazuh-depth): "No Wazuh server? Use the supplied files" there has the download and the block that extracts it to `~/m14files`. Each worked example and each Try it part below says what it needs. **Lab** is the Wazuh server and its agents; **File to use** is the route without them. The pack's run on January 1, 2027 used Docker containers and had no Windows agent, no VirusTotal and no osquery, so those parts have no file. You read their output here. In this lesson run only the blocks whose first command is `cd ~/m14files` or a folder in it, and skip all the others.
+
 ## What you'll be able to do
 
 - Bind a Wazuh active response to a rule, read its trail on the agent and the server, and say exactly what it blocked and how the block is undone.
@@ -69,6 +71,8 @@ One guardrail is built in. The `<global>` section's `<white_list>` entries are a
 ![Wazuh active response: a rule fires on the server, its command and active-response blocks say which script, where and when, and the server sends the command and alert to the agent, whose wazuh-execd runs the script as root. A stateful response runs add, then delete after the timeout; every run is logged and raises an alert. White-listed addresses are never acted on.](assets/14-08-active-response.svg)
 
 ### Worked example: blocking the address behind a guessing run
+
+**Lab:** the Wazuh server and your WSL2 agent. **File to use:** the block at the end of this example, on `alerts.json` and `active-responses.log`.
 
 First look at what the server already has. Nothing here changes anything.
 
@@ -165,6 +169,8 @@ Real output:
 2026/12/03 17:47:01 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"add","parameters":{"e
 ```
 
+If no DROP rule appears, the agent may have been restarting when the alert fired, and the response was lost: this happened once in a test. Wait two minutes and run the block with the six failed sign-ins again.
+
 Two rules, one per chain: packets from that address to this machine (`INPUT`) and through it (`FORWARD`) are dropped. Nothing else is affected, and no connection the machine already had with any other address is touched. The log line shows the JSON the script was handed: `"command":"add"`, followed by the complete alert. Now wait out the timeout and read the server's side.
 
 **Linux**
@@ -205,7 +211,30 @@ Real output:
 
 Before you'd run this in production, say precisely what it does. It acts on the machine whose agent reported the log, because `<location>` is `local`. That's right when the portal's own server reads the log. If a central log server reported it instead, `local` would block the address on the log server, and the portal would stay exposed: you'd use `defined-agent` to name the host that is actually in the attacker's path. It blocks one address, so an attacker who rotates addresses is slowed and not stopped. And it blocks whatever the log says. A rule that can be triggered by a forged or mistaken source address is a tool for locking out someone else, which is why the white list comes first. Try it tests that.
 
+**With the supplied files.** The agent here was a container with the real `firewall-drop` and a real `iptables`:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-08
+# Show the start of the first two lines the response wrote on the agent: the block, then its undoing
+grep 'bin/firewall-drop: {' active-responses.log | grep -E '"command":"(add|delete)"' | head -n 2 | cut -c1-135
+# Print the first guessing alert since T0 and the response's two alerts: time, rule, level, description, address
+jq -r --arg t "$(cat T0)" 'select(.timestamp >= $t and (.rule.id | IN("100303", "651", "652"))) | "\(.timestamp[11:19]) \(.rule.id) \(.rule.level) \(.rule.description) [\(.data.srcip)]"' alerts.json | head -n 3
+```
+
+```text
+2027/01/01 19:25:50 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"add","
+2027/01/01 19:28:51 active-response/bin/firewall-drop: {"version":1,"origin":{"name":"node01","module":"wazuh-execd"},"command":"delete
+19:25:50 100303 10 nsportal: 6 failed sign-ins from 198.51.100.77 within 2 minutes [198.51.100.77]
+19:25:52 651 3 Host Blocked by firewall-drop Active Response [198.51.100.77]
+19:28:52 652 3 Host Unblocked by firewall-drop Active Response [198.51.100.77]
+```
+
 ### Worked example: isolating a Windows host
+
+**Lab:** the Wazuh server and the Windows agent. **File to use:** none. Read the script and its output.
 
 [Automation and SOAR](lesson:soar)'s table set isolating a workstation to "approval, or automatic for very high confidence". Wazuh has no stock script for it, so this example writes one, which shows how every response script works.
 
@@ -433,6 +462,8 @@ The filter matters more than it looks. Every alert you forward is data given to 
 
 ### Worked example: a reputation check, then a removal
 
+**Lab:** the Wazuh server with internet access, your WSL2 agent and a VirusTotal key. **File to use:** none for the lookup; the output is below. `remove-threat.sh` is in the pack, and Try it Part 2 tests it.
+
 A **file reputation lookup** asks a service whether a file with a given hash has been seen before and what antivirus engines said about it. Wazuh's VirusTotal integration takes the MD5 hash from a FIM alert and asks VirusTotal's file report API about it. Only the hash is sent, never the file. The answer comes back as one of these rules:
 
 | Rule | Level | Meaning |
@@ -612,6 +643,8 @@ Now look at what was automated. Rule 87105 fires when one engine or more flags t
 
 ### Worked example: a webhook, and a case record
 
+**Lab:** the Wazuh server and your WSL2 agent; the case record also needs the VirusTotal part. **File to use:** `hook.log`, for the Shuffle message only.
+
 SOAR and case tools mostly take alerts the same way: an HTTP POST of JSON to a URL they give you. To see exactly what Wazuh sends without installing one, this example runs a 25-line receiver on the Wazuh server itself. It listens on 127.0.0.1 port 8088 and appends each POST to `hook.log`. Two integrations post to it. The first is Wazuh's own `shuffle` script, pointed at the receiver, so `hook.log` shows what a Shuffle workflow would be handed. The second is a custom integration that reduces an alert to the short record a case tool needs: a title, a severity, where it came from, and its observables (the addresses, accounts, files and hashes worth looking up).
 
 **Linux**
@@ -771,6 +804,24 @@ jq 'select(.path == "/case") | .body' hook.log
 
 The Shuffle message is small: a severity from 1 to 3 that the script derives from the rule level, the rule's description as the title, the log line as text, the rule ID, the time and the alert's ID. Under `all_fields` it carries the whole alert, so a workflow can read any field. The case record is the same kind of event cut down to what an analyst needs first, with its observables ready for lookups.
 
+**With the supplied files:**
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-08
+# Print what the Shuffle integration posted, leaving out the complete alert it carries in all_fields
+jq -c 'select(.path == "/shuffle") | .body | del(.all_fields)' hook.log
+# List the parts of the complete alert that came with it
+jq -c 'select(.path == "/shuffle") | .body.all_fields | keys' hook.log
+```
+
+```text
+{"severity":3,"pretext":"WAZUH Alert","title":"nsportal: 6 failed sign-ins from 203.0.113.80 within 2 minutes","text":"Jan  1 19:31:14 portal01 nsportal[2211]: auth result=fail user=mpark src=203.0.113.80 method=password","rule_id":"100303","timestamp":"2027-01-01T19:31:16.828+0000","id":"1798831876.722724"}
+["agent","data","decoder","full_log","id","location","manager","predecoder","previous_output","rule","timestamp"]
+```
+
 Two things went wrong in development, and both are worth knowing. The first filter on the Shuffle hook was `<level>10</level>`. In about twenty minutes the receiver logged 17 copies of "Sysmon - Suspicious Process - svchost.exe", the false positive [SIEM, EDR, NDR and XDR](lesson:siem-and-edr) met on an idle Windows VM, and 13 of another Sysmon rule. A playbook that acts on its input would have acted on every one. And for a while the receiver wasn't running at all. Alerts kept flowing and nothing in the queue showed a problem; the only trace was ERROR lines from `wazuh-integratord` in the server's `ossec.log`, saying the connection was refused.
 
 ### The tools on the other end
@@ -806,6 +857,8 @@ Think about what that feature is: the SIEM running commands as root on every end
 **osquery** is the richer one. It's an open-source agent that presents the operating system as SQL tables: `processes`, `listening_ports`, `users`, `crontab` and many more (166 in the Linux build this lesson installs). `osqueryi` is its interactive shell. `osqueryd` is its daemon, which runs a list of queries on a schedule and writes results to a log. A **scheduled query**'s results are differential: the first run logs every row as `added`, and after that the daemon logs only rows `added` or `removed` since the last run, so a quiet host writes nothing. Wazuh's agent has an osquery module that starts the daemon and forwards that log; on the server, rule 24010 raises every result at level 3 with the query's name, ready for child rules.
 
 ### Worked example: a new listener and a deleted program
+
+**Lab:** the Wazuh server and your WSL2 agent with osquery. `osqueryi` on its own needs only WSL2. **File to use:** `alerts.json`, for rule 100330 only.
 
 Install osquery from the project's package repository. The block downloads one package file, checks it against the SHA256 that the repository's package list gave on December 3, 2026, and installs it. The install line needs `sudo`. Like every install in this course, run it in WSL2 or the lab guest, never on your own computer's main system.
 
@@ -983,6 +1036,24 @@ kill "$(cat updater.pid)" "$(cat web.pid)"
 
 `osqueryi` answered at once: the running `updater` process, with the path of a file that no longer exists (the course's run used a scratch home folder, so its paths are longer than yours). The alerts followed on the schedule. Rule 100341 named the program, address and port from the query's columns; rule 100340 did the same for the deleted program, and Wazuh attached the ATT&CK technique. Rule 100330 says only that the list changed, but its alert holds both the previous output and the new one, so the reader can find the added line, `127.0.0.1:8099`.
 
+**With the supplied files.** Without osquery, only the command's rule could fire. Find what rule 100330's text leaves out:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-08
+# Print the rule's alert since T4: rule, level, description
+jq -r --arg t "$(cat T4)" 'select(.timestamp >= $t and .rule.id == "100330") | "\(.rule.id) \(.rule.level) \(.rule.description)"' alerts.json | head -n 1
+# Print the ports that are in the new list and not in the previous one
+jq -r --arg t "$(cat T4)" 'select(.timestamp >= $t and .rule.id == "100330") | ((.full_log | split("\n")) - (.previous_output | split("\n")))[]' alerts.json | head -n 1
+```
+
+```text
+100330 7 The list of listening TCP ports changed
+127.0.0.1:8099
+```
+
 One more thing from development: the first time a scheduled query runs, every existing row is `added`. With rule 100341 already on the server, osquery's first run raised it four times in a minute, once for every listener the machine already had. Expect that burst when you deploy a query, and don't mistake it for an attack.
 
 Scheduled queries are detection. The same tables serve hunting, the subject of [Hypothesis-driven hunting](lesson:threat-hunting): start from an idea of what an intruder would have done, and ask every host a question that would show it. The cost is real, too. Each query runs on every endpoint at every interval, so a heavy query on a short interval is a load you've placed on the whole fleet.
@@ -1007,9 +1078,11 @@ Scheduled queries are detection. The same tables serve hunting, the subject of [
 
 ## Try it
 
-This exercise takes about 35 minutes, after the worked examples, in the same lab. Part 1 changes the server's configuration and puts it back; part 2 needs `sudo` once; part 4 is written. Keep a notes file open.
+This exercise takes about 35 minutes, after the worked examples. Each part says whether it needs the lab or a file from the data pack. If you work with the files, write in your notes that you read a server's responses and didn't configure one. Part 1 adds one white list entry to the server's configuration and leaves it there: in this lab it only keeps 198.51.100.77, an address nobody has, from being blocked. Your copy from before this lesson is `/var/ossec/etc/ossec.conf.m14resp`. Part 2 needs `sudo` once; part 4 is written. Keep a notes file open.
 
 **Part 1: A protected address.**
+
+**Lab:** the Wazuh server and your WSL2 agent. **File to use:** `14-08/alerts.json`, from a run of this same block.
 
 Purpose: prove that the white list stops a response, before you rely on it.
 
@@ -1053,7 +1126,20 @@ Expected: two alerts of rule 100303, one per address, and one of rule 651. Note 
 
 If it differs: if both addresses were blocked, the manager didn't restart; its log should say "3 IPs in the white list" where it said 2 before.
 
+With the files: say first how many alerts you expect for each address, then look:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-08
+# Print the guessing alerts and the blocks since T5, with the address each names
+jq -r --arg t "$(cat T5)" 'select(.timestamp >= $t and (.rule.id | IN("100303", "651"))) | "\(.rule.id) \(.rule.description) [\(.data.srcip)]"' alerts.json
+```
+
 **Part 2: A guardrail, tested with a bad input.**
+
+**Lab:** the script on your WSL2 agent; no server. **File to use:** `14-08/remove-threat.sh`, the same script, with no agent and no `sudo`.
 
 Purpose: check that the removal script refuses a file outside its folder, by handing it a forged alert yourself.
 
@@ -1078,7 +1164,32 @@ Expected: exit status 1 twice, and the canary's line. Say which line of the scri
 
 If it differs: if the file is gone, your script is missing the `realpath` line or the `case` test; compare it with the lesson's.
 
+With the files: a copy of the script writes its log line in this folder instead of the agent's. Nothing else changes:
+
+**Linux**
+
+```bash
+# Work in the supplied files
+cd ~/m14files/14-08
+# Remove the log of an earlier try, if there is one
+rm -f guard.log
+# Make a copy of the script whose log file is here
+sed 's#^LOG=.*#LOG=./guard.log#' remove-threat.sh > guard.sh
+# Make a canary file
+echo "do not delete" > canary.txt
+# Hand the script a forged "add" message that names the canary, and print the script's exit status
+echo "{\"command\":\"add\",\"parameters\":{\"alert\":{\"data\":{\"virustotal\":{\"source\":{\"file\":\"$PWD/canary.txt\"}}}}}}" | bash guard.sh; echo "exit status $?"
+# Try a path that starts inside the folder and climbs out of it
+echo "{\"command\":\"add\",\"parameters\":{\"alert\":{\"data\":{\"virustotal\":{\"source\":{\"file\":\"/opt/nslab/config/../../..$PWD/canary.txt\"}}}}}}" | bash guard.sh; echo "exit status $?"
+# Is the canary still there?
+cat canary.txt
+# Count the refusals the script logged
+grep -c "Refused: outside /opt/nslab/config" guard.log
+```
+
 **Part 3: Three questions for one host.**
+
+**Lab:** WSL2 with osquery installed; no Wazuh server. **File to use:** none; the answers below show one real result.
 
 Purpose: use osquery's tables for questions no log answers.
 
@@ -1100,6 +1211,8 @@ Expected: a short list of accounts that includes yours and `root`; the listeners
 If it differs: a "no such table" error means a typing mistake in the table name; `osqueryi ".tables"` lists them all.
 
 **Part 4: Three responses, judged.**
+
+**Lab:** none; this part is written. **File to use:** none.
 
 Purpose: apply [Automation and SOAR](lesson:soar)'s table to the automation you just built.
 
@@ -1143,8 +1256,8 @@ Expected: three rows that don't all get the same setting.
 
 **Try it answers.**
 
-1. Rule 100303 fired for both addresses and rule 651 only for 203.0.113.99. The white list stopped the response for 198.51.100.77 and nothing else: the detection still raised its level 10 alert, so a protected address that misbehaves is still seen. That is the behavior you want from a protected-targets list.
-2. Both attempts printed `exit status 1` and the canary was still there. The second path begins with `/opt/nslab/config/`, so a test of the text alone would have accepted it. `realpath -m` resolved the `..` parts first, the `case` test then saw a path outside the folder, and the script refused. Without that line the script, running as root, would have deleted any file an alert could be made to name.
+1. Rule 100303 fired for both addresses and rule 651 only for 203.0.113.99. The white list stopped the response for 198.51.100.77 and nothing else: the detection still raised its level 10 alert, so a protected address that misbehaves is still seen. That is the behavior you want from a protected-targets list. The data pack's run gave the same three alerts.
+2. Both attempts printed `exit status 1` and the canary was still there. The second path begins with `/opt/nslab/config/`, so a test of the text alone would have accepted it. `realpath -m` resolved the `..` parts first, the `case` test then saw a path outside the folder, and the script refused. Without that line the script, running as root, would have deleted any file an alert could be made to name. With the supplied copy, `guard.log` holds two lines with "Refused".
 3. In the course's run: `root`, `learner` and `postgres` had a shell; port 53 was listening on 10.255.255.254 and port 25 on every address, IPv4 and IPv6; and there were 6 cron jobs. Good next checks: who created an account you don't recognize and when; which program holds a port that listens on every address, and whether anything outside can reach it; what each scheduled job runs and who added it.
 4. A strong answer: the address block has a small blast radius (one outside address loses access), undoes itself at the timeout, and can be automatic once the white list is filled in. The host isolation stops one person's work and everything on that PC, undoes itself at the timeout or by a release, and belongs behind an approval, or automatic only for very high confidence, never on servers. The file removal can't be undone at all, so outside a lab folder it should be an approval or a move to quarantine, with the path guardrail kept either way.
 
