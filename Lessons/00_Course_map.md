@@ -2,6 +2,8 @@
 
 The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. 264 of 264 lessons are written so far.
 
+[What you can do at the end](00_Abilities.md): the abilities the course aims at, and the work that proves each one, or "none yet".
+
 ## Start here (Beginner)
 
 - [Module 0: IT support fundamentals](00_IT_support_fundamentals/00_Module_overview.md) · 6 of 6 lessons written

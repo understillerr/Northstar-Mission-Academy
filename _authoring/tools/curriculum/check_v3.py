@@ -1,4 +1,5 @@
-"""Validate curriculum_v3.json against the current course inventory."""
+"""Validate curriculum_v3.json against the current course inventory, and the abilities (MF-269): every lesson names one,
+every named proof exists. An ability without a proof is printed as a warning, not an error."""
 import collections
 import json
 import os
@@ -6,6 +7,9 @@ import re
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'build'))
+import abilitylib  # noqa: E402
+
 inv = json.load(open(os.path.join(HERE, 'inventory.json')))
 existing = {'%s:%s' % (x['code'], c) for x in inv for c in x['concepts']}
 cur = json.load(open(os.path.join(HERE, 'curriculum_v3.json'), encoding='utf-8'))
@@ -39,9 +43,21 @@ for m in cur['modules']:
             problems.append('numbering ' + l['slug'])
     if not m['mission']['assignment']:
         problems.append('module %s has no mission' % m['number'])
+try:
+    with open(os.path.join(os.path.dirname(abilitylib.PATH), 'tracks.json'), encoding='utf-8') as f:
+        track_ids = [t['id'] for t in json.load(f)['tracks']]
+    found, warnings = abilitylib.check(abilitylib.load(), cur['modules'], abilitylib.read_missions(cur['modules']),
+                                       abilitylib.capstone_pages(), track_ids)
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'curriculum_map.py'), encoding='utf-8') as f:
+        found += abilitylib.listed_twice(f.read())
+except (OSError, ValueError) as e:
+    found, warnings = ['abilities.json or tracks.json cannot be read: %s' % e], []
+problems += found
 sizes = [len(m['lessons']) for m in cur['modules']]
 print('modules %d | lessons %d | sizes %d to %d | existing cards placed %d of %d | new concepts %d'
       % (len(cur['modules']), len(lessons), min(sizes), max(sizes), len(cards), len(existing),
          sum(len(l['new']) for _m, l in lessons)))
+for w in warnings:
+    print('WARNING: ' + w)
 print('\n'.join(problems) if problems else 'MAP VALID')
 sys.exit(1 if problems else 0)

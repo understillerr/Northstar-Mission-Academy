@@ -172,7 +172,8 @@ class AppTests(unittest.TestCase):
         self.assertEqual({m['number']: m['test'] for m in self.modules if 'test' in m},
                          {n: t['questions'] for n, t in b.tests.items()}, 'module tests != the module-test.json files')
         self.assertEqual(set(self.course), {'version', 'map_version', 'course_map', 'parts', 'quizzes', 'glossary', 'lab',
-                                            'tracks', 'secplus', 'checkpoints', 'exammaps', 'release'})   # P5: tracks, Security+ map, checkpoints; G: exam maps; MF-261: release
+                                            'tracks', 'secplus', 'checkpoints', 'exammaps', 'release',
+                                            'abilities'})   # P5: tracks, Security+ map, checkpoints; G: exam maps; MF-261: release; MF-269: abilities page
         self.assertEqual(self.course['release'], build.release_info(), 'the app names another release than build/release.json')
         self.assertEqual(self.course['checkpoints'], b.checkpoints, 'course-v3.js checkpoints != the checkpoint files')
 
@@ -211,7 +212,7 @@ class AppTests(unittest.TestCase):
                 self.assertTrue(l['title'], l['slug'])
 
     def test_05_doc_keys_exist(self):
-        keys = [self.course['course_map']]
+        keys = [self.course['course_map'], self.course['abilities']]
         for m in self.modules:
             keys += [m['overview'], m['mission']['doc']] + [l['doc'] for l in m['lessons']]
         missing = [k for k in keys if k is None or k not in self.docs]
@@ -1420,6 +1421,156 @@ for (const l of idx.lessons) {
             for fg, bg in (('ok', 'ok-soft'), ('warn', 'warn-soft'), ('try', 'try-soft'), ('accent', 'accent-soft'), ('ink', 'mark')):
                 self.assertGreaterEqual(ratio(t[fg], t[bg]), 4.5, '%s: --%s on --%s' % (theme, fg, bg))
             self.assertGreaterEqual(ratio('#ffffff', t['accent-strong']), 4.5, '%s: button text' % theme)
+
+
+class Abilities(unittest.TestCase):
+    """MF-269: abilities.json, the lessons' abilities and the page. Each fault is planted in a copy in memory."""
+
+    def setUp(self):
+        self.data = build.AB.load()
+        self.modules = L.load_map()[0]['modules']
+        self.missions = build.AB.read_missions(self.modules)
+        self.capstones = build.AB.capstone_pages()
+        with open(build.TRACKS, encoding='utf-8') as f:
+            self.tracks = json.load(f)['tracks']
+
+    def check(self):
+        return build.AB.check(self.data, self.modules, self.missions, self.capstones, [t['id'] for t in self.tracks])
+
+    def proof_of(self, kind):
+        return next(a for a in self.data['abilities'] if a['proof']['kind'] == kind)
+
+    def assertNames(self, *parts):
+        errors, _w = self.check()
+        self.assertTrue([e for e in errors if all(x in e for x in parts)], 'no error names %s: %s' % (parts, errors[:5]))
+
+    def test_the_files_as_they_are(self):
+        errors, warnings = self.check()
+        self.assertEqual(errors, [])
+        for a in self.data['abilities']:
+            named = [w for w in warnings if a['id'] in w and a['name'] in w]
+            self.assertEqual(len(named), a['proof']['kind'] == 'none', a['id'])
+
+    def test_a_removed_proof_is_named(self):
+        a = self.proof_of('mission')
+        text = self.missions.pop(a['proof']['id'])
+        self.assertNames(a['id'], 'Mission ' + a['proof']['id'], 'does not exist')
+        last = a['proof']['tasks'][-1]
+        self.missions[a['proof']['id']] = re.sub(r'(?m)^ ?%d\. ' % last, '- ', text)
+        self.assertNames(a['id'], 'task %d' % last)
+        self.missions[a['proof']['id']] = text
+        self.assertEqual(self.check()[0], [])
+        c = self.proof_of('capstone')
+        self.capstones.pop(c['proof']['id'])
+        self.assertNames(c['id'], 'Capstone ' + c['proof']['id'])
+
+    def test_a_proof_set_to_none_is_a_warning(self):
+        a = self.proof_of('mission')
+        a['proof'] = {'kind': 'none', 'id': None, 'why': 'Planted.'}
+        errors, warnings = self.check()
+        self.assertEqual(errors, [])
+        self.assertTrue([w for w in warnings if a['id'] in w])
+
+    def test_lessons_and_abilities_meet(self):
+        l = self.modules[3]['lessons'][0]
+        kept = l['abilities']
+        for bad in ([], ['no-such-ability'], kept * 2):
+            l['abilities'] = bad
+            self.assertNames(l['slug'])
+        l['abilities'] = kept
+        first, second = self.data['abilities'][0]['id'], self.data['abilities'][1]['id']
+        for m in self.modules:
+            for x in m['lessons']:
+                x['abilities'] = [second if y == first else y for y in x['abilities'][:1]]
+        self.assertNames(first, 'no lesson')
+
+    def test_the_page_never_links_what_a_copy_lacks(self):
+        n = self.proof_of('mission')['proof']['id']
+        del self.missions[n]
+        gone = self.modules[3]['lessons'][0]['slug']
+        text = build.AB.page(self.data, self.modules, self.missions, {}, self.tracks,
+                             lambda l: None if l['slug'] == gone else L.output_rel(l), lambda s: 'not yet released')
+        m = next(m for m in self.modules if m['number'] == n)
+        self.assertNotIn(L.module_output_folder(m).split('/')[1] + '/99_Mission.md', text)
+        self.assertNotIn('Capstones/', text)
+        self.assertNotIn('_%s.md' % gone, text)
+        self.assertIn('Mission %s (not in this copy)' % n, text)
+        self.assertIn('%s (not yet released)' % self.modules[3]['lessons'][0]['number'], text)
+
+    def test_malformed_entries_are_errors_and_never_a_crash(self):
+        """Each fault is planted alone in a fresh copy of the data; the error must name the ability and the fault."""
+        clean = json.dumps(self.data)
+        m = next(i for i, a in enumerate(self.data['abilities']) if a['proof']['kind'] == 'mission' and a['practiced_in'])
+        c = next(i for i, a in enumerate(self.data['abilities']) if a['proof']['kind'] == 'capstone')
+        n = next(i for i, a in enumerate(self.data['abilities']) if a['proof']['kind'] == 'none')
+        other = self.data['abilities'][m + 1]['name']
+        first = self.data['abilities'][m]
+        for i, field, bad, says in (
+                (m, 'name', ' ', 'name must be text'), (m, 'name', None, 'name must be text'),
+                (m, 'name', other.upper(), None), (m, 'can', '', 'can must be text'), (m, 'can', 'You can .', '"can" needs'),
+                (m, 'can', 'You can sort.', '"can" needs'),
+                (m, 'tracks', first['tracks'] * 2, 'tracks names'), (m, 'tracks', None, 'tracks must be'),
+                (m, 'practiced_in', first['practiced_in'][:1] * 2, 'practiced_in names'),
+                (m, 'practiced_in', None, 'practiced_in must be'), (m, 'practiced_in', [1], 'practiced_in must be'),
+                (m, 'proof.tasks', ['3', 4], 'whole numbers'), (m, 'proof.tasks', None, 'whole numbers'),
+                (m, 'proof.tasks', [3, 3], 'task 3 twice'), (m, 'proof.tasks', [], 'no task'),
+                (m, 'proof.limits', ' ', 'what it does not show'), (m, 'proof.without_steps', '', 'what has no printed steps'),
+                (m, 'proof.id', 3, 'id of the proof'), (m, 'proof.kind', ['mission'], 'proof needs a kind'),
+                (n, 'proof.why', ' ', 'says why'), (c, 'proof.id', '1', 'packs finished work'), (c, 'proof.id', '6', 'packs finished work'),
+                (c, 'proof.tasks', [1], 'no task numbers')):
+            with self.subTest(field=field, bad=bad):
+                self.data = json.loads(clean)
+                a = self.data['abilities'][i]
+                target, key = (a['proof'], field.split('.')[1]) if '.' in field else (a, field)
+                target[key] = bad
+                if says is None:   # the later of two equal names is the one reported
+                    self.assertNames('ability ' + self.data['abilities'][i + 1]['id'], 'is used twice')
+                else:
+                    self.assertNames('ability ' + a['id'], says)
+        self.data = json.loads(clean)
+        self.data['abilities'][m]['id'] = None
+        self.assertNames('(entry %d)' % (m + 1), 'id must be text')
+
+    def test_repeated_keys_are_refused(self):
+        with self.assertRaisesRegex(ValueError, '"id" twice'):
+            json.loads('{"id": "a", "id": "b"}', object_pairs_hook=build.AB.unique_keys)
+        source = "ABILITY_OF = {'dns': 'a', 'tls': 'b', 'dns': 'c'}\nABILITY_LOOSE = ('x', 'x')\n"
+        found = build.AB.listed_twice(source)
+        self.assertEqual(len(found), 2, found)
+        self.assertIn('lesson dns is listed twice in ABILITY_OF', found[0])
+        self.assertIn('lesson x is listed twice in ABILITY_LOOSE', found[1])
+        self.assertEqual(len(build.AB.listed_twice('')), 2, 'a renamed block must not pass unread')
+        with open(os.path.join(L.AUTHORING, 'tools', 'curriculum', 'curriculum_map.py'), encoding='utf-8') as f:
+            self.assertEqual(build.AB.listed_twice(f.read()), [])
+
+    def test_the_page_says_which_tracks_leave_a_proof_out(self):
+        a = self.proof_of('mission')
+        tracks = [{'id': x, 'title': x.upper(), 'missions': [{'module': a['proof']['id'], 'keep': True}]} for x in ('one', 'two', 'three')]
+        a['tracks'] = ['one', 'two']
+        self.assertEqual(build.AB.not_kept(a, tracks), '')
+        tracks[0]['missions'][0]['keep'] = False
+        tracks[2]['missions'] = []                      # a track that does not need the ability is not named
+        self.assertEqual(build.AB.not_kept(a, tracks), 'ONE track')
+        tracks[1]['missions'] = []                      # a Mission the track does not list is not kept
+        self.assertEqual(build.AB.not_kept(a, tracks), 'ONE track or the TWO track')
+        page = self.read(build.AB.PAGE_REL)
+        data = build.AB.load()['abilities']
+        for x in data:
+            section = page.split('\n## %s\n' % x['name'])[1].split('\n## ')[0]
+            gone = build.AB.not_kept(x, self.tracks)
+            self.assertEqual(('**Not in the %s:**' % gone) in section if gone else '**Not in the' not in section, True, x['id'])
+
+    def read(self, rel):
+        with open(os.path.join(build.ROOT, *rel.split('/')), encoding='utf-8') as f:
+            return f.read()
+
+    def test_the_read_me_names_the_page(self):
+        self.assertIn(build.AB.PAGE_REL, self.read('Read_Me_First.txt'))
+
+    def test_task_numbers_read_as_words(self):
+        for numbers, text in (([5], 'task 5'), ([1, 2], 'tasks 1 and 2'), ([3, 4, 6], 'tasks 3, 4 and 6'),
+                              ([3, 4, 5, 8], 'tasks 3 to 5 and 8'), ([], '')):
+            self.assertEqual(build.AB.tasks_text(numbers), text)
 
 
 if __name__ == '__main__':

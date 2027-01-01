@@ -1,0 +1,186 @@
+{
+ "version": 1,
+ "note": "What a finisher must be able to do (MF-269), taken from the first jobs of the three role tracks. Edited by hand. Ids are permanent: other files name them. proof: the one Mission (id = module number, tasks = the task numbers on its page) or capstone (id = file number) that asks for the ability without printing the steps that matter, or kind none with the reason. practiced_in: other Missions that practice it. Each lesson names its ability in tools/curriculum/curriculum_map.py (ABILITY_OF). tools/build/abilitylib.py checks all of it: check_v3.py and build.py run it. build.py writes Lessons/00_Abilities.md from this file.",
+ "abilities": [
+  {
+   "id": "tickets-and-handover",
+   "name": "Work tickets and hand them over",
+   "can": "You can take a request, decide how urgent it is, and leave notes the next person can act on without asking you.",
+   "tracks": ["soc", "sysadmin", "grc"],
+   "proof": {
+    "kind": "mission",
+    "id": "0",
+    "tasks": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    "without_steps": "You sort eight tickets, set the order, and write a full ticket, a handover note and your reasons. No wording is given.",
+    "limits": "The page prints the answers to seed 0, so only a queue made with another seed counts. The findings are handed to you, so this shows judgment and writing, not searching. The script checks your decisions. Nobody but you checks the writing."
+   },
+   "practiced_in": ["1", "14", "28"]
+  },
+  {
+   "id": "find-the-fault",
+   "name": "Find the fault alone",
+   "can": "You can take a report such as \"the portal is down\", find the cause on a running system, fix it, and show that the fix holds.",
+   "tracks": ["sysadmin"],
+   "proof": {
+    "kind": "capstone",
+    "id": "7",
+    "tasks": [],
+    "without_steps": "You get one or two sentences and a running network. Nothing says what is wrong, where to look or which command to use.",
+    "limits": "It asks for the whole course, which is more than the administrator track holds, and it runs only from a release ZIP on Windows with WSL2. You mark yourself. No learner has finished a run yet, so how long it takes and how fairly it reads is not known."
+   },
+   "practiced_in": ["0", "4"]
+  },
+  {
+   "id": "run-linux",
+   "name": "Run a Linux server safely",
+   "can": "You can set up a Linux service so that it runs with only the rights it needs, and prove that it still works.",
+   "tracks": ["sysadmin"],
+   "proof": {
+    "kind": "mission",
+    "id": "3",
+    "tasks": [3, 4, 5, 6, 7, 8],
+    "without_steps": "You find what is unsafe about a scheduled job, put your own fix together, apply it, and prove that the job still runs. The page shows the form of the commands. You fill in the names and paths, choose the permissions and set the order.",
+    "limits": "The page lists the commands you will need and the four results the fix must reach, so you do not decide what a good fix is. It is one service on one machine, and updates are not part of it. No Mission makes you keep a server healthy over weeks."
+   },
+   "practiced_in": ["2", "5", "18"]
+  },
+  {
+   "id": "run-windows",
+   "name": "Run Windows PCs and a domain safely",
+   "can": "You can set up, check and update Windows PCs and a small domain, and give each account only the rights it needs.",
+   "tracks": ["sysadmin"],
+   "proof": {
+    "kind": "none",
+    "id": null,
+    "why": "Mission 7 only reads a PC and changes nothing, on purpose, and prints each query. Mission 11 has you build a real domain, but prints every command of that part. No task yet asks you to fix and harden a Windows machine with your own plan."
+   },
+   "practiced_in": ["7", "11", "C"]
+  },
+  {
+   "id": "control-network-traffic",
+   "name": "Control network traffic",
+   "can": "You can turn a written policy into firewall rules, and prove that the allowed traffic works and the rest is blocked.",
+   "tracks": ["soc", "sysadmin"],
+   "proof": {
+    "kind": "mission",
+    "id": "6",
+    "tasks": [3, 4, 5, 8],
+    "without_steps": "You write a firewall rule for each line of the policy, fix your rules until every test passes, and then add a change request. The page shows the parts of a rule with example values, not the rules.",
+    "limits": "The policy and the test script are given, so you do not decide which traffic a network needs. Reading captured traffic is taught and practiced, but the Missions that use it print the capture commands."
+   },
+   "practiced_in": ["4", "5", "B"]
+  },
+  {
+   "id": "manage-access",
+   "name": "Give and remove access",
+   "can": "You can find each place a person still has access, remove it when they leave, and leave everyone else working.",
+   "tracks": ["sysadmin", "grc"],
+   "proof": {
+    "kind": "mission",
+    "id": "10",
+    "tasks": [1, 2, 3],
+    "without_steps": "You list what the person who left can still use and what must survive, then write the offboarding yourself. The page gives one sample line of code.",
+    "limits": "The page names all six kinds of access to look for. A real leaver has more, and nobody hands you the list. The accounts are a made-up file, not a live directory, and you only remove access, you do not set any up."
+   },
+   "practiced_in": ["11"]
+  },
+  {
+   "id": "triage-alerts",
+   "name": "Triage an alert queue",
+   "can": "You can work through a queue of alerts, decide which are real, and pass those on with the evidence that proves it.",
+   "tracks": ["soc"],
+   "proof": {
+    "kind": "mission",
+    "id": "14",
+    "tasks": [5, 7],
+    "without_steps": "The page prints the playbook: for each rule, what to check and which verdict follows. You find the evidence in the logs, the asset list and the change calendar, apply the playbook to each alert, and write the handoff.",
+    "limits": "You do not decide how to judge an alert that the playbook does not cover. It is six alerts from made-up logs. Counting events and checking the log sources (tasks 2 and 3) are printed."
+   },
+   "practiced_in": ["16"]
+  },
+  {
+   "id": "write-detections",
+   "name": "Write and measure a detection",
+   "can": "You can write a rule that catches an attack, measure how often it is wrong, and say what it will miss.",
+   "tracks": ["soc"],
+   "proof": {
+    "kind": "mission",
+    "id": "15",
+    "tasks": [3, 4, 5, 6],
+    "without_steps": "You trace the break-in, choose every value of the rule, and write down its blind spots. The page starts you on a rule that fails. The check then tries yours on a week you have not seen.",
+    "limits": "You choose values for a ready rule form, so the logic of the rule is given. The queries that find the bursts (task 2) are printed."
+   },
+   "practiced_in": ["19", "C"]
+  },
+  {
+   "id": "investigate-incidents",
+   "name": "Investigate an incident",
+   "can": "You can rebuild what an intruder did from the logs, keep facts apart from guesses, and say what to do first.",
+   "tracks": ["soc"],
+   "proof": {
+    "kind": "mission",
+    "id": "16",
+    "tasks": [10, 11, 12, 13],
+    "without_steps": "In Part 2 you work from three recorded attacks on a real lab PC. You say what the events show, what is in scope and what is not, and mark each line of the timeline as seen or inferred. You decide what to contain first, and write a two-page report.",
+    "limits": "The page names the event IDs and fields to look at, prints the query that starts the timeline, and works out the clock difference for you. So it does not show that you would know where to look. You score the report yourself against a rubric. Part 2 needs the Wazuh lab from Lesson 14.3, or its no-VM route."
+   },
+   "practiced_in": ["17", "19", "25", "26"]
+  },
+  {
+   "id": "fix-weaknesses",
+   "name": "Get weaknesses fixed",
+   "can": "You can put known weaknesses in order of urgency, install a fix safely, and check that it worked.",
+   "tracks": ["sysadmin", "grc"],
+   "proof": {
+    "kind": "mission",
+    "id": "18",
+    "tasks": [2, 3, 4, 5, 6],
+    "without_steps": "With a seed of your own, you decide what an attacker can reach, which protections count, the order of the findings, whether the fix may go to production and whether a finding may be closed.",
+    "limits": "The three findings are given and made up, so it does not show that you can find a weakness yourself. Many lessons teach that, and Missions 21 and 22 of the whole course practice it. The policy gives the rules for the order, and the install and test commands are printed. Part 2 scans and patches your own lab machine, with every command printed."
+   },
+   "practiced_in": ["9", "20", "21", "22", "24"]
+  },
+  {
+   "id": "plan-recovery",
+   "name": "Plan how services come back",
+   "can": "You can work out which services come back after a disaster, in what order, how much data is lost, and what to fix first.",
+   "tracks": ["sysadmin", "grc"],
+   "proof": {
+    "kind": "mission",
+    "id": "13",
+    "tasks": [4, 5, 6, 8],
+    "without_steps": "You work out the recovery times, choose the fixes within a budget, and write the recovery note for the owner of the data.",
+    "limits": "This is a plan on paper. No Mission yet makes you restore a real system from a backup and time it. The commands that give the restore order and the hours of data lost are printed. The Mission's own score command also prints the recovery times and what each service still lacks, so your working is what shows the skill."
+   },
+   "practiced_in": []
+  },
+  {
+   "id": "judge-risk",
+   "name": "Judge a risk and say what to do",
+   "can": "You can judge from evidence whether a protection works, say what risk is left, and tell a manager what to decide.",
+   "tracks": ["grc"],
+   "proof": {
+    "kind": "mission",
+    "id": "27",
+    "tasks": [2, 3, 4, 5, 6, 7, 8],
+    "without_steps": "Only the second case counts, the one you make in task 8 with a seed other than 47. There you decide which records can be trusted, work out the numbers and write a one-page memo for people who are not engineers.",
+    "limits": "The page prints the full answer to the first case (seed 47), so that one is practice. The rules for the numbers and the headings of the memo are given. The case is made up. The script checks numbers and form. Whether the memo would convince anyone, only a reader can say."
+   },
+   "practiced_in": ["12", "23", "A", "B"]
+  },
+  {
+   "id": "automate-work",
+   "name": "Automate a repeated job",
+   "can": "You can write a small script that takes over a repeated job, test it, and keep it in version control.",
+   "tracks": ["soc", "sysadmin"],
+   "proof": {
+    "kind": "mission",
+    "id": "8",
+    "tasks": [3, 4, 5, 6, 7, 8, 9],
+    "without_steps": "You write the log tool, your own tests, a second output format and the daily wrapper from a list of requirements.",
+    "limits": "Part of the tests is supplied. The script checks the report, not how you made it."
+   },
+   "practiced_in": ["14", "22", "23"]
+  }
+ ]
+}

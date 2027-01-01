@@ -30,6 +30,8 @@ Markdown in _authoring/lessons is the only source. One run:
      section heading the lesson does not have, and the rest fail the build). Track minutes are summed here.
      Phase G (December 19, 2026): also the CySA+ CS0-004 and SC-200 maps (_authoring/build/exam_*.json), validated
      by tracklib.check_exam_map the same way, in course-v3.js as exammaps.
+     MF-269: also the abilities (_authoring/build/abilities.json), checked by abilitylib and written as the page
+     Lessons/00_Abilities.md beside the course map.
      Phase 5 step 3: the cumulative checkpoints (_authoring/build/checkpoints/checkpoint-N.json), validated by
      quizlib.load_checkpoints (25 new questions each, lessons only from the modules a checkpoint covers, no prompt
      copied from a lesson quiz, a module test or another checkpoint) and written into course-v3.js as "checkpoints".
@@ -57,6 +59,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 import lessonlib as L
 import quizlib as Q  # noqa: E402
 import tracklib as T  # noqa: E402
+import abilitylib as AB  # noqa: E402
 import mdrender  # noqa: E402
 
 ROOT = L.COURSE
@@ -190,6 +193,7 @@ class Build:
         # Phase 5: role tracks and the Security+ map, checked against every written lesson before a release drops any
         self.tracks, self.secplus = self.load_phase5()
         self.exammaps = self.load_exam_maps()
+        self.abilities = self.load_abilities()
         # S4: section checks + Try it boxes (<lesson>.quiz.json) and module tests (module-test.json); a bad file fails the build
         self.quizzes, self.tests, qp = Q.load_all(self.cur, self.lessons, self.sources)
         self.problems += qp
@@ -257,6 +261,26 @@ class Build:
             bad = bad or bool(p)
             out[key] = dict(data, id=key, summary=T.exam_map_summary(data))
         return {} if bad else out
+
+    def load_abilities(self):
+        """MF-269: abilities.json, checked against the map, the Missions and the capstones. None when it has a problem."""
+        try:
+            data = AB.load()
+        except (OSError, ValueError) as e:
+            self.problems.append('%s: %s' % (os.path.relpath(AB.PATH, ROOT), e))
+            return None
+        found, _warnings = AB.check(data, self.cur['modules'], self.missions, AB.capstone_pages(ROOT),
+                                    [t['id'] for t in self.tracks] or None)
+        self.problems += ['abilities: ' + x for x in found]
+        return None if found else data
+
+    def abilities_page(self):
+        if not self.abilities or not self.tracks:   # load_abilities or load_phase5 has already reported why
+            return
+        self.outputs[AB.PAGE_REL] = AB.page(
+            self.abilities, self.cur['modules'], self.missions, AB.capstone_pages(ROOT), self.tracks,
+            lambda l: L.output_rel(l) if l['slug'] in self.sources else None, self.not_yet)
+        self.titles[AB.PAGE_REL] = 'Abilities: what you can do at the end'
 
     def not_yet(self, slug):
         return 'not yet released' if slug in self.unreleased else 'not yet written'
@@ -421,7 +445,8 @@ class Build:
         word = 'released' if self.release else 'written'
         lines = ['# Northstar Mission Academy: course map', '',
                  'The course is organized as Part, then Module, then Lesson. Each module ends with its Mission. '
-                 '%d of %d lessons are %s so far.' % (written, len(self.lessons), word), '']
+                 '%d of %d lessons are %s so far.' % (written, len(self.lessons), word), '',
+                 '[What you can do at the end](00_Abilities.md): the abilities the course aims at, and the work that proves each one, or "none yet".', '']
         for part in self.cur['parts']:
             mods = [m for m in self.cur['modules'] if m['part'] == part['title']]
             lines += ['## %s (%s)' % (part['title'], part['level']), '']
@@ -507,6 +532,7 @@ class Build:
                     mods[-1]['test'] = self.tests[m['number']]['questions']
             parts.append({'title': part['title'], 'level': part['level'], 'modules': mods})
         data = {'version': 1, 'map_version': self.cur.get('version'), 'course_map': self.doc_key(L.INDEX_REL),
+                'abilities': self.doc_key(AB.PAGE_REL),          # MF-269: the page beside the course map
                 'parts': parts, 'quizzes': self.quizzes, 'glossary': self.glossary(), 'lab': self.lab_tools(),
                 'tracks': self.tracks, 'secplus': self.secplus,   # Phase 5 steps 1 and 2
                 'exammaps': self.exammaps,   # Phase G
@@ -523,6 +549,7 @@ class Build:
             if m['number'] in self.missions:
                 self.mission_page(m)
         self.index_page()
+        self.abilities_page()
         for rel, text in self.outputs.items():
             if L.EM_DASH in text:
                 self.problems.append('%s: contains an em dash' % rel)

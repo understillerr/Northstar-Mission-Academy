@@ -83,6 +83,9 @@
       "Writing a support ticket another technician can act on"
      ],
      "uses": [],
+     "abilities": [
+      "tickets-and-handover"
+     ],
      "number": "0.1",
      "file_id": "00-01"
     },
@@ -96,6 +99,10 @@
      ],
      "uses": [
       "help-desk-tickets"
+     ],
+     "abilities": [
+      "find-the-fault",
+      "tickets-and-handover"
      ],
      "number": "0.2",
      "file_id": "00-02"
@@ -111,6 +118,9 @@
      "uses": [
       "troubleshooting-method"
      ],
+     "abilities": [
+      "find-the-fault"
+     ],
      "number": "0.3",
      "file_id": "00-03"
     },
@@ -124,6 +134,10 @@
      ],
      "uses": [
       "help-desk-tickets"
+     ],
+     "abilities": [
+      "manage-access",
+      "tickets-and-handover"
      ],
      "number": "0.4",
      "file_id": "00-04"
@@ -139,6 +153,10 @@
      "uses": [
       "troubleshooting-method"
      ],
+     "abilities": [
+      "run-windows",
+      "find-the-fault"
+     ],
      "number": "0.5",
      "file_id": "00-05"
     },
@@ -152,6 +170,10 @@
      ],
      "uses": [
       "troubleshooting-method"
+     ],
+     "abilities": [
+      "find-the-fault",
+      "control-network-traffic"
      ],
      "number": "0.6",
      "file_id": "00-06"
@@ -180,6 +202,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "1.1",
      "file_id": "01-01"
     },
@@ -192,6 +217,10 @@
       "Entry routes, certifications (Security+, CySA+, Network+) and what employers screen for"
      ],
      "uses": [],
+     "abilities": [
+      "tickets-and-handover"
+     ],
+     "ability_loose": true,
      "number": "1.2",
      "file_id": "01-02"
     },
@@ -205,6 +234,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "1.3",
      "file_id": "01-03"
     },
@@ -217,6 +249,10 @@
       "Authorization in writing"
      ],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses",
+      "judge-risk"
+     ],
      "number": "1.4",
      "file_id": "01-04"
     },
@@ -231,6 +267,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "investigate-incidents",
+      "find-the-fault"
+     ],
      "number": "1.5",
      "file_id": "01-05"
     },
@@ -243,6 +283,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "tickets-and-handover"
+     ],
      "number": "1.6",
      "file_id": "01-06"
     },
@@ -259,6 +302,9 @@
       "No-VM fallback: GitHub Codespaces and Killercoda in the browser, free with no card"
      ],
      "uses": [],
+     "abilities": [
+      "run-linux"
+     ],
      "number": "1.7",
      "file_id": "01-07"
     }
@@ -285,6 +331,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "investigate-incidents",
+      "automate-work"
+     ],
      "number": "2.1",
      "file_id": "02-01"
     },
@@ -298,6 +348,9 @@
      "new": [],
      "uses": [
       "data-representation"
+     ],
+     "abilities": [
+      "find-the-fault"
      ],
      "number": "2.2",
      "file_id": "02-02"
@@ -314,6 +367,10 @@
      "uses": [
       "hardware-basics"
      ],
+     "abilities": [
+      "run-linux",
+      "investigate-incidents"
+     ],
      "number": "2.3",
      "file_id": "02-03"
     },
@@ -328,6 +385,9 @@
      "uses": [
       "processes-and-memory"
      ],
+     "abilities": [
+      "run-linux"
+     ],
      "number": "2.4",
      "file_id": "02-04"
     },
@@ -340,6 +400,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-linux",
+      "investigate-incidents"
+     ],
      "number": "2.5",
      "file_id": "02-05"
     },
@@ -353,6 +417,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-windows",
+      "run-linux"
+     ],
      "number": "2.6",
      "file_id": "02-06"
     }
@@ -383,6 +451,9 @@
      "uses": [
       "filesystems"
      ],
+     "abilities": [
+      "run-linux"
+     ],
      "number": "3.1",
      "file_id": "03-01"
     },
@@ -398,6 +469,10 @@
      "uses": [
       "security-controls"
      ],
+     "abilities": [
+      "run-linux",
+      "manage-access"
+     ],
      "number": "3.2",
      "file_id": "03-02"
     },
@@ -409,6 +484,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-linux"
+     ],
      "number": "3.3",
      "file_id": "03-03"
     },
@@ -423,6 +501,9 @@
      "uses": [
       "processes-and-memory"
      ],
+     "abilities": [
+      "run-linux"
+     ],
      "number": "3.4",
      "file_id": "03-04"
     },
@@ -436,6 +517,10 @@
       "Reading auth.log and journalctl to answer \"who logged in, and when?\""
      ],
      "uses": [],
+     "abilities": [
+      "run-linux",
+      "investigate-incidents"
+     ],
      "number": "3.5",
      "file_id": "03-05"
     },
@@ -448,6 +533,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-linux"
+     ],
      "number": "3.6",
      "file_id": "03-06"
     },
@@ -464,6 +552,10 @@
       "kernel-and-syscalls",
       "linux-shell",
       "linux-services"
+     ],
+     "abilities": [
+      "run-linux",
+      "automate-work"
      ],
      "number": "3.7",
      "file_id": "03-07"
@@ -483,6 +575,9 @@
       "linux-services",
       "linux-hardening"
      ],
+     "abilities": [
+      "run-linux"
+     ],
      "number": "3.8",
      "file_id": "03-08"
     },
@@ -499,6 +594,9 @@
       "linux-shell",
       "linux-services",
       "linux-ops"
+     ],
+     "abilities": [
+      "automate-work"
      ],
      "number": "3.9",
      "file_id": "03-09"
@@ -525,6 +623,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic",
+      "find-the-fault"
+     ],
      "number": "4.1",
      "file_id": "04-01"
     },
@@ -539,6 +641,9 @@
      "uses": [
       "data-representation"
      ],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "4.2",
      "file_id": "04-02"
     },
@@ -552,6 +657,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "4.3",
      "file_id": "04-03"
     },
@@ -564,6 +672,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "4.4",
      "file_id": "04-04"
     },
@@ -578,6 +689,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic",
+      "find-the-fault"
+     ],
      "number": "4.5",
      "file_id": "04-05"
     },
@@ -594,6 +709,10 @@
      "uses": [
       "tcp-udp"
      ],
+     "abilities": [
+      "control-network-traffic",
+      "find-the-fault"
+     ],
      "number": "4.6",
      "file_id": "04-06"
     },
@@ -608,6 +727,10 @@
      ],
      "uses": [
       "packet-capture"
+     ],
+     "abilities": [
+      "control-network-traffic",
+      "find-the-fault"
      ],
      "number": "4.7",
      "file_id": "04-07"
@@ -636,6 +759,10 @@
       "DNS security basics: spoofing, DNSSEC, DNS over HTTPS"
      ],
      "uses": [],
+     "abilities": [
+      "control-network-traffic",
+      "find-the-fault"
+     ],
      "number": "5.1",
      "file_id": "05-01"
     },
@@ -649,6 +776,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic",
+      "find-the-fault"
+     ],
      "number": "5.2",
      "file_id": "05-02"
     },
@@ -661,6 +792,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "5.3",
      "file_id": "05-03"
     },
@@ -675,6 +809,10 @@
      "uses": [
       "linux-permissions"
      ],
+     "abilities": [
+      "run-linux",
+      "control-network-traffic"
+     ],
      "number": "5.4",
      "file_id": "05-04"
     },
@@ -686,6 +824,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-windows",
+      "control-network-traffic"
+     ],
      "number": "5.5",
      "file_id": "05-05"
     },
@@ -697,6 +839,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "triage-alerts",
+      "control-network-traffic"
+     ],
      "number": "5.6",
      "file_id": "05-06"
     },
@@ -709,6 +855,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic",
+      "fix-weaknesses"
+     ],
      "number": "5.7",
      "file_id": "05-07"
     },
@@ -727,6 +877,10 @@
       "dns",
       "dhcp-icmp-ntp",
       "email-protocols"
+     ],
+     "abilities": [
+      "find-the-fault",
+      "control-network-traffic"
      ],
      "number": "5.8",
      "file_id": "05-08"
@@ -757,6 +911,9 @@
      "uses": [
       "tcp-udp"
      ],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "6.1",
      "file_id": "06-01"
     },
@@ -768,6 +925,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "6.2",
      "file_id": "06-02"
     },
@@ -780,6 +940,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "6.3",
      "file_id": "06-03"
     },
@@ -794,6 +957,9 @@
       "WPA2/WPA3 modes and common Wi-Fi attacks"
      ],
      "uses": [],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "6.4",
      "file_id": "06-04"
     },
@@ -806,6 +972,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "6.5",
      "file_id": "06-05"
     },
@@ -819,6 +988,10 @@
       "Reading a Suricata alert"
      ],
      "uses": [],
+     "abilities": [
+      "control-network-traffic",
+      "triage-alerts"
+     ],
      "number": "6.6",
      "file_id": "06-06"
     },
@@ -836,6 +1009,10 @@
       "proxies",
       "vpns",
       "ids-ips"
+     ],
+     "abilities": [
+      "control-network-traffic",
+      "write-detections"
      ],
      "number": "6.7",
      "file_id": "06-07"
@@ -865,6 +1042,10 @@
      "uses": [
       "linux-shell"
      ],
+     "abilities": [
+      "run-windows",
+      "automate-work"
+     ],
      "number": "7.1",
      "file_id": "07-01"
     },
@@ -876,6 +1057,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-windows",
+      "manage-access"
+     ],
      "number": "7.2",
      "file_id": "07-02"
     },
@@ -889,6 +1074,10 @@
      "new": [],
      "uses": [
       "windows-identity"
+     ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
      ],
      "number": "7.3",
      "file_id": "07-03"
@@ -905,6 +1094,10 @@
      "uses": [
       "processes-and-memory"
      ],
+     "abilities": [
+      "run-windows",
+      "investigate-incidents"
+     ],
      "number": "7.4",
      "file_id": "07-04"
     },
@@ -920,6 +1113,10 @@
       "Writing and testing a Sysmon configuration"
      ],
      "uses": [],
+     "abilities": [
+      "run-windows",
+      "investigate-incidents"
+     ],
      "number": "7.5",
      "file_id": "07-05"
     },
@@ -931,6 +1128,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-windows"
+     ],
      "number": "7.6",
      "file_id": "07-06"
     },
@@ -943,6 +1143,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-windows"
+     ],
      "number": "7.7",
      "file_id": "07-07"
     }
@@ -970,6 +1173,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "automate-work"
+     ],
      "number": "8.1",
      "file_id": "08-01"
     },
@@ -984,6 +1190,9 @@
      "uses": [
       "linux-shell"
      ],
+     "abilities": [
+      "automate-work"
+     ],
      "number": "8.2",
      "file_id": "08-02"
     },
@@ -997,6 +1206,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "automate-work",
+      "investigate-incidents"
+     ],
      "number": "8.3",
      "file_id": "08-03"
     },
@@ -1010,6 +1223,9 @@
      "new": [],
      "uses": [
       "http"
+     ],
+     "abilities": [
+      "automate-work"
      ],
      "number": "8.4",
      "file_id": "08-04"
@@ -1025,6 +1241,10 @@
      "uses": [
       "data-formats"
      ],
+     "abilities": [
+      "automate-work",
+      "fix-weaknesses"
+     ],
      "number": "8.5",
      "file_id": "08-05"
     },
@@ -1039,6 +1259,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "automate-work"
+     ],
      "number": "8.6",
      "file_id": "08-06"
     },
@@ -1052,6 +1275,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "automate-work"
+     ],
      "number": "8.7",
      "file_id": "08-07"
     },
@@ -1064,6 +1290,10 @@
      "new": [],
      "uses": [
       "law-and-ethics"
+     ],
+     "abilities": [
+      "automate-work",
+      "tickets-and-handover"
      ],
      "number": "8.8",
      "file_id": "08-08"
@@ -1083,6 +1313,9 @@
       "reliable-tools",
       "documentation"
      ],
+     "abilities": [
+      "automate-work"
+     ],
      "number": "8.9",
      "file_id": "08-09"
     },
@@ -1101,6 +1334,10 @@
       "reliable-tools",
       "python-depth"
      ],
+     "abilities": [
+      "automate-work",
+      "judge-risk"
+     ],
      "number": "8.10",
      "file_id": "08-10"
     },
@@ -1118,6 +1355,10 @@
       "data-formats",
       "reliable-tools",
       "python-depth"
+     ],
+     "abilities": [
+      "fix-weaknesses",
+      "automate-work"
      ],
      "number": "8.11",
      "file_id": "08-11"
@@ -1147,6 +1388,10 @@
      "uses": [
       "data-representation"
      ],
+     "abilities": [
+      "investigate-incidents",
+      "manage-access"
+     ],
      "number": "9.1",
      "file_id": "09-01"
     },
@@ -1159,6 +1404,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "manage-access"
+     ],
      "number": "9.2",
      "file_id": "09-02"
     },
@@ -1173,6 +1421,10 @@
       "Password cracking: why fast hashes fall to offline attacks"
      ],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses",
+      "manage-access"
+     ],
      "number": "9.3",
      "file_id": "09-03"
     },
@@ -1186,6 +1438,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-linux",
+      "control-network-traffic"
+     ],
      "number": "9.4",
      "file_id": "09-04"
     },
@@ -1201,6 +1457,10 @@
       "http",
       "pki"
      ],
+     "abilities": [
+      "control-network-traffic",
+      "run-linux"
+     ],
      "number": "9.5",
      "file_id": "09-05"
     },
@@ -1215,6 +1475,9 @@
       "Secret managers and vaults"
      ],
      "uses": [],
+     "abilities": [
+      "manage-access"
+     ],
      "number": "9.6",
      "file_id": "09-06"
     },
@@ -1230,6 +1493,10 @@
      ],
      "uses": [
       "boot-trust"
+     ],
+     "abilities": [
+      "run-linux",
+      "run-windows"
      ],
      "number": "9.7",
      "file_id": "09-07"
@@ -1257,6 +1524,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "manage-access"
+     ],
      "number": "10.1",
      "file_id": "10-01"
     },
@@ -1269,6 +1539,9 @@
      "new": [],
      "uses": [
       "signatures"
+     ],
+     "abilities": [
+      "manage-access"
      ],
      "number": "10.2",
      "file_id": "10-02"
@@ -1284,6 +1557,9 @@
      "uses": [
       "http"
      ],
+     "abilities": [
+      "manage-access"
+     ],
      "number": "10.3",
      "file_id": "10-03"
     },
@@ -1298,6 +1574,9 @@
      "uses": [
       "security-controls"
      ],
+     "abilities": [
+      "manage-access"
+     ],
      "number": "10.4",
      "file_id": "10-04"
     },
@@ -1310,6 +1589,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "manage-access"
+     ],
      "number": "10.5",
      "file_id": "10-05"
     },
@@ -1323,6 +1605,9 @@
      "new": [],
      "uses": [
       "signatures"
+     ],
+     "abilities": [
+      "manage-access"
      ],
      "number": "10.6",
      "file_id": "10-06"
@@ -1339,6 +1624,9 @@
      "uses": [
       "zero-trust"
      ],
+     "abilities": [
+      "manage-access"
+     ],
      "number": "10.7",
      "file_id": "10-07"
     },
@@ -1354,6 +1642,9 @@
      "new": [],
      "uses": [
       "key-management"
+     ],
+     "abilities": [
+      "manage-access"
      ],
      "number": "10.8",
      "file_id": "10-08"
@@ -1383,6 +1674,10 @@
      "uses": [
       "windows-identity"
      ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
+     ],
      "number": "11.1",
      "file_id": "11-01"
     },
@@ -1394,6 +1689,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-windows"
+     ],
      "number": "11.2",
      "file_id": "11-02"
     },
@@ -1410,6 +1708,10 @@
       "dns",
       "dhcp-icmp-ntp"
      ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
+     ],
      "number": "11.3",
      "file_id": "11-03"
     },
@@ -1422,6 +1724,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "manage-access",
+      "run-windows"
+     ],
      "number": "11.4",
      "file_id": "11-04"
     },
@@ -1435,6 +1741,10 @@
      "new": [],
      "uses": [
       "pki"
+     ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
      ],
      "number": "11.5",
      "file_id": "11-05"
@@ -1450,6 +1760,10 @@
       "Reading Entra sign-in and audit logs"
      ],
      "uses": [],
+     "abilities": [
+      "manage-access",
+      "run-windows"
+     ],
      "number": "11.6",
      "file_id": "11-06"
     },
@@ -1463,6 +1777,10 @@
      ],
      "uses": [
       "kerberos"
+     ],
+     "abilities": [
+      "run-windows",
+      "fix-weaknesses"
      ],
      "number": "11.7",
      "file_id": "11-07"
@@ -1489,6 +1807,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "triage-alerts"
+     ],
      "number": "12.1",
      "file_id": "12-01"
     },
@@ -1505,6 +1826,10 @@
      "uses": [
       "authentication"
      ],
+     "abilities": [
+      "triage-alerts",
+      "write-detections"
+     ],
      "number": "12.2",
      "file_id": "12-02"
     },
@@ -1519,6 +1844,10 @@
      "uses": [
       "sessions"
      ],
+     "abilities": [
+      "investigate-incidents",
+      "manage-access"
+     ],
      "number": "12.3",
      "file_id": "12-03"
     },
@@ -1530,6 +1859,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk",
+      "manage-access"
+     ],
      "number": "12.4",
      "file_id": "12-04"
     },
@@ -1543,6 +1876,10 @@
       "Malware taxonomy: virus, worm, trojan, RAT, rootkit, infostealer, loader"
      ],
      "uses": [],
+     "abilities": [
+      "investigate-incidents",
+      "triage-alerts"
+     ],
      "number": "12.5",
      "file_id": "12-05"
     },
@@ -1557,6 +1894,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "12.6",
      "file_id": "12-06"
     },
@@ -1572,6 +1912,10 @@
       "Cyber Kill Chain"
      ],
      "uses": [],
+     "abilities": [
+      "write-detections",
+      "investigate-incidents"
+     ],
      "number": "12.7",
      "file_id": "12-07"
     },
@@ -1585,6 +1929,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "12.8",
      "file_id": "12-08"
     },
@@ -1599,6 +1946,9 @@
      "uses": [
       "security-controls"
      ],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "12.9",
      "file_id": "12-09"
     },
@@ -1612,6 +1962,9 @@
       "Spyware, keyloggers, logic bombs and fileless malware"
      ],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "12.10",
      "file_id": "12-10"
     }
@@ -1638,6 +1991,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "13.1",
      "file_id": "13-01"
     },
@@ -1652,6 +2008,10 @@
      "uses": [
       "zero-trust"
      ],
+     "abilities": [
+      "control-network-traffic",
+      "judge-risk"
+     ],
      "number": "13.2",
      "file_id": "13-02"
     },
@@ -1664,6 +2024,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk",
+      "manage-access"
+     ],
      "number": "13.3",
      "file_id": "13-03"
     },
@@ -1676,6 +2040,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "plan-recovery"
+     ],
      "number": "13.4",
      "file_id": "13-04"
     },
@@ -1690,6 +2057,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "plan-recovery"
+     ],
      "number": "13.5",
      "file_id": "13-05"
     },
@@ -1702,6 +2072,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk",
+      "plan-recovery"
+     ],
      "number": "13.6",
      "file_id": "13-06"
     }
@@ -1731,6 +2105,10 @@
       "windows-logging",
       "linux-logging"
      ],
+     "abilities": [
+      "triage-alerts",
+      "investigate-incidents"
+     ],
      "number": "14.1",
      "file_id": "14-01"
     },
@@ -1745,6 +2123,9 @@
      "new": [],
      "uses": [
       "dhcp-icmp-ntp"
+     ],
+     "abilities": [
+      "triage-alerts"
      ],
      "number": "14.2",
      "file_id": "14-02"
@@ -1763,6 +2144,9 @@
       "log-pipeline",
       "ids-ips"
      ],
+     "abilities": [
+      "triage-alerts"
+     ],
      "number": "14.3",
      "file_id": "14-03"
     },
@@ -1779,6 +2163,10 @@
       "ids-ips",
       "siem-and-edr"
      ],
+     "abilities": [
+      "triage-alerts",
+      "tickets-and-handover"
+     ],
      "number": "14.4",
      "file_id": "14-04"
     },
@@ -1793,6 +2181,9 @@
       "email-protocols",
       "phishing"
      ],
+     "abilities": [
+      "triage-alerts"
+     ],
      "number": "14.5",
      "file_id": "14-05"
     },
@@ -1806,6 +2197,10 @@
      "uses": [
       "alert-triage",
       "phishing-analysis"
+     ],
+     "abilities": [
+      "triage-alerts",
+      "automate-work"
      ],
      "number": "14.6",
      "file_id": "14-06"
@@ -1825,6 +2220,10 @@
       "ids-ips",
       "windows-logging"
      ],
+     "abilities": [
+      "write-detections",
+      "triage-alerts"
+     ],
      "number": "14.7",
      "file_id": "14-07"
     },
@@ -1841,6 +2240,10 @@
       "siem-and-edr",
       "alert-triage",
       "soar"
+     ],
+     "abilities": [
+      "triage-alerts",
+      "write-detections"
      ],
      "number": "14.8",
      "file_id": "14-08"
@@ -1860,6 +2263,10 @@
       "endpoint-protection",
       "kernel-and-syscalls"
      ],
+     "abilities": [
+      "write-detections",
+      "run-windows"
+     ],
      "number": "14.9",
      "file_id": "14-09"
     },
@@ -1878,6 +2285,10 @@
       "windows-baselines",
       "boot-trust",
       "wazuh-depth"
+     ],
+     "abilities": [
+      "write-detections",
+      "run-windows"
      ],
      "number": "14.10",
      "file_id": "14-10"
@@ -1907,6 +2318,10 @@
       "Query languages in practice: KQL on a free Azure Data Explorer cluster and SPL on Splunk Free"
      ],
      "uses": [],
+     "abilities": [
+      "write-detections",
+      "triage-alerts"
+     ],
      "number": "15.1",
      "file_id": "15-01"
     },
@@ -1919,6 +2334,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "write-detections"
+     ],
      "number": "15.2",
      "file_id": "15-02"
     },
@@ -1930,6 +2348,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "write-detections"
+     ],
      "number": "15.3",
      "file_id": "15-03"
     },
@@ -1944,6 +2365,9 @@
       "Testing a Sigma rule against positive and negative samples"
      ],
      "uses": [],
+     "abilities": [
+      "write-detections"
+     ],
      "number": "15.4",
      "file_id": "15-04"
     },
@@ -1957,6 +2381,9 @@
      ],
      "uses": [
       "attack-frameworks"
+     ],
+     "abilities": [
+      "write-detections"
      ],
      "number": "15.5",
      "file_id": "15-05"
@@ -1974,6 +2401,10 @@
       "git",
       "sigma-and-yara",
       "adversary-emulation"
+     ],
+     "abilities": [
+      "write-detections",
+      "automate-work"
      ],
      "number": "15.6",
      "file_id": "15-06"
@@ -2003,6 +2434,9 @@
       "The incident response lifecycle (NIST SP 800-61)"
      ],
      "uses": [],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "16.1",
      "file_id": "16-01"
     },
@@ -2016,6 +2450,9 @@
      "uses": [
       "dhcp-icmp-ntp"
      ],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "16.2",
      "file_id": "16-02"
     },
@@ -2027,6 +2464,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "16.3",
      "file_id": "16-03"
     },
@@ -2040,6 +2480,10 @@
      "new": [],
      "uses": [
       "evidence-reasoning"
+     ],
+     "abilities": [
+      "investigate-incidents",
+      "tickets-and-handover"
      ],
      "number": "16.4",
      "file_id": "16-04"
@@ -2058,6 +2502,10 @@
      "uses": [
       "backups"
      ],
+     "abilities": [
+      "investigate-incidents",
+      "plan-recovery"
+     ],
      "number": "16.5",
      "file_id": "16-05"
     },
@@ -2071,6 +2519,9 @@
       "Running a tabletop exercise"
      ],
      "uses": [],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "16.6",
      "file_id": "16-06"
     }
@@ -2101,6 +2552,9 @@
      "uses": [
       "hashing"
      ],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "17.1",
      "file_id": "17-01"
     },
@@ -2114,6 +2568,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "17.2",
      "file_id": "17-02"
     },
@@ -2127,6 +2584,9 @@
      "new": [],
      "uses": [
       "filesystems"
+     ],
+     "abilities": [
+      "investigate-incidents"
      ],
      "number": "17.3",
      "file_id": "17-03"
@@ -2142,6 +2602,9 @@
      "uses": [
       "windows-services"
      ],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "17.4",
      "file_id": "17-04"
     },
@@ -2154,6 +2617,9 @@
      ],
      "uses": [
       "acquisition"
+     ],
+     "abilities": [
+      "investigate-incidents"
      ],
      "number": "17.5",
      "file_id": "17-05"
@@ -2168,6 +2634,9 @@
      "uses": [
       "packet-capture"
      ],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "17.6",
      "file_id": "17-06"
     },
@@ -2179,6 +2648,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "17.7",
      "file_id": "17-07"
     },
@@ -2196,6 +2668,10 @@
       "ids-ips",
       "session-theft",
       "network-forensics"
+     ],
+     "abilities": [
+      "investigate-incidents",
+      "control-network-traffic"
      ],
      "number": "17.8",
      "file_id": "17-08"
@@ -2223,6 +2699,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "18.1",
      "file_id": "18-01"
     },
@@ -2237,6 +2716,9 @@
       "Hands-on: Greenbone OpenVAS Community in the lab"
      ],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "18.2",
      "file_id": "18-02"
     },
@@ -2252,6 +2734,9 @@
       "CISA KEV and EPSS"
      ],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "18.3",
      "file_id": "18-03"
     },
@@ -2267,6 +2752,10 @@
      "uses": [
       "windows-baselines"
      ],
+     "abilities": [
+      "fix-weaknesses",
+      "run-linux"
+     ],
      "number": "18.4",
      "file_id": "18-04"
     },
@@ -2281,6 +2770,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "18.5",
      "file_id": "18-05"
     },
@@ -2296,6 +2788,9 @@
      "uses": [
       "cve-and-cvss",
       "patching"
+     ],
+     "abilities": [
+      "fix-weaknesses"
      ],
      "number": "18.6",
      "file_id": "18-06"
@@ -2324,6 +2819,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "write-detections",
+      "judge-risk"
+     ],
      "number": "19.1",
      "file_id": "19-01"
     },
@@ -2339,6 +2838,10 @@
       "The Pyramid of Pain"
      ],
      "uses": [],
+     "abilities": [
+      "write-detections",
+      "triage-alerts"
+     ],
      "number": "19.2",
      "file_id": "19-02"
     },
@@ -2354,6 +2857,10 @@
      "uses": [
       "event-search"
      ],
+     "abilities": [
+      "write-detections",
+      "investigate-incidents"
+     ],
      "number": "19.3",
      "file_id": "19-03"
     },
@@ -2367,6 +2874,9 @@
      "new": [],
      "uses": [
       "sigma-and-yara"
+     ],
+     "abilities": [
+      "write-detections"
      ],
      "number": "19.4",
      "file_id": "19-04"
@@ -2398,6 +2908,9 @@
       "OWASP ASVS as a requirements checklist"
      ],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "20.1",
      "file_id": "20-01"
     },
@@ -2414,6 +2927,9 @@
      "uses": [
       "processes-and-memory"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "20.2",
      "file_id": "20-02"
     },
@@ -2427,6 +2943,9 @@
       "Fast code review"
      ],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "20.3",
      "file_id": "20-03"
     },
@@ -2439,6 +2958,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "20.4",
      "file_id": "20-04"
     },
@@ -2456,6 +2978,10 @@
       "key-management",
       "git"
      ],
+     "abilities": [
+      "fix-weaknesses",
+      "manage-access"
+     ],
      "number": "20.5",
      "file_id": "20-05"
     },
@@ -2471,6 +2997,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "20.6",
      "file_id": "20-06"
     },
@@ -2486,6 +3015,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "20.7",
      "file_id": "20-07"
     },
@@ -2508,6 +3040,9 @@
       "python-depth",
       "memory-safety",
       "sast-dast-sca"
+     ],
+     "abilities": [
+      "fix-weaknesses"
      ],
      "number": "20.8",
      "file_id": "20-08"
@@ -2538,6 +3073,9 @@
      "uses": [
       "http"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.1",
      "file_id": "21-01"
     },
@@ -2549,6 +3087,9 @@
       "Burp Suite Community or ZAP: intercept, repeat, compare"
      ],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.2",
      "file_id": "21-02"
     },
@@ -2561,6 +3102,10 @@
      "new": [],
      "uses": [
       "authorization"
+     ],
+     "abilities": [
+      "fix-weaknesses",
+      "manage-access"
      ],
      "number": "21.3",
      "file_id": "21-03"
@@ -2575,6 +3120,9 @@
      "uses": [
       "injection"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.4",
      "file_id": "21-04"
     },
@@ -2586,6 +3134,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.5",
      "file_id": "21-05"
     },
@@ -2597,6 +3148,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.6",
      "file_id": "21-06"
     },
@@ -2608,6 +3162,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.7",
      "file_id": "21-07"
     },
@@ -2624,6 +3181,9 @@
      "uses": [
       "apis"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.8",
      "file_id": "21-08"
     },
@@ -2636,6 +3196,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.9",
      "file_id": "21-09"
     },
@@ -2653,6 +3216,9 @@
       "csrf-and-ssrf",
       "file-handling-flaws",
       "web-hardening"
+     ],
+     "abilities": [
+      "fix-weaknesses"
      ],
      "number": "21.10",
      "file_id": "21-10"
@@ -2672,6 +3238,9 @@
       "file-handling-flaws",
       "template-and-xml-injection"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.11",
      "file_id": "21-11"
     },
@@ -2688,6 +3257,9 @@
       "injection",
       "web-hardening",
       "inclusion-and-code-injection"
+     ],
+     "abilities": [
+      "fix-weaknesses"
      ],
      "number": "21.12",
      "file_id": "21-12"
@@ -2706,6 +3278,9 @@
       "web-hardening",
       "sql-injection-in-depth"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.13",
      "file_id": "21-13"
     },
@@ -2722,6 +3297,9 @@
       "browser-security",
       "csrf-and-ssrf",
       "web-hardening"
+     ],
+     "abilities": [
+      "fix-weaknesses"
      ],
      "number": "21.14",
      "file_id": "21-14"
@@ -2740,6 +3318,9 @@
       "xss",
       "web-hardening",
       "redirects-framing-and-csrf-bypasses"
+     ],
+     "abilities": [
+      "fix-weaknesses"
      ],
      "number": "21.15",
      "file_id": "21-15"
@@ -2760,6 +3341,10 @@
       "pki",
       "web-hardening"
      ],
+     "abilities": [
+      "fix-weaknesses",
+      "manage-access"
+     ],
      "number": "21.16",
      "file_id": "21-16"
     },
@@ -2777,6 +3362,10 @@
       "tokens",
       "template-and-xml-injection",
       "web-hardening"
+     ],
+     "abilities": [
+      "fix-weaknesses",
+      "manage-access"
      ],
      "number": "21.17",
      "file_id": "21-17"
@@ -2797,6 +3386,9 @@
       "secrets-in-code",
       "bash-scripting"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "21.18",
      "file_id": "21-18"
     },
@@ -2815,6 +3407,9 @@
       "credential-attacks",
       "web-hardening",
       "recon-from-public-sources-and-exposed-files"
+     ],
+     "abilities": [
+      "fix-weaknesses"
      ],
      "number": "21.19",
      "file_id": "21-19"
@@ -2845,6 +3440,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "22.1",
      "file_id": "22-01"
     },
@@ -2858,6 +3456,9 @@
       "Nmap: host discovery, port and service scans"
      ],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "22.2",
      "file_id": "22-02"
     },
@@ -2873,6 +3474,9 @@
      "uses": [
       "broken-access-control"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "22.3",
      "file_id": "22-03"
     },
@@ -2885,6 +3489,9 @@
       "Linux and Windows privilege escalation techniques"
      ],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "22.4",
      "file_id": "22-04"
     },
@@ -2898,6 +3505,10 @@
      "new": [],
      "uses": [
       "evidence-reasoning"
+     ],
+     "abilities": [
+      "fix-weaknesses",
+      "tickets-and-handover"
      ],
      "number": "22.5",
      "file_id": "22-05"
@@ -2917,6 +3528,9 @@
       "rules-of-engagement",
       "pentest-reporting",
       "recon-from-public-sources-and-exposed-files"
+     ],
+     "abilities": [
+      "fix-weaknesses"
      ],
      "number": "22.6",
      "file_id": "22-06"
@@ -2938,6 +3552,9 @@
       "packet-capture",
       "ids-ips"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "22.7",
      "file_id": "22-07"
     },
@@ -2957,6 +3574,9 @@
       "packet-capture",
       "authentication"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "22.8",
      "file_id": "22-08"
     },
@@ -2975,6 +3595,10 @@
       "meterpreter-in-the-lab",
       "packet-capture",
       "ids-ips"
+     ],
+     "abilities": [
+      "investigate-incidents",
+      "write-detections"
      ],
      "number": "22.9",
      "file_id": "22-09"
@@ -2996,6 +3620,10 @@
       "linux-ops",
       "ssh-and-rdp",
       "eradication"
+     ],
+     "abilities": [
+      "investigate-incidents",
+      "run-linux"
      ],
      "number": "22.10",
      "file_id": "22-10"
@@ -3020,6 +3648,9 @@
       "evidence-handling",
       "evidence-correlation"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "22.11",
      "file_id": "22-11"
     },
@@ -3040,6 +3671,9 @@
       "running-an-authorized-test-end-to-end",
       "packet-capture"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "22.12",
      "file_id": "22-12"
     },
@@ -3059,6 +3693,10 @@
       "credential-attacks",
       "authentication",
       "linux-permissions"
+     ],
+     "abilities": [
+      "fix-weaknesses",
+      "manage-access"
      ],
      "number": "22.13",
      "file_id": "22-13"
@@ -3081,6 +3719,10 @@
       "rules-of-engagement",
       "exploitation",
       "finding-and-removing-linux-persistence"
+     ],
+     "abilities": [
+      "fix-weaknesses",
+      "run-linux"
      ],
      "number": "22.14",
      "file_id": "22-14"
@@ -3105,6 +3747,10 @@
       "rules-of-engagement",
       "auditing-linux-for-escalation-paths"
      ],
+     "abilities": [
+      "write-detections",
+      "control-network-traffic"
+     ],
      "number": "22.15",
      "file_id": "22-15"
     },
@@ -3126,6 +3772,10 @@
       "exploitation",
       "auditing-linux-for-escalation-paths"
      ],
+     "abilities": [
+      "fix-weaknesses",
+      "run-windows"
+     ],
      "number": "22.16",
      "file_id": "22-16"
     },
@@ -3146,6 +3796,10 @@
       "rules-of-engagement",
       "auditing-linux-for-escalation-paths",
       "ssh-forwarding-and-what-a-defender-sees"
+     ],
+     "abilities": [
+      "write-detections",
+      "control-network-traffic"
      ],
      "number": "22.17",
      "file_id": "22-17"
@@ -3170,6 +3824,10 @@
       "recon",
       "ssh-forwarding-and-what-a-defender-sees",
       "arp-conflicts-and-what-a-defender-sees"
+     ],
+     "abilities": [
+      "automate-work",
+      "write-detections"
      ],
      "number": "22.18",
      "file_id": "22-18"
@@ -3196,6 +3854,10 @@
       "arp-conflicts-and-what-a-defender-sees",
       "python-sockets-and-what-a-defender-sees"
      ],
+     "abilities": [
+      "control-network-traffic",
+      "automate-work"
+     ],
      "number": "22.19",
      "file_id": "22-19"
     },
@@ -3221,6 +3883,10 @@
       "python-sockets-and-what-a-defender-sees",
       "raw-packets-and-scapy"
      ],
+     "abilities": [
+      "automate-work",
+      "fix-weaknesses"
+     ],
      "number": "22.20",
      "file_id": "22-20"
     },
@@ -3245,6 +3911,10 @@
       "rules-of-engagement",
       "pentest-reporting",
       "running-an-authorized-test-end-to-end"
+     ],
+     "abilities": [
+      "fix-weaknesses",
+      "write-detections"
      ],
      "number": "22.21",
      "file_id": "22-21"
@@ -3272,6 +3942,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "23.1",
      "file_id": "23-01"
     },
@@ -3286,6 +3959,9 @@
      "uses": [
       "zero-trust"
      ],
+     "abilities": [
+      "control-network-traffic"
+     ],
      "number": "23.2",
      "file_id": "23-02"
     },
@@ -3299,6 +3975,9 @@
      "uses": [
       "authorization"
      ],
+     "abilities": [
+      "manage-access"
+     ],
      "number": "23.3",
      "file_id": "23-03"
     },
@@ -3310,6 +3989,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses",
+      "manage-access"
+     ],
      "number": "23.4",
      "file_id": "23-04"
     },
@@ -3324,6 +4007,10 @@
       "Reading CloudTrail and Azure Activity Log records from sample logs and a local AWS emulator"
      ],
      "uses": [],
+     "abilities": [
+      "triage-alerts",
+      "fix-weaknesses"
+     ],
      "number": "23.5",
      "file_id": "23-05"
     },
@@ -3336,6 +4023,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "fix-weaknesses",
+      "automate-work"
+     ],
      "number": "23.6",
      "file_id": "23-06"
     },
@@ -3350,6 +4041,9 @@
      "new": [],
      "uses": [
       "ir-preparation"
+     ],
+     "abilities": [
+      "investigate-incidents"
      ],
      "number": "23.7",
      "file_id": "23-07"
@@ -3380,6 +4074,9 @@
      "uses": [
       "linux-services"
      ],
+     "abilities": [
+      "run-linux"
+     ],
      "number": "24.1",
      "file_id": "24-01"
     },
@@ -3392,6 +4089,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-linux",
+      "fix-weaknesses"
+     ],
      "number": "24.2",
      "file_id": "24-02"
     },
@@ -3405,6 +4106,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-linux",
+      "manage-access"
+     ],
      "number": "24.3",
      "file_id": "24-03"
     },
@@ -3419,6 +4124,10 @@
      "new": [],
      "uses": [
       "key-management"
+     ],
+     "abilities": [
+      "run-linux",
+      "fix-weaknesses"
      ],
      "number": "24.4",
      "file_id": "24-04"
@@ -3448,6 +4157,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "25.1",
      "file_id": "25-01"
     },
@@ -3463,6 +4175,10 @@
      "uses": [
       "data-formats"
      ],
+     "abilities": [
+      "manage-access",
+      "judge-risk"
+     ],
      "number": "25.2",
      "file_id": "25-02"
     },
@@ -3476,6 +4192,10 @@
      "uses": [
       "dns",
       "email-protocols"
+     ],
+     "abilities": [
+      "triage-alerts",
+      "control-network-traffic"
      ],
      "number": "25.3",
      "file_id": "25-03"
@@ -3492,6 +4212,10 @@
      "uses": [
       "phishing-analysis"
      ],
+     "abilities": [
+      "investigate-incidents",
+      "triage-alerts"
+     ],
      "number": "25.4",
      "file_id": "25-04"
     },
@@ -3504,6 +4228,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "run-windows"
+     ],
      "number": "25.5",
      "file_id": "25-05"
     }
@@ -3532,6 +4259,9 @@
      "uses": [
       "technical-writing"
      ],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "26.1",
      "file_id": "26-01"
     },
@@ -3544,6 +4274,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "26.2",
      "file_id": "26-02"
     },
@@ -3556,6 +4289,10 @@
      "new": [],
      "uses": [
       "windows-services"
+     ],
+     "abilities": [
+      "investigate-incidents",
+      "write-detections"
      ],
      "number": "26.3",
      "file_id": "26-03"
@@ -3573,6 +4310,9 @@
      "uses": [
       "hardware-basics"
      ],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "26.4",
      "file_id": "26-04"
     },
@@ -3585,6 +4325,9 @@
      "new": [],
      "uses": [
       "kernel-and-syscalls"
+     ],
+     "abilities": [
+      "investigate-incidents"
      ],
      "number": "26.5",
      "file_id": "26-05"
@@ -3600,6 +4343,9 @@
       "Static triage in Ghidra on a benign training binary"
      ],
      "uses": [],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "26.6",
      "file_id": "26-06"
     },
@@ -3614,6 +4360,9 @@
      "uses": [
       "sigma-and-yara",
       "malware-behaviors"
+     ],
+     "abilities": [
+      "write-detections"
      ],
      "number": "26.7",
      "file_id": "26-07"
@@ -3633,6 +4382,9 @@
       "reverse-engineering-tools",
       "windows-services"
      ],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "26.8",
      "file_id": "26-08"
     },
@@ -3650,6 +4402,9 @@
       "reverse-engineering-tools",
       "pe-and-elf",
       "processes-and-memory"
+     ],
+     "abilities": [
+      "investigate-incidents"
      ],
      "number": "26.9",
      "file_id": "26-09"
@@ -3669,6 +4424,9 @@
       "reverse-engineering-tools",
       "pe-and-elf",
       "hashing"
+     ],
+     "abilities": [
+      "investigate-incidents"
      ],
      "number": "26.10",
      "file_id": "26-10"
@@ -3690,6 +4448,9 @@
       "memory-forensics",
       "kernel-and-syscalls"
      ],
+     "abilities": [
+      "investigate-incidents"
+     ],
      "number": "26.11",
      "file_id": "26-11"
     },
@@ -3706,6 +4467,10 @@
       "reading-compiled-code-in-ghidra",
       "ids-ips",
       "packet-capture"
+     ],
+     "abilities": [
+      "write-detections",
+      "control-network-traffic"
      ],
      "number": "26.12",
      "file_id": "26-12"
@@ -3734,6 +4499,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "27.1",
      "file_id": "27-01"
     },
@@ -3748,6 +4516,9 @@
       "Security awareness programs"
      ],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "27.2",
      "file_id": "27-02"
     },
@@ -3759,6 +4530,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "27.3",
      "file_id": "27-03"
     },
@@ -3772,6 +4546,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "27.4",
      "file_id": "27-04"
     },
@@ -3785,6 +4562,9 @@
       "GDPR, HIPAA, PCI DSS and SOX: what each requires of security teams"
      ],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "27.5",
      "file_id": "27-05"
     },
@@ -3797,6 +4577,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "27.6",
      "file_id": "27-06"
     },
@@ -3812,6 +4595,9 @@
       "policies",
       "security-frameworks"
      ],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "27.7",
      "file_id": "27-07"
     },
@@ -3824,6 +4610,9 @@
       "Behavioral testing and effectiveness reporting"
      ],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "27.8",
      "file_id": "27-08"
     }
@@ -3850,6 +4639,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "tickets-and-handover"
+     ],
      "number": "28.1",
      "file_id": "28-01"
     },
@@ -3863,6 +4655,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "tickets-and-handover"
+     ],
+     "ability_loose": true,
      "number": "28.2",
      "file_id": "28-02"
     },
@@ -3879,6 +4675,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "tickets-and-handover"
+     ],
+     "ability_loose": true,
      "number": "28.3",
      "file_id": "28-03"
     },
@@ -3893,6 +4693,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "tickets-and-handover"
+     ],
+     "ability_loose": true,
      "number": "28.4",
      "file_id": "28-04"
     },
@@ -3905,6 +4709,10 @@
       "Technical interviews: explaining your reasoning out loud"
      ],
      "uses": [],
+     "abilities": [
+      "tickets-and-handover"
+     ],
+     "ability_loose": true,
      "number": "28.5",
      "file_id": "28-05"
     }
@@ -3931,6 +4739,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "A.1",
      "file_id": "A-01"
     },
@@ -3945,6 +4756,9 @@
      "uses": [
       "injection"
      ],
+     "abilities": [
+      "fix-weaknesses"
+     ],
      "number": "A.2",
      "file_id": "A-02"
     },
@@ -3957,6 +4771,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "A.3",
      "file_id": "A-03"
     },
@@ -3972,6 +4789,10 @@
       "Tool servers and the Model Context Protocol"
      ],
      "uses": [],
+     "abilities": [
+      "manage-access",
+      "fix-weaknesses"
+     ],
      "number": "A.4",
      "file_id": "A-04"
     },
@@ -3985,6 +4806,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "A.5",
      "file_id": "A-05"
     },
@@ -4004,6 +4828,9 @@
       "rules-of-engagement",
       "ai-basics",
       "ai-evaluation"
+     ],
+     "abilities": [
+      "triage-alerts"
      ],
      "number": "A.6",
      "file_id": "A-06"
@@ -4031,6 +4858,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk",
+      "control-network-traffic"
+     ],
      "number": "B.1",
      "file_id": "B-01"
     },
@@ -4042,6 +4873,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "B.2",
      "file_id": "B-02"
     },
@@ -4056,6 +4890,9 @@
       "Android app packages"
      ],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "B.3",
      "file_id": "B-03"
     },
@@ -4068,6 +4905,10 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk",
+      "plan-recovery"
+     ],
      "number": "B.4",
      "file_id": "B-04"
     },
@@ -4080,6 +4921,9 @@
      ],
      "new": [],
      "uses": [],
+     "abilities": [
+      "judge-risk"
+     ],
      "number": "B.5",
      "file_id": "B-05"
     },
@@ -4096,6 +4940,10 @@
       "ids-ips",
       "attack-frameworks",
       "ssh-and-rdp"
+     ],
+     "abilities": [
+      "judge-risk",
+      "write-detections"
      ],
      "number": "B.6",
      "file_id": "B-06"
@@ -4127,6 +4975,10 @@
       "windows-logging",
       "adversary-emulation"
      ],
+     "abilities": [
+      "write-detections",
+      "run-windows"
+     ],
      "number": "C.1",
      "file_id": "C-01"
     },
@@ -4143,6 +4995,10 @@
       "malware-types",
       "control-design",
       "adversary-emulation"
+     ],
+     "abilities": [
+      "write-detections",
+      "plan-recovery"
      ],
      "number": "C.2",
      "file_id": "C-02"
@@ -4162,6 +5018,10 @@
       "siem-and-edr",
       "adversary-emulation"
      ],
+     "abilities": [
+      "write-detections",
+      "run-windows"
+     ],
      "number": "C.3",
      "file_id": "C-03"
     },
@@ -4178,6 +5038,10 @@
       "service-accounts",
       "ad-attacks",
       "adversary-emulation"
+     ],
+     "abilities": [
+      "write-detections",
+      "manage-access"
      ],
      "number": "C.4",
      "file_id": "C-04"
@@ -4197,6 +5061,10 @@
       "network-forensics",
       "adversary-emulation"
      ],
+     "abilities": [
+      "write-detections",
+      "control-network-traffic"
+     ],
      "number": "C.5",
      "file_id": "C-05"
     },
@@ -4214,6 +5082,10 @@
       "dns",
       "ids-ips",
       "adversary-emulation"
+     ],
+     "abilities": [
+      "write-detections",
+      "control-network-traffic"
      ],
      "number": "C.6",
      "file_id": "C-06"
@@ -4233,6 +5105,10 @@
       "firewalls",
       "adversary-emulation"
      ],
+     "abilities": [
+      "write-detections",
+      "control-network-traffic"
+     ],
      "number": "C.7",
      "file_id": "C-07"
     },
@@ -4250,6 +5126,10 @@
       "tokens",
       "authentication",
       "event-search"
+     ],
+     "abilities": [
+      "write-detections",
+      "manage-access"
      ],
      "number": "C.8",
      "file_id": "C-08"
@@ -4270,6 +5150,10 @@
       "kerberos",
       "ad-attacks"
      ],
+     "abilities": [
+      "run-windows",
+      "control-network-traffic"
+     ],
      "number": "C.9",
      "file_id": "C-09"
     },
@@ -4288,6 +5172,10 @@
       "service-accounts",
       "ad-attacks"
      ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
+     ],
      "number": "C.10",
      "file_id": "C-10"
     },
@@ -4304,6 +5192,10 @@
       "active-directory",
       "service-accounts",
       "ad-attacks"
+     ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
      ],
      "number": "C.11",
      "file_id": "C-11"
@@ -4322,6 +5214,10 @@
       "kerberos",
       "ad-trusts-and-adcs",
       "ad-attacks"
+     ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
      ],
      "number": "C.12",
      "file_id": "C-12"
@@ -4343,6 +5239,10 @@
       "ad-trusts-and-adcs",
       "ad-attacks"
      ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
+     ],
      "number": "C.13",
      "file_id": "C-13"
     },
@@ -4361,6 +5261,10 @@
       "group-policy",
       "service-accounts",
       "ad-attacks"
+     ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
      ],
      "number": "C.14",
      "file_id": "C-14"
@@ -4381,6 +5285,10 @@
       "service-accounts",
       "ad-attacks"
      ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
+     ],
      "number": "C.15",
      "file_id": "C-15"
     },
@@ -4399,6 +5307,10 @@
       "kerberos",
       "ad-attacks"
      ],
+     "abilities": [
+      "run-windows",
+      "manage-access"
+     ],
      "number": "C.16",
      "file_id": "C-16"
     },
@@ -4415,6 +5327,10 @@
       "session-replay-past-mfa",
       "mailbox-risks",
       "event-search"
+     ],
+     "abilities": [
+      "investigate-incidents",
+      "manage-access"
      ],
      "number": "C.17",
      "file_id": "C-17"

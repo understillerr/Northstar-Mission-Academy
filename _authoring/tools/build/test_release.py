@@ -201,7 +201,7 @@ class Release(unittest.TestCase):
         self.assertTrue(cv3['glossary'] and all(r[2] == first['slug'] for r in cv3['glossary']))
         self.assertEqual([m['mission'] for m in mods], [m['mission'] for p in work_cv3['parts'] for m in p['modules']])
         # Lessons: course map, every overview and Mission, and the one lesson; nothing else
-        want = {cv3['course_map']} | {m['overview'] for m in mods} | {m['mission']['doc'] for m in mods if m['mission']['doc']}
+        want = {cv3['course_map'], cv3['abilities']} | {m['overview'] for m in mods} | {m['mission']['doc'] for m in mods if m['mission']['doc']}
         want |= {next(l for l in ls if l['slug'] == first['slug'])['doc']}
         files = {os.path.relpath(os.path.join(r, f), dest).replace(os.sep, '/') for r, _, fs in os.walk(dest) for f in fs}
         pics = pictures_of(docs, want)   # P4 (N5): the pictures the released pages use, and nothing else
@@ -310,7 +310,7 @@ class Release(unittest.TestCase):
 # A standalone fixture: a copy of only what build.py needs, under a scratch folder in the home folder. build.py run from
 # the copy treats the copy as its course root (lessonlib derives the root from the tool's own path), so every lesson
 # status change happens in the copy only, and the release runs through the real command line.
-FIXTURE_TOOLS = {'build': ['build.py', 'lessonlib.py', 'quizlib.py', 'tracklib.py'], 'render': ['mdrender.py'],
+FIXTURE_TOOLS = {'build': ['build.py', 'lessonlib.py', 'quizlib.py', 'tracklib.py', 'abilitylib.py'], 'render': ['mdrender.py'],
                  'curriculum': ['curriculum_v3.json']}
 STATUS_LINE = re.compile(r'^status: (draft|reviewed|published)(\r?)$', re.M)
 EM_DASH = '\u2014'
@@ -389,7 +389,7 @@ def make_fixture(top):
                     ignore=shutil.ignore_patterns('__pycache__'))
     os.makedirs(os.path.join(root, '_authoring', 'build'))
     for n in ('lab_tools.json', 'lesson_paths.json', 'tracks.json', 'secplus_sy0-801.json',   # P5 adds tracks and secplus
-              'exam_cysa_cs0-004.json', 'exam_sc-200.json', 'release.json'):   # Phase G
+              'exam_cysa_cs0-004.json', 'exam_sc-200.json', 'release.json', 'abilities.json'):   # Phase G; MF-269
         shutil.copyfile(os.path.join(L.AUTHORING, 'build', n), os.path.join(root, '_authoring', 'build', n))
     shutil.copytree(os.path.join(L.AUTHORING, 'build', 'checkpoints'), os.path.join(root, '_authoring', 'build', 'checkpoints'))   # P5-3
     for sub, names in FIXTURE_TOOLS.items():
@@ -544,7 +544,7 @@ class ReleaseFixture(unittest.TestCase):
         # Lessons: course map, every overview and Mission, the first module's lessons; nothing else (files and docs)
         lesson_docs = {l['doc'] for l in ls if l['doc']}
         self.assertEqual(len(lesson_docs), len(slugs1))
-        want = {cv3['course_map']} | {m['overview'] for m in mods} | {m['mission']['doc'] for m in mods if m['mission']['doc']}
+        want = {cv3['course_map'], cv3['abilities']} | {m['overview'] for m in mods} | {m['mission']['doc'] for m in mods if m['mission']['doc']}
         want |= lesson_docs
         files = {os.path.relpath(os.path.join(r, f), dest).replace(os.sep, '/') for r, _, fs in os.walk(dest) for f in fs}
         pics = pictures_of(docs, want)   # P4 (N5): the pictures the released pages use, and nothing else

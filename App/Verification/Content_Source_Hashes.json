@@ -329,7 +329,7 @@
   "Lessons/B_Specialist_environments/99_Mission.html": "a6e2a726d3e6c55182675ee11a60434d56ef75de200a02165b51f0a8c28bb92e",
   "Lessons/C_Attack_and_defense_pairs/00_Module_overview.html": "2398366aba73be4e02be1b5a9c7b50bfdce86e68db49449cbeda0129bc431762",
   "Lessons/C_Attack_and_defense_pairs/99_Mission.html": "8e57f98a5bca38558beca4b3bc015ab32da79e078a699a9c7ec53eb48bcc5c88",
-  "Lessons/00_Course_map.html": "9b116749db27797ba0da73a0786588d980bc4cd545cd59f0f499e46006420699",
+  "Lessons/00_Course_map.html": "a75db1457cb00263191dbcf5ea97acf41857c3948688af317959c33a844f986b",
   "Capstones/00_Portfolio_Playbook.html": "3a25a1206624c81b565d11dca01f9ae506ecae1f5b419d83a91f8b2a65b473bf",
   "Capstones/01_Enterprise_Identity.html": "a8d0099da7ff432b8abe2bdce88b5e74b57946155084c2783dc4b9cf9f801acb",
   "Capstones/02_Network_Investigation.html": "3a6336eb8b258497c1e3ac08d1970a64b20c5e921fe0c39828875e954ff98251",
@@ -417,5 +417,6 @@
   "Reference_Library/Lab_Setup/67_hayabusa.html": "82f712849435af6d913c5b52fc51f20270edbffdb30ca8095903491b4c87762e",
   "Reference_Library/Lab_Setup/68_chainsaw.html": "211223381e44c118cb73533ca8c3a76cc54db702e7e6c5f316fe96b7a36e5568",
   "Reference_Library/Lab_Setup/69_seaweedfs.html": "fe35dcb2e5c3462e65a50a654bfdf2c1f6cbd03baf7d68f2584d06b608176402",
-  "Reference_Library/Lab_Setup/70_windows11.html": "2d002a5c0216983f3a5a427d195ff6b1a0b4b6b9fa40f7e3407f3d43600f4a24"
+  "Reference_Library/Lab_Setup/70_windows11.html": "2d002a5c0216983f3a5a427d195ff6b1a0b4b6b9fa40f7e3407f3d43600f4a24",
+  "Lessons/00_Abilities.html": "7fb705b720e7ac76e1b1b62d9f85aae2217bf422230dbd2de6dcaa4cbadb3875"
 }

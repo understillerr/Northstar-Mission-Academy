@@ -40,7 +40,7 @@ Reference_Library: lab setup guides, sources and reference pages
 My_Work: your saved work, one hand-in folder per module, progress.json, and templates
 App: application files; no need to edit these
 range (release ZIP only): the scripts for Capstone 7. A copy from GitHub's Code button or git clone does not have it.
-Lessons: the course, Start here (folder 00), Modules 1 to 28 and Electives A, B and C, each with its lessons and its Mission. Lessons/00_Course_map.md is the printable course map.
+Lessons: the course, Start here (folder 00), Modules 1 to 28 and Electives A, B and C, each with its lessons and its Mission. Lessons/00_Course_map.md is the printable course map. Lessons/00_Abilities.md lists what you can do at the end, and the work that proves it.
 
 COMING FROM AN OLDER COPY
 Older copies had numbered folders (06_My_Work, 07_App and so on). If you kept work in an older copy, copy everything inside its 06_My_Work folder into My_Work here. That includes progress.json. If the app here shows no progress, open Progress & backup and import that progress.json, or a backup file you exported.

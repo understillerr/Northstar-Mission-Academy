@@ -42,6 +42,17 @@ How to write them:
 - `inventory.json`: the 61 old lessons and their 377 concept cards, extracted from the original course.
 - `curriculum_v3.json`: current generated map. Do not edit it by hand (fixed November 15, 2026: the generator reproduces it byte for byte again).
 
+- `ABILITY_OF` at the end of `curriculum_map.py`: the ability each lesson serves, keyed by lesson id, one main ability and at most one more. `ABILITY_LOOSE` names the few lessons about the learner's own path, which fit none well.
+
+### What a finisher must be able to do (MF-269)
+`build/abilities.json` lists the abilities, edited by hand. Each has one proof: the Mission or capstone that asks for it without printed steps, with the numbers of the tasks that do, or `none` with the reason. A page that prints every command is not a proof. Never change an ability id: other files name it. `tools/build/abilitylib.py` checks the file and the lessons for `check_v3.py` and `build.py`. A lesson without an ability or listed twice, an ability without a lesson, and a proof or task that is gone are errors. An ability without a proof is a warning that names it. `build.py` writes the learner's page `Lessons/00_Abilities.md` from it.
+
+### Before you add a lesson: three questions (MF-280)
+Write one line for each in the comment above the lesson's entry in `curriculum_map.py`. Without all three answers, don't add the lesson. A chapter in a book or a topic on a list is not an answer.
+1. Which ability in `build/abilities.json` does it serve?
+2. Which Mission or capstone task will use it?
+3. Which lesson does it replace, or why is it worth the learner's hours?
+
 ## tools/render/
 - `mdrender.py`: Markdown -> HTML matching the app's embedded doc HTML (validated on 216 of 255 existing docs). `render(markdown_text, doc_dir)`.
 

@@ -1,6 +1,6 @@
 {
-  "Read_Me_First.txt": "f0617a8d6856a29dcf11b78c9687397eb1152622caaa3dd19702157f72568a2b",
-  "Start_Here.html": "90ccb36849cf920437f64bda7031b725b9175b3892eb824f906172b7dbf3a55d",
+  "Read_Me_First.txt": "f751361c92c47874aef0391e248fd2df9996cd7fb996cea580d28dab649343ed",
+  "Start_Here.html": "49ef103f6c6a8850e611dd61b38ea98ca3d73204dace04a867b40d69836450e5",
   "desktop.ini": "2c605094231f321d52feff35c6928c207bb575a61a167c67671d4deb4b1ae3fc",
   "Northstar Mission Academy.exe": "959347bfd1a966dd992d0e6251d7149f2f81495c3ebbf603c1ff5e404ec8305d",
   "Capstones/00_Portfolio_Playbook.md": "148a8b7a36714efc070d40a9d6b98dfb78eaafcc52d26403818c2ea95eb85067",
@@ -13,9 +13,9 @@
   "Lab_Toolkit/README.md": "e106df0698b29ffeb4aad1b210ea5db145a7669abe2e257e56172fdc8bc92f65",
   "Reference_Library/03_Curated_Sources.md": "e5cc6cdb6a9fec0f98693301ca65c7eae46e8a604d7c86b0135d39e04fc3b17a",
   "Reference_Library/06_Downloads_and_Templates.md": "19c7f2dcedb872db48466143495d00d541eab66a7d49ee55d2ac84e5c6a549a9",
-  "App/academy-data.js": "cc7f37eff6b4cfb217a25e7f5a99c41c691260fd10f779801657ee648616c81b",
+  "App/academy-data.js": "2a06146f045d96ed67697ae00c1b09e654e60f98f21b6d8508ac51181de8bef9",
   "App/assets/northstar.ico": "beb843fdf84a68e00f0cf6cb4d85c53d2ad976b0c5457ecdcf45a75673583a42",
-  "App/Verification/Content_Source_Hashes.json": "7ecd26a56872b185f50a214c3f4d6506004929aa45210ed249a60ce7c8b1f682",
+  "App/Verification/Content_Source_Hashes.json": "8f54a07888e1788fefb8bba8abfade7646b8a682e0c58b8111f366ef43edd620",
   "Reference_Library/Lab_Setup/00_Shared_Setup.md": "9e5d29b7c77e929f8fa3dbbc41d98370e8cdd6bb58d54ea232e1aa1af29242e3",
   "Reference_Library/Lab_Setup/02_virtualbox.md": "deef1af0d4c242d32b82353516cf7119ee2d4fdb6ff34d270d557522e8735761",
   "Reference_Library/Lab_Setup/03_ubuntu.md": "24c38fda8e53d3fab0e6315b3e9051db058f0be409d2a77f0766f4f8ecc5054c",
@@ -85,7 +85,7 @@
   "My_Work/templates/custody.csv": "67e3712053e7fcac8ba383110ccd46fdd8c26a8b0b7fb52c8c7ffff5a395154b",
   "My_Work/templates/incident.md": "1c0e7effd787aec70ca6b26e462dbb94fb819ccd3971f230a23f96a8897f3b49",
   "My_Work/templates/risk-register.csv": "42eac0795b0271d3bca093ae0457f2766ac04e65711ebfc44003151195355025",
-  "Lessons/00_Course_map.md": "1d7dd0165227de125be3fefc4b068ebdf75a8961c3aab01580d743928c4443ef",
+  "Lessons/00_Course_map.md": "5cb8b4277e354cd0476a774ed917e8931058c78b3617fb65f01840f87201c65b",
   "Lessons/01_Security_orientation/00_Module_overview.md": "142e0b5f0bf1ec7e86a3c0e730b0f863bc97289ad8f220f5abc310450d0df538",
   "Lessons/01_Security_orientation/01-01_cia-and-risk.md": "03945662161970a7d8db350e659bf11ea396e9ba7a14f9ad791ddc0e99cdc76b",
   "Lessons/02_How_computers_work/00_Module_overview.md": "1e68505c6c5d62cc1051bc98fe8aa43ad7903a6a73146b991e1eb261e6d4b060",
@@ -355,7 +355,7 @@
   "Lessons/26_Malware_analysis/26-07_report-to-detection.md": "e229a1bbab92d5c59aac7c77d18128b22f7375cb4c214e0c8dddcf3796441075",
   "Lessons/27_Governance_risk_and_compliance/27-07_defense-compliance.md": "926d44811c416d79423b37475d7588b77d6fbfb95d2c7ce5bffde56d28075df2",
   "Lessons/B_Specialist_environments/B-06_fab-security.md": "827a0b8cff218922e3a813f788ca4b4ff920c13845dbca11aa7e696cd7a7595d",
-  "App/course-v3.js": "d6d986dd9446867396d4d5bbe63444d904f07f5182361c1332ea9f692d4259bb",
+  "App/course-v3.js": "29ce621bafa562e25a1d7f846505838df75dfc25deb7a0b4a833532647f6a34a",
   "App/app.js": "cdb59a6b339e568fef72bfecdef77bb081bf218e2c19252a3e01707085474830",
   "App/app.css": "5d5536e13cfe2ead5212c9e7110df0a6f957d05811b1632f4dea4ff28c149bac",
   "My_Work/01_Security_orientation/00_HAND_IN_HERE.txt": "5f90710027bec213803d4dbd3ce21a2d76b9893fe284f321123ab67ac79bf0d3",
@@ -759,5 +759,6 @@
   "index.html": "757424e084bdd18e70828b5171aeaf9bfd895591028882eb944871ceabb5a9df",
   ".nojekyll": "a23f35e259c3f56fac617c65377d16d7a4f439af917cc176fc7db74d9d39369a",
   "Reference_Library/Lab_Setup/70_windows11.md": "2d002a5c0216983f3a5a427d195ff6b1a0b4b6b9fa40f7e3407f3d43600f4a24",
-  "Lab_Toolkit/Module26/26-08-windows-results.zip": "0306335675827e099bd1bf12a5abdcb520c38e33300b5bc5ec651fd49d1a2386"
+  "Lab_Toolkit/Module26/26-08-windows-results.zip": "0306335675827e099bd1bf12a5abdcb520c38e33300b5bc5ec651fd49d1a2386",
+  "Lessons/00_Abilities.md": "efb4bb5af77859f2e986bbb0a7e96ae4e135ed7f0168dbc64e74d4407a79b176"
 }

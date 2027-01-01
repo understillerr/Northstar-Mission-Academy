@@ -108,6 +108,14 @@ for part, mtitle, mid, topics, assignment in PLAN:
     modules.append({'number': number, 'label': label, 'slug': slugify(mtitle), 'title': mtitle, 'part': part,
                     'level': PART_LEVEL[part], 'mission': {'title': 'Mission %s' % number, 'assignment': assignment},
                     'lessons': lessons})
+# MF-269: the abilities each lesson serves (curriculum_map.ABILITY_OF); check_v3.py checks them against abilities.json
+unknown = sorted((set(v2.ABILITY_OF) | set(v2.ABILITY_LOOSE)) - seen)
+assert not unknown, 'ABILITY_OF or ABILITY_LOOSE names lessons the map does not have: %s' % unknown
+for mod in modules:
+    for les in mod['lessons']:
+        les['abilities'] = v2.ABILITY_OF.get(les['slug'], '').split()
+        if les['slug'] in v2.ABILITY_LOOSE:
+            les['ability_loose'] = True
 missing = [lid for lid in v2_by_id if lid not in used]
 assert not missing, missing
 
