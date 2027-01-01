@@ -1,6 +1,6 @@
 # Lesson 27.5: Privacy and regulations
 
-Module 27: Governance, risk and compliance · about 85 minutes · status: reviewed · facts checked 2026-11-07
+Module 27: Governance, risk and compliance · about 95 minutes · status: reviewed · facts checked 2026-11-07
 
 ## Why this matters
 
@@ -8,14 +8,14 @@ On September 17, 2026, the U.S. Department of Health and Human Services' Office 
 
 Those are ordinary security controls. The law added a duty to have them, to prove it, and to report a breach on a clock.
 
-Northstar holds genetic research data too, and its portal incident began with lookalike phishing. The board's audit committee (FAKE) asks which privacy and security rules Northstar answers to, and how fast it would have to notify. Rosa Morales (`rmorales`), legal counsel, answers the first question. The security team brings her the facts and the clocks.
+Northstar holds genetic research data too, and its portal incident began with lookalike phishing. In that incident, rows of two research datasets were exported. The board's audit committee (FAKE) asks which privacy and security rules Northstar answers to, and how fast it would have to notify. Rosa Morales (`rmorales`), legal counsel, answers the first question. The security team brings her the facts and the clocks, and the first clocks to check are those of the real incident.
 
 This lesson is educational, not legal advice. It states what each rule says, from the official text as checked in November 2026, and never whether it covers Northstar or your organization. That is a question for counsel.
 
 ## Before you start
 
 - Recall Data inventory and Data classification from [The data lifecycle](../25_Data_email_and_endpoint_security/25-01_data-lifecycle.md) (Lesson 25.1), Pseudonymization from [What to log and why](../14_Logging_SIEM_and_security_operations/14-01_log-sources.md) (Lesson 14.1), and Security incident from [Preparing for incidents](../16_Incident_response/16-01_ir-preparation.md) (Lesson 16.1).
-- Work in a Linux shell as an ordinary user with Python 3 (standard library only). Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; every output below was confirmed there on November 13, 2026. Nothing beyond Python itself needs installing.
+- Work in a Linux shell as an ordinary user with Python 3 (standard library only). Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; every output below was confirmed there on November 13, 2026, except the evidence record and every output that uses clocks.py or the november folder, which were run on January 1, 2027 in a Linux container with the same Python version. Nothing beyond Python itself needs installing.
 
 `clocks.py` reads time zone rules through Python's `zoneinfo` module, which uses the system's time zone database from the tzdata package. Standard Ubuntu 24.04 includes it; a minimal or container image may not, and the script then stops with an error ending in `ZoneInfoNotFoundError: 'No time zone found with key America/New_York'`. Only if you see that, install the package.
 
@@ -248,13 +248,13 @@ This list asks. It does not decide whether any law covers Northstar.
 total questions: 15
 ```
 
-Fifteen questions, no answers. Question 6 asks the HIPAA role question instead of assuming one. One shortcut to know: the script asks that question only for rows tagged `health`. The rule is wider. Under 45 CFR 160.103, health information means "any information, including genetic information," that a health care provider, health plan or certain others create or receive and that relates to a person's health, health care or payment for it; Ambry, the opening case, is a genetic testing company and a covered entity. So arctic-seq deserves the HIPAA role question too, though the script raised none. Try it Part 5 has you write it. The donation page raises two PCI DSS questions for the acquirer agreement. finance-ledger raised none, and the script says to record why. Write the categories cell as words separated by `;` with no spaces, such as `genetic;health`: the script splits on `;` and compares exact words, so `genetic; health` would leave ` health` with a leading space, and the HIPAA question would be skipped without any warning. Pat Walsh's (`pwalsh`) unverified "not an issuer" note still becomes a question.
+Fifteen questions, no answers. Question 6 asks the HIPAA role question instead of assuming one. One shortcut to know: the script asks that question only for rows tagged `health`. The rule is wider. Under 45 CFR 160.103, health information means "any information, including genetic information," that a health care provider, health plan or certain others create or receive and that relates to a person's health, health care or payment for it; Ambry, the opening case, is a genetic testing company and a covered entity. So arctic-seq deserves the HIPAA role question too, though the script raised none. Try it Part 6 has you write it. The donation page raises two PCI DSS questions for the acquirer agreement. finance-ledger raised none, and the script says to record why. Write the categories cell as words separated by `;` with no spaces, such as `genetic;health`: the script splits on `;` and compares exact words, so `genetic; health` would leave ` health` with a leading space, and the HIPAA question would be skipped without any warning. Pat Walsh's (`pwalsh`) unverified "not an issuer" note still becomes a question.
 
-### Worked example: notification clocks
+### Worked example: the November exports on the clock
 
-`clocks.py` prints the outer deadline for each rule from a FAKE tabletop's trigger times; `evidence.py` writes the evidence record.
+Start with what really happened. On November 3, 2026 the intruder exported 48,211 rows of arctic-seq and 9,930 rows of lims-samples ([Scoping and building a timeline](../16_Incident_response/16-02_incident-scoping.md) (Lesson 16.2)). Northstar found the incident on November 4 at 12:10 UTC. That afternoon Pat took the action to ask counsel which notification clocks had started ([Incident communication](../16_Incident_response/16-04_incident-communication.md) (Lesson 16.4)). It's now February 15, 2027, and the review's action list marks telling counsel and the owners of both datasets as done, with November 10 as its due date ([Learning from incidents](../16_Incident_response/16-06_post-incident.md) (Lesson 16.6)). It doesn't say which day it was done. But the incident file Jordan Lee (`jlee`) can see holds no answer from counsel, and no record of a notice to a regulator, a partner or the people affected.
 
-Run this block after the first one: `evidence.py` hashes questions.txt and counts its questions, and stops with `FileNotFoundError` if it is missing.
+This block runs questions.py on the two exported datasets only, then writes `clocks.py` and runs it on the recorded times. `null` in the scenario means not known. It works in a subfolder, `november`, so the real case and the practice runs never mix.
 
 How clocks.py counts:
 
@@ -262,6 +262,150 @@ How clocks.py counts:
 - For GDPR it adds `timedelta(hours=72)`, exactly 72 hours, nights and weekends included.
 - For HIPAA and Arizona it adds `timedelta(days=60)` or `timedelta(days=45)` to the trigger's date, so it counts calendar days.
 - For the SEC it converts the trigger to New York time with `astimezone(ZoneInfo(...))` and takes that date, then a `while` loop steps forward one day at a time and counts a day only when `weekday() < 5` (Monday is 0, Friday is 4) and the date is not in the scenario's `us_federal_holidays` list, until it has counted four. `%a` prints the short weekday name.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Work in the privacy lab folder ~/m27lab/privacy
+cd ~/m27lab/privacy
+# Write clocks.py: prints each rule's outer notification deadline from the trigger times, with its citation; null in the scenario means not known
+cat > clocks.py <<'EOF'
+"""Outer notification deadlines from given clock-start times (FAKE data), each with its citation.
+Teaching model: it does not decide whether any rule covers the organization; counsel does."""
+import csv, json, sys, datetime as dt
+from zoneinfo import ZoneInfo
+
+s = json.load(open(sys.argv[1]))
+utc = lambda v: dt.datetime.fromisoformat(v.replace('Z', '+00:00'))
+day = lambda d: d.strftime('%Y-%m-%d %a')
+rows = []
+aware = utc(s['gdpr_aware_utc'])
+rows.append(('GDPR', 'Art. 33(1)', 'controller aware ' + aware.strftime('%Y-%m-%d %H:%M UTC'),
+             (aware + dt.timedelta(hours=72)).strftime('%Y-%m-%d %a %H:%M UTC'),
+             'without undue delay; 72 hours where feasible; a late notice must give reasons'))
+found = utc(s['hipaa_discovered_utc']).date()
+indiv = found + dt.timedelta(days=60)
+rows.append(('HIPAA', '164.404(b)', 'breach discovered ' + str(found), day(indiv),
+             'individuals: without unreasonable delay; 60 calendar days is the outer limit'))
+most = s['hipaa_max_residents_one_state']
+rows.append(('HIPAA', '164.406', 'breach discovered ' + str(found), day(indiv) if most is None or most > 500 else '-',
+             'media: %s residents in one state; the rule starts at more than 500' % ('unknown number of' if most is None else most)))
+n = s['hipaa_individuals']
+size = lambda limit: 'number of people unknown; if ' + limit if n is None else '%d individuals (%s)' % (n, limit)
+if n is None or n >= 500:
+    rows.append(('HIPAA', '164.408(b)', 'breach discovered ' + str(found), day(indiv),
+                 'HHS: ' + size('500 or more') + ': at the same time as individual notice'))
+if n is None or n < 500:
+    yend = dt.date(found.year, 12, 31)
+    rows.append(('HIPAA', '164.408(c)', 'end of ' + str(found.year), day(yend + dt.timedelta(days=60)),
+                 'HHS: ' + size('under 500') + ': log it, report within 60 days after the year ends'))
+if s['sec_materiality_determined_utc']:
+    det = utc(s['sec_materiality_determined_utc']).astimezone(ZoneInfo(s['sec_tz'])).date()
+    holidays, d, count = set(s['us_federal_holidays']), det, 0
+    while count < 4:
+        d += dt.timedelta(days=1)
+        if d.weekday() < 5 and str(d) not in holidays:
+            count += 1
+    rows.append(('SEC', '8-K Item 1.05', 'materiality determined %s %s' % (det, s['sec_tz'].split('/')[-1]),
+                 day(d), 'four business days; skipped weekends and listed holidays: ' + (', '.join(sorted(holidays)) or 'none')))
+else:
+    rows.append(('SEC', '8-K Item 1.05', 'no materiality determination recorded', '-', 'four business days after one is made'))
+if s['az_breach_determined_utc']:
+    az = utc(s['az_breach_determined_utc']).date()
+    extra = '; more than 1,000: also AG, AZ DHS director, 3 largest consumer reporting agencies' if s['az_individuals'] > 1000 else ''
+    rows.append(('AZ (example)', 'A.R.S. 18-552(B)', 'breach determined ' + str(az), day(az + dt.timedelta(days=45)),
+                 'individuals within 45 days%s' % extra))
+else:
+    rows.append(('AZ (example)', 'A.R.S. 18-552(B)', 'no breach determination recorded', '-', 'individuals within 45 days after one is made'))
+rows.append(('PCI DSS', 'card brands, acquirer', 'per contract', 'per contract',
+             'reporting deadlines come from card-brand rules and the acquirer agreement: read them'))
+with open('clocks.csv', 'w', newline='') as f:
+    w = csv.writer(f, lineterminator='\n')
+    w.writerow(['regime', 'citation', 'clock_starts', 'due', 'note'])
+    w.writerows(rows)
+print('%s: outer notification deadlines, for counsel' % s['id'])
+print('These are clocks to check, not a decision that any rule covers Northstar.')
+print('%-12s %-21s %-44s %s' % ('regime', 'citation', 'clock starts', 'due'))
+for r in rows:
+    print('%-12s %-21s %-44s %s' % r[:4])
+print('notes:')
+for r in rows:
+    print('  %-12s %s' % (r[0], r[4]))
+EOF
+# Make a folder for the real case and work in it
+mkdir -p november && cd november
+# Copy the header and the two exported datasets from the data map
+grep -E '^(system|arctic-seq|lims-samples),' ../datamap-FAKE.csv > exported-FAKE.csv
+# Write the recorded facts of the November incident; null means not known
+cat > NS-2026-014-FAKE.json <<'EOF'
+{"id": "NS-2026-014 (FAKE incident)",
+ "gdpr_aware_utc": "2026-11-04T12:10:00Z",
+ "hipaa_discovered_utc": "2026-11-04T12:10:00Z",
+ "hipaa_individuals": null, "hipaa_max_residents_one_state": null,
+ "sec_materiality_determined_utc": null, "az_breach_determined_utc": null}
+EOF
+# Ask the questions for the exported datasets; grep keeps the headings, the rule of each question and the total
+python3 ../questions.py exported-FAKE.csv ../org-FAKE.json | grep -E '^\[|^ +[0-9]+\. |^total'
+# Print an empty line between the two outputs
+echo
+# Print the candidate deadlines and save the rows in november/clocks.csv
+python3 ../clocks.py NS-2026-014-FAKE.json
+)
+```
+```text
+[arctic-seq: genetic sequences; participant codes; consent forms]
+   1. GDPR | Art. 3
+   2. GDPR | Art. 4(7), 4(8), 6(1)
+   3. GDPR | Art. 9, 35
+   4. GDPR | Art. 28(3)
+   5. State law | example: A.R.S. 18-552
+[lims-samples: sample results; diagnosis codes; participant codes]
+   6. HIPAA | 45 CFR 160.103
+   7. State law | example: A.R.S. 18-552
+[organization: Northstar (FAKE)]
+   8. SOX | 15 U.S.C. 7262
+   9. SEC | 8-K Item 1.05; S-K Item 106
+total questions: 9
+
+NS-2026-014 (FAKE incident): outer notification deadlines, for counsel
+These are clocks to check, not a decision that any rule covers Northstar.
+regime       citation              clock starts                                 due
+GDPR         Art. 33(1)            controller aware 2026-11-04 12:10 UTC        2026-11-07 Sat 12:10 UTC
+HIPAA        164.404(b)            breach discovered 2026-11-04                 2027-01-03 Sun
+HIPAA        164.406               breach discovered 2026-11-04                 2027-01-03 Sun
+HIPAA        164.408(b)            breach discovered 2026-11-04                 2027-01-03 Sun
+HIPAA        164.408(c)            end of 2026                                  2027-03-01 Mon
+SEC          8-K Item 1.05         no materiality determination recorded        -
+AZ (example) A.R.S. 18-552(B)      no breach determination recorded             -
+PCI DSS      card brands, acquirer per contract                                 per contract
+notes:
+  GDPR         without undue delay; 72 hours where feasible; a late notice must give reasons
+  HIPAA        individuals: without unreasonable delay; 60 calendar days is the outer limit
+  HIPAA        media: unknown number of residents in one state; the rule starts at more than 500
+  HIPAA        HHS: number of people unknown; if 500 or more: at the same time as individual notice
+  HIPAA        HHS: number of people unknown; if under 500: log it, report within 60 days after the year ends
+  SEC          four business days after one is made
+  AZ (example) individuals within 45 days after one is made
+  PCI DSS      reporting deadlines come from card-brand rules and the acquirer agreement: read them
+```
+
+Seven of the nine questions are about data that left the building; the last two are about Northstar itself. The HIPAA question for arctic-seq is missing again, so add it by hand. Now compare the dates with February 15, 2027. If GDPR applies and Northstar is the controller, its 72 hours ended on November 7, 2026. (A processor has another duty: to tell the controller without undue delay. Question 2 asks which one Northstar is.) If HIPAA applies and Northstar is a covered entity, its 60 days ended on January 3, 2027. (A business associate has another duty: to tell the covered entity, also within 60 days at the latest.) Of these dates, only the HHS report for fewer than 500 people, March 1, is still ahead. So the honest first line to the board isn't "we would have 72 hours". It is "some limits may already have passed, and counsel needs to know today".
+
+The dates are candidates, not findings. 58,141 rows aren't 58,141 people, and nobody has recorded how many people or which states are involved. The times are open too. The script counts from the moment the incident was found, but people were already looking at a strange sign-in that morning, the exports were in the portal's log a day earlier, and HIPAA also counts from the day a breach would have been known with reasonable diligence. Which moment counts is for counsel. Arizona and the SEC show no date, because no determination is recorded: that is a question, not good news. And the script computes one state. California and New York, also in org-FAKE.json, have laws of their own, and their limits may differ.
+
+A passed limit is a reason to call counsel the same hour, not to stay quiet: a late GDPR notice, for example, has to give its reasons. Part 1 of Try it has you write that message.
+
+### Worked example: a tabletop
+
+Practice comes second. A tabletop is an exercise on paper, and this one has every trigger time filled in. `evidence.py` writes the evidence record for it.
+
+Run this block after the first two: it needs clocks.py, and `evidence.py` hashes questions.txt and counts its questions. It stops with an error if one is missing.
 
 `evidence.py` saves the record with `json.dump` and prints a copy, made with `dict(rec, collected_utc=...)`, that replaces the collection time with a placeholder and shortens the hashes, so your screen can match the one below.
 
@@ -286,62 +430,6 @@ cat > scenario-TT-2027-02-FAKE.json <<'EOF'
  "us_federal_holidays": ["2027-02-15"],
  "az_breach_determined_utc": "2027-02-12T17:00:00Z", "az_individuals": 1200}
 EOF
-# Write clocks.py: prints each rule's outer notification deadline from the trigger times, with its citation
-cat > clocks.py <<'EOF'
-"""Outer notification deadlines from given clock-start times (FAKE scenario), each with its citation.
-Teaching model: it does not decide whether any rule covers the organization; counsel does."""
-import csv, json, sys, datetime as dt
-from zoneinfo import ZoneInfo
-
-s = json.load(open(sys.argv[1]))
-utc = lambda v: dt.datetime.fromisoformat(v.replace('Z', '+00:00'))
-day = lambda d: d.strftime('%Y-%m-%d %a')
-rows = []
-aware = utc(s['gdpr_aware_utc'])
-rows.append(('GDPR', 'Art. 33(1)', 'controller aware ' + aware.strftime('%Y-%m-%d %H:%M UTC'),
-             (aware + dt.timedelta(hours=72)).strftime('%Y-%m-%d %a %H:%M UTC'),
-             'without undue delay; 72 hours where feasible; a late notice must give reasons'))
-found = utc(s['hipaa_discovered_utc']).date()
-indiv = found + dt.timedelta(days=60)
-rows.append(('HIPAA', '164.404(b)', 'breach discovered ' + str(found), day(indiv),
-             'individuals: without unreasonable delay; 60 calendar days is the outer limit'))
-most = s['hipaa_max_residents_one_state']
-rows.append(('HIPAA', '164.406', 'breach discovered ' + str(found), day(indiv) if most > 500 else '-',
-             'media: %d residents in one state; the rule starts at more than 500' % most))
-if s['hipaa_individuals'] >= 500:
-    rows.append(('HIPAA', '164.408(b)', 'breach discovered ' + str(found), day(indiv),
-                 'HHS: %d individuals (500 or more): at the same time as individual notice' % s['hipaa_individuals']))
-else:
-    yend = dt.date(found.year, 12, 31)
-    rows.append(('HIPAA', '164.408(c)', 'end of ' + str(found.year), day(yend + dt.timedelta(days=60)),
-                 'HHS: %d individuals (under 500): log it, report within 60 days after the year ends' % s['hipaa_individuals']))
-det = utc(s['sec_materiality_determined_utc']).astimezone(ZoneInfo(s['sec_tz'])).date()
-holidays, d, count = set(s['us_federal_holidays']), det, 0
-while count < 4:
-    d += dt.timedelta(days=1)
-    if d.weekday() < 5 and str(d) not in holidays:
-        count += 1
-rows.append(('SEC', '8-K Item 1.05', 'materiality determined %s %s' % (det, s['sec_tz'].split('/')[-1]),
-             day(d), 'four business days; skipped weekends and listed holidays: ' + (', '.join(sorted(holidays)) or 'none')))
-az = utc(s['az_breach_determined_utc']).date()
-extra = '; more than 1,000: also AG, AZ DHS director, 3 largest consumer reporting agencies' if s['az_individuals'] > 1000 else ''
-rows.append(('AZ (example)', 'A.R.S. 18-552(B)', 'breach determined ' + str(az), day(az + dt.timedelta(days=45)),
-             'individuals within 45 days%s' % extra))
-rows.append(('PCI DSS', 'card brands, acquirer', 'per contract', 'per contract',
-             'reporting deadlines come from card-brand rules and the acquirer agreement: read them'))
-with open('clocks.csv', 'w', newline='') as f:
-    w = csv.writer(f, lineterminator='\n')
-    w.writerow(['regime', 'citation', 'clock_starts', 'due', 'note'])
-    w.writerows(rows)
-print('%s: outer notification deadlines, for counsel' % s['id'])
-print('These are clocks to check, not a decision that any rule covers Northstar.')
-print('%-12s %-21s %-44s %s' % ('regime', 'citation', 'clock starts', 'due'))
-for r in rows:
-    print('%-12s %-21s %-44s %s' % r[:4])
-print('notes:')
-for r in rows:
-    print('  %-12s %s' % (r[0], r[4]))
-EOF
 # Write evidence.py: writes the evidence record for this worksheet, hashing questions.txt and clocks.csv
 cat > evidence.py <<'EOF'
 """Write the evidence record for this worksheet (MODULE 27 format) and print a stable view."""
@@ -351,7 +439,7 @@ nq = sum(1 for l in open('questions.txt') if l[:4].strip().rstrip('.').isdigit()
 rec = {
  'evidence_id': 'EV-275-01 (FAKE)',
  'control': 'IR-NOTIFY-01 (FAKE Northstar standard): candidate notification clocks prepared for counsel',
- 'objective': 'Give rmorales every candidate deadline, with its citation, within 4 hours of awareness',
+ 'objective': 'Give rmorales the candidate deadlines the script computes, with citations, within 4 hours of awareness',
  'scope': {'system': 'tabletop TT-2027-02 (FAKE)', 'population': '4 data-map systems, 5 regimes',
            'period': '2027-02-10 to 2027-02-26 (FAKE)'},
  'collected_utc': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'),
@@ -363,6 +451,7 @@ rec = {
  'exceptions': [],
  'limits': ['outer limits only: GDPR and HIPAA also say without undue or unreasonable delay',
             'does not decide whether any law covers Northstar: counsel decides',
+            'not computed: CA and NY law, notices by processors and business associates, GDPR notices to people',
             'business days skip weekends and only the holidays listed in the scenario',
             'filing cut-off times and time zones are not modeled beyond the scenario file'],
  'reviewer': {'name': 'rmorales (FAKE)', 'decision': 'pending', 'signed_utc': None}}
@@ -404,7 +493,7 @@ notes:
 {
  "evidence_id": "EV-275-01 (FAKE)",
  "control": "IR-NOTIFY-01 (FAKE Northstar standard): candidate notification clocks prepared for counsel",
- "objective": "Give rmorales every candidate deadline, with its citation, within 4 hours of awareness",
+ "objective": "Give rmorales the candidate deadlines the script computes, with citations, within 4 hours of awareness",
  "scope": {
   "system": "tabletop TT-2027-02 (FAKE)",
   "population": "4 data-map systems, 5 regimes",
@@ -435,6 +524,7 @@ notes:
  "limits": [
   "outer limits only: GDPR and HIPAA also say without undue or unreasonable delay",
   "does not decide whether any law covers Northstar: counsel decides",
+  "not computed: CA and NY law, notices by processors and business associates, GDPR notices to people",
   "business days skip weekends and only the holidays listed in the scenario",
   "filing cut-off times and time zones are not modeled beyond the scenario file"
  ],
@@ -451,7 +541,7 @@ The GDPR deadline lands on a Saturday, because hours run through weekends. The S
 
 The record file holds the real collection time; the printed view shows `<set at run time>`. Rosa's decision is pending, and the last line counts the lines of questions.txt and clocks.csv that contain any of four conclusion phrases (`grep -ciE` counts matching lines, ignoring case). 0 means none of those four phrases appears, not that no conclusion is worded another way. `|| true` keeps the line from failing, because grep exits with status 1 when nothing matches.
 
-The picture lines up the tabletop's five clocks from the worked example, each with the event that starts it.
+The picture lines up five clocks of the tabletop from the worked example, each with the event that starts it.
 
 ![The notification clocks clocks.py computed for the first FAKE tabletop, each with its own trigger. GDPR Article 33(1): the controller became aware at 14:30 UTC on 2027-02-10; due 72 hours later, Saturday 2027-02-13 14:30 UTC, weekends included. HIPAA 164.404(b) and 164.408(b): breach discovered 2027-02-10; individuals and HHS by Sunday 2027-04-11, the 60-day outer limit, with 640 individuals; no media notice, because 410 residents in one state is not more than 500. SEC Form 8-K Item 1.05: materiality determined 2027-02-11 New York time; four business days, skipping the weekend and the 2027-02-15 holiday, so Thursday 2027-02-18. Arizona A.R.S. 18-552(B): breach determined 2027-02-12; 45 days, Monday 2027-03-29. PCI DSS: per the card brands and the acquirer contract](assets/27-05-clocks.svg)
 
@@ -467,7 +557,7 @@ The picture lines up the tabletop's five clocks from the worked example, each wi
 
 **Starting every clock at the same moment.** Awareness, discovery and the two kinds of determination are different events. Record each time.
 
-**Treating the outer limit as the target.** GDPR says without undue delay, HIPAA without unreasonable delay. The 72 hours and 60 days are ceilings.
+**Treating the outer limit as the target.** GDPR says without undue delay, HIPAA without unreasonable delay. The 72 hours and 60 days are ceilings. And don't wait for the investigation to end: ask counsel on the day you find the incident which clocks have started.
 
 **Treating PCI DSS as a law with a fixed deadline.** Compliance and reporting run through the card brands and the acquirer agreement.
 
@@ -475,9 +565,41 @@ The picture lines up the tabletop's five clocks from the worked example, each wi
 
 ## Try it
 
-This exercise takes about 25 minutes: three short runs and two short written answers. Every block works in `~/m27lab/privacy`, the folder the worked examples made, and changes into it itself. The parts use datamap-FAKE.csv, org-FAKE.json, questions.py, scenario-TT-2027-02-FAKE.json and clocks.py from the worked examples. If any of them is missing, or `cd` reports `No such file or directory`, rerun the two worked example blocks in order, then come back. Every block sets `TZ=UTC` and the scripts convert time zones themselves, so your own time zone does not change the output, and the scripts use only Python's standard library, so WSL2 and the lab guest print the same lines.
+This exercise takes about 35 minutes: four short runs and three short written answers. Every block works in `~/m27lab/privacy`, the folder the worked examples made, and changes into it itself. The parts use datamap-FAKE.csv, org-FAKE.json, questions.py, scenario-TT-2027-02-FAKE.json, clocks.py and november/clocks.csv from the worked examples. If any of them is missing, or `cd` reports `No such file or directory`, rerun the three worked example blocks in order, then come back. Every block sets `TZ=UTC` and the scripts convert time zones themselves, so your own time zone does not change the output, and the scripts use only Python's standard library, so WSL2 and the lab guest print the same lines.
 
-**Part 1: Add a system to the data map**
+**Part 1: Write to counsel about the November exports**
+
+Purpose: put the real exports in front of counsel, with the dates and the gaps, and without a conclusion.
+
+Do: run the block. It reads `november/clocks.csv`, keeps the rows whose due date comes before February 15, 2027, and prints the rule, the citation and the date. `$4 ~ /^20/` keeps only due cells that start with a year, and `$4 < today` compares the text, which works because the dates are written year first. Then write six or seven sentences to Rosa (`rmorales`), the message Jordan sends through Pat the same hour: what was exported and when it was found, which candidate limits have passed if the rules apply, which date is still ahead, what counsel was already told, what isn't known, and what you need from her.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Work in the privacy lab folder ~/m27lab/privacy
+cd ~/m27lab/privacy
+# Print the candidate limits that fall before February 15, 2027 (-F, splits each row at the commas)
+awk -F, -v today=2027-02-15 '$4 ~ /^20/ && $4 < today {print $1 " | " $2 " | " $4}' november/clocks.csv
+)
+```
+```text
+GDPR | Art. 33(1) | 2026-11-07 Sat 12:10 UTC
+HIPAA | 164.404(b) | 2027-01-03 Sun
+HIPAA | 164.406 | 2027-01-03 Sun
+HIPAA | 164.408(b) | 2027-01-03 Sun
+```
+
+Expected: four rows, one GDPR and three HIPAA. The media and 164.408(b) rows count only if the numbers of people are large enough, which isn't known. The 164.408(c) row, due March 1, is missing because it hasn't passed. Your message names the two passed dates with "if", lists the unknowns and ends with questions. Compare it with the model answer.
+
+If it differs: if awk can't open the file, run the worked example about the November exports again. If a sentence says "we missed the deadline" or "we don't have to notify", it decides what only counsel can decide. Write "if GDPR applies and we are the controller, its 72 hours ended on November 7" instead.
+
+**Part 2: Add a system to the data map**
 
 Purpose: see which questions a new row raises and, just as important, which it does not.
 
@@ -522,7 +644,7 @@ Expected: an `[alumni-news: ...]` block with questions 14 to 17 (GDPR Art. 3, Ar
 
 If it differs: run this part only once. `>>` appends on every run, so a second run adds a second alumni-news row and a second block of questions. To start again, rerun the first worked example block, which rewrites datamap-FAKE.csv with `cat >` and puts back the four-row map, then run this part once. If no alumni-news block appears at all, datamap-FAKE.csv was missing before the append, so the file now holds only the new row: do the same. questions.txt now holds 19 questions, so if you rerun evidence.py later, its question count and the questions.txt hash differ from the worked example; rerun the first worked example block first to get its values back.
 
-**Part 2: Drop below 500 individuals**
+**Part 3: Drop below 500 individuals**
 
 Purpose: see how the HHS notice rule changes at 500 people while the individual deadline stays put.
 
@@ -557,9 +679,9 @@ HIPAA        164.408(c)            end of 2027                                  
 
 Expected: the HHS row is now `164.408(c)`, starts at `end of 2027` and is due `2028-02-29 Tue`: December 31, 2027 plus 60 days, and 2028 is a leap year. The individual row still says `2027-04-11 Sun`, and the media row still shows `-`, because 410 residents in one state is not more than 500.
 
-If it differs: if the HHS row still reads `164.408(b)` with 640 individuals, the `sed` pattern did not match, usually because scenario-TT-2027-02-FAKE.json was changed by hand. Rerun the second worked example block, which rewrites it, then this part. A traceback ending in `FileNotFoundError` means a file from the worked examples is missing: rerun them in order.
+If it differs: if the HHS row still reads `164.408(b)` with 640 individuals, the `sed` pattern did not match, usually because scenario-TT-2027-02-FAKE.json was changed by hand. Rerun the tabletop's worked example block, which rewrites it, then this part. A traceback ending in `FileNotFoundError` means a file from the worked examples is missing: rerun them in order.
 
-**Part 3: A second tabletop and a time zone**
+**Part 4: A second tabletop and a time zone**
 
 Purpose: practice naming the event and the time zone that start each clock, with every HIPAA threshold crossed.
 
@@ -615,17 +737,17 @@ Expected: GDPR `2027-03-01 Mon 16:00 UTC`; all three HIPAA rows `2027-04-27 Tue`
 
 If it differs: an error ending in `ZoneInfoNotFoundError` means the system has no time zone data: see Before you start. The block rewrites the scenario file with `cat >`, so running it again is safe.
 
-**Part 4: A note for counsel**
+**Part 5: A note for counsel**
 
 Purpose: practice writing facts and questions for counsel, not conclusions.
 
-Do: using only Part 3's output and scenario file, write three or four sentences to Rosa about the SEC row. State the trigger time in UTC and in New York time, the two candidate dates (counting from the New York date and from the UTC date), what the business-day count skipped, and end with one question for her. No sentence may say whether Item 1.05 or any other rule covers Northstar.
+Do: using only Part 4's output and scenario file, write three or four sentences to Rosa about the SEC row. State the trigger time in UTC and in New York time, the two candidate dates (counting from the New York date and from the UTC date), what the business-day count skipped, and end with one question for her. No sentence may say whether Item 1.05 or any other rule covers Northstar.
 
 Expected: a note a lawyer can check against the files: times with their zones, both dates, the empty holiday list, and a question about which date, time zone and filing cut-off apply. Compare yours with the model answer under Check your answers.
 
 If it differs: if a sentence says "we must file by" or "this does not apply to us", it states a conclusion. Rewrite it as a fact ("the script counts from ...") or a question ("Does ...?").
 
-**Part 5: Find the shortcut in the rule set**
+**Part 6: Find the shortcut in the rule set**
 
 Purpose: practice checking a teaching tool against the rule's text before relying on it.
 
@@ -643,6 +765,7 @@ If it differs: if your question answers itself ("HIPAA does not apply because ..
 - PCI DSS: a contractual standard for the cardholder data environment; validation and reporting run through brands and acquirers.
 - SOX: management's ICFR assessment, tested through IT general controls; the SEC rule adds four business days after a materiality decision.
 - State laws add their own triggers and deadlines; Arizona's is one example.
+- Put a real incident on the clock first: ask counsel the day it's found which limits are running, and say plainly which candidate dates have passed and what isn't known.
 - Crypto-asset businesses face rules of their own: FATF's travel rule, MiCA's ICT, data and custody duties for CASPs, and New York's cybersecurity program for virtual currency licensees.
 
 ### Key terms
@@ -670,15 +793,16 @@ If it differs: if your question answers itself ("HIPAA does not apply because ..
 
 **Try it answers.**
 
-1. The run printed four questions for alumni-news: GDPR Art. 3, Art. 4(7), 4(8), 6(1), Art. 28(3) for MailFlow, and the state-law question, and the total became 19. **It raised no DPIA, HIPAA or PCI DSS question**, because the row has contact data only, no health or genetic data and no card entry. A rule set this simple can miss things, so counsel still reviews the map.
-2. The run printed `164.408(c)  end of 2027 ... 2028-02-29 Tue` and the note "499 individuals (under 500): log it, report within 60 days after the year ends". **HHS notice moves from "with the individual notices" to after the year ends.** The individual deadline, 2027-04-11, does not change.
-3. The run printed GDPR `2027-03-01 Mon 16:00 UTC`, HIPAA individuals, media and HHS `2027-04-27 Tue`, SEC `materiality determined 2027-02-25 New_York` and `2027-03-03 Wed`, and Arizona `2027-04-15 Thu` with no extra notices for 300 people. **Counting from the UTC date, February 26, would have given March 4, one day late.** Which time zone and filing cut-off apply is a question for counsel; the script only shows that the choice matters.
-4. A model note: "In TT-2027-03 the materiality determination is recorded at 03:00 UTC on February 26, 2027, which is late on February 25 in New York. Counting four business days from the New York date, clocks.py gives Wednesday, March 3; counting from the UTC date gives Thursday, March 4. The scenario lists no holidays, and none falls in that range. If Item 1.05 applies, which date, time zone and filing cut-off should we plan to?" **Each sentence is a fact from the files or a question; none decides coverage.**
-5. A model question: "HIPAA | 45 CFR 160.103: arctic-seq holds genetic sequences, participant codes and consent forms received from EU partner universities (FAKE) and hosted by the portal hosting provider (FAKE), and health information includes genetic information. For this data, is Northstar a covered entity, a business associate of a covered entity, or neither?" **It states facts and asks the role question; counsel answers it.**
+1. The run printed GDPR Art. 33(1) with `2026-11-07 Sat 12:10 UTC` and the three HIPAA rows 164.404(b), 164.406 and 164.408(b) with `2027-01-03 Sun`. A model message: "On November 3, 2026 an intruder exported 48,211 rows of arctic-seq and 9,930 rows of lims-samples from the portal. We found the incident on November 4 at 12:10 UTC. If GDPR applies and we are the controller, its 72 hours ended on November 7, 2026; if HIPAA applies and we are a covered entity, its 60 days ended on January 3, 2027, and a report to HHS for fewer than 500 people would be due March 1. Our action list says counsel was told in November, but our file holds no answer. We don't know how many people or which states are involved, which exact fields left, whether any regulator, partner or affected person was notified, or whether a breach determination was ever recorded. What did you decide then and when, which rules apply and from which moment do they count, was anyone notified, and what must we do today? Which other limits, such as California's, New York's and those in the contracts with the EU universities and Desert Clinic, should we check?" **It gives dates with "if", names the gaps and asks. Whether a limit applied, and whether it was missed, is Rosa's decision.**
+2. The run printed four questions for alumni-news: GDPR Art. 3, Art. 4(7), 4(8), 6(1), Art. 28(3) for MailFlow, and the state-law question, and the total became 19. **It raised no DPIA, HIPAA or PCI DSS question**, because the row has contact data only, no health or genetic data and no card entry. A rule set this simple can miss things, so counsel still reviews the map.
+3. The run printed `164.408(c)  end of 2027 ... 2028-02-29 Tue` and the note "499 individuals (under 500): log it, report within 60 days after the year ends". **HHS notice moves from "with the individual notices" to after the year ends.** The individual deadline, 2027-04-11, does not change.
+4. The run printed GDPR `2027-03-01 Mon 16:00 UTC`, HIPAA individuals, media and HHS `2027-04-27 Tue`, SEC `materiality determined 2027-02-25 New_York` and `2027-03-03 Wed`, and Arizona `2027-04-15 Thu` with no extra notices for 300 people. **Counting from the UTC date, February 26, would have given March 4, one day late.** Which time zone and filing cut-off apply is a question for counsel; the script only shows that the choice matters.
+5. A model note: "In TT-2027-03 the materiality determination is recorded at 03:00 UTC on February 26, 2027, which is late on February 25 in New York. Counting four business days from the New York date, clocks.py gives Wednesday, March 3; counting from the UTC date gives Thursday, March 4. The scenario lists no holidays, and none falls in that range. If Item 1.05 applies, which date, time zone and filing cut-off should we plan to?" **Each sentence is a fact from the files or a question; none decides coverage.**
+6. A model question: "HIPAA | 45 CFR 160.103: arctic-seq holds genetic sequences, participant codes and consent forms received from EU partner universities (FAKE) and hosted by the portal hosting provider (FAKE), and health information includes genetic information. For this data, is Northstar a covered entity, a business associate of a covered entity, or neither?" **It states facts and asks the role question; counsel answers it.**
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026 (Module 27 review; first checked November 7, 2026). The data map, tabletops, people and counts are made-up teaching data.
+Sources checked as of November 19, 2026 (Module 27 review; first checked November 7, 2026). The data map, incident, tabletops, people and counts are made-up teaching data.
 
 - U.S. Department of Health and Human Services, [HHS' Office for Civil Rights Settles HIPAA Investigation of Ambry Genetics Phishing Attack Affecting 225,000 Individuals](https://www.hhs.gov/press-room/hhs-office-civil-rights-settles-hipaa-investigation-ambry-genetics-phishing-attack-affecting-225000-individuals.html) (September 17, 2026): $700,000, the two-year corrective action plan, the settlement, the phishing attack, 225,370 people, and the potential Security Rule violations and corrective actions.
 - EUR-Lex, [Regulation (EU) 2016/679 (GDPR)](https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32016R0679): Recital 26 and Articles 3, 4(1), 4(7), 4(8), 4(12), 4(21), 6(1), 9, 28, 30, 32, 33, 34, 35 and 51.

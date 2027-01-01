@@ -15,7 +15,7 @@ Northstar's board audit committee (FAKE) has asked exactly that as part of its Q
 - Recall security controls and NIST SP 800-53 from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3), and CSF 2.0's six functions from [Preparing for incidents](../16_Incident_response/16-01_ir-preparation.md) (Lesson 16.1). This lesson uses CSF 2.0; it does not re-teach it.
 - Security baseline and CIS Benchmarks come from [Baselines, updates and server roles](../07_Windows/07-07_windows-baselines.md) (Lesson 7.7); Risk acceptance from [Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1).
 - From this module: risk owners in [Risk registers and treatment](27-01_risk-management.md) (Lesson 27.1), operating effectiveness and the evidence record in [Policies and controls](27-02_policies.md) (Lesson 27.2), and SOC 2 reports in [Vendors and contracts](27-03_vendor-risk.md) (Lesson 27.3).
-- Work in a Linux shell as an ordinary user, no root: Python 3, standard library only. Tested on Ubuntu 24.04.5 under WSL2 with Python 3.12.3 and no extra packages; every output below was confirmed there on November 13, 2026 (kernel 6.18.58.1-microsoft-standard-WSL2).
+- Work in a Linux shell as an ordinary user, no root: Python 3, standard library only. Tested on Ubuntu 24.04.5 under WSL2 with Python 3.12.3 and no extra packages; every output below was confirmed there on November 13, 2026 (kernel 6.18.58.1-microsoft-standard-WSL2), except the evidence record, which was run again on January 1, 2027 in a Linux container with the same Python version.
 
 Every Northstar control, mapping, vendor, certificate and report in this lesson is made up and labeled FAKE. The NIST text is real: it comes from NIST's own machine-readable catalog. CIS Controls and ISO/IEC 27001 items are cited by number only, because their text is licensed.
 
@@ -470,7 +470,7 @@ PR PR.DS: Data Security
   in no baseline: SI-2(7), SA-15(13)
 ```
 
-Filled in, AC-2(3) now says something testable: disable a qualifying account within 5 business days, and treat 45 days without use as inactive. The baseline check finds the gap that matters most after November: IA-2(2), multi-factor authentication for non-privileged accounts, has no Northstar control. The phished portal users were ordinary users, and NS-01 covers only admins. The CSF placement is Northstar's own judgment; NIST publishes official mappings between CSF 2.0 and SP 800-53 in its Cybersecurity and Privacy Reference Tool (CPRT), and a real program would check its placement against them.
+Filled in, AC-2(3) now says something testable: disable a qualifying account within 5 business days, and treat 45 days without use as inactive. The baseline check finds the gap that matters most after November: IA-2(2), multi-factor authentication for non-privileged accounts, has no Northstar control. The people phished in November were ordinary users, and NS-01 covers only admins. The portal's sign-in page has asked every user for a security key since it reopened on November 6 ([Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5)), but no written control says so, and email and VPN sign-ins don't ask for one yet. The CSF placement is Northstar's own judgment; NIST publishes official mappings between CSF 2.0 and SP 800-53 in its Cybersecurity and Privacy Reference Tool (CPRT), and a real program would check its placement against them.
 
 How `place.py` fills the blanks: it splits the `parameters` column on `|` into a list of values, counts the blanks in the control's statement, and prints a 'parameters needed, ... given' line instead if the two numbers differ. In the pattern, `[^\]]*` means any run of characters that are not a closing bracket, so one match is one whole blank. `re.sub` replaces each match with the result of a small function (`lambda m: ...` is a one-line function with no name), and `iter` and `next` hand out the values one at a time: the first value fills the first blank, the second fills the second, and so on. The order of values in the CSV therefore matters. The baseline check compares the exact text you pass, so `MODERATE` works and `moderate` lists nothing.
 
@@ -620,7 +620,7 @@ One item, several Northstar controls: none
 Mapping rows: 15, of which not equal: 15
 ```
 
-ISO reads 5 of 5 mapped, and none of the five is an equal match. CIS has none either. NS-03 backs up two systems, so it is a subset of 11.2 (automated backups of all in-scope assets, at least weekly), and it intersects with 11.4 (an isolated instance of recovery data): NS-03 is offline, but only for those two systems, and it adds its own daily, weekly and monthly schedule. NS-01 is a subset of CIS 6.5 because CIS asks for MFA on all administrative access and Northstar's control covers portal admins only. NS-02 touches two CIS Safeguards, and NS-04 two ISO controls: one control, several items, which is normal. The two CIS gaps are real work: 6.3 (MFA for externally exposed applications, and the portal is exposed) and 11.5 (test data recovery). The second one also shows in CSF: PR.DS-11 says backups are tested, and NS-03 never mentions a test.
+ISO reads 5 of 5 mapped, and none of the five is an equal match. CIS has none either. NS-03 backs up two systems, so it is a subset of 11.2 (automated backups of all in-scope assets, at least weekly), and it intersects with 11.4 (an isolated instance of recovery data): NS-03 is offline, but only for those two systems, and it adds its own daily, weekly and monthly schedule. NS-01 is a subset of CIS 6.5 because CIS asks for MFA on all administrative access and Northstar's control covers portal admins only. NS-02 touches two CIS Safeguards, and NS-04 two ISO controls: one control, several items, which is normal. The two CIS gaps are real work: 6.3 (MFA for externally exposed applications: the portal asks for a security key, but email is exposed too and doesn't yet) and 11.5 (test data recovery). The second one also shows in CSF: PR.DS-11 says backups are tested, and NS-03 never mentions a test.
 
 How `crosswalk.py` counts: `defaultdict(list)` is a dictionary that starts an empty list the first time it sees a key, so the script can group rows by Northstar control, or by framework item, without checking first. A required item counts as mapped if any row names it, whatever the relationship. It counts as fully covered only when a row says `equal`. That last rule is a shortcut. In IR 8477, concept A is a superset of B when it contains everything B does and more, so a Northstar control that is a superset of an item also covers all of it, and the script would wrongly count that row as not fully covered. No row here uses superset of, so these numbers are right; a real crosswalk counts both equal and superset of as full coverage of the item.
 
@@ -760,8 +760,8 @@ rec = {
  'command': 'python3 crosswalk.py && python3 assure.py',
  'outputs': [{'file': f, 'sha256': sha(f)} for f in ('crosswalk-report.txt', 'assurance-report.txt')],
  'result': {'required_items': len(req), 'mapped': len(mapped), 'mapped_equal': len(equal), 'gaps': gaps},
- 'exceptions': [{'id': 'EX-274-01', 'item': 'IA-2(2) and CIS 6.3: MFA for non-privileged portal users',
-                 'justification': 'rollout to all portal users scheduled for Q2 2027 (FAKE)',
+ 'exceptions': [{'id': 'EX-274-01', 'item': 'IA-2(2): MFA for non-privileged accounts, email and VPN; CIS 6.3: email',
+                 'justification': 'security keys for email and VPN sign-ins scheduled for Q2 2027; the portal asks for one already (FAKE)',
                  'compensating_control': 'lookalike-domain blocking and phishing report button (FAKE)',
                  'expires': '2027-05-31'}],
  'limits': ['Mappings and relationship types are Northstar judgments, not NIST, CIS or ISO mappings',
@@ -845,8 +845,8 @@ A-04 CIS Controls v8.1 IG1 self-assessment by jlee | Northstar (FAKE)
  "exceptions": [
   {
    "id": "EX-274-01",
-   "item": "IA-2(2) and CIS 6.3: MFA for non-privileged portal users",
-   "justification": "rollout to all portal users scheduled for Q2 2027 (FAKE)",
+   "item": "IA-2(2): MFA for non-privileged accounts, email and VPN; CIS 6.3: email",
+   "justification": "security keys for email and VPN sign-ins scheduled for Q2 2027; the portal asks for one already (FAKE)",
    "compensating_control": "lookalike-domain blocking and phishing report button (FAKE)",
    "expires": "2027-05-31"
   }
@@ -868,7 +868,7 @@ The hosting certificate is valid but covers data center operations at one site, 
 
 How `assure.py` decides: `dt.date.fromisoformat` turns a string such as `2026-09-30` into a date, and subtracting two dates gives a `timedelta`, whose `.days` is the number of days between them: from September 30, 2026 to February 15, 2027 is 31 + 30 + 31 + 31 + 15 = 138. A certificate counts as valid when its end date is on or after the as-of date, so one that ends on February 15, 2027 still reads valid that day and EXPIRED the next. Two rules are the script's own choices, not audit rules. It asks what changed only when a period ended more than 90 days before; a real reviewer asks about any gap between the end of the period and the day Northstar relies on the report, usually with a letter from the vendor's management covering that gap. And its 'proves' line for an attestation report assumes a Type 2: a Type 1 report covers the design of controls as of one date and gives no opinion on how they operated over a period, so check the type before you read that line.
 
-Look hard at the exception in the record, too. NIST defines a compensating control as one that gives equivalent or comparable protection. Lookalike-domain blocking and a report button make a phish less likely to work, but they do nothing once a portal password is stolen, so EX-274-01 rests on its short expiry, not on equal protection, and the committee should hear it that way.
+Look hard at the exception in the record, too. NIST defines a compensating control as one that gives equivalent or comparable protection. Lookalike-domain blocking and a report button make a phish less likely to work, but they do nothing once an email or VPN password is stolen, so EX-274-01 rests on its short expiry, not on equal protection, and the committee should hear it that way.
 
 ### Check your understanding
 
@@ -936,7 +936,7 @@ If it differs: `not in this extract` means the label was typed differently. Labe
 
 Purpose: see how adding one control changes coverage, and why mapped still is not covered.
 
-Do: Northstar adds NS-05, MFA for all portal users, mapped as a subset of IA-2(2), CIS 6.3 and ISO 8.5. The block appends three rows to `mappings-FAKE.csv` with `>>` and reruns the crosswalk; `sed -n '/^Coverage/,$p'` prints from the line that starts with `Coverage` to the end.
+Do: Northstar adds NS-05, MFA for all users on the portal and email, mapped as a subset of IA-2(2), CIS 6.3 and ISO 8.5. The block appends three rows to `mappings-FAKE.csv` with `>>` and reruns the crosswalk; `sed -n '/^Coverage/,$p'` prints from the line that starts with `Coverage` to the end.
 
 **Linux**
 
@@ -949,7 +949,7 @@ set -eu
 export LC_ALL=C TZ=UTC
 # Work in the frameworks lab folder ~/m27lab/frameworks
 cd ~/m27lab/frameworks
-# Append (>>) three mapping rows for NS-05, MFA for all portal users
+# Append (>>) three mapping rows for NS-05, MFA for all users on the portal and email
 cat >> mappings-FAKE.csv <<'EOF'
 NS-05,800-53,IA-2(2),subset of
 NS-05,CIS,6.3,subset of

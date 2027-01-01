@@ -126,11 +126,13 @@ Proposed corrections, from the course audit. Each waits for its own lesson edit.
 
 The names `update.northstar-cdn.example` and `login-northstar.example` pointed at 203.0.113.77 from November 1 and 2 (19.2); both are blocked. 14.1 sizes the proxy log for 180 days of searchable storage, which is a plan: on November 9 the proxy still keeps seven days (17.1).
 
+Sign-in with a security key (16.5, 16.6, 27.1, 27.4): the portal's sign-in page has asked every user for one since it reopened on November 6, 2026; people without a key wait for one. Email and VPN don't ask for a key yet; that is planned for the second quarter of 2027 (27.4). The admin accounts that log in to the server portal01 are a separate sign-in: a password and a code by SMS, from the IT VLAN only, as a dated exception (27.1).
+
 ## Open questions
 
 1. How did the intruder get in to write the web shell? 16.5 (Try it) names the upload feature as the likely way, with no record that shows it; 27.1 says the entry path is not established. Both agree. The step to administrator is open too.
 2. How did an account named `svc-backup2` survive in IAM, and was it used after November 3? 27.6 hands this to the incident lead. No lesson answers it.
-3. When does every portal user have phishing-resistant sign-in? 16.5 and 16.6 require it from the reopening on November 6, 2026, at first only for people with a security key; 27.1 plans it for all portal users by March 2027 and still lets administrators use a code by SMS until then. Module 27 should say how the two fit.
+3. What did counsel answer about the November exports, and who was notified? Pat takes the action to ask on November 4 (16.4), telling counsel and the datasets' owners is marked done, due November 10 (16.6), Jordan sends Rosa the candidate dates in February 2027 (27.5), and Dana's question of March 15, 2027 still waits (28.2). No lesson has the answer, and none may decide whether a law applies.
 4. How was the password of `bcole` taken? 16.3 resets the account and ends its sessions; 17.1 adds its mailbox to the scope, but no lesson has the result.
 5. Was `svc-report-old` disabled? 16.5 asks Joe to do it that day.
 6. The firewall block of 203.0.113.77 didn't cover the new server until Nov 9 (16.6). A request from it reached it on Nov 7, 08:15:03 (16.5). 19.2 uses that request as the address's last sighting; the sharing group's report last saw it on November 6.

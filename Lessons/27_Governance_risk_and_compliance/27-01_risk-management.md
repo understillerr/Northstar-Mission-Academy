@@ -19,7 +19,7 @@ Northstar's board audit committee (FAKE) has asked for a post-incident risk revi
 ## Before you start
 
 - Risk, Likelihood and Impact on 1-to-5 scales come from [What security protects](../01_Security_orientation/01-01_cia-and-risk.md) (Lesson 1.1); Inherent risk and Residual risk from [Designing controls that work](../12_Threats_attacks_and_threat_modeling/12-09_control-design.md) (Lesson 12.9); Risk acceptance and the Data owner from [Architecture from requirements](../13_Security_architecture_and_resilience/13-01_security-architecture.md) (Lesson 13.1); Vulnerability exception from [Exceptions, retesting and closure](../18_Vulnerability_management/18-05_remediation-closure.md) (Lesson 18.5). Compensating controls come from [Controls and how defenders think](../01_Security_orientation/01-03_security-controls.md) (Lesson 1.3), and the CSF 2.0 functions from [Preparing for incidents](../16_Incident_response/16-01_ir-preparation.md) (Lesson 16.1).
-- Work in WSL2 Ubuntu 24.04 (or the lab guest) as an ordinary user, no root, with Python 3 and openpyxl. The outputs below were confirmed on November 13, 2026 on Ubuntu 24.04.5 LTS under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and python3-openpyxl 3.1.2+dfsg-6 (openpyxl 3.1.2).
+- Work in WSL2 Ubuntu 24.04 (or the lab guest) as an ordinary user, no root, with Python 3 and openpyxl. The outputs below were confirmed on November 13, 2026 on Ubuntu 24.04.5 LTS under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3 and python3-openpyxl 3.1.2+dfsg-6 (openpyxl 3.1.2). The register's hashes and the evidence record were run again on January 1, 2027 in a Linux container with the same Python and openpyxl versions, after R-01's text changed.
 
 Install openpyxl if you don't have it. This command changes the system, needs internet and your sudo password, and is for WSL2 or the lab guest only; on the test system the package was already installed.
 
@@ -52,7 +52,7 @@ After the November 2026 portal incident, Northstar's risks are spread across an 
 
 A **risk register** is a maintained list of an organization's identified risks, one entry per risk, recording at least what the risk is, how it is rated, what is being done about it and who owns it. NIST IR 8286 Rev. 1 (December 2025) gives a notional cybersecurity risk register with these fields: an ID, priority, risk description, category, current likelihood, impact and exposure rating, the response type, its cost and description, the risk owner and the status. It says a real register may hold more or fewer fields. Northstar adds two columns that make the register checkable on any day: the last review date and the next one.
 
-Write each risk as a cause and a consequence someone could act on. "Phishing" is a topic. "Lookalike phishing captures portal user passwords" is a risk: it names what happens and where, and you can tell when a control has changed it. Each entry carries two ratings on the 1-to-5 scales: inherent (before controls) and residual (with the controls that operate today). The residual score drives priority.
+Write each risk as a cause and a consequence someone could act on. "Phishing" is a topic. "Lookalike phishing captures staff passwords" is a risk: it names what happens and where, and you can tell when a control has changed it. Each entry carries two ratings on the 1-to-5 scales: inherent (before controls) and residual (with the controls that operate today). The residual score drives priority.
 
 ### Owners
 
@@ -84,7 +84,7 @@ mkdir -p ~/m27lab/register && cd ~/m27lab/register
 # Write the FAKE risk register (one risk per row: owner, likelihood, impact, response, review dates) to register-FAKE.csv
 cat > register-FAKE.csv <<'EOF'
 id,description,category,owner,likelihood,impact,res_likelihood,res_impact,response,response_cost,response_description,status,last_review,next_review
-R-01,Lookalike phishing captures portal user passwords,identity,pwalsh,5,4,4,4,mitigate,22000,phishing-resistant MFA for all portal users,planned,2027-01-20,2027-03-31
+R-01,Lookalike phishing captures staff passwords,identity,pwalsh,5,4,4,4,mitigate,22000,security keys for email and VPN and portal01 admin accounts and portal users still waiting for one,planned,2027-01-20,2027-03-31
 R-02,Standing service account svc-backup1 can log on interactively,identity,jdoe,4,5,3,5,mitigate,3000,restrict logon and rotate password,in progress,2026-11-01,2027-02-01
 R-03,Scheduled tasks and services on portal01 are not monitored,detection,,4,4,4,4,,,,open,2026-11-10,2027-02-10
 R-04,Research data exported without approval,data,dana,4,5,4,3,mitigate,8000,approval step for bulk exports (target: likelihood 3),in progress,2027-01-15,2027-04-30
@@ -167,7 +167,7 @@ Six of nine risks are above tolerance. R-03, the unmonitored scheduled tasks and
 
 Residual means with the controls that run today, so ask of every drop which control produced it:
 
-- R-01: portal administrators sign in with a password plus an SMS code, and only from the IT VLAN. The phishing-resistant keys are still planned and count for nothing yet. The code protects administrators only, so the drop from 5 to 4 is small, and every other user is still exposed.
+- R-01: since the portal reopened on November 6, its sign-in page asks every user for a security key ([Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5)), so a password typed on a lookalike page no longer opens it. People without a key wait for one. Email and VPN don't ask for a key yet. The admin accounts that log in to the server portal01 itself, a separate sign-in, use a password plus an SMS code, and only from the IT VLAN. (This module calls them the portal admin accounts.) So a stolen password opens fewer doors than in November, but it still opens email and VPN. The keys for those are only planned and count for nothing yet, which is why the drop from 5 to 4 is small.
 - R-02: svc-backup1 may log on only on the server backup01. The password rotation is still to come.
 - R-05: the rebuilt portal no longer runs files from its upload folder, a condition for reopening in [Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5). Whether the intruder came in that way is not established, so the likelihood drops by one step only. The patch cadence and the file integrity monitoring are still in progress and count for nothing yet.
 - R-07 and R-08: the instrument PC sits on an isolated VLAN, and the laptops' disks are encrypted. Encryption doesn't stop anyone losing a laptop, so R-08 keeps its likelihood of 3 and only its impact drops.
@@ -231,8 +231,8 @@ sha256sum register-scored-FAKE.csv
 ```
 ```text
 sheet 'Register FAKE', range A1:S10, 9 risks, 6 highlighted
-cell-value sha256 39a52d75ce58ce41ed31ddded0f9e87b23edb130e60b2c8a293c2904b6699565
-07bb29d78f6dfe0cef615b053f7e90bd14e0db6bd65088a440fa67087adecc1d  register-scored-FAKE.csv
+cell-value sha256 d76399c1ceec69952960eb6e4cdf81f03672af8e93f1f3aac55af136e95a7a58
+737d90c3890e504609ba98cabd7a6b3bfbea08f461fc6b5916909f0d4b15ad39  register-scored-FAKE.csv
 ```
 
 The script prints a hash of the cell values rather than of the file, because openpyxl writes the save time into the file and the file hash changes on every save. The CSV is plain text, so its own sha256 is stable. That difference matters later, when the evidence record has to say which file it vouches for.
@@ -248,7 +248,7 @@ In the code, `Workbook()` starts an empty spreadsheet and `ws.append` adds one r
 
 ### The problem
 
-R-01, lookalike phishing of portal users, tops the register. Pat has four options and a board that will ask what each costs and what it buys.
+R-01, lookalike phishing for staff passwords, tops the register. Pat has four options and a board that will ask what each costs and what it buys.
 
 ### Four responses
 
@@ -269,7 +269,7 @@ You read that spread as percentiles, from [Baselines, anomalies and measurement]
 
 ### Worked example: four options for R-01
 
-Pat and Dana estimated R-01's frequency and loss per event under each option. Mitigation is R-01's planned response from the register, phishing-resistant MFA for every portal user. Transfer is a cyber insurance policy. In this FAKE model, 60 percent of each loss is insurable (the rest, such as delayed research, is not); the policy pays that insurable part minus a $50,000 deductible for each event, up to $1,000,000 a year. On a likely $150,000 event it pays $40,000 (60 percent is $90,000, minus $50,000) and Northstar keeps $110,000. Avoidance closes the portal to external partners.
+Pat and Dana estimated R-01's frequency and loss per event under each option. Mitigation is R-01's planned response from the register, security keys for email and VPN sign-ins, for portal01's admin accounts and for the portal users who still wait for one. Transfer is a cyber insurance policy. In this FAKE model, 60 percent of each loss is insurable (the rest, such as delayed research, is not); the policy pays that insurable part minus a $50,000 deductible for each event, up to $1,000,000 a year. On a likely $150,000 event it pays $40,000 (60 percent is $90,000, minus $50,000) and Northstar keeps $110,000. Avoidance ends every sign-in from outside Northstar's offices, so a password stolen by phishing can't be used from outside, and external partners lose the portal. Its $180,000 a year counts only the partners' lost work, not staff who can no longer work from outside, so the real price is higher.
 
 **Linux**
 
@@ -398,7 +398,7 @@ The picture sets the four options from the worked example side by side: what eac
 
 ### The problem
 
-Some rules cannot be met on time. A lab instrument PC cannot run MFA; hardware keys for portal admins have not arrived. People ask for exceptions, and over months the exception file turns into a second, unreviewed register.
+Some rules cannot be met on time. A lab instrument PC cannot run MFA; the hardware keys for portal01's admin accounts have not arrived. People ask for exceptions, and over months the exception file turns into a second, unreviewed register.
 
 ### Policy exceptions
 
@@ -492,7 +492,7 @@ PE-2027-01 R-01 portal01 admin account EXPIRING expires 2027-02-20 (in 5 days)
 VALID=1 EXPIRING=1 EXPIRED=1 INVALID=2
 ```
 
-One exception is clean: the instrument PC's isolation stands in for MFA until March 31. The password-rotation exception for `svc-backup1` expired 15 days ago and the account still runs, so it is now an unapproved deviation, a finding for Joe and Pat. PE-2026-11 was approved by the person who asked for it and names no compensating control. PE-2026-12 never expires and points at R-03, which has no owner. PE-2027-01, the SMS codes for portal admins, ends in 5 days: someone must renew it as a new decision or the keys must arrive.
+One exception is clean: the instrument PC's isolation stands in for MFA until March 31. The password-rotation exception for `svc-backup1` expired 15 days ago and the account still runs, so it is now an unapproved deviation, a finding for Joe and Pat. PE-2026-11 was approved by the person who asked for it and names no compensating control. PE-2026-12 never expires and points at R-03, which has no owner. PE-2027-01, the SMS codes for admin logins to the server portal01, ends in 5 days: someone must renew it as a new decision or the keys must arrive.
 
 In `exceptions.py`, subtracting one date from another gives a `timedelta`, and its `.days` is the whole number of days between them: March 31 minus February 15 is 44. A negative number of days left means the date has passed, and the script prints it as days ago. An exception with any problem is INVALID whatever its dates say, which is why PE-2026-11 shows INVALID with 13 days left.
 
@@ -755,7 +755,7 @@ python3 evidence.py
  "outputs": [
   {
    "file": "register-scored-FAKE.csv",
-   "sha256": "07bb29d78f6dfe0cef615b053f7e90bd14e0db6bd65088a440fa67087adecc1d"
+   "sha256": "737d90c3890e504609ba98cabd7a6b3bfbea08f461fc6b5916909f0d4b15ad39"
   },
   {
    "file": "register-FAKE.xlsx",
@@ -943,7 +943,7 @@ If it differs: the block rewrites the vendor file on every run (`cat >`, not `>>
 
 **Part 4: Renew or refuse the portal admin exception**
 
-Purpose: practice the approver's decision and write it down. PE-2027-01 (SMS codes for portal admins) ends on February 20, and the hardware keys have not arrived.
+Purpose: practice the approver's decision and write it down. PE-2027-01 (SMS codes for the admin accounts that log in to the server portal01) ends on February 20, and their hardware keys have not arrived. The portal's own sign-in page isn't part of this exception: it already asks everyone for a key.
 
 Do: as `pwalsh` on February 15, write three or four sentences that renew or refuse PE-2027-01. Say: approve or deny, and why; the compensating control, and whether it really covers the risk; the new expiry date (at most 180 days after the new approval) and what must happen by then; and the register entry it links to, with its owner. Then check a renewal against Northstar's rules. The block works in a `try-it` subfolder, so the worked example's files, including `exceptions-result.json`, stay as they are. It copies the exception file to a labeled copy, appends one renewal row (PE-2027-02: requested by Joe, approved by Pat on February 16, the same compensating control, expiring April 30, 2027) and checks the copy as of February 21, the day after the old exception ends.
 

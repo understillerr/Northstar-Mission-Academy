@@ -3,11 +3,11 @@
 library plus git; no network.
 make --seed N --out state writes a seeded FAKE project as a bare git repository (fixed identities and dates) with
 planted problems and decoys, plus rules.json, brief.txt, truth.json and a manifest of sha256 digests.
-check state submission grades submission/facts.json and submission/repo.bundle exactly, and re-runs reproduce.sh
-from the bundle's main branch in a fresh copy: CPU, memory, process and time limits, no core dump, its own
-process group, no network and no writes outside the copy (Landlock, plus a user and network namespace when the
-system allows one). These limits confine a checker; they are not a full sandbox, so run only code you wrote or
-read. Expected answers are never printed.
+check state submission grades submission/facts.json and submission/repo.bundle exactly, refuses a bundle that holds
+data of unknown origin, and re-runs reproduce.sh from the bundle's main branch in a fresh copy: CPU, memory, process
+and time limits, no core dump, its own process group, no network and no writes outside the copy (Landlock, plus a
+user and network namespace when the system allows one). These limits confine a checker; they are not a full sandbox,
+so run only code you wrote or read. Expected answers are never printed.
 """
 import argparse
 import csv
@@ -36,14 +36,32 @@ HEADINGS = {'HANDOFF.md': ('Status', 'Done', 'In progress and next', 'Watch for'
             'PORTFOLIO.md': ('Project', 'Claims', 'What it does not show', 'How to reproduce')}
 KEYS = ('project_id', 'secret_commit', 'missing_file', 'unlabeled_files', 'runbook_step', 'unsupported_claims',
         'overstated_claims', 'output_sha256')
-REQUIRED = ('README.md', 'HANDOFF.md', 'RUNBOOK.md', 'PORTFOLIO.md', 'reproduce.sh', 'evidence/INDEX-FAKE.csv')
+SOURCES = 'evidence/SOURCES-FAKE.csv'
+REQUIRED = ('README.md', 'HANDOFF.md', 'RUNBOOK.md', 'PORTFOLIO.md', 'reproduce.sh', 'evidence/INDEX-FAKE.csv', SOURCES)
 EVID = re.compile(r'\bEV-28-\d{2}\b')
 DATAPATH = re.compile(r'(?<![\w./-])(data/[\w./-]*\w)')
 LIMITS = {'cpu_seconds': 4, 'wall_seconds': 10, 'processes': 64, 'bundle_bytes': 5000000}
 RULES = {
     'project': 'FAKE teaching project for Northstar (FAKE), March 2027. Every person, system, data row and '
-               'credential in it is made up. As-of date 2027-03-15 (UTC).',
-    'FAKE-label rule': 'Every file under data/ must have FAKE (upper case) in its file name or in its first line.',
+               'credential in this exercise is made up. That is true of the exercise, not inside the story: there '
+               'a data file counts as real until its source note shows that somebody made it up. As-of date '
+               '2027-03-15 (UTC).',
+    'FAKE-label rule': 'Every file under data/ must have FAKE (upper case) in its file name, or a first line '
+                       'that starts with # and contains FAKE (a label line). '
+                       'The label follows the proof: it is allowed only on a file that meets the source rule.',
+    'source rule': 'A source note is a row in evidence/SOURCES-FAKE.csv (path, made_by, origin) that says who made '
+                   'the file and how. On main of repo.bundle every file under data/ has one row with its current '
+                   'path, and its content is that of a data file that has a source note in project.git; only a '
+                   'label line may be added. made_by and origin stay as they are in project.git: a rename changes '
+                   'the path and nothing else. No row names a path that is not on main. If project.git has no '
+                   'source note for a file, its origin is unknown and no object in the bundle, on any branch or '
+                   'tag, may hold its data, whatever the file is called. In UTF-8 or UTF-16 text the checker finds '
+                   'every whole row of it, and a copy in which two or more lines each hold at least two cells of '
+                   'one row, one of them a phone number, an IP address, a date or a time. Names, email addresses '
+                   'and teams alone do not count. It misses columns without such a cell, one cell per line, a '
+                   'single column, and a compressed or encoded copy; the rule covers them all the same. A file with '
+                   'a source note may be left out too.',
+    'data/': 'Data files belong under data/. The checker looks for labels and source notes there and nowhere else.',
     'facts.json': 'One JSON object with exactly the keys ' + ', '.join(KEYS) + '. Strings, except runbook_step '
                   '(a whole number) and unlabeled_files, unsupported_claims and overstated_claims (lists of '
                   'strings without duplicates; order does not matter).',
@@ -59,7 +77,10 @@ RULES = {
     'unsupported_claims, overstated_claims': 'Claim IDs (C1, C2, ...) from docs/portfolio-draft.md on main. '
                                              'Unsupported: the claim cites no evidence ID, or none of the IDs it '
                                              'cites has a row in evidence/INDEX-FAKE.csv whose path exists on '
-                                             'main. Overstated: the claim uses a word from overclaim_words.',
+                                             'main, or the cited file does not show what the claim says. Who '
+                                             'wrote a file is shown by the commit that added it. Overstated: '
+                                             'the claim uses a word from overclaim_words; list such a claim '
+                                             'there only.',
     'output_sha256': 'The sha256 (64 lower-case hex digits) of the standard output of reproduce.sh, for example '
                      'bash reproduce.sh | sha256sum.',
     'reproduce.sh': 'At the root of main. It runs the tool on its input, the file the tool reads when it gets no '
@@ -69,14 +90,18 @@ RULES = {
                     '%(processes)d processes, no network, no writes outside the copy. It must exit 0.' % LIMITS,
     'repo.bundle': 'Your cleaned repository: git bundle create repo.bundle --all, at most %(bundle_bytes)d bytes. '
                    'Its main branch holds README.md, HANDOFF.md, RUNBOOK.md, PORTFOLIO.md, reproduce.sh, '
-                   'evidence/INDEX-FAKE.csv, the tool and its input. No object in the bundle, on any branch or '
-                   'tag, may contain the FAKE credentials.' % LIMITS,
+                   'evidence/INDEX-FAKE.csv, evidence/SOURCES-FAKE.csv, the tool and its input. No object in the '
+                   'bundle, on any branch or tag, may contain the FAKE credentials or data of unknown origin '
+                   '(source rule).' % LIMITS,
+    'HANDOFF.md': 'Names every file from unlabeled_files by its path in project.git and says whether it was kept or '
+                  'left out, and why. The checker looks for the path only. Your decision, its reason and the steps '
+                  'for the leaked key are for a person to read.',
     'README.md': 'Names no file under data/ that does not exist on main.',
     'headings': 'Each document has exactly these level-2 headings (lines starting "## "), in this order, once '
                 'each, and each section has at least 5 words. In HANDOFF.md and PORTFOLIO.md the How to '
                 'reproduce section names reproduce.sh.',
     'PORTFOLIO.md': 'At least 3 claims, written as bullet lines ("- ") under ## Claims. Every claim cites at least '
-                    'one evidence ID (EV-28-NN). Every evidence ID in PORTFOLIO.md has a row in '
+                    'one evidence ID (EV-28-NN) on the same line. Every evidence ID in PORTFOLIO.md has a row in '
                     'evidence/INDEX-FAKE.csv on main whose path exists on main. No word from overclaim_words '
                     'appears outside ## What it does not show.',
     'overclaim_words': list(OVERCLAIM),
@@ -171,7 +196,7 @@ def data_baseline(rng, new):
 
 
 def extra_people(rng):
-    rows = ['%s,%s@lab.test,%s,555-01%02d' % (u, u, rng.choice(('security', 'research', 'it', 'legal')),
+    rows = ['%s,%s@lab.test,%s,555-01%02d' % (u, u, rng.choice(('security', 'research', 'it-ops', 'legal')),
                                               rng.randint(0, 99)) for u in sorted(rng.sample(USERS, 6))]
     return 'user,email,team,phone\n' + '\n'.join(rows) + '\n'
 
@@ -204,7 +229,41 @@ def extra_register(rng):
 
 
 def extra_log(rng):
-    return '\n'.join(auth_lines(rng, rng.randint(8, 14))) + '\n'
+    return '\n'.join(auth_lines(rng, rng.randint(8, 14))).replace('2027-03-', '2027-02-') + '\n'
+
+
+def body_lines(text):
+    """The rows of a data file: no FAKE label lines, no blank lines, no line-ending differences."""
+    return [ln.rstrip() for ln in text.splitlines() if ln.strip() and not (ln.startswith('#') and 'FAKE' in ln)]
+
+
+# phone number, address, date or time
+STRONG = re.compile(r'555-01\d\d|\d+\.\d+\.\d+\.\d+|\d{4}-\d\d-\d\d(t[\d:]+z)?')
+COMMON = {'accepted', 'failed', 'for', 'from', 'password', 'port', 'ssh2', 'backup01', 'build01', 'portal01'}
+
+
+def row_cells(row):
+    """The distinct cells of a row in lower case; very short ones say nothing."""
+    log = ' sshd[' in row
+    return sorted({c for c in re.split(r'\s+' if log else ',', row.lower()) if len(c) > 2} - (COMMON if log else set()))
+
+
+def rows_held(text, rows):
+    """Count the rows with two or more cells on one line of text, one of them a STRONG cell."""
+    text, held = text.lower(), 0
+    for cells in rows:
+        cells = [c for c in cells if c in text]
+        found = [[c for c in cells if c in ln and re.search(r'(?<![\w@])%s(?![\w@])' % re.escape(c), ln)]
+                 for ln in (text.splitlines() if len(cells) > 1 else ())]
+        held += any(len(f) > 1 and any(STRONG.fullmatch(c) for c in f) for f in found)
+    return held
+
+
+def as_text(body):
+    """Decode UTF-8 or, if there are zero bytes, UTF-16."""
+    if b'\0' not in body:
+        return body.decode('utf-8', 'replace')
+    return body.decode('utf-16-be' if body[:1] == b'\0' or body[:2] == b'\xfe\xff' else 'utf-16-le', 'replace')
 
 
 TOOLS = {
@@ -360,30 +419,37 @@ PROJECTS = {
         old='data/register-2026q4-FAKE.csv', data=data_register, items='FAKE register rows',
         desc='ranks register rows by likelihood times impact and counts them per band',
         task='quarterly register re-score', thing='risk scorer', skill='risk scoring', extra=None,
-        extras=(('data/owners', '.csv', extra_people), ('data/register-export-2027-03-10', '.csv', extra_register),
+        extras=(('data/owners', '.csv', extra_people), ('data/register-export-2027-02-26', '.csv', extra_register),
                 ('data/review-calendar', '.csv', extra_calendar)),
-        steps=(('Export the register', True, 'Export the current register to data/ as a CSV file (FAKE).',
+        steps=(('Export the register', True, 'Run mkdir -p ~/ns-work, then export the current register to '
+                '~/ns-work/register-DATE.csv (DATE is today, such as 2027-04-01), outside this repository. Never '
+                'commit it.',
                 'The row count matches the register screen.', None),
-               ('Score the rows', True, 'Run reproduce.sh and save its output in the ticket.',
-                'The last line is a rows= line whose count matches step 1.', None),
+               ('Score the rows', True, 'Run python3 score.py ~/ns-work/register-DATE.csv and save its '
+                'output in the ticket.',
+                'The last line is a rows= line whose count matches the export.', None),
                ('Update bands in the register', False, 'Copy the new band of each changed row into the register.',
-                'Export again and compare every band with the scorer output.', 'Re-import the export from step 1.'),
+                'Export again, to ~/ns-work/register-DATE-after.csv, and compare every band with the scorer output.',
+                'Re-import ~/ns-work/register-DATE.csv.'),
                ('Notify owners', False, 'Send each owner the rows whose band changed.',
                 'Every owner acknowledged in the ticket.', 'Send a correction to the same owners.'),
                ('Close the ticket', True, 'Attach the output and the comparison to the ticket.',
                 'The ticket links the evidence IDs.', None)),
-        extra_step=('Archive the previous export', False, "Move last quarter's export to the archive folder.",
+        extra_step=('Archive the previous export', False, "Move last quarter's export from ~/ns-work to the archive "
+                    'folder. Leave register-DATE.csv where it is.',
                     'The archive lists the file with its sha256.', 'Move the file back from the archive.')),
     'AUTHLOG': dict(
         title='Auth log failure counter', tool='parse_auth.py', input='data/auth-2027-03-FAKE.log',
         old='data/auth-2027-02-FAKE.log', data=data_authlog, items='FAKE auth log lines',
         desc='counts failed SSH logins per user and source address and marks repeat offenders for review',
         task='weekly failed-login review', thing='log parser', skill='log analysis', extra=None,
-        extras=(('data/users', '.csv', extra_people), ('data/auth-portal01-2027-03-09', '.log', extra_log),
+        extras=(('data/users', '.csv', extra_people), ('data/auth-portal01-2027-02-12', '.log', extra_log),
                 ('data/ip-allowlist', '.csv', extra_ips)),
-        steps=(('Collect the auth logs', True, 'Copy the week of auth logs for portal01, backup01 and build01 to '
-                'data/ (FAKE).', 'The line count matches the source.', None),
-               ('Count failures', True, 'Run reproduce.sh.',
+        steps=(('Collect the auth logs', True, 'Run mkdir -p ~/ns-work, then copy the week of auth logs for '
+                'portal01, backup01 and build01 into ~/ns-work/auth-DATE.log (DATE is today, such as 2027-03-22), '
+                'outside this repository. Never commit it.',
+                'The line count matches the source.', None),
+               ('Count failures', True, 'Run python3 parse_auth.py ~/ns-work/auth-DATE.log.',
                 'The failed= total matches the number of Failed password lines.', None),
                ('Lock flagged accounts', False, 'Lock each account marked review, after its owner confirms.',
                 'The account shows as locked in the directory export.', 'Unlock the account and record why.'),
@@ -402,7 +468,7 @@ PROJECTS = {
         extra=('rules/failed-login-burst.json', json.dumps(
             {'id': 'NS-DET-07', 'name': 'Failed login burst from one address (FAKE)', 'event': 'Failed password',
              'threshold': 4, 'window_minutes': 10}, indent=1, sort_keys=True) + '\n', 'rule definition'),
-        extras=(('data/analysts', '.csv', extra_people), ('data/incident-sample-2027-03-07', '.log', extra_log),
+        extras=(('data/analysts', '.csv', extra_people), ('data/incident-sample-2027-02-12', '.log', extra_log),
                 ('data/suppressions', '.csv', extra_ips)),
         steps=(('Read the rule', True, 'Review rules/failed-login-burst.json and the change request.',
                 'The rule ID matches the ticket.', None),
@@ -410,8 +476,8 @@ PROJECTS = {
                 'Each planted burst raises one alert and nothing else does.', None),
                ('Deploy the rule', False, 'Copy the rule to the SIEM rule folder (FAKE) and reload.',
                 'The SIEM lists the rule with the new version.', 'Restore the previous rule file and reload.'),
-               ('Tune the threshold', False, 'Change the threshold only if step 2 showed false alerts.',
-                'Run step 2 again with the new threshold.', 'Put back the old threshold.'),
+               ('Tune the threshold', False, 'Change the threshold only if the test logs raised false alerts.',
+                'Run the test logs again with the new threshold.', 'Put back the old threshold.'),
                ('Record the result', True, 'Write the result in the ticket.', 'The ticket links the output.', None)),
         extra_step=('Enable paging for the rule', False, 'Route alerts from NS-DET-07 to the on-call pager.',
                     'A test alert reaches the on-call phone.', 'Route the rule back to the queue only.')),
@@ -423,23 +489,26 @@ PROJECTS = {
         extra=('baseline.json', json.dumps({'auto_updates': 'on', 'log_retention_days': 90,
                                             'password_min_length': 14, 'ssh_root_login': 'no'},
                                            indent=1, sort_keys=True) + '\n', 'baseline'),
-        extras=(('data/host-owners', '.csv', extra_people), ('data/inventory-2027-03-08', '.csv', extra_hosts),
+        extras=(('data/host-owners', '.csv', extra_people), ('data/inventory-2027-02-25', '.csv', extra_hosts),
                 ('data/exceptions', '.csv', extra_ips)),
-        steps=(('Export host settings', True, 'Export the settings of every host to data/ (FAKE).',
+        steps=(('Export host settings', True, 'Run mkdir -p ~/ns-work, then export the settings of every host to '
+                '~/ns-work/configs-DATE.ini (DATE is today, such as 2027-04-01), outside this repository. Never '
+                'commit it.',
                 'The host count matches the inventory.', None),
-               ('Check against the baseline', True, 'Run reproduce.sh.',
+               ('Check against the baseline', True, 'Run python3 baseline.py ~/ns-work/configs-DATE.ini.',
                 'One line per host plus a summary line.', None),
                ('Fix failing settings', False, 'Change each failing setting through change control.',
-                'Export again and run step 2 for that host.', 'Re-apply the previous setting from step 1.'),
+                'Export again, to ~/ns-work/configs-DATE-after.ini, and check that file: the setting is no longer '
+                'listed.', 'Re-apply the previous setting from ~/ns-work/configs-DATE.ini.'),
                ('Approve exceptions', False, 'Record an exception for a setting that cannot change this month.',
                 'The exception has an owner and an expiry date.', 'Withdraw the exception.'),
                ('Report', True, 'Post the summary in the ticket.', 'The ticket links the output.', None)),
         extra_step=('Raise the baseline', False, 'Raise log_retention_days in baseline.json if pwalsh approves.',
-                    'Run step 2 and compare the summary with the last run.', 'Restore the previous baseline.json '
-                    'from git.')),
+                    'Check the export against the baseline again and compare the summary with the last run.',
+                    'Restore the previous baseline.json from git.')),
 }
 T_TOOL = 'Wrote {tool} in Python 3 with the standard library only; it {desc}.'
-T_INPUT = 'Ran it on {n} {items} and recorded the command that reproduces the output.'
+T_INPUT = 'Comes with {n} {items} as sample input.'
 T_README = 'Documented how to run it in the README.'
 T_EXTRA = 'Kept the {extra_desc} in its own file so it can be reviewed on its own.'
 T_ALL = 'Checked the output by hand against all {n} {items}.'
@@ -455,7 +524,7 @@ def overclaim_words(text):
 
 
 def fake_ok(name, first_line):
-    return 'FAKE' in name or 'FAKE' in first_line
+    return 'FAKE' in name or first_line.startswith('#') and 'FAKE' in first_line
 
 
 def build(rng, seed):
@@ -472,12 +541,18 @@ def build(rng, seed):
     modes = ['none'] * rng.choice((1, 1, 2))
     modes += [rng.choice(('first', 'name')) for _ in range(3 - len(modes))]
     rng.shuffle(modes)
-    extras = []
+    extras, late = [], []
     for (base, ext, make_content), mode in zip(p['extras'], modes):
         body = make_content(rng)
         if mode == 'first':
             body = '# FAKE teaching data: %s\n' % base.split('/')[1] + body
-        extras.append((base + ('-FAKE' if mode == 'name' else '') + ext, body, rng.random() < 0.5))
+        extras.append((base + ('-FAKE' if mode == 'name' else '') + ext, body, mode))
+        late.append(rng.random() < 0.5)
+    # one unlabeled file is of unknown origin: it came from the shared drive and has no source note
+    bare = [i for i, e in enumerate(extras) if e[2] == 'none']
+    unknown = next((i for i in bare if late[i]), bare[0])
+    exported, unsourced = extras[unknown][:2]
+    extras = [(name, body, i == unknown) for i, (name, body, _) in enumerate(extras)]
     # portfolio draft
     fill = dict(tool=p['tool'], desc=p['desc'], n=n_items, items=p['items'], task=p['task'], thing=p['thing'],
                 skill=p['skill'], extra_desc=p['extra'][2] if p['extra'] else '')
@@ -496,7 +571,7 @@ def build(rng, seed):
         if bool(overclaim_words(text)) != (kind == 'over'):
             return None
         lines.append('- C%d: %s Evidence: %s' % (i, text, ', '.join(ids) or 'none'))
-        if kind in ('none', 'stale'):
+        if kind in ('none', 'stale', 'all'):  # 'all': the input shows its rows, not that anybody checked them
             unsupported.append('C%d' % i)
         if kind == 'over':
             overstated.append('C%d' % i)
@@ -538,6 +613,13 @@ def build(rng, seed):
             rows.append((ev['extra'], p['extra'][0], p['extra'][2]))
         return ('# FAKE teaching data: evidence index for %s\nevidence_id,path,what\n' % pid +
                 ''.join('%s,%s,%s\n' % r for r in sorted(rows)))
+
+    def sources():
+        how = {p['old']: 'script with invented values; nothing copied from a system',
+               p['input']: 'script with invented values; nothing copied from a system'}
+        rows = ['%s,jlee,%s\n' % (n, how.get(n, 'typed by hand as sample rows; nothing copied from a system'))
+                for n in sorted(tree) if n.startswith('data/')]
+        return '# FAKE teaching data: where the files under data/ come from\npath,made_by,origin\n' + ''.join(rows)
     tree[p['tool']] = TOOLS[key].replace('@INPUT@', p['old'])
     tree[p['old']] = old_input
     tree['README.md'] = readme
@@ -546,6 +628,7 @@ def build(rng, seed):
     for name, body, later in extras:
         if not later:
             tree[name] = body
+    tree[SOURCES] = sources()
     commit('jlee', 'Add %s with FAKE sample input' % p['tool'])
 
     def c2():
@@ -562,6 +645,7 @@ def build(rng, seed):
         del tree[p['old']]
         tree[p['input']] = new_input
         tree[p['tool']] = TOOLS[key].replace('@INPUT@', p['input'])
+        tree[SOURCES] = sources()
         if 'evidence/INDEX-FAKE.csv' in tree:
             tree['evidence/INDEX-FAKE.csv'] = index()
         commit('jlee', 'Switch to the March input')
@@ -571,11 +655,9 @@ def build(rng, seed):
         commit('jlee', 'Add runbook draft')
 
     def c6():
-        for name, body, later in extras:
-            if later:
-                tree[name] = body
+        tree[exported] = unsourced
         del tree['evidence/demo-notes-FAKE.txt']
-        commit('jlee', 'Add exports from the shared drive for testing; remove old demo notes')
+        commit('jdoe', 'Add exports from the shared drive for testing; remove old demo notes')
 
     def c7():
         del tree['config/upload.ini']
@@ -609,6 +691,17 @@ def build(rng, seed):
     final = commits[-1]['tree']
     data = sorted(n for n in final if n.startswith('data/'))
     unlabeled = [n for n in data if not fake_ok(n.split('/')[-1], final[n].split('\n', 1)[0])]
+    # the source note of every original data file, by its content; and the unknown rows that no other file resembles
+    sourced, other = {}, set()
+    for c in commits:
+        notes = {r[0]: r[1:] for r in csv.reader(c['tree'][SOURCES].splitlines()) if len(r) == 3}
+        for name, text in c['tree'].items():
+            if name != exported:
+                other.add(text)
+            if name in notes:
+                sourced[digest('\n'.join(body_lines(text)).encode())] = notes[name]
+    cells = [x for x in map(row_cells, body_lines(unsourced)[exported.endswith('.csv'):])
+             if not any(rows_held(text, [x]) for text in other)]
     valid = {ev[k] for k in ('tool', 'input', 'readme', 'extra') if k != 'extra' or p['extra']}
     truth = {'project_id': pid, 'project': key, 'secret': list(secret), 'secret_index': s, 'removal_index': r,
              'variant': variant, 'missing_file': p['old'], 'unlabeled_files': unlabeled,
@@ -616,6 +709,8 @@ def build(rng, seed):
              'runbook_missing': missing, 'read_only_steps': [i for i, x in enumerate(steps, 1) if x[1]],
              'steps': len(steps), 'unsupported_claims': unsupported, 'overstated_claims': overstated,
              'claims': ['C%d' % i for i in range(1, len(claims) + 1)], 'valid_evidence': sorted(valid),
+             'unsourced_file': exported, 'unsourced_rows': body_lines(unsourced)[exported.endswith('.csv'):],
+             'sourced': sourced, 'unsourced_cells': cells,
              'stale_evidence': [ev['demo']], 'tool': p['tool'], 'input': p['input'], 'main_files': sorted(final),
              'items': n_items}
     return commits, refs, truth
@@ -733,16 +828,18 @@ def make(seed, out):
     cfg = out / 'project.git' / 'config'
     cfg.write_text('[core]\n\trepositoryformatversion = 0\n\tfilemode = true\n\tbare = true\n')
     (out / 'brief.txt').write_text('\n'.join((
-        'FAKE TEACHING PROJECT %s. All people, systems, data and credentials in it are made up.' % truth['project_id'],
+        'FAKE TEACHING PROJECT %s. All people, systems, data and credentials in this exercise are made up.'
+        % truth['project_id'],
+        'Inside the story that does not count as proof: there, a data file without a source note may be real.',
         'Project ID: %s' % truth['project_id'],
         'Northstar (FAKE), March 2027. As-of date: %s (UTC).' % AS_OF,
         '',
         'jlee built "%s" in the course labs and used it at Northstar. jlee starts on-call on' % PROJECTS[truth[
             'project']]['title'],
         'March 16, 2027, so pwalsh asked jlee to hand the project to avega, who joined on March 1. jlee also wants',
-        'it in a portfolio. pwalsh agreed on three conditions: only FAKE data, labeled as FAKE; no credentials',
-        'anywhere in the history that leaves Northstar; every portfolio claim backed by evidence someone else',
-        'can open. You play jlee.',
+        'it in a portfolio. pwalsh agreed on three conditions: only data that is known to be made up, labeled as',
+        'FAKE; no credentials anywhere in the history that is handed over; every portfolio claim backed by',
+        'evidence someone else can open. You play jlee.',
         '',
         'Repository: project.git (git clone state/project.git work). Rules: rules.json.', '')), encoding='utf-8')
     dump_json(out / 'rules.json', RULES)
@@ -821,13 +918,13 @@ def grade_facts(facts, truth):
         if step in truth['read_only_steps']:
             raise ValueError('runbook_step is a read-only step: it needs a Verify line only')
         raise ValueError('runbook_step is wrong')
-    for k, other in (('unsupported_claims', 'evidence exists on main'),
-                     ('overstated_claims', 'no word from overclaim_words')):
+    for k, other in (('unsupported_claims', 'whose cited file is on main and shows it, or that is overstated'),
+                     ('overstated_claims', 'with no word from overclaim_words')):
         got, want = same_set(facts[k], k), set(truth[k])
         if got - set(truth['claims']):
             raise ValueError('%s lists a claim ID that is not in docs/portfolio-draft.md' % k)
         if got - want:
-            raise ValueError('%s lists a claim with %s' % (k, other))
+            raise ValueError('%s lists a claim %s' % (k, other))
         if want - got:
             raise ValueError('%s misses %d claim(s)' % (k, len(want - got)))
     out = facts['output_sha256']
@@ -839,8 +936,9 @@ def grade_facts(facts, truth):
         raise ValueError("output_sha256 is not the sha256 of the tool's output on its input")
 
 
-def inspect_bundle(bundle, scratch, secrets):
-    """Clone every ref of the bundle, scan every object in it for the credentials, return (mirror, refs, objects)."""
+def inspect_bundle(bundle, scratch, secrets, unsourced, cells):
+    """Clone every ref of the bundle, scan every object in it for the credentials and for rows of the file of unknown
+    origin, return (mirror, refs, objects)."""
     if bundle.is_symlink() or not bundle.is_file():
         raise ValueError('missing repo.bundle (a regular file, not a link)')
     if bundle.stat().st_size > LIMITS['bundle_bytes']:
@@ -858,15 +956,18 @@ def inspect_bundle(bundle, scratch, secrets):
     if 'refs/heads/main' not in refs:
         raise ValueError('repo.bundle has no main branch')
     raw = git(['cat-file', '--batch-all-objects', '--batch'], mirror, env, limit=200000000)
-    bad, objects, pos = set(), 0, 0
+    bad, exported, objects, pos = set(), set(), 0, 0
     while pos < len(raw):
         end = raw.index(b'\n', pos)
         oid, _, size = raw[pos:end].decode().split()
         body = raw[end + 1:end + 1 + int(size)]
         pos = end + 2 + int(size)
         objects += 1
-        if any(s.encode() in body for s in secrets):
+        text = as_text(body)
+        if any(s.encode() in body or s in text for s in secrets):
             bad.add(oid)
+        if rows_held(text, cells) > 1 or any(row in text for row in unsourced):
+            exported.add(oid)
     if bad:
         def reach(ref):
             listed = git(['rev-list', '--objects', ref], mirror, env).decode().splitlines()
@@ -874,6 +975,11 @@ def inspect_bundle(bundle, scratch, secrets):
         holding = [r for r in refs if bad & reach(r)]
         raise ValueError('the FAKE credentials are still in repo.bundle (%d object(s); refs: %s)'
                          % (len(bad), ', '.join(holding) or 'none'))
+    if exported:
+        listed = [x.split(' ', 1) for x in git(['rev-list', '--objects', '--all'], mirror, env).decode().splitlines()]
+        names = sorted({x[1] for x in listed if x[0] in exported and len(x) == 2})
+        raise ValueError('repo.bundle holds data of unknown origin (%s): a new name, a FAKE label or a note of your '
+                         'own is no proof that it is made up. Leave it out' % (names[0] if names else 'no file name'))
     return mirror, refs, objects
 
 
@@ -898,7 +1004,7 @@ def sections(text):
     return out
 
 
-def check_documents(copy):
+def check_documents(copy, truth):
     docs = {name: read_text(copy / name, 100000, name + ' on main') for name in REQUIRED}
     for name, heads in sorted(HEADINGS.items()):
         found = [ln[3:].strip() for ln in docs[name].splitlines() if ln.startswith('## ')]
@@ -916,14 +1022,42 @@ def check_documents(copy):
     for path in DATAPATH.findall(docs['README.md']):
         if not (copy / path).exists():
             raise ValueError('README.md names %s, which does not exist on main' % path)
+    notes = {}
+    for row in csv.reader(ln for ln in docs[SOURCES].splitlines() if ln.strip() and not ln.startswith('#')):
+        row = [x.strip() for x in row]
+        if row == ['path', 'made_by', 'origin']:
+            continue
+        if len(row) != 3 or row[0] in notes:
+            raise ValueError('%s needs one row per file: path,made_by,origin' % SOURCES)
+        if not re.fullmatch(r'data/[^/].*', row[0]) or not (copy / row[0]).is_file():
+            raise ValueError('%s has a row for %s, which is not a data file on main' % (SOURCES, row[0]))
+        notes[row[0]] = row[1:]
     data_files = 0
     for p in sorted((copy / 'data').rglob('*')) if (copy / 'data').is_dir() else []:
         if p.is_symlink() or p.is_file():
             rel = p.relative_to(copy).as_posix()
             first = p.read_bytes()[:2000].split(b'\n', 1)[0].decode('utf-8', 'replace') if p.is_file() else ''
             if p.is_symlink() or not fake_ok(p.name, first):
-                raise ValueError('data file %s breaks the FAKE-label rule' % rel)
+                raise ValueError('data file %s breaks the FAKE-label rule: FAKE in its name, or a first line that '
+                                 'starts with # and contains FAKE' % rel)
+            if rel not in notes:
+                raise ValueError('data file %s has no row in %s on main' % (rel, SOURCES))
+            rows = '\n'.join(body_lines(p.read_bytes().decode('utf-8', 'replace')))
+            note = truth['sourced'].get(digest(rows.encode()))
+            if not note:
+                raise ValueError('data file %s does not hold the rows of a file that has a source note in project.git'
+                                 % rel)
+            if notes[rel] != note:
+                raise ValueError('the source note of %s is not the one in project.git: only the path may change' % rel)
             data_files += 1
+    for name in (truth['tool'], truth['input']):
+        if not (copy / name).is_file():
+            raise ValueError('main does not hold the tool and its input: %s is missing' % name)
+    if Path(truth['input']).name not in docs['reproduce.sh']:
+        raise ValueError("reproduce.sh does not name the tool's input")
+    for name in truth['unlabeled_files']:
+        if name not in docs['HANDOFF.md']:
+            raise ValueError('HANDOFF.md does not name %s: say whether it was kept or left out, and why' % name)
     index = {}
     for row in csv.reader(ln for ln in docs['evidence/INDEX-FAKE.csv'].splitlines() if not ln.startswith('#')):
         if len(row) >= 2 and EVID.fullmatch(row[0].strip()):
@@ -1063,10 +1197,11 @@ def check(state, submission):
         # Native /tmp keeps the copy off slow or shared mounts.
         with tempfile.TemporaryDirectory(prefix='northstar-mission28-', dir='/tmp') as scratch:
             scratch = Path(scratch)
-            mirror, refs, objects = inspect_bundle(submission / 'repo.bundle', scratch, truth['secret'])
+            mirror, refs, objects = inspect_bundle(submission / 'repo.bundle', scratch, truth['secret'],
+                                                   truth['unsourced_rows'], truth['unsourced_cells'])
             copy = scratch / 'copy'
             extract_main(mirror, copy, scratch)
-            claims, data_files = check_documents(copy)
+            claims, data_files = check_documents(copy, truth)
             output = run_learner(copy)
         if digest(output) != facts['output_sha256']:
             raise ValueError('reproduce.sh output in a fresh copy of main does not match output_sha256')
@@ -1074,10 +1209,12 @@ def check(state, submission):
             raise ValueError('state changed during check')
         print('PASS: project_id and 7 facts exact; FAKE credentials absent from all %d objects on %d ref%s of '
               'repo.bundle; 3 documents with headings in order; %d claims cite evidence on main, no overclaim word; '
-              '%d data files meet the FAKE-label rule; reproduce.sh re-run in a fresh copy of main matches '
-              'output_sha256' % (objects, len(refs), '' if len(refs) == 1 else 's', claims, data_files))
-        print('Manual review: tone and honesty of PORTFOLIO.md and HANDOFF.md, and whether RUNBOOK.md lets avega '
-              'do the work, with the rubric in Mission 28')
+              'no rows of the file of unknown origin found in plain text; %d data file%s with label and unchanged '
+              'source note; reproduce.sh re-run in a fresh copy of main matches output_sha256'
+              % (objects, len(refs), '' if len(refs) == 1 else 's', claims, data_files, '' if data_files == 1 else 's'))
+        print('Manual review: tone and honesty of PORTFOLIO.md and HANDOFF.md, the reasons for the files kept and left '
+              'out, the steps for the leaked key, and whether RUNBOOK.md lets avega do the work, with the rubric in '
+              'Mission 28')
         return 0
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError, csv.Error,
             subprocess.TimeoutExpired) as e:

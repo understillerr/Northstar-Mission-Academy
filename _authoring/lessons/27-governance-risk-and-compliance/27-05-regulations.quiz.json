@@ -89,7 +89,39 @@
     ]
   },
   "tryit": {
-    "Part 1: Add a system to the data map": [
+    "Part 1: Write to counsel about the November exports": [
+      {
+        "type": "choice",
+        "prompt": "On February 15, 2027, what can you say about GDPR's 72 hours for the November exports?",
+        "options": [
+          "They start when counsel confirms that GDPR covers Northstar",
+          "If GDPR applies to us as controller, they ended on November 7",
+          "Northstar broke GDPR on November 7, 2026",
+          "They never started, because nobody declared a breach"
+        ],
+        "answer": 1,
+        "explanation": "The script counts from the recorded time, November 4 at 12:10 UTC. Whether GDPR applies, which role Northstar has, and whether the limit was missed, is for counsel."
+      },
+      {
+        "type": "choice",
+        "prompt": "The November run shows no date for Arizona and the SEC. What does that mean?",
+        "options": [
+          "Neither rule can apply to an incident that was contained",
+          "Both limits have passed and were removed from the list",
+          "No determination is recorded, so ask whether one was made",
+          "Counsel has already decided that no notice is needed"
+        ],
+        "answer": 2,
+        "explanation": "Both clocks start at a determination. A missing record is a question for counsel, not good news."
+      },
+      {
+        "type": "self",
+        "prompt": "Write five or six sentences to `rmorales` about the November exports.",
+        "expected": "On November 3, 2026 an intruder exported 48,211 rows of arctic-seq and 9,930 rows of lims-samples from the portal. We found the incident on November 4 at 12:10 UTC. If GDPR applies and we are the controller, its 72 hours ended on November 7, 2026; if HIPAA applies and we are a covered entity, its 60 days ended on January 3, 2027, and a report to HHS for fewer than 500 people would be due March 1. Our action list says counsel was told in November, but our file holds no answer. We don't know how many people or which states are involved, which exact fields left, whether any regulator, partner or affected person was notified, or whether a breach determination was ever recorded. What did you decide then and when, which rules apply and from which moment do they count, was anyone notified, and what must we do today? Which other limits, such as California's, New York's and those in the contracts with the EU universities and Desert Clinic, should we check?",
+        "explanation": "Dates come with \"if\", gaps are named, and the message ends with questions. Counsel decides whether a limit applied and was missed."
+      }
+    ],
+    "Part 2: Add a system to the data map": [
       {
         "type": "choice",
         "prompt": "Which questions does the alumni-news row not raise?",
@@ -121,10 +153,10 @@
           "Counsel must sign each row before it is added"
         ],
         "answer": 2,
-        "explanation": "Part 5 finds one such shortcut."
+        "explanation": "Part 6 finds one such shortcut."
       }
     ],
-    "Part 2: Drop below 500 individuals": [
+    "Part 3: Drop below 500 individuals": [
       {
         "type": "choice",
         "prompt": "With 499 individuals, what happens to HHS notice?",
@@ -150,7 +182,7 @@
         "explanation": "The media row still shows -, because 410 residents in one state is not more than 500."
       }
     ],
-    "Part 3: A second tabletop and a time zone": [
+    "Part 4: A second tabletop and a time zone": [
       {
         "type": "choice",
         "prompt": "What due date does the SEC row print in the second tabletop?",
@@ -188,7 +220,7 @@
         "explanation": "Extra notices start above 1,000 individuals, and this tabletop has 300."
       }
     ],
-    "Part 4: A note for counsel": [
+    "Part 5: A note for counsel": [
       {
         "type": "self",
         "prompt": "Write three or four sentences to `rmorales` about the SEC row.",
@@ -208,7 +240,7 @@
         "explanation": "Rewrite conclusions as facts or questions."
       }
     ],
-    "Part 5: Find the shortcut in the rule set": [
+    "Part 6: Find the shortcut in the rule set": [
       {
         "type": "choice",
         "prompt": "Why did arctic-seq get no HIPAA question?",
