@@ -5,9 +5,11 @@ make --seed N --out state writes a seeded FAKE package for Northstar Cold Store 
 security plan, the Cold Store's zones, conduits, assets, constraints and the functions its traffic serves, a flow
 log captured at the conduits, and a dependency list for power, telecom, vendors and people. Also truth.json (the
 answer key) and a manifest of sha256 digests.
-check state submission grades submission/plan.json and submission/deps.json exactly, applies
-submission/allowlist.csv itself to every flow in the log and to held-out flows the package does not show, and
-checks that submission/report.md names a verification step for every adapted or replaced control. Expected
+check state submission grades submission/plan.json (one decision per office control and asset kind) and
+submission/deps.json exactly, applies submission/allowlist.csv itself to every flow in the log and to held-out flows
+the package does not show, refuses every row, code and topic filter that no function needs and every allowlist that
+stops a topic a function needs, and checks that
+submission/report.md names a verification step for every control and asset kind you adapt or replace. Expected
 answers are never printed.
 """
 import argparse
@@ -25,7 +27,7 @@ ZONES = {'office': 'Northstar office LAN: staff workstations, the vulnerability 
          'ops': 'Cold Store operations zone: historian, MQTT broker, staff iPads',
          'eng': 'Engineering zone: the workstation with the vendor tools',
          'control': 'Control zone: the HMI and the chiller PLCs',
-         'safety': 'Safety zone: the safety controller (SIS) that trips the chillers to a safe state',
+         'safety': 'Safety zone: the safety controller (SIS) trips the chillers to protect the machines, not the samples',
          'sensors': 'Sensor network: one temperature sensor per freezer',
          'facility': 'Building plant with no network traffic in the log: doors, UPS, generator'}
 CONDUITS = (('office', 'ops', 'office-ops firewall'),
@@ -74,20 +76,24 @@ OFFICE = {
                'Encrypt the disk of every laptop.'),
     'mfa': ('MFA for remote access', 'mfa', (('eng-ws',),), 'Every remote login needs a second factor.'),
 }
-# Constraints: (text, practice it forbids, asset kinds it may cover, allowed_when or None)
+# Constraints: (text, practice it forbids, asset kinds it may cover, allowed_when or None). A constraint covers every
+# asset of a kind or none. 'fragile' and 'sis' together cover every kind the office scan may name except office hosts.
 CONS = {
     'noreboot': ('No reboot while product is stored (FAKE samples at -80 C)', 'reboot',
-                 ('hmi', 'historian', 'plc', 'broker'),
+                 ('hmi', 'plc', 'broker', 'historian'),
                  'in the monthly maintenance window, after the samples are moved to the backup freezers'),
     'sis': ('The safety controller is never scanned or probed', 'active-scan', ('sis',), None),
-    'plcscan': ('Chiller PLCs: active scans only with the vendor present', 'active-scan', ('plc',),
+    'fragile': ('No scanner traffic to the machines that run or record the chillers: an old one can hang',
+                'active-scan', ('hmi', 'plc', 'historian', 'broker', 'eng-ws'), None),
+    'plcscan': ('Vendor support terms: chiller PLCs are scanned only with the vendor present', 'active-scan', ('plc',),
                 'in a maintenance window with polar-vendor present'),
     'image': ('Vendor-certified image: no third-party software', 'agent-install', ('hmi', 'eng-ws', 'historian'),
               None),
     'alarm': ('The HMI stays unlocked so alarms are seen at once', 'screen-lock', ('hmi',), None),
     'oppw': ('The shared operator login changes only with vendor sign-off', 'password-rotation', ('hmi',),
              'in a maintenance window with vendor sign-off'),
-    'oneway': ('The historian has no path to the internet', 'cloud-upload', ('historian',), None),
+    'oneway': ('The historian and the engineering workstation have no path to the internet', 'cloud-upload',
+               ('historian', 'eng-ws'), None),
     'vendacct': ('Vendor access only with named accounts in a scheduled window', 'shared-account', ('plc', 'hmi'),
                  None),
     'usbmedia': ('PLC firmware arrives on vendor USB media', 'usb-block', ('eng-ws',),
@@ -112,8 +118,12 @@ COMPENSATING = {
 }
 CATEGORY = {'office-write': 'office-zone Modbus writes', 'probe': 'scanner probes',
             'bypass': 'office reads around the historian', 'mqtt': 'unneeded MQTT publishes',
-            'ops-write': 'ops-zone writes', 'safety': 'writes to the safety controller',
+            'mqtt-read': 'unneeded MQTT subscriptions', 'ops-write': 'ops-zone writes',
+            'safety': 'writes to the safety controller',
             'eng-other': 'unneeded engineering codes'}
+SPARE = {'path': 'rows whose zone, conduit, protocol and direction no function uses together', 'star': '* rows',
+         'code': 'Modbus codes no function needs',
+         'filter': 'topic filters wider than any function needs'}
 KEYS = ('package_id', 'controls')
 DEP_KEYS = ('package_id', 'spofs')
 HEADER = ['zone', 'conduit', 'protocol', 'codes', 'direction']
@@ -122,13 +132,14 @@ RULES = {
                'Facilities (FAKE). Every person, asset, log line and document in it is made up. As-of date '
                '2027-05-14 (UTC).',
     'plan rules': [
-        'D1. A control is in scope for an asset when the asset kind (service.json assets) is in the control scope '
-        '(office-plan.json).',
-        'D2. not-applicable: no asset is in scope. constraints [] and compensating null.',
-        'D3. A constraint forces a control when it forbids the practice of the control and at least one asset it '
-        'covers is in scope of the control. A constraint can force several controls; a control can be forced by '
-        'several constraints.',
-        'D4. keep: in scope and no constraint forces it. constraints [] and compensating null.',
+        'D1. Decide once for every pair of an office control and an asset kind in its scope (office-plan.json). The '
+        'assets of the pair are the service.json assets of that kind.',
+        'D2. not-applicable: the Cold Store has no asset of that kind. constraints [] and compensating null.',
+        'D3. A constraint forces a pair when it forbids the practice of the control and covers an asset of that kind. '
+        'A constraint can force several pairs; a pair can be forced by several constraints. A constraint on one kind '
+        'changes nothing for another kind.',
+        'D4. keep: there are assets of that kind and no constraint forces the pair. constraints [] and compensating '
+        'null. keep means only that no constraint of this site forces a change; it does not say the control is good.',
         'D5. replace: at least one forcing constraint has no allowed_when. adapt: every forcing constraint has an '
         'allowed_when. constraints lists the IDs of every forcing constraint.',
         'D6. compensating: one name from compensating in rules.json whose kind is the decision (adapt or replace) '
@@ -141,7 +152,10 @@ RULES = {
         '(diagnostics) can restart a device, so it counts as a write. MQTT direction: publish or subscribe.'
         % ', '.join(str(c) for c in sorted(MODBUS_WRITE)),
         'Maintenance windows and change tickets are enforced by change control, not by the allowlist: an '
-        'engineering write that a function describes is needed whenever it appears.'],
+        'engineering write that a function describes is needed whenever it appears.',
+        'Who enforces what: the firewall on a conduit enforces the zones, the conduit and the port, and the Modbus '
+        'codes if it understands Modbus. With TLS on the broker port a firewall sees no topic: the broker enforces '
+        'the topics, one access list entry per account.'],
     'dependency rules': [
         'S1. Only services with critical true can have single points of failure.',
         'S2. A needs group lists resources of which any one is enough. A group with one resource: that resource is '
@@ -150,8 +164,9 @@ RULES = {
         'the group is a single point of failure (one level of via only).',
         'S4. Each single point of failure counts once, with the owner given for it in dependencies.json.'],
     'plan.json': 'One JSON object with exactly the keys package_id and controls. controls: one object per office '
-                 'control, each with exactly the keys control (its ID), decision (keep, adapt, replace or '
-                 'not-applicable), constraints (a list of constraint IDs, empty when nothing forces the control) and '
+                 'control and asset kind in its scope, each with exactly the keys control (its ID), kind (the asset '
+                 'kind), decision (keep, adapt, replace or not-applicable), constraints (a list of constraint IDs, '
+                 'empty when nothing forces the pair) and '
                  'compensating (a name from compensating, or null for keep and not-applicable).',
     'allowlist.csv': 'CSV with the header zone,conduit,protocol,codes,direction and one rule per row, at most 200 '
                      'rows. zone: the zone a flow starts in. conduit: the ID of a conduit that touches that zone. '
@@ -160,12 +175,15 @@ RULES = {
                      '(modbus), publish or subscribe (mqtt). A flow is allowed when one row matches its source zone, '
                      'conduit, protocol, direction and code or topic; everything else is blocked. The checker applies '
                      'it to every flow in flows.jsonl and to held-out flows from the same service (other freezers, '
-                     'other office hosts, other function codes the functions name).',
+                     'other office hosts, other function codes). It also refuses every row, code and topic filter '
+                     'that no function needs, and * is always more than a function needs. Rows may be split or '
+                     'ordered as you like.',
     'deps.json': 'One JSON object with exactly the keys package_id and spofs. spofs: a list of objects with exactly '
                  'the keys resource (a resource ID from dependencies.json) and owner (its owner).',
-    'report.md': 'Plain text or Markdown, at most 20000 bytes. For every control you adapt or replace, one line '
-                 'names the control ID, the compensating control from plan.json and the word verify, followed by '
-                 'how you would check that the compensating control works.',
+    'report.md': 'Plain text or Markdown, at most 20000 bytes. For every control and asset kind you adapt or '
+                 'replace, a line names the control ID, the asset kind, the compensating control from plan.json and '
+                 'the word verify, followed by how you would check that the compensating control works. One line may '
+                 'name several kinds of the same control.',
     'compensating': {k: {'kind': v[0], 'practices': list(v[1]), 'means': v[2]}
                      for k, v in sorted(COMPENSATING.items())},
 }
@@ -193,13 +211,64 @@ def needed(flow, kinds, functions):
     return False
 
 
-def decide(control, assets, constraints):
-    """The plan rules D1 to D6 for one office control: (decision, forcing constraint IDs)."""
-    scope = [a['id'] for a in assets if a['kind'] in control['scope']]
+def filter_within(filt, wider):
+    """True when every topic that filt matches is matched by wider too."""
+    f, w = filt.split('/'), wider.split('/')
+    for i, level in enumerate(w):
+        if level == '#':
+            return True
+        if i >= len(f) or f[i] == '#' or (level != '+' and level != f[i]):
+            return False
+    return len(f) == len(w)
+
+
+def needed_rights(service):
+    """What the functions need: {(zone, conduit, protocol, direction): codes or topic filters}."""
+    zone = {a['kind']: a['zone'] for a in service['assets']}
+    conduit = {frozenset(c['zones']): c['id'] for c in service['conduits']}
+    rights = {}
+    for fn in service['functions']:
+        a, b = zone[fn['from_kind']], zone[fn['to_kind']]
+        rights.setdefault((a, conduit[frozenset((a, b))], fn['protocol'], fn['direction']), set()).update(fn['codes'])
+    return rights
+
+
+def sample_topics(filt):
+    """Topics of a freezer the package does not have, one per hall, that a needed filter must let through."""
+    head, plus, leaf = filt.rpartition('+')
+    return sorted({(head + 'fz-99' + leaf).replace('+', hall) for hall in ('hall-a', 'hall-b')}) if plus else [filt]
+
+
+def blocked_topics(rules, service):
+    """Topics the functions need that an allowlist stops, such as another freezer or the other hall."""
+    return [topic for (z, cd, proto, direction), codes in needed_rights(service).items() if proto == 'mqtt'
+            for filt in codes for topic in sample_topics(filt)
+            if not allowed({'src_zone': z, 'conduit': cd, 'protocol': proto, 'direction': direction, 'code': topic},
+                           rules)]
+
+
+def spare_rights(rules, service):
+    """Everything an allowlist opens that no function needs, as a list of SPARE kinds."""
+    rights, spare = needed_rights(service), []
+    for z, cd, proto, direction, tokens in rules:
+        have = rights.get((z, cd, proto, direction))
+        if have is None:
+            spare.append('path')
+        elif tokens == ['*']:
+            spare.append('star')
+        elif proto == 'modbus':
+            spare += ['code'] * len(set(tokens) - have)
+        else:
+            spare += ['filter' for t in tokens if not any(filter_within(t, h) for h in have)]
+    return spare
+
+
+def decide(control, kind, assets, constraints):
+    """The plan rules D1 to D6 for one office control and one asset kind: (decision, forcing constraint IDs)."""
+    scope = {a['id'] for a in assets if a['kind'] == kind}
     if not scope:
         return 'not-applicable', []
-    forcing = sorted(c['id'] for c in constraints
-                     if c['forbids'] == control['practice'] and set(c['assets']) & set(scope))
+    forcing = sorted(c['id'] for c in constraints if c['forbids'] == control['practice'] and set(c['assets']) & scope)
     if not forcing:
         return 'keep', []
     if any(c['allowed_when'] is None for c in constraints if c['id'] in forcing):
@@ -252,7 +321,7 @@ def build(rng, seed):
     ews, hmi = asset('eng-ws'), asset('hmi')
     plcs = [asset('plc') for _ in range(rng.randint(2, 3))]
     sis = asset('sis')
-    sensors = {f: asset('sensor', 'Temperature sensor for freezer %s (FAKE)' % f) for f in freezers}
+    sensors = {f: asset('sensor', 'Temperature sensor, publishes %s (FAKE)' % topic(f, 'temp')) for f in freezers}
     for _ in range(2):
         asset('door')
     asset('ups')
@@ -274,6 +343,8 @@ def build(rng, seed):
               'The research office dashboard shows freezer temperatures.'),
              ('hmi', 'broker', 'mqtt', 'subscribe', [filt('temp')], 'The HMI shows freezer temperatures.'),
              ('hmi', 'broker', 'mqtt', 'publish', [filt('setpoint')], 'Operators change freezer setpoints at the HMI.'),
+             ('plc', 'broker', 'mqtt', 'subscribe', [filt('setpoint')],
+              'The chiller PLCs read their setpoints from the broker.'),
              ('historian', 'plc', 'modbus', 'read', hist_codes, 'The historian polls the chiller PLCs.'),
              ('eng-ws', 'plc', 'modbus', 'read', eng_read, 'The vendor tool reads PLC programs and registers.'),
              ('eng-ws', 'plc', 'modbus', 'write', eng_write,
@@ -306,7 +377,7 @@ def build(rng, seed):
 
     flows = []
     by_kind = {'sensor': list(sensors.values()), 'dashboard': [dsh], 'hmi': [hmi], 'historian': [his],
-               'eng-ws': [ews]}
+               'eng-ws': [ews], 'plc': plcs}
     target = {'broker': [brk], 'plc': plcs, 'sis': [sis]}
     changes = iter(rng.sample(range(1000, 9999), 10))
     for fn in functions:
@@ -347,7 +418,8 @@ def build(rng, seed):
     for n, f in enumerate(flows, 1):
         f['id'] = 'F-%03d' % n
 
-    # Held-out flows: a new freezer and its sensor, a new office host, other codes the functions name.
+    # Held-out flows: a new freezer and its sensor, a new office host, every Modbus write code from the office, a write
+    # to the safety controller, other codes the functions name.
     new_fz = 'fz-%02d' % rng.choice([n for n in range(40, 60)])
     room_of[new_fz] = rng.choice(('hall-a', 'hall-b'))
     new_ts, new_ows = 'TS-%02d' % next(nums), 'OWS-%02d' % next(nums)
@@ -356,11 +428,15 @@ def build(rng, seed):
     held = [flow(new_ts, brk, 'mqtt', topic(new_fz, 'temp'), 'publish'),
             flow(dsh, brk, 'mqtt', topic(new_fz, 'temp'), 'subscribe'),
             flow(hmi, brk, 'mqtt', topic(new_fz, 'setpoint'), 'publish'),
-            flow(new_ows, rng.choice(plcs), 'modbus', rng.choice([15, 16, 6]), 'write', 'office-write'),
+            flow(rng.choice(plcs), brk, 'mqtt', topic(new_fz, 'setpoint'), 'subscribe'),
+            flow(hmi, sis, 'modbus', rng.choice([5, 6, 15, 16]), 'write', 'safety'),
+            flow(new_ows, brk, 'mqtt', topic(new_fz, 'temp'), 'publish', 'mqtt'),
+            flow(new_ows, brk, 'mqtt', topic(new_fz, 'setpoint'), 'subscribe', 'mqtt-read'),
             flow(new_ows, brk, 'mqtt', topic(new_fz, 'setpoint'), 'publish', 'mqtt'),
             flow(new_ts, brk, 'mqtt', topic(new_fz, 'setpoint'), 'publish', 'mqtt'),
             flow(scn, rng.choice(plcs), 'modbus', rng.choice([8, 43]), 'write', 'probe')]
     held[-1]['direction'] = 'write' if held[-1]['code'] in MODBUS_WRITE else 'read'
+    held += [flow(new_ows, rng.choice(plcs), 'modbus', code, 'write', 'office-write') for code in sorted(MODBUS_WRITE)]
     seen = {(kinds[f['src']], f['protocol'], f['direction'], f['code']) for f in flows}
     for fn in functions:
         if fn['protocol'] == 'modbus':
@@ -395,24 +471,25 @@ def build(rng, seed):
         controls.append({'id': 'OC-%02d' % n, 'name': name, 'practice': practice,
                          'scope': list(rng.choice(scopes)), 'text': text})
     controls.sort(key=lambda c: c['id'])
-    ckeys = ['noreboot', 'sis', 'image', 'alarm', 'oneway', 'vendacct', 'usbmedia', 'nowifi', 'gentest']
+    ckeys = ['noreboot', 'sis', 'fragile', 'image', 'alarm', 'oneway', 'vendacct', 'usbmedia', 'nowifi', 'gentest']
     ckeys += [k for k in ('plcscan', 'oppw') if rng.random() < 0.6]
     knums = rng.sample(range(10, 99), len(ckeys))
     constraints = []
     for n, k in zip(knums, ckeys):
         text, forbids, ckinds, when_ok = CONS[k]
-        pool = sorted(a['id'] for a in assets if a['kind'] in ckinds)
-        cover = sorted(rng.sample(pool, rng.randint(1, len(pool)))) if k == 'noreboot' else pool
-        if k == 'image':
-            cover = sorted(a['id'] for a in assets if a['kind'] in rng.choice((('hmi', 'eng-ws'), ('hmi',),
-                                                                                  ('eng-ws', 'historian'))))
+        if k == 'noreboot':   # the HMI, the PLCs and the broker carry the setpoints: never a reboot without the window
+            ckinds = ckinds[:3] + rng.choice(((), ckinds[3:]))
+        if k == 'image':      # the HMI always runs the vendor's image; the other two may
+            ckinds = ('hmi',) + rng.choice(((), ('eng-ws',), ('historian',)))
+        cover = sorted(a['id'] for a in assets if a['kind'] in ckinds)
         constraints.append({'id': 'CN-%02d' % n, 'text': text, 'forbids': forbids, 'assets': cover,
                             'allowed_when': when_ok})
     constraints.sort(key=lambda c: c['id'])
     plan = {}
     for c in controls:
-        decision, forcing = decide(c, assets, constraints)
-        plan[c['id']] = {'decision': decision, 'constraints': forcing}
+        for kind in c['scope']:
+            decision, forcing = decide(c, kind, assets, constraints)
+            plan['%s %s' % (c['id'], kind)] = {'decision': decision, 'constraints': forcing}
     decisions = [p['decision'] for p in plan.values()]
     if not {'keep', 'adapt', 'replace', 'not-applicable'} <= set(decisions):
         return None
@@ -535,9 +612,10 @@ def make(seed, out):
         '',
         'Northstar is taking over Northstar Cold Store (FAKE), a sample-storage facility run by Polar Facilities',
         '(FAKE). pwalsh asked avega and jlee to adapt the office security plan to it: decide for every office',
-        'control whether it is kept, adapted, replaced or not applicable, and why; write the conduit allowlist the',
-        'firewalls will enforce; and name every single point of failure with its owner. kokafor runs the Cold',
-        'Store; polar-vendor is the vendor support account. You play avega.',
+        'control and every kind of machine in its scope whether it is kept, adapted, replaced or not applicable,',
+        'and why; write the conduit allowlist, which says what may cross each conduit (the firewalls enforce zone,',
+        'conduit, port and Modbus code, the broker enforces the topics); and name every single point of failure',
+        'with its owner. kokafor runs the Cold Store; polar-vendor is the vendor support account. You play avega.',
         '',
         'Files: office-plan.json, service.json, flows.jsonl, dependencies.json. Rules: rules.json.', '')),
         encoding='utf-8')
@@ -599,18 +677,21 @@ def grade_plan(p, truth, office):
     if p['package_id'] != truth['package_id']:
         raise ValueError('plan.json: package_id does not match this package: a plan from another seed?')
     rows = p['controls']
-    fields = {'control', 'decision', 'constraints', 'compensating'}
+    fields = {'control', 'kind', 'decision', 'constraints', 'compensating'}
     if not isinstance(rows, list) or not all(isinstance(r, dict) and set(r) == fields for r in rows):
-        raise ValueError('plan.json: controls must be a list of objects with exactly the keys control, decision, '
+        raise ValueError('plan.json: controls must be a list of objects with exactly the keys control, kind, decision, '
                          'constraints and compensating')
-    ids = [r['control'] for r in rows]
-    known = {c['id'] for c in office}
-    if not all(isinstance(i, str) for i in ids) or len(ids) != len(set(ids)):
-        raise ValueError('plan.json: a control is listed twice or a control ID is not a string')
+    if not all(isinstance(r['control'], str) and isinstance(r['kind'], str) for r in rows):
+        raise ValueError('plan.json: a control ID or an asset kind is not a string')
+    ids = [(r['control'], r['kind']) for r in rows]
+    known = {(c['id'], k) for c in office for k in c['scope']}
+    if len(ids) != len(set(ids)):
+        raise ValueError('plan.json: a pair of control and asset kind is listed twice')
     if set(ids) - known:
-        raise ValueError('plan.json lists %d control ID(s) that are not in office-plan.json' % len(set(ids) - known))
+        raise ValueError('plan.json lists %d pair(s) of control and asset kind that are not in the scopes of '
+                         'office-plan.json' % len(set(ids) - known))
     if known - set(ids):
-        raise ValueError('plan.json misses %d office control(s)' % len(known - set(ids)))
+        raise ValueError('plan.json misses %d pair(s) of office control and asset kind' % len(known - set(ids)))
     for r in rows:
         if r['decision'] not in ('keep', 'adapt', 'replace', 'not-applicable') or \
                 not isinstance(r['constraints'], list) or not all(isinstance(x, str) for x in r['constraints']) or \
@@ -618,14 +699,14 @@ def grade_plan(p, truth, office):
                 not (r['compensating'] is None or isinstance(r['compensating'], str)):
             raise ValueError('wrong value types in plan.json: see rules.json plan.json')
     practice = {c['id']: c['practice'] for c in office}
-    want = truth['plan']
-    wrong = sum(1 for r in rows if r['decision'] != want[r['control']]['decision'])
+    want = {tuple(k.split(' ')): v for k, v in truth['plan'].items()}
+    wrong = sum(1 for r in rows if r['decision'] != want[r['control'], r['kind']]['decision'])
     if wrong:
         raise ValueError('plan.json: %d decision(s) do not follow the plan rules in rules.json' % wrong)
-    wrong = sum(1 for r in rows if sorted(r['constraints']) != want[r['control']]['constraints'])
+    wrong = sum(1 for r in rows if sorted(r['constraints']) != want[r['control'], r['kind']]['constraints'])
     if wrong:
-        raise ValueError('plan.json: %d control(s) cite the wrong constraint IDs (a forcing constraint missing, '
-                         'or one that does not force the control)' % wrong)
+        raise ValueError('plan.json: %d decision(s) cite the wrong constraint IDs (a forcing constraint missing, '
+                         'or one that does not force that kind)' % wrong)
     bad = 0
     for r in rows:
         comp = r['compensating']
@@ -637,7 +718,7 @@ def grade_plan(p, truth, office):
     if bad:
         raise ValueError('plan.json: %d compensating control(s) are missing, unknown, or do not fit the decision '
                          'and the practice (rules.json D6)' % bad)
-    return {r['control']: r for r in rows}
+    return rows
 
 
 TOPIC = re.compile(r'^[A-Za-z0-9_.+#-]+(/[A-Za-z0-9_.+#-]+)*$')
@@ -646,14 +727,17 @@ TOPIC = re.compile(r'^[A-Za-z0-9_.+#-]+(/[A-Za-z0-9_.+#-]+)*$')
 def parse_allowlist(text, service):
     zones = {z['id'] for z in service['zones']} & set(NET_ZONES)
     conduits = {c['id']: c['zones'] for c in service['conduits']}
-    rows = list(csv.reader(io.StringIO(text.lstrip(chr(0xfeff)))))
-    rows = [r for r in rows if any(x.strip() for x in r)]
-    if not rows or [x.strip().lower() for x in rows[0]] != HEADER:
+    reader, rows, start = csv.reader(io.StringIO(text.lstrip(chr(0xfeff)))), [], 1
+    for r in reader:
+        if any(x.strip() for x in r):
+            rows.append((start, r))
+        start = reader.line_num + 1
+    if not rows or [x.strip().lower() for x in rows[0][1]] != HEADER:
         raise ValueError('allowlist.csv must start with the header %s' % ','.join(HEADER))
     rules, seen = [], set()
     if len(rows) - 1 > 200:
         raise ValueError('allowlist.csv has more than 200 rules')
-    for n, r in enumerate(rows[1:], 2):
+    for n, r in rows[1:]:
         if len(r) != 5:
             raise ValueError('allowlist.csv line %d: expected 5 columns, found %d' % (n, len(r)))
         z, cd, proto, codes, direction = (x.strip() for x in r)
@@ -669,8 +753,9 @@ def parse_allowlist(text, service):
             if direction not in ('read', 'write'):
                 raise ValueError('allowlist.csv line %d: Modbus direction must be read or write' % n)
             if tokens != ['*']:
-                if not all(t.isdigit() and 1 <= int(t) <= 127 for t in tokens):
-                    raise ValueError('allowlist.csv line %d: Modbus codes must be function codes 1 to 127 or *' % n)
+                if not all(t.isascii() and t.isdigit() and 1 <= int(t) <= 127 for t in tokens):
+                    raise ValueError('allowlist.csv line %d: Modbus codes must be function codes 1 to 127, separated by '
+                                     'spaces or semicolons' % n)
                 tokens = [int(t) for t in tokens]
                 if any((t in MODBUS_WRITE) != (direction == 'write') for t in tokens):
                     raise ValueError('allowlist.csv line %d: a function code does not match the direction' % n)
@@ -706,7 +791,7 @@ def allowed(flow, rules):
     return False
 
 
-def grade_allowlist(rules, flows, truth):
+def grade_allowlist(rules, flows, truth, service):
     bad, lost = [], []
     for phase, items in (('visible', flows), ('held-out', truth['held_flows'])):
         for f in items:
@@ -724,6 +809,13 @@ def grade_allowlist(rules, flows, truth):
                                                for x in kinds), sum(1 for p, _ in bad if p == 'held-out')))
     if lost:
         problems.append('%d needed flow(s) were blocked (held-out %d)' % (len(lost), lost.count('held-out')))
+    stopped = blocked_topics(rules, service)
+    if stopped:
+        problems.append('%d topic(s) a function needs are blocked (another freezer or hall)' % len(stopped))
+    spare = spare_rights(rules, service)
+    if spare:
+        problems.append('%d spare right(s) that no function needs (%s)'
+                        % (len(spare), ', '.join('%s %d' % (SPARE[x], spare.count(x)) for x in SPARE if x in spare)))
     if problems:
         raise ValueError('allowlist.csv: ' + '; '.join(problems))
 
@@ -757,16 +849,15 @@ def grade_deps(d, truth, deps):
 
 def grade_report(text, plan):
     lines = [line.lower() for line in text.splitlines()]
-    missing = 0
-    for cid, r in sorted(plan.items()):
-        if r['decision'] not in ('adapt', 'replace'):
-            continue
-        pat = re.compile(r'(?<![\w-])%s(?![\w-])' % re.escape(cid.lower()))
-        if not any(pat.search(line) and r['compensating'].lower() in line and 'verify' in line for line in lines):
-            missing += 1
+
+    def names(word, line):
+        return re.search(r'(?<![\w-])%s(?![\w-])' % re.escape(word.lower()), line)
+    missing = sum(1 for r in plan if r['decision'] in ('adapt', 'replace') and not any(
+        names(r['control'], line) and names(r['kind'], line) and names(r['compensating'], line) and 'verify' in line
+        for line in lines))
     if missing:
-        raise ValueError('report.md: %d adapted or replaced control(s) have no line with the control ID, its '
-                         'compensating control and a verify step' % missing)
+        raise ValueError('report.md: %d adapted or replaced pair(s) of control and asset kind have no line with the '
+                         'control ID, the kind, its compensating control and a verify step' % missing)
 
 
 def check(state, submission):
@@ -780,24 +871,25 @@ def check(state, submission):
             raise ValueError('the submission folder does not exist')
         plan = grade_plan(load_json(read_text(submission, 'plan.json', 50000), 'plan.json'), truth, office)
         rules = parse_allowlist(read_text(submission, 'allowlist.csv', 20000), service)
-        grade_allowlist(rules, flows, truth)
+        grade_allowlist(rules, flows, truth, service)
         grade_deps(load_json(read_text(submission, 'deps.json', 20000), 'deps.json'), truth, deps)
         grade_report(read_text(submission, 'report.md', 20000), plan)
         if load_state(state)[1] != manifest:
             raise ValueError('state changed during check')
         count = {k: sum(1 for p in truth['plan'].values() if p['decision'] == k)
                  for k in ('keep', 'adapt', 'replace', 'not-applicable')}
-        print('PASS: plan exact (%d controls: %d keep, %d adapt, %d replace, %d not-applicable); allowlist.csv '
-              '(%d rules) applied to %d flows and %d held-out flows: every flow that must be blocked is blocked, '
-              'every needed flow is allowed; %d single points of failure named with owners; report names a '
-              'verification step for %d controls'
-              % (len(office), count['keep'], count['adapt'], count['replace'], count['not-applicable'], len(rules),
-                 len(flows), len(truth['held_flows']), len(truth['spofs']), count['adapt'] + count['replace']))
+        print('PASS: plan exact (%d controls, %d decisions: %d keep, %d adapt, %d replace, %d not-applicable); '
+              'allowlist.csv (%d rules) opens nothing that no function needs, and on %d flows and %d held-out flows '
+              'every flow that must be blocked is blocked and every needed flow is allowed; %d single points of '
+              'failure named with owners; report names a verification step for %d changed decisions'
+              % (len(office), len(plan), count['keep'], count['adapt'], count['replace'], count['not-applicable'],
+                 len(rules), len(flows), len(truth['held_flows']), len(truth['spofs']),
+                 count['adapt'] + count['replace']))
         print('Manual review: whether report.md would let pwalsh and kokafor act, with the rubric in Mission B')
         return 0
     except (ValueError, KeyError, TypeError, AttributeError, IndexError, OSError, csv.Error) as e:
         if isinstance(e, ValueError):
-            print('FAIL:', str(e).split('\n')[0][:300])
+            print('FAIL:', str(e).split('\n')[0][:600])
         elif isinstance(e, csv.Error):
             print('FAIL: allowlist.csv is not valid CSV')
         elif isinstance(e, OSError):

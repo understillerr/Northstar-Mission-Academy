@@ -49,6 +49,30 @@
         ],
         "answer": 0,
         "explanation": "The difference from office IT is consequence: a wrong command thaws samples or hurts people."
+      },
+      {
+        "type": "choice",
+        "prompt": "Polar used one engineering workstation for the PLC and the safety controller. Why does the Cold Store now have two?",
+        "options": [
+          "Two workstations let two engineers work on the PLC and on sis-1 at the same time",
+          "One stolen computer must not reach both the process and the layer that protects it",
+          "The safety controller speaks Modbus on a port that ews-1 cannot be set to use",
+          "A second workstation replaces the key switch, so the switch can stay in Program"
+        ],
+        "answer": 1,
+        "explanation": "The FBI's TRITON notice says engineering workstations should never be connected to any network other than the safety network. A vendor session on ews-1 would have reached sis-1 too."
+      },
+      {
+        "type": "choice",
+        "prompt": "The safety controller trips and the chillers stop. What is right for the samples?",
+        "options": [
+          "Bypass the trip from ews-1 until the freezers are back at -80.0 C",
+          "Do nothing, since a trip puts the samples in a safe state as well",
+          "Raise the trip's limit, so that the chillers stop less often in future",
+          "Leave the trip alone, watch the time limit and use the backup freezers"
+        ],
+        "answer": 3,
+        "explanation": "The trip is safe for the machine and people, not for the samples. They need their own alarm, time limit and backup freezers."
       }
     ],
     "Legacy and vendor constraints": [
@@ -99,6 +123,18 @@
         ],
         "answer": 2,
         "explanation": "Without an owner and a verification step the work isn't done and nobody notices. The other rule: every constraint names the office control it breaks."
+      },
+      {
+        "type": "choice",
+        "prompt": "The monitor shows that a visitor's laptop has just switched compressor F1 off. What do you do before you write the finding?",
+        "options": [
+          "Save the capture, map the technique and send the report to the site's owner",
+          "Write the firewall rule first, since the open path is the cause of it all",
+          "Tell operations, unplug the laptop, close the port, have F1 started and read back",
+          "Start F1 yourself over Modbus with function code 5, then tell operations"
+        ],
+        "answer": 2,
+        "explanation": "Then the samples are checked, and after that the laptop is examined. Operations writes down the values as found and makes sure that nobody is working on the compressor before it starts."
       }
     ]
   },
@@ -203,7 +239,7 @@
       },
       {
         "type": "choice",
-        "prompt": "What is the fix for the laptop's path?",
+        "prompt": "Once the plant is put right, what is the fix for the laptop's path?",
         "options": [
           "A stricter ALLOWED set on relay-1 for the office conduit",
           "A passive monitor on port 15020 to catch the next write",
@@ -217,9 +253,9 @@
     "Part 4: Write the conduit decision": [
       {
         "type": "self",
-        "prompt": "Write five short lines for `jdoe`, who owns LC-05: (1) which function codes C4 and C5 should carry, and why; (2) the change to relay-1 or to the conduit list that makes them agree; (3) the finding about the direct office-to-control path, with the evidence from Part 3 (capture file, source, function code, what hmi-1 read afterward); (4) who owns and who approves each change; (5) the verification step someone can run after the change.",
-        "expected": "**C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.** A model answer: (1) C4 and C5 carry Modbus function code 3, Read Holding Registers, because the office needs the setpoints and nothing else. (2) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing. (3) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus a vendor-access process that does not need a laptop on the office network. (4) Joe (`jdoe`) owns both changes, as owner of LC-05; `kokafor` approves them as operations lead, because they touch the site. (5) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.",
-        "explanation": "A line with no owner, or no check someone can run, is a wish."
+        "prompt": "Write six short lines for `jdoe`, who owns LC-05: (1) the plant right now: what Part 3 left wrong, and what is done about it first, in order; (2) which function codes C4 and C5 should carry, and why; (3) the change to relay-1 or to the conduit list that makes them agree; (4) the finding about the direct office-to-control path, with the evidence from Part 3 (capture file, source, function code, what hmi-1 read afterward); (5) who owns and who approves each change; (6) the verification step someone can run after the change.",
+        "expected": "**The plant first; then C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.** A model answer: (1) The plant first: compressor F1 was switched off by vendor-laptop. `kokafor` was told; the laptop is off the network and kept as it is; its port is closed; `kokafor` writes down the values as found, makes sure that nobody is working on the compressor, starts it and reads coil 0 back as ON; he checks F1's temperature record against the samples' time limit. Each step has a name and a time. (2) C4 and C5 carry Modbus function code 3, Read Holding Registers, because the office needs the setpoints and nothing else. (3) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing. (4) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus vendor access only through C10 and C11, never with a laptop on the office network. (5) Joe (`jdoe`) owns both changes, as owner of LC-05; `kokafor` approves them as operations lead, because they touch the site. (6) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.",
+        "explanation": "A first line about a function code leaves compressor F1 off. A line with no owner, or no check someone can run, is a wish."
       },
       {
         "type": "choice",

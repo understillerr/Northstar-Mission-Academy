@@ -216,10 +216,10 @@
         "Replay last week's capture a second time and compare the two outputs",
         "Check that Suricata's exit code was 0 after the replay of that capture",
         "Count the packets in the capture and compare them with the switch's count",
-        "Replay a capture known to contain a write through the same configuration"
+        "Replay known writes through the same configuration: in a short, an already open and a long connection"
       ],
       "answer": 3,
-      "explanation": "If that is silent too, the silence was the sensor's, not the network's.",
+      "explanation": "Whichever stays silent shows the sensor's fault. A short capture proves only the rule and the parser; an already open connection and one past 1 MB need their own test.",
       "lesson": "fab-security"
     },
     {

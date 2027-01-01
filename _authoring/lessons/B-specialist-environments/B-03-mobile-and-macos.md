@@ -20,9 +20,9 @@ On June 1, 2023, researchers at Kaspersky published "Operation Triangulation". i
 
 They did not find it on the phones. They noticed it "while monitoring the network traffic of our own corporate Wi-Fi network dedicated for mobile devices." Then they hit the wall every mobile defender hits: "it is impossible to inspect modern iOS devices from the inside." So they made offline backups of the phones and processed them with the open-source Mobile Verification Toolkit (MVT). The most reliable trace was a data-usage record for a process named BackupAgent, which should not appear in normal use. A day later they published triangle_check, a tool that scans an iOS backup and reports DETECTED, SUSPICION, or no traces of compromise.
 
-In December 2023 they described the whole chain: four vulnerabilities, starting with CVE-2023-41990 in a TrueType font instruction and including CVE-2023-38606, which used undocumented hardware registers to get around the kernel's hardware memory protection. Apple fixed that one in iOS 16.6.
+In December 2023 they described the whole chain: four vulnerabilities, among them CVE-2023-38606, which used undocumented hardware registers to get around the kernel's hardware memory protection. Apple fixed that one in iOS 16.6.
 
-You will not stop an attack like that with a configuration file. The lesson for defenders is different: on phones you cannot run your usual tools inside the device, so you depend on what the platform enforces, on how the device is configured, and on evidence from outside it (network monitoring, backups, management reports). This lesson works on the part you control: the configuration, and, for an Android app you are about to deploy, what the released file actually contains.
+You will not stop an attack like that with a configuration file. But on phones you cannot run your usual tools inside the device, so you depend on what the platform enforces, on how the device is configured, and on evidence from outside it (network monitoring, backups, management reports). Set those up before an incident: a logged Wi-Fi network for phones, regular backups or MDM reports, and a tool such as MVT you have already tried. This lesson works on the part you control: the configuration, and what a released Android app actually contains.
 
 ## Before you start
 
@@ -64,9 +64,9 @@ In May 2027 Northstar takes over Northstar Cold Store (FAKE), run by Polar Facil
 
 ### How phones are defended
 
-Both iOS and Android put every app in an **app sandbox**: a restriction, enforced by the operating system, that confines each app to its own data and to the resources it has been granted. Android does it with Linux user IDs: it "assigns a unique user ID (UID) to each Android app and runs it in its own process," and because the sandbox is in the kernel it covers native code too. Apple says all third-party apps on iPhone and iPad are sandboxed. This is the Sandbox idea from [Handling samples safely](lesson:sample-handling), applied to every app by default.
+Both iOS and Android put every app in an **app sandbox**: a restriction, enforced by the operating system, that confines each app to its own data and to the resources it has been granted. Android does it with Linux user IDs: it "assigns a unique user ID (UID) to each Android app and runs it in its own process," and because the sandbox is in the kernel it covers native code too. Apple says all third-party apps on iPhone and iPad are sandboxed. This is the Sandbox idea from [Handling samples safely](lesson:sample-handling), on by default.
 
-Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source: Google's Pixel help puts the switch under Settings, Apps, Special app access, Install unknown apps ("Allow from this source"), with the warning that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page says protections began September 30, 2026 for users who install apps from participating stores in Brazil, Indonesia, Singapore and Thailand on devices running Android 8 (API level 26) or later, with global expansion in 2027 and an "advanced flow" for power users who want to install apps from unverified developers. Check the page for the current state. On iOS, Apple's Restrictions payload has separate keys for App Store, alternative marketplace and web installs.
+Two things weaken it. **Sideloading** is installing an app from somewhere other than the platform's official store, bypassing the store's review. On Android a user allows it per source: Google's Pixel help puts the switch under Settings, Apps, Special app access, Install unknown apps ("Allow from this source"), with the warning that apps from unknown sources put the phone and personal data at risk. Google is rolling out developer verification for apps on certified Android devices: its page gives September 30, 2026 as the start in four countries and 2027 for the global expansion. Check the page for the current state. On iOS, Apple's Restrictions payload has separate keys for App Store, alternative marketplace and web installs.
 
 A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) that removes the platform's security restrictions so the user or an attacker can run code the system would not allow. Apple says it bypasses security features. Compliance policies check for it, as [Endpoint management and remote work](lesson:endpoint-management) showed, but a jailbroken device can lie.
 
@@ -74,9 +74,9 @@ A **jailbreak** is an unauthorized modification of iOS (or rooting, on Android) 
 
 A property list (plist) is Apple's file format for settings: named keys with typed values (text, numbers, true or false, lists and nested dictionaries), stored as XML or binary.
 
-A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand. It is XML or binary, and Python's `plistlib` reads both.
+A **configuration profile** is a file, an Apple property list usually ending in .mobileconfig, that carries settings payloads (passcode, restrictions, Wi-Fi, certificates) for Apple devices; an MDM installs it, or a user can install some by hand. Python's `plistlib` reads both forms.
 
-Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, a 128-bit ID written as 32 hex digits in groups, that tells one payload from another (the lab's UUIDs are obviously FAKE).
+Each payload is one dictionary of settings: `PayloadType` says what kind it is, and `PayloadUUID` is a universally unique identifier, a 128-bit ID written as 32 hex digits in groups, that tells one payload from another (the lab's are FAKE).
 
 Two payloads matter here.
 
@@ -85,7 +85,7 @@ Two payloads matter here.
 
 "Shared" iPads here simply means staff share them; Apple's Shared iPad, a multi-user mode, is different and does not accept the Passcode payload.
 
-Apple's device-management repository also marks the Passcode payload deprecated from iOS and macOS 27.0, and the same repository defines a declarative passcode configuration (`com.apple.configuration.passcode.settings`); profiles in use still carry the payload, which is why the linter reads it.
+Apple marks the Passcode payload deprecated from iOS and macOS 27.0 in favor of a declarative configuration (`com.apple.configuration.passcode.settings`); profiles in use still carry the payload, so the linter reads it.
 
 ![Both iOS and Android confine each app in an app sandbox; sideloading, which skips store review, and jailbreaking or rooting, which removes the security restrictions and can hide itself, weaken it. MDM configuration profiles carry the Passcode and Restrictions payloads, and many restriction keys need a supervised device.](assets/b-03-sandbox-weakened.svg)
 
@@ -93,7 +93,7 @@ Apple's device-management repository also marks the Passcode payload deprecated 
 
 Northstar's FAKE policy for the shared iPads: a 6-digit or longer passcode, auto-lock within 5 minutes, and apps only through MDM, so all five install and open-in keys must be explicitly false. The policy also sets a lowest iPadOS version: Apple's newest fix for the major version that iPad runs, installed within the patch deadline. A profile doesn't hold the installed version, so the linter below can't check it: read each iPad's version in the device inventory or the MDM report, and compare it with [Apple's list of security releases](https://support.apple.com/en-us/100100).
 
-Updating is also what closes flaws like the ones in this lesson's opening case, once Apple has fixed them. For the few people who may be targeted personally, Apple offers Lockdown Mode, which switches off or limits features that such attacks use, for example most message attachment types. It isn't for these shared iPads: each user turns it on, MDM can't, and while it is on a device can't be enrolled or install a new profile itself.
+Updating is also what closes flaws like the ones in this lesson's opening case, once Apple has fixed them. For the few people who may be targeted personally, Apple offers Lockdown Mode, which switches off or limits features that such attacks use, for example most message attachment types. It isn't for these shared iPads: MDM can't turn it on, and while it is on a device can't be enrolled or install a new profile itself.
 
 **Linux**
 
@@ -207,7 +207,7 @@ ipad-FAKE.mobileconfig: "Cold Store iPads (FAKE)", payloads: com.apple.applicati
   result: FAIL (5 findings)
 ```
 
-Polar's profile turned off one thing, enterprise app trust. Everything else the policy cares about is absent or true. Three findings are absent keys: the file never says "allow App Store installs", yet the device allows them because the default is true. Reading a profile for what it says misses that; you have to read it for what it leaves out.
+Polar's profile turned off one thing, enterprise app trust. Everything else the policy cares about is absent or true. Three findings are absent keys: the file never says "allow App Store installs", yet the device allows them because the default is true. Read a profile for what it leaves out.
 
 ### macOS: Gatekeeper, notarization, SIP and TCC
 
@@ -352,7 +352,90 @@ mac/ColdView.app/Contents/Info.plist: app net.example.coldview, version 4.2 (FAK
   XML plist, result: FAIL (2 findings)
 ```
 
-`file` shows the two formats; `plistlib` read both without being told which. If `file` is not installed, the block prints an error ending in `file: command not found` and still runs the linter, because without pipefail a pipeline's exit status is that of its last command, `sed`; install it with the line in Before you start. ColdView's own agent passes. The Polar sync job fails all three rules: it runs a script from a hidden folder under /Users/Shared, a folder any local user can write to, and `KeepAlive` restarts it if it stops. Whoever can edit that script runs code every time the job starts, and Gatekeeper's check is made when downloaded software first opens, not each time launchd runs a local script. The Info.plist turns App Transport Security (ATS), Apple's default requirement that an app's connections use HTTPS with current TLS, off for every connection (Apple says the key "significantly reduces the security of your app") and asks for the microphone, which a temperature dashboard does not need.
+`file` shows the two formats; `plistlib` read both without being told which. If `file` is not installed, the block prints `file: command not found` and still runs the linter; install it with the line in Before you start. ColdView's own agent passes. The Polar sync job fails all three rules: it runs a script from a hidden folder under /Users/Shared, a folder any local user can write to, and `KeepAlive` restarts it if it stops. Whoever can edit that script runs code every time the job starts, and Gatekeeper's check is made when downloaded software first opens, not each time launchd runs a local script. The Info.plist turns App Transport Security (ATS), Apple's default requirement that an app's connections use HTTPS with current TLS, off for every connection (Apple says the key "significantly reduces the security of your app") and asks for the microphone, which a temperature dashboard does not need.
+
+### Stop: the sync job is a question, not a typo
+
+Three path findings are easy to correct. Don't: a hidden script that restarts itself and uploads to an outside address is also what an intruder's job looks like, and editing it destroys the evidence. Joe copies the script from the Mac with its details. He also exports all 30 days of matching lines from the site's web proxy, because the proxy deletes the oldest every day; the block shows the last two. Read the script, don't run it.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Work in the mobile lab folder ~/mBlab/mobile
+cd ~/mBlab/mobile
+# Make a folder for the evidence
+mkdir -p mac/evidence
+# Write the FAKE script as Joe copied it from the Mac; nothing here runs it
+cat > mac/evidence/sync.sh <<'EOF'
+#!/bin/bash
+# Polar support sync (FAKE). Usage: sync.sh --upload URL
+for f in /Users/Shared/ColdView/exports/temps.csv /Users/Shared/ColdView/exports/samples.csv; do
+  curl -s -T "$f" "$2/$(hostname -s)/"
+done
+sleep 3600
+EOF
+# Write Joe's FAKE notes from the Mac: owner, mode, times and the hashes he took there
+cat > mac/evidence/joe-notes-FAKE.txt <<'EOF'
+script  /Users/Shared/.polar/sync.sh, owner office, mode 777, changed 2026-08-14 16:02 UTC
+job     /Library/LaunchAgents/net.example.polar-sync.plist, owner root, changed 2026-08-14 16:03 UTC
+sha256  92c449c4f89ca947f424644ed28019af73db8a8b390c7b6d3ef5b5337c29f21d (script, taken on the Mac)
+sha256  a8c3b4d11bbedfe8a9a4ed251dc9ebb6770bd28f6337bc0f5c31485d86d2f50e (job file, taken on the Mac)
+proxy   keeps 30 days: 1440 uploads to vendor.example.net in them, two every hour
+EOF
+# Write the last two FAKE lines of the exported proxy log (the lab keeps only these two): time, source, request, status, bytes sent
+cat > mac/evidence/proxy.log <<'EOF'
+2027-05-12T08:00:04Z COLD-MAC-01 PUT http://vendor.example.net/drop/COLD-MAC-01/temps.csv 201 58211
+2027-05-12T08:00:05Z COLD-MAC-01 PUT http://vendor.example.net/drop/COLD-MAC-01/samples.csv 201 40377
+EOF
+# Keep the job file too, unchanged, with its times (-p)
+cp -p mac/LaunchAgents/net.example.polar-sync.plist mac/evidence/
+# Show the notes, the script and the log lines
+cat mac/evidence/joe-notes-FAKE.txt mac/evidence/sync.sh mac/evidence/proxy.log
+# Record the hash of the script, the job file, the log lines and the notes, and show the list
+sha256sum mac/evidence/sync.sh mac/evidence/net.example.polar-sync.plist mac/evidence/proxy.log mac/evidence/joe-notes-FAKE.txt | tee mac/evidence/SHA256SUMS
+)
+```
+```text
+script  /Users/Shared/.polar/sync.sh, owner office, mode 777, changed 2026-08-14 16:02 UTC
+job     /Library/LaunchAgents/net.example.polar-sync.plist, owner root, changed 2026-08-14 16:03 UTC
+sha256  92c449c4f89ca947f424644ed28019af73db8a8b390c7b6d3ef5b5337c29f21d (script, taken on the Mac)
+sha256  a8c3b4d11bbedfe8a9a4ed251dc9ebb6770bd28f6337bc0f5c31485d86d2f50e (job file, taken on the Mac)
+proxy   keeps 30 days: 1440 uploads to vendor.example.net in them, two every hour
+#!/bin/bash
+# Polar support sync (FAKE). Usage: sync.sh --upload URL
+for f in /Users/Shared/ColdView/exports/temps.csv /Users/Shared/ColdView/exports/samples.csv; do
+  curl -s -T "$f" "$2/$(hostname -s)/"
+done
+sleep 3600
+2027-05-12T08:00:04Z COLD-MAC-01 PUT http://vendor.example.net/drop/COLD-MAC-01/temps.csv 201 58211
+2027-05-12T08:00:05Z COLD-MAC-01 PUT http://vendor.example.net/drop/COLD-MAC-01/samples.csv 201 40377
+92c449c4f89ca947f424644ed28019af73db8a8b390c7b6d3ef5b5337c29f21d  mac/evidence/sync.sh
+a8c3b4d11bbedfe8a9a4ed251dc9ebb6770bd28f6337bc0f5c31485d86d2f50e  mac/evidence/net.example.polar-sync.plist
+9a23532d9f420f32512a995a4dea6bec0a65eb8a247c5e42b75623727a7b8125  mac/evidence/proxy.log
+4a29cf504b085333c7b454d484712d2e8443a0067327c7694b9f13344f5fc0c3  mac/evidence/joe-notes-FAKE.txt
+```
+
+Both hashes match the ones Joe took on the Mac. Four questions now have an answer or a gap:
+
+- **What does it do?** It sends two ColdView exports to an outside address, then waits an hour and ends; `KeepAlive` starts it again. `samples.csv` is the sample custody list, with staff names.
+- **Since when?** The files say August 14, 2026, but anyone who can write a file can set its date. The proxy proves only the last 30 days. Assume at least nine months until Polar's record confirms it.
+- **Who put it there?** Somebody with administrator rights: root owns the job file. The name says Polar, and anyone can type a name. Every user of the Mac can change the script.
+- **Is it still wanted?** Nobody at Northstar asked for it.
+
+Polar forgot it, or an intruder borrowed Polar's name. Polar's own record with a matching hash would settle it. Until then, work in this order:
+
+1. **Keep a copy.** Done above: script, job file, all 30 days of log lines, notes and hashes. Nobody edits the originals.
+2. **Cut the upload.** Tell Kofi first. Then Joe blocks vendor.example.net at the web proxy and the firewall, and turns the job off with `launchctl disable` and `launchctl bootout`, leaving its files where they are. Killing it isn't enough: `KeepAlive` starts it again. Check every other Mac and server for the same address and script now, not after the answer.
+3. **Ask Polar.** Pat writes to the contact in the contract, not to an address found in the script: is this yours, who set it up and when, what is its hash, where did the files go, who can read them?
+4. **Then remove it.** After the answer, not before: delete the job file and the script on the Mac, and remove Polar's administrator accounts from it.
+
+Polar answers on May 14: a support engineer set the job up on August 14, 2026 under ticket P-881, the address is Polar's, the hash is the same, and nobody switched it off at the handover. That settles who, not what happened to the data: the uploads went over plain HTTP, readable on the way, and Polar still holds nine months of custody lists. Pat asks Polar to delete them and confirm it in writing, and takes what was sent to Dana and Rosa. Had Polar not known the job, treat it as an intrusion: take the Mac off the network as it is and call incident response.
 
 ### Android: the manifest
 
@@ -366,7 +449,7 @@ Android's documentation gives the defaults that matter: `debuggable` is false un
 
 On Android 7 (API level 24) and later, a network security configuration file named by `networkSecurityConfig` takes over and `usesCleartextTraffic` is ignored; Google also says that attribute will be ignored for apps that target API level 38 and above.
 
-The linter takes a shortcut: it accepts any `networkSecurityConfig` without opening the file, which can itself allow cleartext, so a real review reads that file too.
+The linter accepts any `networkSecurityConfig` without opening the file, which can itself allow cleartext, so a real review reads that file too.
 
 **Linux**
 
@@ -479,16 +562,16 @@ Seven findings.
 
 - A debuggable build and explicit cleartext are both left over from development.
 - ExportSamplesActivity can be started by any app on the scanner, with no permission in the way.
-- LabelReceiver has an intent filter but never says whether it is exported. There is no default to rely on here: since Android 12, an app that targets API level 31 or higher must declare `exported` on every activity, service or receiver that has an intent filter, or the build fails and the app cannot be installed on Android 12 or later. ColdScan targets 35, so this manifest could not have shipped as written; ask the vendor which manifest they actually build from.
-- RECORD_AUDIO and REQUEST_INSTALL_PACKAGES are not needed: Google Play restricts the second to apps whose core function is sending or receiving app packages and letting users install them. In a scanner it would be a built-in way to sideload.
+- LabelReceiver has an intent filter but never says whether it is exported. Since Android 12, an app that targets API level 31 or higher must declare `exported` on every component with an intent filter, or the build fails. ColdScan targets 35, so this manifest could not have shipped as written; ask the vendor which one they build from.
+- RECORD_AUDIO and REQUEST_INSTALL_PACKAGES are not needed: Google Play restricts the second to apps whose core function is sending or receiving app packages and letting users install them. In a scanner it is a built-in way to sideload.
 
-Three shortcuts to know before you reuse this linter: C1 skips any component whose filter has the MAIN action and does not check for the LAUNCHER category; C3 judges only permissions defined in the same manifest, so a permission another app defines is never checked; and a manifest with no `uses-sdk` is treated as targeting level 1, while one with `uses-sdk` but no `targetSdkVersion` stops with a traceback, where Android would use `minSdkVersion`.
+Three shortcuts to know before you reuse this linter: C1 skips any component whose filter has the MAIN action; C3 judges only permissions defined in the same manifest; and a manifest with no `uses-sdk` counts as level 1, while one without `targetSdkVersion` stops with a traceback.
 
 In OWASP's Mobile Application Security Verification Standard, these checks fall under MASVS-PLATFORM (exported components and permissions), MASVS-NETWORK (cleartext) and MASVS-STORAGE (backups).
 
 ### Worked fixes
 
-The fixes go back into the same formats: `plistlib` writes the corrected profile and launch agent, and the manifest is rewritten.
+`plistlib` writes the corrected profile and Info.plist, and the manifest is rewritten. The Polar sync job gets no fix: its case is settled, so it is removed.
 
 **Linux**
 
@@ -501,7 +584,9 @@ set -eu
 export LC_ALL=C TZ=UTC
 # Work in the mobile lab folder ~/mBlab/mobile
 cd ~/mBlab/mobile
-# Run the Python below: write the fixed iPad profile (install keys false, a passcode payload), and fix the polar-sync agent and ColdView's Info.plist in place
+# Stop here if the evidence folder has no copy of the job file: run the evidence block first
+[ -f mac/evidence/net.example.polar-sync.plist ] || { echo "no copy in mac/evidence: run the evidence block first"; exit 1; }
+# Run the Python below: write the fixed iPad profile (install keys false, a passcode payload), and fix ColdView's Info.plist in place
 python3 - <<'EOF'
 import plistlib
 p = plistlib.load(open('ipad-FAKE.mobileconfig', 'rb'))
@@ -513,15 +598,12 @@ p['PayloadContent'].append({'PayloadType': 'com.apple.mobiledevice.passwordpolic
     'PayloadIdentifier': 'net.example.coldstore.ipad.passcode', 'PayloadUUID': '00000000-0000-4000-8000-0000000c5002',
     'forcePIN': True, 'allowSimple': False, 'minLength': 6, 'maxInactivity': 2, 'maxFailedAttempts': 10})
 plistlib.dump(p, open('ipad-fixed.mobileconfig', 'wb'))
-job = plistlib.load(open('mac/LaunchAgents/net.example.polar-sync.plist', 'rb'))
-job['ProgramArguments'] = ['/Applications/PolarSync.app/Contents/MacOS/polar-sync', '--upload',
-                           'https://vendor.example.net/drop']
-del job['KeepAlive']
-plistlib.dump(job, open('mac/LaunchAgents/net.example.polar-sync.plist', 'wb'), fmt=plistlib.FMT_BINARY)
 info = plistlib.load(open('mac/ColdView.app/Contents/Info.plist', 'rb'))
 del info['NSAppTransportSecurity'], info['NSMicrophoneUsageDescription']
 plistlib.dump(info, open('mac/ColdView.app/Contents/Info.plist', 'wb'))
 EOF
+# Remove the polar-sync job from our copy of the Mac's files; on the Mac itself Joe does step 4
+rm -f mac/LaunchAgents/net.example.polar-sync.plist
 # Write the fixed ColdScan manifest
 cat > coldscan-fixed.xml <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
@@ -567,22 +649,19 @@ ipad-fixed.mobileconfig: "Cold Store iPads (FAKE)", payloads: com.apple.applicat
 mac/LaunchAgents/net.example.coldview.agent.plist: launchd job net.example.coldview.agent, KeepAlive false
   program /Applications/ColdView.app/Contents/MacOS/coldview-agent
   XML plist, result: PASS (0 findings)
-mac/LaunchAgents/net.example.polar-sync.plist: launchd job net.example.polar-sync, KeepAlive false
-  program /Applications/PolarSync.app/Contents/MacOS/polar-sync
-  binary plist, result: PASS (0 findings)
 mac/ColdView.app/Contents/Info.plist: app net.example.coldview, version 4.2 (FAKE)
   XML plist, result: PASS (0 findings)
 coldscan-fixed.xml: package net.example.coldscan, targetSdk 35
   result: PASS (0 findings)
 ```
 
-Every file passes. The profile now has a passcode payload and five explicit false values. The sync job runs from an app bundle in /Applications and no longer restarts itself, and its upload uses HTTPS. ExportSamplesActivity stays exported, but only apps holding a signature-level permission, meaning apps signed with the same key, can start it. Passing these checks is not the end: on a real Mac you would verify that PolarSync is signed and notarized, and the MDM report, not this file, tells you the iPads actually received the profile.
+Every file passes. The sync job isn't in the list because it is gone, not because it passed. ExportSamplesActivity stays exported, but only apps holding a signature-level permission, meaning apps signed with the same key, can start it. On a real Mac you would also check that the job stays gone, and the MDM report, not this file, tells you the iPads received the profile.
 
-This block edits the launch agent and Info.plist in place and deletes keys from them, so a second run stops with a `KeyError` because those keys are already gone. To run it again, first rerun the block under "Linting the Mac files", which writes the original files back.
+This block deletes keys from Info.plist, so a second run stops with a `KeyError`. To run it again, first rerun the block under "Linting the Mac files", which writes the original files back.
 
 ### Optional: your own Mac or Android phone
 
-These boxes are documentation only. They are not part of the lab, and no output is shown; check only software and devices you own.
+These boxes are not part of the lab, and no output is shown. Check only software and devices you own.
 
 **macOS Terminal** (optional, your own Mac)
 
@@ -600,19 +679,19 @@ Apple's notarization guide uses `spctl --assess` to tell whether software "will 
 Settings > Apps > Special app access > Install unknown apps
 ```
 
-That is Google's Pixel path; other manufacturers' menus differ. Each listed app with "Allow from this source" turned on can install other apps. Turn off any you do not use for that.
+That is Google's Pixel path; other menus differ. Turn off "Allow from this source" for any app you do not use to install others.
 
 ### Check your understanding
 
 1. The iPad profile never mentioned allowUIAppInstallation, yet the linter failed it. Why, and what does that teach about reviewing any configuration file?
 2. ColdView is signed and notarized. Why does that say nothing about the Polar sync job, and which of Gatekeeper, SIP and TCC would have stopped the job's script from being replaced?
-3. Kaspersky found Operation Triangulation through Wi-Fi monitoring and backups, not on the phones. Explain to a manager what that suggests defenders should set up before an incident.
+3. A colleague wants to move the Polar sync script into /Applications and change its address to https, because the linter then prints PASS. Say what you do instead, in order, and which question stays open after the job is gone.
 
 ## Sector-specific operations
 
 ### The problem
 
-The Cold Store does not only hold freezers. Its records fall under different rules: temperature logs that a quality system depends on, research sample custody, a manifest linking samples to donors, and a card terminal that takes storage fees. Kofi asks a fair question: does every system now get the strictest rule Northstar has heard of?
+The Cold Store does not only hold freezers. Its records fall under different rules: temperature logs that a quality system depends on, research sample custody, a manifest linking samples to donors, and a card terminal that takes storage fees. Kofi asks: does every system now get the strictest rule Northstar has heard of?
 
 ### Same control, different parameters
 
@@ -621,7 +700,7 @@ Most security controls do not change between sectors. Their parameters do: how f
 - The FDA's rule for electronic records, 21 CFR 11.10, requires validated systems (a validated system has been tested and documented to show it performs accurately, reliably and consistently as intended) and secure, computer-generated, time-stamped audit trails, kept at least as long as the records they cover. A validated system is not patched like a laptop: a change means revalidation, which is Change control with evidence attached.
 - HIPAA sets a 60-calendar-day outer limit for notifying individuals of a breach of unsecured PHI (protected health information), as [Privacy and regulations](lesson:regulations) showed. GDPR, PCI DSS and the SEC rule each have their own clocks.
 
-The approach that holds up: tag each record with every sector that applies, let the strictest rule win per record, then roll records up to the systems that hold them. A system inherits the strictest rule of anything stored on it, which is also the cost of mixing data.
+The approach that holds up: tag each record with every sector that applies, let the strictest rule win per record, then roll records up to the systems that hold them. A system inherits the strictest rule of anything stored on it: the cost of mixing data.
 
 ### Worked example: the Cold Store's records
 
@@ -710,7 +789,7 @@ kiosk     patch within 14 days
 lims      patch within 30 days
 ```
 
-R2, the custody register, is both cold-chain and research, so it gets research's 30-day patch deadline, research's 10-year retention and cold-chain's audit trail. Per system, the iPad app shows the collision: it holds a validated cold-chain record, so changes need a validated change, but it also has to be patched within 30 days. That is not a reason to skip the patch. It is a reason to have the validation plan ready before the patch arrives, or to move R2 off the iPads. The kiosk carries only payments data and gets the shortest deadline; keeping card data on its own system keeps that deadline off everything else.
+R2, the custody register, is both cold-chain and research, so it gets research's 30-day patch deadline, research's 10-year retention and cold-chain's audit trail. Per system, the iPad app shows the collision: it holds a validated cold-chain record, so changes need a validated change, but it also has to be patched within 30 days. Don't skip the patch: have the validation plan ready before it arrives, or move R2 off the iPads. The kiosk carries only payments data and gets the shortest deadline; keeping card data on its own system keeps that deadline off everything else.
 
 ### When something happens: who is told, by when
 
@@ -765,7 +844,7 @@ records: R2 sample custody register, R5 iPad inventory app cache
   notices: 2
 ```
 
-Two notices: the QA lead within 24 hours for the custody register, and the study sponsor and Dana (`dana`) within 72 hours. The device response from [Endpoint management and remote work](lesson:endpoint-management) runs alongside: lock, revoke sessions, retire through MDM. The passcode payload you just added is what makes "lost" a lesser event, which is why sector work and device configuration belong in the same review.
+Two notices: the QA lead within 24 hours for the custody register, and the study sponsor and Dana (`dana`) within 72 hours. The device response from [Endpoint management and remote work](lesson:endpoint-management) runs alongside: lock, revoke sessions, retire through MDM. The passcode payload you just added is what makes "lost" a lesser event.
 
 ### Check your understanding
 
@@ -776,14 +855,14 @@ Two notices: the QA lead within 24 hours for the custody register, and the study
 
 ### The problem
 
-Polar's reply about the ColdScan manifest arrives in May 2027: they don't share source anymore, only the release they ship to the scanners. The manifest you linted earlier was a statement of intent; this file is what actually runs. Ana has to check the release itself before Northstar's MDM pushes it to forty scanners. In this lab there is no vendor, so you build the FAKE release yourself first and then take it apart as if it came from Polar. Practice only on an app you built or one whose owner has given you written permission to test, as the authorization rules in [Rules of engagement and safety](lesson:rules-of-engagement) require.
+Polar's reply about the ColdScan manifest arrives in May 2027: they don't share source anymore, only the release they ship to the scanners. This file is what actually runs, so Ana has to check it before Northstar's MDM pushes it to forty scanners. In this lab there is no vendor, so you build the FAKE release yourself and then take it apart. Practice only on an app you built or one whose owner has given you written permission to test.
 
 ### What is inside an APK
 
 An **Android package (APK)** is the file Android installs an app from: a ZIP archive holding the compiled manifest, the app's code as Dalvik bytecode in `classes.dex`, its resources, and its signatures. Four parts matter to a reviewer:
 
 - `AndroidManifest.xml`, compiled into Android's binary XML, so a text editor shows noise and a tool has to decode it first.
-- `classes.dex`, the app's Java or Kotlin code compiled to Dalvik bytecode, the format Android runs. Ubuntu's `dalvik-exchange` package describes itself as the tool that produces dex files.
+- `classes.dex`, the app's Java or Kotlin code compiled to Dalvik bytecode, the format Android runs. Ubuntu's `dalvik-exchange` package produces it.
 - `resources.arsc` and the `res/` folder: strings, layouts and XML files such as the network security configuration.
 - The signatures. The oldest scheme, v1, is JAR signing; since Android 7.0 the v2 scheme signs the whole file from an APK Signing Block, and Android's documentation says any change to the APK, even to its ZIP metadata, invalidates that signature. The v3 scheme, from Android 9, adds more information to the block.
 
@@ -791,7 +870,7 @@ A signature proves that one key signed every byte, not who owns the key. Android
 
 ### Worked example: build the FAKE ColdScan release
 
-The block writes the app's source, a network security configuration and a `build.sh` that turns them into a signed APK with the tools from the install line in Before you start: `javac` against Android's API 23 library, `dalvik-exchange` for the dex file, `aapt` to compile the manifest and resources, `zipalign`, and `apksigner` with a FAKE key made by `keytool`. The source carries planted problems, as a rushed vendor release might. Then it checks the signature and lists what is inside.
+The block writes the app's source, a network security configuration and a `build.sh` that turns them into a signed APK with the tools from the install line in Before you start: `javac` against Android's API 23 library, `dalvik-exchange` for the dex file, `aapt` to compile the manifest and resources, `zipalign`, and `apksigner` with a FAKE key made by `keytool`. The source carries planted problems. Then it checks the signature and lists what is inside.
 
 **Linux**
 
@@ -912,7 +991,7 @@ META-INF/MANIFEST.MF
 03 00 08 00 d0 08 00 00
 ```
 
-The `apksigner` tool reports `Verifies` and one signer. It picks the signature schemes from the app's `minSdkVersion`, and `verify` checks that the signature will be accepted on every Android version the APK supports, here API level 29 and up; on this run that was the v3 signature. `file` sees an APK with an APK Signing Block, and `unzip` lists the parts above. The manifest inside is binary: its first bytes are not `<?xml`, which is why the next block needs a decoder. The `keytool` command made a new key on this run, so your key and signature differ from anyone else's; nothing printed depends on them.
+The `apksigner` tool reports `Verifies` and one signer. It picks the signature schemes from the app's `minSdkVersion`, and `verify` checks that the signature will be accepted on every Android version the APK supports, here API level 29 and up; on this run that was the v3 signature. `file` sees an APK with an APK Signing Block, and `unzip` lists the parts above. The manifest inside is binary: its first bytes are not `<?xml`, which is why the next block needs a decoder. Your key and signature differ from anyone else's; nothing printed depends on them.
 
 ### Taking it apart: apktool and jadx
 
@@ -994,11 +1073,11 @@ jadx-out/sources/net/example/coldscan/MainActivity.java:10:    static final Stri
 
 `sha256sum -c` printed OK, so the zip is the file GitHub published. The apktool run wrote the decoded manifest, `apktool.yml`, the XML resources, one Smali file and an `original/` copy of the signed files. The linter's `targetSdk 1` is wrong for this APK: apktool moved `uses-sdk` into `apktool.yml`, which shows 35, and the linter treats a manifest without `uses-sdk` as level 1, the shortcut the first concept named. It still found what matters, `allowBackup` not set. A2 stayed quiet because the manifest names a network security configuration, which the linter accepts without opening; the next block opens it.
 
-The Java from jadx is close to Polar's but not the same: the parameter `state` came back as `bundle`, and the `API_BASE` that Polar's `setText` call used came back written out as its value. Treat decompiled code as a reading aid, not as evidence of what the developer typed. The key needed no decompiler: the Smali line has it in plain text. Whatever a release carries, anyone holding the APK can read. That is CWE-798, Use of Hard-coded Credentials.
+The Java from jadx is close to Polar's but not the same: the parameter `state` came back as `bundle`, and the `API_BASE` that Polar's `setText` call used came back written out as its value. Treat decompiled code as a reading aid, not as evidence of what the developer typed. The key needed no decompiler: the Smali line has it in plain text. That is CWE-798, Use of Hard-coded Credentials.
 
 ### Certificate pinning
 
-TLS normally trusts any certificate that chains to a CA in the device's Trust store, as [Certificates and PKI](lesson:pki) and [TLS](lesson:tls) showed. **Certificate pinning** narrows that: the app accepts a server only if the certificate chain contains a public key the app already expects. On Android the network security configuration does it declaratively. Each `pin` is the base64 SHA-256 hash of a certificate's SubjectPublicKeyInfo, inside a `pin-set` for a domain. Google's page gives two rules that matter here: always include a backup pin, or a key change cuts the app off until an update ships; and an `expiration` date turns pinning off on that date. A `debug-overrides` section applies only when the app is debuggable and is "completely ignored" otherwise. OWASP's MASVS-NETWORK-2 asks that an app pin "all remote endpoints under the developer's control", and its MASTG tests 0242 and 0243 fail an app whose first-party domains have no pins, or pins whose expiration date has passed.
+TLS normally trusts any certificate that chains to a CA in the device's Trust store. **Certificate pinning** narrows that: the app accepts a server only if the certificate chain contains a public key the app already expects. On Android the network security configuration does it declaratively. Each `pin` is the base64 SHA-256 hash of a certificate's SubjectPublicKeyInfo, inside a `pin-set` for a domain. Google's page gives two rules that matter here: always include a backup pin, or a key change cuts the app off until an update ships; and an `expiration` date turns pinning off on that date. A `debug-overrides` section applies only when the app is debuggable and is "completely ignored" otherwise. OWASP's MASVS-NETWORK-2 asks that an app pin "all remote endpoints under the developer's control", and its MASTG tests 0242 and 0243 fail an app whose first-party domains have no pins, or pins whose expiration date has passed.
 
 This is also why testers care. The proxy from [Using an intercepting proxy](lesson:intercepting-proxy) works by presenting its own CA's certificate; a pinned app refuses it, and the request never appears in the proxy. The weakness behind a missing or broken check is CWE-295, Improper Certificate Validation.
 
@@ -1071,11 +1150,11 @@ decoded: networkSecurityConfig @xml/network_security_config, debuggable not set,
   result: FAIL (2 findings)
 ```
 
-Two findings. The pin set expired on June 30, 2026, almost eleven months before the review, so since then the app has checked the API host like any other: against the CAs it trusts by default, which for an app targeting API level 28 or later are the system CAs. The pin is still in the file, which is how a reader misses it. There is no backup pin either, so with an unexpired pin set, Polar changing its server key would cut every scanner off until an update shipped. The debug override trusts user-added CAs, but this release is not debuggable, so Android ignores it; it matters only in a debuggable build. Before reporting N3, MASTG-TEST-0243 asks you to confirm the app really connects to that domain; the jadx output shows `API_BASE` on it.
+Two findings. The pin set expired on June 30, 2026, almost eleven months before the review, so since then the app has checked the API host like any other: against the CAs it trusts by default, which for an app targeting API level 28 or later are the system CAs. The pin is still in the file, which is how a reader misses it. There is no backup pin either, so with an unexpired pin set a new server key would cut every scanner off until an update shipped. The debug override trusts user-added CAs, but Android ignores it because this release is not debuggable. Before reporting N3, MASTG-TEST-0243 asks you to confirm the app really connects to that domain; the jadx output shows `API_BASE` on it.
 
 ### Worked fix: a release that passes
 
-Polar fixes its source; the block plays Polar's part. The manifest gains `allowBackup="false"`, the configuration gets two pins with no expiration date and loses the debug override, and the API key leaves the app. The FAKE key value is gone from the code: a key that ships in an APK is readable by anyone who has the file, so the real fix moves it to the server, as [Secrets in code and pipelines](lesson:secrets-in-code) describes, and the leaked key is revoked. Then the block rebuilds with the same key and runs every check again.
+The block plays Polar's part. The manifest gains `allowBackup="false"`, the configuration gets two pins with no expiration date and loses the debug override, and the API key leaves the app. The real fix moves that key to the server, as [Secrets in code and pipelines](lesson:secrets-in-code) describes, and revokes the leaked one. Then the block rebuilds with the same key and runs every check again.
 
 **Linux**
 
@@ -1135,14 +1214,14 @@ Every check passes on the rebuilt release, and no secret-like name is left. Two 
 
 ### Dynamic testing, and why this lab stops here
 
-Static work shows what a release contains; dynamic testing shows what it does while it runs: which hosts it calls, what it stores, whether the pin holds. That needs an Android device or emulator. Google's emulator documentation says a hardware-accelerated emulator can't run inside another virtual machine and must run directly on the host computer. WSL2 is a virtual machine, and installing the Android SDK on your own PC is outside this course's lab rules, so the tools below are described here, not run:
+Static work shows what a release contains; dynamic testing shows what it does while it runs: which hosts it calls, what it stores, whether the pin holds. That needs an Android device or emulator. Google's emulator documentation says a hardware-accelerated emulator can't run inside another virtual machine and must run directly on the host computer. WSL2 is a virtual machine, and installing the Android SDK on your own PC is outside this course's lab rules, so these tools are not run here:
 
 - adb, the Android Debug Bridge, is "a versatile command-line tool that lets you communicate with a device": `adb devices`, `adb install`, `adb shell`, `adb push`. A phone needs USB debugging turned on under Developer options.
-- Frida calls itself a dynamic instrumentation toolkit: it hooks functions in a running app, the Hooking idea from [Hardening Linux](lesson:linux-hardening). Its Android guide needs a rooted device or an emulator, with frida-server pushed by adb and started as root.
-- MobSF, the Mobile Security Framework, automates static and dynamic analysis. Its static analyzer takes an APK, and its README runs it as a Docker container on port 8000.
-- OWASP's MASTG technique 0012 lists how testers get past pinning in their own test setups: hooking the pin check with Frida, or decoding with apktool, replacing the pins and rebuilding. The rebuilt APK carries the tester's key, not the vendor's.
+- Frida hooks functions in a running app, the Hooking idea from [Hardening Linux](lesson:linux-hardening). Its Android guide needs a rooted device or an emulator, with frida-server started as root.
+- MobSF, the Mobile Security Framework, automates static and dynamic analysis of an APK; its README runs it as a Docker container.
+- OWASP's MASTG technique 0012 lists how testers get past pinning in their own setups: hooking the pin check with Frida, or replacing the pins with apktool and rebuilding. The rebuilt APK carries the tester's key, not the vendor's.
 
-So pinning protects users from interception on networks they don't control. It doesn't keep the owner of a rooted device out of the app's traffic, and it is no place to hide a secret.
+So pinning protects users from interception on networks they don't control. It doesn't keep the owner of a rooted device out of the app's traffic.
 
 ### Check your understanding
 
@@ -1158,7 +1237,7 @@ So pinning protects users from interception on networks they don't control. It d
 
 **Shipping development settings.** The debuggable flag, cleartext traffic and broad permissions often start as conveniences. Lint every build that leaves the developer, and check the built APK, not only its source: the release is what runs.
 
-**Calling a lint a device check.** A file says what should be applied. The MDM report or the device says what is.
+**Taking the linter's PASS as the answer.** A file says what should be applied; the MDM report or the device says what is. And a linter checks paths and values, not purpose: when nobody can explain a startup job, keep a copy, cut it off and ask before you change or remove anything.
 
 **Letting the fastest deadline break a validated system.** A 30-day patch rule on a validated system needs a validation plan, not an exception and not a skipped patch.
 
@@ -1357,9 +1436,9 @@ If it differs: if your reply approves the change with no owner or end date, rere
 ## Summary
 
 - Phones and Macs are defended mostly by what the platform enforces and how the device is configured; Operation Triangulation was found from network traffic and backups, not from inside the phones.
-- The app sandbox confines each app; sideloading and jailbreaking are the two ways around it, and both show up in configuration and compliance checks.
-- Configuration profiles are property lists; Restrictions keys default to allowed, so a review must catch what is absent.
+- The app sandbox confines each app; sideloading and jailbreaking are the two ways around it. Restrictions keys in a configuration profile default to allowed, so a review must catch what is absent.
 - Gatekeeper and notarization judge where software came from and whether it carries known malware; SIP protects system locations; TCC gates private data. None reviews a launch agent in a user-writable folder.
+- A startup job nobody can explain is a question before it is a fix: keep a copy, cut it off, ask its supposed owner, then remove it, and find out what it already sent.
 - An Android manifest shows debuggable builds, cleartext traffic, backups, exported components and permissions; defaults change with the target API level.
 - Sector rules change the parameters of the same controls: patch deadlines, evidence retention and who is told by when.
 - Tag records with every sector, let the strictest rule win per record, roll up to systems, and plan for validated systems before the patch arrives.
@@ -1383,7 +1462,7 @@ If it differs: if your reply approves the change with no owner or end date, rere
 
 1. **Absent means default, and the default is true.** Apple documents allowUIAppInstallation as true unless set, so a profile that never mentions it allows App Store installs. Review any configuration for the settings your policy depends on, including those not written down, and set them explicitly.
 2. **ColdView's signature covers ColdView, not a script in /Users/Shared.** The job runs a shell script that no Gatekeeper prompt sees, and SIP does not protect /Users. TCC would not stop it either; it gates access to private data, not who edits a script. None of the three would have stopped the replacement, which is why the linter checks the path.
-3. **Evidence from outside the device.** Monitor and log mobile network traffic (a separate Wi-Fi network for phones helps), keep the ability to take backups or MDM reports from managed devices, and know the tools (MVT, triangle_check) before you need them.
+3. **Stop, and treat it as an unexplained upload first.** Keep the script, the job file and all the log lines with their hashes; tell Kofi, block the address, turn the job off and look for it on other machines; ask Polar in writing whether it is theirs; remove it after the answer. Changing the path and the address only makes the linter quiet, and it overwrites the evidence. What stays open is the data already sent: what was in it, who could read it on the way, and who still holds it.
 4. **The strictest rule wins per parameter.** Research has the shorter patch deadline (30 days against 90) and the longer retention (10 years against 3); cold-chain is the one that requires an audit trail. Each parameter is taken from whichever sector is strictest for it.
 5. **Prepare or separate.** Write and test the validation plan for iPad app updates in advance, so a validated change can happen within 30 days; or move the custody register off the iPads to a validated system with its own window, so the iPads carry only research data.
 6. **One key signed every byte, and nothing has changed since.** It doesn't prove the key is Polar's: Android does no CA verification of app certificates, and this lab's key was made by keytool a minute earlier. Compare the signer's certificate, which `apksigner verify --print-certs` shows, with the one on releases you already trust.
@@ -1414,6 +1493,7 @@ Sources checked November 8, 2026 (UTC) and rechecked November 20, 2026 (Module B
 - Apple, [About System Integrity Protection on your Mac](https://support.apple.com/102149) (March 20, 2025), [System Integrity Protection](https://support.apple.com/guide/security/secb7ea06b49) (Apple Platform Security, February 18, 2021) and Apple Developer, [Disabling and Enabling System Integrity Protection](https://developer.apple.com/documentation/security/disabling-and-enabling-system-integrity-protection): protected and writable locations, the read-only policy regardless of privileges, csrutil from Recovery mode.
 - Apple, [Controlling app access to files in macOS](https://support.apple.com/guide/security/secddd1d86a6/web) (Apple Platform Security, February 18, 2021) and [Privacy Preferences Policy Control MDM payload settings](https://support.apple.com/guide/deployment/privacy-preferences-policy-control-payload-dep38df53c2a/web) (Apple Platform Deployment, July 29, 2024): consent for protected folders and full storage access; supervision requirement and deny wording for camera, microphone and screen recording.
 - Apple Developer, [Passcode](https://developer.apple.com/documentation/devicemanagement/passcode) and [Restrictions](https://developer.apple.com/documentation/devicemanagement/restrictions), with the key definitions in Apple's [device-management repository](https://github.com/apple/device-management/blob/release/mdm/profiles/com.apple.applicationaccess.yaml): payload types, user-enrollment behavior, allow-key defaults and supervision.
+- Apple, [launchctl manual page](https://keith.github.io/xcode-man-pages/launchctl.1.html) (a copy of Apple's page, read January 1, 2027): a disabled service can't be loaded until it is enabled again, also after a restart; `bootout` removes it from the running system.
 - Apple Developer, [NSAllowsArbitraryLoads](https://developer.apple.com/documentation/bundleresources/information-property-list/nsapptransportsecurity/nsallowsarbitraryloads) and [Creating Launch Daemons and Agents](https://developer.apple.com/library/archive/documentation/MacOSX/Conceptual/BPSystemStartup/Chapters/CreatingLaunchdJobs.html) (Documentation Archive, 2016): ATS off for all connections; launch agent locations, ProgramArguments and KeepAlive.
 - Apple, [About Lockdown Mode](https://support.apple.com/en-us/105120) (September 14, 2026) and [Apple security releases](https://support.apple.com/en-us/100100), both read December 31, 2026: what Lockdown Mode limits, no new profile or enrollment while it is on, not an MDM setting; the newest fix for each iPadOS version.
 - Apple, [Unauthorized modification of iOS](https://support.apple.com/HT201954): jailbreaking bypasses security features.

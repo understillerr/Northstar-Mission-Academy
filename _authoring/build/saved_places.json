@@ -45,6 +45,13 @@
     "capstone 6: was \"a capstone\", now \"Application security assessment\"",
     "capstone 7: was \"a capstone\", now \"The Northstar range: one ticket, no checker\""
    ]
+  },
+  {
+   "date": "2027-01-01",
+   "note": "Mission B's worked example moved from seed 115 to seed 458; same box, same four files, saved work stays in place",
+   "changed": [
+    "mission B, hand-in box 1: was \"submission/plan.json, submission/allowlist.csv, submission/deps.json and submission/report.md for seed 115...\", now \"submission/plan.json, submission/allowlist.csv, submission/deps.json and submission/report.md for seed 458...\""
+   ]
   }
  ],
  "places": {
@@ -776,7 +783,7 @@
   "mission A, write-up step6": "Run python3 missionA.py check state submission",
   "mission A, write-up step7": "Score report.md with the self-assessment rubric in Check your...",
   "module B": "Specialist environments",
-  "mission B, hand-in box 1": "submission/plan.json, submission/allowlist.csv, submission/deps.json and submission/report.md for seed 115...",
+  "mission B, hand-in box 1": "submission/plan.json, submission/allowlist.csv, submission/deps.json and submission/report.md for seed 458...",
   "mission B, hand-in box 2": "The PASS line from check for each",
   "mission B, hand-in box 3": "Your rubric scores, with one sentence per criterion saying why",
   "mission B, hand-in box 4": "One short paragraph for Pat and Kofi: what the plan does not fix (the allowlist works per zone, not per...",

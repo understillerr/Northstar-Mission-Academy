@@ -35,4 +35,5 @@ CHANGED AFTER SIGN-OFF 2026-12-23 (DATE-CHECKS-2): the FCC comment dates (Decemb
 DATE-CHECKS-2 SIGN-OFF 2026-12-23: Owner's yes for Modules 1, 7, 8, 24 and B (decision card in the date recheck thread); status reviewed until a release ships it.
 VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
-OWNER: yes 2026-12-23
+PLANT REPAIR 2027-01-01 (audit MF-1363, 1364): chiller-plc1 reads the setpoints, one rule per account, denied publishes need log_type all, replace a held setpoint instead of clearing it. Every block and a table of all accounts run on real mosquitto. Second reader, two rounds. Owner's yes for Elective B on a card, 2027-01-01. Not in a release yet.
+OWNER: yes 2027-01-01

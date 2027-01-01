@@ -58,11 +58,11 @@
         "options": [
           "The capture is too old for the rules; replay this week's capture through the sensor instead",
           "The sensor is too slow for the capture; run Suricata twice and compare the alert counts",
-          "The rules did not load, or the parser is off or on another port; replay a capture known to hold a write",
+          "The rules or the parser were not set up, or the connection was already open or past 1 MB; replay known writes of each kind",
           "The writes were encrypted on the wire; ask the vendor for the session keys and replay"
         ],
         "answer": 2,
-        "explanation": "Replay fab1.pcapng through the same configuration: if that is silent too, the silence was the sensor's."
+        "explanation": "Replay a short capture, one without its handshake and one long connection, each with a known write. Whichever stays silent shows the sensor's fault. A lost packet or a one-way copy shows in Suricata's counters and connection records."
       },
       {
         "type": "choice",
@@ -99,6 +99,18 @@
         ],
         "answer": 1,
         "explanation": "Read the count of rules that failed to load, then prove the rules with a known write."
+      },
+      {
+        "type": "choice",
+        "prompt": "An alert shows that a visitor's laptop has just set a cooling loop to -25.0 C. What comes first?",
+        "options": [
+          "Call the vendor's engineer and ask what the laptop was meant to do",
+          "Name the techniques in the note, so that the report uses the right IDs",
+          "Tell operations, get the laptop off the network and close its port",
+          "Copy the laptop's disk while it is still connected to the control network"
+        ],
+        "answer": 2,
+        "explanation": "Then operations writes down the values as found, restores the setpoint and reads it back, and the product is checked. The laptop is examined after that."
       }
     ]
   },
@@ -183,6 +195,18 @@
         ],
         "answer": 2,
         "explanation": "One miss, one false alarm and one half-described alert from three writes."
+      },
+      {
+        "type": "choice",
+        "prompt": "The vendor laptop wrote on May 18 and writes again on May 19. What does that show?",
+        "options": [
+          "Rule 1000612 is too wide and should leave out visiting laptops",
+          "Nobody checked that it was taken off the network and its port closed",
+          "The simulator kept the laptop's first command and sent it again",
+          "The laptop is approved by now, so its writes belong in the audit"
+        ],
+        "answer": 1,
+        "explanation": "A containment step needs a name, a time and a check: a new capture with no packet from 127.0.4.66."
       }
     ],
     "Part 3: Write the missing rules from blank": [
@@ -224,9 +248,9 @@
     "Part 4: Map the second morning to ATT&CK for ICS": [
       {
         "type": "self",
-        "prompt": "Write a five-line triage note for May 19. Name each finding, give the technique ID and name from this lesson's table for it, state the ATT&CK version, and for each finding say what you can't tell from the capture alone and who you would ask.",
-        "expected": "A sound note: (1) ews-1 set loop 3 to -50.0, T0836 Modify Parameter; the capture can't say whether it was an approved change, so check the change record and ask the engineer. (2) vendor-laptop set loop 4 to 5.0, T0864 Transient Cyber Asset and T1692.001 Command Message, plus T0836; the capture can't say who or what on the laptop sent it, so call the vendor's engineer and have the laptop examined. (3) ews-2's write was approved and normal, recorded for audit. (4) All IDs from ATT&CK for ICS version 20.1. (5) Loops 3 and 4 need their setpoints checked against the approved values now.",
-        "explanation": "At least two findings, the approved workstation's warm setpoint and the laptop's write, with different techniques and next steps."
+        "prompt": "Write a triage note for May 19 of six short lines. The first line is for the plant: what you do first, in order, and who does it. Then name each finding, give the technique ID and name from this lesson's table for it, state the ATT&CK version, and for each finding say what you can't tell from the capture alone and who you would ask.",
+        "expected": "A sound note: (1) The plant first: operations called; vendor laptop taken off the network and kept as it is, its port closed and the vendor's remote access disabled; operations writes down the values as found, sets loops 3 and 4 back to the approved values and reads them back; the product owner checks what they cool. Each with a name and a time, and a new capture shows no packet from 127.0.4.66. (2) vendor-laptop set loop 4 to 5.0, T0864 Transient Cyber Asset and T1692.001 Command Message, plus T0836 Modify Parameter; the capture can't say who or what on the laptop sent it, so call the vendor's engineer and have the laptop examined. (3) It wrote on May 18 too and was still connected: find out why the cable and the port were not dealt with. (4) ews-1 set loop 3 to -50.0, T0836; the capture can't say whether it was an approved change, so check the change record and ask the engineer before anyone disconnects a workstation the plant needs. (5) ews-2's write was approved and normal, recorded for audit. (6) All IDs from ATT&CK for ICS version 20.1.",
+        "explanation": "The plant and the connected laptop come first. Then at least two findings, with different techniques and next steps."
       },
       {
         "type": "choice",

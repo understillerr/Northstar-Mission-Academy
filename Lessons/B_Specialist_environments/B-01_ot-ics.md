@@ -32,7 +32,7 @@ Every site, asset, address and person in the labs is FAKE; the case, reports and
 
 ### The problem
 
-In May 2027 Northstar takes over Northstar Cold Store (FAKE), a small sample-storage site run until now by Polar Facilities (FAKE). Freezers hold research samples at -80.0 C. A chiller controller keeps them there, an operator screen shows the temperatures, a separate safety controller trips the chillers to a safe state, and Polar's vendor still supports the equipment remotely. Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) and Jordan Lee (`jlee`) to adapt Northstar's office security plan to the site. Kofi Okafor (`kokafor`), the Cold Store operations lead, answers their first question with a warning: "Nothing here reboots on a Tuesday because IT said so."
+In May 2027 Northstar takes over Northstar Cold Store (FAKE), a small sample-storage site run until now by Polar Facilities (FAKE). Freezers hold research samples at -80.0 C. A chiller controller keeps them there, an operator screen shows the temperatures, a separate safety controller cuts the chillers' power before a compressor is damaged, and Polar's vendor still supports the equipment remotely. Pat Walsh (`pwalsh`) asks Ana Vega (`avega`) and Jordan Lee (`jlee`) to adapt Northstar's office security plan to the site. Kofi Okafor (`kokafor`), the Cold Store operations lead, answers their first question with a warning: "Nothing here reboots on a Tuesday because IT said so."
 
 ### What OT is, and why the priorities flip
 
@@ -49,6 +49,8 @@ An **industrial control system (ICS)** is the set of devices, networks and softw
 - **Supervisory control and data acquisition (SCADA)** is software that gathers data from many controllers, often spread over a wide area, and lets operators supervise them centrally. At the Cold Store the HMI and the historian (a database of process values over time) do that job for one site.
 - A **safety instrumented system (SIS)** is an independent controller with its own sensors that takes the process to a safe state when limits are crossed, whatever the normal control system is doing. The controller `sis-1` cuts power to the chillers if a compressor overheats. TRITON targeted exactly this layer.
 
+Safe for whom? At the Cold Store the trip is the safe state for the machine and the people near it, not for the samples: with the chillers off, they warm up. So anyone who can force a trip can thaw the freezers without touching a setpoint. The trip stays as it is all the same, and security staff never weaken or bypass it. The samples get their own protection: a temperature alarm that doesn't depend on the control system, a time limit for how long they may be warm, and backup freezers. Kofi, the safety engineer and the owners of the samples decide on those, not Ana.
+
 An engineering workstation completes the picture: the computer with the vendor's tools that loads logic into PLCs. Whoever controls it can change what the plant does.
 
 ### Levels, zones and conduits
@@ -61,7 +63,7 @@ Sometimes the right conduit is one-way. A **data diode** is a device that lets d
 
 ### Worked example: the Cold Store on one page
 
-`coldstore-FAKE.json` lists eight FAKE assets with a level, a zone and a lab address, and six conduits with the protocol and function codes each may carry. A function code is the number in a Modbus request that names the operation, such as 3 for a read or 6 for a write; the next section explains them. `map.py` prints the levels and then works out, hop by hop, who can reach the PLC and the safety controller.
+`coldstore-FAKE.json` lists thirteen FAKE assets with a level, a zone and a lab address, and ten conduits with what each may carry. For Modbus that is a list of function codes. A function code is the number in a Modbus request that names the operation, such as 3 for a read or 6 for a write; the next section explains them. For MQTT, the messaging protocol of [IoT and embedded devices](B-02_iot.md) (Lesson B.2), it is a topic: `temp` or `setpoint`. A `session` is a remote desktop: whoever has one works with all the rights of the computer it ends on. `map.py` prints the levels and then works out, hop by hop, who can reach the PLC and the safety controller, and who can change a setpoint.
 
 **Linux**
 
@@ -74,120 +76,244 @@ set -eu
 export LC_ALL=C TZ=UTC
 # Make the OT lab folder ~/mBlab/ot and move into it
 mkdir -p ~/mBlab/ot && cd ~/mBlab/ot
-# Write the FAKE site file: eight assets (level, zone, lab address) and six conduits with the function codes each may carry
+# Write the FAKE site file: thirteen assets (level, zone, lab address) and ten conduits with what each may carry
 cat > coldstore-FAKE.json <<'EOF'
 {
  "note": "Northstar Cold Store (FAKE), run by Polar Facilities (FAKE). lab_ip values are loopback addresses inside a private network namespace.",
  "levels": {
   "0": "physical process: compressors, valves, temperature probes",
-  "1": "basic control: PLCs and the safety controller",
-  "2": "supervisory control: HMI and engineering workstation",
-  "3": "site operations: historian",
-  "3.5": "OT DMZ between the site and the office",
-  "4": "business network: Northstar office"
+  "1": "basic control: PLC, safety controller, freezer sensors",
+  "2": "supervisory control: HMI and engineering workstations",
+  "3": "site operations: historian and message broker",
+  "3.5": "boundary zones between the site and everyone else",
+  "4": "business network: Northstar office",
+  "5": "outside networks: Polar's vendor"
  },
  "assets": [
   {"name": "chiller-plc1", "type": "PLC", "level": "1", "zone": "control", "lab_ip": "127.0.0.1", "port": 15020},
   {"name": "sis-1", "type": "safety controller", "level": "1", "zone": "safety", "lab_ip": null},
+  {"name": "sis-ews-1", "type": "safety engineering workstation", "level": "2", "zone": "safety", "lab_ip": null},
+  {"name": "freezer-sensors", "type": "temperature sensors", "level": "1", "zone": "sensors", "lab_ip": null},
   {"name": "hmi-1", "type": "HMI", "level": "2", "zone": "supervisory", "lab_ip": "127.0.2.10"},
   {"name": "ews-1", "type": "engineering workstation", "level": "2", "zone": "engineering", "lab_ip": "127.0.2.20"},
   {"name": "hist-1", "type": "historian", "level": "3", "zone": "site-ops", "lab_ip": "127.0.3.30"},
+  {"name": "broker-1", "type": "MQTT broker on the site gateway", "level": "3", "zone": "broker", "lab_ip": null},
+  {"name": "jump-1", "type": "jump host for the vendor", "level": "3.5", "zone": "vendor-access", "lab_ip": null},
   {"name": "relay-1", "type": "conduit proxy", "level": "3.5", "zone": "ot-dmz", "lab_ip": "127.0.35.40", "port": 15021},
   {"name": "office-ws", "type": "office workstation", "level": "4", "zone": "office", "lab_ip": "127.0.4.21"},
-  {"name": "vendor-laptop", "type": "polar-vendor laptop", "level": "4", "zone": "office", "lab_ip": "127.0.4.66"}
+  {"name": "vendor-laptop", "type": "polar-vendor laptop", "level": "4", "zone": "office", "lab_ip": "127.0.4.66"},
+  {"name": "polar-support", "type": "vendor's support desk", "level": "5", "zone": "vendor-net", "lab_ip": null}
  ],
  "conduits": [
-  {"id": "C1", "from": "supervisory", "to": "control", "protocol": "modbus", "fc": [1, 3, 6], "note": "HMI reads status, sets setpoints"},
+  {"id": "C1", "from": "supervisory", "to": "control", "protocol": "modbus", "fc": [1, 3, 6], "note": "HMI reads status; backup way to set setpoints"},
   {"id": "C2", "from": "engineering", "to": "control", "protocol": "modbus", "fc": [3, 6, 16], "note": "maintenance window only"},
   {"id": "C3", "from": "site-ops", "to": "control", "protocol": "modbus", "fc": [3], "note": "historian reads"},
   {"id": "C4", "from": "office", "to": "ot-dmz", "protocol": "modbus", "fc": [3], "note": "office reads through relay-1"},
   {"id": "C5", "from": "ot-dmz", "to": "control", "protocol": "modbus", "fc": [3], "note": "relay-1 forwards reads only"},
-  {"id": "C6", "from": "engineering", "to": "safety", "protocol": "vendor", "fc": [], "note": "on site, key switch, change ticket"}
+  {"id": "C7", "from": "sensors", "to": "broker", "protocol": "mqtt", "topics": ["temp"], "note": "sensors publish temperatures"},
+  {"id": "C8", "from": "supervisory", "to": "broker", "protocol": "mqtt", "topics": ["setpoint"], "note": "HMI publishes setpoints (the normal way), reads temperatures"},
+  {"id": "C9", "from": "broker", "to": "control", "protocol": "mqtt", "topics": ["setpoint"], "note": "PLC reads its setpoints"},
+  {"id": "C10", "from": "vendor-net", "to": "vendor-access", "protocol": "session", "note": "off; kokafor opens it per session"},
+  {"id": "C11", "from": "vendor-access", "to": "engineering", "protocol": "session", "note": "jump-1 to ews-1, recorded"}
  ]
 }
 EOF
-# Write map.py: prints the site by level and zone, then works out which zones can reach the PLC and the safety controller, and with which function codes
+# Write map.py: prints the site by level and zone, then works out which zones can reach the PLC and the safety controller, with what, and warns when one host reaches both
 cat > map.py <<'EOF'
-"""Print the Cold Store (FAKE) by reference level and zone, then work out which
-zones can reach the PLC and the safety controller, and with which function codes."""
-import json
-site = json.load(open("coldstore-FAKE.json"))
+"""Print the Cold Store (FAKE) by reference level and zone, then work out which zones can
+reach the PLC and the safety controller, and with what. Usage: map.py [SITE-FILE]"""
+import json, sys
+site = json.load(open(sys.argv[1] if len(sys.argv) > 1 else "coldstore-FAKE.json"))
 assets, conduits = site["assets"], site["conduits"]
 for level in sorted(site["levels"], key=float, reverse=True):
     print("Level %-4s %s" % (level, site["levels"][level]))
     for zone in sorted({a["zone"] for a in assets if a["level"] == level}):
-        names = ", ".join(a["name"] for a in assets if a["zone"] == zone)
-        print("     zone %-12s %s" % (zone, names))
+        names = ", ".join(a["name"] for a in assets if a["zone"] == zone and a["level"] == level)
+        print("     zone %-13s %s" % (zone, names))
+
+def carries(c):
+    """What a conduit may carry, as a set of (protocol, item). None means a session: no limit."""
+    if c["protocol"] == "session":
+        return None
+    return {(c["protocol"], x) for x in c.get("fc") or c.get("topics") or ["any command"]}
+
+def show(ops):
+    if ops is None:
+        return "full session"
+    words = {"modbus": "Modbus fc ", "mqtt": "MQTT ", "vendor": "vendor protocol, "}
+    return words[sorted(ops)[0][0]] + ",".join(str(x) for _, x in sorted(ops))
+
 print("\nConduits:")
 for c in conduits:
-    fc = ",".join(map(str, c["fc"])) or "-"
-    print("  %s %-11s -> %-8s %-7s fc %-7s %s" % (c["id"], c["from"], c["to"], c["protocol"], fc, c["note"]))
+    print("  %-3s %-13s -> %-13s %-18s %s" % (c["id"], c["from"], c["to"], show(carries(c)), c["note"]))
 
 def paths(src, dst):
-    """Every conduit path from zone src to zone dst. A function code survives
-    only if every hop on the path allows it."""
-    found, todo = [], [(src, [], None)]
+    """Every conduit path from zone src to zone dst. A function code or topic survives only if
+    every hop allows it. After a session, the rights are those of the computer it ends on."""
+    found, todo = [], [(src, [], None, "")]
     while todo:
-        zone, hops, fcs = todo.pop()
+        zone, hops, ops, who = todo.pop()
         for c in conduits:
-            if c["from"] == zone and c["id"] not in hops:
-                allowed = set(c["fc"]) if fcs is None else fcs & set(c["fc"])
-                if c["to"] == dst:
-                    found.append((hops + [c["id"]], allowed))
-                else:
-                    todo.append((c["to"], hops + [c["id"]], allowed))
-    return sorted(found)
+            if c["from"] != zone or c["id"] in hops:
+                continue
+            new, now = carries(c), who
+            if new is None:
+                now = " as " + ",".join(a["name"] for a in assets if a["zone"] == c["to"])
+            elif ops is not None:
+                new = ops & new
+            if new == set():
+                continue                      # nothing passes both hops
+            step = (hops + [c["id"]], new, now)
+            if c["to"] == dst:
+                found.append(step)
+            else:
+                todo.append((c["to"],) + step)
+    return sorted(found, key=lambda f: f[0])
 
+zones = []
+for a in sorted(assets, key=lambda a: (-float(a["level"]), a["zone"])):
+    if a["zone"] not in zones:
+        zones.append(a["zone"])
+SETS = {("modbus", 6), ("modbus", 16), ("mqtt", "setpoint")}
+setters = []
 print("\nWho can reach the PLC (zone control) and the safety controller (zone safety)?")
-for src in ["office", "site-ops", "supervisory", "engineering"]:
+for src in [z for z in zones if z not in ("control", "safety")]:
     for dst in ["control", "safety"]:
-        how = "; ".join("via %s, Modbus fc %s" % ("+".join(h), ",".join(map(str, sorted(f))) or "none")
-                        for h, f in paths(src, dst))
-        print("  %-11s -> %-7s %s" % (src, dst, how or "NO PATH"))
+        got = paths(src, dst)
+        how = "; ".join("via %s, %s%s" % ("+".join(h), show(o), w) for h, o, w in got)
+        print("  %-13s -> %-7s %s" % (src, dst, how or "NO PATH"))
+        if dst == "control":
+            setters += ["%s (%s)" % (src, "+".join(h)) for h, o, w in got if o is None or o & SETS]
+print("Ways to change a setpoint: " + ", ".join(setters))
+homes = {}                                    # every zone a computer has a network card in
+for a in sorted(assets, key=lambda a: -float(a["level"])):
+    homes.setdefault(a["name"], []).append(a["zone"])
+both = [n for n in homes if all(any(z == d or paths(z, d) for z in homes[n]) for d in ("control", "safety"))]
+for n in both:
+    print("WARNING: %s (zone %s) reaches both control and safety" % (n, " and ".join(homes[n])))
+if not both:
+    print("Hosts that reach both control and safety: none")
 EOF
 # Run map.py on coldstore-FAKE.json
 python3 map.py
 )
 ```
 ```text
+Level 5    outside networks: Polar's vendor
+     zone vendor-net    polar-support
 Level 4    business network: Northstar office
-     zone office       office-ws, vendor-laptop
-Level 3.5  OT DMZ between the site and the office
-     zone ot-dmz       relay-1
-Level 3    site operations: historian
-     zone site-ops     hist-1
-Level 2    supervisory control: HMI and engineering workstation
-     zone engineering  ews-1
-     zone supervisory  hmi-1
-Level 1    basic control: PLCs and the safety controller
-     zone control      chiller-plc1
-     zone safety       sis-1
+     zone office        office-ws, vendor-laptop
+Level 3.5  boundary zones between the site and everyone else
+     zone ot-dmz        relay-1
+     zone vendor-access jump-1
+Level 3    site operations: historian and message broker
+     zone broker        broker-1
+     zone site-ops      hist-1
+Level 2    supervisory control: HMI and engineering workstations
+     zone engineering   ews-1
+     zone safety        sis-ews-1
+     zone supervisory   hmi-1
+Level 1    basic control: PLC, safety controller, freezer sensors
+     zone control       chiller-plc1
+     zone safety        sis-1
+     zone sensors       freezer-sensors
 Level 0    physical process: compressors, valves, temperature probes
 
 Conduits:
-  C1 supervisory -> control  modbus  fc 1,3,6   HMI reads status, sets setpoints
-  C2 engineering -> control  modbus  fc 3,6,16  maintenance window only
-  C3 site-ops    -> control  modbus  fc 3       historian reads
-  C4 office      -> ot-dmz   modbus  fc 3       office reads through relay-1
-  C5 ot-dmz      -> control  modbus  fc 3       relay-1 forwards reads only
-  C6 engineering -> safety   vendor  fc -       on site, key switch, change ticket
+  C1  supervisory   -> control       Modbus fc 1,3,6    HMI reads status; backup way to set setpoints
+  C2  engineering   -> control       Modbus fc 3,6,16   maintenance window only
+  C3  site-ops      -> control       Modbus fc 3        historian reads
+  C4  office        -> ot-dmz        Modbus fc 3        office reads through relay-1
+  C5  ot-dmz        -> control       Modbus fc 3        relay-1 forwards reads only
+  C7  sensors       -> broker        MQTT temp          sensors publish temperatures
+  C8  supervisory   -> broker        MQTT setpoint      HMI publishes setpoints (the normal way), reads temperatures
+  C9  broker        -> control       MQTT setpoint      PLC reads its setpoints
+  C10 vendor-net    -> vendor-access full session       off; kokafor opens it per session
+  C11 vendor-access -> engineering   full session       jump-1 to ews-1, recorded
 
 Who can reach the PLC (zone control) and the safety controller (zone safety)?
-  office      -> control via C4+C5, Modbus fc 3
-  office      -> safety  NO PATH
-  site-ops    -> control via C3, Modbus fc 3
-  site-ops    -> safety  NO PATH
-  supervisory -> control via C1, Modbus fc 1,3,6
-  supervisory -> safety  NO PATH
-  engineering -> control via C2, Modbus fc 3,6,16
-  engineering -> safety  via C6, Modbus fc none
+  vendor-net    -> control via C10+C11+C2, Modbus fc 3,6,16 as ews-1
+  vendor-net    -> safety  NO PATH
+  office        -> control via C4+C5, Modbus fc 3
+  office        -> safety  NO PATH
+  ot-dmz        -> control via C5, Modbus fc 3
+  ot-dmz        -> safety  NO PATH
+  vendor-access -> control via C11+C2, Modbus fc 3,6,16 as ews-1
+  vendor-access -> safety  NO PATH
+  broker        -> control via C9, MQTT setpoint
+  broker        -> safety  NO PATH
+  site-ops      -> control via C3, Modbus fc 3
+  site-ops      -> safety  NO PATH
+  engineering   -> control via C2, Modbus fc 3,6,16
+  engineering   -> safety  NO PATH
+  supervisory   -> control via C1, Modbus fc 1,3,6; via C8+C9, MQTT setpoint
+  supervisory   -> safety  NO PATH
+  sensors       -> control NO PATH
+  sensors       -> safety  NO PATH
+Ways to change a setpoint: vendor-net (C10+C11+C2), vendor-access (C11+C2), broker (C9), engineering (C2), supervisory (C1), supervisory (C8+C9)
+Hosts that reach both control and safety: none
 ```
 
-Read the last block. The office reaches the PLC only through relay-1 in the OT DMZ (C4 then C5), and only with function code 3, a read, because a code survives a path only if every hop allows it. Nothing reaches the safety zone except engineering, and that conduit carries no Modbus at all: C6 is the vendor's own protocol, used on site with the key switch and a change ticket. That is the design. The next block checks whether the traffic agrees.
+Read the last block, path by path.
 
-The picture below draws the output of `map.py` above: each zone on its level, and each conduit with the function codes it may carry.
+- **The office** reaches the PLC only through relay-1 (C4 then C5), and only with function code 3, a read, because a code survives a path only if every hop allows it.
+- **The vendor** comes in through C10 to the jump host and on through C11 to ews-1. C10 is off until Kofi opens it for one session. While it is open, the vendor works as ews-1 and may do all that ews-1 may: codes 3, 6 and 16 on the PLC. This is the site's most exposed entrance, so it belongs on the map even when it is closed. [Fab and OT security: tools, vendors and Modbus detection](B-06_fab-security.md) (Lesson B.6) lists the controls for such a session.
+- **Setpoints travel two ways.** The normal way is the broker: the screen hmi-1 publishes the setpoint and the PLC reads it there (C8 then C9). The Modbus write over C1 is the backup. Operators use it when the broker is down or not yet trusted, as after an incident, because the freezers must stay adjustable. Then they take the PLC off the broker first, or its next message overwrites their value. The site in Mission B has no such Modbus write. Closing the Modbus paths protects only half. The sensors publish to the same broker and have no path to the PLC: C7 carries only temperatures, C9 only setpoints, and nothing passes both.
+- **Nothing reaches the safety zone.** The controller sis-1 has its own engineering workstation, sis-ews-1, inside the zone, used on site with the key switch and a change ticket. No conduit crosses the line. A trip and the key switch alarm reach the operators by a wired lamp and horn, not over the network. In Mission B the operator screen may read the safety controller, read only; a write over that path is the first thing to check there. The script checks each computer, so list one with two network cards once for each zone. Whoever can reach such a computer can go on from there, which the path lines don't show. The number C6 is missing on purpose; the next worked example shows why.
 
-![The Cold Store on the Purdue levels, from map.py's worked-example output. Level 4, zone office: office-ws and vendor-laptop. Level 3.5, zone ot-dmz: relay-1. Level 3, zone site-ops: hist-1. Level 2: zone engineering with ews-1 and zone supervisory with hmi-1. Level 1: zone control with chiller-plc1 and zone safety with sis-1. Level 0 is the physical process. Conduits: C1 supervisory to control, Modbus function codes 1, 3 and 6; C2 engineering to control, codes 3, 6 and 16, maintenance window only; C3 site-ops to control, code 3; C4 office to ot-dmz, code 3; C5 ot-dmz to control, code 3; C6 engineering to safety, the vendor's own protocol, on site with the key switch and a change ticket. A code survives a path only if every hop allows it, so the office reaches the PLC only through relay-1 with code 3, and nothing but engineering reaches the safety zone](assets/b-01-zones.svg)
+That is the design. A later block checks whether the traffic agrees.
+
+The picture below draws the output of `map.py` above: each zone on its level, and each conduit with what it may carry.
+
+![The Cold Store on the Purdue levels, from map.py's worked-example output. Level 5, zone vendor-net: polar-support. Level 4, zone office: office-ws and vendor-laptop. Level 3.5: zone ot-dmz with relay-1 and zone vendor-access with jump-1. Level 3: zone site-ops with hist-1 and zone broker with broker-1. Level 2: zone engineering with ews-1, zone supervisory with hmi-1, and zone safety with sis-ews-1. Level 1: zone control with chiller-plc1, zone sensors with freezer-sensors, and zone safety with sis-1. Level 0 is the physical process. Conduits: C1 supervisory to control, Modbus function codes 1, 3 and 6; C2 engineering to control, codes 3, 6 and 16, maintenance window only; C3 site-ops to control, code 3; C4 office to ot-dmz, code 3; C5 ot-dmz to control, code 3; C7 sensors to broker, MQTT temperatures; C8 supervisory to broker, MQTT setpoints; C9 broker to control, MQTT setpoints; C10 vendor-net to vendor-access and C11 vendor-access to engineering, sessions that are off until opened. A setpoint reaches the PLC over Modbus or through the broker. The office reaches the PLC only through relay-1 with code 3, a vendor session has the rights of ews-1, and no conduit leads into the safety zone](assets/b-01-zones.svg)
+
+### Worked example: the map Polar handed over
+
+Polar's own drawing looked almost the same. It had no sis-ews-1, and one more conduit, C6: ews-1 also programmed the safety controller, over the vendor's own protocol. Think of TRITON before you run the block. Who can reach the safety controller now?
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Work in the OT lab folder ~/mBlab/ot
+cd ~/mBlab/ot
+# Run the Python below: write polar-FAKE.json, the site as Polar drew it, without sis-ews-1 and with conduit C6
+python3 - <<'EOF'
+import json
+site = json.load(open("coldstore-FAKE.json"))
+site["assets"] = [a for a in site["assets"] if a["name"] != "sis-ews-1"]
+site["conduits"].append({"id": "C6", "from": "engineering", "to": "safety", "protocol": "vendor",
+                         "note": "on site, key switch, change ticket"})
+json.dump(site, open("polar-FAKE.json", "w"), indent=1)
+EOF
+# Run map.py on it and keep only the lines about the safety zone and the warnings (grep -E)
+python3 map.py polar-FAKE.json | grep -E '> safety|WARNING'
+)
+```
+```text
+  C6  engineering   -> safety        vendor protocol, any command on site, key switch, change ticket
+  vendor-net    -> safety  via C10+C11+C6, vendor protocol, any command as ews-1
+  office        -> safety  NO PATH
+  ot-dmz        -> safety  NO PATH
+  vendor-access -> safety  via C11+C6, vendor protocol, any command as ews-1
+  broker        -> safety  NO PATH
+  site-ops      -> safety  NO PATH
+  engineering   -> safety  via C6, vendor protocol, any command
+  supervisory   -> safety  NO PATH
+  sensors       -> safety  NO PATH
+WARNING: polar-support (zone vendor-net) reaches both control and safety
+WARNING: jump-1 (zone vendor-access) reaches both control and safety
+WARNING: ews-1 (zone engineering) reaches both control and safety
+```
+
+One stolen or infected ews-1 now reaches the process and the layer that must survive the process failing. And it isn't only ews-1: a vendor session ends on that computer, so Polar's support desk reaches the safety controller too. A key switch and a change ticket are procedures. They help, but they don't cut the path.
+
+The FBI's TRITON notice says it in one sentence: "All engineering workstations should be secured and never be connected to any network other than the safety network." NIST SP 800-82r3 describes systems that combine control and safety, and warns that the combination could give a sophisticated attacker access to both. So a site may choose it, but as a named risk with an owner. Northstar doesn't: it buys a second workstation, and C6 is gone.
 
 ### Modbus: a protocol that trusts the network
 
@@ -199,7 +325,7 @@ A few details the labs rely on.
 - A negative number goes into a register as 16-bit two's complement: add 65536. So the simulator stores -80.0 C as -800 tenths of a degree, held as 64736, and client.py turns any value above 32767 back into a negative number by subtracting 65536.
 - When a device refuses a request, it sends an exception response: the same function code with its top bit set (6 becomes 134, that is 6 plus 128, written `fc | 0x80` in Python) and an exception code that says why. Code 1, Illegal Function, means the function code is not an allowable action for that server.
 - Over TCP, every request and response starts with a 7-byte MBAP header (Modbus Application Protocol header): a 2-byte transaction ID that pairs a response with its request, a 2-byte protocol ID that is 0 for Modbus, a 2-byte length that counts the bytes still to come (the unit ID included), and a 1-byte unit ID that names a device behind a gateway. The registered Modbus/TCP port is 502; the labs use 15020 and 15021.
-- A later, separate Modbus Security specification wraps Modbus in TLS with X.509 certificates on port 802, but both ends must support it; the Cold Store's PLC, like the simulator, speaks only classic Modbus.
+- A later, separate Modbus Security specification wraps Modbus in TLS with X.509 certificates on port 802, but both ends must support it; the Modbus port of the Cold Store's PLC, like the simulator's, speaks only classic Modbus, without TLS. The PLC's other way in, MQTT, can use TLS.
 
 The labs need two packages from Ubuntu's archive.
 
@@ -354,6 +480,50 @@ lab processes still running: 0
 
 The PLC accepted a write from an office workstation and freezer F1's setpoint is now -25.0 C. It did exactly what Modbus is designed to do: the request was well formed, so it ran. Nothing on the device side could have refused it.
 
+### First the process, then the finding
+
+Freezer F1 warms up while you read this. In an office you would start with the suspicious computer. In a plant you start with the plant. The order is the same for every wrong command to equipment:
+
+1. **Tell operations.** Call Kofi now: freezer F1, setpoint -25.0 C, since when. He decides what may be touched.
+2. **Take the laptop or office computer off the network.** Here that is office-ws: with Kofi's agreement, pull its cable or shut its switch port. Leave it switched on and as it is, because it is evidence. Write down the time and your name. Never do this on your own to a machine that runs the plant, such as hmi-1, ews-1 or the broker: hmi-1 is the operators' only screen. There Kofi decides, and somebody reads the values at the chiller first.
+3. **Close the port or path.** Block office to control, so that the next computer can't do the same. If that takes more than a few minutes, go on with step 4: the cable is out.
+4. **Let operations restore the value and read it back.** Write down every setpoint and compressor state as found. Before a compressor starts, make sure that nobody is working on it. Then restore and read back: here Kofi sets F1 to -80.0 C on hmi-1 and reads everything again. He uses the backup way, C1, because nobody has checked the broker yet. So he first takes the PLC off the broker (C9), or its next message overwrites his value. Before the PLC listens to it again, somebody checks which setpoint the broker holds for each freezer.
+5. **Check the samples or the product.** Kofi looks at F1's own temperature record: how warm, for how long? Over the time limit, the samples' owner decides what can still be used, and backup freezers take the rest.
+6. **Then examine.** Save the capture with its hash first. Then: who used office-ws, what else did it send, and since when?
+
+The next block plays step 4: the wrong write again, then Kofi's reading, his correction and the read-back from hmi-1. The simulator has no broker, so C9 isn't in it.
+
+**Linux**
+
+```bash
+# Run the block in a subshell: its settings, cd and cleanup end with it
+(
+# Stop at the first failing command (-e) or unset variable (-u)
+set -eu
+# LC_ALL=C sets the C locale so messages from bash and the tools stay in English, as in the captured output; TZ=UTC shows any local time a tool prints in UTC
+export LC_ALL=C TZ=UTC
+# Work in the OT lab folder ~/mBlab/ot
+cd ~/mBlab/ot
+# Write the FAKE scenario: the wrong write, then from hmi-1 the values as found, the correction and the read-back
+cat > restore-FAKE.txt <<'EOF'
+127.0.4.21  office-ws  15020 write:0:-250
+127.0.2.10  hmi-1      15020 read:0:4 coils:0:4 write:0:-800 read:0:4 coils:0:4
+EOF
+# Play it in a private namespace and save the capture as restore.pcapng
+unshare -rn ./ns-run.sh restore.pcapng restore-FAKE.txt
+)
+```
+```text
+office-ws     write hr0 -25.0 C        accepted
+hmi-1         read hr0-3               -25.0 -80.0 -80.0 -80.0 C
+hmi-1         read coil0-3             ON ON ON ON
+hmi-1         write hr0 -80.0 C        accepted
+hmi-1         read hr0-3               -80.0 -80.0 -80.0 -80.0 C
+hmi-1         read coil0-3             ON ON ON ON
+```
+
+The last two lines are the read-back: F1 is at -80.0 C again, and all four compressors are on. The setpoint is right, the freezer isn't cold yet, so step 5 still counts. Every lab run starts a fresh simulator at -80.0 C. That reset is not a recovery. A plant keeps the wrong value until somebody corrects it.
+
 How `ns-run.sh` runs the lab, in order.
 
 - It first checks that dumpcap, tshark and pymodbus 3.6 are installed and stops with one line naming what is missing.
@@ -421,7 +591,7 @@ print("  %-13s %-11s %-3s %-25s %-4s %-5s %s" % ("source", "zone", "fc", "name",
 for (src, fc, ref), n in sorted(seen.items()):
     asset = by_ip.get(src, {"name": src, "zone": "UNKNOWN"})
     ok = [c["id"] for c in site["conduits"]
-          if c["from"] == asset["zone"] and c["to"] == dst["zone"] and fc in c["fc"]]
+          if c["from"] == asset["zone"] and c["to"] == dst["zone"] and fc in c.get("fc", [])]
     verdict = "ok (%s)" % ",".join(ok) if ok else "ALERT: no conduit allows this"
     print("  %-13s %-11s %-3d %-25s %-4s %-5d %s" % (asset["name"], asset["zone"], fc, NAMES.get(fc, "?"), ref, n, verdict))
 ex = collections.Counter(int(fc) for fc, in tshark("modbus.exception_code && tcp.srcport == " + port, "modbus.func_code"))
@@ -448,9 +618,9 @@ Three rows match a conduit. Two do not: office-ws read and then wrote register 0
 
 ### Check your understanding
 
-1. A colleague expected `map.py` to show many function codes on the office's path to the PLC through C4 and C5. Explain why it reports only function code 3.
-2. A colleague wants the Cold Store's control network scanned every week the way office machines are. Explain the risk to them and the approach you'd take instead.
-3. The PLC accepted office-ws's write. Name two places where that write should have been stopped, and say which one this lesson's lab built so far.
+1. The PLC accepted office-ws's write. Name two places where that write should have been stopped, and say which one this lesson's lab built so far.
+2. Joe asks why the safety controller needs an engineering computer of its own when it already has a key switch. What do you tell him?
+3. The safety controller trips and the chillers stop. What do you do for the samples, and what do you leave alone?
 
 ## Legacy and vendor constraints
 
@@ -487,19 +657,19 @@ cat > constraints-FAKE.json <<'EOF'
  "rows": [
   {"id": "LC-01", "asset": "hmi-1", "constraint": "runs WinEmbedded 7 (FAKE), no vendor patches since 2020; HMI software certified only on this image",
    "office_control": "monthly OS patches and an EDR agent", "decision": "replace",
-   "compensating": "no office path (C1 only); USB storage off; image hash recorded; passive monitoring of C1",
-   "owner": "kokafor", "verify": "monitor.py shows hmi-1 only on C1"},
+   "compensating": "no office path (C1 and C8 only); USB storage off; image hash recorded; passive monitoring of C1",
+   "owner": "kokafor", "verify": "monitor.py shows Modbus from hmi-1 only on C1"},
   {"id": "LC-02", "asset": "chiller-plc1", "constraint": "no reboot while samples are stored; firmware changes only in the quarterly window",
    "office_control": "weekly patch and reboot", "decision": "adapt",
    "compensating": "test firmware on the spare PLC; apply in the window under a change ticket",
    "owner": "kokafor", "verify": "change ticket plus setpoint read-back after the change"},
-  {"id": "LC-03", "asset": "sis-1", "constraint": "safety controller: never scanned; no network path except engineering",
+  {"id": "LC-03", "asset": "sis-1", "constraint": "safety controller: never scanned; no conduit, programmed only from sis-ews-1 on site",
    "office_control": "weekly active vulnerability scan", "decision": "replace",
    "compensating": "passive monitoring; vendor advisory tracking; key switch kept in RUN, alarm in PROGRAM",
    "owner": "kokafor", "verify": "weekly key switch log signed by operations"},
   {"id": "LC-04", "asset": "polar-vendor", "constraint": "vendor support only through one shared account",
    "office_control": "named accounts with MFA", "decision": "adapt",
-   "compensating": "account enabled per session by kokafor, time-boxed and recorded",
+   "compensating": "only over C10 and C11; account enabled per session by kokafor, time-boxed and recorded",
    "owner": "jdoe", "verify": ""},
   {"id": "LC-05", "asset": "chiller-plc1", "constraint": "Modbus/TCP has no authentication: any host that reaches port 15020 can write",
    "office_control": "rely on device logins", "decision": "replace",
@@ -529,19 +699,19 @@ python3 check.py
 ```text
 LC-01 hmi-1        replace office control: monthly OS patches and an EDR agent
       constraint:   runs WinEmbedded 7 (FAKE), no vendor patches since 2020; HMI software certified only on this image
-      compensating: no office path (C1 only); USB storage off; image hash recorded; passive monitoring of C1
-      owner kokafor; verify: monitor.py shows hmi-1 only on C1
+      compensating: no office path (C1 and C8 only); USB storage off; image hash recorded; passive monitoring of C1
+      owner kokafor; verify: monitor.py shows Modbus from hmi-1 only on C1
 LC-02 chiller-plc1 adapt   office control: weekly patch and reboot
       constraint:   no reboot while samples are stored; firmware changes only in the quarterly window
       compensating: test firmware on the spare PLC; apply in the window under a change ticket
       owner kokafor; verify: change ticket plus setpoint read-back after the change
 LC-03 sis-1        replace office control: weekly active vulnerability scan
-      constraint:   safety controller: never scanned; no network path except engineering
+      constraint:   safety controller: never scanned; no conduit, programmed only from sis-ews-1 on site
       compensating: passive monitoring; vendor advisory tracking; key switch kept in RUN, alarm in PROGRAM
       owner kokafor; verify: weekly key switch log signed by operations
 LC-04 polar-vendor adapt   office control: named accounts with MFA
       constraint:   vendor support only through one shared account
-      compensating: account enabled per session by kokafor, time-boxed and recorded
+      compensating: only over C10 and C11; account enabled per session by kokafor, time-boxed and recorded
       owner jdoe; verify: MISSING
 LC-05 chiller-plc1 replace office control: rely on device logins
       constraint:   Modbus/TCP has no authentication: any host that reaches port 15020 can write
@@ -551,7 +721,7 @@ decisions: adapt 2, replace 3
 rows that cannot be checked: LC-04 verify
 ```
 
-Four rows are complete. LC-04 has an owner but no way to check it; you fix that in Try it Part 2. LC-05's constraint comes from the office write in the earlier worked example: the protocol cannot authenticate, so the control lives on the network path. Its verification step is the next block.
+Four rows are complete. LC-03 protects more than a machine: a forced trip stops the chillers and can thaw the samples, so Kofi plans the alarm, the time limit and the backup freezers next to it. LC-04 is the vendor's way in from the map, C10 and C11. It has an owner but no way to check it; you fix that in Try it Part 2. LC-05's constraint comes from the office write in the earlier worked example: the protocol cannot authenticate, so the control lives on the network path. Its verification step is the next block.
 
 ### Worked example: a conduit that only reads
 
@@ -652,13 +822,13 @@ On the relay's port the monitor still alerts on office-ws's write, because the a
 
 ### What this lab cannot show
 
-A simulator is not a plant. The Python PLC has no scan cycle, no physics, no safety logic and no fragile network stack, so the lab proves nothing about whether an action is safe on real equipment. The proxy understands one protocol on a loopback, and it takes the header's length on trust and never checks the protocol ID or unit ID, a shortcut a real conduit cannot take; real conduits are firewalls, industrial DMZs and data diodes, tested by the vendor and the site. The monitor knows eight FAKE assets and ignores time. And a key switch in a locked cabinet cannot be simulated at all: it is a procedure someone has to follow.
+A simulator is not a plant. The Python PLC has no scan cycle, no physics, no safety logic and no fragile network stack, so the lab proves nothing about whether an action is safe on real equipment. The proxy understands one protocol on a loopback, and it takes the header's length on trust and never checks the protocol ID or unit ID, a shortcut a real conduit cannot take; real conduits are firewalls, industrial DMZs and data diodes, tested by the vendor and the site. The monitor knows thirteen FAKE assets, sees only Modbus and ignores time: a setpoint sent through the broker (C8 and C9) never shows up in it. And a key switch in a locked cabinet cannot be simulated at all: it is a procedure someone has to follow.
 
 ### Check your understanding
 
 4. A colleague wants to install the EDR agent on hmi-1 anyway, since detection would improve. Explain why that isn't an acceptable answer to LC-01.
-5. The relay blocked the office write. Why does the relay worked example run monitor.py on port 15020 as well as on the relay's port?
-6. LC-02 says the PLC may change firmware only in a quarterly window. What does that do to your response time for a serious PLC vulnerability, and what fills the gap?
+5. LC-02 says the PLC may change firmware only in a quarterly window. What does that do to your response time for a serious PLC vulnerability, and what fills the gap?
+6. You see `ALERT` for vendor-laptop in the report, and F1's compressor reads OFF. List your steps in order, and say why the written finding comes last.
 
 ## Common mistakes
 
@@ -666,7 +836,7 @@ A simulator is not a plant. The Python PLC has no scan cycle, no physics, no saf
 
 **Treating the Purdue model as the security design.** Levels describe function. Zones and conduits decide what may talk to what; draw those, with the protocols and operations each conduit carries.
 
-**Trusting a protocol because the device has a password.** Classic Modbus carries no credentials at all. If the device cannot check who is asking, the path has to.
+**Writing the finding while the plant is still wrong.** An accepted command keeps working until somebody reverses it. Operations, the cable, the path, the value and the samples come before the report.
 
 **Writing compensating controls nobody can check.** A row without an owner and a verification step will not be done, and nobody will notice. Make the check concrete enough to run.
 
@@ -739,7 +909,7 @@ If it differs: if the last line still names LC-04, the Python step failed before
 
 Purpose: test the relay against write codes it has not seen, and see what happens to traffic that does not go through it.
 
-Do: a new FAKE morning (May 15, 2027): office-ws tries two write types it has not used before, function code 16 on two registers and function code 5 to stop compressor F1, both through relay-1. Meanwhile a Polar vendor laptop (`vendor-laptop`) plugged into the office network sends function code 5 straight to the PLC. Run it, then read the relay's decisions and both monitor reports. What did each control do, and what is still wrong?
+Do: a new FAKE morning (May 15, 2027): office-ws tries two write types it has not used before, function code 16 on two registers and function code 5 to stop compressor F1, both through relay-1. Meanwhile a Polar vendor laptop (`vendor-laptop`) plugged into the office network sends function code 5 straight to the PLC. Run it, then read the relay's decisions and both monitor reports. What did each control do, what is still wrong, and what do you do first?
 
 **Linux**
 
@@ -791,7 +961,7 @@ Modbus requests to chiller-plc1 (zone control, port 15020):
   exception responses from port 15020: none
 ```
 
-Expected: relay-1 blocks both office-ws writes, but vendor-laptop's write to port 15020 is accepted, and hmi-1's coil read then shows compressor F1 OFF. Each run starts a fresh simulator, so running this part twice prints the same thing.
+Expected: relay-1 blocks both office-ws writes, but vendor-laptop's write to port 15020 is accepted, and hmi-1's coil read then shows compressor F1 OFF. In a plant it stays off until somebody starts it. Each run starts a fresh simulator, so running this part twice prints the same thing.
 
 If it differs: `port 15021 never came up` means relay-1 did not start; read proxy.log for the error, and rerun the relay block, which writes proxy.py. A line ending `not found: install ...` or starting `pymodbus ... found` names a missing or wrong package: run the install commands. `cannot bring up loopback` means your system blocks unprivileged user namespaces, as a native Ubuntu 24.04 install can; use WSL2 or a VM, as the install section says.
 
@@ -799,11 +969,11 @@ If it differs: `port 15021 never came up` means relay-1 did not start; read prox
 
 Purpose: practice the reviewer's decision, not the tool. Part 3 and the relay worked example left two gaps: relay-1 passes every read code 1 to 4 while C4 and C5 list only code 3, and the office can still reach the PLC directly.
 
-Do: no command. Write five short lines for Joe Doe (`jdoe`), who owns LC-05: (1) which function codes C4 and C5 should carry, and why; (2) the change to relay-1 or to the conduit list that makes them agree; (3) the finding about the direct office-to-control path, with the evidence from Part 3 (capture file, source, function code, what hmi-1 read afterward); (4) who owns and who approves each change; (5) the verification step someone can run after the change.
+Do: no command. Write six short lines for Joe Doe (`jdoe`), who owns LC-05: (1) the plant right now: what Part 3 left wrong, and what is done about it first, in order; (2) which function codes C4 and C5 should carry, and why; (3) the change to relay-1 or to the conduit list that makes them agree; (4) the finding about the direct office-to-control path, with the evidence from Part 3 (capture file, source, function code, what hmi-1 read afterward); (5) who owns and who approves each change; (6) the verification step someone can run after the change.
 
 Expected: a reviewer can act on every line without asking you a question. Compare yours with the model answer under Check your answers.
 
-If it differs: a line with no owner, or no check someone can run, is a wish, like LC-04 before Part 2. Add the missing piece.
+If it differs: if your first line is about a function code, compressor F1 is still off while Joe reads it. A line with no owner, or no check someone can run, is a wish, like LC-04 before Part 2. Add the missing piece.
 
 **Only if something went wrong**
 
@@ -830,13 +1000,14 @@ removed ~/mBlab/ot: rerun the worked examples in order
 
 ## Summary
 
-- Operational technology controls physical processes, so integrity and availability usually come before confidentiality, and safety outranks both.
+- Operational technology controls physical processes, so integrity and availability usually come before confidentiality, and safety outranks both. A safety trip protects the machine and people, not the samples: never weaken it, and give the samples their own alarm, time limit and backup.
 - An industrial control system combines PLCs, HMIs, supervisory software such as SCADA and a separate safety instrumented system; TRITON shows the safety layer is a target.
 - The Purdue model sorts systems into levels; zones and conduits decide what may talk to what, and a data diode makes a conduit one-way.
-- Modbus has no authentication: any host that reaches the port can write. Controls must sit on the network path.
+- Modbus has no authentication: any host that reaches the port can write. Controls must sit on the network path, and you prove them with a new capture on both sides. A simulator still proves nothing about plant safety.
+- A map is complete only when it shows every way in and every way to a setpoint: here Modbus, the message broker and the vendor's sessions. The safety controller has its own workstation and no conduit at all.
+- After a wrong command: tell operations, take the laptop or office computer off the network with their agreement, close the path, let operations write down the values as found, restore and read back, check the samples, then examine.
 - Passive monitoring finds assets and unexpected traffic without touching fragile devices; active scanning needs the owner, a window and the vendor.
 - Legacy systems and vendor-certified images block office controls such as patching, agents and reboots; compensating controls with owners and verification steps take their place.
-- A conduit that passes reads and refuses writes is testable: prove it with a new capture on both sides. A simulator still proves nothing about plant safety.
 
 ### Key terms
 
@@ -855,35 +1026,36 @@ removed ~/mBlab/ot: rerun the worked examples in order
 
 ## Check your answers
 
-1. **A code survives only if every hop allows it.** C4 allows only code 3 from the office to the DMZ, and C5 allows only code 3 from the DMZ to the PLC. The intersection is {3}, so the office can read and nothing else.
-2. **Decline the scan and listen instead.** An active scan sends traffic that old controllers may not handle, and a stalled controller stops the process; the safety controller must never be scanned at all. Build the inventory from passive captures, the asset records and the vendor's documentation, and schedule any active check with Kofi in a maintenance window.
-3. **At the zone boundary and on the conduit.** A firewall between office and control should have dropped it, since no conduit runs between those zones, and a conduit proxy should refuse writes from the office. The relay worked example built the second; the first is network configuration. Passive monitoring is the third layer: it does not stop the write, but it shows it.
+1. **At the zone boundary and on the conduit.** (First the process, as the worked example shows: Kofi is told and F1 is set back.) A firewall between office and control should have dropped it, since no conduit runs between those zones, and a conduit proxy should refuse writes from the office. The relay worked example built the second; the first is network configuration. Passive monitoring is the third layer: it does not stop the write, but it shows it.
+2. **So that one stolen computer can't reach both the process and its last protection.** With Polar's C6, whoever controlled ews-1, or a vendor session on it, could change the PLC and the safety controller, the way TRITON's operators got there. The key switch depends on people turning it back; a path that doesn't exist can't be forgotten. If a site keeps one workstation for both, that is a risk with a named owner, against the FBI's advice.
+3. **Leave the trip alone; save the samples.** The trip protects the machine and people, and operations decides when the chillers may run again. For the samples: start the clock, watch the separate temperature alarm, move them to backup freezers before the time limit, and ask their owners what can still be used. Then ask whether somebody forced the trip.
 4. **It breaks the constraint the control depends on.** The vendor certifies the HMI software only on its image; an untested agent can change timing or crash the HMI, and the vendor may refuse support. Detection has to come from outside the host: passive monitoring of C1, the recorded image hash and the absence of any office path.
-5. **Blocking at the relay is not the same as the PLC staying safe.** The relay's log says what it refused; the PLC's port shows what actually arrived. Only the second proves no office-zone write reached the controller, which is what LC-05's verification step asks for.
-6. **It can leave you exposed for up to three months.** A serious vulnerability cannot simply be patched tomorrow, so the network has to carry the risk until the window: tighten the conduits, confirm the PLC is unreachable from the office, watch for the affected function codes, and, if the risk is high enough, ask Kofi and the vendor for an emergency change, which is a decision with owners, not a default.
+5. **It can leave you exposed for up to three months.** A serious vulnerability cannot simply be patched tomorrow, so the network has to carry the risk until the window: tighten the conduits, confirm the PLC is unreachable from the office, watch for the affected function codes, and, if the risk is high enough, ask Kofi and the vendor for an emergency change, which is a decision with owners, not a default.
+6. **Put the plant right first.** Tell operations, take the laptop off the network with their agreement, close its port, let operations write down the values as found, make sure that nobody is working on the compressor, start it and read it back, and check the samples. Then examine the laptop and write the finding. It comes last because an accepted command keeps working until somebody reverses it, and a report reverses nothing.
 
 **Try it answers.**
 
 1. The `tshark` run printed two writes, both function code 6: one from 127.0.2.20 to register 1 and one from 127.0.4.21 to register 0. **Only the first is allowed.** 127.0.2.20 is ews-1, which may write over C2 in a maintenance window; 127.0.4.21 is office-ws, and no conduit runs from office to control. The raw tool gives you addresses; the asset list turns them into names and zones.
 2. `check.py` printed `rows that cannot be checked: none`. **Every row now has a verification step.** The new one, a monthly review of the session record against change tickets, is concrete enough that someone can do it and someone else can see it was done.
-3. The relay printed `BLOCK fc 16` and `BLOCK fc 5` for office-ws, and its port showed exceptions for both, so the office could not stop the compressor. But the PLC's report lists vendor-laptop, zone office, function code 5 (Write Single Coil) with `ALERT: no conduit allows this`, and hmi-1 then read `OFF ON ON ON`: compressor F1 was stopped. **The proxy protects only traffic that goes through it.** The laptop went around it because the office-to-control path is still open on the network; passive monitoring caught it, but the fix is the zone boundary itself (a firewall that drops office to control), plus a vendor-access process that does not involve plugging a laptop into the office network.
-4. **C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.**
+3. **Compressor F1 is off, so start there.** Tell Kofi, take the laptop off the network and leave it switched on, close the port it used, let Kofi write down the values as found, make sure that nobody is working on the compressor, decide when to start it and read it back on hmi-1, and check how warm F1 became. No conduit carries code 5, so he starts it at the chiller itself, not over the network. Then ask who brought the laptop and what else it sent. Now the controls. The relay printed `BLOCK fc 16` and `BLOCK fc 5` for office-ws, and its port showed exceptions for both, so the office could not stop the compressor. But the PLC's report lists vendor-laptop, zone office, function code 5 (Write Single Coil) with `ALERT: no conduit allows this`, and hmi-1 then read `OFF ON ON ON`: compressor F1 was stopped. **The proxy protects only traffic that goes through it.** The laptop went around it because the office-to-control path is still open on the network; passive monitoring caught it, but the fix is the zone boundary itself (a firewall that drops office to control), plus a vendor-access process that does not involve plugging a laptop into the office network.
+4. **The plant first; then C4 and C5 carry function code 3 only, and relay-1 must enforce exactly that.**
 
     A model answer:
 
-    - (1) C4 and C5 carry Modbus function code 3, Read Holding Registers, because the office needs the setpoints and nothing else.
-    - (2) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing.
-    - (3) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus a vendor-access process that does not need a laptop on the office network.
-    - (4) Joe owns both changes, as owner of LC-05; Kofi approves them as operations lead, because they touch the site.
-    - (5) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.
+    - (1) The plant first: compressor F1 was switched off by vendor-laptop. Kofi was told; the laptop is off the network and kept as it is; its port is closed; Kofi writes down the values as found, makes sure that nobody is working on the compressor, starts it and reads coil 0 back as ON; he checks F1's temperature record against the samples' time limit. Each step has a name and a time.
+    - (2) C4 and C5 carry Modbus function code 3, Read Holding Registers, because the office needs the setpoints and nothing else.
+    - (3) Change relay-1's ALLOWED set from 1, 2, 3 and 4 to 3 alone, under a change ticket; if the office later needs compressor status, add code 1 to C4 and C5 first, then to the relay, so the list and the proxy always say the same thing.
+    - (4) Finding: in cap3.pcapng, vendor-laptop (127.0.4.66, zone office) sent function code 5 straight to the PLC on port 15020, the PLC accepted it, and hmi-1 then read compressor F1 OFF; the office-to-control path is open, and the fix is a rule at the zone boundary that drops office traffic to control, plus vendor access only through C10 and C11, never with a laptop on the office network.
+    - (5) Joe owns both changes, as owner of LC-05; Kofi approves them as operations lead, because they touch the site.
+    - (6) Verify with a new capture after the change: monitor.py on port 15021 shows ok only for function code 3, and on port 15020 relay-1 appears only with function code 3 and no office-zone source appears at all.
 
 ## Sources and further reading
 
 Sources fetched and checked November 8, 2026 (UTC); the FBI, CISA, NIST, Launchpad and Modbus sources rechecked November 14, 2026, and every source rechecked November 20, 2026 (Module B review; the two CISA PDFs and the Modbus page were read in the desktop app's browser). Northstar, the Cold Store, Polar Facilities and every asset, address and figure in the labs are made-up teaching data.
 
-- FBI, [TRITON Malware Remains Threat to Global Critical Infrastructure Industrial Control Systems (ICS), PIN 20220324-001](https://www.ic3.gov/CSA/2022/220325.pdf) (March 24, 2022): the June and August 2017 attacks on a Middle East petrochemical facility's Triconex safety controllers, the IT-to-OT path, the safe-state shutdown caused by bugs in the malware, the attribution to TsNIIKhM, and the mitigations including unidirectional gateways, key switch change management and isolated safety networks.
+- FBI, [TRITON Malware Remains Threat to Global Critical Infrastructure Industrial Control Systems (ICS), PIN 20220324-001](https://www.ic3.gov/CSA/2022/220325.pdf) (March 24, 2022): the June and August 2017 attacks on a Middle East petrochemical facility's Triconex safety controllers, the IT-to-OT path, the safe-state shutdown caused by bugs in the malware, the attribution to TsNIIKhM, and the mitigations including unidirectional gateways, key switch change management, isolated safety networks and the quoted sentence on engineering workstations (read again January 1, 2027).
 - CISA (NCCIC), [MAR-17-352-01 HatMan: Safety System Targeted Malware](https://www.cisa.gov/sites/default/files/documents/MAR-17-352-01%20HatMan%E2%80%94Safety%20System%20Targeted%20Malware_S508C.pdf) (December 18, 2017, original version): the TriStation protocol without authentication or encryption, an operator alarm whenever the Tricon key switch is in Program mode, isolated safety networks using zones and conduits as defined in IEC 62443, and engineering workstations connected only to the safety network.
-- NIST, [SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) (September 2023): the OT definition and scope, integrity and availability ahead of confidentiality, PLC, HMI, SCADA and SIS descriptions, the IT and OT differences (rebooting usually not acceptable, updates needing testing, 10 to 15 year lifetimes, single-vendor support), DMZ architecture and unidirectional gateways, and the Purdue model figure. The CSRC page lists Revision 3 as final and shows a planning note of September 21, 2026 pointing to the initial public draft of Revision 4 (checked November 22, 2026). Appendix E.2.2 and E.2.3 cover passive and active scanning.
+- NIST, [SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) (September 2023): the OT definition and scope, integrity and availability ahead of confidentiality, PLC, HMI, SCADA and SIS descriptions, the IT and OT differences (rebooting usually not acceptable, updates needing testing, 10 to 15 year lifetimes, single-vendor support), DMZ architecture and unidirectional gateways, and the Purdue model figure. The CSRC page lists Revision 3 as final and shows a planning note of September 21, 2026 pointing to the initial public draft of Revision 4 (checked November 22, 2026). Appendix E.2.2 and E.2.3 cover passive and active scanning. Read again January 1, 2027: sections 2.3.7 and 4.2.2 on systems that combine control and safety and the risk in that, and sections 6.2.10 and E.3.6 on remote access.
 - NIST, [SP 800-82 Rev. 4 (Initial Public Draft), Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r4/ipd) (September 21, 2026): the initial public draft of the next revision, checked November 22, 2026.
 - Modbus Organization, [MODBUS Application Protocol Specification V1.1b3](https://www.modbus.org/file/secure/modbusprotocolspecification.pdf) (April 26, 2012): function codes 1, 3, 5, 6, 15 and 16, coils and holding registers, exception responses with the top bit of the function code set, and exception code 1, Illegal Function.
 - Modbus Organization, [MODBUS Messaging on TCP/IP Implementation Guide V1.0b](https://www.modbus.org/file/secure/messagingimplementationguide.pdf) (October 24, 2006): the MBAP header fields (transaction, protocol, length, unit) and registered port 502.

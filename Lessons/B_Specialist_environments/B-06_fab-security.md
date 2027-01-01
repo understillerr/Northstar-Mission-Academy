@@ -84,6 +84,7 @@ The controls are ordinary ones, applied without exceptions:
 - **No direct path.** A tool never connects to the internet or to the vendor. Remote sessions end on a jump host in the level 3.5 zone, and the jump host makes a second, separately allowed connection to one tool.
 - **One session, one approval.** Each session is requested, approved by a named fab owner, limited to one tool and a time window, and closed afterward. Vendor accounts are personal, use multi-factor authentication, and are disabled between sessions.
 - **Watch and record.** Sessions through the jump host are recorded, and a fab engineer can watch and end them.
+- **Closed ports.** Switch ports on the control network are off until someone needs them, or accept only known devices. A visitor's laptop gets one port, for one visit, and the port is closed again afterward.
 - **Clean before connect.** Service laptops and removable media are scanned at a station before they go near a tool, or the fab supplies its own service laptop that never leaves. A new or repaired tool is scanned and kept on an isolated network segment until it passes. This is E188's territory.
 - **Detect what gets through.** Sensors on the control networks alert on commands from addresses that shouldn't send them. The second half of this lesson builds that.
 
@@ -150,7 +151,7 @@ A rule that uses the keyword names the protocol in its header, where [Intrusion 
 alert modbus any any -> any any (msg:"NSFAB Modbus write"; modbus: access write; sid:1000601; rev:1;)
 ```
 
-Two settings decide whether that rule can ever fire, and Ubuntu's package ships both set against you. In `/etc/suricata/suricata.yaml` the Modbus parser is off, and when it is on it looks for Modbus only on the standard port:
+Four settings decide whether that rule can fire, and Ubuntu's package ships all four set against you. The first two are about the parser. In `/etc/suricata/suricata.yaml` the Modbus parser is off, and when it is on it looks for Modbus only on the standard port:
 
 ```text
     modbus:
@@ -159,7 +160,16 @@ Two settings decide whether that rule can ever fire, and Ubuntu's package ships 
         dp: 502
 ```
 
-That default is reasonable for an office sensor that will never see Modbus. On a control network it means a correct rule file can sit in place and do nothing. The first worked example shows you what that looks like, because it is the most common way this kind of detection fails.
+The other two are about connections. Suricata ignores a connection whose start it didn't see, or has forgotten after a long silence (`midstream`, a comment line that shows the default), and it reads only the first 1 MB of each direction of a connection (`depth`):
+
+```text
+stream:
+  #midstream: false
+  reassembly:
+    depth: 1mb
+```
+
+Those defaults are reasonable for an office sensor that will never see Modbus. On a control network they mean a correct rule file can sit in place and do nothing. The first worked example shows you what the parser settings do. The third shows the connection settings, which a short test capture never touches.
 
 ### Installing Suricata
 
@@ -254,27 +264,28 @@ Read the three runs.
 
 The picture sets the three runs side by side.
 
-![The same one-line Modbus rule run three times on cap1.pcapng, changing only Suricata's configuration. Run 1, Ubuntu's defaults: the Modbus parser is off, the rule fails to load (protocol modbus cannot be used in a signature), no alerts, and the exit code is still 0. Run 2, parser on: the rule loads, but the parser looks for Modbus on port 502 while the lab's controller listens on 15020, so there are no alerts and nothing says why. Run 3, parser on and told port 15020: two alerts, one for each write in the capture. Zero alerts meant three different things; only a capture known to contain a write tells them apart](assets/b-06-three-runs.svg)
+![The same one-line Modbus rule run three times on cap1.pcapng, changing only Suricata's configuration. Run 1, Ubuntu's defaults: the Modbus parser is off, the rule fails to load (protocol modbus cannot be used in a signature), no alerts, and the exit code is still 0. Run 2, parser on: the rule loads, but the parser looks for Modbus on port 502 while the lab's controller listens on 15020, so there are no alerts and nothing says why. Run 3, parser on and told port 15020: two alerts, one for each write in the capture. Zero alerts meant three different things; only a capture known to contain a write tells them apart. This short capture can't show the other causes: a connection open before the sensor started, one past 1 MB, a lost packet, and a copy of only one direction](assets/b-06-three-runs.svg)
 
-Zero alerts meant three different things here: the rule never loaded, the rule loaded but the parser was looking elsewhere, or there was nothing to find. Only a test with traffic you know contains a write tells them apart. Every detection you deploy needs that test, and it needs repeating after every configuration change.
+Zero alerts meant three different things here: the rule never loaded, the rule loaded but the parser was looking elsewhere, or there was nothing to find. Only a test with traffic you know contains a write tells them apart. Every detection you deploy needs that test, and it needs repeating after every configuration change. A short capture like this one proves only the rule and the parser. A connection that was already open, or that has carried more than 1 MB, needs its own test, which comes in the third worked example.
 
 ### Worked example: one morning on the facility network
 
 Now a new FAKE morning, May 18, 2027, at Northstar's Fab Annex. The simulator from [OT and industrial control systems](B-01_ot-ics.md) (Lesson B.1) stands in for the PLC of a facility chiller with four cooling loops, each with a setpoint of -80.0 C in holding registers 0 to 3 and a compressor on coils 0 to 3. The numbers are FAKE and describe no real fab. The cast is [OT and industrial control systems](B-01_ot-ics.md) (Lesson B.1)'s: the operator screen hmi-1 (127.0.2.10), the engineering workstation ews-1 (127.0.2.20), the historian hist-1 (127.0.3.30), and a vendor's field-service laptop (127.0.4.66) plugged straight into the control network. The site's rule is that only ews-1 writes to the PLC.
 
-The block writes `fab.sh`, which is `sur.sh` with the two Modbus settings filled in, then makes the morning's traffic and captures it with [OT and industrial control systems](B-01_ot-ics.md) (Lesson B.1)'s `ns-run.sh`.
+The block writes `fab.sh`, which is `sur.sh` with all four settings filled in, then makes the morning's traffic and captures it with [OT and industrial control systems](B-01_ot-ics.md) (Lesson B.1)'s `ns-run.sh`.
 
 **Linux**
 
 ```bash
 # Work in the fab lab folder ~/mBlab/fab
 cd ~/mBlab/fab
-# Write fab.sh: sur.sh with the Modbus parser on and the lab's port 15020 filled in
+# Write fab.sh: sur.sh with the parser on, the lab's port 15020, open connections picked up and no limit on their length (depth 0)
 cat > fab.sh <<'EOF'
 #!/bin/bash
-# fab.sh CAPTURE RULES OUTDIR: sur.sh with the Modbus parser on and the lab's port 15020.
+# fab.sh CAPTURE RULES OUTDIR: sur.sh with the four settings a control network needs.
 exec ./sur.sh "$1" "$2" "$3" --set app-layer.protocols.modbus.enabled=yes \
-  --set app-layer.protocols.modbus.detection-ports.dp=15020
+  --set app-layer.protocols.modbus.detection-ports.dp=15020 \
+  --set stream.midstream=true --set stream.reassembly.depth=0
 EOF
 # Make fab.sh executable
 chmod +x fab.sh
@@ -370,7 +381,139 @@ tshark -r fab1.pcapng -o mbtcp.tcp.port:15020 -Y 'tcp.dstport == 15020 && modbus
 
 Suricata says the laptop sent function WrMultRegs, which is function code 16, starting at wire address 0 for two registers. The `tshark` output agrees: source 127.0.4.66, function 16, reference number 0, values 65286 and 65286, which is -25.0 twice. The other two lines are ews-1's function 6 write to register 1 and the laptop's function 5 coil write. Three writes in the capture, and every one of them is accounted for by at least one alert. That last check, comparing the full list of writes with the alerts, is how you find the writes your rules miss.
 
-The triage note for this morning, in ATT&CK for ICS terms: a field-service laptop on the control network (T0864, Transient Cyber Asset) sent control commands it wasn't authorized to send (T1692.001, Command Message), setting two setpoints to -25.0 C (T0836, Modify Parameter) and stopping a compressor. The capture can't say whether a person did that on purpose or by mistake, or whether malware did it. The next step is a phone call to the vendor's engineer and a look at the laptop, not a conclusion.
+The plant comes before the analysis. Loops 1 and 2 are warming and compressor 1 is off while you read this. Work in this order, the same as in [OT and industrial control systems](B-01_ot-ics.md) (Lesson B.1):
+
+1. **Tell operations.** Call the process owner now: which loops, which compressor, since when. Operations decides what may be touched.
+2. **Take the laptop off the network.** Pull its cable, with operations' agreement. Leave it switched on and as it is, because it is evidence. Write down the time and your name. If the sender is a computer the plant runs on, operations decides; never unplug the operators' only screen.
+3. **Close the port or path.** Shut the switch port it used, and keep the vendor's remote access disabled until step 6 is done.
+4. **Let operations restore the value and read it back.** Write down every setpoint and compressor state as found. Before a compressor starts, make sure that nobody is working on it. Then restore and read back: loop 1 to -80.0 C, loop 2 to the approved value, compressor 1 on, from the approved workstation, read on hmi-1.
+5. **Check the samples or the product.** How warm did the loops get, for how long, and what do they cool? The owner of the product decides what can still be used.
+6. **Then examine.** Save the capture and the alerts with their hashes first, because a live sensor overwrites old captures. Then the laptop, its user, the other writes from its address, and the technique IDs.
+
+The simulator starts fresh on every run, so here the damage vanishes by itself. That is the lab resetting, not a recovery.
+
+The triage note for this morning starts the same way: "Operations called at (time). Vendor laptop 127.0.4.66 taken off the network at (time) by (name) and kept as it is, its switch port closed, the vendor's remote access disabled. Values written down as found; nobody working on compressor 1, checked by (name). Loops 1 and 2 and compressor 1 restored by operations and read back at (time). Product check open, owner (name)." Fill in a bracket only when somebody has done the step and checked it. Then, in ATT&CK for ICS terms: a field-service laptop on the control network (T0864, Transient Cyber Asset) sent control commands it wasn't authorized to send (T1692.001, Command Message), setting two setpoints to -25.0 C (T0836, Modify Parameter) and stopping a compressor. The capture can't say whether a person did that on purpose or by mistake, or whether malware did it. The next step is a phone call to the vendor's engineer and an examination of the laptop, not a conclusion.
+
+### Worked example: silences a short capture hides
+
+Every capture so far holds each connection from its first packet, and lasts seconds. A plant doesn't work like that: Suricata's guide, quoting the Modbus over TCP guide, recommends keeping a connection open instead of opening one per request. So a real sensor meets connections that were open before it started, and connections that have run for days. The block makes both. `mid.pcapng` is this morning's capture without the packets that open each connection. `long.pcap` is one connection in which the historian reads once a second, 100,000 times, and then writes -25.0 to loop 1. Each capture runs twice: first with the two parser settings only, then with `fab.sh`.
+
+**Linux**
+
+```bash
+# Work in the fab lab folder ~/mBlab/fab
+cd ~/mBlab/fab
+# Copy fab1.pcapng without the packets that open a connection (SYN flag set), as if the sensor had started later
+tshark -r fab1.pcapng -Y '!(tcp.flags.syn == 1)' -w mid.pcapng 2>/dev/null
+# Write long.py: makes a FAKE capture file of one long Modbus connection (it sends nothing)
+cat > long.py <<'EOF'
+"""long.py OUT READS: write a FAKE capture of one Modbus/TCP connection from hist-1 to the PLC:
+READS reads with their answers, one a second, then one write of -25.0 C to register 0. Sends nothing."""
+import socket, struct, sys
+out, reads = open(sys.argv[1], "wb"), int(sys.argv[2])
+HIST, PLC = socket.inet_aton("127.0.3.30"), socket.inet_aton("127.0.0.1")
+out.write(struct.pack("<IHHiIII", 0xA1B2C3D4, 2, 4, 0, 0, 65535, 101))      # pcap file header, raw IP
+seq = {"req": 1000, "ans": 5000}
+
+def packet(t, way, flags, data=b""):
+    other = "ans" if way == "req" else "req"
+    src, dst, sp, dp = (HIST, PLC, 40000, 15020) if way == "req" else (PLC, HIST, 15020, 40000)
+    tcp = struct.pack(">HHIIBBHHH", sp, dp, seq[way], seq[other] if flags & 16 else 0, 0x50, flags, 65535, 0, 0) + data
+    ip = struct.pack(">BBHHHBBH4s4s", 0x45, 0, 20 + len(tcp), 0, 0x4000, 64, 6, 0, src, dst) + tcp
+    out.write(struct.pack("<IIII", int(t), int(t % 1 * 1e6), len(ip), len(ip)) + ip)
+    seq[way] += len(data) + (1 if flags & 2 else 0)
+
+t = 1810512000.0                                                            # May 17, 2027, 00:00 UTC
+packet(t, "req", 2); packet(t, "ans", 18); packet(t, "req", 16)             # SYN, SYN-ACK, ACK
+for i in range(reads):
+    t += 1
+    packet(t, "req", 24, struct.pack(">HHHBBHH", i & 0xFFFF, 0, 6, 1, 3, 0, 4))
+    packet(t + 0.01, "ans", 24, struct.pack(">HHHBBB4H", i & 0xFFFF, 0, 11, 1, 3, 8, *[64736] * 4))
+write = struct.pack(">HHHBBHH", reads & 0xFFFF, 0, 6, 1, 6, 0, 65286)       # function 6, register 0, -25.0 C
+packet(t + 1, "req", 24, write); packet(t + 1.01, "ans", 24, write)
+EOF
+# Make the long connection: 100,000 reads, then the write
+python3 long.py long.pcap 100000
+# Keep the two parser settings, without the two connection settings, in PARSER
+PARSER="--set app-layer.protocols.modbus.enabled=yes --set app-layer.protocols.modbus.detection-ports.dp=15020"
+# For each of the two captures:
+for c in mid.pcapng long.pcap; do
+  # Count the writes that are in the file, with tshark
+  echo "== $c, writes in the file: $(tshark -r $c -o mbtcp.tcp.port:15020 -Y 'tcp.dstport == 15020 && modbus.func_code >= 5' 2>/dev/null | wc -l)"
+  # Run the rules with the parser settings only
+  echo "parser settings only:"; ./sur.sh $c fab.rules quiet $PARSER
+  # Run the rules with all four settings
+  echo "fab.sh, all four settings:"; ./fab.sh $c fab.rules heard
+done
+```
+
+```text
+== mid.pcapng, writes in the file: 3
+parser settings only:
+exit code 0, rules that failed to load: 0, alerts:
+fab.sh, all four settings:
+exit code 0, rules that failed to load: 0, alerts:
+      1 1	1000612	127.0.4.66	WrMultRegs	NSFAB write from a source that is not ews-1
+      1 1	1000612	127.0.4.66	WrSingleCoil	NSFAB write from a source that is not ews-1
+      1 1	1000613	127.0.4.66	WrSingleCoil	NSFAB coil write: a compressor was switched
+      1 1	1000614	127.0.4.66	WrMultRegs	NSFAB loop 1 setpoint set warmer than -60.0 C
+      1 3	1000611	127.0.2.20	WrSingleReg	NSFAB audit: write from ews-1
+== long.pcap, writes in the file: 1
+parser settings only:
+exit code 0, rules that failed to load: 0, alerts:
+fab.sh, all four settings:
+exit code 0, rules that failed to load: 0, alerts:
+      1 1	1000612	127.0.3.30	WrSingleReg	NSFAB write from a source that is not ews-1
+      1 1	1000614	127.0.3.30	WrSingleReg	NSFAB loop 1 setpoint set warmer than -60.0 C
+```
+
+With the parser settings only, both captures are silent, and nothing says why: the rules loaded and the exit code is 0. With all four settings, `mid.pcapng` raises the same five alerts as the full capture, and the late write raises both of its alerts.
+
+- **`stream.midstream=true`** lets Suricata pick up a connection it didn't see start. Without it, a sensor that is installed or restarted ignores every open connection until the client reconnects, and one that stays quiet long enough for Suricata to forget it (20 minutes did it here).
+- **`stream.reassembly.depth=0`** removes the limit. With the default, the sensor in this lab went blind after about 62,000 reads, because the answers, 17 bytes each, had filled 1 MB. At one read a second that is about 17 hours. Suricata's own guide says to set the depth to unlimited for Modbus.
+
+Three gaps stay, even with all four settings. The next block makes one capture of each. `base.pcap` is one connection with 5,000 reads and then the write of -25.0. The other three are copies of it with something missing.
+
+**Linux**
+
+```bash
+# Work in the fab lab folder ~/mBlab/fab
+cd ~/mBlab/fab
+# Make base.pcap: 5,000 reads in one connection, then the write
+python3 long.py base.pcap 5000
+# lost.pcap: leave out packet 204, one read request, as if a busy mirror port had dropped it
+tshark -r base.pcap -Y 'frame.number != 204' -w lost.pcap 2>/dev/null
+# oneway.pcap: keep only the packets to the controller, as if the mirror port copied one direction
+tshark -r base.pcap -Y 'tcp.dstport == 15020' -w oneway.pcap 2>/dev/null
+# answer.pcap: start at packet 5, an answer, as if the sensor had started at that moment
+tshark -r base.pcap -Y 'frame.number >= 5' -w answer.pcap 2>/dev/null
+# For each of the four captures:
+for c in base lost oneway answer; do
+  # Run the rules with all four settings and count the alerts
+  n=$(./fab.sh $c.pcap fab.rules blind | grep -c NSFAB)
+  # Read the last count of lost pieces from Suricata's statistics
+  gap=$(jq 'select(.event_type=="stats") | .stats.tcp.reassembly_gap' blind/eve.json | tail -1)
+  # Read from the connection's record who Suricata took for the client, and the packets each way
+  flow=$(jq -r 'select(.event_type=="flow") | "client \(.src_ip), packets out \(.flow.pkts_toserver), back \(.flow.pkts_toclient)"' blind/eve.json)
+  # Print one line for this capture
+  echo "$c: alerts $n, gaps $gap, $flow"
+done
+```
+
+```text
+base: alerts 2, gaps 0, client 127.0.3.30, packets out 5003, back 5002
+lost: alerts 0, gaps 1, client 127.0.3.30, packets out 5002, back 5002
+oneway: alerts 0, gaps 0, client 127.0.3.30, packets out 5003, back 0
+answer: alerts 0, gaps 0, client 127.0.0.1, packets out 5001, back 5000
+```
+
+The same write is in all four files, and only `base` raises its two alerts. Each blind spot leaves a trace:
+
+- **A lost packet.** One missing packet ends the Modbus reading of that connection, here for the other 4,899 reads and the write. `tcp.reassembly_gap` goes from 0 to 1. Alert on that counter.
+- **One direction.** Nothing came back: 0 packets. The mirror port or tap must copy both directions.
+- **First packet from the controller.** Suricata took the controller, 127.0.0.1, for the client.
+
+The cure for the first and the third is a new connection. Have operations reconnect the clients after the sensor starts and after every gap, at a moment that suits them. Then prove it on the live network with a known, harmless write that the process owner approves. A replayed file tests the settings, not the mirror port.
 
 ### What this lab cannot show
 
@@ -384,11 +527,11 @@ The triage note for this morning, in ATT&CK for ICS terms: a field-service lapto
 
 4. A colleague deploys `fab.rules` to a new sensor, replays last week's capture, sees no alerts and reports that there were no unauthorized writes. Name two other explanations and the test that would tell them apart.
 5. Rule 1000612 fired on the vendor laptop. Why keep rule 1000614 as well, when every write it could catch from that laptop is already caught?
-6. The laptop's single command changed loops 1 and 2. Explain to a colleague which loop's change the value rules saw, and why.
+6. Your alert says a visitor's laptop has just set a loop to -25.0 C. What do you do before you look at the laptop or write down a technique ID?
 
 ## Common mistakes
 
-**Trusting silence.** No alerts can mean the rules didn't load, the parser was off, the parser was watching the wrong port, or the sensor never saw the traffic. Test every rule with traffic that must trigger it, and test again after each change.
+**Trusting silence.** No alerts can mean the rules didn't load, the parser was off, the parser was watching the wrong port, the connection was already open when the sensor started, it had run past the 1 MB limit, a packet was lost on the way to the sensor, it saw only one direction, or it never saw the traffic. Test every rule with traffic that must trigger it, also on an open and on a long connection, and test again after each change.
 
 **Treating a tool like an office PC.** The fab owns the tool but not its software. Patching it, scanning it or installing an agent on it without the vendor's agreement can stop production and end the vendor's support. Work through the vendor, and use network controls where you can't touch the machine.
 
@@ -432,7 +575,7 @@ If it differs: `rules that failed to load: 5` means you ran `sur.sh` and not `fa
 
 Purpose: measure a rule set against a full list of writes, which is how gaps are found.
 
-Do: the block makes a second FAKE morning, May 19, 2027. The site has added a second engineering workstation, ews-2 (127.0.2.21), which is allowed to write. Run the block. Then list every write in `fab2.pcapng` with the tshark command from the second worked example, and write down, for each write, whether it was dangerous, whether an alert fired for it, and whether the alert said the right thing.
+Do: the block makes a second FAKE morning, May 19, 2027. The site has added a second engineering workstation, ews-2 (127.0.2.21), which is allowed to write. Run the block. First look at the source addresses: one machine should not be there anymore. Write down what that says about May 18. Then list every write in `fab2.pcapng` with the tshark command from the second worked example, and write down, for each write, whether it was dangerous, whether an alert fired for it, and whether the alert said the right thing.
 
 **Linux**
 
@@ -468,7 +611,7 @@ exit code 0, rules that failed to load: 0, alerts:
       1 3	1000611	127.0.2.20	WrSingleReg	NSFAB audit: write from ews-1
 ```
 
-If it differs: `port 15020 never came up` or a tool-not-found message comes from `ns-run.sh`; see [OT and industrial control systems](B-01_ot-ics.md) (Lesson B.1)'s notes on `unshare` and on its installs. Your alert lines should match exactly, because the traffic is scripted.
+If it differs: `port 15020 never came up` or a tool-not-found message comes from `ns-run.sh`; see [OT and industrial control systems](B-01_ot-ics.md) (Lesson B.1)'s notes on `unshare` and on its installs. Your alert lines should match exactly, because the traffic is scripted. All loops read -80.0 at the start because the simulator starts fresh, not because somebody restored them.
 
 **Part 3: Write the missing rules from blank**
 
@@ -524,11 +667,11 @@ If it differs: a missing laptop alert means your change went too far. Compare yo
 
 Purpose: describe what you found in the shared vocabulary.
 
-Do: write a five-line triage note for May 19. Name each finding, give the technique ID and name from this lesson's table for it, state the ATT&CK version, and for each finding say what you can't tell from the capture alone and who you would ask.
+Do: write a triage note for May 19 of six short lines. The first line is for the plant: what you do first, in order, and who does it. Then name each finding, give the technique ID and name from this lesson's table for it, state the ATT&CK version, and for each finding say what you can't tell from the capture alone and who you would ask.
 
-Expected: at least two findings, the approved workstation's warm setpoint and the laptop's write, with different techniques and different next steps.
+Expected: the plant and the laptop's connection come before any technique ID. Then at least two findings, the approved workstation's warm setpoint and the laptop's write, with different techniques and different next steps.
 
-If it differs: if both findings got the same technique and the same next step, read the two alerts again. One came from a machine that is allowed to write.
+If it differs: if your note starts with a technique, loop 4 is still at 5.0 C while you write; put the six steps from the second worked example first. If both findings got the same technique and the same next step, read the two alerts again. One came from a machine that is allowed to write.
 
 **Part 5: An acceptance checklist, and a date check**
 
@@ -544,11 +687,11 @@ If it differs: if every item on your list is labeled E187, you have covered how 
 
 - A fab's tools are vendor-built computers that the fab owns but can't freely patch or change, so network controls and purchasing requirements carry much of the security load.
 - Tools talk to factory servers in SECS/GEM; facility systems such as chillers and pumps are classic industrial control, where Modbus is common.
-- SEMI E187 (January 2022) sets baseline requirements for how a tool is built, in four areas: operating system support, network security, endpoint protection and security monitoring.
-- SEMI E188 (February 2022) covers keeping malware out when a tool is delivered, installed, serviced or restored; TSMC's 2018 outbreak began with exactly that kind of step.
+- SEMI E187 (January 2022) covers how a tool is built: operating system support, network security, endpoint protection and security monitoring. SEMI E188 (February 2022) covers keeping malware out when a tool is delivered, installed, serviced or restored; TSMC's 2018 outbreak began with exactly that kind of step.
 - Vendor access is safest as one approved, recorded, time-limited session through a jump host, with service laptops and media scanned before they connect.
 - In a fab, confidentiality matters alongside availability: recipes and customer designs are the most valuable things in the building.
-- A Suricata Modbus rule fires only if the parser is on and watching the right port; Ubuntu's defaults are off and port 502, and a failed rule load still exits with code 0.
+- A Suricata Modbus rule fires only if the parser is on and watching the right port; Ubuntu's defaults are off and port 502, and a failed rule load still exits with code 0. It also goes silent on a connection that was already open when the sensor started, and after 1 MB of one connection, until you set `stream.midstream` to true and `stream.reassembly.depth` to 0. A short test capture shows neither. Even then one lost packet silences that connection until it reconnects, and a one-way copy silences everything.
+- When a wrong write hits a plant: tell operations, take the laptop off the network, close the port, let operations write down the values as found, restore and read back, check the product, then examine.
 - Combine a source allowlist rule with value rules, test both against a known list of writes, and confirm how your sensor numbers register addresses.
 
 ### Key terms
@@ -568,14 +711,14 @@ If it differs: if every item on your list is labeled E187, you have covered how 
 1. **The software isn't the fab's to change, and the tool may not tolerate it.** An agent the vendor hasn't qualified can stop the tool or void its support, and many equipment computers run operating systems or loads the agent was never tested on. Instead, the fab can require endpoint protection through the vendor under its purchasing terms, and meanwhile use network controls it does own: segmentation, an allowlist of who may talk to the tool, and passive monitoring.
 2. **(a) E187, (b) E188.** An unsupported operating system at delivery is about how the tool is built. Replacing a disk is restoration work on an installed tool, and the disk is media of unknown history.
 3. **The technique's name and the ATT&CK version.** With "Unauthorized Command Message, ATT&CK for ICS, version in use when the report was written", a reader can find the technique even after its ID has changed, as this one's did.
-4. **The rules may not have loaded, or the parser may be off or watching another port, or the sensor's capture may not include the control network.** Replay a capture known to contain a write, such as `fab1.pcapng`, through the same sensor configuration. If that also gives no alerts, the silence was the sensor's, not the network's.
+4. **The rules may not have loaded, the parser may be off or watching another port, the connections may have been already open or past 1 MB, or the capture may not include the control network.** Any two of these count. Replay captures known to contain a write through the same sensor configuration: `fab1.pcapng` tests the rules and the parser, `mid.pcapng` an open connection, `long.pcap` a long one. If one of them gives no alerts, that silence is the sensor's. If all three alert, the settings are sound; whether the sensor gets the plant's traffic, in both directions and without gaps, needs its counters and a known write on the live network.
 5. **Because the two rules fail in different ways.** The allowlist rule goes quiet if the address is ever added to the list, or if the dangerous write comes from an approved workstation. The value rule doesn't care who sent it. Part 2 shows exactly that case.
-6. **Loop 1 only.** The command wrote registers 0 and 1. Rule 1000614 names one register, wire address 0, and Suricata 7.0.3 wouldn't accept a value test over a range of addresses. Loop 2's change to -25.0 raised no value alert.
+6. **Put the plant right first.** Tell operations, take the laptop off the network, close its port, let operations write down the values as found, restore the setpoint and read it back, and check what the loop cools. Then examine the laptop and name the technique.
 
 **Try it answers.**
 
 1. Three alerts: 1000611 for ews-1 (audit), and 1000612 and 1000614 for office-ws, whose write came from the wrong source and set loop 1 to -25.0. Rule 1000613 stays quiet because nobody wrote a coil, and 1000615 because no value was zero or above.
-2. Three writes. The workstation `ews-1` set loop 3 to -50.0: dangerous, and the only alert was the priority 3 audit record, so the rules missed it. The workstation `ews-2` set loop 4 to -79.5: harmless and approved, but it raised a priority 1 alert, a false positive. The vendor laptop set loop 4 to 5.0: dangerous, alerted by source only, with nothing said about the value. One miss, one false alarm and one half-described alert from three writes.
+2. Three writes. The workstation `ews-1` set loop 3 to -50.0: dangerous, and the only alert was the priority 3 audit record, so the rules missed it. The workstation `ews-2` set loop 4 to -79.5: harmless and approved, but it raised a priority 1 alert, a false positive. The vendor laptop set loop 4 to 5.0: dangerous, alerted by source only, with nothing said about the value. One miss, one false alarm and one half-described alert from three writes. And the laptop is still plugged in, a day after it wrote -25.0 to two loops: the steps about the cable and the port were never carried out, or nobody checked them. A containment step is done when it has a name, a time and a check, here a new capture with no packet from 127.0.4.66.
 3. One file that meets the requirements, tested on November 15, 2026:
 
 ```text
@@ -592,7 +735,7 @@ alert modbus any any -> 127.0.0.1 15020 (msg:"NSFAB loop 4 setpoint set warmer t
 alert modbus any any -> 127.0.0.1 15020 (msg:"NSFAB loop 4 setpoint set to 0.0 C or above"; modbus: access write holding, address 4, value <32768; priority:1; sid:1000621; rev:1;)
 ```
 
-4. A sound note: (1) ews-1 set loop 3 to -50.0, T0836 Modify Parameter; the capture can't say whether it was an approved change, so check the change record and ask the engineer. (2) vendor-laptop set loop 4 to 5.0, T0864 Transient Cyber Asset and T1692.001 Command Message, plus T0836; the capture can't say who or what on the laptop sent it, so call the vendor's engineer and have the laptop examined. (3) ews-2's write was approved and normal, recorded for audit. (4) All IDs from ATT&CK for ICS version 20.1. (5) Loops 3 and 4 need their setpoints checked against the approved values now.
+4. A sound note: (1) The plant first: operations called; vendor laptop taken off the network and kept as it is, its port closed and the vendor's remote access disabled; operations writes down the values as found, sets loops 3 and 4 back to the approved values and reads them back; the product owner checks what they cool. Each with a name and a time, and a new capture shows no packet from 127.0.4.66. (2) vendor-laptop set loop 4 to 5.0, T0864 Transient Cyber Asset and T1692.001 Command Message, plus T0836 Modify Parameter; the capture can't say who or what on the laptop sent it, so call the vendor's engineer and have the laptop examined. (3) It wrote on May 18 too and was still connected: find out why the cable and the port were not dealt with. (4) ews-1 set loop 3 to -50.0, T0836; the capture can't say whether it was an approved change, so check the change record and ask the engineer before anyone disconnects a workstation the plant needs. (5) ews-2's write was approved and normal, recorded for audit. (6) All IDs from ATT&CK for ICS version 20.1.
 5. Compare with the Expected line. On November 15, 2026 SEMI's page listed E187 as published January 2022 and didn't mention a revision; a separate SEMI article from August 2026 described a major revision with three security levels. Your date check should say which of those the page shows now.
 
 ## Sources and further reading
@@ -610,7 +753,7 @@ Sources read and facts checked November 15, 2026, and rechecked November 20, 202
 - SEMI Standards, [SNARF for a Secure High-Speed SECS Message Service (Secure-HSMS)](https://downloads.semi.org/web/wstdsbal.nsf/18a679096dfd445188256d35007d447d/58b5d68f653deea988258d5b00014bbe!OpenDocument) (document 7428, prepared September 17, 2025; read December 21, 2026): HSMS does not support authentication and has no features for secure communication; the proposal would add TLS.
 - Zeek, [base/protocols/modbus/main.zeek](https://docs.zeek.org/en/master/scripts/base/protocols/modbus/main.zeek.html) (read November 20, 2026): Zeek's Modbus log record, with the function name, request or response and exception for each message.
 - NIST, [SP 800-82 Rev. 3, Guide to Operational Technology (OT) Security](https://csrc.nist.gov/pubs/sp/800/82/r3/final) (September 2023): background for OT remote access and monitoring; see [OT and industrial control systems](B-01_ot-ics.md) (Lesson B.1).
-- Open Information Security Foundation, Suricata 7.0.3 as packaged by Ubuntu 24.04 (1:7.0.3-1build3): every rule and option in this lesson was run in that version. Suricata's [7.0.3 user guide, Modbus Keyword](https://docs.suricata.io/en/suricata-7.0.3/rules/modbus-keyword.html) (read November 20, 2026) gives the `function` and `access` forms used here, with `address` and `value`; it does not describe the address numbering, so that rule comes from the lab's own test.
+- Open Information Security Foundation, Suricata 7.0.3 as packaged by Ubuntu 24.04 (1:7.0.3-1build3): every rule and option in this lesson was run in that version. Suricata's [7.0.3 user guide, Modbus Keyword](https://docs.suricata.io/en/suricata-7.0.3/rules/modbus-keyword.html) (read November 20, 2026) gives the `function` and `access` forms used here, with `address` and `value`. Two of its notes matter here (read January 1, 2027, in the guide's source for 7.0.3): rule addresses start at 1, which the lab's own test confirmed, and because Modbus/TCP connections are kept open, the stream reassembly depth should be unlimited (`stream.reassembly.depth: 0`). The defaults of `midstream` and `depth` come from the `suricata.yaml` in Ubuntu's package and the guide's [suricata.yaml page](https://docs.suricata.io/en/suricata-7.0.3/configuration/suricata-yaml.html).
 
 ---
 

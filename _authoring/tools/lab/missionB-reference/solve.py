@@ -5,6 +5,7 @@ Usage: solve.py STATE OUT"""
 import csv
 import io
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -13,11 +14,12 @@ rules = json.loads((state / 'rules.json').read_text())
 office = json.loads((state / 'office-plan.json').read_text())['controls']
 service = json.loads((state / 'service.json').read_text())
 deps = json.loads((state / 'dependencies.json').read_text())
+flows = [json.loads(line) for line in (state / 'flows.jsonl').read_text().splitlines() if line.strip()]
 pid = service['package_id']
 catalog = rules['compensating']
 # The compensating control the reference prefers for each practice; any catalog entry that fits D6 also passes.
 PREFER = {'reboot': 'maintenance-window', 'password-rotation': 'maintenance-window',
-          'active-scan': ('maintenance-window', 'passive-monitoring'), 'agent-install': 'application-allowlisting',
+          'active-scan': 'passive-monitoring', 'agent-install': 'application-allowlisting',
           'screen-lock': 'control-room-access', 'cloud-upload': 'local-offline-backup',
           'shared-account': 'named-vendor-accounts', 'usb-block': 'approved-media-kiosk'}
 VERIFY = {
@@ -32,7 +34,8 @@ VERIFY = {
     'application-allowlisting': 'try to start one program that is not on the vendor list and see it refused; '
                                 'check the list after each vendor change',
     'control-room-access': 'review the control-room door log for a week: every entry has a badge-in, no door held',
-    'local-offline-backup': 'restore last week\'s historian backup to a spare machine and compare row counts',
+    'local-offline-backup': 'restore last week\'s local backup of each machine to a spare one and compare file digests '
+                            'and row counts',
     'named-vendor-accounts': 'list the vendor accounts: one per engineer, MFA on, polar-vendor disabled; match '
                              'each vendor session to a ticket',
     'vendor-access-window': 'match every vendor session in the log to a ticket and its window; none outside',
@@ -41,18 +44,15 @@ assets = service['assets']
 constraints = service['constraints']
 
 
-def decide(control):
-    scope = [a['id'] for a in assets if a['kind'] in control['scope']]
+def decide(control, kind):
+    scope = {a['id'] for a in assets if a['kind'] == kind}
     if not scope:
         return 'not-applicable', [], None
-    forcing = sorted(c['id'] for c in constraints
-                     if c['forbids'] == control['practice'] and set(c['assets']) & set(scope))
+    forcing = sorted(c['id'] for c in constraints if c['forbids'] == control['practice'] and set(c['assets']) & scope)
     if not forcing:
         return 'keep', [], None
     decision = 'replace' if any(c['allowed_when'] is None for c in constraints if c['id'] in forcing) else 'adapt'
     pref = PREFER.get(control['practice'])
-    if isinstance(pref, tuple):
-        pref = pref[0] if decision == 'adapt' else pref[1]
     if pref not in catalog or catalog[pref]['kind'] != decision or \
             control['practice'] not in catalog[pref]['practices']:
         pref = next(k for k, v in sorted(catalog.items())
@@ -60,10 +60,13 @@ def decide(control):
     return decision, forcing, pref
 
 
+# One decision per office control and asset kind in its scope.
 plan = []
 for c in office:
-    decision, forcing, comp = decide(c)
-    plan.append({'control': c['id'], 'decision': decision, 'constraints': forcing, 'compensating': comp})
+    for kind in c['scope']:
+        decision, forcing, comp = decide(c, kind)
+        plan.append({'control': c['id'], 'kind': kind, 'decision': decision, 'constraints': forcing,
+                     'compensating': comp})
 
 # Allowlist: one row per zone, conduit, protocol and direction that a function needs; default deny for the rest.
 zone_of_kind = {}
@@ -110,21 +113,127 @@ legacy = [cd['id'] for cd in service['conduits'] if cd['name'].startswith('legac
 lines = ['# Northstar Cold Store (FAKE): office plan adapted, %s' % pid, '',
          'Prepared by avega for pwalsh and kokafor. FAKE teaching data. As of 2027-05-14 (UTC).', '',
          '## Office controls', '']
+ids = {}
+for a in assets:
+    ids.setdefault(a['kind'], []).append(a['id'])
+groups = {}   # kinds of one control that get the same answer share a line
 for p in plan:
-    cid = p['control']
-    if p['decision'] in ('keep', 'not-applicable'):
-        why = 'no Cold Store asset is in its scope' if p['decision'] == 'not-applicable' else \
-            'in scope and no constraint forbids it'
-        lines.append('- %s %s: %s; %s.' % (cid, name[cid], p['decision'], why))
+    groups.setdefault((p['control'], p['decision'], tuple(p['constraints']), p['compensating']), []).append(p['kind'])
+for (cid, decision, cons, comp), kinds in groups.items():
+    where = '%s %s, %s' % (cid, name[cid], ', '.join(
+        '%s (%s)' % (k, ', '.join(sorted(ids[k]))) if k in ids else '%s (none on site)' % k for k in kinds))
+    if decision in ('keep', 'not-applicable'):
+        lines.append('- %s: %s; %s.' % (where, decision, 'nothing to protect here' if decision == 'not-applicable'
+                                        else 'no constraint of this site forces a change'))
         continue
-    cons = '; '.join('%s "%s"%s' % (k, ctext[k]['text'], ' allowed %s' % ctext[k]['allowed_when']
-                                    if ctext[k]['allowed_when'] else ', no exception')
-                     for k in p['constraints'])
-    step = VERIFY[p['compensating']]
+    why = '; '.join('%s "%s"%s' % (k, ctext[k]['text'], ' allowed %s' % ctext[k]['allowed_when']
+                                   if ctext[k]['allowed_when'] else ', no exception') for k in cons)
+    step = VERIFY[comp]
     if '%s' in step:
         step = step % practice[cid]
-    lines.append('- %s %s: %s, forced by %s. Compensating control: %s. Verify: %s.'
-                 % (cid, name[cid], p['decision'], cons, p['compensating'], step))
+    lines.append('- %s: %s, forced by %s. Compensating control: %s. Verify: %s.' % (where, decision, why, comp, step))
+
+retire = []
+if 'password-rotation' in practice.values():
+    retire.append('- %s 90-day password rotation: NIST SP 800-63B-4, section 3.1.1.2, says verifiers shall not require '
+                  'periodic changes and shall force one when there is evidence of compromise. Change passwords on '
+                  'evidence instead. Keep in plan.json means only that no Cold Store constraint stands against it.'
+                  % next(c for c, p in practice.items() if p == 'password-rotation'))
+if 'shared-account' in practice.values():
+    retire.append('- %s shared vendor account: nobody can tell which engineer used it. Use named accounts at the '
+                  'office too, not only here.' % next(c for c, p in practice.items() if p == 'shared-account'))
+if retire:
+    lines += ['', '## Office rules to retire for another reason', ''] + retire
+
+# Act now: the flows no function describes, read as events.
+kind_of = {a['id']: a['kind'] for a in assets}
+
+
+def matches(filt, topic):
+    return re.fullmatch('/'.join('[^/]+' if x == '+' else re.escape(x) for x in filt.split('/')), topic)
+
+
+def described(f):
+    for fn in service['functions']:
+        if (kind_of[f['src']], kind_of[f['dst']], f['protocol'], f['direction']) == \
+                (fn['from_kind'], fn['to_kind'], fn['protocol'], fn['direction']) and \
+                (f['code'] in fn['codes'] if f['protocol'] == 'modbus' else
+                 any(matches(x, f['code']) for x in fn['codes'])):
+            return True
+    return False
+
+
+def cite(fs):
+    return ', '.join('%s at %s from %s' % (f['id'], f['time'], f['src']) for f in fs)
+
+
+bad = {}
+for f in flows:
+    if not described(f):
+        bad.setdefault((kind_of[f['src']], f['direction']), []).append(f)
+sis = [f for f in flows if not described(f) and kind_of[f['dst']] == 'sis']
+office_wrote, office_published = bad.get(('office-ws', 'write'), []), bad.get(('office-ws', 'publish'), [])
+office_sent = office_wrote + office_published
+sensor_sent, his_sent = bad.get(('sensor', 'publish'), []), bad.get(('historian', 'write'), [])
+eng_sent = bad.get(('eng-ws', 'write'), [])
+dash_sent = bad.get(('dashboard', 'read'), [])
+scans = bad.get(('scanner', 'read'), []) + bad.get(('scanner', 'write'), [])
+steps = ['Call Kofi (kokafor) before you touch anything. He and his operators decide the order on site. The HMI stays on and '
+         'connected, because it is their view of the freezers. Only Kofi may decide otherwise, after somebody reads the '
+         'values at the machines.']
+if sis:
+    steps.append('Safety controller first: with Kofi and Polar Facilities, compare its program, settings and state '
+                 'with the approved ones (%s wrote to it), and block writes at the safety zone gateway but '
+                 'leave the HMI\'s reads. Until the HMI is cleared, operators also check readings at the machines, and '
+                 'Kofi reads the setpoints back there again and again, not only once: the HMI may still publish them.'
+                 % cite(sis))
+steps.append('Stop the writes. Take the office workstations that wrote off the network and leave them powered on (%s). '
+             'Ask what still uses the legacy link %s, which carried %s, then close it%s.' % (
+                 cite(office_sent), ', '.join(legacy), ' and '.join(f['id'] for f in office_wrote),
+                 ' (the dashboard reads PLCs over it, %s, and can get its '
+                 'temperatures from the broker)' % cite(dash_sent) if dash_sent else ''))
+if sensor_sent or office_published:
+    steps.append('At the broker, refuse setpoint publishes from every account but the HMI (%s published a setpoint). '
+                 'Find the account in the broker log: the last "New client connected" line from that machine\'s '
+                 'address before that time ends with it. Mosquitto logs these lines by default, but no publish, allowed '
+                 'or denied. For those set log_type all, which helps only from now on. If the account was the HMI\'s, '
+                 'this rule does not stop it: with Kofi, change the HMI\'s password at the broker and on the HMI in one '
+                 'go, with somebody at the freezers while its screen is without readings.' % cite(office_published + sensor_sent))
+if sensor_sent:
+    sent_by = sorted({f['src'] for f in sensor_sent})
+    steps.append('Change the broker password of %s at the broker. %s' % (
+        ' and '.join(sent_by),
+        'Its readings stop, so check its freezer with a separate thermometer, and set the new password on the sensor '
+        'only when it is cleared or replaced.' if len(sent_by) == 1 else
+        'Their readings stop, so check their freezers with a separate thermometer, and set the new passwords on the '
+        'sensors only when they are cleared or replaced.'))
+if his_sent:
+    steps.append('At the ops-control firewall, block the historian\'s writes and leave its reads (%s).'
+                 % cite(his_sent))
+if scans:
+    steps.append('Take the Cold Store out of the office scanner\'s targets today (%s).' % cite(scans))
+steps.append('Kofi writes down every setpoint and compressor state as found and compares them with the approved values. '
+             'Before he restores anything, write down which setpoint the broker holds for each freezer: it gives a '
+             'retained message to every PLC that connects again, so an old wrong value comes back. Replace it with the '
+             'approved one. Nobody starts a compressor while somebody may be working on it. If Kofi does not trust the broker or the HMI, he first takes the PLCs off the broker and '
+             'sets the values at the chillers, or the next message overwrites them. Then he reads them back and '
+             'checks the samples. The log holds function codes and topics, '
+             'no values, so it cannot say what was changed.')
+steps.append('Save the flow log and the captures with their SHA-256 digests, and the logs of the broker, the HMI and '
+             'the PLCs. Examine the machines that sent the flows after that.')
+steps.append('Ask who used %s at those times.' % ' and '.join(sorted({f['src'] for f in office_sent + sis})))
+if eng_sent:
+    steps.append('Ask who owns %s: %s is a function code 8 write that no function needs, ticket or not. No more '
+                 'engineering changes until that is explained.'
+                 % (' and '.join(sorted({f['change'] for f in eng_sent})), cite(eng_sent)))
+if his_sent:
+    steps.append('Compare the historian\'s readings with the PLCs before anyone relies on them: a machine that wrote '
+                 'when it should only read may not be trustworthy.')
+steps.append('Search older logs for the same senders and codes: this log starts on %s.'
+             % min(f['time'] for f in flows)[:10])
+lines += ['', '## Act now', '', 'These flows are possible incidents, not only rows to block.', '']
+lines += ['%d. %s' % (n, s) for n, s in enumerate(steps, 1)]
+
 lines += ['', '## Conduit allowlist', '',
           'allowlist.csv has %d rules, one per zone, conduit, protocol and direction that a function in service.json '
           'needs; everything else is blocked. No rule lets the office zone send Modbus to the control zone, and the '
@@ -135,6 +244,14 @@ if legacy:
     lines.append('Conduit %s, the legacy flat link from the office switch, carries no needed flow: no rule allows '
                  'it. Remove the link itself; an empty allowlist on a cable nobody owns is a weak control.'
                  % ', '.join(legacy))
+lines += ['', 'The firewall on each conduit enforces zone, conduit and port, and the Modbus codes if it understands '
+          'Modbus. With TLS on the broker port it sees no topic, so the broker enforces the MQTT rows, one account at a '
+          'time. The sensor row alone would let every sensor report for every freezer. As broker rules, one topic per '
+          'sensor:', '', '```']
+for a in assets:
+    if a['kind'] == 'sensor':
+        lines += ['user %s' % a['id'], 'topic write %s' % re.search(r'coldstore/\S+', a['name'])[0]]
+lines += ['```']
 lines += ['', '## Single points of failure', '']
 for r in sorted(spof):
     lines.append('- %s %s (owner %s): needed by %s.'
@@ -142,11 +259,15 @@ for r in sorted(spof):
 lines += ['', '## Limits', '',
           '- The allowlist works per zone, not per host: anything that lands in the engineering zone can send the '
           'engineering writes. Keep that zone to one workstation.',
-          '- Maintenance windows are enforced by change control, not by the firewall; the allowlist cannot tell a '
-          'scheduled write from an unscheduled one.',
+          '- Maintenance windows are enforced by people and tickets (change control), not by the firewall; the '
+          'allowlist cannot tell a scheduled write from an unscheduled one.',
+          '- Updates, EDR reports and sign-ins also cross conduits, but the functions do not list them. Add a function '
+          'with Kofi before you open a row for one.',
           '- This plan rests on the asset list and the dependency list as given; neither was walked on site.', '']
 (out / 'report.md').write_text('\n'.join(lines))
-counts = {k: sum(1 for p in plan if p['decision'] == k) for k in ('keep', 'adapt', 'replace', 'not-applicable')}
-print('wrote plan.json (%d keep, %d adapt, %d replace, %d not-applicable), allowlist.csv (%d rules), deps.json '
-      '(%d single points of failure) and report.md for %s'
-      % (counts['keep'], counts['adapt'], counts['replace'], counts['not-applicable'], len(rows), len(spof), pid))
+keys = ('keep', 'adapt', 'replace', 'not-applicable')
+counts = {k: sum(1 for p in plan if p['decision'] == k) for k in keys}
+print('wrote plan.json (%d decisions: %d keep, %d adapt, %d replace, %d not-applicable), allowlist.csv (%d rules), '
+      'deps.json (%d single points of failure) and report.md for %s'
+      % (len(plan), counts['keep'], counts['adapt'], counts['replace'], counts['not-applicable'], len(rows),
+         len(spof), pid))

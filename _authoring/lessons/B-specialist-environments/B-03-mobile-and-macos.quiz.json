@@ -49,6 +49,18 @@
         ],
         "answer": 3,
         "explanation": "Apple is explicit that notarization is not App Review."
+      },
+      {
+        "type": "choice",
+        "prompt": "Polar confirms the sync job was its own, and the job is removed. What is still open about the data it has already uploaded?",
+        "options": [
+          "Nothing, since a job the vendor confirms can't have leaked any data",
+          "Whether the script's path would now pass all three of the linter's rules",
+          "What was sent over plain HTTP, who could read it and who still holds it",
+          "Whether Gatekeeper would have asked before the script's first upload"
+        ],
+        "answer": 2,
+        "explanation": "Removing the job stops new uploads. Nine months of custody lists are still at Polar, and they went out unencrypted."
       }
     ],
     "Sector-specific operations": [

@@ -49,6 +49,18 @@
         ],
         "answer": 1,
         "explanation": "The trusted public key has to be on the device already, from an earlier trusted image or the factory."
+      },
+      {
+        "type": "choice",
+        "prompt": "A new access list refuses every wrong publish in your test. What must you still prove before it goes live?",
+        "options": [
+          "That each refused client prints a return code other than 0",
+          "That each sensor can also read the setpoint of its own freezer",
+          "That the controller receives a permitted setpoint",
+          "That the dashboard's subscription to coldstore/# is refused"
+        ],
+        "answer": 2,
+        "explanation": "A list that blocks everything passes the first test. Without its read rule `chiller-plc1` gets no setpoint and no error."
       }
     ]
   },
@@ -79,7 +91,7 @@
         "type": "choice",
         "prompt": "What stopped freezer02 from posing as freezer01?",
         "options": [
-          "The %u pattern rule in the broker's access list",
+          "The rule for each account in the broker's access list",
           "The ops subscriber dropping unknown readings",
           "The sensor's own password check on its topic",
           "MQTT 5's QoS 1 delivery acknowledgement"
@@ -124,6 +136,18 @@
         ],
         "answer": 2,
         "explanation": "`dashboard -> setpoint, MQTT v5 QoS 1: rc 0, Warning: Publish 1 failed: Not authorized`."
+      },
+      {
+        "type": "choice",
+        "prompt": "The dashboard also tried to publish `coldstore/dashboard/temp`. Why was that refused, and why test it?",
+        "options": [
+          "No rule lets it write; a `%u` pattern rule would have let every account publish a temperature",
+          "The broker refuses any topic whose middle part is not the name of a real freezer",
+          "The dashboard was still subscribed, and one client cannot read and write at the same time",
+          "MQTT 5 refuses every publish from an account that was added after the broker's first start"
+        ],
+        "answer": 0,
+        "explanation": "A read-only account can publish nothing. A false temperature would have appeared on the console as one more device."
       }
     ],
     "Part 3: Audit a vendor image with a different layout": [

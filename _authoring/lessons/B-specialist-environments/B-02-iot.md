@@ -52,7 +52,7 @@ NIST's IoT Device Cybersecurity Capability Core Baseline (NISTIR 8259A, May 2020
 
 ### MQTT and the message broker
 
-**MQTT** is a lightweight publish/subscribe messaging protocol; the OASIS standard calls it "light weight, open, simple, and designed so as to be easy to implement." A **message broker** is the server that accepts messages published to named topics and delivers them to every client subscribed to those topics. The Cold Store's sensors publish to `coldstore/freezer01/temp`; the console publishes setpoints to `coldstore/freezer01/setpoint`; the freezers' controllers subscribe to their setpoint topic.
+**MQTT** is a lightweight publish/subscribe messaging protocol; the OASIS standard calls it "light weight, open, simple, and designed so as to be easy to implement." A **message broker** is the server that accepts messages published to named topics and delivers them to every client subscribed to those topics. The Cold Store's sensors publish to `coldstore/freezer01/temp`; the console, the operator screen hmi-1, publishes setpoints to `coldstore/freezer01/setpoint`; the chiller's controller, `chiller-plc1`, subscribes to the setpoint topics and passes each one to the cooling. This is the same site as in [OT and industrial control systems](lesson:ot-ics): on its map the broker is broker-1, and these three paths are C7, C8 and C9. The broker is the normal way to change a setpoint. It can also write one over Modbus (C1), as a backup for when the broker is down or not trusted. The site in Mission B has no such Modbus write.
 
 So the broker is the control point. Whoever may publish to a setpoint topic can change a freezer's temperature; whoever may subscribe to `coldstore/#` (`#` matches everything below) reads every reading on site. The broker decides with three settings: anonymous access, a username and password per client, and an access list of who may read or write which topics. TLS protects all of it on the wire.
 
@@ -155,7 +155,7 @@ With the shipped settings, a client with no name and no password changed freezer
 
 Two details of the block. `mosquitto_sub -W 3` stops and disconnects 3 seconds after it connects and prints a "Timed out" line, which `grep -v` drops. The last two lines count listeners still open on each port after the block stopped its brokers; 0 means nothing was left running.
 
-The second block gives each device its own account. In the access list's `pattern` rule, `%u` is the connecting username, so freezer01 may write only `coldstore/freezer01/temp`. The ops account, Kofi's console, reads everything and writes setpoints: `+` matches exactly one topic level, so `coldstore/+/setpoint` covers every freezer's setpoint topic and nothing deeper. `connack.py` reports what the broker actually answered a paho-mqtt client.
+The second block gives each device its own account and its own rule. The account `freezer01` may write only `coldstore/freezer01/temp`; a script writes such a pair of lines for each sensor of a large fleet. The controller `chiller-plc1` may read the setpoints and nothing else. The ops account, Kofi's console, reads everything and writes setpoints: `+` matches exactly one topic level, so `coldstore/+/setpoint` covers every freezer's setpoint topic and nothing deeper. Mosquitto also has a short form, `pattern write coldstore/%u/temp`, where `%u` is the connecting username. Don't use it for sensors: a pattern rule gives its right to every account, so the console and any later read-only account could publish a temperature too. `connack.py` reports what the broker actually answered a paho-mqtt client.
 
 **Linux**
 
@@ -180,12 +180,22 @@ rm -f passwd
 mosquitto_passwd -c -b passwd freezer01 FAKE-f01-pass
 # Add freezer02's FAKE password
 mosquitto_passwd -b passwd freezer02 FAKE-f02-pass
+# Add the FAKE password of the chiller's controller
+mosquitto_passwd -b passwd chiller-plc1 FAKE-plc-pass
 # Add the ops account's FAKE password
 mosquitto_passwd -b passwd ops FAKE-ops-pass
-# Write the access list: each sensor may write only its own temp topic (%u is the user name); ops reads everything and may write setpoints
+# Write the access list: each sensor may write only its own temp topic, the controller may only read setpoints, ops reads everything and may write setpoints
 cat > acl <<'EOF'
 # FAKE Cold Store ACL. Every sensor may write only its own temperature topic.
-pattern write coldstore/%u/temp
+user freezer01
+topic write coldstore/freezer01/temp
+
+user freezer02
+topic write coldstore/freezer02/temp
+
+# The chiller's controller reads the setpoints and nothing else
+user chiller-plc1
+topic read coldstore/+/setpoint
 
 # kokafor's operations console (FAKE) reads everything and may change setpoints
 user ops
@@ -233,6 +243,8 @@ echo "anonymous: $(pub -t coldstore/freezer01/setpoint -m FAKE:-25.0)"
 echo "freezer01, wrong password: $(pub -u freezer01 -P wrong -t coldstore/freezer01/temp -m FAKE:-79.8)"
 # In the background, subscribe as ops to every coldstore topic (-v prints the topic too), stop after 4 seconds (-W 4), save to ops-sub.txt (9>&-, as for the broker)
 timeout 8 mosquitto_sub -h 127.0.0.1 -p 18832 -u ops -P FAKE-ops-pass -t 'coldstore/#' -v -W 4 > ops-sub.txt 2>&1 9>&- & S=$!
+# The same as chiller-plc1, which also asks for every topic, saved to plc-sub.txt
+timeout 8 mosquitto_sub -h 127.0.0.1 -p 18832 -u chiller-plc1 -P FAKE-plc-pass -t 'coldstore/#' -v -W 4 > plc-sub.txt 2>&1 9>&- & C=$!
 # Give the subscriber a second to connect
 sleep 1
 # Publish a FAKE reading as freezer01 to its own temp topic
@@ -243,12 +255,14 @@ echo "freezer01 -> setpoint, MQTT 3.1.1: $(pub -u freezer01 -P FAKE-f01-pass -t 
 echo "freezer01 -> setpoint, MQTT v5 QoS 1: $(pub -V mqttv5 -q 1 -u freezer01 -P FAKE-f01-pass -t coldstore/freezer01/setpoint -m FAKE:-25.0)"
 # Publish a FAKE setpoint as ops
 echo "ops -> setpoint: $(pub -u ops -P FAKE-ops-pass -t coldstore/freezer01/setpoint -m FAKE:-80.0)"
-# Wait for the subscriber to finish
-wait $S
+# Wait for both subscribers to finish
+wait $S $C
 # Print a heading
 echo "the ops subscriber received:"
 # Show what ops received: drop the "Timed out" line (grep -v), sort, indent
 grep -v '^Timed out' ops-sub.txt | sort | sed 's/^/  /'
+# Print a heading, then what the controller received, the same way
+echo "the controller chiller-plc1 (coldstore/#) received:"; grep -v '^Timed out' plc-sub.txt | sort | sed 's/^/  /'
 # Print a heading, then run connack.py with no credentials (at most 10 seconds), indented
 echo "paho, no credentials:"; timeout 10 python3 connack.py 18832 | sed 's/^/  /'
 # Print a heading, then run connack.py as freezer01 (at most 10 seconds), indented
@@ -269,6 +283,8 @@ ops -> setpoint: rc 0
 the ops subscriber received:
   coldstore/freezer01/setpoint FAKE:-80.0
   coldstore/freezer01/temp FAKE:-79.8
+the controller chiller-plc1 (coldstore/#) received:
+  coldstore/freezer01/setpoint FAKE:-80.0
 paho, no credentials:
   connect() returned 0
   CONNACK rc 5: Connection Refused: not authorised.
@@ -284,9 +300,13 @@ The `-q 1` matters. QoS (quality of service) is the delivery promise a publish a
 
 And mosquitto_pub still exited with rc 0: only the warning text told you, so a script that checks the exit code alone misses the denial. The ops subscriber got freezer01's reading and Kofi's -80.0 setpoint, nothing at -25.0.
 
+The controller's list proves the other half. `chiller-plc1` received the -80.0 setpoint and no temperature. Without its rule it would receive nothing at all, and `mosquitto_sub` would print no error: the freezers would silently stop following the console. So test two things after every change to an access list: what must be refused is refused, and what must work still works.
+
+A broker can also keep the last message of a topic that was published with the retain flag (`-r`), and gives it to every new subscriber. In a test on this broker a retained -25.0 came back to `chiller-plc1` after a later, unretained -80.0. So after an incident, subscribe to the setpoint topics and check what the broker holds before the controller listens again. If it holds a wrong one, have operations publish the approved setpoint with `-r`, which replaces it. Don't clear the topic with an empty message: a connected controller would receive an empty setpoint.
+
 The paho lines show the same trap in code. `connect()` returned 0 both times because it only opens the connection; the broker's answer, the CONNACK (its reply to a client's connect request), came later: rc 5 without credentials, rc 0 for freezer01. Here rc is the CONNACK return code from the MQTT 3.1.1 standard, where 5 means "not authorized"; mosquitto_pub's rc 5 earlier was Mosquitto's own error number, which happens to share the value. A monitor that checks only `connect()` reports a refused sensor as healthy.
 
-So the evidence of denied writes lives on the broker, not the sensor. In production, ship the broker log to your log platform and alert on refused connections and denied publishes. These labs use `log_dest none` only because log lines carry random client ids.
+So the evidence of denied writes lives on the broker, not the sensor. In production, ship the broker log to your log platform and alert on refused connections and denied publishes. Mosquitto logs refused connections by default, but denied publishes need `log_type all`. That line names the client ID; the client's connection line shows which account used it. These labs use `log_dest none` only because log lines carry random client ids.
 
 Passwords over plain TCP can be read by anyone on the path. The third block makes a FAKE certificate authority, issues the broker a certificate for localhost and 127.0.0.1, and starts a TLS listener on 18833. A second CA stands in for a wrong trust anchor or a broker an attacker swapped in. `-nodes` saves each private key without a passphrase, which is fine only for throwaway lab keys, and `san.ext` puts localhost and 127.0.0.1 into the broker certificate's subject alternative name (SAN), the names a client checks ([Certificates and PKI](lesson:pki)).
 
@@ -351,11 +371,11 @@ plain TCP to the TLS port: rc 7, Error: The connection was lost.
 listener on 18833 after stop: 0
 ```
 
-The client that trusted the FAKE CA published (rc 0). The client that trusted a different CA failed the handshake (rc 14) with an unhelpful "Protocol error." Return code 14 is MOSQ_ERR_ERRNO, which `mosquitto.h` describes as "a system call returned an error": nothing in it names the certificate. The plain TCP client spoke MQTT to a port that expected a TLS handshake, and the connection dropped: rc 7 is MOSQ_ERR_CONN_LOST, printed as "The connection was lost." Never fix such failures with `--insecure` or a disabled certificate check: that keeps the encryption and drops the proof of who is on the other end.
+The client that trusted the FAKE CA published (rc 0). The client that trusted a different CA failed the handshake (rc 14) with an unhelpful "Protocol error." Return code 14 is MOSQ_ERR_ERRNO, which `mosquitto.h` describes as "a system call returned an error": nothing in it names the certificate. On a busy machine the same failure can print rc 1 or rc 8 with "A TLS error occurred" instead. Any code but 0 means that nothing was published. The plain TCP client spoke MQTT to a port that expected a TLS handshake, and the connection dropped: rc 7 is MOSQ_ERR_CONN_LOST, printed as "The connection was lost." Never fix such failures with `--insecure` or a disabled certificate check: that keeps the encryption and drops the proof of who is on the other end.
 
 The picture lines up the three broker blocks above: what each control changed, and what each client was told.
 
-![The freezer broker from the worked examples, in three steps. Step 1, the vendor's shipped file with allow_anonymous true on port 18830: an anonymous client published a FAKE setpoint of -25.0 (rc 0) and an anonymous subscriber read it. The same listener with no allow_anonymous line on port 18831 refused the client with rc 5, because Mosquitto 2.0 defaults allow_anonymous to false once a listener is configured. Step 2, a password per device and an access list on port 18832: pattern write coldstore/%u/temp lets freezer01 write only its own temperature, and ops reads coldstore/# and writes coldstore/+/setpoint. The freezer01 reading arrived; its setpoint publish returned rc 0 under MQTT 3.1.1 and was never delivered, and under MQTT 5 with QoS 1 it printed Not authorized (0x87). Step 3, TLS on port 18833: a client that trusts the FAKE CA published (rc 0); one that trusts a different CA failed with rc 14; a plain TCP client got rc 7, connection lost. The broker log, not the client, is where denied writes show](assets/b-02-broker.svg)
+![The freezer broker from the worked examples, in three steps. Step 1, the vendor's shipped file with allow_anonymous true on port 18830: an anonymous client published a FAKE setpoint of -25.0 (rc 0) and an anonymous subscriber read it. The same listener with no allow_anonymous line on port 18831 refused the client with rc 5, because Mosquitto 2.0 defaults allow_anonymous to false once a listener is configured. Step 2, a password per device and an access list on port 18832: freezer01 may write only coldstore/freezer01/temp, chiller-plc1 may only read coldstore/+/setpoint, and ops reads coldstore/# and writes coldstore/+/setpoint. The controller received the setpoint of -80.0 and no temperature. The freezer01 reading arrived; its setpoint publish returned rc 0 under MQTT 3.1.1 and was never delivered, and under MQTT 5 with QoS 1 it printed Not authorized (0x87). Step 3, TLS on port 18833: a client that trusts the FAKE CA published (rc 0); one that trusts a different CA failed with rc 14; a plain TCP client got rc 7, connection lost. The broker log with log_type all, not the client, is where denied writes show](assets/b-02-broker.svg)
 
 ### Taking a firmware image apart
 
@@ -684,6 +704,8 @@ The FCC's U.S. Cyber Trust Mark is a voluntary labeling program for consumer wir
 
 **Reading rc 0 as success.** Under MQTT 3.1.1 a denied publish looks like an accepted one, and paho's `connect()` returns 0 before the broker answers. Check delivery, the CONNACK and the broker log.
 
+**Testing only what must be refused.** An access list that blocks everything passes that test. Publish a permitted setpoint and check that the controller receives it, or the freezers stop following the console and nothing says so.
+
 **Shipping one password for the whole fleet.** A secret in a firmware image is in every image. Provision a credential per device, outside the image.
 
 **Leaving the vendor's settings in place.** Mosquitto refuses anonymous clients by default; the shipped file turned that off. Read every setting a vendor supplies.
@@ -696,7 +718,7 @@ This exercise takes about 25 minutes. Parts 1 and 2 run in `~/mBlab/iot` and nee
 
 **Part 1: Can one sensor pose as another?**
 
-Purpose: check that the `%u` pattern rule stops a sensor with a valid account from publishing another freezer's reading, and see how each MQTT version reports the denial.
+Purpose: check that the rule for each account stops a sensor with a valid account from publishing another freezer's reading, and see how each MQTT version reports the denial.
 
 Do: run this block. It copies `auth.conf` to `try1.conf` with port 18834, starts that broker, and publishes as freezer02 to its own topic and to freezer01's, under MQTT 3.1.1 and MQTT 5, while the ops account listens on `coldstore/#`.
 
@@ -762,9 +784,9 @@ If it differs: "port 18834 is busy" means a broker from an earlier attempt is st
 
 **Part 2: A read-only dashboard account**
 
-Purpose: write a broker access rule for a new client and prove both halves of it: the client can read what it needs and can change nothing.
+Purpose: write a broker access rule for a new client and prove both halves of it: the client can read what it needs and can publish nothing, neither a setpoint nor a temperature.
 
-Do: Kofi wants a wall dashboard that shows temperatures and can change nothing. Run this block. It copies `passwd` and `acl` to `passwd-dash` and `acl-dash`, adds a `dashboard` account that may only read `coldstore/+/temp`, subscribes the dashboard to `coldstore/#`, and has it try to change a setpoint.
+Do: Kofi wants a wall dashboard that shows temperatures and can change nothing. Run this block. It copies `passwd` and `acl` to `passwd-dash` and `acl-dash`, adds a `dashboard` account that may only read `coldstore/+/temp`, subscribes the dashboard to `coldstore/#`, and has it try to change a setpoint and to publish a temperature under its own name.
 
 **Linux**
 
@@ -807,6 +829,8 @@ echo "freezer01 -> its own temp: $(pub -u freezer01 -P FAKE-f01-pass -t coldstor
 echo "ops -> setpoint: $(pub -u ops -P FAKE-ops-pass -t coldstore/freezer01/setpoint -m FAKE:-80.0)"
 # Try a setpoint as dashboard under MQTT 5 with QoS 1, so a refusal comes back as a reason code
 echo "dashboard -> setpoint, MQTT v5 QoS 1: $(pub -V mqttv5 -q 1 -u dashboard -P FAKE-dash-pass -t coldstore/freezer01/setpoint -m FAKE:-20.0)"
+# Try a false temperature as dashboard, on a topic with its own name
+echo "dashboard -> a temperature, MQTT v5 QoS 1: $(pub -V mqttv5 -q 1 -u dashboard -P FAKE-dash-pass -t coldstore/dashboard/temp -m FAKE:-10.0)"
 # Wait for the subscriber to finish
 wait $S
 # Print a heading
@@ -823,12 +847,13 @@ echo "listener on 18835 after stop: $(ss -ltnH | awk '{print $4}' | grep -cx '12
 freezer01 -> its own temp: rc 0
 ops -> setpoint: rc 0
 dashboard -> setpoint, MQTT v5 QoS 1: rc 0, Warning: Publish 1 failed: Not authorized.
+dashboard -> a temperature, MQTT v5 QoS 1: rc 0, Warning: Publish 1 failed: Not authorized.
 the dashboard subscriber (coldstore/#) received:
   coldstore/freezer01/temp FAKE:-79.9
 listener on 18835 after stop: 0
 ```
 
-Expected: the dashboard's setpoint publish prints "Not authorized" under MQTT 5, and its `coldstore/#` subscription lists only `coldstore/freezer01/temp FAKE:-79.9`, not the ops setpoint of -80.0. The last line reads 0.
+Expected: both of the dashboard's publishes print "Not authorized" under MQTT 5, and its `coldstore/#` subscription lists only `coldstore/freezer01/temp FAKE:-79.9`, not the ops setpoint of -80.0. The last line reads 0.
 
 If it differs: the busy-port, missing-tool and missing-file cases are the same as in Part 1, for port 18835. The block copies fresh `passwd-dash` and `acl-dash` from the originals every time, so running it twice does not add the dashboard rule twice.
 
@@ -958,8 +983,8 @@ If a port still shows 1 after a minute, something outside this lesson holds it; 
 
 - IoT devices are embedded systems that sense or act on the physical world, run vendor firmware for years, and rarely take security software, so security comes from how they are built and what surrounds them.
 - Mirai took over hundreds of thousands of devices with 62 default username and password pairs; change defaults and close Telnet.
-- An MQTT message broker is the control point: whoever may publish to a setpoint topic controls the freezer. Use per-device accounts, topic access rules and TLS with a CA the client checks.
-- MQTT 3.1.1 hides a denied publish from the client; MQTT 5 reports "Not authorized." Check CONNACKs and watch the broker log.
+- An MQTT message broker is the control point: whoever may publish to a setpoint topic controls the freezer. Use per-device accounts, one topic rule per account and TLS with a CA the client checks. Then test that the controller still receives its setpoints, and that a read-only account can publish nothing.
+- MQTT 3.1.1 hides a denied publish from the client; MQTT 5 reports "Not authorized." Check CONNACKs and watch the broker log, with `log_type all` switched on.
 - A firmware image holds the same defaults for every unit; binwalk and unsquashfs expose them in minutes.
 - An over-the-air update must be signed, and the device must verify it against a key it already trusts before installing. Rollback, key protection and the first transition still need their own controls.
 
@@ -976,13 +1001,13 @@ If a port still shows 1 after a minute, something outside this lesson holds it; 
 ## Check your answers
 
 1. **Because the passwords were the same on every unit.** A vendor that sets one login for a whole product line gives an attacker the same key to every device; 62 pairs covered many product lines. `mqtt_pass` is identical in every PF-T100 image and the customer cannot change it, so reading one image gives you the password for every sensor. That is a default credential whatever it is called.
-2. **No, it was dropped silently.** The broker's access list denied it, and MQTT 3.1.1 gives the client no way to learn that, so the publish returned rc 0. You could tell only because the ops subscriber never received -25.0, or by repeating it under MQTT 5, which reported "Not authorized." An operator should watch the broker's log, since the client cannot report the failure.
+2. **No, it was dropped silently.** The broker's access list denied it, and MQTT 3.1.1 gives the client no way to learn that, so the publish returned rc 0. You could tell only because the ops subscriber never received -25.0, or by repeating it under MQTT 5, which reported "Not authorized." An operator should watch the broker's log, with `log_type all`, since the client cannot report the failure.
 3. **The key comes from the same place as the image.** Anyone who can replace the image on the server or in transit can also replace the key and sign with their own; the device check on the re-signed v1.0 image showed that a valid signature from the wrong key proves nothing. The trusted public key has to be on the device already, put there in an earlier trusted image or at the factory.
 
 **Try it answers.**
 
-1. The `freezer02` reading arrived (rc 0). Its publish to freezer01's topic returned rc 0 under MQTT 3.1.1 and printed `Warning: Publish 1 failed: Not authorized.` under MQTT 5, and the ops subscriber received only `coldstore/freezer02/temp FAKE:-80.2`. **The `%u` pattern rule stopped one valid sensor from posing as another.** Without it, one stolen device credential could fake every freezer's reading.
-2. The dashboard's setpoint publish printed `Not authorized`, and its `coldstore/#` subscription received only `coldstore/freezer01/temp FAKE:-79.9`, not Kofi's setpoint. **The broker filtered by the access list, not by the subscription.** Asking for everything got the dashboard only what its rule allows.
+1. The `freezer02` reading arrived (rc 0). Its publish to freezer01's topic returned rc 0 under MQTT 3.1.1 and printed `Warning: Publish 1 failed: Not authorized.` under MQTT 5, and the ops subscriber received only `coldstore/freezer02/temp FAKE:-80.2`. **The rule for each account stopped one valid sensor from posing as another.** Without it, one stolen device credential could fake every freezer's reading.
+2. The dashboard's setpoint and its false temperature both printed `Not authorized`, and its `coldstore/#` subscription received only `coldstore/freezer01/temp FAKE:-79.9`, not Kofi's setpoint. **The broker filtered by the access list, not by the subscription.** Asking for everything got the dashboard only what its rule allows. The second test matters: with a `pattern write coldstore/%u/temp` line in the list, the dashboard could publish `coldstore/dashboard/temp`, and Kofi's console would show it as one more device.
 3. The binwalk scan found the squashfs at `4096` (0x1000), xz-compressed, after a 4 KiB header; `unsquashfs -o 4096` unpacked 4 files. The install step printed `REJECTED door-2.3.img: no signature`. The audit found three things: `support_password` in a CGI script, the update source over plain HTTP in `/etc/updater.conf`, and `pull-update` fetching with no signature check. **The update URL sat in a settings file, not in the script that uses it.** Audit every file, not just the ones named "update."
 4. **Do not install; hold the image and go back to the vendor.** A reply that works: "door-2.3.img must not be installed. It has no signature, so our install check rejected it and we cannot tell who built it or whether it was changed. Unpacked at offset 4096, it holds a support password in /www/cgi-bin/support.cgi, and its updater fetches new images over plain HTTP, from an address in /etc/updater.conf, with no signature check. Polar Facilities (FAKE) must send an image signed with a key our controllers already trust, with the password removed and an update path that verifies before it installs. If the site wants it installed sooner, the risk owner for the cold store must accept that in writing, with an end date." Every sentence points to a line of Part 3's output.
 
@@ -995,7 +1020,7 @@ Sources checked November 14, 2026 (UTC) and rechecked November 20, 2026 (Module 
 - OASIS, [MQTT Version 3.1.1](https://docs.oasis-open.org/mqtt/mqtt/v3.1.1/os/mqtt-v3.1.1-os.html) (OASIS Standard, October 29, 2014): the description quoted above, section 3.3.5 on unauthorized publishes, QoS 0 and 1 and the PUBACK, CONNACK return code 5, and the `+` and `#` wildcards (section 4.7.1).
 - OASIS, [MQTT Version 5.0](https://docs.oasis-open.org/mqtt/mqtt/v5.0/os/mqtt-v5.0-os.html) (OASIS Standard, March 7, 2019): reason code 0x87 Not authorized, carried in PUBACK among others.
 - Eclipse Mosquitto, [Migrating from 1.x to 2.0](https://mosquitto.org/documentation/migrating-to-2-0/): loopback-only and anonymous access without a configured listener, `allow_anonymous` false once a listener is set, and the quoted reasoning.
-- Eclipse Mosquitto, [mosquitto.conf man page](https://mosquitto.org/man/mosquitto-conf-5.html): `listener` bind address, `password_file`, `allow_anonymous`, and `acl_file` with `user`, `topic` and `pattern` rules and the `%u` substitution.
+- Eclipse Mosquitto, [mosquitto.conf man page](https://mosquitto.org/man/mosquitto-conf-5.html): `listener` bind address, `password_file`, `allow_anonymous`, and `acl_file` with `user`, `topic` and `pattern` rules, the `%u` substitution, and the sentence that pattern rules apply to all users even after a `user` line (read January 1, 2027 in the man page of Ubuntu's mosquitto 2.0.18 package).
 - Nextgov/FCW, [FCC commissioner hopes Cyber Trust Mark products reach shoppers within a year](https://www.nextgov.com/cybersecurity/2026/10/fcc-commissioner-hopes-cyber-trust-mark-products-reach-shoppers-within-year/416878/) (October 28, 2026): labeled products not yet on store shelves, ioXt Alliance as lead administrator since April 2026, the October 27, 2026 proceeding. A news report.
 - FCC, [DA 26-1162](https://docs.fcc.gov/public/attachments/DA-26-1162A1.txt) (October 27, 2026) and [DA 26-1265](https://docs.fcc.gov/public/attachments/DA-26-1265A1.txt) (November 23, 2026), both read December 21, 2026, with the dates confirmed on December 23, 2026 in the [Federal Register notice](https://www.federalregister.gov/d/2026-23812): the request for comments on label design, certification renewal and post-market surveillance, and its due dates.
 - FCC Public Safety and Homeland Security Bureau, [Public Safety and Homeland Security Bureau Selects ioXt Alliance to Serve as New Lead Administrator of the U.S. Cyber Trust Mark Program, DA 26-354](https://docs.fcc.gov/public/attachments/DA-26-354A1.txt) (Public Notice, April 13, 2026, PS Docket No. 23-239): ioXt Alliance as lead administrator of the voluntary labeling program for consumer wireless IoT products.
