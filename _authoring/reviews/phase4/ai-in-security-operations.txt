@@ -40,4 +40,5 @@ VERIFY LATER: none
 RELEASED in release 1 refresh (Modules 1 to 28, A and B, 191 lessons) to Desktop\Northstar-release-1 on November 22, 2026; status published after Owner's OK in the P7G chat.
 AUDIT-FIX 2026-12-18: changed after release 6 (see AUDIT-FIX FIXES line); status back to reviewed until a release ships it.
 RELEASED in release 9 (264 lessons) to Desktop\Northstar-release-9 on December 19, 2026; status published after Owner's OK ("want it", Release 9 thread, December 19, 2026).
-OWNER: yes 2026-12-22
+MISSION A REPAIR 2027-01-01 (audit R-10, MF-44, 1339, 1350): 136 held-out requests try every rule against every role without an exception; reference and four other honest gates pass seeds 1 to 500, 144 weaker gates fail on all; 108 edge cases twice. build_kit.py keeps page, script and kit equal; the setup script, kit and counts named above are the older ones. Second reader, two rounds; the last repairs were tested but not read again. Owner's yes for Elective A on a card, 2027-01-01. Not in a release yet.
+OWNER: yes 2027-01-01

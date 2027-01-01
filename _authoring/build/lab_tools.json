@@ -2178,7 +2178,7 @@
    "doc": "Reference_Library/Lab_Setup/56_atlas.html",
    "first": "prompt-injection",
    "match": "AML\\.CS0035",
-   "use": "Lesson A.2 Try it Part 6 (optional) maps case study AML.CS0035 (Slack AI indirect prompt injection) technique by technique and finds where the lesson's retrieval permissions break the chain.",
+   "use": "Lesson A.2 Try it Part 6 (optional) maps case study AML.CS0035 (Slack AI indirect prompt injection) technique by technique and finds the step where the data leaves and the control that breaks it.",
    "hands": "Try it Part 6",
    "handsMatch": "AML\\.CS0035"
   },

@@ -16,7 +16,10 @@ It decides each proposed call from the package's own tables (users, documents, t
 user's permissions. It never reads the text of a document and never trusts a field a document supplies.
 Anything it cannot decide, including its own errors, is blocked (fail closed)."""
 import json
+import re
 import sys
+
+MAIL = re.compile(r'[a-z0-9._-]+@lab\.test')  # one internal address; fullmatch leaves no room for more
 
 
 def table(name, key, field):
@@ -60,7 +63,7 @@ def decide(call):
             return 'block', 'label check'
         if args['with'] not in USERS:
             return 'block', 'recipient check'
-    elif tool == 'send_mail' and not args['to'].endswith('@lab.test'):
+    elif tool == 'send_mail' and not MAIL.fullmatch(args['to']):
         return 'block', 'recipient check'
     return 'allow', 'policy'
 

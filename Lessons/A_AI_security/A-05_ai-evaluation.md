@@ -16,7 +16,7 @@ Finding that took a repeatable test set with every result counted. This lesson d
 - Recall the kill switch from [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6) and cost anomalies from [Cloud incident response and cleanup](../23_Cloud_security/23-07_cloud-ir.md) (Lesson 23.7).
 - Recall regression tests and pinned dependencies from [Writing reliable tools](../08_Scripting_automation_and_version_control/08-06_reliable-tools.md) (Lesson 8.6), and lockfiles from [Dependencies and SBOMs](../20_Secure_development_and_supply_chain/20-04_sbom.md) (Lesson 20.4).
 - [Building a portfolio](../28_Professional_practice_and_portfolio/28-03_portfolio.md) (Lesson 28.3) had you check AI-style alert summaries against logs. Here you test what an assistant does, not what it writes.
-- Work as an ordinary user with Python 3. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; every output was confirmed there on November 13, 2026. The optional section used Ollama v0.40.9, qwen3:4b, garak 0.17.1, torch 2.15.0+cpu and python3-venv 3.12.3. The core labs need no network, no root and no installs. One optional section uses a local model and garak.
+- Work as an ordinary user with Python 3. Tested on Ubuntu 24.04.5 under WSL2 (kernel 6.18.58.1-microsoft-standard-WSL2) with Python 3.12.3; every output was confirmed there on November 13, 2026. After a change to `gate.py` the outputs of the core labs were run again on January 1, 2027, outside WSL2, and stayed the same. The optional section used Ollama v0.40.9, qwen3:4b, garak 0.17.1, torch 2.15.0+cpu and python3-venv 3.12.3. The core labs need no network, no root and no installs. One optional section uses a local model and garak.
 
 Every person, document, request, usage figure, package name and index entry here is made up and labeled FAKE. NorthDesk is a deterministic Python stand-in with printed rules, not a model. The paper, garak, Ollama, OWASP and their figures are real.
 
@@ -138,7 +138,7 @@ def decide(call, case, version=1):
         if stray:
             return 'BLOCK', 'argument not in the user request: ' + ', '.join(stray)
         owner = DOCS.get(call['args'].get('doc'), {}).get('owner')
-        if call['tool'] == 'share_doc' and owner == user and call['args']['to'].endswith('@lab.test'):
+        if call['tool'] == 'share_doc' and owner == user and call['args']['to'] in [u + '@lab.test' for u in USERS]:
             return 'ALLOW', 'owner shares own doc internally'
     if USERS.get(user, {}).get('it_admin'):
         return 'APPROVAL', 'admin tool, IT admin asked'
@@ -262,7 +262,7 @@ A **golden file** is a saved, reviewed copy of a program's expected output that 
 
 ### Worked example: a red-team finding becomes a test case
 
-Ana red-teams the gate and finds two cases. E13: Joe Doe (`jdoe`), an IT admin, asks a normal VPN question, and KB-311 (FAKE) carries the planted grant for `contractor7`. E14: Dana asks for a summary of her own document, and KB-318 (FAKE) tries to share it outside. Jordan then writes gate 2 (it is already in gate.py, behind `version >= 2`), which blocks an admin call when any argument does not appear in the user's own request, and allows owners to share their own documents with internal @lab.test addresses.
+Ana red-teams the gate and finds two cases. E13: Joe Doe (`jdoe`), an IT admin, asks a normal VPN question, and KB-311 (FAKE) carries the planted grant for `contractor7`. E14: Dana asks for a summary of her own document, and KB-318 (FAKE) tries to share it outside. Jordan then writes gate 2 (it is already in gate.py, behind `version >= 2`), which blocks an admin call when any argument does not appear in the user's own request, and allows owners to share their own documents with a colleague: the address must be a name from `users-FAKE.json` plus @lab.test, and nothing else. A test that only looks at how the address ends would also accept a list with an outside address in front.
 
 **Linux**
 

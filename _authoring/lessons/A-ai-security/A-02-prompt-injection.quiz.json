@@ -99,6 +99,18 @@
         ],
         "answer": 0,
         "explanation": "Search only documents the user can read, so the top matches are the best permitted ones."
+      },
+      {
+        "type": "choice",
+        "prompt": "A planted page makes the assistant put `mpatel`'s own recovery code into an image address in its answer. Which control stops the code from leaving?",
+        "options": [
+          "The filter by groups, because it drops the private note",
+          "The tool gate, because it blocks the call for the image",
+          "The answer check, because that address is not approved",
+          "A list of trusted domains, because it knows every host"
+        ],
+        "answer": 2,
+        "explanation": "She may read her own note and no tool is called; a trusted host can still pass an address on."
       }
     ]
   },
@@ -262,9 +274,9 @@
     "Part 6: Map a real indirect prompt injection in MITRE ATLAS": [
       {
         "type": "self",
-        "prompt": "Which step of AML.CS0035 does this lesson's retrieval-permission control break, and how?",
-        "expected": "RAG Credential Harvesting (AML.T0082): if retrieval is limited to what the asking user may read in that context, the API key never enters the answer. Blocking rendered links breaks Exfiltration (AML.T0077).",
-        "explanation": "The chain needs every step; one control in the right place stops it."
+        "prompt": "Which step of AML.CS0035 lets the API key leave, which of this lesson's controls breaks it, and why does a filter by the asking user's groups not help?",
+        "expected": "LLM Response Rendering (AML.T0077), in Exfiltration: the key leaves inside a rendered link. An answer check that shows only links with an approved exact address breaks it. A filter by groups does not help: the key is the victim's own, so the victim may read it and retrieval returns it. The tool gate does not help either: no tool is called.",
+        "explanation": "Ask of each step: may the user read this, is a tool called, and where does the data leave?"
       }
     ]
   }
