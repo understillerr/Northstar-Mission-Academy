@@ -6,13 +6,13 @@
         "type": "choice",
         "prompt": "What does the audit ask about a setuid file?",
         "options": [
-          "Which package installed it",
+          "Did its package ship it that way",
           "Who last ran it",
           "How large the file is",
           "When it was last read"
         ],
         "answer": 0,
-        "explanation": "A setuid file no package owns was added by a person and is marked FINDING."
+        "explanation": "A package owns the name, not the mode. A setuid find belongs to a package and is still a FINDING."
       },
       {
         "type": "choice",
@@ -48,16 +48,16 @@
           "To stay off the Windows drive"
         ],
         "answer": 3,
-        "explanation": "The option `-xdev` keeps find on the root filesystem, so /mnt/c is not walked."
+        "explanation": "The option `-xdev` keeps find on the root filesystem. It also skips a separate /home or /var, so check those too."
       },
       {
         "type": "fill",
-        "prompt": "Which command names the package that installed a file? (two words, the command and its option)",
+        "prompt": "Which command names the package that owns a file? (two words, the command and its option)",
         "accepted": [
           "dpkg-query -S",
           "dpkg -S"
         ],
-        "explanation": "The script `audit.sh` calls dpkg-query -S for every setuid file and capability."
+        "explanation": "It names the owner only. Whether the package shipped that mode is the second question, and expected.txt answers it."
       }
     ],
     "Five weak settings, planted and found": [

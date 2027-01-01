@@ -53,7 +53,7 @@
 <text x="730" y="268" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">local host</text>
 </g>
 <line x1="580" y1="236" x2="630" y2="236" stroke="#344054" stroke-width="2" marker-end="url(#ar)"/>
-<text x="605" y="228" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">passes</text>
+<text x="605" y="228" font-size="11" text-anchor="middle" font-weight="normal" fill="#667085">can pass</text>
 <g>
 <rect x="30" y="410" width="800" height="44" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
 <text x="430" y="436.5" font-size="13" text-anchor="middle" font-weight="normal" fill="#1d2939">Every spelling the check does not normalize is a way past it.</text>

@@ -118,7 +118,7 @@
           "is_unspecified"
         ],
         "answer": 0,
-        "explanation": "Allowing only global addresses refuses every special-purpose range at once."
+        "explanation": "That refuses loopback, private, link-local and unspecified addresses at once. Multicast and 64:ff9b::/96 count as global in Python, so the check handles those itself."
       },
       {
         "type": "fill",
@@ -139,7 +139,7 @@
           "IPv6 requires it"
         ],
         "answer": 0,
-        "explanation": "That closes the DNS rebinding gap between the check and the connection."
+        "explanation": "The fixed mode looks the name up once, so a changed second answer is never asked for. The stand-in run showed one lookup and one connection."
       }
     ]
   },
@@ -194,7 +194,7 @@
       {
         "type": "self",
         "prompt": "Does each row of your table have a fix in the code, a safety net and the evidence a defender saw?",
-        "expected": "Six rows: page list (LFI, upload, RFI), no shell plus validation, a parser that allows arithmetic only, and resolve the name, unwrap mapped addresses, require is_global and connect to the checked address; safety nets such as open_basedir, allow_url_include off, low privilege and segmentation; evidence in the PHP log, the app logs, the listener and the WAF audit log.",
+        "expected": "Six rows: page list (LFI, upload, RFI), no shell plus validation, a parser that allows arithmetic only, and resolve the name once, unwrap mapped addresses, allow only public addresses and connect to the checked address; safety nets such as open_basedir, allow_url_include off, low privilege and segmentation; evidence in the PHP log, the app logs (the import service's log for the SSRF), the listener and the WAF audit log.",
         "explanation": "Compare with the model table in the answers."
       }
     ]

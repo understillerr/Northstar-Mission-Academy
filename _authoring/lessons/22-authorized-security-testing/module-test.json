@@ -601,15 +601,15 @@
     },
     {
       "type": "choice",
-      "prompt": "An alert fires on a host the red team used, three hours after its last step there. What does the control cell say?",
+      "prompt": "An alert fires on a host the red team used, three hours after its last step there. No logged step has that action. What does the control cell say?",
       "options": [
-        "It is the exercise: ignore it",
-        "It is a leg-up",
-        "It ends the operation",
+        "Exercise: the host is in the red log",
+        "Unclear: wait for the red team's answer",
+        "Exercise: the red team was there that day",
         "Not the exercise: handle it as real"
       ],
       "answer": 3,
-      "explanation": "Nothing in the red log explains it, so it is handled as a real incident.",
+      "explanation": "Host, time and action must all fit one logged step for the exercise. Here only the host fits. Had the time or the action fit too, the result would be unclear, which is also handled as real.",
       "lesson": "red-team-operations"
     },
     {

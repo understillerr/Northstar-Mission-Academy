@@ -11,7 +11,7 @@ The PHP this lesson installs reports version 8.3.6, a number inside the affected
 ## Before you start
 
 - Recall command injection from [Injection: when data becomes code](../08_Scripting_automation_and_version_control/08-05_injection.md) (Lesson 8.5), the import service and its blocklist from [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5), uploads and path traversal from [Uploads, traversal and deserialization](21-06_file-handling-flaws.md) (Lesson 21.6), and the firewall example from [Template, XML and object injection](21-10_template-and-xml-injection.md) (Lesson 21.10).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and `ping`. The course's run used Python 3.12.3, curl 8.5.0 and PHP 8.3.6 on Ubuntu 24.04 under WSL2 on December 3, 2026.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and `ping`. The course's run used Python 3.12.3, curl 8.5.0 and PHP 8.3.6 on Ubuntu 24.04 under WSL2 on December 3, 2026. The formula, import service and firewall blocks were run again on January 1, 2027, with the same versions, in an Ubuntu 24.04 virtual machine that had no network besides loopback.
 - PHP's command-line program, Ubuntu's `php-cli` package. The course's run used `php8.3-cli` 8.3.6-0ubuntu0.24.04.14. This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet. It installs PHP 8.3 and no web server module, and the lesson runs PHP's built-in development server as your account on `127.0.0.1`. The package also turns on a systemd timer, `phpsessionclean.timer`, which deletes old PHP session files and touches nothing else.
 
 **Linux**
@@ -28,7 +28,7 @@ The help pages, settings, uploads and tokens are made up, and secrets are labele
 
 - Read files and run code through PHP file inclusion, show why `allow_url_include` matters, and fix the include with an allowlist, keeping `open_basedir` as a safety net.
 - Find blind command injection by timing and by an out-of-band request, and code injection through `eval()`, and fix both without a shell or an interpreter.
-- Get past SSRF address checks with other spellings of an internal address, and build a check that resolves the name and refuses every address that isn't public.
+- Get past SSRF address checks with other spellings of an internal address, and build a check that resolves the name once, refuses addresses that aren't public and connects to the address it judged.
 - Read what each attack leaves in the server's logs and in a web application firewall's audit log.
 
 ## File inclusion in PHP
@@ -220,13 +220,14 @@ cat > diag_app.py <<'PY'
 """Made-up Northstar diagnostics for Lesson 21.11 (teaching only; listens on 127.0.0.1).
 Usage: python3 diag_app.py found|fixed PORT
 GET /api/ping?host=H says whether H answers one ping. GET /api/preview?expr=E previews a formula over rows (48211)."""
-import ast, ipaddress, json, operator, subprocess, sys
+import ast, ipaddress, json, math, operator, subprocess, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 MODE, PORT = sys.argv[1], int(sys.argv[2])
 LOG = open(MODE + '-diag.log', 'a', buffering=1)
 OPS = {ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: operator.truediv}
+SIGNS = {ast.USub: operator.neg, ast.UAdd: operator.pos}
 
 
 def safe_eval(node, names):
@@ -239,6 +240,8 @@ def safe_eval(node, names):
         return names[node.id]
     if isinstance(node, ast.BinOp) and type(node.op) in OPS:
         return OPS[type(node.op)](safe_eval(node.left, names), safe_eval(node.right, names))
+    if isinstance(node, ast.UnaryOp) and type(node.op) in SIGNS:
+        return SIGNS[type(node.op)](safe_eval(node.operand, names))
     raise ValueError('only numbers, rows and + - * / are allowed')
 
 
@@ -275,7 +278,9 @@ class Diag(BaseHTTPRequestHandler):
             expr = q.get('expr', '')
             try:
                 if MODE == 'fixed':
-                    value = safe_eval(ast.parse(expr, mode='eval'), {'rows': 48211})
+                    value = safe_eval(ast.parse(expr.strip(), mode='eval'), {'rows': 48211})
+                    if not math.isfinite(value):
+                        raise ValueError('the result is not a finite number')
                 else:
                     value = eval(expr, {'rows': 48211})
             except Exception as e:
@@ -327,7 +332,7 @@ The formula preview uses Python's `eval()`, which runs a string as a Python expr
 
 ### Worked example: a formula that imports os
 
-The block sends each service an ordinary formula and one that imports `os` and runs `id -un`. The fixed mode parses the formula with `ast.parse` and walks the tree itself, allowing only numbers, the name `rows` and the four arithmetic operators.
+The block sends each service four formulas: two ordinary ones, `rows*2` and `-rows`, one whose result is too big for a Python decimal number, `1e308*10`, and one that imports `os` and runs `id -un`. The fixed mode parses the formula with `ast.parse` and walks the tree itself, allowing only numbers, the name `rows`, the four arithmetic operators and a plus or minus sign in front. The number after each answer is the HTTP status.
 
 **Linux**
 
@@ -340,22 +345,26 @@ python3 diag_app.py found 21014 & FOUND=$!
 python3 diag_app.py fixed 21015 & FIXED=$!
 # Wait until both answer
 wait_port 21014; wait_port 21015
-# For each port, preview an ordinary formula and one that imports os and runs id -un
-for p in 21014 21015; do echo "--- port $p"; for e in 'rows*2' "__import__('os').popen('id -un').read()"; do call -G --data-urlencode "expr=$e" http://127.0.0.1:$p/api/preview; echo; done; done
+# For each port, preview two ordinary formulas, one whose result is too big, and one that imports os and runs id -un, with the status after each answer
+for p in 21014 21015; do echo "--- port $p"; for e in 'rows*2' '-rows' '1e308*10' "__import__('os').popen('id -un').read()"; do call -G --data-urlencode "expr=$e" -w ' %{http_code}\n' http://127.0.0.1:$p/api/preview; done; done
 # Stop both and wait for them to exit
 kill $FOUND $FIXED; wait 2>/dev/null
 ```
 
 ```text
 --- port 21014
-{"expr": "rows*2", "value": 96422}
-{"expr": "__import__('os').popen('id -un').read()", "value": "learner\n"}
+{"expr": "rows*2", "value": 96422} 200
+{"expr": "-rows", "value": -48211} 200
+{"expr": "1e308*10", "value": Infinity} 200
+{"expr": "__import__('os').popen('id -un').read()", "value": "learner\n"} 200
 --- port 21015
-{"expr": "rows*2", "value": 96422}
-{"error": "ValueError: only numbers, rows and + - * / are allowed"}
+{"expr": "rows*2", "value": 96422} 200
+{"expr": "-rows", "value": -48211} 200
+{"error": "ValueError: the result is not a finite number"} 400
+{"error": "ValueError: only numbers, rows and + - * / are allowed"} 400
 ```
 
-The ordinary formula gave 96422 on both. On the found service the second formula imported `os`, ran `id -un` and returned `learner` as the formula's value. The fixed service's walker refused it with its own message and ran none of it.
+The ordinary formulas gave 96422 and -48211 on both. A repair has to keep serving honest users, so test it with honest input too, not only with the attack. `1e308*10` overflows to infinity. The found service answered `Infinity` with status 200, which isn't valid JSON, and the fixed one refused it with status 400. On the found service the last formula imported `os`, ran `id -un` and returned `learner` as the formula's value. The fixed service's walker refused it with its own message and ran none of it.
 
 ### Fixing both
 
@@ -381,11 +390,13 @@ Both flaws leave the same trace in the found service's log: the full payload, in
 
 An address check compares text or numbers; the connection goes wherever the operating system decides those mean. The C library's address parser, which Python uses when it connects, reads more forms than the dotted decimal people write: hexadecimal `0x7f000001`, octal `0177.0.0.1` with a leading zero, and the shortened forms you saw in [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5). IPv6 adds more. `::1` is IPv6 loopback, and `::ffff:127.0.0.1` is an **IPv4-mapped IPv6 address**: an IPv6 address in `::ffff:0:0/96` that stands for the IPv4 address in its last 32 bits, so a dual-stack program connecting to it reaches the IPv4 address. And on Linux, a connection to `0.0.0.0`, the "unspecified" address, goes to the local host. Every spelling that a check doesn't normalize is a way past it.
 
-![Six spellings of a local address (hexadecimal, octal, shortened forms, ::1, the IPv4-mapped ::ffff:127.0.0.1 and 0.0.0.0 on Linux) all pass a check that compares text, while the connection goes where the operating system's parser says: the local host. Every spelling the check does not normalize is a way past it.](assets/21-11-many-spellings.svg)
+![Six spellings of a local address (hexadecimal, octal, shortened forms, ::1, the IPv4-mapped ::ffff:127.0.0.1 and 0.0.0.0 on Linux) can pass a check that compares text, while the connection goes where the operating system's parser says: the local host. Every spelling the check does not normalize is a way past it.](assets/21-11-many-spellings.svg)
 
 ### Worked example: six spellings, three checks
 
-The block writes `fetch_app.py`. It holds the import service in one of three modes, `blocklist`, `loopback` or `fixed`, on 21016, and a made-up internal admin service on port 21018 of both `127.0.0.1` and `::1`. For each mode it asks the import service to fetch the internal service by six spellings, with each answer cut to 80 characters.
+The block writes `fetch_app.py`. It holds the import service in one of three modes, `blocklist`, `loopback` or `fixed`, on 21016, and a made-up internal admin service on port 21018 of both `127.0.0.1` and `::1`. For each mode it asks the import service to fetch the internal service by six spellings, with each answer cut to 80 characters. The service also keeps its own log, `MODE-fetch.log`, with one line per request. The block after the next section reads it.
+
+The block needs IPv6 loopback, `::1`. Without it the service stops at once and the block prints `port 21016 not ready`. An interrupted run can leave a copy behind that holds the ports: stop yours with `pkill -f fetch_app.py` and `pkill -f standins.py`.
 
 **Linux**
 
@@ -396,12 +407,16 @@ cd ~/m21lab/include && . ./lab.sh
 cat > fetch_app.py <<'PY'
 """Made-up Northstar import service for Lesson 21.11 (teaching only).
 Usage: python3 fetch_app.py blocklist|loopback|fixed PORT   GET /api/import?url=U fetches U and returns the first 100 bytes.
-Also runs a made-up internal admin service on 127.0.0.1 and ::1, port 21018."""
-import http.client, ipaddress, json, socket, sys, threading, urllib.request
+Also runs a made-up internal admin service on 127.0.0.1 and ::1, port 21018.
+Writes one line per request to MODE-fetch.log: the URL and the decision, never what was fetched."""
+import datetime, http.client, ipaddress, json, socket, sys, threading, time, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlsplit
 
 MODE, PORT = sys.argv[1], int(sys.argv[2])
+LOG = open(MODE + '-fetch.log', 'a', buffering=1)
+NAT64 = ipaddress.ip_network('64:ff9b::/96')
+LIMIT = 5   # seconds for the connection, and again for everything after it
 
 
 class Internal(BaseHTTPRequestHandler):
@@ -420,47 +435,84 @@ class Internal6(HTTPServer):
     address_family = socket.AF_INET6
 
 
-def refuse_reason(host):
-    """None if the host may be fetched, otherwise why not."""
+class Stop(Exception):
+    """A failure this program words itself, so the text is safe to log and to send."""
+
+
+def inside(addr):
+    """The IPv4 address an IPv6 address carries, if it is IPv4-mapped or in 64:ff9b::/96. Otherwise the address itself."""
+    if addr.version == 6 and addr.ipv4_mapped:
+        return addr.ipv4_mapped
+    if addr.version == 6 and addr in NAT64:
+        return ipaddress.ip_address(int(addr) & 0xffffffff)
+    return addr
+
+
+def is_public(addr):
+    """is_global alone lets multicast, reserved and old site-local addresses through."""
+    special = addr.is_multicast or addr.is_reserved or getattr(addr, 'is_site_local', False)
+    return addr.is_global and not special
+
+
+def check(parts):
+    """Returns (reason to refuse, None) or (None, address to connect to). Looks the name up at most once."""
+    host = parts.hostname or ''
     if MODE == 'blocklist':
         if host == 'localhost' or host == '::1' or host.startswith('127.'):
-            return 'blocked address'
-        return None
-    for info in socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP):
-        addr = ipaddress.ip_address(info[4][0])
+            return 'blocked address', None
+        return None, None
+    if MODE == 'fixed' and parts.scheme != 'http':
+        return 'only http:// addresses are supported', None
+    answers = [info[4][0] for info in socket.getaddrinfo(host, None, proto=socket.IPPROTO_TCP)]
+    for answer in answers:
+        addr = ipaddress.ip_address(answer)
         if MODE == 'loopback' and addr.is_loopback:
-            return 'loopback address %s' % addr
-        if MODE == 'fixed':
-            if addr.version == 6 and addr.ipv4_mapped:
-                addr = addr.ipv4_mapped
-            if not addr.is_global:
-                return 'not a public address: %s' % addr
-    return None
+            return 'loopback address %s' % addr, None
+        if MODE == 'fixed' and not is_public(inside(addr)):
+            return 'not a public address: %s' % inside(addr), None
+    return None, answers[0] if MODE == 'fixed' else None
 
 
-def fetch(url):
+def fetch(url, parts, address):
     if MODE != 'fixed':
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         return opener.open(url, timeout=5).read(100).decode('utf-8', 'replace')
-    # fixed: connect to the address that was checked, and follow no redirects
-    parts = urlsplit(url)
-    addr = socket.getaddrinfo(parts.hostname, None, proto=socket.IPPROTO_TCP)[0][4][0]
-    conn = http.client.HTTPConnection(addr, parts.port or 80, timeout=5)
-    conn.request('GET', parts.path or '/', headers={'Host': parts.netloc})
-    resp = conn.getresponse()
-    if resp.status != 200:
-        raise ValueError('status %d; redirects are not followed' % resp.status)
-    return resp.read(100).decode('utf-8', 'replace')
+    # fixed: connect to the address that was checked, with no second lookup, and follow no redirects
+    conn = http.client.HTTPConnection(address, 80 if parts.port is None else parts.port, timeout=LIMIT)
+    target = (parts.path or '/') + ('?' + parts.query if parts.query else '')
+    conn.connect()
+    # timeout counts for each read, so a server that sends slowly needs a limit on the whole answer
+    start, cut = time.monotonic(), threading.Timer(LIMIT, conn.sock.shutdown, [socket.SHUT_RDWR])
+    cut.start()
+    try:
+        conn.request('GET', target, headers={'Host': parts.netloc.rpartition('@')[2]})
+        resp = conn.getresponse()
+        if resp.status != 200:
+            redirect = '; redirects are not followed' if 300 <= resp.status <= 399 else ''
+            raise Stop('status %d%s' % (resp.status, redirect))
+        return resp.read(100).decode('utf-8', 'replace')
+    finally:
+        cut.cancel()
+        if time.monotonic() - start >= LIMIT:
+            raise Stop('no complete answer within %d seconds' % LIMIT)
 
 
 class Importer(BaseHTTPRequestHandler):
     def do_GET(self):
         url = parse_qs(urlsplit(self.path).query).get('url', [''])[0]
+        address = None
         try:
-            reason = refuse_reason(urlsplit(url).hostname or '')
-            answer = {'refused': reason} if reason else {'imported': fetch(url)}
+            parts = urlsplit(url)
+            reason, address = check(parts)
+            answer = {'refused': reason} if reason else {'imported': fetch(url, parts, address)}
+        except Stop as e:
+            reason, answer = str(e), {'failed': str(e)}
         except Exception as e:
-            answer = {'failed': '%s: %s' % (type(e).__name__, e)}
+            # log and answer only the kind of error: its text can quote what the other server sent
+            reason, answer = type(e).__name__, {'failed': type(e).__name__}
+        LOG.write(json.dumps({'time': datetime.datetime.now().astimezone().isoformat(timespec='seconds'),
+                              'client': self.client_address[0], 'url': url, 'decision': list(answer)[0],
+                              'reason': reason, 'address': address}) + '\n')
         data = json.dumps(answer).encode()
         self.send_response(200)
         self.send_header('Content-Length', str(len(data)))
@@ -518,13 +570,163 @@ The blocklist refused the two spellings it lists and handed over the internal to
 
 ### Checks that hold
 
-The fixed mode does three things the others don't. It resolves the host the way the connection will, with `getaddrinfo`, so every spelling becomes the address it really means. It unwraps an IPv4-mapped address before judging it. And it allows only addresses that Python's `ipaddress` module calls global, which refuses loopback, private, link-local and unspecified addresses at once, instead of listing the bad ones. Python's documentation defines `is_global` from IANA's special-purpose registries and says that for an IPv4-mapped address it follows the embedded IPv4 address; it gives `is_loopback` no such rule, and in this run `::ffff:127.0.0.1` wasn't loopback.
+The fixed mode judges the address, not the text, in three steps:
 
-Two rules from [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5) still apply. Where the destinations are known, an allowlist of approved hosts beats any address check. And the check and the connection must use the same answer: `fetch` connects to the address that was checked, not to the name, so a DNS server that answers differently the second time, the DNS rebinding trick, gets nowhere. It also follows no redirects. The lab can't show the fixed mode importing anything, because its only "partner" is on loopback; on a real network the partner's public address passes.
+- **Resolve.** It looks the host up with `getaddrinfo`, as the connection would, so every spelling becomes the address it really means.
+- **Unwrap.** If an IPv6 address carries an IPv4 address inside, it judges the one inside. It does this for IPv4-mapped addresses and for `64:ff9b::/96`, the well-known range for translating between IPv6 and IPv4, whose addresses stand for IPv4 addresses. RFC 6052 says this range must not stand for an IPv4 address that isn't global, and that a translator must drop such a packet. The check refuses the address itself, so it doesn't depend on a correct translator. A network can also use a translation range of its own, and this check doesn't know that one.
+- **Allow only public addresses.** It asks Python's `ipaddress` module whether the address is global. That refuses loopback, private, link-local and unspecified addresses at once.
+
+`is_global` alone is not enough. In the course's run with Python 3.12.3 it was `True` for multicast addresses, which mean a group of receivers (`224.0.0.251`, `ff02::1`), for `64:ff9b::7f00:1`, which carries `127.0.0.1`, and for the old IPv6 site-local range (`fec0::1`). So `is_public` also refuses multicast, reserved and site-local addresses. Python's documentation defines `is_global` from IANA's special-purpose registries and says that for an IPv4-mapped address it follows the embedded IPv4 address. It gives `is_loopback` no such rule, and in this run `::ffff:127.0.0.1` wasn't loopback.
+
+Two rules from [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5) still apply. Where the destinations are known, an allowlist of approved hosts beats any address check. And the check and the connection must use the same answer. In the DNS rebinding trick, the attacker's DNS server gives a public address for the check and an internal one a moment later for the connection. So `check` looks the name up once, judges every address in that answer and hands one of them to `fetch`, which connects to it without asking again.
+
+The fixed mode follows no redirects, because a redirect would name a new address that nobody checked. It also refuses `https://` instead of quietly fetching the page without encryption. Real HTTPS support would need the certificate checked against the host name while the connection goes to the checked address. This small program leaves that out.
+
+A server can also answer very slowly and keep the service busy. `timeout` counts again for each read, so the fixed mode also cuts the connection five seconds after it opened and reports the import as `failed`. The name lookup comes before that and has no limit of its own here.
+
+### Worked example: a name that changes its answer
+
+This test needs a DNS server that changes its answer and a partner on a public address. Neither fits on loopback, so the block writes `standins.py`. It replaces two things inside Python, the name lookup and the outgoing connection, and then runs `fetch_app.py` unchanged. `data.example` always gets `8.8.8.8`. `rebind.example` gets `8.8.8.8` the first time and `127.0.0.1` after that. `8.8.8.8` is only a label for "a public address" here: the stand-in sends that connection to a made-up partner on `127.0.0.1`, port 21017, and nothing leaves your computer. `standins.log` records every name lookup and every connection the program asked for.
+
+The block tries both the loopback draft and the fixed mode with an honest import that has a query string, the name that changes its answer, and a partner page that redirects to the internal service. Then it asks the fixed mode for an `https://` address, two multicast addresses and a `64:ff9b::/96` address with `127.0.0.1` inside.
+
+**Linux**
+
+```bash
+# Work in the lab folder and load the helpers
+cd ~/m21lab/include && . ./lab.sh
+# Write standins.py: run fetch_app.py with a stand-in name lookup, a stand-in connection and a made-up partner
+cat > standins.py <<'PY'
+"""Runs fetch_app.py unchanged with stand-ins for DNS and the internet (teaching only; loopback only).
+Usage: python3 standins.py loopback|fixed PORT   Writes each name lookup and each connection to standins.log."""
+import json, runpy, socket, threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
+
+PUBLIC, PARTNER = '8.8.8.8', ('127.0.0.1', 21017)
+# the answers each name gives, in order; the last one repeats
+NAMES = {'data.example': [PUBLIC], 'rebind.example': [PUBLIC, '127.0.0.1']}
+LOG = open('standins.log', 'w', buffering=1)
+real_getaddrinfo = socket.getaddrinfo
+
+
+def getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    if host in NAMES:
+        name, answers = host, NAMES[host]
+        host = answers.pop(0) if len(answers) > 1 else answers[0]
+        LOG.write('lookup  %s -> %s\n' % (name, host))
+    # AI_NUMERICHOST: read addresses only, so no real DNS server is ever asked
+    return real_getaddrinfo(host, port, family, type, proto, socket.AI_NUMERICHOST)
+
+
+class Socket(socket.socket):
+    def connect(self, target):
+        LOG.write('connect %s port %d\n' % target[:2])
+        if target[0] == PUBLIC:
+            target = PARTNER
+        elif target[0] != '127.0.0.1':
+            raise OSError('stand-in: loopback only')
+        super().connect(target)
+
+
+class Partner(BaseHTTPRequestHandler):
+    def do_GET(self):
+        body = json.dumps({'partner': self.headers['Host'], 'asked for': self.path}).encode()
+        self.send_response(302 if self.path == '/moved' else 200)
+        if self.path == '/moved':
+            self.send_header('Location', 'http://127.0.0.1:21018/')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *args):
+        pass
+
+
+threading.Thread(target=HTTPServer(PARTNER, Partner).serve_forever, daemon=True).start()
+socket.getaddrinfo, socket.socket = getaddrinfo, Socket
+runpy.run_path('fetch_app.py', run_name='__main__')
+PY
+# Write ask: ask the import service for one URL, printing the URL and the answer cut to 80 characters
+ask() { printf '%-34s ' "$1"; call -G --data-urlencode "url=$1" http://127.0.0.1:21016/api/import | cut -c1-80; }
+# For the loopback draft and the fixed mode:
+for mode in loopback fixed; do
+  # print the mode
+  echo "--- mode $mode"
+  # start the import service in that mode, with the stand-ins, in the background
+  python3 standins.py $mode 21016 & APP=$!
+  # wait until the import service, the partner and the internal service answer
+  wait_port 21016; wait_port 21017; wait_port 21018
+  # ask for an honest import with a query string, the name that changes its answer and the page that redirects
+  for u in 'http://data.example/data?set=7' http://rebind.example:21018/ http://data.example/moved; do ask "$u"; done
+  # in fixed mode only, ask for an https address, two multicast addresses and a 64:ff9b::/96 address with 127.0.0.1 inside
+  if [ $mode = fixed ]; then for u in https://data.example/data http://224.0.0.251/ 'http://[ff02::1]/' 'http://[64:ff9b::127.0.0.1]:21018/'; do ask "$u"; done; fi
+  # stop the service and wait for it to exit
+  kill $APP; wait 2>/dev/null
+  # show the lookups and connections it asked for
+  echo '  standins.log:'; sed 's/^/  /' standins.log
+done
+# Show the seven lines the fixed mode just wrote to its own log, with the time cut off
+echo '--- fixed-fetch.log:'; tail -n 7 fixed-fetch.log | sed 's/"time": "[^"]*", //'
+# Name any import service log that holds the internal token, or say that none does
+echo '--- logs with the token:'; grep -l FAKE-internal *-fetch.log || echo none
+```
+
+```text
+--- mode loopback
+http://data.example/data?set=7     {"imported": "{\"partner\": \"data.example\", \"asked for\": \"/data?set=7\"}"}
+http://rebind.example:21018/       {"imported": "{\"service\": \"internal admin (made up)\", \"token\": \"FAKE-inte
+http://data.example/moved          {"imported": "{\"service\": \"internal admin (made up)\", \"token\": \"FAKE-inte
+  standins.log:
+  lookup  data.example -> 8.8.8.8
+  lookup  data.example -> 8.8.8.8
+  connect 8.8.8.8 port 80
+  lookup  rebind.example -> 8.8.8.8
+  lookup  rebind.example -> 127.0.0.1
+  connect 127.0.0.1 port 21018
+  lookup  data.example -> 8.8.8.8
+  lookup  data.example -> 8.8.8.8
+  connect 8.8.8.8 port 80
+  connect 127.0.0.1 port 21018
+--- mode fixed
+http://data.example/data?set=7     {"imported": "{\"partner\": \"data.example\", \"asked for\": \"/data?set=7\"}"}
+http://rebind.example:21018/       {"imported": "{\"partner\": \"rebind.example:21018\", \"asked for\": \"/\"}"}
+http://data.example/moved          {"failed": "status 302; redirects are not followed"}
+https://data.example/data          {"refused": "only http:// addresses are supported"}
+http://224.0.0.251/                {"refused": "not a public address: 224.0.0.251"}
+http://[ff02::1]/                  {"refused": "not a public address: ff02::1"}
+http://[64:ff9b::127.0.0.1]:21018/ {"refused": "not a public address: 127.0.0.1"}
+  standins.log:
+  lookup  data.example -> 8.8.8.8
+  connect 8.8.8.8 port 80
+  lookup  rebind.example -> 8.8.8.8
+  connect 8.8.8.8 port 21018
+  lookup  data.example -> 8.8.8.8
+  connect 8.8.8.8 port 80
+--- fixed-fetch.log:
+{"client": "127.0.0.1", "url": "http://data.example/data?set=7", "decision": "imported", "reason": null, "address": "8.8.8.8"}
+{"client": "127.0.0.1", "url": "http://rebind.example:21018/", "decision": "imported", "reason": null, "address": "8.8.8.8"}
+{"client": "127.0.0.1", "url": "http://data.example/moved", "decision": "failed", "reason": "status 302; redirects are not followed", "address": "8.8.8.8"}
+{"client": "127.0.0.1", "url": "https://data.example/data", "decision": "refused", "reason": "only http:// addresses are supported", "address": null}
+{"client": "127.0.0.1", "url": "http://224.0.0.251/", "decision": "refused", "reason": "not a public address: 224.0.0.251", "address": null}
+{"client": "127.0.0.1", "url": "http://[ff02::1]/", "decision": "refused", "reason": "not a public address: ff02::1", "address": null}
+{"client": "127.0.0.1", "url": "http://[64:ff9b::127.0.0.1]:21018/", "decision": "refused", "reason": "not a public address: 127.0.0.1", "address": null}
+--- logs with the token:
+none
+```
+
+Read the loopback draft first. For `rebind.example` it made two lookups. The check judged `8.8.8.8`, the connection went to `127.0.0.1`, and the internal token came back. The redirect did the same by another road: the check judged the partner's address, and `urllib` then followed the partner to the internal service.
+
+In the fixed mode each `http://` request by name has one lookup and one connection, and the connection goes to the address from that lookup. `rebind.example` had its second answer ready and nobody asked for it, so the request went to the public stand-in. The redirect ended as an error with no second connection. The honest import arrived with its query string, `?set=7`. The `https://`, multicast and `64:ff9b::/96` addresses were refused before any connection.
+
+Two limits. This shows what the program does with a changing answer. It wasn't run against a real DNS server or a real partner on the internet. And a check in the code is one layer: a network rule that keeps the import service away from internal services still holds when the code has a mistake.
+
+The service's own log is the evidence a responder needs. Each line has the time, the client, the URL, the decision, the reason and, in the fixed mode, the address it connected to. It never holds what was fetched, so the internal token isn't copied into a log. In the other two modes `address` is `null`: there `urllib` does its own lookup, and the service doesn't know where the connection went. A URL can itself carry a secret, for example after the `?` or before an `@`, so keep this log as private as the service.
+
+An `imported` line with an internal address in its `url` means an internal answer left the service. In the two drafts, so can any other `imported` line, because `urllib` follows redirects. A `failed` line isn't proof of safety: the service may have reached something inside and got an answer it couldn't use. That is why a failed import tells the user only the kind of error. The full error text can quote what the internal service sent. This lab also shows the address in a `refused` answer, so you can see what the check did; a real service should keep it in its log and answer only `refused`. Check the `failed` lines too. Fixing the code doesn't take the answer back: replace the token the internal service gave out, and check where the old one was used.
 
 ### Worked example: what the firewall sees
 
-The block puts ModSecurity and the Core Rule Set, blocking, in front of all three services on port 21010: `/help/` goes to the found PHP site, `/diag/` to the found diagnostics service and `/fetch/` to the import service in loopback mode. It sends one ordinary request and this lesson's attacks through it, then summarizes the audit log with `waflog.py`, the same tool as in the previous lesson.
+The block puts ModSecurity and the Core Rule Set, blocking, in front of all three services on port 21010: `/help/` goes to the found PHP site, `/diag/` to the found diagnostics service and `/fetch/` to the import service in loopback mode. It sends one ordinary request and this lesson's attacks through it, then summarizes the audit log with `waflog.py`, the same tool as in the previous lesson, and shows what the import service wrote to its own log.
 
 **Linux**
 
@@ -600,6 +802,8 @@ bash waf-test.sh
 /usr/sbin/apache2 -f "$PWD/waf/waf.conf" -k stop; kill $PHPS $DIAG $FETCH; wait 2>/dev/null
 # Summarize the audit log, leaving out the numeric-host warning and the two score totals
 echo '--- audit log:'; python3 waflog.py waf/audit.log
+# Show the two lines the import service wrote to its own log, with the time cut off
+echo '--- loopback-fetch.log:'; tail -n 2 loopback-fetch.log | sed 's/"time": "[^"]*", //'
 ```
 
 ```text
@@ -634,11 +838,18 @@ GET /diag/api/preview?expr=__import__%28%27os%27%29.popen%28%27id+-un%27%29.re -
     933160 PHP Injection Attack: High-Risk PHP Function Call Found
 GET /fetch/api/import?url=http%3a%2f%2f0x7f000001%3a21018%2f HTTP/1.1 -> 200
 GET /fetch/api/import?url=http%3a%2f%2f%5b%3a%3affff%3a127.0.0.1%5d%3a21018%2f -> 200
+--- loopback-fetch.log:
+{"client": "127.0.0.1", "url": "http://0x7f000001:21018/", "decision": "refused", "reason": "loopback address 127.0.0.1", "address": null}
+{"client": "127.0.0.1", "url": "http://[::ffff:127.0.0.1]:21018/", "decision": "imported", "reason": null, "address": null}
 ```
 
 The firewall blocked seven of the nine attacks. (`waflog.py` here leaves out the numeric-host warning 920350 and the two score totals, 949110 and 980130.) Its audit log names the rules: path traversal (930110), a PHP I/O stream (933140), a URL with an IP address in a parameter (931100), and Unix and Windows shell syntax in both ping payloads (the 932 rules). Those are the shapes the Core Rule Set is built for. The Python `eval` payload was caught by 933160 again, the PHP function rule, because `popen` is a PHP name too.
 
-Two attacks passed. `uploads/note.txt` is an ordinary-looking path, so the include that ran uploaded code looked like any help page request. And neither SSRF spelling matched a rule: a URL in a parameter is what the import service exists to receive, and to a rule an address is just digits. Both depend on knowing this application, which folder takes uploads and which addresses are internal, and no generic rule knows that. The firewall slows down the common shapes. The fixes in the code close every one of them.
+Two attacks passed. `uploads/note.txt` is an ordinary-looking path, so the include that ran uploaded code looked like any help page request. And neither SSRF spelling matched a rule: a URL in a parameter is what the import service exists to receive, and to a rule an address is just digits. Both depend on knowing this application, which folder takes uploads and which addresses are internal, and no generic rule knows that.
+
+The two logs answer different questions. The firewall's log shows status 200 for both SSRF requests, which says only that the service answered. The import service's log says what it decided: it refused the hexadecimal spelling and imported through the IPv4-mapped one. Its `client` is `127.0.0.1` because the request came from the firewall's proxy, so look in the firewall's log for the sender.
+
+The firewall slows down the common shapes. The fixes in the code close every one of them.
 
 ### Check your understanding
 
@@ -656,7 +867,7 @@ Two attacks passed. `uploads/note.txt` is an ordinary-looking path, so the inclu
 
 **Running user formulas with `eval()`.** An empty globals dictionary still gets the built-ins. Parse the input and allow only the operations the feature needs.
 
-**Checking an address as it was written.** Other spellings, IPv4-mapped addresses and `0.0.0.0` pass string and loopback checks. Resolve, unwrap, require `is_global`, and connect to the address you checked.
+**Checking an address as it was written.** Other spellings, IPv4-mapped addresses and `0.0.0.0` pass string and loopback checks. Resolve once, unwrap, allow only public addresses, and connect to the address you checked.
 
 ## Try it
 
@@ -779,7 +990,8 @@ If it differs: if any row's fix is "the WAF", reread the firewall example: two o
 - Blind command injection hides its output but not its effects: a delay, a request to the attacker's server and the web service starting a shell.
 - `eval()` on input is code injection even with empty globals. Parse the input and allow only the operations the feature needs.
 - SSRF address checks fail on spellings: hexadecimal, octal, IPv4-mapped IPv6 and `0.0.0.0` all reached loopback here.
-- Resolve the name, unwrap mapped addresses, allow only global addresses, connect to the address you checked, and don't follow redirects; where destinations are known, use an allowlist.
+- Resolve the name once, unwrap an IPv4 address carried inside an IPv6 one, allow only global addresses that aren't multicast or reserved, connect to the address you checked, and don't follow redirects. Where destinations are known, use an allowlist.
+- Test a repair with honest input and with the attack, and have the service log each decision without the content it fetched.
 - The firewall blocked the generic attack shapes and passed the two attacks that depended on knowing this app.
 
 ### Key terms
@@ -796,17 +1008,17 @@ If it differs: if any row's fix is "the WAF", reread the firewall example: two o
 2. **The filter turned the file into Base64 before PHP saw it.** Base64 text contains no `<?php` tag, so nothing ran and the source came back whole. Including `exports.php` directly runs its code, which sets the password variable and prints nothing.
 3. **It stopped only the remote file.** The settings file, the `php://filter` read and the uploaded note are all local, and CWE-98 says the same: keeping `allow_url_include` off stops RFI, not LFI.
 4. **By side effects the response can't hide.** `sleep 3` made the answer take three seconds, and the injected `curl` made a request the listener logged, carrying the user name. Neither needed the output to come back.
-5. **The `ipaddress` check stops it first**, because `127.0.0.1; sleep 3` isn't an IP address. Keep both: the list means no shell ever reads the host, so a value that slips past validation is still one argument to `ping`, and the validation stops values like `-f` that would be read as `ping` options.
+5. **The `ipaddress` check stops it first**, because `127.0.0.1; sleep 3` isn't an IP address. Keep both: the list means no shell ever reads the host, so a value that slips past validation is still one argument to `ping`. One does slip past: `ipaddress` accepts `::1%;sleep 2` as an IPv6 address with a zone name after the `%`, and a shell would run the `sleep`. And the validation stops values like `-f` that would be read as `ping` options.
 6. **Python adds the built-ins.** When the globals dictionary has no `__builtins__`, `eval()` inserts the built-in functions, `__import__` among them, so the expression can import `os` without any name you gave it.
 7. **Resolving turned hex and octal into `127.0.0.1`, which the check caught.** `0.0.0.0` (not loopback, but Linux connects it to the local host) and `::ffff:127.0.0.1` (which `is_loopback` didn't call loopback) still got through.
-8. **So the address it checked is the address it uses.** If it connected by name, a second DNS lookup could return a different, internal address after the check passed: the DNS rebinding trick from [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5).
+8. **So the address it checked is the address it uses.** If it connected by name, a second DNS lookup could return a different, internal address after the check passed: the DNS rebinding trick from [CSRF and SSRF](21-05_csrf-and-ssrf.md) (Lesson 21.5). In the run with stand-ins, the loopback draft looked `rebind.example` up twice and returned the internal token. The fixed mode looked it up once and went to the address it had judged.
 9. **It's a second layer, not the fix.** It stopped seven common attack shapes, which buys time while a flaw is found and fixed, and its audit log is evidence. But two attacks that depended on knowing the app passed it, so the flaw still has to be fixed in code.
 
 **Try it answers.**
 
 1. The real run printed an empty page with ` [200]` for the settings file, then the note's marker, then the `open_basedir restriction in effect` warning naming `~/m21lab/include/config/settings.ini`. **The net held outside the tree and failed inside it.** `open_basedir` refused a file outside the site folder, but the uploaded note sits inside it, so it still ran. That is what the manual means by a safety net that can't be relied on: the fix is the list of pages.
 2. The real run printed `{"reachable": true}` from port 21014 after about 2 seconds (curl measured 2.0), and the refusal from 21015 at once. **Command substitution ran it.** `$(sleep 2)` runs inside the shell's own word, so no separator is needed; a filter that removes `;` changes nothing. The shell has many such features (`|`, `&&`, backticks, newlines), which is why the fix removes the shell instead of filtering characters.
-3. The real run printed `loopback=False` and `mapped=127.0.0.1` for `::ffff:127.0.0.1`, and `global=True` only for `8.8.8.8`. **`is_global`, after unwrapping.** It allows the one kind of address a public import needs and refuses every other kind, including ones you didn't think to list. The run shows why to test the pieces: a property's name (`is_loopback`) promised more than it checked for one form.
+3. The real run printed `loopback=False` and `mapped=127.0.0.1` for `::ffff:127.0.0.1`, and `global=True` only for `8.8.8.8`. **`is_global`, after unwrapping.** It refuses loopback, private, link-local and unspecified addresses without your listing them. It isn't complete: multicast addresses and `64:ff9b::/96` are global to Python too, so the fixed check handles those itself. The run shows why to test the pieces: a property's name (`is_loopback`) promised more than it checked for one form.
 4. **A model table.**
 
     - LFI of the settings file: fix, page names from a list; net, `open_basedir`; seen in the PHP server log (`page=../config/settings.ini`) and blocked by the firewall (930110).
@@ -814,11 +1026,11 @@ If it differs: if any row's fix is "the WAF", reread the firewall example: two o
     - RFI: fix, page list; net, `allow_url_include` off; seen as three warnings in the log and, when it worked, a request in the attacker's listener log.
     - Blind command injection: fix, no shell, arguments as a list, IP address validation; net, the service running as a low-privilege account and alerts when it starts a shell; seen in the app's log (the whole payload), in response time, and in the listener's log.
     - `eval()` code injection: fix, a parser that allows only arithmetic; net, low privilege; seen in the app's log, and blocked by the firewall only through a PHP rule.
-    - IPv4-mapped SSRF: fix, resolve, unwrap, require `is_global`, connect to the checked address; net, network segmentation so the import service can't reach internal services; seen only in the import service's own records, since the firewall passed it.
+    - IPv4-mapped SSRF: fix, resolve once, unwrap, allow only public addresses, connect to the checked address; net, network segmentation so the import service can't reach internal services; seen in the import service's own log, `loopback-fetch.log`, with the URL and the decision `imported`. The firewall's audit log shows the request too, but only as an ordinary one with status 200.
 
 ## Sources and further reading
 
-Sources and facts checked as of December 3, 2026.
+Sources and facts checked as of December 3, 2026. What the lesson says about multicast, reserved and site-local addresses and `64:ff9b::/96` was added and run on January 1, 2027.
 
 - NIST National Vulnerability Database, [CVE-2024-4577](https://nvd.nist.gov/vuln/detail/CVE-2024-4577), read through the NVD API on December 3, 2026: the description (PHP-CGI on Windows, "Best-Fit" character replacement, options passed to the PHP binary, source disclosure and arbitrary PHP code), published June 9, 2024, CWE-78, scored 9.8 by the PHP project and NVD, fixed in 8.1.29, 8.2.20 and 8.3.8.
 - CISA, [Known Exploited Vulnerabilities Catalog](https://www.cisa.gov/known-exploited-vulnerabilities-catalog), catalog version 2026.12.03: CVE-2024-4577 added June 12, 2024, known ransomware campaign use.
@@ -826,6 +1038,7 @@ Sources and facts checked as of December 3, 2026.
 - PHP Manual, [include](https://www.php.net/manual/en/function.include.php) (included files are parsed as PHP, warnings on failure, URL include wrappers), [Filesystem and Streams configuration options](https://www.php.net/manual/en/filesystem.configuration.php) (`allow_url_include` default 0 and deprecated as of PHP 7.4.0; `allow_url_fopen` default 1) and [Description of core php.ini directives](https://www.php.net/manual/en/ini.core.php) (`open_basedir` and its caution).
 - MITRE CWE, [CWE-98: Improper Control of Filename for Include/Require Statement in PHP Program](https://cwe.mitre.org/data/definitions/98.html) (RFI and LFI, files holding injected code, `allow_url_include` stops RFI but not LFI) and [CWE-94: Improper Control of Generation of Code](https://cwe.mitre.org/data/definitions/94.html) (the Python `eval()` example).
 - Python documentation, [subprocess](https://docs.python.org/3/library/subprocess.html) (security considerations, `shell=True`, a sequence of arguments preferred), [ast](https://docs.python.org/3/library/ast.html) (`parse` with `mode="eval"`, `literal_eval` and its warning) and [ipaddress](https://docs.python.org/3/library/ipaddress.html) (`is_global` and `is_private` follow the embedded address for IPv4-mapped addresses; `ipv4_mapped`).
+- RFC 6052, [IPv6 Addressing of IPv4/IPv6 Translators](https://www.rfc-editor.org/rfc/rfc6052.txt), read on January 1, 2027: the well-known prefix `64:ff9b::/96` (section 2.1), no non-global IPv4 addresses in it and translators dropping such packets (section 3.1), and network-specific prefixes.
 - OWASP, [A05:2025 Injection](https://top10.owasp.org/2025/A05_2025-Injection/): OS command injection and CWE-78, 94 and 98 among its mapped weaknesses.
 - Files of the Ubuntu 24.04 packages `modsecurity-crs` 3.3.5-2 and `libapache2-mod-security2` 2.9.7-1build3, and PHP 8.3.6 (`php8.3-cli` 8.3.6-0ubuntu0.24.04.14), run on December 3, 2026: the rule IDs and messages in the firewall example, and the PHP warnings shown.
 

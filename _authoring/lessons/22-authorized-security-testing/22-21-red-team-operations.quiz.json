@@ -36,7 +36,19 @@
           "The exercise, because the time fits"
         ],
         "answer": 2,
-        "explanation": "Deconfliction needs the host and the time to match the red log."
+        "explanation": "The host must fit, and here it doesn't. The exercise needs three things from one logged step: host, time and action."
+      },
+      {
+        "type": "choice",
+        "prompt": "A ransom note alert comes from the red team's own host, ten minutes after a logged step. No logged step writes a ransom note. What is the result?",
+        "options": [
+          "Exercise: host and time fit the log",
+          "Unclear: handle as real, ask the red team now",
+          "Unclear: wait until the red team answers",
+          "Not worth an answer: the host is a test host"
+        ],
+        "answer": 1,
+        "explanation": "Host and time fit, the action doesn't. The three results are exercise, unclear and not the exercise, and unclear is handled as real."
       },
       {
         "type": "fill",
@@ -119,7 +131,7 @@
           "The rule needs event ID 18"
         ],
         "answer": 0,
-        "explanation": "The rule looks for default names; the maker check looks at which program made the pipe."
+        "explanation": "The rule looks for default names; the maker check looks at which program, in which folder, made the pipe."
       }
     ],
     "Culmination, reporting and metrics": [
@@ -133,7 +145,7 @@
           "Sending a second phishing wave"
         ],
         "answer": 1,
-        "explanation": "The Red Team Guide's closeout: roll up data, roll back changes, review, brief."
+        "explanation": "The Red Team Guide's closeout: roll up data, roll back changes, review, brief. Northstar's own list adds stopping the agents and replacing exposed credentials."
       },
       {
         "type": "choice",
@@ -167,6 +179,18 @@
         ],
         "answer": 3,
         "explanation": "Seen, how fast and what was done, for every step."
+      },
+      {
+        "type": "choice",
+        "prompt": "The first escalation came at 17:55, the flag was taken at 18:10 and srv-07 was contained at 19:40. Which delay does the report name?",
+        "options": [
+          "15 minutes from escalation to containment",
+          "90 minutes from escalation to containment",
+          "105 minutes from escalation to containment",
+          "None, because the alert was escalated"
+        ],
+        "answer": 2,
+        "explanation": "An escalated alert stops nobody until the host is cut off. Measure from the decision to the containment."
       }
     ]
   },
@@ -174,17 +198,17 @@
     "Part 1: How much jitter hides a timer?": [
       {
         "type": "self",
-        "prompt": "Which machines did the score mark as timers, and what did the 90% machine pay?",
-        "expected": "The original agent and the 50% machine; the 90% machine made 897 connections, many as close as 6 seconds apart.",
-        "explanation": "More jitter widened the gaps past the threshold but cost predictability and noise; sizes, destination, fingerprint and pipes still give it away."
+        "prompt": "Which machines did the score mark as timers, and what did the two machines with 90% jitter pay?",
+        "expected": "Timers: the original agent and the \"60 seconds, 50%\" machine. The \"60 seconds, 90%\" machine paid in noise, 897 connections. The \"ten minutes, 90%\" machine paid in time: 84 connections, and each command waits up to ten minutes.",
+        "explanation": "A longer sleep hides a timer quietly. The even sizes and the rare destination remain; a fingerprint or pipe helps only if a sensor recorded one for that machine."
       }
     ],
-    "Part 2: Deconflict two more alerts": [
+    "Part 2: Deconflict three more alerts": [
       {
         "type": "self",
-        "prompt": "What does the trusted agent say about A-305 and A-306?",
-        "expected": "A-305 is the exercise (srv-07, 7 minutes after step 5); A-306 is not by the 15-minute rule (fs-02, 20 minutes after step 7).",
-        "explanation": "Host and time must both match the red log; anything else is handled as real."
+        "prompt": "What are the results for A-305, A-306 and A-309, and why?",
+        "expected": "A-305: exercise (step 5: host, time and action fit). A-306: unclear (step 7: host and action fit, but the read came 20 minutes after it). A-309: unclear (step 6: host and time fit, but no logged step adds an administrator).",
+        "explanation": "Host, time and action must all fit one logged step, and the time is when the event happened, not when the alert rang. Unclear is handled as real while the control cell asks the red team."
       }
     ],
     "Part 3: Plan a different operation": [
@@ -193,6 +217,14 @@
         "prompt": "What makes the insider threat profile and flag usable?",
         "expected": "A profile of an insider with ordinary access, real ATT&CK IDs, a flag both sides can score, and limits that keep real customer data out.",
         "explanation": "The papers before the first action decide what the test can measure."
+      }
+    ],
+    "Part 4: Join the leads on one host": [
+      {
+        "type": "self",
+        "prompt": "Which machine do you work on first, and which one has two signs but a harmless explanation?",
+        "expected": "First ws-041: a timer, a fingerprint no other machine has, and a default Cobalt Strike pipe name. ws-060 has two signs, and the antivirus updater explains both.",
+        "explanation": "Signs from different sensors that meet on one host make a case. An unpublished fingerprint that two machines share is not listed. The number of signs alone is not a ranking."
       }
     ]
   }

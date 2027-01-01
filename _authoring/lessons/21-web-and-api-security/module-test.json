@@ -297,7 +297,7 @@
         "::ffff:127.0.0.1"
       ],
       "answer": 3,
-      "explanation": "`is_loopback` was False for the IPv4-mapped form; unwrap it and require is_global.",
+      "explanation": "`is_loopback` was False for the IPv4-mapped form; unwrap it and allow only public addresses.",
       "lesson": "inclusion-and-code-injection"
     },
     {
