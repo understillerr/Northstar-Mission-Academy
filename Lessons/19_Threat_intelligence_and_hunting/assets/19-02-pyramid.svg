@@ -1,17 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="940" height="470" viewBox="0 0 940 470" role="img" font-family="Segoe UI, Arial, sans-serif" font-size="14">
-<title>David Bianco's Pyramid of Pain with RSX-2026-114's items placed by pyramid.py, from the bottom: hash values, I5, the SHA-256 of the lab stand-in script; IP addresses, I1, I2 and I4; domain names, I3, the lookalike portal domain; network and host artifacts, I6, the path /portal/img/thumb.aspx; tools, nothing in this report; and at the top, TTPs, R3, ATT&amp;CK T1053.005 Scheduled Task, which ATT&amp;CK v20.0 records 193 groups, software and campaigns using. The higher the level, the more it costs the attacker to change</title>
+<title>David Bianco's Pyramid of Pain, from the bottom: hash values, I5; IP addresses, I1, I2, I4, I7 and I8; domain names, I3; network and host artifacts, I6; tools, none; and at the top, TTPs, R3, T1053.005 Scheduled Task, used by 193 groups, software and campaigns in ATT&amp;CK v20.0. The higher the level, the more it costs the attacker to change</title>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#344054"/></marker></defs>
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b42318"/></marker></defs>
 <defs><marker id="arg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#067647"/></marker></defs>
 <defs><marker id="arb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#175cd3"/></marker></defs>
 <rect x="0" y="0" width="940" height="470" fill="#ffffff"/>
-<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">RSX-2026-114 on the Pyramid of Pain (pyramid.py, ATT&amp;CK v20.0)</text>
+<text x="470.0" y="30" font-size="17" text-anchor="middle" font-weight="bold" fill="#1d2939">Eight indicators and R3 on the Pyramid of Pain (pyramid.py, ATT&amp;CK v20.0)</text>
 <rect x="255.0" y="56" width="250" height="52" rx="6" fill="#f4f3ff" stroke="#5925dc" stroke-width="2"/>
 <text x="380" y="78" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">6 TTPs</text>
 <text x="380" y="97" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">R3 = T1053.005 Scheduled Task</text>
 <rect x="210.0" y="118" width="340" height="52" rx="6" fill="#f2f4f7" stroke="#667085" stroke-width="2" stroke-dasharray="6 4"/>
 <text x="380" y="140" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">5 Tools</text>
-<text x="380" y="159" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">(nothing in this report)</text>
+<text x="380" y="159" font-size="12" text-anchor="middle" font-weight="normal" fill="#475467">(none)</text>
 <rect x="165.0" y="180" width="430" height="52" rx="6" fill="#eff8ff" stroke="#175cd3" stroke-width="2"/>
 <text x="380" y="202" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">4 Network/host artifacts</text>
 <text x="380" y="221" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">I6 /portal/img/thumb.aspx</text>
@@ -20,7 +20,7 @@
 <text x="380" y="283" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">I3 portal.lab.test.account-verify.example</text>
 <rect x="75.0" y="304" width="610" height="52" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
 <text x="380" y="326" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">2 IP addresses</text>
-<text x="380" y="345" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">I1, I2, I4</text>
+<text x="380" y="345" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">I1, I2, I4, I7, I8</text>
 <rect x="30.0" y="366" width="700" height="52" rx="6" fill="#fffaeb" stroke="#b54708" stroke-width="2"/>
 <text x="380" y="388" font-size="14" text-anchor="middle" font-weight="bold" fill="#1d2939">1 Hash values</text>
 <text x="380" y="407" font-size="12" text-anchor="middle" font-weight="normal" fill="#1d2939">I5 (SHA-256 of updater-lab.txt)</text>

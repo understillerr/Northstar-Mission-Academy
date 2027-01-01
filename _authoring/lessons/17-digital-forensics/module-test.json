@@ -16,11 +16,11 @@
   },
   {
    "type": "choice",
-   "prompt": "Which source should be preserved first: DHCP leases kept one day or proxy logs kept seven?",
+   "prompt": "Which source should be preserved first: DHCP lease records kept two days or proxy logs kept seven?",
    "options": [
     "The proxy logs",
     "Whichever is larger",
-    "The DHCP leases",
+    "The DHCP lease records",
     "Both at the same time"
    ],
    "answer": 2,

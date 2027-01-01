@@ -202,7 +202,7 @@ Evidence isn't only lost to attackers. It's lost to log rotation, to well-meanin
 
 What tends to destroy evidence during an incident:
 
-- **Retention running out.** Every log source has a retention limit. If DHCP leases are kept for one day, yesterday's mapping of `10.20.30.41` to ws21 disappears tomorrow. Find each source's limit on day one and preserve the shortest-lived first.
+- **Retention running out.** Every log source has a retention limit. If DHCP leases are kept for two days, the mapping of `10.20.30.41` to ws21 on the morning of November 3 is gone on the morning of November 5. Northstar found the attack at 12:10 UTC on November 4, so less than a day was left to save it. Find each source's limit on day one and preserve the shortest-lived first.
 - **Reimaging, rebuilding or rebooting** before collection. Rebuilding portal01 was right ([Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5)), but only after its disk and logs were collected.
 - **Investigating on the original.** Opening files, running tools on the suspect machine, even browsing it, changes timestamps and can overwrite deleted data. RFC 3227 says it plainly: don't trust the programs on the system, and bring your own tools on read-only media.
 - **Copying carelessly.** A plain file copy keeps the content but not necessarily the metadata.
@@ -258,7 +258,7 @@ So record metadata at collection, not just a hash, and copy with tools that pres
 ### Check your understanding
 
 3. A plain copy of a log has the same hash as the original. What has it still lost, and why does that matter for a timeline?
-4. Northstar's DHCP server keeps leases for one day and its proxy keeps logs for seven. On the morning of November 4, which should be preserved first, and why?
+4. Northstar's DHCP server keeps lease records for two days and its proxy keeps logs for seven. On the afternoon of November 4, which records of November 3 should be preserved first, and why?
 
 ## Hashes and copies
 
@@ -446,6 +446,8 @@ A few things to know about the input and the tool. An mbox file stores a whole m
 One message is exported, with its hash for the custody record. Five were left out: two outside the date range and three inside it that don't mention the lookalike domain. Those three include the dental appointment reminder and Pat's warning. The examiner's notes say only that they were reviewed by the tool and excluded, not what they said.
 
 Narrow collection has a cost: if the scope is wrong, you miss evidence. Suppose the attacker also sent a second phishing message from a different domain. The search string wouldn't find it. That's not a reason to collect everything; it's a reason to write the scope down, so that when new facts appear, someone can widen it on purpose and record why.
+
+Northstar's case has such facts. Theo's workstation ws09 opened the lookalike page on November 3 too, so Theo Gray's (`tgray`) mailbox needs the same search. And on November 4 at 12:31:02 UTC someone signed in as `bcole` from the attacker's address, although no proxy line shows that user on the lookalike page. The new line in the scope could read: "Mailboxes of `tgray` and `bcole`, November 2 to 4, messages from or linking to the lookalike domain, to establish how each password was taken. Added November 4, because both accounts were used from 203.0.113.77." If the search of `bcole`'s mailbox finds nothing, the record says so, and the question stays open: the password may have been taken another way. The reset and the ended sessions don't wait for that answer ([Containment](../16_Incident_response/16-03_containment.md) (Lesson 16.3)). This lesson has no copy of either mailbox, so it can't tell you the result.
 
 ### Check your understanding
 
@@ -661,7 +663,7 @@ If it differs: if the third digest doesn't match the first, `evidence/thumb.aspx
 1. **Because nobody can say who held it between 13:45 and 15:10.** The content probably didn't change, but the record can't show who had access, so a challenger can suggest someone else did. The missing record is the handoff from Jordan to Pat, with its time and purpose, written when it happened (or, if it's added later, clearly marked as added later and by whom).
 2. **portal01 has been rebuilt, so the file as it was on November 4 no longer exists there.** The record should say what happened: at 14:30 Jordan opened E3 in an editor that changed its line endings, with the acquisition hash, the new hash, and the fact that only line endings changed. Disclosing it honestly keeps it usable for some purposes; hiding it would destroy trust in everything else.
 3. **Its modification time, and possibly ownership and permissions.** A timeline built from the copy would show the log as last written at the time it was copied, not when portal01 last wrote to it. Record metadata at collection, copy with tools that preserve it, or image the whole volume.
-4. **The DHCP leases.** They expire after one day, so the mapping of `10.20.30.41` to ws21 on November 3 would be gone by the next day. The proxy logs have six more days. Preserve the shortest-lived source first.
+4. **The DHCP lease records.** They're kept for two days, so the record that ties `10.20.30.41` to ws21 on the morning of November 3 would be gone the next morning, November 5. The proxy log of November 3 stays until November 10. Preserve the shortest-lived source first.
 5. **No, because it's a working copy and the original still verifies.** It would be a problem if it were the only copy, or if Jordan's note were later mistaken for portal01's own content. Notes belong in the analyst's records, not inside evidence files; if they end up in one, it's a working copy and should be labeled as changed.
 6. **Record SHA-256.** MD5 (and SHA-1) have practical collision attacks, so someone could prepare two different files with the same MD5. NIST IR 8387 treats older algorithms as acceptable only if needed and prefers newer ones. Keeping MD5 alongside SHA-256 is harmless; relying on it alone isn't.
 7. **The whole mailbox would expose five irrelevant messages, including personal ones, to everyone who handles the evidence, and every extra copy is a privacy risk.** The written scope ties the collection to a question. If new facts suggest other phishing messages, widen the scope on purpose and record why. That's more defensible than collecting everything.

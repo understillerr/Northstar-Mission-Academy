@@ -4,7 +4,7 @@
     "IOCs, age and shared infrastructure": [
       {
         "type": "choice",
-        "prompt": "I2 is retired from blocking. Why keep it at all?",
+        "prompt": "I7 is retired from blocking. Why keep it at all?",
         "options": [
           "It will become valid for blocking again later",
           "Deleting indicators breaks the STIX bundle",
@@ -13,6 +13,30 @@
         ],
         "answer": 3,
         "explanation": "Keeping it for searches is free; blocking it isn't."
+      },
+      {
+        "type": "choice",
+        "prompt": "I2, 203.0.113.84, comes from a report of September 28. Why is it blocked on November 9?",
+        "options": [
+          "Addresses from RSX reports never retire from blocking",
+          "Its 30-day lifetime started on the day it was added",
+          "A new report saw it on November 6, so its age starts there",
+          "It serves thousands of domains, so it must stay blocked"
+        ],
+        "answer": 2,
+        "explanation": "Compare each new report with the list first. Without that step I2 would have shown 42 days and not been blocked."
+      },
+      {
+        "type": "choice",
+        "prompt": "A report names 203.0.113.80, and your list of partner addresses says it is the offsite backup service. What comes first?",
+        "options": [
+          "Ask RSX, and ask its permission to warn the service",
+          "Block it at once, because the report names it",
+          "Delete it from the list, because a partner is safe",
+          "Wait 30 days until the address retires by itself"
+        ],
+        "answer": 0,
+        "explanation": "The report may be wrong, or the partner may have been broken into. It is TLP:AMBER, so telling the service needs RSX's yes. A block stops the nightly backup, and dropping the value hides a possible break-in."
       },
       {
         "type": "choice",
@@ -220,16 +244,16 @@
           "I5, the SHA-256 hash"
         ],
         "answer": 0,
-        "explanation": "I1, I2 and I4 retire; I5 and I6 stay on alert."
+        "explanation": "I1, I2, I4 and I7 retire; I5 and I6 stay on alert; I8 waits for a person."
       },
       {
         "type": "fill",
         "prompt": "How old is I1 on December 10?",
         "accepted": [
-          "34 days",
-          "34"
+          "33 days",
+          "33"
         ],
-        "explanation": "34 days > 30, so it retires from blocking."
+        "explanation": "In this list it was last seen November 7. To December 10 is 33 days, more than 30, so it retires unless a newer sighting renews it."
       },
       {
         "type": "choice",
@@ -374,7 +398,7 @@
       {
         "type": "self",
         "prompt": "Write your note to the vendor.",
-        "expected": "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: `jlee`, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. Jordan (`jlee`) will follow up with RSX on November 16, 2026.",
+        "expected": "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: `jlee`, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 7, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. Jordan (`jlee`) will follow up with RSX on November 16, 2026.",
         "explanation": "Own data out, RSX data held, a request with a date."
       }
     ],
@@ -393,7 +417,7 @@
       },
       {
         "type": "choice",
-        "prompt": "Why were I2 and I4 in MISP but never in the feed?",
+        "prompt": "Why were I4, I7 and I8 in MISP but never in the feed?",
         "options": [
           "MISP rejected them as duplicates of RSX-2026-087",
           "They were tagged tlp:green",
@@ -401,7 +425,7 @@
           "Their IDS flag (to_ids) was off, following iocage.py"
         ],
         "answer": 3,
-        "explanation": "They stay searchable for older logs, but nothing acts on them automatically."
+        "explanation": "One is shared, one is stale and one is a partner's. They stay searchable, but nothing acts on them automatically."
       }
     ]
   }

@@ -461,7 +461,7 @@ done
 # Write hosts.json: the FAKE addresses each name resolves to (documentation ranges from RFC 5737)
 cat > hosts.json <<'JSON'
 {"portal.lab.test": "198.51.100.10", "www.lab.test": "198.51.100.10",
- "vpn.lab.test": "198.51.100.20", "vpn-test.lab.test": "198.51.100.10",
+ "vpn.lab.test": "198.51.100.11", "vpn-test.lab.test": "198.51.100.10",
  "jira-old.lab.test": "203.0.113.40"}
 JSON
 # Write links.py: two small transforms (certificate to names, name to address) and a link graph of what they find
@@ -513,7 +513,7 @@ portal.pem -> www.lab.test
 vpn.pem   -> vpn-test.lab.test
 vpn.pem   -> vpn.lab.test
 group 1: cert:jira.pem, ip:203.0.113.40, name:jira-old.lab.test
-group 2: cert:portal.pem, cert:vpn.pem, ip:198.51.100.10, ip:198.51.100.20, name:portal.lab.test, name:vpn-test.lab.test, name:vpn.lab.test, name:www.lab.test
+group 2: cert:portal.pem, cert:vpn.pem, ip:198.51.100.10, ip:198.51.100.11, name:portal.lab.test, name:vpn-test.lab.test, name:vpn.lab.test, name:www.lab.test
 ```
 
 A defender acts on two findings. `vpn-test.lab.test`, a test name nobody meant to publish, sits on a public certificate and shares 198.51.100.10 with the production portal, so the test VPN and the portal are one group: whoever finds one finds the other. `jira-old.lab.test` stands alone in group 1, an old host that is still on a certificate and still resolves, and is missing from every inventory; that is the asset to retire or claim. Neither fact came from touching a lab.test host.
@@ -776,7 +776,7 @@ python3 links-moved.py | grep '^group'
 )
 ```
 ```text
-group 1: cert:jira.pem, cert:portal.pem, cert:vpn.pem, ip:198.51.100.10, ip:198.51.100.20, name:jira-old.lab.test, name:portal.lab.test, name:vpn-test.lab.test, name:vpn.lab.test, name:www.lab.test
+group 1: cert:jira.pem, cert:portal.pem, cert:vpn.pem, ip:198.51.100.10, ip:198.51.100.11, name:jira-old.lab.test, name:portal.lab.test, name:vpn-test.lab.test, name:vpn.lab.test, name:www.lab.test
 ```
 
 Expected: a single `group 1` line holding all three certificates, five names and both addresses. Then say, in one sentence, what that shared address means for the old host.

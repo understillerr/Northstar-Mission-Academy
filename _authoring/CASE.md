@@ -55,6 +55,24 @@ None of these may appear as healthy, as Northstar's own, or with an owner, a pas
 
 DHCP gave 10.20.30.41 to two workstations on the same day. Always name the host and the time.
 
+Joe is system owner of portal01, db01, archive01 and bastion, Dana is data owner of the research data on portal01 and db01, and the team `portal-ops` does the work (18.1, 18.4). db01 runs Windows, bastion runs Ubuntu 24.04 (18.4, 18.5). DHCP lease records are kept for two days, proxy logs for seven (17.1).
+
+## Public addresses in use
+
+Check this list before you give an address a role. All are documentation addresses. The table names the main uses only, because separate examples reuse some of them: run `grep -rn ADDRESS _authoring/lessons` before you give an address a role.
+
+| Address | Role in the case | Lessons |
+|---|---|---|
+| 198.51.100.10 | Northstar's portal. In 23.5 and 23.7 Joe works from it | 13.1, 19.2, 22.2 |
+| 198.51.100.11 | Northstar's VPN gateway | 19.2, 22.2 |
+| 198.51.100.20 | Shared web host that the intruder's exports went to, per the sharing group's report. 23.5 gives it to Jordan | 19.1, 19.2 |
+| 198.51.100.61 | Earlier address of `update.northstar-cdn.example`, seen in October only | 19.2 |
+| 198.51.100.40 | Password spray in 16.1, sync job of a partner in 23.7 | 16.1, 23.7 |
+| 203.0.113.77 | The intruder's address | see above |
+| 203.0.113.80 | The offsite backup service, a partner. 14.5 and 25.4 give the same address to the mail server of Kestrel Lab Services, and 14.8 uses it for failed sign-ins on portal01 | 12.6, 19.2 |
+| 203.0.113.84 | Second address of the campaign, last seen Nov 6 | 19.1, 19.2 |
+| 203.0.113.131 | Address from an old report, last seen Sep 28 | 19.2 |
+
 ## Backups of portal01 in 16.5
 
 Nightly, 02:00 UTC. November 3 is the restore point; November 4 already holds the four attacker items. Uploads between Nov 3, 02:00 and Nov 4, 14:00 (36 hours) are lost from the backup. The ransomware case in 13.5 is a separate example, and so are the week in 13.6, the mail events in 15.2 and the shifts in Missions 14 and 15.
@@ -103,16 +121,17 @@ Proposed corrections, from the course audit. Each waits for its own lesson edit.
 
 | Fact | Use this | Lessons that still differ |
 |---|---|---|
-| System of db01 | Windows server | 18.5 says Ubuntu 24.04 |
 | Phishing mail to Maya at 08:40:12, visits at 08:43:51 and 08:44:19 | November 3 | 14.5 dates the mail November 5, 08:41:02, and the visits November 5 |
-| System owner of portal01 and db01 | Joe. Dana is data owner of db01 | 18.1 and 18.4 name others |
+| Portal reachable through the VPN only | After the reopening on Nov 6 the portal is on the internet: 203.0.113.77 reaches it on Nov 7, 08:15:03 (16.5) | 18.4 and 19.1 count control C1, portal only through the VPN, as tested on Nov 6. In 18.4 the fix for Log4Shell goes on the rebuilt server on Nov 7 |
+
+The names `update.northstar-cdn.example` and `login-northstar.example` pointed at 203.0.113.77 from November 1 and 2 (19.2); both are blocked. 14.1 sizes the proxy log for 180 days of searchable storage, which is a plan: on November 9 the proxy still keeps seven days (17.1).
 
 ## Open questions
 
 1. How did the intruder get in to write the web shell? 16.5 (Try it) names the upload feature as the likely way, with no record that shows it; 27.1 says the entry path is not established. Both agree. The step to administrator is open too.
 2. How did an account named `svc-backup2` survive in IAM, and was it used after November 3? 27.6 hands this to the incident lead. No lesson answers it.
 3. When does every portal user have phishing-resistant sign-in? 16.5 and 16.6 require it from the reopening on November 6, 2026, at first only for people with a security key; 27.1 plans it for all portal users by March 2027 and still lets administrators use a code by SMS until then. Module 27 should say how the two fit.
-4. How was the password of `bcole` taken? 16.3 resets the account and ends its sessions; Module 17 doesn't look at its mail yet.
+4. How was the password of `bcole` taken? 16.3 resets the account and ends its sessions; 17.1 adds its mailbox to the scope, but no lesson has the result.
 5. Was `svc-report-old` disabled? 16.5 asks Joe to do it that day.
-6. The firewall block of 203.0.113.77 didn't cover the new server until Nov 9 (16.6). A request from it reached it on Nov 7, 08:15:03 (16.5); 19.2 dates the address's last sighting November 6.
+6. The firewall block of 203.0.113.77 didn't cover the new server until Nov 9 (16.6). A request from it reached it on Nov 7, 08:15:03 (16.5). 19.2 uses that request as the address's last sighting; the sharing group's report last saw it on November 6.
 7. Mission 19 draws the maker of a planted task at random, `svc-backup2` among the choices, and doesn't say whose account it is.

@@ -12,8 +12,8 @@ Think about what that does to a list of bad IP addresses. Each address belonged 
 
 - Work through [Intelligence that drives decisions](19-01_threat-intelligence.md) (Lesson 19.1) first. This lesson continues with report RSX-2026-114 and its technical items.
 - Recall lookalike domains from [Social engineering and phishing](../12_Threats_attacks_and_threat_modeling/12-01_phishing.md) (Lesson 12.1), enrichment from [Automation and SOAR](../14_Logging_SIEM_and_security_operations/14-06_soar.md) (Lesson 14.6), and MITRE ATT&CK from [Attack frameworks: kill chain and ATT&CK](../12_Threats_attacks_and_threat_modeling/12-07_attack-frameworks.md) (Lesson 12.7).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two download blocks need the network: the RDAP and TLP block, and the ATT&CK and TAXII block. The reputation lookups at the end of the second section need the network too, and two free API keys; that section says how to get them. The STIX blocks need the `stix2` and `stix2-patterns` libraries, which Ubuntu doesn't package, so install them once in their own virtual environment, as shown below the list. The blocks that use them run `~/stix2-venv/bin/python3`, the virtual environment's own Python, which is the one that sees those libraries. Tested on Kali 2026.2 with Python 3.13.12 and the Kali packages `python3-stix2` 3.0.1 and `python3-stix2-patterns` 2.0.0, and re-run on Ubuntu 24.04 under WSL2 with Python 3.12.3, stix2 3.0.2 and stix2-patterns 2.1.2: the same output, apart from the hashes of the live downloads. The passive DNS block was run on Ubuntu 24.04 under WSL2 (Python 3.12.3) only.
-- For Try it Part 6 only: an internet connection once, about 8 GB of free disk space, about 3 GB of free memory, and Podman, which [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs. Part 6 runs a MISP server and has one more sudo step of its own. Its outputs were captured on December 13, 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3, podman-compose 1.6.0 and MISP 3.0.0. If you can't install software, do Part 6 from the outputs shown and in Check your answers.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3. Two download blocks need the network: the RDAP and TLP block, and the ATT&CK and TAXII block. The reputation lookups need it too, and two free API keys; that section says how to get them. The STIX blocks need the `stix2` and `stix2-patterns` libraries, which Ubuntu doesn't package, so install them once in their own virtual environment, as shown below the list. The blocks that use them run that environment's own Python, `~/stix2-venv/bin/python3`. Tested on Ubuntu 24.04 under WSL2 with Python 3.12.3, stix2 3.0.2 and stix2-patterns 2.1.2; the indicator and STIX bundle blocks were run again on January 1, 2027.
+- For Try it Part 6 only: an internet connection once, about 8 GB of free disk space, about 3 GB of free memory, and Podman, which [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs. Part 6 runs a MISP server and has one more sudo step of its own. Its setup outputs were captured on December 13, 2026 in WSL2 Ubuntu 24.04.5 with Podman 4.9.3, podman-compose 1.6.0 and MISP 3.0.0, and MISP's answers on January 1, 2027 with the same MISP version.
 
 This command changes the system, so run it only in WSL2 or the lab guest. It asks for your sudo password and needs internet.
 
@@ -33,13 +33,13 @@ python3 -m venv ~/stix2-venv
 ~/stix2-venv/bin/pip install stix2==3.0.2 stix2-patterns==2.1.2
 ```
 
-If you can't install, every block except the STIX bundle block (`mkstix.py`) and Try it Part 3 still runs without the libraries: read those two captured outputs instead.
+If you can't install, read the captured outputs of the STIX bundle block (`mkstix.py`), Try it Part 3 and Part 6; everything else still runs.
 
-The indicators, passive DNS counts and records, sharing plan and lifetime policy are made up. Every address is from the documentation ranges and every domain ends in `.example`, so none of them points at anyone real. The RDAP answers, the TLP taxonomy, MITRE's TAXII responses and ATT&CK v20.0 are real public data, downloaded on November 6, 2026. The course pins ATT&CK v20.0; v20.1 has been current since October 13, 2026. Without network access, the two download blocks fail, and so do the blocks that read what they save (`rdap-read.py` and `share.py`, `mkstix.py`, `taxii-read.py`, `pyramid.py`, and Try it Parts 2 and 4): read their captured outputs instead. The indicator policy block, the passive DNS block and Try it Part 1 need nothing downloaded.
+The case data is made up. Every address is from the documentation ranges and every domain ends in `.example`, so none points at anyone real. The RDAP answers, the TLP taxonomy, MITRE's TAXII responses and ATT&CK v20.0 are real public data, downloaded on November 6, 2026. The course pins ATT&CK v20.0; v20.1 is newer. Without network access, the two download blocks fail, and so do the blocks that read what they save: read their captured outputs instead. The two indicator policy blocks, the passive DNS block and Try it Part 1 need nothing downloaded.
 
 ## What you'll be able to do
 
-- Decide whether to block, alert on or retire an indicator, given its age and whether its infrastructure is shared.
+- Renew the indicators you hold from a new report, then decide whether to block, alert on, retire or stop and ask, given each one's age, owner and sharing.
 - Look up registration data with RDAP, read what reputation and scan services say about an address or a site, and check a sharing plan against TLP labels.
 - Pivot through passive DNS from an address to the names that used it, and from a name to its earlier addresses.
 - Build and validate a STIX 2.1 bundle, read collections from a real TAXII 2.1 server, and share indicators through a MISP server with their TLP tag and detection flags.
@@ -59,9 +59,15 @@ Indicators decay. An attacker can move to a new address in minutes, and the old 
 
 The other trap is **Shared infrastructure**: an address, domain or service used by many unrelated parties at once, such as a cloud host, content delivery network, shared web host or someone's compromised home router. An indicator on shared infrastructure can be true (the attacker really did use that address) and still be a terrible thing to block, because thousands of legitimate sites or users sit behind it.
 
+### New reports first, then the decision
+
+An age counts from the last sighting, not from the day a value entered your list. So first look in each new report and in your own logs for values you already hold. A new sighting renews the old entry. Without this step your tool can unblock an address days after the attacker used it.
+
+Check for your own addresses too. If a report names one, or a partner's, the report may be wrong, or the partner may have been broken into. Blocking could stop the nightly backup, and dropping the value could hide a break-in. So the tool stops and a person asks.
+
 ### Worked example: decide what each indicator does
 
-The block creates the indicators. I5 is a hash, but of a small file this lesson creates, `updater-lab.txt`, standing in for a script from the incident. Never paste hashes of real malware from memory, and never invent ones that look real. `passive-dns.json` holds made-up counts of how many domains resolve to each address. Passive DNS is a record of DNS answers that sensors have observed over time, so you can ask which names have pointed at an address without contacting the address itself. Northstar's made-up policy gives addresses 30 days, domains 90, and hashes and paths 365, and treats more than 50 co-hosted domains as shared.
+The first block writes two lists. `held.json` has the seven indicators Northstar holds on the morning of November 9: four from its own incident and three addresses from RSX-2026-087, a report from September 28 that Northstar received when it joined RSX after the incident. This is the list's first check. I5 is a hash, but of a small file this lesson creates, `updater-lab.txt`, standing in for a script from the incident. Never paste hashes of real malware from memory, and never invent ones that look real. `sightings.json` has the addresses from R2 and R4 of the new report, and two sightings from the portal's log: on November 7, 203.0.113.77 asked the rebuilt portal for the web shell and got a 404 ([Eradication and recovery](../16_Incident_response/16-05_eradication.md) (Lesson 16.5)). `renew.py` compares the lists and writes `indicators.json`. It compares dates with `>`, which works because dates written year, month, day sort correctly as text.
 
 **Linux**
 
@@ -70,38 +76,101 @@ The block creates the indicators. I5 is a hash, but of a small file this lesson 
 mkdir -p ~/m19lab/iocs && cd ~/m19lab/iocs
 # Write updater-lab.txt, a small stand-in file for the incident's script (its hash becomes I5)
 printf 'schtasks /create /tn "VendorUpdater" /sc minute /mo 30 /tr "powershell -File C:\\ProgramData\\PortalSync\\sync.ps1"\n' > updater-lab.txt
-# Run the Python below: write indicators.json, the six indicators, with I5 as the SHA-256 of updater-lab.txt
+# Run the Python below: write held.json, the seven indicators Northstar already holds, with I5 as the SHA-256 of updater-lab.txt
 python3 - <<'PY'
 import hashlib, json
 lab_hash = hashlib.sha256(open('updater-lab.txt', 'rb').read()).hexdigest()
-indicators = [
- {"id": "I1", "type": "ipv4",   "value": "203.0.113.77", "last_seen": "2026-11-06", "from": "RSX-2026-114 R2, Northstar incident"},
+held = [
+ {"id": "I1", "type": "ipv4",   "value": "203.0.113.77", "last_seen": "2026-11-04", "from": "Northstar incident"},
  {"id": "I2", "type": "ipv4",   "value": "203.0.113.84", "last_seen": "2026-09-28", "from": "RSX-2026-087"},
  {"id": "I3", "type": "domain", "value": "portal.lab.test.account-verify.example", "last_seen": "2026-11-04", "from": "Northstar incident"},
- {"id": "I4", "type": "ipv4",   "value": "198.51.100.20", "last_seen": "2026-11-05", "from": "RSX-2026-114 R4"},
+ {"id": "I4", "type": "ipv4",   "value": "198.51.100.20", "last_seen": "2026-09-28", "from": "RSX-2026-087"},
  {"id": "I5", "type": "sha256", "value": lab_hash, "last_seen": "2026-11-04", "from": "hash of updater-lab.txt (lab stand-in)"},
  {"id": "I6", "type": "path",   "value": "/portal/img/thumb.aspx", "last_seen": "2026-11-04", "from": "Northstar incident"},
+ {"id": "I7", "type": "ipv4",   "value": "203.0.113.131", "last_seen": "2026-09-28", "from": "RSX-2026-087"},
 ]
-json.dump(indicators, open('indicators.json', 'w'), indent=1)
+json.dump(held, open('held.json', 'w'), indent=1)
 PY
+# Write sightings.json: the values in the new report, and what Northstar's own portal log shows
+cat > sightings.json <<'EOF'
+[
+ {"type": "ipv4", "value": "203.0.113.77",  "seen": "2026-11-06", "from": "RSX-2026-114 R2"},
+ {"type": "ipv4", "value": "203.0.113.80",  "seen": "2026-11-06", "from": "RSX-2026-114 R2"},
+ {"type": "ipv4", "value": "203.0.113.84",  "seen": "2026-11-06", "from": "RSX-2026-114 R2"},
+ {"type": "ipv4", "value": "198.51.100.20", "seen": "2026-11-05", "from": "RSX-2026-114 R4"},
+ {"type": "ipv4", "value": "203.0.113.77",  "seen": "2026-11-07", "from": "Northstar portal log"},
+ {"type": "path", "value": "/portal/img/thumb.aspx", "seen": "2026-11-07", "from": "Northstar portal log"}
+]
+EOF
+# Write renew.py: gives each held indicator its newest sighting and adds the values that are new
+cat > renew.py <<'PY'
+"""Compare new sightings with the indicators already held (teaching tool, made-up data)."""
+import json
+held = json.load(open('held.json'))
+by_value = {i['value']: i for i in held}
+for s in json.load(open('sightings.json')):
+    i = by_value.get(s['value'])
+    if i is None:
+        i = {'id': 'I%d' % (len(held) + 1), 'type': s['type'], 'value': s['value'],
+             'last_seen': s['seen'], 'from': s['from']}
+        held.append(i)
+        by_value[s['value']] = i
+        print('%s NEW      %-22s last seen %s (%s)' % (i['id'], i['value'], s['seen'], s['from']))
+    elif s['seen'] > i['last_seen']:
+        print('%s RENEWED  %-22s %s -> %s (%s)' % (i['id'], i['value'], i['last_seen'], s['seen'], s['from']))
+        i['last_seen'] = s['seen']
+        i['from'] += ', ' + s['from']
+json.dump(held, open('indicators.json', 'w'), indent=1)
+print('indicators.json: %d indicators' % len(held))
+PY
+# Compare the new sightings with the held list
+python3 renew.py
+```
+```text
+I1 RENEWED  203.0.113.77           2026-11-04 -> 2026-11-06 (RSX-2026-114 R2)
+I8 NEW      203.0.113.80           last seen 2026-11-06 (RSX-2026-114 R2)
+I2 RENEWED  203.0.113.84           2026-09-28 -> 2026-11-06 (RSX-2026-114 R2)
+I4 RENEWED  198.51.100.20          2026-09-28 -> 2026-11-05 (RSX-2026-114 R4)
+I1 RENEWED  203.0.113.77           2026-11-06 -> 2026-11-07 (Northstar portal log)
+I6 RENEWED  /portal/img/thumb.aspx 2026-11-04 -> 2026-11-07 (Northstar portal log)
+indicators.json: 8 indicators
+```
+
+I2 is the reason for this step. The old report last saw it in September, and R2 saw it on November 6. I1 got two newer dates, the last from Northstar's own log. I7 is in no new report, so its date stays. I8 is new, and the next block shows what is wrong with it.
+
+The second block decides. `own.json` lists addresses that belong to Northstar or a partner. `passive-dns.json` holds made-up counts of how many domains resolve to each address. Passive DNS is a record of DNS answers that sensors have observed over time, so you can ask which names have pointed at an address without contacting the address itself. Northstar's made-up policy gives addresses 30 days, domains 90, and hashes and paths 365, and treats more than 50 co-hosted domains as shared.
+
+**Linux**
+
+```bash
+# Work in the indicators folder
+cd ~/m19lab/iocs
+# Write own.json: addresses that belong to Northstar or a partner, and what each one is
+cat > own.json <<'EOF'
+{"198.51.100.10": "Northstar's portal", "198.51.100.11": "Northstar's VPN gateway", "203.0.113.80": "offsite backup service"}
+EOF
 # Write passive-dns.json: made-up counts of how many domains resolve to each address
 cat > passive-dns.json <<'EOF'
-{"203.0.113.77": {"domains": 1}, "203.0.113.84": {"domains": 0}, "198.51.100.20": {"domains": 4211}}
+{"203.0.113.77": {"domains": 3}, "203.0.113.84": {"domains": 0}, "198.51.100.20": {"domains": 4211},
+ "203.0.113.131": {"domains": 0}, "203.0.113.80": {"domains": 2}}
 EOF
-# Write iocage.py: decides what to do with each indicator from its age and whether its address is shared
+# Write iocage.py: decides what to do with each indicator from its owner, its age and whether its address is shared
 cat > iocage.py <<'PY'
-"""Decide what to do with each indicator from its age and sharing (teaching tool, made-up policy)."""
+"""Decide what to do with each indicator from its owner, age and sharing (teaching tool, made-up policy)."""
 import json, sys
 from datetime import date
 LIFETIME = {'ipv4': 30, 'domain': 90, 'sha256': 365, 'path': 365}   # days, Northstar policy
 SHARED = 50                      # more co-hosted domains than this: shared infrastructure
 as_of = date.fromisoformat(sys.argv[1] if len(sys.argv) > 1 else '2026-11-09')
+own = json.load(open('own.json'))
 pdns = json.load(open('passive-dns.json'))
 print('As of %s' % as_of)
 for i in json.load(open('indicators.json')):
     age = (as_of - date.fromisoformat(i['last_seen'])).days
     value = i['value'] if len(i['value']) <= 38 else i['value'][:16] + '...'
-    if age > LIFETIME[i['type']]:
+    if i['value'] in own:
+        action = 'STOP: own or partner address (%s), a person decides' % own[i['value']]
+    elif age > LIFETIME[i['type']]:
         action = 'RETIRE from blocking (%d days > %d); keep for searches of older logs' % (age, LIFETIME[i['type']])
     elif pdns.get(i['value'], {}).get('domains', 0) > SHARED:
         action = 'ALERT ONLY: shared, %d domains on this address' % pdns[i['value']]['domains']
@@ -116,38 +185,46 @@ python3 iocage.py
 ```
 ```text
 As of 2026-11-09
-I1 ipv4   203.0.113.77                             3 days  BLOCK and alert
-I2 ipv4   203.0.113.84                            42 days  RETIRE from blocking (42 days > 30); keep for searches of older logs
+I1 ipv4   203.0.113.77                             2 days  BLOCK and alert
+I2 ipv4   203.0.113.84                             3 days  BLOCK and alert
 I3 domain portal.lab.test.account-verify.example   5 days  BLOCK and alert
 I4 ipv4   198.51.100.20                            4 days  ALERT ONLY: shared, 4211 domains on this address
 I5 sha256 753815418e0ae8a1...                      5 days  ALERT on match
-I6 path   /portal/img/thumb.aspx                   5 days  ALERT on match
+I6 path   /portal/img/thumb.aspx                   2 days  ALERT on match
+I7 ipv4   203.0.113.131                           42 days  RETIRE from blocking (42 days > 30); keep for searches of older logs
+I8 ipv4   203.0.113.80                             3 days  STOP: own or partner address (offsite backup service), a person decides
 ```
 
-Reading the script: `date.fromisoformat` turns `2026-11-06` into a date, and subtracting two dates gives a gap whose `.days` is the age. The `as_of` date comes from the command line (`sys.argv[1]`) or defaults to November 9, 2026, so the output never depends on today's clock. The rules run in order and the first match wins. Past its lifetime means retire. Otherwise, more than 50 domains in passive DNS means alert only (`.get(..., {}).get('domains', 0)` treats an address with no record as 0). Otherwise addresses and domains are blocked, and hashes and paths are alerted on. An indicator is still blocked on the day its age equals its lifetime and retires the day after.
+Reading the script: the `as_of` date comes from the command line (`sys.argv[1]`) or defaults to November 9, 2026, so the output never depends on today's clock, and the age is the number of days from the last sighting to that date. The rules run in order and the first match wins: your own or a partner's address stops the decision, past its lifetime means retire, more than 50 domains means alert only (an address with no record counts as 0), and otherwise addresses and domains are blocked and hashes and paths are alerted on. An indicator is still blocked on the day its age equals its lifetime.
 
-Two of six indicators are safe to block. I1 and I3 are recent and specific to the attacker. I2 was last seen 42 days ago in an older report, so it leaves the blocklist, though a search of September's logs might still find it. I4 is recent and probably true, but 4,211 domains share that address, so blocking it would break unrelated sites for Northstar's users. It becomes an alert with context, and an analyst decides each hit. I5 and I6 can't be blocked at a firewall at all. They're matched by endpoint tools and web server logs.
+Three of the eight indicators are safe to block: I1, I2 and I3 are recent and specific to the attacker. Without `renew.py`, I2 would have shown 42 days and not been blocked. I7 really is stale, so it isn't. I4 is recent and probably true, but 4,211 domains share that address, so blocking it would break unrelated sites for Northstar's users. It becomes an alert with context, and an analyst decides each hit. I5 and I6 can't be blocked at a firewall at all. They're matched by endpoint tools and web server logs.
 
-The lifetimes are a judgment call, not a standard. Choose them by asking how long the attacker would need to replace each kind of value and how much harm a stale block causes.
+I8 is the offsite backup service, which takes a copy of Northstar's backups every night. Jordan asks RSX what the member saw, and for permission to warn the service, because R2 is TLP:AMBER (the next section explains the label). Until they answer, the outgoing backup runs and the portal refuses sign-ins from that address, which a backup service never needs.
+
+A block only looks forward, so Jordan also searches each log as far back as it goes: the portal's sign-ins for I1, I2, I7 and I8, and the proxy and firewall logs for I1, I2, I4 and I7. The proxy log comes first, because it keeps only seven days, so finding no I7 there proves nothing about September.
+
+Treat a successful sign-in nobody can explain as a stolen account. Tell the incident lead and follow [Containment](../16_Incident_response/16-03_containment.md) (Lesson 16.3): save the evidence, reset the password, end the sessions, remove unknown sign-in factors. Check any computer that connected out to one of the addresses too, though for the shared I4 that alone proves little.
+
+The lifetimes are a judgment call, not a standard: how fast can the attacker replace each kind of value, and how much harm does a stale block cause?
 
 ### Check your understanding
 
-1. A colleague wants to delete I2 now that it's retired from blocking. Explain why it's kept.
+1. A colleague wants to delete I7 now that it's retired from blocking. Explain why it's kept, and why I2, from the same old report, is blocked.
 2. A colleague asks why I4 isn't blocked when it's only four days old. Explain the reason.
 
 ## OSINT and sharing
 
 ### The problem
 
-Before acting on 203.0.113.77, Jordan wants to know who it belongs to. And Northstar now holds a report marked TLP:AMBER plus its own sighting of the address. Some people should get them, and some must not.
+Jordan wants to know who 203.0.113.77 belongs to. And Northstar now holds a TLP:AMBER report plus its own sighting of the address. Some people should get them, and some must not.
 
 ### Open sources, used carefully
 
-**Open-source intelligence (OSINT)** is intelligence produced from publicly available information, such as registration records, certificate logs, public DNS, search engines, code repositories and published reports. Public doesn't mean free of rules. Your lookups can be logged by the service you ask, querying an attacker's own server can warn them, and many sources are wrong in small ways.
+**Open-source intelligence (OSINT)** is intelligence produced from publicly available information, such as registration records, certificate logs, public DNS, search engines, code repositories and published reports. Public doesn't mean free of rules. The service you ask can log your lookups, querying an attacker's own server can warn them, and many sources are slightly wrong.
 
-The **Registration Data Access Protocol (RDAP)** is the structured, JSON-based replacement for WHOIS, the older plain-text lookup protocol. You use it to look up who registered an IP address range, a domain or an autonomous system number (the number that identifies a network in BGP routing). The query format and responses are defined in RFC 9082 and RFC 9083. For generic top-level domains such as `.com`, ICANN made RDAP the definitive source of registration data on January 28, 2025, and sunset WHOIS.
+The **Registration Data Access Protocol (RDAP)** is the structured, JSON-based replacement for WHOIS, the older plain-text lookup protocol. You use it to look up who registered an IP address range, a domain or an autonomous system number (the number that identifies a network in BGP routing). The query format and responses are defined in RFC 9082 and RFC 9083. ICANN made RDAP the definitive source for generic top-level domains such as `.com` on January 28, 2025, and sunset WHOIS.
 
-Records live with different registries: IP ranges with the five regional internet registries (RIRs), such as ARIN for North America and APNIC for the Asia-Pacific region, and domains with each top-level domain's registry, such as Verisign for `.com`. RFC 9224 describes bootstrapping: files IANA publishes that say which RDAP server is authoritative for which address range or top-level domain. rdap.org, a free redirect service run by Gavin Brown, uses those IANA files to send a query on to the right registry, or returns 404 when it knows of none.
+Records live with different registries: IP ranges with the five regional internet registries (RIRs), such as ARIN for North America and APNIC for the Asia-Pacific region, and domains with each top-level domain's registry, such as Verisign for `.com`. IANA publishes files that say which RDAP server is authoritative for which range or domain (RFC 9224). rdap.org, a free redirect service run by Gavin Brown, uses them to send a query on to the right registry, or returns 404 when it knows of none.
 
 ### Rules for sharing
 
@@ -155,7 +232,7 @@ The **Traffic Light Protocol (TLP)** is FIRST's set of labels that tell recipien
 
 ### Worked example: look up the addresses, then check the sharing plan
 
-The download block asks rdap.org about the two documentation addresses, the lookalike domain and `example.com`, saves each answer and a status line, and fetches MISP's TLP taxonomy. It prints nothing. In the loop, `curl -sSL` runs quietly (`-s`) but still shows errors (`-S`) and follows redirects (`-L`), which is how rdap.org hands each query on to the right registry. `-o` names the file to save, and `tr / _` turns `ip/203.0.113.77` into the file name `ip_203.0.113.77.json`. `-w` prints one line after each transfer, with the query, the HTTP status code and the final URL after redirects, and `>>` appends that line to `rdap-log.txt`. Because `>>` adds to whatever is already there, the block first deletes the old log with `rm -f`, so a rerun doesn't list every answer twice. The lookups have no `-f` on purpose: a 404 answer is saved too, because it's part of what you read. The TLP download uses `-f`, so a failed download stops with an error instead of saving an error page as `tlp.json`.
+The download block asks rdap.org about the two documentation addresses, the lookalike domain and `example.com`, saves each answer and a status line, and fetches MISP's TLP taxonomy. It prints nothing. In the loop, `curl -sSL` runs quietly (`-s`) but still shows errors (`-S`) and follows redirects (`-L`), which is how rdap.org hands each query on to the right registry. `-o` names the file to save, and `tr / _` turns `ip/203.0.113.77` into the file name `ip_203.0.113.77.json`. `-w` prints the query, the HTTP status code and the final URL, and `>>` appends that line to `rdap-log.txt`. The lookups have no `-f` on purpose: a 404 answer is saved too, because it's part of what you read.
 
 **Linux**
 
@@ -415,7 +492,7 @@ history of update.northstar-cdn.example
   203.0.113.77    2026-11-01 to 2026-11-07
 ```
 
-Three names appeared on 203.0.113.77 within four days, one of them I3's lookalike domain: the address and the domain belong to the same operation, which supports blocking both. The history adds a lead: `update.northstar-cdn.example` used 198.51.100.61 through October, an address in no report yet and worth searching October's logs for. `datetime.fromtimestamp(t, timezone.utc)` turns the seconds into a UTC date.
+Three names appeared on 203.0.113.77 within four days, one of them I3's lookalike domain: the address and the domain belong to the same operation, which supports blocking both. The history adds a lead: `update.northstar-cdn.example` used 198.51.100.61 through October, an address in no report yet. Jordan blocks the two new names as well, and searches the logs that still reach back to October for 198.51.100.61. `datetime.fromtimestamp(t, timezone.utc)` turns the seconds into a UTC date.
 
 ### Check your understanding
 
@@ -487,7 +564,7 @@ camp = stix2.Campaign(id=sid('campaign', 'account-verify'), name='account-verify
 ind = [
     stix2.Indicator(id=sid('indicator', 'I1'), name='I1 credential replay address',
                     pattern="[ipv4-addr:value = '203.0.113.77']", pattern_type='stix',
-                    valid_from='2026-11-03T00:00:00Z', valid_until='2026-12-06T00:00:00Z', confidence=75, **common),
+                    valid_from='2026-11-03T00:00:00Z', valid_until='2026-12-07T00:00:00Z', confidence=75, **common),
     stix2.Indicator(id=sid('indicator', 'I3'), name='I3 lookalike portal domain',
                     pattern="[domain-name:value = 'portal.lab.test.account-verify.example']", pattern_type='stix',
                     valid_from='2026-11-03T00:00:00Z', valid_until='2027-02-02T00:00:00Z', confidence=85, **common),
@@ -521,7 +598,7 @@ relationship       relationship--2b79238b-768f-5db7-8cec-20e458ca4893
 relationship       relationship--760431d3-f393-5d2d-a016-d5659bfbf1c3
 pattern check I1: valid
 pattern check I3: valid
-bundle sha256 3e3536914b1d10e0
+bundle sha256 63e665f0507b51b1
 {
  "type": "indicator",
  "spec_version": "2.1",
@@ -537,16 +614,16 @@ bundle sha256 3e3536914b1d10e0
  ],
  "pattern_version": "2.1",
  "valid_from": "2026-11-03T00:00:00Z",
- "valid_until": "2026-12-06T00:00:00Z",
+ "valid_until": "2026-12-07T00:00:00Z",
  "confidence": 75
 }
 ```
 
 The library checked the objects as it built them, and the separate pattern validator accepted both patterns. The bundle includes the TLP marking object itself, so a receiver can resolve the reference.
 
-I1's `valid_until` is December 6, 30 days after it was last seen, and its `confidence` of 75 is Northstar's own rating. STIX treats the indicator as no longer valid from that moment, while `iocage.py` still blocks I1 on December 6 itself (age 30 isn't more than 30), so the two differ by a day: pick one rule and write it down.
+I1's `valid_until` is December 7, 30 days after Northstar last saw it in its own log, and its `confidence` of 75 is Northstar's own rating. STIX treats the indicator as no longer valid from that moment, while `iocage.py` still blocks I1 on December 7 itself (age 30 isn't more than 30), so the two differ by a day: pick one rule and write it down.
 
-STIX 2.1 does define how to translate other scales into this number: for the Admiralty Code's information-credibility digit it gives 1 = 90, 2 = 70, 3 = 50, 4 = 30 and 5 = 10, and 6 (truth cannot be judged) gets no number, so `confidence` is left out. The stix2 library provides `admiralty_credibility_to_value()` for it, which takes the scale's text, such as `2 - Probably True`. I1 came from a B2 item, so the mapped value would be 70; Northstar set 75 without using the mapping, and a receiver that expects the mapping would read the two differently. The source-reliability letter has no mapping: STIX's confidence describes the information, not the source.
+STIX 2.1 does define how to translate other scales into this number: for the Admiralty Code's information-credibility digit it gives 1 = 90, 2 = 70, 3 = 50, 4 = 30 and 5 = 10, and 6 (truth cannot be judged) gets no number, so `confidence` is left out. The stix2 library provides `admiralty_credibility_to_value()` for it. R2, which also names I1, is graded B2, so the mapped value would be 70; Northstar set 75 without using the mapping, and a receiver that expects the mapping would read the two differently. The source-reliability letter has no mapping: STIX's confidence describes the information, not the source.
 
 The `uses` relationship points at ATT&CK's ID, so a receiver's tools can link the campaign to everything ATT&CK already knows about scheduled tasks.
 
@@ -592,7 +669,7 @@ pinned v20.0  T1053.005 Scheduled Task modified 2026-05-12T15:12:00.618Z version
 
 MITRE's server exposes 47 API roots, the default plus one per ATT&CK release (some of them betas), and three collections. All three are `read=True write=False`: anyone can pull, nobody can push. The object served over TAXII matches the pinned v20.0 file's modification date and version, so for this technique the pinned file matches what MITRE serves (v20.1 has been current since October 13, 2026). Your `discovery.json` hash will differ: the server answers live.
 
-One honest note about pinning. An earlier download from the same URL, on November 5, 2026, had the same size and the same 26,690 objects as the copy downloaded here but a different SHA-256, because MITRE re-published the file with one changed date: the `created` date of its collection object. Your copy may differ again. Pinning by hash is what reveals that, and comparing the objects you use is how you decide whether it matters.
+Your copy's hash may differ. A download one day earlier had the same 26,690 objects but another SHA-256, because MITRE re-published the file with one changed date. The hash reveals a change, and comparing the objects you use shows whether it matters.
 
 ### Check your understanding
 
@@ -603,7 +680,7 @@ One honest note about pinning. An earlier download from the same URL, on Novembe
 
 ### The problem
 
-After all that work, which item in RSX-2026-114 matters most? The addresses are the easiest to use and the easiest for the attacker to replace.
+Which item in RSX-2026-114 matters most? The addresses are the easiest to use and the easiest for the attacker to replace.
 
 ### Ranking by the cost to the attacker
 
@@ -634,7 +711,7 @@ users = [r for r in attack if r['type'] == 'relationship' and r['relationship_ty
          and r['target_ref'] == t['id'] and not r.get('revoked') and not r.get('x_mitre_deprecated')]
 items['TTPs'].append('R3 = T1053.005 %s (%s)' % (t['name'], ', '.join(p['phase_name'] for p in t['kill_chain_phases'])))
 for n, lvl in reversed(list(enumerate(LEVELS, 1))):
-    print('%d %-23s %s' % (n, lvl, ', '.join(items[lvl]) or '(nothing in this report)'))
+    print('%d %-23s %s' % (n, lvl, ', '.join(items[lvl]) or '(none)'))
 print('ATT&CK v20.0: %d groups, software and campaigns are recorded using T1053.005' % len(users))
 PY
 # Show the pyramid
@@ -642,21 +719,21 @@ python3 pyramid.py
 ```
 ```text
 6 TTPs                    R3 = T1053.005 Scheduled Task (execution, persistence, privilege-escalation)
-5 Tools                   (nothing in this report)
+5 Tools                   (none)
 4 Network/host artifacts  I6
 3 Domain names            I3
-2 IP addresses            I1, I2, I4
+2 IP addresses            I1, I2, I4, I7, I8
 1 Hash values             I5
 ATT&CK v20.0: 193 groups, software and campaigns are recorded using T1053.005
 ```
 
-The picture stacks the report's items on Bianco's six levels, where `pyramid.py` placed them.
+The picture shows where `pyramid.py` placed Northstar's eight indicators and the report's R3.
 
-![David Bianco's Pyramid of Pain with RSX-2026-114's items placed by pyramid.py, from the bottom: hash values, I5, the SHA-256 of the lab stand-in script; IP addresses, I1, I2 and I4; domain names, I3, the lookalike portal domain; network and host artifacts, I6, the path /portal/img/thumb.aspx; tools, nothing in this report; and at the top, TTPs, R3, ATT&CK T1053.005 Scheduled Task, which ATT&CK v20.0 records 193 groups, software and campaigns using. The higher the level, the more it costs the attacker to change](assets/19-02-pyramid.svg)
+![David Bianco's Pyramid of Pain, from the bottom: hash values, I5; IP addresses, I1, I2, I4, I7 and I8; domain names, I3; network and host artifacts, I6; tools, none; and at the top, TTPs, R3, T1053.005 Scheduled Task, used by 193 groups, software and campaigns in ATT&CK v20.0. The higher the level, the more it costs the attacker to change](assets/19-02-pyramid.svg)
 
-Everything except R3 sits in the bottom four levels. R3, a scheduled task that runs PowerShell every 30 minutes, is T1053.005, and ATT&CK records 193 groups, software and campaigns using it. That number cuts both ways. The technique is common, so a detection for it will see legitimate scheduled tasks and needs care. And because it's common, a good detection protects against far more than one campaign. Jordan's best use of the report is to hunt for the behavior in Northstar's own data, which is [Hypothesis-driven hunting](19-03_threat-hunting.md) (Lesson 19.3).
+Everything except R3 sits in the bottom four levels. R3, a scheduled task that runs PowerShell every 30 minutes, is T1053.005, and ATT&CK records 193 groups, software and campaigns using it. The technique is common, so a detection for it will see legitimate scheduled tasks and needs care. But a good detection protects against far more than one campaign. Jordan's best use of the report is to hunt for the behavior in Northstar's own data, which is [Hypothesis-driven hunting](19-03_threat-hunting.md) (Lesson 19.3).
 
-The report has nothing at the Tools level. That's a gap in the report, not evidence that no tools were used.
+Nothing sits at the Tools level. That's a gap, not evidence that no tools were used.
 
 ### Check your understanding
 
@@ -665,9 +742,9 @@ The report has nothing at the Tools level. That's a gap in the report, not evide
 
 ## Common mistakes
 
-**Blocking every indicator forever.** Addresses and hashes go stale quickly. Give each type a lifetime and retire it from blocking, while keeping it for searches of older logs.
+**Blocking every indicator forever, or retiring it by its old date.** Addresses and hashes go stale quickly, so give each type a lifetime. But look for the value in every new report and in your own logs first: a new sighting starts the lifetime again.
 
-**Blocking shared infrastructure.** An attacker's address on a cloud host or a hijacked home router is also someone else's. Alert with context instead of blocking.
+**Blocking shared infrastructure, or your own.** An attacker's address on a cloud host or a hijacked home router is also someone else's. Alert with context instead. Check every list against your own and your partners' addresses before it reaches the firewall.
 
 **Reading an empty lookup as evidence.** A 404 or a missing record tells you about the source, not the attacker. Check the primary source when a detail matters.
 
@@ -677,7 +754,7 @@ The report has nothing at the Tools level. That's a gap in the report, not evide
 
 ## Try it
 
-This exercise takes about 30 minutes. Work in the folder each part names. The parts reuse files from the worked examples: `indicators.json`, `passive-dns.json` and `iocage.py` in `~/m19lab/iocs`; `tlp.json`, `share.py` and `rdap-log.txt` in `~/m19lab/iocs/osint`; and the virtual environment from "Before you start". If a file is missing, rerun that worked example's blocks in order. Parts 1 to 5 need no sudo or network. Part 6 runs a MISP server in Podman, needs the internet once and takes about 35 minutes more.
+This exercise takes about 30 minutes. Work in the folder each part names. The parts reuse files from the worked examples: `indicators.json`, `own.json`, `passive-dns.json` and `iocage.py` in `~/m19lab/iocs`; `tlp.json`, `share.py` and `rdap-log.txt` in `~/m19lab/iocs/osint`; and the virtual environment from "Before you start". If a file is missing, rerun that worked example's blocks in order. Parts 1 to 5 need no sudo or network. Part 6 runs a MISP server in Podman, needs the internet once and takes about 35 minutes more.
 
 **Part 1: Let the lifetimes run out**
 
@@ -695,17 +772,19 @@ python3 iocage.py 2026-12-10
 ```
 ```text
 As of 2026-12-10
-I1 ipv4   203.0.113.77                            34 days  RETIRE from blocking (34 days > 30); keep for searches of older logs
-I2 ipv4   203.0.113.84                            73 days  RETIRE from blocking (73 days > 30); keep for searches of older logs
+I1 ipv4   203.0.113.77                            33 days  RETIRE from blocking (33 days > 30); keep for searches of older logs
+I2 ipv4   203.0.113.84                            34 days  RETIRE from blocking (34 days > 30); keep for searches of older logs
 I3 domain portal.lab.test.account-verify.example  36 days  BLOCK and alert
 I4 ipv4   198.51.100.20                           35 days  RETIRE from blocking (35 days > 30); keep for searches of older logs
 I5 sha256 753815418e0ae8a1...                     36 days  ALERT on match
-I6 path   /portal/img/thumb.aspx                  36 days  ALERT on match
+I6 path   /portal/img/thumb.aspx                  33 days  ALERT on match
+I7 ipv4   203.0.113.131                           73 days  RETIRE from blocking (73 days > 30); keep for searches of older logs
+I8 ipv4   203.0.113.80                            34 days  STOP: own or partner address (offsite backup service), a person decides
 ```
 
-Expected: the date line, then one line per indicator. Only I3 says BLOCK and alert; I1, I2 and I4 now retire, and I5 and I6 stay on alert.
+Expected: the date line, then one line per indicator. Only I3 says BLOCK and alert; I1, I2, I4 and I7 retire, I5 and I6 stay on alert, and I8 still says STOP. This list knows nothing after November 9. On a real December 10 you would renew it first: the portal's log has a refused sign-in from I1 on November 12, which keeps I1 blocked until December 12. (The firewall should have stopped that request. Finding out why it didn't is a task of its own.)
 
-If it differs: "No such file or directory" means you're not in `~/m19lab/iocs` or skipped the first worked example: rerun its block. Different day counts mean you typed a different date; the script uses only the date you pass, never today's clock.
+If it differs: "No such file or directory" means you're not in `~/m19lab/iocs` or skipped the first worked example: rerun its two blocks. Different day counts mean you typed a different date; the script uses only the date you pass, never today's clock.
 
 **Part 2: Relabel to AMBER+STRICT**
 
@@ -800,7 +879,7 @@ If it differs: if your note quotes or paraphrases any RSX item, take it out; tha
 
 **Part 6: Share the indicators through a MISP server**
 
-Purpose: everything so far kept indicators in your own files. Sharing communities such as RSX run a platform instead: **MISP**, the open-source threat intelligence sharing platform, which collects, stores and shares indicators, and feeds them to detection tools such as network IDS sensors and SIEMs. Here you run a real MISP 3.0.0 server on your own machine and put Northstar's six indicators into it, so you can see four things the earlier parts did by hand: an **event** that holds the indicators with its TLP tag, MISP noticing on its own that two values also appear in an older report, the difference between a draft and a published event, and the **warning lists** that keep values like documentation addresses out of a blocklist.
+Purpose: everything so far kept indicators in your own files. Sharing communities such as RSX run a platform instead: **MISP**, the open-source threat intelligence sharing platform, which collects, stores and shares indicators, and feeds them to detection tools such as network IDS sensors and SIEMs. Here you run a real MISP 3.0.0 server on your own machine and put the eight indicators into it, so you can see four things the earlier parts did by hand: an **event** that holds the indicators with its TLP tag, MISP noticing on its own that three values also appear in an older report, the difference between a draft and a published event, and the **warning lists** that keep values like documentation addresses out of a blocklist.
 
 Do: this part needs the internet once, about 8 GB of free disk space (4.8 GB of container images and 2.5 GB of database), about 3 GB of free memory while it runs, and Podman, which [Single sign-on and federation](../10_Identity_and_access/10-05_sso.md) (Lesson 10.5) Part 7 installs. Everything runs as your ordinary user and listens only on `127.0.0.1`. You use MISP's official container setup, the `misp-docker` project, at the commit tested here, and start its seven services (the MISP core, its modules, the web server, a MariaDB database, a Valkey cache, a mail relay, and a one-time setup step) with `podman-compose`, a free tool that reads the project's compose file and runs it with Podman. Then `share19.py`, a short Python script, talks to MISP's REST API with an API key, the way a sharing partner's tools would.
 
@@ -873,7 +952,7 @@ misp-docker_misp-nginx_1
 127.0.0.1:8088
 ```
 
-The third block writes `share19.py` and loads two events. The first stands for the older report RSX-2026-087, tagged `tlp:green`, with the two addresses it listed. The second is Northstar's incident, tagged `tlp:amber`, with all six indicators from `~/m19lab/iocs/indicators.json`, so run the first worked example first if that file is missing. Both events have distribution 0, which MISP calls "Your organization only", so nothing would leave this server even if it were connected to others. Each value becomes an **attribute** with a MISP type (`ip-dst`, `domain`, `sha256`, and `uri` for the path) and an IDS flag, `to_ids`: whether the value should go into the exports that detection tools load. The script copies `iocage.py`'s decisions into that flag: I2 (retired) and I4 (shared address) stay in MISP for searching, but with `to_ids` off.
+The third block writes `share19.py` and loads two events. The first stands for the older report RSX-2026-087, tagged `tlp:green`, with the three addresses it listed. The second is Northstar's incident, tagged `tlp:amber`, with all eight indicators from `~/m19lab/iocs/indicators.json`, so run the first worked example first if that file is missing. Both events have distribution 0, which MISP calls "Your organization only", so nothing would leave this server even if it were connected to others. Each value becomes an **attribute** with a MISP type (`ip-dst`, `domain`, `sha256`, and `uri` for the path) and an IDS flag, `to_ids`: whether the value should go into the exports that detection tools load. The script copies `iocage.py`'s decisions into that flag: I4 (shared address), I7 (retired) and I8 (a partner's address) stay in MISP for searching, but with `to_ids` off. The older event's addresses get the flag off as well: a value from an old report goes to detection tools only after today's check, through the incident event. Otherwise I7 would come back in any feed that isn't limited to `tlp:amber` once someone publishes the older event.
 
 **Linux**
 
@@ -882,13 +961,16 @@ The third block writes `share19.py` and loads two events. The first stands for t
 mkdir -p ~/m19lab/misp && cd ~/m19lab/misp
 # Write share19.py: loads the indicators into MISP through its REST API and reads them back
 cat > share19.py <<'PY'
-"""Share the six indicators through a local MISP server and read them back (teaching tool, made-up data)."""
+"""Share the eight indicators through a local MISP server and read them back (teaching tool, made-up data)."""
 import json, os, sys, urllib.request
 URL = 'http://127.0.0.1:8088'                                  # the lab server, on this machine only
 KEY = open(os.path.expanduser('~/misplab/admin.key')).read().strip()
 MISP_TYPE = {'ipv4': 'ip-dst', 'domain': 'domain', 'sha256': 'sha256', 'path': 'uri'}
-TO_IDS = {'I1': True, 'I2': False, 'I3': True, 'I4': False, 'I5': True, 'I6': True}   # from iocage.py
-NOTE = {'I2': 'retired from blocking, 42 days', 'I4': 'shared address, alert only'}
+TO_IDS = {'I1': True, 'I2': True, 'I3': True, 'I4': False, 'I5': True, 'I6': True,
+          'I7': False, 'I8': False}                             # from iocage.py
+NOTE = {'I4': 'shared address, alert only', 'I7': 'retired from blocking, 42 days',
+        'I8': 'partner address, a person decides'}
+OLD = ('203.0.113.84', '198.51.100.20', '203.0.113.131')       # the addresses in RSX-2026-087
 INCIDENT = 'Northstar portal incident (made up)'
 
 def call(path, body=None, fmt='application/json'):
@@ -912,8 +994,8 @@ step = sys.argv[1] if len(sys.argv) > 1 else ''
 if step == 'load':
     old = call('/events/add', {'info': 'RSX-2026-087 (made up)', 'date': '2026-09-28', 'distribution': 0,
                                'threat_level_id': 2, 'analysis': 2, 'Tag': [{'name': 'tlp:green'}]})['Event']
-    for v in ('203.0.113.84', '198.51.100.20'):
-        call('/attributes/add/%s' % old['id'], {'type': 'ip-dst', 'value': v, 'to_ids': True})
+    for v in OLD:
+        call('/attributes/add/%s' % old['id'], {'type': 'ip-dst', 'value': v, 'to_ids': False})
     ev = call('/events/add', {'info': INCIDENT, 'date': '2026-11-09', 'distribution': 0,
                               'threat_level_id': 1, 'analysis': 1, 'Tag': [{'name': 'tlp:amber'}]})['Event']
     for i in json.load(open(os.path.expanduser('~/m19lab/iocs/indicators.json'))):
@@ -929,7 +1011,7 @@ elif step == 'show':
         print('  %-7s %-38s to_ids=%-5s %s' % (a['type'], value, a['to_ids'], a['comment']))
     for r in e['RelatedEvent']:
         print('correlates with: %s (%s)' % (r['Event']['info'], r['Event']['date']))
-    for v in ('203.0.113.84', '198.51.100.20'):
+    for v in OLD:
         hits = call('/attributes/restSearch', {'value': v})['response']['Attribute']
         print('%s is in: %s' % (v, '; '.join(sorted(h['Event']['info'] for h in hits))))
 elif step == 'feed':
@@ -959,7 +1041,7 @@ elif step == 'warn':
 else:
     sys.exit('usage: share19.py load | show | feed | publish | stix | warn')
 PY
-# Load two events: the older RSX report and Northstar's six indicators
+# Load two events: the older RSX report and the incident with all eight indicators
 python3 share19.py load
 # Show the incident event as MISP stored it, and what MISP correlated it with
 python3 share19.py show
@@ -968,17 +1050,20 @@ python3 share19.py show
 loaded 2 events
 Northstar portal incident (made up) | tlp:amber | published False | distribution 0
   ip-dst  203.0.113.77                           to_ids=True  I1
-  ip-dst  203.0.113.84                           to_ids=False I2 retired from blocking, 42 days
+  ip-dst  203.0.113.84                           to_ids=True  I2
   domain  portal.lab.test.account-verify.example to_ids=True  I3
   ip-dst  198.51.100.20                          to_ids=False I4 shared address, alert only
   sha256  753815418e0ae8a1...                    to_ids=True  I5
   uri     /portal/img/thumb.aspx                 to_ids=True  I6
+  ip-dst  203.0.113.131                          to_ids=False I7 retired from blocking, 42 days
+  ip-dst  203.0.113.80                           to_ids=False I8 partner address, a person decides
 correlates with: RSX-2026-087 (made up) (2026-09-28)
 203.0.113.84 is in: Northstar portal incident (made up); RSX-2026-087 (made up)
 198.51.100.20 is in: Northstar portal incident (made up); RSX-2026-087 (made up)
+203.0.113.131 is in: Northstar portal incident (made up); RSX-2026-087 (made up)
 ```
 
-How `share19.py` works: `call()` sends each request to `http://127.0.0.1:8088` with the key in the `Authorization` header, as JSON (a POST when there's a body, a GET when there isn't), and reads the answer as JSON, or as plain text for the text export. `load` uses `/events/add` and `/attributes/add/<event id>`; `show` reads the event back with `/events/view/<id>`, whose `RelatedEvent` list is MISP's **correlation**: other events that share a value with this one. Nobody told MISP that I2 and I4 also came from RSX-2026-087; it matched the values when they were added. `feed()` asks `/attributes/restSearch` for the text export, one value per line, of attributes with `to_ids` on in events tagged `tlp:amber`, the kind of list a firewall or SIEM pulls on a schedule.
+How `share19.py` works: `call()` sends each request to `http://127.0.0.1:8088` with the key in the `Authorization` header, as JSON (a POST when there's a body, a GET when there isn't), and reads the answer as JSON, or as plain text for the text export. `load` uses `/events/add` and `/attributes/add/<event id>`; `show` reads the event back with `/events/view/<id>`, whose `RelatedEvent` list is MISP's **correlation**: other events that share a value with this one. Nobody told MISP that I2, I4 and I7 also came from RSX-2026-087; it matched the values when they were added. `feed()` asks `/attributes/restSearch` for the text export, one value per line, of attributes with `to_ids` on in events tagged `tlp:amber`, the kind of list a firewall or SIEM pulls on a schedule.
 
 The fourth block asks for that feed before and after publishing, then exports the event as STIX 2.1, the format from the worked example above.
 
@@ -996,11 +1081,12 @@ python3 share19.py stix
 ```
 ```text
 feed before publishing: []
-feed counting drafts too: ['/portal/img/thumb.aspx', '203.0.113.77', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086', 'portal.lab.test.account-verify.example']
+feed counting drafts too: ['/portal/img/thumb.aspx', '203.0.113.77', '203.0.113.84', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086', 'portal.lab.test.account-verify.example']
 Job queued
-feed after publishing: ['/portal/img/thumb.aspx', '203.0.113.77', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086', 'portal.lab.test.account-verify.example']
-bundle domain-name 1, file 1, identity 1, indicator 4, ipv4-addr 3, marking-definition 1, network-traffic 3, observed-data 6, relationship 4, report 1, url 1
+feed after publishing: ['/portal/img/thumb.aspx', '203.0.113.77', '203.0.113.84', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086', 'portal.lab.test.account-verify.example']
+bundle domain-name 1, file 1, identity 1, indicator 5, ipv4-addr 5, marking-definition 1, network-traffic 5, observed-data 8, relationship 5, report 1, url 1
   [network-traffic:dst_ref.type = 'ipv4-addr' AND network-traffic:dst_ref.value = '203.0.113.77']
+  [network-traffic:dst_ref.type = 'ipv4-addr' AND network-traffic:dst_ref.value = '203.0.113.84']
   [domain-name:value = 'portal.lab.test.account-verify.example']
   [file:hashes.'SHA-256' = '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086']
   [url:value = '/portal/img/thumb.aspx']
@@ -1013,7 +1099,7 @@ The fifth block turns on two of MISP's warning lists. A warning list is a list o
 ```bash
 # Work in the MISP folder
 cd ~/m19lab/misp
-# Turn on two of MISP's warning lists, check the six values against them, and ask for the feed with them enforced
+# Turn on two of MISP's warning lists, check the eight values against them, and ask for the feed with them enforced
 python3 share19.py warn
 ```
 ```text
@@ -1025,10 +1111,12 @@ portal.lab.test.account-verify.example List of RFC 6761 Special-Use Domain Names
 198.51.100.20                          List of RFC 5735 CIDR blocks
 753815418e0ae8a1757235581eec20d67f33a0 no warning list
 /portal/img/thumb.aspx                 no warning list
+203.0.113.131                          List of RFC 5735 CIDR blocks
+203.0.113.80                           List of RFC 5735 CIDR blocks
 feed with warning lists enforced: ['/portal/img/thumb.aspx', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086']
 ```
 
-Expected: MISP 3.0.0 answering on `127.0.0.1:8088` and `127.0.0.1:8443` only; the incident event with its six attributes, I2 and I4 with `to_ids=False`, and one correlation with RSX-2026-087 through both of their addresses; an empty feed while the event is a draft and four values once it's published (I1, I3, I5 and I6, never I2 or I4); a STIX bundle with 4 indicators but 6 observed-data objects; and, with the warning lists on, every lab address and the `.example` domain flagged, leaving only the hash and the path in the feed.
+Expected: MISP 3.0.0 answering on `127.0.0.1:8088` and `127.0.0.1:8443` only; the incident event with its eight attributes, I4, I7 and I8 with `to_ids=False`, and one correlation with RSX-2026-087 through the addresses of I2, I4 and I7; an empty feed while the event is a draft and five values once it's published (I1, I2, I3, I5 and I6, never I4, I7 or I8); a STIX bundle with 5 indicators but 8 observed-data objects; and, with the warning lists on, every lab address and the `.example` domain flagged, leaving only the hash and the path in the feed.
 
 To see the same event in MISP's web interface, open `http://localhost:8088` in your Windows browser and sign in with the `misp-docker` README's default account, `admin@admin.test` with the password `admin`; if MISP asks you to choose a new password, do.
 
@@ -1038,8 +1126,8 @@ If it differs: `Unknown server host 'db'` in `podman logs misp-docker_misp-core_
 
 ## Summary
 
-- An IOC is an observable value that points to malicious activity. Give each type a lifetime, then retire it from blocking but keep it for searching older logs.
-- Indicators on shared infrastructure can be true and still unsafe to block. Alert with context instead.
+- An IOC is an observable value that points to malicious activity. Renew what you hold from every new report and your own logs, give each type a lifetime, then retire it from blocking but keep it for searching older logs.
+- Indicators on shared infrastructure can be true and still unsafe to block. Alert with context instead. If an address is your own or a partner's, stop and let a person ask.
 - Passive DNS shows which names an address served and where a name pointed, from what sensors saw. Pivot both ways, and read an empty answer as no data.
 - OSINT sources such as RDAP are useful and imperfect. An empty answer isn't evidence, and records can disagree with their own primary sources.
 - Reputation services repeat what contributors reported. Read the score, who reported and how many didn't, never send them sensitive data, and let your own logs decide.
@@ -1063,7 +1151,7 @@ If it differs: `Unknown server host 'db'` in `podman logs misp-docker_misp-core_
 
 ## Check your answers
 
-1. **The past doesn't expire.** I2 is too old to block, but if Northstar's September logs contain it, that's evidence of earlier activity. Keeping it for searches is free; blocking it isn't.
+1. **The past doesn't expire.** I7 is too old to block, but if Northstar's September logs contain it, that's evidence of earlier activity. Keeping it for searches is free; blocking it isn't. I2 came from the same old report, but the new report saw it on November 6, so its age counts from that day.
 2. **The address is shared.** 4,211 domains resolve to it, so a block would break unrelated sites for Northstar's users. It stays an alert, and an analyst reviews each hit with that context.
 3. **Nothing.** The 404 says APNIC has no record, which here is because the address is reserved for documentation. For a real address, a missing record could mean a lookup error, a registry gap or a privacy policy, and none of those is evidence about the attacker.
 4. **A provider isn't the organization or its client.** TLP:AMBER allows Northstar and Northstar's clients; the vendor is neither. Jordan should ask RSX for permission to share with the vendor, or give the vendor only Northstar's own detections without the report's content.
@@ -1075,18 +1163,18 @@ If it differs: `Unknown server host 'db'` in `podman logs misp-docker_misp-core_
 
 **Try it answers.**
 
-1. The real run printed `I3 domain portal.lab.test.account-verify.example  36 days  BLOCK and alert`, and retire lines for I1, I2 and I4. **Only the domain is still blocked.** Every address passed its 30-day lifetime, which is why each block needs an expiry: addresses are the first thing an attacker changes, and a stale block only gets in the way.
+1. The real run printed `I3 domain portal.lab.test.account-verify.example  36 days  BLOCK and alert`, and retire lines for I1, I2, I4 and I7. **Only the domain is still blocked.** Every address in this list is past its 30-day lifetime, I8 included, but the owner check comes before the age check, so I8 still waits for a person. Each block needs an expiry, because addresses are the first thing an attacker changes. But renew before you retire: with the portal log's refused sign-in of November 12 added, I1 would be 28 days old and still blocked.
 2. The real run printed `OK   TLP:AMBER+STRICT RSX-2026-114 items           -> Northstar SOC and IT` and `STOP TLP:AMBER+STRICT RSX-2026-114 items           -> Northstar's research clients    (ask the source first)`. **STRICT removes clients.** Plain AMBER would have allowed the second share.
 3. The real run printed `["FAIL: Error found at line 1:24. mismatched input '.113' expecting ']'"]` and then `[]`. **String values need quotes.** An empty list means no errors. A broken pattern in a shared bundle fails on every receiver's side, so validate before you publish.
 4. In the captured run, the answers came from rdap.apnic.net (203.0.113.77, 404), rdap.arin.net (198.51.100.20, 200), rdap.org itself (the `.example` domain, 404) and rdap.verisign.com (example.com, 200). **None of them says anything about an attacker.** Two are documentation addresses and two are reserved domains; the 404s describe the registries, not the attacker.
-5. A model note: "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: Jordan, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 6, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. Jordan will follow up with RSX on November 16, 2026." **Own data out, RSX data held, a request with a date.** AMBER on Northstar's own note lets the vendor share it inside its company and with its clients, only with people who need to know, so that they can protect themselves. If Northstar wants the note to stay inside the vendor, the right label is AMBER+STRICT.
+5. A model note: "TLP:AMBER (Northstar's label). To: managed SOC vendor. From: Jordan, Northstar SOC. You'll receive Northstar's own alerts for I1 (203.0.113.77, block expires December 7, 2026) and I3 (the lookalike domain, block expires February 2, 2027), from Northstar's own incident. You won't receive RSX-2026-114 or its items: RSX labeled them TLP:AMBER, which covers Northstar and its clients, not providers. We've asked RSX for permission to share items R2 and R4 with you, need-to-know, for monitoring Northstar only, and we'll forward nothing unless RSX agrees in writing. Jordan will follow up with RSX on November 16, 2026." **Own data out, RSX data held, a request with a date.** AMBER on Northstar's own note lets the vendor share it inside its company and with its clients, only with people who need to know, so that they can protect themselves. If Northstar wants the note to stay inside the vendor, the right label is AMBER+STRICT.
 
-6. The real run printed `correlates with: RSX-2026-087 (made up) (2026-09-28)`, `feed before publishing: []`, then four values once the event was published, and, with the warning lists on, `feed with warning lists enforced: ['/portal/img/thumb.aspx', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086']`.
+6. The real run printed `correlates with: RSX-2026-087 (made up) (2026-09-28)`, `feed before publishing: []`, then five values once the event was published, and, with the warning lists on, `feed with warning lists enforced: ['/portal/img/thumb.aspx', '753815418e0ae8a1757235581eec20d67f33a034a568da22eead47ebc7169086']`.
 
     **MISP did three jobs the earlier parts did by hand.**
 
-    - It found on its own that I2 and I4 also came from RSX-2026-087, which is how an analyst learns that today's incident and an old report share infrastructure.
-    - Its feed carried only what `iocage.py` said to act on: I2 and I4 stayed in MISP for searches of older logs, with `to_ids` off, and never reached the feed or a STIX indicator (they became observed-data only, so the bundle has 6 observed-data objects and 4 indicators).
+    - It found on its own that I2, I4 and I7 are also in RSX-2026-087. Here that only confirms where Northstar got them. When a value from your own incident matches an old report nobody had compared, the same feature gives you a new lead.
+    - Its feed carried only what `iocage.py` said to act on: I4, I7 and I8 stayed in MISP for searches of older logs, with `to_ids` off, and never reached the feed or a STIX indicator (they became observed-data only, so the bundle has 8 observed-data objects and 5 indicators).
     - And nothing left at all while the event was a draft: publishing is the step that releases an event to the tools that consume it, so a half-finished event can't leak into a blocklist.
     - The warning lists flagged every lab address and the `.example` domain, which is right, because they're documentation values that should never be blocked; on a real server the same lists catch the common mistake of sharing a public DNS resolver or a cloud provider's range as an indicator.
 

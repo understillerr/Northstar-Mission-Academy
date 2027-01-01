@@ -78,15 +78,15 @@
       },
       {
         "type": "choice",
-        "prompt": "DHCP leases are kept one day and proxy logs seven. On November 4, which do you preserve first?",
+        "prompt": "DHCP lease records are kept two days and proxy logs seven. On the afternoon of November 4, which records of November 3 do you preserve first?",
         "options": [
-          "The DHCP leases, which expire after one day",
+          "The DHCP lease records, gone the next morning",
           "The proxy logs, because they hold more detail",
           "Both at once, since the order makes no difference",
           "The proxy logs, because more servers depend on them"
         ],
         "answer": 0,
-        "explanation": "The mapping of 10.20.30.41 to ws21 on November 3 would be gone by the next day."
+        "explanation": "The record that ties 10.20.30.41 to ws21 on the morning of November 3 is gone on the morning of November 5."
       },
       {
         "type": "choice",
@@ -98,7 +98,7 @@
           "Preserve sources in alphabetical order"
         ],
         "answer": 2,
-        "explanation": "The proxy logs have six more days; the leases don't."
+        "explanation": "The proxy log of November 3 stays until November 10; the lease records are gone five days earlier."
       }
     ],
     "Hashes and copies": [

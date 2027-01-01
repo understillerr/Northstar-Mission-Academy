@@ -76,7 +76,7 @@ cat > rsx-2026-114.json <<'EOF'
   {"id": "R1", "kind": "indicator", "topics": ["account-verify", "phishing"],
    "text": "Lookalike domains of the form portal.<org>.account-verify.example registered weekly since October"},
   {"id": "R2", "kind": "indicator", "topics": ["account-verify", "portal"],
-   "text": "203.0.113.77 and 203.0.113.80 to .89 replayed stolen portal credentials, last seen 2026-11-06"},
+   "text": "203.0.113.77, 203.0.113.80 and 203.0.113.84 replayed stolen portal credentials, last seen 2026-11-06"},
   {"id": "R3", "kind": "ttp", "topics": ["persistence"],
    "text": "After access, a scheduled task named after a vendor updater runs PowerShell every 30 minutes"},
   {"id": "R4", "kind": "indicator", "topics": ["exfiltration"],

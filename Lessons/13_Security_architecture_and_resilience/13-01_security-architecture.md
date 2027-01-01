@@ -84,7 +84,7 @@ cat > requirements.json <<'EOF'
     {"id": "S1", "from": "B1", "requirement": "Sign-ins from outside the office use phishing-resistant MFA",
      "acceptance": "100% of external portal sign-ins in the monthly report used a passkey", "verify": "monthly sign-in report", "owner": "jdoe"},
     {"id": "S2", "from": "B1", "requirement": "The portal is reachable from the internet only through the reverse proxy on port 443",
-     "acceptance": "an external scan shows only TCP 443 open on 198.51.100.20", "verify": "quarterly external scan", "owner": "jdoe"},
+     "acceptance": "an external scan shows only TCP 443 open on 198.51.100.10", "verify": "quarterly external scan", "owner": "jdoe"},
     {"id": "S3", "from": "B2", "requirement": "The export check uses project membership and fails safe",
      "acceptance": "tests show 403 for a non-member and 403 when the policy service times out", "verify": "automated test on every change", "owner": ""},
     {"id": "S4", "from": "B3", "requirement": "Vendor access is named, uses MFA, is time-limited and goes through the jump host",
