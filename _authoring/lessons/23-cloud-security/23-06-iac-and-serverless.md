@@ -26,7 +26,7 @@ The metadata step has a documented defense. Sysdig reports that the attacker use
 - Recall command injection from [Injection: when data becomes code](lesson:injection) and secrets in pipelines from [Secrets in code and pipelines](lesson:secrets-in-code).
 - Recall configuration drift from [Baselines, updates and server roles](lesson:windows-baselines).
 - Complete [Cloud IAM policies](lesson:cloud-iam); a function's execution role is an IAM role, and its identity-based policies decide what the function can do.
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and its standard library. Nothing needs root. Two worked examples use OpenTofu 1.13.9 and checkov 3.4.3, both pinned versions, installed in your home folder with the lines shown there; they need internet once and no sudo. If you can't install them, those two blocks print a reminder and stop cleanly: read their captured outputs, because every other block in the lesson runs without them. Everything else needs no extra packages. The outputs were confirmed on Ubuntu 24.04 under WSL2 on November 13, 2026, with Python 3.12.3, OpenTofu 1.13.9, the `hashicorp/local` provider 2.9.1 and checkov 3.4.3. Try it Part 7 was run as printed on December 18, 2026 with the same checkov 3.4.3 on Ubuntu 24.04.5 LTS with Python 3.12.3.
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3 and its standard library. Nothing needs root. Two worked examples use OpenTofu 1.13.14 and checkov 3.4.3, both pinned versions, installed in your home folder with the lines shown there; they need internet once and no sudo. If you can't install them, those two blocks and Try it Parts 6 and 7 print a reminder and stop cleanly: read their captured outputs. Every other block runs without them. Everything else needs no extra packages. The outputs were confirmed on Ubuntu 24.04 under WSL2 on January 1, 2027, with Python 3.12.3, OpenTofu 1.13.14, the `hashicorp/local` provider 2.9.1 and checkov 3.4.3. Try it Part 7 was run as printed on the same day with the same checkov 3.4.3 on Ubuntu 24.04.5 LTS with Python 3.12.3.
 
 All files are made up and labeled. The handler runs locally in Python; it imitates the Lambda handler signature and an S3-style event but nothing is deployed and no provider is contacted. The first IaC example uses JSON files and describes Terraform from HashiCorp's documentation. The second runs OpenTofu, the open-source fork of Terraform, against a folder on this machine: its one download is the `hashicorp/local` provider from registry.opentofu.org, with no account and no credentials. The AWS-style file that Checkov reads is never applied. The injection proof only echoes a fake marker.
 
@@ -337,20 +337,24 @@ The JSON files are a model of a plan. OpenTofu is a real planner: the open-sourc
 # Make a folder for programs and one for the download
 mkdir -p ~/.local/bin ~/m23lab/tofu-dl && cd ~/m23lab/tofu-dl
 # Download OpenTofu
-curl -fsSLO https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_linux_amd64.zip
+curl -fsSLO https://github.com/opentofu/opentofu/releases/download/v1.13.14/tofu_1.13.14_linux_amd64.zip
 # Download the project's list of checksums
-curl -fsSLO https://github.com/opentofu/opentofu/releases/download/v1.13.9/tofu_1.13.9_SHA256SUMS
+curl -fsSLO https://github.com/opentofu/opentofu/releases/download/v1.13.14/tofu_1.13.14_SHA256SUMS
 # Check the download against its line in that list
-grep ' tofu_1.13.9_linux_amd64.zip$' tofu_1.13.9_SHA256SUMS | sha256sum -c -
+grep ' tofu_1.13.14_linux_amd64.zip$' tofu_1.13.14_SHA256SUMS | sha256sum -c -
 # Unpack only the program, tofu
-python3 -c 'import zipfile; zipfile.ZipFile("tofu_1.13.9_linux_amd64.zip").extract("tofu")'
+python3 -c 'import zipfile; zipfile.ZipFile("tofu_1.13.14_linux_amd64.zip").extract("tofu")'
 # Copy it to your programs folder and make it runnable
 install -m 0755 tofu ~/.local/bin/tofu
 # Print the version, which proves it runs
 ~/.local/bin/tofu version | head -1
 ```
 
-The `grep` line picks the zip's line out of the checksum file, and `sha256sum -c -` recomputes the zip's SHA-256 digest and compares it with that line (the `-` means read the line from the pipe). The Python line extracts only the `tofu` program from the zip, so you don't need `unzip`, and `install -m 0755` copies it into `~/.local/bin` as an executable. The checksum command must print `tofu_1.13.9_linux_amd64.zip: OK` and the last one `OpenTofu v1.13.9`. The checksum file comes from the same release page as the zip, so it catches a damaged download, not a tampered release. For that stronger check, OpenTofu also publishes cosign signature files (`.sig` and `.pem`) for the checksum file, and its installation guide shows how to verify them with `cosign verify-blob`; this lesson doesn't install cosign. When this lesson was tested (last on November 13, 2026) the zip was 35,126,894 bytes with SHA-256 `bc44eb6b06446ba83bd4072114891987f590f66cca712737a7f1147c50c539ce`. `tofu init` then downloads the provider the first time, so the next block needs the network once.
+The `grep` line picks the zip's line out of the checksum file, and `sha256sum -c -` recomputes the zip's SHA-256 digest and compares it with that line (the `-` means read the line from the pipe). The Python line extracts only the `tofu` program from the zip, so you don't need `unzip`, and `install -m 0755` copies it into `~/.local/bin` as an executable. The checksum command must print `tofu_1.13.14_linux_amd64.zip: OK` and the last one `OpenTofu v1.13.14`. The checksum file comes from the same release page as the zip, so it catches a damaged download, not a tampered release. For that stronger check, OpenTofu also publishes cosign signature files (`.sig` and `.pem`) for the checksum file, and its installation guide shows how to verify them with `cosign verify-blob`; this lesson doesn't install cosign. When this lesson was tested (last on January 1, 2027) the zip was 35,170,260 bytes with SHA-256 `0d0db2d476be176904cb4f3052560ee9ca2c85cf6c8d707186988ffd4ef18bea`.
+
+If you installed 1.13.9 from an earlier edition of this lesson, run the lines again: they replace it, and the lab prints the same output apart from the version. The update closes a security hole. An OpenTofu module is a package of configuration files that your own configuration can download and reuse. From version 1.8.0 until the fix, a module written by an attacker could read files on your computer during `tofu init` and send their content out, before you had a chance to look at the module. The project announced the hole on December 17, 2026. The first two fixes, 1.13.12 and 1.13.13, could still be bypassed; 1.13.14 closes the known ways around them. This lab uses no such module, but your own projects may. Even with the new version, run `tofu init` only in a folder you trust, and read any module it downloads before you run `tofu plan`.
+
+`tofu init` then downloads the provider the first time, so the next block needs the network once.
 
 **Linux**
 
@@ -444,7 +448,7 @@ cat deployed/sg-db.rules
 )
 ```
 ```text
-OpenTofu v1.13.9
+OpenTofu v1.13.14
 - terraform.io/builtin/terraform is built in to OpenTofu
 - Installed hashicorp/local v2.9.1 (signed, key ID 0C0AF313E5FD9F80)
 Success! The configuration is valid.
@@ -1158,7 +1162,7 @@ If it differs: if your note only says "remove the rule", add why it was added (t
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026; the two checkov documentation pages for Try it Part 7 on December 18, 2026. The handler, events, roles, configurations and state are made-up teaching data. No cloud provider was contacted: OpenTofu managed a local folder, and checkov only read a file.
+Sources checked as of November 19, 2026; OpenTofu's release and advisories on January 1, 2027; the two checkov documentation pages for Try it Part 7 on December 18, 2026. The handler, events, roles, configurations and state are made-up teaching data. No cloud provider was contacted: OpenTofu managed a local folder, and checkov only read a file.
 
 - Sysdig, [SCARLETEEL: Operation leveraging Terraform, Kubernetes, and AWS for data theft](https://sysdig.com/blog/cloud-breach-terraform-data-theft/) (February 28, 2023): credentials in Lambda environment variables, a Terraform state file with a clear-text key, and attempts to stop CloudTrail.
 - AWS Lambda Developer Guide, [Invoking Lambda functions](https://docs.aws.amazon.com/lambda/latest/dg/lambda-invocation.html): triggers, event source mappings, synchronous and asynchronous invocation.
@@ -1166,7 +1170,8 @@ Sources checked as of November 19, 2026; the two checkov documentation pages for
 - AWS Lambda Developer Guide, [Defining Lambda function permissions with an execution role](https://docs.aws.amazon.com/lambda/latest/dg/lambda-intro-execution-role.html): what the role is and trimming it before production.
 - Amazon S3 User Guide, [Event message structure](https://docs.aws.amazon.com/AmazonS3/latest/userguide/notification-content-structure.html): the Records layout and URL-encoded object keys.
 - HashiCorp, [Manage sensitive data in your configuration](https://developer.hashicorp.com/terraform/language/state/sensitive-data): secrets in state, backend encryption, access control, ephemeral values and the limits of `sensitive`.
-- OpenTofu, [release v1.13.9](https://github.com/opentofu/opentofu/releases/tag/v1.13.9) (November 5, 2026; still marked Latest on November 13, 2026): the build used here. Its `init`, `validate`, `plan -detailed-exitcode` and `apply` output above is from that build with the `hashicorp/local` provider 2.9.1.
+- OpenTofu, [release v1.13.14](https://github.com/opentofu/opentofu/releases/tag/v1.13.14) (December 28, 2026; marked Latest on January 1, 2027): the build used here. Its `init`, `validate`, `plan -detailed-exitcode` and `apply` output above is from that build with the `hashicorp/local` provider 2.9.1.
+- OpenTofu, security advisories [GHSA-6v8p-grxf-g7q5](https://github.com/opentofu/opentofu/security/advisories/GHSA-6v8p-grxf-g7q5) (December 17, 2026), [GHSA-3mc8-9hxh-qf8w](https://github.com/opentofu/opentofu/security/advisories/GHSA-3mc8-9hxh-qf8w) (December 22, 2026) and [GHSA-9jm2-7fph-28cr](https://github.com/opentofu/opentofu/security/advisories/GHSA-9jm2-7fph-28cr) (December 28, 2026), read January 1, 2027: third-party modules can read files and send their content during module installation; affected from 1.8.0; in the 1.13 line, 1.13.14 closes the last known way around the fix.
 - Prisma Cloud (Palo Alto Networks), [checkov on PyPI](https://pypi.org/project/checkov/) (pinned here at 3.4.3, released November 2, 2026; the newest on PyPI on November 13, 2026 was 3.4.5, from November 12): the static scanner used here; the check IDs and names above are its own output.
 - HashiCorp, [terraform plan command](https://developer.hashicorp.com/terraform/cli/commands/plan): comparing configuration with remote objects, refresh-only mode and `-detailed-exitcode`.
 - OpenTofu, [Installing OpenTofu from GitHub Releases](https://opentofu.org/docs/intro/install/standalone): the SHA256SUMS file and verifying its cosign signature.

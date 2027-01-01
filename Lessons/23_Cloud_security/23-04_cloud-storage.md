@@ -13,9 +13,9 @@ Storage is where cloud data actually lives, and its access settings are the last
 - Recall encryption at rest and in transit from [Encryption at rest and in transit](../09_Cryptography_and_PKI/09-07_data-encryption.md) (Lesson 9.7) and key handling from [Managing keys and secrets](../09_Cryptography_and_PKI/09-06_key-management.md) (Lesson 9.6).
 - Complete [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3): a bucket policy is a resource-based policy, read with the same rules. Its Before you start installs `~/m23lab/venv`, which this lesson uses too.
 - Recall backups, RTO and RPO from [Backups, RTO and RPO](../13_Security_architecture_and_resilience/13-05_backups.md) (Lesson 13.5).
-- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv from [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3)'s Before you start (moto 5.2.5 and boto3 1.43.126). Every captured output below was confirmed byte for byte on Ubuntu 24.04.5 LTS under WSL2 on November 13, 2026, with Python 3.12.3, curl 8.5.0, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so 1.43.126 is not the newest).
+- A terminal: WSL2 Ubuntu 24.04 (or an Ubuntu 24.04 VM) as an ordinary user, with Python 3, curl and the venv from [Cloud IAM policies](23-03_cloud-iam.md) (Lesson 23.3)'s Before you start (moto 5.2.5 and boto3 1.43.126). Every captured output below was confirmed byte for byte on Ubuntu 24.04.5 LTS under WSL2 on January 1, 2027, with Python 3.12.3, curl 8.5.0, moto 5.2.5 and boto3 1.43.126 (both pinned; boto3 releases almost daily, so 1.43.126 is not the newest).
 
-    The Azure review block was run as printed on November 28, 2026 on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`. The SeaweedFS worked example and Try it Part 5 download SeaweedFS 4.58 once into your home folder (about 54 MB, no sudo, no account) with the lines shown there, and were run as printed on December 18, 2026 on Ubuntu 24.04.5 LTS with Python 3.12.3, curl 8.5.0 and the same venv. Without SeaweedFS those two blocks print a reminder and stop; read their captured output.
+    The Azure review block was run as printed on November 28, 2026 on Ubuntu 22.04.5 LTS with Python 3.10.12; it needs only the system `python3`. The SeaweedFS worked example and Try it Part 5 download SeaweedFS 4.60 once into your home folder (about 55 MB, no sudo, no account) with the lines shown there, and were run as printed on January 1, 2027 on Ubuntu 24.04.5 LTS with Python 3.12.3, curl 8.5.0 and the same venv. Without SeaweedFS those two blocks print a reminder and stop; read their captured output.
 
 All data is fake and labeled. The teaching object store listens only on `127.0.0.1:23400`, starts in its block and stops when the block ends. The S3 calls run against moto's in-process emulator or a SeaweedFS server on `127.0.0.1:8333` that starts and stops in its block, so no request reaches AWS. The database settings are a JSON description, not a real database.
 
@@ -252,16 +252,16 @@ In the code, `with mock_aws():` sends every boto3 call inside it to moto, and a 
 
 ### Worked example: a local S3 server that enforces the policy
 
-moto answered the API calls but enforced nothing. SeaweedFS is a free, open-source storage server (Apache License 2.0) whose S3 gateway does enforce bucket policies, Block Public Access and presigned URLs, so here an anonymous request really is refused or served. It runs as one program in your home folder, listens only on `127.0.0.1`, and needs no account. The course pins release 4.58, from December 14, 2026. Why not MinIO, the best-known local S3 server? Its own repository now says it is no longer maintained, and its free community edition is distributed as source code only, with no ready-made program to download; SeaweedFS publishes a program with each release. Install it once. These lines change only your home folder (`~/.local/bin` and `~/m23lab/weed-dl`), need no sudo, and need internet once for the download of about 54 MB; if you can't run them, read the captured output of the next block instead.
+moto answered the API calls but enforced nothing. SeaweedFS is a free, open-source storage server (Apache License 2.0) whose S3 gateway does enforce bucket policies, Block Public Access and presigned URLs, so here an anonymous request really is refused or served. It runs as one program in your home folder, listens only on `127.0.0.1`, and needs no account. The course pins release 4.60, from December 31, 2026. If you installed 4.58 from an earlier edition of this lesson, run the install lines again: they replace it, and the lab prints the same output. Why not MinIO, the best-known local S3 server? Its own repository now says it is no longer maintained, and its free community edition is distributed as source code only, with no ready-made program to download; SeaweedFS publishes a program with each release. Install it once. These lines change only your home folder (`~/.local/bin` and `~/m23lab/weed-dl`), need no sudo, and need internet once for the download of about 55 MB; if you can't run them, read the captured output of the next block instead.
 
 **Linux**
 ```
 # Make a folder for programs and one for the download
 mkdir -p ~/.local/bin ~/m23lab/weed-dl && cd ~/m23lab/weed-dl
 # Download SeaweedFS
-curl -fsSLO https://github.com/seaweedfs/seaweedfs/releases/download/4.58/linux_amd64.tar.gz
+curl -fsSLO https://github.com/seaweedfs/seaweedfs/releases/download/4.60/linux_amd64.tar.gz
 # Check the download against the published SHA-256
-echo '3cb3b788cd8fee3405599af32ac06a47f19d9087b4beed57239befe765f2b7d7  linux_amd64.tar.gz' | sha256sum -c -
+echo 'd1c8c636b15d227ef60415f4814586cd534b841b1685215a3ea4a6dc40573650  linux_amd64.tar.gz' | sha256sum -c -
 # Unpack only the program, weed
 tar -xzf linux_amd64.tar.gz weed
 # Copy it to your programs folder and make it runnable
@@ -270,7 +270,7 @@ install -m 0755 weed ~/.local/bin/weed
 ~/.local/bin/weed version | head -1
 ```
 
-The `echo` line compares the download with the SHA-256 value GitHub shows for `linux_amd64.tar.gz` on the 4.58 release page, and must print `linux_amd64.tar.gz: OK`. `tar` extracts only the `weed` program, and the last line must print `version 30GB 4.58 de24ffb097c85e6db7facb198439db38c8952b3a linux amd64`. The release also ships an `.md5` file beside each download, but MD5 is broken for security, as [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1) showed, so use the SHA-256 value.
+The `echo` line compares the download with the SHA-256 value GitHub shows for `linux_amd64.tar.gz` on the 4.60 release page, and must print `linux_amd64.tar.gz: OK`. `tar` extracts only the `weed` program, and the last line must print `version 30GB 4.60 5bf9deb9ada88f2914da752299aea04c8de224f6 linux amd64`. The release also ships an `.md5` file beside each download, but MD5 is broken for security, as [Encoding, hashing and encryption](../09_Cryptography_and_PKI/09-01_hashing.md) (Lesson 9.1) showed, so use the SHA-256 value.
 
 The block writes `identities.json`, the gateway's list of users: one admin with a FAKE key and secret. Because the file exists, every request without a valid signature counts as anonymous and gets only what a policy grants it. `weed mini` starts every SeaweedFS part in one process; the flags keep it on `127.0.0.1`, turn off the parts this lab doesn't use, and turn off `-master.telemetry`, which is on by default and would send anonymous usage statistics to SeaweedFS. `s3admin.py` makes the admin's boto3 calls, and `anon` fetches a path with `curl` and no credentials at all, printing the HTTP status and either the body or S3's error code.
 
@@ -865,7 +865,7 @@ If it differs: `Port 8333 is already in use` means an earlier server, or another
 
 ## Sources and further reading
 
-Sources checked as of November 19, 2026. The Azure Blob Storage sources (Microsoft Learn) were added and checked on November 28, 2026, and the SeaweedFS and MinIO sources on December 18, 2026. Buckets, objects, settings, keys and account IDs are made-up teaching data.
+Sources checked as of November 19, 2026. The Azure Blob Storage sources (Microsoft Learn) were added and checked on November 28, 2026, the MinIO source on December 18, 2026, and the SeaweedFS sources on January 1, 2027. Buckets, objects, settings, keys and account IDs are made-up teaching data.
 
 - UpGuard, [Accenture cloud leak report](https://www.upguard.com/breaches/cloud-leak-accenture): the four public buckets found September 17, 2017, what they held and when they were secured.
 - AWS What's New, [Advanced Notice: Amazon S3 will automatically enable S3 Block Public Access and disable access control lists for all new buckets starting in April 2023](https://aws.amazon.com/about-aws/whats-new/2022/12/amazon-s3-automatically-enable-block-public-access-disable-access-control-lists-buckets-april-2023) (December 13, 2022): the announcement of the new defaults.
@@ -894,7 +894,7 @@ Sources checked as of November 19, 2026. The Azure Blob Storage sources (Microso
 - Amazon RDS User Guide, [Encrypting Amazon RDS resources](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Overview.Encryption.html): encryption only at creation, the snapshot copy route and the blue/green deployment route.
 - Amazon RDS User Guide, [Deleting a DB instance](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_DeleteInstance.html): deletion protection and turning it off by modifying the instance.
 - Amazon RDS User Guide, [Backup retention period](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/USER_WorkingWithAutomatedBackups.BackupRetention.html): 0 to 35 days, 0 disables automated backups.
-- SeaweedFS, [release 4.58](https://github.com/seaweedfs/seaweedfs/releases/tag/4.58) (December 14, 2026; marked Latest on December 18, 2026): the `linux_amd64.tar.gz` download and the SHA-256 value GitHub shows for it; the [LICENSE file at 4.58](https://github.com/seaweedfs/seaweedfs/blob/4.58/LICENSE) (Apache License 2.0); `weed help mini` from that build for the `mini` command, its ports and the `-master.telemetry` default; and the example identities file [docker/compose/s3.json](https://github.com/seaweedfs/seaweedfs/blob/4.58/docker/compose/s3.json) for the format of `identities.json`. The enforcement shown above is that build's own output.
+- SeaweedFS, [release 4.60](https://github.com/seaweedfs/seaweedfs/releases/tag/4.60) (December 31, 2026; marked Latest on January 1, 2027): the `linux_amd64.tar.gz` download and the SHA-256 value GitHub shows for it; the [LICENSE file at 4.60](https://github.com/seaweedfs/seaweedfs/blob/4.60/LICENSE) (Apache License 2.0); `weed help mini` from that build for the `mini` command, its ports and the `-master.telemetry` default; and the example identities file [docker/compose/s3.json](https://github.com/seaweedfs/seaweedfs/blob/4.60/docker/compose/s3.json) for the format of `identities.json`. The enforcement shown above is that build's own output.
 - MinIO, [minio/minio README](https://github.com/minio/minio) (read December 18, 2026): "THIS REPOSITORY IS NO LONGER MAINTAINED", the community edition distributed as source code only, and the GNU AGPL v3.0 license.
 
 ---
