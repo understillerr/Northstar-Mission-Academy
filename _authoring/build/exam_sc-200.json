@@ -4,16 +4,17 @@
  "title": "SC-200 skills measured and this course",
  "headingLabel": "Microsoft skill",
  "sourceLabel": "Microsoft SC-200 study guide",
- "document": "Microsoft Learn, Study guide for Exam SC-200: Microsoft Security Operations Analyst, skills measured as of October 21, 2026 (page updated September 21, 2026)",
+ "document": "Microsoft Learn, Study guide for Exam SC-200: Microsoft Security Operations Analyst, skills measured as of January 19, 2027 (page updated December 22, 2026)",
  "source": "https://learn.microsoft.com/en-us/credentials/certifications/resources/study-guides/sc-200",
- "read": "2026-12-19",
+ "read": "2027-01-01",
  "notices": [
   "This map is not Microsoft material. Northstar Mission Academy is not affiliated with or endorsed by Microsoft, and passing the course is not a Microsoft certification.",
-  "It maps the SC-200 skills measured as of October 21, 2026. Microsoft updates the list from time to time; check the study guide for a newer date before you rely on this map.",
-  "The course uses only free tools and has no Microsoft Defender or Microsoft Sentinel tenant, so most SC-200 product tasks are taught as concepts with free tools or offline data, not practised in the products. Expect to need Microsoft Learn's own training and labs as well.",
-  "Domain and skill wording is Microsoft's, read from the study guide named above. Microsoft does not number the skills: the numbers here (1.1, 1.1.a and so on) are this course's, in Microsoft's order."
+  "It maps the SC-200 skills measured as of January 19, 2027, the only list Microsoft's study guide showed on January 1, 2027. An English exam taken before January 19, 2027 uses the list of October 21, 2026. Both lists have the same skills in the same order with the same weights; only four wordings differ. In the older list 1.1.a and 3.1.d said \"threat analytics\" where the new one says \"Threat intelligence\", 1.1.b said \"Configure alert notifications\" and now says \"Configure alerts\", and 3.1.f said \"Sentinel Graph\" and now says \"Microsoft Sentinel graph\". Microsoft updates the English exam first and the other languages about eight weeks later. Check the study guide for a newer date before you rely on this map.",
+  "The course uses only free tools and has no Microsoft Defender or Microsoft Sentinel tenant, so most SC-200 product tasks are taught as concepts with free tools or offline data, not practiced in the products. Expect to need Microsoft Learn's own training and labs as well.",
+  "Domain and skill wording is Microsoft's, read from the study guide named in the Source line below. Microsoft does not number the skills: the numbers here (1.1, 1.1.a and so on) are this course's, in Microsoft's order.",
+  "This course is not exam practice. It has no timed practice exam for SC-200. Before you book the exam, practice with timed questions from Microsoft or another lawful source, never with leaked exam questions."
  ],
- "coverageRule": "full: a section read on the date above teaches the skill and practises it with free tools. partial: the idea behind the skill is taught with free tools or offline data, but the Microsoft product task is not practised (the note says what is missing). none: no lesson section teaches it. Found by searching every lesson section for the skill, then reading the matching passages.",
+ "coverageRule": "full: a section read on the date above teaches the skill and practices it with free tools. partial: the idea behind the skill is taught with free tools or offline data, but the Microsoft product task is not practiced (the note says what is missing). none: no lesson section teaches it. Found by searching every lesson section for the skill, then reading the matching passages.",
  "domains": [
   {
    "number": "1.0",
@@ -38,7 +39,7 @@
    "items": [
     {
      "number": "1.1.a",
-     "title": "Configure email notifications in Microsoft Defender XDR, including incidents, actions, and threat analytics",
+     "title": "Configure email notifications in Microsoft Defender XDR, including incidents, actions, and Threat intelligence",
      "coverage": "partial",
      "sections": [
       {
@@ -46,11 +47,11 @@
        "section": "Platform automation: attack disruption and notification rules"
       }
      ],
-     "note": "Defender XDR's incident, action and Threat analytics email notification rules are taught and checked against a model incident. Creating the rules in a real tenant is not practised (no tenant)."
+     "note": "Defender XDR's email notification rules for incidents, actions and new Threat analytics reports are taught and checked against a model incident. Creating the rules in a real tenant is not practiced (no tenant)."
     },
     {
      "number": "1.1.b",
-     "title": "Configure alert notifications in Microsoft Defender XDR, including tuning, suppression, and correlation",
+     "title": "Configure alerts in Microsoft Defender XDR, including tuning, suppression, and correlation",
      "coverage": "partial",
      "sections": [
       {
@@ -64,9 +65,13 @@
       {
        "lesson": "event-search",
        "section": "Queries and correlation"
+      },
+      {
+       "lesson": "how-an-edr-sees-windows",
+       "section": "Configuring the EDR: device groups, automation and rules"
       }
      ],
-     "note": "Alert routing, tuning and correlation are taught with Wazuh and KQL on free tools; the Defender XDR settings are not."
+     "note": "Alert routing, tuning and correlation are taught with Wazuh and KQL on free tools, and Defender alert suppression rules in 14.9. The settings in a real tenant are not practiced (no tenant)."
     },
     {
      "number": "1.1.c",
@@ -78,7 +83,7 @@
        "section": "Configuring the EDR: device groups, automation and rules"
       }
      ],
-     "note": "Defender for Endpoint's advanced features (scoped correlation, EDR in block mode, auto-resolve, indicators, tamper protection, live response, device discovery) are taught. Turning them on in a real tenant is not practised (no tenant)."
+     "note": "Defender for Endpoint's advanced features (scoped correlation, EDR in block mode, auto-resolve, indicators, tamper protection, live response, device discovery) are taught. Turning them on in a real tenant is not practiced (no tenant)."
     },
     {
      "number": "1.1.d",
@@ -90,7 +95,7 @@
        "section": "Configuring the EDR: device groups, automation and rules"
       }
      ],
-     "note": "Alert suppression rules and indicators are taught. Creating them in a real tenant is not practised (no tenant)."
+     "note": "Alert suppression rules and indicators are taught. Creating them in a real tenant is not practiced (no tenant)."
     },
     {
      "number": "1.1.e",
@@ -102,7 +107,7 @@
        "section": "Configuring the EDR: device groups, automation and rules"
       }
      ],
-     "note": "Custom data collection (the DeviceCustom tables, dynamic tags, the Sentinel workspace and the 75,000-event limit) is taught. Creating a rule in a real tenant is not practised (no tenant)."
+     "note": "Custom data collection (the DeviceCustom tables, dynamic tags, the Sentinel workspace and the 75,000-event limit) is taught. Creating a rule in a real tenant is not practiced (no tenant)."
     },
     {
      "number": "1.1.f",
@@ -132,9 +137,13 @@
       {
        "lesson": "wazuh-response",
        "section": "Active response: commands the server sends"
+      },
+      {
+       "lesson": "how-an-edr-sees-windows",
+       "section": "Configuring the EDR: device groups, automation and rules"
       }
      ],
-     "note": "Automated response and when automation is safe are taught with a SOAR playbook and Wazuh active response; Defender XDR AIR is not."
+     "note": "Automated investigation in Defender, its five automation levels and the Action center (pending and past actions) are taught in 14.9; when automation is safe in 14.6 and 14.8. Managing it in a real tenant is not practiced (no tenant)."
     },
     {
      "number": "1.1.h",
@@ -146,7 +155,7 @@
        "section": "Platform automation: attack disruption and notification rules"
       }
      ],
-     "note": "Attack disruption's actions, prerequisites and per-device-group exclusion are taught on a model incident. Configuring it in a real tenant is not practised (no tenant)."
+     "note": "Attack disruption's actions, prerequisites and per-device-group exclusion are taught on a model incident. Configuring it in a real tenant is not practiced (no tenant)."
     },
     {
      "number": "1.1.i",
@@ -158,7 +167,7 @@
        "section": "Configuring the EDR: device groups, automation and rules"
       }
      ],
-     "note": "Device groups, ranks, access and the five automation levels are worked in a model of Microsoft's rules. Configuring them in a real tenant is not practised (no tenant)."
+     "note": "Device groups, ranks, access and the five automation levels are worked in a model of Microsoft's rules. Configuring them in a real tenant is not practiced (no tenant)."
     },
     {
      "number": "1.1.j",
@@ -170,7 +179,7 @@
        "section": "SOAR playbooks and when automation is safe"
       }
      ],
-     "note": "Automation rules as a concept are taught with a SOAR playbook; Sentinel automation rules are not."
+     "note": "Automation rules as a concept are taught with a SOAR playbook, and the Sentinel role they need in 15.6. Creating a Sentinel automation rule is not taught."
     },
     {
      "number": "1.1.k",
@@ -182,7 +191,7 @@
        "section": "SOAR playbooks and when automation is safe"
       }
      ],
-     "note": "Playbooks are taught with a free SOAR tool; Sentinel playbooks (Logic Apps) are not."
+     "note": "Playbooks are taught with a free SOAR tool, and 15.6 says that Sentinel playbooks are Logic Apps and who may run or edit them. Building one in Sentinel is not taught."
     }
    ]
   },
@@ -200,7 +209,7 @@
        "section": "Running the SIEM workspace: roles, workbooks and optimization"
       }
      ],
-     "note": "Sentinel's built-in roles, Logic App Contributor and the recommended assignments are checked against a model team. Assigning them in Azure is not practised (no tenant)."
+     "note": "Sentinel's built-in roles, Logic App Contributor and the recommended assignments are checked against a model team. Assigning them in Azure is not practiced (no tenant)."
     },
     {
      "number": "1.2.b",
@@ -210,9 +219,13 @@
       {
        "lesson": "log-sources",
        "section": "Retention, integrity and privacy"
+      },
+      {
+       "lesson": "log-pipeline",
+       "section": "Collection rules and data tiers in a cloud SIEM"
       }
      ],
-     "note": "Log retention and its trade-offs are taught; Sentinel and XDR table tiers are not."
+     "note": "Retention and its trade-offs (14.1) and the Analytics and data lake tiers with their retention (14.2) are taught on model data. Setting the retention of a table in a real workspace is not practiced (no tenant), and the XDR tier is not taught."
     },
     {
      "number": "1.2.c",
@@ -224,7 +237,7 @@
        "section": "Running the SIEM workspace: roles, workbooks and optimization"
       }
      ],
-     "note": "What a workbook is, saves and needs is taught, with a model tile. Building one in Sentinel is not practised (no tenant)."
+     "note": "What a workbook is, saves and needs is taught, with a model tile. Building one in Sentinel is not practiced (no tenant)."
     },
     {
      "number": "1.2.d",
@@ -236,7 +249,7 @@
        "section": "Running the SIEM workspace: roles, workbooks and optimization"
       }
      ],
-     "note": "SOC optimization's data value and coverage recommendations are taught and worked as checks on model data. The Sentinel feature itself is not practised (no tenant)."
+     "note": "SOC optimization's data value and coverage recommendations are taught and worked as checks on model data. The Sentinel feature itself is not practiced (no tenant)."
     }
    ]
   },
@@ -270,7 +283,7 @@
        "section": "Collection rules and data tiers in a cloud SIEM"
       }
      ],
-     "note": "The AMA connector's event sets and DCR XPath filters are taught and a filter is applied to model events. Creating the DCR in Azure is not practised (no tenant)."
+     "note": "The AMA connector's event sets and DCR XPath filters are taught and a filter is applied to model events. Creating the DCR in Azure is not practiced (no tenant)."
     },
     {
      "number": "1.3.c",
@@ -486,7 +499,7 @@
        "section": "SaaS apps in the response: Defender for Cloud Apps"
       }
      ],
-     "note": "Cloud Discovery, the activity log and governance actions are worked on a model user. The product is not practised (no tenant)."
+     "note": "Cloud Discovery, the activity log and governance actions are worked on a model user. The product is not practiced (no tenant)."
     },
     {
      "number": "2.1.e",
@@ -655,7 +668,7 @@
        "section": "Platform automation: attack disruption and notification rules"
       }
      ],
-     "note": "Investigating and releasing attack disruption's actions is taught on a model incident. The Defender portal steps are not practised (no tenant)."
+     "note": "Investigating and releasing attack disruption's actions is taught on a model incident. The Defender portal steps are not practiced (no tenant)."
     }
    ]
   },
@@ -685,7 +698,7 @@
        "section": "Finding every copy with a content search"
       }
      ],
-     "note": "Content search and KeyQL rules are worked with a model that searches the lab's mailboxes. Purview eDiscovery itself is not practised (no tenant)."
+     "note": "Content search and KeyQL rules are worked with a model that searches the lab's mailboxes. Purview eDiscovery itself is not practiced (no tenant)."
     },
     {
      "number": "2.3.c",
@@ -697,7 +710,7 @@
        "section": "What the consented app did, from the Microsoft Graph activity logs"
       }
      ],
-     "note": "Taught with made-up records shaped like MicrosoftGraphActivityLogs: one app's requests, the join to the sign-ins that issued its tokens, and the KQL. Turning the logs on and querying them in a real tenant is not practised (no tenant)."
+     "note": "Taught with made-up records shaped like MicrosoftGraphActivityLogs: one app's requests, the join to the sign-ins that issued its tokens, and the KQL. Turning the logs on and querying them in a real tenant is not practiced (no tenant)."
     }
    ]
   },
@@ -719,7 +732,7 @@
        "section": "AI assistants in the SOC"
       }
      ],
-     "note": "Choosing tables and checking field names against a schema are taught (A.6 checks a Defender advanced hunting query); the Defender XDR schema is not practised."
+     "note": "Choosing tables and checking field names against a schema are taught (A.6 checks a Defender advanced hunting query); the Defender XDR schema is not practiced."
     },
     {
      "number": "3.1.b",
@@ -755,7 +768,7 @@
     },
     {
      "number": "3.1.d",
-     "title": "Interpret threat analytics in Microsoft Defender XDR",
+     "title": "Interpret Threat intelligence in Microsoft Defender XDR",
      "coverage": "partial",
      "sections": [
       {
@@ -767,7 +780,7 @@
        "section": "Reliability and confidence"
       }
      ],
-     "note": "Reading and judging threat intelligence reports is taught; Defender threat analytics is not."
+     "note": "Reading and judging threat intelligence reports is taught. The Threat intelligence and Threat analytics pages of Defender XDR are not practiced (no tenant)."
     },
     {
      "number": "3.1.e",
@@ -783,7 +796,7 @@
     },
     {
      "number": "3.1.f",
-     "title": "Analyze relationships between entities by using Sentinel Graph",
+     "title": "Analyze relationships between entities by using Microsoft Sentinel graph",
      "coverage": "partial",
      "sections": [
       {
@@ -791,7 +804,7 @@
        "section": "Hunting relationships as a graph"
       }
      ],
-     "note": "Entity relationships, blast radius and attack paths are worked on a model graph. Sentinel graph and the hunting graph are not practised (no tenant)."
+     "note": "Entity relationships, blast radius and attack paths are worked on a model graph. Microsoft Sentinel graph and the hunting graph are not practiced (no tenant)."
     }
    ]
   },
@@ -825,7 +838,7 @@
        "section": "Collection rules and data tiers in a cloud SIEM"
       }
      ],
-     "note": "KQL jobs are taught and a one-time lake search is worked on model data. Creating jobs in the Sentinel data lake is not practised (no tenant)."
+     "note": "KQL jobs are taught and a one-time lake search is worked on model data. Creating jobs in the Sentinel data lake is not practiced (no tenant)."
     },
     {
      "number": "3.2.c",
@@ -837,7 +850,7 @@
        "section": "Collection rules and data tiers in a cloud SIEM"
       }
      ],
-     "note": "Summary rules are taught and an hourly summary is worked on model firewall data. Creating them in Sentinel is not practised (no tenant)."
+     "note": "Summary rules are taught and an hourly summary is worked on model firewall data. Creating them in Sentinel is not practiced (no tenant)."
     },
     {
      "number": "3.2.d",

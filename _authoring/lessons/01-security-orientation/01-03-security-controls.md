@@ -43,7 +43,7 @@ This lesson builds on [What security protects](lesson:cia-and-risk). It uses tha
 
 A **security control** is a safeguard or countermeasure an organization puts in place to protect the confidentiality, integrity and availability of a system and its information. NIST uses this definition throughout SP 800-53 Revision 5, its catalog of security and privacy controls, which as of October 2026 has 20 control families such as Access Control and Risk Assessment.
 
-Controls can be sorted two ways at once: by *how* they work (category) and by *what they do* in time (type). The names below are the ones listed in objective 1.1 of the CompTIA Security+ SY0-701 exam, and they are common across the industry. SY0-701 can be taken in English until June 11, 2027. Its replacement, SY0-801, has a launch date of November 17, 2026 and still has an objective on comparing types of security controls, so check its objectives document for the exact names if that is the version you will sit.
+Controls can be sorted two ways at once: by *how* they work (category) and by *what they do* in time (type). The names below are the ones listed in objective 1.1 of the CompTIA Security+ SY0-701 exam, and they are common across the industry. SY0-701 has the English retirement date June 11, 2027, and August 13, 2027 in Japanese, Portuguese, Spanish and Thai. Its replacement, SY0-801, has a launch date of November 17, 2026 and still has an objective on comparing types of security controls, so check its objectives document for the exact names if that is the version you will sit.
 
 ### Four categories: how a control works
 
@@ -343,7 +343,7 @@ Do:
 
 Expected: a short list, one example per category and type, with at most a few disagreements, each settled with a reason.
 
-If it differs: if the page shows a different exam version first, choose SY0-801 in its menu: the page also still lists the SY0-701 course, whose exam retires on June 11, 2027 according to the same page. If a video names a control type this lesson doesn't, add it to your notes rather than forcing it into one of the lesson's.
+If it differs: if the page shows a different exam version first, choose SY0-801 in its menu: the page also still lists the SY0-701 course, whose exam has the English retirement date June 11, 2027. If a video names a control type this lesson doesn't, add it to your notes rather than forcing it into one of the lesson's.
 
 ## Summary
 
@@ -421,6 +421,6 @@ For comparison, on the Windows 11 PC used to write this course, 156 services wer
 - New York State Department of Financial Services, [Twitter Investigation Report](https://www.dfs.ny.gov/Twitter_Report) (2020): attack method, 130 accounts, 45 used to tweet, about $118,000, more than 1,000 employees with tool access, and recommendations on access, approvals and security keys.
 - NIST, [SP 800-53 Rev. 5, Security and Privacy Controls for Information Systems and Organizations](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) (September 2020, updated December 10, 2020; Release 5.2.0 August 27, 2025): controls AC-5 Separation of Duties, AC-6 Least Privilege and CM-7 Least Functionality.
 - NIST Computer Security Resource Center Glossary: [security control](https://csrc.nist.gov/glossary/term/security_control), [defense-in-depth](https://csrc.nist.gov/glossary/term/defense_in_depth), [least privilege](https://csrc.nist.gov/glossary/term/least_privilege), [separation of duty](https://csrc.nist.gov/glossary/term/separation_of_duty) and [compensating security control](https://csrc.nist.gov/glossary/term/compensating_security_control).
-- CompTIA, [Security+ V7 (SY0-701)](https://www.comptia.org/en-us/certifications/security/v7/); control categories and types as taught for objective 1.1, summarized by [Professor Messer, Security Controls (SY0-701 1.1)](https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/security-controls-sy0-701/).
+- CompTIA, [Security+ V7 (SY0-701)](https://www.comptia.org/en-us/certifications/security/v7/), opened January 1, 2027, for the retirement dates; control categories and types as taught for objective 1.1, summarized by [Professor Messer, Security Controls (SY0-701 1.1)](https://www.professormesser.com/security-plus/sy0-701/sy0-701-video/security-controls-sy0-701/).
 - Further reading: the AC and CM families in [SP 800-53 Rev. 5](https://doi.org/10.6028/NIST.SP.800-53r5), especially the discussion sections of AC-5, AC-6 and CM-7.
 - Professor Messer, [SY0-801 CompTIA Security+ certification course](https://www.professormesser.com/sy0-801-certification-course/), read December 14, 2026 and rechecked December 18, 2026: the video course, study groups and pop quiz questions are free ("100% Free"); course notes, practice exams and CertMaster products are paid; SY0-801 released November 17, 2026, SY0-701 retiring June 11, 2027 (the page's FAQ, December 18, 2026). Used by Try it Part 6 (optional).
