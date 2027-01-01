@@ -233,7 +233,7 @@ Renee has worked for six years as a production supervisor at a manufacturer. She
 - Evidence: a risk assessment of a fictional company, a control mapping and a policy she wrote, all in a portfolio.
 - Communication: already a strength. She should say so, with her audit work as proof.
 
-**Step 4: Sequence it.** Months 1 to 6: the foundation modules of this course (Modules 2 to 8) for fundamentals. These modules and their Missions hold about 145 hours by the course's own estimates, which is 5 to 6 hours every week. Renee plans 8 to 9, because review and repeats take time too. With fewer hours she would stretch the months, not skip the review. Months 6 to 9: study for and take Security+. Months 9 to 12: Module 27 and two GRC portfolio pieces, then start applying for GRC analyst roles and SOC roles in parallel.
+**Step 4: Sequence it.** Months 1 to 6: the foundation modules of this course (Modules 2 to 8) for fundamentals. These modules and their Missions hold about 130 hours by the course's own estimates, which is about 5 hours every week. Renee plans 8 to 9, because review and repeats take time too. With fewer hours she would stretch the months, not skip the review. Months 6 to 9: study for and take Security+. Months 9 to 12: Module 27 and two GRC portfolio pieces, then start applying for GRC analyst roles and SOC roles in parallel.
 
 Notice what the plan does: it starts from her real strengths, follows the certification order the vendor itself recommends, and puts evidence alongside the credential instead of after it.
 
